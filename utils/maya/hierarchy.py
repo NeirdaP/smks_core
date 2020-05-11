@@ -4,17 +4,17 @@ import logging
 import pprint
 import maya.cmds
 from supa.tools.lib.py_tools import supa_json
-from supa.tools.lib.py_tools.pipe import tools
+from smks_core.utils.pipe import tools
 
 
 SPACE = ' ' * 4
 
 
 class MayaItem(object):
-    '''
+    """
     Create an object that gets the short name of a maya object and instantly
-    gets his children hierarchy recursively
-    '''
+    gets his children hierarchy recursively.
+    """
     def __init__(self, short_name, parent=None):
         super(MayaItem, self).__init__()
 

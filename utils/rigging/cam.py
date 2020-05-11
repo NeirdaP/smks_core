@@ -1,6 +1,7 @@
 import logging
 import maya.cmds as mc
 from ..maya import attributes, create_items, display, lib as maya_lib
+from ..pipe import tools
 from . import lib, create, rig_tools, constraint_switch
 
 SPACE = ' ' * 4
@@ -220,6 +221,9 @@ class CamRigger(object):
             attributes.lock_attributes(
                 ['{}.{}'.format(item, a) for a in xform_attrs])
 
+    def add_bksn(self):
+        tools.add_to_BKSN(name_pattern=self.cam)
+
     def rig_cam(self, cam_constraint=False):
         if not self.cam:
             raise RuntimeError('No Camera given.')
@@ -294,10 +298,9 @@ class CamRigger(object):
 
         if self.aim_mode:
             self.add_aim()
-
         self.add_focus()
-
         self.lock_attrs()
+        self.add_bksn()
 
         return self.position_anim
 

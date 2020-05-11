@@ -1,14 +1,11 @@
 """Facial Tools Module."""
 import logging
-import traceback
 import maya.cmds
 from smks_core.utils.maya import blendshapes
-from supa.tools.lib.py_tools.pipe import tools, lib
+from smks_core.utils.pipe import tools, lib
 
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 
 def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
@@ -30,19 +27,19 @@ def connect_facial(
     # Get items to connect
     results_set_name = ':'.join((facial_namespace, set_name))
     facial_results = maya.cmds.sets(results_set_name, q=True)
-    LOGGER.debug('facial_results ({}):'.format(len(facial_results)))
+    logging.debug('facial_results ({}):'.format(len(facial_results)))
 
     # Get Reciever items
     recievers = {}
     missing_recievers = {}
     for result in facial_results:
-        LOGGER.debug('{}- {}'.format(SPACE, result))
+        logging.debug('{}- {}'.format(SPACE, result))
         reciever = result.split(':')[-1]
         reciever = reciever.replace('_{}_'.format(result_part), '_')
-        LOGGER.debug('{}reciever: {}'.format(SPACE * 2, reciever))
+        logging.debug('{}reciever: {}'.format(SPACE * 2, reciever))
 
         alt_reciever = reciever.replace('head', 'body')
-        LOGGER.debug('{}alt_reciever: {}'.format(SPACE * 2, alt_reciever))
+        logging.debug('{}alt_reciever: {}'.format(SPACE * 2, alt_reciever))
 
         # TMP Add a Variable Argument for namespace
         ns_reciever = 'mod:{}'.format(reciever)
@@ -54,21 +51,21 @@ def connect_facial(
         ns_alt_reciever_exists = maya.cmds.objExists(ns_alt_reciever)
 
         if reciever_exists:
-            LOGGER.debug('{}Exist.'.format(SPACE * 3, reciever))
+            logging.debug('{}Exist.'.format(SPACE * 3, reciever))
             recievers[result] = reciever
         elif not reciever_exists and alt_reciever_exists:
-            LOGGER.debug('{}Exist.'.format(SPACE * 3, alt_reciever_exists))
+            logging.debug('{}Exist.'.format(SPACE * 3, alt_reciever_exists))
             recievers[result] = alt_reciever
         elif not reciever_exists and not alt_reciever_exists \
                 and ns_reciever_exists:
-            LOGGER.debug('{}Exist.'.format(SPACE * 3, ns_reciever))
+            logging.debug('{}Exist.'.format(SPACE * 3, ns_reciever))
             recievers[result] = ns_reciever
         elif not reciever_exists and not alt_reciever_exists \
                 and not ns_reciever_exists and ns_alt_reciever_exists:
-            LOGGER.debug('{}Exist.'.format(SPACE * 3, ns_alt_reciever))
+            logging.debug('{}Exist.'.format(SPACE * 3, ns_alt_reciever))
             recievers[result] = ns_alt_reciever
         else:
-            LOGGER.debug('{}Does not exist.'.format(SPACE * 3, reciever))
+            logging.debug('{}Does not exist.'.format(SPACE * 3, reciever))
             reciever = ''
             missing_recievers[result] = reciever
 
@@ -77,9 +74,9 @@ def connect_facial(
         message = (
             'Found {}/{} recievers:'
             .format(len(recievers), len(facial_results)))
-        LOGGER.info(message)
+        logging.info(message)
         for result, reciever in recievers.iteritems():
-            LOGGER.info("{}{}   -->   {}".format(SPACE, result, reciever))
+            logging.info("{}{}   -->   {}".format(SPACE, result, reciever))
             connect_facial_result(result, reciever, facial_namespace)
 
     if missing_recievers:
@@ -92,7 +89,7 @@ def connect_facial(
             .format(amount, len(facial_results), plural))
         for key, value in missing_recievers.iteritems():
             warning_message += ("\n{}{}   -->   {}".format(SPACE, key, value))
-        LOGGER.warning(warning_message)
+        logging.warning(warning_message)
         raise RuntimeError(warning_message)
 
 
@@ -104,22 +101,20 @@ def parent_set_members(
     # Get items to parent_item
     head_children_set_name = ':'.join((facial_namespace, set_name))
     if not maya.cmds.objExists(parent_item):
-        LOGGER.error(
+        logging.error(
             "Given parent_item '{}' doesn't exist.".format(parent_item))
         return
 
     if not maya.cmds.objExists(head_children_set_name):
-        LOGGER.error(
+        logging.error(
             "Given set '{}' doesn't exist.".format(head_children_set_name))
         return
 
     items_to_parent = maya.cmds.sets(head_children_set_name, q=True)
     if not items_to_parent:
-        LOGGER.error("set '{}' has no member.".format(head_children_set_name))
+        logging.error("set '{}' has no member.".format(head_children_set_name))
         return
-    LOGGER.debug('items_to_parent ({}):'.format(len(items_to_parent)))
-
-
+    logging.debug('items_to_parent ({}):'.format(len(items_to_parent)))
 
     for item in items_to_parent:
         maya.cmds.parent(items_to_parent, parent_item)
@@ -130,15 +125,15 @@ def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
     hide_set_name = ':'.join((facial_namespace, set_name))
 
     if not maya.cmds.objExists(hide_set_name):
-        LOGGER.error("Given set '{}' doesn't exist.".format(hide_set_name))
+        logging.error("Given set '{}' doesn't exist.".format(hide_set_name))
         return
 
     # Get items to hide
     items_to_hide = maya.cmds.sets(hide_set_name, q=True)
-    LOGGER.info('items_to_hide ({}):'.format(len(items_to_hide)))
+    logging.info('items_to_hide ({}):'.format(len(items_to_hide)))
 
     if not items_to_hide:
-        LOGGER.error(
+        logging.error(
             "No member could be found from set '{}'.".format(hide_set_name))
         return
 
@@ -182,14 +177,14 @@ def check_facial_scene():
         if len(warnings) > 1:
             plural = 's have'
         for warning in warnings:
-            LOGGER.warning('{}- {}'.format(SPACE, warning))
-        LOGGER.warning(
+            logging.warning('{}- {}'.format(SPACE, warning))
+        logging.warning(
             '{} warning{} been found.'.format(len(warnings), plural))
         output = (0, warnings)
         return output
 
     for success in successes:
-        LOGGER.info('{}- {}'.format(SPACE, success))
-    LOGGER.info('Facial Scene is clean!')
+        logging.info('{}- {}'.format(SPACE, success))
+    logging.info('Facial Scene is clean!')
     output = (1, successes)
     return output
