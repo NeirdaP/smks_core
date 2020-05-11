@@ -1,5 +1,5 @@
 import maya.cmds
-from supa.tools.lib.py_tools.maya import attributes, blendshapes
+from smks_core.utils.maya import attributes, blendshapes
 
 # reload(blendshapes)
 # reload(attributes)

@@ -1,7 +1,7 @@
 """Skin Module."""
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import lib
+from smks_core.utils.maya import lib
 
 
 SPACE = ' ' * 4

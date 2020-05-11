@@ -1,7 +1,7 @@
 """Deformers Module."""
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import attributes
+from smks_core.utils.maya import attributes
 
 
 SPACE = ' ' * 4

@@ -1,11 +1,8 @@
 """Rig Ik Chain Module."""
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.rigging import create_placed_item, switch
-from supa.tools.lib.py_tools.maya import name, attributes
-
-LOGGER = logging.getLogger('|')
-LOGGER.setLevel(logging.INFO)
+from smks_core.utils.rigging import create_placed_item
+from smks_core.utils.maya import name, attributes
 
 SPACE = '   '
 
@@ -14,7 +11,7 @@ def create_joint_chain_from_curve(
         n, curve, up_object='', joints_parent='', radius=1.0):
     """Create an ik joint chain from selected curve with n joints."""
     if n < 1:
-        LOGGER.error("Please provide a positive amount")
+        logging.error("Please provide a positive amount")
         return False
 
     maya.cmds.undoInfo(openChunk=True)

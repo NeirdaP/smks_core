@@ -1,7 +1,7 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import lib, scene, shapes, name as maya_name
-from supa.tools.lib.py_tools.maya import xforms, joints
+from smks_core.utils.maya import lib, scene, shapes, name as maya_name
+from smks_core.utils.maya import xforms, joints
 from . import create, shapes_lib_manager
 # reload(lib)
 # reload(scene)

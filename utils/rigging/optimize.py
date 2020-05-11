@@ -1,6 +1,6 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import skin
+from smks_core.utils.maya import skin
 
 # reload(skin)
 

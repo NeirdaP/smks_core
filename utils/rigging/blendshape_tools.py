@@ -1,9 +1,9 @@
 """BlendShape Tools Module."""
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import attributes, blendshapes, deformers
-from supa.tools.lib.py_tools.maya import name as maya_name
-from supa.tools.lib.py_tools.rigging import add_grouped_blendshapes
+from smks_core.utils.maya import attributes, blendshapes, deformers
+from smks_core.utils.maya import name as maya_name
+from smks_core.utils.rigging import add_grouped_blendshapes
 
 SPACE = ' ' * 4
 

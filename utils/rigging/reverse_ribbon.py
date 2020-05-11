@@ -3,7 +3,7 @@ import logging
 import maya.cmds as mc
 import maya.mel as mel
 from supa.tools.lib.py_tools import exceptions
-from supa.tools.lib.py_tools.maya import xforms
+from smks_core.utils.maya import xforms
 from supa.tools.lib.py_tools import supa_math
 from . import lib, ribbon_tools
 

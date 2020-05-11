@@ -1,9 +1,9 @@
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools import supa_math
-from supa.tools.lib.py_tools.maya import attributes, name, joints, display
-from supa.tools.lib.py_tools.maya import xforms, average_lib as lib
-from supa.tools.lib.py_tools.rigging import attribute_switches
+from smks_core.utils.maya import attributes, name, joints, display
+from smks_core.utils.maya import xforms, average_lib as lib
+from smks_core.utils.rigging import attribute_switches
 
 # reload(supa_math)
 # reload(name)

@@ -1,7 +1,7 @@
 """Rigging Display Module."""
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import display
+from smks_core.utils.maya import display
 from . import lib, name as rigging_name
 
 

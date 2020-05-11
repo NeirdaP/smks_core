@@ -1,6 +1,6 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.rigging import rivet
+from smks_core.utils.rigging import rivet
 
 # reload(rivet)
 

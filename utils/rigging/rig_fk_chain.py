@@ -1,8 +1,8 @@
 """Rig Fk Chain Module."""
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import lib as maya_lib
-from supa.tools.lib.py_tools.maya import attributes, name as maya_name
+from smks_core.utils.maya import lib as maya_lib
+from smks_core.utils.maya import attributes, name as maya_name
 from . import display, lib, rig_tools, maya_abstract
 
 SPACE = ' ' * 4

@@ -1,6 +1,6 @@
 """Rigging Name Module."""
 import maya.cmds
-from supa.tools.lib.py_tools.maya import name
+from smks_core.utils.maya import name
 from . import lib
 
 

@@ -4,7 +4,7 @@ import traceback
 import maya.cmds as mc
 import ast
 from . import lib
-from supa.tools.lib.py_tools.maya import attributes
+from smks_core.utils.maya import attributes
 
 
 SPACE = ' ' * 4

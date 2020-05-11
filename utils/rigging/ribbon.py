@@ -3,9 +3,9 @@ import traceback
 import logging
 import maya.cmds
 import pymel.core as pm
-from supa.tools.lib.py_tools.maya import attributes, axes
-from supa.tools.lib.py_tools.rigging import rig_tools, mass_compensation
-from supa.tools.lib.py_tools.rigging import skin_proxy as skin_proxy_tools
+from smks_core.utils.maya import attributes, axes
+from smks_core.utils.rigging import rig_tools, mass_compensation
+from smks_core.utils.rigging import skin_proxy as skin_proxy_tools
 
 SPACE = ' ' * 4
 

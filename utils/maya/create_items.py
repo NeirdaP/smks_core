@@ -1,6 +1,6 @@
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.maya import display
+from smks_core.utils.maya import display
 
 SPACE = ' ' * 4
 

@@ -1,8 +1,8 @@
 """Rig Tools Module."""
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import attributes, axes, create_items
-from supa.tools.lib.py_tools.maya import display, joints, lib as maya_lib, name
+from smks_core.utils.maya import attributes, axes, create_items
+from smks_core.utils.maya import display, joints, lib as maya_lib, name
 from . import lib, shapes_lib_manager, curve_tools, create
 
 

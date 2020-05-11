@@ -1,6 +1,6 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import attributes
+from smks_core.utils.maya import attributes
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')

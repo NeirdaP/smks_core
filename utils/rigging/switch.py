@@ -1,6 +1,6 @@
 import maya.cmds
-from supa.tools.lib.py_tools.maya import name as maya_name
-from supa.tools.lib.py_tools.maya import attributes
+from smks_core.utils.maya import name as maya_name
+from smks_core.utils.maya import attributes
 
 
 def create_switchable_duplicate(

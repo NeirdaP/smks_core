@@ -3,8 +3,8 @@ import maya.mel
 import logging
 import traceback
 # from supa.tools.lib.py_tools import supa_math
-from supa.tools.lib.py_tools.maya import attributes
-from supa.tools.lib.py_tools.maya import xforms, shapes as maya_shapes
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import xforms, shapes as maya_shapes
 from . import create, lib
 
 

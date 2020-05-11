@@ -1,7 +1,7 @@
 import traceback
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import lib
+from smks_core.utils.maya import lib
 # reload(lib)
 
 SPACE = ' ' * 4

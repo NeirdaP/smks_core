@@ -1,6 +1,6 @@
 import maya.cmds as mc
 import logging
-from supa.tools.lib.py_tools.maya import name, get_type_objects
+from smks_core.utils.maya import name, get_type_objects
 from . import lib
 
 SPACE = ' ' * 4

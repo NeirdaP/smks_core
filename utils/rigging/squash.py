@@ -2,7 +2,7 @@
 import logging
 import maya.mel
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import attributes, display
+from smks_core.utils.maya import attributes, display
 
 SPACE = ' ' * 4
 

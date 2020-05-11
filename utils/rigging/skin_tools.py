@@ -4,7 +4,7 @@ import pprint
 import logging
 import maya.cmds as mc
 import ast
-from supa.tools.lib.py_tools.maya import scene, skin, shapes, attributes
+from smks_core.utils.maya import scene, skin, shapes, attributes
 from . import lib
 
 

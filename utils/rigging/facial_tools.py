@@ -2,7 +2,7 @@
 import logging
 import traceback
 import maya.cmds
-from supa.tools.lib.py_tools.maya import blendshapes
+from smks_core.utils.maya import blendshapes
 from supa.tools.lib.py_tools.pipe import tools, lib
 
 

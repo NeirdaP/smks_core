@@ -1,7 +1,7 @@
 """Clean Module."""
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.maya import display, scene, get_type_objects
+from smks_core.utils.maya import display, scene, get_type_objects
 
 SPACE = ' ' * 4
 

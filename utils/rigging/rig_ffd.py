@@ -2,7 +2,7 @@
 import logging
 import pprint
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import axes, shapes as maya_shapes
+from smks_core.utils.maya import axes, shapes as maya_shapes
 from . import create_placed_item, display, lib, rig_tools
 
 SPACE = ' ' * 4

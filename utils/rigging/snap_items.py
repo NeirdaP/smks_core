@@ -2,7 +2,7 @@ import logging
 import pprint
 import traceback
 import maya.cmds
-from supa.tools.lib.py_tools.maya import xforms, shapes
+from smks_core.utils.maya import xforms, shapes
 from ..maya import lib
 
 

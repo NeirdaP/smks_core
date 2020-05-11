@@ -1,8 +1,8 @@
 """Update Item Shape."""
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import name, selection, xforms
-from supa.tools.lib.py_tools.maya import display, shapes as maya_shapes
+from smks_core.utils.maya import name, selection, xforms
+from smks_core.utils.maya import display, shapes as maya_shapes
 from . import lib
 
 

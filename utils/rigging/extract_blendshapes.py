@@ -1,7 +1,7 @@
 """Extract BlendShapes Module."""
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.maya import blendshapes, deformers, shapes
+from smks_core.utils.maya import blendshapes, deformers, shapes
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger(':')
