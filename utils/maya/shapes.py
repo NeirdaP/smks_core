@@ -1,0 +1,384 @@
+"""Shapes Module."""
+import re
+import logging
+import maya.cmds as mc
+import maya.mel
+from . import lib, name
+
+
+SPACE = ' ' * 4
+
+
+def get_shapes(item):
+    """Get item's shapes."""
+    shapes = mc.listRelatives(item, c=True, s=True, fullPath=True)
+    return shapes
+
+
+def get_deformable_items(indent=0):
+    """Get Deformable Items."""
+    logging.info('{}Getting deformable_items...'.format(SPACE * indent))
+    deformable_items = []
+    items = mc.ls(type=lib.DEFORMABLE_TYPES, long=True)
+    for item in items:
+        logging.info('{}- {}'.format(SPACE * (indent + 1), item))
+        transforms = mc.listRelatives(item, parent=True, fullPath=True)
+        if len(transforms) != 1:
+            raise IndexError('Unexpected amount of transforms')
+        transform = transforms[0]
+        if transform not in deformable_items:
+            deformable_items.append(transform)
+    if not deformable_items:
+        logging.info('{}No deformable item in the scene.'.format(
+            SPACE * indent))
+    return deformable_items
+
+
+def get_ghost_shapes(item):
+    """Get Ghost Shapes."""
+    shapes = mc.listRelatives(item, c=True, s=True, fullPath=True)
+    if mc.objectType(item) in lib.DEFORMABLE_TYPES:
+        shapes = [item]
+    logging.debug('shapes: {}'.format(shapes))
+
+    ghost_shapes = []
+    for shape in shapes:
+        logging.debug(
+            '{}- {}'.format(SPACE, shape))
+        connections = mc.listConnections(shape)
+        if connections:
+            logging.debug(
+                '{}connections ({}): {}'
+                .format(SPACE * 2, len(connections), connections))
+            real_connections = []
+            for connection in connections:
+                if mc.objectType(connection) != 'hyperLayout':
+                    real_connections.append(connection)
+            logging.debug(
+                '{}real_connections ({}): {}'
+                .format(SPACE * 2, len(real_connections), real_connections))
+            if not real_connections:
+                if maya.cmds.getAttr('{}.intermediateObject'.format(shape)):
+                    ghost_shapes.append(shape)
+        else:
+            if maya.cmds.getAttr('{}.intermediateObject'.format(shape)):
+                ghost_shapes.append(shape)
+    if ghost_shapes:
+        logging.info('ghost_shapes:')
+        for ghost_shape in ghost_shapes:
+            logging.info('{}- {}'.format(SPACE, ghost_shape))
+    else:
+        logging.info('No ghost_shape found.')
+    return ghost_shapes
+
+
+def get_items_ghost_shapes(items=[], indent=0):
+    """Get Items Ghost Shapes."""
+    logging.info('{}Getting {} items ghost shapes...'.format(
+        SPACE * indent, len(items)))
+    items_ghost_shapes = []
+    if not items:
+        items = get_deformable_items(indent=indent + 1)
+        logging.info(
+            'No item provided, using the entire scene ({} deformable items)...'
+            .format(len(items)))
+        if not items:
+            raise RuntimeError('No deformable item found from the scene')
+    for item in items:
+        logging.info('{}- {}'.format(SPACE * (indent + 1), item))
+        ghost_shapes = get_ghost_shapes(item)
+        if ghost_shapes:
+            items_ghost_shapes.extend(ghost_shapes)
+    logging.info(
+        '{}Found {} ghost shapes from {} items.'.format(
+            SPACE * indent, len(items_ghost_shapes), len(items)))
+    return items_ghost_shapes
+
+
+def delete_items_ghost_shapes(items=[], force_unlock=True, indent=0):
+    """Delete Item Ghost Shapes."""
+    ghost_shapes = get_items_ghost_shapes(items=items, indent=indent + 1)
+    amount = 0
+    if ghost_shapes:
+        amount = len(ghost_shapes)
+        plural = 's' * (amount > 1)
+        logging.info('Deleting {} ghost shape{}...'.format(amount, plural))
+        for shape in ghost_shapes:
+            logging.debug('{}- {}'.format(SPACE, shape))
+            locked = mc.lockNode(shape, query=True)[0]
+            if locked and force_unlock:
+                mc.lockNode(shape, lock=False)
+            mc.delete(shape)
+        logging.info(
+            'Successfully deleted {} ghost shape{}.'.format(amount, plural))
+    return amount
+
+
+def get_ring_centers(c=True, j=True):
+    """Get Ring Centers."""
+    points = 'curve -d 1 '
+    sel = mc.ls(os=True, fl=True)
+    ob = mc.ls(o=True, sl=True)
+    num = []
+    out = []
+    edges = []
+    joints = []
+    for one in sel:
+        strip = re.search(r"\[([0-9]+)\]", one)
+        num.append(strip.group(1))
+    size = len(num)
+    if (size):
+        if size == 1:
+            edges = mc.polySelect(edgeRing=(int(num[0])), ns=True)
+        if size == 2:
+            edges = mc.polySelect(
+                edgeRingPath=(int(num[0]), int(num[1])), ns=True)
+        if size > 2:
+            edges = num
+        for one in edges:
+            mc.select(ob)
+            mc.polySelect(elb=int(one))
+            clust = mc.cluster(n='poo#')
+            mc.select(clear=True)
+            posi = mc.getAttr(clust[0] + 'HandleShape.origin')
+            position = (posi[0][0], posi[0][1], posi[0][2])
+            logging.info('position: {}'.format(position))
+            if c:
+                points += ('-p {} {} {} '.format(*position))
+            if j:
+                joints.append(mc.joint(p=position))
+            # mc.delete(clust[0])
+        if c:
+            logging.info('points: {}'.format(points))
+            out.append(maya.mel.eval(points))
+        if j:
+            for i in reversed(range(1, len(edges))):
+                mc.parent(joints[i], joints[i - 1])
+            mc.joint(
+                joints[0], e=True, oj='xyz', sao='zup', ch=True, zso=True)
+            mc.joint(joints[-1], e=True, o=(0, 0, 0))
+            out.append(joints[0])
+        mc.select(out)
+    else:
+        print "Nothing is selected"
+    return points
+
+
+def add_locator_shape(item):
+    """Add a locator shape to the given item (should be a transform)."""
+    logging.debug("Adding locator shape to item {}...".format(item))
+    previous_shapes = mc.listRelatives(item, shapes=True)
+    locator = mc.spaceLocator()
+
+    locator_shape = mc.listRelatives(locator, shapes=True)
+    new_name = '{}_loc_shape'.format(item)
+    locator_shape = mc.rename(locator_shape, new_name)
+    logging.debug('locator_shape: {}'.format(locator_shape))
+    mc.parent(locator_shape, item, r=True, s=True)
+
+    # Delete locator transform
+    mc.delete(locator)
+    return True
+
+
+def add_locator_shape_to_items(items=None):
+    """If no items are provided, then the current selection will be used."""
+    if not items:
+        items = mc.ls(sl=True)
+    mc.undoInfo(openChunk=True)
+    try:
+        for item in items:
+            add_locator_shape(item)
+        mc.select(items, replace=True)
+    finally:
+        mc.undoInfo(closeChunk=True)
+    return True
+
+
+def get_geometry_nearest_uv(input_geometry, item_ref_position):
+    """Get geometry nearest UV."""
+    # Get input_surface's shape (taking only shape 0, ignoring every other
+    # potential shape)
+    if mc.objectType(input_geometry) == 'transform':
+        input_shape = mc.listRelatives(input_geometry, shapes=True)[0]
+    else:
+        input_shape = input_geometry
+    shape_type = mc.objectType(input_shape)
+    logging.info('shape_type: {}'.format(shape_type))
+
+    # Create a closestPointOn'Geometry' node
+    node_name = {
+        'nurbsSurface': (
+            'closestPointOnSurface', 'worldSpace[0]', 'inputSurface'),
+        'loft': ('closestPointOnSurface', 'outputSurface', 'inputSurface'),
+        'mesh': ('closestPointOnMesh', 'worldMesh[0]', 'inMesh')}
+    node_type, output_attr_name, input_attr_name = node_name.get(shape_type)
+    closest_point_node = mc.createNode(
+        node_type, name='_'.join([input_shape, node_type]))
+    shape_output_attr = '.'.join([input_shape, output_attr_name])
+    input_geo_attr = '.'.join([closest_point_node, input_attr_name])
+
+    # Connect input_position into closestPointOnSurface node inPosition attr
+    input_world_position = mc.xform(
+        item_ref_position, query=True, ws=True, t=True)
+    logging.info('input_world_position: {}'.format(input_world_position))
+    mc.setAttr(
+        '{}.inPosition'.format(closest_point_node), input_world_position[0],
+        input_world_position[1], input_world_position[2])
+
+    # Connect input_surface into closestPointOnSurface node inputSurface attr
+    mc.connectAttr(shape_output_attr, input_geo_attr, force=True)
+
+    # Get The UV Values
+    output_u = mc.getAttr('{}.parameterU'.format(closest_point_node))
+    output_v = mc.getAttr('{}.parameterV'.format(closest_point_node))
+    output = (output_u, output_v)
+
+    # Delete the closestPointOnSurface node
+    mc.select(clear=True)
+    mc.delete(closest_point_node)
+
+    # Return the output UV values
+    logging.info('UV output: {}'.format(output))
+    return output
+
+
+def set_smooth_level(shape, smooth_level):
+    """Set smooth level."""
+    sub_shapes = mc.ls(shape, sn=True)
+    for sub_shape in sub_shapes:
+        if mc.objExists(sub_shape):
+            if smooth_level > 3:
+                logging.debug(
+                    "{}Warning: Smooth level is too high, clamping to 3"
+                    .format(SPACE * 4))
+                smooth_level = 3
+
+            logging.debug("{}sub_shape: '{}'".format(SPACE * 3, sub_shape))
+            logging.debug("{}smooth_level: {}".format(SPACE * 3, smooth_level))
+
+            mc.setAttr('{}.smoothLevel'.format(sub_shape, smooth_level))
+            # cmds.setAttr(sub_shape+'.useSmoothPreviewForRender', 0)
+
+
+def optimize_smooth(items):
+    """Optimize smooth."""
+    if items:
+        for item in items:
+            shapes = []
+            if mc.objectType(item) == "transform":
+                logging.debug(
+                    "{}Getting '{}' 's shapes...".format(SPACE * 4, item))
+                shapes = mc.listRelatives(item, c=True, s=True)
+            else:
+                shapes = items
+
+            logging.debug("shapes: ".format(SPACE * 3))
+            for shape in shapes:
+                logging.debug('{}- {}'.format(SPACE * 4, shape))
+
+            if shapes:
+                for shape in shapes:
+                    if mc.objectType(shape) == "mesh":
+                        logging.debug(
+                            "{}optimizing shape '{}'..."
+                            .format(SPACE * 6, shape))
+                        set_smooth_level(shape, 1)
+    else:
+        logging.debug('{}No item given.'.format(SPACE * 6))
+
+
+def get_shape_atomic_components(shape):
+    """Get Shape Atomic Componnet."""
+    shapes_dict = {
+        'mesh': 'vtx[*]',
+        'lattice': 'pt[*][*][*]',
+        'nurbsCurve': 'cv[*]',
+        'nurbsSurface': 'cv[*][*]'
+    }
+    if not name.check_homonyms(shape):
+        return []
+
+    shape_type = mc.objectType(shape)
+    logging.debug('shape_type: {}'.format(shape_type))
+    if shape_type not in shapes_dict:
+        logging.warning("Unrecognized shape_type: '{}'".format(shape_type))
+        return []
+    component_name = shapes_dict.get(shape_type)
+    logging.debug('component_name: {}'.format(component_name))
+    if not component_name:
+        logging.info(
+            '{}Warning: No component_name could be found'.format(SPACE))
+        return []
+
+    pattern = '{}.{}'.format(shape, component_name)
+    logging.debug('pattern: {}'.format(pattern))
+
+    atomic_components = mc.ls(pattern, fl=True)
+    logging.debug('atomic_components: {}'.format(atomic_components))
+    return atomic_components
+
+
+def get_atomic_components(items):
+    """
+    Get Atomic Components.
+
+    returns a list of atomic components:
+        - vertices (mesh),
+        - lattice points (lattice),
+        - control vert (nurbs)
+    from selected items (which can be components or objects)
+    """
+    # Convert Items into vertices
+    stored_selection = mc.ls(sl=True)
+
+    atomic_components = []
+    for item in items:
+        logging.debug('item: {}'.format(item))
+        if '.' in item:
+            mc.select(item, replace=True)
+            if '.e' in item or '.f' in item:
+                maya.mel.eval('ConvertSelectionToVertices;')
+            atomic_components.extend(mc.ls(sl=True, fl=True))
+            mc.select(clear=True)
+        else:
+            object_type = mc.objectType(item)
+            logging.debug('object_type: {}'.format(object_type))
+            if object_type in ('transform', 'joint'):
+                shapes = mc.listRelatives(
+                    item, shapes=True, fullPath=True)
+                for shape in shapes:
+                    if mc.objectType(shape) == 'locator':
+                        atomic_components.append(item)
+                    else:
+                        atomic_components.extend(
+                            get_shape_atomic_components(shape))
+            else:
+                atomic_components.extend(get_shape_atomic_components(item))
+
+    logging.debug('atomic_components ({}):'.format(len(atomic_components)))
+    for component in atomic_components:
+        logging.debug('{}- {}'.format(SPACE, component))
+
+    # Remove duplicates
+    atomic_components_set = set(atomic_components)
+    atomic_components_list = list(atomic_components_set)
+
+    mc.select(stored_selection, replace=True)
+
+    return atomic_components_list
+
+
+def rotate_shapes(item, rotation=(0, 0, 0)):
+    """Rotate Shapes."""
+    components = get_atomic_components([item])
+    mc.xform(components, rotation=rotation)
+
+
+def scale_shapes(item, scale=(1, 1, 1)):
+    """Scale Shapes."""
+    if not mc.objExists(item):
+        raise RuntimeError("Given item {} doesn't exist".format(item))
+    components = get_atomic_components([item])
+    mc.select(clear=True)
+    mc.scale(scale[0], scale[1], scale[2], components)

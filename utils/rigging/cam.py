@@ -1,0 +1,322 @@
+import logging
+import maya.cmds as mc
+from ..maya import attributes, create_items, display, lib as maya_lib
+from . import lib, create, rig_tools, constraint_switch
+
+SPACE = ' ' * 4
+
+
+class CamRigger(object):
+    """
+    Rig a given camera (or create a new one) with controlers and optionnal
+    aim function
+    """
+
+    @staticmethod
+    def check_cam(cam):
+        """Check if given cam exists and is valid."""
+
+        # Check cam input
+        cam_shapes = []
+        if cam:
+            # Check if cam exists
+            logging.debug("Checking given cam: '{}'...".format(cam))
+            if not mc.objExists(cam):
+                raise RuntimeError('Given cam does not exist!')
+            else:
+                cam_type = mc.objectType(cam)
+                logging.debug('cam_type: {}'.format(cam_type))
+                if cam_type in maya_lib.TRANSFORM_TYPES:
+                    logging.debug(
+                        '{}cam_type is one of the TRANSFORM_TYPES'.format(
+                            SPACE))
+                    cam_shapes = mc.listRelatives(cam, shapes=True)
+                    if not cam_shapes:
+                        raise RuntimeError('Given cam have no shape!')
+
+                elif cam_type == 'camera':
+                    logging.warning(
+                        "{}Given cam happens to be a 'cameraShape'.".format(
+                            SPACE))
+                    cam_shapes.append(str(cam))
+                    cam = mc.listRelatives(cam, parent=True)[0]
+                    logging.warning(
+                        "{}Using it's transform '{}' instead.".format(
+                            SPACE * 2, cam))
+                else:
+                    raise RuntimeError(
+                        'Unsupported camera type: {}'.format(cam_type))
+
+        logging.info("{}Given cam '{}' is valid.".format(SPACE, cam))
+        return cam
+
+    @staticmethod
+    def get_item_shape(item):
+        shapes = mc.listRelatives(item, shapes=True)
+        if not shapes:
+            raise RuntimeError('item {} has no shape.'.format(item))
+        if not len(shapes) == 1:
+            raise RuntimeError(
+                'item {} has more than one shape ({}).'.format(
+                    item, len(shapes)))
+        return shapes[0]
+
+    def __init__(self, cam=None, *args, **kwargs):
+        super(CamRigger, self).__init__(*args, **kwargs)
+
+        self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
+        self.default_cam_name = lib.DEFAULT_CAM_NAME
+        self.scale = (1,) * 3
+
+        self.aim_mode = False
+
+        self.cam = self.check_cam(cam)
+
+        if not self.cam:
+            self.cam = self.create_cam()
+        logging.debug('self.cam: {}'.format(self.cam))
+
+        self.rig_cam()
+
+    @property
+    def cam_shape(self):
+        return self.get_item_shape(self.cam)
+
+    @property
+    def focus_loc_shape(self):
+        return self.get_item_shape(self.focus_loc)
+
+    def clear_cam_inputs(self):
+        for attr in [
+                '.'.join([self.cam, at]) for at in maya_lib.XFORM_ATTRIBUTES]:
+            attributes.break_connections(attr)
+
+    def create_cam(self):
+        logging.debug('{}Creating new cam...'.format(SPACE))
+        return create.create_item(
+            transform_type=self.transform_type,
+            shape_type='camera',
+            name=self.default_cam_name)
+
+    def add_aim(self):
+        self.orientation_anim = None
+        logging.debug('orientation_anim: {}'.format(self.orientation_anim))
+        # Aim Null
+        logging.debug('Adding null to aim_anim...')
+        self.aim_null, self.aim_anim = rig_tools.add_null(self.aim_anim)
+        logging.debug('Parenting aim_null to orientation_anim...')
+        self.aim_null = mc.parent(
+            self.aim_null, self.orientation_anim)[0]
+        mc.setAttr('.'.join([self.aim_null, 'tz']), -5)
+
+        # Up Null
+        logging.debug('Adding null to up_anim...')
+        self.up_null, self.up_anim = rig_tools.add_null(self.up_anim)
+        logging.debug('Parenting up_null to orientation_anim...')
+        self.up_null = mc.parent(self.up_null, self.orientation_anim)[0]
+        mc.setAttr('.'.join([self.up_null, 'ty']), 5)
+
+        self.aim_display_null, aim_null = rig_tools.add_null(
+            self.aim_null, suffix='display_null')
+        self.up_null = mc.parent(self.up_null, self.aim_display_null)[0]
+
+        # Display
+        attributes.add_attr(
+            self.orientation_anim, attr_type='separator', ln='aim_feature')
+        aim_display_attr = attributes.add_attr(
+            self.orientation_anim, 'bool', 'display_aim_controls', dv=0)
+        mc.connectAttr(
+            aim_display_attr, '.'.join([self.aim_display_null, 'v']))
+
+        logging.debug('{}self.cam: {}'.format(SPACE, self.cam))
+
+        aim_constraints = mc.aimConstraint(
+            self.aim_anim,
+            self.constraint_null,
+            aimVector=(0, 0, -1),
+            upVector=(0, 1, 0),
+            worldUpType='object',
+            worldUpObject=self.up_anim,
+            mo=False)
+
+        logging.info('aim_constraints: {}'.format(aim_constraints))
+        aim_constraint = aim_constraints[0]
+        logging.info('aim_constraint: {}'.format(aim_constraint))
+
+        for anim, null in (
+                (self.aim_anim, self.aim_null), (self.up_anim, self.up_null)):
+            constraint_switch.constraint_switch(
+                constraint_types=['parent'],
+                leader_items=[
+                    'World', self.position_anim, self.orientation_anim],
+                constrained_items=[null],
+                control_object=anim,
+                default_leader_index=2,
+                maintain_offset=True)
+
+    def add_focus(self, focus_point=(0, 0, -4)):
+        mc.xform(self.focus_anim, ws=True, t=focus_point)
+
+        focus_system_grp = mc.createNode(
+            'transform', name='focus_distance_system_grp')
+        focus_system_grp = mc.parent(focus_system_grp, self.cam)[0]
+        mc.setAttr('{}.v'.format(focus_system_grp), False)
+
+        locators = []
+        for point in ('center', 'focus'):
+            locator = create_items.create_locator(name='{}_loc'.format(point))
+            locator = mc.parent(locator, self.cam)[0]
+            locators.append(locator)
+        self.center_loc, self.focus_loc = locators
+        mc.setAttr('{}.visibility'.format(self.focus_loc), False)
+        mc.parent(self.focus_loc, self.focus_anim, r=True)
+
+        mc.setAttr('{}.localScaleZ'.format(self.focus_loc_shape), 0)
+
+        self.distance_tool_shape = mc.distanceDimension(
+            sp=(0, 0, 0), ep=focus_point)
+        self.distance_tool = mc.listRelatives(
+            self.distance_tool_shape, p=True)[0]
+        logging.info('distance_tool: {}'.format(self.distance_tool))
+        logging.info(
+            'distance_tool_shape: {}'.format(self.distance_tool_shape))
+
+        mc.connectAttr(
+            '{}.distance'.format(self.distance_tool_shape),
+            '{}.focusDistance'.format(self.cam_shape), f=True)
+
+        self.center_loc, self.distance_tool = mc.parent(
+            self.center_loc, self.distance_tool, focus_system_grp)
+        attributes.add_attr(self.position_anim, 'separator', 'display_ctrls')
+        for n, target in (('camera', self.cam), ('focus', self.focus_anim)):
+            new_attr = attributes.add_attr(self.position_anim, 'bool', n, dv=1)
+            mc.connectAttr(new_attr, '{}.v'.format(target))
+
+    def lock_attrs(self):
+        """
+        Lock every transform attr of the specified items, except for specified
+        exception attr.
+        """
+        logging.info('self.pan_anim: {}'.format(self.pan_anim))
+        logging.info('self.tilt_anim: {}'.format(self.tilt_anim))
+        logging.info('self.cam: {}'.format(self.cam))
+        logging.info('self.center_loc: {}'.format(self.center_loc))
+        logging.info('self.focus_loc: {}'.format(self.focus_loc))
+        exceptions = {
+            self.pan_anim: 'ry',
+            self.tilt_anim: 'rx',
+            self.swing_anim: 'rz',
+            self.focus_anim: 'tz',
+            self.cam: '',
+            self.center_loc: '',
+            self.focus_loc: '',
+        }
+
+        for item, exception_attr in exceptions.iteritems():
+            xform_attrs = list(maya_lib.XFORM_ATTRIBUTES)
+            xform_attrs.append('v')
+            if exception_attr:
+                xform_attrs.remove(exception_attr)
+            attributes.lock_attributes(
+                ['{}.{}'.format(item, a) for a in xform_attrs])
+
+    def rig_cam(self, cam_constraint=False):
+        if not self.cam:
+            raise RuntimeError('No Camera given.')
+        if not mc.objExists(self.cam):
+            raise RuntimeError('Given cam does not exist.')
+
+        # Create Controller
+        logging.debug('{}Creating new controllers...'.format(SPACE))
+        anims = []
+        settings = (
+            ('position', 'Square', 'green', 1),
+            ('orientation', 'Circle', 'yellow', 1),
+            ('pan', 'Pan', 'blue', 1),
+            ('tilt', 'Tilt', 'red', 1),
+            ('swing', 'Circle', 'yellow', .4),
+            ('focus', 'Focus', 'yellow', 1),
+            # ('aim', 'Sphere', 'yellow', .3),
+            # ('up', 'Sphere', 'red', .3)
+        )
+        for name, preset, color, scale_factor in settings:
+            logging.debug('{}- name'.format(SPACE))
+            anim_scale = [_ * scale_factor for _ in self.scale]
+            anim = create.create_preset_curve(
+                shape_preset=preset,
+                transform_type=self.transform_type,
+                shape_direction=(0, 0, 1),
+                scale=anim_scale,
+                name='_'.join([name, 'anim']))
+            display.set_color(anim, color)
+            if anims:
+                logging.debug('{}Parenting {} to {}...'.format(
+                    SPACE * 2, anim, anims[-1]))
+                anim = mc.parent(anim, anims[-1])[0]
+            anims.append(anim)
+        self.position_anim = anims[0]
+        self.orientation_anim = anims[1]
+        self.pan_anim = anims[2]
+        self.tilt_anim = anims[3]
+        self.swing_anim = anims[4]
+        self.focus_anim = anims[5]
+        # self.aim_anim = anims[6]
+        # self.up_anim = anims[7]
+        logging.debug('self.position_anim: {}'.format(self.position_anim))
+        logging.debug(
+            'self.orientation_anim: {}'.format(self.orientation_anim))
+        logging.debug('self.pan_anim: {}'.format(self.pan_anim))
+        logging.debug('self.tilt_anim: {}'.format(self.tilt_anim))
+        logging.debug('self.swing_anim: {}'.format(self.swing_anim))
+        logging.debug('self.focus_anim: {}'.format(self.focus_anim))
+        # logging.debug('self.aim_anim: {}'.format(self.aim_anim))
+        # logging.debug('self.up_anim: {}'.format(self.up_anim))
+
+        for anim in (self.position_anim, self.orientation_anim):
+            mc.setAttr('{}.rotateOrder'.format(anim), 2)
+
+        # Hierarchy
+        logging.debug('Adding null to position_anim...')
+        self.position_null, self.position_anim = rig_tools.add_null(
+            self.position_anim)
+
+        # Applying cam matrix to position_null
+        matrix = mc.xform(self.cam, q=True, ws=True, matrix=True)
+        mc.xform(self.position_null, ws=True, matrix=matrix)
+
+        # Remove anim
+        self.clear_cam_inputs()
+
+        if cam_constraint:
+            mc.parentConstraint(self.swing_anim, self.cam)
+        else:
+            self.cam = mc.parent(self.cam, self.swing_anim)[0]
+
+        if self.aim_mode:
+            self.add_aim()
+
+        self.add_focus()
+
+        self.lock_attrs()
+
+        return self.position_anim
+
+
+def rig_cam(cam=None):
+    """
+    Rig a given camera (or create a new one) with controlers and optionnal
+    aim function
+    """
+    CamRigger(cam=cam)
+
+
+def rig_cams(cams=None):
+    mc.undoInfo(openChunk=True)
+    try:
+        if cams:
+            for cam in cams:
+                rig_cam(cam)
+        else:
+            rig_cam()
+    finally:
+        mc.undoInfo(closeChunk=True)

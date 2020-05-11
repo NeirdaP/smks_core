@@ -1,0 +1,318 @@
+"""Names Module."""
+import logging
+import maya.cmds
+from supa.tools.lib.py_tools.maya import scene
+
+
+SPACE = ' ' * 4
+
+
+def get_base_name(item):
+    """
+    Return a basename composed of item's 2 first name parts Can also be parsed
+    and split by: print '12_'.isdigit() -> True.
+    """
+    short_name = get_item_short_name(item)
+    base_name = '_'.join(short_name.split('_')[:2])
+    return base_name
+
+
+def resolve_name(name):
+    """
+    Return a resolved name.
+
+    that does not clash with any other name from the current scene.
+    """
+    short_name = name.split('|')[-1]
+    if not maya.cmds.objExists(short_name):
+        logging.debug(
+            "short_name '{}' doesn't exist yet. No need to resolve it.".format(
+                short_name))
+        return short_name
+    i = 1
+    resolved_name = str(short_name)
+    while maya.cmds.objExists(resolved_name):
+        resolved_name = '{}{}'.format(short_name, i)
+        i += 1
+    logging.debug(
+        "short_name '{}' already existed. Using resolved_name '{}' instead."
+        .format(short_name, resolved_name))
+
+    if not resolved_name:
+        raise NameError('Unable to resolve name {}'.format(name))
+    return resolved_name
+
+
+# item name -------------------------------------------------------------------
+def get_namespaces_from_items(items):
+    """Return Given Items' namespaces."""
+    items_namespaces = []
+    if items:
+        logging.debug('items ({}):'.format(len(items)))
+        for item in items:
+            logging.debug('{} - {}'.format(SPACE, item))
+            char_namespaces = get_namespaces_from_item(item)
+            if char_namespaces:
+                if char_namespaces not in items_namespaces:
+                    items_namespaces.append(char_namespaces)
+        logging.debug('items_namespaces: {}:'.format(items_namespaces))
+    else:
+        logging.error('No item provided to get namespaces from')
+    return items_namespaces
+
+
+def get_item_short_name(item=None):
+    """Return the short name of the object (may contain namespaces though)."""
+    if not item:
+        logging.error('No item given to get short name from.')
+        return ''
+
+    name_parts = item.split('|')
+    if not name_parts:
+        logging.error("Unable to get any short name from selection.")
+
+    short_name = name_parts[-1]
+    return short_name
+
+
+def get_name_parts_from_item(item=None, part=None):
+    """
+    Return a list of name parts or the core name of the object
+    (without namespace).
+    """
+    if not item:
+        message = ('No item given to get name parts from.')
+        scene.mPrint(message)
+        raise NameError(message)
+
+    item_short_name = get_item_short_name(item)
+
+    name_parts = item_short_name.split(':')
+    if not name_parts:
+        raise NameError()
+    core_name = name_parts[-1]
+    namespaces = name_parts[:-1]
+
+    if part == 'core':
+        return core_name
+    elif part == 'namespace':
+        return namespaces
+
+
+def get_namespaces_from_item(item=None):
+    """Return a list of namespaces."""
+    if not item:
+        message = ('No item given to get namespace from.')
+        scene.mPrint(message)
+        raise NameError(message)
+
+    namespaces = get_name_parts_from_item(item=item, part='namespace')
+
+    if not namespaces:
+        maya.mel.eval(
+            'warning("Unable to get any namespace from selection.");')
+
+    return namespaces
+
+
+def get_core_name_from_item(item=None):
+    """Return the short name without any namespace."""
+    if not item:
+        message = ('No item given to get core name from.')
+        scene.mPrint(message)
+        raise NameError(message)
+
+    core_name = get_name_parts_from_item(item=item, part='core')
+    return core_name
+
+
+def get_pattern_from_name_parts(namespaces=[], core_name=''):
+    logging.debug('namespaces: {}'.format(namespaces))
+    name_parts = list(namespaces)
+    name_parts.append(core_name)
+    logging.debug('name_parts: {}'.format(name_parts))
+
+    if name_parts:
+        return ':'.join(name_parts)
+    else:
+        return None
+
+
+def get_replaced_items(items=[], search='', replace=''):
+    if not items:
+        scene.mPrint("items argument can not be empty!")
+
+    for item in items:
+        if not maya.cmds.objExists(item):
+            scene.mPrint("Item: '{}' doesn't exist!".format(item))
+
+    if search == '' and replace == '':
+        scene.mPrint(
+            "Both search and replace are empty!"
+            " select_replaced_items() aborted.")
+
+    replaced_items = []
+    for item in items:
+        new_item = item.replace(search, replace)
+        replaced_items.append(new_item)
+    return replaced_items
+
+
+def check_item_candidate(item_candidate):
+    valid_candidates = maya.cmds.ls(item_candidate, sn=True)
+
+    if valid_candidates:
+        return len(valid_candidates)
+    else:
+        return 0
+
+
+def swap_name_parts(
+        items, search_part=0, swap_part=1, search_strings=('l', 'r')):
+    """Swap first name particle with second one if side comes first."""
+    rename = 0
+    for item in items:
+        logging.info('old_name: {}'.format(item))
+
+        name_parts = item.split('_')
+
+        new_name_parts = []
+        for name_part in name_parts:
+            new_name_parts.append(name_part)
+
+        if name_parts[search_part] in search_strings:
+            new_name_parts[search_part] = name_parts[swap_part]
+            new_name_parts[swap_part] = name_parts[search_part]
+
+        new_name = '_'.join(new_name_parts)
+        logging.info('new_name: {}\n'.format(new_name))
+
+        if new_name != item:
+            maya.cmds.rename(item, new_name)
+            rename += 1
+
+    logging.info('Renamed {}/{} items'.format(rename, len(items)))
+    return rename
+
+
+def get_items_from_name_pattern(name_pattern):
+    logging.debug('listing items from name_pattern {}...'.format(name_pattern))
+    items = maya.cmds.ls(name_pattern, sn=True)
+    logging.debug('found {} items'.format(len(items)))
+    return items
+
+
+def get_list_from_mel_string_array(string_array):
+    new_list = string_array.split(' ')
+    return new_list
+
+
+def get_scene_homonyms():
+    items = maya.cmds.ls(sn=True)
+    short_items = []
+    for item in items:
+        short_items.append(item.split('|')[-1])
+
+    counted_items = {}
+    for item in short_items:
+        amount = short_items.count(item)
+        if amount > 1:
+            if item not in counted_items:
+                counted_items[item] = amount
+
+    return counted_items
+
+
+def get_homonyms_amount(name):
+    homonyms = maya.cmds.ls(name)
+    homonyms_amount = len(homonyms)
+    if not homonyms_amount:
+        logging.info("No item named '{}' exists in the scene".format(
+            homonyms_amount))
+    if homonyms_amount > 1:
+        logging.info(
+            "{} items share the name: '{}':".format(homonyms_amount, name))
+        for homonym in homonyms:
+            logging.info('{}- {}'.format(SPACE, homonym))
+
+    return homonyms_amount
+
+
+def check_homonyms(name):
+    homonyms_amount = get_homonyms_amount(name)
+    if homonyms_amount != 1:
+        plural = False
+        if homonyms_amount > 1:
+            plural = True
+        logging.error(
+            "{} item{} matches name: '{}'".format(
+                homonyms_amount, 's' * plural, name))
+        return False
+    return True
+
+
+def find_homonyms_inside_lists(list1, list2):
+    long_list1 = []
+    short_list1 = []
+    long_list2 = []
+    short_list2 = []
+    for i1, i2 in zip(list1, list2):
+        long_list1.append(maya.cmds.ls(i1, ln=True))
+        long_list2.append(maya.cmds.ls(i2, ln=True))
+        short_list1.append(maya.cmds.ls(i1, sn=True))
+        short_list2.append(maya.cmds.ls(i2, sn=True))
+    items1 = maya.cmds.ls(list1, sn=True)
+    short_items1 = []
+    for item1 in items1:
+        short_items1.append(item1.split('|')[-1])
+    items2 = maya.cmds.ls(list2, sn=True)
+    short_items2 = []
+    homonyms = []
+    for item2 in items2:
+        short_items2.append(item2.split('|')[-1])
+        if items2 in short_items1:
+            print 'One homonym has been found!'
+            homonyms.append(items2)
+    return homonyms
+
+
+def check_namespace(namespace):
+    return maya.cmds.namespace(exists=namespace)
+
+
+def filter_name(name, show_namespace=True, search_replace={}):
+    """."""
+    filtered_name = ''
+    if not show_namespace:
+        filtered_name = name.split(':')[-1]
+
+    if search_replace:
+        for search, replace in search_replace.iteritems():
+            filtered_name = filtered_name.replace(search, replace)
+
+    return filtered_name
+
+
+def derivate_name(name, replace, search_list=('skin', 'jnt')):
+    """Derive name."""
+    logging.info('derivating name {}'.format(name))
+    for search in search_list:
+        logging.info('{}searching for {}...'.format(SPACE, search))
+        replaced_name = name.replace(search, replace)
+        logging.info('{}replaced_name {}'.format(SPACE * 2, replaced_name))
+        if replaced_name != name:
+            return replaced_name
+    return None
+
+
+def remove_all_namespaces():
+    maya.cmds.namespace(setNamespace=':')
+    namespaces = maya.cmds.namespaceInfo(listOnlyNamespaces=True, recurse=True)
+    if namespaces:
+        logging.info('Found {} namespaces'.format(len(namespaces)))
+        for ns in namespaces:
+            logging.debug('{}- {}'.format(SPACE, ns))
+            if ns not in ('UI', 'shared'):
+                logging.info('{}Removing namespace {}...'.format(SPACE, ns))
+                maya.cmds.namespace(
+                    removeNamespace=ns, mergeNamespaceWithRoot=True)

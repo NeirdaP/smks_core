@@ -1,0 +1,237 @@
+"""Display Moldule."""
+import logging
+import maya.cmds as mc
+import operator
+from . import lib
+
+SPACE = ' ' * 4
+
+MAYA_COLORS = list(lib.MAYA_COLORS)
+
+
+def sorted_colors():
+    """Print sorted colors."""
+    my_dict = {
+        'a': 1,
+        'b': 2,
+        'c': 3,
+        'd': 10,
+        'e': 20,
+        'f': 0,
+        'g': 100,
+        'h': 3,
+    }
+
+    items_list = my_dict.items()
+    items_list.sort(reverse=True)
+    logging.info(items_list)
+
+    sorted_x = sorted(my_dict.items(), key=operator.itemgetter(1))
+    logging.info(sorted_x)
+    for color in MAYA_COLORS:
+        logging.info('{}- {}'.format(SPACE, color))
+
+
+def message(message, time=3.0):
+    """Display given message as a HeadsUp Message."""
+    mc.headsUpMessage(message, time=time)
+
+
+def get_color_index(queried_color):
+    """Return Maya index matching with queried color name."""
+    index = None
+    for color, rgb in MAYA_COLORS:
+        if queried_color == color:
+            index = MAYA_COLORS.index((color, rgb))
+    return index
+
+
+def get_color_name_from_index(queried_index):
+    """Return color name  matching with queried Maya color index."""
+    if queried_index:
+        return MAYA_COLORS[queried_index][0]
+    else:
+        return None
+
+
+def get_rgb_code_from_index(queried_index):
+    """Return base 1 RGB code. matching with queried maya color index."""
+    if not queried_index:
+        return MAYA_COLORS[queried_index][1]
+    else:
+        return None
+
+
+def get_viewport_visiblity(items, mode=0):
+    """Return items' viewport visibility."""
+    logging.debug('items: {}'.format(items))
+    for item in items:
+        logging.debug('{}{}'.format(SPACE, item))
+
+    visible_items = []
+    invisible_items = []
+    invisible_ancestors = []
+
+    for item in items:
+        logging.debug('looking for item({}) long name...'.format(item))
+        long_name = mc.ls(item, long=True)[0]
+        logging.debug('long_name: {}'.format(long_name))
+        visible = mc.getAttr('{}.v'.format(long_name))
+        if mc.objectType(item) == 'joint':
+            if mc.getAttr("{}.drawStyle".format(item)):
+                visible = False
+        if visible:
+            ancestors = long_name.split('|')
+            if ancestors:
+                logging.debug('ancestors:')
+                for ancestor in ancestors:
+                    logging.debug(ancestor)
+                    if ancestor in invisible_ancestors:
+                        visible = False
+                        logging.debug(
+                            '{}ancestors {} is already declared as invisible'
+                            .format(SPACE, ancestor))
+                        if item not in invisible_items:
+                            invisible_items.append(item)
+                    else:
+                        if mc.objExists(ancestor):
+                            logging.debug(
+                                "Checking ancestor {}'s visiblity..."
+                                .format(ancestor))
+                            attr = '{}.v'.format(ancestor)
+                            if not mc.getAttr(attr):
+                                logging.debug(
+                                    "{}visiblity is off".format(SPACE))
+                                visible = False
+                                logging.debug(
+                                    '{}Adding it to the list...'
+                                    .format(SPACE))
+                                if ancestor not in invisible_ancestors:
+                                    invisible_ancestors.append(ancestor)
+                                    logging.debug(
+                                        '{}ancestors {} has been added to the'
+                                        'invisible_ancestors list'
+                                        .format(SPACE, ancestor))
+                                else:
+                                    logging.debug(
+                                        '{}ancestor {} is already in the list.'
+                                        .format(SPACE, ancestor))
+
+        if visible:
+            if item not in visible_items:
+                visible_items.append(item)
+        else:
+            if item not in invisible_items:
+                invisible_items.append(item)
+
+    logging.debug('\n')
+    logging.debug('invisible_items:')
+    for invisible_item in invisible_items:
+        logging.debug('{}{}'.format(SPACE, invisible_item))
+
+    logging.debug('invisible_ancestors:')
+    for invisible_ancestor in invisible_ancestors:
+        logging.debug('{}{}'.format(SPACE, invisible_ancestor))
+
+    logging.debug('visible_items:')
+    for visible_item in visible_items:
+        logging.debug('{}{}'.format(SPACE, visible_item))
+
+    logging.debug(
+        'visible_items: {}/{} .'.format(len(visible_items), len(items)))
+    if mode == 0:
+        return visible_items
+    elif mode == 1:
+        return invisible_items
+    elif mode == 2:
+        return invisible_ancestors
+
+
+def get_index_color(item):
+    """Return item's index color."""
+    if not mc.objExists(item):
+        logging.warning('item does not exist')
+        return None
+
+    color_index = None
+    if mc.getAttr('{}.overrideEnabled'.format(item)):
+        color_index = mc.getAttr(
+            '{}.overrideColor'.format(item))
+    return color_index
+
+
+def get_color(item):
+    """
+    Return item's overrideColor.
+
+    preferrably transform's overrideColor.
+    else the first item's coloured shape.
+    """
+    shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+    if mc.getAttr('.'.join([item, 'overrideEnabled'])):
+        return mc.getAttr('.'.join([item, 'overrideColor']))
+    else:
+        for shape in shapes:
+            if mc.getAttr('.'.join([shape, 'overrideEnabled'])):
+                return mc.getAttr('.'.join([shape, 'overrideColor']))
+
+
+def get_color_targets(item):
+    logging.debug('item: {}'.format(item))
+    if not mc.objExists(item):
+        msg = "Item '{}' does not exist.'".format(item)
+        logging.error(msg)
+        raise RuntimeError(msg)
+
+    shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+
+    if shapes:
+        color_targets = list(shapes)
+    else:
+        color_targets = [item]
+    return color_targets
+
+
+def set_color_index(item, color_index):
+    if color_index:
+        settings = (('overrideEnabled', 1), ('overrideColor', color_index))
+        for attr_name, value in settings:
+            attr = '.'.join([item, attr_name])
+            logging.debug(
+                'Setting attr {} value to {}...'.format(attr, value))
+            mc.setAttr(attr, value)
+    else:
+        logging.warning(
+            'Given color_index is {} and override will be disabled'.format(
+                color_index))
+
+
+def set_color(item, color):
+    color_targets = get_color_targets(item)
+
+    for target in color_targets:
+        color_index = get_color_index(color)
+        set_color_index(target, color_index)
+
+
+def set_display_type(items, new_value=0):
+    """Set given items' display type to new_value."""
+    mc.undoInfo(openChunk=True)
+    try:
+        for item in items:
+            logging.info('{}- {}'.format(SPACE, item))
+            shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+            if shapes:
+                for shape in shapes:
+                    logging.info('{}- {}'.format(SPACE, shape))
+
+                    ov_en_attr = '{}.overrideEnabled'.format(shape)
+                    ov_disp_attr = '{}.overrideDisplayType'.format(shape)
+
+                    if mc.getAttr(ov_en_attr):
+                        logging.info(
+                            'Setting {} to new_value: {}'.format(
+                                ov_disp_attr, new_value))
+                        mc.setAttr(ov_disp_attr, new_value)
+    finally:
+        mc.undoInfo(closeChunk=True)
