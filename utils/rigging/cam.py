@@ -23,7 +23,8 @@ class CamRigger(object):
             # Check if cam exists
             logging.debug("Checking given cam: '{}'...".format(cam))
             if not mc.objExists(cam):
-                raise RuntimeError('Given cam "{}" does not exist!'.format(cam))
+                raise RuntimeError(
+                    'Given cam "{}" does not exist!'.format(cam))
             else:
                 cam_type = mc.objectType(cam)
                 logging.debug('cam_type: {}'.format(cam_type))
@@ -62,12 +63,12 @@ class CamRigger(object):
                     item, len(shapes)))
         return shapes[0]
 
-    def __init__(self, cam=None, *args, **kwargs):
+    def __init__(self, cam=None, scale=15, *args, **kwargs):
         super(CamRigger, self).__init__(*args, **kwargs)
 
         self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
         self.default_cam_name = lib.DEFAULT_CAM_NAME
-        self.scale = (15,) * 3
+        self.scale = (scale,) * 3
 
         self.aim_mode = False
 
@@ -86,6 +87,10 @@ class CamRigger(object):
     @property
     def focus_loc_shape(self):
         return self.get_item_shape(self.focus_loc)
+
+    @property
+    def focus_point(self):
+        return (0 * self.scale, 0 * self.scale, -4 * self.scale)
 
     def clear_cam_inputs(self):
         for attr in [
@@ -155,8 +160,8 @@ class CamRigger(object):
                 default_leader_index=2,
                 maintain_offset=True)
 
-    def add_focus(self, focus_point=(0, 0, -4)):
-        mc.xform(self.focus_anim, ws=True, t=focus_point)
+    def add_focus(self):
+        mc.xform(self.focus_anim, ws=True, t=self.focus_point)
 
         focus_system_grp = mc.createNode(
             'transform', name='focus_distance_system_grp')
@@ -175,7 +180,7 @@ class CamRigger(object):
         mc.setAttr('{}.localScaleZ'.format(self.focus_loc_shape), 0)
 
         self.distance_tool_shape = mc.distanceDimension(
-            sp=(0, 0, 0), ep=focus_point)
+            sp=(0, 0, 0), ep=self.focus_point)
         self.distance_tool = mc.listRelatives(
             self.distance_tool_shape, p=True)[0]
         logging.info('distance_tool: {}'.format(self.distance_tool))
