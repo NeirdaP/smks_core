@@ -9,22 +9,28 @@ class SanityCheck(object):
         self.results = []
         self._state = False
 
-    def run(self, methods):
+    def run(self, *methods):
         for method in methods:
-            self.results.append(method())
+            result = method()
+            if result:
+                self.results.append(result)
         if self.results:
             self._state = False
         else:
             self._state = True
-        return (self.state, self.message)
+
+        return (self.state, self.results)
 
     @property
     def state(self):
         return self._state
 
-    @property
-    def message(self):
-        return '\n'.join(self.results)
+    # @property
+    # def message(self):
+    #     if self.results:
+    #         return '\n'.join(self.results)
+    #     else:
+    #         return []
 
 
 class CheckMod(SanityCheck):
@@ -40,7 +46,7 @@ class CheckMod(SanityCheck):
 
     def check_bksn(self):
         bksn_name = tools.get_bksn_name()
-        found_bksn = mc.ls(bksn_name, typ='set')
+        found_bksn = mc.ls(bksn_name, typ='objectSet')
         if not found_bksn:
             return 'No BKSN could be found.'
         if not mc.sets(bksn_name, m=True):
@@ -48,7 +54,7 @@ class CheckMod(SanityCheck):
 
     def check_msh_grp(self):
         if not mc.ls(self.msh_grp):
-            return("No '{}' found.".format(self.msh_grp))
+            return "No '{}' found.".format(self.msh_grp)
 
         if not mc.ls(self.msh_grp, typ='transform'):
             return "'{}' should be of type 'transform'".format(self.msh_grp)
