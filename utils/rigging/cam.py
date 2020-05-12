@@ -305,7 +305,7 @@ class CamRigger(object):
             self.add_aim()
         self.add_focus()
         self.lock_attrs()
-        self.add_bksn()
+        # self.add_bksn()
 
         return self.position_anim
 
