@@ -90,7 +90,7 @@ class CamRigger(object):
 
     @property
     def focus_point(self):
-        return (0 * self.scale, 0 * self.scale, -4 * self.scale)
+        return [a * b for a, b in zip(self.scale, (0, 0, -4))]
 
     def clear_cam_inputs(self):
         for attr in [
