@@ -14,45 +14,6 @@ class CamRigger(object):
     """
 
     @staticmethod
-    def check_cam(cam):
-        """Check if given cam exists and is valid."""
-
-        # Check cam input
-        cam_shapes = []
-        if cam:
-            # Check if cam exists
-            logging.debug("Checking given cam: '{}'...".format(cam))
-            if not mc.objExists(cam):
-                raise RuntimeError(
-                    'Given cam "{}" does not exist!'.format(cam))
-            else:
-                cam_type = mc.objectType(cam)
-                logging.debug('cam_type: {}'.format(cam_type))
-                if cam_type in maya_lib.TRANSFORM_TYPES:
-                    logging.debug(
-                        '{}cam_type is one of the TRANSFORM_TYPES'.format(
-                            SPACE))
-                    cam_shapes = mc.listRelatives(cam, shapes=True)
-                    if not cam_shapes:
-                        raise RuntimeError('Given cam have no shape!')
-
-                elif cam_type == 'camera':
-                    logging.warning(
-                        "{}Given cam happens to be a 'cameraShape'.".format(
-                            SPACE))
-                    cam_shapes.append(str(cam))
-                    cam = mc.listRelatives(cam, parent=True)[0]
-                    logging.warning(
-                        "{}Using it's transform '{}' instead.".format(
-                            SPACE * 2, cam))
-                else:
-                    raise RuntimeError(
-                        'Unsupported camera type: {}'.format(cam_type))
-
-        logging.info("{}Given cam '{}' is valid.".format(SPACE, cam))
-        return cam
-
-    @staticmethod
     def get_item_shape(item):
         shapes = mc.listRelatives(item, shapes=True)
         if not shapes:
@@ -68,17 +29,27 @@ class CamRigger(object):
 
         self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
         self.default_cam_name = lib.DEFAULT_CAM_NAME
-        self.scale = (scale,) * 3
+        self.scale_ratio = scale
+        self.scale = (self.scale_ratio,) * 3
 
         self.aim_mode = False
 
-        self.cam = self.check_cam(cam)
-
-        if not self.cam:
-            self.cam = self.create_cam()
+        self._cam = cam
         logging.debug('self.cam: {}'.format(self.cam))
-
         self.rig_cam()
+
+    @property
+    def cam(self):
+        if not self._cam:
+            self.create_cam()
+        else:
+            self.check_cam()
+
+        return self._cam
+
+    @cam.setter
+    def cam(self, cam):
+        self._cam = cam
 
     @property
     def cam_shape(self):
@@ -92,6 +63,45 @@ class CamRigger(object):
     def focus_point(self):
         return [a * b for a, b in zip(self.scale, (0, 0, -4))]
 
+    def check_cam(self):
+        """Check if given cam exists and is valid."""
+
+        # Check cam input
+        cam_shapes = []
+        if not self._cam:
+            raise RuntimeError('No self.cam provided.')
+        else:
+            # Check if cam exists
+            logging.debug("Checking given cam: '{}'...".format(self._cam))
+            if not mc.objExists(self._cam):
+                raise RuntimeError(
+                    'Given cam "{}" does not exist!'.format(self._cam))
+            else:
+                cam_type = mc.objectType(self._cam)
+                logging.debug('cam_type: {}'.format(cam_type))
+                if cam_type in maya_lib.TRANSFORM_TYPES:
+                    logging.debug(
+                        '{}cam_type is one of the TRANSFORM_TYPES'.format(
+                            SPACE))
+                    cam_shapes = mc.listRelatives(self._cam, shapes=True)
+                    if not cam_shapes:
+                        raise RuntimeError('Given cam have no shape!')
+
+                elif cam_type == 'camera':
+                    logging.warning(
+                        "{}Given cam happens to be a 'cameraShape'.".format(
+                            SPACE))
+                    cam_shapes.append(str(self._cam))
+                    self._cam = mc.listRelatives(self._cam, parent=True)[0]
+                    logging.warning(
+                        "{}Using it's transform '{}' instead.".format(
+                            SPACE * 2, self._cam))
+                else:
+                    raise RuntimeError(
+                        'Unsupported camera type: {}'.format(cam_type))
+
+        logging.info("{}Given cam '{}' is valid.".format(SPACE, self._cam))
+
     def clear_cam_inputs(self):
         for attr in [
                 '.'.join([self.cam, at]) for at in maya_lib.XFORM_ATTRIBUTES]:
@@ -99,27 +109,29 @@ class CamRigger(object):
 
     def create_cam(self):
         logging.debug('{}Creating new cam...'.format(SPACE))
-        return create.create_item(
+        self.cam = create.create_item(
             transform_type=self.transform_type,
             shape_type='camera',
             name=self.default_cam_name)
+        mc.setAttr(
+            '.'.join([self.cam_shape, 'locatorScale']), self.scale_ratio)
 
     def add_aim(self):
-        self.orientation_anim = None
-        logging.debug('orientation_anim: {}'.format(self.orientation_anim))
+        self.offset_anim = None
+        logging.debug('offset_anim: {}'.format(self.offset_anim))
         # Aim Null
         logging.debug('Adding null to aim_anim...')
         self.aim_null, self.aim_anim = rig_tools.add_null(self.aim_anim)
-        logging.debug('Parenting aim_null to orientation_anim...')
+        logging.debug('Parenting aim_null to offset_anim...')
         self.aim_null = mc.parent(
-            self.aim_null, self.orientation_anim)[0]
+            self.aim_null, self.offset_anim)[0]
         mc.setAttr('.'.join([self.aim_null, 'tz']), -5)
 
         # Up Null
         logging.debug('Adding null to up_anim...')
         self.up_null, self.up_anim = rig_tools.add_null(self.up_anim)
-        logging.debug('Parenting up_null to orientation_anim...')
-        self.up_null = mc.parent(self.up_null, self.orientation_anim)[0]
+        logging.debug('Parenting up_null to offset_anim...')
+        self.up_null = mc.parent(self.up_null, self.offset_anim)[0]
         mc.setAttr('.'.join([self.up_null, 'ty']), 5)
 
         self.aim_display_null, aim_null = rig_tools.add_null(
@@ -128,9 +140,9 @@ class CamRigger(object):
 
         # Display
         attributes.add_attr(
-            self.orientation_anim, attr_type='separator', ln='aim_feature')
+            self.offset_anim, attr_type='separator', ln='aim_feature')
         aim_display_attr = attributes.add_attr(
-            self.orientation_anim, 'bool', 'display_aim_controls', dv=0)
+            self.offset_anim, 'bool', 'display_aim_controls', dv=0)
         mc.connectAttr(
             aim_display_attr, '.'.join([self.aim_display_null, 'v']))
 
@@ -154,7 +166,7 @@ class CamRigger(object):
             constraint_switch.constraint_switch(
                 constraint_types=['parent'],
                 leader_items=[
-                    'World', self.position_anim, self.orientation_anim],
+                    'World', self.position_anim, self.offset_anim],
                 constrained_items=[null],
                 control_object=anim,
                 default_leader_index=2,
@@ -191,8 +203,16 @@ class CamRigger(object):
             '{}.distance'.format(self.distance_tool_shape),
             '{}.focusDistance'.format(self.cam_shape), f=True)
 
+        for attr in ('focalLength', 'fStop'):
+            cam_attr = '.'.join([self.cam_shape, attr])
+            new_attr = attributes.add_attr(
+                self.offset_anim, 'double', attr, dv=mc.getAttr(cam_attr))
+            mc.connectAttr(new_attr, cam_attr)
+
         self.center_loc, self.distance_tool = mc.parent(
             self.center_loc, self.distance_tool, focus_system_grp)
+
+    def add_display_attrs(self):
         attributes.add_attr(self.position_anim, 'separator', 'display_ctrls')
         for n, target in (('camera', self.cam), ('focus', self.focus_anim)):
             new_attr = attributes.add_attr(self.position_anim, 'bool', n, dv=1)
@@ -240,7 +260,7 @@ class CamRigger(object):
         anims = []
         settings = (
             ('position', 'Square', 'green', 1),
-            ('orientation', 'Circle', 'yellow', 1),
+            ('offset', 'Circle', 'yellow', 1),
             ('pan', 'Pan', 'blue', 1),
             ('tilt', 'Tilt', 'red', 1),
             ('swing', 'Circle', 'yellow', .4),
@@ -265,7 +285,7 @@ class CamRigger(object):
                 anim = mc.parent(anim, anims[-1])[0]
             anims.append(anim)
         self.position_anim = anims[0]
-        self.orientation_anim = anims[1]
+        self.offset_anim = anims[1]
         self.pan_anim = anims[2]
         self.tilt_anim = anims[3]
         self.swing_anim = anims[4]
@@ -274,7 +294,7 @@ class CamRigger(object):
         # self.up_anim = anims[7]
         logging.debug('self.position_anim: {}'.format(self.position_anim))
         logging.debug(
-            'self.orientation_anim: {}'.format(self.orientation_anim))
+            'self.offset_anim: {}'.format(self.offset_anim))
         logging.debug('self.pan_anim: {}'.format(self.pan_anim))
         logging.debug('self.tilt_anim: {}'.format(self.tilt_anim))
         logging.debug('self.swing_anim: {}'.format(self.swing_anim))
@@ -282,7 +302,7 @@ class CamRigger(object):
         # logging.debug('self.aim_anim: {}'.format(self.aim_anim))
         # logging.debug('self.up_anim: {}'.format(self.up_anim))
 
-        for anim in (self.position_anim, self.orientation_anim):
+        for anim in (self.position_anim, self.offset_anim):
             mc.setAttr('{}.rotateOrder'.format(anim), 2)
 
         # Hierarchy
@@ -309,8 +329,9 @@ class CamRigger(object):
         if self.aim_mode:
             self.add_aim()
         self.add_focus()
+        self.add_display_attrs()
         self.lock_attrs()
-        # self.add_bksn()
+        self.add_bksn()
 
         return self.position_anim
 
