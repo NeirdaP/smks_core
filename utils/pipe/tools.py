@@ -444,6 +444,14 @@ def check_file_exists(file_path):
     return os.path.isfile(file_path)
 
 
+def get_vray_attr_value(asset, add_username=False):
+    values = ['{}=sel'.format(asset), ]
+    if add_username:
+        values.insert(0, 'USERNAME={}'.format(asset))
+    logging.info('values: {}'.format(values))
+    return ';'.join(values)
+
+
 def update_vray_attr(msh_grp='msh_grp', asset='', add_username=False):
     """Update Vray Attribute."""
     # Get  attr full name
@@ -452,11 +460,7 @@ def update_vray_attr(msh_grp='msh_grp', asset='', add_username=False):
 
     # Update
     logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
-    values = ['{}=sel'.format(asset), ]
-    if add_username:
-        values.insert(0, 'USERNAME={}'.format(asset))
-    logging.info('values: {}'.format(values))
-    value = ';'.join(values)
+    value = get_vray_attr_value(asset=asset, add_username=add_username)
     logging.info('value: {}'.format(value))
     attributes.update_attr(vray_user_attr, value)
     return vray_user_attr
