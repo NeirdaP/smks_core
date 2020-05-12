@@ -67,7 +67,7 @@ class CamRigger(object):
 
         self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
         self.default_cam_name = lib.DEFAULT_CAM_NAME
-        self.scale = (1,) * 3
+        self.scale = (15,) * 3
 
         self.aim_mode = False
 
