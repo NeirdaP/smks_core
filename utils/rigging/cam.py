@@ -23,7 +23,7 @@ class CamRigger(object):
             # Check if cam exists
             logging.debug("Checking given cam: '{}'...".format(cam))
             if not mc.objExists(cam):
-                raise RuntimeError('Given cam does not exist!')
+                raise RuntimeError('Given cam "{}" does not exist!'.format(cam))
             else:
                 cam_type = mc.objectType(cam)
                 logging.debug('cam_type: {}'.format(cam_type))
@@ -243,6 +243,7 @@ class CamRigger(object):
             # ('aim', 'Sphere', 'yellow', .3),
             # ('up', 'Sphere', 'red', .3)
         )
+        parent = mc.listRelatives(self.cam, parent=True)
         for name, preset, color, scale_factor in settings:
             logging.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
@@ -290,6 +291,10 @@ class CamRigger(object):
 
         # Remove anim
         self.clear_cam_inputs()
+
+        # Reparent if cam had one
+        if parent:
+            mc.parent(self.position_null, parent)
 
         if cam_constraint:
             mc.parentConstraint(self.swing_anim, self.cam)
