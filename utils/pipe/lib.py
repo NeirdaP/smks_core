@@ -1,6 +1,7 @@
 """Pipe Lib Module."""
 # Lighting settings
 VRAY_ATTR = 'vrayUserAttributes'
+MSH_GRP = 'msh_grp'
 
 # Facial -> Setup settings
 RESULTS_SET_NAME = 'results_set'

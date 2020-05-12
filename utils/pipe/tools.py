@@ -284,11 +284,11 @@ def get_selected_assets(get_ids=False):
         core_name = name_parts.get('core_name', None)
 
         if not asset_name or not asset_id or not core_name:
-                logging.debug('asset_name: {}'.format(asset_name))
-                logging.debug('asset_id: {}'.format(asset_id))
-                logging.debug('core_name: {}'.format(core_name))
+            logging.debug('asset_name: {}'.format(asset_name))
+            logging.debug('asset_id: {}'.format(asset_id))
+            logging.debug('core_name: {}'.format(core_name))
 
-                scene.mPrint("Unable to get asset name from {}.".format(item))
+            scene.mPrint("Unable to get asset name from {}.".format(item))
         else:
             if asset_name not in asset_names:
                 asset_names.append(asset_name)
