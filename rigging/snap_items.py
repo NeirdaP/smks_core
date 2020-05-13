@@ -3,7 +3,7 @@ import pprint
 import traceback
 import maya.cmds
 from smks_core.utils.maya import xforms, shapes
-from ..maya import lib
+from ..utils.maya import lib
 
 
 SPACE = ' ' * 4

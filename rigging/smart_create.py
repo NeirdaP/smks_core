@@ -1,6 +1,6 @@
 import logging
 import maya.cmds
-from ..maya import lib as maya_lib, xforms
+from ..utils.maya import lib as maya_lib, xforms
 from . import lib as rig_lib, create
 
 

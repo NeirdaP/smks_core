@@ -1,7 +1,7 @@
 """Create Module."""
 import logging
 import maya.cmds as mc
-from ..maya import display, shapes as maya_shapes, lib as maya_lib
+from ..utils.maya import display, shapes as maya_shapes, lib as maya_lib
 from . import shapes_lib_manager, curve_tools, lib as rig_lib
 
 

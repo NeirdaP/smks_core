@@ -1,6 +1,6 @@
 import logging
 import maya.cmds as mc
-from ..maya import attributes, create_items, display, lib as maya_lib
+from ..utils.maya import attributes, create_items, display, lib as maya_lib
 from ..pipe import tools
 from . import lib, create, rig_tools, constraint_switch
 

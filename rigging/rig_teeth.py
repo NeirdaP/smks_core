@@ -1,6 +1,6 @@
 import logging
 from . import smart_bend
-from ..maya import bounding_boxes
+from ..utils.maya import bounding_boxes
 
 SPACE = ' ' * 4
 

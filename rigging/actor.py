@@ -2,7 +2,7 @@
 import sys
 import logging
 import maya.cmds
-from ..maya import display
+from ..utils.maya import display
 from ..pipe import tools
 from . import lib, create, rig_tools
 
