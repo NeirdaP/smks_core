@@ -2,7 +2,7 @@
 import logging
 import maya.cmds
 from smks_core.utils.maya import blendshapes
-from smks_core.utils.pipe import tools, lib
+from smks_core.pipe import tools, lib
 
 
 SPACE = ' ' * 4

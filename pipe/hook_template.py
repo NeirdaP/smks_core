@@ -15,7 +15,7 @@ from supa.tools.lib.py_tools import test_module
 from supa.tools.lib.py_tools import delete_object_from_pattern
 from supa.tools.lib.py_tools import lock_connected_anim_attr
 from smks_core.utils.maya import animation
-from smks_core.utils.pipe import tools
+from smks_core.pipe import tools
 
 
 current_user = getpass.getuser()

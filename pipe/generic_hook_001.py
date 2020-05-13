@@ -16,7 +16,7 @@ for path in sys.path:
 try:
     from smks_core.utils.maya import animation
     from smks_core.rigging import selection_sets
-    from smks_core.utils.pipe import tools
+    from smks_core.pipe import tools
 
     logger = logging.getLogger('HOOK')
     logger.info("VERSION: generic_hook_001.py")

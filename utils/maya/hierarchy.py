@@ -4,7 +4,7 @@ import logging
 import pprint
 import maya.cmds
 from supa.tools.lib.py_tools import supa_json
-from smks_core.utils.pipe import tools
+from smks_core.pipe import tools
 
 
 SPACE = ' ' * 4
