@@ -15,7 +15,7 @@ for path in sys.path:
 
 try:
     from smks_core.utils.maya import animation
-    from smks_core.utils.rigging import selection_sets
+    from smks_core.rigging import selection_sets
     from smks_core.utils.pipe import tools
 
     logger = logging.getLogger('HOOK')

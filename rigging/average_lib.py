@@ -2,7 +2,7 @@ import logging
 import maya.cmds
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import display
-from smks_core.utils.rigging import attribute_switches
+from smks_core.rigging import attribute_switches
 # reload(attributes)
 # reload(attribute_switches)
 # reload(display)

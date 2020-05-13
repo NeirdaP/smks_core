@@ -3,7 +3,7 @@ import logging
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, blendshapes, deformers
 from smks_core.utils.maya import name as maya_name
-from smks_core.utils.rigging import add_grouped_blendshapes
+from smks_core.rigging import add_grouped_blendshapes
 
 SPACE = ' ' * 4
 

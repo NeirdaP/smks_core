@@ -1,7 +1,7 @@
 """Rig Ik Chain Module."""
 import maya.cmds
 import logging
-from smks_core.utils.rigging import create_placed_item
+from smks_core.rigging import create_placed_item
 from smks_core.utils.maya import name, attributes
 
 SPACE = '   '

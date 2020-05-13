@@ -1,8 +1,6 @@
 import logging
 import maya.cmds
-from smks_core.utils.rigging import rivet
-
-# reload(rivet)
+from smks_core.rigging import rivet
 
 SPACE = ' ' * 4
 

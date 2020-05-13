@@ -4,7 +4,7 @@ import os
 import logging
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, scene, name
-from smks_core.utils.rigging import selection_sets
+from smks_core.rigging import selection_sets
 from . import lib
 
 

@@ -1,7 +1,7 @@
 import logging
 import maya.cmds
 from smks_core.utils.maya import joints
-from smks_core.utils.rigging import create, rig_tools
+from smks_core.rigging import create, rig_tools
 
 
 def add_bend_and_stretch(chain_items):
