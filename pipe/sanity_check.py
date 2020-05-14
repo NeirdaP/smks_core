@@ -8,9 +8,10 @@ VRAY_ATTR = str(lib.VRAY_ATTR)
 
 def check_bksn(bksn_name):
     if not mc.ls(bksn_name, typ='objectSet'):
-        raise RuntimeError('No BKSN could be found.')
-    if not mc.sets(bksn_name, m=True):
-        raise RuntimeError('BKSN is empty.')
+        raise RuntimeError("No objectSet nammed '{}' could be found.".format(
+            bksn_name))
+    if not mc.sets(bksn_name, q=True):
+        raise RuntimeError("'{}' set is empty.".format(bksn_name))
 
 
 def check_msh_grp():
