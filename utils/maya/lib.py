@@ -95,3 +95,12 @@ MAYA_COLORS = [
     ("purple", (0.43, 0.19, 0.63)),
     ("mauve", (0.63, 0.19, 0.42))
 ]
+
+ROTATE_ORDERS = [
+    'xyz',
+    'yzx',
+    'zxy',
+    'xzy',
+    'yxz',
+    'zyx',
+]

@@ -3,15 +3,16 @@ import maya.cmds as mc
 from maya import mel
 
 
-def rig_particles():
+def rig_particles(items):
+    if not items:
+        raise RuntimeError('please provide some items.')
 
     mc.undoInfo(openChunk=True)
     try:
-        selected_items = mc.ls(sl=True, fl=True)
         particles = []
         particle_shapes = []
 
-        for item in selected_items:
+        for item in items:
             pos = mc.xform(item, ws=True, q=True, t=True)
             name = '{}_ptc'.format(item)
             new_particle, new_particle_shape = mc.nParticle(
