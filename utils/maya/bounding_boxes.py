@@ -1,6 +1,6 @@
 import sys
 import logging
-import maya.cmds
+import maya.cmds as mc
 from supa.tools.lib.py_tools import supa_math
 from smks_core.utils.maya import shapes as maya_shapes
 
@@ -8,36 +8,17 @@ SPACE = ' ' * 4
 
 
 def get_b_box(item):
-    if maya.cmds.objExists(item) == 0:
+    if mc.objExists(item) == 0:
         raise NameError("Item '{}' doesn't exist.")
 
-    b_box = maya.cmds.exactWorldBoundingBox(item)
-
-    print b_box
+    b_box = mc.exactWorldBoundingBox(item)
+    logging.info("b_box: {}".format(b_box))
     return b_box
 
 
-def get_dimensions(items):
-    for item in items:
-        if maya.cmds.objExists(item) == 0:
-            raise NameError("Item '{}' doesn't exist.")
-
-    b_box = get_items_bounding_box(items)
-
-    dimensions = []
-    for i in range(3):
-        print "i: {}".format(i)
-        j = i + 3
-        print "j: {}".format(j)
-        dimensions.append(b_box[j] - b_box[i])
-
-    print dimensions
-    return dimensions
-
-
 def get_shape_world_bounding_box(shape, world_mtx):
-    box_min = maya.cmds.getAttr('{}.boundingBoxMin'.format(shape))[0]
-    box_max = maya.cmds.getAttr('{}.boundingBoxMax'.format(shape))[0]
+    box_min = mc.getAttr('{}.boundingBoxMin'.format(shape))[0]
+    box_max = mc.getAttr('{}.boundingBoxMax'.format(shape))[0]
     logging.debug(box_min)
     logging.debug(box_max)
     corners = []
@@ -66,7 +47,7 @@ def get_items_bounding_box(items):
     box_min = [sys.float_info.max] * 3
     box_max = [-sys.float_info.max] * 3
     for item in items:
-        world_mtx = maya.cmds.xform(item, query=True, matrix=True, ws=True)
+        world_mtx = mc.xform(item, query=True, matrix=True, ws=True)
         shapes = maya_shapes.get_shapes(item)
         for shape in shapes:
             shape_min, shape_max = get_shape_world_bounding_box(
@@ -76,6 +57,24 @@ def get_items_bounding_box(items):
                 box_min[i] = min(box_min[i], shape_min[i])
                 box_max[i] = max(box_max[i], shape_max[i])
     return box_min + box_max
+
+
+def get_dimensions(items):
+    for item in items:
+        if mc.objExists(item) == 0:
+            raise NameError("Item '{}' doesn't exist.".format(item))
+
+    b_box = get_items_bounding_box(items)
+
+    dimensions = []
+    for i in range(3):
+        logging.info("i: {}".format(i))
+        j = i + 3
+        logging.info("j: {}".format(j))
+        dimensions.append(b_box[j] - b_box[i])
+
+    logging.info('dimensions: {}'.format(dimensions))
+    return dimensions
 
 
 def get_item_bounding_box(item):
