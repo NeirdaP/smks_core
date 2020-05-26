@@ -1,0 +1,165 @@
+"""List Tools Module."""
+import logging
+
+
+def compare_attribute_lists(attr_list1, attr_list2):
+    """Compare attribute lists."""
+    message = ''
+    if not attr_list1:
+        message += "\n- attr_list1 is empty"
+
+    if attr_list1 and attr_list2:
+        length1 = len(attr_list1)
+        length2 = len(attr_list2)
+
+        # Check list lengths
+        message += '\n\nlist length...'
+        if length1 != length2:
+            message += (
+                "\n- The Amount of entries in attr_list1 ({})"
+                " doesn't match the aount of attr_list2 ({})."
+                .format(length1, length2)
+            )
+
+        # Check name correspondence
+        message += '\n\nname and order correspondence...'
+        i = 0
+        for attr1, attr2 in zip(attr_list1, attr_list2):
+            if attr1 != attr2:
+                message += (
+                    "\n- attr number {} from list 1 ({}) "
+                    "doesn't match the same from list 2 ({})"
+                    .format(i, attr1, attr2)
+                )
+            i += 1
+
+        message += '\n\nname correspondence...'
+        for attr1 in attr_list1:
+            if attr1 not in attr_list2:
+                message += (
+                    "\n- attr {} has no equal among attr_list2 "
+                    .format(attr1)
+                )
+        for attr2 in attr_list2:
+            if attr2 not in attr_list1:
+                message += (
+                    "\n- attr {} has no equal among attr_list1 "
+                    .format(attr2)
+                )
+    print message
+
+
+def get_matching_items(list1, list2):
+    """
+    Get Matching items.
+
+    Function that returns a list containing only existing items in both
+    lists in the same order as list1
+    """
+    if not list1:
+        raise NameError("list1 is empty")
+
+    if not list2:
+        raise NameError("list2 is empty")
+
+    similar_list = []
+    if list1 and list2:
+        for item in list1:
+            logging.debug('{}item: {}'.format('   ' * 3, item))
+            if item in list2:
+                logging.debug('{}is in both lists!'.format('   ' * 4))
+                similar_list.append(item)
+        logging.debug('similar_list: {}'.format(similar_list))
+
+    return similar_list
+
+
+def get_mismatching_items(list1, list2):
+    """
+    Return mismatching items.
+
+    Return two lists containing only mismatching items from the two input lists
+    """
+    if not list1:
+        raise NameError("list1 is empty")
+
+    if not list2:
+        raise NameError("list2 is empty")
+
+    if list1 and list2:
+        mismatching_list1 = []
+        for item in list1:
+            if item not in list2:
+                mismatching_list1.append(item)
+        logging.debug('mismatching_list1', mismatching_list1)
+
+        mismatching_list2 = []
+        for item in list2:
+            if item not in list1:
+                mismatching_list2.append(item)
+        logging.debug('mismatching_list2', mismatching_list2)
+
+        return mismatching_list1, mismatching_list2
+
+
+def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
+    """
+    Return a list containing only matching items.
+
+    to mismatching_list1 from mismatching_list2 after search and replace
+    """
+    logging.debug('mismatching_list1: {}'.format(mismatching_list1))
+    logging.debug('mismatching_list2: {}'.format(mismatching_list2))
+    logging.debug('search: {}'.format(search))
+    logging.debug('replace: {}'.format(replace))
+
+    if not mismatching_list1:
+        raise NameError("mismatching_list1 is empty")
+
+    if not mismatching_list2:
+        raise NameError("mismatching_list2 is empty")
+
+    if mismatching_list1 and mismatching_list2:
+        logging.debug('mismatching_list1', mismatching_list1)
+        logging.debug('mismatching_list2', mismatching_list2)
+
+        alt_items1 = []
+        alt_items2 = []
+        for item in mismatching_list1:
+            logging.debug("item: '{}'...".format(item))
+            if item in mismatching_list2:
+                raise NameError(
+                    "item {} from mismatching_list1 already matches "
+                    "an item from mismatching_list2."
+                    .format(item)
+                )
+            else:
+                found = 0
+                for src, rplc in zip(search, replace):
+                    if found == 0:
+                        alt_item = item.replace(src, rplc)
+                        logging.debug(
+                            "Checking if alt_item '{}' exists..."
+                            .format(alt_item))
+                        if alt_item in mismatching_list2:
+                            found = 1
+                            logging.debug("Found: '{}' ".format(alt_item))
+                            alt_items1.append(item)
+                            alt_items2.append(alt_item)
+                        else:
+                            logging.debug('No')
+
+        logging.debug('alt_items1', alt_items1)
+        logging.debug('alt_items2', alt_items2)
+
+        logging.info(
+            'After mismatching list, only following attribute couples can be '
+            'identified:')
+        for alt_item1, alt_item2 in zip(alt_items1, alt_items2):
+            logging.info('    {}  <->  {}'.format(alt_item1, alt_item2))
+        return alt_items1, alt_items2
+
+
+def extract_digits(input_str):
+    """Return a list constaining every positive digit from the given string."""
+    return [_ for _ in input_str if _.isdigit()]

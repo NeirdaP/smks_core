@@ -3,7 +3,7 @@ import logging
 import maya.cmds as mc
 import random
 from . import lib
-from supa.tools.lib.py_tools import list_tools
+from smks_core.utils.python import list_tools
 
 
 SPACE = ' ' * 4
