@@ -1,7 +1,10 @@
 """Rigging Name Module."""
-import maya.cmds
+import maya.cmds as mc
+import logging
 from smks_core.utils.maya import name
 from . import lib
+
+SPACE = ' ' * 4
 
 
 def get_item_side(item):
@@ -12,3 +15,86 @@ def get_item_side(item):
     item_short_name = name.get_item_short_name(item)
     splits = item_short_name.split('_')
     return splits[lib.SIDE_INDEX]
+
+
+# def get_new_short_name(old, new):
+
+
+def rename_particle(old, new, relative_to='|'):
+    items_to_rename = mc.ls(
+        '*{}*'.format(relative_to, old), type='transform', long=True)
+    amount = len(items_to_rename)
+    logging.info('Renamming {} items...'.format(amount))
+    items_renamed = []
+    for n, item in enumerate(items_to_rename):
+        logging.info('{}- {}'.format(SPACE, item))
+        old_long_name_parts = item.split('|')
+        old_short_name = old_long_name_parts[-1]
+
+        new_long_name_parts = list(old_long_name_parts)
+
+        old_short_name_parts = old_short_name.split('_')
+        new_short_name_parts = list(old_short_name_parts)
+        for i, part in enumerate(new_short_name_parts):
+            if part == old:
+
+                new_short_name_parts[i] = new
+                # items_renamed.append('_'.join(name_parts))
+        new_long_name_parts[-1] = '_'.join(new_short_name_parts)
+
+        new_name = '|'.join(new_long_name_parts)
+        logging.info('{}Renaming {}'.format(SPACE * 2, old_short_name))
+        logging.info('{}old: {}'.format(SPACE * 3, item))
+        logging.info('{}into'.format(SPACE * 3))
+        logging.info('{}new: {}'.format(SPACE * 3, new_name))
+        items_to_rename[n] = mc.rename(item, new_name)
+
+    logging.info('Renammed {}/{} controllers.'.format(
+        amount, len(items_renamed)))
+
+
+def get_item_name(core_name, side, item_type, naming_fashion):
+    default_naming = lib.get_naming_convention('Automonk')
+    naming_convention = lib.get_naming_convention(naming_fashion)
+
+    type_particle = naming_convention.get(
+        item_type, default_naming.get(item_type))
+
+    side_particle = naming_convention.get(side, default_naming.get(side))
+
+    if naming_fashion == 'Karlab':
+        return '_'.join([core_name, type_particle])
+    elif naming_fashion == 'AdvancedSkeleton':
+        return '_'.join([core_name, side_particle])
+    else:
+        return '_'.join([side_particle, core_name, type_particle])
+
+
+def get_reset_attr_name(naming_fashion='Automonk'):
+    return lib.get_naming_convention(naming_fashion).get('attribute').get(
+        'reset')
+
+
+def get_skin_attr_name(naming_fashion='Automonk'):
+    return lib.get_naming_convention(naming_fashion).get('attribute').get(
+        'skin')
+
+
+def get_mult_attr_name(naming_fashion='Automonk'):
+    return lib.get_naming_convention(naming_fashion).get('attribute').get(
+        'multiply')
+
+
+def get_roll_attr_name(naming_fashion='Automonk'):
+    return lib.get_naming_convention(naming_fashion).get('attribute').get(
+        'roll')
+
+
+def get_global_anim_selection_set_name(naming_fashion='Automonk'):
+    return lib.get_naming_convention(naming_fashion).get('set').get(
+        'all_controllers')
+
+
+def get_default_cam_name(naming_fashion='Automonk'):
+    return lib.get_naming_convention(naming_fashion).get('item_type').get(
+        'camera')

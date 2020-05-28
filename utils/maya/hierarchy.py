@@ -18,9 +18,6 @@ class MayaItem(object):
     def __init__(self, short_name, parent=None):
         super(MayaItem, self).__init__()
 
-        self.logger = logging.getLogger('|')
-        self.logger.setLevel(logging.INFO)
-
         self.short_name = short_name
 
         self.depth = 0
@@ -38,13 +35,12 @@ class MayaItem(object):
         self.get_children()
 
     def get_children(self):
-        logger = self.logger
-        logger.debug(
+        logging.debug(
             '{}getting children for {}...'
             .format(self.indent, self.short_name))
         self.children_short_names = maya.cmds.listRelatives(
             self.short_name, c=True, type='transform')
-        logger.debug(
+        logging.debug(
             '{}self.children_short_names: {}'
             .format(self.indent, self.children_short_names))
         if self.children_short_names:
@@ -64,15 +60,14 @@ class MayaItem(object):
         return self.matrix
 
     def update_xform_dict(self):
-        self.logger.setLevel(logging.DEBUG)
-        self.logger.debug(
+        self.logging.debug(
             '{}Storing {} xform...'.format(self.indent, self.short_name))
         self.xform_dict[self.short_name] = self.get_matrix()
         if self.children:
             for child in self.children:
                 child_xform = child.update_xform_dict()
                 if child_xform:
-                    self.logger.debug(
+                    self.logging.debug(
                         '{}{}Updating xform_dict with {}...'
                         .format(self.indent, self.space, child.short_name))
                     self.xform_dict.update(child_xform)
@@ -93,7 +88,7 @@ class MayaItem(object):
             export_path = path
 
         if not os.path.exists(export_path):
-            self.logger.warning(
+            self.logging.warning(
                 'Directory "{}" does not exist! Creating it...'
                 .format(export_path))
             os.makedirs(export_path)
@@ -110,28 +105,28 @@ class MayaItem(object):
         if not file_path:
             raise RuntimeError('No path to write json file')
 
-        self.logger.info('Saving xform at path {}...'.format(file_path))
+        self.logging.info('Saving xform at path {}...'.format(file_path))
 
         if supa_json.write_file(self.xform_dict, file_path):
-            self.logger.info(
+            self.logging.info(
                 'Successfully saved xform at: "{}"'.format(file_path))
 
     def apply_xform(self, xform_dict=None):
         maya.cmds.undoInfo(openChunk=True)
-        self.logger.info(xform_dict)
+        self.logging.info(xform_dict)
         if not xform_dict:
             xform_dict = self.xform_dict
         # self.print_xform_dict()
-        self.logger.info(
+        self.logging.info(
             '{}Applying matrix to "{}"...'
             .format(self.indent, self.short_name))
         matrix = xform_dict.get(self.short_name)
-        self.logger.info(
+        self.logging.info(
             '{}{}matrix: {}...'.format(self.indent, self.space, matrix))
         if not matrix:
-            self.logger.warning(
+            self.logging.warning(
                 'No matrix found for "{}"'.format(self.short_name))
-            self.logger.info('self:xform_dict:')
+            self.logging.info('self:xform_dict:')
             pprint.pprint(xform_dict)
             return
         maya.cmds.xform(self.short_name, matrix=matrix, ws=True)
@@ -152,16 +147,16 @@ class MayaItem(object):
                 'face_config')
 
         if not path:
-            self.logger.warning('No filepath to read dict from.')
+            self.logging.warning('No filepath to read dict from.')
             return
         if not os.path.exists(path):
             message = 'Directory "{}" does not exist!'.format(path)
-            self.logger.error(message)
+            self.logging.error(message)
             raise RuntimeError(message)
             os.makedirs(path)
 
         file_path = os.path.join(path, 'face_config.json')
-        self.logger.info('Reading file: "{}"...'.format(file_path))
+        self.logging.info('Reading file: "{}"...'.format(file_path))
         self.xform_dict = supa_json.get_dict_from_file(file_path)
 
     def print_xform_dict(self):
@@ -193,23 +188,28 @@ def check_root_joint(joint):
 
 def get_full_hierarchy(root_joint):
     """Return full hierarchy."""
-    logger = logging.getLogger('get_full_hierarchy')
-    logger.setLevel(logging.DEBUG)
     reversed_relatives = maya.cmds.listRelatives(root_joint, ad=True)
     relatives = list(reversed(reversed_relatives))
     relatives.insert(0, root_joint)
-    logger.debug('relatives:')
+    logging.debug('relatives:')
     return relatives
 
+
 def get_parent(item):
-        """Return given item's parent in maya hierarchy."""
-        relatives = maya.cmds.listRelatives(item, parent=True)
-        logging.info('{}relatives: {}'.format(SPACE, relatives))
-        if relatives:
-            logging.info(
-                '{}Found {} relative'.format(SPACE * 2, len(relatives)))
-            for relative in relatives:
-                logging.info('{}- {}'.format(SPACE, relative))
-            return relatives[0]
-        else:
-            return None
+    """Return given item's parent in maya hierarchy."""
+    relatives = maya.cmds.listRelatives(item, parent=True)
+    logging.info('{}relatives: {}'.format(SPACE, relatives))
+    if relatives:
+        logging.info(
+            '{}Found {} relative'.format(SPACE * 2, len(relatives)))
+        for relative in relatives:
+            logging.info('{}- {}'.format(SPACE, relative))
+        return relatives[0]
+    else:
+        return None
+
+
+def get_root(items):
+    """Find the closer from root items in given list."""
+    for item in items:
+        pass

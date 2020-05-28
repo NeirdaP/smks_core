@@ -2,12 +2,15 @@
 import logging
 import maya.cmds
 from smks_core.utils.maya import attributes
-from . import lib
+from . import name
+
+
+DEFAULT_BLEND_ATTR = name.get_roll_attr_name()
 
 
 def _rig_wheel(
         radius_value, translate_input, rotation_attr, blend_controller,
-        rotation_sign=1, blend_attr_name=lib.DEFAULT_BLEND_ATTR):
+        rotation_sign=1, blend_attr_name=DEFAULT_BLEND_ATTR):
     """Rig Wheel."""
     # 2Pi * radius
     # Calculate the wheel Perimeter with a multDoubleLinear

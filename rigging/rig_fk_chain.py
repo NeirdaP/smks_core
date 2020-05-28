@@ -3,6 +3,7 @@ import logging
 import maya.cmds
 from smks_core.utils.maya import lib as maya_lib
 from smks_core.utils.maya import attributes, name as maya_name
+from smks_core.rigging import name
 from . import display, lib, rig_tools, maya_abstract
 
 SPACE = ' ' * 4
@@ -13,7 +14,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
 
     DEFAULT_TYPE = 'joint'
     DEFAULT_ATTRS = (1,) * 3
-    MULT_ATTR = str(lib.MULT_ATTR)
+    MULT_ATTR = str(name.get_mult_attr_name(naming_fashion='Automonk'))
 
     @classmethod
     def _get_mult_ratio_attr(cls, attr):

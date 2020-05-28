@@ -5,9 +5,11 @@ import maya.cmds as mc
 import ast
 from . import lib
 from smks_core.utils.maya import attributes
+from . import name
 
 
 SPACE = ' ' * 4
+RESET_ATTR_NAME = name.get_reset_attr_name()
 
 
 def add_resetAttribut(listObj=[]):
@@ -143,11 +145,11 @@ def store_default_values(anim_controllers=[]):
     logging.debug("{}Done.".format(SPACE))
 
 
-def get_stored_reset_attr_data(item):
+def get_stored_reset_attr_data(item, naming_fashion='Automonk'):
     """Get Stored Reset Attr Data."""
     logging.debug('Getting stored_reset_attr_data...')
-    logging.debug('lib.RESET_ATTR_NAME: {}'.format(lib.RESET_ATTR_NAME))
-    reset_data_attr = '.'.join([item, lib.RESET_ATTR_NAME])
+    logging.debug('RESET_ATTR_NAME: {}'.format(RESET_ATTR_NAME))
+    reset_data_attr = '.'.join([item, RESET_ATTR_NAME])
     stored_reset_attr_data = None
     if mc.objExists(reset_data_attr):
         stored_reset_attr_data = ast.literal_eval(
@@ -163,8 +165,8 @@ def get_reset_attr_data(item):
     attrs = attributes.get_item_attrs(item)
     if not attrs:
         return reset_attr_data
-    if lib.RESET_ATTR_NAME in attrs:
-        attrs.remove(lib.RESET_ATTR_NAME)
+    if RESET_ATTR_NAME in attrs:
+        attrs.remove(RESET_ATTR_NAME)
     for attr in attrs:
         logging.info(attr)
         attr_type = mc.getAttr('.'.join([item, attr]), type=True)
@@ -189,12 +191,12 @@ def store_reset_attr_data(item):
         return False
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
-    reset_data_attr = '.'.join([item, lib.RESET_ATTR_NAME])
+    reset_data_attr = '.'.join([item, RESET_ATTR_NAME])
     if not mc.objExists(reset_data_attr):
         logging.info(
             "Item '{}' has no {} attribute yet. Creating it..."
-            .format(item, lib.RESET_ATTR_NAME))
-        mc.addAttr(item, ln=lib.RESET_ATTR_NAME, dt='string')
+            .format(item, RESET_ATTR_NAME))
+        mc.addAttr(item, ln=RESET_ATTR_NAME, dt='string')
         mc.setAttr(reset_data_attr, lock=False)
 
     locked = mc.getAttr(reset_data_attr, lock=True)
@@ -334,7 +336,8 @@ def reset_item_attrs(item, exceptions=[]):
         logging.debug("item: '{}'".format(item))
         keyable_attrs = mc.listAttr(item, k=True)
         amount = len(keyable_attrs)
-        logging.debug("{}Found {} keyable unlocked attrs".format(SPACE, amount))
+        logging.debug("{}Found {} keyable unlocked attrs".format(
+            SPACE, amount))
 
         reset_attr_data = get_stored_reset_attr_data(item)
         logging.debug("{}Found {} reset_attr data".format(
@@ -346,8 +349,9 @@ def reset_item_attrs(item, exceptions=[]):
             logging.debug('Getting reset value...')
             reset_value = reset_attr_data.get(attr, None)
             if reset_value is None:
-                logging.debug('No reset_value could be found for attr: {}'.format(
-                    SPACE * 3, attr))
+                logging.debug(
+                    'No reset_value could be found for attr: {}'.format(
+                        SPACE * 3, attr))
                 logging.debug('Using 0 as reset_value'.format(SPACE * 3))
                 reset_value = 0
 
@@ -383,8 +387,6 @@ def reset_item_attrs(item, exceptions=[]):
         if amount:
             message = ' '.join(['Successfully', message])
         mc.headsUpMessage(message)
-
-
 
 
 def reset_items_attrs(items, exceptions=[]):

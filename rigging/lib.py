@@ -1,4 +1,5 @@
 """Rigging Lib."""
+import copy
 from smks_core.utils.maya import lib
 
 #  __     __   __          __
@@ -15,21 +16,6 @@ RIG_MODES = [
     'orientConstraint',
     'point and orient'
 ]
-
-TYPE_SUFFIXES = {
-    'locator': 'loc',
-    'joint': 'skin',
-    'skin_joint': 'skin',
-    'base_joint': 'jnt',
-    'controller': 'anim',
-    'guide': 'guide',
-    'transform': 'null',
-    'rivet': 'rivet',
-    'setRange': 'setRange',
-    'multDoubleLinear': 'mult',
-    'multiplyDivide': 'md',
-    'addDoubleLinear': 'add',
-}
 
 SIDES = 'lrc'
 DEFAULT_COLOR = 'yellow'
@@ -91,9 +77,72 @@ DEFAULT_AUTO_COLOR_STATE = True
 # |\ |  /\   |\/| | |\ | / _`
 # | \| /~~\  |  | | | \| \__>
 #
-RESET_ATTR_NAME = 'resetAttr'
-SKIN_ATTR_NAME = 'skin_dict'
-DEFAULT_CAM_NAME = 'supa_cam'
-MULT_ATTR = 'mult'
-DEFAULT_BLEND_ATTR = 'auto_roll'
-GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'
+# RESET_ATTR_NAME = 'resetAttr'
+# SKIN_ATTR_NAME = 'skin_dict'
+# DEFAULT_CAM_NAME = 'supa_cam'
+# MULT_ATTR = 'mult'
+# DEFAULT_BLEND_ATTR = 'auto_roll'
+# GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'
+
+
+_NAMING_CONVENTION = {
+    'Automonk': {
+        'side': {
+            'front': 'f',
+            'back': 'b',
+            'left': 'l',
+            'right': 'r',
+            'middle': 'c',
+        },
+        'item_type': {
+            'locator': 'loc',
+            'joint': 'skin',
+            'skin_joint': 'skin',
+            'base_joint': 'jnt',
+            'controller': 'anim',
+            'guide': 'guide',
+            'transform': 'null',
+            'rivet': 'rivet',
+            'setRange': 'setRange',
+            'multDoubleLinear': 'mult',
+            'multiplyDivide': 'md',
+            'addDoubleLinear': 'add',
+            'camera': 'supa_cam',
+        },
+        'attribute': {
+            'reset': 'resetAttr',
+            'skin': 'skin_dict',
+            'multiply': 'mult',
+            'roll': 'auto_roll',
+        },
+        'set': {
+            'all_controllers': 'all_anim_set',
+        },
+    },
+    'Karlab': {
+        'item_type': {
+            'controller': 'ctrl',
+        },
+        'set': {
+            'all_controllers': 'all_ctrl_set',
+        },
+    },
+    'AdvancedSkeleton': {
+        'side': {
+            'left': 'L',
+            'right': 'R',
+            'middle': 'M',
+            'front': 'F',
+            'back': 'B',
+        },
+    },
+}
+
+
+def get_naming_conventions():
+    naming_conventions = _NAMING_CONVENTION.keys()
+    return sorted(naming_conventions)
+
+
+def get_naming_convention(naming_fashion):
+    return copy.deepcopy(_NAMING_CONVENTION.get(naming_fashion))
