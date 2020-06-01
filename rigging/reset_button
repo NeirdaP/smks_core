@@ -1,0 +1,17 @@
+Searching 1974 files for "'reset'" (case sensitive)
+
+E:\system\profiles\simonk\Documents\_scripts\smks_core\rigging\lib.py:
+  111          },
+  112          'attribute': {
+  113:             'reset': 'resetAttr',
+  114              'skin': 'skin_dict',
+  115              'multiply': 'mult',
+
+E:\system\profiles\simonk\Documents\_scripts\smks_core\rigging\name.py:
+   73  def get_reset_attr_name(naming_fashion='Automonk'):
+   74      return lib.get_naming_convention(naming_fashion).get('attribute').get(
+   75:         'reset')
+   76
+   77
+
+2 matches across 2 files
