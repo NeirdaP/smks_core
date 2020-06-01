@@ -2,6 +2,8 @@
 import logging
 import maya.cmds as mc
 
+print('{0}SMKS CORE JOINTS{0}'.format('*' * 80))
+
 SPACE = ' ' * 4
 
 
@@ -136,15 +138,17 @@ def get_main_axis(items):
     return tuple(chain_main_axis)
 
 
-def mirror_joint(joint):
+def mirror_joint(joint, mirror_plane=(0, 0, 0)):
     """Mirror given joints and rename them appropriately."""
     joints_to_mirror = [joint]
     relatives = mc.listRelatives(joint, ad=True)
     joints_to_mirror.extend(list(reversed(relatives)))
     logging.debug('joints_to_mirror: {}'.format(joints_to_mirror))
 
+    mirrorXY, mirrorXZ, mirrorYZ = mirror_plane
     mirrored_joints = mc.mirrorJoint(
-        joint, mirrorYZ=True, mirrorBehavior=True)
+        joint, mirrorXY=mirrorXY, mirrorXZ=mirrorXZ, mirrorYZ=mirrorYZ,
+        mirrorBehavior=True)
     logging.debug('mirrored_joints: {}'.format(mirrored_joints))
 
     joints_to_mirror_length = len(joints_to_mirror)
@@ -205,6 +209,7 @@ def unparent(item):
     logging.info('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
     mc.parent(item, world=True)
     return stored_item_parent
+
 
 def orient_joint(
         args, maintainOffset=False,

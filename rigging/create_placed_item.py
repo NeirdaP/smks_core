@@ -155,7 +155,7 @@ def create_placed_items(
         aimVector=(1, 0, 0),
         upVector=(0, 1, 0),
         suffix='',
-        auto_mirror=False,
+        mirror_plane=(0, 0, 0),
         min_size=0.1
 ):
     maya.cmds.undoInfo(openChunk=True)
@@ -288,7 +288,7 @@ def create_placed_items(
             logging.debug(
                 'renamed_placed_items: {}'.format(renamed_placed_items))
 
-            if auto_mirror:
+            if mirror_plane:
                 logging.debug('{}auto_mirror is ON.'.format(SPACE))
 
                 # Get items_to_mirror list
@@ -316,7 +316,8 @@ def create_placed_items(
                     '{}Mirroring items_to_mirror...'.format(SPACE * 2))
                 for item in items_to_mirror:
                     renamed_placed_items.extend(
-                        joints.mirror_joint(items_to_mirror))
+                        joints.mirror_joint(
+                            items_to_mirror, mirror_plane=(mirror_plane)))
 
             logging.debug(
                 'renamed_placed_items: {}'.format(renamed_placed_items))
@@ -334,4 +335,3 @@ def create_replace_locators(source_items):
             maya.cmds.select(item, replace=True)
             create_placed_clones(
                 suffix='_{}_loc'.format(step), constraint=True)
-

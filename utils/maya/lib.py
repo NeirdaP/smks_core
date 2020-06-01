@@ -25,6 +25,9 @@ OUT_TAN_TYPES.append('step')
 # ATTRIBUTES AND AXES
 AXES = tuple('xyz')
 
+
+MIRROR_PLANES = tuple(['xy', 'xz', 'yz'])
+
 CHANNELS = tuple('rgb')
 
 NEG_AXES = ['-' + a for a in AXES]
