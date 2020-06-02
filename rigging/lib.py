@@ -138,6 +138,9 @@ _NAMING_CONVENTION = {
     },
 }
 
+DEFAULT_CAM_NAME = _NAMING_CONVENTION.get(
+    'Automonk').get('item_type').get('camera')
+
 
 def get_naming_conventions():
     naming_conventions = _NAMING_CONVENTION.keys()
