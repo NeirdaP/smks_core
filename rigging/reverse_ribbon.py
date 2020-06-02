@@ -2,7 +2,7 @@ import copy
 import logging
 import maya.cmds as mc
 import maya.mel as mel
-from smks_core.utils.python import exceptions
+from smks_core import exceptions
 from smks_core.utils.maya import xforms
 from smks_core.utils.python import math_tools
 from . import lib, ribbon_tools
