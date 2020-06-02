@@ -1,20 +1,15 @@
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools import supa_math
-from . import lib
+from smks_core.utils.python import math_tools
 
-# reload(supa_math)
-# reload(lib)
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 
 def get_distance_between_items(item_a, item_b):
     position_a = maya.cmds.xform(item_a, q=True, t=True, ws=True)
     position_b = maya.cmds.xform(item_b, q=True, t=True, ws=True)
-    return supa_math.get_distance_between_positions(position_a, position_b)
+    return math_tools.get_distance_between_positions(position_a, position_b)
 
 
 def get_item_position(item):
@@ -31,7 +26,7 @@ def get_pivots_center(items, create_loc=False):
     logger.setLevel(logging.DEBUG)
     if not items:
         message = 'Please provide items'
-        LOGGER.error(message)
+        logging.error(message)
         raise RuntimeError(message)
 
     logger.debug('items:')
@@ -54,7 +49,7 @@ def get_pivots_center(items, create_loc=False):
                     type(raw_positions[0]),
                     type(raw_positions)))
         coordinates_3d = [
-            raw_positions[i:i+3] for i in range(0, len(raw_positions), 3)]
+            raw_positions[i:i + 3] for i in range(0, len(raw_positions), 3)]
         logger.debug('{}coordinates_3d:'.format(SPACE * 3))
         for position in coordinates_3d:
             logger.debug('{}position: {}'.format(SPACE * 4, position))
@@ -63,7 +58,7 @@ def get_pivots_center(items, create_loc=False):
     for position in position:
         logger.debug('{}- {}'.format(SPACE, position))
 
-    average_position = supa_math.get_coordinates_average(positions)
+    average_position = math_tools.get_coordinates_average(positions)
     logger.debug('average_position: {}'.format(average_position))
     if create_loc:
         locator = maya.cmds.spaceLocator(n='average_position_loc#')[0]

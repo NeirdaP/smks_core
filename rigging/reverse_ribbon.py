@@ -2,9 +2,9 @@ import copy
 import logging
 import maya.cmds as mc
 import maya.mel as mel
-from supa.tools.lib.py_tools import exceptions
+from smks_core.utils.python import exceptions
 from smks_core.utils.maya import xforms
-from supa.tools.lib.py_tools import supa_math
+from smks_core.utils.python import math_tools
 from . import lib, ribbon_tools
 
 
@@ -16,7 +16,7 @@ class ReverseRibbon(object):
     @staticmethod
     def _get_average_position(item1, item2):
         """ Return an avergae position."""
-        return supa_math.get_coordinates_average([
+        return math_tools.get_coordinates_average([
             mc.xform(item1, q=True, ws=True, t=True),
             mc.xform(item2, q=True, ws=True, t=True)])
 

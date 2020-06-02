@@ -4,7 +4,7 @@ import copy
 import logging
 import maya.cmds as mc
 from smks_core.utils.maya import shapes as maya_shapes
-from supa.tools.lib.py_tools import supa_json
+from smks_core.utils.python import json_tools
 from . import shapes_lib_manager, script_curve, update_item_shape
 
 print('rigging.curve_tools module imported.')
@@ -393,7 +393,7 @@ class CurveTools(object):
                 maximum=10000,
                 progress=9000,
                 label_text='Writing file...')
-        if supa_json.write_file(
+        if json_tools.write_file(
                 curve_scripts_dict,
                 destination_file_path,
                 progress_callback=progress_callback):
@@ -422,7 +422,7 @@ class CurveTools(object):
                 "source_file_path '{}' doesn't exist."
                 .format(source_file_path))
 
-        shape_data = supa_json.get_dict_from_file(source_file_path)
+        shape_data = json_tools.get_dict_from_file(source_file_path)
         # pprint.pprint(shape_data)
         found_shape_data = 0
         for item in items:

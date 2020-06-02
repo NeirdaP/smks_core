@@ -1,7 +1,7 @@
 import os
 import copy
 import logging
-from supa.tools.lib.py_tools import supa_json
+from smks_core.utils.python import json_tools
 
 
 logger = logging.getLogger(':')
@@ -62,7 +62,7 @@ def clashing_shape_definition(shape_name):
         # If yes get it's content
         logger.debug('Getting file content...')
 
-        file_dict = supa_json.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
+        file_dict = json_tools.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
         logger.debug('file_dict: {}'.format(file_dict))
 
         # Check if shape_name already exists in file_dict
@@ -100,7 +100,7 @@ def update_shapes_lib(shape_name, curve_script):
         # If yes get it's content
         logger.debug('Getting file content...')
 
-        file_dict = supa_json.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
+        file_dict = json_tools.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
         logger.debug('file_dict: {}'.format(file_dict))
 
         # Check if shape_name already exists in file_dict
@@ -119,7 +119,7 @@ def update_shapes_lib(shape_name, curve_script):
 
         logger.info(
             'writing file at {}...'.format(SHAPES_LIB_JSON_FILE_PATH))
-        supa_json.write_file(file_dict, SHAPES_LIB_JSON_FILE_PATH)
+        json_tools.write_file(file_dict, SHAPES_LIB_JSON_FILE_PATH)
     return True
 
 
@@ -137,8 +137,8 @@ def get_shapes_lib():
     # If yes get it's content
     logger.debug('Getting file content...')
 
-    logging.info('supa_json: {}'.format(supa_json))
-    file_dict = supa_json.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
+    logging.info('json_tools: {}'.format(json_tools))
+    file_dict = json_tools.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
     logger.debug('file_dict: {}'.format(file_dict))
 
     return file_dict

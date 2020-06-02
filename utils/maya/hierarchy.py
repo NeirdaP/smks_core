@@ -3,7 +3,7 @@ import os
 import logging
 import pprint
 import maya.cmds
-from supa.tools.lib.py_tools import supa_json
+from smks_core.utils.python import json_tools
 from smks_core.pipe import tools
 
 
@@ -107,7 +107,7 @@ class MayaItem(object):
 
         self.logging.info('Saving xform at path {}...'.format(file_path))
 
-        if supa_json.write_file(self.xform_dict, file_path):
+        if json_tools.write_file(self.xform_dict, file_path):
             self.logging.info(
                 'Successfully saved xform at: "{}"'.format(file_path))
 
@@ -157,7 +157,7 @@ class MayaItem(object):
 
         file_path = os.path.join(path, 'face_config.json')
         self.logging.info('Reading file: "{}"...'.format(file_path))
-        self.xform_dict = supa_json.get_dict_from_file(file_path)
+        self.xform_dict = json_tools.get_dict_from_file(file_path)
 
     def print_xform_dict(self):
         self.update_xform_dict()

@@ -1,11 +1,11 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools import supa_math
+from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes, name, joints, display
 from smks_core.utils.maya import xforms, average_lib as lib
 from smks_core.rigging import attribute_switches
 
-# reload(supa_math)
+# reload(math_tools)
 # reload(name)
 # reload(attributes)
 # reload(joints)
@@ -36,7 +36,7 @@ class AverageSystem(object):
         self.main_axis = joints.get_smart_main_axis(
             self.main_item, self.ref_item)
 
-        self.axis_sign = supa_math.get_sign(self.main_axis)
+        self.axis_sign = math_tools.get_sign(self.main_axis)
         self.base_radius = joints.get_radius(self.main_item) * 1.1
         self.radius = self.base_radius * 1.2
 

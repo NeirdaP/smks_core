@@ -1,0 +1,136 @@
+import logging
+import math
+
+
+SPACE = ' ' * 4
+
+
+def get_higher_val(values):
+    higher = 0
+    for value in values:
+        if value > higher:
+            higher = value
+    return value
+
+
+# def get_sign(axis):
+#     logger = logging.getLogger('Math')
+#     logger.setLevel(logging.INFO)
+#     sign = None
+#     x, y, z = axis
+#     logger.debug('x: {}'.format(x))
+#     logger.debug('y: {}'.format(y))
+#     logger.debug('z: {}'.format(z))
+#     if x and not y and not z:
+#         return x / abs(x)
+#     elif not x and y and not z:
+#         return y / abs(y)
+#     elif not x and not y and z:
+#         return z / abs(z)
+#     else:
+#         return False
+#     return sign
+
+
+def get_sign(axis):
+    """Get sign."""
+    logging.info('Getting sign from: {}...'.format(axis))
+    sign = None
+    tol = 0.0001
+    for value in axis:
+        logging.debug('{}value: {}'.format(SPACE, value))
+        if value:
+            new_value = value / abs(value)
+            logging.debug('{}new_value: {}'.format(SPACE * 2, new_value))
+            if new_value < -tol or new_value > tol:
+                if sign:
+                    message = 'sign already has a value'
+                    logging.debug('{}{}'.format(SPACE * 3, message))
+                    RuntimeError(message)
+                sign = new_value
+                logging.debug('{}sign: {}'.format(SPACE * 3, sign))
+    logging.info('{}Returning sign: {}'.format(SPACE, sign))
+    return sign
+
+
+def get_distance_between_positions(position_a, position_b):
+    if not position_a or not position_b:
+        raise RuntimeError('please provide at least 2 positions')
+    if len(position_a) != 3 or len(position_b) != 3:
+        raise RuntimeError(
+            'positions must be 3 floats lists [float, float, float].')
+    result = 0
+    for a, b in zip(position_a, position_b):
+        result += math.pow(a - b, 2)
+    return math.sqrt(result)
+
+
+def compare_values(value_a, value_b, tolerance=0.0001):
+    '''
+    return True if both values are the same according to tolerance
+    '''
+    if abs(value_a - value_b) < tolerance:
+        return True
+    return False
+
+
+def compare_float_lists(list_a, list_b, tolerance=0.0001):
+    similar_lists = True
+    for a, b in zip(list_a, list_b):
+        result = compare_values(a, b, tolerance=tolerance)
+        if not result:
+            similar_lists = False
+    return similar_lists
+
+
+def get_coordinates_average(coordinates3d_list):
+    """Return an average 3 dimentional position from all given coordinates."""
+    logger = logging.getLogger('get_coordinates_average')
+    logger.setLevel(logging.INFO)
+
+    logger.debug('coordinates3d_list: {}'.format(coordinates3d_list))
+    if not coordinates3d_list:
+        logger.error('Please provide a list of 3D coordinates (x, y, z).')
+        return []
+
+    x_positions = []
+    y_positions = []
+    z_positions = []
+    for x, y, z in coordinates3d_list:
+        x_positions.append(x)
+        y_positions.append(y)
+        z_positions.append(z)
+    logger.debug('x_positions: {}'.format(x_positions))
+    logger.debug('y_positions: {}'.format(y_positions))
+    logger.debug('z_positions: {}'.format(z_positions))
+
+    average_position = (
+        sum(x_positions) / len(x_positions),
+        sum(y_positions) / len(y_positions),
+        sum(z_positions) / len(z_positions)
+    )
+    return average_position
+
+
+def mult_mtx_pos(mtx, pos):
+    # mtx [0:15]
+    # pos [0:2]
+    return [
+        mtx[0] * pos[0] + mtx[4] * pos[1] + mtx[8] * pos[2] + mtx[12],
+        mtx[1] * pos[0] + mtx[5] * pos[1] + mtx[9] * pos[2] + mtx[13],
+        mtx[2] * pos[0] + mtx[6] * pos[1] + mtx[10] * pos[2] + mtx[14]
+    ]
+
+
+def normalize(value, old_range=(0, 10), new_range=(0, 1)):
+    """
+    Return a normalized value from old_range to new_range
+    Default ranges are:
+    Old: [0-10]
+    New: [0-1]
+    """
+    old_min, old_max = old_range
+    new_min, new_max = new_range
+    old_range_width = old_max - old_min
+    new_range_width = new_max - new_min
+    return (float(value - old_min) / old_range_width) * new_range_width

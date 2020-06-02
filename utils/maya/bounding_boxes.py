@@ -1,7 +1,7 @@
 import sys
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools import supa_math
+from smks_core.utils.python import math_tools
 from smks_core.utils.maya import shapes as maya_shapes
 
 SPACE = ' ' * 4
@@ -36,7 +36,7 @@ def get_shape_world_bounding_box(shape, world_mtx):
     box_min = [sys.float_info.max] * 3
     box_max = [-sys.float_info.max] * 3
     for pos in corners:
-        world_pos = supa_math.mult_mtx_pos(mtx=world_mtx, pos=pos)
+        world_pos = math_tools.mult_mtx_pos(mtx=world_mtx, pos=pos)
         for i in range(3):
             box_min[i] = min(box_min[i], world_pos[i])
             box_max[i] = max(box_max[i], world_pos[i])
