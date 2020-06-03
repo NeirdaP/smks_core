@@ -13,12 +13,12 @@ SPACE = ' ' * 4
 
 
 def get_matrix_from_position(position):
-        matrix = list(IDENTITY)
-        matrix[12:15] = position
-        length = len(matrix)
-        if length != 16:
-            raise RuntimeError('matrix had invalid size {}'.format(length))
-        return matrix
+    matrix = list(IDENTITY)
+    matrix[12:15] = position
+    length = len(matrix)
+    if length != 16:
+        raise RuntimeError('matrix had invalid size {}'.format(length))
+    return matrix
 
 
 def get_ignore_selection_matrices(selected_items):
@@ -79,19 +79,14 @@ def get_matrices_and_ref_transforms(
     # if matrices:
     #     pprint.pprint(matrices)
 
-    if all([not transform_type, not shape_type]):
-        message = ("Please specify at least a transform or a shape type")
-        new_dialog = dialogs.WarningDialog(message)
-        new_dialog.exec_()
-        return False
+    if not transform_type and not shape_type:
+        raise RuntimeError(
+            "Please specify at least a transform or a shape type")
 
     if all([not transform_type, not ref_transforms]) and shape_type:
-        message = (
-            "Please specify a transform type or select transforms to "
-            "create new shapes on")
-        new_dialog = dialogs.WarningDialog(message)
-        new_dialog.exec_()
-        return False
+        raise RuntimeError(
+            "Please specify a transform type or select transforms to create "
+            "new shapes on")
 
     logging.debug('matrices: {}'.format(matrices))
     logging.debug('ref_transforms: {}'.format(ref_transforms))

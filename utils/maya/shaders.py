@@ -294,8 +294,11 @@ def get_new_dest_attr(dest_attr, indent=0):
                 logging.info(
                     '{}Part has {} digit{}: {}'.format(
                         SPACE * (4 + indent), amnt, 's' * (1 - amnt), digits))
-                if len(digits) > 1:
-                    raise RuntimeError(
+                if amnt > 1:
+                    # raise RuntimeError(
+                    #     'More than one digit has been found in part: {}'
+                    #     .format(part))
+                    logging.warning(
                         'More than one digit has been found in part: {}'
                         .format(part))
                 digit = digits[0]
