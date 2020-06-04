@@ -203,7 +203,7 @@ def get_selected_cvs(ex=True):
     return mc.filterExpand(ex=ex, sm=28)
 
 
-def get_selected_transforms(from_components=True):
+def get_selected_transforms():
     """
     Get Selected Transforms.
 
@@ -211,10 +211,10 @@ def get_selected_transforms(from_components=True):
     items such as components
     Return strictly selected transforms if from_components is set to False.
     """
-    strictly_transforms = mc.ls(type='transform', sl=True)
-    if not from_components:
-        return strictly_transforms
+    return mc.ls(type='transform', sl=True)
 
+
+def get_related_transforms():
     selected_items = get_selected_items()
     transforms = []
     for item in selected_items:
@@ -223,7 +223,7 @@ def get_selected_transforms(from_components=True):
             transforms.append(transform)
 
     if not transforms:
-        logging.warning('No transform selected')
+        raise RuntimeError('No transform selected')
     return transforms
 
 
