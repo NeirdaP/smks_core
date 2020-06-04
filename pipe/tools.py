@@ -459,7 +459,7 @@ def update_vray_attr(item, asset='', add_username=False):
     vray_user_attr = '{}.{}'.format(item, attr)
 
     # Update
-    logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
+    logging.info("Updating vray_user_attr: '{}'...".format(vray_user_attr))
     value = get_vray_attr_value(asset=asset, add_username=add_username)
     logging.info('value: {}'.format(value))
     attributes.update_attr(vray_user_attr, value)
