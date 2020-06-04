@@ -452,11 +452,11 @@ def get_vray_attr_value(asset, add_username=False):
     return ';'.join(values)
 
 
-def update_vray_attr(msh_grp='msh_grp', asset='', add_username=False):
-    """Update Vray Attribute."""
+def update_vray_attr(item, asset='', add_username=False):
+    """Update item's Vray Attribute."""
     # Get  attr full name
     attr = lib.VRAY_ATTR
-    vray_user_attr = '{}.{}'.format(msh_grp, attr)
+    vray_user_attr = '{}.{}'.format(item, attr)
 
     # Update
     logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
@@ -466,11 +466,12 @@ def update_vray_attr(msh_grp='msh_grp', asset='', add_username=False):
     return vray_user_attr
 
 
-def update_vray_attr_from_asset(msh_grp='msh_grp'):
+def update_vray_attr_from_asset():
     """Update Vray user attribute from current asset."""
     asset = get_scene_info('asset').split('=')[-1]
-    # Patch msh_grp
-    update_vray_attr(msh_grp=msh_grp, asset=asset)
+    bksn_members = mc.sets('{}_BKSN'.format(asset), q=True)
+    for member in bksn_members:
+        update_vray_attr(member, asset=asset)
 
 
 def get_asset_file_path(

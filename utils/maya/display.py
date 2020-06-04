@@ -214,7 +214,22 @@ def set_color(item, color):
         set_color_index(target, color_index)
 
 
-def set_display_type(items, new_value=0):
+def set_item_display_type(item, value, ignore_disabled=True):
+    if '.' in item:
+        raise RuntimeError(
+            'Please provide an item name instead of an attribute.')
+    enabled_attr = '{}.overrideEnabled'.format(item)
+    display_type_attr = '{}.overrideDisplayType'.format(item)
+
+    if ignore_disabled and not mc.getAttr(enabled_attr):
+        raise RuntimeError(
+            '{} has .overrideEnabled attribute off and is ignored. '
+            'Use ignore_disabled=True to set override display type anyway.')
+    logging.info('Setting {} to value: {}'.format(display_type_attr, value))
+    mc.setAttr(display_type_attr, value)
+
+
+def set_items_display_type(items, value=0, ignore_disabled=True):
     """Set given items' display type to new_value."""
     mc.undoInfo(openChunk=True)
     try:
@@ -223,15 +238,41 @@ def set_display_type(items, new_value=0):
             shapes = mc.listRelatives(item, shapes=True, fullPath=True)
             if shapes:
                 for shape in shapes:
-                    logging.info('{}- {}'.format(SPACE, shape))
+                    logging.info('{}- {}'.format(SPACE * 2, shape))
+                    set_item_display_type(
+                        shape, value, ignore_disabled=ignore_disabled)
+            else:
+                set_item_display_type(
+                    item, value, ignore_disabled=ignore_disabled)
 
-                    ov_en_attr = '{}.overrideEnabled'.format(shape)
-                    ov_disp_attr = '{}.overrideDisplayType'.format(shape)
-
-                    if mc.getAttr(ov_en_attr):
-                        logging.info(
-                            'Setting {} to new_value: {}'.format(
-                                ov_disp_attr, new_value))
-                        mc.setAttr(ov_disp_attr, new_value)
     finally:
         mc.undoInfo(closeChunk=True)
+
+
+def get_items_with_display_type():
+    display_type_attrs = mc.ls('*.overrideDisplayType')
+
+    logging.info(
+        'Found {} overrideDisplayType attributes in current scene.'.format(
+            len(display_type_attrs)))
+    items = []
+    for full_attr in display_type_attrs:
+        item, attr = full_attr.split('.')
+        if attr != 'overrideDisplayType':
+            raise RuntimeError('Unexpected attribute name: {}'.format(attr))
+        items.append(item)
+    return items
+
+
+def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
+    items = get_items_with_display_type()
+    reset_items = []
+    for item in items:
+        attr = '{}.overrideDisplayType'.format(item)
+        if mc.getAttr(attr) == search:
+            set_item_display_type(
+                item, replace, ignore_disabled=ignore_disabled)
+            reset_items.append(item)
+    logging.info('Reset {}/{} overrideDisplayType attributes'.format(
+        len(reset_items), len(items)))
+    return reset_items
