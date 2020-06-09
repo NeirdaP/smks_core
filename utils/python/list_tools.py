@@ -1,6 +1,8 @@
 """List Tools Module."""
 import logging
 
+SPACE = ' ' * 4
+
 
 def compare_attribute_lists(attr_list1, attr_list2):
     """Compare attribute lists."""
@@ -163,3 +165,15 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
 def extract_digits(input_str):
     """Return a list constaining every positive digit from the given string."""
     return [_ for _ in input_str if _.isdigit()]
+
+
+def print_list(input_list, list_name, indent=0):
+    logging.info(
+        '{0}- {1} {2}{3}: {4}'.format(
+            SPACE * indent,
+            len(input_list),
+            list_name,
+            's' * (len(input_list) > 1),
+            input_list
+        )
+    )

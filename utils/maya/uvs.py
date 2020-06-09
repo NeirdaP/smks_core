@@ -1,5 +1,7 @@
 import logging
 import maya.cmds as mc
+from smks_core.utils.python import list_tools
+from . import shapes as maya_shapes
 
 SPACE = ' ' * 4
 
@@ -31,137 +33,237 @@ def get_shapes(item, shape_type='all'):
     return returned_shapes
 
 
-def set_intermediate(shapes, state=True):
-    changed_shapes = []
-    if not shapes:
-        raise RuntimeError('No shapes provided')
-    logging.info('Setting {} shapes...'.format(len(shapes)))
+# def set_intermediate(shapes, state=True):
+#     changed_shapes = []
+#     if not shapes:
+#         raise RuntimeError('No shapes provided')
+#     logging.info('Setting {} shapes...'.format(len(shapes)))
+#     for shape in shapes:
+#         intermediate_attr = '{}.intermediateObject'.format(shape)
+#         if mc.getAttr(intermediate_attr) != state:
+#             logging.info('Setting {} to state {}'.format(
+#                 intermediate_attr, state))
+#             mc.setAttr(intermediate_attr, state)
+#             changed_shapes.append(shape)
+#     return changed_shapes
+
+
+def get_source_shape(source_msh):
+    """
+    Return a single destination shape to transfer UVs to and return an error
+    if more than one shape candidate is found.
+    """
+    logging.info('{}source_msh: {}'.format(SPACE, source_msh))
+
+    source_shapes = {}
+    for shape_type in ('orig', 'deformed'):
+        shapes = get_shapes(source_msh, shape_type=shape_type)
+        list_tools.print_list(shapes, 'source_{}_shapes'.format(shape_type), 2)
+        source_shapes[shape_type] = shapes
+        if shape_type == 'orig' and shapes:
+            logging.info(
+                '{}using {} shapes as source shapes...'.format(
+                    SPACE * 2, shape_type))
+    return source_shapes
+
+
+def get_destination_shapes(dest_msh):
+    """
+    Return a single destination shape to transfer UVs to and return an error
+    if more than one shape candidate is found.
+    """
+    logging.info('{}dest_msh: {}'.format(SPACE, dest_msh))
+    dest_shapes = {}
+    for shape_type in ('orig', 'deformed'):
+        shapes = get_shapes(dest_msh, shape_type=shape_type)
+        list_tools.print_list(shapes, 'dest_{}_shapes'.format(shape_type), 2)
+        dest_shapes[shape_type] = shapes
+    return dest_shapes
+
+
+def check_shape_has_components(shape):
+    """Check if given shape has components to detect empty shapes."""
+    logging.info("Checking if shape '{}' is deformable...".format(shape))
+    if not maya_shapes.get_shape_atomic_components(shape):
+        logging.info("{}Is not deformable!".format(SPACE))
+        raise RuntimeError("shape '{}' has no components.".format(shape))
+    logging.info("{}Is deformable.".format(SPACE))
+
+
+def check_destination_shapes(dest_msh):
+    dest_shapes = get_destination_shapes(dest_msh)
+    if not dest_shapes.get('orig', []) and not dest_shapes.get('deformed', []):
+        raise RuntimeError(
+            'No destination shape found from item {}.'.format(dest_msh))
+    if len(dest_shapes.get('orig', [])) > 1:
+        raise RuntimeError(
+            'More than one destination shape found for {}'.format(dest_msh))
+    for shape_type in ('orig', 'deformed'):
+        shapes = dest_shapes.get(shape_type, [])
+        for shape in shapes:
+            check_shape_has_components(shape)
+
+
+def check_source_shapes(source_msh):
+    dest_shapes = get_destination_shapes(source_msh)
+    if not dest_shapes.get('orig', []) and not dest_shapes.get('deformed', []):
+        raise RuntimeError(
+            'No source shape found from item {}.'.format(source_msh))
+    if len(dest_shapes.get('orig', [])) > 1:
+        raise RuntimeError(
+            'More than one source shape found for {}'.format(source_msh))
+    for shape_type in ('orig', 'deformed'):
+        shapes = dest_shapes.get(shape_type, [])
+        for shape in shapes:
+            check_shape_has_components(shape)
+
+
+def get_valid_source_shape(source_mesh):
+    valid_source_shape = ''
+    return valid_source_shape
+
+
+def get_valid_dest_shape(dest_msh):
+    """Check if input meshes are valid for UV transfer."""
+    logging.info('dest_msh: {}'.format(dest_msh))
+    dest_shapes = get_destination_shapes(dest_msh)
+    valid_dest_shapes = []
+    for shape_type in ('orig', 'deformed'):
+        shapes = dest_shapes.get(shape_type, [])
+        if shape_type == 'orig' and shapes:
+            if len(shapes) > 1:
+                raise RuntimeError(
+                    'More than one destination shape found for {}'.format(
+                        dest_msh))
+            logging.info(
+                '{}using {} shapes as valid_dest_shapes...'.format(
+                    SPACE * 2, shape_type))
+            valid_dest_shapes = shapes
+        elif shape_type == 'deformed' and not valid_dest_shapes:
+            if len(shapes) > 1:
+                raise RuntimeError(
+                    'More than one destination shape found for {}'.format(
+                        dest_msh))
+            logging.info(
+                '{}using {} shapes as valid_dest_shapes...'.format(
+                    SPACE * 2, shape_type))
+            valid_dest_shapes = shapes
+    list_tools.print_list(valid_dest_shapes, 'valid_dest_shapes', 1)
+    if not valid_dest_shapes:
+        raise RuntimeError(
+            'No suitable dest_shape could be found from item {}'.format(
+                dest_msh))
+    valid_dest_shape = valid_dest_shapes[0]
+    logging.info('valid_dest_shape: {}'.format(valid_dest_shape))
+    return valid_dest_shape
+
+
+def get_intermediate_states(item):
+    shape_states = {}
+    shapes = get_shapes(item)
     for shape in shapes:
+        shape_short = shape.split('|')[-1]
         intermediate_attr = '{}.intermediateObject'.format(shape)
-        if mc.getAttr(intermediate_attr) != state:
-            logging.info('Setting {} to state {}'.format(
-                intermediate_attr, state))
-            mc.setAttr(intermediate_attr, state)
-            changed_shapes.append(shape)
-    return changed_shapes
+        shape_states[shape_short] = mc.getAttr(intermediate_attr)
+    return shape_states
 
 
-def check_for_transfert(
-        source_msh, dest_meshes, transferUVs=1,
-        sample_space=0, delete_history=True, relock=False):
-    pass
+def set_intermediate_state(shape, state):
+    intermediate_attr = '{}.intermediateObject'.format(shape)
+    if mc.getAttr(intermediate_attr) != state:
+        logging.info('Setting {} state to: {}'.format(
+            intermediate_attr, state))
+        mc.setAttr(intermediate_attr, state)
 
 
-def print_list(input_list, list_name, indent=0):
-    logging.info(
-        '{0}- {1} {2}{3}: {4}'.format(
-            SPACE * indent,
-            len(input_list),
-            list_name,
-            's' * (len(input_list) > 1),
-            input_list
-        )
-    )
+def transfert_shape_uvs(
+        source_shape,
+        dest_shape,
+        transferUVs=1,
+        sample_space=0,
+        delete_history=True,
+        relock=False):
+    """transfert Uvs from a specific source shape to a destination shape."""
+    default_uv_channel = 'UVChannel_1'
+
+    logging.info('source_shape {}'.format(source_shape))
+    logging.info('dest_shape {}'.format(dest_shape))
+
+    # set shape states
+    source_item = mc.listRelatives(source_shape, p=True, fullPath=True)[0]
+    dest_item = mc.listRelatives(dest_shape, p=True, fullPath=True)[0]
+    shape_states = get_intermediate_states(dest_item)
+    for shape, state in shape_states.iteritems():
+        logging.info('{}shape {}'.format(SPACE, shape))
+        shape_full = '|'.join([dest_item, shape])
+        logging.info('{}shape_full {}'.format(SPACE * 2, shape_full))
+        logging.info('{}dest_shape {}'.format(SPACE * 2, dest_shape))
+        state = (shape_full != dest_shape)
+        logging.info('{}state: {}'.format(SPACE * 2, state))
+        logging.info('{}Setting {} state to {}'.format(
+            SPACE * 3, shape, state))
+        set_intermediate_state(shape, state)
+
+    # transfert uvs
+
+    logging.info('{}Transferring attributes from {} to {}...'.format(
+        SPACE * 2, source_shape, dest_shape))
+    lock_state = mc.lockNode(dest_shape, query=True)[0]
+    logging.info('{}lock_state: {}'.format(SPACE * 3, lock_state))
+    if lock_state:
+        logging.warning('{}{} is locked.'.format(SPACE * 4, dest_shape))
+        logging.warning('{}Unlocking {}...'.format(SPACE * 5, dest_shape))
+        mc.lockNode(dest_shape, lock=False)
+    logging.info('source_item: {}'.format(source_item))
+    logging.info('dest_item: {}'.format(dest_item))
+    # mc.select(source_item, dest_item, replace=True)
+    transfert_node = mc.transferAttributes(
+        source_item,
+        dest_item,
+        transferPositions=0,
+        transferNormals=0,
+        transferUVs=transferUVs,
+        transferColors=2,
+        sampleSpace=sample_space,
+        sourceUvSpace=default_uv_channel,
+        targetUvSpace=default_uv_channel,
+        searchMethod=3,
+        flipUVs=0,
+        colorBorders=1)
+    logging.info('{}created transfert_node: {}'.format(
+        SPACE * 6, transfert_node))
+    if delete_history:
+        mc.delete(dest_item, ch=True)
+
+    # re-set shape states back to normal
+    for shape, state in shape_states.iteritems():
+        set_intermediate_state(shape, state)
+
+    # re-lock
+    if lock_state:
+        mc.lockNode(dest_shape, lock=True)
 
 
 def transferUV(
         source_msh, dest_meshes, transferUVs=1,
         sample_space=0, delete_history=True, relock=False):
     """Transfert UVs from source_msh to dest_meshes list."""
-    default_uv_channel = 'UVChannel_1'
+
     if sample_space not in (0, 4):
         raise RuntimeError(
             'sample_space should be either 0 (World) or 4 (Component) '
             '(Given Value: {})'.format(sample_space))
 
-    locked_nodes = []
-    true_changed_shapes = []
-    false_changed_shapes = []
     source_shapes = get_shapes(source_msh, shape_type='deformed')
     logging.info('source_shapes: {}'.format(source_shapes))
     for dest_msh in dest_meshes:
         logging.info('{}dest_msh: {}'.format(SPACE, dest_msh))
 
-        dest_shapes = []
-        dest_orig_shapes = get_shapes(dest_msh, shape_type='orig')
-        print_list(dest_orig_shapes, 'dest_orig_shapes', 2)
-
-        dest_deformed_shapes = get_shapes(dest_msh, shape_type='deformed')
-        print_list(dest_deformed_shapes, 'dest_deformed_shapes', 2)
-
-        if dest_orig_shapes:
-            logging.info(
-                '{}using dest_orig_shapes as destination_shapes...'.format(
-                    SPACE * 3))
-            dest_shapes = dest_orig_shapes
-            false_changed_shapes += set_intermediate(dest_orig_shapes, False)
-            true_changed_shapes += set_intermediate(dest_deformed_shapes, True)
-        else:
-            logging.info(
-                '{}using dest_deformed_shapes as destination_shapes...'.format(
-                    SPACE * 3))
-            dest_shapes = dest_deformed_shapes
-        logging.info('{}true_changed_shapes: {}'.format(
-            SPACE * 4, true_changed_shapes))
-        logging.info('{}false_changed_shapes: {}'.format(
-            SPACE * 4, false_changed_shapes))
-        logging.info('{}- {} destination shape{}'.format(
-            SPACE * 4, len(dest_shapes), 's' * (len(dest_shapes) > 1)))
-
-        dest_intermediate_shapes = []
-        for shape in dest_shapes:
-            if shape not in dest_deformed_shapes:
-                dest_intermediate_shapes.append(shape)
-
-        if len(dest_shapes) > 1:
-            raise RuntimeError(
-                'More than one destination shape found for {}'.format(
-                    dest_msh))
-        if dest_shapes:
-            for dest_shape in dest_shapes:
-                logging.info(
-                    '{}Transferring attributes from {} to {}...'.format(
-                        SPACE * 2, source_shapes[0], dest_shape))
-                lock_state = mc.lockNode(dest_shape, query=True)[0]
-                logging.info('{}lock_state: {}'.format(SPACE * 3, lock_state))
-                if lock_state:
-                    logging.warning('{}{} is locked.'.format(
-                        SPACE * 4, dest_shape))
-                    locked_nodes.append(dest_shape)
-                    logging.warning(
-                        '{}Unlocking {}...'.format(SPACE * 5, dest_shape))
-                    mc.lockNode(dest_shape, lock=False)
-                transfert_node = mc.transferAttributes(
-                    source_msh,
-                    dest_msh,
-                    transferPositions=0,
-                    transferNormals=0,
-                    transferUVs=transferUVs,
-                    transferColors=2,
-                    sampleSpace=sample_space,
-                    sourceUvSpace=default_uv_channel,
-                    targetUvSpace=default_uv_channel,
-                    searchMethod=3,
-                    flipUVs=0,
-                    colorBorders=1)
-                logging.info(
-                    '{}created transfert_node: {}'.format(
-                        SPACE * 6, transfert_node))
-                if delete_history:
-                    mc.delete(dest_msh, ch=True)
-
-    if locked_nodes and relock:
-        logging.info('Re-Locking nodes...')
-        for node in locked_nodes:
-            logging.info('{}- {}'.format(SPACE, node))
-            mc.lockNode(node, lock=True)
-
-    if false_changed_shapes:
-        logging.info('restoring initial true intermediate state...')
-        for attr in false_changed_shapes:
-            set_intermediate(false_changed_shapes, True)
-
-    if true_changed_shapes:
-        logging.info('restoring initial false intermediate state...')
-        for attr in true_changed_shapes:
-            set_intermediate(true_changed_shapes, False)
+        source_shape = source_shapes[0]
+        transfert_shape_uvs(
+            source_shape=source_shape,
+            dest_shape=get_valid_dest_shape(dest_msh),
+            transferUVs=transferUVs,
+            sample_space=sample_space,
+            delete_history=delete_history,
+            relock=relock)
