@@ -94,19 +94,12 @@ def create_closest_rivet(ref_item, geometry, auto_parent=False):
     if maya.cmds.objExists(geometry) == 0:
         raise NameError("Given geometry '{}' does not exist".format(geometry))
 
-    print 'ref_item: {}'.format(ref_item)
-    print "Getting closest edges..."
     closest_edges = get_closest_edges(ref_item, geometry)
 
-    print "Creating rivet..."
     new_rivet = rivet.create(
         closest_edges, '{}_rivet'.format(ref_item)
     )
 
     auto_parent = True  # tmp
     if auto_parent:
-        print (
-            "Auto Parenting ref_item '{}' to rivet '{}'..."
-            .format(ref_item, rivet)
-        )
         maya.cmds.parent(ref_item, new_rivet)
