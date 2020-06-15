@@ -2,7 +2,7 @@
 import logging
 import maya.cmds as mc
 
-print('{0}SMKS CORE JOINTS{0}'.format('*' * 80))
+# print('{0}SMKS CORE JOINTS{0}'.format('*' * 80))
 
 SPACE = ' ' * 4
 

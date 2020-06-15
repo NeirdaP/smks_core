@@ -35,9 +35,9 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
 
     logger.debug("{}Identifying shapes from source_input...".format(SPACE))
     shapes = []
-    if object_type in lib.DEFORMABLE_TYPES:
+    if object_type in lib.DEFORMABLE_TYPES + ['forstParent']:
         shapes.append([0])
-    elif object_type == 'transform':
+    elif object_type in ('transform', 'fosterParent'):
         logger.debug("{}Listing shapes...".format(SPACE))
         shapes = maya.cmds.listRelatives(
             source_geo, shapes=True, fullPath=True)
