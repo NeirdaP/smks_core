@@ -1,6 +1,6 @@
 """Skin Module."""
 import logging
-import maya.cmds
+import maya.cmds as mc
 from smks_core.utils.maya import lib
 
 
@@ -12,7 +12,7 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
     logger = logging.getLogger('get_relatedSkinClusters')
     logger.setLevel(logging.INFO)
 
-    if maya.cmds.objExists(source_input) == 0:
+    if mc.objExists(source_input) == 0:
         message = (
             "source_input '{}{}' doesn't exist".format(SPACE, source_input))
         logger.error(message)
@@ -31,15 +31,17 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
     logger.debug("{}source_geo: {}".format(SPACE * 2, source_geo))
 
     logger.debug("{}Identifying object_type...".format(SPACE))
-    object_type = maya.cmds.objectType(source_geo)
+    object_type = mc.objectType(source_geo)
 
     logger.debug("{}Identifying shapes from source_input...".format(SPACE))
     shapes = []
-    if object_type in lib.DEFORMABLE_TYPES + ['forstParent']:
+    skinnable_types = list(lib.DEFORMABLE_TYPES)
+    skinnable_types.append('fosterParent')
+    if object_type in skinnable_types:
         shapes.append([0])
     elif object_type in ('transform', 'fosterParent'):
         logger.debug("{}Listing shapes...".format(SPACE))
-        shapes = maya.cmds.listRelatives(
+        shapes = mc.listRelatives(
             source_geo, shapes=True, fullPath=True)
         if not shapes:
             message = (
@@ -66,14 +68,14 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
 
         logger.debug("{}listing shape's connections...".format(SPACE * 3))
 
-        connections = maya.cmds.listConnections(shape)
+        connections = mc.listConnections(shape)
         if not connections:
             logger.debug("{}No connections.".format(SPACE * 4))
             continue
 
         logger.debug("{}connections:".format(SPACE * 4))
         for connection in connections:
-            connectedObjectType = maya.cmds.objectType(connection)
+            connectedObjectType = mc.objectType(connection)
 
             logger.debug(
                 "{}- {} (type: {})"
@@ -84,14 +86,14 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
                     "{}objectSet type detected! Listing sub_connections..."
                     .format(SPACE * 6))
 
-                sub_connections = maya.cmds.listConnections(connection)
+                sub_connections = mc.listConnections(connection)
                 if not sub_connections:
                     logger.debug("{}No sub_connections.".format(SPACE * 7))
                     continue
 
                 logger.debug("{}sub_connections:".format(SPACE * 7))
                 for sub_connection in sub_connections:
-                    connectedSubObjectType = maya.cmds.objectType(
+                    connectedSubObjectType = mc.objectType(
                         sub_connection)
                     logger.debug(
                         "{}- {} (type: {})"
@@ -130,15 +132,15 @@ def get_single_influenced_items(items):
         logger.debug('{}- {}'.format(SPACE, item))
 
         # listHistory
-        history_inputs = maya.cmds.listHistory(item)
+        history_inputs = mc.listHistory(item)
         item_skinned = False
         for history_input in history_inputs:
-            if maya.cmds.objectType(history_input) == 'skinCluster':
+            if mc.objectType(history_input) == 'skinCluster':
                 item_skinned = True
 
         if item_skinned:
             # get item skinCluster influences
-            influences = maya.cmds.skinCluster(item, q=True, inf=True)
+            influences = mc.skinCluster(item, q=True, inf=True)
 
             if len(influences) == 1:
                 logger.debug(
@@ -176,7 +178,7 @@ def get_skin_data(raw_item, progress_callback=None):
     # get vertices
     logging.info('Listing flatten vertices...')
     print type(False)
-    vertices = maya.cmds.ls('{}.vtx[*]'.format(item), flatten=1)
+    vertices = mc.ls('{}.vtx[*]'.format(item), flatten=1)
     logging.debug('vertices: {}'.format(vertices))
 
     # get skinCluster
@@ -187,10 +189,10 @@ def get_skin_data(raw_item, progress_callback=None):
     logging.debug('skin_cluster: {}'.format(skin_cluster))
 
     # get_influences
-    influences = maya.cmds.skinCluster(skin_cluster, query=True, inf=True)
+    influences = mc.skinCluster(skin_cluster, query=True, inf=True)
     logging.debug('influences: {}'.format(influences))
 
-    max_influences = maya.cmds.skinCluster(skin_cluster, query=True, mi=True)
+    max_influences = mc.skinCluster(skin_cluster, query=True, mi=True)
     logging.debug('max_influences: {}'.format(max_influences))
 
     skin_dict = {}
@@ -219,7 +221,7 @@ def get_skin_data(raw_item, progress_callback=None):
         vertex_dict = {}
         # query influences
         for i, influence in enumerate(influences):
-            weight = maya.cmds.skinPercent(
+            weight = mc.skinPercent(
                 skin_cluster, vertex, transform=influence, query=True)
             if weight:
                 logging.debug('{}influence: {}'.format(SPACE * 2, influence))
@@ -241,9 +243,10 @@ def get_skin_data(raw_item, progress_callback=None):
     return skin_dict
 
 
-def set_skin_data(item, skin_dict):
+def set_skin_data(item, skin_dict, ignore_missing=True):
     """Apply Dict."""
-    if not maya.cmds.objExists(item):
+    logging.info('item: {}'.format(item))
+    if not mc.objExists(item):
         raise NameError('item {} does not exist'.format(item))
 
     # logging.info('{0}skin_dict{0}'.format(' ' * 80))
@@ -261,9 +264,23 @@ def set_skin_data(item, skin_dict):
     logging.info('weights: {}'.format(weights))
     logging.info('max_influences: {}'.format(max_influences))
     logging.info('omi: {}'.format(omi))
-    skin_cluster = maya.cmds.skinCluster(
+
+    if ignore_missing:
+        existing_influences = []
+        logging.info('{}Looking for missing influences...'.format(SPACE))
+        for inf in influences:
+            if mc.objExists(inf):
+                existing_influences.append(inf)
+        if not existing_influences:
+            raise RuntimeError(
+                'All {} influences from skin data seem to be missing'.format(
+                    len(influences)))
+    else:
+        existing_influences = list(influences)
+
+    skin_cluster = mc.skinCluster(
         item,
-        influences,
+        existing_influences,
         tsb=True,
         maximumInfluences=max_influences,
         obeyMaxInfluences=omi,
@@ -275,10 +292,11 @@ def set_skin_data(item, skin_dict):
         weights_list = []
         for inf_index, weight_value in vertex_weights.iteritems():
             influence = influences[inf_index]
-            weights_list.append((influence, weight_value))
+            if influence in existing_influences:
+                weights_list.append((influence, weight_value))
         logging.info('{}weights_list: {}'.format(SPACE, weights_list))
 
-        maya.cmds.skinPercent(
+        mc.skinPercent(
             skin_cluster,
             vertex,
             transformValue=weights_list

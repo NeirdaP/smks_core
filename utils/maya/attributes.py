@@ -17,6 +17,9 @@ def add_attr(
     logging.debug('nn: {}'.format(nn))
     logging.debug('dv: {}'.format(dv))
 
+    if not ln:
+        raise RuntimeError('Please specify an attribute long name.')
+
     if '.' in ln:
         raise RuntimeError(
             "Attribute long name '{}' contains forbidden caracter '.'"

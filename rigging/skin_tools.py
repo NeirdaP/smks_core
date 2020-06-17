@@ -7,8 +7,8 @@ import ast
 from smks_core.utils.maya import scene, skin, shapes, attributes
 from . import lib
 
-
-LOGGER = logging.getLogger('TMP')
+SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
+logging.info('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
 
 SPACE = ' ' * 4
 
@@ -301,7 +301,7 @@ def copy_skin_vertices(source_geo, destination_items):
 
 def get_skin_dict(skin_backup):
     """Get skin Dict from skin backup."""
-    skin_data = mc.getAttr('.'.join([skin_backup, lib.SKIN_ATTR_NAME]))
+    skin_data = mc.getAttr('.'.join([skin_backup, SKIN_ATTR_NAME]))
     logging.info('skin_data: {}'.format(skin_data))
 
     skin_data = ast.literal_eval(skin_data)
@@ -313,7 +313,7 @@ def get_skin_dict(skin_backup):
 def set_skin_dict(skin_backup, value):
     """Set Skin dict as new string attribute's value."""
     return attributes.add_attr(
-        skin_backup, 'string', ln=lib.SKIN_ATTR_NAME, dv=value)
+        skin_backup, 'string', ln=SKIN_ATTR_NAME, dv=value)
 
 
 def store_skin(geometry, progress_callback=None):

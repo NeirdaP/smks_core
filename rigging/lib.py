@@ -140,6 +140,8 @@ _NAMING_CONVENTION = {
 
 DEFAULT_CAM_NAME = _NAMING_CONVENTION.get(
     'Automonk').get('item_type').get('camera')
+SKIN_ATTR_NAME = _NAMING_CONVENTION.get(
+    'Automonk').get('attribute').get('skin')
 
 
 def get_naming_conventions():
