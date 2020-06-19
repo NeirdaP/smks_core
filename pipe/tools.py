@@ -239,7 +239,14 @@ def update_vray_attr(item, asset='', add_username=False):
 def update_vray_attr_from_asset():
     """Update Vray user attribute from current asset."""
     asset = path_tools.get_scene_info('asset').split('=')[-1]
-    bksn_members = mc.sets('{}_BKSN'.format(asset), q=True)
+    core_name = '{}_BKSN'.format(asset)
+    bksn_sets = mc.ls(
+        core_name, '{}_STATIC'.format(core_name), type='objectSet')
+    bksn_members = []
+    for bksn in bksn_sets:
+        bksn_members += mc.sets(bksn, q=True)
+    if not bksn_members:
+        raise RuntimeError('No BKSN or STATIC BKSN members')
     for member in bksn_members:
         update_vray_attr(member, asset=asset)
 
