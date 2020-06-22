@@ -19,6 +19,13 @@ def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
         maya.cmds.namespace(setNamespace=':')
 
 
+def get_reciever(result, result_part=lib.RESULT_PART):
+    reciever = result.split(':')[-1]
+    reciever = reciever.replace('_{}_'.format(result_part), '_')
+    logging.debug('{}reciever: {}'.format(SPACE * 2, reciever))
+    return reciever
+
+
 def connect_facial(
         facial_namespace=lib.FACIAL_NS,
         set_name=lib.RESULTS_SET_NAME,
@@ -34,8 +41,7 @@ def connect_facial(
     missing_recievers = {}
     for result in facial_results:
         logging.debug('{}- {}'.format(SPACE, result))
-        reciever = result.split(':')[-1]
-        reciever = reciever.replace('_{}_'.format(result_part), '_')
+        reciever = get_reciever(result, result_part=result_part)
         logging.debug('{}reciever: {}'.format(SPACE * 2, reciever))
 
         alt_reciever = reciever.replace('head', 'body')
@@ -45,29 +51,38 @@ def connect_facial(
         ns_reciever = 'mod:{}'.format(reciever)
         ns_alt_reciever = 'mod:{}'.format(alt_reciever)
 
-        reciever_exists = maya.cmds.objExists(reciever)
-        alt_reciever_exists = maya.cmds.objExists(alt_reciever)
-        ns_reciever_exists = maya.cmds.objExists(ns_reciever)
-        ns_alt_reciever_exists = maya.cmds.objExists(ns_alt_reciever)
-
-        if reciever_exists:
-            logging.debug('{}Exist.'.format(SPACE * 3, reciever))
-            recievers[result] = reciever
-        elif not reciever_exists and alt_reciever_exists:
-            logging.debug('{}Exist.'.format(SPACE * 3, alt_reciever_exists))
-            recievers[result] = alt_reciever
-        elif not reciever_exists and not alt_reciever_exists \
-                and ns_reciever_exists:
-            logging.debug('{}Exist.'.format(SPACE * 3, ns_reciever))
-            recievers[result] = ns_reciever
-        elif not reciever_exists and not alt_reciever_exists \
-                and not ns_reciever_exists and ns_alt_reciever_exists:
-            logging.debug('{}Exist.'.format(SPACE * 3, ns_alt_reciever))
-            recievers[result] = ns_alt_reciever
-        else:
+        for rcv in (reciever, alt_reciever, ns_reciever, ns_alt_reciever):
+            if maya.cmds.objExists(rcv):
+                recievers[result] = reciever
+                break
+        if not recievers[result]:
             logging.debug('{}Does not exist.'.format(SPACE * 3, reciever))
             reciever = ''
             missing_recievers[result] = reciever
+
+        # reciever_exists = maya.cmds.objExists(reciever)
+        # alt_reciever_exists = maya.cmds.objExists(alt_reciever)
+        # ns_reciever_exists = maya.cmds.objExists(ns_reciever)
+        # ns_alt_reciever_exists = maya.cmds.objExists(ns_alt_reciever)
+
+        # if reciever_exists:
+        #     logging.debug('{}Exist.'.format(SPACE * 3, reciever))
+        #     recievers[result] = reciever
+        # elif not reciever_exists and alt_reciever_exists:
+        #     logging.debug('{}Exist.'.format(SPACE * 3, alt_reciever_exists))
+        #     recievers[result] = alt_reciever
+        # elif not reciever_exists and not alt_reciever_exists \
+        #         and ns_reciever_exists:
+        #     logging.debug('{}Exist.'.format(SPACE * 3, ns_reciever))
+        #     recievers[result] = ns_reciever
+        # elif not reciever_exists and not alt_reciever_exists \
+        #         and not ns_reciever_exists and ns_alt_reciever_exists:
+        #     logging.debug('{}Exist.'.format(SPACE * 3, ns_alt_reciever))
+        #     recievers[result] = ns_alt_reciever
+        # else:
+        #     logging.debug('{}Does not exist.'.format(SPACE * 3, reciever))
+        #     reciever = ''
+        #     missing_recievers[result] = reciever
 
     message = 'No recievers could be found.'
     if recievers:
