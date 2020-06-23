@@ -450,6 +450,11 @@ def lock_rig(lock_by_suffix=True):
     """Lock Rig."""
     logging.info('Locking rig...')
 
+    # Clean useless duplicates
+    useless_duplicates = mc.ls('*skin1')
+    logging.info('Deleting {} useless duplicates..'.format(useless_duplicates))
+    mc.delete(useless_duplicates)
+
     # Hide items
     # items_to_hide = mc.ls('*_skin', sn=True)
     # exceptions = mc.ls('*_hand?_skin', sn=True)
