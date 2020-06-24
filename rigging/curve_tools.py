@@ -98,7 +98,7 @@ class CurveTools(object):
             delete_original_shapes=False, scale=(1, 1.1, 1.1)):
         scale = (1, ) * 3
         """old: shape_from_vertices."""
-        logging.info('transform_ref: {}'.format(transform_ref))
+        logging.debug('transform_ref: {}'.format(transform_ref))
         if not transform_ref:
             raise RuntimeError('Please provide a transform ref.')
         if not mc.objExists(transform_ref):
@@ -199,9 +199,9 @@ class CurveTools(object):
     @staticmethod
     def set_lib_curve_direction(transform, direction):
         """Set lib curve direction."""
-        logging.info('direction: {}'.format(direction))
+        logging.debug('direction: {}'.format(direction))
         rotation_dict = shapes_lib_manager.get('ROTATION_DICT')
-        logging.info('rotation_dict: {}'.format(rotation_dict))
+        logging.debug('rotation_dict: {}'.format(rotation_dict))
         maya_shapes.rotate_shapes(
             item=transform,
             rotation=rotation_dict.get(tuple(direction), (0, 0, 0)))
@@ -209,20 +209,19 @@ class CurveTools(object):
     @classmethod
     def build_curve(
             cls,
-            curve_script={},
+            curve_script,
             direction=(0, 1, 0),
             scale=(1, 1, 1),
             name='',
             suffix='scripted#'):
         """Build curve."""
+        if not curve_script:
+            raise RuntimeError("Please provide a curve_script")
+
         mc.undoInfo(openChunk=True)
         root_transform = ''
         try:
             logging.debug('{}direction: {}'.format(SPACE, direction))
-
-            if not curve_script:
-                logging.error('Please provide a curve_script.')
-
             logging.debug(
                 '{}curve_script: {} ({})'
                 .format(SPACE, curve_script, type(curve_script)))
@@ -450,7 +449,7 @@ class CurveTools(object):
                     "Deleting ref_shape_item '{}'...".format(ref_shape_item))
                 mc.delete(ref_shape_item)
             else:
-                logging.info('{}Unable to find item: {}'.format(SPACE, item))
+                logging.debug('{}Unable to find item: {}'.format(SPACE, item))
 
         logging.info(
             'Found {}/{} shape data.'.format(found_shape_data, len(items)))

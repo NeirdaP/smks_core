@@ -20,37 +20,37 @@ def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
 
 
 def get_reciever(result, result_part, reciever_ns='mod'):
-    logging.info('looking for a reciever...'.format(result))
-    logging.info('{}result: {}'.format(SPACE, result))
-    logging.info('{}result_part: {}'.format(SPACE, result_part))
+    logging.debug('looking for a reciever...'.format(result))
+    logging.debug('{}result: {}'.format(SPACE, result))
+    logging.debug('{}result_part: {}'.format(SPACE, result_part))
 
     reciever = None
 
     result_core_name = result.split(':')[-1]
-    logging.info('{}result_core_name: {}'.format(SPACE * 2, result_core_name))
+    logging.debug('{}result_core_name: {}'.format(SPACE * 2, result_core_name))
 
     replace_part = '_{}_'.format(result_part)
     by_part = '_'
-    logging.info("{}Replacing '{}' by '{}'".format(
+    logging.debug("{}Replacing '{}' by '{}'".format(
         SPACE * 2, replace_part, by_part))
     base_rcv = result_core_name.replace(replace_part, by_part)
     alt_rcv = base_rcv.replace('head', 'body')
     ns_rcv = ':'.join([reciever_ns, base_rcv])
     ns_alt_rcv = ':'.join([reciever_ns, alt_rcv])
 
-    logging.info('{}base_rcv: {}'.format(SPACE * 2, base_rcv))
-    logging.info('{}alt_rcv: {}'.format(SPACE * 2, alt_rcv))
-    logging.info('{}ns_rcv: {}'.format(SPACE * 2, ns_rcv))
-    logging.info('{}ns_alt_rcv: {}'.format(SPACE * 2, ns_alt_rcv))
+    logging.debug('{}base_rcv: {}'.format(SPACE * 2, base_rcv))
+    logging.debug('{}alt_rcv: {}'.format(SPACE * 2, alt_rcv))
+    logging.debug('{}ns_rcv: {}'.format(SPACE * 2, ns_rcv))
+    logging.debug('{}ns_alt_rcv: {}'.format(SPACE * 2, ns_alt_rcv))
 
     for reciever in (base_rcv, alt_rcv, ns_rcv, ns_alt_rcv):
-        logging.info('{}- {}'.format(SPACE * 3, reciever))
+        logging.debug('{}- {}'.format(SPACE * 3, reciever))
         if maya.cmds.objExists(reciever):
-            logging.info('{}Found an existing reciever: {}'.format(
+            logging.debug('{}Found an existing reciever: {}'.format(
                 SPACE * 4, reciever))
             return reciever
         else:
-            logging.info('{}does not exist'.format(SPACE * 4))
+            logging.debug('{}does not exist'.format(SPACE * 4))
     return None
 
 
@@ -78,7 +78,7 @@ def connect_facial(
         result_part=lib.RESULT_PART):
     """Connect Facial Rig to the Main Body Rig Geometry."""
 
-    logging.info('{}result_part: {}'.format(SPACE, result_part))
+    logging.debug('{}result_part: {}'.format(SPACE, result_part))
     # Get facial results
     results_set_name = ':'.join((facial_namespace, set_name))
     facial_results = maya.cmds.sets(results_set_name, q=True)

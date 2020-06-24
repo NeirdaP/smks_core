@@ -4,7 +4,7 @@ import pprint
 import logging
 
 
-print '(module) {}'.format(__name__)
+# print '(module) {}'.format(__name__)
 
 
 # by Mirec Miskuf
@@ -28,14 +28,12 @@ def _byteify(data, ignore_dicts=False):
 
 
 def json_load_byteified(file_handle):
-    print('json:')
-    print(json)
-    print('json.load:')
-    print(json.load)
+    # print('json:')
+    # print(json)
+    # print('json.load:')
+    # print(json.load)
     return _byteify(
-        json.load(file_handle, object_hook=_byteify),
-        ignore_dicts=True
-    )
+        json.load(file_handle, object_hook=_byteify), ignore_dicts=True)
 
 
 def json_loads_byteified(json_text):
