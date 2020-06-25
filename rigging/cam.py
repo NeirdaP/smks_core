@@ -199,9 +199,10 @@ class CamRigger(object):
         logging.info(
             'distance_tool_shape: {}'.format(self.distance_tool_shape))
 
-        mc.connectAttr(
-            '{}.distance'.format(self.distance_tool_shape),
-            '{}.focusDistance'.format(self.cam_shape), f=True)
+        for attr in ('focusDistance', 'centerOfInterest'):
+            mc.connectAttr(
+                '{}.distance'.format(self.distance_tool_shape),
+                '.'.join([self.cam_shape, attr]), f=True)
 
         for attr in ('focalLength', 'fStop'):
             cam_attr = '.'.join([self.cam_shape, attr])
