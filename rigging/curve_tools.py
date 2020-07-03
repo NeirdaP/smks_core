@@ -7,7 +7,7 @@ from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.utils.python import json_tools
 from . import shapes_lib_manager, script_curve, update_item_shape
 
-print('rigging.curve_tools module imported.')
+# print('rigging.curve_tools module imported.')
 
 SPACE = ' ' * 4
 

@@ -151,4 +151,3 @@ def get_weight_alias_list(constraint):
 
     maya_constraint_func = get_maya_constraint(object_type)
     return maya_constraint_func(constraint, query=True, weightAliasList=True)
-
