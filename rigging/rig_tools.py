@@ -513,3 +513,18 @@ def lock_rig(lock_by_suffix=True):
         print e
 
     logging.info('{}Rig has been successfully Locked!'.format(SPACE))
+
+
+def get_controllers():
+    return mc.ls('*anim', '*:*anim', type='transform')
+
+
+def set_rotate_orders(items=None):
+    """
+    Set items rotate order settable and visible in the channel box but
+    non-keyable.
+    """
+    if items is None:
+        items = get_controllers()
+    for item in items:
+        mc.setAttr('{}.rotateOrder'.format(item), k=False, cb=True, lock=False)
