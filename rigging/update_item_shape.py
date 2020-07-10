@@ -29,7 +29,7 @@ def _set_shape_color(ref_shape, i, color_indexes, indent=0):
         color_index = color_indexes[-1]
     logging.info("{}Applying color index '{}' from 'color_indexes'...".format(
         SPACE * indent, color_index))
-    display.set_color_index(ref_shape, color_indexes[i])
+    display.set_color_index(ref_shape, color_index)
 
 
 def _get_shape_scale(size, ref_size, scale, indent=0):
@@ -83,13 +83,13 @@ def add_shape_to_item(
 
     logging.info("{}Getting item's shapes".format(SPACE))
     shapes = maya_shapes.get_shapes(item)
-    logging.info("{}Found {} shape{}".format(
-        SPACE * 2, len(shapes), 's' * len(shapes) > 1))
 
     # Get previous color indexes and sizes --------------------------------
     color_indexes = []
     sizes = []
     if shapes:
+        logging.info("{}Found {} shape{}".format(
+            SPACE * 2, len(shapes), 's' * len(shapes) > 1))
         for shape in shapes:
             logging.debug('{}- {}'.format(SPACE * 3, shape))
 

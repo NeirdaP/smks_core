@@ -5,15 +5,16 @@ import maya.utils
 from . import lib
 
 SPACE = ' ' * 4
-print 'references'
+
 
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
     """Return every ref node from the current scene."""
     ref_nodes = maya.cmds.ls(type='reference')
     logging.info('{}Getting ref_nodes...'.format(SPACE * (indent)))
     if ignore_shared_ref_node:
-        logging.info('{}{} is the default ref node and will be ignored.'.format(
-            SPACE * (indent + 3), lib.SHARED_REF_NODE))
+        logging.info(
+            '{}{} is the default ref node and will be ignored.'.format(
+                SPACE * (indent + 3), lib.SHARED_REF_NODE))
         if lib.SHARED_REF_NODE in ref_nodes:
             ref_nodes.remove(lib.SHARED_REF_NODE)
 
@@ -131,7 +132,8 @@ def get_ref_namespace(ref_node, short_name=True):
 def get_ref_file_path(ref_node):
     """Return the file_path for any given reference Node."""
     file_path = maya.cmds.referenceQuery(ref_node, filename=True)
-    logging.info("Ref node '{}' file_path is: '{}'".format(ref_node, file_path))
+    logging.info("Ref node '{}' file_path is: '{}'".format(
+        ref_node, file_path))
     return file_path
 
 
@@ -292,6 +294,7 @@ def edit_ref(ref_node, file_path='', namespace='', node_name=''):
         return new_ref_node
     return ref_node
 
+
 def replace_reference(search, replace):
     """Replace a reference by another existing reference."""
     logging.info('Getting reference nodes...')
@@ -314,7 +317,8 @@ def replace_reference(search, replace):
             # file_name = maya.cmds.getAttr(
             #     '{}.fileNames[0]'.format(ref_node))
             # logging.info('{}file_name: {}'.format(SPACE * 2, file_name))
-            logging.info('{}Reloading reference from new_path...'.format(SPACE))
+            logging.info('{}Reloading reference from new_path...'.format(
+                SPACE))
             maya.cmds.file(new_path, loadReference=ref_node)
 
             # Rename Namespace
