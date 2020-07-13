@@ -1,9 +1,8 @@
 """Ribbon Module."""
-import traceback
 import logging
 import maya.cmds
 import pymel.core as pm
-from smks_core.utils.maya import attributes, axes
+from smks_core.utils.maya import attributes, axes, maya_qt
 from smks_core.rigging import rig_tools, mass_compensation
 from smks_core.rigging import skin_proxy as skin_proxy_tools
 
@@ -46,7 +45,8 @@ class Ribbon(object):
             self.system_grp, attr_type='string', ln='ribbon',
             dv=str(self.__dict__))
         maya.cmds.setAttr(ribbon_attr, str(self.__dict__), type='string')
-        return self.system_grp
+        if not self.system_grp:
+            raise RuntimeError('No system_grp were created.')
 
     def create_anim_grp(self):
         self.anim_grp = maya.cmds.createNode(
@@ -92,9 +92,11 @@ class Ribbon(object):
             direction=2)
 
         maya.cmds.select(clear=True)
-        return self.geometry
+        maya.cmds.parent(self.geometry, self.system_grp)
+        if not self.geometry:
+            raise RuntimeError('No geometry were created.')
 
-    def add_follicles(self):
+    def create_follicles(self):
         # Store initial selection
         initial_selection = maya.cmds.ls(sl=True)
 
@@ -111,7 +113,8 @@ class Ribbon(object):
         maya.cmds.select(self.geometry, replace=True)
 
         previous_hair_systems = maya.cmds.ls(type='hairSystem')
-        logging.debug('previous_hair_systems: {}'.format(previous_hair_systems))
+        logging.debug('previous_hair_systems: {}'.format(
+            previous_hair_systems))
 
         previous_nucleus_nodes = maya.cmds.ls(type='nucleus')
         logging.debug(
@@ -177,11 +180,11 @@ class Ribbon(object):
         if self.system_grp:
             maya.cmds.parent(str(follicles_group), self.system_grp)
 
-        follicles = []
+        self.follicles = []
         for follicle_shape in follicles_created:
-            follicles.append(str(follicle_shape.getParent()))
+            self.follicles.append(str(follicle_shape.getParent()))
 
-        return follicles
+        logging.debug('self.follicles: {}'.format(self.follicles))
 
     def add_mass_compensation(self):
         """Add Mass Compensation."""
@@ -304,72 +307,51 @@ class Ribbon(object):
             maya.cmds.parent(anim_grp, self.anim_grp)
             rig_tools.rig_items(
                 joints,
-                shape_type=shape_type,
+                shape_preset=shape_type,
                 direction=self.axis,
                 rig_mode='connection',
                 scale=scale,
                 force_parent=anim_grp)
 
+    def create_follower_joints(self):
+        for i, follicle in enumerate(self.follicles):
+            maya.cmds.select(follicle, replace=True)
+            joint = maya.cmds.joint(
+                radius=self.width,
+                n='_'.join([self.base_name, str(i + 1), 'skin']))
+            maya.cmds.xform(joint, ws=True, ro=(0, 0, 0))
+            self.follower_joints.append(joint)
+        maya.cmds.makeIdentity(self.follower_joints, apply=True)
+
+    def create_leader_skin_joints(self):
+        # Create leader skin joints
+        for offset, label in (
+                (-self.length, 'start'), (self.length, 'end')):
+            maya.cmds.select(clear=True)
+            pos = [float(n) * offset * .5 for n in self.axis]
+            self.leader_skin_joints.append(
+                maya.cmds.joint(
+                    p=pos, radius=self.width, n='_'.join(
+                        [self.base_name, label, 'skin'])))
+
+    @maya_qt.undoable
     def create(self):
         """Create a n subdivisions nurbs plane with sticked joints on it."""
-        maya.cmds.undoInfo(openChunk=True)
-        try:
-            # Create system_grp
-            if not self.create_system_grp():
-                raise RuntimeError('No system_grp were created.')
+        self.create_system_grp()
+        self.create_geometry()
+        self.create_follicles()
+        self.create_follower_joints()
+        self.create_leader_skin_joints()
 
-            # Create plane
-            # self.geometry, node = maya.cmds.nurbsPlane(
-            #     axis=normal,
-            #     width=self.sections,
-            #     lengthRatio=1.0 / self.sections,
-            #     patchesU=self.sections,
-            #     patchesV=1,
-            #     name='_'.join([self.base_name, 'geo']))
-            if not self.create_geometry():
-                raise RuntimeError('No geometry were created.')
+        if self.use_history:
+            self.skin_build_curves()
+        else:
+            self.skin_geometry()
 
-            maya.cmds.parent(self.geometry, self.system_grp)
-
-            # Create Follicles
-            follicles = self.add_follicles()
-            logging.debug('follicles: {}'.format(follicles))
-
-            # Create follower joints
-            for i, follicle in enumerate(follicles):
-                maya.cmds.select(follicle, replace=True)
-                joint = maya.cmds.joint(
-                    radius=self.width,
-                    n='_'.join([self.base_name, str(i + 1), 'skin']))
-                maya.cmds.xform(joint, ws=True, ro=(0, 0, 0))
-                self.follower_joints.append(joint)
-            maya.cmds.makeIdentity(self.follower_joints, apply=True)
-
-            # Create leader skin joints
-            for offset, label in (
-                    (-self.length, 'start'), (self.length, 'end')):
-                maya.cmds.select(clear=True)
-                pos = [float(n) * offset * .5 for n in self.axis]
-                self.leader_skin_joints.append(
-                    maya.cmds.joint(
-                        p=pos,
-                        radius=self.width,
-                        n='_'.join([self.base_name, label, 'skin']))
-                )
-
-            if self.use_history:
-                self.skin_build_curves()
-            else:
-                self.skin_geometry()
-
-            self.add_controllers()
-            self.add_mass_compensation()
-            self.add_skin_proxy()
-            maya.cmds.select(self.system_grp, replace=True)
-
-        except Exception:
-            traceback.print_exc()
-        maya.cmds.undoInfo(closeChunk=True)
+        self.add_controllers()
+        self.add_mass_compensation()
+        self.add_skin_proxy()
+        maya.cmds.select(self.system_grp, replace=True)
 
     def attach_ribbon():
         """Constrain Ribbon."""

@@ -350,14 +350,20 @@ def import_skin(item, stored_skin_file_path):
     """Import a specific item's skin data from an external sfile."""
     print 'looking for file at: {}'.format(stored_skin_file_path)
     if not os.path.isfile(stored_skin_file_path):
-        logging.error('No File Found')
-        return False
+        raise RuntimeError('Skin data file not found.')
 
     if not mc.objExists(item):
-        logging.error('No item nammed {} exists in the scene.'.format(item))
-        return False
+        raise RuntimeError(
+            'No item nammed {} exists in the scene.'.format(item))
 
     namespace = 'skin'
+    while mc.objExists(namespace):
+        logging.info("Something nammed '{}' already exists.".format(namespace))
+        namespace += '_tmp'
+        logging.info("{}Using namespace: '{}'.".format(SPACE, namespace))
+    if mc.objExists(namespace):
+        raise RuntimeError(
+            'An item nammed {} already exists'.format(namespace))
     mc.file(stored_skin_file_path, i=True, namespace=namespace)
 
     # Restore skin on body_msh from latest skin backup

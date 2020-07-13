@@ -11,8 +11,7 @@ SPACE = ' ' * 4
 def set_auto_color(items):
     """Set auto color."""
     if not items:
-        logging.error('Please provied items to set color of.')
-        return False
+        raise RuntimeError('Please provied items to set color of.')
 
     maya.cmds.undoInfo(openChunk=True)
     try:
@@ -23,8 +22,9 @@ def set_auto_color(items):
             logging.debug("{}Getting item's side...".format(SPACE * 2))
             side = rigging_name.get_item_side(item)
             if side not in lib.SIDES:
-                logging.error('{}Unrecognized side {}'.format(SPACE * 3, side))
-                continue
+                logging.debug('{}Unrecognized side {}'.format(
+                    SPACE * 3, side))
+                logging.warning('Unrecognized side {}'.format(side))
             for part in lib.COLOR_SPECIALS:
                 if part in item:
                     logging.debug('{}- {}'.format(SPACE, item))

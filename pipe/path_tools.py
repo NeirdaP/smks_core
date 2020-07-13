@@ -238,6 +238,21 @@ def get_default_file_path(scene_type, version='VALID', item=None):
     return full_path
 
 
+def get_timestamp():
+    """return current time as a timestamp yyyymmddhhmmss."""
+    timestamp = 'yyyymmddhhmmss'
+    return timestamp
+
+
+def get_latest_version():
+    """return latest version in a given directory."""
+    get_versions()
+    for version in versions:
+        path, file_name = os.path.split(version)
+        timestamp = get_version_timestamp(file_name)
+    pass
+
+
 def get_project_from_scene():
     """Return project example: P:/KABARET_PROJECTS."""
     project = get_scene_info('project')

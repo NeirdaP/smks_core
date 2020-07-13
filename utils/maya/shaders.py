@@ -4,7 +4,6 @@ import logging
 import maya.cmds as mc
 from smks_core.utils.python import list_tools
 
-
 SPACE = ' ' * 4
 
 
@@ -261,6 +260,9 @@ def get_shader_connections(shape):
         shape, type='shadingEngine', p=True, c=True)
     src_attrs = []
     dest_attrs = []
+    if not connections:
+        raise RuntimeError('No connections found on shape: {}'.format(shape))
+
     for connection in connections:
         if shape in connection:
             src_attrs.append(connection)
@@ -388,7 +390,5 @@ def restore_shaders(items):
 
                     logging.info('{}Connecting {} -> {}...'.format(
                         SPACE * 4, new_src_attr, new_dest_attr))
-                    try:
-                        mc.connectAttr(new_src_attr, new_dest_attr)
-                    except RuntimeError:
-                        print 'Found a runtime Error'
+
+                    mc.connectAttr(new_src_attr, new_dest_attr, f=True)

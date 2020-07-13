@@ -450,6 +450,11 @@ def lock_rig(lock_by_suffix=True):
     """Lock Rig."""
     logging.debug('Locking rig...')
 
+    # Clean useless duplicates
+    useless_duplicates = mc.ls('*skin1')
+    logging.info('Deleting {} useless duplicates..'.format(useless_duplicates))
+    mc.delete(useless_duplicates)
+
     # Hide items
     # items_to_hide = mc.ls('*_skin', sn=True)
     # exceptions = mc.ls('*_hand?_skin', sn=True)
@@ -508,3 +513,18 @@ def lock_rig(lock_by_suffix=True):
         print e
 
     logging.debug('{}Rig has been successfully Locked!'.format(SPACE))
+
+
+def get_controllers():
+    return mc.ls('*anim', '*:*anim', type='transform')
+
+
+def set_rotate_orders(items=None):
+    """
+    Set items rotate order settable and visible in the channel box but
+    non-keyable.
+    """
+    if items is None:
+        items = get_controllers()
+    for item in items:
+        mc.setAttr('{}.rotateOrder'.format(item), k=False, cb=True, lock=False)

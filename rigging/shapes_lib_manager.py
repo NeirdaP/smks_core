@@ -5,7 +5,6 @@ from smks_core.utils.python import json_tools
 
 
 logger = logging.getLogger("smks_core.rigging")
-logger.setLevel(logging.INFO)
 
 current_file_path = os.path.abspath(__file__)
 logger.debug('current_file_path: {}'.format(current_file_path))
@@ -50,7 +49,7 @@ def get(data):
 def clashing_shape_definition(shape_name):
     logger = logging.getLogger("smks_core.rigging")
 
-    logger.info('Updating shapes lib...')
+    logger.debug('Updating shapes lib...')
 
     # Check if file already exists
     file_dict = {}
@@ -122,8 +121,7 @@ def update_shapes_lib(shape_name, curve_script):
 
 
 def get_shapes_lib():
-    logger =
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger('get_shapes_from_lib')
 
     # Check if file already exists
     if not os.path.isfile(SHAPES_LIB_JSON_FILE_PATH):

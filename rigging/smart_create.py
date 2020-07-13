@@ -102,16 +102,16 @@ def smart_create_items(
         selected_items=[],
         mode=DEFAULT_CREATION_MODE):
 
-    logging.debug('-' * 80)
-    logging.debug('transform_type: {}'.format(transform_type))
-    logging.debug('shape_type: {}'.format(shape_type))
-    logging.debug('shape_preset: {}'.format(shape_preset))
-    logging.debug('shape_direction: {}'.format(shape_direction))
-    logging.debug('ref_transforms: {}'.format(ref_transforms))
-    logging.debug('selected_items: {}'.format(selected_items))
-    logging.debug('mode: {}'.format(mode))
+    logging.info('-' * 80)
+    logging.info('transform_type: {}'.format(transform_type))
+    logging.info('shape_type: {}'.format(shape_type))
+    logging.info('shape_preset: {}'.format(shape_preset))
+    logging.info('shape_direction: {}'.format(shape_direction))
+    logging.info('ref_transforms: {}'.format(ref_transforms))
+    logging.info('selected_items: {}'.format(selected_items))
+    logging.info('mode: {}'.format(mode))
 
-    logging.debug('-' * 80)
+    logging.info('-' * 80)
 
     mode_data = get_matrices_and_ref_transforms(
         transform_type=transform_type,
@@ -119,7 +119,7 @@ def smart_create_items(
         ref_transforms=ref_transforms,
         selected_items=selected_items,
         mode=mode,)
-    logging.debug('mode_data: {}'.format(mode_data))
+    logging.info('mode_data: {}'.format(mode_data))
 
     matrices = mode_data.get('matrices')
 

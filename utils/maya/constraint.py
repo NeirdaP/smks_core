@@ -1,8 +1,37 @@
 import logging
-import maya.cmds
+import maya.cmds as mc
 
 
 SPACE = ' ' * 4
+
+
+def get_constraint_leaders(constraint):
+    connections = mc.listConnections('{}.target'.format(constraint))
+    leaders = []
+    for connection in connections:
+        if connection != constraint and connection not in leaders:
+            leaders.append(connection)
+    logging.info('leaders: {}'.format(leaders))
+    return leaders
+
+
+def get_constraints_leaders(constraints=[]):
+    if not constraints:
+        constraints = mc.ls(type='constraint', sl=True)
+    leaders = []
+    for constraint in constraints:
+        leaders += get_constraint_leaders(constraint)
+    lead_amnt = len(leaders)
+    const_amnt = len(constraints)
+    logging.info('returning {} leader{} from {} constraint{}'.format(
+        lead_amnt, 's' * lead_amnt > 1, const_amnt, 's' * const_amnt > 1))
+    return leaders
+
+
+def select_constraint_leaders(constraints=[]):
+    if not constraints:
+        constraints = mc.ls(type='constraint', sl=True)
+    mc.select(get_constraints_leaders(constraints), r=True)
 
 
 def mass_constraint(
@@ -17,27 +46,27 @@ def mass_constraint(
     Add constraints on every selected object, one by one, using last selected
     item as the master.
     """
-    selected_items = maya.cmds.ls(sl=True)
+    selected_items = mc.ls(sl=True)
 
     if selected_items:
-        maya.cmds.undoInfo(openChunk=True)
+        mc.undoInfo(openChunk=True)
         slaves = selected_items[:-1]
         master = selected_items[-1]
 
         for slave in slaves:
             print "constraining slave {}".format(slave)
             if parentConstraint:
-                maya.cmds.parentConstraint(master, slave, mo=maintainOffset)
+                mc.parentConstraint(master, slave, mo=maintainOffset)
 
             if pointConstraint:
-                maya.cmds.pointConstraint(master, slave, mo=maintainOffset)
+                mc.pointConstraint(master, slave, mo=maintainOffset)
 
             if orientConstraint:
-                maya.cmds.orientConstraint(master, slave, mo=maintainOffset)
+                mc.orientConstraint(master, slave, mo=maintainOffset)
 
             if scaleConstraint:
-                maya.cmds.scaleConstraint(master, slave, mo=maintainOffset)
-        maya.cmds.undoInfo(closeChunk=True)
+                mc.scaleConstraint(master, slave, mo=maintainOffset)
+        mc.undoInfo(closeChunk=True)
 
 
 def get_all_constraints():
@@ -45,24 +74,24 @@ def get_all_constraints():
     constraints = []
     for c_type in ('parent', 'orient', 'point', 'aim'):
         constraint_type = '{}Constraint'.format(c_type)
-        constraints.extend(maya.cmds.ls(type=constraint_type))
+        constraints.extend(mc.ls(type=constraint_type))
     return constraints
 
 
 def select_all_constraints():
     """."""
-    maya.cmds.select(get_all_constraints())
+    mc.select(get_all_constraints())
 
 
 def get_maya_constraint(constraint_type):
     """
     For any given type, returns the maya function.
 
-        - 'point': maya.cmds.pointConstraint
-        - 'orient': maya.cmds.orientConstraint
-        - 'parent': maya.cmds.parentConstraint
+        - 'point': mc.pointConstraint
+        - 'orient': mc.orientConstraint
+        - 'parent': mc.parentConstraint
     """
-    return maya.cmds.__dict__.get(constraint_type, None)
+    return mc.__dict__.get(constraint_type, None)
 
 
 def create_constraint(
@@ -86,12 +115,12 @@ def create_constraint(
         for axis in 'xyz':
             attr = '{}.{}{}'.format(follower, channel, axis)
             logging.debug('{}- {}'.format(SPACE * 2, attr))
-            if maya.cmds.getAttr(attr, lock=True):
+            if mc.getAttr(attr, lock=True):
                 logging.debug(
                     '{} is locked and will be temporarily unlocked'.format(
                         SPACE * 3))
                 locked_attrs.append(attr)
-                maya.cmds.setAttr(attr, lock=False)
+                mc.setAttr(attr, lock=False)
 
     new_constraint_nodes = maya_constraint_func(
         leaders, follower, mo=maintainOffset)
@@ -100,14 +129,14 @@ def create_constraint(
     # Re-Lock attrs
     for attr in locked_attrs:
         logging.debug('{}Re-locking {}...'.format(SPACE, attr))
-        maya.cmds.setAttr(attr, lock=True)
+        mc.setAttr(attr, lock=True)
     return new_constraint_nodes[0]
 
 
 def get_weight_alias_list(constraint):
     """Return alias list from a constraint node."""
     valid_types = ('parent', 'point', 'orient', 'scale')
-    object_type = maya.cmds.objectType(constraint)
+    object_type = mc.objectType(constraint)
     if 'Constraint' not in object_type:
         logging.error(
             "Given object is not a constraint and is of type '{}'".format(
@@ -122,4 +151,3 @@ def get_weight_alias_list(constraint):
 
     maya_constraint_func = get_maya_constraint(object_type)
     return maya_constraint_func(constraint, query=True, weightAliasList=True)
-

@@ -347,12 +347,13 @@ def get_atomic_components(items):
             if object_type in ('transform', 'joint'):
                 shapes = mc.listRelatives(
                     item, shapes=True, fullPath=True)
-                for shape in shapes:
-                    if mc.objectType(shape) == 'locator':
-                        atomic_components.append(item)
-                    else:
-                        atomic_components.extend(
-                            get_shape_atomic_components(shape))
+                if shapes:
+                    for shape in shapes:
+                        if mc.objectType(shape) == 'locator':
+                            atomic_components.append(item)
+                        else:
+                            atomic_components.extend(
+                                get_shape_atomic_components(shape))
             else:
                 atomic_components.extend(get_shape_atomic_components(item))
 

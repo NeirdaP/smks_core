@@ -206,7 +206,8 @@ def create_item(
             for valid_type in valid_types:
                 logging.debug('{}- {}'.format(SPACE, valid_type))
             raise RuntimeError(
-                "specified shape_type '{}' is not valid.".format(shape_type))
+                "specified shape_type '{}' is not valid. Valid types are: '{}"
+                .format(shape_type, valid_types))
     ###########################################################################
 
     mc.undoInfo(openChunk=True)
@@ -235,6 +236,12 @@ def create_item(
             logging.debug(
                 "{}Adding shape(s) of type '{}' to transform '{}'...".format(
                     SPACE * 3, shape_type, transform))
+            logging.debug(
+                "{}shape_preset: '{}'".format(SPACE * 4, shape_preset))
+            logging.debug(
+                "{}shape_direction: '{}'".format(SPACE * 4, shape_direction))
+            logging.debug("{}scale: '{}'".format(SPACE * 4, scale))
+            logging.debug("{}transform: '{}'".format(SPACE * 4, transform))
             shapes.append(
                 create_shape(
                     shape_type,

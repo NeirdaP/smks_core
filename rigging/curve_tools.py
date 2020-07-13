@@ -7,7 +7,7 @@ from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.utils.python import json_tools
 from . import shapes_lib_manager, script_curve, update_item_shape
 
-print('rigging.curve_tools module imported.')
+# print('rigging.curve_tools module imported.')
 
 SPACE = ' ' * 4
 
@@ -209,20 +209,19 @@ class CurveTools(object):
     @classmethod
     def build_curve(
             cls,
-            curve_script={},
+            curve_script,
             direction=(0, 1, 0),
             scale=(1, 1, 1),
             name='',
             suffix='scripted#'):
         """Build curve."""
+        if not curve_script:
+            raise RuntimeError("Please provide a curve_script")
+
         mc.undoInfo(openChunk=True)
         root_transform = ''
         try:
             logging.debug('{}direction: {}'.format(SPACE, direction))
-
-            if not curve_script:
-                logging.error('Please provide a curve_script.')
-
             logging.debug(
                 '{}curve_script: {} ({})'
                 .format(SPACE, curve_script, type(curve_script)))

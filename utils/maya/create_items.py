@@ -1,4 +1,4 @@
-import maya.cmds
+import maya.cmds as mc
 import logging
 from smks_core.utils.maya import display
 
@@ -10,7 +10,7 @@ def create_transform():
     Create a maya transform node at given coordinates or snap it on given
     reference item
     """
-    transform = maya.cmds.createNode()
+    transform = mc.createNode()
     return transform
 
 
@@ -19,7 +19,7 @@ def snap_item(item, reference_item=None, item_coordinates=None):
         return False
 
     if item_coordinates:
-        maya.cmds.xform()
+        mc.xform()
         return True
     elif reference_item:
         return True
@@ -29,19 +29,19 @@ def create_item(
         item_type=None, name='', transform_reference=None, parent=None):
     item = None
     if item_type == 'locator':
-        item = maya.cmds.spaceLocator(name=name)[0]
+        item = mc.spaceLocator(name=name)[0]
     else:
         raise TypeError("Unrecognized type '{}'".format(item_type))
 
     print "Created item: {}".format(item)
     if transform_reference:
-        if maya.cmds.objExists(transform_reference):
-            matrix = maya.cmds.xform(
+        if mc.objExists(transform_reference):
+            matrix = mc.xform(
                 transform_reference, q=True, ws=True, matrix=True)
-            maya.cmds.xform(item, ws=True, matrix=matrix)
+            mc.xform(item, ws=True, matrix=matrix)
     if parent:
-        if maya.cmds.objExists(parent):
-            maya.cmds.parent(item, parent)
+        if mc.objExists(parent):
+            mc.parent(item, parent)
             print(
                 "Parented item '{}' to parent '{}'".format(item, parent))
     logging.debug('item: {}'.format(item))
@@ -61,8 +61,8 @@ def create_locator(name='', transform_reference=None, parent=None):
 def create_snapped_locators(add_frame=True):
     current_frame = ''
     if add_frame:
-        current_frame = '_f{}'.format(int(maya.cmds.currentTime(q=True)))
-    selected_transforms = maya.cmds.ls(sl=True, type='transform')
+        current_frame = '_f{}'.format(int(mc.currentTime(q=True)))
+    selected_transforms = mc.ls(sl=True, type='transform')
     locators = []
     if selected_transforms:
         for transform in selected_transforms:

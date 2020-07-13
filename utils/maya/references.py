@@ -5,7 +5,6 @@ import maya.utils
 from . import lib
 
 SPACE = ' ' * 4
-print 'references'
 
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
     """Return every ref node from the current scene."""

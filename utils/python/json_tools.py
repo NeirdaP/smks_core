@@ -4,6 +4,9 @@ import pprint
 import logging
 
 
+# print '(module) {}'.format(__name__)
+
+
 # by Mirec Miskuf
 def _byteify(data, ignore_dicts=False):
     # if this is a unicode string, return its string representation
@@ -25,14 +28,12 @@ def _byteify(data, ignore_dicts=False):
 
 
 def json_load_byteified(file_handle):
-    print('json:')
-    print(json)
-    print('json.load:')
-    print(json.load)
+    # print('json:')
+    # print(json)
+    # print('json.load:')
+    # print(json.load)
     return _byteify(
-        json.load(file_handle, object_hook=_byteify),
-        ignore_dicts=True
-    )
+        json.load(file_handle, object_hook=_byteify), ignore_dicts=True)
 
 
 def json_loads_byteified(json_text):
@@ -109,6 +110,8 @@ def write_file(data_dict, json_file_path, progress_callback=None):
         separators=(',', ': '))
 
     logging.debug('json_content:')
+    # if logging.getEffectiveLevel() == logging.DEBUG:
+    #     pprint.pprint(json_content)
 
     if progress_callback:
         progress += progress_step
