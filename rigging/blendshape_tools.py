@@ -62,7 +62,7 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
 
         # create a new blendshape node on destination_item with
         # all the source input blendshapes
-        logging.info('Creating a new blendShape node nammed: {}...'.format(
+        logging.debug('Creating a new blendShape node nammed: {}...'.format(
             new_bsNode_name))
         new_blendshape_node = mc.blendShape(
             input_blendshapes, destination_item, tc=False, n=new_bsNode_name)
@@ -115,13 +115,13 @@ def remote_blendshapes(
         logging.error('Unexpected event.')
         return False
 
-    logging.info('bs_node {}...'.format(bs_node))
+    logging.debug('bs_node {}...'.format(bs_node))
 
     if not remote_item:
         remote_item = mc.createNode('transform', name='{}_remote_null')
 
     # Get bs_names --------------------------------------------------------
-    logging.info('Getting bs_names from bs_node {}...'.format(bs_node))
+    logging.debug('Getting bs_names from bs_node {}...'.format(bs_node))
     bs_names = blendshapes.get_blendshapes_name_from_node(bs_node)
     if not bs_names:
         logging.error('No blendShapes could be found from given node.')
@@ -134,7 +134,7 @@ def remote_blendshapes(
         # Add attr to remotely control the blendshape
         remote_attr = '{}.{}'.format(remote_item, bs_name)
         bs_attr = '{}.{}'.format(bs_node, bs_name)
-        logging.info('bs_attr: {}'.format(bs_attr))
+        logging.debug('bs_attr: {}'.format(bs_attr))
 
         if remote_factor != 1.0:
             # Create mult double linear
@@ -153,31 +153,31 @@ def add_smart_input_blendshape(item):
     """Add Smart Input blendshapes."""
     mc.undoInfo(openChunk=True)
     try:
-        logging.info('Disabling every deforming input node first...')
+        logging.debug('Disabling every deforming input node first...')
         # get inputs
-        logging.info('{}listing item {} history...'.format(SPACE, item))
+        logging.debug('{}listing item {} history...'.format(SPACE, item))
         input_nodes = mc.listHistory(item)
         envelope_attrs = []
         for input_node in input_nodes:
             node_type = mc.objectType(input_node)
-            logging.info('{}- {} (type: {})'.format(
+            logging.debug('{}- {} (type: {})'.format(
                 SPACE * 2, input_node, node_type))
             envelope_attr = '.'.join([input_node, 'envelope'])
-            logging.info('{}Looking for envelope_attr {}'.format(
+            logging.debug('{}Looking for envelope_attr {}'.format(
                 SPACE * 3, envelope_attr))
             if mc.objExists(envelope_attr):
                 envelope_attrs.append(envelope_attr)
-                logging.info('{}Setting enveloppe attr {} to 0...'.format(
+                logging.debug('{}Setting enveloppe attr {} to 0...'.format(
                     SPACE * 4, envelope_attr))
                 mc.setAttr(envelope_attr, 0)
             else:
-                logging.info('{}No such attribute.'.format(SPACE * 4))
+                logging.debug('{}No such attribute.'.format(SPACE * 4))
 
-        logging.info('Duplicating item to create input_bs...')
+        logging.debug('Duplicating item to create input_bs...')
         short_name = item.split('|')[-1]
         input_bs = mc.duplicate(
             item, rr=True, n='{}_input_bs'.format(short_name))[0]
-        logging.info('{}input_bs: {}'.format(SPACE, input_bs))
+        logging.debug('{}input_bs: {}'.format(SPACE, input_bs))
 
         blendshapes.add_input_blendshape((item, input_bs))
 
@@ -235,7 +235,7 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
     # Re-enable enveloppes
     if disabled_envelopes:
         for envelope_attr in disabled_envelopes:
-            logging.info("Setting '{}' to 1.0".format(envelope_attr))
+            logging.debug("Setting '{}' to 1.0".format(envelope_attr))
             mc.setAttr(envelope_attr, 1)
 
     # Create a blendShape that starts with skin_geo as the base, and blends

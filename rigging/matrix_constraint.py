@@ -10,8 +10,7 @@ def matrix_constraint(
         channels=('tx', 'ty', 'tz', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz')):
 
     # Initialize logger #######################################################
-    logger = logging.getLogger('matrix_constraint')
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger("smks_core.rigging")
 
     # Load matrixNodes plugin #################################################
     logger.debug('Loading matrixNodes plugin...')

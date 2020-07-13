@@ -15,7 +15,7 @@ def actorize(items, detect_size=True, add_username=False):
     maya.cmds.undoInfo(openChunk=True)
     position = None
     try:
-        logger = logging.getLogger('actorize')
+        logger = logging.getLogger("smks_core.rigging")
         logger.setLevel(logging.INFO)
         anims = []
 

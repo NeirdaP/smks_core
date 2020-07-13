@@ -12,7 +12,7 @@ def get_b_box(item):
         raise NameError("Item '{}' doesn't exist.")
 
     b_box = mc.exactWorldBoundingBox(item)
-    logging.info("b_box: {}".format(b_box))
+    logging.debug("b_box: {}".format(b_box))
     return b_box
 
 
@@ -68,12 +68,12 @@ def get_dimensions(items):
 
     dimensions = []
     for i in range(3):
-        logging.info("i: {}".format(i))
+        logging.debug("i: {}".format(i))
         j = i + 3
-        logging.info("j: {}".format(j))
+        logging.debug("j: {}".format(j))
         dimensions.append(b_box[j] - b_box[i])
 
-    logging.info('dimensions: {}'.format(dimensions))
+    logging.debug('dimensions: {}'.format(dimensions))
     return dimensions
 
 

@@ -3,10 +3,10 @@ import maya.cmds as mc
 
 
 def get_uv_coordinates(surf_shape, position):
-    logging.info('surf_shape: {}'.format(surf_shape))
-    logging.info('position: {}'.format(position))
+    logging.debug('surf_shape: {}'.format(surf_shape))
+    logging.debug('position: {}'.format(position))
     # surf_shapes = mc.listRelatives(surf, shapes=True, noIntermediate=True)
-    # logging.info('surf_shapes: {}'.format(surf_shapes))
+    # logging.debug('surf_shapes: {}'.format(surf_shapes))
     # if not surf_shapes:
     #     raise RuntimeError('surface {} has no shape'.format(surf))
     # if len(surf_shapes) > 1:

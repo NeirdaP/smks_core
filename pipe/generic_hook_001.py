@@ -9,10 +9,6 @@ file_path = os.path.join(
     '__init__.py')
 execfile(file_path)
 
-print 'sys.path:'
-for path in sys.path:
-    print path
-
 try:
     from smks_core.utils.maya import animation
     from smks_core.rigging import selection_sets

@@ -18,8 +18,8 @@ def get_scene_bs_nodes(indent=0):
         try:
             bs_nodes += mc.ls(typ=_type)
         except Exception as e:
-            logging.info(e)
-    logging.info('{}{} bs_nodes were found in the scene.'.format(
+            logging.debug(e)
+    logging.debug('{}{} bs_nodes were found in the scene.'.format(
         SPACE * (indent), len(bs_nodes)))
     return bs_nodes
 
@@ -248,7 +248,7 @@ def get_history(item, indent=0):
     input_type_exceptions = ('displayLayer', )
     output_type_exceptions = ('transferAttributes', )
     shapes = mc.listRelatives(item, shapes=True)
-    logging.info('{}shapes: {}'.format(SPACE * (indent), shapes))
+    logging.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
     real_history_nodes = []
     for node in history_nodes:
         logging.debug("{}- {}".format(SPACE * (indent + 1), node))
@@ -258,10 +258,10 @@ def get_history(item, indent=0):
                     if node not in shapes:
                         if mc.objectType(node) not in input_type_exceptions:
                             real_history_nodes.append(node)
-    logging.info("{}item '{}' has {} real_history_nodes".format(
+    logging.debug("{}item '{}' has {} real_history_nodes".format(
         SPACE * (indent), item, len(real_history_nodes)))
     for node in real_history_nodes:
-        logging.info("{}- {}".format(SPACE * (indent + 1), node))
+        logging.debug("{}- {}".format(SPACE * (indent + 1), node))
     return real_history_nodes
 
 
@@ -274,7 +274,7 @@ def get_deform_history(item, indent=0):
     # input_type_exceptions = ('displayLayer', )
     # output_type_exceptions = ('transferAttributes', )
     # shapes = mc.listRelatives(item, shapes=True)
-    # logging.info('{}shapes: {}'.format(SPACE * (indent), shapes))
+    # logging.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
     real_history_nodes = []
     for node in history_nodes:
         # logging.debug("{}- {}".format(SPACE * (indent + 1), node))
@@ -287,10 +287,10 @@ def get_deform_history(item, indent=0):
         real_history_nodes.append(node)
     for node in future_history_nodes:
         real_history_nodes.append(node)
-    logging.info("{}item '{}' has {} real_history_nodes".format(
+    logging.debug("{}item '{}' has {} real_history_nodes".format(
         SPACE * (indent), item, len(real_history_nodes)))
     for node in real_history_nodes:
-        logging.info("{}- {}".format(SPACE * (indent + 1), node))
+        logging.debug("{}- {}".format(SPACE * (indent + 1), node))
     return real_history_nodes
 
 
@@ -300,31 +300,31 @@ def get_static_blendshapes(bs_node, indent=0):
     amount = 0
     if blendshape_names:
         amount = len(blendshape_names)
-    logging.info("{}bs_node '{}' has {} blendshapes".format(
+    logging.debug("{}bs_node '{}' has {} blendshapes".format(
         SPACE * (indent + 0), bs_node, amount))
     for bs_name in blendshape_names:
-        logging.info('{}- {}'.format(SPACE * (indent + 1), bs_name))
+        logging.debug('{}- {}'.format(SPACE * (indent + 1), bs_name))
 
     connections = mc.listConnections(bs_node)
     cn_amount = 0
     if connections:
         cn_amount = len(connections)
-    logging.info("{}bs_node '{}' has {} connections".format(
+    logging.debug("{}bs_node '{}' has {} connections".format(
         SPACE * (indent + 0), bs_node, cn_amount))
     static_blendshapes = []
     for connection in connections:
         for bs_name in blendshape_names:
             if bs_name in connection:
-                logging.info('{}- {}'.format(SPACE * (indent + 1), bs_name))
+                logging.debug('{}- {}'.format(SPACE * (indent + 1), bs_name))
                 history_nodes = get_history(connection, indent=(indent + 1))
                 if not history_nodes:
-                    logging.info('{}{} has no history'.format(
+                    logging.debug('{}{} has no history'.format(
                         SPACE * (indent + 2), connection))
                     static_blendshapes.append(connection)
-    logging.info("{}bs_node has {} static_blendshapes".format(
+    logging.debug("{}bs_node has {} static_blendshapes".format(
         SPACE * (indent), len(static_blendshapes)))
     for bs in static_blendshapes:
-        logging.info('{}- {}'.format(SPACE * (indent + 1), bs))
+        logging.debug('{}- {}'.format(SPACE * (indent + 1), bs))
     return static_blendshapes
 
 
@@ -335,7 +335,7 @@ def get_all_static_blendshapes(create_set=True, indent=0):
         static_blendshapes += get_static_blendshapes(
             bs_node, indent=(indent + 1))
     for bs in static_blendshapes:
-        logging.info('{}- {}'.format(SPACE * (indent + 1), bs))
+        logging.debug('{}- {}'.format(SPACE * (indent + 1), bs))
     if create_set:
         mc.sets(static_blendshapes, n='static_blendshapes_set')
     return static_blendshapes

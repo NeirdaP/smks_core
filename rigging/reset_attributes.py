@@ -168,9 +168,9 @@ def get_reset_attr_data(item):
     if RESET_ATTR_NAME in attrs:
         attrs.remove(RESET_ATTR_NAME)
     for attr in attrs:
-        logging.info(attr)
+        logging.debug(attr)
         attr_type = mc.getAttr('.'.join([item, attr]), type=True)
-        logging.info('    {}'.format(attr_type))
+        logging.debug('    {}'.format(attr_type))
         if attr_type not in lib.NON_RESETABLE_ATTRIBUTE_TYPES:
             reset_attr_data[attr] = mc.getAttr('.'.join([item, attr]))
     return reset_attr_data
@@ -193,7 +193,7 @@ def store_reset_attr_data(item):
     str_reset_attr_data = str(reset_attr_data)
     reset_data_attr = '.'.join([item, RESET_ATTR_NAME])
     if not mc.objExists(reset_data_attr):
-        logging.info(
+        logging.debug(
             "Item '{}' has no {} attribute yet. Creating it..."
             .format(item, RESET_ATTR_NAME))
         mc.addAttr(item, ln=RESET_ATTR_NAME, dt='string')
@@ -201,18 +201,18 @@ def store_reset_attr_data(item):
 
     locked = mc.getAttr(reset_data_attr, lock=True)
     if locked:
-        logging.info(
+        logging.debug(
             "reset_data_attr '{}' is locked. Unlocking it to update it..."
             .format(reset_data_attr))
         mc.setAttr(reset_data_attr, lock=False)
     # Set reset_data_attr's value to str_reset_attr_data
     mc.setAttr(reset_data_attr, str_reset_attr_data, type='string')
     if locked:
-        logging.info(
+        logging.debug(
             "Re-locking reset_data_attr '{}'..."
             .format(reset_data_attr))
         mc.setAttr(reset_data_attr, lock=True)
-    logging.info("Successfully stored reset data.")
+    logging.debug("Successfully stored reset data.")
     return True
 
 
@@ -277,7 +277,7 @@ def apply_resetAttribut(listObj=[]):
 
 # def apply_reset_attr_data(item, attr_filter=(False, False, False)):
 #     """Apply Reset Attr Data."""
-#     logging.info('item: {}'.format(item))
+#     logging.debug('item: {}'.format(item))
 
 #     # Filtering
 #     attrs_long_name = []
@@ -285,15 +285,15 @@ def apply_resetAttribut(listObj=[]):
 #     if attr_filter:
 #         translates, rotates, scales = attr_filter
 #         if translates:
-#             logging.info('Reset translates is: ON')
+#             logging.debug('Reset translates is: ON')
 #             attrs_long_name.append('translate')
 #             attrs_short_name.append('t')
 #         if rotates:
-#             logging.info('Reset rotates is: ON')
+#             logging.debug('Reset rotates is: ON')
 #             attrs_long_name.append('rotate')
 #             attrs_short_name.append('r')
 #         if scales:
-#             logging.info('Reset scales is: ON')
+#             logging.debug('Reset scales is: ON')
 #             attrs_long_name.append('scale')
 #             attrs_short_name.append('s')
 #     logging.debug('attrs_long_name: {}...'.format(attrs_long_name))

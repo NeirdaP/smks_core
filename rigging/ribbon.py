@@ -243,11 +243,11 @@ class Ribbon(object):
                 destination = '{}.s{}'.format(joint, axis)
                 connections = maya.cmds.listConnections(destination, p=True)
                 if connections:
-                    logging.info(
+                    logging.debug(
                         'Found {} already existing connection on destination '
                         'attr {}'.format(len(connections), destination))
                     for connection in connections:
-                        logging.info('{}- {}'.format(SPACE, connection))
+                        logging.debug('{}- {}'.format(SPACE, connection))
                         mult = maya.cmds.createNode(
                             'multDoubleLinear',
                             name='_'.join(

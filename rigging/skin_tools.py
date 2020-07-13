@@ -8,7 +8,7 @@ from smks_core.utils.maya import scene, skin, shapes, attributes
 from . import lib
 
 SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
-logging.info('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
+logging.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
 
 SPACE = ' ' * 4
 
@@ -90,7 +90,7 @@ def copy_skin(
 
         # Extract (and remove) influences from source_dict
         source_influences = source_dict.get('influence')
-        logging.info(
+        logging.debug(
             "{}source_influences ({}): ".format(
                 SPACE * 4, len(source_influences)))
         source_dict.pop('influence', None)
@@ -105,15 +105,15 @@ def copy_skin(
                 mirror_influence = '_'.join(influence_parts)
 
                 if mc.objExists(mirror_influence):
-                    logging.info(
+                    logging.debug(
                         '{}Found matching mirror influence that exists: {}'
                         .format(SPACE * 5, mirror_influence))
                     source_influences[i] = mirror_influence
-            logging.info(
+            logging.debug(
                 "{}source_influences (after mirror) ({}): ".format(
                     SPACE * 4, len(source_influences)))
 
-        logging.info(
+        logging.debug(
             "{}source_dict ({}): ".format(SPACE * 4, len(source_dict)))
         pprint.pprint(source_dict)
         # ---------------------------------------------------------------------
@@ -302,11 +302,11 @@ def copy_skin_vertices(source_geo, destination_items):
 def get_skin_dict(skin_backup):
     """Get skin Dict from skin backup."""
     skin_data = mc.getAttr('.'.join([skin_backup, SKIN_ATTR_NAME]))
-    logging.info('skin_data: {}'.format(skin_data))
+    logging.debug('skin_data: {}'.format(skin_data))
 
     skin_data = ast.literal_eval(skin_data)
     # skin_data = dict(skin_data)
-    logging.info('skin_data: {}'.format(skin_data))
+    logging.debug('skin_data: {}'.format(skin_data))
     return skin_data
 
 
@@ -318,7 +318,7 @@ def set_skin_dict(skin_backup, value):
 
 def store_skin(geometry, progress_callback=None):
     """Store geometry's skin data."""
-    logging.info('geometry: {}'.format(geometry))
+    logging.debug('geometry: {}'.format(geometry))
 
     skin_data = skin.get_skin_data(
         geometry, progress_callback=progress_callback)
@@ -327,7 +327,7 @@ def store_skin(geometry, progress_callback=None):
     nice_name = geometry
     for separator in '|:':
         nice_name = nice_name.split(separator)[-1]
-    logging.info('nice_name: {}'.format(nice_name))
+    logging.debug('nice_name: {}'.format(nice_name))
 
     skin_backup = mc.createNode(
         'transform', name='{}_skin_data'.format(nice_name))
@@ -398,23 +398,23 @@ def import_skin(item, stored_skin_file_path):
 def export_skin(
         item, store_destination_skin_file_path, progress_callback=None):
     """Export item's skin data into an external dedicated file."""
-    logging.info("Storing item '{}' Weights...".format(item))
+    logging.debug("Storing item '{}' Weights...".format(item))
     skin_backup = store_skin(item, progress_callback=progress_callback)
-    logging.info('skin_backup: {}'.format(skin_backup))
+    logging.debug('skin_backup: {}'.format(skin_backup))
     if not skin_backup:
         logging.error('Skin Export Failed.')
         return ''
-    logging.info('Successfully created skin_backup: {}'.format(skin_backup))
+    logging.debug('Successfully created skin_backup: {}'.format(skin_backup))
 
-    logging.info(
+    logging.debug(
         'Saving skin_backup into file: {}...'
         .format(store_destination_skin_file_path))
 
     mc.select(skin_backup, replace=True)
     dirname = os.path.split(store_destination_skin_file_path)[0]
     basename = os.path.basename(store_destination_skin_file_path)
-    logging.info('dirname: {}'.format(dirname))
-    logging.info('basename: {}'.format(basename))
+    logging.debug('dirname: {}'.format(dirname))
+    logging.debug('basename: {}'.format(basename))
     if not os.path.exists(dirname):
         os.makedirs(dirname)
     mc.file(
@@ -436,14 +436,14 @@ def get_missing_influences(skin_data):
                 "will be ignored.".format(SPACE, influence))
             missing_influences.append(influence)
 
-    # logging.info(base_amount)
-    # logging.info(len(influences))
-    logging.info(
+    # logging.debug(base_amount)
+    # logging.debug(len(influences))
+    logging.debug(
         'influences ({}/{}): {}'.format(
             len(influences), base_amount, influences))
     for influence in influences:
-        logging.info('{}- {}'.format(SPACE, influence))
-    # logging.info('weights: {}'.format(weights))
+        logging.debug('{}- {}'.format(SPACE, influence))
+    # logging.debug('weights: {}'.format(weights))
 
     return missing_influences
 
@@ -454,14 +454,14 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
 
     updated_influences = []
     for i, influence in enumerate(influences):
-        logging.info('{}- [{}] {}'.format(SPACE, i, influence))
+        logging.debug('{}- [{}] {}'.format(SPACE, i, influence))
         updated_influences.append(influence)
         if not mc.objExists(influence):
             logging.warning("{}influence '{}' does not exist!".format(
                 SPACE * 2, influence))
             if influence in new_influences:
                 new_influence = new_influences.get(influence)
-                logging.info("{}Found one matching new influence: '{}'".format(
+                logging.debug("{}Found one matching new influence: '{}'".format(
                     SPACE * 3, new_influence))
                 if mc.objExists(new_influence):
                     updated_influences[i] = new_influence
@@ -482,7 +482,7 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
         else:
             updated_skin_dict[key] = value
 
-    # logging.info('updated_skin_dict')
+    # logging.debug('updated_skin_dict')
     # pprint.pprint(updated_skin_dict)
 
     return updated_skin_dict

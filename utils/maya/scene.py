@@ -20,17 +20,17 @@ def get_scene_full_path():
 
 
 def delete_unused_nodes():
-    logging.info('Looking for unused nodes in the scene...')
+    logging.debug('Looking for unused nodes in the scene...')
     maya.mel.eval('MLdeleteUnused;')
     return 0
 
 
 # Plug-ins --------------------------------------------------------------------
 def wipe_plugins():
-    logging.info('Looking for unknown plugins in the scene...')
+    logging.debug('Looking for unknown plugins in the scene...')
     unknownPlugins = mc.unknownPlugin(q=True, list=True)
     if unknownPlugins:
-        logging.info(
+        logging.debug(
             '{}Found {} unknown plugins:'.format(SPACE, len(unknownPlugins)))
         for plugin in unknownPlugins:
             logging.debug('{}- {}'.format(SPACE * 2, plugin))
@@ -43,10 +43,10 @@ def wipe_plugins():
                 mc.unknownPlugin(plugin, remove=True)
             except Exception:
                 traceback.print_exc()
-        logging.info('Scene was cleaned from Unknown plugins.')
+        logging.debug('Scene was cleaned from Unknown plugins.')
 
     else:
-        logging.info('No Unknown plugins found in the scene.')
+        logging.debug('No Unknown plugins found in the scene.')
 
 
 # Selection -------------------------------------------------------------------
@@ -56,7 +56,7 @@ def get_selection(long_name=True):
 
 
 def reorient_items(items):
-    logger = logging.getLogger('scene')
+    logger = logging.getLogger("smks_core.maya")
     if not items:
         logger.warning(
             'Please select at least 2 items to reorient (target, and aiming).')
@@ -143,14 +143,14 @@ def get_empty_layers():
     layers = mc.ls(typ='displayLayer')
     empty_layers = []
     if layers:
-        logging.info('scene has {} display layers:'.format(len(layers)))
+        logging.debug('scene has {} display layers:'.format(len(layers)))
         for layer in layers:
-            logging.info('{}- {}'.format(SPACE, layer))
+            logging.debug('{}- {}'.format(SPACE, layer))
             members = mc.editDisplayLayerMembers(layer, query=True)
             if members:
-                logging.info('{}{} members'.format(SPACE * 2, len(members)))
+                logging.debug('{}{} members'.format(SPACE * 2, len(members)))
             else:
-                logging.info('{} no member'.format(SPACE * 2))
+                logging.debug('{} no member'.format(SPACE * 2))
                 empty_layers.append(layer)
     return empty_layers
 
@@ -158,7 +158,7 @@ def get_empty_layers():
 def delete_empty_layers():
     empty_layers = get_empty_layers()
     for layer in empty_layers:
-        logging.info('deleting layer: {}...'.format(layer))
+        logging.debug('deleting layer: {}...'.format(layer))
         try:
             mc.delete(layer)
         except Exception as e:
@@ -188,16 +188,16 @@ def close_chunk():
 
 
 def lock_node(item, state):
-    logging.info("setting lock state '{}' to item: {}".format(state, item))
+    logging.debug("setting lock state '{}' to item: {}".format(state, item))
     if not mc.objExists(item):
         raise RuntimeError('item {} does not exist.'.format(item))
     action = '{}lock'.format((1 - state) * 'un')
-    logging.info('action: {}'.format(action))
+    logging.debug('action: {}'.format(action))
     if mc.lockNode(item, q=True)[0] is state:
-        logging.info('item {} was already {}ed'.format(
+        logging.debug('item {} was already {}ed'.format(
             item, action))
     else:
-        logging.info('{}ing item {}...'.format(action, item))
+        logging.debug('{}ing item {}...'.format(action, item))
         mc.lockNode(item, lock=state)
 
 

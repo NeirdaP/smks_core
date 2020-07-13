@@ -154,11 +154,11 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
         logging.debug('alt_items1', alt_items1)
         logging.debug('alt_items2', alt_items2)
 
-        logging.info(
+        logging.debug(
             'After mismatching list, only following attribute couples can be '
             'identified:')
         for alt_item1, alt_item2 in zip(alt_items1, alt_items2):
-            logging.info('    {}  <->  {}'.format(alt_item1, alt_item2))
+            logging.debug('    {}  <->  {}'.format(alt_item1, alt_item2))
         return alt_items1, alt_items2
 
 
@@ -168,7 +168,7 @@ def extract_digits(input_str):
 
 
 def print_list(input_list, list_name, indent=0):
-    logging.info(
+    logging.debug(
         '{0}- {1} {2}{3}: {4}'.format(
             SPACE * indent,
             len(input_list),

@@ -74,9 +74,9 @@ def connect_facial(
         message = (
             'Found {}/{} recievers:'
             .format(len(recievers), len(facial_results)))
-        logging.info(message)
+        logging.debug(message)
         for result, reciever in recievers.iteritems():
-            logging.info("{}{}   -->   {}".format(SPACE, result, reciever))
+            logging.debug("{}{}   -->   {}".format(SPACE, result, reciever))
             connect_facial_result(result, reciever, facial_namespace)
 
     if missing_recievers:
@@ -130,7 +130,7 @@ def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
 
     # Get items to hide
     items_to_hide = maya.cmds.sets(hide_set_name, q=True)
-    logging.info('items_to_hide ({}):'.format(len(items_to_hide)))
+    logging.debug('items_to_hide ({}):'.format(len(items_to_hide)))
 
     if not items_to_hide:
         logging.error(
@@ -184,7 +184,7 @@ def check_facial_scene():
         return output
 
     for success in successes:
-        logging.info('{}- {}'.format(SPACE, success))
-    logging.info('Facial Scene is clean!')
+        logging.debug('{}- {}'.format(SPACE, success))
+    logging.debug('Facial Scene is clean!')
     output = (1, successes)
     return output

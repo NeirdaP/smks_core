@@ -2,8 +2,7 @@ import logging
 import maya.cmds
 
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
+LOGGER = logging.getLogger("smks_core.rigging")
 
 SPACE = ' ' * 4
 

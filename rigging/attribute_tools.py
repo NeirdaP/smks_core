@@ -5,8 +5,8 @@ import logging
 
 def blend_attributes(leader_attr, follower_attr):
     """Connect follower_attr = 1 - leader_attr."""
-    logging.info('follower_attr: {}'.format(follower_attr))
-    logging.info('leader_attr: {}'.format(leader_attr))
+    logging.debug('follower_attr: {}'.format(follower_attr))
+    logging.debug('leader_attr: {}'.format(leader_attr))
 
     mc.undoInfo(openChunk=True)
     try:

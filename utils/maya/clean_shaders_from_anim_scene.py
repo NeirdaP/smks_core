@@ -5,8 +5,7 @@ SPACE = ' ' * 4
 
 
 def clean_shaders_from_anim_scene():
-    logger = logging.getLogger('clean_shaders_from_anim_scene')
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger("smks_core.maya")
 
     # list every shadingGroups
     logger.debug(

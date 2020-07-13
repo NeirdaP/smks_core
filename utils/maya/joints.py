@@ -83,7 +83,7 @@ def get_smart_main_axis(main_item, ref_item):
     if valid_main_axis:
         return main_axis
     else:
-        logging.info('{}main_axis: {}'.format(SPACE * 2, main_axis))
+        logging.debug('{}main_axis: {}'.format(SPACE * 2, main_axis))
         msg = (
             "Unable to get any valid main axis from ref_item '{}'."
             .format(ref_item))
@@ -204,9 +204,9 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
 
 def unparent(item):
     """Unparent item and returns his previous parent's name."""
-    logging.info('Unparenting item from its parent...')
+    logging.debug('Unparenting item from its parent...')
     stored_item_parent = mc.listRelatives(item, p=True)
-    logging.info('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
+    logging.debug('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
     mc.parent(item, world=True)
     return stored_item_parent
 
@@ -253,9 +253,9 @@ def orient_joint(
         else:
             logging.error('args: {}'.format(args))
             RuntimeError('Wrong args were passed.')
-        logging.info('item: {}'.format(item))
-        logging.info('aim: {}'.format(aim))
-        logging.info('up: {}'.format(up))
+        logging.debug('item: {}'.format(item))
+        logging.debug('aim: {}'.format(aim))
+        logging.debug('up: {}'.format(up))
 
         if not mc.objExists(item):
             raise RuntimeError('Please provide at least one joint to orient')
@@ -265,10 +265,10 @@ def orient_joint(
             is_joint = True
 
         if args_amount == 1 and is_joint:
-            logging.info('Reorienting single joint...')
+            logging.debug('Reorienting single joint...')
             for attr in ('r', 'jo'):
                 full_attr = '.'.join([item, attr])
-                logging.info(
+                logging.debug(
                     'setting full_attr {} value to (0, 0, 0) ...'.format(
                         full_attr))
                 mc.setAttr(full_attr, 0, 0, 0)
@@ -301,33 +301,33 @@ def orient_joint(
                     parents_dict[a] = unparent(a)
 
         for child, parent in parents_dict.iteritems():
-            logging.info(
+            logging.debug(
                 'child {} is now unparented and his parent {} has been stored'
                 .format(child, parent))
 
-        logging.info('Creating aimConstraint...')
-        logging.info('params_dict:')
+        logging.debug('Creating aimConstraint...')
+        logging.debug('params_dict:')
         for key, value in params_dict.iteritems():
-            logging.info('{}- {}: {}'.format(SPACE, key, value))
+            logging.debug('{}- {}: {}'.format(SPACE, key, value))
 
-        logging.info(
+        logging.debug(
             'mc.aimConstraint({}, {}, **{}'.format(
                 aim, item, params_dict))
         # return False
         aim_constraint = mc.aimConstraint(aim, item, **params_dict)
-        logging.info('{}aim_constraint: {}'.format(SPACE, aim_constraint))
+        logging.debug('{}aim_constraint: {}'.format(SPACE, aim_constraint))
 
         mc.delete(aim_constraint)
 
         if parents_dict:
             for child, parent in parents_dict.iteritems():
-                logging.info(
+                logging.debug(
                     'Reparenting child {} to its previous parent {}...'.format(
                         child, parent))
                 mc.parent(child, parent)
 
         if is_joint:
-            logging.info("Resetting {}'s rotations...".format(item))
+            logging.debug("Resetting {}'s rotations...".format(item))
             mc.makeIdentity(item, apply=True, t=False, r=True, s=False)
         mc.select(stored_selection, replace=True)
 

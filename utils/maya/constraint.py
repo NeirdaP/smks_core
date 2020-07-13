@@ -74,7 +74,7 @@ def create_constraint(
     """
     maya_constraint_func = get_maya_constraint(
         '{}Constraint'.format(constraint_type))
-    logging.info('maya_constraint_func: {}'.format(maya_constraint_func))
+    logging.debug('maya_constraint_func: {}'.format(maya_constraint_func))
     logging.debug('leaders:')
     for leader in leaders:
         logging.debug('{}- {}'.format(SPACE, leader))

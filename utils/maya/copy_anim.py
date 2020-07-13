@@ -9,8 +9,7 @@ def copy_anim(
         new_namespace='',
         time_start=0, time_end=0, debug=0):
 
-    logger = logging.getLogger(':')
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger("smks_core.maya")
 
     for item in controllers_list:
         new_item = item.replace(old_namespace, new_namespace)

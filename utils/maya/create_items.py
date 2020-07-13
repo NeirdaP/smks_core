@@ -54,7 +54,7 @@ def create_locator(name='', transform_reference=None, parent=None):
         name=name,
         transform_reference=transform_reference,
         parent=parent)
-    logging.info('locator: {}'.format(locator))
+    logging.debug('locator: {}'.format(locator))
     return locator
 
 
@@ -76,5 +76,5 @@ def create_snapped_locators(add_frame=True):
     amount = len(locators)
     if amount > 1:
         plural = True
-    logging.info('Created {} locator{}'.format(amount, 's' * plural))
+    logging.debug('Created {} locator{}'.format(amount, 's' * plural))
     return locators

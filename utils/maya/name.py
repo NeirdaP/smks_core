@@ -172,7 +172,7 @@ def swap_name_parts(
     """Swap first name particle with second one if side comes first."""
     rename = 0
     for item in items:
-        logging.info('old_name: {}'.format(item))
+        logging.debug('old_name: {}'.format(item))
 
         name_parts = item.split('_')
 
@@ -185,13 +185,13 @@ def swap_name_parts(
             new_name_parts[swap_part] = name_parts[search_part]
 
         new_name = '_'.join(new_name_parts)
-        logging.info('new_name: {}\n'.format(new_name))
+        logging.debug('new_name: {}\n'.format(new_name))
 
         if new_name != item:
             maya.cmds.rename(item, new_name)
             rename += 1
 
-    logging.info('Renamed {}/{} items'.format(rename, len(items)))
+    logging.debug('Renamed {}/{} items'.format(rename, len(items)))
     return rename
 
 
@@ -227,13 +227,13 @@ def get_homonyms_amount(name):
     homonyms = maya.cmds.ls(name)
     homonyms_amount = len(homonyms)
     if not homonyms_amount:
-        logging.info("No item named '{}' exists in the scene".format(
+        logging.debug("No item named '{}' exists in the scene".format(
             homonyms_amount))
     if homonyms_amount > 1:
-        logging.info(
+        logging.debug(
             "{} items share the name: '{}':".format(homonyms_amount, name))
         for homonym in homonyms:
-            logging.info('{}- {}'.format(SPACE, homonym))
+            logging.debug('{}- {}'.format(SPACE, homonym))
 
     return homonyms_amount
 
@@ -295,11 +295,11 @@ def filter_name(name, show_namespace=True, search_replace={}):
 
 def derivate_name(name, replace, search_list=('skin', 'jnt')):
     """Derive name."""
-    logging.info('derivating name {}'.format(name))
+    logging.debug('derivating name {}'.format(name))
     for search in search_list:
-        logging.info('{}searching for {}...'.format(SPACE, search))
+        logging.debug('{}searching for {}...'.format(SPACE, search))
         replaced_name = name.replace(search, replace)
-        logging.info('{}replaced_name {}'.format(SPACE * 2, replaced_name))
+        logging.debug('{}replaced_name {}'.format(SPACE * 2, replaced_name))
         if replaced_name != name:
             return replaced_name
     return None
@@ -309,10 +309,10 @@ def remove_all_namespaces():
     maya.cmds.namespace(setNamespace=':')
     namespaces = maya.cmds.namespaceInfo(listOnlyNamespaces=True, recurse=True)
     if namespaces:
-        logging.info('Found {} namespaces'.format(len(namespaces)))
+        logging.debug('Found {} namespaces'.format(len(namespaces)))
         for ns in namespaces:
             logging.debug('{}- {}'.format(SPACE, ns))
             if ns not in ('UI', 'shared'):
-                logging.info('{}Removing namespace {}...'.format(SPACE, ns))
+                logging.debug('{}Removing namespace {}...'.format(SPACE, ns))
                 maya.cmds.namespace(
                     removeNamespace=ns, mergeNamespaceWithRoot=True)

@@ -19,9 +19,9 @@ def get_shapes_from_set(set_name):
         for item in set_members:
             shapes.extend(mc.listRelatives(item, ad=True, shape=True))
 
-    logging.info('shapes:')
+    logging.debug('shapes:')
     for shape in shapes:
-        logging.info('    - {}'.format(shape))
+        logging.debug('    - {}'.format(shape))
 
     return shapes
 
@@ -31,12 +31,12 @@ def display_shape(item, state=False):
         print "Please provide an item to hide"
         return False
     shapes = mc.listRelatives(item, shapes=True)
-    logging.info('shapes: {}'.format(shapes))
+    logging.debug('shapes: {}'.format(shapes))
     for shape in shapes:
         action = 'Hiding'
         if state:
             action = 'Showing'
-        logging.info("{} shape '{}'...".format(action, shape))
+        logging.debug("{} shape '{}'...".format(action, shape))
         mc.setAttr('{}.visibility'.format(shape), state)
     return True
 

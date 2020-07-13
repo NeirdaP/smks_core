@@ -8,9 +8,6 @@ SPACE = ' ' * 4
 
 def clean_item(item):
     """Clean Item."""
-    logger = logging.getLogger('clean_item')
-    logger.setLevel(logging.DEBUG)
-
     maya.cmds.loadPlugin('objExport.mll')
 
 
@@ -36,16 +33,16 @@ def get_hidden_items(items=[], children=False, object_type=None):
                 maya.cmds.listRelatives(
                     item, fullPath=True, allDescendents=True))
     search_items = list(set(search_items))
-    logging.info('search_items:')
+    logging.debug('search_items:')
     for item in search_items:
-        logging.info('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
 
     if object_type:
         type_objects = get_type_objects.get_items_of_type(
             object_type=object_type, items=search_items)
-        logging.info('type_objects:')
+        logging.debug('type_objects:')
         for item in type_objects:
-            logging.info('- [{}]: {}'.format(maya.cmds.objectType(item), item))
+            logging.debug('- [{}]: {}'.format(maya.cmds.objectType(item), item))
         # invisible_items = maya.cmds.ls(type_objects, iv=True, type='transform')
         invisible_items = display.get_viewport_visiblity(
             type_objects, mode=1)

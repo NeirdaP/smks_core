@@ -16,7 +16,7 @@ def create_proxy_curve_item(item, base_shape, main_axis, name):
         scale=[radius * .5] * 3,
         name=name,
     )
-    logging.info('curve_item: {}'.format(curve_item))
+    logging.debug('curve_item: {}'.format(curve_item))
     maya.cmds.xform(curve_item, ws=True, matrix=matrix)
 
     # check shapes
@@ -52,12 +52,12 @@ def create_skin_proxy(
 
         if not main_axis:
             # Get main item/chain's axis
-            logging.info(
+            logging.debug(
                 "Getting smart_main_axis from '{}' to '{}'..."
                 .format(reparented_items[1], reparented_items[0]))
             main_axis = joints.get_smart_main_axis(
                 reparented_items[0], reparented_items[1])
-            logging.info('main_axis: {}'.format(main_axis))
+            logging.debug('main_axis: {}'.format(main_axis))
 
         # Check if queried base_shape is valid
         if base_shape not in ('Circle', 'Square'):

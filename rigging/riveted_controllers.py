@@ -25,7 +25,7 @@ def create_riveted_controllers(
     try:
         auto_select_cvs = True
 
-        logger = logging.getLogger('create_riveted_controllers')
+        logger = logging.getLogger("smks_core.rigging")
         logger.setLevel(logging.INFO)
 
         rivet_item = rivet.create_rivet(

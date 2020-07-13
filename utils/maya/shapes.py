@@ -17,11 +17,11 @@ def get_shapes(item):
 
 def get_deformable_items(indent=0):
     """Get Deformable Items."""
-    logging.info('{}Getting deformable_items...'.format(SPACE * indent))
+    logging.debug('{}Getting deformable_items...'.format(SPACE * indent))
     deformable_items = []
     items = mc.ls(type=lib.DEFORMABLE_TYPES, long=True)
     for item in items:
-        logging.info('{}- {}'.format(SPACE * (indent + 1), item))
+        logging.debug('{}- {}'.format(SPACE * (indent + 1), item))
         transforms = mc.listRelatives(item, parent=True, fullPath=True)
         if len(transforms) != 1:
             raise IndexError('Unexpected amount of transforms')
@@ -29,7 +29,7 @@ def get_deformable_items(indent=0):
         if transform not in deformable_items:
             deformable_items.append(transform)
     if not deformable_items:
-        logging.info('{}No deformable item in the scene.'.format(
+        logging.debug('{}No deformable item in the scene.'.format(
             SPACE * indent))
     return deformable_items
 
@@ -64,32 +64,32 @@ def get_ghost_shapes(item):
             if maya.cmds.getAttr('{}.intermediateObject'.format(shape)):
                 ghost_shapes.append(shape)
     if ghost_shapes:
-        logging.info('ghost_shapes:')
+        logging.debug('ghost_shapes:')
         for ghost_shape in ghost_shapes:
-            logging.info('{}- {}'.format(SPACE, ghost_shape))
+            logging.debug('{}- {}'.format(SPACE, ghost_shape))
     else:
-        logging.info('No ghost_shape found.')
+        logging.debug('No ghost_shape found.')
     return ghost_shapes
 
 
 def get_items_ghost_shapes(items=[], indent=0):
     """Get Items Ghost Shapes."""
-    logging.info('{}Getting {} items ghost shapes...'.format(
+    logging.debug('{}Getting {} items ghost shapes...'.format(
         SPACE * indent, len(items)))
     items_ghost_shapes = []
     if not items:
         items = get_deformable_items(indent=indent + 1)
-        logging.info(
+        logging.debug(
             'No item provided, using the entire scene ({} deformable items)...'
             .format(len(items)))
         if not items:
             raise RuntimeError('No deformable item found from the scene')
     for item in items:
-        logging.info('{}- {}'.format(SPACE * (indent + 1), item))
+        logging.debug('{}- {}'.format(SPACE * (indent + 1), item))
         ghost_shapes = get_ghost_shapes(item)
         if ghost_shapes:
             items_ghost_shapes.extend(ghost_shapes)
-    logging.info(
+    logging.debug(
         '{}Found {} ghost shapes from {} items.'.format(
             SPACE * indent, len(items_ghost_shapes), len(items)))
     return items_ghost_shapes
@@ -102,14 +102,14 @@ def delete_items_ghost_shapes(items=[], force_unlock=True, indent=0):
     if ghost_shapes:
         amount = len(ghost_shapes)
         plural = 's' * (amount > 1)
-        logging.info('Deleting {} ghost shape{}...'.format(amount, plural))
+        logging.debug('Deleting {} ghost shape{}...'.format(amount, plural))
         for shape in ghost_shapes:
             logging.debug('{}- {}'.format(SPACE, shape))
             locked = mc.lockNode(shape, query=True)[0]
             if locked and force_unlock:
                 mc.lockNode(shape, lock=False)
             mc.delete(shape)
-        logging.info(
+        logging.debug(
             'Successfully deleted {} ghost shape{}.'.format(amount, plural))
     return amount
 
@@ -142,14 +142,14 @@ def get_ring_centers(c=True, j=True):
             mc.select(clear=True)
             posi = mc.getAttr(clust[0] + 'HandleShape.origin')
             position = (posi[0][0], posi[0][1], posi[0][2])
-            logging.info('position: {}'.format(position))
+            logging.debug('position: {}'.format(position))
             if c:
                 points += ('-p {} {} {} '.format(*position))
             if j:
                 joints.append(mc.joint(p=position))
             # mc.delete(clust[0])
         if c:
-            logging.info('points: {}'.format(points))
+            logging.debug('points: {}'.format(points))
             out.append(maya.mel.eval(points))
         if j:
             for i in reversed(range(1, len(edges))):
@@ -204,7 +204,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     else:
         input_shape = input_geometry
     shape_type = mc.objectType(input_shape)
-    logging.info('shape_type: {}'.format(shape_type))
+    logging.debug('shape_type: {}'.format(shape_type))
 
     # Create a closestPointOn'Geometry' node
     node_name = {
@@ -221,7 +221,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     # Connect input_position into closestPointOnSurface node inPosition attr
     input_world_position = mc.xform(
         item_ref_position, query=True, ws=True, t=True)
-    logging.info('input_world_position: {}'.format(input_world_position))
+    logging.debug('input_world_position: {}'.format(input_world_position))
     mc.setAttr(
         '{}.inPosition'.format(closest_point_node), input_world_position[0],
         input_world_position[1], input_world_position[2])
@@ -239,7 +239,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     mc.delete(closest_point_node)
 
     # Return the output UV values
-    logging.info('UV output: {}'.format(output))
+    logging.debug('UV output: {}'.format(output))
     return output
 
 
@@ -307,7 +307,7 @@ def get_shape_atomic_components(shape):
     component_name = shapes_dict.get(shape_type)
     logging.debug('component_name: {}'.format(component_name))
     if not component_name:
-        logging.info(
+        logging.debug(
             '{}Warning: No component_name could be found'.format(SPACE))
         return []
 

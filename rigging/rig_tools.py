@@ -363,12 +363,12 @@ def joints_from_cvs(long_name_curve, parent=False):
 
     Create a join chain with one joint per control vertex on the input crv.
     """
-    logging.info('long_name_curve: {}'.format(long_name_curve))
+    logging.debug('long_name_curve: {}'.format(long_name_curve))
     if not mc.objExists(long_name_curve):
         raise RuntimeError('Given curve does not exist.')
 
     curve = long_name_curve.split('|')[-1]
-    logging.info('curve: {}'.format(curve))
+    logging.debug('curve: {}'.format(curve))
 
     joints = []
     cvs = mc.ls('{}.cv[*]'.format(curve), flatten=True)
@@ -380,9 +380,9 @@ def joints_from_cvs(long_name_curve, parent=False):
         joint = mc.joint(p=position, name='{}_{}_skin'.format(curve, i))
         joints.append(joint)
 
-    logging.info('joints:')
+    logging.debug('joints:')
     for joint in joints:
-        logging.info('{}- {}'.format(SPACE, joint))
+        logging.debug('{}- {}'.format(SPACE, joint))
     return joints
 
 
@@ -415,14 +415,14 @@ def create_snapped_controller():
 
 def clean_rig():
     """Clean Auto Rig from useless items."""
-    logging.info('Cleaning rig...')
+    logging.debug('Cleaning rig...')
 
-    logging.info('{}Deleting items:'.format(SPACE))
+    logging.debug('{}Deleting items:'.format(SPACE))
     # Remove skin1
     for part in ('arm', 'hand'):
         items_to_remove = mc.ls('?_{}_skin1'.format(part))
         try:
-            logging.info(
+            logging.debug(
                 '{}- ({}) {}'.format(
                     SPACE * 2, len(items_to_remove), items_to_remove))
             mc.delete(items_to_remove)
@@ -441,14 +441,14 @@ def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
             logging.debug(
                 "Found shapeless transform: '{}'".format(transform))
             shapeless_transforms.append(transform)
-    logging.info(
+    logging.debug(
         "Found {} shapeless transforms".format(len(shapeless_transforms)))
     return shapeless_transforms
 
 
 def lock_rig(lock_by_suffix=True):
     """Lock Rig."""
-    logging.info('Locking rig...')
+    logging.debug('Locking rig...')
 
     # Hide items
     # items_to_hide = mc.ls('*_skin', sn=True)
@@ -493,7 +493,7 @@ def lock_rig(lock_by_suffix=True):
     # Hide Setup grp
     setup_grp = 'setup_grp'
     try:
-        logging.info("Setting '{}' visibility off...".format(setup_grp))
+        logging.debug("Setting '{}' visibility off...".format(setup_grp))
         mc.setAttr('.'.join([setup_grp, 'v']), 0)
     except Exception as e:
         print e
@@ -502,9 +502,9 @@ def lock_rig(lock_by_suffix=True):
     to_delete_set = 'to_delete_set'
     try:
         items_to_delete = mc.sets(to_delete_set, q=True)
-        logging.info("Deleting member items '{}'...".format(to_delete_set))
+        logging.debug("Deleting member items '{}'...".format(to_delete_set))
         mc.delete(items_to_delete)
     except Exception as e:
         print e
 
-    logging.info('{}Rig has been successfully Locked!'.format(SPACE))
+    logging.debug('{}Rig has been successfully Locked!'.format(SPACE))

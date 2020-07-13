@@ -7,17 +7,17 @@ SPACE = ' ' * 4
 
 def distribute_joints(items):
     for item in items:
-        logging.info(item)
+        logging.debug(item)
         item_short = item.split('|')[-1]
         min_u, max_u = mc.getAttr('{}.minMaxRangeU'.format(item))[0]
-        logging.info('{}- u_range: [{}, {}]'.format(SPACE, min_u, max_u))
+        logging.debug('{}- u_range: [{}, {}]'.format(SPACE, min_u, max_u))
         u_spans = mc.getAttr('{}.spansU'.format(item))
-        logging.info('{}- u_spans: {}'.format(SPACE, u_spans))
+        logging.debug('{}- u_spans: {}'.format(SPACE, u_spans))
 
         min_v, max_v = mc.getAttr('{}.minMaxRangeV'.format(item))[0]
-        logging.info('{}- v_range: [{}, {}]'.format(SPACE, min_v, max_v))
+        logging.debug('{}- v_range: [{}, {}]'.format(SPACE, min_v, max_v))
         v_spans = mc.getAttr('{}.spansV'.format(item))
-        logging.info('{}- v_spans: {}'.format(SPACE, v_spans))
+        logging.debug('{}- v_spans: {}'.format(SPACE, v_spans))
 
         joints = []
         u_span_size = float(max_u - min_u) / u_spans
@@ -40,10 +40,10 @@ def distribute_joints(items):
                 mc.setAttr('{}.parameterU'.format(point_on_surf_info), u_val)
                 mc.setAttr('{}.parameterV'.format(point_on_surf_info), v_val)
                 # pos = mc.getAttr('{}.position'.format(point_on_surf_info))[0]
-                # logging.info('{}- pos: {}'.format(SPACE * 2, pos))
+                # logging.debug('{}- pos: {}'.format(SPACE * 2, pos))
                 mc.select(clear=True)
                 joint = mc.joint(n='_'.join([base_name, 'skin']), radius=0.1)
-                logging.info('{}- joint: {}'.format(SPACE * 3, joint))
+                logging.debug('{}- joint: {}'.format(SPACE * 3, joint))
                 mc.connectAttr(
                     '{}.position'.format(point_on_surf_info),
                     '.'.join([joint, 'translate']))

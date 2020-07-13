@@ -30,7 +30,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         """
         logging.debug('{}curr_item: {}'.format(SPACE * indent, curr_item))
         logging.debug('{}prev_master: {}'.format(SPACE * indent, prev_master))
-        logging.info('{}next_master: {}'.format(SPACE * indent, next_master))
+        logging.debug('{}next_master: {}'.format(SPACE * indent, next_master))
 
         next_master_full_path = maya.cmds.ls(next_master, long=True)[0]
         parts = next_master_full_path.split('|')
@@ -99,7 +99,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         logging.debug('self.base_name: {}'.format(self.base_name))
 
     def _get_controller_from_master(self, master):
-        logging.info(
+        logging.debug(
             "Indentifying master '{}'from self.masters...".format(master))
         index = self.masters.index(master)
         self._print_masters()
@@ -113,9 +113,9 @@ class RigFkChain(maya_abstract.MayaAbstract):
     def _get_prev_next_attrs(self, prev_master, next_master, attr):
         logging.debug('{}prev_master: {}'.format(SPACE, prev_master))
         logging.debug('{}next_master: {}'.format(SPACE, next_master))
-        logging.info('self.masters:')
+        logging.debug('self.masters:')
         for master in self.masters:
-            logging.info('{}- {}'.format(SPACE, master))
+            logging.debug('{}- {}'.format(SPACE, master))
         master_attrs = []
         for master in (prev_master, next_master):
             if master:
@@ -154,7 +154,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         # Check for previous connection
         current_item_attr = '.'.join([curr_item, attr])
         if next_master is None:
-            logging.info('current_item_attr: {}'.format(current_item_attr))
+            logging.debug('current_item_attr: {}'.format(current_item_attr))
             split_attrs = attributes.split_attr(current_item_attr)
             for attr in split_attrs:
                 attributes.break_connections(attr)
@@ -266,9 +266,9 @@ class RigFkChain(maya_abstract.MayaAbstract):
         self.items = list(items)
 
     def _print_masters(self):
-        logging.info('self.masters:')
+        logging.debug('self.masters:')
         for master in self.masters:
-            logging.info('{}- {}'.format(SPACE, master))
+            logging.debug('{}- {}'.format(SPACE, master))
 
     def _update_masters(self):
         """Update masters_short and masters_long from self.masters list."""
@@ -299,7 +299,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         self.attrs_dict = {}
         if self.add_mult:
             for controller in self.controllers:
-                logging.info(
+                logging.debug(
                     "Multiplying controller '{}' attrs...".format(controller))
                 self.attrs_dict[controller] = self._multiply_attrs(
                     controller, self.attr_names)
@@ -310,11 +310,11 @@ class RigFkChain(maya_abstract.MayaAbstract):
         self.prev_controller = self.controllers.index(self.items.index(item))
 
     def _weight_attrs(self, item, attrs, prev_master, next_master, indent=0):
-        logging.info('{}weighting attributes...'.format(SPACE * (1 + indent)))
-        logging.info('{}attrs: {}'.format(SPACE * (2 + indent), attrs))
-        logging.info('{}prev_master: {}'.format(
+        logging.debug('{}weighting attributes...'.format(SPACE * (1 + indent)))
+        logging.debug('{}attrs: {}'.format(SPACE * (2 + indent), attrs))
+        logging.debug('{}prev_master: {}'.format(
             SPACE * (2 + indent), prev_master))
-        logging.info('{}next_master: {}'.format(
+        logging.debug('{}next_master: {}'.format(
             SPACE * (2 + indent), next_master))
         for attr in attrs:
             self._weight_attr(
@@ -325,17 +325,17 @@ class RigFkChain(maya_abstract.MayaAbstract):
                 indent=indent + 3)
 
     def _connect_attrs(self):
-        logging.info('self.masters:')
+        logging.debug('self.masters:')
         for i, name in enumerate(self.masters):
-            logging.info('{}- [{}] {}'.format(SPACE, i, name))
+            logging.debug('{}- [{}] {}'.format(SPACE, i, name))
 
-        logging.info('self.masters_long:')
+        logging.debug('self.masters_long:')
         for i, name in enumerate(self.masters_long):
-            logging.info('{}- [{}] {}'.format(SPACE, i, name))
+            logging.debug('{}- [{}] {}'.format(SPACE, i, name))
 
-        logging.info('self.masters_short:')
+        logging.debug('self.masters_short:')
         for i, name in enumerate(self.masters_short):
-            logging.info('{}- [{}] {}'.format(SPACE, i, name))
+            logging.debug('{}- [{}] {}'.format(SPACE, i, name))
 
         # Init masters
         masters_amount = len(self.masters)
@@ -344,32 +344,32 @@ class RigFkChain(maya_abstract.MayaAbstract):
         if masters_amount > 1:
             next_master = self.masters_long[1]
         for i, item in enumerate(self.items):
-            logging.info('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
             item_long = self._get_long_name(item)
             smart_next_master = None
             if item_long in self.masters_long:
-                logging.info('{}item_long is a declared master'.format(
+                logging.debug('{}item_long is a declared master'.format(
                     SPACE * 2))
                 prev_master = item_long
-                logging.info(
+                logging.debug(
                     '{}prev_master: {}'.format(SPACE * 3, prev_master))
                 prev_master_index = self.masters.index(item_long)
-                logging.info(
+                logging.debug(
                     '{}prev_master_index: {}'.format(
                         SPACE * 3, prev_master_index))
-                logging.info(
+                logging.debug(
                     "{}Getting next_master index...".format(SPACE * 2))
-                logging.info(
+                logging.debug(
                     "{}Calculating next_master's index...".format(SPACE * 2))
                 next_master_index = prev_master_index + 1
 
-                logging.info('{}next_master_index: {}/{}'.format(
+                logging.debug('{}next_master_index: {}/{}'.format(
                     SPACE * 3, next_master_index, masters_amount))
 
                 next_master = None
                 if next_master_index < masters_amount:
                     next_master = self.masters[next_master_index]
-                logging.info(
+                logging.debug(
                     '{}next_master: {}'.format(SPACE * 3, next_master))
             else:
                 smart_next_master = next_master
@@ -391,7 +391,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
             self._get_items()
             self._create_controllers()
             self._connect_attrs()
-            logging.info('rig_fk_chain has been completed succesfully.')
+            logging.debug('rig_fk_chain has been completed succesfully.')
         finally:
             maya.cmds.select(selected_items, replace=True)
             maya.cmds.undoInfo(closeChunk=True)

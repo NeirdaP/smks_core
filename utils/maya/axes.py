@@ -27,9 +27,9 @@ def show_local_axes(item):
 
 def hide_items_local_axes(items):
     """Hide tems Local Axes."""
-    logging.info('{} items'.format(len(items)))
+    logging.debug('{} items'.format(len(items)))
     for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
         hide_local_axes(item)
 
 

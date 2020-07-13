@@ -24,12 +24,12 @@ def sorted_colors():
 
     items_list = my_dict.items()
     items_list.sort(reverse=True)
-    logging.info(items_list)
+    logging.debug(items_list)
 
     sorted_x = sorted(my_dict.items(), key=operator.itemgetter(1))
-    logging.info(sorted_x)
+    logging.debug(sorted_x)
     for color in MAYA_COLORS:
-        logging.info('{}- {}'.format(SPACE, color))
+        logging.debug('{}- {}'.format(SPACE, color))
 
 
 def message(message, time=3.0):
@@ -225,7 +225,7 @@ def set_item_display_type(item, value, ignore_disabled=True):
         raise RuntimeError(
             '{} has .overrideEnabled attribute off and is ignored. '
             'Use ignore_disabled=True to set override display type anyway.')
-    logging.info('Setting {} to value: {}'.format(display_type_attr, value))
+    logging.debug('Setting {} to value: {}'.format(display_type_attr, value))
     mc.setAttr(display_type_attr, value)
 
 
@@ -234,11 +234,11 @@ def set_items_display_type(items, value=0, ignore_disabled=True):
     mc.undoInfo(openChunk=True)
     try:
         for item in items:
-            logging.info('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
             shapes = mc.listRelatives(item, shapes=True, fullPath=True)
             if shapes:
                 for shape in shapes:
-                    logging.info('{}- {}'.format(SPACE * 2, shape))
+                    logging.debug('{}- {}'.format(SPACE * 2, shape))
                     set_item_display_type(
                         shape, value, ignore_disabled=ignore_disabled)
             else:
@@ -252,7 +252,7 @@ def set_items_display_type(items, value=0, ignore_disabled=True):
 def get_items_with_display_type():
     display_type_attrs = mc.ls('*.overrideDisplayType')
 
-    logging.info(
+    logging.debug(
         'Found {} overrideDisplayType attributes in current scene.'.format(
             len(display_type_attrs)))
     items = []
@@ -273,6 +273,6 @@ def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
             set_item_display_type(
                 item, replace, ignore_disabled=ignore_disabled)
             reset_items.append(item)
-    logging.info('Reset {}/{} overrideDisplayType attributes'.format(
+    logging.debug('Reset {}/{} overrideDisplayType attributes'.format(
         len(reset_items), len(items)))
     return reset_items

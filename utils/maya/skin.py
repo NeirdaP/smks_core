@@ -9,8 +9,7 @@ SPACE = ' ' * 4
 
 def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
     """Get skinCluster from a geometry transform."""
-    logger = logging.getLogger('get_relatedSkinClusters')
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger("smks_core.maya")
 
     if mc.objExists(source_input) == 0:
         message = (
@@ -119,8 +118,7 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
 
 def get_single_influenced_items(items):
     """Get Single Skin Influenced Items Usefull to switch for a constraint."""
-    logger = logging.getLogger('skin_to_constraint')
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger("smks_core.maya")
 
     if not items:
         raise RuntimeError('No items given.')
@@ -169,14 +167,14 @@ def get_single_influenced_items(items):
 
 def get_skin_data(raw_item, progress_callback=None):
     """Get Skin Data from a skinned object."""
-    logging.info('raw_item: {}'.format(raw_item))
+    logging.debug('raw_item: {}'.format(raw_item))
     item = raw_item.split('|')[-1]
     # item = raw_item.split(':')[-1]
 
-    logging.info('item: {}'.format(item))
+    logging.debug('item: {}'.format(item))
 
     # get vertices
-    logging.info('Listing flatten vertices...')
+    logging.debug('Listing flatten vertices...')
     print type(False)
     vertices = mc.ls('{}.vtx[*]'.format(item), flatten=1)
     logging.debug('vertices: {}'.format(vertices))
@@ -199,13 +197,13 @@ def get_skin_data(raw_item, progress_callback=None):
     weights = []
 
     amount = 0
-    logging.info('progress_callback: {}'.format(progress_callback))
+    logging.debug('progress_callback: {}'.format(progress_callback))
     if progress_callback:
-        logging.info('progress_callback provided. Setting progress to 0.')
+        logging.debug('progress_callback provided. Setting progress to 0.')
         amount = len(vertices)
-        logging.info('amounts: {}'.format(amount))
+        logging.debug('amounts: {}'.format(amount))
         progress_callback.setMaximum(amount)
-        logging.info(
+        logging.debug(
             'progress_callback.maximum: {}'.format(
                 progress_callback.maximum()))
         progress_callback.setValue(0)
@@ -231,7 +229,7 @@ def get_skin_data(raw_item, progress_callback=None):
         if progress_callback:
             # emit progress signal...
             value = i + 1
-            logging.info(
+            logging.debug(
                 '{}updating progress to value: {}/{}'.format(
                     SPACE, value, amount))
             progress_callback.setValue(value)
@@ -245,11 +243,11 @@ def get_skin_data(raw_item, progress_callback=None):
 
 def set_skin_data(item, skin_dict, ignore_missing=True):
     """Apply Dict."""
-    logging.info('item: {}'.format(item))
+    logging.debug('item: {}'.format(item))
     if not mc.objExists(item):
         raise NameError('item {} does not exist'.format(item))
 
-    # logging.info('{0}skin_dict{0}'.format(' ' * 80))
+    # logging.debug('{0}skin_dict{0}'.format(' ' * 80))
     # pprint.pprint(skin_dict)
     influences = skin_dict.get('influences')
     weights = skin_dict.get('weights')
@@ -260,14 +258,14 @@ def set_skin_data(item, skin_dict, ignore_missing=True):
     if max_influences:
         omi = True
 
-    logging.info('influences: {}'.format(influences))
-    logging.info('weights: {}'.format(weights))
-    logging.info('max_influences: {}'.format(max_influences))
-    logging.info('omi: {}'.format(omi))
+    logging.debug('influences: {}'.format(influences))
+    logging.debug('weights: {}'.format(weights))
+    logging.debug('max_influences: {}'.format(max_influences))
+    logging.debug('omi: {}'.format(omi))
 
     if ignore_missing:
         existing_influences = []
-        logging.info('{}Looking for missing influences...'.format(SPACE))
+        logging.debug('{}Looking for missing influences...'.format(SPACE))
         for inf in influences:
             if mc.objExists(inf):
                 existing_influences.append(inf)
@@ -285,7 +283,7 @@ def set_skin_data(item, skin_dict, ignore_missing=True):
         maximumInfluences=max_influences,
         obeyMaxInfluences=omi,
     )[0]
-    logging.info('skin_cluster: {}'.format(skin_cluster))
+    logging.debug('skin_cluster: {}'.format(skin_cluster))
 
     for i, vertex_weights in enumerate(weights):
         vertex = '{}.vtx[{}]'.format(item, i)
@@ -294,7 +292,7 @@ def set_skin_data(item, skin_dict, ignore_missing=True):
             influence = influences[inf_index]
             if influence in existing_influences:
                 weights_list.append((influence, weight_value))
-        logging.info('{}weights_list: {}'.format(SPACE, weights_list))
+        logging.debug('{}weights_list: {}'.format(SPACE, weights_list))
 
         mc.skinPercent(
             skin_cluster,

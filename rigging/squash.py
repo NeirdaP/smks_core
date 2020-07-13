@@ -110,11 +110,11 @@ def create_squash(item):
             ((pma, 'output3D'), (item_null, 'scalePivot')),
         )
         for src_parts, dest_parts in connections:
-            logging.info('{}- src_parts: {}'.format(SPACE, src_parts))
-            logging.info('{}- dest_parts: {}'.format(SPACE, dest_parts))
+            logging.debug('{}- src_parts: {}'.format(SPACE, src_parts))
+            logging.debug('{}- dest_parts: {}'.format(SPACE, dest_parts))
             src = '.'.join(src_parts)
             dest = '.'.join(dest_parts)
-            logging.info('{}- {} -> {}'.format(SPACE * 2, src, dest))
+            logging.debug('{}- {} -> {}'.format(SPACE * 2, src, dest))
             attributes.connect_attributes([src], [dest])
 
         return item_null
@@ -142,7 +142,7 @@ def patch_squash(
         # (null, pvt_null),
     )
     for child, parent in settings:
-        logging.info('parenting {} to {}...'.format(child, parent))
+        logging.debug('parenting {} to {}...'.format(child, parent))
         mc.parent(child, parent)
 
     # break connections

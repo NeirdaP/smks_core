@@ -46,7 +46,7 @@ def create_switch_attribute(
             logging.error(attr_exists_msg)
             raise RuntimeError(attr_exists_msg)
 
-        logging.info('labels: {}'.format(labels))
+        logging.debug('labels: {}'.format(labels))
 
         # Core Script *********************************************************
         # Use label if exists
@@ -66,23 +66,23 @@ def create_switch_attribute(
         en = ':'.join(name_particles)
         switch_attr = attributes.add_attr(master_item, 'enum', '_'.join(
             (attr_name, 'switch')), en=en, dv=None)
-        logging.info('Created switch_attr: {}'.format(switch_attr))
+        logging.debug('Created switch_attr: {}'.format(switch_attr))
 
         # Create output attr
         output_attr = attributes.add_attr(
             master_item, 'double', '_'.join((attr_name, 'output')))
-        logging.info('Created output_attr: {}'.format(output_attr))
+        logging.debug('Created output_attr: {}'.format(output_attr))
 
         cnds = []
         index = 0
         short_master_name = master_item.split('|')[-1]
         short_master_name = short_master_name.split(':')[-1]
-        logging.info('Parsing inputs...')
+        logging.debug('Parsing inputs...')
         for name_particle, input_name in zip(name_particles, inputs):
 
-            logging.info('{}- index: {}'.format(SPACE, index))
-            logging.info('{}name_particle: {}'.format(SPACE * 2, name_particle))
-            logging.info('{}input_name: {}'.format(SPACE * 2, input_name))
+            logging.debug('{}- index: {}'.format(SPACE, index))
+            logging.debug('{}name_particle: {}'.format(SPACE * 2, name_particle))
+            logging.debug('{}input_name: {}'.format(SPACE * 2, input_name))
 
             # Define condition node name
             cnd_name = '_'.join(
@@ -90,7 +90,7 @@ def create_switch_attribute(
 
             # Create condition node
             cnd = maya.cmds.createNode('condition', n=cnd_name)
-            logging.info('{}cnd: {}'.format(SPACE * 2, cnd))
+            logging.debug('{}cnd: {}'.format(SPACE * 2, cnd))
 
             # Condition settings
             attributes.connect_attribute(
@@ -156,7 +156,7 @@ def create_unswitch_attribute(
         logging.error(attr_exists_msg)
         raise RuntimeError(attr_exists_msg)
 
-    logging.info('labels: {}'.format(labels))
+    logging.debug('labels: {}'.format(labels))
 
     # Core Script *************************************************************
     # Use label if exists

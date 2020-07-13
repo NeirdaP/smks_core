@@ -29,10 +29,10 @@ def get_scene_info(queried_part, path=None):
         if not os.path.isfile(path):
             RuntimeError("provided path \n'{}'\n does not exist!".format(path))
         scene_full_path = path
-    logging.info('scene_full_path: {}'.format(scene_full_path))
+    logging.debug('scene_full_path: {}'.format(scene_full_path))
 
     scene_parts = split_path(scene_full_path)
-    logging.info('scene_parts: {}'.format(scene_parts))
+    logging.debug('scene_parts: {}'.format(scene_parts))
 
     file_path = '/'.join(scene_parts[:-1])
     logging.debug('file_path: {}'.format(file_path))
@@ -155,8 +155,8 @@ def get_facial_file_path(current_file_path):
     facial_part = 'facial'
 
     path_head, path_tail = os.path.split(current_file_path)
-    logging.info('path_head: {}'.format(path_head))
-    logging.info('path_tail: {}'.format(path_tail))
+    logging.debug('path_head: {}'.format(path_head))
+    logging.debug('path_tail: {}'.format(path_tail))
 
     if path_tail == 'facial':
         raise RuntimeError('given file path is already a facial path')
@@ -165,7 +165,7 @@ def get_facial_file_path(current_file_path):
     path = os.path.join(path_head, fx_part, facial_part)
     path = os.path.normpath(path)
     path = path.replace(os.path.sep, '/')
-    logging.info('path: {}'.format(path))
+    logging.debug('path: {}'.format(path))
     return path
 
 
@@ -193,17 +193,17 @@ def get_default_file_path(scene_type, version='VALID', item=None):
     """Get DEfault Fil Path."""
     # get current scene path --------------------------------------------------
     current_file_path = get_scene_info('file_path')
-    logging.info('current_file_path: {}'.format(current_file_path))
+    logging.debug('current_file_path: {}'.format(current_file_path))
     # -------------------------------------------------------------------------
 
     # get current_scene_type --------------------------------------------------
     current_scene_type = get_scene_info('scene_type')
-    logging.info('current_scene_type: {}'.format(current_scene_type))
+    logging.debug('current_scene_type: {}'.format(current_scene_type))
     # -------------------------------------------------------------------------
 
     # get current_file_name ---------------------------------------------------
     current_file_name = get_scene_info('file_name')
-    logging.info('current_file_name: {}'.format(current_file_name))
+    logging.debug('current_file_name: {}'.format(current_file_name))
     # -------------------------------------------------------------------------
 
     if current_scene_type == scene_type:
@@ -217,7 +217,7 @@ def get_default_file_path(scene_type, version='VALID', item=None):
     file_path = current_file_path.replace(current_scene_type, scene_type)
     if scene_type == 'facial':
         file_path = get_facial_file_path(current_file_path)
-    logging.info('file_path: {}'.format(file_path))
+    logging.debug('file_path: {}'.format(file_path))
     # -------------------------------------------------------------------------
 
     # get file_name -----------------------------------------------------------
@@ -226,13 +226,13 @@ def get_default_file_path(scene_type, version='VALID', item=None):
         valid_prefix = '{}='.format(version)
     if valid_prefix not in file_name:
         file_name = '{}{}'.format(valid_prefix, file_name)
-    logging.info('file_name: {}'.format(file_name))
+    logging.debug('file_name: {}'.format(file_name))
     # -------------------------------------------------------------------------
 
     # Compute full_name -------------------------------------------------------
     # full_path = os.path.join(file_path, file_name)
     full_path = '/'.join([file_path, file_name])
-    logging.info('full_path: {}'.format(full_path))
+    logging.debug('full_path: {}'.format(full_path))
     # -------------------------------------------------------------------------
 
     return full_path

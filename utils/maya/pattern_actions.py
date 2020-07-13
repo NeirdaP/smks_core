@@ -10,7 +10,7 @@ def delete_object_from_pattern(prefix='', suffix=''):
     '''
     Delete every item that matches the given pattern
     '''
-    logger = logging.getLogger('|')
+    logger = logging.getLogger("smks_core.maya")
 
     pattern = '{}*{}'.format(prefix, suffix)
 
@@ -39,7 +39,7 @@ def lock_object_from_pattern(name_pattern):
     '''
     lock every transform named '*_null' in the current scene
     '''
-    logger = logging.getLogger('|')
+    logger = logging.getLogger("smks_core.maya")
 
     logger.debug("Getting '{}' from current scene...".format(name_pattern))
 

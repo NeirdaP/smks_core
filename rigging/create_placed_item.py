@@ -23,9 +23,9 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
     maya.cmds.undoInfo(openChunk=True)
     try:
         for item in selected_items:
-            logging.info('item: {}'.format(item))
+            logging.debug('item: {}'.format(item))
             short_name = item.split('|')[-1]
-            logging.info('short_name: {}'.format(short_name))
+            logging.debug('short_name: {}'.format(short_name))
             new_locator = maya.cmds.spaceLocator(name=short_name + suffix)[0]
             if constraint:
                 p_const = maya.cmds.parentConstraint(
@@ -105,9 +105,9 @@ def create_placed_item(
     if not atomic_components:
         raise RuntimeError(
             'No atomic components could be found from items {}'.format(items))
-    logging.info('atomic_components ({}):'.format(len(atomic_components)))
+    logging.debug('atomic_components ({}):'.format(len(atomic_components)))
     for vertex in atomic_components:
-        logging.info('{}- {}'.format(SPACE, vertex))
+        logging.debug('{}- {}'.format(SPACE, vertex))
 
     # Get Center from atomic_components
     center = xforms.get_pivots_center(atomic_components)
@@ -329,7 +329,7 @@ def create_placed_items(
 def create_replace_locators(source_items):
     for item in source_items:
         if not maya.cmds.objExists(item):
-            logging.info('item {} does not exist'.format(item))
+            logging.debug('item {} does not exist'.format(item))
             continue
         for step in ['new', 'old']:
             maya.cmds.select(item, replace=True)

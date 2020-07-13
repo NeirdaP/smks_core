@@ -20,8 +20,7 @@ def get_single_influence_items(items):
 
 
 def skin_to_constraint(items):
-    logger = logging.getLogger('skin_to_constraint')
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger("smks_core.rigging")
 
     single_influenced_items = get_single_influence_items(items)
 

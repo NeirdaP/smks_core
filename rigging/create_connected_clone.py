@@ -8,8 +8,7 @@ SPACE = ' ' * 4
 
 
 def create_connected_clone(original_root_object, search, replace):
-    logger = logging.getLogger('|')
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger("smks_core")
 
     if not original_root_object:
         raise RuntimeError("Please select an object to clone first.")

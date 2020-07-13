@@ -100,7 +100,7 @@ class CamRigger(object):
                     raise RuntimeError(
                         'Unsupported camera type: {}'.format(cam_type))
 
-        logging.info("{}Given cam '{}' is valid.".format(SPACE, self._cam))
+        logging.debug("{}Given cam '{}' is valid.".format(SPACE, self._cam))
 
     def clear_cam_inputs(self):
         for attr in [
@@ -157,9 +157,9 @@ class CamRigger(object):
             worldUpObject=self.up_anim,
             mo=False)
 
-        logging.info('aim_constraints: {}'.format(aim_constraints))
+        logging.debug('aim_constraints: {}'.format(aim_constraints))
         aim_constraint = aim_constraints[0]
-        logging.info('aim_constraint: {}'.format(aim_constraint))
+        logging.debug('aim_constraint: {}'.format(aim_constraint))
 
         for anim, null in (
                 (self.aim_anim, self.aim_null), (self.up_anim, self.up_null)):
@@ -195,8 +195,8 @@ class CamRigger(object):
             sp=(0, 0, 0), ep=self.focus_point)
         self.distance_tool = mc.listRelatives(
             self.distance_tool_shape, p=True)[0]
-        logging.info('distance_tool: {}'.format(self.distance_tool))
-        logging.info(
+        logging.debug('distance_tool: {}'.format(self.distance_tool))
+        logging.debug(
             'distance_tool_shape: {}'.format(self.distance_tool_shape))
 
         mc.connectAttr(
@@ -223,11 +223,11 @@ class CamRigger(object):
         Lock every transform attr of the specified items, except for specified
         exception attr.
         """
-        logging.info('self.pan_anim: {}'.format(self.pan_anim))
-        logging.info('self.tilt_anim: {}'.format(self.tilt_anim))
-        logging.info('self.cam: {}'.format(self.cam))
-        logging.info('self.center_loc: {}'.format(self.center_loc))
-        logging.info('self.focus_loc: {}'.format(self.focus_loc))
+        logging.debug('self.pan_anim: {}'.format(self.pan_anim))
+        logging.debug('self.tilt_anim: {}'.format(self.tilt_anim))
+        logging.debug('self.cam: {}'.format(self.cam))
+        logging.debug('self.center_loc: {}'.format(self.center_loc))
+        logging.debug('self.focus_loc: {}'.format(self.focus_loc))
         exceptions = {
             self.pan_anim: 'ry',
             self.tilt_anim: 'rx',

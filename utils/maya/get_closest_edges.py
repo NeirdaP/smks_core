@@ -6,8 +6,7 @@ SPACE = ' ' * 4
 
 
 def get_closest_face(ref_item, geometry):
-    logger = logging.getLogger('get_closest_face')
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger("smks_core.maya")
 
     if maya.cmds.objExists(ref_item) == 0:
         raise NameError("Given ref_item '{}' does not exist".format(ref_item))
@@ -46,8 +45,7 @@ def get_closest_face(ref_item, geometry):
 
 
 def get_closest_edges(ref_item, geometry):
-    logger = logging.getLogger('get_closest_edges')
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger("smks_core.maya")
 
     face = get_closest_face(ref_item, geometry)
 

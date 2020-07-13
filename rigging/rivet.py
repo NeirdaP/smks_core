@@ -162,7 +162,7 @@ def create_rivet(
         #     shape_direction=shape_direction,
         #     name=base_name)
 
-        logging.info('transform_type: {}'.format(transform_type))
+        logging.debug('transform_type: {}'.format(transform_type))
         rivet_item = create.create_item(
             transform_type=transform_type,
             shape_type=shape_type,
@@ -173,7 +173,7 @@ def create_rivet(
             # scale=(1,)*3,
             name=base_name,
         )
-        logging.info('rivet_item: {}'.format(rivet_item))
+        logging.debug('rivet_item: {}'.format(rivet_item))
 
         node_type = 'aimConstraint'
         aimConstraint = maya.cmds.createNode(
@@ -209,7 +209,7 @@ def create_rivet(
             u_value, v_value = maya_shapes.get_geometry_nearest_uv(
                 input_geometry=loft,
                 item_ref_position=item_ref_position)
-            logging.info('nearest uv position: {}, {}'.format(
+            logging.debug('nearest uv position: {}, {}'.format(
                 u_value, v_value))
             settings_dict = {
                 'parameterU': u_value,

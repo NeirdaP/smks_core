@@ -30,10 +30,10 @@ def _rig_wheel(
         'multDoubleLinear', name='{}_blend_mult'.format(rotation_attr))
 
     blend_attr = '.'.join([blend_controller, blend_attr_name])
-    logging.info(
+    logging.debug(
         'Adding blend_attr {} to blend_controller...'.format(blend_attr))
 
-    logging.info('blend_controller: {}'.format(blend_controller))
+    logging.debug('blend_controller: {}'.format(blend_controller))
 
     if not maya.cmds.objExists(blend_attr):
         blend_attr = attributes.add_attr(
@@ -41,7 +41,7 @@ def _rig_wheel(
             max_value=1, dv=1)
     else:
         raise RuntimeError('blend_attr {} already exists.'.format(blend_attr))
-    logging.info('blend_attr: {}'.format(blend_attr))
+    logging.debug('blend_attr: {}'.format(blend_attr))
 
     # Set Values
     maya.cmds.setAttr(blend_attr, 1)
@@ -49,9 +49,9 @@ def _rig_wheel(
     # Set Radius into input1
     maya.cmds.setAttr('{}.input1'.format(perimeter_mult), radius_value)
 
-    logging.info('rotation_sign: {}'.format(rotation_sign))
+    logging.debug('rotation_sign: {}'.format(rotation_sign))
     rotation_ratio = 360 * rotation_sign
-    logging.info('rotation_ratio: {}'.format(rotation_ratio))
+    logging.debug('rotation_ratio: {}'.format(rotation_ratio))
 
     maya.cmds.setAttr('{}.input2'.format(rotation_mult), rotation_ratio)
 

@@ -4,8 +4,7 @@ import logging
 from smks_core.utils.maya import blendshapes, deformers, shapes
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
+LOGGER = logging.getLogger("smks_core.rigging")
 
 
 def extract_blendshapes_from_item(

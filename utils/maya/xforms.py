@@ -22,8 +22,8 @@ def get_pivots_center(items, create_loc=False):
     '''
     Returns given item pivots average position
     '''
-    logger = logging.getLogger('get_pivots_center')
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger("smks_core.maya")
+
     if not items:
         message = 'Please provide items'
         logging.error(message)
@@ -69,8 +69,7 @@ def get_pivots_center(items, create_loc=False):
 def get_pivots_size(items):
     '''
     '''
-    logger = logging.getLogger('get_pivots_size')
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger("smks_core.maya")
 
     higher_distance = 0.0
     for item_a, item_b in zip(items, reversed(items)):
@@ -94,8 +93,7 @@ def get_lookat_matrix(
         aimVector=(1, 0, 0),
         upVector=(0, 1, 0)):
     # matrix = list(lib.IDENTITY)
-    logger = logging.getLogger('get_lookat_matrix')
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger("smks_core.maya")
 
     nodes = []
     if not aim:

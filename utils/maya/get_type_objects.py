@@ -11,7 +11,7 @@ def get_items_of_type(object_type, items=[]):
     """Return a list of transform with shapes of type 'object_type'."""
     logging.debug('Getting objects of type {}...'.format(object_type))
     if not items:
-        logging.info('No items given so the entire scene will be parsed.')
+        logging.debug('No items given so the entire scene will be parsed.')
         items = maya.cmds.ls(type=object_type)
     items_of_type = []
     logging.debug('Filtering {} items...'.format(len(items)))
@@ -21,7 +21,7 @@ def get_items_of_type(object_type, items=[]):
         if item_type == object_type:
             transform = maya.cmds.listRelatives(item, p=True, fullPath=True)[0]
             if object_type in lib.SHAPE_TYPES:
-                logging.info('{}Adding transform {} to items_of_type...'.format(
+                logging.debug('{}Adding transform {} to items_of_type...'.format(
                     SPACE * 2, transform))
                 items_of_type.append(transform)
             else:

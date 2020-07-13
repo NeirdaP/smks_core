@@ -10,33 +10,33 @@ print 'references'
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
     """Return every ref node from the current scene."""
     ref_nodes = maya.cmds.ls(type='reference')
-    logging.info('{}Getting ref_nodes...'.format(SPACE * (indent)))
+    logging.debug('{}Getting ref_nodes...'.format(SPACE * (indent)))
     if ignore_shared_ref_node:
-        logging.info('{}{} is the default ref node and will be ignored.'.format(
+        logging.debug('{}{} is the default ref node and will be ignored.'.format(
             SPACE * (indent + 3), lib.SHARED_REF_NODE))
         if lib.SHARED_REF_NODE in ref_nodes:
             ref_nodes.remove(lib.SHARED_REF_NODE)
 
     if top_only:
-        logging.info('{}Top-References-Nodes-Only mode is ON'.format(
+        logging.debug('{}Top-References-Nodes-Only mode is ON'.format(
             SPACE * (indent)))
         top_ref_nodes = []
         for ref_node in ref_nodes:
-            logging.info('{}- {}'.format(SPACE * (indent + 2), ref_node))
+            logging.debug('{}- {}'.format(SPACE * (indent + 2), ref_node))
             if 'sharedReferenceNode' not in ref_node:
                 top_ref = maya.cmds.referenceQuery(
                     ref_node, referenceNode=True, topReference=True)
                 if ref_node == top_ref:
                     top_ref_nodes.append(ref_node)
             else:
-                logging.info(
+                logging.debug(
                     '{}Skipping ref_node {}'.format(
                         SPACE * (indent + 3), ref_node))
-        logging.info('{}Returning {} top_ref_nodes'.format(
+        logging.debug('{}Returning {} top_ref_nodes'.format(
             SPACE * (indent), len(top_ref_nodes)))
         return top_ref_nodes
     else:
-        logging.info('{}Returning {} ref_nodes'.format(
+        logging.debug('{}Returning {} ref_nodes'.format(
             SPACE * (indent), len(ref_nodes)))
         return ref_nodes
 
@@ -69,7 +69,7 @@ def get_refEdits(file_path=''):
 
 def remove_reference_editCommands(file_path='', editCommand=''):
     """Remove Reference Edit."""
-    logging.info("Make sure that reference is unloaded")
+    logging.debug("Make sure that reference is unloaded")
     load_state = maya.cmds.referenceQuery(file_path, il=True)
     print "\nLoad State of the Reference: %d" % load_state
 
@@ -124,14 +124,14 @@ def get_ref_namespace(ref_node, short_name=True):
     """Return the namespace for any given reference Node."""
     ref_ns = maya.cmds.referenceQuery(
         ref_node, namespace=True, shortName=short_name)
-    logging.info("Ref node '{}' namespace is: '{}'".format(ref_node, ref_ns))
+    logging.debug("Ref node '{}' namespace is: '{}'".format(ref_node, ref_ns))
     return ref_ns
 
 
 def get_ref_file_path(ref_node):
     """Return the file_path for any given reference Node."""
     file_path = maya.cmds.referenceQuery(ref_node, filename=True)
-    logging.info("Ref node '{}' file_path is: '{}'".format(ref_node, file_path))
+    logging.debug("Ref node '{}' file_path is: '{}'".format(ref_node, file_path))
     return file_path
 
 
@@ -139,10 +139,10 @@ def get_references_namespace():
     """Get Reference's associated namespace."""
     namespaces = []
     references = get_references()
-    logging.info('references:')
+    logging.debug('references:')
     if references:
         for reference in references:
-            logging.info('{}- {}'.format(SPACE, reference))
+            logging.debug('{}- {}'.format(SPACE, reference))
             namespace = maya.cmds.referenceQuery(
                 reference, parentNamespace=True)
             namespaces.append(namespace)
@@ -151,43 +151,43 @@ def get_references_namespace():
 
 def import_reference(ref_node, indent=0):
     filename = maya.cmds.referenceQuery(ref_node, filename=True)
-    logging.info("{}filename: '{}'...".format(SPACE * (indent), filename))
+    logging.debug("{}filename: '{}'...".format(SPACE * (indent), filename))
 
     reference_namespace = maya.cmds.referenceQuery(ref_node, namespace=True)
-    logging.info("{}reference_namespace: '{}'...".format(
+    logging.debug("{}reference_namespace: '{}'...".format(
         SPACE * (indent), reference_namespace))
 
     # import reference filename
-    logging.info(
+    logging.debug(
         "{}Importing reference from '{}'...".format(
             SPACE * (indent + 1), filename))
     maya.cmds.file(filename, importReference=True)
 
-    logging.info(
+    logging.debug(
         "{}Checking current namespace...".format(SPACE * 3))
     current_namespace = maya.cmds.namespaceInfo(currentNamespace=True)
-    logging.info("{}current_namespace: '{}'".format(
+    logging.debug("{}current_namespace: '{}'".format(
         SPACE * (indent + 2), current_namespace))
 
     if current_namespace == reference_namespace:
-        logging.info(
+        logging.debug(
             "{}current_namespace is reference_namespace :'{}'."
             .format(SPACE * (indent + 3), reference_namespace))
-        logging.info(
+        logging.debug(
             "{}Setting current_namespace to root namespace '{}' "
             "instead...".format(SPACE * (indent + 4), lib.ROOT_NS))
         maya.cmds.namespace(setNamespace=lib.ROOT_NS)
-        logging.info("{}current_namespace: '{}'".format(
+        logging.debug("{}current_namespace: '{}'".format(
             SPACE * 5, maya.cmds.namespaceInfo(currentNamespace=True)))
 
-    # logging.info(
+    # logging.debug(
     #     "{}Moving reference_namespace ({})'s content to "
     #     "lib.ROOT_NS...".format(SPACE * (indent + 3), reference_namespace))
     # maya.cmds.namespace(
     #     moveNamespace=[reference_namespace, lib.ROOT_NS],
     #     force=True)
 
-    # logging.info(
+    # logging.debug(
     #     "{}Deleting (now empty) reference_namespace '{}' with all"
     #     " of its content...".format(SPACE * (indent + 3), reference_namespace))
     # maya.cmds.namespace(
@@ -198,17 +198,17 @@ def import_references(delete_namespace=True, max_imbrication_degree=8):
     """Import every file from reference in the scene."""
     # List all references
 
-    logging.info("Getting ref_nodes...")
+    logging.debug("Getting ref_nodes...")
     i = 0
     imported_nodes = []
     while i < max_imbrication_degree:
         ref_nodes = get_ref_nodes()
-        logging.info("{}Found {} ref_nodes.".format(SPACE, len(ref_nodes)))
+        logging.debug("{}Found {} ref_nodes.".format(SPACE, len(ref_nodes)))
         if not ref_nodes:
-            logging.info('No reference_node to import.')
+            logging.debug('No reference_node to import.')
             break
         if ref_nodes:
-            logging.info("Importing ref_nodes...")
+            logging.debug("Importing ref_nodes...")
             for ref_node in ref_nodes:
                 # Get file name for each reference
                 logging.info("{}- {}...".format(SPACE, ref_node))

@@ -105,28 +105,28 @@ class MayaItem(object):
         if not file_path:
             raise RuntimeError('No path to write json file')
 
-        self.logging.info('Saving xform at path {}...'.format(file_path))
+        self.logging.debug('Saving xform at path {}...'.format(file_path))
 
         if json_tools.write_file(self.xform_dict, file_path):
-            self.logging.info(
+            self.logging.debug(
                 'Successfully saved xform at: "{}"'.format(file_path))
 
     def apply_xform(self, xform_dict=None):
         maya.cmds.undoInfo(openChunk=True)
-        self.logging.info(xform_dict)
+        self.logging.debug(xform_dict)
         if not xform_dict:
             xform_dict = self.xform_dict
         # self.print_xform_dict()
-        self.logging.info(
+        self.logging.debug(
             '{}Applying matrix to "{}"...'
             .format(self.indent, self.short_name))
         matrix = xform_dict.get(self.short_name)
-        self.logging.info(
+        self.logging.debug(
             '{}{}matrix: {}...'.format(self.indent, self.space, matrix))
         if not matrix:
             self.logging.warning(
                 'No matrix found for "{}"'.format(self.short_name))
-            self.logging.info('self:xform_dict:')
+            self.logging.debug('self:xform_dict:')
             pprint.pprint(xform_dict)
             return
         maya.cmds.xform(self.short_name, matrix=matrix, ws=True)
@@ -156,7 +156,7 @@ class MayaItem(object):
             os.makedirs(path)
 
         file_path = os.path.join(path, 'face_config.json')
-        self.logging.info('Reading file: "{}"...'.format(file_path))
+        self.logging.debug('Reading file: "{}"...'.format(file_path))
         self.xform_dict = json_tools.get_dict_from_file(file_path)
 
     def print_xform_dict(self):
@@ -198,12 +198,12 @@ def get_full_hierarchy(root_joint):
 def get_parent(item):
     """Return given item's parent in maya hierarchy."""
     relatives = maya.cmds.listRelatives(item, parent=True)
-    logging.info('{}relatives: {}'.format(SPACE, relatives))
+    logging.debug('{}relatives: {}'.format(SPACE, relatives))
     if relatives:
-        logging.info(
+        logging.debug(
             '{}Found {} relative'.format(SPACE * 2, len(relatives)))
         for relative in relatives:
-            logging.info('{}- {}'.format(SPACE, relative))
+            logging.debug('{}- {}'.format(SPACE, relative))
         return relatives[0]
     else:
         return None

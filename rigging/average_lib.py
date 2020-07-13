@@ -13,7 +13,7 @@ COLORS = ('R', 'G', 'B')
 
 # Private methods #########################################################
 def _init_group(group_name):
-    logger = logging.getLogger('_init_group')
+    logger = logging.getLogger("smks_core.rigging")
     if not maya.cmds.objExists(group_name):
         group = maya.cmds.group(em=True, n=group_name)
         return group
@@ -32,7 +32,7 @@ def _init_group(group_name):
 def _create_item_from_ref_item(
         system, ref_item, name_suffix, item_type='joint'):
 
-    logger = logging.getLogger('_create_item_from_ref_item')
+    logger = logging.getLogger("smks_core.rigging")
     logger.setLevel(logging.INFO)
 
     logger.debug('')
@@ -88,7 +88,7 @@ def _create_item_from_ref_item(
 
 
 def _create_rotate_master_axis_switch(system, master_item, input_item):
-    logger = logging.getLogger('_create_rotate_master_axis_switch')
+    logger = logging.getLogger("smks_core.rigging")
     logger.setLevel(logging.INFO)
 
     inputs = ['{}.rotate{}'.format(input_item, i) for i in AXES]
@@ -100,7 +100,7 @@ def _create_rotate_master_axis_switch(system, master_item, input_item):
 
 
 def _create_translate_master_axis_switch(system, master_item, input_item):
-    logger = logging.getLogger('_create_translate_master_axis_switch')
+    logger = logging.getLogger("smks_core.rigging")
     logger.setLevel(logging.INFO)
 
     inputs = ['{}.translate{}'.format(input_item, i) for i in AXES]
@@ -112,7 +112,7 @@ def _create_translate_master_axis_switch(system, master_item, input_item):
 
 
 def _create_system_grp(system):
-    logger = logging.getLogger('_create_system_grp')
+    logger = logging.getLogger("smks_core.rigging")
     logger.setLevel(logging.INFO)
 
     system_grp_name = '_'.join((system.base_name, 'avg', 'system', 'grp'))
@@ -151,7 +151,7 @@ def _create_system_grp(system):
 
 
 def _create_avg_null(system, setup_grp):
-    logger = logging.getLogger('_create_avg_null')
+    logger = logging.getLogger("smks_core.rigging")
     logger.setLevel(logging.INFO)
 
     avg_null_name = '_'.join((system.base_name, 'avg', 'null'))
@@ -170,7 +170,7 @@ def _average_base_jnt(
     multiply system.main_item rotation by input rotation_factor_attr
     and then feed it into system.base_jnt's rotation
     '''
-    logger = logging.getLogger('_create_avg_null')
+    logger = logging.getLogger("smks_core.rigging")
     logger.setLevel(logging.INFO)
 
     # Create Multiply Divide
@@ -204,7 +204,7 @@ def _duplicate_am_attrs(source_item, destination_item):
 
 
 def _create_rotation_limit_lines(system, avg_null, as_joints=False):
-    logger = logging.getLogger('_create_rotation_limit_lines')
+    logger = logging.getLogger("smks_core.rigging")
     logger.setLevel(logging.INFO)
 
     limit_lines = []

@@ -69,9 +69,9 @@ def snap_items(items_to_snap=[], target_items=[]):
 
 def get_name_without_suffix(name, suffix):
     index = name.find(suffix)
-    logging.info('index: {}'.format(index))
+    logging.debug('index: {}'.format(index))
     if index > -1:
-        logging.info(name[:index])
+        logging.debug(name[:index])
         return name[:index]
     else:
         logging.warning(
@@ -86,14 +86,14 @@ def constraint_snap(item_to_snap, target_item, delete_const=True):
 
 
 def get_matching_target_item(item, target_suffix='_new_loc'):
-    logging.info('{}Looking for a target_item...'.format(SPACE * 2))
+    logging.debug('{}Looking for a target_item...'.format(SPACE * 2))
     target_item = item + target_suffix
-    logging.info('{}target_item: {}'.format(SPACE * 3, target_item))
+    logging.debug('{}target_item: {}'.format(SPACE * 3, target_item))
     return target_item
 
 
 def get_matching_item_to_snap(item, target_suffix='_new_loc'):
-    logging.info(
+    logging.debug(
         '{}Looking for an item_to_snap...'.format(SPACE * 2))
     item_to_snap = get_name_without_suffix(item, target_suffix)
     return item_to_snap
@@ -109,12 +109,12 @@ def snap_by_name_pattern(
     maya.cmds.undoInfo(openChunk=True)
     try:
         selected_items = maya.cmds.ls(sl=True)
-        logging.info('{} selected_items...'.format(len(selected_items)))
+        logging.debug('{} selected_items...'.format(len(selected_items)))
 
         snapped_couples = []
         attrs_to_relock = []
         for item in selected_items:
-            logging.info('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
             if selected_targets:
                 target_item = str(item)
                 item_to_snap = get_matching_item_to_snap(
@@ -123,8 +123,8 @@ def snap_by_name_pattern(
                 item_to_snap = str(item)
                 target_item = get_matching_target_item(
                     item_to_snap, target_suffix=target_suffix)
-            logging.info('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
-            logging.info('{}target_item: {}'.format(SPACE * 2, target_item))
+            logging.debug('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
+            logging.debug('{}target_item: {}'.format(SPACE * 2, target_item))
 
             if not maya.cmds.objExists(item_to_snap):
                 logging.warning("item_to_snap '{}'' does not exist.")
@@ -135,7 +135,7 @@ def snap_by_name_pattern(
             for attr in lib.XFORM_ATTRIBUTES:
                 attribute = '.'.join([item_to_snap, attr])
                 if maya.cmds.getAttr(attribute, lock=True):
-                    logging.info('attribute {} is locked'.format(attribute))
+                    logging.debug('attribute {} is locked'.format(attribute))
                     if not force_unlock:
                         locked = True
                     else:
@@ -160,15 +160,15 @@ def snap_by_name_pattern(
         for item_to_snap, target_item in snapped_couples:
             m1 = maya.cmds.xform(item_to_snap, q=True, ws=True, matrix=True)
             m2 = maya.cmds.xform(target_item, q=True, ws=True, matrix=True)
-            logging.info('')
-            logging.info('-' * 80)
-            logging.info('item_to_snap: {}'.format(m1))
-            logging.info('target_item : {}'.format(m2))
-            logging.info('-' * 80)
+            logging.debug('')
+            logging.debug('-' * 80)
+            logging.debug('item_to_snap: {}'.format(m1))
+            logging.debug('target_item : {}'.format(m2))
+            logging.debug('-' * 80)
             for i, (a, b) in enumerate(zip(m1, m2)):
                 tolerance = 0.0001
                 if not -tolerance < a - b < tolerance:
-                    logging.info(
+                    logging.debug(
                         'Snap failed on couple: {1}.{0} - {2}.{0}'.format(
                             i, item_to_snap, target_item))
 
@@ -176,4 +176,4 @@ def snap_by_name_pattern(
             maya.cmds.setAttr(attr, lock=True)
     finally:
         maya.cmds.undoInfo(closeChunk=True)
-    logging.info('Snap done.')
+    logging.debug('Snap done.')

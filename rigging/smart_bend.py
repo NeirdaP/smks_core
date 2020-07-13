@@ -23,17 +23,17 @@ class RigBend(object):
             self.world_position = mc.xform(
                 self.ref_transform, q=True, ws=True, t=True)
 
-        logging.info('self.bbox[1]: {}'.format(self.bbox[1]))
+        logging.debug('self.bbox[1]: {}'.format(self.bbox[1]))
 
-        logging.info('self.geometries: {}'.format(self.geometries))
-        logging.info('self.dimensions: {}'.format(self.dimensions))
-        logging.info('self.dimensions.x: {}'.format(self.dimensions[0]))
-        logging.info('self.dimensions.y: {}'.format(self.dimensions[1]))
-        logging.info('self.dimensions.z: {}'.format(self.dimensions[2]))
+        logging.debug('self.geometries: {}'.format(self.geometries))
+        logging.debug('self.dimensions: {}'.format(self.dimensions))
+        logging.debug('self.dimensions.x: {}'.format(self.dimensions[0]))
+        logging.debug('self.dimensions.y: {}'.format(self.dimensions[1]))
+        logging.debug('self.dimensions.z: {}'.format(self.dimensions[2]))
 
         self.run()
         if remote:
-            logging.info('remote: {}'.format(remote))
+            logging.debug('remote: {}'.format(remote))
             self.remote()
 
     def _create_teeth_controller(self, base_name, position):
@@ -44,25 +44,25 @@ class RigBend(object):
             sections=32,
             n='_'.join([base_name, 'anim']))
         controller_shape = mc.listRelatives(controller, fullPath=True)[0]
-        logging.info('controller_shape: {}'.format(controller_shape))
+        logging.debug('controller_shape: {}'.format(controller_shape))
         front_cv = '{}.cv[17]'.format(controller_shape)
-        logging.info('front_cv: {}'.format(front_cv))
+        logging.debug('front_cv: {}'.format(front_cv))
 
         world_cv_position = mc.xform(front_cv, q=True, ws=True, t=True)
-        logging.info('world_cv_position: {}'.format(world_cv_position))
+        logging.debug('world_cv_position: {}'.format(world_cv_position))
 
         sign_dict = {'High': 1, 'Low': -1}
         position_sign = sign_dict.get(position, 1)
-        logging.info('position_sign: {}'.format(position_sign))
+        logging.debug('position_sign: {}'.format(position_sign))
 
         offset = self.dimensions[1] * position_sign * .5
-        logging.info('offset: {}'.format(offset))
+        logging.debug('offset: {}'.format(offset))
 
         new_world_cv_position = (
             world_cv_position[0],
             world_cv_position[1] + offset,
             world_cv_position[2])
-        logging.info('new_world_cv_position: {}'.format(
+        logging.debug('new_world_cv_position: {}'.format(
             new_world_cv_position))
         mc.xform(front_cv, ws=True, t=new_world_cv_position)
         return controller
@@ -81,10 +81,10 @@ class RigBend(object):
             for particle in position_dict.keys():
                 for part in (particle, particle.capitalize()):
                     if part in mesh:
-                        logging.info(
+                        logging.debug(
                             '{}position is now: {}'.format(SPACE, position))
                         position = position_dict.get(particle)
-        logging.info('position: {}'.format(position))
+        logging.debug('position: {}'.format(position))
         # if not position:
         #     raise RuntimeError('Unable to get position.')
         return position
@@ -97,10 +97,10 @@ class RigBend(object):
         }
 
         position = self._get_position()
-        logging.info('position: {}'.format(position))
+        logging.debug('position: {}'.format(position))
 
         position_name = '{}{}'.format(self.base_name, position)
-        logging.info('position_name: {}'.format(position_name))
+        logging.debug('position_name: {}'.format(position_name))
         # controller, node = mc.circle(
         #     nr=(0, 1, 0),
         #     radius=max(self.dimensions[:2]) * .6,
@@ -111,12 +111,12 @@ class RigBend(object):
         self.joint = mc.joint(n='_'.join([position_name, 'skin']))
 
         anim_null, controller = rig_tools.add_null(controller)
-        logging.info('controller: {}'.format(controller))
-        logging.info('anim_null: {}'.format(anim_null))
+        logging.debug('controller: {}'.format(controller))
+        logging.debug('anim_null: {}'.format(anim_null))
 
-        logging.info('Creating bend for each direction...')
+        logging.debug('Creating bend for each direction...')
         for direction in 'vh':
-            logging.info('{}- direction: {}'.format(SPACE, direction))
+            logging.debug('{}- direction: {}'.format(SPACE, direction))
 
             if position == 'High':
                 height = self.bbox[1]
@@ -124,11 +124,11 @@ class RigBend(object):
                 height = self.bbox[4]
             else:
                 height = self.bbox[1] + (self.dimensions[1] * 0.5)
-            logging.info('{}height: {}'.format(SPACE, height))
+            logging.debug('{}height: {}'.format(SPACE, height))
 
             short_bend_name = '_'.join([direction, 'bend'])
             bend_name = '_'.join([position_name, short_bend_name])
-            logging.info('{}bend_name: {}'.format(SPACE, bend_name))
+            logging.debug('{}bend_name: {}'.format(SPACE, bend_name))
             self.bend_handle = deformers.add_nonLinear(
                 self.geometries,
                 deformer_type='bend',
@@ -136,10 +136,10 @@ class RigBend(object):
                 controller=controller,
                 custom_name=short_bend_name,
                 remove_list=['r', 'l', 'High' 'Low'])
-            logging.info('{}bend_handle: {}'.format(SPACE, self.bend_handle))
+            logging.debug('{}bend_handle: {}'.format(SPACE, self.bend_handle))
             self.bend = maya_deformers.get_deformer_from_handle(
                 self.bend_handle)
-            logging.info('{}bend: {}'.format(SPACE, self.bend))
+            logging.debug('{}bend: {}'.format(SPACE, self.bend))
             bend_position = mc.xform(self.bend_handle, q=True, ws=True, t=True)
             bend_position = (bend_position[0], height, self.bbox[5])
             if self.ref_transform:

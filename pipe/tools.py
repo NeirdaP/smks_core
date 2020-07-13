@@ -142,7 +142,7 @@ def get_selected_assets(get_ids=False):
             logging.debug('asset_name: {}'.format(asset_name))
             logging.debug('asset_id: {}'.format(asset_id))
             logging.debug('core_name: {}'.format(core_name))
-            logging.info("Unable to get asset name from {}.".format(item))
+            logging.debug("Unable to get asset name from {}.".format(item))
         else:
             if asset_name not in asset_names:
                 asset_names.append(asset_name)
@@ -157,24 +157,24 @@ def get_selected_assets(get_ids=False):
 def get_bksn_name():
     """Return BKSN Name."""
     # get asset$
-    logging.info('Getting bksn_name from scene info...')
+    logging.debug('Getting bksn_name from scene info...')
     asset = path_tools.get_scene_info('asset')
-    logging.info('{}asset: {}'.format(SPACE, asset))
+    logging.debug('{}asset: {}'.format(SPACE, asset))
 
     bksn_name = '_'.join((asset, 'BKSN'))
-    logging.info('{}bksn_name: {}'.format(SPACE, bksn_name))
+    logging.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
 
 
 def get_static_bksn_name():
     """Return STATIC BKSN Name."""
     # get asset$
-    logging.info('Getting bksn_name from scene info...')
+    logging.debug('Getting bksn_name from scene info...')
     asset = path_tools.get_scene_info('asset')
-    logging.info('{}asset: {}'.format(SPACE, asset))
+    logging.debug('{}asset: {}'.format(SPACE, asset))
 
     bksn_name = '_'.join((asset, 'BKSN', 'STATIC'))
-    logging.info('{}bksn_name: {}'.format(SPACE, bksn_name))
+    logging.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
 
 
@@ -189,7 +189,7 @@ def add_to_BKSN(name_pattern='msh_grp'):
     bksn = selection_sets.create_pattern_set(
         name_pattern=name_pattern,
         set_name=get_bksn_name(), fill_existing=True)
-    logging.info('bksn: {}'.format(bksn))
+    logging.debug('bksn: {}'.format(bksn))
 
 
 def add_type_to_BKSN(item_type='mesh'):
@@ -202,7 +202,7 @@ def add_type_to_BKSN(item_type='mesh'):
     """
     bksn = selection_sets.create_type_set(
         item_type=item_type, set_name=get_bksn_name(), fill_existing=True)
-    logging.info('bksn: {}'.format(bksn))
+    logging.debug('bksn: {}'.format(bksn))
     return bksn
 
 
@@ -210,7 +210,7 @@ def add_type_to_static_bksn(item_type='mesh'):
     bksn = selection_sets.create_type_set(
         item_type=item_type,
         set_name=get_static_bksn_name(), fill_existing=True)
-    logging.info('bksn: {}'.format(bksn))
+    logging.debug('bksn: {}'.format(bksn))
     return bksn
 
 
@@ -218,7 +218,7 @@ def get_vray_attr_value(asset, add_username=False):
     values = ['{}=sel'.format(asset), ]
     if add_username:
         values.insert(0, 'USERNAME={}'.format(asset))
-    logging.info('values: {}'.format(values))
+    logging.debug('values: {}'.format(values))
     return ';'.join(values)
 
 
@@ -229,9 +229,9 @@ def update_vray_attr(item, asset='', add_username=False):
     vray_user_attr = '{}.{}'.format(item, attr)
 
     # Update
-    logging.info("Updating vray_user_attr: '{}'...".format(vray_user_attr))
+    logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
     value = get_vray_attr_value(asset=asset, add_username=add_username)
-    logging.info('value: {}'.format(value))
+    logging.debug('value: {}'.format(value))
     attributes.update_attr(vray_user_attr, value)
     return vray_user_attr
 
@@ -254,11 +254,11 @@ def update_vray_attr_from_asset():
 def tidy_asset(root_node):
     """Tidy Asset root node accoding to the pipe."""
     namespace = name.get_namespaces_from_item(root_node)
-    logging.info('namespace: {}'.format(namespace))
+    logging.debug('namespace: {}'.format(namespace))
 
     asset, asset_id = namespace[0].split('_id')
-    logging.info('{}asset: {}'.format(SPACE, asset))
-    logging.info('{}asset_id: {}'.format(SPACE, asset_id))
+    logging.debug('{}asset: {}'.format(SPACE, asset))
+    logging.debug('{}asset_id: {}'.format(SPACE, asset_id))
 
     relatives = mc.listRelatives(root_node, p=True, fullPath=True)
     if relatives:
@@ -266,17 +266,17 @@ def tidy_asset(root_node):
     else:
         id_grp = ''
 
-    logging.info('{}id_grp: {}'.format(SPACE, id_grp))
+    logging.debug('{}id_grp: {}'.format(SPACE, id_grp))
     id_group_short = id_grp.split('|')[-1]
-    logging.info('{}id_group_short: {}'.format(SPACE * 2, id_group_short))
+    logging.debug('{}id_group_short: {}'.format(SPACE * 2, id_group_short))
 
     update_id_grp = False
     if asset_id not in id_group_short:
-        logging.info(
+        logging.debug(
             '{}Wrong id_grp {} detected!'.format(SPACE * 3, id_grp))
         update_id_grp = True
     else:
-        logging.info('{}id_grp {} is OK'.format(
+        logging.debug('{}id_grp {} is OK'.format(
             SPACE * 3, id_grp))
 
     if id_grp:
@@ -287,40 +287,40 @@ def tidy_asset(root_node):
             asset_grp = ''
     else:
         asset_grp = ''
-    logging.info('{}asset_grp: {}'.format(SPACE, asset_grp))
+    logging.debug('{}asset_grp: {}'.format(SPACE, asset_grp))
     asset_grp_short = asset_grp.split('|')[-1]
-    logging.info('{}asset_grp_short: {}'.format(SPACE * 2, asset_grp_short))
+    logging.debug('{}asset_grp_short: {}'.format(SPACE * 2, asset_grp_short))
 
     update_asset_grp = False
     if asset not in asset_grp_short:
-        logging.info('{}Wrong asset_grp {} detected!'.format(
+        logging.debug('{}Wrong asset_grp {} detected!'.format(
             SPACE * 3, asset_grp))
         update_id_grp = True
         update_asset_grp = True
     else:
-        logging.info('{}asset_grp {} is OK'.format(SPACE * 3, asset_grp))
+        logging.debug('{}asset_grp {} is OK'.format(SPACE * 3, asset_grp))
 
     if update_asset_grp:
-        logging.info('Updating asset_grp...')
+        logging.debug('Updating asset_grp...')
         if not mc.objExists(asset):
-            logging.info('{}Creating id_grp {}'.format(SPACE, asset_grp))
+            logging.debug('{}Creating id_grp {}'.format(SPACE, asset_grp))
             asset_grp = mc.createNode(
                 'transform', name=asset, parent='Char')
-            logging.info('{}asset_grp: {}'.format(SPACE, asset_grp))
+            logging.debug('{}asset_grp: {}'.format(SPACE, asset_grp))
         else:
             asset_grp = asset
 
     if update_id_grp:
-        logging.info('Updating id_grp...')
+        logging.debug('Updating id_grp...')
         id_grp = 'id{}'.format(asset_id)
-        logging.info('{}id_grp: {}'.format(SPACE, id_grp))
+        logging.debug('{}id_grp: {}'.format(SPACE, id_grp))
         id_grp_long = '|'.join([asset_grp, id_grp])
-        logging.info('{}id_grp_long: {}'.format(SPACE, id_grp_long))
-        logging.info('Updating id_grp {}...'.format(id_grp))
+        logging.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
+        logging.debug('Updating id_grp {}...'.format(id_grp))
         if not mc.objExists(id_grp_long):
-            logging.info('{}Creating id_grp {}'.format(SPACE, id_grp))
+            logging.debug('{}Creating id_grp {}'.format(SPACE, id_grp))
             id_grp_long = mc.createNode(
                 'transform', name=id_grp, parent=asset_grp)
-            logging.info('{}id_grp_long: {}'.format(SPACE, id_grp_long))
-        logging.info('Parenting {} to {}...'.format(root_node, id_grp_long))
+            logging.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
+        logging.debug('Parenting {} to {}...'.format(root_node, id_grp_long))
         mc.parent(root_node, id_grp_long)

@@ -56,9 +56,9 @@ def get_shape_dict_from_items(
         points.append(maya.cmds.xform(item, **xform_dict))
 
         logging.debug('')
-    logging.info('{}points:'.format(SPACE * 2))
+    logging.debug('{}points:'.format(SPACE * 2))
     for point in points:
-        logging.info('{}- {}'.format(SPACE * 3, point))
+        logging.debug('{}- {}'.format(SPACE * 3, point))
     # ----------------------------------------------------------------------
 
     # Get knots_list --------------------------------------------------
@@ -196,9 +196,9 @@ def get_curve_script_from_items(
             return None
     # --------------------------------------------------------------------------
 
-    logging.info('items:')
+    logging.debug('items:')
     for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
     shape_dict = get_shape_dict_from_items(
         items, periodic=periodic, degree=degree, ws=True)
 
@@ -213,15 +213,15 @@ def get_curve_script_from_items(
 
 def get_curve_scripts(items):
     """Get Curve Scripts from Items."""
-    logging.info('Getting curve scripts from items...')
+    logging.debug('Getting curve scripts from items...')
     curve_scripts = {}
     for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
         curve_script = get_curve_script(item)
-        logging.info('{}curve_script: {}'.format(SPACE * 2, curve_script))
+        logging.debug('{}curve_script: {}'.format(SPACE * 2, curve_script))
         curve_scripts.update(curve_script)
 
-    logging.info('curve_scripts: {}'.format(curve_scripts))
+    logging.debug('curve_scripts: {}'.format(curve_scripts))
     return curve_scripts
 
 

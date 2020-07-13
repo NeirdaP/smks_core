@@ -123,9 +123,9 @@ def smart_create_items(
 
     matrices = mode_data.get('matrices')
 
-    logging.info('matrices:')
+    logging.debug('matrices:')
     for matrix in matrices:
-        logging.info('{}- {}'.format(SPACE, matrix))
+        logging.debug('{}- {}'.format(SPACE, matrix))
     create.create_items(
         transform_type=transform_type,
         shape_type=shape_type,

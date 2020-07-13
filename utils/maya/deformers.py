@@ -11,10 +11,10 @@ def get_deformer_from_handle(handle):
     """Return nonLinear deformer node connected to given handle."""
     connections = mc.listConnections(handle)
     deformers = []
-    logging.info('{} connections:'.format(handle))
+    logging.debug('{} connections:'.format(handle))
     for connection in connections:
         object_type = mc.objectType(connection)
-        logging.info('{}- {} ({})'.format(SPACE, connection, object_type))
+        logging.debug('{}- {} ({})'.format(SPACE, connection, object_type))
         if object_type == 'nonLinear' and connection not in deformers:
             deformers.append(connection)
     if not deformers:
@@ -118,12 +118,12 @@ def disable_deformers(item, exclude_types=[]):
     if not history_entries:
         logging.error("item '{}' has no history entries.".format(item))
         return False
-    logging.info(
+    logging.debug(
         "item '{}' has {} entries.".format(item, len(history_entries)))
     for entry in history_entries:
         envelope_attr = '{}.envelope'.format(entry)
         if mc.objExists(envelope_attr):
-            logging.info(
+            logging.debug(
                 '{}{} ({}) has an enveloppe attribute ({})!'
                 .format(
                     SPACE, entry, mc.objectType(entry), envelope_attr
@@ -175,7 +175,7 @@ class MirrorFfd(object):
         self.mirror_axis = mirror_axis
 
         self.sep = '.pt'
-        logging.info('self.lattice: {}'.format(self.lattice))
+        logging.debug('self.lattice: {}'.format(self.lattice))
 
         self.points = self._get_lattice_points()
 
@@ -195,41 +195,41 @@ class MirrorFfd(object):
         return opposite_position
 
     def _get_opposite_point(self, point):
-        logging.info('point: {}'.format(point))
+        logging.debug('point: {}'.format(point))
         digits = list_tools.extract_digits(point)
         max_list = self._get_max_list(self.lattice)
 
         mirror_digits = []
         for d, m, a in zip(digits, max_list, self.mirror_axis):
             if a:
-                logging.info('{}{} - int({})) * {}'.format(SPACE, m, d, a))
+                logging.debug('{}{} - int({})) * {}'.format(SPACE, m, d, a))
                 result = (m - int(d)) * a
-                logging.info('{}result: {}'.format(SPACE, result))
+                logging.debug('{}result: {}'.format(SPACE, result))
             else:
                 result = d
             mirror_digits.append(result)
-        logging.info('mirror_digits: {}'.format(mirror_digits))
+        logging.debug('mirror_digits: {}'.format(mirror_digits))
 
         mirror_point = self.sep.join([
             self.lattice2, ''.join(['[{}]'.format(_) for _ in mirror_digits])])
-        logging.info('mirror_point: {}'.format(mirror_point))
+        logging.debug('mirror_point: {}'.format(mirror_point))
         return mirror_point
 
     def _run(self):
         maya.cmds.undoInfo(openChunk=True)
         try:
             for point in self.points:
-                logging.info('{}- {}'.format(SPACE, point))
+                logging.debug('{}- {}'.format(SPACE, point))
 
                 position = maya.cmds.xform(point, q=True, os=True, t=True)
-                logging.info('{}- {}'.format(SPACE, point))
+                logging.debug('{}- {}'.format(SPACE, point))
 
                 opposite_pt = self._get_opposite_point(point)
-                logging.info(
+                logging.debug(
                     '{}opposite_pt: {}'.format(SPACE * 2, opposite_pt))
 
                 opposite_pos = self._get_opposite_position(position)
-                logging.info(
+                logging.debug(
                     '{}opposite_pos: {}'.format(SPACE * 2, opposite_pos))
 
                 maya.cmds.xform(opposite_pt, os=True, t=opposite_pos)

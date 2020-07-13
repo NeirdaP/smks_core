@@ -68,7 +68,7 @@ def remove_all_anim_curves():
 
     count = 0
     if anim_curves:
-        logging.info('Found {} anim_curves'.format(len(anim_curves)))
+        logging.debug('Found {} anim_curves'.format(len(anim_curves)))
         for anim_curve in anim_curves:
             logging.debug(
                 "{}deleting anim_curve '{}'...".format(SPACE * 3, anim_curve))
@@ -77,11 +77,11 @@ def remove_all_anim_curves():
                 logging.error(
                     "anim_curve '{}' could not be deleted.".format(anim_curve))
             else:
-                logging.info(
+                logging.debug(
                     "anim_curve '{}' has been succesfully deleted."
                     .format(anim_curve))
                 count += 1
-    logging.info(
+    logging.debug(
         '{}/{} Anim Curves Removed.\n'.format(count, len(anim_curves)))
 
 
@@ -617,9 +617,9 @@ def select_anim_curves():
     amount = 0
     if anim_curves:
         amount = len(anim_curves)
-        logging.info('Selecting {} animation curves...'.format(amount))
+        logging.debug('Selecting {} animation curves...'.format(amount))
         maya.cmds.select(anim_curves, r=True)
-        logging.info('Selected {} animation curves.'.format(amount))
+        logging.debug('Selected {} animation curves.'.format(amount))
     else:
         logging.warning('No Animation curve in current scene.')
     return amount
@@ -674,11 +674,11 @@ def get_item_anim_connections(item, attrs=[]):
         amount = len(animated_attributes)
         if amount > 1:
             plural = 's'
-        logging.info('animated_attributes:')
+        logging.debug('animated_attributes:')
         for attribute in animated_attributes:
-            logging.info('{}- {}'.format(SPACE, attribute))
+            logging.debug('{}- {}'.format(SPACE, attribute))
     else:
-        logging.info('animated_attributes: {}'.format(animated_attributes))
+        logging.debug('animated_attributes: {}'.format(animated_attributes))
         amount = 'no'
 
     attrs_amount = ''
@@ -686,7 +686,7 @@ def get_item_anim_connections(item, attrs=[]):
         attrs_amount = '{} specified'.format(specified_amount)
     else:
         attrs_amount = '{} keyables'.format(len(attrs))
-    logging.info(
+    logging.debug(
         "item '{}' has {} animated attribute{} among {}.".format(
             item, amount, plural, attrs_amount))
     return animated_attributes

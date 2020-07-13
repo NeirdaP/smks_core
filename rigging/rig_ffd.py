@@ -350,7 +350,7 @@ def rig_ffd(
                 logging.debug('{}- {}'.format(SPACE, controller))
             if controllers:
                 if auto_color:
-                    logging.info('Applying auto_color ...')
+                    logging.debug('Applying auto_color ...')
                     display.set_auto_color(controllers)
             return controllers
         else:

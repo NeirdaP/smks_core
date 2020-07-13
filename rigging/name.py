@@ -24,10 +24,10 @@ def rename_particle(old, new, relative_to='|'):
     items_to_rename = mc.ls(
         '*{}*'.format(relative_to, old), type='transform', long=True)
     amount = len(items_to_rename)
-    logging.info('Renamming {} items...'.format(amount))
+    logging.debug('Renamming {} items...'.format(amount))
     items_renamed = []
     for n, item in enumerate(items_to_rename):
-        logging.info('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
         old_long_name_parts = item.split('|')
         old_short_name = old_long_name_parts[-1]
 
@@ -43,13 +43,13 @@ def rename_particle(old, new, relative_to='|'):
         new_long_name_parts[-1] = '_'.join(new_short_name_parts)
 
         new_name = '|'.join(new_long_name_parts)
-        logging.info('{}Renaming {}'.format(SPACE * 2, old_short_name))
-        logging.info('{}old: {}'.format(SPACE * 3, item))
-        logging.info('{}into'.format(SPACE * 3))
-        logging.info('{}new: {}'.format(SPACE * 3, new_name))
+        logging.debug('{}Renaming {}'.format(SPACE * 2, old_short_name))
+        logging.debug('{}old: {}'.format(SPACE * 3, item))
+        logging.debug('{}into'.format(SPACE * 3))
+        logging.debug('{}new: {}'.format(SPACE * 3, new_name))
         items_to_rename[n] = mc.rename(item, new_name)
 
-    logging.info('Renammed {}/{} controllers.'.format(
+    logging.debug('Renammed {}/{} controllers.'.format(
         amount, len(items_renamed)))
 
 

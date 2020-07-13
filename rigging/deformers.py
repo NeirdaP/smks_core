@@ -18,9 +18,9 @@ def report_deformer_attributes(
         logging.error('Given dest_item {} does not exist.'.format(dest_item))
         return False
 
-    logging.info('deformer: {}'.format(deformer))
-    logging.info('dest_item: {}'.format(dest_item))
-    logging.info('explicit_long_name: {}'.format(explicit_long_name))
+    logging.debug('deformer: {}'.format(deformer))
+    logging.debug('dest_item: {}'.format(dest_item))
+    logging.debug('explicit_long_name: {}'.format(explicit_long_name))
 
     mc.undoInfo(openChunk=True)
     try:
@@ -37,7 +37,7 @@ def report_deformer_attributes(
             dest_item,
             'separator',
             deformer.upper())
-        logging.info('deformer_attributes:')
+        logging.debug('deformer_attributes:')
         attributes.report_attributes(
             deformer,
             deformer_attributes,
@@ -45,14 +45,14 @@ def report_deformer_attributes(
             custom_name=custom_name,
             explicit_long_name=explicit_long_name)
         # for deformer_attribute in deformer_attributes:
-        #     logging.info('{}- {}'.format(SPACE, deformer_attribute))
+        #     logging.debug('{}- {}'.format(SPACE, deformer_attribute))
         #     if '.' not in deformer_attribute:
-        #         logging.info(
+        #         logging.debug(
         #             "{}Creating new '{}' attribute on dest_item...".format(
         #                 SPACE * 2, deformer_attribute))
         #         full_src_attribute = '.'.join([deformer, deformer_attribute])
         #         short_name = deformer_attribute.split('|')[-1]
-        #         logging.info('{}short_name: {}'.format(SPACE * 2, short_name))
+        #         logging.debug('{}short_name: {}'.format(SPACE * 2, short_name))
         #         new_leader_attr = attributes.add_attr(
         #             dest_item,
         #             'double',
@@ -62,7 +62,7 @@ def report_deformer_attributes(
         #         mc.connectAttr(
         #             new_leader_attr, full_src_attribute)
         #     else:
-        #         logging.info(
+        #         logging.debug(
         #             "{}Multi Attributes containing '.' are Ignored.".format(
         #                 SPACE * 2))
     finally:
@@ -93,7 +93,7 @@ def add_nonLinear(
         handle = mc.rename(handle, '{}_handle'.format(name))
         deformer_set = mc.rename(deformer_set, '{}_set'.format(name))
 
-    logging.info(
+    logging.debug(
         'Created deformer {} and handle {} and deformer {}'
         .format(deformer, handle, deformer_set))
 
@@ -111,7 +111,7 @@ def add_nonLinear(
                 print 'remove_cmd: {}'.format(remove_cmd)
 
         remove_cmd += '}'
-        logging.info('remove_cmd: {}'.format(remove_cmd))
+        logging.debug('remove_cmd: {}'.format(remove_cmd))
         # mel_command = (
         #     'amReportDeformerAttrs("%s", "%s", %s);'
         #     % (deformer, controller, remove_cmd))

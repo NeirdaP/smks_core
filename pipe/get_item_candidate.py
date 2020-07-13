@@ -13,8 +13,7 @@ def get_best_item_candidate(
         ignore_namespace=False,
         on_selection_only=[]):
 
-    logger = logging.getLogger('get_best_item_candidate')
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger("smks_core.pipe")
 
     # Print input arguments
     logger.debug('saved_item_long: {}'.format(saved_item_long))

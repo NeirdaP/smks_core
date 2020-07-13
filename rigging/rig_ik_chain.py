@@ -178,7 +178,7 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
     radius.
     """
     maya.cmds.undoInfo(openChunk=True)
-    logging.info('radius: {}'.format(radius))
+    logging.debug('radius: {}'.format(radius))
     try:
         curve_shapes = maya.cmds.listRelatives(
             curve, shapes=True, noIntermediate=True)
@@ -205,12 +205,12 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
             cvs = maya.cmds.ls('{}.cv[*]'.format(curve), sn=True, fl=True)
             up_object = create_placed_item.create_placed_item(
                 cvs, name='{}_up_loc'.format(base_name))
-        logging.info(
+        logging.debug(
             "Parenting up_object '{}' to ik_system_grp '{}'...".format(
                 up_object, ik_system_grp))
         up_object = maya.cmds.parent(up_object, ik_system_grp)[0]
 
-        logging.info('maya.cmds.objExists(curve): {}' .format(
+        logging.debug('maya.cmds.objExists(curve): {}' .format(
             maya.cmds.objExists(curve)))
 
         ik_jnts = create_joint_chain_from_curve(
@@ -224,7 +224,7 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
             sj=ik_jnts[0], ee=ik_jnts[-1], sol='ikSplineSolver',
             createCurve=False, curve=curve, name='{}_ikHandle'.format(
                 base_name))[0]
-        logging.info(
+        logging.debug(
             "Parenting ik_handle '{}' to ik_system_grp '{}'...".format(
                 ik_handle, ik_system_grp))
         maya.cmds.parent(ik_handle, ik_system_grp)
@@ -240,7 +240,7 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
 
     finally:
         maya.cmds.undoInfo(closeChunk=True)
-    logging.info('Done')
+    logging.debug('Done')
 
 
 def connect_scales(pattern):

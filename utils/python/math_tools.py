@@ -34,7 +34,7 @@ def get_higher_val(values):
 
 def get_sign(axis):
     """Get sign."""
-    logging.info('Getting sign from: {}...'.format(axis))
+    logging.debug('Getting sign from: {}...'.format(axis))
     sign = None
     tol = 0.0001
     for value in axis:
@@ -49,7 +49,7 @@ def get_sign(axis):
                     RuntimeError(message)
                 sign = new_value
                 logging.debug('{}sign: {}'.format(SPACE * 3, sign))
-    logging.info('{}Returning sign: {}'.format(SPACE, sign))
+    logging.debug('{}Returning sign: {}'.format(SPACE, sign))
     return sign
 
 
@@ -85,7 +85,7 @@ def compare_float_lists(list_a, list_b, tolerance=0.0001):
 
 def get_coordinates_average(coordinates3d_list):
     """Return an average 3 dimentional position from all given coordinates."""
-    logger = logging.getLogger('get_coordinates_average')
+    logger = logging.getLogger("smks_core.python")
     logger.setLevel(logging.INFO)
 
     logger.debug('coordinates3d_list: {}'.format(coordinates3d_list))

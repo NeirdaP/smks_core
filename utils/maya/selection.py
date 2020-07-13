@@ -129,7 +129,7 @@ def select_controllers(
             "Selected only {}/{} found controller{} '{}'."
             .format(sel_amount, ctrl_amount, 's' * plural, assets))
     else:
-        logging.info(
+        logging.debug(
             "Selected {} controller{} from {} asset{}: {}.".format(
                 sel_amount,
                 's' * plural,
@@ -230,7 +230,7 @@ def get_related_transforms():
 def get_selected_items_of_shape_type(typ, orderedSelection=False):
     """Return Selected Items of Shape Type."""
     selected_items = get_selected_items(orderedSelection=orderedSelection)
-    logging.info('selected_items: {}'.format(selected_items))
+    logging.debug('selected_items: {}'.format(selected_items))
     transforms = []
     for item in selected_items:
         logging.debug('{}- {}'.format(SPACE, item))
@@ -246,7 +246,7 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
         amount = len(transforms)
         if amount > 1:
             plural = 'es'
-    logging.info(
+    logging.debug(
         "Found {} transform{} of type '{}' from selection".format(
             amount, plural, typ))
     for transform in transforms:
@@ -318,7 +318,7 @@ def get_selected_deformers():
     plural = False
     if amount > 1:
         plural = True
-    logging.info('Found {} deformer{} from {} selected_items'.format(
+    logging.debug('Found {} deformer{} from {} selected_items'.format(
         amount, 's' * plural, len(selected_items)))
     return selected_deformers
 
