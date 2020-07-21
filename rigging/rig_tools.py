@@ -1,4 +1,6 @@
 """Rig Tools Module."""
+from __future__ import print_function
+
 import logging
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, axes, create_items
@@ -399,7 +401,7 @@ def rig_curve(long_name_curve):
 def create_snapped_controller():
     """Create Snapped Controller."""
     locators = create_items.create_snapped_locators()
-    print 'locators: {}'.format(locators)
+    print('locators: {}'.format(locators))
     if locators:
         for locator in locators:
             controller = create_controller(
@@ -427,7 +429,7 @@ def clean_rig():
                     SPACE * 2, len(items_to_remove), items_to_remove))
             mc.delete(items_to_remove)
         except Exception as e:
-            print e
+            print(e)
 
 
 def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
@@ -493,7 +495,7 @@ def lock_rig(lock_by_suffix=True):
     try:
         joints.set_draw_style(mc.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
     except Exception as e:
-        print e
+        print(e)
 
     # Hide Setup grp
     setup_grp = 'setup_grp'
@@ -501,7 +503,7 @@ def lock_rig(lock_by_suffix=True):
         logging.debug("Setting '{}' visibility off...".format(setup_grp))
         mc.setAttr('.'.join([setup_grp, 'v']), 0)
     except Exception as e:
-        print e
+        print(e)
 
     # Delete items to delete
     to_delete_set = 'to_delete_set'
@@ -510,7 +512,7 @@ def lock_rig(lock_by_suffix=True):
         logging.debug("Deleting member items '{}'...".format(to_delete_set))
         mc.delete(items_to_delete)
     except Exception as e:
-        print e
+        print(e)
 
     logging.debug('{}Rig has been successfully Locked!'.format(SPACE))
 

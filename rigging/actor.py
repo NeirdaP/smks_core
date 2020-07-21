@@ -3,8 +3,9 @@ import sys
 import logging
 import maya.cmds
 from ..utils.maya import display
-from ..pipe import tools
+from ..pipe import tools, path_tools
 from . import lib, create, rig_tools
+
 
 
 SPACE = ' ' * 4
@@ -78,7 +79,7 @@ def actorize(items, detect_size=True, add_username=False):
         msh_grp = maya.cmds.parent(msh_grp, traj)[0]
 
         logger.debug('{}Detecting asset from scene...'.format(SPACE))
-        asset = tools.get_scene_info('asset')
+        asset = path_tools.get_scene_info('asset')
         logger.debug('{}asset: {}'.format(SPACE * 2, asset))
 
         logger.debug('{}Adding vray_attrs...'.format(SPACE))
