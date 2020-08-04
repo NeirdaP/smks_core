@@ -136,6 +136,14 @@ _NAMING_CONVENTION = {
             'back': 'B',
         },
     },
+    'Rabbids': {
+        'side': {
+            'left': 'L',
+            'right': 'R',
+        },
+        'side_particle': 'suffix',
+        'type_particle': 'prefix',
+    }
 }
 
 DEFAULT_CAM_NAME = _NAMING_CONVENTION.get(

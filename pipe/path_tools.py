@@ -47,14 +47,14 @@ def get_scene_info(queried_part, path=None):
             "scene_parts[1] {} is not in expected_root_names {}"
             .format(scene_parts[1], expected_root_names))
     # -------------------------------------------------------------------------
-    project = scene_parts[2]
+    # project = scene_parts[2]
 
-    asset_type = scene_parts[6]
+    # asset_type = scene_parts[6]
 
-    scene_type = scene_parts[-2]
+    # scene_type = scene_parts[-2]
     # if scene_type == 'fx_setup':
 
-    logging.debug("scene_type: '{}'".format(scene_type))
+    # logging.debug("scene_type: '{}'".format(scene_type))
     # 'P:\KABARET_PROJECTS\SeptOn\WORK\banks\Bank\CHARS\Ours\fx_setup\facial'
 
     file_name = scene_parts[-1]
@@ -101,17 +101,19 @@ def get_scene_info(queried_part, path=None):
     if queried_part == 'root':
         return root_project_path
     elif queried_part == 'project':
-        return project
+        return scene_parts[2]
     elif queried_part == 'scene_type':
-        return scene_type
+        return scene_parts[-2]
     elif queried_part == 'asset':
         return asset
     elif queried_part == 'asset_type':
-        return asset_type
+        return scene_parts[6]
     elif queried_part == 'file_path':
         return file_path
     elif queried_part == 'file_name':
         return file_name
+    elif queried_part == 'version':
+        return version
 
 
 def split_path(file_path):
