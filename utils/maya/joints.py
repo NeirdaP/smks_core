@@ -333,3 +333,29 @@ def orient_joint(
 
     finally:
         mc.undoInfo(closeChunk=True)
+
+
+def get_joints_orient(root_joint):
+    joints = mc.listRelatives(root_joint, ad=True, type='joint')
+    logging.info('{} items found:'.format(len(joints)))
+    skel_dict = {}
+    for jnt in joints:
+        logging.info('{}- {}'.format(SPACE, jnt))
+        jnt_dict = {}
+        for channel in ('jo', 'r'):
+            jnt_dict[channel] = mc.getAttr('.'.join([jnt, channel]))
+        logging.info('{}- {}'.format(SPACE * 2, jnt_dict))
+        skel_dict[jnt] = jnt_dict
+    return skel_dict
+
+
+def set_joints_orient(root_joint, skel_dict):
+    joints = mc.listRelatives(root_joint, ad=True, type='joint')
+    logging.info('{} items found:'.format(len(joints)))
+    for jnt in joints:
+        logging.info('{}- {}'.format(SPACE, jnt))
+
+        jnt_dict = skel_dict.get(jnt)
+        logging.info('{}- {}'.format(SPACE * 2, jnt_dict))
+        for channel, value in jnt_dict.iteritems():
+            mc.setAttr('.'.join([jnt, channel]), value)
