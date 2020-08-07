@@ -2,6 +2,7 @@
 import logging
 import maya.cmds as mc
 from smks_core.utils.maya import lib
+import time
 
 
 SPACE = ' ' * 4
@@ -241,9 +242,15 @@ def get_skin_data(raw_item, progress_callback=None):
     return skin_dict
 
 
-def set_skin_data(item, skin_dict, ignore_missing=True):
+def set_skin_data(item, skin_dict, ignore_missing=True, progress_dialog=None):
     """Apply Dict."""
+    start = time.time()
+    logging.info('start: {}'.format(start))
+
     logging.debug('item: {}'.format(item))
+    logging.info('progress_dialog: {}'.format(progress_dialog))
+    if progress_dialog:
+        progress_dialog.show()
     if not mc.objExists(item):
         raise NameError('item {} does not exist'.format(item))
 
@@ -276,26 +283,37 @@ def set_skin_data(item, skin_dict, ignore_missing=True):
     else:
         existing_influences = list(influences)
 
+    logging.debug('{}Setting newSkinCluster node...'.format(SPACE))
     skin_cluster = mc.skinCluster(
-        item,
-        existing_influences,
-        tsb=True,
-        maximumInfluences=max_influences,
-        obeyMaxInfluences=omi,
-    )[0]
-    logging.debug('skin_cluster: {}'.format(skin_cluster))
+        item, existing_influences,
+        tsb=True, maximumInfluences=max_influences, obeyMaxInfluences=omi)[0]
+    logging.debug('{}skin_cluster: {}'.format(SPACE * 2, skin_cluster))
+
+    logging.debug('{}Setting vertices weights...'.format(SPACE))
+    maximum = len(weights)
 
     for i, vertex_weights in enumerate(weights):
+        progress_percent = int(float(float(i) / maximum) * 100)
+        print('[{}{}]'.format(
+            '#' * progress_percent, '_' * (100 - progress_percent)))
         vertex = '{}.vtx[{}]'.format(item, i)
+        logging.debug('{}- vertex: {}'.format(SPACE * 2, vertex))
         weights_list = []
+        logging.debug('{}Getting vertex weights_list...'.format(SPACE * 3))
         for inf_index, weight_value in vertex_weights.iteritems():
             influence = influences[inf_index]
             if influence in existing_influences:
                 weights_list.append((influence, weight_value))
-        logging.debug('{}weights_list: {}'.format(SPACE, weights_list))
+        logging.debug('{}weights_list: {}'.format(SPACE * 4, weights_list))
 
+        logging.debug('{}Setting skinPercent...'.format(SPACE * 3))
         mc.skinPercent(
-            skin_cluster,
-            vertex,
-            transformValue=weights_list
-        )
+            skin_cluster, vertex, transformValue=weights_list,
+            zeroRemainingInfluences=True, normalize=True)
+
+    end = time.time()
+    logging.info('end: {}'.format(end))
+    delta = end - start
+    logging.info(
+        "Executed function 'set_skin_data' in {} second{}.".format(
+            delta, 's' * (delta >= 2)))

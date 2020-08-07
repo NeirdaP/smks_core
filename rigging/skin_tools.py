@@ -316,12 +316,12 @@ def set_skin_dict(skin_backup, value):
         skin_backup, 'string', ln=SKIN_ATTR_NAME, dv=value)
 
 
-def store_skin(geometry, progress_callback=None):
+def store_skin(geometry, progress_dialog=None):
     """Store geometry's skin data."""
     logging.debug('geometry: {}'.format(geometry))
 
     skin_data = skin.get_skin_data(
-        geometry, progress_callback=progress_callback)
+        geometry, progress_dialog=progress_dialog)
     logging.debug('skin_data: {}'.format(skin_data))
 
     nice_name = geometry
@@ -337,16 +337,18 @@ def store_skin(geometry, progress_callback=None):
     return skin_backup
 
 
-def restore_skin(geometry, skin_backup, new_influences=[]):
+def restore_skin(
+        geometry, skin_backup, new_influences=[], progress_dialog=None):
     """Restore skin data from a skin_backup item onto given geometry."""
     skin_data = get_skin_dict(skin_backup)
     updated_skin_dict = update_skin_dict_missing_influences(
         skin_data, new_influences)
-    skin.set_skin_data(geometry, updated_skin_dict)
-    return True
+    skin.set_skin_data(
+        geometry, updated_skin_dict, progress_dialog=progress_dialog)
+    # return True
 
 
-def import_skin(item, stored_skin_file_path):
+def import_skin(item, stored_skin_file_path, progress_dialog=None):
     """Import a specific item's skin data from an external sfile."""
     print 'looking for file at: {}'.format(stored_skin_file_path)
     if not os.path.isfile(stored_skin_file_path):
@@ -394,18 +396,20 @@ def import_skin(item, stored_skin_file_path):
         "Restoring skin on item '{}' from skin_backup '{}'..."
         .format(item, skin_backup))
 
-    if restore_skin(item, skin_backup):
-        scene.delete_namespace(namespace)
-        return True
-    else:
-        return False
+    # if restore_skin(item, skin_backup):
+    #     scene.delete_namespace(namespace)
+    #     return True
+    # else:
+    #     return False
+    restore_skin(item, skin_backup, progress_dialog=progress_dialog)
+    scene.delete_namespace(namespace)
 
 
 def export_skin(
-        item, store_destination_skin_file_path, progress_callback=None):
+        item, store_destination_skin_file_path, progress_dialog=None):
     """Export item's skin data into an external dedicated file."""
     logging.debug("Storing item '{}' Weights...".format(item))
-    skin_backup = store_skin(item, progress_callback=progress_callback)
+    skin_backup = store_skin(item, progress_dialog=progress_dialog)
     logging.debug('skin_backup: {}'.format(skin_backup))
     if not skin_backup:
         logging.error('Skin Export Failed.')
@@ -467,8 +471,9 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
                 SPACE * 2, influence))
             if influence in new_influences:
                 new_influence = new_influences.get(influence)
-                logging.debug("{}Found one matching new influence: '{}'".format(
-                    SPACE * 3, new_influence))
+                logging.debug(
+                    "{}Found one matching new influence: '{}'".format(
+                        SPACE * 3, new_influence))
                 if mc.objExists(new_influence):
                     updated_influences[i] = new_influence
                 else:
