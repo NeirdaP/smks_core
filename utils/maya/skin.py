@@ -242,17 +242,16 @@ def get_skin_data(raw_item, progress_callback=None):
     return skin_dict
 
 
-def set_skin_data(item, skin_dict, ignore_missing=True, progress_dialog=None):
+def set_skin_data(item, skin_dict, ignore_missing=True, progress_dialog=True):
     """Apply Dict."""
+    if not mc.objExists(item):
+        raise NameError('item {} does not exist'.format(item))
+
     start = time.time()
     logging.info('start: {}'.format(start))
 
     logging.debug('item: {}'.format(item))
     logging.info('progress_dialog: {}'.format(progress_dialog))
-    if progress_dialog:
-        progress_dialog.show()
-    if not mc.objExists(item):
-        raise NameError('item {} does not exist'.format(item))
 
     # logging.debug('{0}skin_dict{0}'.format(' ' * 80))
     # pprint.pprint(skin_dict)
@@ -292,10 +291,21 @@ def set_skin_data(item, skin_dict, ignore_missing=True, progress_dialog=None):
     logging.debug('{}Setting vertices weights...'.format(SPACE))
     maximum = len(weights)
 
+    progress = 0
+    mc.progressWindow(
+        title='Setting Skin...',
+        progress=progress,
+        status='Vertex {}/{}'.format(0, maximum),
+        isInterruptable=True,
+        maxValue=maximum)
+
     for i, vertex_weights in enumerate(weights):
-        progress_percent = int(float(float(i) / maximum) * 100)
-        print('[{}{}]'.format(
-            '#' * progress_percent, '_' * (100 - progress_percent)))
+        # Check if the dialog has been cancelled
+        if mc.progressWindow(query=True, isCancelled=True):
+            raise RuntimeError('Cancelled')
+
+        mc.progressWindow(
+            edit=True, progress=i, status='Vertex: {}/{}'.format(i, maximum))
         vertex = '{}.vtx[{}]'.format(item, i)
         logging.debug('{}- vertex: {}'.format(SPACE * 2, vertex))
         weights_list = []
@@ -317,3 +327,5 @@ def set_skin_data(item, skin_dict, ignore_missing=True, progress_dialog=None):
     logging.info(
         "Executed function 'set_skin_data' in {} second{}.".format(
             delta, 's' * (delta >= 2)))
+
+    mc.progressWindow(endProgress=1)
