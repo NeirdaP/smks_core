@@ -166,8 +166,17 @@ def get_single_influenced_items(items):
     return single_influenced_items
 
 
-def get_skin_data(raw_item, progress_callback=None):
+def get_skin_data(raw_item):
     """Get Skin Data from a skinned object."""
+    start = time.time()
+    logging.info('start: {}'.format(start))
+
+    # ProgressWindow
+    mc.progressWindow(
+        title='Getting Skin Data...', progress=0,
+        status='Gathering informations from item...', maxValue=100,
+        isInterruptable=True)
+
     logging.debug('raw_item: {}'.format(raw_item))
     item = raw_item.split('|')[-1]
     # item = raw_item.split(':')[-1]
@@ -179,6 +188,10 @@ def get_skin_data(raw_item, progress_callback=None):
     print type(False)
     vertices = mc.ls('{}.vtx[*]'.format(item), flatten=1)
     logging.debug('vertices: {}'.format(vertices))
+
+    # ProgressWindow
+    maximum = len(vertices)
+    mc.progressWindow(edit=True, maxValue=maximum)
 
     # get skinCluster
     skin_clusters = get_relatedSkinClusters(item)
@@ -197,22 +210,12 @@ def get_skin_data(raw_item, progress_callback=None):
     skin_dict = {}
     weights = []
 
-    amount = 0
-    logging.debug('progress_callback: {}'.format(progress_callback))
-    if progress_callback:
-        logging.debug('progress_callback provided. Setting progress to 0.')
-        amount = len(vertices)
-        logging.debug('amounts: {}'.format(amount))
-        progress_callback.setMaximum(amount)
-        logging.debug(
-            'progress_callback.maximum: {}'.format(
-                progress_callback.maximum()))
-        progress_callback.setValue(0)
+    for v_index, vertex in enumerate(vertices):
+        if mc.progressWindow(query=True, isCancelled=True):
+            raise RuntimeError('Cancelled')
+        logging.info('{}vertex [{}]: {}'.format(SPACE, vertex, v_index))
 
-    for i, vertex in enumerate(vertices):
-        logging.debug('{}vertex: {}'.format(SPACE, vertex))
-
-        predicted_vertex = '{}.vtx[{}]'.format(item, i)
+        predicted_vertex = '{}.vtx[{}]'.format(item, v_index)
         logging.debug('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
         if vertex != predicted_vertex:
             raise RuntimeError('Unable to predict vertex name')
@@ -227,22 +230,27 @@ def get_skin_data(raw_item, progress_callback=None):
                 logging.debug('{}weight: {}'.format(SPACE * 3, weight))
                 vertex_dict[i] = weight
         weights.append(vertex_dict)
-        if progress_callback:
-            # emit progress signal...
-            value = i + 1
-            logging.debug(
-                '{}updating progress to value: {}/{}'.format(
-                    SPACE, value, amount))
-            progress_callback.setValue(value)
+        logging.info('setting vertex {}'.format(i))
+        mc.progressWindow(
+            edit=True, progress=v_index, status='Vertex {}/{}'
+            .format(v_index, maximum))
 
     skin_dict['weights'] = weights
     skin_dict['influences'] = influences
     skin_dict['max_influences'] = max_influences
 
+    end = time.time()
+    logging.info('end: {}'.format(end))
+    delta = end - start
+    logging.info(
+        "Executed function 'set_skin_data' in {} second{}.".format(
+            delta, 's' * (delta >= 2)))
+    mc.progressWindow(endProgress=1)
+
     return skin_dict
 
 
-def set_skin_data(item, skin_dict, ignore_missing=True, progress_dialog=True):
+def set_skin_data(item, skin_dict, ignore_missing=True):
     """Apply Dict."""
     if not mc.objExists(item):
         raise NameError('item {} does not exist'.format(item))
@@ -251,7 +259,6 @@ def set_skin_data(item, skin_dict, ignore_missing=True, progress_dialog=True):
     logging.info('start: {}'.format(start))
 
     logging.debug('item: {}'.format(item))
-    logging.info('progress_dialog: {}'.format(progress_dialog))
 
     # logging.debug('{0}skin_dict{0}'.format(' ' * 80))
     # pprint.pprint(skin_dict)

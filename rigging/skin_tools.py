@@ -316,12 +316,11 @@ def set_skin_dict(skin_backup, value):
         skin_backup, 'string', ln=SKIN_ATTR_NAME, dv=value)
 
 
-def store_skin(geometry, progress_dialog=None):
+def store_skin(geometry):
     """Store geometry's skin data."""
     logging.debug('geometry: {}'.format(geometry))
 
-    skin_data = skin.get_skin_data(
-        geometry, progress_dialog=progress_dialog)
+    skin_data = skin.get_skin_data(geometry)
     logging.debug('skin_data: {}'.format(skin_data))
 
     nice_name = geometry
@@ -338,17 +337,16 @@ def store_skin(geometry, progress_dialog=None):
 
 
 def restore_skin(
-        geometry, skin_backup, new_influences=[], progress_dialog=None):
+        geometry, skin_backup, new_influences=[]):
     """Restore skin data from a skin_backup item onto given geometry."""
     skin_data = get_skin_dict(skin_backup)
     updated_skin_dict = update_skin_dict_missing_influences(
         skin_data, new_influences)
-    skin.set_skin_data(
-        geometry, updated_skin_dict, progress_dialog=progress_dialog)
+    skin.set_skin_data(geometry, updated_skin_dict)
     # return True
 
 
-def import_skin(item, stored_skin_file_path, progress_dialog=None):
+def import_skin(item, stored_skin_file_path):
     """Import a specific item's skin data from an external sfile."""
     print 'looking for file at: {}'.format(stored_skin_file_path)
     if not os.path.isfile(stored_skin_file_path):
@@ -401,15 +399,15 @@ def import_skin(item, stored_skin_file_path, progress_dialog=None):
     #     return True
     # else:
     #     return False
-    restore_skin(item, skin_backup, progress_dialog=progress_dialog)
+    restore_skin(item, skin_backup)
     scene.delete_namespace(namespace)
 
 
 def export_skin(
-        item, store_destination_skin_file_path, progress_dialog=None):
+        item, store_destination_skin_file_path):
     """Export item's skin data into an external dedicated file."""
     logging.debug("Storing item '{}' Weights...".format(item))
-    skin_backup = store_skin(item, progress_dialog=progress_dialog)
+    skin_backup = store_skin(item)
     logging.debug('skin_backup: {}'.format(skin_backup))
     if not skin_backup:
         logging.error('Skin Export Failed.')
