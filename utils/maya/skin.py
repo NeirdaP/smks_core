@@ -213,7 +213,7 @@ def get_skin_data(raw_item):
     for v_index, vertex in enumerate(vertices):
         if mc.progressWindow(query=True, isCancelled=True):
             raise RuntimeError('Cancelled')
-        logging.info('{}vertex [{}]: {}'.format(SPACE, vertex, v_index))
+        logging.debug('{}vertex [{}]: {}'.format(SPACE, vertex, v_index))
 
         predicted_vertex = '{}.vtx[{}]'.format(item, v_index)
         logging.debug('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
@@ -230,7 +230,7 @@ def get_skin_data(raw_item):
                 logging.debug('{}weight: {}'.format(SPACE * 3, weight))
                 vertex_dict[i] = weight
         weights.append(vertex_dict)
-        logging.info('setting vertex {}'.format(i))
+        logging.debug('setting vertex {}'.format(i))
         mc.progressWindow(
             edit=True, progress=v_index, status='Vertex {}/{}'
             .format(v_index, maximum))
