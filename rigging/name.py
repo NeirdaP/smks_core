@@ -1,5 +1,6 @@
 """Rigging Name Module."""
 import maya.cmds as mc
+import maya.mel as mel
 import logging
 from smks_core.utils.maya import name
 from . import lib
@@ -98,3 +99,16 @@ def get_global_anim_selection_set_name(naming_fashion='Automonk'):
 def get_default_cam_name(naming_fashion='Automonk'):
     return lib.get_naming_convention(naming_fashion).get('item_type').get(
         'camera')
+
+
+def rename_hik(char, name):
+    """Rename HumanIK Character definition and connected Nodes."""
+    char = mc.ls(char, type="HIKCharacterNode")
+    if not char:
+        raise RuntimeError(
+            'No HumanIK Character named {} exists in the scene'.format(char))
+    # rename HIKCharacterNode
+    new_name = mc.rename(char, name)
+    # rename Character
+    mel.eval('hikSetCurrentCharacter("{}");'.format(new_name))
+    mel.eval('hikRenameConnectedNodes("{}","{}");'.format(new_name, char))

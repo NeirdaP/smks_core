@@ -6,13 +6,15 @@ from . import lib
 
 SPACE = ' ' * 4
 
+
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
     """Return every ref node from the current scene."""
     ref_nodes = maya.cmds.ls(type='reference')
     logging.debug('{}Getting ref_nodes...'.format(SPACE * (indent)))
     if ignore_shared_ref_node:
-        logging.debug('{}{} is the default ref node and will be ignored.'.format(
-            SPACE * (indent + 3), lib.SHARED_REF_NODE))
+        logging.debug(
+            '{}{} is the default ref node and will be ignored.'.format(
+                SPACE * (indent + 3), lib.SHARED_REF_NODE))
         if lib.SHARED_REF_NODE in ref_nodes:
             ref_nodes.remove(lib.SHARED_REF_NODE)
 
@@ -87,7 +89,7 @@ def get_references(mode=0):
     for ref_node in ref_nodes:
         logging.debug('{}- {}'.format(SPACE, ref_node))
         if ref_node == lib.SHARED_REF_NODE:
-
+            logging.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
         if maya.cmds.referenceQuery(ref_node, isNodeReferenced=True):
             logging.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
@@ -130,22 +132,14 @@ def get_ref_namespace(ref_node, short_name=True):
 def get_ref_file_path(ref_node):
     """Return the file_path for any given reference Node."""
     file_path = maya.cmds.referenceQuery(ref_node, filename=True)
-    logging.debug("Ref node '{}' file_path is: '{}'".format(ref_node, file_path))
+    logging.debug("Ref node '{}' file_path is: '{}'".format(
+        ref_node, file_path))
     return file_path
 
 
 def get_references_namespace():
     """Get Reference's associated namespace."""
-    namespaces = []
-    references = get_references()
-    logging.debug('references:')
-    if references:
-        for reference in references:
-            logging.debug('{}- {}'.format(SPACE, reference))
-            namespace = maya.cmds.referenceQuery(
-                reference, parentNamespace=True)
-            namespaces.append(namespace)
-    return namespaces
+    return get_references(0)
 
 
 def import_reference(ref_node, indent=0):
@@ -291,6 +285,7 @@ def edit_ref(ref_node, file_path='', namespace='', node_name=''):
         return new_ref_node
     return ref_node
 
+
 def replace_reference(search, replace):
     """Replace a reference by another existing reference."""
     logging.info('Getting reference nodes...')
@@ -313,7 +308,8 @@ def replace_reference(search, replace):
             # file_name = maya.cmds.getAttr(
             #     '{}.fileNames[0]'.format(ref_node))
             # logging.info('{}file_name: {}'.format(SPACE * 2, file_name))
-            logging.info('{}Reloading reference from new_path...'.format(SPACE))
+            logging.info('{}Reloading reference from new_path...'.format(
+                SPACE))
             maya.cmds.file(new_path, loadReference=ref_node)
 
             # Rename Namespace
@@ -343,7 +339,7 @@ def replace_reference(search, replace):
             maya.cmds.lockNode(new_ref_node, lock=True)
 
 
-def rename_ref_node(ref_node):
+def rename_ref_node_from_namespace(ref_node):
     """Rename Given Reference Node."""
     # Rename Namespace
     logging.info('{}Getting Namespace from Ref Node...'.format(SPACE))
@@ -372,3 +368,59 @@ def rename_ref_node(ref_node):
 
     # Relocking Ref Node
     maya.cmds.lockNode(new_ref_node, lock=True)
+
+
+def rename_ref_node(ref_node, name):
+
+    #   Unlocking Ref Node
+    logging.info('{}Unlocking Ref Node...'.format(SPACE))
+    maya.cmds.lockNode(ref_node, lock=False)
+
+    #   Rename Ref Node
+    logging.info('Renaming Ref Node {} into {}...'.format(
+        SPACE, ref_node, name))
+    new_ref_node = maya.cmds.rename(ref_node, name)
+    logging.info('{}new_ref_node: {}'.format(SPACE * 2, new_ref_node))
+
+    #   Relocking Ref Node
+    maya.cmds.lockNode(new_ref_node, lock=True)
+
+    return new_ref_node
+
+
+def rename_reference(ref_node, search, replace):
+    """Rename Both Reference Node and associated Namespace."""
+
+    # Rename Namespace
+    logging.info('Renaming Namespace...')
+    logging.info('ref_node: {}'.format(ref_node))
+    logging.info('search: {}'.format(search))
+    logging.info('replace: {}'.format(replace))
+    logging.info('{}Getting Namespace from Ref Node...'.format(SPACE))
+    current_namespace = maya.cmds.referenceQuery(
+        ref_node, namespace=True).split(':')[-1]
+    logging.info('{}current_namespace: {}'.format(
+        SPACE * 2, current_namespace))
+    wanted_namespace = current_namespace.replace(search, replace)
+    logging.info('{}wanted_namespace: {}'.format(SPACE * 2, wanted_namespace))
+    logging.info('{}current_namespace: {}'.format(
+        SPACE * 2, current_namespace))
+    maya.cmds.namespace(rename=[current_namespace, wanted_namespace])
+    new_namespace = str(wanted_namespace)
+    logging.info('{}new_namespace: {}'.format(SPACE * 2, new_namespace))
+    if new_namespace != wanted_namespace:
+        raise RuntimeError(
+            'new_namespace ({}) is different from wanted namespace ({}).'
+            .format(new_namespace, wanted_namespace))
+
+    # Rename Reference Node
+    new_name = '{}RN'.format(new_namespace)
+    logging.info("Renaming ref_node '{}' into '{}'...".format(
+        ref_node, new_name))
+    new_ref_node = rename_ref_node(ref_node, new_name)
+    if new_ref_node != new_name:
+        raise RuntimeError(
+            'new_ref_node end up with an unexpected name ({})'.format(
+                new_ref_node))
+
+    return new_ref_node
