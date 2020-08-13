@@ -1,7 +1,7 @@
 """Skin Module."""
 import logging
 import maya.cmds as mc
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import decorators, lib
 import time
 
 
@@ -250,6 +250,7 @@ def get_skin_data(raw_item):
     return skin_dict
 
 
+@decorators.undoable
 def set_skin_data(item, skin_dict, ignore_missing=True):
     """Apply Dict."""
     if not mc.objExists(item):
