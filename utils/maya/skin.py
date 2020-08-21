@@ -64,7 +64,7 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
 
     skinClusters = []
     for shape in shapes:
-        logger.debug("{}- shape: {}".format(SPACE * 2, shape))
+        logger.info("{}- shape: {}".format(SPACE * 2, shape))
 
         logger.debug("{}listing shape's connections...".format(SPACE * 3))
 
