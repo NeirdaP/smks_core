@@ -20,7 +20,7 @@ def create_controller(
     """Create Controller."""
     shapes_dicts = shapes_lib_manager.get_shape_dicts(shape_type)
 
-    curve_item = curve_tools.build_curve(
+    curve_item = curve_tools.CurveTools.build_curve(
         {shape_type: shapes_dicts}, direction=direction, scale=scale,
         name=name, suffix=suffix)
 
