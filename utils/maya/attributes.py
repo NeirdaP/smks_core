@@ -4,6 +4,7 @@ import maya.cmds as mc
 import random
 from . import lib
 from smks_core.utils.python import list_tools
+from smks_core.utils.maya import decorators
 
 
 SPACE = ' ' * 4
@@ -502,35 +503,32 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
                     "Unrecognized action '{}'.".format(action))
 
 
+@decorators.undoable
 def break_connections(attr, source=True, destination=False):
     """Break connections for specified attribute."""
-    logging.debug('breaking connections on attr: {}...'.format(attr))
-    mc.undoInfo(openChunk=True)
-    try:
-        connections = mc.listConnections(
-            attr, p=True, source=source, destination=destination)
-        # stored_value = mc.getAttr(attr)
-        if not connections:
-            logging.error('No connection found.')
-            return False
-        for connection in connections:
-            logging.debug('{}- {}'.format(SPACE, connection))
-            mc.disconnectAttr(connection, attr)
-            connection_type = mc.objectType(connection)
-            logging.debug(
-                '{} checking connection type ({})...'.format(
-                    SPACE * 2, connection_type))
-            if connection_type == 'animCurveTL':
-                logging.debug(
-                    '{}Removing useless anim curve...'.format(SPACE * 3))
-                mc.delete(connection.split('.')[0])
-            else:
-                logging.debug(
-                    '{}connection_type {} != from {}.'.format(
-                        SPACE * 3, connection_type, 'animCurveTL'))
-    finally:
-        mc.undoInfo(closeChunk=True)
-    return True
+    logging.info('breaking connections on attr: {}...'.format(attr))
+    connections = mc.listConnections(
+        attr, p=True, source=source, destination=destination)
+    # stored_value = mc.getAttr(attr)
+    if not connections:
+        # raise RuntimeError('No connection found.')
+        logging.warning('No connection found.')
+        return
+    for connection in connections:
+        logging.info('{}- {}'.format(SPACE, connection))
+        mc.disconnectAttr(connection, attr)
+        connection_type = mc.objectType(connection)
+        logging.info(
+            '{} checking connection type ({})...'.format(
+                SPACE * 2, connection_type))
+        if connection_type == 'animCurveTL':
+            logging.info(
+                '{}Removing useless anim curve...'.format(SPACE * 3))
+            mc.delete(connection.split('.')[0])
+        else:
+            logging.info(
+                '{}connection_type {} != from {}.'.format(
+                    SPACE * 3, connection_type, 'animCurveTL'))
 
 
 def connect_attributes(source_attrs, dest_attrs, force=False):
@@ -921,9 +919,8 @@ def show_item_joint_orient(item, keyable=True):
         mc.setAttr('{}.jo{}'.format(item, axis), k=keyable)
 
 
+@decorators.undoable
 def show_items_joint_orient(items, keyable=True):
     """Show items joint orient."""
-    mc.undoInfo(openChunk=True)
     for item in items:
         show_item_joint_orient(item, keyable=keyable)
-    mc.undoInfo(closeChunk=True)

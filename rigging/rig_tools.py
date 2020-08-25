@@ -3,7 +3,7 @@ from __future__ import print_function
 
 import logging
 import maya.cmds as mc
-from smks_core.utils.maya import attributes, axes, create_items
+from smks_core.utils.maya import attributes, axes, create_items, decorators
 from smks_core.utils.maya import display, joints, lib as maya_lib, name
 from . import lib, shapes_lib_manager, curve_tools, create
 
@@ -133,6 +133,22 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
     return root_nulls, renamed_items
 
 
+def get_parent(item, force_parent=None):
+    item_relatives = mc.listRelatives(item, p=True)
+    logging.debug('Detecting item_parent...')
+    item_parent = None
+    if item_relatives:
+        item_parent = item_relatives[0]
+    if force_parent:
+        if not mc.objExists(force_parent):
+            raise NameError(
+                "Given force_parent '{}' doesn't exist.".format(
+                    force_parent))
+        item_parent = force_parent
+    return item_parent
+
+
+@decorators.undoable
 def rig_items(
         items,
         shape_preset=lib.DEFAULT_CONTROLLER,
@@ -147,214 +163,207 @@ def rig_items(
         raise RuntimeError(
             "Queried rig_mode '{}' is not valid.".format(rig_mode))
 
-    mc.undoInfo(openChunk=True)
     logging.debug('rigging {} items...'.format(len(items)))
+
     controllers = []
     followers = []
-    try:
-        logging.debug("items: '{}'".format(items))
+    item_parents = []
+    logging.debug("items: '{}'".format(items))
+    if not items:
+        raise RuntimeError("You need to provide at least one item tu rig.")
+        # return controllers
 
-        item_parents = []
-        if not items:
-            return controllers
+    for i, item in enumerate(items):
+        logging.debug('{}- {}'.format(SPACE, item))
 
-        for i, item in enumerate(items):
-            logging.debug('{}- {}'.format(SPACE, item))
+        # Get Matrix ------------------------------------------------------
+        matrix = mc.xform(item, query=True, ws=True, matrix=True)
+        logging.debug("{}matrix: '{}'".format(SPACE * 2, matrix))
+        # -----------------------------------------------------------------
 
-            # Get Matrix ------------------------------------------------------
-            matrix = mc.xform(item, query=True, ws=True, matrix=True)
-            logging.debug("{}matrix: '{}'".format(SPACE * 2, matrix))
-            # -----------------------------------------------------------------
+        # Get Parent ------------------------------------------------------
+        item_parent = get_parent(item, force_parent=force_parent)
+        logging.debug("{}item_parent: '{}'".format(SPACE * 2, item_parent))
+        item_parents.append(item_parent)
+        # -----------------------------------------------------------------
 
-            # Get Parent ------------------------------------------------------
-            item_relatives = mc.listRelatives(item, p=True)
-            logging.debug('Detecting item_parent...')
-            item_parent = None
-            if item_relatives:
-                item_parent = item_relatives[0]
-                item_parents.append(item_parent)
-            if force_parent:
-                if not mc.objExists(force_parent):
-                    raise NameError(
-                        "Given force_parent '{}' doesn't exist.".format(
-                            force_parent))
-                item_parent = force_parent
-            logging.debug("{}item_parent: '{}'".format(SPACE * 2, item_parent))
-            # -----------------------------------------------------------------
+        # Get Controller shape scale size ---------------------------------
+        #   Get join radius
+        logging.debug('{}Setting radius to default size...'.format(SPACE * 2))
+        radius = lib.DEFAULT_SIZE
+        logging.debug('{}radius: {}'.format(SPACE * 3, radius))
 
-            # Get Controller shape scale size ---------------------------------
-            #   Get join radius
+        logging.debug('{}Getting radius from item...'.format(SPACE * 2))
+        radius_attr = '{}.radius'.format(item)
+        if mc.objExists(radius_attr):
+            radius = mc.getAttr(radius_attr)
+        else:
             logging.debug(
-                '{}Setting radius to default size...'.format(SPACE * 2))
-            radius = lib.DEFAULT_SIZE
-            logging.debug('{}radius: {}'.format(SPACE * 3, radius))
+                '{}radius_attr {} does not exist.'.format(
+                    SPACE * 3, radius_attr))
+        logging.debug('{}radius: {}'.format(SPACE * 3, radius))
+        logging.debug('{}Dividing radius by 2...'.format(SPACE * 3))
+        new_radius = radius * .6
+        logging.debug('{}new_radius: {}'.format(SPACE * 4, new_radius))
 
-            logging.debug('{}Getting radius from item...'.format(SPACE * 2))
-            radius_attr = '{}.radius'.format(item)
-            if mc.objExists(radius_attr):
-                radius = mc.getAttr(radius_attr)
+        logging.debug('scale: {}'.format(scale))
+        if not scale:
+            scale = tuple(maya_lib.DEFAULT_SCALE)
+
+        new_scale = []
+        if scale != maya_lib.DEFAULT_SCALE:
+            logging.debug('{}scale is not default.'.format(SPACE * 4))
+            for s in scale:
+                logging.debug('{}value = s ({}) * new_radius ({})'.format(
+                    SPACE * 3, s, new_radius))
+                value = s * new_radius
+                logging.debug('{}value: {}'.format(SPACE * 4, value))
+                new_scale.append(value)
+            # scale = [s * new_radius for s in scale]
+        else:
+            new_scale = tuple(maya_lib.DEFAULT_SCALE)
+        logging.debug('new_scale: {}'.format(new_scale))
+        # -----------------------------------------------------------------
+
+        # Create controller -----------------------------------------------
+        # Create controller_name from item's name
+        item_short = name.get_item_short_name(item)
+        controller_name = item_short.replace('_skin', '')
+        if controller_name == item_short:
+            controller_name = controller_name.replace('_jnt', '')
+
+        if base_name:
+            controller_name = '_'.join((base_name, str(i + 1)))
+        logging.debug(
+            "{}controller_name: '{}'".format(SPACE * 2, controller_name))
+
+        anim_suffix = 'anim'
+
+        logging.debug(
+            "{}direction: '{}'".format(SPACE * 2, direction))
+
+        controller = create.create_preset_curve(
+            shape_preset=shape_preset,
+            transform_type=lib.DEFAULT_TRANSFORM_TYPE,
+            shape_direction=direction,
+            scale=new_scale,
+            name='_'.join([controller_name, anim_suffix]))
+        logging.debug("{}controller: '{}'".format(SPACE * 2, controller))
+
+        # Set controller Xform matrix -------------------------------------
+        mc.xform(controller, ws=True, matrix=matrix)
+        # -----------------------------------------------------------------
+
+        # Parent Controller to Last controller ----------------------------
+        reparent = True
+        if reparent and item_parent:
+            last_item_short = name.get_item_short_name(items[i - 1])
+            logging.debug(
+                "{}item_parent '{}' is declared.".format(
+                    SPACE * 2, item_parent))
+            logging.debug(
+                '{}controllers: {}'.format(SPACE * 2, controllers))
+            logging.debug(
+                '{}item_parent: {}'.format(SPACE * 2, item_parent))
+            logging.debug(
+                '{}last_item_short: {}'.format(SPACE * 2, last_item_short))
+            if controllers and item_parent == last_item_short:
+                logging.debug(
+                    "{}parenting controller '{}' to last controller '{}'"
+                    "...".format(SPACE * 3, controller, controllers[-1]))
+                controller = mc.parent(
+                    controller, controllers[-1])[0]
             else:
-                logging.debug(
-                    '{}radius_attr {} does not exist.'.format(
-                        SPACE * 3, radius_attr))
-            logging.debug('{}radius: {}'.format(SPACE * 3, radius))
-            logging.debug('{}Dividing radius by 2...'.format(SPACE * 3))
-            new_radius = radius * .6
-            logging.debug('{}new_radius: {}'.format(SPACE * 4, new_radius))
-
-            logging.debug('scale: {}'.format(scale))
-            if not scale:
-                scale = tuple(maya_lib.DEFAULT_SCALE)
-
-            new_scale = []
-            if scale != maya_lib.DEFAULT_SCALE:
-                logging.debug('{}scale is not default.'.format(SPACE * 4))
-                for s in scale:
-                    logging.debug('{}value = s ({}) * new_radius ({})'.format(
-                        SPACE * 3, s, new_radius))
-                    value = s * new_radius
-                    logging.debug('{}value: {}'.format(SPACE * 4, value))
-                    new_scale.append(value)
-                # scale = [s * new_radius for s in scale]
-            else:
-                new_scale = tuple(maya_lib.DEFAULT_SCALE)
-            logging.debug('new_scale: {}'.format(new_scale))
-            # -----------------------------------------------------------------
-
-            # Create controller -----------------------------------------------
-            # Create controller_name from item's name
-            item_short = name.get_item_short_name(item)
-            controller_name = item_short.replace('_skin', '')
-            if controller_name == item_short:
-                controller_name = controller_name.replace('_jnt', '')
-
-            if base_name:
-                controller_name = '_'.join((base_name, str(i + 1)))
-            logging.debug(
-                "{}controller_name: '{}'".format(SPACE * 2, controller_name))
-
-            anim_suffix = 'anim'
-
-            logging.debug(
-                "{}direction: '{}'".format(SPACE * 2, direction))
-
-            controller = create.create_preset_curve(
-                shape_preset=shape_preset,
-                transform_type=lib.DEFAULT_TRANSFORM_TYPE,
-                shape_direction=direction,
-                scale=new_scale,
-                name='_'.join([controller_name, anim_suffix]))
-            logging.debug("{}controller: '{}'".format(SPACE * 2, controller))
-
-            # Set controller Xform matrix -------------------------------------
-            mc.xform(controller, ws=True, matrix=matrix)
-            # -----------------------------------------------------------------
-
-            # Parent Controller to Last controller ----------------------------
-            reparent = True
-            if reparent and item_parent:
-                last_item_short = name.get_item_short_name(items[i - 1])
-                logging.debug(
-                    "{}item_parent '{}' is declared.".format(
-                        SPACE * 2, item_parent))
-                logging.debug(
-                    '{}controllers: {}'.format(SPACE * 2, controllers))
-                logging.debug(
-                    '{}item_parent: {}'.format(SPACE * 2, item_parent))
-                logging.debug(
-                    '{}last_item_short: {}'.format(SPACE * 2, last_item_short))
-                if controllers and item_parent == last_item_short:
+                if item_parent not in items:
                     logging.debug(
-                        "{}parenting controller '{}' to last controller '{}'"
-                        "...".format(SPACE * 3, controller, controllers[-1]))
+                        "{}parenting controller '{}' to item_parent '{}'"
+                        "...".format(SPACE * 3, controller, item_parent))
                     controller = mc.parent(
-                        controller, controllers[-1])[0]
-                else:
-                    if item_parent not in items:
+                        controller, item_parent)[0]
+        # -----------------------------------------------------------------
+
+        if add_nulls:
+            null, controller = add_null(controller)
+        # else:
+        #     if controllers:
+        #         logging.info(
+        #             'Parenting {} to {}...'.format(
+        #                 controller, controllers[-1]))
+        #         try:
+        #             controller = mc.parent(controller, controllers[-1])[0]
+        #         except Exception as e:
+        #             logging.info(e)
+
+        controllers.append(controller)
+
+    if len(items) != len(controllers):
+        raise IndexError(
+            'items ({}) and controllers ({}) have different indexes'.format(
+                len(items), len(controllers)))
+
+    for i, item in enumerate(items):
+        item_short = name.get_item_short_name(item)
+        if len(mc.ls(item_short)) > 1:
+            raise NameError(
+                "More than on item has short name: '{}'".format(item_short))
+        controller = controllers[i]
+        if 'hierarchy' in rig_mode:
+            logging.debug(
+                "{}parenting item_short '{}' to controller '{}'...".format(
+                    SPACE * 3, item_short, controller))
+            item_short = mc.parent(item_short, controller)[0]
+            for attr in ('r', 'jo'):
+                for axis in 'xyz':
+                    mc.setAttr(
+                        '{}.{}{}'.format(item_short, attr, axis), 0)
+        if 'connection' in rig_mode:
+            # Check if resetting item with a null is necessary-------------
+            reset_item = False
+            for channel in 'trs':
+                # translate, rotate, scale
+                for axis in 'xyz':
+                    attr = '{}.{}{}'.format(item_short, channel, axis)
+                    value = mc.getAttr(attr)
+                    tol = 0.0001
+                    if not -1 * tol <= value <= tol:
                         logging.debug(
-                            "{}parenting controller '{}' to item_parent '{}'"
-                            "...".format(SPACE * 3, controller, item_parent))
-                        controller = mc.parent(
-                            controller, item_parent)[0]
-            # -----------------------------------------------------------------
-
-            if add_nulls:
-                null, controller = add_null(controller)
-
-            controllers.append(controller)
-
-        if len(items) != len(controllers):
-            message = (
-                'items ({}) and controllers ({}) have different indexes'
-                .format(len(items), len(controllers)))
-            logging.error(message)
-            raise IndexError(message)
-
-        for i, item in enumerate(items):
-            item_short = name.get_item_short_name(item)
-            if len(mc.ls(item_short)) > 1:
-                raise NameError(
-                    "More than on item has short name: '{}'".format(
-                        item_short))
-            controller = controllers[i]
-            if 'hierarchy' in rig_mode:
+                            "{}attr '{}' is not null ({})".format(
+                                SPACE * 4, attr, value))
+                        reset_item = True
+            if reset_item:
                 logging.debug(
-                    "{}parenting item_short '{}' to controller '{}'...".format(
-                        SPACE * 3, item_short, controller))
-                item_short = mc.parent(item_short, controller)[0]
-                for attr in ('r', 'jo'):
-                    for axis in 'xyz':
-                        mc.setAttr(
-                            '{}.{}{}'.format(item_short, attr, axis), 0)
-            if 'connection' in rig_mode:
-                # Check if resetting item with a null is necessary-------------
-                reset_item = False
-                for channel in 'trs':
-                    # translate, rotate, scale
-                    for axis in 'xyz':
-                        attr = '{}.{}{}'.format(item_short, channel, axis)
-                        value = mc.getAttr(attr)
-                        tol = 0.0001
-                        if not -1 * tol <= value <= tol:
-                            logging.debug(
-                                "{}attr '{}' is not null ({})".format(
-                                    SPACE * 4, attr, value))
-                            reset_item = True
-                if reset_item:
-                    logging.debug(
-                        "Adding null on item_short '{}'...".format(item_short))
-                    item_null, item_short = add_null(item_short)
-                    logging.debug("Added item_null: '{}'".format(item_null))
-                # -------------------------------------------------------------
+                    "Adding null on item_short '{}'...".format(item_short))
+                item_null, item_short = add_null(item_short)
+                logging.debug("Added item_null: '{}'".format(item_null))
+            # -------------------------------------------------------------
 
-                # Connect Attributes ------------------------------------------
-                logging.debug("Connecting attributes...")
-                for attr in 'trs':
-                    # translate, rotate, scale
-                    for axis in 'xyz':
-                        mc.connectAttr(
-                            '{}.{}{}'.format(controller, attr, axis),
-                            '{}.{}{}'.format(item_short, attr, axis))
-                # -------------------------------------------------------------
+            # Connect Attributes ------------------------------------------
+            logging.debug("Connecting attributes...")
+            for attr in 'trs':
+                # translate, rotate, scale
+                for axis in 'xyz':
+                    mc.connectAttr(
+                        '{}.{}{}'.format(controller, attr, axis),
+                        '{}.{}{}'.format(item_short, attr, axis))
+            # -------------------------------------------------------------
 
-            if 'point' in rig_mode:
-                mc.pointConstraint(controller, item_short)
-            if 'orient' in rig_mode:
-                mc.orientConstraint(controller, item_short)
-            if 'parent' in rig_mode:
-                logging.debug(
-                    'Creating parentConstraint {} -> {}'.format(
-                        controller, item_short))
-                mc.parentConstraint(controller, item_short)
-            long_list = mc.ls(item_short, long=True)
-            if len(long_list) != 1:
-                raise RuntimeError(
-                    'More than one item long name found for name: {}'.format(
-                        item_short))
-            item_long = long_list[0]
-            followers.append(item_long)
-    finally:
-        mc.undoInfo(closeChunk=True)
+        if 'point' in rig_mode:
+            mc.pointConstraint(controller, item_short)
+        if 'orient' in rig_mode:
+            mc.orientConstraint(controller, item_short)
+        if 'parent' in rig_mode:
+            logging.debug(
+                'Creating parentConstraint {} -> {}'.format(
+                    controller, item_short))
+            mc.parentConstraint(controller, item_short)
+        long_list = mc.ls(item_short, long=True)
+        if len(long_list) != 1:
+            raise RuntimeError(
+                'More than one item long name found for name: {}'.format(
+                    item_short))
+        item_long = long_list[0]
+        followers.append(item_long)
+
     logging.debug("controllers: '{}'".format(controllers))
     return controllers, followers
 
