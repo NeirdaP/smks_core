@@ -506,7 +506,7 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
 @decorators.undoable
 def break_connections(attr, source=True, destination=False):
     """Break connections for specified attribute."""
-    logging.info('breaking connections on attr: {}...'.format(attr))
+    logging.debug('breaking connections on attr: {}...'.format(attr))
     connections = mc.listConnections(
         attr, p=True, source=source, destination=destination)
     # stored_value = mc.getAttr(attr)
@@ -515,18 +515,18 @@ def break_connections(attr, source=True, destination=False):
         logging.warning('No connection found.')
         return
     for connection in connections:
-        logging.info('{}- {}'.format(SPACE, connection))
+        logging.debug('{}- {}'.format(SPACE, connection))
         mc.disconnectAttr(connection, attr)
         connection_type = mc.objectType(connection)
-        logging.info(
+        logging.debug(
             '{} checking connection type ({})...'.format(
                 SPACE * 2, connection_type))
         if connection_type == 'animCurveTL':
-            logging.info(
+            logging.debug(
                 '{}Removing useless anim curve...'.format(SPACE * 3))
             mc.delete(connection.split('.')[0])
         else:
-            logging.info(
+            logging.debug(
                 '{}connection_type {} != from {}.'.format(
                     SPACE * 3, connection_type, 'animCurveTL'))
 
