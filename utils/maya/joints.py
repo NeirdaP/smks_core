@@ -61,36 +61,6 @@ def valid_axis(axis):
         return False
 
 
-def get_smart_main_axis(main_item, ref_item):
-    """Get Smart Main Axis."""
-    main_axis = get_main_axis([main_item, ref_item])
-    valid_main_axis = valid_axis(main_axis)
-    logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
-    if not valid_main_axis:
-        logging.debug('{}main_item: {}'.format(SPACE * 2, main_item))
-
-        main_duplicate = mc.duplicate(main_item, po=True)[0]
-        ref_duplicate = mc.duplicate(ref_item, po=True)[0]
-        mc.parent(ref_duplicate, main_duplicate)
-        logging.debug('{}main_duplicate: {}'.format(SPACE * 2, main_duplicate))
-        logging.debug('{}ref_duplicate: {}'.format(SPACE * 2, ref_duplicate))
-        main_axis = get_main_axis([main_duplicate, ref_duplicate])
-        logging.debug(
-            '{}main_axis (from duplicate): {}'.format(SPACE * 2, main_axis))
-        valid_main_axis = valid_axis(main_axis)
-        mc.delete(main_duplicate, ref_duplicate)
-    logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
-    if valid_main_axis:
-        return main_axis
-    else:
-        logging.debug('{}main_axis: {}'.format(SPACE * 2, main_axis))
-        msg = (
-            "Unable to get any valid main axis from ref_item '{}'."
-            .format(ref_item))
-        logging.error(msg)
-        raise RuntimeError(msg)
-
-
 def get_main_axis(items):
     """Get Main Axis."""
     relatives = mc.listRelatives(
@@ -136,6 +106,36 @@ def get_main_axis(items):
 
     logging.debug("chain_main_axis: {}".format(chain_main_axis))
     return tuple(chain_main_axis)
+
+
+def get_smart_main_axis(main_item, ref_item):
+    """Get Smart Main Axis."""
+    main_axis = get_main_axis([main_item, ref_item])
+    valid_main_axis = valid_axis(main_axis)
+    logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
+    if not valid_main_axis:
+        logging.debug('{}main_item: {}'.format(SPACE * 2, main_item))
+
+        main_duplicate = mc.duplicate(main_item, po=True)[0]
+        ref_duplicate = mc.duplicate(ref_item, po=True)[0]
+        mc.parent(ref_duplicate, main_duplicate)
+        logging.debug('{}main_duplicate: {}'.format(SPACE * 2, main_duplicate))
+        logging.debug('{}ref_duplicate: {}'.format(SPACE * 2, ref_duplicate))
+        main_axis = get_main_axis([main_duplicate, ref_duplicate])
+        logging.debug(
+            '{}main_axis (from duplicate): {}'.format(SPACE * 2, main_axis))
+        valid_main_axis = valid_axis(main_axis)
+        mc.delete(main_duplicate, ref_duplicate)
+    logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
+    if valid_main_axis:
+        return main_axis
+    else:
+        logging.debug('{}main_axis: {}'.format(SPACE * 2, main_axis))
+        msg = (
+            "Unable to get any valid main axis from ref_item '{}'."
+            .format(ref_item))
+        logging.error(msg)
+        raise RuntimeError(msg)
 
 
 def mirror_joint(joint, mirror_plane=(0, 0, 0)):
