@@ -2,8 +2,6 @@ import logging
 import maya.cmds
 from smks_core.utils.maya import skin
 
-# reload(skin)
-
 SPACE = ' ' * 4
 
 
@@ -11,30 +9,28 @@ def get_single_influence_items(items):
     single_influenced_items = skin.get_single_influenced_items(items)
     if not single_influenced_items:
         message = "No single_influenced_item to optimize."
-        logger.error(message)
+        logging.error(message)
         raise IndexError(message)
-    logger.debug(
+    logging.debug(
         "Found '{}' single_influenced_items".format(
             len(single_influenced_items)))
     return single_influenced_items
 
 
 def skin_to_constraint(items):
-    logger = logging.getLogger("smks_core.rigging")
-
     single_influenced_items = get_single_influence_items(items)
 
     for item, influence in single_influenced_items:
         # Get related SkinClusters names
         skinClusters = skin.get_relatedSkinClusters(item)
-        logger.debug("{}skinClusters: {}".format(SPACE, skinClusters))
+        logging.debug("{}skinClusters: {}".format(SPACE, skinClusters))
         if skinClusters:
-            logger.debug(
+            logging.debug(
                 "{}Found {} skinClusters on item '{}'".format(
                     SPACE, len(skinClusters), item))
             for skinCluster in skinClusters:
                 # Delete skinClusters
-                logger.debug(
+                logging.debug(
                     "{}Deleting '{}'...".format(SPACE * 2, skinCluster))
                 maya.cmds.delete(skinCluster)
 
@@ -52,6 +48,6 @@ def skin_to_constraint(items):
                 maya.cmds.parentConstraint(influence, item, mo=True)
                 maya.cmds.scaleConstraint(influence, item, mo=True)
 
-    logger.info(
+    logging.info(
         "Successfully optimized '{}' skinClusters.".format(
             len(single_influenced_items)))

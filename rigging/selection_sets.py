@@ -189,7 +189,8 @@ class SelectionSets(object):
         amount = 0
         if members:
             amount = len(members)
-        logging.debug('{}Found {} members'.format(SPACE * (indent + 1), amount))
+        logging.debug('{}Found {} members'.format(
+            SPACE * (indent + 1), amount))
         return members
 
     def create_all_anim_set(self):
@@ -229,7 +230,8 @@ class SelectionSets(object):
         for limb in self.sub_limbs.keys():
             logging.debug('{}- limb: {}'.format(SPACE * (indent + 1), limb))
             for side in self.sides.get(limb, ['', ]):
-                logging.debug('{}- side: {}'.format(SPACE * (indent + 2), side))
+                logging.debug('{}- side: {}'.format(
+                    SPACE * (indent + 2), side))
                 limb_patterns = self.get_limb_patterns(side, limb)
                 logging.debug('{}limb_patterns: {}'.format(
                     SPACE * (indent + 3), limb_patterns))
