@@ -1,8 +1,8 @@
 """Joints Module."""
 import logging
 import maya.cmds as mc
+from . import decorators
 
-# print('{0}SMKS CORE JOINTS{0}'.format('*' * 80))
 
 SPACE = ' ' * 4
 
@@ -211,6 +211,7 @@ def unparent(item):
     return stored_item_parent
 
 
+@decorators.undoable
 def orient_joint(
         args, maintainOffset=False,
         aimVector=(1, 0, 0),
@@ -238,101 +239,96 @@ def orient_joint(
     """
     stored_selection = mc.ls(sl=True)
     mc.select(clear=True)
-    mc.undoInfo(openChunk=True)
-    try:
-        item = None
-        aim = None
-        up = None
-        if args:
-            args_amount = len(args)
-            item = args[0]
-            if args_amount > 1:
-                aim = args[1]
-                if args_amount > 2:
-                    up = args[2]
-        else:
-            logging.error('args: {}'.format(args))
-            RuntimeError('Wrong args were passed.')
-        logging.debug('item: {}'.format(item))
-        logging.debug('aim: {}'.format(aim))
-        logging.debug('up: {}'.format(up))
+    item = None
+    aim = None
+    up = None
+    if args:
+        args_amount = len(args)
+        item = args[0]
+        if args_amount > 1:
+            aim = args[1]
+            if args_amount > 2:
+                up = args[2]
+    else:
+        logging.error('args: {}'.format(args))
+        raise RuntimeError('Wrong args were passed.')
+    logging.debug('item: {}'.format(item))
+    logging.debug('aim: {}'.format(aim))
+    logging.debug('up: {}'.format(up))
 
-        if not mc.objExists(item):
-            raise RuntimeError('Please provide at least one joint to orient')
+    if not mc.objExists(item):
+        raise RuntimeError('Please provide at least one joint to orient')
 
-        is_joint = False
-        if mc.objectType(item) == 'joint':
-            is_joint = True
+    is_joint = False
+    if mc.objectType(item) == 'joint':
+        is_joint = True
 
-        if args_amount == 1 and is_joint:
-            logging.debug('Reorienting single joint...')
-            for attr in ('r', 'jo'):
-                full_attr = '.'.join([item, attr])
-                logging.debug(
-                    'setting full_attr {} value to (0, 0, 0) ...'.format(
-                        full_attr))
-                mc.setAttr(full_attr, 0, 0, 0)
-            return True
+    if args_amount == 1 and is_joint:
+        logging.debug('Reorienting single joint...')
+        for attr in ('r', 'jo'):
+            full_attr = '.'.join([item, attr])
+            logging.debug(
+                'setting full_attr {} value to (0, 0, 0) ...'.format(
+                    full_attr))
+            mc.setAttr(full_attr, 0, 0, 0)
+        return True
 
-        if not mc.objExists(aim):
-            raise RuntimeError(
-                'Please provide at least two items to aim at each other')
+    if not mc.objExists(aim):
+        raise RuntimeError(
+            'Please provide at least two items to aim at each other')
 
-        params_dict = {
-            'maintainOffset': maintainOffset,
-            'aimVector': aimVector,
-            'upVector': upVector,
-            'worldUpVector': worldUpVector,
-        }
-        if up:
-            if mc.objExists(up):
-                params_dict['worldUpType'] = 'object'
-                params_dict['worldUpObject'] = up
+    params_dict = {
+        'maintainOffset': maintainOffset,
+        'aimVector': aimVector,
+        'upVector': upVector,
+        'worldUpVector': worldUpVector,
+    }
+    if up:
+        if mc.objExists(up):
+            params_dict['worldUpType'] = 'object'
+            params_dict['worldUpObject'] = up
 
-        relatives_dict = {}
-        for maya_obj in (item, aim, up):
-            relatives_dict[maya_obj] = mc.listRelatives(maya_obj, ad=True)
+    relatives_dict = {}
+    for maya_obj in (item, aim, up):
+        relatives_dict[maya_obj] = mc.listRelatives(maya_obj, ad=True)
 
-        sequences = ((item, aim), (item, up), (aim, item), (up, item))
-        parents_dict = {}
-        for a, b in sequences:
-            if a and relatives_dict[b]:
-                if a in relatives_dict[b]:
-                    parents_dict[a] = unparent(a)
+    sequences = ((item, aim), (item, up), (aim, item), (up, item))
+    parents_dict = {}
+    for a, b in sequences:
+        if a and relatives_dict[b]:
+            if a in relatives_dict[b]:
+                parents_dict[a] = unparent(a)
 
+    for child, parent in parents_dict.iteritems():
+        logging.debug(
+            'child {} is now unparented and his parent {} has been stored'
+            .format(child, parent))
+
+    logging.debug('Creating aimConstraint...')
+    logging.debug('params_dict:')
+    for key, value in params_dict.iteritems():
+        logging.debug('{}- {}: {}'.format(SPACE, key, value))
+
+    logging.debug(
+        'mc.aimConstraint({}, {}, **{}'.format(
+            aim, item, params_dict))
+    # return False
+    aim_constraint = mc.aimConstraint(aim, item, **params_dict)
+    logging.debug('{}aim_constraint: {}'.format(SPACE, aim_constraint))
+
+    mc.delete(aim_constraint)
+
+    if parents_dict:
         for child, parent in parents_dict.iteritems():
             logging.debug(
-                'child {} is now unparented and his parent {} has been stored'
-                .format(child, parent))
+                'Reparenting child {} to its previous parent {}...'.format(
+                    child, parent))
+            mc.parent(child, parent)
 
-        logging.debug('Creating aimConstraint...')
-        logging.debug('params_dict:')
-        for key, value in params_dict.iteritems():
-            logging.debug('{}- {}: {}'.format(SPACE, key, value))
-
-        logging.debug(
-            'mc.aimConstraint({}, {}, **{}'.format(
-                aim, item, params_dict))
-        # return False
-        aim_constraint = mc.aimConstraint(aim, item, **params_dict)
-        logging.debug('{}aim_constraint: {}'.format(SPACE, aim_constraint))
-
-        mc.delete(aim_constraint)
-
-        if parents_dict:
-            for child, parent in parents_dict.iteritems():
-                logging.debug(
-                    'Reparenting child {} to its previous parent {}...'.format(
-                        child, parent))
-                mc.parent(child, parent)
-
-        if is_joint:
-            logging.debug("Resetting {}'s rotations...".format(item))
-            mc.makeIdentity(item, apply=True, t=False, r=True, s=False)
-        mc.select(stored_selection, replace=True)
-
-    finally:
-        mc.undoInfo(closeChunk=True)
+    if is_joint:
+        logging.debug("Resetting {}'s rotations...".format(item))
+        mc.makeIdentity(item, apply=True, t=False, r=True, s=False)
+    mc.select(stored_selection, replace=True)
 
 
 def get_joints_orient(root_joint):
