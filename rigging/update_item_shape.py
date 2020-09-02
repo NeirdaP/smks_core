@@ -1,8 +1,8 @@
 """Update Item Shape."""
 import logging
 import maya.cmds
-from smks_core.utils.maya import name, selection, xforms, maya_qt
-from smks_core.utils.maya import display, shapes as maya_shapes
+from smks_core.utils.maya import decorators, display, name, selection
+from smks_core.utils.maya import shapes as maya_shapes, xforms
 from . import lib
 
 
@@ -70,7 +70,7 @@ def _parent_shape(ref_shape, item, indent=0):
     return ref_shape
 
 
-@maya_qt.undoable
+@decorators.undoable
 def add_shape_to_item(
         item, ref_shape_item,
         replace_shape=False,
@@ -158,16 +158,13 @@ def add_shape_to_item(
     maya.cmds.delete(ref_duplicate)
 
 
+@decorators.undoable
 def add_shape_to_items(items, ref_shape_item, replace_shape=False):
     """Add Shape To Items."""
-    maya.cmds.undoInfo(openChunk=True)
-    try:
-        for item in items:
-            add_shape_to_item(
-                item, ref_shape_item, replace_shape=replace_shape)
-        maya.cmds.delete(ref_shape_item)
-    finally:
-        maya.cmds.undoInfo(closeChunk=True)
+    for item in items:
+        add_shape_to_item(
+            item, ref_shape_item, replace_shape=replace_shape)
+    maya.cmds.delete(ref_shape_item)
 
 
 def update_items_shape(

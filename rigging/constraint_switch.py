@@ -135,7 +135,7 @@ def constraint_switch(
     logging.debug('{}\nAdding Constraints...'.format('-' * 80))
     nice_constrained_items = get_nice_names(constrained_items)
     for constrained_item in constrained_items:
-        logging.info(
+        logging.debug(
             '{}constrained_item: {}'.format(SPACE, constrained_item))
         constrained_item_short = constrained_item.split('|')[-1]
         logging.debug(

@@ -457,34 +457,19 @@ def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
     return shapeless_transforms
 
 
-def lock_rig(lock_by_suffix=True):
-    """Lock Rig."""
-    logging.debug('Locking rig...')
-
-    # Clean useless duplicates
+def delete_useless_duplicates():
     useless_duplicates = mc.ls('*skin1')
-    logging.info('Deleting {} useless duplicates..'.format(useless_duplicates))
-    mc.delete(useless_duplicates)
+    if useless_duplicates:
+        logging.info('Deleting {} useless duplicates..'.format(
+            len(useless_duplicates)))
+        mc.delete(useless_duplicates)
 
-    # Hide items
-    # items_to_hide = mc.ls('*_skin', sn=True)
-    # exceptions = mc.ls('*_hand?_skin', sn=True)
-    # for item in items_to_hide:
-    #     if item not in exceptions:
-    #         mc.setAttr('{}.v'.format(item), 0, keyable=False)
 
-    # Lock items
-    if lock_by_suffix:
-        # Lock by suffixes
-        items_to_lock = mc.ls(
-            ['*_{}'.format(sx) for sx in ('skin', 'grp', 'null', 'ribbonJnt')],
-            sn=True, long=True)
-    else:
-        items_to_lock = get_shapeless_transforms()
+def get_suffix_items(suffixes=('skin', 'grp', 'null', 'ribbonJnt')):
+    return mc.ls(['*_{}'.format(_) for _ in suffixes], sn=True, long=True)
 
-    # Hide Rotation Axes
-    axes.hide_items_local_axes(items_to_lock)
 
+def lock_items(items_to_lock):
     for item in items_to_lock:
         logging.debug('{}item: {}'.format(SPACE, item))
         for channel in ('t', 'r', 's'):
@@ -499,6 +484,31 @@ def lock_rig(lock_by_suffix=True):
                         SPACE * 4, full_attr))
                 else:
                     mc.setAttr(full_attr, lock=True)
+
+
+def lock_rig(lock_by_suffix=True):
+    """Lock Rig."""
+    logging.debug('Locking rig...')
+
+    # Clean useless duplicates
+    delete_useless_duplicates()
+
+    # Hide items
+    # items_to_hide = mc.ls('*_skin', sn=True)
+    # exceptions = mc.ls('*_hand?_skin', sn=True)
+    # for item in items_to_hide:
+    #     if item not in exceptions:
+    #         mc.setAttr('{}.v'.format(item), 0, keyable=False)
+
+    # Lock items
+    if lock_by_suffix:
+        items_to_lock = get_suffix_items(('skin', 'grp', 'null', 'ribbonJnt'))
+    else:
+        items_to_lock = get_shapeless_transforms()
+
+    # Hide Rotation Axes
+    axes.hide_items_local_axes(items_to_lock)
+    lock_items(items_to_lock)
 
     # Set Joint Draw Style to None
     try:

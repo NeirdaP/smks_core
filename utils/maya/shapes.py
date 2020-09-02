@@ -382,4 +382,8 @@ def scale_shapes(item, scale=(1, 1, 1)):
         raise RuntimeError("Given item {} doesn't exist".format(item))
     components = get_atomic_components([item])
     mc.select(clear=True)
-    mc.scale(scale[0], scale[1], scale[2], components)
+    sx, sy, sz = scale
+    logging.info('sx: {}'.format(sx))
+    logging.info('sy: {}'.format(sy))
+    logging.info('sz: {}'.format(sz))
+    mc.scale(sx, sy, sz, components)

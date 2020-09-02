@@ -89,7 +89,8 @@ def create_curve_shape(
     logging.debug('crv_tools_instance: {}'.format(crv_tools_instance))
     crv_tools_instance.set_lib_curve_direction(tmp_transform, shape_direction)
 
-    logging.debug('scale: {}'.format(scale))
+    logging.info('tmp_transform: {}'.format(tmp_transform))
+    logging.info('scale: {}'.format(scale))
     maya_shapes.scale_shapes(tmp_transform, scale)
     shapes = mc.listRelatives(tmp_transform, c=True, shapes=True)
     logging.debug(
