@@ -130,3 +130,21 @@ def get_lookat_matrix(
     maya.cmds.delete(nodes)
 
     return matrix
+
+
+def get_chain_length(items):
+    """
+    return a float of the sum of the distances between each couple items on the
+    given chain.
+    """
+    length = 0
+    for i, item in enumerate(items):
+        if i:
+            logging.info(
+                'getting length between {} and {}'.format(items[i - 1], item))
+            segment_length = get_distance_between_items(
+                items[i - 1], item)
+            logging.info(
+                '{}segment_length: {}'.format(SPACE, segment_length))
+            length += segment_length
+    return length

@@ -151,3 +151,10 @@ def get_weight_alias_list(constraint):
 
     maya_constraint_func = get_maya_constraint(object_type)
     return maya_constraint_func(constraint, query=True, weightAliasList=True)
+
+
+def remove_constraints(item):
+    """Delete all item's contraints."""
+    connections = mc.listConnections(item, type='constraint', s=True, d=False)
+    if connections:
+        mc.delete(list(set(connections)))

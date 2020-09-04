@@ -211,6 +211,17 @@ def unparent(item):
     return stored_item_parent
 
 
+def reverse_joint_orient(jnt):
+    logging.info('jnt: {}'.format(jnt))
+    # jnt_parent = mc.listRelatives(jnt, p=True)[0]
+    jnt_children = mc.listRelatives(jnt, c=True, type='transform')[0]
+
+    jnt_children = mc.parent(jnt_children, w=True)
+    mc.setAttr('{}.rx'.format(jnt), 180)
+    mc.makeIdentity(jnt, apply=True, t=False, r=True, s=False)
+    jnt_children = mc.parent(jnt_children, jnt)
+
+
 @decorators.undoable
 def orient_joint(
         args, maintainOffset=False,
