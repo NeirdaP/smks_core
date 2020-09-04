@@ -55,58 +55,6 @@ def get_selection(long_name=True):
     return selected_items
 
 
-def reorient_items(items):
-    logger = logging.getLogger("smks_core.maya")
-    if not items:
-        logger.warning(
-            'Please select at least 2 items to reorient (target, and aiming).')
-        return False
-
-    # Reorient
-    items_amount = len(items)
-    if items_amount < 2 or items_amount > 3:
-        logger.warning(
-            'Wrong amount of items {}'.format(items_amount))
-        return False
-
-    target_item = items[0]
-    item_to_reorient = items[1]
-
-    # Set default aim and up settings
-    settings = {
-        'aimVector': [1.0, 0.0, 0.0],
-        'upVector': [0.0, 1.0, 0.0]
-    }
-
-    # If 3 items were provided for the reorient, the third item is considered
-    # as an up object and settings dict is updated accordingly
-    if items_amount == 3:
-        up_item = items[2]
-        settings['worldUpType'] = 'object'
-        settings['worldUpObject'] = up_item
-
-    logger.debug(
-        "mc.aimConstraint('{}', '{}', **{})"
-        .format(target_item, item_to_reorient, str(settings)))
-
-    # Create constraint
-    aim_constraint = mc.aimConstraint(
-        target_item, item_to_reorient, **settings)
-    logger.info('aim_constraint: {}'.format(aim_constraint))
-    mc.delete(aim_constraint)
-
-    logger.info(
-        'Looking for item_to_reorient ({}) type...'.format(item_to_reorient))
-    item_type = mc.objectType(item_to_reorient)
-    logger.info(
-        'item_type ({}).'.format(item_type))
-    if item_type == 'joint':
-        logger.info(
-            "Freezing joint ({})'s rotates...".format(item_to_reorient))
-        mc.makeIdentity(item_to_reorient, apply=True)
-    return item_to_reorient
-
-
 def get_namespaces():
     return mc.namespaceInfo(listOnlyNamespaces=True, r=False)
 

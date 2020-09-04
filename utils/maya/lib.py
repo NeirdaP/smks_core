@@ -47,6 +47,7 @@ for i, a in enumerate(AXES):
 ALL_AXES_VEC = AXES_VEC + NEG_AXES_VEC
 
 XFORM_ATTRIBUTES = tuple([c + a for c in 'trs' for a in AXES])
+XFORM_ATTS_EXTENDED = tuple(list(XFORM_ATTRIBUTES) + list('trs'))
 
 # MATRIX IDENTITY
 IDENTITY = [
