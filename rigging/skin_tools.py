@@ -324,8 +324,7 @@ def store_skin(geometry):
 
 
 @decorators.undoable
-def restore_skin(
-        geometry, skin_backup, new_influences=[]):
+def restore_skin(geometry, skin_backup, new_influences=[]):
     """Restore skin data from a skin_backup item onto given geometry."""
     skin_data = get_skin_dict(skin_backup)
     updated_skin_dict = update_skin_dict_missing_influences(
