@@ -35,23 +35,28 @@ def mimic_skeleton(old, new):
             logging.info('{}- {}'.format(SPACE, jnt))
 
 
-def set_roll_bones(old, new):
+def set_roll_bones(root):
     """
     ref_LeafLeftForeArmRoll1
     ref_LeftForeArm
     ref_LeftHand
     """
-    roll_joints = mc.ls(mc.listConnections(new, p=False), type='joint')
+    roll_joints = mc.ls(mc.listConnections(root, p=False), type='joint')
+    if not roll_joints:
+        roll_joints = mc.listRelatives(root, ad=True, type='joint')
+    if not roll_joints:
+        raise RuntimeError('No roll joints could be found from {}'.format(
+            roll_joints))
     for roll_jnt in roll_joints:
         if 'Roll' not in roll_jnt:
             logging.debug('ignoring item {}'.format(roll_jnt))
             continue
         logging.info('{}- {}'.format(SPACE, roll_jnt))
-        parent_name = roll_jnt.replace('_Leaf', '_')
+        parent_name = roll_jnt.replace('Leaf', '')
         parent_name = parent_name.replace('Roll1', '')
-        logging.debug('{}parent_name: {}'.format(SPACE * 2, parent_name))
+        logging.info('{}parent_name: {}'.format(SPACE * 2, parent_name))
         relative_parent = mc.listRelatives(roll_jnt, p=True)[0]
-        logging.debug('{}relative_parent: {}'.format(
+        logging.info('{}relative_parent: {}'.format(
             SPACE * 2, relative_parent))
 
         if parent_name != relative_parent:
