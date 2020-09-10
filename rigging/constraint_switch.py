@@ -30,7 +30,7 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
     return nice_names
 
 
-def get_nice_names(leader_items):
+def get_nice_names(leader_items, ignore_namespace=True):
     """
     Return a list of nice names built from each of the given leader_items.
     """
@@ -40,7 +40,10 @@ def get_nice_names(leader_items):
     nice_names = get_nice_names_from_exceptions(leader_items, side_exceptions)
     if len(set(nice_names)) < len(nice_names):
         nice_names = get_nice_names_from_exceptions(leader_items, exceptions)
-    return [n.capitalize() for n in nice_names]
+    nice_names = [n.capitalize() for n in nice_names]
+    if ignore_namespace:
+        nice_names = [_.split(':')[-1] for _ in nice_names]
+    return nice_names
 
 
 @decorators.undoable
@@ -56,10 +59,11 @@ def constraint_switch(
     leader_items = list(leader_items)
     short_leader_items = [i.split('|')[-1] for i in leader_items]
     if ignore_namespaces:
+        logging.info('ignoring namespaces...')
         short_leader_items = [i.split(':')[-1] for i in short_leader_items]
-    logging.debug('short_leader_items:')
+    logging.info('short_leader_items:')
     for item in short_leader_items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        logging.info('{}- {}'.format(SPACE, item))
 
     # Check constraint_types ----------------------------------------------
     logging.debug('{}\nChecking constraint_types...'.format('-' * 80))
@@ -133,7 +137,7 @@ def constraint_switch(
 
     # Add Constraints -----------------------------------------------------
     logging.debug('{}\nAdding Constraints...'.format('-' * 80))
-    nice_constrained_items = get_nice_names(constrained_items)
+    # nice_constrained_items = get_nice_names(constrained_items)
     for constrained_item in constrained_items:
         logging.debug(
             '{}constrained_item: {}'.format(SPACE, constrained_item))
@@ -149,9 +153,8 @@ def constraint_switch(
             for leader_item, short_leader_item in zip(
                     leader_items, short_leader_items):
                 logging.debug('leader_item: {}'.format(leader_item))
-                logging.debug(
-                    '{}short_leader_item: {}'.format(
-                        SPACE, short_leader_item))
+                logging.debug('{}short_leader_item: {}'.format(
+                    SPACE, short_leader_item))
 
                 # Get Follower item matrix
                 matrix = mc.xform(
@@ -191,6 +194,9 @@ def constraint_switch(
                     constraint_type))
 
             nice_names = get_nice_names(leader_items)
+            logging.info('nice_names:')
+            for name in nice_names:
+                logging.info('{}- {}'.format(SPACE, name))
 
             en = ':'.join(nice_names)
             control_attr = attributes.add_attr(

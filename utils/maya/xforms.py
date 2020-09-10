@@ -1,5 +1,6 @@
-import maya.cmds
 import logging
+import maya.cmds as mc
+import maya.api.OpenMaya as om
 from smks_core.utils.python import math_tools
 
 
@@ -7,15 +8,15 @@ SPACE = ' ' * 4
 
 
 def get_distance_between_items(item_a, item_b):
-    position_a = maya.cmds.xform(item_a, q=True, t=True, ws=True)
-    position_b = maya.cmds.xform(item_b, q=True, t=True, ws=True)
+    position_a = mc.xform(item_a, q=True, t=True, ws=True)
+    position_b = mc.xform(item_b, q=True, t=True, ws=True)
     return math_tools.get_distance_between_positions(position_a, position_b)
 
 
 def get_item_position(item):
-    if len(maya.cmds.ls(item, fl=True)) != 1:
+    if len(mc.ls(item, fl=True)) != 1:
         raise RuntimeError('Pleave provide only a single item')
-    return maya.cmds.xform(item, q=True, ws=True, t=True)
+    return mc.xform(item, q=True, ws=True, t=True)
 
 
 def get_pivots_center(items, create_loc=False):
@@ -33,12 +34,12 @@ def get_pivots_center(items, create_loc=False):
     for item in items:
         logger.debug('{}- {}'.format(SPACE, item))
 
-    flatten_items = maya.cmds.ls(items, flatten=True)
+    flatten_items = mc.ls(items, flatten=True)
     positions = []
     logger.debug('flatten_items:')
     for item in flatten_items:
         logger.debug('{}- {}'.format(SPACE, item))
-        raw_positions = maya.cmds.xform(item, q=True, ws=True, t=True)
+        raw_positions = mc.xform(item, q=True, ws=True, t=True)
         logger.debug('{}raw_positions: {}'.format(SPACE * 2, raw_positions))
         values_amount = len(raw_positions)
         if values_amount % 3:
@@ -61,8 +62,8 @@ def get_pivots_center(items, create_loc=False):
     average_position = math_tools.get_coordinates_average(positions)
     logger.debug('average_position: {}'.format(average_position))
     if create_loc:
-        locator = maya.cmds.spaceLocator(n='average_position_loc#')[0]
-        maya.cmds.xform(locator, ws=True, t=average_position)
+        locator = mc.spaceLocator(n='average_position_loc#')[0]
+        mc.xform(locator, ws=True, t=average_position)
     return average_position
 
 
@@ -106,28 +107,28 @@ def get_lookat_matrix(
 
     settings = (('center', center), ('aim', aim), ('up', up))
     for name, position in settings:
-        node = maya.cmds.createNode(
+        node = mc.createNode(
             'transform', name='_'.join(['lookat', name, 'tmp']))
-        shape = maya.cmds.createNode(
+        shape = mc.createNode(
             'locator',
             parent=node,
             name='_'.join(['lookat', name, 'tmp', 'Shape']))
         logger.debug('{}name: {}'.format(SPACE, name))
         logger.debug('{}position: {}'.format(SPACE, position))
-        maya.cmds.xform(node, ws=True, t=position)
+        mc.xform(node, ws=True, t=position)
         nodes.append(node)
     center_object, aim_object, up_object = nodes
 
-    maya.cmds.aimConstraint(
+    mc.aimConstraint(
         aim_object,
         center_object,
         aimVector=aimVector,
         upVector=upVector,
         worldUpType='object',
         worldUpObject=up_object)
-    matrix = maya.cmds.xform(center_object, q=True, ws=True, matrix=True)
+    matrix = mc.xform(center_object, q=True, ws=True, matrix=True)
 
-    maya.cmds.delete(nodes)
+    mc.delete(nodes)
 
     return matrix
 
@@ -148,3 +149,82 @@ def get_chain_length(items):
                 '{}segment_length: {}'.format(SPACE, segment_length))
             length += segment_length
     return length
+
+
+def as_list(obj):
+    if type(obj) in (tuple, list):
+        return list(obj)
+    return [obj]
+
+
+def load_plugin(plugin_list):
+    if not plugin_list:
+        return
+    plugin_list = as_list(plugin_list)
+    for plugin in plugin_list:
+        if not mc.pluginInfo(plugin, q=True, l=True):
+            try:
+                mc.loadPlugin(plugin, quiet=True)
+            except Exception as e:
+                print e
+                return
+
+
+def create_matrix_nodes(leader, follower, mo=True, suffix='matrix'):
+    load_plugin('matrixNodes')
+    master_wim = mc.getAttr(leader + '.wim')
+
+    basename = '_'.join(filter(None, [follower, suffix]))
+    mm = mc.createNode('multMatrix', n='{}_mm'.format(basename, suffix))
+
+    if mo:
+        follower_m = mc.getAttr(follower + '.wm')
+        rp = list(mc.getAttr(follower + '.rp')[0])
+        rpt = list(mc.getAttr(follower + '.rpt')[0])
+        rp_ofs = [-p - t for p, t in zip(rp, rpt)]
+
+        rp_mat = [1.0, 0.0, 0.0, 0.0,
+                  0.0, 1.0, 0.0, 0.0,
+                  0.0, 0.0, 1.0, 0.0] + rp + [1.0]
+        rp_imat = [1.0, 0.0, 0.0, 0.0,
+                   0.0, 1.0, 0.0, 0.0,
+                   0.0, 0.0, 1.0, 0.0] + rp_ofs + [1.0]
+
+        mat = list(
+            om.MMatrix(rp_mat) * om.MMatrix(follower_m) * om.MMatrix(
+                master_wim))
+        # Apply compound offset
+        mc.setAttr(mm + '.i[0]', *mat, type='matrix')
+        # Remove pivot offsets
+        mc.setAttr(mm + '.i[3]', *rp_imat, type='matrix')
+
+    # Connect leader world
+    mc.connectAttr(leader + '.wm', mm + '.i[{}]'.format(int(mo)), f=1)
+    # Connect follower parent inverse
+    mc.connectAttr(
+        follower + '.pim', mm + '.i[{}]'.format(int(mo) + 1), f=1)
+
+    dm = mc.createNode('decomposeMatrix', n='{}_dm'.format(basename, suffix))
+
+    mc.connectAttr(mm + '.o', dm + '.imat', f=1)
+    return [mm, dm]
+
+
+def matrix_constraint(
+        leader, followers, chn=(1, 1, 1, 1), mo=True, suffix='matrix'):
+    rv = []
+    for follower in as_list(followers):
+
+        mm, dm = create_matrix_nodes(leader, follower, mo, suffix)
+        mc.connectAttr(mm + '.o', dm + '.imat', f=1)
+        if chn[0] == 1:
+            mc.connectAttr(dm + '.ot', follower + '.t', f=1)
+        if chn[1] == 1:
+            mc.connectAttr(dm + '.or', follower + '.r', f=1)
+        if chn[2] == 1:
+            mc.connectAttr(dm + '.os', follower + '.s', f=1)
+        if chn[3] == 1:
+            mc.connectAttr(dm + '.osh', follower + '.sh', f=1)
+        rv.append([mm, dm])
+
+    return rv
