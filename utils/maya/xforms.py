@@ -236,6 +236,9 @@ def matrix_constraint(
             mc.connectAttr(dm + '.os', follower + '.s', f=1)
         if chn[3] == 1:
             mc.connectAttr(dm + '.osh', follower + '.sh', f=1)
+        jo_attr = '{}.jo'.format(follower)
+        if mc.objExists(jo_attr):
+            mc.setAttr(jo_attr, 0, 0, 0)
         rv.append([mm, dm])
 
     return rv
