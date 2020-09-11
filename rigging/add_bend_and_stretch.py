@@ -197,7 +197,7 @@ def add_bend_and_stretch(
 
     # Get Chain Main Axis
     logging.info('Getting Chain Primary Axis...')
-    chain_main_axis = joints.get_main_axis(chain_items)
+    chain_main_axis = joints.get_main_axis(*chain_items)
     logging.info('{}chain_main_axis: {}\n'.format(SPACE, chain_main_axis))
 
     # Perform splits if required

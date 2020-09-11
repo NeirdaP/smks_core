@@ -61,47 +61,45 @@ def valid_axis(axis):
         return False
 
 
-def get_main_axis(items):
+def get_main_axis(item, child):
     """Get Main Axis."""
-    relatives = mc.listRelatives(
-        items[1], parent=True, fullPath=True)
-    parent_name = None
+    relatives = mc.listRelatives(child, parent=True, fullPath=True)
+    child_parent = None
     if relatives:
-        parent_name = relatives[0]
-    logging.debug('parent_name: {}'.format(parent_name))
+        child_parent = relatives[0]
+    logging.debug('child_parent: {}'.format(child_parent))
 
-    logging.debug('items[0]: {}'.format(items[0]))
-    listed_homonyms = mc.ls(items[0], long=True)
-    root_item = ''
+    logging.debug('item: {}'.format(item))
+    listed_homonyms = mc.ls(item, long=True)
 
     chain_main_axis = [0, 0, 0]
     if listed_homonyms:
         if len(listed_homonyms) > 1:
-            message = (
-                "More than one listed_homonyms '{}'."
-                .format(items[1], listed_homonyms))
-            logging.error(message)
-            return tuple(chain_main_axis)
+            raise RuntimeError(
+                "More than one item is nammed like child '{}'.".format(
+                    child, listed_homonyms))
         else:
-            root_item = listed_homonyms[0]
-    logging.debug('root_item: {}'.format(root_item))
+            item = listed_homonyms[0]
+    logging.debug('item: {}'.format(item))
 
-    if not parent_name == root_item:
-        message = (
-            "Second item '{}' is not a child of first item '{}'."
-            .format(items[1], root_item))
-        logging.error(message)
-        return tuple(chain_main_axis)
+    if child_parent != item:
+        raise RuntimeError(
+            "child_item '{}' is not an actual child of item '{}'.".format(
+                child, item))
         # raise RuntimeError(message)
 
-    translates = mc.getAttr('.'.join((items[1], 't')))[0]
+    translates = mc.getAttr('.'.join((child, 't')))[0]
     abs_translates = [abs(t) for t in translates]
     logging.debug('abs_translates:')
     max_value = max(abs_translates)
     for i, abs_translate in enumerate(abs_translates):
-        logging.debug('    - translate [{}]: {}'.format(i, translates[i]))
-        logging.debug('    - abs_translate [{}]: {}'.format(i, abs_translates))
+        logging.debug('{}- translate [{}]: {}'.format(SPACE, i, translates[i]))
+        logging.debug('{}- abs_translate [{}]: {}'.format(
+            SPACE, i, abs_translates))
         if abs_translate == max_value:
+            if not abs_translate:
+                raise RuntimeError('Max translate for item {} is: {}'.format(
+                    abs_translate))
             chain_main_axis[i] = translates[i] / abs_translate
 
     logging.debug("chain_main_axis: {}".format(chain_main_axis))
@@ -110,7 +108,7 @@ def get_main_axis(items):
 
 def get_smart_main_axis(main_item, ref_item):
     """Get Smart Main Axis."""
-    main_axis = get_main_axis([main_item, ref_item])
+    main_axis = get_main_axis(main_item, ref_item)
     valid_main_axis = valid_axis(main_axis)
     logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
     if not valid_main_axis:
@@ -121,7 +119,7 @@ def get_smart_main_axis(main_item, ref_item):
         mc.parent(ref_duplicate, main_duplicate)
         logging.debug('{}main_duplicate: {}'.format(SPACE * 2, main_duplicate))
         logging.debug('{}ref_duplicate: {}'.format(SPACE * 2, ref_duplicate))
-        main_axis = get_main_axis([main_duplicate, ref_duplicate])
+        main_axis = get_main_axis(main_duplicate, ref_duplicate)
         logging.debug(
             '{}main_axis (from duplicate): {}'.format(SPACE * 2, main_axis))
         valid_main_axis = valid_axis(main_axis)

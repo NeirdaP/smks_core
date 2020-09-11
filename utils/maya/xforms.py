@@ -19,10 +19,21 @@ def get_item_position(item):
     return mc.xform(item, q=True, ws=True, t=True)
 
 
+def get_facing_ratios(item, world_axis):
+    world_mat = mc.xform(item, q=True, m=True, ws=True)
+    x_axis = om.MVector(world_mat[0:3])
+    y_axis = om.MVector(world_mat[4:7])
+    z_axis = om.MVector(world_mat[8:11])
+
+    # 1 = straight up, 0 = 90 degrees from up, -1 = straight down
+    facing_ratios = []
+    for axis in (x_axis, y_axis, z_axis):
+        facing_ratios.append(axis * om.MVector(*world_axis))
+    return facing_ratios
+
+
 def get_pivots_center(items, create_loc=False):
-    '''
-    Returns given item pivots average position
-    '''
+    """Returns given item pivots average position."""
     logger = logging.getLogger("smks_core.maya")
 
     if not items:
@@ -174,7 +185,7 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='matrix'):
     load_plugin('matrixNodes')
     master_wim = mc.getAttr(leader + '.wim')
 
-    basename = '_'.join(filter(None, [follower, suffix]))
+    basename = '_'.join(filter(None, [follower, leader, suffix]))
     mm = mc.createNode('multMatrix', n='{}_mm'.format(basename, suffix))
 
     if mo:

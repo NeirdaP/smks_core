@@ -504,15 +504,15 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
 
 
 @decorators.undoable
-def break_connections(attr, source=True, destination=False):
+def break_connections(attr, source=True, destination=False, silent=False):
     """Break connections for specified attribute."""
     logging.debug('breaking connections on attr: {}...'.format(attr))
     connections = mc.listConnections(
         attr, p=True, source=source, destination=destination)
     # stored_value = mc.getAttr(attr)
     if not connections:
-        # raise RuntimeError('No connection found.')
-        logging.warning('No connection found.')
+        if not silent:
+            logging.warning('No connection found.')
         return
     for connection in connections:
         logging.debug('{}- {}'.format(SPACE, connection))

@@ -55,33 +55,42 @@ def get_enum(leaders):
     return en
 
 
-def add_control_attr(controller, leaders, default_leader_index):
-    attributes.add_attr(controller, attr_type='separator', ln='matrix_switch')
+def add_control_attr(controller, leaders, default_leader_index, prefix=''):
+    logging.info('prefix: {}'.format(prefix))
+
+    basename = '_'.join(filter(None, [prefix, 'matrix']))
+
+    attributes.add_attr(
+        controller, attr_type='separator', ln='{}_switch'.format(basename))
 
     control_attr = attributes.add_attr(
         controller,
         attr_type='enum',
-        ln='matrix_leader',
+        ln='{}_leader'.format(basename),
         en=get_enum(leaders),
         dv=None)
     mc.setAttr(control_attr, default_leader_index)
     return control_attr
 
 
-def connect_control_attr(
-        leader_items, follower, control_attr, decompose_matrix_nodes,
-        t=True, r=True, s=True, sh=True, f=True):
-
-    follower_short = follower.split('|')[-1]
-    logging.debug('follower_short: {}'.format(follower_short))
-
-    # Get attrs list
+def get_attrs(t, r, s, sh):
     attrs = [
         attr for option, attr in zip([t, r, s, sh], ['t', 'r', 's', 'sh'])
         if option]
     logging.info('attrs:')
     for attr in attrs:
         logging.info('{}- {} ({})'.format(SPACE, attr, option))
+
+
+def connect_control_attr(
+        leader_items, follower, control_attr, decompose_matrix_nodes,
+        t=True, r=True, s=True, sh=True, f=True, reset_joint_orient=True):
+
+    follower_short = follower.split('|')[-1]
+    logging.debug('follower_short: {}'.format(follower_short))
+
+    # Get attrs list
+    attrs = get_attrs(t, r, s, sh)
 
     cnds = {}
     for i, leader_item in enumerate(leader_items):
@@ -90,47 +99,71 @@ def connect_control_attr(
         attr_dict = {}
         logging.info('{}attrs:'.format(SPACE * 2))
         for attr in attrs:
-            logging.info('{}- {} ({})'.format(SPACE * 3, attr, option))
-            if option:
-                # Create network --------------------------------------
-                cnd = mc.createNode(
-                    'condition',
-                    name='{}_{}_{}_switch_cnd'.format(
-                        follower_short, leader_item, attr))
+            logging.info('{}- {} ({})'.format(SPACE * 3, attr))
+            # Create network --------------------------------------
+            cnd = mc.createNode(
+                'condition',
+                name='{}_{}_{}_switch_cnd'.format(
+                    follower_short, leader_item, attr))
 
-                # Set Network nodes values ----------------------------
-                mc.setAttr('{}.firstTerm'.format(cnd), i)
-                mc.connectAttr(control_attr, '{}.secondTerm'.format(cnd))
+            # Set Network nodes values ----------------------------
+            mc.setAttr('{}.firstTerm'.format(cnd), i)
+            mc.connectAttr(control_attr, '{}.secondTerm'.format(cnd))
 
+            mc.connectAttr(
+                '{}.o{}'.format(decompose_matrix_node, attr),
+                '{}.colorIfTrue'.format(cnd))
+            if i:
+                previous_attr_dict = cnds.get(leader_items[i - 1])
+                logging.info('{}previous_attr_dict: {}'.format(
+                    SPACE * 4, previous_attr_dict))
                 mc.connectAttr(
-                    '{}.o{}'.format(decompose_matrix_node, attr),
-                    '{}.colorIfTrue'.format(cnd))
-                if i:
-                    previous_attr_dict = cnds.get(leader_items[i - 1])
-                    logging.info('{}previous_attr_dict: {}'.format(
-                        SPACE * 4, previous_attr_dict))
-                    mc.connectAttr(
-                        '{}.colorIfFalse'.format(previous_attr_dict.get(attr)),
-                        '{}.colorIfFalse'.format(cnd))
+                    '{}.outColor'.format(previous_attr_dict.get(attr)),
+                    '{}.colorIfFalse'.format(cnd))
+            else:
+                mc.setAttr('{}.colorIfFalse'.format(cnd), 0, 0, 0)
 
-                attr_dict[attr] = cnd
+            attr_dict[attr] = cnd
         cnds[leader_item] = attr_dict
+
     for attr in attrs:
         last_cnd = cnds.get(leader_items[-1]).get(attr)
         mc.connectAttr(
             '{}.outColor'.format(last_cnd),
             '{}.{}'.format(follower, attr), f=f)
+        if attr == 'r' and reset_joint_orient:
+            logging.info('Resetting joint orient...')
+            jo_attr = ('{}.jo'.format(follower))
+            if mc.objExists(jo_attr):
+                mc.setAttr(jo_attr, 0, 0, 0)
 
 
 @decorators.undoable_break
 def matrix_switch(
         leaders, follower, controller=None, default_leader_index=0,
-        t=True, r=True, s=True, sh=True):
+        t=True, r=True, s=True, sh=True, use_prefix=True):
+    if not leaders:
+        raise RuntimeError('No leader provided')
+    if not follower:
+        raise RuntimeError('No follower provided')
+    for leader in leaders:
+        if not mc.objExists(leader):
+            raise RuntimeError('leader {} does not exist'.format(leader))
+    if not mc.objExists(follower):
+        raise RuntimeError('follower {} does not exist'.format(follower))
+
+    logging.debug('{}leaders: {}'.format(SPACE, leaders))
     logging.debug('{}follower: {}'.format(SPACE, follower))
 
     if not controller:
         controller = follower
-    control_attr = add_control_attr(controller, leaders, default_leader_index)
+
+    prefix = ''
+    if use_prefix:
+        prefix = follower
+        logging.info('Using prefix: {}'.format(prefix))
+    control_attr = add_control_attr(
+        controller, leaders, default_leader_index, prefix=prefix)
 
     decompose_matrix_nodes = {}
     for leader in leaders:
