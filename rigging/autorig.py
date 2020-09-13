@@ -1,0 +1,665 @@
+
+import os
+import logging
+import datetime
+import maya.cmds as mc
+from supa.tools.lib.py_tools.projects.HPS import hps_tools, hps_rigging
+from supa.tools.lib.py_tools.projects.HPS import hps_display, hps_lib
+from smks_core.utils.maya import axes, joints, lib, xforms
+from smks_core.rigging import constraint_switch, rig_tools
+
+SPACE = ' ' * 4
+LINE = '-' * 80
+
+
+class AutoRig(object):
+
+    #  __  ___      ___    __            ___ ___       __   __   __
+    # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @staticmethod
+    def _reset_progress(status, max_value):
+        logging.info(status)
+        progress = 0
+        mc.progressWindow(
+            edit=True, progress=progress, status=status,
+            maxValue=max_value)
+        return progress
+
+    @staticmethod
+    def _end_progress():
+        mc.progressWindow(endProgress=1)
+
+    #  __             __   __            ___ ___       __   __   __
+    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
+    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
+    @classmethod
+    def _print_children(cls, children_dict, offset=0):
+        for item, children_data in children_dict.iteritems():
+            print '{}{}'.format('  ' * offset, item)
+            if children_data:
+                cls._print_children(children_data, offset + 1)
+
+    def _break_connections(self, jnt_dict):
+        logging.debug('Breaking connections...')
+        for jnt, children_dict in jnt_dict.iteritems():
+            self.progress += 1
+            mc.progressWindow(
+                edit=True,
+                progress=self.progress,
+                status='Breaking Connections {}/{}... ({})'.format(
+                    self.progress, len(self.items), jnt))
+            hps_tools.break_input_connections(jnt)
+            if children_dict:
+                self._break_connections(children_dict)
+
+    @classmethod
+    def _start_step(cls, func, max_progress):
+        name_parts = func.__name__.split('_')
+        if not name_parts[0]:
+            del name_parts[0]
+        action_name = name_parts[0]
+        if action_name.endswith('e'):
+            action_name = action_name[:-1]
+        name_parts[0] = '{}ing'.format(action_name)
+        nice_name_parts = [_.capitalize() for _ in name_parts]
+        nice_name_parts.append('...')
+        status = ' '.join(nice_name_parts)
+        return cls._reset_progress(status, max_progress)
+
+    #          ___
+    # | |\ | |  |
+    # | | \| |  |
+    def __init__(self, root):
+        super(AutoRig, self).__init__()
+        self._root = root
+        #
+        self.root = hps_tools.get_short_name(self._root)
+        self.namespace = hps_tools.get_namespace(self.root)
+
+        self.sides = hps_lib.get('sides')
+        self.arm_limbs = hps_lib.get('arm_limbs')
+        self.leg_limbs = hps_lib.get('leg_limbs')
+        self.foot_limbs = hps_lib.get('foot_limbs')
+        self.orient_limbs = hps_lib.get('orient_limbs')
+        self.asset_name = hps_tools.get_asset_name()
+        self.asset_root = 'root'
+
+        self.primary_axis = hps_lib.get('primary_axis')
+        self.secondary_axis = hps_lib.get('secondary_axis')
+        self.world_up = hps_lib.get('world_up')
+
+        self.anim_grp = hps_tools.get_system_grp('anim_grp')
+        self.setup_grp = hps_tools.get_system_grp('setup_grp')
+
+        self.version = self._get_version()
+        logging.info('self.version: {}'.format(self.version))
+
+        self.arm = self.arm_limbs[0]
+        self.hand = self.arm_limbs[2]
+
+        self.leg = self.leg_limbs[1]
+        self.foot = self.leg_limbs[2]
+
+        self.base_jnts_with_ik = self._get_base_jnts_with_ik()
+        logging.info('self.base_jnts_with_ik: {}'.format(
+            self.base_jnts_with_ik))
+
+        self._items = []
+        self.anims = {}
+        self.anim_nulls = {}
+        self.ik_jnts = {}
+        self.jnts = []
+        self.ik_anims = []
+        self.ik_switch_attrs = {}
+        self.fk_pvs = {}
+        self.ik_pvs = {}
+        self.ik_fingers_jnts = {}
+        self.anim_grps = {}
+
+        self.progress = 0
+
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    @property
+    def file_path(self):
+        return __file__
+
+    @property
+    def file_name(self):
+        return __name__.split('.')[-1]
+
+    @property
+    def children(self):
+        return {self.root: self._get_children_dict(self.root)}
+
+    @property
+    def items(self):
+        if not self._items:
+            self._items = [self.root, ]
+            self._get_children_dict(self.root)
+        return self._items
+
+    @property
+    def orient_switch_items(self):
+        orient_switch_items = []
+        logging.info('orient_limbs:')
+        for orient_limb in self.orient_limbs:
+            logging.info('{}- {}'.format(SPACE, orient_limb))
+            limb = '{}{}'.format(self.namespace, orient_limb)
+            logging.info('{}limb: {}'.format(SPACE * 2, limb))
+            if mc.ls(limb, type='joint'):
+                orient_switch_items.append(limb)
+            else:
+                for side in self.sides:
+                    sided_limb = '{}{}'.format(side, limb)
+                    if mc.ls(sided_limb, type='joint'):
+                        orient_switch_items.append(sided_limb)
+
+        logging.info('orient_switch_items:')
+        for item in orient_switch_items:
+            logging.info('{}- {}'.format(SPACE, item))
+        return orient_switch_items
+
+    @property
+    def items_to_clean(self):
+        return {
+            self.setup_grp: (
+                self.anim_outputs.get(self.root),
+                'world_parent_grp'
+            ),
+            self.anim_grp: (self.anim_input_nulls.get(self.root)),
+            self.asset_root: (self.inputs.get(self.root)),
+        }
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _init_progress(self):
+        progress = 0
+        mc.progressWindow(
+            title=self.file_name.capitalize(),
+            progress=progress, isInterruptable=True, maxValue=100)
+        return progress
+
+    def _get_save_timestamp(self):
+        timestamp = os.path.getmtime(self.file_path)
+        logging.info('timestamp: {}'.format(timestamp))
+        return timestamp
+
+    def _get_version(self):
+        date_time = datetime.datetime.fromtimestamp(
+            self._get_save_timestamp()).isoformat()
+        logging.info('date_time: {}'.format(date_time))
+
+        day, hour = date_time.split('T')
+        nice_hour = hour.split('.')[0]
+        nice_date = '_'.join([day, nice_hour])
+        logging.info('nice_date: {}'.format(nice_date))
+        return nice_date
+
+    def _get_children_dict(self, item):
+        if item not in self._items:
+            self.items.append(item)
+            # Detect Hips joint
+            if item.endswith('Hips'):
+                self.hips = item
+        children_dict = {}
+        children = mc.listRelatives(item, c=True, type='transform')
+        if children:
+            for child in children:
+                children_dict[child] = self._get_children_dict(child)
+                logging.debug('children_dict[child]: {}'.format(
+                    children_dict[child]))
+        return children_dict
+
+    def _get_limb_ik_jnt(self, limb):
+        hand_jnts = mc.ls(limb, type='joint')
+        if len(hand_jnts) == 1:
+            hand_jnt = hand_jnts[0]
+            limb_ik_jnt = self.ik_jnts.get(hand_jnt)
+        else:
+            raise RuntimeError(
+                'More than one item matches limb name {}'.format(limb))
+        return limb_ik_jnt
+
+    def _get_base_jnts_with_ik(self):
+        base_jnts_with_ik = []
+        for side in self.sides:
+            logging.debug('{}- {}'.format(SPACE, side))
+            for limbs in (self.arm_limbs, self.leg_limbs, self.foot_limbs):
+                logging.debug('{}limbs: {}'.format(SPACE * 2, limbs))
+                sided_limbs = [
+                    '{}{}{}'.format(self.namespace, side, _) for _ in limbs]
+
+                base_jnts = mc.ls(sided_limbs, type='joint')
+                logging.debug('{}base_jnts: {}'.format(SPACE * 3, base_jnts))
+                base_jnts_with_ik += base_jnts
+        return base_jnts_with_ik
+
+    def _rig_fk(self, jnt_dict):
+        for jnt, children_dict in jnt_dict.iteritems():
+            if jnt in self.roll_jnts:
+                logging.debug('{}Skipping roll_jnt {}'.format(SPACE, jnt))
+                continue
+            logging.debug('{}{}'.format(SPACE, LINE))
+            logging.debug('{}Rigging {}'.format(SPACE, jnt))
+
+            self.progress += 1
+            mc.progressWindow(
+                edit=True, progress=self.progress,
+                status='Rigging item {}/{}... ({})'.format(
+                    self.progress, len(self.items), jnt))
+            self.jnts.append(jnt)
+
+            # break_input_connections(jnt)
+            scale_factor = hps_tools.get_scale_factor(jnt)
+
+            # Create new items for each joint in the hierarchy
+            input_jnt = hps_tools.create_joint(hps_tools.get_input_name(jnt))
+            anim_input_null = hps_tools.create_joint(
+                hps_tools.get_anim_input_null_name(jnt))
+            anim_null = hps_tools.create_joint(
+                hps_tools.get_anim_null_name(jnt))
+            anim_output = hps_tools.create_joint(
+                hps_tools.get_anim_output_name(jnt))
+
+            ik_jnt = None
+            ik_fingers_jnt = None
+            logging.debug('{}Looking if {} is one of the ik_jnts...'.format(
+                SPACE * 2, jnt))
+            if jnt in self.base_jnts_with_ik:
+                logging.debug(
+                    '{}{} is one of the ik_jnts. Creating ik_jnt...'.format(
+                        SPACE * 3, jnt))
+                ik_jnt = hps_tools.create_joint(hps_tools.get_ik_name(jnt))
+                if jnt.endswith(self.hand):
+                    ik_fingers_jnt = hps_tools.create_joint(
+                        hps_tools.get_ik_name(
+                            jnt.replace(self.hand, 'Fingers')))
+                    logging.debug(
+                        '{}ik_fingers_jnt: {}'.format(
+                            SPACE * 4, ik_fingers_jnt))
+                logging.debug('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
+
+            anim = rig_tools.create_controller(
+                'Circle', name=jnt, suffix='anim', direction=self.primary_axis,
+                scale=(scale_factor,) * 3)
+
+            anim = mc.parent(anim, anim_null)[0]
+            anim_null = mc.parent(anim_null, anim_input_null)[0]
+            logging.debug('{}input_jnt: {}'.format(SPACE * 2, input_jnt))
+            logging.debug('{}anim_input_null: {}'.format(
+                SPACE * 2, anim_input_null))
+            logging.debug('{}anim_null: {}'.format(SPACE * 2, anim_null))
+            logging.debug('{}anim: {}'.format(SPACE * 2, anim))
+            logging.debug('{}anim_output: {}'.format(SPACE * 2, anim_output))
+            logging.debug('{}ik_jnt: {}'.format(SPACE * 2, ik_jnt))
+
+            if jnt != self.root:
+                # parent input_jnt like jnt
+                input_jnt = hps_tools.parent_like_jnt(
+                    input_jnt, jnt, hps_tools.get_input_name)
+                anim_input_null = hps_tools.parent_like_jnt(
+                    anim_input_null, jnt, hps_tools.get_anim_name)
+                anim_output = hps_tools.parent_like_jnt(
+                    anim_output, jnt, hps_tools.get_anim_output_name)
+                if ik_jnt:
+                    ik_jnt = hps_tools.parent_like_jnt(
+                        ik_jnt, jnt, hps_tools.get_ik_name,
+                        alt_callback=hps_tools.get_anim_output_name)
+
+            # place input_jnt like jnt
+            for item in (input_jnt, anim_input_null, anim_output):
+                hps_tools.place_like_jnt(item, jnt)
+            if ik_jnt:
+                hps_tools.place_like_jnt(ik_jnt, jnt)
+                hps_tools.mimic_radius(ik_jnt, jnt)
+                if ik_fingers_jnt:
+                    hps_tools.place_like_jnt(ik_fingers_jnt, jnt)
+                    anim_grp = hps_tools.get_system_grp(
+                        '{}_anim_grp'.format(jnt))
+                    self.anim_grps[jnt] = anim_grp
+                    ik_fingers_jnt = mc.parent(ik_fingers_jnt, anim_grp)[0]
+
+            # connect attributes
+            mc.parentConstraint(anim, anim_output)
+            mc.scaleConstraint(anim, anim_output)
+            hps_tools.connect_items(
+                input_jnt, anim_input_null, anim_output, jnt)
+            if ik_jnt:
+                logging.debug('{}Rigging ik_fk_blend...'.format(SPACE * 2))
+                self.ik_switch_attrs[jnt] = hps_rigging.ik_fk_blend(
+                    ik_jnt, anim_output, jnt)
+
+            # Add orient and scale Constraint Switch for FK Controllers
+            logging.debug(
+                'Looking if jnt {} is in self.orient_switch_items {}...'
+                .format(jnt, self.orient_switch_items))
+            if jnt in self.orient_switch_items:
+                logging.debug('{}Adding orient switch...'.format(SPACE * 2))
+                base_ancestors = hps_tools.get_all_ancestors(jnt)
+                leader_items = [
+                    self.anims.get(_, 'World') for _ in base_ancestors]
+                logging.debug('{}leader_items:'.format(SPACE * 2))
+                for item in leader_items:
+                    logging.debug('{}- {}'.format(SPACE * 3, item))
+                constraint_switch.constraint_switch(
+                    constraint_types=['orient', 'scale'],
+                    leader_items=leader_items,
+                    constrained_items=[anim_null, ],
+                    control_object=anim,
+                    default_leader_index=0,
+                    maintain_offset=True)
+
+            self.inputs[jnt] = input_jnt
+            self.anim_input_nulls[jnt] = anim_input_null
+            self.anim_nulls[jnt] = anim_null
+            self.anims[jnt] = anim
+            self.anim_outputs[jnt] = anim_output
+            if ik_jnt:
+                self.ik_jnts[jnt] = ik_jnt
+                if ik_fingers_jnt:
+                    self.ik_fingers_jnts[jnt] = ik_fingers_jnt
+
+            if children_dict:
+                self._rig_fk(children_dict)
+
+    def _rig_ik(self):
+        self.progress = 0
+        for side in self.sides:
+            logging.debug('{}- {}'.format(SPACE, side))
+            for limbs in (self.arm_limbs, self.leg_limbs):
+                self.progress += 1
+                mc.progressWindow(
+                    edit=True,
+                    progress=self.progress,
+                    status='Rigging IK item {}'.format(
+                        self.progress))
+                logging.debug('{}limbs: {}'.format(SPACE * 2, limbs))
+                sided_limbs = ['{}{}'.format(side, _) for _ in limbs]
+
+                base_jnts = mc.ls(sided_limbs, type='joint')
+                if not base_jnts:
+                    continue
+                ik_jnts = [self.ik_jnts.get(_) for _ in base_jnts]
+                anim_outputs = [self.anim_outputs.get(_) for _ in base_jnts]
+                for limb in limbs:
+                    if limb in (self.arm, self.leg):
+                        sided_limb = '{}{}'.format(side, limb)
+                        fk_pv = hps_rigging.create_fk_pv(
+                            anim_outputs, sided_limb)
+                        self.fk_pvs[sided_limb] = fk_pv
+                        anim_grp = hps_tools.get_system_grp(
+                            '{}_anim_grp'.format(sided_limb))
+                        ik_pv = hps_rigging.create_ik_pv(fk_pv, anim_grp)
+                        self.ik_pvs[sided_limb] = ik_pv
+                        self.anim_grps[sided_limb] = anim_grp
+
+                parent_jnt = mc.listRelatives(base_jnts[0], p=True)[0]
+                parent_anim = self.anims.get(parent_jnt)
+                logging.debug('{}parent_anim: {}'.format(
+                    SPACE * 3, parent_anim))
+                if self.foot in limbs:
+                    foot_sided_limbs = [
+                        '{}{}'.format(side, _) for _ in self.foot_limbs]
+                    foot_base_jnts = mc.ls(foot_sided_limbs, type='joint')
+                    for foot_base_jnt in foot_base_jnts:
+                        if foot_base_jnt not in base_jnts:
+                            base_jnts.append(foot_base_jnt)
+                logging.info('self.ik_switch_attrs: {}'.format(
+                    self.ik_switch_attrs))
+                logging.info('base_jnts: {}'.format(base_jnts))
+                switch_dest_attrs = [
+                    self.ik_switch_attrs[_] for _ in base_jnts]
+
+                logging.info('{}switch_dest_attrs:'.format(SPACE * 3))
+                for attr in switch_dest_attrs:
+                    logging.info('{}- {}'.format(SPACE * 4, attr))
+
+                switch_attr = hps_rigging.create_ik_switch(
+                    side, parent_anim, switch_dest_attrs)
+
+                if self.foot in limbs:
+                    mc.setAttr(switch_attr, 10)
+
+                logging.debug('{}ik_jnts:'.format(SPACE * 3))
+                for base_jnt, ik_jnt in zip(base_jnts, ik_jnts):
+                    logging.debug(
+                        '{}- base_jnt: {}'.format(SPACE * 3, base_jnt))
+                    logging.debug(
+                        '{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
+
+                ik_handle, anim = hps_rigging.rig_ik_chain(
+                    ik_jnts, ik_pv, sided_limb)
+
+                logging.debug('{}ik_handle: {}'.format(SPACE * 4, ik_handle))
+                logging.debug('{}anim: {}'.format(SPACE * 4, anim))
+
+                hand_ik_jnt = None
+                foot_ik_jnts = None
+                for limb in sided_limbs:
+                    if limb.endswith(self.hand):
+                        hand_ik_jnt = self._get_limb_ik_jnt(limb)
+                        logging.debug('{}hand_ik_jnt: {}'.format(
+                            SPACE * 2, hand_ik_jnt))
+
+                        logging.debug('{}Rigging Hand...'.format(SPACE * 2))
+                        hps_rigging.rig_ik_hand(hand_ik_jnt, anim)
+
+                    if limb.endswith(self.foot):
+                        foot_ik_jnts = [
+                            self.ik_jnts.get('{}{}'.format(side, limb))
+                            for limb in self.foot_limbs]
+                        # foot_ik_jnt = self._get_limb_ik_jnt(limb)
+                        # logging.debug('{}foot_ik_jnt: {}'.format(
+                        #     SPACE * 2, foot_ik_jnt))
+                        logging.debug('{}foot_ik_jnts: {}'.format(
+                            SPACE * 2, foot_ik_jnts))
+
+                        logging.debug('{}Rigging Foot...'.format(SPACE * 2))
+                        hps_rigging.rig_ik_foot(foot_ik_jnts, ik_handle, anim)
+
+                if hand_ik_jnt or foot_ik_jnts:
+                    logging.debug('{}Adding orient switch...'.format(
+                        SPACE * 2))
+                    base_ancestors = hps_tools.get_all_ancestors(base_jnts[0])
+
+                    leader_items = [
+                        self.anims.get(_, 'World') for _ in base_ancestors]
+                    logging.debug('{}leader_items:'.format(SPACE * 2))
+
+                    for item in leader_items:
+                        logging.debug('{}- {}'.format(SPACE * 3, item))
+                    anim_null = mc.listRelatives(anim, p=True)[0]
+                    constraint_switch.constraint_switch(
+                        constraint_types=['parent', 'scale'],
+                        leader_items=leader_items,
+                        constrained_items=[anim_null, ],
+                        control_object=anim,
+                        default_leader_index=len(leader_items) - 2,
+                        maintain_offset=True)
+
+                    # Constrain Ik
+                    ik_pv_null = mc.listRelatives(ik_pv, p=True)[0]
+                    leader_items.append(anim)
+                    constraint_switch.constraint_switch(
+                        constraint_types=['parent', 'scale'],
+                        leader_items=leader_items,
+                        constrained_items=[ik_pv_null, ],
+                        control_object=ik_pv,
+                        default_leader_index=len(leader_items) - 1,
+                        maintain_offset=True)
+
+                self.ik_anims.append(anim)
+
+    def _patch_fingers(self):
+        for jnt, ik_fingers_jnt in self.ik_fingers_jnts.iteritems():
+            logging.info('{}jnt: {}'.format(SPACE, jnt))
+            logging.info('{}ik_fingers_jnt: {}'.format(SPACE, ik_fingers_jnt))
+
+            mc.parentConstraint(jnt, ik_fingers_jnt)
+
+            anim = self.anims.get(jnt)
+            logging.info('{}anim: {}'.format(SPACE * 2, anim))
+            jnt_children = mc.listRelatives(jnt, ad=True, type='joint')
+            logging.info('{}jnt_children: {}'.format(SPACE * 2, jnt_children))
+            logging.info('{}Listing anim {} children...'.format(SPACE, anim))
+            anim_children = mc.listRelatives(anim, c=True, type='transform')
+            logging.info('{}anim_children: {}'.format(
+                SPACE * 2, anim_children))
+            anim_children = mc.parent(anim_children, ik_fingers_jnt)
+
+            for child in jnt_children:
+                child_anim = self.anims.get(child)
+                logging.info('{}Constraining child {} by anim {}...'.format(
+                    SPACE * 3, child, child_anim))
+                xforms.matrix_constraint(
+                    child_anim, child, chn=(1, 1, 1, 1), mo=True,
+                    suffix='matrix')
+
+    def _set_display(self):
+        for anims in (
+                self.anims.values(), self.ik_anims, self.ik_pvs.values()):
+            logging.info('{}anims: {}'.format(SPACE, anims))
+            if not anims:
+                continue
+            for _ in anims:
+                logging.info('{}_: {}'.format(SPACE * 2, _))
+                hps_display.set_auto_color([_])
+
+        rig_layer = hps_display.add_to_display_layer(
+            [self.anim_grp], 'Rig', 17)
+        mocap_layer = hps_display.add_to_display_layer(
+            self.inputs.values(), 'Mocap', 13)
+        mc.setAttr('{}.displayType'.format('Geo'), 2)
+
+        for layer, v in (
+                [rig_layer, True], ['Skin', False], [mocap_layer, False]):
+            mc.setAttr('{}.v'.format(layer), v)
+
+    def _clean_outliner(self):
+        for grp, items in self.items_to_clean.iteritems():
+            self.progress += 1
+            mc.progressWindow(
+                edit=True,
+                progress=self.progress,
+                status='Parenting item {}/{}'.format(
+                    self.progress, len(self.items_to_clean)))
+
+            mc.parent(items, hps_tools.get_system_grp(grp))
+
+        # Lock items
+        items_to_lock = rig_tools.get_suffix_items(
+            ['skin', 'grp', 'null', 'ik_handle'])
+        axes.hide_items_local_axes(items_to_lock)
+        rig_tools.lock_items(items_to_lock)
+
+        # Set Joint Draw Style to None
+        joints.set_draw_style(
+            self.anim_input_nulls.values() + self.anim_nulls.values(),
+            lib.JOINT_DISPLAY_NONE)
+        mc.select(clear=True)
+
+    def _store_data(self, data_type, data, position='left'):
+        root_anim = self.anims.get(self.root)
+        # hps_tools.store_text_data(root_anim, 'asset_name', self.asset_root)
+        transform, node = mc.textCurves(name=data_type, object=True, text=data)
+        mc.setAttr('{}.rx'.format(transform), -90)
+        mc.parent(transform, root_anim)
+        root_anim_shape = mc.listRelatives(root_anim, s=True)
+        bbox = mc.exactWorldBoundingBox(root_anim_shape)
+        sizex, sizey, sizez = [bbox[i + 3] - bbox[i] for i in range(3)]
+        margin = abs(sizez * .05)
+        if position == 'left':
+            pos = (
+                bbox[0] + margin,
+                bbox[1],
+                bbox[5] - margin
+            )
+        elif position == 'right':
+            pos = (
+                (bbox[0] + (bbox[3] - bbox[0]) / 2) - margin,
+                bbox[1],
+                (bbox[5] - margin)
+            )
+        elif position == 'top':
+            pos = (
+                bbox[0] + margin,
+                bbox[1],
+                bbox[2] + margin
+            )
+        else:
+            raise RuntimeError(
+                "Wrong position: {}. Position should either be 'left', or "
+                "'right'.".format(position))
+        mc.xform(transform, ws=True, t=pos)
+
+        t_bbox = mc.exactWorldBoundingBox(transform)
+        t_sizex, t_sizey, t_sizez = [
+            t_bbox[i + 3] - t_bbox[i] for i in range(3)]
+        scale_ratio = .35 / (t_sizex / sizex)
+        mc.xform(transform, ws=True, s=(scale_ratio,) * 3)
+
+        mc.setAttr('{}.template'.format(transform), 1)
+
+    def _store_version(self):
+        self._store_data(
+            'version', '{} ver: {}'.format(self.file_name, self.version),
+            position='top')
+
+    def _store_asset_name(self):
+        self._store_data('asset_name', self.asset_name, position='left')
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    # @decorators.undoable_break
+    # def run(self):
+    #     self._init_progress()
+    #     try:
+
+    #         # Break Previous Connections
+    #         self._start_step(self._break_connections, len(self.items))
+    #         self._break_connections(self.children)
+
+    #         # FK
+    #         self._start_step(self._rig_fk, len(self.items))
+    #         self._rig_fk(self.children)
+
+    #         # IK
+    #         # self._start_step(self._rig_ik, len(self.sides) * 2)
+    #         self._rig_ik()
+
+    #         # Patch Pelvis
+    #         self._start_step(self._patch_pelvis, 2)
+    #         self._patch_pelvis()
+
+    #         # Patch Fingers
+    #         self._start_step(self._patch_fingers, 2)
+    #         self._patch_fingers()
+
+    #         # Display Settings
+    #         self._start_step(self._set_display, len(self.sides) * 2)
+    #         self._set_display()
+
+    #         # Clean Outliner
+    #         self._start_step(
+    #             self._clean_outliner, len(self.items_to_clean) * 2)
+    #         self._clean_outliner()
+
+    #         self._start_step(self._override_arms_axes, len(self.sides))
+    #         self._override_arms_axes()
+
+    #         self._start_step(self._store_version, 1)
+    #         self._store_version()
+
+    #         self._start_step(self._store_asset_name, 1)
+    #         self._store_asset_name()
+
+    #         logging.info('AutoRig performed successfully.')
+    #     except Exception:
+    #         self._end_progress()
+    #         raise
+    #     self._end_progress()
