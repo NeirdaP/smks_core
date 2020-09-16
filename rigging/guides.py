@@ -87,7 +87,7 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
         mc.setAttr(attr, lock=True)
 
 
-@decorators.undoable
+# @decorators.undoable
 def guide_items(
         items,
         aim_axis=(1, 0, 0), up_axis=(0, 1, 0), radius=1.0,
@@ -102,7 +102,7 @@ def guide_items(
     if len(items) == 1:
         length = radius = 10
     else:
-        length = xforms.xforms.get_chain_length(items)
+        length = xforms.get_chain_length(items)
     logging.info('length: {}'.format(length))
 
     nulls = {}
@@ -127,6 +127,8 @@ def guide_items(
             # Share the same up for entire limb
             for sub_item in items:
                 guide_ups[sub_item] = guide_up
+        # if nulls:
+        #     null = mc.parent(null, nulls[-1])[0]
 
         matrix = mc.xform(item, q=True, ws=True, matrix=True)
         mc.xform(null, ws=True, matrix=matrix)
@@ -138,7 +140,8 @@ def guide_items(
     logging.info('Parenting guides...')
     for item in items:
         logging.info('{}- {}'.format(SPACE, item))
-        parent = mc.listRelatives(item, p=True)[0]
+        relatives = mc.listRelatives(item, p=True)
+        parent = relatives[0] if relatives else None
         logging.info('{}parent: {}'.format(SPACE * 2, parent))
         relatives = mc.listRelatives(item, c=True, type='transform')
         logging.info('{}relatives: {}'.format(SPACE * 2, relatives))
@@ -205,6 +208,12 @@ def guide_items(
             set_inbetween(
                 aim_null, guide, i, items, guides,
                 smart_offset=smart_offset)
+
+    logging.info('guides: {}'.format(guides))
+    logging.info('guide_ups: {}'.format(guide_ups))
+    result = [guides, guide_ups]
+    logging.info('result: {}'.format(result))
+    return result
 
 
 @decorators.undoable

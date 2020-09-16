@@ -12,8 +12,7 @@ SPACE = ' ' * 4
 LINE = '-' * 80
 
 
-class AutoRig(object):
-
+class AbstractAutorig(object):
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -70,6 +69,55 @@ class AutoRig(object):
     #          ___
     # | |\ | |  |
     # | | \| |  |
+    def __init__(self):
+        super(AbstractAutorig, self).__init__()
+        self.version = self._get_version()
+        if __name__ == '__main__':
+            logging.info('{} version: {}'.format(self.file_name, self.version))
+        self.asset_name = None
+
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    @property
+    def file_path(self):
+        return __file__
+
+    @property
+    def file_name(self):
+        return __name__.split('.')[-1]
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _init_progress(self):
+        progress = 0
+        mc.progressWindow(
+            title=self.file_name.capitalize(),
+            progress=progress, isInterruptable=True, maxValue=100)
+        return progress
+
+    def _get_save_timestamp(self):
+        timestamp = os.path.getmtime(self.file_path)
+        logging.debug('timestamp: {}'.format(timestamp))
+        return timestamp
+
+    def _get_version(self):
+        date_time = datetime.datetime.fromtimestamp(
+            self._get_save_timestamp()).isoformat()
+        logging.debug('date_time: {}'.format(date_time))
+
+        day, hour = date_time.split('T')
+        nice_hour = hour.split('.')[0]
+        nice_date = '_'.join([day, nice_hour])
+        logging.debug('nice_date: {}'.format(nice_date))
+        return nice_date
+
+
+class AutoRig(AbstractAutorig):
+    #          ___
+    # | |\ | |  |
+    # | | \| |  |
     def __init__(self, root):
         super(AutoRig, self).__init__()
         self._root = root
@@ -93,7 +141,8 @@ class AutoRig(object):
         self.setup_grp = hps_tools.get_system_grp('setup_grp')
 
         self.version = self._get_version()
-        logging.info('self.version: {}'.format(self.version))
+        if __name__ == '__main__':
+            logging.info('{} version: {}'.format(self.file_name, self.version))
 
         self.arm = self.arm_limbs[0]
         self.hand = self.arm_limbs[2]
@@ -122,14 +171,6 @@ class AutoRig(object):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    @property
-    def file_path(self):
-        return __file__
-
-    @property
-    def file_name(self):
-        return __name__.split('.')[-1]
-
     @property
     def children(self):
         return {self.root: self._get_children_dict(self.root)}
@@ -176,29 +217,6 @@ class AutoRig(object):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _init_progress(self):
-        progress = 0
-        mc.progressWindow(
-            title=self.file_name.capitalize(),
-            progress=progress, isInterruptable=True, maxValue=100)
-        return progress
-
-    def _get_save_timestamp(self):
-        timestamp = os.path.getmtime(self.file_path)
-        logging.info('timestamp: {}'.format(timestamp))
-        return timestamp
-
-    def _get_version(self):
-        date_time = datetime.datetime.fromtimestamp(
-            self._get_save_timestamp()).isoformat()
-        logging.info('date_time: {}'.format(date_time))
-
-        day, hour = date_time.split('T')
-        nice_hour = hour.split('.')[0]
-        nice_date = '_'.join([day, nice_hour])
-        logging.info('nice_date: {}'.format(nice_date))
-        return nice_date
-
     def _get_children_dict(self, item):
         if item not in self._items:
             self.items.append(item)
