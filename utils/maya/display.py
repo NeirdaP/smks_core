@@ -1,8 +1,8 @@
 """Display Moldule."""
 import logging
-import maya.cmds as mc
 import operator
-from . import lib
+import maya.cmds as mc
+from . import decorators, lib
 
 SPACE = ' ' * 4
 
@@ -214,7 +214,9 @@ def set_color(item, color):
         set_color_index(target, color_index)
 
 
-def set_item_display_type(item, value, ignore_disabled=True):
+def set_item_display_type(
+        item, value, ignore_disabled=True, force=False,
+        ignore_connected=False):
     if '.' in item:
         raise RuntimeError(
             'Please provide an item name instead of an attribute.')
@@ -222,31 +224,47 @@ def set_item_display_type(item, value, ignore_disabled=True):
     display_type_attr = '{}.overrideDisplayType'.format(item)
 
     if ignore_disabled and not mc.getAttr(enabled_attr):
-        raise RuntimeError(
+        logging.warning(
             '{} has .overrideEnabled attribute off and is ignored. '
-            'Use ignore_disabled=True to set override display type anyway.')
+            'Use ignore_disabled=True to set override display type anyway.'
+            .format(display_type_attr))
     logging.debug('Setting {} to value: {}'.format(display_type_attr, value))
-    mc.setAttr(display_type_attr, value)
-
-
-def set_items_display_type(items, value=0, ignore_disabled=True):
-    """Set given items' display type to new_value."""
-    mc.undoInfo(openChunk=True)
+    lock_value = None
+    if force:
+        logging.info('Forcing unlock attr on {}...'.format(display_type_attr))
+        lock_value = mc.getAttr(display_type_attr, lock=True)
+        mc.setAttr(display_type_attr, lock=False)
     try:
-        for item in items:
-            logging.debug('{}- {}'.format(SPACE, item))
-            shapes = mc.listRelatives(item, shapes=True, fullPath=True)
-            if shapes:
-                for shape in shapes:
-                    logging.debug('{}- {}'.format(SPACE * 2, shape))
-                    set_item_display_type(
-                        shape, value, ignore_disabled=ignore_disabled)
-            else:
-                set_item_display_type(
-                    item, value, ignore_disabled=ignore_disabled)
+        mc.setAttr(display_type_attr, value)
+    except Exception as e:
+        if ignore_connected:
+            print e
+        else:
+            raise
+    if lock_value is not None:
+        mc.setAttr(display_type_attr, lock=lock_value)
 
-    finally:
-        mc.undoInfo(closeChunk=True)
+
+@decorators.undoable
+def set_items_display_type(
+        items, value=0, ignore_disabled=True, force=False,
+        ignore_connected=False):
+    """Set given items' display type to new_value."""
+    for item in items:
+        logging.debug('{}- {}'.format(SPACE, item))
+        shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+        if shapes:
+            for shape in shapes:
+                logging.debug('{}- {}'.format(SPACE * 2, shape))
+                set_item_display_type(
+                    shape, value,
+                    ignore_disabled=ignore_disabled,
+                    force=force, ignore_connected=ignore_connected)
+        else:
+            set_item_display_type(
+                item, value,
+                ignore_disabled=ignore_disabled,
+                force=force, ignore_connected=ignore_connected)
 
 
 def get_items_with_display_type():

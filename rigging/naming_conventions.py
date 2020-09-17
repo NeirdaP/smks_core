@@ -1,0 +1,143 @@
+import logging
+
+
+class NamingConvention(object):
+    def __init__(self):
+        super(NamingConvention, self).__init__()
+
+    @property
+    def side_convention(self):
+        return {
+            'front': 'f',
+            'back': 'b',
+            'left': 'l',
+            'right': 'r',
+            'middle': 'c',
+        }
+
+    @property
+    def type_convention(self):
+        return {
+            'locator': 'loc',
+            'joint': 'skin',
+            'skin_joint': 'skin',
+            'base_joint': 'jnt',
+            'controller': 'anim',
+            'guide': 'guide',
+            'transform': 'null',
+            'rivet': 'rivet',
+            'setRange': 'setRange',
+            'multDoubleLinear': 'mult',
+            'multiplyDivide': 'md',
+            'addDoubleLinear': 'add',
+            'camera': 'supa_cam',
+        }
+
+    @property
+    def attribute_convention(self):
+        return {
+            'reset': 'resetAttr',
+            'skin': 'skin_dict',
+            'multiply': 'mult',
+            'roll': 'auto_roll',
+        }
+
+    @property
+    def set_convention(self):
+        return {
+            'all_controllers': 'all_anim_set',
+        }
+
+    @property
+    def core_name_convention(self):
+        return {
+            'root_controller': 'position',
+            'root_sub_controller': 'traj',
+            'fly': 'fly',
+        }
+
+    def get_side_particle(self, side):
+        if side not in self.side_convention:
+            raise RuntimeError(
+                'No definition of side {} in current naming convention. '
+                'Valid sides are: {}'
+                .format(side, self.side_convention.keys()))
+        return self.side_convention.get(side)
+
+    def get_core_name(self, core_name):
+        if core_name not in self.core_name_convention:
+            logging.info(
+                'No definition of core_name {} in current naming convention. '
+                'Registered core_names are: {}'
+                .format(core_name, self.core_name_convention.keys()))
+            return core_name
+        return self.core_name_convention.get(core_name)
+
+    def get_item_type_particle(self, item_type):
+        if item_type not in self.type_convention:
+            raise RuntimeError(
+                'No definition of item_type {} in current naming convention. '
+                'Valid types are: {}'.format(
+                    item_type, self.type_convention.keys()))
+        return self.type_convention.get(item_type)
+
+    def get_name(self, core_name, side, item_type):
+        side_particle = self.get_side_particle(side)
+        type_particle = self.get_item_type_particle(item_type)
+        logging.info('side_particle: {}'.format(side_particle))
+        logging.info('core_name: {}'.format(core_name))
+        logging.info('type_particle: {}'.format(type_particle))
+        return '_'.join(
+            filter(None, [side_particle, core_name, type_particle]))
+
+
+class RabbidsConvention(NamingConvention):
+    def __init__(self):
+        super(RabbidsConvention, self).__init__()
+
+    @property
+    def side_convention(self):
+        return {
+            'left': 'L',
+            'right': 'R',
+            'middle': '',
+        }
+
+    @property
+    def type_convention(self):
+        return {
+            'controller': 'c',
+        }
+
+    @property
+    def attribute_convention(self):
+        return {}
+
+    @property
+    def set_convention(self):
+        return {
+            'global_set': 'set_all',
+            'all_controllers': 'ctrl_all',
+        }
+
+    @property
+    def core_name_convention(self):
+        return {
+            'root_controller': 'WORLD',
+            'root_sub_controller': 'WALK',
+            'fly': 'FLY',
+        }
+
+    def get_name(self, core_name, side, item_type):
+        logging.info('core_name: {}'.format(core_name))
+        side_particle = self.get_side_particle(side)
+        type_particle = self.get_item_type_particle(item_type)
+        core_name = self.get_core_name(core_name)
+        logging.info('side_particle: {}'.format(side_particle))
+        logging.info('core_name: {}'.format(core_name))
+        logging.info('type_particle: {}'.format(type_particle))
+        if core_name == 'WORLD':
+            side_particle = ''
+            type_particle = ''
+        return '_'.join(
+            filter(None, [type_particle, core_name, side_particle]))

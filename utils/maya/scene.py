@@ -156,3 +156,7 @@ def lock_nodes(items, state):
 
 def maya_version():
     return mc.about(version=True).split(' ', 1)[0]
+
+
+def get_all_transforms():
+    return mc.ls(type='transform')

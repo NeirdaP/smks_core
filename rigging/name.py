@@ -67,6 +67,8 @@ def get_item_name(core_name, side, item_type, naming_fashion):
         return '_'.join([core_name, type_particle])
     elif naming_fashion == 'AdvancedSkeleton':
         return '_'.join([core_name, side_particle])
+    elif naming_convention == 'Rabbid':
+        return '_'.join([core_name, side_particle])
     else:
         return '_'.join([side_particle, core_name, type_particle])
 
