@@ -4,28 +4,54 @@ import traceback
 import maya.cmds as mc
 import maya.mel
 import logging
+from smks_core.utils.python import list_tools
+from . import decorators
 
 
 SPACE = ' ' * 4
 
 
-# Display ---------------------------------------------------------------------
+#                             ___  __   __     __
+# |\/|  /\  \ /  /\     \  / |__  |__) /__` | /  \ |\ |
+# |  | /~~\  |  /~~\     \/  |___ |  \ .__/ | \__/ | \|
+#
+def maya_version():
+    return mc.about(version=True).split(' ', 1)[0]
+
+
+#  __     __   __
+# |  \ | /__` |__) |     /\  \ /
+# |__/ | .__/ |    |___ /~~\  |
+#
 def mPrint(message):
     sys.stdout.write(message + '\n')
 
 
-# Scene name / path -----------------------------------------------------------
+#                  ___
+# |\ |  /\   |\/| |__
+# | \| /~~\  |  | |___
+#
 def get_scene_full_path():
     return mc.file(q=True, sn=True)
 
 
-def delete_unused_nodes():
-    logging.debug('Looking for unused nodes in the scene...')
-    maya.mel.eval('MLdeleteUnused;')
-    return 0
+#  __             __             __
+# |__) |    |  | / _` __ | |\ | /__`
+# |    |___ \__/ \__>    | | \| .__/
+#
+def load_plugin(plugin_list):
+    if not plugin_list:
+        return
+    plugin_list = list_tools.as_list(plugin_list)
+    for plugin in plugin_list:
+        if not mc.pluginInfo(plugin, q=True, loaded=True):
+            try:
+                mc.loadPlugin(plugin, quiet=True)
+            except Exception as e:
+                print e
+                return
 
 
-# Plug-ins --------------------------------------------------------------------
 def wipe_plugins():
     logging.debug('Looking for unknown plugins in the scene...')
     unknownPlugins = mc.unknownPlugin(q=True, list=True)
@@ -49,12 +75,19 @@ def wipe_plugins():
         logging.debug('No Unknown plugins found in the scene.')
 
 
-# Selection -------------------------------------------------------------------
+#  __   ___       ___  __  ___    __
+# /__` |__  |    |__  /  `  |  | /  \ |\ |
+# .__/ |___ |___ |___ \__,  |  | \__/ | \|
+#
 def get_selection(long_name=True):
     selected_items = mc.ls(selection=True, long=long_name)
     return selected_items
 
 
+#                  ___  __   __        __   ___  __
+# |\ |  /\   |\/| |__  /__` |__)  /\  /  ` |__  /__`
+# | \| /~~\  |  | |___ .__/ |    /~~\ \__, |___ .__/
+#
 def get_namespaces():
     return mc.namespaceInfo(listOnlyNamespaces=True, r=False)
 
@@ -72,21 +105,25 @@ def delete_namespace(namespace):
         deleteNamespaceContent=True, removeNamespace=namespace)
 
 
+# ___          ___
+#  |  |  |\/| |__
+#  |  |  |  | |___
+#
+@decorators.undoable
 def offset_time_range(offset_value):
-    mc.undoInfo(openChunk=True)
-    try:
-        for param in (
-                'minTime',
-                'maxTime',
-                'animationStartTime',
-                'animationEndTime'):
-            value = mc.playbackOptions(**{'query': True, param: True})
-            mc.playbackOptions(**{param: value + offset_value})
-    except Exception:
-        traceback.print_exc()
-    mc.undoInfo(closeChunk=True)
+    for param in (
+            'minTime',
+            'maxTime',
+            'animationStartTime',
+            'animationEndTime'):
+        value = mc.playbackOptions(**{'query': True, param: True})
+        mc.playbackOptions(**{param: value + offset_value})
 
 
+#                ___  __   __
+# |     /\  \ / |__  |__) /__`
+# |___ /~~\  |  |___ |  \ .__/
+#
 def get_empty_layers():
     layers = mc.ls(typ='displayLayer')
     empty_layers = []
@@ -113,6 +150,10 @@ def delete_empty_layers():
             print 'Exception: {}'.format(e)
 
 
+#            __   __
+# |  | |\ | |  \ /  \
+# \__/ | \| |__/ \__/
+#
 def open_chunk():
     """
     Open an undo chunk.
@@ -135,6 +176,10 @@ def close_chunk():
     mc.undoInfo(closeChunk=True)
 
 
+#       __   __        __
+# |    /  \ /  ` |__/ /__`
+# |___ \__/ \__, |  \ .__/
+#
 def lock_node(item, state):
     logging.debug("setting lock state '{}' to item: {}".format(state, item))
     if not mc.objExists(item):
@@ -154,9 +199,15 @@ def lock_nodes(items, state):
         lock_node(item, state)
 
 
-def maya_version():
-    return mc.about(version=True).split(' ', 1)[0]
-
-
+#  __   __   ___       ___     __   __       ___  ___      ___
+# /__` /  ` |__  |\ | |__     /  ` /  \ |\ |  |  |__  |\ |  |
+# .__/ \__, |___ | \| |___    \__, \__/ | \|  |  |___ | \|  |
+#
 def get_all_transforms():
     return mc.ls(type='transform')
+
+
+def delete_unused_nodes():
+    logging.debug('Looking for unused nodes in the scene...')
+    maya.mel.eval('MLdeleteUnused;')
+    return 0

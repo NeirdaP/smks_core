@@ -5,12 +5,10 @@ from smks_core.utils.maya import decorators
 
 @decorators.undoable
 def reorient_items(
-        item, target, up_item=None,
-        aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
+        item, target, up_item=None, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
 
     if not item:
-        raise RuntimeError('item cannot be {}.'.format(
-            item))
+        raise RuntimeError('item cannot be {}.'.format(item))
     if not target:
         raise RuntimeError('target cannot be {}.'.format(target))
 

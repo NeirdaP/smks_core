@@ -8,109 +8,106 @@ import time
 SPACE = ' ' * 4
 
 
-def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
+def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     """Get skinCluster from a geometry transform."""
-    logger = logging.getLogger("smks_core.maya")
+    if not mc.objExists(source_input):
+        raise RuntimeError("source_input '{}{}' doesn't exist".format(
+            SPACE, source_input))
 
-    if mc.objExists(source_input) == 0:
-        message = (
-            "source_input '{}{}' doesn't exist".format(SPACE, source_input))
-        logger.error(message)
-        raise RuntimeError(message)
-
-    logger.debug('source_input: {}'.format(source_input))
+    logging.debug('source_input: {}'.format(source_input))
 
     # Get Shapes --------------------------------------------------------------
-    logger.debug("{}Identifying source_geo from source_input...".format(SPACE))
+    logging.debug("{}Identifying source_geo from source_input...".format(
+        SPACE))
     source_geo = ''
     name_parts = source_input.split('.')
     if len(name_parts) > 1:
         source_geo = str(name_parts[0])
     else:
         source_geo = str(source_input)
-    logger.debug("{}source_geo: {}".format(SPACE * 2, source_geo))
+    logging.debug("{}source_geo: {}".format(SPACE * 2, source_geo))
 
-    logger.debug("{}Identifying object_type...".format(SPACE))
+    logging.debug("{}Identifying object_type...".format(SPACE))
     object_type = mc.objectType(source_geo)
 
-    logger.debug("{}Identifying shapes from source_input...".format(SPACE))
+    logging.debug("{}Identifying shapes from source_input...".format(SPACE))
     shapes = []
     skinnable_types = list(lib.DEFORMABLE_TYPES)
     skinnable_types.append('fosterParent')
     if object_type in skinnable_types:
         shapes.append([0])
     elif object_type in ('transform', 'fosterParent'):
-        logger.debug("{}Listing shapes...".format(SPACE))
+        logging.debug("{}Listing shapes...".format(SPACE))
         shapes = mc.listRelatives(
             source_geo, shapes=True, fullPath=True)
         if not shapes:
             message = (
                 "Item '{}' has no shape!".format(source_geo))
-            logger.error(message)
+            logging.error(message)
             raise RuntimeError(message)
     else:
         message = ("Unrecognized objectType '{}'".format(object_type))
-        logger.error(message)
+        logging.error(message)
         raise TypeError(message)
 
-    logger.debug("{}shapes:".format(SPACE))
+    logging.debug("{}shapes:".format(SPACE))
     for shape in shapes:
-        logger.debug("{}- {}".format(SPACE * 2, shape))
+        logging.debug("{}- {}".format(SPACE * 2, shape))
     # -------------------------------------------------------------------------
 
     # Searching for related skin Cluster --------------------------------------
-    logger.debug(
+    logging.debug(
         "{}Getting related skinCluster from each shape...".format(SPACE))
 
     skinClusters = []
     for shape in shapes:
-        logger.info("{}- shape: {}".format(SPACE * 2, shape))
+        logging.info("{}- shape: {}".format(SPACE * 2, shape))
 
-        logger.debug("{}listing shape's connections...".format(SPACE * 3))
+        logging.debug("{}listing shape's connections...".format(SPACE * 3))
 
         connections = mc.listConnections(shape)
         if not connections:
-            logger.debug("{}No connections.".format(SPACE * 4))
+            logging.debug("{}No connections.".format(SPACE * 4))
             continue
 
-        logger.debug("{}connections:".format(SPACE * 4))
+        logging.debug("{}connections:".format(SPACE * 4))
         for connection in connections:
             connectedObjectType = mc.objectType(connection)
 
-            logger.debug(
+            logging.debug(
                 "{}- {} (type: {})"
                 .format(SPACE * 5, connection, connectedObjectType))
 
             if connectedObjectType == 'objectSet':
-                logger.debug(
+                logging.debug(
                     "{}objectSet type detected! Listing sub_connections..."
                     .format(SPACE * 6))
 
                 sub_connections = mc.listConnections(connection)
                 if not sub_connections:
-                    logger.debug("{}No sub_connections.".format(SPACE * 7))
+                    logging.debug("{}No sub_connections.".format(SPACE * 7))
                     continue
 
-                logger.debug("{}sub_connections:".format(SPACE * 7))
+                logging.debug("{}sub_connections:".format(SPACE * 7))
                 for sub_connection in sub_connections:
                     connectedSubObjectType = mc.objectType(
                         sub_connection)
-                    logger.debug(
+                    logging.debug(
                         "{}- {} (type: {})"
                         .format(
                             SPACE * 8, sub_connection, connectedSubObjectType))
                     if connectedSubObjectType == seeked_deformer_type:
-                        logger.debug(
+                        logging.debug(
                             "{}connectedSubObject of seeked_deformer_type ({})"
                             " detected!"
                             .format(SPACE * 8, seeked_deformer_type))
                         if sub_connection not in skinClusters:
-                            logger.debug(
+                            logging.debug(
                                 "{}Adding '{}' to the skinClusters list..."
                                 .format(SPACE * 9, sub_connection))
                             skinClusters.append(sub_connection)
                         else:
-                            logger.debug(
+                            logging.debug(
                                 "{}connectedSubObjectType has already "
                                 "been added to the skinClusters list."
                                 .format(SPACE * 9, SPACE))
@@ -119,16 +116,14 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
 
 def get_single_influenced_items(items):
     """Get Single Skin Influenced Items Usefull to switch for a constraint."""
-    logger = logging.getLogger("smks_core.maya")
-
     if not items:
         raise RuntimeError('No items given.')
 
-    logger.debug('items:')
+    logging.debug('items:')
     not_skinned_items = []
     single_influenced_items = []
     for item in items:
-        logger.debug('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
 
         # listHistory
         history_inputs = mc.listHistory(item)
@@ -142,7 +137,7 @@ def get_single_influenced_items(items):
             influences = mc.skinCluster(item, q=True, inf=True)
 
             if len(influences) == 1:
-                logger.debug(
+                logging.debug(
                     "{}item '{}' has only one influence".format(
                         SPACE * 2, item))
                 single_influenced_items.append((item, influences[0]))
@@ -150,18 +145,18 @@ def get_single_influenced_items(items):
             not_skinned_items.append(item)
 
     # Print result
-    logger.info(
+    logging.info(
         'Found {} items with single influence:'.format(
             len(single_influenced_items)))
     for item, influence in single_influenced_items:
-        logger.info('{}- {}'.format(SPACE, item))
+        logging.info('{}- {}'.format(SPACE, item))
 
     if not_skinned_items:
-        logger.info(
+        logging.info(
             'Found {} items without any skinCluster:'.format(
                 len(not_skinned_items)))
         for item in not_skinned_items:
-            logger.info('{}- {}'.format(SPACE, item))
+            logging.info('{}- {}'.format(SPACE, item))
 
     return single_influenced_items
 
@@ -194,7 +189,7 @@ def get_skin_data(raw_item):
     mc.progressWindow(edit=True, maxValue=maximum)
 
     # get skinCluster
-    skin_clusters = get_relatedSkinClusters(item)
+    skin_clusters = get_skin_cluster(item)
     if len(skin_clusters) > 1:
         raise RuntimeError('More than one skinCluster found.')
     skin_cluster = skin_clusters[0]

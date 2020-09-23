@@ -177,3 +177,9 @@ def print_list(input_list, list_name, indent=0):
             input_list
         )
     )
+
+
+def as_list(obj):
+    if type(obj) in (tuple, list):
+        return list(obj)
+    return [obj]

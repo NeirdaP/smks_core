@@ -1,7 +1,8 @@
 import logging
 import maya.cmds as mc
 import maya.api.OpenMaya as om
-from smks_core.utils.python import math_tools
+from smks_core.utils.python import math_tools, list_tools
+from . import scene
 
 
 SPACE = ' ' * 4
@@ -121,8 +122,7 @@ def get_lookat_matrix(
         node = mc.createNode(
             'transform', name='_'.join(['lookat', name, 'tmp']))
         shape = mc.createNode(
-            'locator',
-            parent=node,
+            'locator', parent=node,
             name='_'.join(['lookat', name, 'tmp', 'Shape']))
         logger.debug('{}name: {}'.format(SPACE, name))
         logger.debug('{}position: {}'.format(SPACE, position))
@@ -162,27 +162,8 @@ def get_chain_length(items):
     return length
 
 
-def as_list(obj):
-    if type(obj) in (tuple, list):
-        return list(obj)
-    return [obj]
-
-
-def load_plugin(plugin_list):
-    if not plugin_list:
-        return
-    plugin_list = as_list(plugin_list)
-    for plugin in plugin_list:
-        if not mc.pluginInfo(plugin, q=True, l=True):
-            try:
-                mc.loadPlugin(plugin, quiet=True)
-            except Exception as e:
-                print e
-                return
-
-
 def create_matrix_nodes(leader, follower, mo=True, suffix='matrix'):
-    load_plugin('matrixNodes')
+    scene.load_plugin('matrixNodes')
     master_wim = mc.getAttr(leader + '.wim')
 
     basename = '_'.join(filter(None, [follower, leader, suffix]))
@@ -224,18 +205,24 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='matrix'):
 def matrix_constraint(
         leader, followers, chn=(1, 1, 1, 1), mo=True, suffix='matrix'):
     rv = []
-    for follower in as_list(followers):
+    for follower in list_tools.as_list(followers):
 
         mm, dm = create_matrix_nodes(leader, follower, mo, suffix)
         mc.connectAttr(mm + '.o', dm + '.imat', f=1)
-        if chn[0] == 1:
-            mc.connectAttr(dm + '.ot', follower + '.t', f=1)
-        if chn[1] == 1:
-            mc.connectAttr(dm + '.or', follower + '.r', f=1)
-        if chn[2] == 1:
-            mc.connectAttr(dm + '.os', follower + '.s', f=1)
-        if chn[3] == 1:
-            mc.connectAttr(dm + '.osh', follower + '.sh', f=1)
+
+        for i, _ in enumerate(['t', 'r', 's', 'sh']):
+            if chn[i] == 1:
+                mc.connectAttr(
+                    '{}.o{}'.format(dm, _), '{}.{}'.format(follower, _), f=1)
+
+        # if chn[0] == 1:
+        #     mc.connectAttr(dm + '.ot', follower + '.t', f=1)
+        # if chn[1] == 1:
+        #     mc.connectAttr(dm + '.or', follower + '.r', f=1)
+        # if chn[2] == 1:
+        #     mc.connectAttr(dm + '.os', follower + '.s', f=1)
+        # if chn[3] == 1:
+        #     mc.connectAttr(dm + '.osh', follower + '.sh', f=1)
         jo_attr = '{}.jo'.format(follower)
         if mc.objExists(jo_attr):
             mc.setAttr(jo_attr, 0, 0, 0)

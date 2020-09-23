@@ -39,7 +39,7 @@ def copy_skin(
     logging.debug(' ' * 79)
     logging.debug("{}Getting source_skinCluster from source_geo...".format(
         SPACE))
-    source_skinClusters = skin.get_relatedSkinClusters(source_geo)
+    source_skinClusters = skin.get_skin_cluster(source_geo)
     logging.debug("{}source_skinClusters: '{}'...".format(
         SPACE * 2, source_skinClusters))
 
@@ -115,7 +115,7 @@ def copy_skin(
     logging.debug(
         "{}Getting destination_skinClusters from destination_geo..."
         .format(SPACE))
-    destination_skinClusters = skin.get_relatedSkinClusters(
+    destination_skinClusters = skin.get_skin_cluster(
         destination_geo)
     if not destination_skinClusters:
         # Create a destination_skinCluster if none exists yet -------------
@@ -480,7 +480,7 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
 
 
 # def get_mirror_influences(src_item, dest_item, replace=('l', 'r')):
-#     skinCluser = skin.get_relatedSkinClusters(src_item)
+#     skinCluser = skin.get_skin_cluster(src_item)
 #     influences = mc.skinCluer(skinCluser, q=True, inf=True)
 
 #     return [inf.replace() for inf in influences]
