@@ -218,31 +218,45 @@ def set_item_display_type(
         item, value, ignore_disabled=True, force=False,
         ignore_connected=False):
     if '.' in item:
-        raise RuntimeError(
-            'Please provide an item name instead of an attribute.')
+        raise RuntimeError('Given item cannot be an attribute.')
     enabled_attr = '{}.overrideEnabled'.format(item)
     display_type_attr = '{}.overrideDisplayType'.format(item)
+    logging.info('display_type_attr: {}'.format(display_type_attr))
 
-    if ignore_disabled and not mc.getAttr(enabled_attr):
+    # Unlock if required
+    locked = []
+    for _ in (enabled_attr, display_type_attr):
+        state = mc.getAttr(_, lock=True)
+        if state and force:
+            logging.info('{}Forcing unlock on {} ...'.format(SPACE, _))
+            mc.setAttr(_, lock=False)
+            locked.append(_)
+
+    if not mc.getAttr(enabled_attr) and force:
+        mc.setAttr(enabled_attr, True)
+
+    if mc.getAttr(enabled_attr) and ignore_disabled:
         logging.warning(
             '{} has .overrideEnabled attribute off and is ignored. '
-            'Use ignore_disabled=True to set override display type anyway.'
+            'Use ignore_disabled=False to set override display type anyway.'
             .format(display_type_attr))
-    logging.debug('Setting {} to value: {}'.format(display_type_attr, value))
-    lock_value = None
-    if force:
-        logging.info('Forcing unlock attr on {}...'.format(display_type_attr))
-        lock_value = mc.getAttr(display_type_attr, lock=True)
-        mc.setAttr(display_type_attr, lock=False)
+        return
+
     try:
+        logging.debug('{}Setting {} to value: {}'.format(
+            SPACE, display_type_attr, value))
         mc.setAttr(display_type_attr, value)
     except Exception as e:
         if ignore_connected:
             print e
         else:
             raise
-    if lock_value is not None:
-        mc.setAttr(display_type_attr, lock=lock_value)
+
+    # Relock if necessary
+    if locked:
+        for _ in locked:
+            logging.info('{}Relocking {} ...'.format(SPACE, _))
+            mc.setAttr(_, lock=True)
 
 
 @decorators.undoable
