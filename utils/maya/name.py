@@ -1,6 +1,6 @@
 """Names Module."""
 import logging
-import maya.cmds
+from maya import cmds as mc, mel
 from smks_core.utils.maya import scene
 
 
@@ -24,14 +24,14 @@ def resolve_name(name):
     that does not clash with any other name from the current scene.
     """
     short_name = name.split('|')[-1]
-    if not maya.cmds.objExists(short_name):
+    if not mc.objExists(short_name):
         logging.debug(
             "short_name '{}' doesn't exist yet. No need to resolve it.".format(
                 short_name))
         return short_name
     i = 1
     resolved_name = str(short_name)
-    while maya.cmds.objExists(resolved_name):
+    while mc.objExists(resolved_name):
         resolved_name = '{}{}'.format(short_name, i)
         i += 1
     logging.debug(
@@ -109,7 +109,7 @@ def get_namespaces_from_item(item=None):
     namespaces = get_name_parts_from_item(item=item, part='namespace')
 
     if not namespaces:
-        maya.mel.eval(
+        mel.eval(
             'warning("Unable to get any namespace from selection.");')
 
     return namespaces
@@ -143,7 +143,7 @@ def get_replaced_items(items=[], search='', replace=''):
         scene.mPrint("items argument can not be empty!")
 
     for item in items:
-        if not maya.cmds.objExists(item):
+        if not mc.objExists(item):
             scene.mPrint("Item: '{}' doesn't exist!".format(item))
 
     if search == '' and replace == '':
@@ -159,7 +159,7 @@ def get_replaced_items(items=[], search='', replace=''):
 
 
 def check_item_candidate(item_candidate):
-    valid_candidates = maya.cmds.ls(item_candidate, sn=True)
+    valid_candidates = mc.ls(item_candidate, sn=True)
 
     if valid_candidates:
         return len(valid_candidates)
@@ -188,7 +188,7 @@ def swap_name_parts(
         logging.debug('new_name: {}\n'.format(new_name))
 
         if new_name != item:
-            maya.cmds.rename(item, new_name)
+            mc.rename(item, new_name)
             rename += 1
 
     logging.debug('Renamed {}/{} items'.format(rename, len(items)))
@@ -197,7 +197,7 @@ def swap_name_parts(
 
 def get_items_from_name_pattern(name_pattern):
     logging.debug('listing items from name_pattern {}...'.format(name_pattern))
-    items = maya.cmds.ls(name_pattern, sn=True)
+    items = mc.ls(name_pattern, sn=True)
     logging.debug('found {} items'.format(len(items)))
     return items
 
@@ -207,24 +207,30 @@ def get_list_from_mel_string_array(string_array):
     return new_list
 
 
-def get_scene_homonyms():
-    items = maya.cmds.ls(sn=True)
-    short_items = []
-    for item in items:
-        short_items.append(item.split('|')[-1])
+def get_scene_homonyms(by_type=False):
+    items = mc.ls(sn=True)
 
+    short_items = [_.split('|')[-1] for _ in items]
     counted_items = {}
-    for item in short_items:
-        amount = short_items.count(item)
+    typed = {}
+    for item in items:
+        short_item = item.split('|')[-1]
+        amount = short_items.count(short_item)
         if amount > 1:
-            if item not in counted_items:
-                counted_items[item] = amount
+            if short_item not in counted_items:
+                counted_items[short_item] = amount
+            item_type = mc.objectType(item)
+            if item_type not in typed:
+                typed[item_type] = []
+            typed[item_type].append(item)
 
+    if by_type:
+        return typed
     return counted_items
 
 
 def get_homonyms_amount(name):
-    homonyms = maya.cmds.ls(name)
+    homonyms = mc.ls(name)
     homonyms_amount = len(homonyms)
     if not homonyms_amount:
         logging.debug("No item named '{}' exists in the scene".format(
@@ -257,15 +263,15 @@ def find_homonyms_inside_lists(list1, list2):
     long_list2 = []
     short_list2 = []
     for i1, i2 in zip(list1, list2):
-        long_list1.append(maya.cmds.ls(i1, ln=True))
-        long_list2.append(maya.cmds.ls(i2, ln=True))
-        short_list1.append(maya.cmds.ls(i1, sn=True))
-        short_list2.append(maya.cmds.ls(i2, sn=True))
-    items1 = maya.cmds.ls(list1, sn=True)
+        long_list1.append(mc.ls(i1, ln=True))
+        long_list2.append(mc.ls(i2, ln=True))
+        short_list1.append(mc.ls(i1, sn=True))
+        short_list2.append(mc.ls(i2, sn=True))
+    items1 = mc.ls(list1, sn=True)
     short_items1 = []
     for item1 in items1:
         short_items1.append(item1.split('|')[-1])
-    items2 = maya.cmds.ls(list2, sn=True)
+    items2 = mc.ls(list2, sn=True)
     short_items2 = []
     homonyms = []
     for item2 in items2:
@@ -277,7 +283,7 @@ def find_homonyms_inside_lists(list1, list2):
 
 
 def check_namespace(namespace):
-    return maya.cmds.namespace(exists=namespace)
+    return mc.namespace(exists=namespace)
 
 
 def filter_name(name, show_namespace=True, search_replace={}):
@@ -306,13 +312,13 @@ def derivate_name(name, replace, search_list=('skin', 'jnt')):
 
 
 def remove_all_namespaces():
-    maya.cmds.namespace(setNamespace=':')
-    namespaces = maya.cmds.namespaceInfo(listOnlyNamespaces=True, recurse=True)
+    mc.namespace(setNamespace=':')
+    namespaces = mc.namespaceInfo(listOnlyNamespaces=True, recurse=True)
     if namespaces:
         logging.debug('Found {} namespaces'.format(len(namespaces)))
         for ns in namespaces:
             logging.debug('{}- {}'.format(SPACE, ns))
             if ns not in ('UI', 'shared'):
                 logging.debug('{}Removing namespace {}...'.format(SPACE, ns))
-                maya.cmds.namespace(
+                mc.namespace(
                     removeNamespace=ns, mergeNamespaceWithRoot=True)

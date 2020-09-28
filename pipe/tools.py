@@ -324,3 +324,29 @@ def tidy_asset(root_node):
             logging.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
         logging.debug('Parenting {} to {}...'.format(root_node, id_grp_long))
         mc.parent(root_node, id_grp_long)
+
+
+def sort_homonyms():
+    typed_homonyms = name.get_scene_homonyms(by_type=True)
+    types_amount = len(typed_homonyms)
+    sets = []
+    homonyms = 0
+    for item_type, items in typed_homonyms.iteritems():
+        homonyms += len(items)
+        set_name = '{}_homonyms_set'.format(item_type)
+        if mc.objExists(set_name):
+            mc.sets(clear=set_name)
+            mc.sets(items, addElement=set_name)
+        else:
+            mc.sets(items, n=set_name)
+        sets.append(set_name)
+    if sets:
+        message = (
+            '{} items of {} different types have been found in the scene and '
+            'sorted into the following sets:\n- {}\nPlease start by renaming '
+            'the transform homonyms first.'.format(
+                homonyms, types_amount, '\n- '.join(sets)))
+    else:
+        mc.delete(mc.ls('*homonyms_set'))
+        message = ('Well Done!\nNo homonyms in the scene :)')
+    return message

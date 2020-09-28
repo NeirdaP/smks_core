@@ -240,10 +240,10 @@ def get_default_file_path(scene_type, version='VALID', item=None):
     return full_path
 
 
-def get_timestamp():
-    """return current time as a timestamp yyyymmddhhmmss."""
-    timestamp = 'yyyymmddhhmmss'
-    return timestamp
+# def get_timestamp():
+#     """return current time as a timestamp yyyymmddhhmmss."""
+#     timestamp = 'yyyymmddhhmmss'
+#     return timestamp
 
 
 def get_latest_version():

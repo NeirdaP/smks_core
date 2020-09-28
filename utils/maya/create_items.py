@@ -78,3 +78,16 @@ def create_snapped_locators(add_frame=True):
         plural = True
     logging.debug('Created {} locator{}'.format(amount, 's' * plural))
     return locators
+
+
+def create_system_grp(grp_name):
+    if mc.objExists(grp_name):
+        object_type = mc.objectType(grp_name)
+        if object_type != 'transform':
+            raise RuntimeError(
+                'An item nammed "{}" already exists but is not of type '
+                '"transform" as expected. Got type "{}" instead.'.format(
+                    grp_name, object_type))
+    else:
+        grp_name = mc.createNode('transform', n=grp_name)
+    return grp_name
