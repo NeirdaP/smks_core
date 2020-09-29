@@ -31,6 +31,9 @@ class NamingConvention(object):
             'multiplyDivide': 'md',
             'addDoubleLinear': 'add',
             'camera': 'supa_cam',
+            'nurbsSurface': 'surf',
+            'nurbsCurve': 'crv',
+            'mesh': 'msh',
         }
 
     @property
