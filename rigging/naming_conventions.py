@@ -34,6 +34,7 @@ class NamingConvention(object):
             'nurbsSurface': 'surf',
             'nurbsCurve': 'crv',
             'mesh': 'msh',
+            'group': 'grp',
         }
 
     @property
@@ -84,7 +85,7 @@ class NamingConvention(object):
                     item_type, self.type_convention.keys()))
         return self.type_convention.get(item_type)
 
-    def get_name(self, core_name, side, item_type):
+    def get_name(self, core_name, item_type, side=None):
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
         logging.info('side_particle: {}'.format(side_particle))
@@ -92,6 +93,22 @@ class NamingConvention(object):
         logging.info('type_particle: {}'.format(type_particle))
         return '_'.join(
             filter(None, [side_particle, core_name, type_particle]))
+
+    def get_side(self, name):
+        sides = []
+        for _ in name.split('_'):
+            if _ in self.side_convention.values():
+                sides.append(_)
+        if not sides:
+            raise RuntimeError(
+                'Unable to get side from name "{}"'.format(name))
+        if len(sides) > 1:
+            raise RuntimeError(
+                'More than one side has been found from name "{}"'.format(
+                    name))
+
+        return self.side_convention.keys()[
+            self.side_convention.values().index(sides[0])]
 
 
 class RabbidsConvention(NamingConvention):
@@ -131,7 +148,7 @@ class RabbidsConvention(NamingConvention):
             'fly': 'FLY',
         }
 
-    def get_name(self, core_name, side, item_type):
+    def get_name(self, core_name, item_type, side=None):
         logging.info('core_name: {}'.format(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
