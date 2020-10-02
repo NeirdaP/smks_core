@@ -11,7 +11,7 @@ def undoable(func):
                 func.__name__))
         mc.undoInfo(openChunk=True)
         try:
-            func(*args, **kwargs)
+            return func(*args, **kwargs)
         except Exception:
             mc.undoInfo(closeChunk=True)
             mc.undo()

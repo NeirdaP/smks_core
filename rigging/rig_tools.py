@@ -148,6 +148,92 @@ def get_parent(item, force_parent=None):
     return item_parent
 
 
+def get_radius(item, radius=None, decrease_ratio=0.6):
+    #   Get join radius
+    logging.debug('{}'.format(item))
+    logging.debug('{}Looking for a radius attribute...'.format(SPACE))
+    radius_attr = '{}.radius'.format(item)
+    logging.debug('{}radius_attr: '.format(SPACE * 2, radius_attr))
+
+    if mc.objExists(radius_attr):
+        logging.debug('{}radius_attr exists!'.format(SPACE * 3, radius_attr))
+        radius = mc.getAttr(radius_attr) * mc.jointDisplayScale(q=True)
+        logging.debug('{}value: {}'.format(SPACE * 4, radius))
+    else:
+        logging.debug('{}radius_attr does not exist.'.format(
+            SPACE * 3, radius_attr))
+    # if radius:
+    #     logging.debug('{}Multiplying radius by decrease_ratio ({})...'.format(
+    #         SPACE * 2, decrease_ratio))
+    #     radius = radius * .6
+    logging.debug('{}radius: {}'.format(SPACE * 4, radius))
+    return radius if radius else lib.DEFAULT_SIZE
+
+
+def get_scale(item):
+    return (get_radius(item), ) * 3
+
+
+def parent_items(item, controller):
+    logging.debug("{}parenting item '{}' to controller '{}'...".format(
+        SPACE * 3, item, controller))
+    item = mc.parent(item, controller)[0]
+    for attr in ('r', 'jo'):
+        for axis in 'xyz':
+            mc.setAttr('{}.{}{}'.format(item, attr, axis), 0)
+
+
+def connect_items(item, item_short, controller):
+    # Check if resetting item with a null is necessary-------------
+    reset_item = False
+    for channel in 'trs':
+        # translate, rotate, scale
+        for axis in 'xyz':
+            attr = '{}.{}{}'.format(item_short, channel, axis)
+            value = mc.getAttr(attr)
+            tol = 0.0001
+            if not -1 * tol <= value <= tol:
+                logging.debug(
+                    "{}attr '{}' is not null ({})".format(
+                        SPACE * 4, attr, value))
+                reset_item = True
+    if reset_item:
+        logging.debug("Adding null on item_short '{}'...".format(item_short))
+        item_null, item_short = add_null(item_short)
+        logging.debug("Added item_null: '{}'".format(item_null))
+    # -------------------------------------------------------------
+
+    # Connect Attributes ------------------------------------------
+    logging.debug("Connecting attributes...")
+    for attr in 'trs':
+        # translate, rotate, scale
+        for axis in 'xyz':
+            mc.connectAttr(
+                '{}.{}{}'.format(controller, attr, axis),
+                '{}.{}{}'.format(item, attr, axis))
+    # -------------------------------------------------------------
+
+
+# def rig_items_undoable(
+#         items,
+#         shape_preset=lib.DEFAULT_CONTROLLER,
+#         add_nulls=True,
+#         base_name='',
+#         direction=lib.DEFAULT_DIRECTION,
+#         scale=None,
+#         rig_mode=lib.RIG_MODES[0],
+#         force_parent=None):
+#     rig_items(
+#         items,
+#         shape_preset=shape_preset,
+#         add_nulls=add_nulls,
+#         base_name=base_name,
+#         direction=direction,
+#         scale=scale,
+#         rig_mode=rig_mode,
+#         force_parent=force_parent)
+
+
 @decorators.undoable
 def rig_items(
         items,
@@ -160,8 +246,9 @@ def rig_items(
         force_parent=None):
     """Add a controller on given item."""
     if rig_mode not in lib.RIG_MODES:
-        raise RuntimeError(
-            "Queried rig_mode '{}' is not valid.".format(rig_mode))
+        raise RuntimeError("'{}' is not a valid rig_mode.".format(rig_mode))
+    if not items:
+        raise RuntimeError("You need to provide at least one item to rig.")
 
     logging.debug('rigging {} items...'.format(len(items)))
 
@@ -169,10 +256,8 @@ def rig_items(
     followers = []
     item_parents = []
     logging.debug("items: '{}'".format(items))
-    if not items:
-        raise RuntimeError("You need to provide at least one item tu rig.")
-        # return controllers
 
+    # return controllers
     for i, item in enumerate(items):
         logging.debug('{}- {}'.format(SPACE, item))
 
@@ -188,42 +273,12 @@ def rig_items(
         # -----------------------------------------------------------------
 
         # Get Controller shape scale size ---------------------------------
-        #   Get join radius
-        logging.debug('{}Setting radius to default size...'.format(SPACE * 2))
-        radius = lib.DEFAULT_SIZE
-        logging.debug('{}radius: {}'.format(SPACE * 3, radius))
-
-        logging.debug('{}Getting radius from item...'.format(SPACE * 2))
-        radius_attr = '{}.radius'.format(item)
-        if mc.objExists(radius_attr):
-            radius = mc.getAttr(radius_attr)
-        else:
-            logging.debug(
-                '{}radius_attr {} does not exist.'.format(
-                    SPACE * 3, radius_attr))
-        logging.debug('{}radius: {}'.format(SPACE * 3, radius))
-        logging.debug('{}Dividing radius by 2...'.format(SPACE * 3))
-        new_radius = radius * .6
-        logging.debug('{}new_radius: {}'.format(SPACE * 4, new_radius))
-
         logging.debug('scale: {}'.format(scale))
-        if not scale:
+        if scale is None:
             scale = tuple(maya_lib.DEFAULT_SCALE)
 
-        new_scale = []
-        if scale != maya_lib.DEFAULT_SCALE:
-            logging.debug('{}scale is not default.'.format(SPACE * 4))
-            for s in scale:
-                logging.debug('{}value = s ({}) * new_radius ({})'.format(
-                    SPACE * 3, s, new_radius))
-                value = s * new_radius
-                logging.debug('{}value: {}'.format(SPACE * 4, value))
-                new_scale.append(value)
-            # scale = [s * new_radius for s in scale]
-        else:
-            new_scale = tuple(maya_lib.DEFAULT_SCALE)
-        logging.debug('new_scale: {}'.format(new_scale))
-        # -----------------------------------------------------------------
+        scale = get_scale(item)
+        logging.debug('scale: {}'.format(scale))
 
         # Create controller -----------------------------------------------
         # Create controller_name from item's name
@@ -246,7 +301,7 @@ def rig_items(
             shape_preset=shape_preset,
             transform_type=lib.DEFAULT_TRANSFORM_TYPE,
             shape_direction=direction,
-            scale=new_scale,
+            scale=scale,
             name='_'.join([controller_name, anim_suffix]))
         logging.debug("{}controller: '{}'".format(SPACE * 2, controller))
 
@@ -286,13 +341,13 @@ def rig_items(
             null, controller = add_null(controller)
         # else:
         #     if controllers:
-        #         logging.info(
+        #         logging.debug(
         #             'Parenting {} to {}...'.format(
         #                 controller, controllers[-1]))
         #         try:
         #             controller = mc.parent(controller, controllers[-1])[0]
         #         except Exception as e:
-        #             logging.info(e)
+        #             logging.debug(e)
 
         controllers.append(controller)
 
@@ -305,57 +360,18 @@ def rig_items(
         item_short = name.get_item_short_name(item)
         if len(mc.ls(item_short)) > 1:
             raise NameError(
-                "More than on item has short name: '{}'".format(item_short))
+                "More than one item has short name: '{}'".format(item_short))
         controller = controllers[i]
         if 'hierarchy' in rig_mode:
-            logging.debug(
-                "{}parenting item_short '{}' to controller '{}'...".format(
-                    SPACE * 3, item_short, controller))
-            item_short = mc.parent(item_short, controller)[0]
-            for attr in ('r', 'jo'):
-                for axis in 'xyz':
-                    mc.setAttr(
-                        '{}.{}{}'.format(item_short, attr, axis), 0)
+            parent_items(item, controller)
         if 'connection' in rig_mode:
-            # Check if resetting item with a null is necessary-------------
-            reset_item = False
-            for channel in 'trs':
-                # translate, rotate, scale
-                for axis in 'xyz':
-                    attr = '{}.{}{}'.format(item_short, channel, axis)
-                    value = mc.getAttr(attr)
-                    tol = 0.0001
-                    if not -1 * tol <= value <= tol:
-                        logging.debug(
-                            "{}attr '{}' is not null ({})".format(
-                                SPACE * 4, attr, value))
-                        reset_item = True
-            if reset_item:
-                logging.debug(
-                    "Adding null on item_short '{}'...".format(item_short))
-                item_null, item_short = add_null(item_short)
-                logging.debug("Added item_null: '{}'".format(item_null))
-            # -------------------------------------------------------------
-
-            # Connect Attributes ------------------------------------------
-            logging.debug("Connecting attributes...")
-            for attr in 'trs':
-                # translate, rotate, scale
-                for axis in 'xyz':
-                    mc.connectAttr(
-                        '{}.{}{}'.format(controller, attr, axis),
-                        '{}.{}{}'.format(item_short, attr, axis))
-            # -------------------------------------------------------------
-
+            connect_items(item, item_short, controller)
         if 'point' in rig_mode:
-            mc.pointConstraint(controller, item_short)
+            mc.pointConstraint(controller, item)
         if 'orient' in rig_mode:
-            mc.orientConstraint(controller, item_short)
+            mc.orientConstraint(controller, item)
         if 'parent' in rig_mode:
-            logging.debug(
-                'Creating parentConstraint {} -> {}'.format(
-                    controller, item_short))
-            mc.parentConstraint(controller, item_short)
+            mc.parentConstraint(controller, item)
         long_list = mc.ls(item_short, long=True)
         if len(long_list) != 1:
             raise RuntimeError(

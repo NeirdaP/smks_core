@@ -89,8 +89,8 @@ def create_curve_shape(
     logging.debug('crv_tools_instance: {}'.format(crv_tools_instance))
     crv_tools_instance.set_lib_curve_direction(tmp_transform, shape_direction)
 
-    logging.info('tmp_transform: {}'.format(tmp_transform))
-    logging.info('scale: {}'.format(scale))
+    logging.debug('tmp_transform: {}'.format(tmp_transform))
+    logging.debug('scale: {}'.format(scale))
     maya_shapes.scale_shapes(tmp_transform, scale)
     shapes = mc.listRelatives(tmp_transform, c=True, shapes=True)
     logging.debug(
@@ -211,51 +211,47 @@ def create_item(
                 .format(shape_type, valid_types))
     ###########################################################################
 
-    mc.undoInfo(openChunk=True)
     # Log inputs ##############################################################
     transform = ''
-    try:
-        # Create transform ####################################################
-        if transform_type and matrix:
-            transform = create_transform(
-                transform_type=transform_type, name=name)
-            length = len(matrix)
-            if length != 16:
-                raise RuntimeError(
-                    'matrix had invalid size {}'.format(length))
-            mc.xform(transform, ws=True, matrix=matrix)
-            logging.debug(
-                'succesfully created transform: {}'.format(transform))
-        elif ref_transform:
-            transform = str(ref_transform)
-        logging.debug('transform: {}'.format(transform))
-        #######################################################################
+    # Create transform ####################################################
+    if transform_type and matrix:
+        transform = create_transform(
+            transform_type=transform_type, name=name)
+        length = len(matrix)
+        if length != 16:
+            raise RuntimeError(
+                'matrix had invalid size {}'.format(length))
+        mc.xform(transform, ws=True, matrix=matrix)
+        logging.debug(
+            'succesfully created transform: {}'.format(transform))
+    elif ref_transform:
+        transform = str(ref_transform)
+    logging.debug('transform: {}'.format(transform))
+    #######################################################################
 
-        # Create Shapes #######################################################
-        shapes = []
-        if shape_type and transform:
-            logging.debug(
-                "{}Adding shape(s) of type '{}' to transform '{}'...".format(
-                    SPACE * 3, shape_type, transform))
-            logging.debug(
-                "{}shape_preset: '{}'".format(SPACE * 4, shape_preset))
-            logging.debug(
-                "{}shape_direction: '{}'".format(SPACE * 4, shape_direction))
-            logging.debug("{}scale: '{}'".format(SPACE * 4, scale))
-            logging.debug("{}transform: '{}'".format(SPACE * 4, transform))
-            shapes.append(
-                create_shape(
-                    shape_type,
-                    transform=transform,
-                    shape_preset=shape_preset,
-                    shape_direction=shape_direction,
-                    scale=scale,
-                    name=transform))
-        logging.debug('shapes:')
-        [logging.debug('{}- {}'.format(SPACE, s)) for s in shapes]
-        #######################################################################
-    finally:
-        mc.undoInfo(closeChunk=True)
+    # Create Shapes #######################################################
+    shapes = []
+    if shape_type and transform:
+        logging.debug(
+            "{}Adding shape(s) of type '{}' to transform '{}'...".format(
+                SPACE * 3, shape_type, transform))
+        logging.debug(
+            "{}shape_preset: '{}'".format(SPACE * 4, shape_preset))
+        logging.debug(
+            "{}shape_direction: '{}'".format(SPACE * 4, shape_direction))
+        logging.debug("{}scale: '{}'".format(SPACE * 4, scale))
+        logging.debug("{}transform: '{}'".format(SPACE * 4, transform))
+        shapes.append(
+            create_shape(
+                shape_type,
+                transform=transform,
+                shape_preset=shape_preset,
+                shape_direction=shape_direction,
+                scale=scale,
+                name=transform))
+    logging.debug('shapes:')
+    [logging.debug('{}- {}'.format(SPACE, s)) for s in shapes]
+    #######################################################################
 
     return transform
 
