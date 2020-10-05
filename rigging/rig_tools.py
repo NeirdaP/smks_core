@@ -5,7 +5,8 @@ import logging
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, axes, create_items, decorators
 from smks_core.utils.maya import display, joints, lib as maya_lib, name
-from . import lib, shapes_lib_manager, curve_tools, create
+from . import create, display as rig_display, lib, shapes_lib_manager
+from . import curve_tools
 
 
 SPACE = ' ' * 4
@@ -233,7 +234,6 @@ def connect_items(item, item_short, controller):
 #         rig_mode=rig_mode,
 #         force_parent=force_parent)
 
-
 @decorators.undoable
 def rig_items(
         items,
@@ -243,7 +243,8 @@ def rig_items(
         direction=lib.DEFAULT_DIRECTION,
         scale=None,
         rig_mode=lib.RIG_MODES[0],
-        force_parent=None):
+        force_parent=None,
+        auto_color=True):
     """Add a controller on given item."""
     if rig_mode not in lib.RIG_MODES:
         raise RuntimeError("'{}' is not a valid rig_mode.".format(rig_mode))
@@ -381,6 +382,11 @@ def rig_items(
         followers.append(item_long)
 
     logging.debug("controllers: '{}'".format(controllers))
+    if auto_color and controllers:
+        logging.debug('Applying auto color on {} controllers...'.format(
+            len(controllers)))
+        rig_display.set_auto_color(controllers)
+
     return controllers, followers
 
 
