@@ -25,6 +25,7 @@ OUT_TAN_TYPES.append('step')
 # ATTRIBUTES AND AXES
 AXES = tuple('xyz')
 
+DISPLAY_TYPES = ('Normal', 'Template', 'Reference')
 
 MIRROR_PLANES = tuple(['xy', 'xz', 'yz'])
 

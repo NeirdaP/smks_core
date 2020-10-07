@@ -204,6 +204,10 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='matrix'):
 
 def matrix_constraint(
         leader, followers, chn=(1, 1, 1, 1), mo=True, suffix='matrix'):
+    """
+    Perfrom a MatrixConstraint applyied by given leader, on each provided
+    folowers.
+    """
     rv = []
     for follower in list_tools.as_list(followers):
 
