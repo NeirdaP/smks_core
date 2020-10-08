@@ -3,17 +3,17 @@
 import getpass
 import maya.cmds
 from smks_core.utils.maya import shapes as supa_shapes
-from supa.tools.lib.py_tools import lock_object_from_pattern
-from supa.tools.lib.py_tools.minuscule2 import connect_mod_vis
-from supa.tools.lib.py_tools.minuscule2 import update_anim_set
-from supa.tools.lib.py_tools.minuscule2 import compute_global_scale
-from supa.tools.lib.py_tools import pos_loc_test
-from supa.tools.lib.py_tools import get_shapes_from_asset_loc
-from supa.tools.lib.py_tools import get_set_members
-from supa.tools.lib.py_tools import attributes_lib
-from supa.tools.lib.py_tools import test_module
-from supa.tools.lib.py_tools import delete_object_from_pattern
-from supa.tools.lib.py_tools import lock_connected_anim_attr
+from supa.lib.py_tools import lock_object_from_pattern
+from supa.lib.py_tools.minuscule2 import connect_mod_vis
+from supa.lib.py_tools.minuscule2 import update_anim_set
+from supa.lib.py_tools.minuscule2 import compute_global_scale
+from supa.lib.py_tools import pos_loc_test
+from supa.lib.py_tools import get_shapes_from_asset_loc
+from supa.lib.py_tools import get_set_members
+from supa.lib.py_tools import attributes_lib
+from supa.lib.py_tools import test_module
+from supa.lib.py_tools import delete_object_from_pattern
+from supa.lib.py_tools import lock_connected_anim_attr
 from smks_core.utils.maya import animation
 from smks_core.pipe import tools
 
@@ -23,12 +23,12 @@ current_project = tools.get_scene_info('project')
 current_asset = tools.get_scene_info('asset')
 
 debug = 1
-# supa.tools.lib.py_tools_path = os.path.join(
+# supa.lib.py_tools_path = os.path.join(
 #     'M:', os.path.sep, 'KABARET_PROJECTS', 'MINUS', 'SYSTEM', 'TOOLS',
 #     'SETUP', 'SCRIPTS', 'python'
 # )
 
-# additionnal_paths = [supa.tools.lib.py_tools_path]
+# additionnal_paths = [supa.lib.py_tools_path]
 # for path in additionnal_paths:
 #     if path not in sys.path:
 #         print "Updating sys.path with '%s'..." % path

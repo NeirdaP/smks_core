@@ -3,10 +3,10 @@ import os
 import logging
 import datetime
 import maya.cmds as mc
-from supa.tools.lib.py_tools.projects.HPS import hps_tools, hps_rigging
-from supa.tools.lib.py_tools.projects.HPS import hps_display, hps_lib
 from smks_core.utils.maya import axes, joints, lib, xforms
 from smks_core.rigging import constraint_switch, rig_tools
+from supa.lib.py_tools.projects.HPS import hps_tools, hps_rigging
+from supa.lib.py_tools.projects.HPS import hps_display, hps_lib
 
 SPACE = ' ' * 4
 LINE = '-' * 80
