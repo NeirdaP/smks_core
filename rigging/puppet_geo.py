@@ -18,8 +18,15 @@ def get_influence_dict(skinned_geo):
 
     vertices = mc.ls('{}.vtx[*]'.format(skinned_geo), flatten=True)
     influence_dict = {}
-    for vertex in vertices:
+    mc.progressWindow(edit=True, maxValue=len(vertices))
+    for progress, vertex in enumerate(vertices):
         logging.debug('{} {}'.format(SPACE, vertex))
+        mc.progressWindow(
+            edit=True,
+            progress=progress,
+            status='Getting infulence data from vertex {}/{}'.format(
+                progress, len(vertices)))
+
         influences = mc.skinPercent(
             skin_cluster, vertex, transform=None, ignoreBelow=0.1, query=True)
         logging.debug('{}influences:'.format(SPACE * 2))
@@ -45,13 +52,14 @@ def get_influence_dict(skinned_geo):
             influence_dict[stronger_influence] = []
         influence_dict[stronger_influence].append(vertex)
 
-    pprint.pprint(influence_dict)
+    # pprint.pprint(influence_dict)
 
     return influence_dict
 
 
 @decorators.undoable
-def create_puppet_from_skin(skinned_geo, suffix='msh'):
+def create_puppet_from_skin(
+        skinned_geo, suffix='msh', matrix_Constraint=False, create_set=True):
     if not skinned_geo:
         raise RuntimeError('Please provide a skinned_geo name')
     if not mc.objExists(skinned_geo):
@@ -62,18 +70,34 @@ def create_puppet_from_skin(skinned_geo, suffix='msh'):
 
     # disable all deformations first
 
+    logging.info('Initializing progressBar...')
+    progress = 0
+    mc.progressWindow(
+        title='Creating puppet from skin', progress=progress,
+        isInterruptable=True, maxValue=100)
+
     influence_dict = get_influence_dict(skinned_geo)
 
-    group = mc.createNode('transform', n='{}_puppet_grp'.format(skinned_geo))
+    geo_short = skinned_geo.split('|')[-1].split(':')[-1]
+    group = mc.createNode('transform', n='{}_puppet_grp'.format(geo_short))
 
     # logging.info('faces:')
     # for face in faces:
     #     logging.info('{}- {}'.format(SPACE, face))
 
+    logging.info('Initializing progressBar...')
+    progress = 0
     logging.info('influences:')
+    mc.progressWindow(edit=True, maxValue=len(influence_dict))
     for influence, vertices in influence_dict.iteritems():
+        mc.progressWindow(
+            edit=True,
+            progress=progress,
+            status='Creating element {}/{} from influence: {} '.format(
+                progress, len(influence_dict), influence))
+        influence_short = influence.split('|')[-1].split(':')[-1]
         dupli = mc.duplicate(
-            skinned_geo, n='_'.join([influence, suffix]))[0]
+            skinned_geo, n='_'.join([influence_short, suffix]))[0]
         attributes.lock_attributes(
             ['{}.{}'.format(dupli, _) for _ in lib.XFORM_ATTRIBUTES],
             lock=False, keyable=True, channelBox=True)
@@ -95,8 +119,25 @@ def create_puppet_from_skin(skinned_geo, suffix='msh'):
         mc.select(clear=True)
         logging.info('{}Constraining {} by {}'.format(
             SPACE * 2, dupli, influence))
-        xforms.matrix_constraint(influence, dupli)
+        if matrix_Constraint:
+            xforms.matrix_constraint(influence, dupli)
+        else:
+            mc.parentConstraint(influence, dupli, mo=True)
+            mc.scaleConstraint(influence, dupli, mo=True)
+
+        if create_set:
+            mc.sets(influence, dupli, n='{}_puppet_set'.format(
+                dupli.split('|')[-1]))
 
         dupli = mc.parent(dupli, group, a=True)[0]
+        progress += 1
 
     # re-enable deformations
+
+    mc.progressWindow(endProgress=1)
+
+
+@decorators.undoable
+def create_puppets_from_skins(skinned_geometries, suffix='msh'):
+    for skinned_geo in skinned_geometries:
+        create_puppet_from_skin(skinned_geo, suffix=suffix)
