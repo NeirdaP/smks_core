@@ -332,22 +332,39 @@ def get_atomic_components(items):
     # Convert Items into vertices
     stored_selection = mc.ls(sl=True)
 
+    if not items:
+        raise RuntimeError('No items provided to get atomic components from.')
+
     atomic_components = []
+    logging.info('Getting atomic_components on {} items...'.format(
+        len(items)))
     for item in items:
-        logging.debug('item: {}'.format(item))
+        logging.info('{}item: {}'.format(SPACE, item))
         if '.' in item:
+            logging.info('{}item is a component!'.format(SPACE * 2))
             mc.select(item, replace=True)
+            logging.info('{}Looking for edges and faces in items...'.format(
+                SPACE * 3))
             if '.e' in item or '.f' in item:
                 maya.mel.eval('ConvertSelectionToVertices;')
             atomic_components.extend(mc.ls(sl=True, fl=True))
             mc.select(clear=True)
         else:
-            object_type = mc.objectType(item)
-            logging.debug('object_type: {}'.format(object_type))
-            if object_type in ('transform', 'joint'):
+            logging.info('{}Getting item type...'.format(SPACE * 2))
+            item_type = mc.objectType(item)
+            logging.info('{}item_type: {}'.format(SPACE * 3, item_type))
+            if item_type in lib.TRANSFORM_TYPES:
+                logging.info(
+                    '{}item is of a transform type! Listing its shapes...'
+                    .format(SPACE * 4))
                 shapes = mc.listRelatives(
-                    item, shapes=True, fullPath=True)
-                if shapes:
+                    item, shapes=True, fullPath=True, noIntermediate=True)
+                if not shapes:
+                    logging.info(
+                        '{}No shape found.'.format(SPACE * 5))
+                else:
+                    logging.info('{}Found {} shape on item'.format(
+                        SPACE * 5, len(shapes)))
                     for shape in shapes:
                         if mc.objectType(shape) == 'locator':
                             atomic_components.append(item)
@@ -355,11 +372,15 @@ def get_atomic_components(items):
                             atomic_components.extend(
                                 get_shape_atomic_components(shape))
             else:
+                logging.info(
+                    '{}item is of a deformable type! getting its components...'
+                    .format(SPACE * 4))
                 atomic_components.extend(get_shape_atomic_components(item))
 
-    logging.debug('atomic_components ({}):'.format(len(atomic_components)))
+    logging.info('{}atomic_components ({}):'.format(
+        SPACE, len(atomic_components)))
     for component in atomic_components:
-        logging.debug('{}- {}'.format(SPACE, component))
+        logging.info('{}- {}'.format(SPACE * 2, component))
 
     # Remove duplicates
     atomic_components_set = set(atomic_components)

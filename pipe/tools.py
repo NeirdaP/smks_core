@@ -214,15 +214,17 @@ def add_type_to_static_bksn(item_type='mesh'):
     return bksn
 
 
-def get_vray_attr_value(asset, add_username=False):
-    values = ['{}=sel'.format(asset), ]
-    if add_username:
-        values.insert(0, 'USERNAME={}'.format(asset))
+def get_vray_attr_value(asset_name, asset_type):
+    values = [
+        'ASSETNAME={}'.format(asset_name),
+        'TYPENAME={}'.format(asset_type),
+        '{}=sel'.format(asset_name),
+    ]
     logging.debug('values: {}'.format(values))
     return ';'.join(values)
 
 
-def update_vray_attr(item, asset='', add_username=False):
+def update_vray_attr(item, asset_name='', asset_type=''):
     """Update item's Vray Attribute."""
     # Get  attr full name
     attr = lib.VRAY_ATTR
@@ -230,7 +232,7 @@ def update_vray_attr(item, asset='', add_username=False):
 
     # Update
     logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
-    value = get_vray_attr_value(asset=asset, add_username=add_username)
+    value = get_vray_attr_value(asset_name=asset_name, asset_type=asset_type)
     logging.debug('value: {}'.format(value))
     attributes.update_attr(vray_user_attr, value)
     return vray_user_attr
@@ -238,8 +240,9 @@ def update_vray_attr(item, asset='', add_username=False):
 
 def update_vray_attr_from_asset():
     """Update Vray user attribute from current asset."""
-    asset = path_tools.get_scene_info('asset').split('=')[-1]
-    core_name = '{}_BKSN'.format(asset)
+    asset_name = path_tools.get_scene_info('asset').split('=')[-1]
+    asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
+    core_name = '{}_BKSN'.format(asset_name)
     bksn_sets = mc.ls(
         core_name, '{}_STATIC'.format(core_name), type='objectSet')
     bksn_members = []
@@ -248,7 +251,7 @@ def update_vray_attr_from_asset():
     if not bksn_members:
         raise RuntimeError('No BKSN or STATIC BKSN members')
     for member in bksn_members:
-        update_vray_attr(member, asset=asset)
+        update_vray_attr(member, asset_name=asset_name, asset_type=asset_type)
 
 
 def tidy_asset(root_node):
