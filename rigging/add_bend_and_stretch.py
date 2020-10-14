@@ -29,6 +29,8 @@ def _get_chain_length(chain_items, indent=0):
 
 def _add_splits(chain_items, splits, chain_length, base_name, indent=0):
     # Get max dist from chain length
+
+    logging.info('splits: {}'.format(splits))
     segment_length = float(chain_length) / float(splits)
     logging.info('{}segment_length: {}'.format(SPACE * indent, segment_length))
     chain_root = chain_items[0]
