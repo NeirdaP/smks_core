@@ -56,12 +56,12 @@ def get_related_deformer(item='', deformer_type=''):
         logging.debug(
             '{}Looking for connections of type "{}" on shape "{}"...'
             .format(SPACE * 2, intermediate_type, shape))
-        connections = mc.listConnections(
-            shape, s=True, t=intermediate_type)
+        connections = mc.listConnections(shape, s=True, t=intermediate_type)
         if not connections:
             logging.debug(
                 '{}No connection found on shape {}"'.format(SPACE * 4, shape))
-            return
+            # return
+            continue
         logging.debug('{}connections: {}'.format(SPACE * 2, connections))
 
         logging.debug(
@@ -69,8 +69,8 @@ def get_related_deformer(item='', deformer_type=''):
             .format(SPACE, deformer_type))
 
         for connection in connections:
-            logging.debug(
-                '{}connection: "{}"...'.format(SPACE * 3, connection))
+            logging.debug('{}connection: "{}"...'.format(
+                SPACE * 3, connection))
             sub_connections = mc.listConnections(
                 connection, s=True, t=deformer_type)
             if not sub_connections:
@@ -108,30 +108,6 @@ def add_wrap(deformed_geo, name='new_wrap#'):
         mc.connectAttr(
             '.'.join(source_tuple), '.'.join([wrap, dest_attr]))
     return wrap
-
-
-def disable_deformers(item, exclude_types=[]):
-    """Disable Deformers."""
-    SPACE = ' ' * 4
-    history_entries = mc.listHistory(item)
-    disabled_envelopes = []
-    if not history_entries:
-        logging.error("item '{}' has no history entries.".format(item))
-        return False
-    logging.debug(
-        "item '{}' has {} entries.".format(item, len(history_entries)))
-    for entry in history_entries:
-        envelope_attr = '{}.envelope'.format(entry)
-        if mc.objExists(envelope_attr):
-            logging.debug(
-                '{}{} ({}) has an enveloppe attribute ({})!'
-                .format(
-                    SPACE, entry, mc.objectType(entry), envelope_attr
-                )
-            )
-            mc.setAttr(envelope_attr, 0)
-            disabled_envelopes.append(envelope_attr)
-    return disabled_envelopes
 
 
 def force_eval():

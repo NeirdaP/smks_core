@@ -1,5 +1,8 @@
-import maya.cmds as mc
 import pprint
+import logging
+import maya.cmds as mc
+
+SPACE = ' ' * 4
 
 
 def get_interesting_states():
@@ -68,3 +71,27 @@ def make_interesting(state=True):
                 print e
 
     print "Set {}/{} items as {}".format(tried, succeeded, state)
+
+
+def get_history(item):
+    return mc.listHistory(item, pruneDagObjects=True, gl=True)
+
+
+def get_history_deformers(item, envelope_attributes=False):
+    """
+    Return a list of every item in the history that has an enveloppe attribute.
+    Optionnally returns directly the enveloppe attributes
+    """
+    envelope_attrs = []
+    deformers = []
+    for history_node in get_history(item):
+        envelope_attr = '{}.envelope'.format(history_node)
+        if mc.objExists(envelope_attr):
+            logging.info('{}Found enveloppe_attr: {}'.format(
+                SPACE, envelope_attr))
+            envelope_attrs.append(envelope_attr)
+            deformers.append(history_node)
+
+    if envelope_attributes:
+        return envelope_attrs
+    return deformers
