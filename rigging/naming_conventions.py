@@ -13,6 +13,7 @@ class NamingConvention(object):
             'left': 'l',
             'right': 'r',
             'middle': 'c',
+            None: '',
         }
 
     @property
@@ -20,21 +21,22 @@ class NamingConvention(object):
         return {
             'locator': 'loc',
             'joint': 'skin',
+            'camera': 'supa_cam',
             'skin_joint': 'skin',
             'base_joint': 'jnt',
-            'controller': 'anim',
+            'mesh': 'msh',
+            'nurbsCurve': 'crv',
+            'group': 'grp',
             'guide': 'guide',
             'transform': 'null',
+            'controller': 'anim',
             'rivet': 'rivet',
             'setRange': 'setRange',
             'multDoubleLinear': 'mult',
             'multiplyDivide': 'md',
             'addDoubleLinear': 'add',
-            'camera': 'supa_cam',
+            'pointOnCurveInfo': 'pCrvInfo',
             'nurbsSurface': 'surf',
-            'nurbsCurve': 'crv',
-            'mesh': 'msh',
-            'group': 'grp',
         }
 
     @property
