@@ -127,7 +127,7 @@ _NAMING_CONVENTION = {
             'all_controllers': 'all_ctrl_set',
         },
     },
-    'AdvancedSkeleton': {
+    'Advanced_Skeleton': {
         'side': {
             'left': 'L',
             'right': 'R',
