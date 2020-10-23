@@ -19,38 +19,49 @@ def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
         maya.cmds.namespace(setNamespace=':')
 
 
+def replace_name_part(name, part):
+    replace_part = '_{}_'.format(part)
+    by_part = '_'
+    logging.info("{}Replacing '{}' by '{}'".format(
+        SPACE * 2, replace_part, by_part))
+    return name.replace(replace_part, by_part)
+
+
+def remove_name_part(name, part):
+    name_parts = name.split('_')
+    if part in name_parts:
+        name_parts.remove(part)
+    return '_'.join(name_parts)
+
+
 def get_reciever(result, result_part, reciever_ns='mod'):
-    logging.debug('looking for a reciever...'.format(result))
-    logging.debug('{}result: {}'.format(SPACE, result))
-    logging.debug('{}result_part: {}'.format(SPACE, result_part))
+    logging.info('looking for a reciever...'.format(result))
+    logging.info('{}result: {}'.format(SPACE, result))
+    logging.info('{}result_part: {}'.format(SPACE, result_part))
 
     reciever = None
 
     result_core_name = result.split(':')[-1]
-    logging.debug('{}result_core_name: {}'.format(SPACE * 2, result_core_name))
+    logging.info('{}result_core_name: {}'.format(SPACE * 2, result_core_name))
 
-    replace_part = '_{}_'.format(result_part)
-    by_part = '_'
-    logging.debug("{}Replacing '{}' by '{}'".format(
-        SPACE * 2, replace_part, by_part))
-    base_rcv = result_core_name.replace(replace_part, by_part)
+    base_rcv = remove_name_part(result_core_name, result_part)
     alt_rcv = base_rcv.replace('head', 'body')
     ns_rcv = ':'.join([reciever_ns, base_rcv])
     ns_alt_rcv = ':'.join([reciever_ns, alt_rcv])
 
-    logging.debug('{}base_rcv: {}'.format(SPACE * 2, base_rcv))
-    logging.debug('{}alt_rcv: {}'.format(SPACE * 2, alt_rcv))
-    logging.debug('{}ns_rcv: {}'.format(SPACE * 2, ns_rcv))
-    logging.debug('{}ns_alt_rcv: {}'.format(SPACE * 2, ns_alt_rcv))
+    logging.info('{}base_rcv: {}'.format(SPACE * 2, base_rcv))
+    logging.info('{}alt_rcv: {}'.format(SPACE * 2, alt_rcv))
+    logging.info('{}ns_rcv: {}'.format(SPACE * 2, ns_rcv))
+    logging.info('{}ns_alt_rcv: {}'.format(SPACE * 2, ns_alt_rcv))
 
     for reciever in (base_rcv, alt_rcv, ns_rcv, ns_alt_rcv):
-        logging.debug('{}- {}'.format(SPACE * 3, reciever))
+        logging.info('{}- {}'.format(SPACE * 3, reciever))
         if maya.cmds.objExists(reciever):
-            logging.debug('{}Found an existing reciever: {}'.format(
+            logging.info('{}Found an existing reciever: {}'.format(
                 SPACE * 4, reciever))
             return reciever
         else:
-            logging.debug('{}does not exist'.format(SPACE * 4))
+            logging.info('{}does not exist'.format(SPACE * 4))
     return None
 
 
