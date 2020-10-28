@@ -21,7 +21,7 @@ class NamingConvention(object):
         return {
             'locator': 'loc',
             'joint': 'skin',
-            'camera': 'supa_cam',
+            'camera': 'cam',
             'skin_joint': 'skin',
             'base_joint': 'jnt',
             'mesh': 'msh',
@@ -37,6 +37,7 @@ class NamingConvention(object):
             'addDoubleLinear': 'add',
             'pointOnCurveInfo': 'pCrvInfo',
             'nurbsSurface': 'surf',
+            'curveInfo': 'crvInfo'
         }
 
     @property
@@ -72,7 +73,7 @@ class NamingConvention(object):
 
     def get_core_name(self, core_name):
         if core_name not in self.core_name_convention:
-            logging.info(
+            logging.error(
                 'No definition of core_name {} in current naming convention. '
                 'Registered core_names are: {}'
                 .format(core_name, self.core_name_convention.keys()))
@@ -90,9 +91,9 @@ class NamingConvention(object):
     def get_name(self, core_name, item_type, side=None):
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
-        logging.info('side_particle: {}'.format(side_particle))
-        logging.info('core_name: {}'.format(core_name))
-        logging.info('type_particle: {}'.format(type_particle))
+        logging.debug('side_particle: {}'.format(side_particle))
+        logging.debug('core_name: {}'.format(core_name))
+        logging.debug('type_particle: {}'.format(type_particle))
         return '_'.join(
             filter(None, [side_particle, core_name, type_particle]))
 

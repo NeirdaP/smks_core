@@ -2,7 +2,7 @@
 import os
 import logging
 import pprint
-import maya.cmds
+import maya.cmds as mc
 from smks_core.utils.python import json_tools
 from smks_core.pipe import tools
 
@@ -38,7 +38,7 @@ class MayaItem(object):
         logging.debug(
             '{}getting children for {}...'
             .format(self.indent, self.short_name))
-        self.children_short_names = maya.cmds.listRelatives(
+        self.children_short_names = mc.listRelatives(
             self.short_name, c=True, type='transform')
         logging.debug(
             '{}self.children_short_names: {}'
@@ -55,7 +55,7 @@ class MayaItem(object):
                 child.print_children()
 
     def get_matrix(self):
-        self.matrix = maya.cmds.xform(
+        self.matrix = mc.xform(
             self.short_name, q=True, matrix=True, ws=True)
         return self.matrix
 
@@ -112,7 +112,7 @@ class MayaItem(object):
                 'Successfully saved xform at: "{}"'.format(file_path))
 
     def apply_xform(self, xform_dict=None):
-        maya.cmds.undoInfo(openChunk=True)
+        mc.undoInfo(openChunk=True)
         self.logging.debug(xform_dict)
         if not xform_dict:
             xform_dict = self.xform_dict
@@ -129,11 +129,11 @@ class MayaItem(object):
             self.logging.debug('self:xform_dict:')
             pprint.pprint(xform_dict)
             return
-        maya.cmds.xform(self.short_name, matrix=matrix, ws=True)
+        mc.xform(self.short_name, matrix=matrix, ws=True)
         if self.children:
             for child in self.children:
                 child.apply_xform(xform_dict)
-        maya.cmds.undoInfo(closeChunk=True)
+        mc.undoInfo(closeChunk=True)
 
     def import_xform(self, path=None):
         if not path:
@@ -171,14 +171,19 @@ class MayaItem(object):
         return self.parent
 
 
+def parent(child, parent):
+    """parent given child to given parent en return new child name."""
+    return mc.parent(child, parent)[0]
+
+
 def check_root_joint(joint):
-    object_type = maya.cmds.objectType(joint)
+    object_type = mc.objectType(joint)
     message = None
     if not object_type == 'joint':
         message = (
             "Given item '{}' ('{}') is not a joint".format(joint, object_type))
         return message
-    parents = maya.cmds.listRelatives(joint, p=True, type='joint')
+    parents = mc.listRelatives(joint, p=True, type='joint')
     if parents:
         message = (
             "Givent joint has a joint parent ('{}') and is probably not a root"
@@ -188,7 +193,7 @@ def check_root_joint(joint):
 
 def get_full_hierarchy(root_joint):
     """Return full hierarchy."""
-    reversed_relatives = maya.cmds.listRelatives(root_joint, ad=True)
+    reversed_relatives = mc.listRelatives(root_joint, ad=True)
     relatives = list(reversed(reversed_relatives))
     relatives.insert(0, root_joint)
     logging.debug('relatives:')
@@ -197,7 +202,7 @@ def get_full_hierarchy(root_joint):
 
 def get_parent(item):
     """Return given item's parent in maya hierarchy."""
-    relatives = maya.cmds.listRelatives(item, parent=True)
+    relatives = mc.listRelatives(item, parent=True)
     logging.debug('{}relatives: {}'.format(SPACE, relatives))
     if relatives:
         logging.debug(
