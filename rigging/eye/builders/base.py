@@ -186,6 +186,7 @@ class Base(object):
             self.aim_anim, 'double',
             'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
+        self.eye_radius_attr = pm.Attribute(self.eye_radius_attr)
 
         # connect attributes
         pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)

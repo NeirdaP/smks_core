@@ -123,6 +123,7 @@ class Eyeball(base.Base):
             'eyeball_ratio',
             min_value=0.01, max_value=1.0,
             dv=self.default_eyeball_ratio)
+        self.eyeball_ratio_attr = pm.Attribute(self.eyeball_ratio_attr)
 
         self.eyeball_radius_attr = attributes.add_attr(
             self.system_grp, 'double',
