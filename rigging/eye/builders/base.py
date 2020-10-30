@@ -1,87 +1,125 @@
 import logging
-from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes, convert_geometries
-from smks_core.utils.maya import hierarchy, joints, xforms
-from smks_core.rigging import naming_conventions
 import pymel.core as pm
-from . import eyeball, iris, pupil
 
 
 SPACE = ' ' * 4
 
 
-class EyeBuilder(object):
-    def __init__(self, center_item, tip_item, naming_convention=None):
-        super(EyeBuilder, self).__init__()
-        if naming_convention:
-            self.naming_convention = naming_convention
-        else:
-            self.naming_convention = naming_conventions.NamingConvention()
+class Base(object):
+    def __init__(self, controller):
+        super(Base, self).__init__()
+        self.controller = controller
 
-        self.center_item = center_item
-        self.tip_item = tip_item
+    @property
+    def side(self):
+        return self.controller.side
 
-        # Settings
-        self.definition = 32
-        self.default_eyeball_sections = 16
-        self.default_eyeball_ratio = 0.97
-        self.default_iris_radius = 7.0
+    @property
+    def radius(self):
+        return self.controller.radius
 
-        # Procedural settings
-        self.side = self._get_side()
-        self.radius = self._get_radius()
-        self.primary_axis = self._get_primary_axis()
-        self.secondary_axis = (0, 1, 0)
-        self.sign = self._get_sign()
-        self.eye_parent = self._get_eye_parent()
+    @property
+    def primary_axis(self):
+        return self.controller.primary_axis
+
+    @property
+    def secondary_axis(self):
+        return self.controller.secondary_axis
+
+    @property
+    def eye_radius_attr(self):
+        return self.controller.eye_radius_attr
+
+    @eye_radius_attr.setter
+    def eye_radius_attr(self, eye_radius_attr):
+        self.controller.eye_radius_attr = eye_radius_attr
+
+    @property
+    def aim_anim(self):
+        return self.controller.aim_anim
+
+    @aim_anim.setter
+    def aim_anim(self, aim_anim):
+        self.controller.aim_anim = aim_anim
+
+    @property
+    def system_grp(self):
+        return self.controller.system_grp
+
+    @system_grp.setter
+    def system_grp(self, system_grp):
+        self.controller.system_grp = system_grp
+
+    @property
+    def anim_grp(self):
+        return self.controller.anim_grp
+
+    @anim_grp.setter
+    def anim_grp(self, anim_grp):
+        self.controller.anim_grp = anim_grp
+
+    @property
+    def build_grp(self):
+        return self.controller.build_grp
+
+    @build_grp.setter
+    def build_grp(self, build_grp):
+        self.controller.build_grp = build_grp
+
+    @property
+    def build_crv_grp(self):
+        return self.controller.build_crv_grp
+
+    @build_crv_grp.setter
+    def build_crv_grp(self, build_crv_grp):
+        self.controller.build_crv_grp = build_crv_grp
+
+    @property
+    def revolve_build_crv_grp(self):
+        return self.controller.revolve_build_crv_grp
+
+    @revolve_build_crv_grp.setter
+    def revolve_build_crv_grp(self, revolve_build_crv_grp):
+        self.controller.revolve_build_crv_grp = revolve_build_crv_grp
+
+    @property
+    def loft_build_crv_grp(self):
+        return self.controller.loft_build_crv_grp
+
+    @loft_build_crv_grp.setter
+    def loft_build_crv_grp(self, loft_build_crv_grp):
+        self.controller.loft_build_crv_grp = loft_build_crv_grp
+
+    @property
+    def revolved_surf_grp(self):
+        return self.controller.revolved_surf_grp
+
+    @revolved_surf_grp.setter
+    def revolved_surf_grp(self, revolved_surf_grp):
+        self.controller.revolved_surf_grp = revolved_surf_grp
+
+    @property
+    def lofted_surf_grp(self):
+        return self.controller.lofted_surf_grp
+
+    @lofted_surf_grp.setter
+    def lofted_surf_grp(self, lofted_surf_grp):
+        self.controller.lofted_surf_grp = lofted_surf_grp
+
+    @property
+    def msh_grp(self):
+        return self.controller.msh_grp
+
+    @msh_grp.setter
+    def msh_grp(self, msh_grp):
+        self.controller.msh_grp = msh_grp
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _get_side(self):
-        center_side = self.naming_convention.get_side(self.center_item)
-        tip_side = self.naming_convention.get_side(self.tip_item)
-        if center_side != tip_side:
-            raise RuntimeError(
-                'Center and tip items have different sides ("{}", "{}"").'
-                .format(center_side, tip_side))
-        return center_side
-
-    def _get_radius(self):
-        """
-        Return primary axis based on center and tip items' distance from each
-        others.
-        """
-        logging.debug("Getting radius and axis from center and tip items...")
-        radius = xforms.get_distance_between_items(
-            self.center_item, self.tip_item)
-        logging.debug('{}radius: {}'.format(SPACE, radius))
-        return radius
-
-    def _get_primary_axis(self):
-        """Return primary axis based on center and tip items' orientation."""
-        logging.debug("Getting primary axis from center and tip items...")
-        primary_axis = joints.get_smart_main_axis(
-            self.center_item, self.tip_item)
-        logging.debug('{}primary_axis: {}'.format(SPACE, primary_axis))
-        return primary_axis
-
-    def _get_name(self, core_name, item_type, side=None):
-        return self.naming_convention.get_name(core_name, item_type, side)
-
-    def _get_sign(self):
-        """Return sign based on primary_axis' values."""
-        logging.debug("Getting sign from self.axis...")
-        sign = math_tools.get_sign(self.primary_axis)
-        logging.debug('{}sign: {}'.format(SPACE, sign))
-        return sign
-
-    def _get_eye_parent(self):
-        """Return center_item's parent."""
-        logging.debug("Getting center_item_parent...")
-        eye_parent = hierarchy.get_parent(self.center_item)
-        logging.debug('{}eye_parent: {}'.format(SPACE, eye_parent))
-        return eye_parent
+    def _get_name(self, *args, **kwargs):
+        return self.controller.get_name(*args, **kwargs)
 
     def _create_node(self, name, node_type):
         node = pm.createNode(node_type, n=self._get_name(
@@ -164,10 +202,6 @@ class EyeBuilder(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def run(self):
+    def create(self):
         self._create_system_grps()
         self._create_aim_anim()
-        # self._create_cornea()
-        for _builder in (eyeball.Eyeball, iris.Iris, pupil.Pupil):
-            sub_builder = _builder(self)
-            sub_builder.create()

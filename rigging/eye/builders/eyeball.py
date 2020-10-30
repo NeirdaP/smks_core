@@ -1,0 +1,178 @@
+import logging
+import pymel.core as pm
+from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.rigging import tools
+from . import base
+
+
+class Eyeball(base.Base):
+    def __init__(self, controller):
+        super(Eyeball, self).__init__(controller)
+        self.controller = controller
+
+    @property
+    def system_grp(self):
+        return self.controller.system_grp
+
+    @property
+    def aim_anim(self):
+        return self.controller.aim_anim
+
+    @property
+    def default_eyeball_ratio(self):
+        return self.controller.default_eyeball_ratio
+
+    @property
+    def default_eyeball_sections(self):
+        return self.controller.default_eyeball_sections
+
+    @property
+    def revolved_surf_grp(self):
+        return self.controller.revolved_surf_grp
+
+    @property
+    def loft_build_crv_grp(self):
+        return self.controller.loft_build_crv_grp
+
+    @property
+    def lofted_surf_grp(self):
+        return self.controller.lofted_surf_grp
+
+    @property
+    def msh_grp(self):
+        return self.controller.msh_grp
+
+    # New Properties
+    @property
+    def eyeball_revolve_crv(self):
+        return self.controller.eyeball_revolve_crv
+
+    @eyeball_revolve_crv.setter
+    def eyeball_revolve_crv(self, eyeball_revolve_crv):
+        self.controller.eyeball_revolve_crv = eyeball_revolve_crv
+
+    @property
+    def eyeball_revolve_crv_node(self):
+        return self.controller.eyeball_revolve_crv_node
+
+    @eyeball_revolve_crv_node.setter
+    def eyeball_revolve_crv_node(self, eyeball_revolve_crv_node):
+        self.controller.eyeball_revolve_crv_node = eyeball_revolve_crv_node
+
+    @property
+    def revolve_build_crv_grp(self):
+        return self.controller.revolve_build_crv_grp
+
+    @revolve_build_crv_grp.setter
+    def revolve_build_crv_grp(self, revolve_build_crv_grp):
+        self.controller.revolve_build_crv_grp = revolve_build_crv_grp
+
+    @property
+    def eyeball_revolve_surf(self):
+        return self.controller.eyeball_revolve_surf
+
+    @eyeball_revolve_surf.setter
+    def eyeball_revolve_surf(self, eyeball_revolve_surf):
+        self.controller.eyeball_revolve_surf = eyeball_revolve_surf
+
+    @property
+    def eyeball_revolve_surf_node(self):
+        return self.controller.eyeball_revolve_surf_node
+
+    @eyeball_revolve_surf_node.setter
+    def eyeball_revolve_surf_node(self, eyeball_revolve_surf_node):
+        self.controller.eyeball_revolve_surf_node = eyeball_revolve_surf_node
+
+    @property
+    def eyeball_loft_build_crvs(self):
+        return self.controller.eyeball_loft_build_crvs
+
+    @eyeball_loft_build_crvs.setter
+    def eyeball_loft_build_crvs(self, eyeball_loft_build_crvs):
+        self.controller.eyeball_loft_build_crvs = eyeball_loft_build_crvs
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    def create(self):
+        # create curve
+        circle_nodes = pm.circle(
+            sw=180, normal=self.secondary_axis,
+            n=self._get_name(
+                'eyeball_revolve', 'nurbsCurve', self.side))
+        self.eyeball_revolve_crv = circle_nodes[0]
+        self.eyeball_revolve_crv_node = circle_nodes[1]
+        # self.eyeball_revolve_crv = pm.parent(
+        #     self.eyeball_revolve_crv, self.build_crv_grp)[0]
+        logging.info('self.eyeball_revolve_crv: {}'.format(
+            self.eyeball_revolve_crv))
+        pm.parent(self.eyeball_revolve_crv, self.revolve_build_crv_grp)
+        # pm.setAttr(self.eyeball_revolve_crv.r, *(0, 90, 0))
+        logging.info('self.eyeball_revolve_crv: {}'.format(
+            self.eyeball_revolve_crv))
+        self.eyeball_revolve_crv.rotate.set(0, 90, 0)
+
+        # create control attribute
+        attributes.add_attr(self.aim_anim, 'separator', 'eyeball_controls')
+        self.eyeball_ratio_attr = attributes.add_attr(
+            self.aim_anim, 'double',
+            'eyeball_ratio',
+            min_value=0.01, max_value=1.0,
+            dv=self.default_eyeball_ratio)
+
+        self.eyeball_radius_attr = attributes.add_attr(
+            self.system_grp, 'double',
+            'eyeball_radius',
+            min_value=0.01, max_value=None, dv=self.radius)
+
+        # generate nurbs geometry
+        revolve_nodes = pm.revolve(
+            self.eyeball_revolve_crv, axis=self.primary_axis,
+            sections=self.default_eyeball_sections,
+            n=self._get_name(
+                'eyeball', 'nurbsSurface', self.side))
+        self.eyeball_revolve_surf = revolve_nodes[0]
+        self.eyeball_revolve_surf_node = revolve_nodes[1]
+        pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
+        _eyeball_loft_build_crvs = []
+        _eyeball_nodes = []
+        for u in range(21):
+            crv, node = pm.duplicateCurve(
+                '{}.u[{}]'.format(
+                    self.eyeball_revolve_surf, float(u) * (1.0 / 20)),
+                ch=True,
+                rn=0,
+                local=0,
+                # relative=True,
+                n=self._get_name(
+                    'eyeball_loft{}'.format(u + 1),
+                    'nurbsCurve', self.side))
+            crv = pm.PyNode(crv)
+            node = pm.PyNode(node)
+            pm.parent(crv, self.loft_build_crv_grp)[0]
+            pm.setAttr('{}.relativeValue'.format(node), True)
+            # pm.setAttr('{}.isoparmValue'.format(node), u * (1 / 21))
+            _eyeball_loft_build_crvs.append(crv)
+            _eyeball_nodes.append(node)
+        self.eyeball_loft_build_crvs = _eyeball_loft_build_crvs
+        self.eyeball_nodes = _eyeball_nodes
+
+        loft_nodes = pm.loft(
+            self.eyeball_loft_build_crvs, d=1, ch=True, n=self._get_name(
+                'eyeball_lofted', 'nurbsSurface', self.side))
+        self.eyeball_lofted_surf = loft_nodes[0]
+        self.eyeball_surf_node = loft_nodes[1]
+        pm.parent(
+            self.eyeball_lofted_surf, self.lofted_surf_grp)
+
+        # generate poly geometry
+        self.eyeball_msh = convert_geometries.convert_nurbs_to_poly(
+            self.eyeball_lofted_surf, name=self._get_name(
+                'eyeball', 'mesh', self.side))
+        pm.parent(self.eyeball_msh, self.msh_grp)
+        # connect attributes
+        tools.connect_mult(
+            self.eye_radius_attr, self.eyeball_ratio_attr,
+            self.eyeball_radius_attr)
+        pm.connectAttr(self.eyeball_radius_attr, '{}.radius'.format(
+            self.eyeball_revolve_crv_node))

@@ -80,5 +80,6 @@ def convert_nurbs_to_poly(nurbs, name=None):
     poly, nurbs_tesselate_node = pm.nurbsToPoly(
         nurbs, mnd=True, constructionHistory=True, format=3, polygonType=1,
         name='{}_poly_geo'.format(nurbs) if not name else name)
-    print poly
+    logging.info('poly: {}'.format(poly))
+    logging.info('nurbs_tesselate_node: {}'.format(nurbs_tesselate_node))
     return poly
