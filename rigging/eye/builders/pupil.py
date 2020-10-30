@@ -100,7 +100,7 @@ class Pupil(base.Base):
         tools.connect_mult(
             input1=6.283185307179586476925286766559,
             input2=self.pupil_max_perimeter_curve_info.arcLength,
-            output='{}.maxX'.format(self.pupil_radius_set_range),
+            output=pm.Attribute('{}.maxX'.format(self.pupil_radius_set_range)),
             operation=2,
             naming_convention=self.naming_convention)
         # get last eyeball loft build curv radius from it (r = 2Pi/Perimeter)

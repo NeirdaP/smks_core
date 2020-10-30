@@ -11,12 +11,14 @@ def set_attr(attribute, input):
     Depending on the input arguments type, either set attribute to the given
     value, or connect it with the given input attribute.
     """
+    single_value = ('double', 'float', 'doubleLinear')
+    triple_value = ('double3', 'float3')
+
     logging.info('attribute: {}'.format(attribute))
     logging.info('input is of type {}'.format(type(input)))
     if type(input) is pm.general.Attribute:
         logging.info('{}Connecting it'.format(SPACE))
-        single_value = ('double',)
-        triple_value = ('double3', 'float3')
+
         in_type = input.type()
         at_type = attribute.type()
         if in_type in single_value and at_type in single_value:
@@ -34,8 +36,21 @@ def set_attr(attribute, input):
                     .format(in_type, at_type))
 
     elif type(input) in (float, int):
-        logging.info('{}Setting it at value: {}'.format(SPACE, input))
-        pm.setAttr(attribute, input)
+        if type(attribute) is pm.general.Attribute:
+            at_type = attribute.type()
+            if at_type in single_value:
+                logging.info('{}Setting it at value: {}'.format(SPACE, input))
+                logging.info('pm.setAttr({}, {})'.format(
+                    attribute.name(), input))
+                pm.setAttr(attribute, input)
+            elif at_type in triple_value:
+                sub_attr = attribute.children()[0]
+                logging.info('{}Setting {} at value: {}'.format(
+                    SPACE, sub_attr, input))
+                logging.info(
+                    'pm.setAttr({}, {})'.format(sub_attr.name(), input))
+                pm.setAttr(sub_attr, input)
+
     elif type(input) in (list, tuple):
         logging.info('{}Looking for sub_type...'.format(SPACE))
         settable = True
@@ -98,7 +113,9 @@ def connect_mult(input1, input2, output, operation=1, naming_convention=None):
         output = input1 ^ input 2
     """
     if type(output) is not pm.general.Attribute:
-        raise TypeError('output should always be an argument.')
+        raise TypeError(
+            'output ({}) should always be a Pymel.Attribute().'.format(
+                type(output)))
 
     if not naming_convention:
         naming_convention = naming_conventions.NamingConvention()
