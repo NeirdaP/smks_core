@@ -197,6 +197,16 @@ class EyeController(object):
         self.model.loft_build_crv_grp = loft_build_crv_grp
 
     @property
+    def build_surf_grp(self):
+        if not self.model.build_surf_grp:
+            raise RuntimeError('No build_surf_grp has been defined yet.')
+        return self.model.build_surf_grp
+
+    @build_surf_grp.setter
+    def build_surf_grp(self, build_surf_grp):
+        self.model.build_surf_grp = build_surf_grp
+
+    @property
     def lofted_surf_grp(self):
         if not self.model.lofted_surf_grp:
             raise RuntimeError('No lofted_surf_grp has been defined yet.')

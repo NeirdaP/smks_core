@@ -1,6 +1,7 @@
 import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes
+from smks_core.rigging import tools
 from . import base
 
 
@@ -16,6 +17,10 @@ class Pupil(base.Base):
     @property
     def default_iris_radius(self):
         return self.controller.default_iris_radius
+
+    @property
+    def naming_convention(self):
+        return self.controller.naming_convention
 
     # New Properties
     @property
@@ -77,8 +82,6 @@ class Pupil(base.Base):
             'pupil_radius', node_type='setRange')
 
         # connect attributes
-        pm.connectAttr(self.pupil_radius_attr, '{}.radius'.format(
-            self.pupil_revolve_crv_node))
 
         # get pupil max radius
         # get last eyeball loft build curv perimeter first
@@ -94,9 +97,31 @@ class Pupil(base.Base):
                 self.eyeball_loft_build_crvs[-1].getShape()),
             '{}.inputCurve'.format(self.pupil_max_perimeter_curve_info))
 
+        tools.connect_mult(
+            input1=6.283185307179586476925286766559,
+            input2=self.pupil_max_perimeter_curve_info.arcLength,
+            output='{}.maxX'.format(self.pupil_radius_set_range),
+            operation=2,
+            naming_convention=self.naming_convention)
         # get last eyeball loft build curv radius from it (r = 2Pi/Perimeter)
+
         pm.connectAttr(self.pupil_radius_attr, '{}.valueX'.format(
             self.pupil_radius_set_range))
+
+        pm.setAttr('{}.oldMinX'.format(self.pupil_radius_set_range), 0.0)
+        pm.setAttr('{}.oldMaxX'.format(self.pupil_radius_set_range), 10.0)
+        pm.setAttr('{}.minX'.format(self.pupil_radius_set_range), 0.0)
+        # pm.setAttr('{}.maxX'.format(self.pupil_radius_set_range), 1.0)
+
+        pm.connectAttr(
+            '{}.outValueX'.format(self.pupil_radius_set_range),
+            self.pupil_revolve_crv_node.radius)
+
+        # pm.connectAttr(self.pupil_radius_attr, '{}.radius'.format(
+        #     self.pupil_revolve_crv_node))
+
+        # pm.connectAttr(
+        #     self.pupil_radius_attr, self.pupil_revolve_crv_node.radius)
 
         # generate nurbs geometry
 

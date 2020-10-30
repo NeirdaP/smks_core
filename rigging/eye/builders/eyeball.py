@@ -11,6 +11,10 @@ class Eyeball(base.Base):
         self.controller = controller
 
     @property
+    def naming_convention(self):
+        return self.controller.naming_convention
+
+    @property
     def system_grp(self):
         return self.controller.system_grp
 
@@ -124,6 +128,7 @@ class Eyeball(base.Base):
             self.system_grp, 'double',
             'eyeball_radius',
             min_value=0.01, max_value=None, dv=self.radius)
+        self.eyeball_radius_attr = pm.Attribute(self.eyeball_radius_attr)
 
         # generate nurbs geometry
         revolve_nodes = pm.revolve(
@@ -172,7 +177,9 @@ class Eyeball(base.Base):
         pm.parent(self.eyeball_msh, self.msh_grp)
         # connect attributes
         tools.connect_mult(
-            self.eye_radius_attr, self.eyeball_ratio_attr,
-            self.eyeball_radius_attr)
-        pm.connectAttr(self.eyeball_radius_attr, '{}.radius'.format(
-            self.eyeball_revolve_crv_node))
+            input1=self.eye_radius_attr,
+            input2=self.eyeball_ratio_attr,
+            output=self.eyeball_radius_attr,
+            naming_convention=self.naming_convention)
+        pm.connectAttr(
+            self.eyeball_radius_attr, self.eyeball_revolve_crv_node.radius)

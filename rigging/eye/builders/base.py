@@ -76,6 +76,14 @@ class Base(object):
         self.controller.build_crv_grp = build_crv_grp
 
     @property
+    def build_surf_grp(self):
+        return self.controller.build_surf_grp
+
+    @build_surf_grp.setter
+    def build_surf_grp(self, build_surf_grp):
+        self.controller.build_surf_grp = build_surf_grp
+
+    @property
     def revolve_build_crv_grp(self):
         return self.controller.revolve_build_crv_grp
 
@@ -148,6 +156,7 @@ class Base(object):
         self.anim_grp = self._create_group('anim')
         self.build_grp = self._create_group('build')
         self.build_crv_grp = self._create_group('build_crv')
+        self.build_surf_grp = self._create_group('build_surf')
         self.revolve_build_crv_grp = self._create_group('revolve_build_crv')
         self.loft_build_crv_grp = self._create_group('loft_build_crv')
         self.revolved_surf_grp = self._create_group('revolved_surf')
@@ -158,8 +167,9 @@ class Base(object):
         pm.parent(self.anim_grp, self.global_anim_grp)
         pm.parent(self.build_grp, self.system_grp)
         pm.parent(self.build_crv_grp, self.build_grp)
-        pm.parent(self.revolve_build_crv_grp, self.build_crv_grp)
-        pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
+        pm.parent(self.build_surf_grp, self.build_grp)
+        pm.parent(self.revolve_build_crv_grp, self.build_surf_grp)
+        pm.parent(self.loft_build_crv_grp, self.build_surf_grp)
         pm.parent(self.revolved_surf_grp, self.build_grp)
         pm.parent(self.lofted_surf_grp, self.build_grp)
         pm.parent(self.msh_grp, self.global_msh_grp)
@@ -178,8 +188,7 @@ class Base(object):
             min_value=0.01, max_value=None, dv=self.radius)
 
         # connect attributes
-        pm.connectAttr(
-            self.eye_radius_attr, '{}.radius'.format(self.aim_anim_node))
+        pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)
 
         # generate nurbs geometry
 
@@ -196,8 +205,7 @@ class Base(object):
         pm.parent(self.cornea_msh, self.msh_grp)
 
         # connect attributes
-        pm.connectAttr(
-            self.eye_radius_attr, '{}.radius'.format(self.cornea_node))
+        pm.connectAttr(self.eye_radius_attr, self.cornea_node.radius)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

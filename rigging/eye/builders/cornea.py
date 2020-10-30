@@ -22,16 +22,17 @@ class Cornea(base.Base):
         return self.controller.definition
 
     @property
-    def cornea_surf(self):
-        return self.controller.cornea_surf
-
-    @property
     def msh_grp(self):
         return self.controller.msh_grp
 
     @property
     def eye_radius_attr(self):
         return self.controller.eye_radius_attr
+
+    # New Properties
+    @property
+    def cornea_surf(self):
+        return self.controller.cornea_surf
 
     @cornea_surf.setter
     def cornea_surf(self, cornea_surf):
@@ -66,8 +67,9 @@ class Cornea(base.Base):
         # generate poly geometry
         self.cornea_msh = convert_geometries.convert_nurbs_to_poly(
             self.cornea_surf, name=self._get_name('cornea', 'mesh', self.side))
+
+        pm.parent(self.cornea_surf, self.build_surf_grp)
         pm.parent(self.cornea_msh, self.msh_grp)
 
         # connect attributes
-        pm.connectAttr(
-            self.eye_radius_attr, '{}.radius'.format(self.cornea_node))
+        pm.connectAttr(self.eye_radius_attr, self.cornea_node.radius)
