@@ -50,6 +50,7 @@ class EyeModel(object):
         # Nodes
         self.pupil_max_perimeter_curve_info = None
         self.eyeball_loft_build_crvs = None
+        self.iris_end_loft_build_crv = None
 
 
 class EyeController(object):
@@ -61,6 +62,15 @@ class EyeController(object):
 
         self.model.center_item = center_item
         self.model.tip_item = tip_item
+
+        # Builders
+        self.base = Base(self)
+        self.cornea = Cornea(self)
+        self.eyeball = Eyeball(self)
+        self.iris = Iris(self)
+        self.pupil = Pupil(self)
+
+        self.view = None
 
     @property
     def naming_convention(self):
@@ -85,6 +95,26 @@ class EyeController(object):
     @property
     def default_eyeball_sections(self):
         return self.model.default_eyeball_sections
+
+    @property
+    def create_cornea(self):
+        return self.view.create_cornea
+        # return self.create_cornea_check_box.isChecked()
+
+    @property
+    def create_eyeball(self):
+        return self.view.create_eyeball
+        # return self.create_eyeball_check_box.isChecked()
+
+    @property
+    def create_iris(self):
+        return self.view.create_iris
+        # return self.create_iris_check_box.isChecked()
+
+    @property
+    def create_pupil(self):
+        return self.view.create_pupil
+        # return self.create_pupil_check_box.isChecked()
 
     @property
     def side(self):
@@ -270,13 +300,37 @@ class EyeController(object):
     def eyeball_loft_build_crvs(self, eyeball_loft_build_crvs):
         self.model.eyeball_loft_build_crvs = eyeball_loft_build_crvs
 
+    @property
+    def iris_end_loft_build_crv(self):
+        if not self.model.iris_end_loft_build_crv:
+            raise RuntimeError(
+                'No iris_end_loft_build_crv has been defined yet.')
+        return self.model.iris_end_loft_build_crv
+
+    @iris_end_loft_build_crv.setter
+    def iris_end_loft_build_crv(self, iris_end_loft_build_crv):
+        self.model.iris_end_loft_build_crv = iris_end_loft_build_crv
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def get_name(self, core_name, item_type, side=None):
         return self.naming_convention.get_name(core_name, item_type, side)
 
+    def finish_iris_creation(self):
+        self.iris.finish_creation()
+
     def run(self):
-        for _builder in (Base, Cornea, Eyeball, Iris, Pupil):
-            sub_builder = _builder(self)
-            sub_builder.create()
+        settings = (
+            [self.base, True],
+            [self.cornea, False],
+            [self.eyeball, True],
+            [self.iris, True],
+            [self.pupil, True]
+        )
+        for builder, state in settings:
+            if state:
+                builder.create()
+
+    def show_view():
+        self.view = EyeView()

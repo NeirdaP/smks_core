@@ -22,12 +22,25 @@ class Iris(base.Base):
         return self.controller.default_iris_radius
 
     @property
-    def iris_crv(self):
-        return self.controller.iris_crv
-
-    @property
     def eyeball_revolve_crv_node(self):
         return self.controller.eyeball_revolve_crv_node
+
+    @property
+    def lofted_surf_grp(self):
+        return self.controller.lofted_surf_grp
+
+    @property
+    def eyeball_loft_build_crvs(self):
+        return self.controller.eyeball_loft_build_crvs
+
+    @property
+    def iris_end_loft_build_crv(self):
+        return self.controller.iris_end_loft_build_crv
+
+    # New Properties
+    @property
+    def iris_crv(self):
+        return self.controller.iris_crv
 
     @iris_crv.setter
     def iris_crv(self, iris_crv):
@@ -69,3 +82,12 @@ class Iris(base.Base):
         pm.setAttr('{}.minX'.format(set_range), 90)
         pm.connectAttr('{}.outValueX'.format(set_range), '{}.sweep'.format(
             self.eyeball_revolve_crv_node))
+
+    def finish_creation(self):
+        loft_nodes = pm.loft(
+            (self.eyeball_loft_build_crvs[-1], self.iris_end_loft_build_crv),
+            d=1, ch=True, n=self._get_name(
+                'eyeball_lofted', 'nurbsSurface', self.side))
+        self.iris_lofted_surf = loft_nodes[0]
+        self.eyeball_surf_node = loft_nodes[1]
+        pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)

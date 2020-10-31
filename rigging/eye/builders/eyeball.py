@@ -114,6 +114,9 @@ class Eyeball(base.Base):
         # pm.setAttr(self.eyeball_revolve_crv.r, *(0, 90, 0))
         logging.info('self.eyeball_revolve_crv: {}'.format(
             self.eyeball_revolve_crv))
+
+        # Apply 90 degrees rotation on Y to revert the eyeball normals toward
+        # the outside of the eye instead of the inside
         self.eyeball_revolve_crv.rotate.set(0, 90, 0)
 
         # create control attribute
@@ -168,8 +171,7 @@ class Eyeball(base.Base):
                 'eyeball_lofted', 'nurbsSurface', self.side))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
-        pm.parent(
-            self.eyeball_lofted_surf, self.lofted_surf_grp)
+        pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
 
         # generate poly geometry
         self.eyeball_msh = convert_geometries.convert_nurbs_to_poly(
