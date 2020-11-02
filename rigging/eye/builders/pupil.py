@@ -1,6 +1,6 @@
 import logging
 import pymel.core as pm
-from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.utils.maya import attributes, convert_geometries, shaders
 from smks_core.rigging import tools
 from . import base
 
@@ -10,6 +10,12 @@ class Pupil(base.Base):
         super(Pupil, self).__init__(controller)
         self.controller = controller
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #  __     __  ___           ___
+    # |  \ | /__`  |   /\  |\ |  |
+    # |__/ | .__/  |  /~~\ | \|  |
     @property
     def revolve_build_crv_grp(self):
         return self.controller.revolve_build_crv_grp
@@ -30,7 +36,29 @@ class Pupil(base.Base):
     def loft_build_crv_grp(self):
         return self.controller.loft_build_crv_grp
 
-    # New Properties
+    @property
+    def pupil_color(self):
+        return self.controller.pupil_color
+
+    @property
+    def default_pupil_radius(self):
+        return self.controller.default_pupil_radius
+
+    @property
+    def default_pupil_depth(self):
+        return self.controller.default_pupil_depth
+
+    @property
+    def iris_depth_attr(self):
+        return self.controller.iris_depth_attr
+
+    @property
+    def eyeball_radius_attr(self):
+        return self.controller.eyeball_radius_attr
+
+    #       __   __
+    # |    /  \ /  `  /\  |
+    # |___ \__/ \__, /~~\ |___
     @property
     def pupil_revolve_crv(self):
         return self.controller.pupil_revolve_crv
@@ -72,12 +100,24 @@ class Pupil(base.Base):
     def iris_end_loft_build_crv(self, iris_end_loft_build_crv):
         self.controller.iris_end_loft_build_crv = iris_end_loft_build_crv
 
+    @property
+    def pupil_shader(self):
+        return self.controller.pupil_shader
+
+    @pupil_shader.setter
+    def pupil_shader(self, pupil_shader):
+        self.controller.pupil_shader = pupil_shader
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_build_curves(self):
         circle_nodes = pm.circle(
             sw=90, normal=self.secondary_axis, n=self._get_name(
                 'pupil', 'nurbsCurve', self.side))
         self.pupil_revolve_crv = circle_nodes[0]
         self.pupil_revolve_crv_node = circle_nodes[1]
+        self.pupil_revolve_crv.rotateX.set(180)
         pm.parent(self.pupil_revolve_crv, self.revolve_build_crv_grp)
 
     def _get_pupil_max_radius(self):
@@ -97,7 +137,7 @@ class Pupil(base.Base):
         tools.connect_mult(
             input1=self.pupil_max_perimeter_curve_info.arcLength,
             input2=6.283185307179586476925286766559,
-            output=pm.Attribute('{}.maxX'.format(self.pupil_radius_set_range)),
+            output=self.pupil_radius_set_range.maxY,
             operation=2,
             naming_convention=self.naming_convention)
         # get last eyeball loft build curv radius from it (r = 2Pi/Perimeter)
@@ -107,28 +147,54 @@ class Pupil(base.Base):
         attributes.add_attr(self.aim_anim, 'separator', 'pupil_controls')
         self.pupil_radius_attr = attributes.add_attr(
             self.aim_anim, 'double', 'pupil_radius',
-            min_value=0.0, max_value=10.0, dv=self.default_iris_radius)
+            min_value=0.0, max_value=10.0, dv=self.default_pupil_radius)
+        self.pupil_depth_attr = attributes.add_attr(
+            self.aim_anim, 'double', 'pupil_depth',
+            min_value=-10.0, max_value=10.0, dv=self.default_pupil_depth)
 
         self.pupil_radius_set_range = self._create_node(
-            'pupil_radius', node_type='setRange')
+            'pupil_controls', node_type='setRange')
 
-        self.iris_depth_node = self._create_node(
-            'iris_depth', node_type='pointOnCurveInfo')
+        # self.iris_depth_node = self._create_node(
+        #     'iris_depth', node_type='pointOnCurveInfo')
 
         # get pupil max radius
-        self._get_pupil_max_radius()
 
         # connect attributes
-        pm.setAttr('{}.oldMinX'.format(self.pupil_radius_set_range), 0.0)
-        pm.setAttr('{}.oldMaxX'.format(self.pupil_radius_set_range), 10.0)
-        pm.setAttr('{}.minX'.format(self.pupil_radius_set_range), 0.0)
-        # pm.setAttr('{}.maxX'.format(self.pupil_radius_set_range), 1.0)
 
-        pm.connectAttr(self.pupil_radius_attr, '{}.valueX'.format(
-            self.pupil_radius_set_range))
+        # Iris Depth (X Channel)
         pm.connectAttr(
-            '{}.outValueX'.format(self.pupil_radius_set_range),
+            self.iris_depth_attr, self.pupil_radius_set_range.valueX)
+        self.pupil_radius_set_range.oldMinX.set(-10)
+        self.pupil_radius_set_range.oldMaxX.set(10)
+        self.pupil_radius_set_range.minX.set(0)
+        pm.connectAttr(
+            self.eyeball_radius_attr, self.pupil_radius_set_range.maxX)
+        pm.connectAttr(
+            self.pupil_radius_set_range.outValueX,
+            self.pupil_revolve_crv.translateX)
+
+        # Pupil Radius (Y channel)
+        pm.connectAttr(
+            self.pupil_radius_attr, self.pupil_radius_set_range.valueY)
+        self.pupil_radius_set_range.oldMinY.set(0.0)
+        self.pupil_radius_set_range.oldMaxY.set(10)
+        self.pupil_radius_set_range.minY.set(0.0)
+        self._get_pupil_max_radius()
+        pm.connectAttr(
+            self.pupil_radius_set_range.outValueY,
             self.pupil_revolve_crv_node.radius)
+
+        # set_range = self._create_node('pupil_radius', node_type='setRange')
+        pm.connectAttr(
+            self.pupil_radius_attr, self.pupil_radius_set_range.valueZ)
+        self.pupil_radius_set_range.oldMinZ.set(0)
+        self.pupil_radius_set_range.oldMaxZ.set(10)
+        self.pupil_radius_set_range.minZ.set(90)
+        self.pupil_radius_set_range.maxZ.set(180)
+        pm.connectAttr(
+            self.pupil_radius_set_range.outValueZ,
+            self.pupil_revolve_crv_node.sweep)
 
     def _create_revolve_surface(self):
         """Create nurbs geometry"""
@@ -146,6 +212,11 @@ class Pupil(base.Base):
             ch=True, rn=0, local=0,
             # relative=True,
             n=self._get_name('iris_end_loft_build', 'nurbsCurve', self.side))
+        self.iris_end_loft_build_crv = pm.PyNode(self.iris_end_loft_build_crv)
+        for _ in self.iris_end_loft_build_crv.listAttr():
+            print _
+        # self.iris_end_loft_build_crv.rotate.set(
+        #     [180 * _ for _ in self.secondary_axis])
         pm.parent(self.iris_end_loft_build_crv, self.loft_build_crv_grp)
         pm.setAttr('{}.relativeValue'.format(node), True)
         self.controller.finish_iris_creation()
@@ -156,6 +227,10 @@ class Pupil(base.Base):
             self.pupil_revolve_surf,
             name=self._get_name('pupil', 'mesh', self.side))
         pm.parent(self.pupil_msh, self.msh_grp)
+
+        self.pupil_shader = shaders.assign_lambert(
+            self.pupil_msh, self.pupil_shader, use_existing=False)
+        self.pupil_shader.color.set(self.pupil_color)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

@@ -20,7 +20,20 @@ class EyeModel(object):
         self.default_eyeball_sections = 16
         self.default_eyeball_ratio = 0.97
         self.default_iris_radius = 7.0
+        self.default_iris_depth = -5.0
+        self.default_pupil_radius = 7.0
+        self.default_pupil_depth = 5.0
+
+        # Default Colors
+        self.eyeball_color = [0.9, 0.9, 0.9]
+        self.iris_color = [0, 0.34615, 0.5]
+        self.pupil_color = [0, 0, 0]
+
+        # Shader Names
         self.naming_convention = nc.NamingConvention()
+        self.eyeball_shader = 'eyeball_shader'
+        self.iris_shader = 'iris_lambert'
+        self.pupil_shader = 'pupil_lambert'
 
         self.side = None
         self.radius = None
@@ -72,6 +85,10 @@ class EyeController(object):
 
         self.view = None
 
+    #       __   __   ___          __   __   __   __   ___  __  ___    ___  __
+    # |\/| /  \ |  \ |__  |       |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |  | \__/ |__/ |___ |___    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    # Read Only
     @property
     def naming_convention(self):
         return self.model.naming_convention
@@ -97,24 +114,28 @@ class EyeController(object):
         return self.model.default_eyeball_sections
 
     @property
-    def create_cornea(self):
-        return self.view.create_cornea
-        # return self.create_cornea_check_box.isChecked()
+    def default_pupil_radius(self):
+        return self.model.default_pupil_radius
 
     @property
-    def create_eyeball(self):
-        return self.view.create_eyeball
-        # return self.create_eyeball_check_box.isChecked()
+    def default_pupil_depth(self):
+        return self.model.default_pupil_depth
 
     @property
-    def create_iris(self):
-        return self.view.create_iris
-        # return self.create_iris_check_box.isChecked()
+    def default_iris_depth(self):
+        return self.model.default_iris_depth
 
     @property
-    def create_pupil(self):
-        return self.view.create_pupil
-        # return self.create_pupil_check_box.isChecked()
+    def eyeball_color(self):
+        return self.model.eyeball_color
+
+    @property
+    def iris_color(self):
+        return self.model.iris_color
+
+    @property
+    def pupil_color(self):
+        return self.model.pupil_color
 
     @property
     def side(self):
@@ -127,6 +148,30 @@ class EyeController(object):
                     .format(center_side, tip_side))
             self.model.side = center_side
         return self.model.side
+
+    @property
+    def eyeball_shader(self):
+        return self.model.eyeball_shader
+
+    @eyeball_shader.setter
+    def eyeball_shader(self, eyeball_shader):
+        self.model.eyeball_shader = eyeball_shader
+
+    @property
+    def iris_shader(self):
+        return self.model.iris_shader
+
+    @iris_shader.setter
+    def iris_shader(self, iris_shader):
+        self.model.iris_shader = iris_shader
+
+    @property
+    def pupil_shader(self):
+        return self.model.pupil_shader
+
+    @pupil_shader.setter
+    def pupil_shader(self, pupil_shader):
+        self.model.pupil_shader = pupil_shader
 
     @property
     def radius(self):
@@ -311,16 +356,58 @@ class EyeController(object):
     def iris_end_loft_build_crv(self, iris_end_loft_build_crv):
         self.model.iris_end_loft_build_crv = iris_end_loft_build_crv
 
+    @property
+    def eyeball_radius_attr(self):
+        if not self.model.eyeball_radius_attr:
+            raise RuntimeError(
+                'No eyeball_radius_attr has been defined yet.')
+        return self.model.eyeball_radius_attr
+
+    @eyeball_radius_attr.setter
+    def eyeball_radius_attr(self, eyeball_radius_attr):
+        self.model.eyeball_radius_attr = eyeball_radius_attr
+
+    #         ___          __   __   __   __   ___  __  ___    ___  __
+    # \  / | |__  |  |    |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    #  \/  | |___ |/\|    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    @property
+    def create_cornea(self):
+        return self.view.create_cornea
+        # return self.create_cornea_check_box.isChecked()
+
+    @property
+    def create_eyeball(self):
+        return self.view.create_eyeball
+        # return self.create_eyeball_check_box.isChecked()
+
+    @property
+    def create_iris(self):
+        return self.view.create_iris
+        # return self.create_iris_check_box.isChecked()
+
+    @property
+    def create_pupil(self):
+        return self.view.create_pupil
+        # return self.create_pupil_check_box.isChecked()
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def get_name(self, core_name, item_type, side=None):
+        """
+        Common method to get any new created item's name according to defined
+        naming convention.
+        """
         return self.naming_convention.get_name(core_name, item_type, side)
 
     def finish_iris_creation(self):
+        """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
 
     def run(self):
+        """
+        Run the entire eye setup procedure based on user queried features.
+        """
         settings = (
             [self.base, True],
             [self.cornea, False],

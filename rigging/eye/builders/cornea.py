@@ -9,6 +9,12 @@ class Cornea(base.Base):
         super(Cornea, self).__init__(controller)
         self.controller = controller
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #  __     __  ___           ___
+    # |  \ | /__`  |   /\  |\ |  |
+    # |__/ | .__/  |  /~~\ | \|  |
     @property
     def secondary_axis(self):
         return self.controller.secondary_axis
@@ -29,7 +35,13 @@ class Cornea(base.Base):
     def eye_radius_attr(self):
         return self.controller.eye_radius_attr
 
-    # New Properties
+    @property
+    def cornea_color(self):
+        return self.controller.cornea_color
+
+    #       __   __
+    # |    /  \ /  `  /\  |
+    # |___ \__/ \__, /~~\ |___
     @property
     def cornea_surf(self):
         return self.controller.cornea_surf

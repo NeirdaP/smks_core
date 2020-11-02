@@ -11,6 +11,12 @@ class Base(object):
         super(Base, self).__init__()
         self.controller = controller
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #  __     __  ___           ___
+    # |  \ | /__`  |   /\  |\ |  |
+    # |__/ | .__/  |  /~~\ | \|  |
     @property
     def side(self):
         return self.controller.side
@@ -27,6 +33,9 @@ class Base(object):
     def secondary_axis(self):
         return self.controller.secondary_axis
 
+    #       __   __
+    # |    /  \ /  `  /\  |
+    # |___ \__/ \__, /~~\ |___
     @property
     def eye_radius_attr(self):
         return self.controller.eye_radius_attr
@@ -163,16 +172,31 @@ class Base(object):
         self.lofted_surf_grp = self._create_group('lofted_surf')
         self.msh_grp = self._create_group('msh')
 
+        # parent_dict = {
+        #     self.global_setup_grp: {
+        #         self.system_grp: {
+        #             self.build_grp: {
+        #                 self.build_crv_grp: {
+        #                     self.loft_build_crv_grp: {},
+        #                     self.revolve_build_crv_grp: {}},
+        #                 self.build_surf_grp: {
+        #                     self.revolved_surf_grp: {},
+        #                     self.lofted_surf_grp: {}}}}},
+        #     self.global_anim_grp: {self.anim_grp},
+        #     self.global_msh_grp: {self.msh_grp}}
         pm.parent(self.system_grp, self.global_setup_grp)
         pm.parent(self.anim_grp, self.global_anim_grp)
         pm.parent(self.build_grp, self.system_grp)
         pm.parent(self.build_crv_grp, self.build_grp)
         pm.parent(self.build_surf_grp, self.build_grp)
-        pm.parent(self.revolve_build_crv_grp, self.build_surf_grp)
-        pm.parent(self.loft_build_crv_grp, self.build_surf_grp)
-        pm.parent(self.revolved_surf_grp, self.build_grp)
-        pm.parent(self.lofted_surf_grp, self.build_grp)
+        pm.parent(self.revolve_build_crv_grp, self.build_crv_grp)
+        pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
+        pm.parent(self.revolved_surf_grp, self.build_surf_grp)
+        pm.parent(self.lofted_surf_grp, self.build_surf_grp)
         pm.parent(self.msh_grp, self.global_msh_grp)
+
+        for _ in (self.global_setup_grp, ):
+            _.visibility.set(False)
 
     def _create_aim_anim(self):
         self.aim_anim, self.aim_anim_node = pm.circle(

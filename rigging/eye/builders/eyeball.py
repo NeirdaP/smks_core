@@ -1,6 +1,6 @@
 import logging
 import pymel.core as pm
-from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.utils.maya import attributes, convert_geometries, shaders
 from smks_core.rigging import tools
 from . import base
 
@@ -10,6 +10,12 @@ class Eyeball(base.Base):
         super(Eyeball, self).__init__(controller)
         self.controller = controller
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #  __     __  ___           ___
+    # |  \ | /__`  |   /\  |\ |  |
+    # |__/ | .__/  |  /~~\ | \|  |
     @property
     def naming_convention(self):
         return self.controller.naming_convention
@@ -46,7 +52,13 @@ class Eyeball(base.Base):
     def msh_grp(self):
         return self.controller.msh_grp
 
-    # New Properties
+    @property
+    def eyeball_color(self):
+        return self.controller.eyeball_color
+
+    #       __   __
+    # |    /  \ /  `  /\  |
+    # |___ \__/ \__, /~~\ |___
     @property
     def eyeball_revolve_crv(self):
         return self.controller.eyeball_revolve_crv
@@ -95,6 +107,22 @@ class Eyeball(base.Base):
     def eyeball_loft_build_crvs(self, eyeball_loft_build_crvs):
         self.controller.eyeball_loft_build_crvs = eyeball_loft_build_crvs
 
+    @property
+    def eyeball_shader(self):
+        return self.controller.eyeball_shader
+
+    @eyeball_shader.setter
+    def eyeball_shader(self, eyeball_shader):
+        self.controller.eyeball_shader = eyeball_shader
+
+    @property
+    def eyeball_radius_attr(self):
+        return self.controller.eyeball_radius_attr
+
+    @eyeball_radius_attr.setter
+    def eyeball_radius_attr(self, eyeball_radius_attr):
+        self.controller.eyeball_radius_attr = eyeball_radius_attr
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -115,9 +143,9 @@ class Eyeball(base.Base):
         logging.info('self.eyeball_revolve_crv: {}'.format(
             self.eyeball_revolve_crv))
 
-        # Apply 90 degrees rotation on Y to revert the eyeball normals toward
-        # the outside of the eye instead of the inside
-        self.eyeball_revolve_crv.rotate.set(0, 90, 0)
+        # # Apply 90 degrees rotation on Y to revert the eyeball normals toward
+        # # the outside of the eye instead of the inside
+        # self.eyeball_revolve_crv.rotate.set(0, 90, 0)
 
         # create control attribute
         attributes.add_attr(self.aim_anim, 'separator', 'eyeball_controls')
@@ -138,17 +166,17 @@ class Eyeball(base.Base):
         revolve_nodes = pm.revolve(
             self.eyeball_revolve_crv, axis=self.primary_axis,
             sections=self.default_eyeball_sections,
-            n=self._get_name(
-                'eyeball', 'nurbsSurface', self.side))
+            n=self._get_name('eyeball', 'nurbsSurface', self.side))
         self.eyeball_revolve_surf = revolve_nodes[0]
         self.eyeball_revolve_surf_node = revolve_nodes[1]
         pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
         _eyeball_loft_build_crvs = []
         _eyeball_nodes = []
+        # '{}.u[{}]'.format(
+        #             self.eyeball_revolve_surf, float(u) / 20),
         for u in range(21):
             crv, node = pm.duplicateCurve(
-                '{}.u[{}]'.format(
-                    self.eyeball_revolve_surf, float(u) * (1.0 / 20)),
+                self.eyeball_revolve_surf.u[float(u) / 20],
                 ch=True,
                 rn=0,
                 local=0,
@@ -171,6 +199,7 @@ class Eyeball(base.Base):
                 'eyeball_lofted', 'nurbsSurface', self.side))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
+        pm.reverseSurface(self.eyeball_lofted_surf, ch=True, d=0)
         pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
 
         # generate poly geometry
@@ -186,3 +215,7 @@ class Eyeball(base.Base):
             naming_convention=self.naming_convention)
         pm.connectAttr(
             self.eyeball_radius_attr, self.eyeball_revolve_crv_node.radius)
+
+        self.eyeball_shader = shaders.assign_lambert(
+            self.eyeball_msh, self.eyeball_shader, use_existing=False)
+        self.eyeball_shader.color.set(self.eyeball_color)

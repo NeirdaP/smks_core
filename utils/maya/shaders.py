@@ -2,9 +2,23 @@
 import os
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.python import list_tools
 
 SPACE = ' ' * 4
+
+
+"""
+>>> shdr, sg = createSurfaceShader( 'blinn' )
+>>> shdr
+nt.Blinn(u'blinn1')
+>>> sg
+nt.ShadingEngine(u'blinn1SG')
+>>> s,h = polySphere()
+>>> s
+nt.Transform(u'pSphere1')
+>>> sets( sg, forceElement=s ) # add the sphere
+"""
 
 
 def get_shading_group(shader=None):
@@ -12,16 +26,18 @@ def get_shading_group(shader=None):
     if not shader:
         logging.warning('shader: {}'.format(shader))
         raise RuntimeError('Please provide an existing shader name.')
-    if mc.objExists(shader):
-        connected_shading_engines = mc.listConnections(
+    if pm.objExists(shader):
+        connected_shading_engines = pm.listConnections(
             shader, d=True, et=True, t='shadingEngine')
         if connected_shading_engines:
-            if len(connected_shading_engines) == 1:
-                return connected_shading_engines[0]
-            else:
+            if len(connected_shading_engines) != 1:
                 raise RuntimeError(
                     '{} connected_shading_engines has been found!'.format(
                         len(connected_shading_engines)))
+            shading_group = connected_shading_engines[0]
+            logging.info('Returning shading_group: {}'.format(shading_group))
+            logging.info('{}type: {}'.format(SPACE, type(shading_group)))
+            return shading_group
 
 
 def assignObjectListToShader(objList=None, shader=None):
@@ -36,7 +52,8 @@ def assignObjectListToShader(objList=None, shader=None):
     shaderSG = get_shading_group(shader)
     if objList:
         if shaderSG:
-            mc.sets(objList, e=True, forceElement=shaderSG)
+            # pm.sets(objList, e=True, forceElement=shaderSG)
+            pm.sets(shaderSG, forceElement=objList)
         else:
             logging.debug(
                 '{}The provided shader didn\'t return any shaderSG'
@@ -58,11 +75,11 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
         for item_type, name in {
                 'shader': shader_name,
                 'shading_engine': shading_engine_name}.iteritems():
-            if mc.objExists(name):
+            if pm.objExists(name):
                 raise NameError(
                     "An object nammed '{}' already exists. Aborting {} "
                     "Creation.".format(name, item_type))
-    if mc.objExists(shader_name):
+    if pm.objExists(shader_name):
         shading_node = shader_name
         shading_engine = get_shading_group(shading_node)
         logging.debug("{}Using existing shading_node: '{}'.".format(
@@ -75,18 +92,19 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
         logging.debug("{}Creating shader named: '{}'...".format(
             SPACE * 3, shader_name))
 
-        shading_node = mc.shadingNode(
+        shading_node = pm.shadingNode(
             shader_type, asShader=True, name=shader_name)
 
-        shading_engine = mc.sets(
+        shading_engine = pm.sets(
             renderable=True, noSurfaceShader=True, empty=True,
             name=shading_engine)
 
         # Apply connections
-        mc.connectAttr(
-            '.'.join([shading_node, 'outColor']),
-            '.'.join([shading_engine, 'surfaceShader']),
-            f=True)
+        # pm.connectAttr(
+        #     '.'.join([shading_node, 'outColor']),
+        #     '.'.join([shading_engine, 'surfaceShader']),
+        #     f=True)
+        pm.connectAttr(shading_node.outColor, shading_engine.surfaceShader)
 
         logging.debug("{}Created shading_node: '{}'.".format(
             SPACE * 3, shading_node))
@@ -128,7 +146,8 @@ def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
             shading_engine))
 
     assignObjectListToShader(meshes, shading_node)
-    mc.sets(meshes, e=True, forceElement=shading_engine)
+    # mc.sets(meshes, e=True, forceElement=shading_engine)
+    pm.sets(shading_engine, forceElement=meshes)
 
     return shading_node
 
