@@ -105,11 +105,11 @@ class Iris(base.Base):
 
         # connect attributes
         set_range = self._create_node('iris_radius', node_type='setRange')
-        pm.connectAttr(self.iris_radius_attr, '{}.valueX'.format(set_range))
-        pm.setAttr('{}.oldMaxX'.format(set_range), 10)
-        pm.setAttr('{}.oldMinX'.format(set_range), 0)
-        pm.setAttr('{}.maxX'.format(set_range), 270)
-        pm.setAttr('{}.minX'.format(set_range), 180)
+        pm.connectAttr(self.iris_radius_attr, set_range.valueX)
+        set_range.oldMinX.set(0)
+        set_range.oldMaxX.set(10)
+        set_range.minX.set(90)
+        set_range.maxX.set(180)
         pm.connectAttr(
             set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
 

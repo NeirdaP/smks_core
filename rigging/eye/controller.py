@@ -413,7 +413,9 @@ class EyeController(object):
             [self.cornea, False],
             [self.eyeball, True],
             [self.iris, True],
-            [self.pupil, True]
+            [self.pupil, True],
+            # [self.specular, True],
+            # [self.eyelid, True],
         )
         for builder, state in settings:
             if state:
