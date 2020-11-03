@@ -47,6 +47,22 @@ class Iris(base.Base):
     def iris_color(self):
         return self.controller.iris_color
 
+    @property
+    def eyeball_radius_attr(self):
+        return self.controller.eyeball_radius_attr
+
+    @property
+    def eyeball_tip_attr(self):
+        return self.controller.eyeball_tip_attr
+
+    @property
+    def eyeball_aperture_attr(self):
+        return self.controller.eyeball_aperture_attr
+
+    @property
+    def system_grp(self):
+        return self.controller.system_grp
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
@@ -86,6 +102,64 @@ class Iris(base.Base):
     def iris_depth_attr(self, iris_depth_attr):
         self.controller.iris_depth_attr = iris_depth_attr
 
+    @property
+    def iris_depth_min_attr(self):
+        return self.controller.iris_depth_min_attr
+
+    @iris_depth_min_attr.setter
+    def iris_depth_min_attr(self, iris_depth_min_attr):
+        self.controller.iris_depth_min_attr = iris_depth_min_attr
+
+    @property
+    def iris_depth_max_attr(self):
+        return self.controller.iris_depth_max_attr
+
+    @iris_depth_max_attr.setter
+    def iris_depth_max_attr(self, iris_depth_max_attr):
+        self.controller.iris_depth_max_attr = iris_depth_max_attr
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _create_system_attributes(self):
+        self.iris_depth_min_attr = attributes.add_attr(
+            self.system_grp, 'double', 'iris_depth_min')
+        self.iris_depth_max_attr = attributes.add_attr(
+            self.system_grp, 'double', 'iris_depth_max')
+
+    def _connect_system_attributes(self):
+        # Min
+        self.iris_depth_min_add = self._create_node(
+            'iris_depth_min', node_type='addDoubleLinear')
+        self.iris_depth_min_mult = self._create_node(
+            'iris_depth_max', node_type='multDoubleLinear')
+
+        pm.connectAttr(self.eyeball_tip_attr, self.iris_depth_min_add.input1)
+        self.iris_depth_min_mult.input1.set(-.5)
+        pm.connectAttr(
+            self.eyeball_radius_attr, self.iris_depth_min_mult.input2)
+        pm.connectAttr(
+            self.iris_depth_min_mult.output, self.iris_depth_min_add.input2)
+        pm.connectAttr(
+            self.iris_depth_min_add.output, self.iris_depth_min_attr)
+
+        # Max
+        self.iris_depth_max_add = self._create_node(
+            'iris_depth_max', node_type='addDoubleLinear')
+        self.iris_depth_max_mult = self._create_node(
+            'iris_depth_max', node_type='multDoubleLinear')
+        pm.connectAttr(self.eyeball_tip_attr, self.iris_depth_max_add.input1)
+
+        self.iris_depth_max_mult.input1.set(.5)
+        pm.connectAttr(
+            self.eyeball_radius_attr, self.iris_depth_max_mult.input2)
+        pm.connectAttr(
+            self.iris_depth_max_mult.output, self.iris_depth_max_add.input2)
+        # pm.connectAttr(
+        #     self.eyeball_radius_attr, self.iris_depth_max_add.input2)
+        pm.connectAttr(
+            self.iris_depth_max_add.output, self.iris_depth_max_attr)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -112,6 +186,9 @@ class Iris(base.Base):
         set_range.maxX.set(180)
         pm.connectAttr(
             set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
+
+        self._create_system_attributes()
+        self._connect_system_attributes()
 
     def finish_creation(self):
         loft_nodes = pm.loft(

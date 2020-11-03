@@ -22,7 +22,9 @@ class EyeModel(object):
         self.default_iris_radius = 7.0
         self.default_iris_depth = -5.0
         self.default_pupil_radius = 7.0
-        self.default_pupil_depth = 5.0
+        self.default_pupil_depth = 10.0
+        self.default_pupil_width = 0.0
+        self.default_pupil_height = 0.0
 
         # Default Colors
         self.eyeball_color = [0.9, 0.9, 0.9]
@@ -58,10 +60,14 @@ class EyeModel(object):
 
         # Attributes
         self.eye_radius_attr = None
+        self.eyeball_aperture_attr = None
+        self.eyeball_tip_attr = None
         self.aim_anim = None
+        self.iris_depth_min_attr = None
+        self.iris_depth_max_attr = None
 
         # Nodes
-        self.pupil_max_perimeter_curve_info = None
+        # self.pupil_max_perimeter_curve_info = None
         self.eyeball_loft_build_crvs = None
         self.iris_end_loft_build_crv = None
 
@@ -120,6 +126,14 @@ class EyeController(object):
     @property
     def default_pupil_depth(self):
         return self.model.default_pupil_depth
+
+    @property
+    def default_pupil_width(self):
+        return self.model.default_pupil_width
+
+    @property
+    def default_pupil_height(self):
+        return self.model.default_pupil_height
 
     @property
     def default_iris_depth(self):
@@ -322,17 +336,17 @@ class EyeController(object):
     def aim_anim(self, aim_anim):
         self.model.aim_anim = aim_anim
 
-    @property
-    def pupil_max_perimeter_curve_info(self):
-        if not self.model.pupil_max_perimeter_curve_info:
-            raise RuntimeError(
-                'No pupil_max_perimeter_curve_info has been defined yet.')
-        return self.model.pupil_max_perimeter_curve_info
+    # @property
+    # def pupil_max_perimeter_curve_info(self):
+    #     if not self.model.pupil_max_perimeter_curve_info:
+    #         raise RuntimeError(
+    #             'No pupil_max_perimeter_curve_info has been defined yet.')
+    #     return self.model.pupil_max_perimeter_curve_info
 
-    @pupil_max_perimeter_curve_info.setter
-    def pupil_max_perimeter_curve_info(self, pupil_max_perimeter_curve_info):
-        self.model.pupil_max_perimeter_curve_info = \
-            pupil_max_perimeter_curve_info
+    # @pupil_max_perimeter_curve_info.setter
+    # def pupil_max_perimeter_curve_info(self, pupil_max_perimeter_curve_info):
+    #     self.model.pupil_max_perimeter_curve_info = \
+    #         pupil_max_perimeter_curve_info
 
     @property
     def eyeball_loft_build_crvs(self):
@@ -366,6 +380,50 @@ class EyeController(object):
     @eyeball_radius_attr.setter
     def eyeball_radius_attr(self, eyeball_radius_attr):
         self.model.eyeball_radius_attr = eyeball_radius_attr
+
+    @property
+    def eyeball_tip_attr(self):
+        if not self.model.eyeball_tip_attr:
+            raise RuntimeError(
+                'No eyeball_tip_attr has been defined yet.')
+        return self.model.eyeball_tip_attr
+
+    @eyeball_tip_attr.setter
+    def eyeball_tip_attr(self, eyeball_tip_attr):
+        self.model.eyeball_tip_attr = eyeball_tip_attr
+
+    @property
+    def eyeball_aperture_attr(self):
+        if not self.model.eyeball_aperture_attr:
+            raise RuntimeError(
+                'No eyeball_aperture_attr has been defined yet.')
+        return self.model.eyeball_aperture_attr
+
+    @eyeball_aperture_attr.setter
+    def eyeball_aperture_attr(self, eyeball_aperture_attr):
+        self.model.eyeball_aperture_attr = eyeball_aperture_attr
+
+    @property
+    def iris_depth_min_attr(self):
+        if not self.model.iris_depth_min_attr:
+            raise RuntimeError(
+                'No iris_depth_min_attr has been defined yet.')
+        return self.model.iris_depth_min_attr
+
+    @iris_depth_min_attr.setter
+    def iris_depth_min_attr(self, iris_depth_min_attr):
+        self.model.iris_depth_min_attr = iris_depth_min_attr
+
+    @property
+    def iris_depth_max_attr(self):
+        if not self.model.iris_depth_max_attr:
+            raise RuntimeError(
+                'No iris_depth_max_attr has been defined yet.')
+        return self.model.iris_depth_max_attr
+
+    @iris_depth_max_attr.setter
+    def iris_depth_max_attr(self, iris_depth_max_attr):
+        self.model.iris_depth_max_attr = iris_depth_max_attr
 
     #         ___          __   __   __   __   ___  __  ___    ___  __
     # \  / | |__  |  |    |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

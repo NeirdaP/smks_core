@@ -123,6 +123,22 @@ class Eyeball(base.Base):
     def eyeball_radius_attr(self, eyeball_radius_attr):
         self.controller.eyeball_radius_attr = eyeball_radius_attr
 
+    @property
+    def eyeball_tip_attr(self):
+        return self.controller.eyeball_tip_attr
+
+    @eyeball_tip_attr.setter
+    def eyeball_tip_attr(self, eyeball_tip_attr):
+        self.controller.eyeball_tip_attr = eyeball_tip_attr
+
+    @property
+    def eyeball_aperture_attr(self):
+        return self.controller.eyeball_aperture_attr
+
+    @eyeball_aperture_attr.setter
+    def eyeball_aperture_attr(self, eyeball_aperture_attr):
+        self.controller.eyeball_aperture_attr = eyeball_aperture_attr
+
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
@@ -135,12 +151,6 @@ class Eyeball(base.Base):
             min_value=0.01, max_value=1.0,
             dv=self.default_eyeball_ratio)
         self.eyeball_ratio_attr = pm.Attribute(self.eyeball_ratio_attr)
-
-        self.eyeball_radius_attr = attributes.add_attr(
-            self.system_grp, 'double',
-            'eyeball_radius',
-            min_value=0.01, max_value=None, dv=self.radius)
-        self.eyeball_radius_attr = pm.Attribute(self.eyeball_radius_attr)
 
     def _create_build_curves(self):
         # create circle arc curve
@@ -168,26 +178,7 @@ class Eyeball(base.Base):
         self.eyeball_revolve_surf_node = revolve_nodes[1]
         pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
 
-    def _create_poly_geometry(self):
-        # generate poly geometry
-        self.eyeball_msh = convert_geometries.convert_nurbs_to_poly(
-            self.eyeball_lofted_surf, name=self._get_name(
-                'eyeball', 'mesh', self.side))
-        pm.parent(self.eyeball_msh, self.msh_grp)
-
-    def _assign_shader(self):
-        self.eyeball_shader = shaders.assign_lambert(
-            self.eyeball_msh, self.eyeball_shader, use_existing=False)
-        self.eyeball_shader.color.set(self.eyeball_color)
-
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create(self):
-        self._create_control_attributes()
-        self._create_build_curves()
-        self._create_nurbs_geometry()
-
+    def _create_loft_build_curves(self):
         _eyeball_loft_build_crvs = []
         _eyeball_nodes = []
         for u in range(21):
@@ -208,6 +199,38 @@ class Eyeball(base.Base):
         self.eyeball_loft_build_crvs = _eyeball_loft_build_crvs
         self.eyeball_nodes = _eyeball_nodes
 
+    def _create_system_attributes(self):
+        self.eyeball_radius_attr = attributes.add_attr(
+            self.system_grp, 'double', 'eyeball_radius')
+        self.eyeball_aperture_attr = attributes.add_attr(
+            self.system_grp, 'double', 'eyeball_aperture')
+        self.eyeball_tip_attr = attributes.add_attr(
+            self.system_grp, 'double', 'eyeball_tip')
+
+    def _connect_system_attributes(self):
+        # Eyeball Radius Attribute
+        #   Input
+        tools.connect_mult(
+            input1=self.eye_radius_attr,
+            input2=self.eyeball_ratio_attr,
+            output=self.eyeball_radius_attr,
+            naming_convention=self.naming_convention)
+        #   Output
+        pm.connectAttr(
+            self.eyeball_radius_attr, self.eyeball_revolve_crv_node.radius)
+        self.eyeball_revolve_crv_info = self._create_node(
+            'eyeball_revolve_crv', 'curveInfo')
+        pm.connectAttr(
+            self.eyeball_revolve_crv.getShape().worldSpace[0],
+            self.eyeball_revolve_crv_info.inputCurve)
+        pm.connectAttr(
+            self.eyeball_revolve_crv_info.controlPoints[10].xValue,
+            self.eyeball_tip_attr)
+        pm.connectAttr(
+            self.eyeball_revolve_crv_info.controlPoints[10].zValue,
+            self.eyeball_aperture_attr)
+
+    def _create_lofted_surface(self):
         loft_nodes = pm.loft(
             self.eyeball_loft_build_crvs, d=1, ch=True, n=self._get_name(
                 'eyeball_lofted', 'nurbsSurface', self.side))
@@ -215,14 +238,28 @@ class Eyeball(base.Base):
         self.eyeball_surf_node = loft_nodes[1]
         pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
 
-        # connect attributes
-        tools.connect_mult(
-            input1=self.eye_radius_attr,
-            input2=self.eyeball_ratio_attr,
-            output=self.eyeball_radius_attr,
-            naming_convention=self.naming_convention)
-        pm.connectAttr(
-            self.eyeball_radius_attr, self.eyeball_revolve_crv_node.radius)
+    def _create_poly_geometry(self):
+        # generate poly geometry
+        self.eyeball_msh = convert_geometries.convert_nurbs_to_poly(
+            self.eyeball_lofted_surf, name=self._get_name(
+                'eyeball', 'mesh', self.side))
+        pm.parent(self.eyeball_msh, self.msh_grp)
 
+    def _assign_shader(self):
+        self.eyeball_shader = shaders.assign_lambert(
+            self.eyeball_msh, self.eyeball_shader, use_existing=False)
+        self.eyeball_shader.color.set(self.eyeball_color)
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    def create(self):
+        self._create_control_attributes()
+        self._create_build_curves()
+        self._create_nurbs_geometry()
+        self._create_loft_build_curves()
+        self._create_system_attributes()
+        self._connect_system_attributes()
+        self._create_lofted_surface()
         self._create_poly_geometry()
         self._assign_shader()

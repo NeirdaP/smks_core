@@ -109,6 +109,7 @@ def add_attr(
     attrs_args = []
     smart_parent = parent
     n = 0
+    new_attr = None
     for smart_type, smart_ln in zip(smart_types, smart_lns):
         args = {
             'ln': smart_ln,
@@ -169,7 +170,7 @@ def add_attr(
     logging.debug('attrs_args: {}'.format(attrs_args))
     for args in attrs_args:
         logging.debug('pm.addAttr({}, {})'.format(item, args))
-        pm.addAttr(item, **args)
+        new_attr = pm.addAttr(item, **args)
 
     # Check attributes and list them all
     new_attrs = []
@@ -196,24 +197,23 @@ def add_attr(
             pm.setAttr(new_attr, lock=True)
 
     if not new_attrs:
-        logging.error('No attribute were created.')
-        return []
+        raise RuntimeError('No attribute was created.')
 
     # Compute output to be either a single string if only one attribute has
     # been added, ar a list, in case of double3, float3, multi, etc...
     plural = ''
-    output = None
+    # output = None
     if len(new_attrs) > 1:
         plural = 's'
-        output = list(new_attrs)
-    else:
-        output = new_attrs[0]
+        # output = list(new_attrs)
+    # else:
+    #     output = new_attrs[0]
 
     if smart_type in ('string', ) and dv is not None:
-        pm.setAttr(output, str(dv), type='string')
+        pm.setAttr(new_attr, str(dv), type='string')
 
-    logging.debug('Succesfully Added attribute{} {}'.format(plural, output))
-    return output
+    logging.debug('Succesfully Added attribute{} {}'.format(plural, new_attr))
+    return pm.Attribute(new_attr)
 
 
 def add_separator(item, name):
@@ -281,6 +281,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         logging.error(msg)
         raise RuntimeError(msg)
 
+    output = None
     for source_attr in source_attrs:
         logging.debug("")
         logging.debug("source_attr: {}".format(source_attr))
@@ -317,7 +318,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
 
         if parent == source_attr:
             if attr_type != 'string':
-                pm.addAttr(
+                output = pm.addAttr(
                     destination_item,
                     ln=source_attr,
                     at=attr_type,
@@ -358,14 +359,14 @@ def copy_attributes(source_item, destination_item, copy_value=False):
 
                         logging.debug("with parent: {}".format(source_attr))
 
-                        pm.addAttr(
+                        output = pm.addAttr(
                             destination_item,
                             ln=source_sub_attr,
                             at=sub_attr_type,
                             p=source_attr)
 
             elif attr_type == 'string':
-                pm.addAttr(
+                output = pm.addAttr(
                     destination_item, ln=source_attr, dt=attr_type)
 
         destination_attr_full = '.'.join([destination_item, source_attr])

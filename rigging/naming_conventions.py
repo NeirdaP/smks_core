@@ -25,19 +25,19 @@ class NamingConvention(object):
             'skin_joint': 'skin',
             'base_joint': 'jnt',
             'mesh': 'msh',
+            'nurbsSurface': 'surf',
             'nurbsCurve': 'crv',
             'group': 'grp',
             'guide': 'guide',
             'transform': 'null',
             'controller': 'anim',
-            'rivet': 'rivet',
-            'setRange': 'setRange',
-            'multDoubleLinear': 'mult',
+            'rivet': 'rvt',
+            'addDoubleLinear': 'adl',
+            'setRange': 'sr',
+            'multDoubleLinear': 'mdl',
             'multiplyDivide': 'md',
-            'addDoubleLinear': 'add',
-            'pointOnCurveInfo': 'pCrvInfo',
-            'nurbsSurface': 'surf',
-            'curveInfo': 'crvInfo'
+            'pointOnCurveInfo': 'poci',
+            'curveInfo': 'ci'
         }
 
     @property
