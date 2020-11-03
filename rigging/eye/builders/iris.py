@@ -126,6 +126,12 @@ class Iris(base.Base):
             self.system_grp, 'double', 'iris_depth_min')
         self.iris_depth_max_attr = attributes.add_attr(
             self.system_grp, 'double', 'iris_depth_max')
+        self.iris_width_attr = attributes.add_attr(
+            self.aim_anim, 'double', 'iris_width',
+            min_value=-10.0, max_value=10.0, dv=self.default_iris_width)
+        self.iris_height_attr = attributes.add_attr(
+            self.aim_anim, 'double', 'iris_height',
+            min_value=-10.0, max_value=10.0, dv=self.default_iris_height)
 
     def _connect_system_attributes(self):
         # Min

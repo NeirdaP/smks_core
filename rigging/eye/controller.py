@@ -19,14 +19,19 @@ class EyeModel(object):
         self.definition = 32
         self.default_eyeball_sections = 16
         self.default_eyeball_ratio = 0.97
+
         self.default_iris_radius = 7.0
         self.default_iris_depth = -5.0
+        self.default_iris_width = 0.0
+        self.default_iris_height = 0.0
+
         self.default_pupil_radius = 7.0
         self.default_pupil_depth = 10.0
         self.default_pupil_width = 0.0
         self.default_pupil_height = 0.0
 
         # Default Colors
+        self.cornea_transparency = [0.9, 0.9, 0.9]
         self.eyeball_color = [0.9, 0.9, 0.9]
         self.iris_color = [0, 0.34615, 0.5]
         self.pupil_color = [0, 0, 0]
