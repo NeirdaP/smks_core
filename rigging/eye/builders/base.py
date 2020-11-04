@@ -1,5 +1,5 @@
 import logging
-from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.utils.maya import attributes, convert_geometries, xforms
 import pymel.core as pm
 
 
@@ -165,6 +165,9 @@ class Base(object):
     def _create_eye_loc(self):
         self.eye_loc = pm.spaceLocator(
             name=self._get_name('eye', 'locator', self.side))
+        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        xforms.matrix_constraint(self.eye_loc, self.msh_grp)
+        # pm.parenConstraint(self.msh_grp)
 
     def _create_system_grps(self):
         self.global_setup_grp = self._create_global_group('setup')
@@ -253,8 +256,8 @@ class Base(object):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_msh(self):
-        self._create_eye_loc()
         self._create_system_grps()
+        self._create_eye_loc()
         self._create_aim_anim()
 
     def create_rig(self):

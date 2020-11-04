@@ -166,7 +166,7 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='matrix'):
     scene.load_plugin('matrixNodes')
     master_wim = mc.getAttr(leader + '.wim')
 
-    basename = '_'.join(filter(None, [follower, leader, suffix]))
+    basename = '_'.join(filter(None, [follower.name(), leader.name(), suffix]))
     mm = mc.createNode('multMatrix', n='{}_mm'.format(basename, suffix))
 
     if mo:
