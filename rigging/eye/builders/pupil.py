@@ -122,6 +122,14 @@ class Pupil(base.Base):
     def default_pupil_height(self):
         return self.controller.default_pupil_height
 
+    @property
+    def pupil_radius_attr(self):
+        return self.controller.pupil_radius_attr
+
+    @pupil_radius_attr.setter
+    def pupil_radius_attr(self, pupil_radius_attr):
+        self.controller.pupil_radius_attr = pupil_radius_attr
+
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
@@ -274,7 +282,7 @@ class Pupil(base.Base):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create(self):
+    def create_msh(self):
         """Create curve"""
         self._create_build_curves()
         self._create_revolve_surface()
@@ -284,3 +292,6 @@ class Pupil(base.Base):
         self._create_iris_inner_loft_build_crv()
         self._create_poly_mesh()
         self._create_pupil_anim()
+
+    def create_rig(self):
+        self.create_msh()

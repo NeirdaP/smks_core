@@ -35,6 +35,7 @@ class EyeModel(object):
         self.side = None
         self.radius = None
         self.primary_axis = None
+        self.primary_axis_name = None
         self.secondary_axis = None
 
         # Global groups

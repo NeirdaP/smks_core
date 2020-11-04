@@ -1,6 +1,6 @@
 # import logging
 from smks_core.utils.python import math_tools
-from smks_core.utils.maya import hierarchy, joints, xforms
+from smks_core.utils.maya import axes, hierarchy, joints, xforms
 from smks_core.rigging.eye.model import *
 from smks_core.rigging.eye.builders.base import *
 from smks_core.rigging.eye.builders.cornea import *
@@ -159,6 +159,13 @@ class EyeController(object):
         logging.info('{}self.model.primary_axis: {}'.format(
             SPACE, self.model.primary_axis))
         return self.model.primary_axis
+
+    @property
+    def primary_axis_name(self):
+        if not self.model.primary_axis_name:
+            self.model.primary_axis_name = axes.get_axis_from_vector(
+                self.primary_axis)
+        return self.model.primary_axis_name
 
     @property
     def secondary_axis(self):
@@ -360,6 +367,17 @@ class EyeController(object):
     def iris_depth_max_attr(self, iris_depth_max_attr):
         self.model.iris_depth_max_attr = iris_depth_max_attr
 
+    @property
+    def pupil_radius_attr(self):
+        if not self.model.pupil_radius_attr:
+            raise RuntimeError(
+                'No pupil_radius_attr has been defined yet.')
+        return self.model.pupil_radius_attr
+
+    @pupil_radius_attr.setter
+    def pupil_radius_attr(self, pupil_radius_attr):
+        self.model.pupil_radius_attr = pupil_radius_attr
+
     #         ___          __   __   __   __   ___  __  ___    ___  __
     # \  / | |__  |  |    |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     #  \/  | |___ |/\|    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -397,7 +415,7 @@ class EyeController(object):
         """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
 
-    def run(self):
+    def create_msh(self):
         """
         Run the entire eye setup procedure based on user queried features.
         """
@@ -412,7 +430,24 @@ class EyeController(object):
         )
         for builder, state in settings:
             if state:
-                builder.create()
+                builder.create_msh()
+
+    def create_rig(self):
+        """
+        Run the entire eye setup procedure based on user queried features.
+        """
+        settings = (
+            [self.base, True],
+            [self.cornea, False],
+            [self.eyeball, True],
+            [self.iris, True],
+            [self.pupil, True],
+            # [self.specular, True],
+            # [self.eyelid, True],
+        )
+        for builder, state in settings:
+            if state:
+                builder.create_rig()
 
     def show_view():
         self.view = EyeView()

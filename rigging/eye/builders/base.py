@@ -156,6 +156,16 @@ class Base(object):
         logging.info('node: {}'.format(node))
         return node
 
+    def _create_null(self, name):
+        node = pm.createNode('transform', n=self._get_name(
+            'eye_{}'.format(name), 'transform', self.side))
+        logging.info('node: {}'.format(node))
+        return node
+
+    def _create_eye_loc(self):
+        self.eye_loc = pm.spaceLocator(
+            name=self._get_name('eye', 'locator', self.side))
+
     def _create_system_grps(self):
         self.global_setup_grp = self._create_global_group('setup')
         self.global_anim_grp = self._create_global_group('anim')
@@ -202,7 +212,10 @@ class Base(object):
         self.aim_anim, self.aim_anim_node = pm.circle(
             normal=self.primary_axis, n=self._get_name(
                 'eye_aim', 'controller', self.side))
-        pm.parent(self.aim_anim, self.anim_grp)
+
+        self.aim_anim_null = self._create_null('aim_anim')
+        pm.parent(self.aim_anim, self.aim_anim_null)
+        pm.parent(self.aim_anim_null, self.anim_grp)
 
         # create control attribute
         attributes.add_attr(self.aim_anim, 'separator', 'eye_controls')
@@ -216,6 +229,10 @@ class Base(object):
         pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)
 
         # generate nurbs geometry
+
+        # Place aim_anim_null
+        self.aim_anim_null.translate.set(
+            [axis * 4 * self.radius for axis in self.primary_axis])
 
     def _create_cornea(self):
         # generate nurbs geometry
@@ -235,6 +252,10 @@ class Base(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create(self):
+    def create_msh(self):
+        self._create_eye_loc()
         self._create_system_grps()
         self._create_aim_anim()
+
+    def create_rig(self):
+        self.create_msh()

@@ -253,7 +253,7 @@ class Eyeball(base.Base):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create(self):
+    def create_msh(self):
         self._create_control_attributes()
         self._create_build_curves()
         self._create_nurbs_geometry()
@@ -263,3 +263,6 @@ class Eyeball(base.Base):
         self._create_lofted_surface()
         self._create_poly_geometry()
         self._assign_shader()
+
+    def create_rig(self):
+        self.create_msh()

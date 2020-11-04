@@ -69,7 +69,7 @@ class Cornea(base.Base):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create(self):
+    def create_msh(self):
         # generate nurbs geometry
         self.cornea_surf, self.cornea_node = pm.sphere(
             ax=self.secondary_axis, r=self.radius,
@@ -85,3 +85,6 @@ class Cornea(base.Base):
 
         # connect attributes
         pm.connectAttr(self.eye_radius_attr, self.cornea_node.radius)
+
+    def create_rig(self):
+        self.create_msh()

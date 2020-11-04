@@ -71,6 +71,14 @@ class Iris(base.Base):
     def default_iris_height(self):
         return self.controller.default_iris_height
 
+    @property
+    def primary_axis_name(self):
+        return self.controller.primary_axis_name
+
+    @property
+    def pupil_radius_attr(self):
+        return self.controller.pupil_radius_attr
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
@@ -101,6 +109,10 @@ class Iris(base.Base):
     @property
     def default_iris_depth(self):
         return self.controller.default_iris_depth
+
+    @property
+    def default_pupil_radius(self):
+        return self.controller.default_pupil_radius
 
     @property
     def iris_depth_attr(self):
@@ -235,7 +247,7 @@ class Iris(base.Base):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create(self):
+    def create_msh(self):
         self._create_control_attributes()
         self._connect_control_attributes()
         self._create_system_attributes()
@@ -256,7 +268,20 @@ class Iris(base.Base):
         self.iris_msh = convert_geometries.convert_nurbs_to_poly(
             self.iris_lofted_surf, name=self._get_name(
                 'iris', 'mesh', self.side))
+        self.iris_msh = pm.PyNode(self.iris_msh)
         pm.parent(self.iris_msh, self.msh_grp)
         self.iris_shader = shaders.assign_lambert(
             self.iris_msh, self.iris_shader, use_existing=False)
         self.iris_shader.color.set(self.iris_color)
+
+        # Apply UV planar projection
+        self.pupil_radius_attr.set(5.0)
+        self.iris_depth_attr.set(0.0)
+        pm.polyProjection(
+            self.iris_msh.faces, ch=True, type='Planar', ibd=True,
+            md=self.primary_axis_name)
+        self.pupil_radius_attr.set(self.default_pupil_radius)
+        self.iris_depth_attr.set(self.default_iris_depth)
+
+    def create_rig(self):
+        self.create_msh()
