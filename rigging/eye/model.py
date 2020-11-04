@@ -1,0 +1,68 @@
+from smks_core.rigging import naming_conventions as nc
+
+
+class EyeModel(object):
+    def __init__(self):
+        super(EyeModel, self).__init__()
+
+        # Default Settings
+        self.definition = 32
+        self.default_eyeball_sections = 16
+        self.default_eyeball_ratio = 0.97
+
+        self.default_iris_radius = 3.0
+        self.default_iris_depth = -5.0
+        self.default_iris_width = 10.0
+        self.default_iris_height = 10.0
+
+        self.default_pupil_radius = 7.0
+        self.default_pupil_depth = 10.0
+        self.default_pupil_width = 10.0
+        self.default_pupil_height = 10.0
+
+        # Default Colors
+        self.cornea_transparency = [0.9, 0.9, 0.9]
+        self.eyeball_color = [0.9, 0.9, 0.9]
+        self.iris_color = [0, 0.34615, 0.5]
+        self.pupil_color = [0, 0, 0]
+
+        # Shader Names
+        self.naming_convention = nc.NamingConvention()
+        self.eyeball_shader = 'eyeball_shader'
+        self.iris_shader = 'iris_lambert'
+        self.pupil_shader = 'pupil_lambert'
+
+        self.side = None
+        self.radius = None
+        self.primary_axis = None
+        self.secondary_axis = None
+
+        # Global groups
+        self.global_setup_grp = None
+        self.global_anim_grp = None
+        self.global_msh_grp = None
+
+        # Eye groups
+        self.system_grp = None
+        self.anim_grp = None
+        self.build_grp = None
+        self.build_crv_grp = None
+        self.revolve_build_crv_grp = None
+        self.loft_build_crv_grp = None
+        self.revolved_surf_grp = None
+        self.lofted_surf_grp = None
+        self.msh_grp = None
+
+        # Attributes
+        self.eye_radius_attr = None
+        self.eyeball_aperture_attr = None
+        self.eyeball_tip_attr = None
+        self.aim_anim = None
+        self.iris_depth_min_attr = None
+        self.iris_depth_max_attr = None
+
+        # Nodes
+        # self.pupil_max_perimeter_curve_info = None
+        self.eyeball_loft_build_crvs = None
+        self.iris_outer_loft_build_crv = None
+        self.iris_inner_loft_build_crv = None

@@ -1,7 +1,7 @@
 # import logging
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import hierarchy, joints, xforms
-from smks_core.rigging import naming_conventions as nc
+from smks_core.rigging.eye.model import *
 from smks_core.rigging.eye.builders.base import *
 from smks_core.rigging.eye.builders.cornea import *
 from smks_core.rigging.eye.builders.eyeball import *
@@ -9,72 +9,6 @@ from smks_core.rigging.eye.builders.iris import *
 from smks_core.rigging.eye.builders.pupil import *
 
 SPACE = ' ' * 4
-
-
-class EyeModel(object):
-    def __init__(self):
-        super(EyeModel, self).__init__()
-
-        # Default Settings
-        self.definition = 32
-        self.default_eyeball_sections = 16
-        self.default_eyeball_ratio = 0.97
-
-        self.default_iris_radius = 7.0
-        self.default_iris_depth = -5.0
-        self.default_iris_width = 0.0
-        self.default_iris_height = 0.0
-
-        self.default_pupil_radius = 7.0
-        self.default_pupil_depth = 10.0
-        self.default_pupil_width = 0.0
-        self.default_pupil_height = 0.0
-
-        # Default Colors
-        self.cornea_transparency = [0.9, 0.9, 0.9]
-        self.eyeball_color = [0.9, 0.9, 0.9]
-        self.iris_color = [0, 0.34615, 0.5]
-        self.pupil_color = [0, 0, 0]
-
-        # Shader Names
-        self.naming_convention = nc.NamingConvention()
-        self.eyeball_shader = 'eyeball_shader'
-        self.iris_shader = 'iris_lambert'
-        self.pupil_shader = 'pupil_lambert'
-
-        self.side = None
-        self.radius = None
-        self.primary_axis = None
-        self.secondary_axis = None
-
-        # Global groups
-        self.global_setup_grp = None
-        self.global_anim_grp = None
-        self.global_msh_grp = None
-
-        # Eye groups
-        self.system_grp = None
-        self.anim_grp = None
-        self.build_grp = None
-        self.build_crv_grp = None
-        self.revolve_build_crv_grp = None
-        self.loft_build_crv_grp = None
-        self.revolved_surf_grp = None
-        self.lofted_surf_grp = None
-        self.msh_grp = None
-
-        # Attributes
-        self.eye_radius_attr = None
-        self.eyeball_aperture_attr = None
-        self.eyeball_tip_attr = None
-        self.aim_anim = None
-        self.iris_depth_min_attr = None
-        self.iris_depth_max_attr = None
-
-        # Nodes
-        # self.pupil_max_perimeter_curve_info = None
-        self.eyeball_loft_build_crvs = None
-        self.iris_end_loft_build_crv = None
 
 
 class EyeController(object):
@@ -123,6 +57,14 @@ class EyeController(object):
     @property
     def default_eyeball_sections(self):
         return self.model.default_eyeball_sections
+
+    @property
+    def default_iris_width(self):
+        return self.model.default_iris_width
+
+    @property
+    def default_iris_height(self):
+        return self.model.default_iris_height
 
     @property
     def default_pupil_radius(self):
@@ -341,18 +283,6 @@ class EyeController(object):
     def aim_anim(self, aim_anim):
         self.model.aim_anim = aim_anim
 
-    # @property
-    # def pupil_max_perimeter_curve_info(self):
-    #     if not self.model.pupil_max_perimeter_curve_info:
-    #         raise RuntimeError(
-    #             'No pupil_max_perimeter_curve_info has been defined yet.')
-    #     return self.model.pupil_max_perimeter_curve_info
-
-    # @pupil_max_perimeter_curve_info.setter
-    # def pupil_max_perimeter_curve_info(self, pupil_max_perimeter_curve_info):
-    #     self.model.pupil_max_perimeter_curve_info = \
-    #         pupil_max_perimeter_curve_info
-
     @property
     def eyeball_loft_build_crvs(self):
         if not self.model.eyeball_loft_build_crvs:
@@ -365,15 +295,15 @@ class EyeController(object):
         self.model.eyeball_loft_build_crvs = eyeball_loft_build_crvs
 
     @property
-    def iris_end_loft_build_crv(self):
-        if not self.model.iris_end_loft_build_crv:
+    def iris_inner_loft_build_crv(self):
+        if not self.model.iris_inner_loft_build_crv:
             raise RuntimeError(
-                'No iris_end_loft_build_crv has been defined yet.')
-        return self.model.iris_end_loft_build_crv
+                'No iris_inner_loft_build_crv has been defined yet.')
+        return self.model.iris_inner_loft_build_crv
 
-    @iris_end_loft_build_crv.setter
-    def iris_end_loft_build_crv(self, iris_end_loft_build_crv):
-        self.model.iris_end_loft_build_crv = iris_end_loft_build_crv
+    @iris_inner_loft_build_crv.setter
+    def iris_inner_loft_build_crv(self, iris_inner_loft_build_crv):
+        self.model.iris_inner_loft_build_crv = iris_inner_loft_build_crv
 
     @property
     def eyeball_radius_attr(self):

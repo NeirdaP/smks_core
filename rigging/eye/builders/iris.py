@@ -36,12 +36,12 @@ class Iris(base.Base):
         return self.controller.lofted_surf_grp
 
     @property
-    def eyeball_loft_build_crvs(self):
-        return self.controller.eyeball_loft_build_crvs
+    def iris_outer_loft_build_crv(self):
+        return self.controller.eyeball_loft_build_crvs[-1]
 
     @property
-    def iris_end_loft_build_crv(self):
-        return self.controller.iris_end_loft_build_crv
+    def iris_inner_loft_build_crv(self):
+        return self.controller.iris_inner_loft_build_crv
 
     @property
     def iris_color(self):
@@ -62,6 +62,14 @@ class Iris(base.Base):
     @property
     def system_grp(self):
         return self.controller.system_grp
+
+    @property
+    def default_iris_width(self):
+        return self.controller.default_iris_width
+
+    @property
+    def default_iris_height(self):
+        return self.controller.default_iris_height
 
     #       __   __
     # |    /  \ /  `  /\  |
@@ -121,17 +129,66 @@ class Iris(base.Base):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _create_control_attributes(self):
+        # create control attribute
+        attributes.add_attr(self.aim_anim, 'separator', 'iris_controls')
+        self.iris_radius_attr = attributes.add_attr(
+            self.aim_anim, 'double', 'iris_radius',
+            min_value=0.0, max_value=10.0, dv=self.default_iris_radius)
+        self.iris_depth_attr = attributes.add_attr(
+            self.aim_anim, 'double', 'iris_depth',
+            min_value=-10.0, max_value=10.0, dv=self.default_iris_depth)
+        self.iris_width_attr = attributes.add_attr(
+            self.aim_anim, 'double', 'iris_width',
+            min_value=0.0, max_value=10.0, dv=self.default_iris_width)
+        self.iris_height_attr = attributes.add_attr(
+            self.aim_anim, 'double', 'iris_height',
+            min_value=0.0, max_value=10.0, dv=self.default_iris_height)
+
+    def _connect_control_attributes(self):
+        # connect attributes
+        set_range = self._create_node('iris', node_type='setRange')
+
+        # Iris Radius (X channel)
+        pm.connectAttr(self.iris_radius_attr, set_range.valueX)
+        set_range.oldMinX.set(0)
+        set_range.oldMaxX.set(10)
+        set_range.minX.set(180)
+        set_range.maxX.set(90)
+        pm.connectAttr(
+            set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
+
+        # Revolve Surf Set Range
+        # self.iris_outer_crv_set_range = self._create_node(
+        #     'iris_outer_crv', node_type='setRange')
+
+        # Iris Height (Y channel)
+        pm.connectAttr(
+            self.iris_height_attr, set_range.valueY)
+        set_range.oldMinY.set(0)
+        set_range.oldMaxY.set(10)
+        set_range.minY.set(0.0)
+        set_range.maxY.set(1.0)
+        pm.connectAttr(
+            set_range.outValueY,
+            self.iris_outer_loft_build_crv.scaleY)
+
+        # Iris Width (Z channel)
+        pm.connectAttr(
+            self.iris_width_attr, set_range.valueZ)
+        set_range.oldMinZ.set(0)
+        set_range.oldMaxZ.set(10)
+        set_range.minZ.set(0.0)
+        set_range.maxZ.set(1.0)
+        pm.connectAttr(
+            set_range.outValueZ,
+            self.iris_outer_loft_build_crv.scaleZ)
+
     def _create_system_attributes(self):
         self.iris_depth_min_attr = attributes.add_attr(
             self.system_grp, 'double', 'iris_depth_min')
         self.iris_depth_max_attr = attributes.add_attr(
             self.system_grp, 'double', 'iris_depth_max')
-        self.iris_width_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'iris_width',
-            min_value=-10.0, max_value=10.0, dv=self.default_iris_width)
-        self.iris_height_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'iris_height',
-            min_value=-10.0, max_value=10.0, dv=self.default_iris_height)
 
     def _connect_system_attributes(self):
         # Min
@@ -166,45 +223,36 @@ class Iris(base.Base):
         pm.connectAttr(
             self.iris_depth_max_add.output, self.iris_depth_max_attr)
 
+    def _create_iris_anim(self):
+        self.iris_anim, self.iris_anim_node = pm.circle(
+            normal=self.primary_axis, n=self._get_name(
+                'iris', 'controller', self.side))
+        pm.parent(self.iris_anim, self.aim_anim, relative=True)
+        pm.connectAttr(self.eyeball_aperture_attr, self.iris_anim_node.radius)
+        self.iris_anim.overrideEnabled.set(True)
+        self.iris_anim.overrideDisplayType.set(1)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create(self):
-        # create control attribute
-        attributes.add_attr(self.aim_anim, 'separator', 'iris_controls')
-        self.iris_radius_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'iris_radius',
-            min_value=0.0, max_value=10.0, dv=self.default_iris_radius)
-        self.iris_depth_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'iris_depth',
-            min_value=-10.0, max_value=10.0, dv=self.default_iris_depth)
-
-        # generate nurbs geometry
-
-        # generate poly geometry
-
-        # connect attributes
-        set_range = self._create_node('iris_radius', node_type='setRange')
-        pm.connectAttr(self.iris_radius_attr, set_range.valueX)
-        set_range.oldMinX.set(0)
-        set_range.oldMaxX.set(10)
-        set_range.minX.set(90)
-        set_range.maxX.set(180)
-        pm.connectAttr(
-            set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
-
+        self._create_control_attributes()
+        self._connect_control_attributes()
         self._create_system_attributes()
         self._connect_system_attributes()
+        self._create_iris_anim()
 
     def finish_creation(self):
+        # Create lofted surface
         loft_nodes = pm.loft(
-            (self.eyeball_loft_build_crvs[-1], self.iris_end_loft_build_crv),
+            (self.iris_outer_loft_build_crv, self.iris_inner_loft_build_crv),
             d=1, ch=True, n=self._get_name(
                 'iris_lofted', 'nurbsSurface', self.side))
         self.iris_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
         pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)
 
+        # Create poly mesh
         self.iris_msh = convert_geometries.convert_nurbs_to_poly(
             self.iris_lofted_surf, name=self._get_name(
                 'iris', 'mesh', self.side))
