@@ -56,6 +56,10 @@ class Eyeball(base.Base):
     def eyeball_color(self):
         return self.controller.eyeball_color
 
+    @property
+    def eye_loc(self):
+        return self.controller.eye_loc
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
@@ -144,9 +148,9 @@ class Eyeball(base.Base):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_control_attributes(self):
         # create control attribute
-        attributes.add_attr(self.aim_anim, 'separator', 'eyeball_controls')
+        attributes.add_attr(self.eye_loc, 'separator', 'eyeball_controls')
         self.eyeball_ratio_attr = attributes.add_attr(
-            self.aim_anim, 'double',
+            self.eye_loc, 'double',
             'eyeball_ratio',
             min_value=0.01, max_value=1.0,
             dv=self.default_eyeball_ratio)

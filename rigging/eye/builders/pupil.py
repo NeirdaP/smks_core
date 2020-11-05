@@ -62,6 +62,10 @@ class Pupil(base.Base):
     def eyeball_aperture_attr(self):
         return self.controller.eyeball_aperture_attr
 
+    @property
+    def eye_loc(self):
+        return self.controller.eye_loc
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
@@ -144,18 +148,18 @@ class Pupil(base.Base):
 
     def _create_control_attributes(self):
         """Create pupil control attributes"""
-        attributes.add_attr(self.aim_anim, 'separator', 'pupil_controls')
+        attributes.add_attr(self.eye_loc, 'separator', 'pupil_controls')
         self.pupil_radius_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'pupil_radius',
+            self.eye_loc, 'double', 'pupil_radius',
             min_value=0.0, max_value=10.0, dv=self.default_pupil_radius)
         self.pupil_depth_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'pupil_depth',
+            self.eye_loc, 'double', 'pupil_depth',
             min_value=-10.0, max_value=10.0, dv=self.default_pupil_depth)
         self.pupil_width_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'pupil_width',
+            self.eye_loc, 'double', 'pupil_width',
             min_value=0.0, max_value=10.0, dv=self.default_pupil_width)
         self.pupil_height_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'pupil_height',
+            self.eye_loc, 'double', 'pupil_height',
             min_value=0.0, max_value=10.0, dv=self.default_pupil_height)
 
     def _create_system_attributes(self):
@@ -291,7 +295,7 @@ class Pupil(base.Base):
         self._connect_pupil_attributes()
         self._create_iris_inner_loft_build_crv()
         self._create_poly_mesh()
-        self._create_pupil_anim()
 
     def create_rig(self):
         self.create_msh()
+        self._create_pupil_anim()

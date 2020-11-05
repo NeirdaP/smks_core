@@ -1,5 +1,6 @@
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import shapes as maya_shapes
 
@@ -160,20 +161,24 @@ def get_valid_dest_shape(dest_msh):
 
 def get_intermediate_states(item):
     shape_states = {}
-    shapes = get_shapes(item)
-    for shape in shapes:
-        shape_short = shape.split('|')[-1]
-        intermediate_attr = '{}.intermediateObject'.format(shape)
-        shape_states[shape_short] = mc.getAttr(intermediate_attr)
+    # shapes = get_shapes(item)
+    for shape in item.getShapes():
+        # shape_short = shape.split('|')[-1]
+        # intermediate_attr = '{}.intermediateObject'.format(shape)
+        # shape_states[shape_short] = mc.getAttr(intermediate_attr)
+        shape_states[shape] = shape.intermediateObject.get()
     return shape_states
 
 
 def set_intermediate_state(shape, state):
-    intermediate_attr = '{}.intermediateObject'.format(shape)
-    if mc.getAttr(intermediate_attr) != state:
-        logging.debug('Setting {} state to: {}'.format(
+    # _shape = pm.PyNode(shape)
+    # intermediate_attr = '{}.intermediateObject'.format(shape)
+    intermediate_attr = shape.intermediateObject
+    if intermediate_attr.get() != state:
+        logging.info('Setting {} state to: {}'.format(
             intermediate_attr, state))
-        mc.setAttr(intermediate_attr, state)
+        intermediate_attr.set(state)
+        # mc.setAttr(intermediate_attr, state)
 
 
 def transfert_shape_uvs(
@@ -186,19 +191,22 @@ def transfert_shape_uvs(
     """transfert Uvs from a specific source shape to a destination shape."""
     default_uv_channel = 'UVChannel_1'
 
+    source_shape = pm.PyNode(source_shape)
     logging.debug('source_shape {}'.format(source_shape))
+    dest_shape = pm.PyNode(dest_shape)
     logging.debug('dest_shape {}'.format(dest_shape))
 
     # set shape states
-    source_item = mc.listRelatives(source_shape, p=True, fullPath=True)[0]
-    dest_item = mc.listRelatives(dest_shape, p=True, fullPath=True)[0]
+    source_item = pm.listRelatives(source_shape, p=True, fullPath=True)[0]
+    dest_item = pm.listRelatives(dest_shape, p=True, fullPath=True)[0]
     shape_states = get_intermediate_states(dest_item)
     for shape, state in shape_states.iteritems():
-        logging.debug('{}shape {}'.format(SPACE, shape))
-        shape_full = '|'.join([dest_item, shape])
-        logging.debug('{}shape_full {}'.format(SPACE * 2, shape_full))
-        logging.debug('{}dest_shape {}'.format(SPACE * 2, dest_shape))
-        state = (shape_full != dest_shape)
+        # shape = pm.PyNode(shape)
+        logging.info('{}shape {}'.format(SPACE, shape))
+        # shape_full = '|'.join([dest_item.name(), shape])
+        # logging.debug('{}shape_full {}'.format(SPACE * 2, shape_full))
+        # logging.debug('{}dest_shape {}'.format(SPACE * 2, dest_shape))
+        state = (shape.name() != dest_shape.name())
         logging.debug('{}state: {}'.format(SPACE * 2, state))
         logging.debug('{}Setting {} state to {}'.format(
             SPACE * 3, shape, state))
@@ -208,16 +216,16 @@ def transfert_shape_uvs(
 
     logging.debug('{}Transferring attributes from {} to {}...'.format(
         SPACE * 2, source_shape, dest_shape))
-    lock_state = mc.lockNode(dest_shape, query=True)[0]
+    lock_state = pm.lockNode(dest_shape, query=True)[0]
     logging.debug('{}lock_state: {}'.format(SPACE * 3, lock_state))
     if lock_state:
         logging.warning('{}{} is locked.'.format(SPACE * 4, dest_shape))
         logging.warning('{}Unlocking {}...'.format(SPACE * 5, dest_shape))
-        mc.lockNode(dest_shape, lock=False)
+        pm.lockNode(dest_shape, lock=False)
     logging.debug('source_item: {}'.format(source_item))
     logging.debug('dest_item: {}'.format(dest_item))
     # mc.select(source_item, dest_item, replace=True)
-    transfert_node = mc.transferAttributes(
+    transfert_node = pm.transferAttributes(
         source_item,
         dest_item,
         transferPositions=0,
@@ -233,7 +241,7 @@ def transfert_shape_uvs(
     logging.info('{}created transfert_node: {}'.format(
         SPACE * 6, transfert_node))
     if delete_history:
-        mc.delete(dest_item, ch=True)
+        pm.delete(dest_item, ch=True)
 
     # re-set shape states back to normal
     for shape, state in shape_states.iteritems():
@@ -241,7 +249,7 @@ def transfert_shape_uvs(
 
     # re-lock
     if lock_state:
-        mc.lockNode(dest_shape, lock=True)
+        pm.lockNode(dest_shape, lock=True)
 
 
 def transferUV(

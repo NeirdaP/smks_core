@@ -1,4 +1,5 @@
 # import logging
+import pprint
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import axes, hierarchy, joints, xforms
 from smks_core.rigging.eye.model import *
@@ -7,6 +8,7 @@ from smks_core.rigging.eye.builders.cornea import *
 from smks_core.rigging.eye.builders.eyeball import *
 from smks_core.rigging.eye.builders.iris import *
 from smks_core.rigging.eye.builders.pupil import *
+from smks_core.rigging.eye.builders.specular import *
 
 SPACE = ' ' * 4
 
@@ -27,6 +29,7 @@ class EyeController(object):
         self.eyeball = Eyeball(self)
         self.iris = Iris(self)
         self.pupil = Pupil(self)
+        self.specular = Specular(self)
 
         self.view = None
 
@@ -378,6 +381,17 @@ class EyeController(object):
     def pupil_radius_attr(self, pupil_radius_attr):
         self.model.pupil_radius_attr = pupil_radius_attr
 
+    @property
+    def eye_loc(self):
+        if not self.model.eye_loc:
+            raise RuntimeError(
+                'No eye_loc has been defined yet.')
+        return self.model.eye_loc
+
+    @eye_loc.setter
+    def eye_loc(self, eye_loc):
+        self.model.eye_loc = eye_loc
+
     #         ___          __   __   __   __   ___  __  ___    ___  __
     # \  / | |__  |  |    |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     #  \/  | |___ |/\|    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -431,6 +445,8 @@ class EyeController(object):
         for builder, state in settings:
             if state:
                 builder.create_msh()
+        self.base.select()
+        pprint.pprint(self.model.__dict__)
 
     def create_rig(self):
         """

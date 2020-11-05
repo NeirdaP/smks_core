@@ -79,6 +79,10 @@ class Iris(base.Base):
     def pupil_radius_attr(self):
         return self.controller.pupil_radius_attr
 
+    @property
+    def eye_loc(self):
+        return self.controller.eye_loc
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
@@ -143,18 +147,18 @@ class Iris(base.Base):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_control_attributes(self):
         # create control attribute
-        attributes.add_attr(self.aim_anim, 'separator', 'iris_controls')
+        attributes.add_attr(self.eye_loc, 'separator', 'iris_controls')
         self.iris_radius_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'iris_radius',
+            self.eye_loc, 'double', 'iris_radius',
             min_value=0.0, max_value=10.0, dv=self.default_iris_radius)
         self.iris_depth_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'iris_depth',
+            self.eye_loc, 'double', 'iris_depth',
             min_value=-10.0, max_value=10.0, dv=self.default_iris_depth)
         self.iris_width_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'iris_width',
+            self.eye_loc, 'double', 'iris_width',
             min_value=0.0, max_value=10.0, dv=self.default_iris_width)
         self.iris_height_attr = attributes.add_attr(
-            self.aim_anim, 'double', 'iris_height',
+            self.eye_loc, 'double', 'iris_height',
             min_value=0.0, max_value=10.0, dv=self.default_iris_height)
 
     def _connect_control_attributes(self):
@@ -252,7 +256,6 @@ class Iris(base.Base):
         self._connect_control_attributes()
         self._create_system_attributes()
         self._connect_system_attributes()
-        self._create_iris_anim()
 
     def finish_creation(self):
         # Create lofted surface
@@ -285,3 +288,4 @@ class Iris(base.Base):
 
     def create_rig(self):
         self.create_msh()
+        self._create_iris_anim()

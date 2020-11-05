@@ -62,6 +62,10 @@ class Base(object):
 
     @property
     def anim_grp(self):
+        if not self.controller.anim_grp:
+            self.global_anim_grp = self._create_global_group('anim')
+            self.controller.anim_grp = self._create_group('anim')
+            pm.parent(self.controller.anim_grp, self.global_anim_grp)
         return self.controller.anim_grp
 
     @anim_grp.setter
@@ -132,6 +136,14 @@ class Base(object):
     def msh_grp(self, msh_grp):
         self.controller.msh_grp = msh_grp
 
+    @property
+    def eye_loc(self):
+        return self.controller.eye_loc
+
+    @eye_loc.setter
+    def eye_loc(self, eye_loc):
+        self.controller.eye_loc = eye_loc
+
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
@@ -166,16 +178,17 @@ class Base(object):
         self.eye_loc = pm.spaceLocator(
             name=self._get_name('eye', 'locator', self.side))
         logging.info('self.eye_loc: {}'.format(self.eye_loc))
+
         xforms.matrix_constraint(self.eye_loc, self.msh_grp)
         # pm.parenConstraint(self.msh_grp)
+        self.eye_loc.localScale.set([2, 2, 2])
 
     def _create_system_grps(self):
         self.global_setup_grp = self._create_global_group('setup')
-        self.global_anim_grp = self._create_global_group('anim')
+
         self.global_msh_grp = self._create_global_group('msh')
 
         self.system_grp = self._create_group('system')
-        self.anim_grp = self._create_group('anim')
         self.build_grp = self._create_group('build')
         self.build_crv_grp = self._create_group('build_crv')
         self.build_surf_grp = self._create_group('build_surf')
@@ -198,7 +211,7 @@ class Base(object):
         #     self.global_anim_grp: {self.anim_grp},
         #     self.global_msh_grp: {self.msh_grp}}
         pm.parent(self.system_grp, self.global_setup_grp)
-        pm.parent(self.anim_grp, self.global_anim_grp)
+
         pm.parent(self.build_grp, self.system_grp)
         pm.parent(self.build_crv_grp, self.build_grp)
         pm.parent(self.build_surf_grp, self.build_grp)
@@ -211,6 +224,17 @@ class Base(object):
         for _ in (self.global_setup_grp, ):
             _.visibility.set(False)
 
+    def _create_control_attribute(self):
+        # create control attribute
+        attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
+        self.eye_radius_attr = attributes.add_attr(
+            self.eye_loc, 'double', 'eye_radius',
+            min_value=0.01, max_value=None, dv=self.radius)
+
+    def _connect_control_attribute(self):
+        # connect attributes
+        pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)
+
     def _create_aim_anim(self):
         self.aim_anim, self.aim_anim_node = pm.circle(
             normal=self.primary_axis, n=self._get_name(
@@ -220,18 +244,7 @@ class Base(object):
         pm.parent(self.aim_anim, self.aim_anim_null)
         pm.parent(self.aim_anim_null, self.anim_grp)
 
-        # create control attribute
-        attributes.add_attr(self.aim_anim, 'separator', 'eye_controls')
-        self.eye_radius_attr = attributes.add_attr(
-            self.aim_anim, 'double',
-            'eye_radius',
-            min_value=0.01, max_value=None, dv=self.radius)
-        self.eye_radius_attr = pm.Attribute(self.eye_radius_attr)
-
-        # connect attributes
-        pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)
-
-        # generate nurbs geometry
+        self._connect_control_attribute()
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(
@@ -258,7 +271,11 @@ class Base(object):
     def create_msh(self):
         self._create_system_grps()
         self._create_eye_loc()
-        self._create_aim_anim()
+        self._create_control_attribute()
 
     def create_rig(self):
         self.create_msh()
+        self._create_aim_anim()
+
+    def select(self):
+        pm.select(self.eye_loc, replace=True)

@@ -39,6 +39,10 @@ class Cornea(base.Base):
     def cornea_color(self):
         return self.controller.cornea_color
 
+    @property
+    def eye_loc(self):
+        return self.controller.eye_loc
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___

@@ -9,9 +9,10 @@ class EyeModel(object):
         self.definition = 32
         self.default_eyeball_sections = 16
         self.default_eyeball_ratio = 0.97
+        self.radius = 1.0
 
         self.default_iris_radius = 3.0
-        self.default_iris_depth = -5.0
+        self.default_iris_depth = -1.0
         self.default_iris_width = 10.0
         self.default_iris_height = 10.0
 
@@ -33,7 +34,6 @@ class EyeModel(object):
         self.pupil_shader = 'pupil_lambert'
 
         self.side = None
-        self.radius = None
         self.primary_axis = None
         self.primary_axis_name = None
         self.secondary_axis = None
@@ -42,6 +42,8 @@ class EyeModel(object):
         self.global_setup_grp = None
         self.global_anim_grp = None
         self.global_msh_grp = None
+
+        self.eye_loc = None
 
         # Eye groups
         self.system_grp = None
