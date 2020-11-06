@@ -1,6 +1,6 @@
 """Script Curve."""
 import logging
-import maya.cmds
+import maya.cmds as mc
 
 SPACE = ' ' * 4
 
@@ -53,7 +53,7 @@ def get_shape_dict_from_items(
             n = i - cv_amount
         logging.debug('{}n: {}/{}'.format(SPACE * 2, n, max_cvs))
         item = items[n]
-        points.append(maya.cmds.xform(item, **xform_dict))
+        points.append(mc.xform(item, **xform_dict))
 
         logging.debug('')
     logging.debug('{}points:'.format(SPACE * 2))
@@ -108,36 +108,30 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
     shape(s) as the given curve_item.
     """
     # Check if given curve_item exists
-    if not maya.cmds.objExists(curve_item):
+    if not mc.objExists(curve_item):
         logging.error("Given curve_item '{}' does not exist".format(
             curve_item))
         return None
     # --------------------------------------------------------------------------
 
     # Get curve_item shapes
-    shapes = maya.cmds.listRelatives(curve_item, shapes=True, fullPath=True)
+    shapes = mc.listRelatives(curve_item, shapes=True, fullPath=True)
+    shapes = mc.ls(shapes, type='nurbsCurve')
 
     if not shapes:
-        logging.error("Given curve_item '{}' has no shape".format(curve_item))
-        return None
+        raise RuntimeError(
+            "Given curve_item '{}' has no shape of type 'nurbsCurve'".format(
+                curve_item))
     logging.debug('shapes:')
     for shape in shapes:
-            logging.debug('{}- {}'.format(SPACE, shape))
+        logging.debug('{}- {}'.format(SPACE, shape))
     # --------------------------------------------------------------------------
 
     shape_dicts = []
     for shape in shapes:
-        # Check if given curve_item is a nurbs curve object -------------------
-        if not maya.cmds.objectType(shape) == 'nurbsCurve':
-            logging.error(
-                "shape '{}' is not of nurbsCurve type ({})"
-                .format(shape, maya.cmds.objectType(shape)))
-            pass
-        # ----------------------------------------------------------------------
-
         # Get shape's CVs -----------------------------------------------------
         logging.debug('{}Get shape_cvs...'.format(SPACE * 2))
-        shape_cvs = maya.cmds.ls(
+        shape_cvs = mc.ls(
             '{}.cv[*]'.format(shape), sn=True, fl=True)
         logging.debug('{}shape_cvs:'.format(SPACE * 3))
         for shape_cv in shape_cvs:
@@ -146,7 +140,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
 
         # Get shape's form ----------------------------------------------------
         logging.debug('{}Get periodic state...'.format(SPACE * 2))
-        form = maya.cmds.getAttr('{}.form'.format(shape))
+        form = mc.getAttr('{}.form'.format(shape))
         logging.debug('{}form: {}'.format(SPACE * 3, form))
 
         periodic = False
@@ -157,7 +151,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
 
         # Get shape's degree --------------------------------------------------
         logging.debug('{}Get degree...'.format(SPACE * 2))
-        degree = maya.cmds.getAttr('{}.degree'.format(shape))
+        degree = mc.getAttr('{}.degree'.format(shape))
         logging.debug('{}degree: {}'.format(SPACE * 3, degree))
         # ----------------------------------------------------------------------
 
@@ -169,7 +163,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
         if store_shape_name:
             shape_dict[str('name')] = name
         color = 'overrideColor'
-        shape_dict[color] = maya.cmds.getAttr('.'.join([shape, color]))
+        shape_dict[color] = mc.getAttr('.'.join([shape, color]))
         # ----------------------------------------------------------------------
 
         shape_dicts.append(shape_dict)
@@ -191,7 +185,7 @@ def get_curve_script_from_items(
     """
     # Check if given curve_item exists
     for item in items:
-        if not maya.cmds.objExists(item):
+        if not mc.objExists(item):
             logging.error("Given item '{}' does not exist".format(item))
             return None
     # --------------------------------------------------------------------------
@@ -231,7 +225,7 @@ def generate_test_curves():
     # with a knot vector. Notice that there must be
     # (number of CVs + degree - 1) knots and that the knot
     # vector must be non-decreasing.
-    maya.cmds.curve(
+    mc.curve(
         p=[(0, 0, 0), (3, 5, 6), (5, 6, 7), (9, 9, 9), (12, 10, 2)],
         k=[0, 0, 0, 1, 2, 2, 2])
 
@@ -248,7 +242,7 @@ def generate_test_curves():
     # 8th and 9th knots). There must be space between the first
     # "degree" knots, unlike the previous example, where the first
     # "degree" knots are the same.
-    maya.cmds.curve(
+    mc.curve(
         per=True,
         p=[
             (0, 0, 0), (3, 5, 6), (5, 6, 7), (9, 9, 9), (0, 0, 0), (3, 5, 6),

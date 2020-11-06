@@ -203,7 +203,7 @@ def get_selected_cvs(ex=True):
     return mc.filterExpand(ex=ex, sm=28)
 
 
-def get_selected_transforms():
+def get_selected_transforms(orderedSelection=False):
     """
     Get Selected Transforms.
 
@@ -332,7 +332,7 @@ def get_selected_joints():
     return selected_joints
 
 
-def get_selected_items_of_type(item_type):
+def get_selected_items_of_type(item_type, orderedSelection=False):
     """Return a list."""
     callback_dict = {
         'transform': get_selected_transforms,
@@ -345,7 +345,7 @@ def get_selected_items_of_type(item_type):
         'reference': get_selected_reference,
     }
     callback = callback_dict.get(item_type, get_selected_items)
-    return callback()
+    return callback(orderedSelection=orderedSelection)
 
 
 def get_selected_attributes(

@@ -239,7 +239,11 @@ def update_vray_attr(item, asset_name='', asset_type=''):
 
 
 def update_vray_attr_from_asset():
-    """Update Vray user attribute from current asset."""
+    """
+    Update or Add Vray user attribute on every member of the <ASSET>_BKSN with
+    value:
+    'ASSETNAME={asset_name}', 'TYPENAME={asset_type}', '{asset_name}=sel'
+    """
     asset_name = path_tools.get_scene_info('asset').split('=')[-1]
     asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
     core_name = '{}_BKSN'.format(asset_name)

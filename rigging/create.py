@@ -85,9 +85,7 @@ def create_curve_shape(
     override_color = shape_dict.pop('overrideColor', None)
 
     tmp_transform = mc.curve(name=transform_name, **shape_dict)
-    crv_tools_instance = curve_tools.CurveTools()
-    logging.debug('crv_tools_instance: {}'.format(crv_tools_instance))
-    crv_tools_instance.set_lib_curve_direction(tmp_transform, shape_direction)
+    curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
 
     logging.debug('tmp_transform: {}'.format(tmp_transform))
     logging.debug('scale: {}'.format(scale))
