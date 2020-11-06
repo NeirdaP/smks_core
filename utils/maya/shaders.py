@@ -352,7 +352,7 @@ def get_new_dest_attr(dest_attr, indent=0):
 def restore_shaders(items):
     """Re Apply shaders from intermediate shapes to non intermediate shapes."""
     for item in items:
-        logging.debug('{}- item: {}'.format(SPACE, item))
+        logging.info('{}- item: {}'.format(SPACE, item))
         all_shapes = mc.listRelatives(item, shapes=True)
         no_intermediate_shapes = mc.listRelatives(
             item, shapes=True, noIntermediate=True)
@@ -363,44 +363,44 @@ def restore_shaders(items):
                 intermediate_shapes.append(shape)
 
         connection_dict = {}
-        logging.debug('{}intermediate_shapes:'.format(SPACE))
+        logging.info('{}intermediate_shapes:'.format(SPACE))
         for shape in intermediate_shapes:
-            logging.debug('{}- {}'.format(SPACE * 2, shape))
+            logging.info('{}- {}'.format(SPACE * 2, shape))
             shader_connections = get_shader_connections(shape)
             if shader_connections:
-                logging.debug('{}Found {} shader_connections'.format(
+                logging.info('{}Found {} shader_connections'.format(
                     SPACE * 3, len(shader_connections)))
                 connection_dict[shape] = shader_connections
 
-        logging.debug(
+        logging.info(
             '{}found {} shading plugs'.format(SPACE, len(connection_dict)))
         for shape, connection in connection_dict.iteritems():
-            logging.debug('{}- {}'.format(SPACE * 2, shape))
-            logging.debug('{}{}'.format(SPACE * 3, connection))
+            logging.info('{}- {}'.format(SPACE * 2, shape))
+            logging.info('{}{}'.format(SPACE * 3, connection))
 
-        logging.debug('{}no_intermediate_shapes:'.format(SPACE))
+        logging.info('{}no_intermediate_shapes:'.format(SPACE))
         for shape in no_intermediate_shapes:
-            logging.debug('{}- {}'.format(SPACE * 2, shape))
+            logging.info('{}- {}'.format(SPACE * 2, shape))
 
-            logging.debug('{}Connecting shader...'.format(SPACE * 3))
+            logging.info('{}Connecting shader...'.format(SPACE * 3))
             # lost_shading_engine = None
             for interm_shape, connections in connection_dict.iteritems():
-                logging.debug('{}interm_shape: {}'.format(
+                logging.info('{}interm_shape: {}'.format(
                     SPACE * 4, interm_shape))
-                logging.debug('{}connections:'.format(SPACE * 4))
+                logging.info('{}connections:'.format(SPACE * 4))
                 for src_attr, dest_attr in connections:
-                    logging.debug(
+                    logging.info(
                         '{}- {} -> {}'.format(SPACE, src_attr, dest_attr))
-                    logging.debug(
+                    logging.info(
                         '{}src_attr: {}'.format(SPACE * 4, src_attr))
                     src_attr_parts = src_attr.split('.')
                     src_attr_parts[0] = shape
                     new_src_attr = '.'.join(src_attr_parts)
-                    logging.debug(
+                    logging.info(
                         '{}new_src_attr: {}'.format(
                             SPACE * 5, new_src_attr))
 
-                    logging.debug(
+                    logging.info(
                         '{}dest_attr: {}'.format(SPACE * 4, dest_attr))
                     new_dest_attr = get_new_dest_attr(dest_attr, indent=5)
                     logging.info(
