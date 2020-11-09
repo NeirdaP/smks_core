@@ -40,7 +40,7 @@ class EyeController(object):
 
         # Properties
         # self.msh_grp = self.local_property('msh_grp', self.model.msh_grp)
-        self.msh_grp = self.model.msh_grp
+        # self.msh_grp = self.model.msh_grp
 
         # Builders
         self.base = Base(self)

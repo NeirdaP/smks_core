@@ -1,43 +1,18 @@
 import logging
 from smks_core.utils.maya import attributes, convert_geometries, xforms
 import pymel.core as pm
-
+from smks_core.rigging.eye import tools
 
 SPACE = ' ' * 4
-
-# Factory
-
-
-def local_property(name, val):
-    name = '_' + name
-    logging.info('adding local property {}...'.format(name))
-
-    @property
-    def pro(self):
-        return getattr(self, name)
-
-    @pro.setter
-    def pro(self, val):
-        setattr(self, name, val)
-
-    # if not hasattr(instance, name):
-    #     logging.info('Instance {} has no {} property'.format(instance, name))
-    logging.info('returning property {}...'.format(name))
-    return pro
 
 
 class Base(object):
 
-    # msh_grp =
+    msh_grp = tools.local_property('msh_grp', 'Bob')
 
     def __init__(self, controller):
         super(Base, self).__init__()
         self.controller = controller
-        self.msh_grp = local_property('msh_grp', 'Bob')
-        print hasattr(self, 'mah_grp')
-        print self.msh_grp
-        self.msh_grp = 'Lol'
-        print self.msh_grp
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

@@ -1,4 +1,4 @@
-# import logging
+import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, shaders
 from . import base
@@ -8,6 +8,7 @@ class Iris(base.Base):
     def __init__(self, controller):
         super(Iris, self).__init__(controller)
         self.controller = controller
+        logging.info('self.msh_grp: {}'.format(self.msh_grp))
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

@@ -8,6 +8,7 @@ class Pupil(base.Base):
     def __init__(self, controller):
         super(Pupil, self).__init__(controller)
         self.controller = controller
+        logging.info('self.msh_grp: {}'.format(self.msh_grp))
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

@@ -1,4 +1,4 @@
-# import logging
+import logging
 import pymel.core as pm
 from smks_core.utils.maya import convert_geometries
 from . import base
@@ -8,6 +8,7 @@ class Cornea(base.Base):
     def __init__(self, controller):
         super(Cornea, self).__init__(controller)
         self.controller = controller
+        logging.info('self.msh_grp: {}'.format(self.msh_grp))
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

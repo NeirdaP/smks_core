@@ -6,14 +6,11 @@ from . import base
 
 
 class Specular(base.Base):
-    @staticmethod
-    def local_property(name):
-
-
 
     def __init__(self, controller):
         super(Specular, self).__init__(controller)
         self.controller = controller
+        logging.info('self.msh_grp: {}'.format(self.msh_grp))
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
