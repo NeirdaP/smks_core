@@ -5,11 +5,39 @@ import pymel.core as pm
 
 SPACE = ' ' * 4
 
+# Factory
+
+
+def local_property(name, val):
+    name = '_' + name
+    logging.info('adding local property {}...'.format(name))
+
+    @property
+    def pro(self):
+        return getattr(self, name)
+
+    @pro.setter
+    def pro(self, val):
+        setattr(self, name, val)
+
+    # if not hasattr(instance, name):
+    #     logging.info('Instance {} has no {} property'.format(instance, name))
+    logging.info('returning property {}...'.format(name))
+    return pro
+
 
 class Base(object):
+
+    # msh_grp =
+
     def __init__(self, controller):
         super(Base, self).__init__()
         self.controller = controller
+        self.msh_grp = local_property('msh_grp', 'Bob')
+        print hasattr(self, 'mah_grp')
+        print self.msh_grp
+        self.msh_grp = 'Lol'
+        print self.msh_grp
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -36,6 +64,7 @@ class Base(object):
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
+
     @property
     def eye_radius_attr(self):
         return self.controller.eye_radius_attr
@@ -128,13 +157,13 @@ class Base(object):
     def lofted_surf_grp(self, lofted_surf_grp):
         self.controller.lofted_surf_grp = lofted_surf_grp
 
-    @property
-    def msh_grp(self):
-        return self.controller.msh_grp
+    # @property
+    # def msh_grp(self):
+    #     return self.controller.msh_grp
 
-    @msh_grp.setter
-    def msh_grp(self, msh_grp):
-        self.controller.msh_grp = msh_grp
+    # @msh_grp.setter
+    # def msh_grp(self, msh_grp):
+    #     self.controller.msh_grp = msh_grp
 
     @property
     def eye_loc(self):
@@ -196,7 +225,13 @@ class Base(object):
         self.loft_build_crv_grp = self._create_group('loft_build_crv')
         self.revolved_surf_grp = self._create_group('revolved_surf')
         self.lofted_surf_grp = self._create_group('lofted_surf')
+        # self.msh_grp = self._create_group('msh')
+        # self.local_property('msh_grp', )
         self.msh_grp = self._create_group('msh')
+        logging.info(
+            'hasattr(self, msh_grp): {}'.format(hasattr(self, 'msh_grp')))
+        logging.info(
+            'hasattr(self.controller, msh_grp): {}'.format(hasattr(self.controller, 'msh_grp')))
 
         # parent_dict = {
         #     self.global_setup_grp: {

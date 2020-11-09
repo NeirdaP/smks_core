@@ -14,6 +14,21 @@ SPACE = ' ' * 4
 
 
 class EyeController(object):
+    def local_property(self, name, val):
+        # name = '_' + name
+
+        @property
+        def _property(self):
+            return getattr(self.model, name)
+
+        @_property.setter
+        def _property(self, val):
+            if not hasattr(self.model, name):
+                raise RuntimeError('No {} has been defined yet.'.format(name))
+            setattr(self.model, name, val)
+            setattr(self, name, getattr(self.model. name))
+        return _property
+
     def __init__(self, center_item, tip_item, naming_convention=None):
         super(EyeController, self).__init__()
         self.model = EyeModel()
@@ -22,6 +37,10 @@ class EyeController(object):
 
         self.model.center_item = center_item
         self.model.tip_item = tip_item
+
+        # Properties
+        # self.msh_grp = self.local_property('msh_grp', self.model.msh_grp)
+        self.msh_grp = self.model.msh_grp
 
         # Builders
         self.base = Base(self)
@@ -90,6 +109,22 @@ class EyeController(object):
         return self.model.default_iris_depth
 
     @property
+    def default_specular_radius(self):
+        return self.model.default_specular_radius
+
+    @property
+    def default_specular_depth_ratio(self):
+        return self.model.default_specular_depth_ratio
+
+    @property
+    def default_specular_voffset(self):
+        return self.model.default_specular_voffset
+
+    @property
+    def default_specular_hoffset(self):
+        return self.model.default_specular_hoffset
+
+    @property
     def eyeball_color(self):
         return self.model.eyeball_color
 
@@ -100,6 +135,10 @@ class EyeController(object):
     @property
     def pupil_color(self):
         return self.model.pupil_color
+
+    @property
+    def specular_color(self):
+        return self.model.specular_color
 
     @property
     def side(self):
@@ -136,6 +175,14 @@ class EyeController(object):
     @pupil_shader.setter
     def pupil_shader(self, pupil_shader):
         self.model.pupil_shader = pupil_shader
+
+    @property
+    def specular_shader(self):
+        return self.model.specular_shader
+
+    @specular_shader.setter
+    def specular_shader(self, specular_shader):
+        self.model.specular_shader = specular_shader
 
     @property
     def radius(self):
@@ -212,15 +259,15 @@ class EyeController(object):
     def revolved_surf_grp(self, revolved_surf_grp):
         self.model.revolved_surf_grp = revolved_surf_grp
 
-    @property
-    def msh_grp(self):
-        if not self.model.msh_grp:
-            raise RuntimeError('No msh_grp has been defined yet.')
-        return self.model.msh_grp
+    # @property
+    # def msh_grp(self):
+    #     if not self.model.msh_grp:
+    #         raise RuntimeError('No msh_grp has been defined yet.')
+    #     return self.model.msh_grp
 
-    @msh_grp.setter
-    def msh_grp(self, msh_grp):
-        self.model.msh_grp = msh_grp
+    # @msh_grp.setter
+    # def msh_grp(self, msh_grp):
+    #     self.model.msh_grp = msh_grp
 
     @property
     def system_grp(self):
@@ -439,7 +486,7 @@ class EyeController(object):
             [self.eyeball, True],
             [self.iris, True],
             [self.pupil, True],
-            # [self.specular, True],
+            [self.specular, True],
             # [self.eyelid, True],
         )
         for builder, state in settings:
@@ -458,7 +505,7 @@ class EyeController(object):
             [self.eyeball, True],
             [self.iris, True],
             [self.pupil, True],
-            # [self.specular, True],
+            [self.specular, True],
             # [self.eyelid, True],
         )
         for builder, state in settings:

@@ -21,17 +21,24 @@ class EyeModel(object):
         self.default_pupil_width = 10.0
         self.default_pupil_height = 10.0
 
+        self.default_specular_radius = 5
+        self.default_specular_depth_ratio = 0.98
+        self.default_specular_voffset = 5
+        self.default_specular_hoffset = 5
+
         # Default Colors
         self.cornea_transparency = [0.9, 0.9, 0.9]
         self.eyeball_color = [0.9, 0.9, 0.9]
         self.iris_color = [0, 0.34615, 0.5]
         self.pupil_color = [0, 0, 0]
+        self.specular_color = [1, 1, 1]
 
         # Shader Names
         self.naming_convention = nc.NamingConvention()
-        self.eyeball_shader = 'eyeball_shader'
+        self.eyeball_shader = 'eyeball_lambert'
         self.iris_shader = 'iris_lambert'
         self.pupil_shader = 'pupil_lambert'
+        self.specular_shader = 'specular_lambert'
 
         self.side = None
         self.primary_axis = None

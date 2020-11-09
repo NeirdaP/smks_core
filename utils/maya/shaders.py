@@ -154,8 +154,10 @@ def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
 
 def assign_lambert(meshes, shader_base_name, use_existing=False):
     """Assign a lamber shader to given meshes."""
-    return assign_shader(
+    shader = assign_shader(
         meshes, 'lambert', shader_base_name, use_existing=use_existing)
+    logging.info('shader ({}): {}'.format(repr(shader), shader))
+    return shader
 
 
 def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):

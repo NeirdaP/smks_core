@@ -1,3 +1,4 @@
+import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, shaders
 from . import base
@@ -270,6 +271,7 @@ class Pupil(base.Base):
 
         self.pupil_shader = shaders.assign_lambert(
             self.pupil_msh, self.pupil_shader, use_existing=False)
+        logging.info('self.pupil_shader: {}'.format(self.pupil_shader))
         self.pupil_shader.color.set(self.pupil_color)
 
     def _create_pupil_anim(self):
