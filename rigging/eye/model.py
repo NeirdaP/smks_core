@@ -67,6 +67,7 @@ class EyeModel(object):
         self.eye_radius_attr = None
         self.eyeball_aperture_attr = None
         self.eyeball_tip_attr = None
+        self.iris_depth_attr = None
         self.aim_anim = None
         self.iris_depth_min_attr = None
         self.iris_depth_max_attr = None

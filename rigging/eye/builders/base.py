@@ -1,156 +1,59 @@
 import logging
 from smks_core.utils.maya import attributes, convert_geometries, xforms
 import pymel.core as pm
-from smks_core.rigging.eye import tools
+from smks_core.rigging.eye import tools as eye_tools
 
 SPACE = ' ' * 4
 
 
 class Base(object):
-
-    msh_grp = tools.local_property('msh_grp', 'Bob')
-
-    def __init__(self, controller):
-        super(Base, self).__init__()
-        self.controller = controller
-
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
-    @property
-    def side(self):
-        return self.controller.side
-
-    @property
-    def radius(self):
-        return self.controller.radius
-
-    @property
-    def primary_axis(self):
-        return self.controller.primary_axis
-
-    @property
-    def secondary_axis(self):
-        return self.controller.secondary_axis
+    msh_grp = eye_tools.ctrl_property('msh_grp', '')
+    side = eye_tools.ctrl_property('side', '')
+    radius = eye_tools.ctrl_property('radius', '')
+    primary_axis = eye_tools.ctrl_property('primary_axis', '')
+    secondary_axis = eye_tools.ctrl_property('secondary_axis', '')
+    definition = eye_tools.ctrl_property('definition', '')
 
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
+    eye_radius_attr = eye_tools.ctrl_property('eye_radius_attr', '')
+    aim_anim = eye_tools.ctrl_property('aim_anim', '')
+    system_grp = eye_tools.ctrl_property('system_grp', '')
+    anim_grp = eye_tools.ctrl_property('anim_grp', '')
+    build_grp = eye_tools.ctrl_property('build_grp', '')
+    build_crv_grp = eye_tools.ctrl_property('build_crv_grp', '')
+    build_surf_grp = eye_tools.ctrl_property('build_surf_grp', '')
+    revolve_build_crv_grp = eye_tools.ctrl_property(
+        'revolve_build_crv_grp', '')
+    loft_build_crv_grp = eye_tools.ctrl_property('loft_build_crv_grp', '')
+    revolved_surf_grp = eye_tools.ctrl_property('revolved_surf_grp', '')
+    lofted_surf_grp = eye_tools.ctrl_property('lofted_surf_grp', '')
+    eye_loc = eye_tools.ctrl_property('eye_loc', '')
 
-    @property
-    def eye_radius_attr(self):
-        return self.controller.eye_radius_attr
-
-    @eye_radius_attr.setter
-    def eye_radius_attr(self, eye_radius_attr):
-        self.controller.eye_radius_attr = eye_radius_attr
-
-    @property
-    def aim_anim(self):
-        return self.controller.aim_anim
-
-    @aim_anim.setter
-    def aim_anim(self, aim_anim):
-        self.controller.aim_anim = aim_anim
-
-    @property
-    def system_grp(self):
-        return self.controller.system_grp
-
-    @system_grp.setter
-    def system_grp(self, system_grp):
-        self.controller.system_grp = system_grp
-
-    @property
-    def anim_grp(self):
-        if not self.controller.anim_grp:
-            self.global_anim_grp = self._create_global_group('anim')
-            self.controller.anim_grp = self._create_group('anim')
-            pm.parent(self.controller.anim_grp, self.global_anim_grp)
-        return self.controller.anim_grp
-
-    @anim_grp.setter
-    def anim_grp(self, anim_grp):
-        self.controller.anim_grp = anim_grp
-
-    @property
-    def build_grp(self):
-        return self.controller.build_grp
-
-    @build_grp.setter
-    def build_grp(self, build_grp):
-        self.controller.build_grp = build_grp
-
-    @property
-    def build_crv_grp(self):
-        return self.controller.build_crv_grp
-
-    @build_crv_grp.setter
-    def build_crv_grp(self, build_crv_grp):
-        self.controller.build_crv_grp = build_crv_grp
-
-    @property
-    def build_surf_grp(self):
-        return self.controller.build_surf_grp
-
-    @build_surf_grp.setter
-    def build_surf_grp(self, build_surf_grp):
-        self.controller.build_surf_grp = build_surf_grp
-
-    @property
-    def revolve_build_crv_grp(self):
-        return self.controller.revolve_build_crv_grp
-
-    @revolve_build_crv_grp.setter
-    def revolve_build_crv_grp(self, revolve_build_crv_grp):
-        self.controller.revolve_build_crv_grp = revolve_build_crv_grp
-
-    @property
-    def loft_build_crv_grp(self):
-        return self.controller.loft_build_crv_grp
-
-    @loft_build_crv_grp.setter
-    def loft_build_crv_grp(self, loft_build_crv_grp):
-        self.controller.loft_build_crv_grp = loft_build_crv_grp
-
-    @property
-    def revolved_surf_grp(self):
-        return self.controller.revolved_surf_grp
-
-    @revolved_surf_grp.setter
-    def revolved_surf_grp(self, revolved_surf_grp):
-        self.controller.revolved_surf_grp = revolved_surf_grp
-
-    @property
-    def lofted_surf_grp(self):
-        return self.controller.lofted_surf_grp
-
-    @lofted_surf_grp.setter
-    def lofted_surf_grp(self, lofted_surf_grp):
-        self.controller.lofted_surf_grp = lofted_surf_grp
-
-    # @property
-    # def msh_grp(self):
-    #     return self.controller.msh_grp
-
-    # @msh_grp.setter
-    # def msh_grp(self, msh_grp):
-    #     self.controller.msh_grp = msh_grp
-
-    @property
-    def eye_loc(self):
-        return self.controller.eye_loc
-
-    @eye_loc.setter
-    def eye_loc(self, eye_loc):
-        self.controller.eye_loc = eye_loc
+    #  __   __        __  ___  __        __  ___  __   __
+    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
+    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
+    def __init__(self, controller):
+        super(Base, self).__init__()
+        self.controller = controller
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _create_anim_grp(self):
+        if not self.anim_grp:
+            self.global_anim_grp = self._create_global_group('anim')
+            self.anim_grp = self._create_group('anim')
+            pm.parent(self.anim_grp, self.global_anim_grp)
+        return self.anim_grp
+
     def _get_name(self, *args, **kwargs):
         return self.controller.get_name(*args, **kwargs)
 
@@ -200,13 +103,7 @@ class Base(object):
         self.loft_build_crv_grp = self._create_group('loft_build_crv')
         self.revolved_surf_grp = self._create_group('revolved_surf')
         self.lofted_surf_grp = self._create_group('lofted_surf')
-        # self.msh_grp = self._create_group('msh')
-        # self.local_property('msh_grp', )
         self.msh_grp = self._create_group('msh')
-        logging.info(
-            'hasattr(self, msh_grp): {}'.format(hasattr(self, 'msh_grp')))
-        logging.info(
-            'hasattr(self.controller, msh_grp): {}'.format(hasattr(self.controller, 'msh_grp')))
 
         # parent_dict = {
         #     self.global_setup_grp: {
@@ -246,6 +143,8 @@ class Base(object):
         pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)
 
     def _create_aim_anim(self):
+        self._create_anim_grp()
+
         self.aim_anim, self.aim_anim_node = pm.circle(
             normal=self.primary_axis, n=self._get_name(
                 'eye_aim', 'controller', self.side))

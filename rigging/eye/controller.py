@@ -2,6 +2,7 @@
 import pprint
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import axes, hierarchy, joints, xforms
+from smks_core.rigging.eye import tools as eye_tools
 from smks_core.rigging.eye.model import *
 from smks_core.rigging.eye.builders.base import *
 from smks_core.rigging.eye.builders.cornea import *
@@ -14,20 +15,17 @@ SPACE = ' ' * 4
 
 
 class EyeController(object):
-    def local_property(self, name, val):
-        # name = '_' + name
-
-        @property
-        def _property(self):
-            return getattr(self.model, name)
-
-        @_property.setter
-        def _property(self, val):
-            if not hasattr(self.model, name):
-                raise RuntimeError('No {} has been defined yet.'.format(name))
-            setattr(self.model, name, val)
-            setattr(self, name, getattr(self.model. name))
-        return _property
+    msh_grp = eye_tools.model_property('msh_grp', 'Bob')
+    side = eye_tools.model_property('side', '')
+    radius = eye_tools.model_property('radius', '')
+    # Attributes
+    eyeball_tip_attr = eye_tools.model_property('eyeball_tip_attr', '')
+    iris_depth_attr = eye_tools.model_property('iris_depth_attr', '')
+    # Build Curves
+    iris_outer_loft_build_crv = eye_tools.model_property(
+        'iris_outer_loft_build_crv', '')
+    iris_inner_loft_build_crv = eye_tools.model_property(
+        'iris_inner_loft_build_crv', '')
 
     def __init__(self, center_item, tip_item, naming_convention=None):
         super(EyeController, self).__init__()
@@ -38,9 +36,8 @@ class EyeController(object):
         self.model.center_item = center_item
         self.model.tip_item = tip_item
 
-        # Properties
-        # self.msh_grp = self.local_property('msh_grp', self.model.msh_grp)
-        # self.msh_grp = self.model.msh_grp
+        # Update Properties
+        self._set_side()
 
         # Builders
         self.base = Base(self)
@@ -140,17 +137,17 @@ class EyeController(object):
     def specular_color(self):
         return self.model.specular_color
 
-    @property
-    def side(self):
-        if not self.model.side:
-            center_side = self.naming_convention.get_side(self.center_item)
-            tip_side = self.naming_convention.get_side(self.tip_item)
-            if center_side != tip_side:
-                raise RuntimeError(
-                    'Center and tip items have different sides ("{}", "{}"").'
-                    .format(center_side, tip_side))
-            self.model.side = center_side
-        return self.model.side
+    # @property
+    # def side(self):
+    #     if not self.model.side:
+    #         center_side = self.naming_convention.get_side(self.center_item)
+    #         tip_side = self.naming_convention.get_side(self.tip_item)
+    #         if center_side != tip_side:
+    #             raise RuntimeError(
+    #                 'Center and tip items have different sides ("{}", "{}"").'
+    #                 .format(center_side, tip_side))
+    #         self.model.side = center_side
+    #     return self.model.side
 
     @property
     def eyeball_shader(self):
@@ -184,20 +181,20 @@ class EyeController(object):
     def specular_shader(self, specular_shader):
         self.model.specular_shader = specular_shader
 
-    @property
-    def radius(self):
-        """
-        Return primary axis based on center and tip items' distance from each
-        others.
-        """
-        if not self.model.radius:
-            logging.debug(
-                "Getting radius and axis from center and tip items...")
-            self.model.radius = xforms.get_distance_between_items(
-                self.center_item, self.tip_item)
-        logging.debug(
-            '{}self.model.radius: {}'.format(SPACE, self.model.radius))
-        return self.model.radius
+    # @property
+    # def radius(self):
+    #     """
+    #     Return primary axis based on center and tip items' distance from each
+    #     others.
+    #     """
+    #     if not self.model.radius:
+    #         logging.debug(
+    #             "Getting radius and axis from center and tip items...")
+    #         self.model.radius = xforms.get_distance_between_items(
+    #             self.center_item, self.tip_item)
+    #     logging.debug(
+    #         '{}self.model.radius: {}'.format(SPACE, self.model.radius))
+    #     return self.model.radius
 
     @property
     def primary_axis(self):
@@ -351,16 +348,16 @@ class EyeController(object):
     def eyeball_loft_build_crvs(self, eyeball_loft_build_crvs):
         self.model.eyeball_loft_build_crvs = eyeball_loft_build_crvs
 
-    @property
-    def iris_inner_loft_build_crv(self):
-        if not self.model.iris_inner_loft_build_crv:
-            raise RuntimeError(
-                'No iris_inner_loft_build_crv has been defined yet.')
-        return self.model.iris_inner_loft_build_crv
+    # @property
+    # def iris_inner_loft_build_crv(self):
+    #     if not self.model.iris_inner_loft_build_crv:
+    #         raise RuntimeError(
+    #             'No iris_inner_loft_build_crv has been defined yet.')
+    #     return self.model.iris_inner_loft_build_crv
 
-    @iris_inner_loft_build_crv.setter
-    def iris_inner_loft_build_crv(self, iris_inner_loft_build_crv):
-        self.model.iris_inner_loft_build_crv = iris_inner_loft_build_crv
+    # @iris_inner_loft_build_crv.setter
+    # def iris_inner_loft_build_crv(self, iris_inner_loft_build_crv):
+    #     self.model.iris_inner_loft_build_crv = iris_inner_loft_build_crv
 
     @property
     def eyeball_radius_attr(self):
@@ -373,16 +370,16 @@ class EyeController(object):
     def eyeball_radius_attr(self, eyeball_radius_attr):
         self.model.eyeball_radius_attr = eyeball_radius_attr
 
-    @property
-    def eyeball_tip_attr(self):
-        if not self.model.eyeball_tip_attr:
-            raise RuntimeError(
-                'No eyeball_tip_attr has been defined yet.')
-        return self.model.eyeball_tip_attr
+    # @property
+    # def eyeball_tip_attr(self):
+    #     if not self.model.eyeball_tip_attr:
+    #         raise RuntimeError(
+    #             'No eyeball_tip_attr has been defined yet.')
+    #     return self.model.eyeball_tip_attr
 
-    @eyeball_tip_attr.setter
-    def eyeball_tip_attr(self, eyeball_tip_attr):
-        self.model.eyeball_tip_attr = eyeball_tip_attr
+    # @eyeball_tip_attr.setter
+    # def eyeball_tip_attr(self, eyeball_tip_attr):
+    #     self.model.eyeball_tip_attr = eyeball_tip_attr
 
     @property
     def eyeball_aperture_attr(self):
@@ -395,27 +392,27 @@ class EyeController(object):
     def eyeball_aperture_attr(self, eyeball_aperture_attr):
         self.model.eyeball_aperture_attr = eyeball_aperture_attr
 
-    @property
-    def iris_depth_min_attr(self):
-        if not self.model.iris_depth_min_attr:
-            raise RuntimeError(
-                'No iris_depth_min_attr has been defined yet.')
-        return self.model.iris_depth_min_attr
+    # @property
+    # def iris_depth_min_attr(self):
+    #     if not self.model.iris_depth_min_attr:
+    #         raise RuntimeError(
+    #             'No iris_depth_min_attr has been defined yet.')
+    #     return self.model.iris_depth_min_attr
 
-    @iris_depth_min_attr.setter
-    def iris_depth_min_attr(self, iris_depth_min_attr):
-        self.model.iris_depth_min_attr = iris_depth_min_attr
+    # @iris_depth_min_attr.setter
+    # def iris_depth_min_attr(self, iris_depth_min_attr):
+    #     self.model.iris_depth_min_attr = iris_depth_min_attr
 
-    @property
-    def iris_depth_max_attr(self):
-        if not self.model.iris_depth_max_attr:
-            raise RuntimeError(
-                'No iris_depth_max_attr has been defined yet.')
-        return self.model.iris_depth_max_attr
+    # @property
+    # def iris_depth_max_attr(self):
+    #     if not self.model.iris_depth_max_attr:
+    #         raise RuntimeError(
+    #             'No iris_depth_max_attr has been defined yet.')
+    #     return self.model.iris_depth_max_attr
 
-    @iris_depth_max_attr.setter
-    def iris_depth_max_attr(self, iris_depth_max_attr):
-        self.model.iris_depth_max_attr = iris_depth_max_attr
+    # @iris_depth_max_attr.setter
+    # def iris_depth_max_attr(self, iris_depth_max_attr):
+    #     self.model.iris_depth_max_attr = iris_depth_max_attr
 
     @property
     def pupil_radius_attr(self):
@@ -461,6 +458,32 @@ class EyeController(object):
     def create_pupil(self):
         return self.view.create_pupil
         # return self.create_pupil_check_box.isChecked()
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _set_side(self):
+        if not self.side:
+            center_side = self.naming_convention.get_side(self.center_item)
+            tip_side = self.naming_convention.get_side(self.tip_item)
+            if center_side != tip_side:
+                raise RuntimeError(
+                    'Center and tip items have different sides ("{}", "{}"").'
+                    .format(center_side, tip_side))
+            self.side = center_side
+        return self.side
+
+    def _set_radius(self):
+        """
+        set radius
+        """
+        if not self.radius:
+            logging.debug(
+                "Getting radius and axis from center and tip items...")
+            self.radius = xforms.get_distance_between_items(
+                self.center_item, self.tip_item)
+        logging.debug('{}self.radius: {}'.format(SPACE, self.radius))
+        return self.radius
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

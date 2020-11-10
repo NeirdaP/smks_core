@@ -2,139 +2,39 @@ import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, shaders
 from . import base
+from smks_core.rigging.eye import tools as eye_tools
 
 
 class Pupil(base.Base):
-    def __init__(self, controller):
-        super(Pupil, self).__init__(controller)
-        self.controller = controller
-        logging.info('self.msh_grp: {}'.format(self.msh_grp))
-
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    #  __     __  ___           ___
-    # |  \ | /__`  |   /\  |\ |  |
-    # |__/ | .__/  |  /~~\ | \|  |
-    @property
-    def revolve_build_crv_grp(self):
-        return self.controller.revolve_build_crv_grp
+    #  Distant properties
+    default_eyeball_sections = eye_tools.ctrl_property(
+        'default_eyeball_sections', '')
+    default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius', '')
+    default_pupil_depth = eye_tools.ctrl_property('default_pupil_depth', '')
+    default_pupil_width = eye_tools.ctrl_property('default_pupil_width', '')
+    default_pupil_height = eye_tools.ctrl_property('default_pupil_height', '')
+    iris_depth_attr = eye_tools.ctrl_property('iris_depth_attr', '')
+    iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr', '')
+    iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr', '')
+    eyeball_aperture_attr = eye_tools.ctrl_property(
+        'eyeball_aperture_attr', '')
+    pupil_color = eye_tools.ctrl_property('pupil_color', '')
 
-    @property
-    def default_iris_radius(self):
-        return self.controller.default_iris_radius
+    # Local properties
+    iris_inner_loft_build_crv = eye_tools.ctrl_property(
+        'iris_inner_loft_build_crv', '')
+    pupil_radius_attr = eye_tools.ctrl_property('pupil_radius_attr', '')
+    pupil_shader = eye_tools.ctrl_property('pupil_shader', '')
 
-    @property
-    def naming_convention(self):
-        return self.controller.naming_convention
-
-    @property
-    def default_eyeball_sections(self):
-        return self.controller.default_eyeball_sections
-
-    @property
-    def loft_build_crv_grp(self):
-        return self.controller.loft_build_crv_grp
-
-    @property
-    def pupil_color(self):
-        return self.controller.pupil_color
-
-    @property
-    def default_pupil_radius(self):
-        return self.controller.default_pupil_radius
-
-    @property
-    def default_pupil_depth(self):
-        return self.controller.default_pupil_depth
-
-    @property
-    def iris_depth_attr(self):
-        return self.controller.iris_depth_attr
-
-    @property
-    def iris_depth_min_attr(self):
-        return self.controller.iris_depth_min_attr
-
-    @property
-    def iris_depth_max_attr(self):
-        return self.controller.iris_depth_max_attr
-
-    @property
-    def eyeball_aperture_attr(self):
-        return self.controller.eyeball_aperture_attr
-
-    @property
-    def eye_loc(self):
-        return self.controller.eye_loc
-
-    #       __   __
-    # |    /  \ /  `  /\  |
-    # |___ \__/ \__, /~~\ |___
-    @property
-    def pupil_revolve_crv(self):
-        return self.controller.pupil_revolve_crv
-
-    @pupil_revolve_crv.setter
-    def pupil_revolve_crv(self, pupil_revolve_crv):
-        self.controller.pupil_revolve_crv = pupil_revolve_crv
-
-    @property
-    def eyeball_loft_build_crvs(self):
-        return self.controller.eyeball_loft_build_crvs
-
-    @eyeball_loft_build_crvs.setter
-    def eyeball_loft_build_crvs(self, eyeball_loft_build_crvs):
-        self.controller.eyeball_loft_build_crvs = eyeball_loft_build_crvs
-
-    @property
-    def pupil_revolve_crv_node(self):
-        return self.controller.pupil_revolve_crv_node
-
-    @pupil_revolve_crv_node.setter
-    def pupil_revolve_crv_node(self, pupil_revolve_crv_node):
-        self.controller.pupil_revolve_crv_node = pupil_revolve_crv_node
-
-    # @property
-    # def pupil_max_perimeter_curve_info(self):
-    #     return self.controller.pupil_max_perimeter_curve_info
-
-    # @pupil_max_perimeter_curve_info.setter
-    # def pupil_max_perimeter_curve_info(self, pupil_max_perimeter_curve_info):
-    #     self.controller.pupil_max_perimeter_curve_info = \
-    #         pupil_max_perimeter_curve_info
-
-    @property
-    def iris_inner_loft_build_crv(self):
-        return self.controller.iris_inner_loft_build_crv
-
-    @iris_inner_loft_build_crv.setter
-    def iris_inner_loft_build_crv(self, iris_inner_loft_build_crv):
-        self.controller.iris_inner_loft_build_crv = iris_inner_loft_build_crv
-
-    @property
-    def pupil_shader(self):
-        return self.controller.pupil_shader
-
-    @pupil_shader.setter
-    def pupil_shader(self, pupil_shader):
-        self.controller.pupil_shader = pupil_shader
-
-    @property
-    def default_pupil_width(self):
-        return self.controller.default_pupil_width
-
-    @property
-    def default_pupil_height(self):
-        return self.controller.default_pupil_height
-
-    @property
-    def pupil_radius_attr(self):
-        return self.controller.pupil_radius_attr
-
-    @pupil_radius_attr.setter
-    def pupil_radius_attr(self, pupil_radius_attr):
-        self.controller.pupil_radius_attr = pupil_radius_attr
+    #  __   __        __  ___  __        __  ___  __   __
+    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
+    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
+    def __init__(self, controller):
+        super(Pupil, self).__init__(controller)
+        self.controller = controller
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`

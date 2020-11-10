@@ -1,147 +1,41 @@
 import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, shaders
-from smks_core.rigging import tools
+from smks_core.rigging import tools as rig_tools
 from . import base
+from smks_core.rigging.eye import tools as eye_tools
 
 
 class Eyeball(base.Base):
-    def __init__(self, controller):
-        super(Eyeball, self).__init__(controller)
-        self.controller = controller
-
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    #  __     __  ___           ___
-    # |  \ | /__`  |   /\  |\ |  |
-    # |__/ | .__/  |  /~~\ | \|  |
-    @property
-    def naming_convention(self):
-        return self.controller.naming_convention
+    # Distant properties
+    default_eyeball_ratio = eye_tools.ctrl_property(
+        'default_eyeball_ratio', '')
+    default_eyeball_sections = eye_tools.ctrl_property(
+        'default_eyeball_sections', '')
+    naming_convention = eye_tools.ctrl_property('naming_convention', '')
+    eyeball_color = eye_tools.ctrl_property('eyeball_color', '')
 
-    @property
-    def system_grp(self):
-        return self.controller.system_grp
+    # Local properties
+    eyeball_revolve_crv = eye_tools.ctrl_property('eyeball_revolve_crv', '')
+    eyeball_revolve_crv_node = eye_tools.ctrl_property(
+        'eyeball_revolve_crv_node', '')
+    eyeball_tip_attr = eye_tools.ctrl_property('eyeball_tip_attr', '')
+    eyeball_radius_attr = eye_tools.ctrl_property('eyeball_radius_attr', '')
+    eyeball_aperture_attr = eye_tools.ctrl_property(
+        'eyeball_aperture_attr', '')
+    eyeball_shader = eye_tools.ctrl_property('eyeball_shader', '')
+    eyeball_loft_build_crvs = eye_tools.ctrl_property(
+        'eyeball_loft_build_crvs', '')
 
-    @property
-    def aim_anim(self):
-        return self.controller.aim_anim
-
-    @property
-    def default_eyeball_ratio(self):
-        return self.controller.default_eyeball_ratio
-
-    @property
-    def default_eyeball_sections(self):
-        return self.controller.default_eyeball_sections
-
-    @property
-    def revolved_surf_grp(self):
-        return self.controller.revolved_surf_grp
-
-    @property
-    def loft_build_crv_grp(self):
-        return self.controller.loft_build_crv_grp
-
-    @property
-    def lofted_surf_grp(self):
-        return self.controller.lofted_surf_grp
-
-    @property
-    def msh_grp(self):
-        return self.controller.msh_grp
-
-    @property
-    def eyeball_color(self):
-        return self.controller.eyeball_color
-
-    @property
-    def eye_loc(self):
-        return self.controller.eye_loc
-
-    #       __   __
-    # |    /  \ /  `  /\  |
-    # |___ \__/ \__, /~~\ |___
-    @property
-    def eyeball_revolve_crv(self):
-        return self.controller.eyeball_revolve_crv
-
-    @eyeball_revolve_crv.setter
-    def eyeball_revolve_crv(self, eyeball_revolve_crv):
-        self.controller.eyeball_revolve_crv = eyeball_revolve_crv
-
-    @property
-    def eyeball_revolve_crv_node(self):
-        return self.controller.eyeball_revolve_crv_node
-
-    @eyeball_revolve_crv_node.setter
-    def eyeball_revolve_crv_node(self, eyeball_revolve_crv_node):
-        self.controller.eyeball_revolve_crv_node = eyeball_revolve_crv_node
-
-    @property
-    def revolve_build_crv_grp(self):
-        return self.controller.revolve_build_crv_grp
-
-    @revolve_build_crv_grp.setter
-    def revolve_build_crv_grp(self, revolve_build_crv_grp):
-        self.controller.revolve_build_crv_grp = revolve_build_crv_grp
-
-    @property
-    def eyeball_revolve_surf(self):
-        return self.controller.eyeball_revolve_surf
-
-    @eyeball_revolve_surf.setter
-    def eyeball_revolve_surf(self, eyeball_revolve_surf):
-        self.controller.eyeball_revolve_surf = eyeball_revolve_surf
-
-    @property
-    def eyeball_revolve_surf_node(self):
-        return self.controller.eyeball_revolve_surf_node
-
-    @eyeball_revolve_surf_node.setter
-    def eyeball_revolve_surf_node(self, eyeball_revolve_surf_node):
-        self.controller.eyeball_revolve_surf_node = eyeball_revolve_surf_node
-
-    @property
-    def eyeball_loft_build_crvs(self):
-        return self.controller.eyeball_loft_build_crvs
-
-    @eyeball_loft_build_crvs.setter
-    def eyeball_loft_build_crvs(self, eyeball_loft_build_crvs):
-        self.controller.eyeball_loft_build_crvs = eyeball_loft_build_crvs
-
-    @property
-    def eyeball_shader(self):
-        return self.controller.eyeball_shader
-
-    @eyeball_shader.setter
-    def eyeball_shader(self, eyeball_shader):
-        self.controller.eyeball_shader = eyeball_shader
-
-    @property
-    def eyeball_radius_attr(self):
-        return self.controller.eyeball_radius_attr
-
-    @eyeball_radius_attr.setter
-    def eyeball_radius_attr(self, eyeball_radius_attr):
-        self.controller.eyeball_radius_attr = eyeball_radius_attr
-
-    @property
-    def eyeball_tip_attr(self):
-        return self.controller.eyeball_tip_attr
-
-    @eyeball_tip_attr.setter
-    def eyeball_tip_attr(self, eyeball_tip_attr):
-        self.controller.eyeball_tip_attr = eyeball_tip_attr
-
-    @property
-    def eyeball_aperture_attr(self):
-        return self.controller.eyeball_aperture_attr
-
-    @eyeball_aperture_attr.setter
-    def eyeball_aperture_attr(self, eyeball_aperture_attr):
-        self.controller.eyeball_aperture_attr = eyeball_aperture_attr
+    #  __   __        __  ___  __        __  ___  __   __
+    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
+    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
+    def __init__(self, controller):
+        super(Eyeball, self).__init__(controller)
+        self.controller = controller
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -214,7 +108,7 @@ class Eyeball(base.Base):
     def _connect_system_attributes(self):
         # Eyeball Radius Attribute
         #   Input
-        tools.connect_mult(
+        rig_tools.connect_mult(
             input1=self.eye_radius_attr,
             input2=self.eyeball_ratio_attr,
             output=self.eyeball_radius_attr,

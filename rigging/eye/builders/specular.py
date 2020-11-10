@@ -1,82 +1,37 @@
 import logging
 from smks_core.utils.maya import attributes, convert_geometries, shaders
-from smks_core.rigging import tools
+from smks_core.rigging import tools as rig_tools
 import pymel.core as pm
 from . import base
+from smks_core.rigging.eye import tools as eye_tools
 
 
 class Specular(base.Base):
-
-    def __init__(self, controller):
-        super(Specular, self).__init__(controller)
-        self.controller = controller
-        logging.info('self.msh_grp: {}'.format(self.msh_grp))
-
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    #  __     __  ___           ___
-    # |  \ | /__`  |   /\  |\ |  |
-    # |__/ | .__/  |  /~~\ | \|  |
-    @property
-    def naming_convention(self):
-        return self.controller.naming_convention
+    # Distant properties
+    default_specular_radius = eye_tools.ctrl_property(
+        'default_specular_radius', '')
+    default_specular_depth_ratio = eye_tools.ctrl_property(
+        'default_specular_depth_ratio', '')
+    default_specular_voffset = eye_tools.ctrl_property(
+        'default_specular_voffset', '')
+    default_specular_hoffset = eye_tools.ctrl_property(
+        'default_specular_hoffset', '')
+    naming_convention = eye_tools.ctrl_property('naming_convention', '')
+    default_eyeball_sections = eye_tools.ctrl_property(
+        'default_eyeball_sections', '')
+    specular_color = eye_tools.ctrl_property('specular_color', '')
+    # Local properties
+    specular_shader = eye_tools.ctrl_property('specular_shader', '')
 
-    @property
-    def side(self):
-        return self.controller.side
-
-    @property
-    def radius(self):
-        return self.controller.radius
-
-    @property
-    def eye_radius_attr(self):
-        return self.controller.eye_radius_attr
-
-    @property
-    def primary_axis(self):
-        return self.controller.primary_axis
-
-    @property
-    def secondary_axis(self):
-        return self.controller.secondary_axis
-
-    @property
-    def eye_loc(self):
-        return self.controller.eye_loc
-
-    @property
-    def default_specular_radius(self):
-        return self.controller.default_specular_radius
-
-    @property
-    def default_specular_depth_ratio(self):
-        return self.controller.default_specular_depth_ratio
-
-    @property
-    def default_specular_voffset(self):
-        return self.controller.default_specular_voffset
-
-    @property
-    def default_specular_hoffset(self):
-        return self.controller.default_specular_hoffset
-
-    @property
-    def default_eyeball_sections(self):
-        return self.controller.default_eyeball_sections
-
-    @property
-    def specular_color(self):
-        return self.controller.specular_color
-
-    @property
-    def specular_shader(self):
-        return self.controller.specular_shader
-
-    @specular_shader.setter
-    def specular_shader(self, specular_shader):
-        self.controller.specular_shader = specular_shader
+    #  __   __        __  ___  __        __  ___  __   __
+    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
+    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
+    def __init__(self, controller):
+        super(Specular, self).__init__(controller)
+        self.controller = controller
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -112,7 +67,7 @@ class Specular(base.Base):
             self.system_grp, 'double', 'specular_depth')
 
     def _connect_system_attributes(self):
-        tools.connect_mult(
+        rig_tools.connect_mult(
             input1=self.eye_radius_attr,
             input2=self.specular_depth_ratio_attr,
             output=self.specular_depth_attr,
