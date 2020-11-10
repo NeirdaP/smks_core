@@ -21,10 +21,10 @@ class EyeModel(object):
         self.default_pupil_width = 10.0
         self.default_pupil_height = 10.0
 
-        self.default_specular_radius = 5
-        self.default_specular_depth_ratio = 0.98
-        self.default_specular_voffset = 5
-        self.default_specular_hoffset = 5
+        self.default_specular_radius = 3
+        self.default_specular_depth_ratio = 9.8
+        self.default_specular_voffset = 3.5
+        self.default_specular_hoffset = 3.5
 
         # Default Colors
         self.cornea_transparency = [0.9, 0.9, 0.9]

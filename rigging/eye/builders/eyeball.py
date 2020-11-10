@@ -11,23 +11,24 @@ class Eyeball(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    default_eyeball_ratio = eye_tools.ctrl_property(
-        'default_eyeball_ratio', '')
-    default_eyeball_sections = eye_tools.ctrl_property(
-        'default_eyeball_sections', '')
-    naming_convention = eye_tools.ctrl_property('naming_convention', '')
-    eyeball_color = eye_tools.ctrl_property('eyeball_color', '')
+    default_eyeball_ratio = eye_tools.cdistant_property(
+        'default_eyeball_ratio')
+    default_eyeball_sections = eye_tools.cdistant_property(
+        'default_eyeball_sections')
+    naming_convention = eye_tools.cdistant_property('naming_convention')
+    eyeball_color = eye_tools.cdistant_property('eyeball_color')
+    primary_axis = eye_tools.cdistant_property('primary_axis')
 
     # Local properties
-    eyeball_revolve_crv = eye_tools.ctrl_property('eyeball_revolve_crv', '')
-    eyeball_revolve_crv_node = eye_tools.ctrl_property(
+    eyeball_revolve_crv = eye_tools.clocal_property('eyeball_revolve_crv', '')
+    eyeball_revolve_crv_node = eye_tools.clocal_property(
         'eyeball_revolve_crv_node', '')
-    eyeball_tip_attr = eye_tools.ctrl_property('eyeball_tip_attr', '')
-    eyeball_radius_attr = eye_tools.ctrl_property('eyeball_radius_attr', '')
-    eyeball_aperture_attr = eye_tools.ctrl_property(
+    eyeball_tip_attr = eye_tools.clocal_property('eyeball_tip_attr', '')
+    eyeball_radius_attr = eye_tools.clocal_property('eyeball_radius_attr', '')
+    eyeball_aperture_attr = eye_tools.clocal_property(
         'eyeball_aperture_attr', '')
-    eyeball_shader = eye_tools.ctrl_property('eyeball_shader', '')
-    eyeball_loft_build_crvs = eye_tools.ctrl_property(
+    eyeball_shader = eye_tools.clocal_property('eyeball_shader', '')
+    eyeball_loft_build_crvs = eye_tools.clocal_property(
         'eyeball_loft_build_crvs', '')
 
     #  __   __        __  ___  __        __  ___  __   __
@@ -68,6 +69,9 @@ class Eyeball(base.Base):
 
     def _create_nurbs_geometry(self):
         # generate nurbs geometry
+        logging.info('self.primary_axis : {}'.format(self.primary_axis))
+        logging.info('self.default_eyeball_sections : {}'.format(
+            self.default_eyeball_sections))
         revolve_nodes = pm.revolve(
             self.eyeball_revolve_crv, axis=self.primary_axis,
             sections=self.default_eyeball_sections,

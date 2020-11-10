@@ -11,20 +11,20 @@ class Specular(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    default_specular_radius = eye_tools.ctrl_property(
+    default_specular_radius = eye_tools.clocal_property(
         'default_specular_radius', '')
-    default_specular_depth_ratio = eye_tools.ctrl_property(
+    default_specular_depth_ratio = eye_tools.clocal_property(
         'default_specular_depth_ratio', '')
-    default_specular_voffset = eye_tools.ctrl_property(
+    default_specular_voffset = eye_tools.clocal_property(
         'default_specular_voffset', '')
-    default_specular_hoffset = eye_tools.ctrl_property(
+    default_specular_hoffset = eye_tools.clocal_property(
         'default_specular_hoffset', '')
-    naming_convention = eye_tools.ctrl_property('naming_convention', '')
-    default_eyeball_sections = eye_tools.ctrl_property(
+    naming_convention = eye_tools.clocal_property('naming_convention', '')
+    default_eyeball_sections = eye_tools.clocal_property(
         'default_eyeball_sections', '')
-    specular_color = eye_tools.ctrl_property('specular_color', '')
+    specular_color = eye_tools.clocal_property('specular_color', '')
     # Local properties
-    specular_shader = eye_tools.ctrl_property('specular_shader', '')
+    specular_shader = eye_tools.clocal_property('specular_shader', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -53,14 +53,14 @@ class Specular(base.Base):
             min_value=0.0, max_value=10.0, dv=self.default_specular_radius)
         self.specular_depth_ratio_attr = attributes.add_attr(
             self.eye_loc, 'double', 'specular_depth_ratio',
-            min_value=-10.0, max_value=10.0,
+            min_value=-10.0, max_value=11.0,
             dv=self.default_specular_depth_ratio)
         self.specular_voffset_attr = attributes.add_attr(
             self.eye_loc, 'double', 'specular_vertical_offset',
-            min_value=0.0, max_value=10.0, dv=self.default_specular_voffset)
+            min_value=-10.0, max_value=10.0, dv=self.default_specular_voffset)
         self.specular_hoffset_attr = attributes.add_attr(
             self.eye_loc, 'double', 'specular_horizontal_offset',
-            min_value=0.0, max_value=10.0, dv=self.default_specular_hoffset)
+            min_value=-10.0, max_value=10.0, dv=self.default_specular_hoffset)
 
     def _create_system_attributes(self):
         self.specular_depth_attr = attributes.add_attr(
@@ -73,24 +73,13 @@ class Specular(base.Base):
             output=self.specular_depth_attr,
             naming_convention=self.naming_convention)
 
-        pm.connectAttr(
-            self.specular_depth_attr, self.specular_revolve_crv_node.radius)
-
-    def _connect_control_attributes(self):
-        self.specular_revolve_crv_set_range = self._create_node(
-            'specular_revolve_crv', node_type='setRange')
-
-        # Iris Depth (X Channel)
-        pm.connectAttr(
-            self.specular_radius_attr,
-            self.specular_revolve_crv_set_range.valueX)
-        self.specular_revolve_crv_set_range.oldMinX.set(0)
-        self.specular_revolve_crv_set_range.oldMaxX.set(10)
-        self.specular_revolve_crv_set_range.minX.set(0)
-        self.specular_revolve_crv_set_range.maxX.set(45)
-        pm.connectAttr(
-            self.specular_revolve_crv_set_range.outValueX,
-            self.specular_revolve_crv_node.sweep)
+        rig_tools.connect_mult(
+            input1=self.specular_depth_attr,
+            input2=0.1,
+            output=self.specular_revolve_crv_node.radius,
+            naming_convention=self.naming_convention)
+        # pm.connectAttr(
+        #     self.specular_depth_attr, self.specular_revolve_crv_node.radius)
 
     def _create_revolve_surface(self):
         """Create nurbs geometry"""
@@ -104,6 +93,46 @@ class Specular(base.Base):
         pm.reverseSurface(self.specular_revolve_surf, d=0, ch=True, rpo=1)
 
         pm.parent(self.specular_revolve_surf, self.revolved_surf_grp)
+
+    def _connect_control_attributes(self):
+        self.specular_set_range = self._create_node(
+            'specular', node_type='setRange')
+
+        # Specular Radius (X Channel)
+        pm.connectAttr(
+            self.specular_radius_attr,
+            self.specular_set_range.valueX)
+        self.specular_set_range.oldMinX.set(0)
+        self.specular_set_range.oldMaxX.set(10)
+        self.specular_set_range.minX.set(0)
+        self.specular_set_range.maxX.set(45)
+        pm.connectAttr(
+            self.specular_set_range.outValueX,
+            self.specular_revolve_crv_node.sweep)
+
+        # Specular Horizontal Offset (Y Channel)
+        pm.connectAttr(
+            self.specular_hoffset_attr,
+            self.specular_set_range.valueY)
+        self.specular_set_range.oldMinY.set(-10)
+        self.specular_set_range.oldMaxY.set(10)
+        self.specular_set_range.minY.set(-45)
+        self.specular_set_range.maxY.set(45)
+        pm.connectAttr(
+            self.specular_set_range.outValueY,
+            self.specular_revolve_surf.rotateY)
+
+        # Specular Vertical Offset (Z Channel)
+        pm.connectAttr(
+            self.specular_voffset_attr,
+            self.specular_set_range.valueZ)
+        self.specular_set_range.oldMinZ.set(-10)
+        self.specular_set_range.oldMaxZ.set(10)
+        self.specular_set_range.minZ.set(-45)
+        self.specular_set_range.maxZ.set(45)
+        pm.connectAttr(
+            self.specular_set_range.outValueZ,
+            self.specular_revolve_surf.rotateZ)
 
     def _create_poly_mesh(self):
         """Create polygon mesh geometry."""
@@ -122,12 +151,12 @@ class Specular(base.Base):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_msh(self):
-        self._create_build_curves()
         self._create_control_attributes()
+        self._create_build_curves()
         self._create_system_attributes()
         self._connect_system_attributes()
-        self._connect_control_attributes()
         self._create_revolve_surface()
+        self._connect_control_attributes()
         self._create_poly_mesh()
 
     def create_rig(self):

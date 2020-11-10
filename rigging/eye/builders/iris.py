@@ -10,30 +10,30 @@ class Iris(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    primary_axis_name = eye_tools.ctrl_property('primary_axis_name', '')
-    default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius', '')
-    default_iris_radius = eye_tools.ctrl_property('default_iris_radius', '')
-    default_iris_depth = eye_tools.ctrl_property('default_iris_depth', '')
-    default_iris_width = eye_tools.ctrl_property('default_iris_width', '')
-    default_iris_height = eye_tools.ctrl_property('default_iris_height', '')
-    eyeball_revolve_crv_node = eye_tools.ctrl_property(
+    primary_axis_name = eye_tools.clocal_property('primary_axis_name', '')
+    default_pupil_radius = eye_tools.clocal_property('default_pupil_radius', '')
+    default_iris_radius = eye_tools.clocal_property('default_iris_radius', '')
+    default_iris_depth = eye_tools.clocal_property('default_iris_depth', '')
+    default_iris_width = eye_tools.clocal_property('default_iris_width', '')
+    default_iris_height = eye_tools.clocal_property('default_iris_height', '')
+    eyeball_revolve_crv_node = eye_tools.clocal_property(
         'eyeball_revolve_crv_node', '')
-    eyeball_tip_attr = eye_tools.ctrl_property('eyeball_tip_attr', '')
-    eyeball_radius_attr = eye_tools.ctrl_property('eyeball_radius_attr', '')
-    iris_inner_loft_build_crv = eye_tools.ctrl_property(
+    eyeball_tip_attr = eye_tools.clocal_property('eyeball_tip_attr', '')
+    eyeball_radius_attr = eye_tools.clocal_property('eyeball_radius_attr', '')
+    iris_inner_loft_build_crv = eye_tools.clocal_property(
         'iris_inner_loft_build_crv', '')
-    iris_color = eye_tools.ctrl_property('iris_color', '')
+    iris_color = eye_tools.clocal_property('iris_color', '')
 
     @property
     def iris_outer_loft_build_crv(self):
         return self.controller.eyeball_loft_build_crvs[-1]
 
     # Local properties
-    iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr', '')
-    iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr', '')
-    pupil_radius_attr = eye_tools.ctrl_property('pupil_radius_attr', '')
-    iris_depth_attr = eye_tools.ctrl_property('iris_depth_attr', '')
-    iris_shader = eye_tools.ctrl_property('iris_shader', '')
+    iris_depth_min_attr = eye_tools.clocal_property('iris_depth_min_attr', '')
+    iris_depth_max_attr = eye_tools.clocal_property('iris_depth_max_attr', '')
+    pupil_radius_attr = eye_tools.clocal_property('pupil_radius_attr', '')
+    iris_depth_attr = eye_tools.clocal_property('iris_depth_attr', '')
+    iris_shader = eye_tools.clocal_property('iris_shader', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)

@@ -1,7 +1,17 @@
 import logging
 
 
-def ctrl_property(name, val):
+def cdistant_property(name):
+    logging.info('Adding property: {}...'.format(name))
+
+    @property
+    def pro(self):
+        return getattr(self.controller, name)
+    logging.info('Returning pro: {}'.format(pro))
+    return pro
+
+
+def clocal_property(name, val):
     logging.info('Adding property: {}...'.format(name))
 
     @property
@@ -15,7 +25,14 @@ def ctrl_property(name, val):
     return pro
 
 
-def model_property(name, val):
+def mdistant_property(name):
+    @property
+    def pro(self):
+        return getattr(self.model, name)
+    return pro
+
+
+def mlocal_property(name, val):
     @property
     def pro(self):
         return getattr(self.model, name)

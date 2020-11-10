@@ -13,29 +13,29 @@ class Base(object):
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
-    msh_grp = eye_tools.ctrl_property('msh_grp', '')
-    side = eye_tools.ctrl_property('side', '')
-    radius = eye_tools.ctrl_property('radius', '')
-    primary_axis = eye_tools.ctrl_property('primary_axis', '')
-    secondary_axis = eye_tools.ctrl_property('secondary_axis', '')
-    definition = eye_tools.ctrl_property('definition', '')
+    radius = eye_tools.cdistant_property('radius')
+    side = eye_tools.cdistant_property('side')
+    primary_axis = eye_tools.cdistant_property('primary_axis')
+    secondary_axis = eye_tools.cdistant_property('secondary_axis')
+    definition = eye_tools.cdistant_property('definition')
 
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
-    eye_radius_attr = eye_tools.ctrl_property('eye_radius_attr', '')
-    aim_anim = eye_tools.ctrl_property('aim_anim', '')
-    system_grp = eye_tools.ctrl_property('system_grp', '')
-    anim_grp = eye_tools.ctrl_property('anim_grp', '')
-    build_grp = eye_tools.ctrl_property('build_grp', '')
-    build_crv_grp = eye_tools.ctrl_property('build_crv_grp', '')
-    build_surf_grp = eye_tools.ctrl_property('build_surf_grp', '')
-    revolve_build_crv_grp = eye_tools.ctrl_property(
+    msh_grp = eye_tools.clocal_property('msh_grp', '')
+    eye_radius_attr = eye_tools.clocal_property('eye_radius_attr', '')
+    aim_anim = eye_tools.clocal_property('aim_anim', '')
+    system_grp = eye_tools.clocal_property('system_grp', '')
+    anim_grp = eye_tools.clocal_property('anim_grp', '')
+    build_grp = eye_tools.clocal_property('build_grp', '')
+    build_crv_grp = eye_tools.clocal_property('build_crv_grp', '')
+    build_surf_grp = eye_tools.clocal_property('build_surf_grp', '')
+    revolve_build_crv_grp = eye_tools.clocal_property(
         'revolve_build_crv_grp', '')
-    loft_build_crv_grp = eye_tools.ctrl_property('loft_build_crv_grp', '')
-    revolved_surf_grp = eye_tools.ctrl_property('revolved_surf_grp', '')
-    lofted_surf_grp = eye_tools.ctrl_property('lofted_surf_grp', '')
-    eye_loc = eye_tools.ctrl_property('eye_loc', '')
+    loft_build_crv_grp = eye_tools.clocal_property('loft_build_crv_grp', '')
+    revolved_surf_grp = eye_tools.clocal_property('revolved_surf_grp', '')
+    lofted_surf_grp = eye_tools.clocal_property('lofted_surf_grp', '')
+    eye_loc = eye_tools.clocal_property('eye_loc', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -134,6 +134,7 @@ class Base(object):
     def _create_control_attribute(self):
         # create control attribute
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
+        logging.info('self.radius: {}'.format(self.radius))
         self.eye_radius_attr = attributes.add_attr(
             self.eye_loc, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)

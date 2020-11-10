@@ -10,24 +10,26 @@ class Pupil(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  Distant properties
-    default_eyeball_sections = eye_tools.ctrl_property(
+    default_eyeball_sections = eye_tools.clocal_property(
         'default_eyeball_sections', '')
-    default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius', '')
-    default_pupil_depth = eye_tools.ctrl_property('default_pupil_depth', '')
-    default_pupil_width = eye_tools.ctrl_property('default_pupil_width', '')
-    default_pupil_height = eye_tools.ctrl_property('default_pupil_height', '')
-    iris_depth_attr = eye_tools.ctrl_property('iris_depth_attr', '')
-    iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr', '')
-    iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr', '')
-    eyeball_aperture_attr = eye_tools.ctrl_property(
+    default_pupil_radius = eye_tools.clocal_property(
+        'default_pupil_radius', '')
+    default_pupil_depth = eye_tools.clocal_property('default_pupil_depth', '')
+    default_pupil_width = eye_tools.clocal_property('default_pupil_width', '')
+    default_pupil_height = eye_tools.clocal_property(
+        'default_pupil_height', '')
+    iris_depth_attr = eye_tools.clocal_property('iris_depth_attr', '')
+    iris_depth_min_attr = eye_tools.clocal_property('iris_depth_min_attr', '')
+    iris_depth_max_attr = eye_tools.clocal_property('iris_depth_max_attr', '')
+    eyeball_aperture_attr = eye_tools.clocal_property(
         'eyeball_aperture_attr', '')
-    pupil_color = eye_tools.ctrl_property('pupil_color', '')
+    pupil_color = eye_tools.clocal_property('pupil_color', '')
 
     # Local properties
-    iris_inner_loft_build_crv = eye_tools.ctrl_property(
+    iris_inner_loft_build_crv = eye_tools.clocal_property(
         'iris_inner_loft_build_crv', '')
-    pupil_radius_attr = eye_tools.ctrl_property('pupil_radius_attr', '')
-    pupil_shader = eye_tools.ctrl_property('pupil_shader', '')
+    pupil_radius_attr = eye_tools.clocal_property('pupil_radius_attr', '')
+    pupil_shader = eye_tools.clocal_property('pupil_shader', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
