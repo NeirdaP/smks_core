@@ -41,7 +41,8 @@ def get_scene_full_path():
 #
 def load_plugin(plugin_list):
     if not plugin_list:
-        return
+        raise RuntimeError(
+            'Expected plugin list argument, got: {}'.format(plugin_list))
     plugin_list = list_tools.as_list(plugin_list)
     for plugin in plugin_list:
         if not mc.pluginInfo(plugin, q=True, loaded=True):

@@ -25,7 +25,13 @@ class EyeController(object):
         'default_eyeball_sections')
     eyeball_color = eye_tools.mdistant_property('eyeball_color')
     default_iris_radius = eye_tools.mdistant_property('default_iris_radius')
-    default_iris_depth = eye_tools.mdistant_property('default_iris_depth')
+    default_iris_fade = eye_tools.mdistant_property('default_iris_fade')
+    default_iris_radius_offset = eye_tools.mdistant_property(
+        'default_iris_radius_offset')
+    default_iris_inner_depth = eye_tools.mdistant_property(
+        'default_iris_inner_depth')
+    default_iris_outer_depth = eye_tools.mdistant_property(
+        'default_iris_outer_depth')
     default_iris_width = eye_tools.mdistant_property('default_iris_width')
     default_iris_height = eye_tools.mdistant_property('default_iris_height')
     default_pupil_radius = eye_tools.mdistant_property('default_pupil_radius')
@@ -57,6 +63,13 @@ class EyeController(object):
     system_grp = eye_tools.mlocal_property('system_grp', '')
 
     build_surf_grp = eye_tools.mlocal_property('build_surf_grp', '')
+    pupil_system_radius_attr = eye_tools.mlocal_property(
+        'pupil_system_radius_attr', '')
+    pupil_revolve_surf = eye_tools.mlocal_property('pupil_revolve_surf', '')
+    iris_system_outer_loft_build_crv = eye_tools.mlocal_property(
+        'iris_system_outer_loft_build_crv', '')
+    eyeball_revolve_surf = eye_tools.mlocal_property(
+        'eyeball_revolve_surf', '')
 
     @property
     def primary_axis_name(self):
@@ -67,7 +80,10 @@ class EyeController(object):
 
     # Attributes
     eyeball_tip_attr = eye_tools.mlocal_property('eyeball_tip_attr', '')
-    iris_depth_attr = eye_tools.mlocal_property('iris_depth_attr', '')
+    iris_inner_depth_attr = eye_tools.mlocal_property(
+        'iris_inner_depth_attr', '')
+    iris_outer_depth_attr = eye_tools.mlocal_property(
+        'iris_outer_depth_attr', '')
 
     # Build Curves
     iris_outer_loft_build_crv = eye_tools.mlocal_property(
@@ -175,6 +191,10 @@ class EyeController(object):
         naming convention.
         """
         return self.naming_convention.get_name(core_name, item_type, side)
+
+    def finish_eyeball_creation(self):
+        """Callback that allows pupil class to trigger iris finish creation."""
+        self.eyeball.finish_creation()
 
     def finish_iris_creation(self):
         """Callback that allows pupil class to trigger iris finish creation."""

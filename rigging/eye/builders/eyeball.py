@@ -1,6 +1,6 @@
 import logging
 import pymel.core as pm
-from smks_core.utils.maya import attributes, convert_geometries, shaders
+from smks_core.utils.maya import attributes, convert_geometries, shaders, scene
 from smks_core.rigging import tools as rig_tools
 from . import base
 from smks_core.rigging.eye import tools as eye_tools
@@ -18,6 +18,8 @@ class Eyeball(base.Base):
     naming_convention = eye_tools.cdistant_property('naming_convention')
     eyeball_color = eye_tools.cdistant_property('eyeball_color')
     primary_axis = eye_tools.cdistant_property('primary_axis')
+    iris_fade_crv = eye_tools.cdistant_property('iris_fade_crv')
+    primary_axis_name = eye_tools.cdistant_property('primary_axis_name')
 
     # Local properties
     eyeball_revolve_crv = eye_tools.clocal_property('eyeball_revolve_crv', '')
@@ -30,6 +32,8 @@ class Eyeball(base.Base):
     eyeball_shader = eye_tools.clocal_property('eyeball_shader', '')
     eyeball_loft_build_crvs = eye_tools.clocal_property(
         'eyeball_loft_build_crvs', '')
+    eyeball_revolve_surf = eye_tools.clocal_property(
+        'eyeball_revolve_surf', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -94,7 +98,7 @@ class Eyeball(base.Base):
                     'nurbsCurve', self.side))
             crv = pm.PyNode(crv)
             node = pm.PyNode(node)
-            pm.parent(crv, self.loft_build_crv_grp)[0]
+            pm.parent(crv, self.loft_build_crv_grp)
             pm.setAttr('{}.relativeValue'.format(node), True)
             _eyeball_loft_build_crvs.append(crv)
             _eyeball_nodes.append(node)
@@ -134,8 +138,9 @@ class Eyeball(base.Base):
 
     def _create_lofted_surface(self):
         loft_nodes = pm.loft(
-            self.eyeball_loft_build_crvs, d=1, ch=True, n=self._get_name(
-                'eyeball_lofted', 'nurbsSurface', self.side))
+            self.eyeball_loft_build_crvs,
+            d=1, ch=True,
+            n=self._get_name('eyeball_lofted', 'nurbsSurface', self.side))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
         pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
@@ -146,11 +151,52 @@ class Eyeball(base.Base):
             self.eyeball_lofted_surf, name=self._get_name(
                 'eyeball', 'mesh', self.side))
         pm.parent(self.eyeball_msh, self.msh_grp)
+        logging.info('self.eyeball_msh: {} ({})'.format(
+            self.eyeball_msh, repr(self.eyeball_msh)))
 
     def _assign_shader(self):
         self.eyeball_shader = shaders.assign_lambert(
             self.eyeball_msh, self.eyeball_shader, use_existing=False)
         self.eyeball_shader.color.set(self.eyeball_color)
+
+    def _unfold_uvs(self):
+        pm.polyProjection(
+            self.eyeball_msh.faces, ch=True, type='Planar', ibd=True,
+            md=self.primary_axis_name)
+        pm.polyMapCut(
+            self.eyeball_msh.e[369], self.eyeball_msh.e[371],
+            self.eyeball_msh.e[373], self.eyeball_msh.e[375],
+            self.eyeball_msh.e[377], self.eyeball_msh.e[379],
+            self.eyeball_msh.e[381], self.eyeball_msh.e[383],
+            self.eyeball_msh.e[385], self.eyeball_msh.e[387],
+            self.eyeball_msh.e[389], self.eyeball_msh.e[391],
+            self.eyeball_msh.e[393], self.eyeball_msh.e[395],
+            self.eyeball_msh.e[397], self.eyeball_msh.e[399],
+            ch=True)
+        pm.polyEditUV(
+            self.eyeball_msh.map[0:191], self.eyeball_msh.map[352:367],
+            u=0, v=-1.0)
+
+        # Unfold
+        scene.load_plugin('Unfold3D')
+        shells = [
+            [self.eyeball_msh.map[192:351], ],
+            [self.eyeball_msh.map[0:191], self.eyeball_msh.map[352:367]]
+        ]
+        pm.polyFlipUV(
+            shells[1], flipType=0, local=True, usePivot=True, pivotU=0.5,
+            pivotV=-0.5, cutUV=1)
+
+        for shell in shells:
+            pm.u3dOptimize(
+                shell, iterations=8, power=1, surfangle=1,
+                borderintersection=False, triangleflip=True, mapsize=1024,
+                roomspace=0)
+
+        pm.polyEditUV(shells[1], u=-0.738093, v=0.32150171)
+        pm.polyNormalizeUV(
+            self.eyeball_msh.map[0:367], normalizeType=1,
+            preserveAspectRatio=True, centerOnTile=True, normalizeDirection=0)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -162,9 +208,12 @@ class Eyeball(base.Base):
         self._create_loft_build_curves()
         self._create_system_attributes()
         self._connect_system_attributes()
+
+    def finish_creation(self):
         self._create_lofted_surface()
         self._create_poly_geometry()
         self._assign_shader()
+        self._unfold_uvs()
 
     def create_rig(self):
         self.create_msh()

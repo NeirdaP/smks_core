@@ -12,7 +12,10 @@ class EyeModel(object):
         self.radius = 1.0
 
         self.default_iris_radius = 3.0
-        self.default_iris_depth = -1.0
+        self.default_iris_fade = 5
+        self.default_iris_radius_offset = 1.0
+        self.default_iris_inner_depth = -1.0
+        self.default_iris_outer_depth = -1.0
         self.default_iris_width = 10.0
         self.default_iris_height = 10.0
 
@@ -40,6 +43,7 @@ class EyeModel(object):
         self.pupil_shader = 'pupil_lambert'
         self.specular_shader = 'specular_lambert'
 
+        # Building attributes
         self.side = None
         self.primary_axis = None
         self.primary_axis_name = None
@@ -71,9 +75,14 @@ class EyeModel(object):
         self.aim_anim = None
         self.iris_depth_min_attr = None
         self.iris_depth_max_attr = None
+        self.pupil_system_radius_attr = None
 
-        # Nodes
-        # self.pupil_max_perimeter_curve_info = None
+        # NURBs Curves
         self.eyeball_loft_build_crvs = None
         self.iris_outer_loft_build_crv = None
         self.iris_inner_loft_build_crv = None
+
+        # NURBs Surfaces
+        self.pupil_revolve_surf = None
+        self.iris_system_outer_loft_build_crv = None
+        self.eyeball_revolve_surf = None

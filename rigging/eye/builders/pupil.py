@@ -26,10 +26,12 @@ class Pupil(base.Base):
     pupil_color = eye_tools.clocal_property('pupil_color', '')
 
     # Local properties
-    iris_inner_loft_build_crv = eye_tools.clocal_property(
-        'iris_inner_loft_build_crv', '')
     pupil_radius_attr = eye_tools.clocal_property('pupil_radius_attr', '')
     pupil_shader = eye_tools.clocal_property('pupil_shader', '')
+    pupil_system_radius_attr = eye_tools.clocal_property(
+        'pupil_system_radius_attr', '')
+    pupil_revolve_surf = eye_tools.clocal_property(
+        'pupil_revolve_surf', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -49,6 +51,16 @@ class Pupil(base.Base):
         self.pupil_revolve_crv_node = circle_nodes[1]
         self.pupil_revolve_crv.rotate.set(180, -90, 0.0)
         pm.parent(self.pupil_revolve_crv, self.revolve_build_crv_grp)
+
+    def _create_revolve_surface(self):
+        """Create nurbs geometry"""
+        revolve_nodes = pm.revolve(
+            self.pupil_revolve_crv, axis=self.primary_axis,
+            sections=self.default_eyeball_sections,
+            n=self._get_name('pupil', 'nurbsSurface', self.side))
+        self.pupil_revolve_surf = revolve_nodes[0]
+        self.pupil_revolve_surf_node = revolve_nodes[1]
+        pm.parent(self.pupil_revolve_surf, self.revolved_surf_grp)
 
     def _create_control_attributes(self):
         """Create pupil control attributes"""
@@ -143,28 +155,6 @@ class Pupil(base.Base):
             self.pupil_revolve_surf_set_range.outValueZ,
             self.pupil_revolve_surf.scaleZ)
 
-    def _create_revolve_surface(self):
-        """Create nurbs geometry"""
-        revolve_nodes = pm.revolve(
-            self.pupil_revolve_crv, axis=self.primary_axis,
-            sections=self.default_eyeball_sections,
-            n=self._get_name('pupil', 'nurbsSurface', self.side))
-        self.pupil_revolve_surf = revolve_nodes[0]
-        self.pupil_revolve_surf_node = revolve_nodes[1]
-        pm.parent(self.pupil_revolve_surf, self.revolved_surf_grp)
-
-    def _create_iris_inner_loft_build_crv(self):
-        crv, node = pm.duplicateCurve(
-            self.pupil_revolve_surf.u[1.0], ch=True, rn=0, local=0,
-            n=self._get_name('iris_end_loft_build', 'nurbsCurve', self.side))
-        self.iris_inner_loft_build_crv = pm.PyNode(crv)
-        duplicate_curve_node = pm.PyNode(node)
-
-        self.iris_inner_loft_build_crv.rotateX.set(180)
-        duplicate_curve_node.relativeValue.set(True)
-        pm.parent(self.iris_inner_loft_build_crv, self.loft_build_crv_grp)
-        self.controller.finish_iris_creation()
-
     def _create_poly_mesh(self):
         """Create polygon mesh geometry."""
         self.pupil_msh = convert_geometries.convert_nurbs_to_poly(
@@ -198,8 +188,8 @@ class Pupil(base.Base):
         self._create_control_attributes()
         self._create_system_attributes()
         self._connect_pupil_attributes()
-        self._create_iris_inner_loft_build_crv()
         self._create_poly_mesh()
+        self.controller.finish_iris_creation()
 
     def create_rig(self):
         self.create_msh()
