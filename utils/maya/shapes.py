@@ -2,7 +2,7 @@
 import re
 import logging
 import maya.cmds as mc
-# import pymel.core as pm
+import pymel.core as pm
 import maya.mel
 from . import lib, name
 
@@ -37,32 +37,30 @@ def get_deformable_items(indent=0):
 
 def get_ghost_shapes(item):
     """Get Ghost Shapes."""
-    shapes = mc.listRelatives(item, c=True, s=True, fullPath=True)
-    if mc.objectType(item) in lib.DEFORMABLE_TYPES:
+    item = pm.PyNode(item)
+    shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
+    if item.type() in lib.DEFORMABLE_TYPES:
         shapes = [item]
     logging.debug('shapes: {}'.format(shapes))
 
     ghost_shapes = []
     for shape in shapes:
-        logging.debug(
-            '{}- {}'.format(SPACE, shape))
-        connections = mc.listConnections(shape)
+        logging.debug('{}- {}'.format(SPACE, shape))
+        connections = pm.listConnections(shape)
         if connections:
-            logging.debug(
-                '{}connections ({}): {}'
-                .format(SPACE * 2, len(connections), connections))
+            logging.debug('{}connections ({}): {}'.format(
+                SPACE * 2, len(connections), connections))
             real_connections = []
             for connection in connections:
-                if mc.objectType(connection) != 'hyperLayout':
+                if connection.type() != 'hyperLayout':
                     real_connections.append(connection)
-            logging.debug(
-                '{}real_connections ({}): {}'
-                .format(SPACE * 2, len(real_connections), real_connections))
+            logging.debug('{}real_connections ({}): {}'.format(
+                SPACE * 2, len(real_connections), real_connections))
             if not real_connections:
-                if maya.cmds.getAttr('{}.intermediateObject'.format(shape)):
+                if shape.intermediateObject.get():
                     ghost_shapes.append(shape)
         else:
-            if maya.cmds.getAttr('{}.intermediateObject'.format(shape)):
+            if shape.intermediateObject.get():
                 ghost_shapes.append(shape)
     if ghost_shapes:
         logging.debug('ghost_shapes:')

@@ -37,7 +37,10 @@ class NamingConvention(object):
             'multDoubleLinear': 'mdl',
             'multiplyDivide': 'md',
             'pointOnCurveInfo': 'poci',
-            'curveInfo': 'ci'
+            'curveInfo': 'ci',
+            'ramp': 'ramp',
+            'place2dTexture': 'p2t',
+            'blendShape': 'bsNode',
         }
 
     @property

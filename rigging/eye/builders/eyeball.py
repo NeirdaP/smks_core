@@ -159,6 +159,56 @@ class Eyeball(base.Base):
             self.eyeball_msh, self.eyeball_shader, use_existing=False)
         self.eyeball_shader.color.set(self.eyeball_color)
 
+    def _create_transparency_ramp(self):
+        """
+        Create a radial transparency ramp to simulate the eyeball fading over
+        the iris.
+        """
+        self.eyeball_ramp = self._create_node('eyeball', 'ramp')
+        pm.setAttr('{}.type'.format(self.eyeball_ramp), 4)
+        self.eyeball_ramp.interpolation.set(4)
+        self.eyeball_ramp.colorEntryList[0].position.set(0.242)
+        self.eyeball_ramp.colorEntryList[1].position.set(0.2)
+        self.eyeball_ramp.colorEntryList[0].color.set([0, 0, 0])
+        self.eyeball_ramp.colorEntryList[1].color.set([1, 1, 1])
+
+        self.eyeball_p2t = self._create_node('eyeball', 'place2dTexture')
+        self.eyeball_p2t.coverageU.set(0.5)
+        self.eyeball_p2t.coverageV.set(0.5)
+        self.eyeball_p2t.translateFrameU.set(0.462)
+        self.eyeball_p2t.translateFrameV.set(0.445)
+
+        pm.connectAttr(self.eyeball_p2t.outUV, self.eyeball_ramp.uv)
+        pm.connectAttr(
+            self.eyeball_p2t.outUvFilterSize, self.eyeball_ramp.uvFilterSize)
+
+    def _create_offset_ramps(self):
+        """
+        Create 2 ramps (one for U and on for V) to fill with opaque black color
+        the rest of the UDIM that is not covered by the radial transparency
+        ramp
+        """
+        ramps = []
+        for i, (channel, values) in enumerate((
+                ('v', [0.445, 0.934]), ('u', [0.462, 0.967066]))):
+            ramp = self._create_node(
+                'eyeball_{}_offset'.format(channel), 'ramp')
+            ramp.interpolation.set(0)
+            pm.setAttr('{}.type'.format(ramp), i)
+            values.insert(0, 0.0)
+            for i, val in enumerate(values):
+                ramp.colorEntryList[i].position.set(val)
+                color = [1, 1, 1] if i == 1 else [0, 0, 0]
+                ramp.colorEntryList[i].color.set(color)
+            ramps.append(ramp)
+        self.v_offset_ramp, self.u_offset_ramp = ramps
+        for a, b in ([self.eyeball_ramp, self.v_offset_ramp], ramps):
+            pm.connectAttr(a.outColor, b.colorEntryList[1].color)
+
+    def _connect_ramps_to_shader(self):
+        pm.connectAttr(
+            self.u_offset_ramp.outColor, self.eyeball_shader.transparency)
+
     def _unfold_uvs(self):
         pm.polyProjection(
             self.eyeball_msh.faces, ch=True, type='Planar', ibd=True,
@@ -213,6 +263,9 @@ class Eyeball(base.Base):
         self._create_lofted_surface()
         self._create_poly_geometry()
         self._assign_shader()
+        self._create_transparency_ramp()
+        self._create_offset_ramps()
+        self._connect_ramps_to_shader()
         self._unfold_uvs()
 
     def create_rig(self):

@@ -1,6 +1,6 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, shaders
-from smks_core.rigging import tools as rig_tools
+from smks_core.rigging import blendshape_tools, tools as rig_tools
 from smks_core.rigging.eye import tools as eye_tools
 from . import base
 
@@ -45,12 +45,6 @@ class Iris(base.Base):
         'iris_outer_loft_build_crv', '')
     iris_system_outer_loft_build_crv = eye_tools.clocal_property(
         'iris_system_outer_loft_build_crv', '')
-
-    # @property
-    # def iris_outer_loft_build_crv(self):
-    #     return self.controller.eyeball_loft_build_crvs[-1]
-
-    # Local properties
     iris_depth_min_attr = eye_tools.clocal_property('iris_depth_min_attr', '')
     iris_depth_max_attr = eye_tools.clocal_property('iris_depth_max_attr', '')
     pupil_radius_attr = eye_tools.clocal_property('pupil_radius_attr', '')
@@ -220,11 +214,6 @@ class Iris(base.Base):
                 'iris', 'mesh', self.side))
         pm.parent(self.iris_msh, self.msh_grp)
 
-    def _assign_shader(self):
-        self.iris_shader = shaders.assign_lambert(
-            self.iris_msh, self.iris_shader, use_existing=False)
-        self.iris_shader.color.set(self.iris_color)
-
     def _unfold_uvs(self):
         pm.polyProjection(
             self.iris_msh.faces, ch=True, type='Planar', ibd=True,
@@ -308,6 +297,15 @@ class Iris(base.Base):
         self.iris_anim.overrideEnabled.set(True)
         self.iris_anim.overrideDisplayType.set(1)
 
+    def _create_render_poly_geometry(self):
+        output_bs, bs_node = blendshape_tools.add_output_blendshape(
+            self.iris_msh)
+
+    def _assign_shader(self):
+        self.iris_shader = shaders.assign_lambert(
+            self.iris_msh, self.iris_shader, use_existing=False)
+        self.iris_shader.color.set(self.iris_color)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -324,13 +322,15 @@ class Iris(base.Base):
         self._create_iris_outer_loft_build_curve()
         self._create_lofted_surface()
         self._create_poly_geometry()
-        self._assign_shader()
         self._unfold_uvs()
         self._finish_connect_control_attributes()
         self._create_iris_fade_curve()
         self._connect_iris_fade_attribute()
 
         self.controller.finish_eyeball_creation()
+
+        self._create_render_poly_geometry()
+        self._assign_shader()
 
     def create_rig(self):
         self.create_msh()

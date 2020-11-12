@@ -1,9 +1,11 @@
 """BlendShape Tools Module."""
 import logging
 import maya.cmds as mc
-from smks_core.utils.maya import attributes, blendshapes, deformers
+import pymel.core as pm
+from smks_core.utils.maya import attributes, blendshapes, decorators, deformers
 from smks_core.utils.maya import name as maya_name
 from smks_core.rigging import add_grouped_blendshapes
+from smks_core.rigging import deformers as rig_deformers, safe_duplicate
 
 SPACE = ' ' * 4
 
@@ -149,56 +151,76 @@ def remote_blendshapes(
     mc.select(remote_item, replace=True)
 
 
+@decorators.undoable
 def add_smart_input_blendshape(item):
+    """
+    Create a new safe duplicate (after temporarily disabling all deformers)
+    and connect it as an blendshape of given item.
+    """
+
     """Add Smart Input blendshapes."""
-    mc.undoInfo(openChunk=True)
-    try:
-        logging.debug('Disabling every deforming input node first...')
-        # get inputs
-        logging.debug('{}listing item {} history...'.format(SPACE, item))
-        input_nodes = mc.listHistory(item)
-        envelope_attrs = []
-        for input_node in input_nodes:
-            node_type = mc.objectType(input_node)
-            logging.debug('{}- {} (type: {})'.format(
-                SPACE * 2, input_node, node_type))
-            envelope_attr = '.'.join([input_node, 'envelope'])
-            logging.debug('{}Looking for envelope_attr {}'.format(
-                SPACE * 3, envelope_attr))
-            if mc.objExists(envelope_attr):
-                envelope_attrs.append(envelope_attr)
-                logging.debug('{}Setting enveloppe attr {} to 0...'.format(
-                    SPACE * 4, envelope_attr))
-                mc.setAttr(envelope_attr, 0)
-            else:
-                logging.debug('{}No such attribute.'.format(SPACE * 4))
+    # logging.debug('Disabling every deforming input node first...')
+    # # get inputs
+    # logging.debug('{}listing item {} history...'.format(SPACE, item))
+    # input_nodes = mc.listHistory(item)
+    # envelope_attrs = []
+    # for input_node in input_nodes:
+    #     node_type = mc.objectType(input_node)
+    #     logging.debug('{}- {} (type: {})'.format(
+    #         SPACE * 2, input_node, node_type))
+    #     envelope_attr = '.'.join([input_node, 'envelope'])
+    #     logging.debug('{}Looking for envelope_attr {}'.format(
+    #         SPACE * 3, envelope_attr))
+    #     if mc.objExists(envelope_attr):
+    #         envelope_attrs.append(envelope_attr)
+    #         logging.debug('{}Setting enveloppe attr {} to 0...'.format(
+    #             SPACE * 4, envelope_attr))
+    #         mc.setAttr(envelope_attr, 0)
+    #     else:
+    #         logging.debug('{}No such attribute.'.format(SPACE * 4))
 
-        logging.debug('Duplicating item to create input_bs...')
-        short_name = item.split('|')[-1]
-        input_bs = mc.duplicate(
-            item, rr=True, n='{}_input_bs'.format(short_name))[0]
-        logging.debug('{}input_bs: {}'.format(SPACE, input_bs))
-
-        blendshapes.add_input_blendshape((item, input_bs))
-
-        for attr in envelope_attrs:
-            mc.setAttr(attr, 1)
-    finally:
-        mc.undoInfo(closeChunk=True)
+    # logging.debug('Duplicating item to create input_bs...')
+    # short_name = item.split('|')[-1]
+    # input_bs = mc.duplicate(
+    #     item, rr=True, n='{}_input_bs'.format(short_name))[0]
+    # logging.debug('{}input_bs: {}'.format(SPACE, input_bs))
+    mc.select(clear=True)
+    input_bs = safe_duplicate.safe_duplicate(item)
+    bs_node = blendshapes.add_input_blendshape(item, input_bs)
+    # for attr in envelope_attrs:
+    #     mc.setAttr(attr, 1)
+    return input_bs, bs_node
 
 
+@decorators.undoable
+def add_output_blendshape(item):
+    """
+    Create a new safe duplicate (after temporarily disabling all deformers)
+    and connect given item as an active blendshape of this new duplicate.
+    """
+    pm.select(clear=True)
+    output_bs = safe_duplicate.safe_duplicate(item)
+    logging.info('output_bs: {}'.format(output_bs))
+    logging.info('item: {}'.format(item))
+    bs_node = blendshapes.add_input_blendshape(output_bs, item)
+    logging.info('bs_node: {}'.format(bs_node))
+    return output_bs, bs_node
+
+
+@decorators.undoable
 def add_smart_input_blendshapes(items):
     """Add smart Input Blendshapes."""
-    mc.undoInfo(openChunk=True)
-    try:
-        selection = mc.ls(sl=True)
-        mc.select(clear=True)
-        for item in items:
-            mc.select(clear=True)
-            add_smart_input_blendshape(item)
-        mc.select(selection, replace=True)
-    finally:
-        mc.undoInfo(closeChunk=True)
+    selection = mc.ls(sl=True)
+    mc.select(clear=True)
+    bs_nodes = []
+    input_bses = []
+    for item in items:
+        input_bs, bs_node = add_smart_input_blendshape(item)
+        input_bses.append(input_bs)
+        bs_nodes.append(bs_node)
+
+    mc.select(selection, replace=True)
+    return input_bses, list(set(bs_nodes))
 
 
 def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
@@ -212,7 +234,7 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
     will be used as a result_bs to later be modified by user.
     """
     # Disable all deformations before duplicate
-    disabled_envelopes = deformers.disable_deformers(skin_geo)
+    disabled_envelopes = rig_deformers.disable_deformers(skin_geo)
 
     base_name = maya_name.get_base_name(base_geo)
     if result_bs:

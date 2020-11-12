@@ -1,6 +1,8 @@
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from . import lib
+from smks_core.rigging import naming_conventions as nc
 
 SPACE = ' ' * 4
 
@@ -180,6 +182,53 @@ def get_input_blendshapes_from_node(blendshape_node=''):
 
 
 def add_input_blendshape(
+        input_target, main_item, frontOfChain=True, prefix='',
+        topologyCheck=False, naming_convention=None):
+    """
+    Add last selected item as blendshape target of every other selected item.
+    """
+
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
+    input_target = pm.PyNode(input_target)
+    if not pm.objExists(input_target):
+        raise RuntimeError(
+            'input_target {} does not exist'.format(input_target))
+
+    main_item = pm.PyNode(main_item)
+    if not pm.objExists(main_item):
+        raise RuntimeError(
+            'main_item {} does not exist'.format(main_item))
+
+    bs_node_name = naming_convention.get_name(
+        '{}{}'.format(prefix, main_item.nodeName()), 'blendShape')
+    logging.debug('bs_node_name: {}'.format(bs_node_name))
+    if pm.objExists(bs_node_name):
+        logging.warning('Name {} already exists'.format(bs_node_name))
+        bs_node = pm.PyNode(bs_node_name)
+        bs_node = pm.blendShape(
+            bs_node,
+            e=True,
+            t=(main_item, 1, input_target, 1.0))
+    else:
+        pm.select(clear=True)
+        bs_node = pm.blendShape(
+            input_target, main_item, frontOfChain=frontOfChain,
+            topologyCheck=topologyCheck, name=bs_node_name)[0]
+
+    for target in pm.blendShape(bs_node, q=True, target=True):
+        # target = target.split(':')[-1]
+        logging.info('{}bs_node: {}'.format(SPACE, bs_node))
+        logging.info('{}traget: {}'.format(SPACE, target))
+        bs = pm.Attribute('{}.{}'.format(str(bs_node), target))
+        logging.info('{}Setting target {} value to 1...'.format(
+            SPACE * 2, target))
+        # pm.setAttr(bs, 1)
+        bs.set(1)
+    return bs_node
+
+
+def add_input_blendshapes(
         items, frontOfChain=True, prefix='', topologyCheck=False):
     """
     Add last selected item as blendshape target of every other selected item.
@@ -189,11 +238,12 @@ def add_input_blendshape(
         message = (
             'Please provide at least two items (last being the input target '
             'and others the object to deform)')
-        return logging.error(message)
+        raise RuntimeError(message)
 
     deform_items = list(items[:-1])
     input_target = items[-1]
 
+    bs_nodes = []
     for item in deform_items:
         item_short_name = item.split('|')[-1]
         bs_node_name = '{}{}_bsNode'.format(prefix, item_short_name)
@@ -214,6 +264,7 @@ def add_input_blendshape(
                 input_target, item, frontOfChain=frontOfChain,
                 topologyCheck=topologyCheck, name=bs_node_name)[0]
             targets = mc.blendShape(bs_node, q=True, target=True)
+        bs_nodes.append(bs_node)
         for target in targets:
             target = target.split(':')[-1]
             logging.debug('{}bs_node: {}'.format(SPACE, bs_node))
@@ -221,6 +272,7 @@ def add_input_blendshape(
             bs = '.'.join((bs_node, target))
             logging.debug('Setting bs {} value to 1...'.format(bs))
             mc.setAttr(bs, 1)
+    return bs_nodes
 
 
 def get_blendshapes_name_from_node(bs_node):
