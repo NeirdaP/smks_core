@@ -37,10 +37,13 @@ class NamingConvention(object):
             'multDoubleLinear': 'mdl',
             'multiplyDivide': 'md',
             'pointOnCurveInfo': 'poci',
+            'reverseSurface': 'rs',
             'curveInfo': 'ci',
             'ramp': 'ramp',
             'place2dTexture': 'p2t',
             'blendShape': 'bsNode',
+            'input_bs': 'input_bs',
+            'output_bs': 'output_bs',
         }
 
     @property
@@ -86,14 +89,15 @@ class NamingConvention(object):
     def get_item_type_particle(self, item_type):
         if item_type not in self.type_convention:
             raise RuntimeError(
-                'No definition of item_type {} in current naming convention. '
-                'Valid types are: {}'.format(
+                'No definition of item_type "{}" in current naming convention.'
+                ' Valid types are: {}'.format(
                     item_type, self.type_convention.keys()))
         return self.type_convention.get(item_type)
 
     def get_name(self, core_name, item_type, side=None):
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
+        core_name = str(core_name)
         logging.debug('side_particle: {}'.format(side_particle))
         logging.debug('core_name: {}'.format(core_name))
         logging.debug('type_particle: {}'.format(type_particle))

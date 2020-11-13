@@ -4,7 +4,7 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, blendshapes, decorators, deformers
 from smks_core.utils.maya import name as maya_name
-from smks_core.rigging import add_grouped_blendshapes
+from smks_core.rigging import add_grouped_blendshapes, naming_conventions as nc
 from smks_core.rigging import deformers as rig_deformers, safe_duplicate
 
 SPACE = ' ' * 4
@@ -193,17 +193,20 @@ def add_smart_input_blendshape(item):
 
 
 @decorators.undoable
-def add_output_blendshape(item):
+def add_output_blendshape(item, naming_convention=None):
     """
     Create a new safe duplicate (after temporarily disabling all deformers)
     and connect given item as an active blendshape of this new duplicate.
     """
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
     pm.select(clear=True)
     output_bs = safe_duplicate.safe_duplicate(item)
-    logging.info('output_bs: {}'.format(output_bs))
-    logging.info('item: {}'.format(item))
-    bs_node = blendshapes.add_input_blendshape(output_bs, item)
-    logging.info('bs_node: {}'.format(bs_node))
+    pm.rename(output_bs, naming_convention.get_name(item, 'output_bs'))
+    logging.debug('output_bs: {}'.format(output_bs))
+    logging.debug('item: {}'.format(item))
+    bs_node = blendshapes.add_input_blendshape(item, output_bs)
+    logging.debug('bs_node: {}'.format(bs_node))
     return output_bs, bs_node
 
 

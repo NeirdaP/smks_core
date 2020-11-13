@@ -218,10 +218,10 @@ def add_input_blendshape(
 
     for target in pm.blendShape(bs_node, q=True, target=True):
         # target = target.split(':')[-1]
-        logging.info('{}bs_node: {}'.format(SPACE, bs_node))
-        logging.info('{}traget: {}'.format(SPACE, target))
+        logging.debug('{}bs_node: {}'.format(SPACE, bs_node))
+        logging.debug('{}traget: {}'.format(SPACE, target))
         bs = pm.Attribute('{}.{}'.format(str(bs_node), target))
-        logging.info('{}Setting target {} value to 1...'.format(
+        logging.debug('{}Setting target {} value to 1...'.format(
             SPACE * 2, target))
         # pm.setAttr(bs, 1)
         bs.set(1)

@@ -35,8 +35,8 @@ def get_shading_group(shader=None):
                     '{} connected_shading_engines has been found!'.format(
                         len(connected_shading_engines)))
             shading_group = connected_shading_engines[0]
-            logging.info('Returning shading_group: {}'.format(shading_group))
-            logging.info('{}type: {}'.format(SPACE, type(shading_group)))
+            logging.debug('Returning shading_group: {}'.format(shading_group))
+            logging.debug('{}type: {}'.format(SPACE, type(shading_group)))
             return shading_group
 
 
@@ -156,7 +156,7 @@ def assign_lambert(meshes, shader_base_name, use_existing=False):
     """Assign a lamber shader to given meshes."""
     shader = assign_shader(
         meshes, 'lambert', shader_base_name, use_existing=use_existing)
-    logging.info('shader ({}): {}'.format(repr(shader), shader))
+    logging.debug('shader ({}): {}'.format(repr(shader), shader))
     return shader
 
 

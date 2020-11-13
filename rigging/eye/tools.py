@@ -2,17 +2,17 @@ import logging
 
 
 def cdistant_property(name):
-    logging.info('Adding property: {}...'.format(name))
+    logging.debug('Adding property: {}...'.format(name))
 
     @property
     def pro(self):
         return getattr(self.controller, name)
-    logging.info('Returning pro: {}'.format(pro))
+    logging.debug('Returning pro: {}'.format(pro))
     return pro
 
 
 def clocal_property(name, val):
-    logging.info('Adding property: {}...'.format(name))
+    logging.debug('Adding property: {}...'.format(name))
 
     @property
     def pro(self):
@@ -21,7 +21,7 @@ def clocal_property(name, val):
     @pro.setter
     def pro(self, val):
         setattr(self.controller, name, val)
-    logging.info('Returning pro: {}'.format(pro))
+    logging.debug('Returning pro: {}'.format(pro))
     return pro
 
 

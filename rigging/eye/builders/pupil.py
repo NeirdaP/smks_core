@@ -1,8 +1,8 @@
-import logging
+# import logging
 import pymel.core as pm
-from smks_core.utils.maya import attributes, convert_geometries, shaders
-from . import base
+from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging.eye import tools as eye_tools
+from . import base
 
 
 class Pupil(base.Base):
@@ -18,18 +18,14 @@ class Pupil(base.Base):
     default_pupil_width = eye_tools.clocal_property('default_pupil_width', '')
     default_pupil_height = eye_tools.clocal_property(
         'default_pupil_height', '')
-    iris_depth_attr = eye_tools.clocal_property('iris_depth_attr', '')
+    iris_inner_depth_attr = eye_tools.clocal_property(
+        'iris_inner_depth_attr', '')
     iris_depth_min_attr = eye_tools.clocal_property('iris_depth_min_attr', '')
     iris_depth_max_attr = eye_tools.clocal_property('iris_depth_max_attr', '')
     eyeball_aperture_attr = eye_tools.clocal_property(
         'eyeball_aperture_attr', '')
-    pupil_color = eye_tools.clocal_property('pupil_color', '')
 
     # Local properties
-    pupil_radius_attr = eye_tools.clocal_property('pupil_radius_attr', '')
-    pupil_shader = eye_tools.clocal_property('pupil_shader', '')
-    pupil_system_radius_attr = eye_tools.clocal_property(
-        'pupil_system_radius_attr', '')
     pupil_revolve_surf = eye_tools.clocal_property(
         'pupil_revolve_surf', '')
 
@@ -57,9 +53,18 @@ class Pupil(base.Base):
         revolve_nodes = pm.revolve(
             self.pupil_revolve_crv, axis=self.primary_axis,
             sections=self.default_eyeball_sections,
-            n=self._get_name('pupil', 'nurbsSurface', self.side))
+            n=self._get_name(self.name, 'nurbsSurface', self.side))
         self.pupil_revolve_surf = revolve_nodes[0]
-        self.pupil_revolve_surf_node = revolve_nodes[1]
+        pupil_revolve_surf_node = revolve_nodes[1]
+
+        # Reverse Surface
+        reverse_surf = self._create_node(self.name, node_type='reverseSurface')
+        pm.connectAttr(
+            pupil_revolve_surf_node.outputSurface, reverse_surf.inputSurface)
+        pm.connectAttr(
+            reverse_surf.outputSurface,
+            self.pupil_revolve_surf.getShape().create, force=True)
+
         pm.parent(self.pupil_revolve_surf, self.revolved_surf_grp)
 
     def _create_control_attributes(self):
@@ -90,7 +95,8 @@ class Pupil(base.Base):
 
         # Iris Depth (X Channel)
         pm.connectAttr(
-            self.iris_depth_attr, self.pupil_revolve_crv_set_range.valueX)
+            self.iris_inner_depth_attr,
+            self.pupil_revolve_crv_set_range.valueX)
         self.pupil_revolve_crv_set_range.oldMinX.set(-10)
         self.pupil_revolve_crv_set_range.oldMaxX.set(10)
         pm.connectAttr(
@@ -155,28 +161,23 @@ class Pupil(base.Base):
             self.pupil_revolve_surf_set_range.outValueZ,
             self.pupil_revolve_surf.scaleZ)
 
-    def _create_poly_mesh(self):
+    def _create_system_msh(self):
         """Create polygon mesh geometry."""
-        self.pupil_msh = convert_geometries.convert_nurbs_to_poly(
+        self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.pupil_revolve_surf,
-            name=self._get_name('pupil', 'mesh', self.side))
-        pm.parent(self.pupil_msh, self.msh_grp)
+            name=self._get_name(self.name, 'mesh', self.side))
+        pm.parent(self.system_msh, self.system_msh_grp)
 
-        self.pupil_shader = shaders.assign_lambert(
-            self.pupil_msh, self.pupil_shader, use_existing=False)
-        logging.info('self.pupil_shader: {}'.format(self.pupil_shader))
-        self.pupil_shader.color.set(self.pupil_color)
-
-    def _create_pupil_anim(self):
-        self.pupil_anim, self.pupil_anim_node = pm.circle(
+    def _create_anim(self):
+        self.anim, self.anim_node = pm.circle(
             normal=self.primary_axis, n=self._get_name(
                 'pupil', 'controller', self.side))
-        pm.parent(self.pupil_anim, self.aim_anim, relative=True)
+        pm.parent(self.anim, self.aim_anim, relative=True)
         pm.connectAttr(
-            self.pupil_system_radius_attr, self.pupil_anim_node.radius)
+            self.pupil_system_radius_attr, self.anim_node.radius)
 
-        self.pupil_anim.overrideEnabled.set(True)
-        self.pupil_anim.overrideDisplayType.set(2)
+        self.anim.overrideEnabled.set(True)
+        self.anim.overrideDisplayType.set(2)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -188,9 +189,11 @@ class Pupil(base.Base):
         self._create_control_attributes()
         self._create_system_attributes()
         self._connect_pupil_attributes()
-        self._create_poly_mesh()
+        self._create_system_msh()
+        self._create_render_msh()
+        self._assign_shader()
         self.controller.finish_iris_creation()
 
     def create_rig(self):
         self.create_msh()
-        self._create_pupil_anim()
+        self._create_anim()

@@ -1,6 +1,7 @@
 import logging
-from smks_core.utils.maya import attributes, convert_geometries, xforms
 import pymel.core as pm
+from smks_core.utils.maya import attributes, shaders, xforms
+from smks_core.rigging import blendshape_tools
 from smks_core.rigging.eye import tools as eye_tools
 
 SPACE = ' ' * 4
@@ -19,10 +20,19 @@ class Base(object):
     secondary_axis = eye_tools.cdistant_property('secondary_axis')
     definition = eye_tools.cdistant_property('definition')
 
+    @property
+    def name(self):
+        return self.__class__.__name__.lower()
+
+    @property
+    def color(self):
+        return self.controller.get_color(self.name)
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
     msh_grp = eye_tools.clocal_property('msh_grp', '')
+    system_msh_grp = eye_tools.clocal_property('system_msh_grp', '')
     eye_radius_attr = eye_tools.clocal_property('eye_radius_attr', '')
     aim_anim = eye_tools.clocal_property('aim_anim', '')
     system_grp = eye_tools.clocal_property('system_grp', '')
@@ -60,31 +70,31 @@ class Base(object):
     def _create_node(self, name, node_type):
         node = pm.createNode(node_type, n=self._get_name(
             name, node_type, self.side))
-        logging.info('node: {}'.format(node))
+        logging.debug('node: {}'.format(node))
         return node
 
     def _create_global_group(self, name, side=None):
         node = pm.createNode('transform', n=self._get_name(
             name, 'group', side))
-        logging.info('node: {}'.format(node))
+        logging.debug('global_group: {}'.format(node))
         return node
 
     def _create_group(self, name):
         node = pm.createNode('transform', n=self._get_name(
             'eye_{}'.format(name), 'group', self.side))
-        logging.info('node: {}'.format(node))
+        logging.debug('group: {}'.format(node))
         return node
 
     def _create_null(self, name):
         node = pm.createNode('transform', n=self._get_name(
             'eye_{}'.format(name), 'transform', self.side))
-        logging.info('node: {}'.format(node))
+        logging.debug('null: {}'.format(node))
         return node
 
     def _create_eye_loc(self):
         self.eye_loc = pm.spaceLocator(
             name=self._get_name('eye', 'locator', self.side))
-        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
 
         xforms.matrix_constraint(self.eye_loc, self.msh_grp)
         # pm.parenConstraint(self.msh_grp)
@@ -104,6 +114,7 @@ class Base(object):
         self.revolved_surf_grp = self._create_group('revolved_surf')
         self.lofted_surf_grp = self._create_group('lofted_surf')
         self.msh_grp = self._create_group('msh')
+        self.system_msh_grp = self._create_group('system_msh')
 
         # parent_dict = {
         #     self.global_setup_grp: {
@@ -127,6 +138,7 @@ class Base(object):
         pm.parent(self.revolved_surf_grp, self.build_surf_grp)
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
         pm.parent(self.msh_grp, self.global_msh_grp)
+        pm.parent(self.system_msh_grp, self.system_grp)
 
         for _ in (self.global_setup_grp, ):
             _.visibility.set(False)
@@ -134,7 +146,7 @@ class Base(object):
     def _create_control_attribute(self):
         # create control attribute
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
-        logging.info('self.radius: {}'.format(self.radius))
+        logging.debug('self.radius: {}'.format(self.radius))
         self.eye_radius_attr = attributes.add_attr(
             self.eye_loc, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
@@ -160,20 +172,17 @@ class Base(object):
         self.aim_anim_null.translate.set(
             [axis * 4 * self.radius for axis in self.primary_axis])
 
-    def _create_cornea(self):
-        # generate nurbs geometry
-        self.cornea_surf, self.cornea_node = pm.sphere(
-            ax=self.secondary_axis, r=self.radius,
-            s=self.definition, nsp=self.definition, ch=True,
-            n=self._get_name('cornea', 'nurbsSurface', self.side))
+    def _create_render_msh(self):
+        self.msh, bs_node = blendshape_tools.add_output_blendshape(
+            self.system_msh)
+        pm.rename(self.msh, self._get_name(self.name, 'mesh', self.side))
+        logging.debug('self.msh: {}'.format(self.msh))
+        pm.parent(self.msh, self.msh_grp)
 
-        # generate poly geometry
-        self.cornea_msh = convert_geometries.convert_nurbs_to_poly(
-            self.cornea_surf, name=self._get_name('cornea', 'mesh', self.side))
-        pm.parent(self.cornea_msh, self.msh_grp)
-
-        # connect attributes
-        pm.connectAttr(self.eye_radius_attr, self.cornea_node.radius)
+    def _assign_shader(self):
+        self.shader = shaders.assign_lambert(
+            self.msh, self.name, use_existing=False)
+        self.shader.color.set(self.color)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

@@ -1,7 +1,6 @@
 # import logging
 import pprint
-from smks_core.utils.python import math_tools
-from smks_core.utils.maya import axes, hierarchy, joints, xforms
+from smks_core.utils.maya import axes, joints, xforms
 from smks_core.rigging.eye import tools as eye_tools
 from smks_core.rigging.eye.model import *
 from smks_core.rigging.eye.builders.base import *
@@ -46,9 +45,7 @@ class EyeController(object):
         'default_specular_voffset')
     default_specular_hoffset = eye_tools.mdistant_property(
         'default_specular_hoffset')
-    iris_color = eye_tools.mdistant_property('iris_color')
-    pupil_color = eye_tools.mdistant_property('pupil_color')
-    specular_color = eye_tools.mdistant_property('specular_color')
+    definition = eye_tools.mdistant_property('definition')
 
     # Local properties
     center_item = eye_tools.mlocal_property('center_item', '')
@@ -63,13 +60,12 @@ class EyeController(object):
     system_grp = eye_tools.mlocal_property('system_grp', '')
 
     build_surf_grp = eye_tools.mlocal_property('build_surf_grp', '')
-    pupil_system_radius_attr = eye_tools.mlocal_property(
-        'pupil_system_radius_attr', '')
     pupil_revolve_surf = eye_tools.mlocal_property('pupil_revolve_surf', '')
     iris_system_outer_loft_build_crv = eye_tools.mlocal_property(
         'iris_system_outer_loft_build_crv', '')
     eyeball_revolve_surf = eye_tools.mlocal_property(
         'eyeball_revolve_surf', '')
+    eye_radius_attr = eye_tools.mlocal_property('eye_radius_attr', '')
 
     @property
     def primary_axis_name(self):
@@ -82,20 +78,12 @@ class EyeController(object):
     eyeball_tip_attr = eye_tools.mlocal_property('eyeball_tip_attr', '')
     iris_inner_depth_attr = eye_tools.mlocal_property(
         'iris_inner_depth_attr', '')
-    iris_outer_depth_attr = eye_tools.mlocal_property(
-        'iris_outer_depth_attr', '')
 
     # Build Curves
     iris_outer_loft_build_crv = eye_tools.mlocal_property(
         'iris_outer_loft_build_crv', '')
     iris_inner_loft_build_crv = eye_tools.mlocal_property(
         'iris_inner_loft_build_crv', '')
-
-    # Shaders
-    eyeball_shader = eye_tools.mlocal_property('eyeball_shader', '')
-    iris_shader = eye_tools.mlocal_property('iris_shader', '')
-    pupil_shader = eye_tools.mlocal_property('pupil_shader', '')
-    specular_shader = eye_tools.mlocal_property('specular_shader', '')
 
     def __init__(self, center_item, tip_item, naming_convention=None):
         super(EyeController, self).__init__()
@@ -173,11 +161,11 @@ class EyeController(object):
     def _set_primary_axis(self):
         """Return primary axis based on center and tip items' orientation."""
         if not self.primary_axis:
-            logging.info("Getting primary axis from center and tip items...")
+            logging.debug("Getting primary axis from center and tip items...")
             self.primary_axis = joints.get_smart_main_axis(
                 self.center_item, self.tip_item)
-        logging.info(
-            '{}self.primary_axis: {}'.format(SPACE, self.primary_axis))
+        logging.debug('{}self.primary_axis: {}'.format(
+            SPACE, self.primary_axis))
 
     def _set_secondary_axis(self):
         self.secondary_axis = (0, 1, 0)
@@ -191,6 +179,9 @@ class EyeController(object):
         naming convention.
         """
         return self.naming_convention.get_name(core_name, item_type, side)
+
+    def get_color(self, name):
+        return self.model.colors.get(name)
 
     def finish_eyeball_creation(self):
         """Callback that allows pupil class to trigger iris finish creation."""
@@ -206,7 +197,7 @@ class EyeController(object):
         """
         settings = (
             [self.base, True],
-            [self.cornea, False],
+            [self.cornea, True],
             [self.eyeball, True],
             [self.iris, True],
             [self.pupil, True],
@@ -217,7 +208,7 @@ class EyeController(object):
             if state:
                 builder.create_msh()
         self.base.select()
-        pprint.pprint(self.model.__dict__)
+        # pprint.pprint(self.model.__dict__)
 
     def create_rig(self):
         """

@@ -137,7 +137,9 @@ def disable_deformers(item, exclude_types=[]):
     disabled_envelopes = []
     envelope_attrs = history.get_history_deformers(
         item, envelope_attributes=True)
-    logging.info('envelope_attrs: {}'.format(envelope_attrs))
+    if envelope_attrs:
+        logging.info('Found {} envelope_attrs: {}'.format(
+            len(envelope_attrs), envelope_attrs))
     for envelope_attr in envelope_attrs:
         if mc.getAttr(envelope_attr):
             mc.setAttr(envelope_attr, 0)

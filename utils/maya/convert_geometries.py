@@ -76,10 +76,10 @@ def get_poly_intersect_curve(poly1, poly2):
 
 
 def convert_nurbs_to_poly(nurbs, name=None):
-    logging.info('Converting nurbs geometry {} to polygon...'.format(nurbs))
+    logging.debug('Converting nurbs geometry {} to polygon...'.format(nurbs))
     poly, nurbs_tesselate_node = pm.nurbsToPoly(
         nurbs, mnd=True, constructionHistory=True, format=3, polygonType=1,
         name='{}_poly_geo'.format(nurbs) if not name else name)
-    logging.info('poly: {}'.format(poly))
-    logging.info('nurbs_tesselate_node: {}'.format(nurbs_tesselate_node))
+    logging.debug('poly: {}'.format(poly))
+    logging.debug('nurbs_tesselate_node: {}'.format(nurbs_tesselate_node))
     return pm.PyNode(poly)

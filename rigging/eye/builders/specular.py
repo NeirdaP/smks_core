@@ -1,9 +1,9 @@
-import logging
-from smks_core.utils.maya import attributes, convert_geometries, shaders
-from smks_core.rigging import tools as rig_tools
+# import logging
 import pymel.core as pm
-from . import base
+from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.rigging import tools as rig_tools
 from smks_core.rigging.eye import tools as eye_tools
+from . import base
 
 
 class Specular(base.Base):
@@ -22,9 +22,6 @@ class Specular(base.Base):
     naming_convention = eye_tools.clocal_property('naming_convention', '')
     default_eyeball_sections = eye_tools.clocal_property(
         'default_eyeball_sections', '')
-    specular_color = eye_tools.clocal_property('specular_color', '')
-    # Local properties
-    specular_shader = eye_tools.clocal_property('specular_shader', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -39,7 +36,7 @@ class Specular(base.Base):
     def _create_build_curves(self):
         circle_nodes = pm.circle(
             sw=5, normal=self.secondary_axis,
-            n=self._get_name('specular', 'nurbsCurve', self.side))
+            n=self._get_name(self.name, 'nurbsCurve', self.side))
         self.specular_revolve_crv = circle_nodes[0]
         self.specular_revolve_crv_node = circle_nodes[1]
         self.specular_revolve_crv.rotate.set(0, 90, 180)
@@ -86,7 +83,7 @@ class Specular(base.Base):
         revolve_nodes = pm.revolve(
             self.specular_revolve_crv, axis=self.primary_axis,
             sections=self.default_eyeball_sections,
-            n=self._get_name('specular', 'nurbsSurface', self.side))
+            n=self._get_name(self.name, 'nurbsSurface', self.side))
         self.specular_revolve_surf = revolve_nodes[0]
         self.specular_revolve_surf_node = revolve_nodes[1]
 
@@ -96,7 +93,7 @@ class Specular(base.Base):
 
     def _connect_control_attributes(self):
         self.specular_set_range = self._create_node(
-            'specular', node_type='setRange')
+            self.name, node_type='setRange')
 
         # Specular Radius (X Channel)
         pm.connectAttr(
@@ -134,18 +131,12 @@ class Specular(base.Base):
             self.specular_set_range.outValueZ,
             self.specular_revolve_surf.rotateZ)
 
-    def _create_poly_mesh(self):
+    def _create_system_msh(self):
         """Create polygon mesh geometry."""
-        self.specular_msh = convert_geometries.convert_nurbs_to_poly(
+        self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.specular_revolve_surf,
-            name=self._get_name('specular', 'mesh', self.side))
-        pm.parent(self.specular_msh, self.msh_grp)
-
-        self.specular_shader = shaders.assign_lambert(
-            self.specular_msh, self.specular_shader, use_existing=False)
-        logging.info('self.specular_shader ({}): {}'.format(
-            repr(self.specular_shader), self.specular_shader))
-        self.specular_shader.color.set(self.specular_color)
+            name=self._get_name(self.name, 'mesh', self.side))
+        pm.parent(self.system_msh, self.system_msh_grp)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -157,7 +148,9 @@ class Specular(base.Base):
         self._connect_system_attributes()
         self._create_revolve_surface()
         self._connect_control_attributes()
-        self._create_poly_mesh()
+        self._create_system_msh()
+        self._create_render_msh()
+        self._assign_shader()
 
     def create_rig(self):
         self.create_msh()

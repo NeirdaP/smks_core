@@ -14,10 +14,10 @@ def set_attr(attribute, input):
     single_value = ('double', 'float', 'doubleLinear')
     triple_value = ('double3', 'float3')
 
-    logging.info('attribute: {}'.format(attribute))
-    logging.info('input is of type {}'.format(type(input)))
+    logging.debug('attribute: {}'.format(attribute))
+    logging.debug('input is of type {}'.format(type(input)))
     if type(input) is pm.general.Attribute:
-        logging.info('{}Connecting it'.format(SPACE))
+        logging.debug('{}Connecting it'.format(SPACE))
 
         in_type = input.type()
         at_type = attribute.type()
@@ -39,20 +39,20 @@ def set_attr(attribute, input):
         if type(attribute) is pm.general.Attribute:
             at_type = attribute.type()
             if at_type in single_value:
-                logging.info('{}Setting it at value: {}'.format(SPACE, input))
-                logging.info('pm.setAttr({}, {})'.format(
+                logging.debug('{}Setting it at value: {}'.format(SPACE, input))
+                logging.debug('pm.setAttr({}, {})'.format(
                     attribute.name(), input))
                 pm.setAttr(attribute, input)
             elif at_type in triple_value:
                 sub_attr = attribute.children()[0]
-                logging.info('{}Setting {} at value: {}'.format(
+                logging.debug('{}Setting {} at value: {}'.format(
                     SPACE, sub_attr, input))
-                logging.info(
+                logging.debug(
                     'pm.setAttr({}, {})'.format(sub_attr.name(), input))
                 pm.setAttr(sub_attr, input)
 
     elif type(input) in (list, tuple):
-        logging.info('{}Looking for sub_type...'.format(SPACE))
+        logging.debug('{}Looking for sub_type...'.format(SPACE))
         settable = True
         connectable = True
         for _ in input:
@@ -60,41 +60,13 @@ def set_attr(attribute, input):
                 settable = False
             if type(_) is not pm.general.Attribute:
                 connectable = False
-        logging.info('{}settable: {}'.format(SPACE * 2, settable))
-        logging.info('{}connectable: {}'.format(SPACE * 2, connectable))
+        logging.debug('{}settable: {}'.format(SPACE * 2, settable))
+        logging.debug('{}connectable: {}'.format(SPACE * 2, connectable))
 
         if settable:
             pm.setAttr(attribute, input)
         if connectable:
             pm.connectAttr(input, attribute)
-
-# def connect_mult(input1, input2, output, operation=1):
-#     """
-#     Create a multiplyDivide node,
-#     If operation is set to 1 (Default), set to Multiply mode and connect given
-#     arguments so that:
-#         output = input1 * input 2
-
-#     If operation is set to 2, set to Divide mode and connect given
-#     arguments so that:
-#         output = input1 / input 2
-
-#     If operation is set to 3, set to Power mode and connect given
-#     arguments so that:
-#         output = input1 ^ input 2
-#     """
-#     name = '{}_mult'.format(output.split('.')[-1])
-#     logging.info('Creating a multDoubleLinear node nammed {}'.format(name))
-#     mult = pm.createNode('multDoubleLinear', n=name)
-
-#     logging.info('pm.general.Attribute: {}'.format(pm.general.Attribute))
-#     logging.info('type(input1): {}'.format(type(input1)))
-#     logging.info('type(input2): {}'.format(type(input2)))
-#     logging.info('type(output): {}'.format(type(output)))
-
-#     set_attr(attribute=mult.input1, input=input1)
-#     set_attr(attribute=mult.input2, input=input2)
-#     set_attr(attribute=output, input=mult.output)
 
 
 def connect_mult(input1, input2, output, operation=1, naming_convention=None):
@@ -122,14 +94,14 @@ def connect_mult(input1, input2, output, operation=1, naming_convention=None):
     name = naming_convention.get_name(
         output.split('.')[-1], 'multiplyDivide', side=None)
 
-    logging.info('Creating a multiplyDivide node nammed {}'.format(name))
+    logging.debug('Creating a multiplyDivide node nammed {}'.format(name))
     mult = pm.createNode('multiplyDivide', n=name)
     mult.operation.set(operation)
 
-    logging.info('pm.general.Attribute: {}'.format(pm.general.Attribute))
-    logging.info('type(input1): {}'.format(type(input1)))
-    logging.info('type(input2): {}'.format(type(input2)))
-    logging.info('type(output): {}'.format(type(output)))
+    logging.debug('pm.general.Attribute: {}'.format(pm.general.Attribute))
+    logging.debug('type(input1): {}'.format(type(input1)))
+    logging.debug('type(input2): {}'.format(type(input2)))
+    logging.debug('type(output): {}'.format(type(output)))
 
     set_attr(attribute=mult.input1, input=input1)
     set_attr(attribute=mult.input2, input=input2)
