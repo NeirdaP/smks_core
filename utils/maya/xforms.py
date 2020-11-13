@@ -1,5 +1,6 @@
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 import maya.api.OpenMaya as om
 from smks_core.utils.python import math_tools, list_tools
 from . import scene
@@ -162,17 +163,27 @@ def get_chain_length(items):
     return length
 
 
-def create_matrix_nodes(leader, follower, mo=True, suffix='matrix'):
+def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
+    """
+    Set mo=True if you want to maintain offset default if True
+    """
     scene.load_plugin('matrixNodes')
-    master_wim = mc.getAttr(leader + '.wim')
+
+    if type(leader) is not pm.nodetypes.Transform:
+        leader = pm.PyNode(leader)
+    if type(follower) is not pm.nodetypes.Transform:
+        follower = pm.PyNode(follower)
+    # master_wim = mc.getAttr(leader + '.wim')
 
     basename = '_'.join(filter(None, [follower.name(), leader.name(), suffix]))
-    mm = mc.createNode('multMatrix', n='{}_mm'.format(basename, suffix))
+    mm = pm.createNode('multMatrix', n='{}_mm'.format(basename))
 
     if mo:
-        follower_m = mc.getAttr(follower + '.wm')
-        rp = list(mc.getAttr(follower + '.rp')[0])
-        rpt = list(mc.getAttr(follower + '.rpt')[0])
+        # follower_m = mc.getAttr(follower + '.wm')
+        # rp = list(mc.getAttr(follower + '.rp')[0])
+        # rpt = list(mc.getAttr(follower + '.rpt')[0])
+        rp = list(follower.rp.get())
+        rpt = list(follower.rpt.get())
         rp_ofs = [-p - t for p, t in zip(rp, rpt)]
 
         rp_mat = [1.0, 0.0, 0.0, 0.0,
@@ -183,53 +194,52 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='matrix'):
                    0.0, 0.0, 1.0, 0.0] + rp_ofs + [1.0]
 
         mat = list(
-            om.MMatrix(rp_mat) * om.MMatrix(follower_m) * om.MMatrix(
-                master_wim))
+            om.MMatrix(rp_mat) * om.MMatrix(follower.wm.get()) * om.MMatrix(
+                leader.wim.get()))
+
         # Apply compound offset
-        mc.setAttr(mm + '.i[0]', *mat, type='matrix')
+        mm.i[0].set(mat)
+
         # Remove pivot offsets
-        mc.setAttr(mm + '.i[3]', *rp_imat, type='matrix')
+        mm.i[3].set(rp_imat)
 
     # Connect leader world
-    mc.connectAttr(leader + '.wm', mm + '.i[{}]'.format(int(mo)), f=1)
+    pm.connectAttr(leader.wm, mm.i[int(mo)], f=True)
+
     # Connect follower parent inverse
-    mc.connectAttr(
-        follower + '.pim', mm + '.i[{}]'.format(int(mo) + 1), f=1)
+    pm.connectAttr(follower.pim, mm.i[int(mo) + 1], f=True)
 
-    dm = mc.createNode('decomposeMatrix', n='{}_dm'.format(basename, suffix))
+    dm = pm.createNode('decomposeMatrix', n='{}_dm'.format(basename))
 
-    mc.connectAttr(mm + '.o', dm + '.imat', f=1)
+    # mc.connectAttr(mm + '.o', dm + '.imat', f=1)
+    pm.connectAttr(mm.o, dm.imat, f=True)
     return [mm, dm]
 
 
 def matrix_constraint(
-        leader, followers, chn=(1, 1, 1, 1), mo=True, suffix='matrix'):
+        leader, followers, chn=(1, 1, 1, 1), mo=True, suffix='mx_const'):
     """
     Perfrom a MatrixConstraint applyied by given leader, on each provided
     folowers.
     """
+    if type(leader) is not pm.nodetypes.Transform:
+        leader = pm.PyNode(leader)
+
     rv = []
     for follower in list_tools.as_list(followers):
+        if type(follower) is not pm.nodetypes.Transform:
+            follower = pm.PyNode(follower)
 
         mm, dm = create_matrix_nodes(leader, follower, mo, suffix)
-        mc.connectAttr(mm + '.o', dm + '.imat', f=1)
 
         for i, _ in enumerate(['t', 'r', 's', 'sh']):
             if chn[i] == 1:
-                mc.connectAttr(
+                pm.connectAttr(
                     '{}.o{}'.format(dm, _), '{}.{}'.format(follower, _), f=1)
+                # pm.connectAttr('{}.o{}'.format(dm.o, _))
 
-        # if chn[0] == 1:
-        #     mc.connectAttr(dm + '.ot', follower + '.t', f=1)
-        # if chn[1] == 1:
-        #     mc.connectAttr(dm + '.or', follower + '.r', f=1)
-        # if chn[2] == 1:
-        #     mc.connectAttr(dm + '.os', follower + '.s', f=1)
-        # if chn[3] == 1:
-        #     mc.connectAttr(dm + '.osh', follower + '.sh', f=1)
-        jo_attr = '{}.jo'.format(follower)
-        if mc.objExists(jo_attr):
-            mc.setAttr(jo_attr, 0, 0, 0)
+        if '.JointOrient' in follower.listAttr():
+            follower.jo.set([0, 0, 0])
         rv.append([mm, dm])
 
     return rv
