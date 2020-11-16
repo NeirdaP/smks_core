@@ -19,6 +19,7 @@ class Base(object):
     primary_axis = eye_tools.cdistant_property('primary_axis')
     secondary_axis = eye_tools.cdistant_property('secondary_axis')
     definition = eye_tools.cdistant_property('definition')
+    center_item = eye_tools.cdistant_property('center_item')
 
     @property
     def name(self):
@@ -195,6 +196,10 @@ class Base(object):
     def create_rig(self):
         self.create_msh()
         self._create_aim_anim()
+
+    def place_eye_loc(self):
+        pm.xform(self.eye_loc, ws=True, m=pm.xform(
+            self.center_item, q=True, ws=True, m=True))
 
     def select(self):
         pm.select(self.eye_loc, replace=True)

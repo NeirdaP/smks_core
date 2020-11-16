@@ -1,5 +1,6 @@
 """Selection Module."""
 import maya.cmds as mc
+import pymel.core as pm
 import logging
 from . import lib, name, scene
 
@@ -157,7 +158,7 @@ def select_items(items=[], replace=True):
     logging.debug('Items ({}):'.format(len(items)))
     for item in items:
         logging.debug('{}- {}'.format(SPACE, item))
-    mc.select(items, replace=replace)
+    pm.select(items, replace=replace)
 
 
 def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
@@ -176,7 +177,7 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
         ls_arguments['typ'] = typ
     logging.debug('ls_arguments: {}'.format(ls_arguments))
 
-    selected_items = mc.ls(**ls_arguments)
+    selected_items = pm.ls(**ls_arguments)
     logging.debug('selected_items: {}'.format(selected_items))
     if not selected_items:
         logging.warning('No item selected')
@@ -185,22 +186,22 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
 
 def get_selected_vertices(ex=True):
     """Return selected Vertices."""
-    return mc.filterExpand(ex=ex, sm=31)
+    return pm.filterExpand(ex=ex, sm=31)
 
 
 def get_selected_edges(ex=True):
     """Return selected Edges."""
-    return mc.filterExpand(ex=ex, sm=32)
+    return pm.filterExpand(ex=ex, sm=32)
 
 
 def get_selected_faces(ex=True):
     """Return selected Faces."""
-    return mc.filterExpand(ex=ex, sm=34)
+    return pm.filterExpand(ex=ex, sm=34)
 
 
 def get_selected_cvs(ex=True):
     """Return selected Control Vertices."""
-    return mc.filterExpand(ex=ex, sm=28)
+    return pm.filterExpand(ex=ex, sm=28)
 
 
 def get_selected_transforms(orderedSelection=False):
@@ -211,7 +212,7 @@ def get_selected_transforms(orderedSelection=False):
     items such as components
     Return strictly selected transforms if from_components is set to False.
     """
-    return mc.ls(type='transform', sl=True)
+    return pm.ls(type='transform', sl=True)
 
 
 def get_related_transforms():
@@ -234,7 +235,7 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
     transforms = []
     for item in selected_items:
         logging.debug('{}- {}'.format(SPACE, item))
-        shapes = mc.listRelatives(item, shapes=True, typ=typ)
+        shapes = pm.listRelatives(item, shapes=True, typ=typ)
         logging.debug('{}shapes:'.format(SPACE * 2))
         if shapes and item not in transforms:
             transforms.append(item)
@@ -272,12 +273,12 @@ def get_selected_locators(orderedSelection=False):
 
 def get_selected_sets():
     """Return Selected Sets."""
-    return mc.ls(sl=True, type='objectSet')
+    return pm.ls(sl=True, type='objectSet')
 
 
 def get_selected_reference():
     """Return selected Reference."""
-    return mc.ls(ls=True, type='reference')
+    return pm.ls(ls=True, type='reference')
 
 
 def get_selected_meshes(orderedSelection=False):
@@ -303,15 +304,15 @@ def get_selected_deformers():
     selected_deformers = []
     selected_items = get_selected_items()
     for item in selected_items:
-        object_type = mc.objectType(item)
+        object_type = pm.objectType(item)
         if object_type in 'nonLinear':
             selected_deformers.append(item)
         elif object_type in lib.TRANSFORM_TYPES:
-            raw_connections = mc.listConnections(item, s=True)
+            raw_connections = pm.listConnections(item, s=True)
             if raw_connections:
                 connections = list(set(raw_connections))
                 for connection in connections:
-                    if mc.objectType(connection) in 'nonLinear':
+                    if pm.objectType(connection) in 'nonLinear':
                         selected_deformers.append(connection)
 
     amount = len(selected_deformers)

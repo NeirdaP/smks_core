@@ -148,7 +148,7 @@ class Eyeball(base.Base):
         # generate poly geometry
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.eyeball_lofted_surf, name=self._get_name(
-                self.name, 'mesh', self.side))
+                '{}_system'.format(self.name), 'mesh', self.side))
         pm.parent(self.system_msh, self.system_msh_grp)
         logging.debug('self.system_msh: {} ({})'.format(
             self.system_msh, repr(self.system_msh)))

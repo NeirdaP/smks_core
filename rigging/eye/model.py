@@ -1,11 +1,18 @@
 from smks_core.rigging import naming_conventions as nc
 
+print 'eye_model'
+
 
 class EyeModel(object):
     def __init__(self):
+        print 'EyeModel: {}'.format(EyeModel)
+        print 'self: {}'.format(self)
         super(EyeModel, self).__init__()
 
         # Default Settings
+        self.primary_axis = (1, 0, 0)
+        self.secondary_axis = (0, 1, 0)
+
         self.definition = 32
         self.default_eyeball_sections = 16
         self.default_eyeball_ratio = 0.97
@@ -44,9 +51,7 @@ class EyeModel(object):
 
         # Building attributes
         self.side = None
-        self.primary_axis = None
         self.primary_axis_name = None
-        self.secondary_axis = None
 
         # Global groups
         self.global_setup_grp = None

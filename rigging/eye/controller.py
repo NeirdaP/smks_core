@@ -1,16 +1,18 @@
-# import logging
-import pprint
-from smks_core.utils.maya import axes, joints, xforms
+import logging
+# import pprint
+from smks_core.utils.maya import axes, decorators, joints, xforms
 from smks_core.rigging.eye import tools as eye_tools
-from smks_core.rigging.eye.model import *
-from smks_core.rigging.eye.builders.base import *
-from smks_core.rigging.eye.builders.cornea import *
-from smks_core.rigging.eye.builders.eyeball import *
-from smks_core.rigging.eye.builders.iris import *
-from smks_core.rigging.eye.builders.pupil import *
-from smks_core.rigging.eye.builders.specular import *
+from smks_core.rigging.eye.builders import base
+from smks_core.rigging.eye.builders import cornea
+from smks_core.rigging.eye.builders import eyeball
+from smks_core.rigging.eye.builders import iris
+from smks_core.rigging.eye.builders import pupil
+from smks_core.rigging.eye.builders import specular
+
 
 SPACE = ' ' * 4
+
+print 'eye.controller'
 
 
 class EyeController(object):
@@ -85,9 +87,9 @@ class EyeController(object):
     iris_inner_loft_build_crv = eye_tools.mlocal_property(
         'iris_inner_loft_build_crv', '')
 
-    def __init__(self, center_item, tip_item, naming_convention=None):
+    def __init__(self, model, center_item, tip_item, naming_convention=None):
         super(EyeController, self).__init__()
-        self.model = EyeModel()
+        self.model = model
         if naming_convention:
             self.naming_convention = naming_convention
             # self.model.naming_convention = naming_convention
@@ -102,12 +104,12 @@ class EyeController(object):
         self._set_secondary_axis()
 
         # Builders
-        self.base = Base(self)
-        self.cornea = Cornea(self)
-        self.eyeball = Eyeball(self)
-        self.iris = Iris(self)
-        self.pupil = Pupil(self)
-        self.specular = Specular(self)
+        self.base = base.Base(self)
+        self.cornea = cornea.Cornea(self)
+        self.eyeball = eyeball.Eyeball(self)
+        self.iris = iris.Iris(self)
+        self.pupil = pupil.Pupil(self)
+        self.specular = specular.Specular(self)
 
         self.view = None
 
@@ -160,12 +162,19 @@ class EyeController(object):
 
     def _set_primary_axis(self):
         """Return primary axis based on center and tip items' orientation."""
-        if not self.primary_axis:
-            logging.debug("Getting primary axis from center and tip items...")
+        if self.center_item and self.tip_item:
+            logging.info("Getting primary axis from center and tip items...")
+            logging.info('{}self.center_item: {}'.format(
+                SPACE, self.center_item))
+            logging.info('{}self.tip_item: {}'.format(
+                SPACE, self.tip_item))
             self.primary_axis = joints.get_smart_main_axis(
                 self.center_item, self.tip_item)
-        logging.debug('{}self.primary_axis: {}'.format(
-            SPACE, self.primary_axis))
+        else:
+            logging.info(
+                "No center and tip items provided: using default primary axis."
+            )
+        logging.info('{}Primary Axis: {}'.format(SPACE * 2, self.primary_axis))
 
     def _set_secondary_axis(self):
         self.secondary_axis = (0, 1, 0)
@@ -191,6 +200,7 @@ class EyeController(object):
         """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
 
+    @decorators.undoable
     def create_msh(self):
         """
         Run the entire eye setup procedure based on user queried features.
@@ -207,6 +217,10 @@ class EyeController(object):
         for builder, state in settings:
             if state:
                 builder.create_msh()
+        logging.info('center_item: {}'.format(self.center_item))
+        if self.center_item:
+            logging.info('Placing eye_loc on Center Item...')
+            self.base.place_eye_loc()
         self.base.select()
         # pprint.pprint(self.model.__dict__)
 
@@ -227,5 +241,5 @@ class EyeController(object):
             if state:
                 builder.create_rig()
 
-    def show_view():
-        self.view = EyeView()
+    # def show_view():
+        # self.view = EyeView()

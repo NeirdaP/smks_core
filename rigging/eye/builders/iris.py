@@ -200,7 +200,7 @@ class Iris(base.Base):
     def _create_system_msh(self):
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.iris_lofted_surf, name=self._get_name(
-                'iris_system', 'mesh', self.side))
+                '{}_system'.format(self.name), 'mesh', self.side))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):

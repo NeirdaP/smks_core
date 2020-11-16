@@ -135,7 +135,8 @@ class Specular(base.Base):
         """Create polygon mesh geometry."""
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.specular_revolve_surf,
-            name=self._get_name(self.name, 'mesh', self.side))
+            name=self._get_name(
+                '{}_system'.format(self.name), 'mesh', self.side))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     #  __        __          __            ___ ___       __   __   __
