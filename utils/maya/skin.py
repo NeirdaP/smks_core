@@ -1,6 +1,7 @@
 """Skin Module."""
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import decorators, lib
 import time
 
@@ -10,7 +11,7 @@ SPACE = ' ' * 4
 
 def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     """Get skinCluster from a geometry transform."""
-    if not mc.objExists(source_input):
+    if not pm.objExists(source_input):
         raise RuntimeError("source_input '{}{}' doesn't exist".format(
             SPACE, source_input))
 
@@ -28,7 +29,7 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     logging.debug("{}source_geo: {}".format(SPACE * 2, source_geo))
 
     logging.debug("{}Identifying object_type...".format(SPACE))
-    object_type = mc.objectType(source_geo)
+    object_type = pm.objectType(source_geo)
 
     logging.debug("{}Identifying shapes from source_input...".format(SPACE))
     shapes = []
@@ -38,7 +39,7 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
         shapes.append([0])
     elif object_type in ('transform', 'fosterParent'):
         logging.debug("{}Listing shapes...".format(SPACE))
-        shapes = mc.listRelatives(
+        shapes = pm.listRelatives(
             source_geo, shapes=True, fullPath=True)
         if not shapes:
             message = (
@@ -65,14 +66,14 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
 
         logging.debug("{}listing shape's connections...".format(SPACE * 3))
 
-        connections = mc.listConnections(shape)
+        connections = pm.listConnections(shape)
         if not connections:
             logging.debug("{}No connections.".format(SPACE * 4))
             continue
 
         logging.debug("{}connections:".format(SPACE * 4))
         for connection in connections:
-            connectedObjectType = mc.objectType(connection)
+            connectedObjectType = pm.objectType(connection)
 
             logging.debug(
                 "{}- {} (type: {})"
@@ -83,14 +84,14 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
                     "{}objectSet type detected! Listing sub_connections..."
                     .format(SPACE * 6))
 
-                sub_connections = mc.listConnections(connection)
+                sub_connections = pm.listConnections(connection)
                 if not sub_connections:
                     logging.debug("{}No sub_connections.".format(SPACE * 7))
                     continue
 
                 logging.debug("{}sub_connections:".format(SPACE * 7))
                 for sub_connection in sub_connections:
-                    connectedSubObjectType = mc.objectType(
+                    connectedSubObjectType = pm.objectType(
                         sub_connection)
                     logging.debug(
                         "{}- {} (type: {})"

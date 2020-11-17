@@ -141,6 +141,8 @@ class EyeController(object):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _set_side(self):
         if not self.side:
+            logging.info('self.naming_convention: {}'.format(
+                self.naming_convention))
             center_side = self.naming_convention.get_side(self.center_item)
             tip_side = self.naming_convention.get_side(self.tip_item)
             if center_side != tip_side:

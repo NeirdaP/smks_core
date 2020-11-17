@@ -4,6 +4,7 @@ import logging
 class NamingConvention(object):
     def __init__(self):
         super(NamingConvention, self).__init__()
+        self.name = 'supamonks'
 
     @property
     def side_convention(self):
@@ -124,6 +125,7 @@ class NamingConvention(object):
 class RabbidsConvention(NamingConvention):
     def __init__(self):
         super(RabbidsConvention, self).__init__()
+        self.name = 'rabbids'
 
     @property
     def side_convention(self):
@@ -171,3 +173,11 @@ class RabbidsConvention(NamingConvention):
             type_particle = ''
         return '_'.join(
             filter(None, [type_particle, core_name, side_particle]))
+
+
+def get_conventions():
+    return (NamingConvention(), RabbidsConvention())
+
+
+def get_convention_names():
+    return [_.name for _ in get_conventions()]

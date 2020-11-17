@@ -18,7 +18,8 @@ def undoable(func):
         except Exception:
             logging.debug("{}Closing chunk...".format(SPACE))
             mc.undoInfo(closeChunk=True)
-            mc.undo()
+            if mc.undoInfo():
+                mc.undo()
             raise
         logging.debug("{}Closing chunk...".format(SPACE))
         mc.undoInfo(closeChunk=True)

@@ -1,6 +1,7 @@
 """Deformers Module."""
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, history
 
 
@@ -141,7 +142,7 @@ def disable_deformers(item, exclude_types=[]):
         logging.info('Found {} envelope_attrs: {}'.format(
             len(envelope_attrs), envelope_attrs))
     for envelope_attr in envelope_attrs:
-        if mc.getAttr(envelope_attr):
-            mc.setAttr(envelope_attr, 0)
+        if pm.getAttr(envelope_attr):
+            pm.setAttr(envelope_attr, 0)
             disabled_envelopes.append(envelope_attr)
     return disabled_envelopes
