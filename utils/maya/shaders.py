@@ -277,7 +277,7 @@ def remove_all_shaders():
 
 def get_shader_connections(shape):
     """Return given shape's shader connections."""
-    connections = mc.listConnections(
+    connections = pm.listConnections(
         shape, type='shadingEngine', p=True, c=True)
     src_attrs = []
     dest_attrs = []
@@ -355,9 +355,11 @@ def restore_shaders(items):
     """Re Apply shaders from intermediate shapes to non intermediate shapes."""
     for item in items:
         logging.info('{}- item: {}'.format(SPACE, item))
-        all_shapes = mc.listRelatives(item, shapes=True)
-        no_intermediate_shapes = mc.listRelatives(
-            item, shapes=True, noIntermediate=True)
+        # all_shapes = mc.listRelatives(item, shapes=True)
+        all_shapes = item.getShapes()
+        # no_intermediate_shapes = pm.listRelatives(
+        #     item, shapes=True, noIntermediate=True)
+        no_intermediate_shapes = item.getShapes(noIntermediate=True)
 
         intermediate_shapes = []
         for shape in all_shapes:

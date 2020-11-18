@@ -104,10 +104,10 @@ def delete_items_ghost_shapes(items=[], force_unlock=True, indent=0):
         logging.debug('Deleting {} ghost shape{}...'.format(amount, plural))
         for shape in ghost_shapes:
             logging.debug('{}- {}'.format(SPACE, shape))
-            locked = mc.lockNode(shape, query=True)[0]
+            locked = pm.lockNode(shape, query=True)
             if locked and force_unlock:
-                mc.lockNode(shape, lock=False)
-            mc.delete(shape)
+                pm.lockNode(shape, lock=False)
+            pm.delete(shape)
         logging.debug(
             'Successfully deleted {} ghost shape{}.'.format(amount, plural))
     return amount
