@@ -2,7 +2,8 @@
 from __future__ import print_function
 
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import attributes, axes, create_items, decorators
 from smks_core.utils.maya import display, joints, lib as maya_lib, name
 from . import create, display as rig_display, lib, shapes_lib_manager
@@ -34,119 +35,108 @@ def add_null(item, suffix='null'):
     logging.debug('item: {}'.format(item))
 
     # Get parent_name ---------------------------------------------------------
-    parent_name = ''
-    parents = mc.listRelatives(item, parent=True)
-    if parents:
-        parent_name = parents[0]
-    logging.debug('parent_name: {}'.format(parent_name))
+    # parent_name = ''
+    # parents = mc.listRelatives(item, parent=True)
+    # if item.getParent():
+    #     parent_name = parents[0]
+    # logging.debug('parent_name: {}'.format(parent_name))
     # -------------------------------------------------------------------------
 
     # Get null_name -----------------------------------------------------------
-    null_name = name.resolve_name('_'.join((item, suffix)))
+    null_name = name.resolve_name('_'.join((item.name(), suffix)))
     logging.debug('null_name: {}'.format(null_name))
     # -------------------------------------------------------------------------
 
     # Create null -------------------------------------------------------------
-    new_null = mc.createNode('transform', n=null_name)
+    new_null = pm.createNode('transform', n=null_name)
     logging.debug('new_null: {}'.format(new_null))
 
-    matrix = mc.xform(item, q=True, ws=True, matrix=True)
-    mc.xform(new_null, ws=True, matrix=matrix)
+    pm.xform(
+        new_null, ws=True, matrix=pm.xform(item, q=True, ws=True, matrix=True))
 
-    if parent_name:
-        new_null = mc.parent(new_null, parent_name, absolute=True)[0]
+    if item.getParent():
+        new_null = pm.parent(new_null, item.getParent(), absolute=True)
         logging.debug('new_null (after rename): {}'.format(new_null))
 
-    item_renamed = mc.parent(item, new_null)[0]
-    logging.debug('item_renamed: {}'.format(item_renamed))
+    # item_renamed = mc.parent(item, new_null)
+    # logging.debug('item_renamed: {}'.format(item_renamed))
 
-    if mc.objectType(item_renamed) == 'joint':
+    if item.type() == 'joint':
         for channel in ('r', 'jo'):
             for axis in 'xyz':
-                mc.setAttr(
-                    '{}.{}{}'.format(item_renamed, channel, axis), 0)
+                pm.setAttr(
+                    '{}.{}{}'.format(item, channel, axis), 0)
 
     logging.debug('new_null: {}'.format(new_null))
     # -------------------------------------------------------------------------
 
-    return new_null, item_renamed
+    return new_null
 
 
+@decorators.undoable
 def add_nulls(items):
     """Add nulls as parent of each given items."""
-    mc.undoInfo(openChunk=True)
-    nulls = []
-    renamed_items = []
-    for item in items:
-        null, renamed_item = add_null(item)
-        nulls.append(null)
-        renamed_items.append(renamed_item)
-    mc.undoInfo(closeChunk=True)
-    return nulls, renamed_items
+    return [add_null(item) for item in items]
 
 
+@decorators.undoable
 def add_cancel_null(item, cancel_attrs=('t',)):
     """Add a cancel null as parent of the given item."""
-    mc.undoInfo(openChunk=True)
     root_null = None
-    try:
-        # root_null = add_null(item, 'root_null')
-        root_null, item = add_null(item, 'root_null')
-        logging.debug('root_null: {}'.format(root_null))
+    # root_null = add_null(item, 'root_null')
+    root_null = add_null(item, 'root_null')
+    logging.debug('root_null: {}'.format(root_null))
 
-        # cancel_null = add_null(item, 'cancel_null')
-        cancel_null, item = add_null(item, 'cancel_null')
-        logging.debug('cancel_null: {}'.format(cancel_null))
+    # cancel_null = add_null(item, 'cancel_null')
+    cancel_null = add_null(item, 'cancel_null')
+    logging.debug('cancel_null: {}'.format(cancel_null))
 
-        for attr in cancel_attrs:
-            logging.debug('{}connecting attr {}...'.format(SPACE, attr))
-            item_attr = '.'.join((item, attr))
+    logging.debug('{}connecting {} attrs...'.format(SPACE, len(cancel_attrs)))
+    for attr in cancel_attrs:
+        logging.debug('{}- {}'.format(SPACE * 2, attr))
 
-            # Create multiplyDivide -------------------------------------------
-            md_name = root_null.replace('_null', '_cancel_md')
-            md = mc.createNode('multiplyDivide', n=md_name)
-            md_input1 = '.'.join((md, 'input1'))
-            md_input2 = '.'.join((md, 'input2'))
-            md_output = '.'.join((md, 'output'))
-            cancel_attr = '.'.join((cancel_null, attr))
+        # Create multiplyDivide -------------------------------------------
+        md_name = root_null.replace('_null', '_cancel_md')
+        md = pm.createNode('multiplyDivide', n=md_name)
+        # md_input1 = '.'.join((md, 'input1'))
+        # md_input2 = '.'.join((md, 'input2'))
+        # md_output = '.'.join((md, 'output'))
 
-            mc.setAttr(md_input2, -1, -1, -1)
+        item_attr = '.'.join((item, attr))
+        cancel_attr = '.'.join((cancel_null, attr))
 
-            attributes.connect_attributes([item_attr], [md_input1])
-            attributes.connect_attributes([md_output], [cancel_attr])
-    finally:
-        mc.undoInfo(closeChunk=True)
+        md.input2.set([-1, -1, -1])
+
+        attributes.connect_attributes([item_attr], [md.input1])
+        attributes.connect_attributes([md.output], [cancel_attr])
     return root_null, item
 
 
+@decorators.undoable
 def add_cancel_nulls(items, cancel_attrs=('t',)):
     """Add cancel nulls as parent of each given items."""
-    mc.undoInfo(openChunk=True)
-    try:
-        root_nulls = []
-        renamed_items = []
-        for item in items:
-            root_null, item = add_cancel_null(item, cancel_attrs=cancel_attrs)
-            root_nulls.append(root_null)
-            renamed_items.append(item)
-    finally:
-        mc.undoInfo(closeChunk=True)
+    root_nulls = []
+    renamed_items = []
+    for item in items:
+        root_null, item = add_cancel_null(item, cancel_attrs=cancel_attrs)
+        root_nulls.append(root_null)
+        renamed_items.append(item)
     return root_nulls, renamed_items
 
 
 def get_parent(item, force_parent=None):
-    item_relatives = mc.listRelatives(item, p=True)
+    # item_relatives = pm.listRelatives(item, p=True)
     logging.debug('Detecting item_parent...')
-    item_parent = None
-    if item_relatives:
-        item_parent = item_relatives[0]
-    if force_parent:
-        if not mc.objExists(force_parent):
-            raise NameError(
-                "Given force_parent '{}' doesn't exist.".format(
-                    force_parent))
-        item_parent = force_parent
-    return item_parent
+    if not pm.objExists(force_parent):
+        raise NameError("Given force_parent '{}' does not exist.".format(
+            force_parent))
+    return force_parent if force_parent else item.getParent()
+    # if item_relatives:
+    #     item_parent = item_relatives[0]
+    # if force_parent:
+
+    #     item_parent = force_parent
+    # return item_parent
 
 
 def get_radius(item, radius=None, decrease_ratio=0.6):
@@ -156,9 +146,9 @@ def get_radius(item, radius=None, decrease_ratio=0.6):
     radius_attr = '{}.radius'.format(item)
     logging.debug('{}radius_attr: '.format(SPACE * 2, radius_attr))
 
-    if mc.objExists(radius_attr):
+    if pm.objExists(radius_attr):
         logging.debug('{}radius_attr exists!'.format(SPACE * 3, radius_attr))
-        radius = mc.getAttr(radius_attr) * mc.jointDisplayScale(q=True)
+        radius = radius_attr.get() * pm.jointDisplayScale(q=True)
         logging.debug('{}value: {}'.format(SPACE * 4, radius))
     else:
         logging.debug('{}radius_attr does not exist.'.format(
@@ -178,10 +168,10 @@ def get_scale(item):
 def parent_items(item, controller):
     logging.debug("{}parenting item '{}' to controller '{}'...".format(
         SPACE * 3, item, controller))
-    item = mc.parent(item, controller)[0]
+    item = pm.parent(item, controller)
     for attr in ('r', 'jo'):
         for axis in 'xyz':
-            mc.setAttr('{}.{}{}'.format(item, attr, axis), 0)
+            pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
 
 
 def connect_items(item, item_short, controller):
@@ -190,13 +180,12 @@ def connect_items(item, item_short, controller):
     for channel in 'trs':
         # translate, rotate, scale
         for axis in 'xyz':
-            attr = '{}.{}{}'.format(item_short, channel, axis)
-            value = mc.getAttr(attr)
+            attr = pm.PyNode('{}.{}{}'.format(item_short, channel, axis))
             tol = 0.0001
-            if not -1 * tol <= value <= tol:
+            if not -1 * tol <= attr.get() <= tol:
                 logging.debug(
                     "{}attr '{}' is not null ({})".format(
-                        SPACE * 4, attr, value))
+                        SPACE * 4, attr, attr.get()))
                 reset_item = True
     if reset_item:
         logging.debug("Adding null on item_short '{}'...".format(item_short))
@@ -209,7 +198,7 @@ def connect_items(item, item_short, controller):
     for attr in 'trs':
         # translate, rotate, scale
         for axis in 'xyz':
-            mc.connectAttr(
+            pm.connectAttr(
                 '{}.{}{}'.format(controller, attr, axis),
                 '{}.{}{}'.format(item, attr, axis))
     # -------------------------------------------------------------
@@ -263,7 +252,7 @@ def rig_items(
         logging.debug('{}- {}'.format(SPACE, item))
 
         # Get Matrix ------------------------------------------------------
-        matrix = mc.xform(item, query=True, ws=True, matrix=True)
+        matrix = pm.xform(item, query=True, ws=True, matrix=True)
         logging.debug("{}matrix: '{}'".format(SPACE * 2, matrix))
         # -----------------------------------------------------------------
 
@@ -307,7 +296,7 @@ def rig_items(
         logging.debug("{}controller: '{}'".format(SPACE * 2, controller))
 
         # Set controller Xform matrix -------------------------------------
-        mc.xform(controller, ws=True, matrix=matrix)
+        pm.xform(controller, ws=True, matrix=matrix)
         # -----------------------------------------------------------------
 
         # Parent Controller to Last controller ----------------------------
@@ -327,19 +316,17 @@ def rig_items(
                 logging.debug(
                     "{}parenting controller '{}' to last controller '{}'"
                     "...".format(SPACE * 3, controller, controllers[-1]))
-                controller = mc.parent(
-                    controller, controllers[-1])[0]
+                controller = pm.parent(controller, controllers[-1])
             else:
                 if item_parent not in items:
                     logging.debug(
                         "{}parenting controller '{}' to item_parent '{}'"
                         "...".format(SPACE * 3, controller, item_parent))
-                    controller = mc.parent(
-                        controller, item_parent)[0]
+                    controller = pm.parent(controller, item_parent)
         # -----------------------------------------------------------------
 
         if add_nulls:
-            null, controller = add_null(controller)
+            null = add_null(controller)
         # else:
         #     if controllers:
         #         logging.debug(
@@ -359,7 +346,7 @@ def rig_items(
 
     for i, item in enumerate(items):
         item_short = name.get_item_short_name(item)
-        if len(mc.ls(item_short)) > 1:
+        if len(pm.ls(item_short)) > 1:
             raise NameError(
                 "More than one item has short name: '{}'".format(item_short))
         controller = controllers[i]
@@ -368,12 +355,12 @@ def rig_items(
         if 'connection' in rig_mode:
             connect_items(item, item_short, controller)
         if 'point' in rig_mode:
-            mc.pointConstraint(controller, item)
+            pm.pointConstraint(controller, item)
         if 'orient' in rig_mode:
-            mc.orientConstraint(controller, item)
+            pm.orientConstraint(controller, item)
         if 'parent' in rig_mode:
-            mc.parentConstraint(controller, item)
-        long_list = mc.ls(item_short, long=True)
+            pm.parentConstraint(controller, item)
+        long_list = pm.ls(item_short, long=True)
         if len(long_list) != 1:
             raise RuntimeError(
                 'More than one item long name found for name: {}'.format(
@@ -397,20 +384,20 @@ def joints_from_cvs(long_name_curve, parent=False):
     Create a join chain with one joint per control vertex on the input crv.
     """
     logging.debug('long_name_curve: {}'.format(long_name_curve))
-    if not mc.objExists(long_name_curve):
+    if not pm.objExists(long_name_curve):
         raise RuntimeError('Given curve does not exist.')
 
     curve = long_name_curve.split('|')[-1]
     logging.debug('curve: {}'.format(curve))
 
     joints = []
-    cvs = mc.ls('{}.cv[*]'.format(curve), flatten=True)
-    mc.select(clear=True)
+    cvs = pm.ls('{}.cv[*]'.format(curve), flatten=True)
+    pm.select(clear=True)
     for i, cv in enumerate(cvs):
-        position = mc.xform(cv, q=True, ws=True, t=True)
+        position = pm.xform(cv, q=True, ws=True, t=True)
         if not parent:
-            mc.select(clear=True)
-        joint = mc.joint(p=position, name='{}_{}_skin'.format(curve, i))
+            pm.select(clear=True)
+        joint = pm.joint(p=position, name='{}_{}_skin'.format(curve, i))
         joints.append(joint)
 
     logging.debug('joints:')
@@ -441,7 +428,7 @@ def create_snapped_controller():
                 suffix='anim',
                 direction=(0, 1, 0),
                 scale=(1, 1, 1))
-            mc.parent(controller, locator, relative=True)
+            pm.parent(controller, locator, relative=True)
             display.set_color(controller, 'light blue')
     return locators
 
@@ -453,23 +440,22 @@ def clean_rig():
     logging.debug('{}Deleting items:'.format(SPACE))
     # Remove skin1
     for part in ('arm', 'hand'):
-        items_to_remove = mc.ls('?_{}_skin1'.format(part))
+        items_to_remove = pm.ls('?_{}_skin1'.format(part))
         try:
             logging.debug(
                 '{}- ({}) {}'.format(
                     SPACE * 2, len(items_to_remove), items_to_remove))
-            mc.delete(items_to_remove)
+            pm.delete(items_to_remove)
         except Exception as e:
             print(e)
 
 
 def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
-    transforms = mc.ls(typ=types, sn=True, long=True)
+    transforms = pm.ls(typ=types, sn=True, long=True)
     shapeless_transforms = []
     for transform in transforms:
         if all([
-                not mc.listRelatives(transform, shapes=True),
-                mc.objectType(transform) in types,
+                not transform.getShapes(), transform.type() in types,
                 transform not in shapeless_transforms]):
             logging.debug(
                 "Found shapeless transform: '{}'".format(transform))
@@ -480,15 +466,15 @@ def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
 
 
 def delete_useless_duplicates():
-    useless_duplicates = mc.ls('*skin1')
+    useless_duplicates = pm.ls('*skin1')
     if useless_duplicates:
         logging.info('Deleting {} useless duplicates..'.format(
             len(useless_duplicates)))
-        mc.delete(useless_duplicates)
+        pm.delete(useless_duplicates)
 
 
 def get_suffix_items(suffixes=('skin', 'grp', 'null', 'ribbonJnt')):
-    return mc.ls(['*_{}'.format(_) for _ in suffixes], sn=True, long=True)
+    return pm.ls(['*_{}'.format(_) for _ in suffixes], sn=True, long=True)
 
 
 def lock_items(items_to_lock):
@@ -501,11 +487,13 @@ def lock_items(items_to_lock):
                 full_attr = str(attr + axis)
                 logging.debug("{}Locking full_attr: '{}'...".format(
                     SPACE * 3, full_attr))
-                if mc.lockNode(full_attr, q=True):
-                    logging.debug("{}Is already locked.".format(
-                        SPACE * 4, full_attr))
+                # if pm.lockNode(full_attr, q=True):
+                if full_attr.get(lock=True):
+                    logging.debug(
+                        "{}Is already locked.".format(SPACE * 4, full_attr))
                 else:
-                    mc.setAttr(full_attr, lock=True)
+                    # pm.setAttr(full_attr, lock=True)
+                    full_attr.set(lock=True)
 
 
 def lock_rig(lock_by_suffix=True):
@@ -534,7 +522,7 @@ def lock_rig(lock_by_suffix=True):
 
     # Set Joint Draw Style to None
     try:
-        joints.set_draw_style(mc.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
+        joints.set_draw_style(pm.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
     except Exception as e:
         print(e)
 
@@ -542,16 +530,17 @@ def lock_rig(lock_by_suffix=True):
     setup_grp = 'setup_grp'
     try:
         logging.debug("Setting '{}' visibility off...".format(setup_grp))
-        mc.setAttr('.'.join([setup_grp, 'v']), 0)
+        # mc.setAttr('.'.join([setup_grp, 'v']), 0)
+        setup_grp.v.set(False)
     except Exception as e:
         print(e)
 
     # Delete items to delete
     to_delete_set = 'to_delete_set'
     try:
-        items_to_delete = mc.sets(to_delete_set, q=True)
+        items_to_delete = pm.sets(to_delete_set, q=True)
         logging.debug("Deleting member items '{}'...".format(to_delete_set))
-        mc.delete(items_to_delete)
+        pm.delete(items_to_delete)
     except Exception as e:
         print(e)
 
@@ -559,7 +548,7 @@ def lock_rig(lock_by_suffix=True):
 
 
 def get_controllers():
-    return mc.ls('*anim', '*:*anim', type='transform')
+    return pm.ls('*anim', '*:*anim', type='transform')
 
 
 def set_rotate_orders(items=None):
@@ -570,4 +559,5 @@ def set_rotate_orders(items=None):
     if items is None:
         items = get_controllers()
     for item in items:
-        mc.setAttr('{}.rotateOrder'.format(item), k=False, cb=True, lock=False)
+        item.rotateOrder.set(k=False, cb=True, lock=False)
+        # pm.setAttr('{}.rotateOrder'.format(item), k=False, cb=True, lock=False)

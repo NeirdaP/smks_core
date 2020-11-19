@@ -133,12 +133,15 @@ class RabbidsConvention(NamingConvention):
             'left': 'L',
             'right': 'R',
             'middle': '',
+            None: '',
         }
 
     @property
     def type_convention(self):
         return {
             'controller': 'c',
+            'group': '',
+            'locator': 'loc',
         }
 
     @property

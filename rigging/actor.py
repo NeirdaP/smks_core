@@ -1,7 +1,8 @@
 """actor.py."""
 import sys
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 from ..utils.maya import decorators, display
 from ..pipe import tools, path_tools
 from . import lib, create, rig_tools
@@ -22,7 +23,7 @@ def actorize(items, detect_size=True):
     size = 1.0
     if detect_size:
         logging.debug('{}Detecting size...'.format(SPACE))
-        bbox = mc.exactWorldBoundingBox(items)
+        bbox = pm.exactWorldBoundingBox(items)
         logging.debug('{}bbox: {}'.format(SPACE * 2, bbox))
 
         sizes = [
@@ -50,28 +51,37 @@ def actorize(items, detect_size=True):
             shape_direction=tuple(lib.ACTOR_DIRECTION),
             scale=(size,) * 3,
             name=name)
+        display.set_color(anim, color)
+        anim = pm.PyNode(anim)
 
         # Set anims color
-        display.set_color(anim, color)
         anims.append(anim)
 
     position, traj = anims
 
-    position_null, position = rig_tools.add_null(position)
-    traj = mc.parent(traj, position)
+    position_null = rig_tools.add_null(position)
+    pm.parent(traj, position)
 
-    # Create msh_grp
-    msh_grp = mc.createNode('transform', name='msh_grp')
+    # Create msh_grp if needed
+    msh_grp_name = 'msh_grp'
+    if not pm.objExists(msh_grp_name):
+        msh_grp = pm.createNode('transform', name='msh_grp')
+    else:
+        msh_grp = pm.PyNode(msh_grp_name)
+
     for item in items:
-        if mc.lockNode(item, query=True)[0]:
-            mc.lockNode(item, lock=False)
-    mc.parent(items, msh_grp)
+        if pm.lockNode(item, query=True)[0]:
+            pm.lockNode(item, lock=False)
+
+    for item in items:
+        if item.name() != msh_grp.name():
+            pm.parent(item, msh_grp)
 
     # Create anim_grp
-    anim_grp = mc.createNode('transform', name='anim_grp')
-    position_null = mc.parent(position_null, anim_grp)
+    anim_grp = pm.createNode('transform', name='anim_grp')
+    position_null = pm.parent(position_null, anim_grp)
 
-    msh_grp = mc.parent(msh_grp, traj)[0]
+    pm.parent(msh_grp, traj)
 
     logging.debug('{}Detecting asset from scene...'.format(SPACE))
 
@@ -85,11 +95,11 @@ def actorize(items, detect_size=True):
     tools.update_vray_attr(
         msh_grp, asset_name=asset_name, asset_type=asset_type)
 
-    mc.sets(msh_grp, name='{}_BKSN'.format(asset_name))
+    pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
 
     return position
 
 
 def actorize_selection():
     """Create Position and traj controllers."""
-    return actorize(mc.ls(sl=True))
+    return actorize(pm.ls(sl=True))

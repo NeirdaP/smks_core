@@ -167,21 +167,21 @@ class CamRigger(object):
         logging.debug('offset_anim: {}'.format(self.offset_anim))
         # Aim Null
         logging.debug('Adding null to aim_anim...')
-        self.aim_null, self.aim_anim = rig_tools.add_null(self.aim_anim)
+        self.aim_null = rig_tools.add_null(self.aim_anim)
         logging.debug('Parenting aim_null to offset_anim...')
         # self.aim_null = mc.parent(self.aim_null, self.offset_anim)[0]
         # mc.setAttr('.'.join([self.aim_null, 'tz']), -5)
 
         # Up Null
         logging.debug('Adding null to up_anim...')
-        self.up_null, self.up_anim = rig_tools.add_null(self.up_anim)
+        self.up_null = rig_tools.add_null(self.up_anim)
         # logging.debug('Parenting up_null to offset_anim...')
         # self.up_null = mc.parent(self.up_null, self.offset_anim)[0]
         # mc.setAttr('.'.join([self.up_null, 'ty']), 5)
         mc.xform(self.up_null, ws=True, t=self.up_point)
         self.up_point
 
-        self.aim_display_null, aim_null = rig_tools.add_null(
+        self.aim_display_null = rig_tools.add_null(
             self.aim_null, suffix='display_null')
         # self.up_null = mc.parent(self.up_null, self.aim_display_null)[0]
 
@@ -195,7 +195,7 @@ class CamRigger(object):
 
         logging.debug('{}self.cam: {}'.format(SPACE, self.cam))
 
-        self.constraint_null, self.pan_anim = rig_tools.add_null(self.pan_anim)
+        self.constraint_null = rig_tools.add_null(self.pan_anim)
 
         aim_constraints = mc.aimConstraint(
             self.aim_anim,
@@ -246,7 +246,7 @@ class CamRigger(object):
         self.center_loc, self.focus_loc = locators
         mc.setAttr('{}.visibility'.format(self.focus_loc), False)
         mc.parent(self.focus_loc, self.focus_anim, r=True)
-        self.focus_null, self.focus_anim = rig_tools.add_null(self.focus_anim)
+        self.focus_null = rig_tools.add_null(self.focus_anim)
 
         mc.setAttr('{}.localScaleZ'.format(self.focus_loc_shape), 0)
 
@@ -375,8 +375,7 @@ class CamRigger(object):
 
         # Hierarchy
         logging.debug('Adding null to position_anim...')
-        self.position_null, self.position_anim = rig_tools.add_null(
-            self.position_anim)
+        self.position_null = rig_tools.add_null(self.position_anim)
 
         # Applying cam matrix to position_null
         matrix = mc.xform(self.cam, q=True, ws=True, matrix=True)

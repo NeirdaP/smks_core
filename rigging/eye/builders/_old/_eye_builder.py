@@ -324,8 +324,7 @@ class EyeBuilder(object):
             nr=self.axis, ch=True, n=self._set_name('pupil', 'crv'))
 
         # Add null above aim_anim
-        self.aim_anim_null, self.aim_anim = rig_tools.add_null(
-            self.aim_anim)
+        self.aim_anim_null = rig_tools.add_null(self.aim_anim)
 
         self.aim_anim_null = mc.parent(
             self.aim_anim_null, self.default_orient_null, r=True)

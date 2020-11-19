@@ -217,7 +217,7 @@ def add_bend_and_stretch(
 
     # Create null
     logging.info("Creating controller's null...")
-    null, controller = rig_tools.add_null(controller)
+    null = rig_tools.add_null(controller)
     matrix = mc.xform(chain_items[-1], q=True, ws=True, matrix=True)
     mc.xform(null, ws=True, matrix=matrix)
 
