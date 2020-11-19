@@ -1,4 +1,5 @@
 import maya.cmds as mc
+import pymel.core as pm
 import logging
 from smks_core.utils.maya import display
 
@@ -81,13 +82,13 @@ def create_snapped_locators(add_frame=True):
 
 
 def create_system_grp(grp_name):
-    if mc.objExists(grp_name):
-        object_type = mc.objectType(grp_name)
-        if object_type != 'transform':
-            raise RuntimeError(
-                'An item nammed "{}" already exists but is not of type '
-                '"transform" as expected. Got type "{}" instead.'.format(
-                    grp_name, object_type))
+    if not pm.objExists(grp_name):
+        system_grp = pm.createNode('transform', n=grp_name)
     else:
-        grp_name = mc.createNode('transform', n=grp_name)
-    return grp_name
+        system_grp = pm.PyNode(grp_name)
+        if system_grp.type() != 'transform':
+            raise RuntimeError(
+                'Existing item "{}" is of type "{}". "transform" expected.'
+                .format(system_grp, system_grp.type()))
+
+    return system_grp

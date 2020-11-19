@@ -1,9 +1,21 @@
 import os
 import logging
-import maya.cmds as mc
+import pymel.core as pm
 from . import create_items, decorators, files
 from smks_core.utils.python import time_tools
 from smks_core.pipe import lib
+
+
+SPACE = ' ' * 4
+
+
+def _check_imported_nodes(imported_nodes):
+    if not imported_nodes:
+        raise RuntimeError('Nothing was imported')
+    for _ in imported_nodes:
+        logging.info('{}- {}'.format(SPACE, _))
+    if len(imported_nodes) > 2:
+        raise RuntimeError('More than 2 nodes have been imported')
 
 
 @decorators.undoable
@@ -11,65 +23,64 @@ def clean_item(
         item,
         obj_export=True,
         # backup_suffix='clean_backup',
-        backup_grp=lib.CLEAN_BACKUP_GRP):
-    mc.makeIdentity(item, apply=True, t=True, r=True, s=True, n=False, pn=True)
-    mc.delete(item, ch=True)
+        backup_grp_name=lib.CLEAN_BACKUP_GRP):
+    pm.makeIdentity(item, apply=True, t=True, r=True, s=True, n=False, pn=True)
+    pm.delete(item, ch=True)
 
-    items = mc.ls(item, long=False)
+    items = pm.ls(item.name(), long=False)
     if not items:
         raise RuntimeError(
             'No item nammed "{}" exists in the scene.'.format(item))
     if len(items) > 1:
         raise RuntimeError(
             'More than 1 item is nammed "{}" in the scene.'.format(item))
-    item = items[0]
 
     # Store item_nice name, getting rid of Maya invalid caracters
-    item_nice = item.replace('|', '_')
-    item_short = item.split('|')[-1]
+    item_nice = str(item.name()).replace('|', '_')
+    item_short = str(item.shortName())
 
-    _clean_item = item
+    clean_item = item
     if obj_export:
-        parents = mc.listRelatives(item, parent=True)
-        parent = parents[0] if parents else None
+        # parents = pm.listRelatives(item, parent=True)
+        # parent = parents[0] if parents else None
 
         # Export item into an obj file
-        mc.select(item, r=True)
+        pm.select(item, r=True)
         exported_obj_file = files.export_obj(
             os.path.join(
                 lib.OBJ_EXPORT_PATH, '{}.obj'.format(item_nice)))
         logging.info('exported_obj_file: {}'.format(exported_obj_file))
-        imported_nodes = files.import_obj(exported_obj_file)
+        imported_nodes = files.import_file(exported_obj_file)
 
-        if len(imported_nodes) > 2:
-            raise RuntimeError('More than 2 nodes have been imported')
+        _check_imported_nodes(imported_nodes)
 
-        imported_item = imported_nodes[0]
-        logging.info('imported_item: {}'.format(imported_item))
+        clean_item = pm.PyNode(imported_nodes[0])
+        logging.info('clean_item: {}'.format(clean_item))
 
-        # Adding backup suffi to original item
-        original_item = mc.rename(
-            item, '_'.join([item_nice, time_tools.get_timestamp()]))
-        if backup_grp:
-            original_item = mc.parent(
-                original_item, create_items.create_system_grp(backup_grp))[0]
-            mc.setAttr('{}.v'.format(backup_grp), False)
-
-        # Rename _clean_item
-        _clean_item = mc.rename(imported_item, item_short)
+        # Rename
+        pm.rename(item, '_'.join([item_nice, time_tools.get_timestamp()]))
+        pm.rename(clean_item, item_short)
 
         # Re parent _clean_item like original item was
-        if parent:
-            _clean_item = mc.parent(_clean_item, parent)[0]
+        if item.getParent():
+            pm.parent(clean_item, item.getParent())
 
-    if _clean_item != item:
-        raise RuntimeError(
-            '_clean_item "{}" does not have expected name "{}"'.format(
-                _clean_item, item))
+        if backup_grp_name:
+            if not pm.objExists(backup_grp_name):
+                backup_grp = create_items.create_system_grp(backup_grp_name)
+            else:
+                backup_grp = pm.PyNode(backup_grp_name)
+            pm.parent(item, backup_grp)
+            backup_grp.v.set(False)
 
-    logging.info(
-        'Cleaned item: "{}" and backup the original item as "{}"'.format(
-            _clean_item, original_item))
+        if clean_item.shortName() != item_short:
+            raise RuntimeError(
+                'clean_item "{}" does not have expected short name "{}"'
+                .format(clean_item.shortName(), item_short))
+
+        logging.info(
+            'Cleaned item: "{}" and backup the original item as "{}"'.format(
+                clean_item, item))
 
 
 def clean_items(items):
