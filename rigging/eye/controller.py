@@ -87,9 +87,12 @@ class EyeController(object):
     iris_inner_loft_build_crv = eye_tools.mlocal_property(
         'iris_inner_loft_build_crv', '')
 
-    def __init__(self, model, center_item, tip_item, naming_convention=None):
+    def __init__(
+            self, model, center_item, tip_item,
+            side=None, naming_convention=None):
         super(EyeController, self).__init__()
         self.model = model
+        self.side = side
         if naming_convention:
             self.naming_convention = naming_convention
             # self.model.naming_convention = naming_convention

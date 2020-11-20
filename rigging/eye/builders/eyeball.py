@@ -200,8 +200,9 @@ class Eyeball(base.Base):
             pm.connectAttr(a.outColor, b.colorEntryList[1].color)
 
     def _connect_ramps_to_shader(self):
-        pm.connectAttr(
-            self.u_offset_ramp.outColor, self.shader.transparency)
+        logging.info(
+            'self.shader (): {}'.format(type(self.shader), self.shader))
+        pm.connectAttr(self.u_offset_ramp.outColor, self.shader.transparency)
 
     def _unfold_uvs(self):
         pm.polyProjection(
@@ -260,10 +261,10 @@ class Eyeball(base.Base):
         self._unfold_uvs()
 
         self._create_render_msh()
-        self._assign_shader()
-        self._create_transparency_ramp()
-        self._create_offset_ramps()
-        self._connect_ramps_to_shader()
+        if self._assign_shader():
+            self._create_transparency_ramp()
+            self._create_offset_ramps()
+            self._connect_ramps_to_shader()
 
     def create_rig(self):
         self.create_msh()

@@ -75,10 +75,15 @@ class Base(object):
         return node
 
     def _create_global_group(self, name, side=None):
-        node = pm.createNode('transform', n=self._get_name(
-            name, 'group', side))
-        logging.debug('global_group: {}'.format(node))
-        return node
+        group_name = self._get_name(name, 'group', side)
+        try:
+            group = pm.PyNode(group_name)
+        except pm.MayaNodeError:
+            group = pm.createNode('transform', n=group_name)
+        except Exception:
+            raise
+        logging.debug('global_group: {}'.format(group))
+        return group
 
     def _create_group(self, name):
         node = pm.createNode('transform', n=self._get_name(
@@ -103,7 +108,6 @@ class Base(object):
 
     def _create_system_grps(self):
         self.global_setup_grp = self._create_global_group('setup')
-
         self.global_msh_grp = self._create_global_group('msh')
 
         self.system_grp = self._create_group('system')
@@ -181,9 +185,16 @@ class Base(object):
         pm.parent(self.msh, self.msh_grp)
 
     def _assign_shader(self):
-        self.shader = shaders.assign_lambert(
-            self.msh, self.name, use_existing=False)
-        self.shader.color.set(self.color)
+        shader_name = '{}_lambert'.format(self.name)
+        if not pm.objExists(shader_name):
+            self.shader = shaders.assign_lambert(
+                self.msh, shader_name, use_existing=True)
+            self.shader.color.set(self.color)
+            return True
+        else:
+            self.shader = shaders.assign_lambert(
+                self.msh, shader_name, use_existing=True)
+        return False
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

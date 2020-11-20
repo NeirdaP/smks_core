@@ -7,7 +7,7 @@ class NamingConvention(object):
         self.name = 'supamonks'
 
     @property
-    def side_convention(self):
+    def sides(self):
         return {
             'front': 'f',
             'back': 'b',
@@ -18,7 +18,7 @@ class NamingConvention(object):
         }
 
     @property
-    def type_convention(self):
+    def types(self):
         return {
             'locator': 'loc',
             'joint': 'skin',
@@ -48,7 +48,7 @@ class NamingConvention(object):
         }
 
     @property
-    def attribute_convention(self):
+    def attributes(self):
         return {
             'reset': 'resetAttr',
             'skin': 'skin_dict',
@@ -57,13 +57,13 @@ class NamingConvention(object):
         }
 
     @property
-    def set_convention(self):
+    def sets(self):
         return {
             'all_controllers': 'all_anim_set',
         }
 
     @property
-    def core_name_convention(self):
+    def core_names(self):
         return {
             'root_controller': 'position',
             'root_sub_controller': 'traj',
@@ -71,29 +71,29 @@ class NamingConvention(object):
         }
 
     def get_side_particle(self, side):
-        if side not in self.side_convention:
+        if side not in self.sides:
             raise RuntimeError(
                 'No definition of side {} in current naming convention. '
                 'Valid sides are: {}'
-                .format(side, self.side_convention.keys()))
-        return self.side_convention.get(side)
+                .format(side, self.sides.keys()))
+        return self.sides.get(side)
 
     def get_core_name(self, core_name):
-        if core_name not in self.core_name_convention:
+        if core_name not in self.core_names:
             logging.error(
                 'No definition of core_name {} in current naming convention. '
                 'Registered core_names are: {}'
-                .format(core_name, self.core_name_convention.keys()))
+                .format(core_name, self.core_names.keys()))
             return core_name
-        return self.core_name_convention.get(core_name)
+        return self.core_names.get(core_name)
 
     def get_item_type_particle(self, item_type):
-        if item_type not in self.type_convention:
+        if item_type not in self.types:
             raise RuntimeError(
                 'No definition of item_type "{}" in current naming convention.'
                 ' Valid types are: {}'.format(
-                    item_type, self.type_convention.keys()))
-        return self.type_convention.get(item_type)
+                    item_type, self.types.keys()))
+        return self.types.get(item_type)
 
     def get_name(self, core_name, item_type, side=None):
         side_particle = self.get_side_particle(side)
@@ -108,7 +108,7 @@ class NamingConvention(object):
     def get_side(self, name):
         sides = []
         for _ in name.split('_'):
-            if _ in self.side_convention.values():
+            if _ in self.sides.values():
                 sides.append(_)
         if not sides:
             raise RuntimeError(
@@ -118,8 +118,8 @@ class NamingConvention(object):
                 'More than one side has been found from name "{}"'.format(
                     name))
 
-        return self.side_convention.keys()[
-            self.side_convention.values().index(sides[0])]
+        return self.sides.keys()[
+            self.sides.values().index(sides[0])]
 
 
 class RabbidsConvention(NamingConvention):
@@ -128,7 +128,7 @@ class RabbidsConvention(NamingConvention):
         self.name = 'rabbids'
 
     @property
-    def side_convention(self):
+    def sides(self):
         return {
             'left': 'L',
             'right': 'R',
@@ -137,26 +137,41 @@ class RabbidsConvention(NamingConvention):
         }
 
     @property
-    def type_convention(self):
+    def types(self):
         return {
             'controller': 'c',
             'group': '',
             'locator': 'loc',
+            'mesh': 'msh',
+            'nurbsCurve': 'crv',
+            'nurbsSurface': 'surf',
+            'addDoubleLinear': 'adl',
+            'setRange': 'sr',
+            'multDoubleLinear': 'mdl',
+            'multiplyDivide': 'md',
+            'pointOnCurveInfo': 'poci',
+            'reverseSurface': 'rs',
+            'curveInfo': 'ci',
+            'ramp': 'ramp',
+            'place2dTexture': 'p2t',
+            'blendShape': 'bsNode',
+            'input_bs': 'input_bs',
+            'output_bs': 'output_bs',
         }
 
     @property
-    def attribute_convention(self):
+    def attributes(self):
         return {}
 
     @property
-    def set_convention(self):
+    def sets(self):
         return {
             'global_set': 'set_all',
             'all_controllers': 'ctrl_all',
         }
 
     @property
-    def core_name_convention(self):
+    def core_names(self):
         return {
             'root_controller': 'WORLD',
             'root_sub_controller': 'WALK',
@@ -184,3 +199,14 @@ def get_conventions():
 
 def get_convention_names():
     return [_.name for _ in get_conventions()]
+
+
+def get_sides():
+    return [
+        None,
+        'left',
+        'right',
+        'middle',
+        'front',
+        'back',
+    ]

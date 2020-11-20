@@ -80,7 +80,7 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
                     "An object nammed '{}' already exists. Aborting {} "
                     "Creation.".format(name, item_type))
     if pm.objExists(shader_name):
-        shading_node = shader_name
+        shading_node = pm.PyNode(shader_name)
         shading_engine = get_shading_group(shading_node)
         logging.debug("{}Using existing shading_node: '{}'.".format(
             SPACE * 3, shading_node))
