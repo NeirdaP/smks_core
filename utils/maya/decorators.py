@@ -1,4 +1,5 @@
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 import logging
 
 SPACE = ' ' * 4
@@ -11,18 +12,18 @@ def undoable(func):
         logging.debug("Applying 'undoable' decorator to func: {}...".format(
             func.__name__))
         logging.debug("{}Opening chunk...".format(SPACE))
-        mc.undoInfo(openChunk=True)
+        pm.undoInfo(openChunk=True)
         result = None
         try:
             result = func(*args, **kwargs)
         except Exception:
             logging.debug("{}Closing chunk...".format(SPACE))
-            mc.undoInfo(closeChunk=True)
-            if mc.undoInfo():
-                mc.undo()
+            pm.undoInfo(closeChunk=True)
+            if pm.undoInfo():
+                pm.undo()
             raise
         logging.debug("{}Closing chunk...".format(SPACE))
-        mc.undoInfo(closeChunk=True)
+        pm.undoInfo(closeChunk=True)
 
         logging.debug('result {}'.format(result))
         return result
@@ -37,11 +38,11 @@ def undoable_break(func):
     def inner(*args, **kwargs):
         logging.debug("Applying 'undoable' decorator to func: {}...".format(
             func.__name__))
-        mc.undoInfo(openChunk=True)
+        pm.undoInfo(openChunk=True)
         try:
             func(*args, **kwargs)
         finally:
-            mc.undoInfo(closeChunk=True)
+            pm.undoInfo(closeChunk=True)
 
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__
