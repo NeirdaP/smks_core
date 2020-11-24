@@ -1,7 +1,8 @@
 import logging
-# import pymel.core as pm
+import ast
+import pymel.core as pm
 from smks_core.utils.maya import selection
-from . import lib
+from . import exceptions, lib
 
 
 SPACE = ' ' * 4
@@ -61,3 +62,16 @@ def get_selected_eye_locs():
             if lib.EYE_LOC_ATTR in attr.attrName():
                 eye_locs.append(item)
     return eye_locs
+
+
+def get_stored_model(eye_loc):
+    """exctract model representation from eye_loc_attr."""
+    eye_loc_attr = pm.Attribute('.'.join([eye_loc.name(), lib.EYE_LOC_ATTR]))
+    string_value = eye_loc_attr.get()
+    logging.info('string_value: {}'.format(string_value))
+    if string_value == '':
+        raise exceptions.StoredModelError(
+            'Attribute "{}" has an empty value'.format(eye_loc_attr.name()))
+    stored_dict = ast.literal_eval(string_value)
+    logging.info('stored_dict: {}'.format(stored_dict))
+    return stored_dict

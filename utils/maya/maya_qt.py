@@ -2,20 +2,20 @@ import logging
 import maya.cmds as mc
 
 
-def undoable(func):
-    """Pack the entire function exectution into a single undoChunk."""
-    def inner(*args, **kwargs):
-        logging.debug(
-            "Applying 'undoable' decorator to func: {}...".format(
-                func.__name__))
-        mc.undoInfo(openChunk=True)
-        try:
-            func(*args, **kwargs)
-        finally:
-            mc.undoInfo(closeChunk=True)
-    inner.__name__ = func.__name__
-    inner.__doc__ = func.__doc__
-    return inner
+# def undoable(func):
+#     """Pack the entire function exectution into a single undoChunk."""
+#     def inner(*args, **kwargs):
+#         logging.debug(
+#             "Applying 'undoable' decorator to func: {}...".format(
+#                 func.__name__))
+#         mc.undoInfo(openChunk=True)
+#         try:
+#             func(*args, **kwargs)
+#         finally:
+#             mc.undoInfo(closeChunk=True)
+#     inner.__name__ = func.__name__
+#     inner.__doc__ = func.__doc__
+#     return inner
 
 
 def warn_symmetry(func):

@@ -93,6 +93,7 @@ class EyeController(object):
             side=None, naming_convention=None):
         super(EyeController, self).__init__()
         self.model = model
+        logging.info('side: {}'.format(side))
         self.side = side
 
         self.naming_convention = nc.NamingConvention()
@@ -229,6 +230,10 @@ class EyeController(object):
     def _set_secondary_axis(self):
         self.secondary_axis = (0, 1, 0)
 
+    def _set_model(self, dict):
+        for key, value in dict.iteritems():
+            self.model.setattr(key, value)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -267,6 +272,8 @@ class EyeController(object):
         for builder, state in settings:
             if state:
                 builder.create_msh()
+        # self.base.store_model(self.model.__dict__)
+
         logging.info('center_item: {}'.format(self.center_item))
         if self.center_item:
             logging.info('Placing eye_loc on Center Item...')

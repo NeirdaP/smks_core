@@ -11,13 +11,14 @@ from smks_core.utils.maya import decorators
 SPACE = ' ' * 4
 
 
+# @decorators.undoable
 def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
     """Add Attr."""
-    logging.debug('attr_type: {}'.format(attr_type))
-    logging.debug('nn: {}'.format(nn))
-    logging.debug('dv: {}'.format(dv))
+    logging.info('attr_type: {}'.format(attr_type))
+    logging.info('nn: {}'.format(nn))
+    logging.info('dv: {}'.format(dv))
 
     if not ln:
         raise RuntimeError('Please specify an attribute long name.')
@@ -87,8 +88,8 @@ def add_attr(
                 smart_dvs = [dv] * 3
     elif attr_type in ('double'):
         if dv is not None:
-            logging.debug('smart_dvs: {}'.format(smart_dvs))
-            logging.debug('float(dv): {}'.format(float(dv)))
+            logging.info('smart_dvs: {}'.format(smart_dvs))
+            logging.info('float(dv): {}'.format(float(dv)))
             smart_dvs.append(float(dv))
         else:
             smart_dvs.append(0.0)
@@ -96,8 +97,8 @@ def add_attr(
     #     print dv
     elif attr_type == 'bool':
         if dv is not None:
-            logging.debug('smart_dvs: {}'.format(smart_dvs))
-            logging.debug('bool(dv): {}'.format(bool(dv)))
+            logging.info('smart_dvs: {}'.format(smart_dvs))
+            logging.info('bool(dv): {}'.format(bool(dv)))
             smart_dvs.append(bool(dv))
         else:
             smart_dvs.append(False)
@@ -152,49 +153,59 @@ def add_attr(
                 ' '.join([_.capitalize() for _ in ln.split('_')]), ' ' * 10)
             lock = True
         else:
-            logging.error("Unrecognized smart_type '{}'.".format(smart_type))
-            return None
+            raise RuntimeError("Unrecognized smart_type '{}'.".format(
+                smart_type))
 
         # if dv and smart_type not in ('string', ):
         #     args['dv'] = dv
 
         # Print args
         for key, value in args.iteritems():
-            logging.debug('    {}: {}'.format(key, value))
+            logging.info('    {}: {}'.format(key, value))
 
         attrs_args.append(args)
         n += 1
 
     # Create all Attributes in a row (because of maya API)
-    logging.debug('Creating all the attributes...')
-    logging.debug('attrs_args: {}'.format(attrs_args))
+    logging.info('Creating all the attributes...')
+    logging.info('attrs_args: {}'.format(attrs_args))
     for args in attrs_args:
-        logging.debug('pm.addAttr({}, {})'.format(item, args))
-        new_attr = pm.addAttr(item, **args)
+        logging.info('pm.addAttr({}, {})'.format(item, args))
+        pm.addAttr(item, **args)
+        new_attr = pm.Attribute('{}.{}'.format(item, args.get('ln')))
+        logging.info('new_attr: {}'.format(new_attr))
 
     # Check attributes and list them all
     new_attrs = []
     for args in attrs_args:
         ln = args.get('ln')
-        new_attr = '{}.{}'.format(item, ln)
+        new_attr = pm.Attribute('{}.{}'.format(item, ln))
 
         if not pm.objExists(new_attr):
-            logging.warning('Could not create attribute {}'.format(new_attr))
-            return None
+            raise RuntimeError(
+                'Could not create attribute {}'.format(new_attr))
 
         new_attrs.append(new_attr)
 
         # Lock State
         if smart_dvs:
+            logging.info('Setting {} default value(s)...'.format(
+                len(smart_dvs)))
             for smart_dv in smart_dvs:
+                logging.info('{}- {}'.format(SPACE, smart_dv))
                 if smart_type in ('string', ):
-                    pm.setAttr(new_attr, smart_dv, type=smart_type)
+                    logging.info('{}(type {})'.format(SPACE * 2, smart_type))
+                    # pm.setAttr(new_attr, smart_dv, type=smart_type)
+                    new_attr.set(smart_dv, type=smart_type)
                 else:
-                    logging.debug('setAttr({}, {})'.format(new_attr, smart_dv))
-                    pm.setAttr(new_attr, smart_dv)
+                    logging.info('{}(non-string types))'.format(SPACE * 2))
+                    # pm.setAttr(new_attr, smart_dv)
+                    new_attr.set(smart_dv)
 
         if lock:
-            pm.setAttr(new_attr, lock=True)
+            # pm.setAttr(new_attr, lock=True)
+            logging.info('{}Setting lock state...')
+            new_attr.set(lock=True)
 
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
@@ -210,10 +221,11 @@ def add_attr(
     #     output = new_attrs[0]
 
     if smart_type in ('string', ) and dv is not None:
-        pm.setAttr(new_attr, str(dv), type='string')
+        # pm.setAttr(new_attr, str(dv), type='string')
+        new_attr.set(dv)
 
-    logging.debug('Succesfully Added attribute{} {}'.format(plural, new_attr))
-    return pm.Attribute(new_attr)
+    logging.info('Succesfully Added attribute{} {}'.format(plural, new_attr))
+    return new_attr
 
 
 def add_separator(item, name):

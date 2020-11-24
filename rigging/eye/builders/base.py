@@ -29,6 +29,10 @@ class Base(object):
     def color(self):
         return self.controller.get_color(self.name)
 
+    # @property
+    # def eye_loc_attr(self):
+    #     return self.eye_loc.eye_loc
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
@@ -47,6 +51,7 @@ class Base(object):
     revolved_surf_grp = eye_tools.clocal_property('revolved_surf_grp', '')
     lofted_surf_grp = eye_tools.clocal_property('lofted_surf_grp', '')
     eye_loc = eye_tools.clocal_property(lib.EYE_LOC_ATTR, '')
+    eye_loc_attr = eye_tools.clocal_property('eye_loc_attr', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -150,8 +155,15 @@ class Base(object):
 
     def _create_control_attribute(self):
         # Create eye_loc attribute
+        logging.info('Adding attr {} on {}...'.format(
+            lib.EYE_LOC_ATTR, self.eye_loc))
+        # pm.select(clear=True)
+        # # self.eye_loc_attr = pm.addAttr(
+        # #     self.eye_loc, ln='bob', dt='string')
         self.eye_loc_attr = attributes.add_attr(
-            self.eye_loc, 'string', 'eye_loc', dv='')
+            item=self.eye_loc, attr_type='string', ln=lib.EYE_LOC_ATTR, dv='')
+
+        logging.info('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
 
         # Create control attribute
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
@@ -215,6 +227,10 @@ class Base(object):
     def place_eye_loc(self):
         pm.xform(self.eye_loc, ws=True, m=pm.xform(
             self.center_item, q=True, ws=True, m=True))
+
+    def store_model(self, dict):
+        """store model representation in self.eye_loc_attr."""
+        pm.setAttr(self.eye_loc_attr, dict)
 
     def select(self):
         pm.select(self.eye_loc, replace=True)
