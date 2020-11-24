@@ -1,6 +1,7 @@
 import logging
 # import pprint
 from smks_core.utils.maya import axes, decorators, joints, xforms
+from smks_core.rigging import naming_conventions as nc
 from smks_core.rigging.eye import tools as eye_tools
 from smks_core.rigging.eye.builders import base
 from smks_core.rigging.eye.builders import cornea
@@ -20,39 +21,39 @@ class EyeController(object):
     # |\/| /  \ |  \ |__  |       |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |  | \__/ |__/ |___ |___    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    default_eyeball_ratio = eye_tools.mdistant_property(
-        'default_eyeball_ratio')
-    default_eyeball_sections = eye_tools.mdistant_property(
-        'default_eyeball_sections')
-    eyeball_color = eye_tools.mdistant_property('eyeball_color')
-    default_iris_radius = eye_tools.mdistant_property('default_iris_radius')
-    default_iris_fade = eye_tools.mdistant_property('default_iris_fade')
-    default_iris_radius_offset = eye_tools.mdistant_property(
-        'default_iris_radius_offset')
-    default_iris_inner_depth = eye_tools.mdistant_property(
-        'default_iris_inner_depth')
-    default_iris_outer_depth = eye_tools.mdistant_property(
-        'default_iris_outer_depth')
-    default_iris_width = eye_tools.mdistant_property('default_iris_width')
-    default_iris_height = eye_tools.mdistant_property('default_iris_height')
-    default_pupil_radius = eye_tools.mdistant_property('default_pupil_radius')
-    default_pupil_depth = eye_tools.mdistant_property('default_pupil_depth')
-    default_pupil_width = eye_tools.mdistant_property('default_pupil_width')
-    default_pupil_height = eye_tools.mdistant_property('default_pupil_height')
-    default_specular_radius = eye_tools.mdistant_property(
-        'default_specular_radius')
-    default_specular_depth_ratio = eye_tools.mdistant_property(
-        'default_specular_depth_ratio')
-    default_specular_voffset = eye_tools.mdistant_property(
-        'default_specular_voffset')
-    default_specular_hoffset = eye_tools.mdistant_property(
-        'default_specular_hoffset')
-    definition = eye_tools.mdistant_property('definition')
+    # default_eyeball_ratio = eye_tools.mdistant_property(
+    #     'default_eyeball_ratio')
+    # default_eyeball_sections = eye_tools.mdistant_property(
+    #     'default_eyeball_sections')
+    # eyeball_color = eye_tools.mdistant_property('eyeball_color')
+    # default_iris_radius = eye_tools.mdistant_property('default_iris_radius')
+    # default_iris_fade = eye_tools.mdistant_property('default_iris_fade')
+    # default_iris_radius_offset = eye_tools.mdistant_property(
+    #     'default_iris_radius_offset')
+    # default_iris_inner_depth = eye_tools.mdistant_property(
+    #     'default_iris_inner_depth')
+    # default_iris_outer_depth = eye_tools.mdistant_property(
+    #     'default_iris_outer_depth')
+    # default_iris_width = eye_tools.mdistant_property('default_iris_width')
+    # default_iris_height = eye_tools.mdistant_property('default_iris_height')
+    # default_pupil_radius = eye_tools.mdistant_property('default_pupil_radius')
+    # default_pupil_depth = eye_tools.mdistant_property('default_pupil_depth')
+    # default_pupil_width = eye_tools.mdistant_property('default_pupil_width')
+    # default_pupil_height = eye_tools.mdistant_property('default_pupil_height')
+    # default_specular_radius = eye_tools.mdistant_property(
+    #     'default_specular_radius')
+    # default_specular_depth_ratio = eye_tools.mdistant_property(
+    #     'default_specular_depth_ratio')
+    # default_specular_voffset = eye_tools.mdistant_property(
+    #     'default_specular_voffset')
+    # default_specular_hoffset = eye_tools.mdistant_property(
+    #     'default_specular_hoffset')
+    # definition = eye_tools.mdistant_property('definition')
 
     # Local properties
     center_item = eye_tools.mlocal_property('center_item', '')
     tip_item = eye_tools.mlocal_property('tip_item', '')
-    naming_convention = eye_tools.mlocal_property('naming_convention', '')
+    # naming_convention = eye_tools.mlocal_property('naming_convention', '')
 
     side = eye_tools.mlocal_property('side', '')
     radius = eye_tools.mlocal_property('radius', '')
@@ -93,12 +94,56 @@ class EyeController(object):
         super(EyeController, self).__init__()
         self.model = model
         self.side = side
+
+        self.naming_convention = nc.NamingConvention()
         if naming_convention:
+            logging.info('naming_convention: {}'.format(naming_convention))
+            # if type(naming_convention) is not nc.NamingConvention:
+            #     raise RuntimeError('Please provide a valid naming_convention')
             self.naming_convention = naming_convention
             # self.model.naming_convention = naming_convention
+        self.model.naming_convention = self.naming_convention.name
 
         self.center_item = center_item
         self.tip_item = tip_item
+
+        # Default Settings
+        self.default_primary_axis = (1, 0, 0)
+        self.default_secondary_axis = (0, 1, 0)
+
+        self.definition = 32
+        self.default_eyeball_sections = 16
+        self.default_eyeball_ratio = 0.97
+        self.radius = 1.0
+
+        self.default_iris_radius = 3.0
+        self.default_iris_fade = 5
+        self.default_iris_radius_offset = 1.0
+        self.default_iris_inner_depth = -1.0
+        self.default_iris_outer_depth = -1.0
+        self.default_iris_width = 10.0
+        self.default_iris_height = 10.0
+
+        self.default_pupil_radius = 7.0
+        self.default_pupil_depth = 10.0
+        self.default_pupil_width = 10.0
+        self.default_pupil_height = 10.0
+
+        self.default_specular_radius = 3
+        self.default_specular_depth_ratio = 9.8
+        self.default_specular_voffset = 3.5
+        self.default_specular_hoffset = 3.5
+
+        # Default Colors
+        self.cornea_transparency = [0.9, 0.9, 0.9]
+
+        # Shader Colors
+        self.colors = {
+            'eyeball': [0.9, 0.9, 0.9],
+            'iris': [0, 0.34615, 0.5],
+            'pupil': [0, 0, 0],
+            'specular': [1, 1, 1],
+        }
 
         # Update Properties
         self._set_side()

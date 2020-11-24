@@ -9,9 +9,9 @@ def undoable(func):
     """Decorator that allows undoing all given function in a single undo."""
 
     def inner(*args, **kwargs):
-        logging.debug("Applying 'undoable' decorator to func: {}...".format(
-            func.__name__))
-        logging.debug("{}Opening chunk...".format(SPACE))
+        # logging.debug("Applying 'undoable' decorator to func: {}...".format(
+        #     func.__name__))
+        # logging.debug("{}Opening chunk...".format(SPACE))
         pm.undoInfo(openChunk=True)
         result = None
         try:
@@ -22,7 +22,7 @@ def undoable(func):
             if pm.undoInfo():
                 pm.undo()
             raise
-        logging.debug("{}Closing chunk...".format(SPACE))
+        # logging.debug("{}Closing chunk...".format(SPACE))
         pm.undoInfo(closeChunk=True)
 
         logging.debug('result {}'.format(result))
@@ -36,8 +36,8 @@ def undoable_break(func):
     """Decorator that allows undoing all given function in a single undo."""
 
     def inner(*args, **kwargs):
-        logging.debug("Applying 'undoable' decorator to func: {}...".format(
-            func.__name__))
+        # logging.debug("Applying 'undoable' decorator to func: {}...".format(
+        #     func.__name__))
         pm.undoInfo(openChunk=True)
         try:
             func(*args, **kwargs)

@@ -2,7 +2,7 @@ import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, shaders, xforms
 from smks_core.rigging import blendshape_tools
-from smks_core.rigging.eye import tools as eye_tools
+from smks_core.rigging.eye import lib, tools as eye_tools
 
 SPACE = ' ' * 4
 
@@ -46,7 +46,7 @@ class Base(object):
     loft_build_crv_grp = eye_tools.clocal_property('loft_build_crv_grp', '')
     revolved_surf_grp = eye_tools.clocal_property('revolved_surf_grp', '')
     lofted_surf_grp = eye_tools.clocal_property('lofted_surf_grp', '')
-    eye_loc = eye_tools.clocal_property('eye_loc', '')
+    eye_loc = eye_tools.clocal_property(lib.EYE_LOC_ATTR, '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -149,7 +149,11 @@ class Base(object):
             _.visibility.set(False)
 
     def _create_control_attribute(self):
-        # create control attribute
+        # Create eye_loc attribute
+        self.eye_loc_attr = attributes.add_attr(
+            self.eye_loc, 'string', 'eye_loc', dv='')
+
+        # Create control attribute
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
         logging.debug('self.radius: {}'.format(self.radius))
         self.eye_radius_attr = attributes.add_attr(

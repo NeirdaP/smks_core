@@ -1,5 +1,3 @@
-from smks_core.rigging import naming_conventions as nc
-
 print 'eye_model'
 
 
@@ -47,7 +45,7 @@ class EyeModel(object):
         }
 
         # Shader Names
-        self.naming_convention = nc.NamingConvention()
+        self.naming_convention = None
 
         # Building attributes
         self.side = None
