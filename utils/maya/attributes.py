@@ -11,41 +11,76 @@ from smks_core.utils.maya import decorators
 SPACE = ' ' * 4
 
 
+def get_s(input_list):
+    if type(input_list) not in (list, tuple):
+        raise TypeError(
+            'input_list should either be of type {} or {}, got {}'.format(
+                list, tuple, type(input_list)))
+    return 's' * len(input_list)
+
+
+def get_multi_smart_dv(dv):
+    smart_dvs = []
+    if type(dv) in (list, tuple):
+        if len(dv) not in (1, 3):
+            raise RuntimeError(
+                'Length of default values list should be either 1 or 3. Got {}'
+                .format(len(dv)))
+        for value in dv:
+            smart_dvs.append(value)
+    elif type(dv) is float:
+        smart_dvs = [dv] * 3
+    return smart_dvs
+
+
+def format_dv(attr_type, dv):
+    logging.info('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
+    if attr_type == 'double':
+        logging.info('float(dv): {}'.format(float(dv)))
+        return float(dv)
+    elif attr_type == 'bool':
+        logging.info('bool(dv): {}'.format(bool(dv)))
+        return bool(dv)
+    elif attr_type == 'string':
+        logging.info('str(dv): {}'.format(str(dv)))
+        return str(dv)
+    else:
+        raise RuntimeError('Unrecognized attr_type {}'.format(attr_type))
+
+
 # @decorators.undoable
 def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
     """Add Attr."""
-    logging.debug('item: {}'.format(item))
-    logging.debug('attr_type: {}'.format(attr_type))
-    logging.debug('ln: {}'.format(ln))
-    logging.debug('nn: {}'.format(nn))
-    logging.debug('dt: {}'.format(dt))
-    logging.debug('at: {}'.format(at))
-    logging.debug('en: {}'.format(en))
-    logging.debug('min_value: {}'.format(min_value))
-    logging.debug('max_value: {}'.format(max_value))
-    logging.debug('dv: {}'.format(dv))
-    logging.debug('parent: {}'.format(parent))
-    logging.debug('children: {}'.format(children))
+    logging.info('item: {}'.format(item))
+    logging.info('attr_type: {}'.format(attr_type))
+    logging.info('ln: {}'.format(ln))
+    logging.info('nn: {}'.format(nn))
+    logging.info('dt: {}'.format(dt))
+    logging.info('at: {}'.format(at))
+    logging.info('en: {}'.format(en))
+    logging.info('min_value: {}'.format(min_value))
+    logging.info('max_value: {}'.format(max_value))
+    logging.info('dv: {}'.format(dv))
+    logging.info('parent: {}'.format(parent))
+    logging.info('children: {}'.format(children))
 
     if not ln:
         raise NameError('Please specify an attribute long name.')
 
     if '.' in ln:
         raise NameError(
-            "Attribute long name '{}' contains forbidden caracter '.'"
+            "Attribute long name '{}' contains forbidden character '.'"
             .format(ln))
 
     smart_types = [attr_type]
     smart_lns = [ln.split('|')[-1]]
     smart_dvs = []
-    smart_nns = []
 
-    if nn:
-        smart_nns = [nn]
+    smart_nns = [nn] if nn else []
 
-    # Multi Attributes
+    # Multi Attributes --------------------------------------------------------
     if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
         # attr_type needs to change for children
         simple_type = 'double'
@@ -53,7 +88,7 @@ def add_attr(
             for i in range(3):
                 smart_types.append(simple_type)
 
-        # ln needs to change for children
+        # ln needs to change for children -------------------------------------
         if not children:
             for axis in lib.AXES:
                 smart_lns.append('{}{}'.format(ln, axis))
@@ -70,54 +105,17 @@ def add_attr(
                 'Amounts of longs names ({}) and types ({}) do not match!'
                 .format(len(smart_lns), len(smart_types)))
 
-        # nn can change for children if initially required
-        # if nn:
-        #     print 'nn detected: {}'.format(nn)
-        #     if not children:
-        #         for axis in default_axes:
-        #             smart_nns.append(
-        #                 '{} {}'.format(nn.capitalize(), axis.capitalize()))
-        #     raise RuntimeError('not implemented yet.')
-
-        #     if len(smart_nns) != len(smart_types):
-        #         raise RuntimeError(
-        #             'Amounts of nice names ({}) and types ({}) do not match!'
-        #             .format(len(smart_nns), len(smart_types)))
-        if dv:
-            if type(dv) == list:
-                dv_amount = len(dv)
-                if dv_amount != 3 and dv_amount != 1:
-                    raise RuntimeError(
-                        'Length of default values should be either 1 or 3 '
-                        'instead of {} match!'
-                        .format(dv_amount))
-                for value in dv:
-                    smart_dvs.append(value)
-            if type(dv) == float:
-                smart_dvs = [dv] * 3
-    elif attr_type in ('double'):
-        if dv is not None:
-            logging.debug('smart_dvs: {}'.format(smart_dvs))
-            logging.debug('float(dv): {}'.format(float(dv)))
-            smart_dvs.append(float(dv))
-        else:
-            smart_dvs.append(0.0)
-    # elif attr_type in ('separator'):
-    #     print dv
-    elif attr_type == 'bool':
-        if dv is not None:
-            logging.debug('smart_dvs: {}'.format(smart_dvs))
-            logging.debug('bool(dv): {}'.format(bool(dv)))
-            smart_dvs.append(bool(dv))
-        else:
-            smart_dvs.append(False)
-    elif attr_type == 'string':
-        smart_dvs.append('')
+        smart_dvs = get_multi_smart_dv(dv) if dv else []
     else:
-        smart_dvs.append(0.0)
-        # raise RuntimeError('Unrecognized attr_type: {}'.format(attr_type))
+        if dv is not None:
+            smart_dvs.append(format_dv(attr_type, dv))
 
-    # Define new attributes arguments list
+    # Print smart_dvs ---------------------------------------------------------
+    logging.info('smart_dvs:')
+    for dv in smart_dvs:
+        logging.info("{}- '{}' ({})".format(SPACE, dv, type(dv)))
+
+    # Define new attributes arguments list ------------------------------------
     attrs_args = []
     smart_parent = parent
     n = 0
@@ -166,42 +164,43 @@ def add_attr(
             raise RuntimeError("Unrecognized smart_type '{}'.".format(
                 smart_type))
 
-        # Print args
+        # Print args ----------------------------------------------------------
         for key, value in args.iteritems():
             logging.debug('{}{}: {}'.format(SPACE, key, value))
 
         attrs_args.append(args)
         n += 1
 
-    # Create all Attributes in a row (because of maya API) and list them all
-    logging.debug('Creating all the attributes...')
-    logging.debug('{}attrs_args: {}'.format(SPACE, attrs_args))
+    # Create all Attributes in a row (because of maya API) and list them all --
+    logging.info('Creating {} attribute{}...'.format(
+        len(attrs_args), 's' * len(attrs_args)))
+    logging.info('{}attrs_args: {}'.format(SPACE, attrs_args))
     new_attrs = []
     for args in attrs_args:
-        logging.debug('{}pm.addAttr({}, {})'.format(SPACE * 2, item, args))
+        logging.info('{}pm.addAttr({}, {})'.format(SPACE * 2, item, args))
         pm.addAttr(item, **args)
         new_attr = pm.Attribute('{}.{}'.format(item, args.get('ln')))
-        logging.debug('new_attr: {}'.format(new_attr))
+        logging.info('new_attr: {}'.format(new_attr))
         new_attrs.append(new_attr)
 
-    # Check attributes and set default value and lock state
+    # Check attributes and set default value and lock state -------------------
     for new_attr in new_attrs:
         if not pm.objExists(new_attr):
-            raise RuntimeError(
-                'Could not create attribute {}'.format(new_attr))
+            raise RuntimeError('Could not create attribute {}'.format(
+                new_attr))
 
-        # Default Value and Lock
+        # Default Value and Lock ----------------------------------------------
         kwargs = {'lock': lock}
         if smart_dvs:
-            logging.debug('Setting {} default value{}...'.format(
-                len(smart_dvs), 's' * len(smart_dvs)))
+            logging.info('{}Setting {} default value{}...'.format(
+                SPACE, len(smart_dvs), 's' * len(smart_dvs)))
             for smart_dv in smart_dvs:
-                logging.debug('{}- {}'.format(SPACE, smart_dv))
+                logging.info('{}- {}'.format(SPACE * 2, smart_dv))
                 if smart_type in ('string', ):
-                    logging.debug('{}(type {})'.format(SPACE * 2, smart_type))
+                    logging.info('{}(type {})'.format(SPACE * 3, smart_type))
                     kwargs['type'] = smart_type
                 else:
-                    logging.debug('{}(non-string types))'.format(SPACE * 2))
+                    logging.info('{}(non-string types))'.format(SPACE * 3))
                 new_attr.set(smart_dv, **kwargs)
 
     if not new_attrs:
@@ -221,8 +220,9 @@ def add_attr(
     #     # pm.setAttr(new_attr, str(dv), type='string')
     #     new_attr.set(dv)
 
-    logging.debug('Succesfully Added {} attribute{}: {}'.format(
-        len(new_attrs), 's' * len(new_attrs), new_attr))
+    logging.info('Succesfully Added {} attribute{}:'.format(
+        len(new_attrs), 's' * len(new_attrs)))
+    logging.info('{}- {}'.format(SPACE, new_attr))
     return new_attr
 
 
