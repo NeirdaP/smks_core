@@ -16,15 +16,24 @@ def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
     """Add Attr."""
-    logging.info('attr_type: {}'.format(attr_type))
-    logging.info('nn: {}'.format(nn))
-    logging.info('dv: {}'.format(dv))
+    logging.debug('item: {}'.format(item))
+    logging.debug('attr_type: {}'.format(attr_type))
+    logging.debug('ln: {}'.format(ln))
+    logging.debug('nn: {}'.format(nn))
+    logging.debug('dt: {}'.format(dt))
+    logging.debug('at: {}'.format(at))
+    logging.debug('en: {}'.format(en))
+    logging.debug('min_value: {}'.format(min_value))
+    logging.debug('max_value: {}'.format(max_value))
+    logging.debug('dv: {}'.format(dv))
+    logging.debug('parent: {}'.format(parent))
+    logging.debug('children: {}'.format(children))
 
     if not ln:
-        raise RuntimeError('Please specify an attribute long name.')
+        raise NameError('Please specify an attribute long name.')
 
     if '.' in ln:
-        raise RuntimeError(
+        raise NameError(
             "Attribute long name '{}' contains forbidden caracter '.'"
             .format(ln))
 
@@ -88,8 +97,8 @@ def add_attr(
                 smart_dvs = [dv] * 3
     elif attr_type in ('double'):
         if dv is not None:
-            logging.info('smart_dvs: {}'.format(smart_dvs))
-            logging.info('float(dv): {}'.format(float(dv)))
+            logging.debug('smart_dvs: {}'.format(smart_dvs))
+            logging.debug('float(dv): {}'.format(float(dv)))
             smart_dvs.append(float(dv))
         else:
             smart_dvs.append(0.0)
@@ -97,11 +106,13 @@ def add_attr(
     #     print dv
     elif attr_type == 'bool':
         if dv is not None:
-            logging.info('smart_dvs: {}'.format(smart_dvs))
-            logging.info('bool(dv): {}'.format(bool(dv)))
+            logging.debug('smart_dvs: {}'.format(smart_dvs))
+            logging.debug('bool(dv): {}'.format(bool(dv)))
             smart_dvs.append(bool(dv))
         else:
             smart_dvs.append(False)
+    elif attr_type == 'string':
+        smart_dvs.append('')
     else:
         smart_dvs.append(0.0)
         # raise RuntimeError('Unrecognized attr_type: {}'.format(attr_type))
@@ -110,7 +121,7 @@ def add_attr(
     attrs_args = []
     smart_parent = parent
     n = 0
-    new_attr = None
+    lock = False
     for smart_type, smart_ln in zip(smart_types, smart_lns):
         args = {
             'ln': smart_ln,
@@ -120,7 +131,6 @@ def add_attr(
         if smart_nns:
             args['nn'] = smart_nns[n]
 
-        lock = False
         if smart_type in ('bool', 'long', 'enum', 'double', 'double3'):
             args['at'] = smart_type
             if smart_parent:
@@ -156,75 +166,63 @@ def add_attr(
             raise RuntimeError("Unrecognized smart_type '{}'.".format(
                 smart_type))
 
-        # if dv and smart_type not in ('string', ):
-        #     args['dv'] = dv
-
         # Print args
         for key, value in args.iteritems():
-            logging.info('    {}: {}'.format(key, value))
+            logging.debug('{}{}: {}'.format(SPACE, key, value))
 
         attrs_args.append(args)
         n += 1
 
-    # Create all Attributes in a row (because of maya API)
-    logging.info('Creating all the attributes...')
-    logging.info('attrs_args: {}'.format(attrs_args))
-    for args in attrs_args:
-        logging.info('pm.addAttr({}, {})'.format(item, args))
-        pm.addAttr(item, **args)
-        new_attr = pm.Attribute('{}.{}'.format(item, args.get('ln')))
-        logging.info('new_attr: {}'.format(new_attr))
-
-    # Check attributes and list them all
+    # Create all Attributes in a row (because of maya API) and list them all
+    logging.debug('Creating all the attributes...')
+    logging.debug('{}attrs_args: {}'.format(SPACE, attrs_args))
     new_attrs = []
     for args in attrs_args:
-        ln = args.get('ln')
-        new_attr = pm.Attribute('{}.{}'.format(item, ln))
+        logging.debug('{}pm.addAttr({}, {})'.format(SPACE * 2, item, args))
+        pm.addAttr(item, **args)
+        new_attr = pm.Attribute('{}.{}'.format(item, args.get('ln')))
+        logging.debug('new_attr: {}'.format(new_attr))
+        new_attrs.append(new_attr)
 
+    # Check attributes and set default value and lock state
+    for new_attr in new_attrs:
         if not pm.objExists(new_attr):
             raise RuntimeError(
                 'Could not create attribute {}'.format(new_attr))
 
-        new_attrs.append(new_attr)
-
-        # Lock State
+        # Default Value and Lock
+        kwargs = {'lock': lock}
         if smart_dvs:
-            logging.info('Setting {} default value(s)...'.format(
-                len(smart_dvs)))
+            logging.debug('Setting {} default value{}...'.format(
+                len(smart_dvs), 's' * len(smart_dvs)))
             for smart_dv in smart_dvs:
-                logging.info('{}- {}'.format(SPACE, smart_dv))
+                logging.debug('{}- {}'.format(SPACE, smart_dv))
                 if smart_type in ('string', ):
-                    logging.info('{}(type {})'.format(SPACE * 2, smart_type))
-                    # pm.setAttr(new_attr, smart_dv, type=smart_type)
-                    new_attr.set(smart_dv, type=smart_type)
+                    logging.debug('{}(type {})'.format(SPACE * 2, smart_type))
+                    kwargs['type'] = smart_type
                 else:
-                    logging.info('{}(non-string types))'.format(SPACE * 2))
-                    # pm.setAttr(new_attr, smart_dv)
-                    new_attr.set(smart_dv)
-
-        if lock:
-            # pm.setAttr(new_attr, lock=True)
-            logging.info('{}Setting lock state...')
-            new_attr.set(lock=True)
+                    logging.debug('{}(non-string types))'.format(SPACE * 2))
+                new_attr.set(smart_dv, **kwargs)
 
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
 
     # Compute output to be either a single string if only one attribute has
     # been added, ar a list, in case of double3, float3, multi, etc...
-    plural = ''
+    # plural = ''
     # output = None
-    if len(new_attrs) > 1:
-        plural = 's'
-        # output = list(new_attrs)
+    # if len(new_attrs) > 1:
+    #     plural = 's'
+    #     output = list(new_attrs)
     # else:
     #     output = new_attrs[0]
 
-    if smart_type in ('string', ) and dv is not None:
-        # pm.setAttr(new_attr, str(dv), type='string')
-        new_attr.set(dv)
+    # if smart_type in ('string', ) and dv is not None:
+    #     # pm.setAttr(new_attr, str(dv), type='string')
+    #     new_attr.set(dv)
 
-    logging.info('Succesfully Added attribute{} {}'.format(plural, new_attr))
+    logging.debug('Succesfully Added {} attribute{}: {}'.format(
+        len(new_attrs), 's' * len(new_attrs), new_attr))
     return new_attr
 
 
@@ -328,13 +326,15 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         logging.debug("type: {}".format(attr_type))
         logging.debug("on item: {}".format(destination_item))
 
+        new_attr = None
         if parent == source_attr:
             if attr_type != 'string':
-                output = pm.addAttr(
+                pm.addAttr(
                     destination_item,
                     ln=source_attr,
-                    at=attr_type,
-                )
+                    at=attr_type)
+                new_attr = pm.Attribute('{}.{}'.format(
+                    destination_item, source_attr))
 
                 if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
                     logging.debug(
@@ -350,9 +350,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
 
                     for source_sub_attr in source_sub_attrs:
                         source_sub_attr_full = (
-                            '{}.{}'
-                            .format(source_item, source_sub_attr)
-                        )
+                            '{}.{}'.format(source_item, source_sub_attr))
 
                         # Sub Attr Type
                         logging.debug("Querying sub attribute type...")
@@ -371,36 +369,37 @@ def copy_attributes(source_item, destination_item, copy_value=False):
 
                         logging.debug("with parent: {}".format(source_attr))
 
-                        output = pm.addAttr(
+                        pm.addAttr(
                             destination_item,
                             ln=source_sub_attr,
                             at=sub_attr_type,
                             p=source_attr)
+                        new_sub_attr = pm.Attribute('{}.{}'.format(
+                            destination_item, source_sub_attr))
 
             elif attr_type == 'string':
-                output = pm.addAttr(
-                    destination_item, ln=source_attr, dt=attr_type)
+                pm.addAttr(destination_item, ln=source_attr, dt=attr_type)
+                new_attr = pm.Attribute('{}.{}'.format(
+                    destination_item, source_attr))
+            else:
+                RuntimeError('No attribute could be created.')
 
-        destination_attr_full = '.'.join([destination_item, source_attr])
-        if pm.objExists(destination_attr_full):
-            logging.debug(
-                "Added new destination_attr_full: {}"
-                .format(destination_attr_full))
-            pm.setAttr(destination_attr_full, cb=True)
-            pm.setAttr(destination_attr_full, k=True)
+        if pm.objExists(new_attr):
+            logging.debug("Added new attr: {}".format(new_attr))
+            new_attr.set(cb=True, k=True)
 
             if copy_value:
                 logging.debug(
                     "Copying value {} on attr of type '{}'...".format(
                         value, attr_type))
                 if attr_type == 'string':
-                    pm.setAttr(
-                        destination_attr_full, value, type='string')
+                    new_attr.set(value, type='string')
                 elif attr_type in lib.MULTI_ATTRIBUTE_TYPES:
-                    pm.setAttr(
-                        destination_attr_full, *value)
+                    new_attr.set(*value)
+                    # pm.setAttr(
+                    #     destination_attr_full, *value)
                 else:
-                    pm.setAttr(destination_attr_full, value)
+                    new_attr.set(value)
 
     destination_attrs = get_item_attrs(destination_item)
     list_tools.compare_attribute_lists(source_attrs, destination_attrs)

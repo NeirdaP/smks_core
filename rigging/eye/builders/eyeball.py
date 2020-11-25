@@ -200,8 +200,8 @@ class Eyeball(base.Base):
             pm.connectAttr(a.outColor, b.colorEntryList[1].color)
 
     def _connect_ramps_to_shader(self):
-        logging.info(
-            'self.shader (): {}'.format(type(self.shader), self.shader))
+        logging.debug(
+            'self.shader ({}): {}'.format(type(self.shader), self.shader))
         pm.connectAttr(self.u_offset_ramp.outColor, self.shader.transparency)
 
     def _unfold_uvs(self):
