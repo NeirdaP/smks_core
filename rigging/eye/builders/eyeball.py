@@ -72,7 +72,7 @@ class Eyeball(base.Base):
 
     def _create_nurbs_geometry(self):
         # generate nurbs geometry
-        logging.debug('self.primary_axis : {}'.format(self.primary_axis))
+        logging.info('self.primary_axis : {}'.format(self.primary_axis))
         logging.debug('self.default_eyeball_sections : {}'.format(
             self.default_eyeball_sections))
         revolve_nodes = pm.revolve(

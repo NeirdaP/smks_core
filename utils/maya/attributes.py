@@ -34,15 +34,15 @@ def get_multi_smart_dv(dv):
 
 
 def format_dv(attr_type, dv):
-    logging.info('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
+    logging.debug('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
     if attr_type == 'double':
-        logging.info('float(dv): {}'.format(float(dv)))
+        logging.debug('float(dv): {}'.format(float(dv)))
         return float(dv)
     elif attr_type == 'bool':
-        logging.info('bool(dv): {}'.format(bool(dv)))
+        logging.debug('bool(dv): {}'.format(bool(dv)))
         return bool(dv)
     elif attr_type == 'string':
-        logging.info('str(dv): {}'.format(str(dv)))
+        logging.debug('str(dv): {}'.format(str(dv)))
         return str(dv)
     else:
         raise RuntimeError('Unrecognized attr_type {}'.format(attr_type))
@@ -53,18 +53,18 @@ def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
     """Add Attr."""
-    logging.info('item: {}'.format(item))
-    logging.info('attr_type: {}'.format(attr_type))
-    logging.info('ln: {}'.format(ln))
-    logging.info('nn: {}'.format(nn))
-    logging.info('dt: {}'.format(dt))
-    logging.info('at: {}'.format(at))
-    logging.info('en: {}'.format(en))
-    logging.info('min_value: {}'.format(min_value))
-    logging.info('max_value: {}'.format(max_value))
-    logging.info('dv: {}'.format(dv))
-    logging.info('parent: {}'.format(parent))
-    logging.info('children: {}'.format(children))
+    logging.debug('item: {}'.format(item))
+    logging.debug('attr_type: {}'.format(attr_type))
+    logging.debug('ln: {}'.format(ln))
+    logging.debug('nn: {}'.format(nn))
+    logging.debug('dt: {}'.format(dt))
+    logging.debug('at: {}'.format(at))
+    logging.debug('en: {}'.format(en))
+    logging.debug('min_value: {}'.format(min_value))
+    logging.debug('max_value: {}'.format(max_value))
+    logging.debug('dv: {}'.format(dv))
+    logging.debug('parent: {}'.format(parent))
+    logging.debug('children: {}'.format(children))
 
     if not ln:
         raise NameError('Please specify an attribute long name.')
@@ -111,9 +111,9 @@ def add_attr(
             smart_dvs.append(format_dv(attr_type, dv))
 
     # Print smart_dvs ---------------------------------------------------------
-    logging.info('smart_dvs:')
+    logging.debug('smart_dvs:')
     for dv in smart_dvs:
-        logging.info("{}- '{}' ({})".format(SPACE, dv, type(dv)))
+        logging.debug("{}- '{}' ({})".format(SPACE, dv, type(dv)))
 
     # Define new attributes arguments list ------------------------------------
     attrs_args = []
@@ -172,15 +172,15 @@ def add_attr(
         n += 1
 
     # Create all Attributes in a row (because of maya API) and list them all --
-    logging.info('Creating {} attribute{}...'.format(
+    logging.debug('Creating {} attribute{}...'.format(
         len(attrs_args), 's' * len(attrs_args)))
-    logging.info('{}attrs_args: {}'.format(SPACE, attrs_args))
+    logging.debug('{}attrs_args: {}'.format(SPACE, attrs_args))
     new_attrs = []
     for args in attrs_args:
-        logging.info('{}pm.addAttr({}, {})'.format(SPACE * 2, item, args))
+        logging.debug('{}pm.addAttr({}, {})'.format(SPACE * 2, item, args))
         pm.addAttr(item, **args)
         new_attr = pm.Attribute('{}.{}'.format(item, args.get('ln')))
-        logging.info('new_attr: {}'.format(new_attr))
+        logging.debug('new_attr: {}'.format(new_attr))
         new_attrs.append(new_attr)
 
     # Check attributes and set default value and lock state -------------------
@@ -192,15 +192,15 @@ def add_attr(
         # Default Value and Lock ----------------------------------------------
         kwargs = {'lock': lock}
         if smart_dvs:
-            logging.info('{}Setting {} default value{}...'.format(
+            logging.debug('{}Setting {} default value{}...'.format(
                 SPACE, len(smart_dvs), 's' * len(smart_dvs)))
             for smart_dv in smart_dvs:
-                logging.info('{}- {}'.format(SPACE * 2, smart_dv))
+                logging.debug('{}- {}'.format(SPACE * 2, smart_dv))
                 if smart_type in ('string', ):
-                    logging.info('{}(type {})'.format(SPACE * 3, smart_type))
+                    logging.debug('{}(type {})'.format(SPACE * 3, smart_type))
                     kwargs['type'] = smart_type
                 else:
-                    logging.info('{}(non-string types))'.format(SPACE * 3))
+                    logging.debug('{}(non-string types))'.format(SPACE * 3))
                 new_attr.set(smart_dv, **kwargs)
 
     if not new_attrs:
@@ -220,9 +220,9 @@ def add_attr(
     #     # pm.setAttr(new_attr, str(dv), type='string')
     #     new_attr.set(dv)
 
-    logging.info('Succesfully Added {} attribute{}:'.format(
+    logging.debug('Succesfully Added {} attribute{}:'.format(
         len(new_attrs), 's' * len(new_attrs)))
-    logging.info('{}- {}'.format(SPACE, new_attr))
+    logging.debug('{}- {}'.format(SPACE, new_attr))
     return new_attr
 
 

@@ -1,4 +1,5 @@
 import logging
+import pprint
 import ast
 import pymel.core as pm
 from smks_core.utils.maya import selection
@@ -35,18 +36,48 @@ def clocal_property(name, val):
 def mdistant_property(name):
     @property
     def pro(self):
-        return getattr(self.model, name)
+        logging.info('Getting {} val...'.format(name))
+        return self.model.val_data.get(name)
     return pro
 
 
 def mlocal_property(name, val):
     @property
     def pro(self):
-        return getattr(self.model, name)
+        logging.info('Getting {} val...'.format(name))
+        return self.model.val_data.get(name)
 
     @pro.setter
     def pro(self, val):
-        setattr(self.model, name, val)
+        logging.info('Storing {} val ({})...'.format(name, val))
+        self.model.val_data[name] = val
+        self.model.safe_val_data[name] = val
+
+        self.model.type_data = {}
+        logging.info('type(val): {}'.format(type(val)))
+        logging.info('{}type(val): {}'.format(SPACE, type(None)))
+        types = {
+            str: 'str',
+            float: 'float',
+            tuple: 'tuple',
+            # pm.nt.Transform: 'Transform',
+            # pm.Attribute: 'Attribute',
+        }
+        if val is None:
+            logging.info('{}val is of type: {}'.format(SPACE * 2, None))
+            vtype = 'None'
+        elif type(val) in types:
+            logging.info('{}val is of type: {}'.format(SPACE * 2, type(val)))
+            vtype = types.get(type(val))
+        else:
+            logging.info('{}val is of another type'.format(SPACE * 2))
+            vtype = val.type()
+            self.model.safe_val_data[name] = val.name()
+
+        if vtype not in self.model.type_data:
+            self.model.type_data[vtype] = []
+        logging.info('Storing {} type ({})...'.format(name, vtype))
+        self.model.type_data[vtype].append(name)
     return pro
 
 

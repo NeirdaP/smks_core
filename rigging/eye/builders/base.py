@@ -1,4 +1,6 @@
 import logging
+import pprint
+import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes, shaders, xforms
 from smks_core.rigging import blendshape_tools
@@ -20,6 +22,9 @@ class Base(object):
     secondary_axis = eye_tools.cdistant_property('secondary_axis')
     definition = eye_tools.cdistant_property('definition')
     center_item = eye_tools.cdistant_property('center_item')
+    val_data = eye_tools.cdistant_property('val_data')
+    safe_val_data = eye_tools.cdistant_property('safe_val_data')
+    type_data = eye_tools.cdistant_property('type_data')
 
     @property
     def name(self):
@@ -162,6 +167,10 @@ class Base(object):
         # #     self.eye_loc, ln='bob', dt='string')
         self.eye_loc_attr = attributes.add_attr(
             item=self.eye_loc, attr_type='string', ln=lib.EYE_LOC_ATTR, dv='')
+        self.val_data_attr = attributes.add_attr(
+            item=self.eye_loc, attr_type='string', ln='val_data', dv='')
+        self.type_data_attr = attributes.add_attr(
+            item=self.eye_loc, attr_type='string', ln='type_data', dv='')
 
         logging.info('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
 
@@ -228,9 +237,20 @@ class Base(object):
         pm.xform(self.eye_loc, ws=True, m=pm.xform(
             self.center_item, q=True, ws=True, m=True))
 
-    def store_model(self, dict):
+    def store_model(self):
         """store model representation in self.eye_loc_attr."""
-        pm.setAttr(self.eye_loc_attr, dict)
+        logging.info('Storing model...')
+        logging.info('{}self.val_data:'.format(SPACE))
+        pprint.pprint(self.val_data)
+
+        logging.info('{}self.safe_val_data:'.format(SPACE))
+        pprint.pprint(self.safe_val_data)
+
+        logging.info('{}self.type_data:'.format(SPACE))
+        pprint.pprint(self.type_data)
+
+        pm.setAttr(self.val_data_attr, json.dumps(self.safe_val_data))
+        pm.setAttr(self.type_data_attr, json.dumps(self.type_data))
 
     def select(self):
         pm.select(self.eye_loc, replace=True)

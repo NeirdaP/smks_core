@@ -20,40 +20,10 @@ class EyeController(object):
     #       __   __   ___          __   __   __   __   ___  __  ___    ___  __
     # |\/| /  \ |  \ |__  |       |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |  | \__/ |__/ |___ |___    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    # Distant properties
-    # default_eyeball_ratio = eye_tools.mdistant_property(
-    #     'default_eyeball_ratio')
-    # default_eyeball_sections = eye_tools.mdistant_property(
-    #     'default_eyeball_sections')
-    # eyeball_color = eye_tools.mdistant_property('eyeball_color')
-    # default_iris_radius = eye_tools.mdistant_property('default_iris_radius')
-    # default_iris_fade = eye_tools.mdistant_property('default_iris_fade')
-    # default_iris_radius_offset = eye_tools.mdistant_property(
-    #     'default_iris_radius_offset')
-    # default_iris_inner_depth = eye_tools.mdistant_property(
-    #     'default_iris_inner_depth')
-    # default_iris_outer_depth = eye_tools.mdistant_property(
-    #     'default_iris_outer_depth')
-    # default_iris_width = eye_tools.mdistant_property('default_iris_width')
-    # default_iris_height = eye_tools.mdistant_property('default_iris_height')
-    # default_pupil_radius = eye_tools.mdistant_property('default_pupil_radius')
-    # default_pupil_depth = eye_tools.mdistant_property('default_pupil_depth')
-    # default_pupil_width = eye_tools.mdistant_property('default_pupil_width')
-    # default_pupil_height = eye_tools.mdistant_property('default_pupil_height')
-    # default_specular_radius = eye_tools.mdistant_property(
-    #     'default_specular_radius')
-    # default_specular_depth_ratio = eye_tools.mdistant_property(
-    #     'default_specular_depth_ratio')
-    # default_specular_voffset = eye_tools.mdistant_property(
-    #     'default_specular_voffset')
-    # default_specular_hoffset = eye_tools.mdistant_property(
-    #     'default_specular_hoffset')
-    # definition = eye_tools.mdistant_property('definition')
 
     # Local properties
     center_item = eye_tools.mlocal_property('center_item', '')
     tip_item = eye_tools.mlocal_property('tip_item', '')
-    # naming_convention = eye_tools.mlocal_property('naming_convention', '')
 
     side = eye_tools.mlocal_property('side', '')
     radius = eye_tools.mlocal_property('radius', '')
@@ -71,11 +41,20 @@ class EyeController(object):
     eye_radius_attr = eye_tools.mlocal_property('eye_radius_attr', '')
 
     @property
+    def val_data(self):
+        return self.model.val_data
+
+    @property
+    def safe_val_data(self):
+        return self.model.val_data
+
+    @property
+    def type_data(self):
+        return self.model.type_data
+
+    @property
     def primary_axis_name(self):
-        if not self.model.primary_axis_name:
-            self.model.primary_axis_name = axes.get_axis_from_vector(
-                self.primary_axis)
-        return self.model.primary_axis_name
+        return axes.get_axis_from_vector(self.primary_axis)
 
     # Attributes
     eyeball_tip_attr = eye_tools.mlocal_property('eyeball_tip_attr', '')
@@ -225,6 +204,7 @@ class EyeController(object):
             logging.info(
                 "No center and tip items provided: using default primary axis."
             )
+            self.primary_axis = self.default_primary_axis
         logging.info('{}Primary Axis: {}'.format(SPACE * 2, self.primary_axis))
 
     def _set_secondary_axis(self):
@@ -245,7 +225,7 @@ class EyeController(object):
         return self.naming_convention.get_name(core_name, item_type, side)
 
     def get_color(self, name):
-        return self.model.colors.get(name)
+        return self.colors.get(name)
 
     def finish_eyeball_creation(self):
         """Callback that allows pupil class to trigger iris finish creation."""
@@ -272,7 +252,7 @@ class EyeController(object):
         for builder, state in settings:
             if state:
                 builder.create_msh()
-        # self.base.store_model(self.model.__dict__)
+        self.base.store_model()
 
         logging.info('center_item: {}'.format(self.center_item))
         if self.center_item:
