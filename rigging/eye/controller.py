@@ -46,7 +46,7 @@ class EyeController(object):
 
     @property
     def safe_val_data(self):
-        return self.model.val_data
+        return self.model.safe_val_data
 
     @property
     def type_data(self):

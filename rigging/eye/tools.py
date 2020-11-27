@@ -44,18 +44,21 @@ def mdistant_property(name):
 def mlocal_property(name, val):
     @property
     def pro(self):
-        logging.info('Getting {} val...'.format(name))
+        logging.debug('Getting {} val...'.format(name))
         return self.model.val_data.get(name)
 
     @pro.setter
     def pro(self, val):
-        logging.info('Storing {} val ({})...'.format(name, val))
+        logging.debug('Storing {} val ({})...'.format(name, val))
         self.model.val_data[name] = val
         self.model.safe_val_data[name] = val
+        logging.debug('{}self.model.val_data[name]: {}'.format(
+            SPACE, self.model.val_data.get(name)))
+        logging.debug('{}self.model.safe_val_data[name]: {}'.format(
+            SPACE, self.model.safe_val_data.get(name)))
 
-        self.model.type_data = {}
-        logging.info('type(val): {}'.format(type(val)))
-        logging.info('{}type(val): {}'.format(SPACE, type(None)))
+        # self.model.type_data = {}
+        logging.debug('{}type(val): {}'.format(SPACE, type(val)))
         types = {
             str: 'str',
             float: 'float',
@@ -64,21 +67,32 @@ def mlocal_property(name, val):
             # pm.Attribute: 'Attribute',
         }
         if val is None:
-            logging.info('{}val is of type: {}'.format(SPACE * 2, None))
+            logging.debug('{}val is of type: {}'.format(SPACE * 2, None))
             vtype = 'None'
         elif type(val) in types:
-            logging.info('{}val is of type: {}'.format(SPACE * 2, type(val)))
+            logging.debug('{}val is of type: {}'.format(SPACE * 2, type(val)))
             vtype = types.get(type(val))
         else:
-            logging.info('{}val is of another type'.format(SPACE * 2))
+            logging.debug('{}val is of other type: {}'.format(
+                SPACE * 2, val.type()))
             vtype = val.type()
-            self.model.safe_val_data[name] = val.name()
+            logging.debug('{}Storing safe_val_data {} {}...'.format(
+                SPACE * 2, str(val), val.name()))
+            self.model.safe_val_data[name] = str(val)
 
-        if vtype not in self.model.type_data:
-            self.model.type_data[vtype] = []
-        logging.info('Storing {} type ({})...'.format(name, vtype))
-        self.model.type_data[vtype].append(name)
+        logging.debug('{}self.model.safe_val_data.get({}): {}'.format(
+            SPACE, name, self.model.safe_val_data.get(name)))
+        logging.debug('{}Storing {} type ({})...'.format(SPACE, name, vtype))
+        self.model.type_data[name] = vtype
+        # pprint.pprint(self.model.type_data)
     return pro
+
+
+def mtype_property(name):
+    @property
+    def pro(self):
+        logging.debug('Getting {} type...'.format(name))
+        return self.model.type_data.get(name)
 
 
 def get_selected_eye_locs():
