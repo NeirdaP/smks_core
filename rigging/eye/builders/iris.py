@@ -312,5 +312,4 @@ class Iris(base.Base):
         self._assign_shader()
 
     def create_rig(self):
-        self.create_msh()
-        self._create_anim()
+        pass

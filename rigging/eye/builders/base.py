@@ -160,7 +160,7 @@ class Base(object):
 
     def _create_control_attribute(self):
         # Create eye_loc attribute
-        logging.info('Adding attr {} on {}...'.format(
+        logging.debug('Adding attr {} on {}...'.format(
             lib.EYE_LOC_ATTR, self.eye_loc))
         # pm.select(clear=True)
         # # self.eye_loc_attr = pm.addAttr(
@@ -168,11 +168,13 @@ class Base(object):
         self.eye_loc_attr = attributes.add_attr(
             item=self.eye_loc, attr_type='string', ln=lib.EYE_LOC_ATTR, dv='')
         self.val_data_attr = attributes.add_attr(
-            item=self.eye_loc, attr_type='string', ln='val_data', dv='')
+            item=self.eye_loc, attr_type='string',
+            ln=lib.EYE_LOC_VAL_ATTR, dv='')
         self.type_data_attr = attributes.add_attr(
-            item=self.eye_loc, attr_type='string', ln='type_data', dv='')
+            item=self.eye_loc, attr_type='string',
+            ln=lib.EYE_LOC_TYPE_ATTR, dv='')
 
-        logging.info('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
+        logging.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
 
         # Create control attribute
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
@@ -196,7 +198,20 @@ class Base(object):
         pm.parent(self.aim_anim, self.aim_anim_null)
         pm.parent(self.aim_anim_null, self.anim_grp)
 
-        self._connect_control_attribute()
+        # self._connect_control_attribute()
+        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        attrs = [
+            _.attrName() for _ in self.eye_loc.listAttr(ud=True)
+            if _.type() != 'string']
+        pm.copyAttr(
+            self.eye_loc, self.aim_anim,
+            outConnections=True, values=True, attribute=attrs)
+        # attributes.report_attributes(
+        #     self.eye_loc,
+        #     [
+        #         _ for _ in self.eye_loc.listAttr(ud=True)
+        #         if _.type() != 'string'],
+        #     self.aim_anim)
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(
@@ -230,7 +245,9 @@ class Base(object):
         self._create_control_attribute()
 
     def create_rig(self):
-        self.create_msh()
+        logging.debug('Creating rig base on self.eye_loc: {}'.format(
+            self.eye_loc))
+        # self.create_msh()
         self._create_aim_anim()
 
     def place_eye_loc(self):
@@ -239,14 +256,14 @@ class Base(object):
 
     def store_model(self):
         """store model representation in self.eye_loc_attr."""
-        logging.info('Storing model...')
-        logging.info('{}self.val_data:'.format(SPACE))
+        logging.debug('Storing model...')
+        logging.debug('{}self.val_data:'.format(SPACE))
         pprint.pprint(self.val_data)
 
-        logging.info('{}self.safe_val_data:'.format(SPACE))
+        logging.debug('{}self.safe_val_data:'.format(SPACE))
         pprint.pprint(self.safe_val_data)
 
-        logging.info('{}self.type_data:'.format(SPACE))
+        logging.debug('{}self.type_data:'.format(SPACE))
         pprint.pprint(self.type_data)
 
         pm.setAttr(self.val_data_attr, json.dumps(self.safe_val_data))

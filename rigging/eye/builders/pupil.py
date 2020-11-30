@@ -196,5 +196,4 @@ class Pupil(base.Base):
         self.controller.finish_iris_creation()
 
     def create_rig(self):
-        self.create_msh()
-        self._create_anim()
+        pass

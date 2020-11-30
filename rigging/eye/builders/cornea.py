@@ -45,4 +45,5 @@ class Cornea(base.Base):
         self._create_system_msh()
 
     def create_rig(self):
-        self.create_msh()
+        pass
+        # self.create_msh()

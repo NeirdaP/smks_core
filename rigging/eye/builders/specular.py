@@ -154,4 +154,4 @@ class Specular(base.Base):
         self._assign_shader()
 
     def create_rig(self):
-        self.create_msh()
+        pass

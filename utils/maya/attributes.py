@@ -34,18 +34,22 @@ def get_multi_smart_dv(dv):
 
 
 def format_dv(attr_type, dv):
+    """
+    Return given dv value of the appropriate python type based on given maya
+    attr_type and pymel mapped types.
+    """
     logging.debug('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
-    if attr_type == 'double':
-        logging.debug('float(dv): {}'.format(float(dv)))
-        return float(dv)
-    elif attr_type == 'bool':
-        logging.debug('bool(dv): {}'.format(bool(dv)))
-        return bool(dv)
-    elif attr_type == 'string':
-        logging.debug('str(dv): {}'.format(str(dv)))
-        return str(dv)
-    else:
-        raise RuntimeError('Unrecognized attr_type {}'.format(attr_type))
+    mapped_types = {
+        'double': float,
+        'long': int,
+        'string': str,
+        'bool': bool,
+        # 'double3': Vector,
+        # 'matrix': Matrix,
+        'stringArray': [str],
+    }
+    python_type = mapped_types.get(attr_type)
+    return python_type if python_type is None else python_type(dv)
 
 
 # @decorators.undoable
@@ -174,7 +178,7 @@ def add_attr(
     # Create all Attributes in a row (because of maya API) and list them all --
     logging.debug('Creating {} attribute{}...'.format(
         len(attrs_args), 's' * len(attrs_args)))
-    logging.debug('{}attrs_args: {}'.format(SPACE, attrs_args))
+    logging.info('{}attrs_args: {}'.format(SPACE, attrs_args))
     new_attrs = []
     for args in attrs_args:
         logging.debug('{}pm.addAttr({}, {})'.format(SPACE * 2, item, args))
@@ -563,39 +567,50 @@ def report_attributes(
     - Copy it's value
     - re-connecting it from the new dest attribute
     """
+    logging.info('src_item: {}'.format(src_item))
+    logging.info('attrs: {}'.format(attrs))
+    logging.info('dest_item: {}'.format(dest_item))
     for source_attr in attrs:
         logging.debug('{}- {}'.format(SPACE, source_attr))
-        if '.' not in source_attr:
-            logging.debug(
-                "{}Creating new '{}' attribute on dest_item...".format(
-                    SPACE * 2, source_attr))
-            full_src_attribute = '.'.join([src_item, source_attr])
-            if not pm.objExists(full_src_attribute):
-                raise RuntimeError(
-                    'Given attr {} does not exist.'.format(full_src_attribute))
-
-            attr_long_name = source_attr
-            if explicit_long_name:
-                logging.debug(
-                    '{}Getting explicit long name...'.format(SPACE * 3))
-                src_item_short = src_item.split('|')[-1]
-                logging.debug(
-                    '{}src_item_short: {}'.format(SPACE * 3, src_item_short))
-                attr_long_name = '_'.join([src_item_short, source_attr])
-                if custom_name:
-                    attr_long_name = '_'.join([custom_name, source_attr])
-            new_leader_attr = add_attr(
-                dest_item,
-                'double',
-                attr_long_name,
-                nn=source_attr,
-                dv=pm.getAttr(full_src_attribute))
-            pm.connectAttr(
-                new_leader_attr, full_src_attribute)
+        if type(source_attr) is not pm.Attribute:
+            raise RuntimeError(
+                'source attribute {} was expected to be of type {}. Got {} '
+                'instead.'.format(
+                    source_attr, pm.Attribute, type(source_attr)))
+        # if '.' not in source_attr:
+        #     logging.debug(
+        #         "{}Creating new '{}' attribute on dest_item...".format(
+        #             SPACE * 2, source_attr))
+        #     full_src_attribute = '.'.join([src_item, source_attr])
+        #     if not pm.objExists(full_src_attribute):
+        #         raise RuntimeError(
+        #             'Given attr {} does not exist.'.format(full_src_attribute))
+            # attr_long_name = source_attr
+            # if explicit_long_name:
+            #     logging.debug(
+            #         '{}Getting explicit long name...'.format(SPACE * 3))
+            #     src_item_short = src_item.split('|')[-1]
+            #     logging.debug(
+            #         '{}src_item_short: {}'.format(SPACE * 3, src_item_short))
+            #     attr_long_name = '_'.join([src_item_short, source_attr])
+            #     if custom_name:
+            #         attr_long_name = '_'.join([custom_name, source_attr])
+        new_leader_attr = add_attr(
+            dest_item,
+            source_attr.get(type=True),
+            ln=pm.attributeName(source_attr, long=True),
+            nn=pm.attributeName(source_attr),
+            # dv=source_attr.get()
+        )
+        if source_attr.get(lock=True):
+            new_leader_attr.set(lock=True)
         else:
-            logging.debug(
-                "{}Multi Attributes containing '.' are Ignored.".format(
-                    SPACE * 2))
+            new_leader_attr.set(source_attr.get())
+        pm.connectAttr(new_leader_attr, source_attr)
+        # else:
+        #     raise RuntimeError(
+        #         "{}Multi Attributes containing '.' are Ignored.".format(
+        #             SPACE * 2))
 
 
 def treat_similar_attributes(

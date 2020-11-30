@@ -1,5 +1,5 @@
 import logging
-# import pprint
+import pprint
 from smks_core.utils.maya import axes, decorators, joints, xforms
 from smks_core.rigging import naming_conventions as nc
 from smks_core.rigging.eye import tools as eye_tools
@@ -39,6 +39,9 @@ class EyeController(object):
     eyeball_revolve_surf = eye_tools.mlocal_property(
         'eyeball_revolve_surf', '')
     eye_radius_attr = eye_tools.mlocal_property('eye_radius_attr', '')
+
+    eye_loc = eye_tools.mlocal_property('eye_loc', '')
+    anim_grp = eye_tools.mlocal_property('anim_grp', '')
 
     @property
     def val_data(self):
@@ -210,9 +213,21 @@ class EyeController(object):
     def _set_secondary_axis(self):
         self.secondary_axis = (0, 1, 0)
 
-    def _set_model(self, dict):
-        for key, value in dict.iteritems():
-            self.model.setattr(key, value)
+    def _set_model(self, val_dict, type_dict):
+        # logging.info('val_dict:')
+        # pprint.pprint(val_dict)
+
+        # logging.info('type_dict:')
+        # pprint.pprint(type_dict)
+        logging.info('{}Restoring model...')
+        for key, value in val_dict.iteritems():
+            logging.info("{}- '{}': {} ({})".format(
+                SPACE, key, value, type_dict.get(key)))
+            typed_value = eye_tools.format_value(value, type_dict.get(key))
+            eye_tools.set_property(self.model, key, typed_value)
+
+        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        logging.info('self.model.eye_loc: {}'.format(self.eye_loc))
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -265,18 +280,22 @@ class EyeController(object):
         """
         Run the entire eye setup procedure based on user queried features.
         """
-        settings = (
-            [self.base, True],
-            [self.cornea, False],
-            [self.eyeball, True],
-            [self.iris, True],
-            [self.pupil, True],
-            [self.specular, True],
-            # [self.eyelid, True],
-        )
-        for builder, state in settings:
-            if state:
-                builder.create_rig()
+
+        for eye_loc in eye_tools.get_selected_eye_locs():
+            # self.eye_loc = eye_loc
+            self._set_model(*eye_tools.get_stored_model(eye_loc))
+            settings = (
+                [self.base, True],
+                [self.cornea, False],
+                [self.eyeball, True],
+                [self.iris, True],
+                [self.pupil, True],
+                [self.specular, True],
+                # [self.eyelid, True],
+            )
+            for builder, state in settings:
+                if state:
+                    builder.create_rig()
 
     # def show_view():
         # self.view = EyeView()
