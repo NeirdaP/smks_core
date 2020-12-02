@@ -188,6 +188,7 @@ class Base(object):
         pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)
 
     def _create_aim_anim(self):
+        logging.info('_create_aim_anim: {}'.format(self._create_aim_anim))
         self._create_anim_grp()
 
         self.aim_anim, self.aim_anim_node = pm.circle(

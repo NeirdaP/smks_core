@@ -219,7 +219,7 @@ class EyeController(object):
 
         # logging.info('type_dict:')
         # pprint.pprint(type_dict)
-        logging.info('{}Restoring model...')
+        logging.info('Restoring model...')
         for key, value in val_dict.iteritems():
             logging.info("{}- '{}': {} ({})".format(
                 SPACE, key, value, type_dict.get(key)))
