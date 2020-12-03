@@ -1,4 +1,4 @@
-# import logging
+import logging
 import pymel.core as pm
 from smks_core.utils.maya import convert_geometries
 from smks_core.rigging.eye import tools as eye_tools
@@ -45,5 +45,5 @@ class Cornea(base.Base):
         self._create_system_msh()
 
     def create_rig(self):
-        pass
-        # self.create_msh()
+        logging.info('Creating rig {}'.format(self.__class__.__name__))
+        return

@@ -1,9 +1,9 @@
 import logging
-import pprint
-import ast
+# import pprint
 import pymel.core as pm
 from smks_core.utils.maya import selection
-from . import exceptions, lib
+from smks_core.utils.python import dict_tools
+from . import lib
 
 
 SPACE = ' ' * 4
@@ -43,7 +43,7 @@ def format_value(value, type_name):
         'attribute': pm.Attribute
     }
     correct_type = types.get(type_name)
-    logging.info('correct_type: {}'.format(correct_type))
+    logging.debug('correct_type: {}'.format(correct_type))
     if correct_type is None:
         return None
     return correct_type(value)
@@ -52,7 +52,7 @@ def format_value(value, type_name):
 def mdistant_property(name):
     @property
     def pro(self):
-        logging.info('Getting {} val...'.format(name))
+        logging.debug('Getting {} val...'.format(name))
         return self.model.val_data.get(name)
     return pro
 
@@ -119,30 +119,25 @@ def mtype_property(name):
 def get_selected_eye_locs():
     eye_locs = []
     selected_items = selection.get_selected_transforms()
-    logging.debug('selected_items: {}'.format(selected_items))
+    logging.info('selected_items: {}'.format(selected_items))
     for item in selected_items:
-        logging.debug('{}- {}'.format(SPACE, item.name()))
-        logging.debug('{}attr:'.format(SPACE * 2))
+        logging.info('{}- {}'.format(SPACE, item.name()))
+        logging.info('{}attr:'.format(SPACE * 2))
         for attr in item.listAttr():
-            logging.debug('{}- {}'.format(SPACE * 3, attr.attrName()))
-            if lib.EYE_LOC_ATTR in attr.attrName():
+            logging.info('{}- {}'.format(SPACE * 3, attr.attrName()))
+            if lib.EYE_LOC_ATTR in attr.attrName() and item not in eye_locs:
                 eye_locs.append(item)
+    logging.info('eye_locs: {}'.format(eye_locs))
+    for eye_loc in eye_locs:
+        logging.info('{}- {}'.format(SPACE, eye_loc))
     return eye_locs
-
-
-def string_as_dict(string_input):
-    logging.info('string_input: {}'.format(string_input))
-    if string_input == '':
-        raise exceptions.StoredModelError('String input should not be empty')
-    clean_string = string_input.replace('null', 'None')
-    logging.info('clean_string: {}'.format(clean_string))
-    return ast.literal_eval(clean_string)
 
 
 def get_stored_model(eye_loc):
     """exctract model representation from eye_loc_attr."""
     # eye_loc_attr = pm.Attribute('.'.join([eye_loc.name(), lib.EYE_LOC_ATTR]))
     return [
-        string_as_dict(pm.Attribute('.'.join([eye_loc.name(), attr])).get())
+        dict_tools.string_as_dict(pm.Attribute(
+            '.'.join([eye_loc.name(), attr])).get())
         for attr in (lib.EYE_LOC_VAL_ATTR, lib.EYE_LOC_TYPE_ATTR)
     ]

@@ -267,4 +267,5 @@ class Eyeball(base.Base):
             self._connect_ramps_to_shader()
 
     def create_rig(self):
-        pass
+        logging.info('Creating rig {}'.format(self.__class__.__name__))
+        return

@@ -1,4 +1,4 @@
-# import logging
+import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
@@ -312,4 +312,5 @@ class Iris(base.Base):
         self._assign_shader()
 
     def create_rig(self):
-        pass
+        logging.info('Creating rig {}'.format(self.__class__.__name__))
+        return

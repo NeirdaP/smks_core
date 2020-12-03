@@ -1,4 +1,4 @@
-# import logging
+import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging.eye import tools as eye_tools
@@ -196,4 +196,5 @@ class Pupil(base.Base):
         self.controller.finish_iris_creation()
 
     def create_rig(self):
-        pass
+        logging.info('Creating rig {}'.format(self.__class__.__name__))
+        return

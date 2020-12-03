@@ -75,12 +75,12 @@ class EyeController(object):
             side=None, naming_convention=None):
         super(EyeController, self).__init__()
         self.model = model
-        logging.info('side: {}'.format(side))
+        logging.debug('side: {}'.format(side))
         self.side = side
 
         self.naming_convention = nc.NamingConvention()
         if naming_convention:
-            logging.info('naming_convention: {}'.format(naming_convention))
+            logging.debug('naming_convention: {}'.format(naming_convention))
             # if type(naming_convention) is not nc.NamingConvention:
             #     raise RuntimeError('Please provide a valid naming_convention')
             self.naming_convention = naming_convention
@@ -172,7 +172,7 @@ class EyeController(object):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _set_side(self):
         if not self.side:
-            logging.info('self.naming_convention: {}'.format(
+            logging.debug('self.naming_convention: {}'.format(
                 self.naming_convention))
             center_side = self.naming_convention.get_side(self.center_item)
             tip_side = self.naming_convention.get_side(self.tip_item)
@@ -196,10 +196,10 @@ class EyeController(object):
     def _set_primary_axis(self):
         """Return primary axis based on center and tip items' orientation."""
         if self.center_item and self.tip_item:
-            logging.info("Getting primary axis from center and tip items...")
-            logging.info('{}self.center_item: {}'.format(
+            logging.debug("Getting primary axis from center and tip items...")
+            logging.debug('{}self.center_item: {}'.format(
                 SPACE, self.center_item))
-            logging.info('{}self.tip_item: {}'.format(
+            logging.debug('{}self.tip_item: {}'.format(
                 SPACE, self.tip_item))
             self.primary_axis = joints.get_smart_main_axis(
                 self.center_item, self.tip_item)
@@ -219,15 +219,15 @@ class EyeController(object):
 
         # logging.info('type_dict:')
         # pprint.pprint(type_dict)
-        logging.info('Restoring model...')
+        logging.debug('Restoring model...')
         for key, value in val_dict.iteritems():
-            logging.info("{}- '{}': {} ({})".format(
+            logging.debug("{}- '{}': {} ({})".format(
                 SPACE, key, value, type_dict.get(key)))
             typed_value = eye_tools.format_value(value, type_dict.get(key))
             eye_tools.set_property(self.model, key, typed_value)
 
-        logging.info('self.eye_loc: {}'.format(self.eye_loc))
-        logging.info('self.model.eye_loc: {}'.format(self.eye_loc))
+        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
+        logging.debug('self.model.eye_loc: {}'.format(self.eye_loc))
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -269,9 +269,9 @@ class EyeController(object):
                 builder.create_msh()
         self.base.store_model()
 
-        logging.info('center_item: {}'.format(self.center_item))
+        logging.debug('center_item: {}'.format(self.center_item))
         if self.center_item:
-            logging.info('Placing eye_loc on Center Item...')
+            logging.debug('Placing eye_loc on Center Item...')
             self.base.place_eye_loc()
         self.base.select()
         # pprint.pprint(self.model.__dict__)
@@ -296,6 +296,7 @@ class EyeController(object):
             for builder, state in settings:
                 if state:
                     builder.create_rig()
+            logging.info('Done creating rig.')
 
     # def show_view():
         # self.view = EyeView()

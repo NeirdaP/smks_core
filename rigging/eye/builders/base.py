@@ -1,5 +1,5 @@
 import logging
-import pprint
+# import pprint
 import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes, shaders, xforms
@@ -259,13 +259,13 @@ class Base(object):
         """store model representation in self.eye_loc_attr."""
         logging.debug('Storing model...')
         logging.debug('{}self.val_data:'.format(SPACE))
-        pprint.pprint(self.val_data)
+        # pprint.pprint(self.val_data)
 
         logging.debug('{}self.safe_val_data:'.format(SPACE))
-        pprint.pprint(self.safe_val_data)
+        # pprint.pprint(self.safe_val_data)
 
         logging.debug('{}self.type_data:'.format(SPACE))
-        pprint.pprint(self.type_data)
+        # pprint.pprint(self.type_data)
 
         pm.setAttr(self.val_data_attr, json.dumps(self.safe_val_data))
         pm.setAttr(self.type_data_attr, json.dumps(self.type_data))
