@@ -2,6 +2,7 @@
 import logging
 import operator
 import maya.cmds as mc
+import pymel.core as pm
 from . import decorators, lib
 
 SPACE = ' ' * 4
@@ -167,39 +168,33 @@ def get_color(item):
     preferrably transform's overrideColor.
     else the first item's coloured shape.
     """
-    shapes = mc.listRelatives(item, shapes=True, fullPath=True)
-    if mc.getAttr('.'.join([item, 'overrideEnabled'])):
-        return mc.getAttr('.'.join([item, 'overrideColor']))
+    # shapes = pm.listRelatives(item, shapes=True, fullPath=True)
+    shapes = item.getShapes(fullPath=True)
+    if item.overrideEnabled.get():
+        return item.overrideColor.get()
     else:
         for shape in shapes:
-            if mc.getAttr('.'.join([shape, 'overrideEnabled'])):
-                return mc.getAttr('.'.join([shape, 'overrideColor']))
+            if shape.overrideEnabled.get():
+                return shape.overrideColor.get()
 
 
 def get_color_targets(item):
     logging.debug('item: {}'.format(item))
-    if not mc.objExists(item):
-        msg = "Item '{}' does not exist.'".format(item)
-        logging.error(msg)
-        raise RuntimeError(msg)
+    if not pm.objExists(item):
+        raise RuntimeError("Item '{}' does not exist.'".format(item))
 
-    shapes = mc.listRelatives(item, shapes=True, fullPath=True)
-
-    if shapes:
-        color_targets = list(shapes)
+    # shapes = pm.listRelatives(item, shapes=True, fullPath=True)
+    # shapes = item.getShapes(fullPath=True)
+    if item.type() in (pm.nt.Transform, pm.nt.Joint):
+        return list(item.getShapes())
     else:
-        color_targets = [item]
-    return color_targets
+        return [item]
 
 
 def set_color_index(item, color_index):
     if color_index:
-        settings = (('overrideEnabled', 1), ('overrideColor', color_index))
-        for attr_name, value in settings:
-            attr = '.'.join([item, attr_name])
-            logging.debug(
-                'Setting attr {} value to {}...'.format(attr, value))
-            mc.setAttr(attr, value)
+        item.overrideEnabled.set(1)
+        item.overrideColor.set(color_index)
     else:
         logging.warning(
             'Given color_index is {} and override will be disabled'.format(

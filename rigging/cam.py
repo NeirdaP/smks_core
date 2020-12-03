@@ -1,5 +1,6 @@
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 from ..utils.maya import attributes, create_items, decorators, display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
@@ -16,7 +17,7 @@ class CamRigger(object):
 
     @staticmethod
     def get_item_shape(item):
-        shapes = mc.listRelatives(item, shapes=True)
+        shapes = pm.listRelatives(item, shapes=True)
         if not shapes:
             raise RuntimeError('item {} has no shape.'.format(item))
         if not len(shapes) == 1:
@@ -31,16 +32,16 @@ class CamRigger(object):
     #     Place a new parent item like given item and insert it as new item's
     #     parent in the hierarchy
     #     """
-    #     item_parent = mc.listRelatives(item, p=True)[0]
-    #     matrix = mc.xform(item, ws=True, q=True, matrix=True)
-    #     mc.xform(new_parent, ws=True, matrix=matrix)
-    #     mc.parent(item, new_parent)
-    #     mc.parent(new_parent, item_parent)
+    #     item_parent = pm.listRelatives(item, p=True)[0]
+    #     matrix = pm.xform(item, ws=True, q=True, matrix=True)
+    #     pm.xform(new_parent, ws=True, matrix=matrix)
+    #     pm.parent(item, new_parent)
+    #     pm.parent(new_parent, item_parent)
 
     @staticmethod
-    def parent_dict(dict):
-        for parent, children in dict.iteritems():
-            mc.parent(children, parent)
+    def parent_dict(input_dict):
+        for parent, children in input_dict.iteritems():
+            pm.parent(children, parent)
 
     def __init__(self, cam=None, scale=15, aim_system=False, *args, **kwargs):
         super(CamRigger, self).__init__(*args, **kwargs)
@@ -97,17 +98,17 @@ class CamRigger(object):
         else:
             # Check if cam exists
             logging.debug("Checking given cam: '{}'...".format(self._cam))
-            if not mc.objExists(self._cam):
+            if not pm.objExists(self._cam):
                 raise RuntimeError(
                     'Given cam "{}" does not exist!'.format(self._cam))
             else:
-                cam_type = mc.objectType(self._cam)
+                cam_type = pm.objectType(self._cam)
                 logging.debug('cam_type: {}'.format(cam_type))
                 if cam_type in maya_lib.TRANSFORM_TYPES:
                     logging.debug(
                         '{}cam_type is one of the TRANSFORM_TYPES'.format(
                             SPACE))
-                    cam_shapes = mc.listRelatives(self._cam, shapes=True)
+                    cam_shapes = pm.listRelatives(self._cam, shapes=True)
                     if not cam_shapes:
                         raise RuntimeError('Given cam have no shape!')
 
@@ -116,7 +117,7 @@ class CamRigger(object):
                         "{}Given cam happens to be a 'cameraShape'.".format(
                             SPACE))
                     cam_shapes.append(str(self._cam))
-                    self._cam = mc.listRelatives(self._cam, parent=True)[0]
+                    self._cam = pm.listRelatives(self._cam, parent=True)[0]
                     logging.warning(
                         "{}Using it's transform '{}' instead.".format(
                             SPACE * 2, self._cam))
@@ -127,8 +128,7 @@ class CamRigger(object):
         logging.debug("{}Given cam '{}' is valid.".format(SPACE, self._cam))
 
     def clear_cam_inputs(self):
-        for attr in [
-                '.'.join([self.cam, at]) for at in maya_lib.XFORM_ATTRIBUTES]:
+        for attr in [self.cam + '.' + at for at in maya_lib.XFORM_ATTRIBUTES]:
             attributes.break_connections(attr)
 
     def create_cam(self):
@@ -137,8 +137,7 @@ class CamRigger(object):
             transform_type=self.transform_type,
             shape_type='camera',
             name=self.default_cam_name)
-        mc.setAttr(
-            '.'.join([self.cam_shape, 'locatorScale']), self.scale_ratio)
+        pm.setAttr(self.cam_shape.locatorScale, self.scale_ratio)
 
     def add_aim(self):
         settings = (
@@ -159,8 +158,8 @@ class CamRigger(object):
             anims.append(anim)
         self.aim_anim = anims[0]
         self.up_anim = anims[1]
-        mc.xform(self.aim_anim, ws=True, t=self.focus_point)
-        # mc.parent(self.aim_anim, w=True)
+        pm.xform(self.aim_anim, ws=True, t=self.focus_point)
+        # pm.parent(self.aim_anim, w=True)
         # self.insert_parent(self.focus_anim, self.aim_anim)
 
         # self.offset_anim = None
@@ -169,35 +168,36 @@ class CamRigger(object):
         logging.debug('Adding null to aim_anim...')
         self.aim_null = rig_tools.add_null(self.aim_anim)
         logging.debug('Parenting aim_null to offset_anim...')
-        # self.aim_null = mc.parent(self.aim_null, self.offset_anim)[0]
-        # mc.setAttr('.'.join([self.aim_null, 'tz']), -5)
+        # self.aim_null = pm.parent(self.aim_null, self.offset_anim)[0]
+        # pm.setAttr('.'.join([self.aim_null, 'tz']), -5)
 
         # Up Null
         logging.debug('Adding null to up_anim...')
         self.up_null = rig_tools.add_null(self.up_anim)
         # logging.debug('Parenting up_null to offset_anim...')
-        # self.up_null = mc.parent(self.up_null, self.offset_anim)[0]
-        # mc.setAttr('.'.join([self.up_null, 'ty']), 5)
-        mc.xform(self.up_null, ws=True, t=self.up_point)
+        # self.up_null = pm.parent(self.up_null, self.offset_anim)[0]
+        # pm.setAttr('.'.join([self.up_null, 'ty']), 5)
+        pm.xform(self.up_null, ws=True, t=self.up_point)
         self.up_point
 
         self.aim_display_null = rig_tools.add_null(
             self.aim_null, suffix='display_null')
-        # self.up_null = mc.parent(self.up_null, self.aim_display_null)[0]
+        logging.info('self.aim_display_null: {}'.format(self.aim_display_null))
+        # self.up_null = pm.parent(self.up_null, self.aim_display_null)[0]
 
         # Display
         # attributes.add_attr(
         #     self.position_anim, attr_type='separator', ln='aim_feature')
         # aim_display_attr = attributes.add_attr(
         #     self.position_anim, 'bool', 'aim', dv=0)
-        # mc.connectAttr(
+        # pm.connectAttr(
         #     aim_display_attr, '.'.join([self.aim_display_null, 'v']))
 
         logging.debug('{}self.cam: {}'.format(SPACE, self.cam))
 
         self.constraint_null = rig_tools.add_null(self.pan_anim)
 
-        aim_constraints = mc.aimConstraint(
+        aim_constraints = pm.aimConstraint(
             self.aim_anim,
             self.constraint_null,
             aimVector=(0, 0, -1),
@@ -206,7 +206,7 @@ class CamRigger(object):
             worldUpObject=self.up_anim,
             mo=False)
 
-        mc.parentConstraint(self.aim_anim, self.focus_null)
+        pm.parentConstraint(self.aim_anim, self.focus_null)
 
         logging.debug('aim_constraints: {}'.format(aim_constraints))
         aim_constraint = aim_constraints[0]
@@ -231,45 +231,47 @@ class CamRigger(object):
         self.parent_dict(hierarchy)
 
     def add_focus(self):
-        mc.xform(self.focus_anim, ws=True, t=self.focus_point)
+        pm.xform(self.focus_anim, ws=True, t=self.focus_point)
 
-        focus_system_grp = mc.createNode(
+        focus_system_grp = pm.createNode(
             'transform', name='focus_distance_system_grp')
-        # focus_system_grp = mc.parent(focus_system_grp, self.cam)[0]
-        mc.setAttr('{}.v'.format(focus_system_grp), False)
+        # focus_system_grp = pm.parent(focus_system_grp, self.cam)[0]
+        pm.setAttr('{}.v'.format(focus_system_grp), False)
 
         locators = []
         for point in ('center', 'focus'):
-            locator = create_items.create_locator(name='{}_loc'.format(point))
-            locator = mc.parent(locator, self.cam)[0]
+            locator = create_items.create_locator(name=point + '_loc')
+            pm.parent(locator, self.cam)
             locators.append(locator)
         self.center_loc, self.focus_loc = locators
-        mc.setAttr('{}.visibility'.format(self.focus_loc), False)
-        mc.parent(self.focus_loc, self.focus_anim, r=True)
+        # pm.setAttr('{}.visibility'.format(self.focus_loc), False)
+        self.focus_loc.visibility.set(False)
+        pm.parent(self.focus_loc, self.focus_anim, r=True)
         self.focus_null = rig_tools.add_null(self.focus_anim)
 
-        mc.setAttr('{}.localScaleZ'.format(self.focus_loc_shape), 0)
+        # pm.setAttr('{}.localScaleZ'.format(self.focus_loc_shape), 0)
+        self.focus_loc_shape.localScaleZ.set(0)
 
-        self.distance_tool_shape = mc.distanceDimension(
+        self.distance_tool_shape = pm.distanceDimension(
             sp=(0, 0, 0), ep=self.focus_point)
-        self.distance_tool = mc.listRelatives(
+        self.distance_tool = pm.listRelatives(
             self.distance_tool_shape, p=True)[0]
         logging.debug('distance_tool: {}'.format(self.distance_tool))
         logging.debug(
             'distance_tool_shape: {}'.format(self.distance_tool_shape))
 
         for attr in ('focusDistance', 'centerOfInterest'):
-            mc.connectAttr(
-                '{}.distance'.format(self.distance_tool_shape),
-                '.'.join([self.cam_shape, attr]), f=True)
+            pm.connectAttr(
+                self.distance_tool_shape.distance,
+                self.cam_shape + '.' + attr, f=True)
 
         for attr in ('focalLength', 'fStop'):
-            cam_attr = '.'.join([self.cam_shape, attr])
+            cam_attr = pm.Attribute(self.cam_shape + '.' + attr)
             new_attr = attributes.add_attr(
-                self.offset_anim, 'double', attr, dv=mc.getAttr(cam_attr))
-            mc.connectAttr(new_attr, cam_attr)
+                self.offset_anim, 'double', attr, dv=cam_attr.get())
+            pm.connectAttr(new_attr, cam_attr)
 
-        # self.center_loc, self.distance_tool = mc.parent(
+        # self.center_loc, self.distance_tool = pm.parent(
         #     self.center_loc, self.distance_tool, focus_system_grp)
         hierarchy = {
             focus_system_grp: [self.center_loc, self.distance_tool],
@@ -279,12 +281,15 @@ class CamRigger(object):
 
     def add_display_attrs(self):
         attributes.add_attr(self.position_anim, 'separator', 'display_ctrls')
-        for n, target in (
-                ('camera', self.cam),
-                ('focus', self.focus_anim),
-                ('aim', self.aim_display_null)):
+        settings = [
+            ('camera', self.cam),
+            ('focus', self.focus_anim)]
+        if self.aim_system:
+            settings.append('aim', self.aim_display_null)
+
+        for n, target in settings:
             new_attr = attributes.add_attr(self.position_anim, 'bool', n, dv=1)
-            mc.connectAttr(new_attr, '{}.v'.format(target))
+            pm.connectAttr(new_attr, target.visibility)
 
     def lock_attrs(self):
         """
@@ -315,12 +320,12 @@ class CamRigger(object):
                 ['{}.{}'.format(item, a) for a in xform_attrs])
 
     def add_bksn(self):
-        tools.add_to_BKSN(name_pattern=self.cam)
+        tools.add_to_BKSN(name_pattern=self.cam.name())
 
     def rig_cam(self, cam_constraint=False):
         if not self.cam:
             raise RuntimeError('No Camera given.')
-        if not mc.objExists(self.cam):
+        if not pm.objExists(self.cam):
             raise RuntimeError('Given cam does not exist.')
 
         # Create Controller
@@ -336,7 +341,7 @@ class CamRigger(object):
             # ('aim', 'Circle', 'green', 1),
             # ('up', 'Focus', 'red', .3)
         )
-        parent = mc.listRelatives(self.cam, parent=True)
+        parent = pm.listRelatives(self.cam, parent=True)
         for name, preset, color, scale_factor in settings:
             logging.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
@@ -350,7 +355,7 @@ class CamRigger(object):
             if anims:
                 logging.debug('{}Parenting {} to {}...'.format(
                     SPACE * 2, anim, anims[-1]))
-                anim = mc.parent(anim, anims[-1])[0]
+                anim = pm.parent(anim, anims[-1])[0]
             anims.append(anim)
         self.position_anim = anims[0]
         self.offset_anim = anims[1]
@@ -371,27 +376,27 @@ class CamRigger(object):
         # logging.debug('self.up_anim: {}'.format(self.up_anim))
 
         for anim in (self.position_anim, self.offset_anim):
-            mc.setAttr('{}.rotateOrder'.format(anim), 2)
+            pm.setAttr('{}.rotateOrder'.format(anim), 2)
 
         # Hierarchy
         logging.debug('Adding null to position_anim...')
         self.position_null = rig_tools.add_null(self.position_anim)
 
         # Applying cam matrix to position_null
-        matrix = mc.xform(self.cam, q=True, ws=True, matrix=True)
-        mc.xform(self.position_null, ws=True, matrix=matrix)
+        matrix = pm.xform(self.cam, q=True, ws=True, matrix=True)
+        pm.xform(self.position_null, ws=True, matrix=matrix)
 
         # Remove anim
         self.clear_cam_inputs()
 
         # Reparent if cam had one
         if parent:
-            mc.parent(self.position_null, parent)
+            pm.parent(self.position_null, parent)
 
         if cam_constraint:
-            mc.parentConstraint(self.swing_anim, self.cam)
+            pm.parentConstraint(self.swing_anim, self.cam)
         else:
-            self.cam = mc.parent(self.cam, self.swing_anim)[0]
+            self.cam = pm.parent(self.cam, self.swing_anim)[0]
 
         self.add_focus()
         if self.aim_system:
@@ -414,7 +419,7 @@ def rig_cam(cam=None, aim_system=False):
 
 @decorators.undoable
 def rig_cams(cams=None, aim_system=False):
-    mc.select(clear=True)
+    pm.select(clear=True)
     if cams:
         for cam in cams:
             rig_cam(cam, aim_system=aim_system)

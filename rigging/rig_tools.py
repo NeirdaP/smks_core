@@ -34,6 +34,9 @@ def add_null(item, suffix='null'):
     """Add a null as a parent of the given item."""
     logging.debug('item: {}'.format(item))
 
+    item = pm.PyNode(item)
+    logging.debug('item: {}'.format(item))
+
     # Get parent_name ---------------------------------------------------------
     # parent_name = ''
     # parents = mc.listRelatives(item, parent=True)

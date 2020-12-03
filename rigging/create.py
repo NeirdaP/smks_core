@@ -1,6 +1,7 @@
 """Create Module."""
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 from ..utils.maya import display, shapes as maya_shapes, lib as maya_lib
 from . import shapes_lib_manager, curve_tools, lib as rig_lib
 
@@ -13,7 +14,7 @@ SPACE = ' ' * 4
 
 def create_transform(transform_type, name='new_transform#'):
     """Create a transform node with the given transform type and name."""
-    new_transform = mc.createNode(transform_type, name=name)
+    new_transform = pm.createNode(transform_type, name=name)
     logging.debug('new_transform: {}'.format(new_transform))
     return new_transform
 
@@ -26,11 +27,11 @@ def create_group(name, children=[]):
     valid_children = []
     if children:
         for child in children:
-            if not mc.objExists(child):
+            if not pm.objExists(child):
                 logging.warning(
                     "Given child name '{}' does not exist".format(child))
             else:
-                if len(mc.ls(child)) > 1:
+                if len(pm.ls(child)) > 1:
                     logging.warning(
                         "More than one child named '{}' has been found, "
                         "therefore Ignoring it.".format(child))
@@ -44,7 +45,7 @@ def create_group(name, children=[]):
             logging.warning(
                 "Only {}/{} valid children have been found from given children"
                 " list.".format(valid_children_length, children_length))
-        mc.parent(valid_children, new_group)
+        pm.parent(valid_children, new_group)
     else:
         logging.warning(
             'No valid children could be fround from given children list.')
@@ -61,10 +62,8 @@ def create_surface_shape(shape, shape_preset):
         raise NameError("Preset '{}' has no definition in nodes_dict".format(
             shape_preset))
     node_name = nodes_dict.get(shape_preset)
-    make_node = mc.createNode(node_name, name='_'.join([shape, node_name]))
-    mc.connectAttr(
-        '.'.join([make_node, 'outputSurface']),
-        '.'.join([shape, 'create']))
+    make_node = pm.createNode(node_name, name='_'.join([shape, node_name]))
+    pm.connectAttr(make_node.outputSurface, shape.create)
     return make_node
 
 
@@ -77,33 +76,33 @@ def create_curve_shape(
     """Create a curve shape."""
     logging.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
     logging.debug('{}shape_direction: {}'.format(SPACE * 3, shape_direction))
-    logging.debug("{}mc.curve(name='{}', **{})".format(
+    logging.debug("{}pm.curve(name='{}', **{})".format(
         SPACE * 3, name, shape_dict))
 
     transform_name = '{}_tmp'.format(name)
     shape_name = '{}Shape'.format(name)
     override_color = shape_dict.pop('overrideColor', None)
 
-    tmp_transform = mc.curve(name=transform_name, **shape_dict)
+    tmp_transform = pm.curve(name=transform_name, **shape_dict)
     curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
 
     logging.debug('tmp_transform: {}'.format(tmp_transform))
     logging.debug('scale: {}'.format(scale))
     maya_shapes.scale_shapes(tmp_transform, scale)
-    shapes = mc.listRelatives(tmp_transform, c=True, shapes=True)
+    # shapes = pm.listRelatives(tmp_transform, c=True, shapes=True)
+    shapes = tmp_transform.getShapes()
     logging.debug(
         '{}Parenting shapes ({}) to transform {}'.format(
             SPACE * 4, shapes, transform))
     logging.debug('{}shapes: {}'.format(SPACE * 4, shapes))
     logging.debug('{}transform: {}'.format(SPACE * 4, transform))
-    shapes = mc.parent(shapes, transform, relative=True, s=True)
+    pm.parent(tmp_transform.getShapes(), transform, relative=True, s=True)
     for s, shape in enumerate(shapes):
         if override_color:
             display.set_color(shape, override_color)
-
-        shapes[s] = mc.rename(shape, shape_name)
-    mc.select(clear=True)
-    mc.delete(tmp_transform)
+        shapes[s] = pm.rename(shape, shape_name)
+    pm.select(clear=True)
+    pm.delete(tmp_transform)
 
     return shapes
 
@@ -145,9 +144,9 @@ def create_shape(
             new_shapes.extend(shapes)
     else:
         logging.debug(
-            "{}mc.createNode('{}', p='{}', name='{}')".format(
+            "{}pm.createNode('{}', p='{}', name='{}')".format(
                 SPACE, shape_type, transform, shape_name))
-        new_shape = mc.createNode(
+        new_shape = pm.createNode(
             shape_type, p=transform, name=shape_name)
         logging.debug('{}new_shape: {}'.format(SPACE * 2, new_shape))
         new_shapes.append(new_shape)
@@ -195,7 +194,7 @@ def create_item(
             logging.debug('Valid types are:')
             for valid_type in valid_types:
                 logging.debug('{}- {}'.format(SPACE, valid_type))
-            raise RuntimeError(
+            raise TypeError(
                 "specified transform_type '{}' is not valid.".format(
                     transform_type))
     if shape_type:
@@ -204,7 +203,7 @@ def create_item(
             logging.debug('Valid types are:')
             for valid_type in valid_types:
                 logging.debug('{}- {}'.format(SPACE, valid_type))
-            raise RuntimeError(
+            raise TypeError(
                 "specified shape_type '{}' is not valid. Valid types are: '{}"
                 .format(shape_type, valid_types))
     ###########################################################################
@@ -217,13 +216,20 @@ def create_item(
             transform_type=transform_type, name=name)
         length = len(matrix)
         if length != 16:
-            raise RuntimeError(
+            raise ValueError(
                 'matrix had invalid size {}'.format(length))
-        mc.xform(transform, ws=True, matrix=matrix)
+        pm.xform(transform, ws=True, matrix=matrix)
         logging.debug(
             'succesfully created transform: {}'.format(transform))
     elif ref_transform:
-        transform = str(ref_transform)
+        if type(ref_transform) in (str, unicode):
+            transform = pm.PyNode(ref_transform)
+        else:
+            if ref_transform.type() not in ('transform', 'joint'):
+                raise TypeError(
+                    'ref_transform was espected to be of type transform or '
+                    'joint, got {})'.format(ref_transform.type()))
+
     logging.debug('transform: {}'.format(transform))
     #######################################################################
 

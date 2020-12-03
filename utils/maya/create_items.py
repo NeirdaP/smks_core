@@ -30,19 +30,19 @@ def create_item(
         item_type=None, name='', transform_reference=None, parent=None):
     item = None
     if item_type == 'locator':
-        item = mc.spaceLocator(name=name)[0]
+        item = pm.spaceLocator(name=name)
     else:
         raise TypeError("Unrecognized type '{}'".format(item_type))
 
     print "Created item: {}".format(item)
     if transform_reference:
-        if mc.objExists(transform_reference):
-            matrix = mc.xform(
+        if pm.objExists(transform_reference):
+            matrix = pm.xform(
                 transform_reference, q=True, ws=True, matrix=True)
-            mc.xform(item, ws=True, matrix=matrix)
+            pm.xform(item, ws=True, matrix=matrix)
     if parent:
-        if mc.objExists(parent):
-            mc.parent(item, parent)
+        if pm.objExists(parent):
+            pm.parent(item, parent)
             print(
                 "Parented item '{}' to parent '{}'".format(item, parent))
     logging.debug('item: {}'.format(item))

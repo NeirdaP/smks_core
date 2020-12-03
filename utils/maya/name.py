@@ -1,7 +1,7 @@
 """Names Module."""
 import logging
 from maya import cmds as mc, mel
-# import pymel.core as pm
+import pymel.core as pm
 from smks_core.utils.maya import scene
 
 
@@ -209,7 +209,7 @@ def get_list_from_mel_string_array(string_array):
 
 
 def get_scene_homonyms(by_type=False):
-    items = mc.ls(sn=True)
+    items = pm.ls(sn=True)
 
     short_items = [_.split('|')[-1] for _ in items]
     counted_items = {}
@@ -220,10 +220,9 @@ def get_scene_homonyms(by_type=False):
         if amount > 1:
             if short_item not in counted_items:
                 counted_items[short_item] = amount
-            item_type = mc.objectType(item)
-            if item_type not in typed:
-                typed[item_type] = []
-            typed[item_type].append(item)
+            if item.type() not in typed:
+                typed[item.type()] = []
+            typed[item.type()].append(item)
 
     if by_type:
         return typed
@@ -231,7 +230,7 @@ def get_scene_homonyms(by_type=False):
 
 
 def get_homonyms_amount(name):
-    homonyms = mc.ls(name)
+    homonyms = pm.ls(name)
     homonyms_amount = len(homonyms)
     if not homonyms_amount:
         logging.debug("No item named '{}' exists in the scene".format(

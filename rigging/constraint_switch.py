@@ -1,6 +1,7 @@
 """Module regrouping tools to create constraint_switches."""
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators
 
 
@@ -56,14 +57,16 @@ def constraint_switch(
         maintain_offset=True,
         ignore_namespaces=True):
     """Create a constraint switch system."""
+
+    world_parent_grp_name = 'world_parent_grp'
     leader_items = list(leader_items)
-    short_leader_items = [i.split('|')[-1] for i in leader_items]
-    if ignore_namespaces:
-        logging.info('ignoring namespaces...')
-        short_leader_items = [i.split(':')[-1] for i in short_leader_items]
-    logging.info('short_leader_items:')
-    for item in short_leader_items:
-        logging.info('{}- {}'.format(SPACE, item))
+    # short_leader_items = [i.split('|')[-1] for i in leader_items]
+    # if ignore_namespaces:
+    #     logging.info('ignoring namespaces...')
+    #     short_leader_items = [i.split(':')[-1] for i in short_leader_items]
+    # logging.info('short_leader_items:')
+    # for item in short_leader_items:
+    #     logging.info('{}- {}'.format(SPACE, item))
 
     # Check constraint_types ----------------------------------------------
     logging.debug('{}\nChecking constraint_types...'.format('-' * 80))
@@ -79,7 +82,7 @@ def constraint_switch(
     if not constrained_items:
         logging.error('Please provide at least one constrained_item')
         return False
-    valid_types = (str, unicode)
+    valid_types = (pm.nt.Transform, )
     for item in constrained_items:
         item_type = type(item)
         if item_type not in valid_types:
@@ -98,15 +101,13 @@ def constraint_switch(
     for i, leader_item in enumerate(leader_items):
         logging.debug('{}- {}'.format(SPACE, leader_item))
         if leader_item == 'World':
-            world_parent_grp = 'world_parent_grp'
-            if not mc.objExists(world_parent_grp):
-                world_parent_grp = mc.createNode(
-                    'transform', name=world_parent_grp)
-            leader_items[i] = world_parent_grp
+            if not pm.objExists(world_parent_grp_name):
+                leader_items[i] = pm.createNode(
+                    'transform', name=world_parent_grp_name)
             logging.debug(
                 '{}renamed: {}'.format(SPACE * 2, leader_items[i]))
         else:
-            if not mc.objExists(leader_item):
+            if not pm.objExists(leader_item):
                 logging.debug(
                     "{}leader_item {} doesn't exist".format(
                         SPACE * 2, leader_item))
@@ -129,10 +130,10 @@ def constraint_switch(
         # Choices: Ignore / Force Creation
 
         if force_creation:
-            logging.error('forcing creation...Not Implemented Yet.')
-            return False
+            raise RuntimeError('forcing creation...Not Implemented Yet.')
         else:
-            return False
+            raise RuntimeError(
+                'Constraint_switch aborted beacause of missing leader_items.')
     # ---------------------------------------------------------------------
 
     # Add Constraints -----------------------------------------------------
@@ -141,44 +142,44 @@ def constraint_switch(
     for constrained_item in constrained_items:
         logging.debug(
             '{}constrained_item: {}'.format(SPACE, constrained_item))
-        constrained_item_short = constrained_item.split('|')[-1]
-        logging.debug(
-            '{}constrained_item_short: {}'.format(
-                SPACE * 2, constrained_item_short))
+        # constrained_item_short = constrained_item.split('|')[-1]
+        # logging.debug(
+        #     '{}constrained_item_short: {}'.format(
+        #         SPACE * 2, constrained_item_short))
 
         leader_nulls = []
         logging.debug('maintain_offset: {}'.format(maintain_offset))
         if maintain_offset:
             logging.debug('Activating maintain offset...')
-            for leader_item, short_leader_item in zip(
-                    leader_items, short_leader_items):
+            # for leader_item, short_leader_item in zip(
+            #         leader_items, short_leader_items):
+            for leader_item in leader_items:
                 logging.debug('leader_item: {}'.format(leader_item))
-                logging.debug('{}short_leader_item: {}'.format(
-                    SPACE, short_leader_item))
 
                 # Get Follower item matrix
-                matrix = mc.xform(
+                matrix = pm.xform(
                     constrained_item, query=True, ws=True, matrix=True)
                 logging.debug('{}matrix: {}'.format(SPACE, matrix))
 
                 # Create Leader Null
-                leader_null_name = ('_'.join(
-                    [constrained_item_short, short_leader_item, 'parent']))
+                leader_null_name = ('_'.join([
+                    constrained_item.shortName(),
+                    leader_item.shortName(),
+                    'parent']))
                 logging.debug(
                     '{}leader_null_name: {}'.format(
                         SPACE * 2, leader_null_name))
-                leader_null = mc.createNode(
-                    'transform', n=leader_null_name)
+                leader_null = pm.createNode('transform', n=leader_null_name)
                 logging.debug('leader_null: {}'.format(leader_null))
 
                 # Apply matrix to leader_null
-                mc.xform(leader_null, ws=True, matrix=matrix)
+                pm.xform(leader_null, ws=True, matrix=matrix)
 
                 # Parent leader_null to leader_item
-                leader_null = mc.parent(leader_null, leader_item)[0]
+                pm.parent(leader_null, leader_item)
 
                 # Check new applied matrix
-                matrix = mc.xform(
+                matrix = pm.xform(
                     leader_null, query=True, ws=True, matrix=True)
                 logging.debug('{}matrix: {}'.format(SPACE, matrix))
 
@@ -203,7 +204,8 @@ def constraint_switch(
                 control_object,
                 'enum', '_'.join((constraint_type, 'leader')),
                 en=en, dv=None)
-            mc.setAttr(control_attr, default_leader_index)
+            # pm.setAttr(control_attr, default_leader_index)
+            control_attr.set(default_leader_index)
 
             new_constraint = constraint.create_constraint(
                 leader_items, constrained_item, constraint_type)
@@ -218,33 +220,29 @@ def constraint_switch(
                 for weight_alias, leader_item in zip(
                         weights_aliases, leader_items):
                     # Create network --------------------------------------
-                    cnd_node = mc.createNode(
+                    cnd_node = pm.createNode(
                         'condition',
                         name='_'.join((
-                            constrained_item_short,
+                            constrained_item.shortName(),
                             constraint_type,
                             leader_item,
                             'switch',
                             'cnd')))
 
                     # Set Network nodes values ----------------------------
-                    settings = (
-                        ('.'.join((cnd_node, 'firstTerm')), i),
-                        ('.'.join((cnd_node, 'colorIfTrueR')), 1),
-                        ('.'.join((cnd_node, 'colorIfFalseR')), 0),
-                    )
-                    for setting in settings:
-                        mc.setAttr(*setting)
+                    cnd_node.firstTerm.set(i)
+                    cnd_node.colorIfTrueR.set(1)
+                    cnd_node.colorIfFalseR.set(0)
 
                     # Connect Network input and output --------------------
                     connections = (
-                        (control_attr, '.'.join((cnd_node, 'secondTerm'))),
+                        (control_attr, cnd_node.secondTerm),
                         (
-                            '.'.join((cnd_node, 'outColorR')),
+                            cnd_node.outColorR,
                             '.'.join((new_constraint, weight_alias))),
                     )
                     for connection in connections:
-                        mc.connectAttr(*connection)
+                        pm.connectAttr(*connection)
 
                     i += 1
     logging.debug('Constraints Added.\n{}'.format('-' * 80))

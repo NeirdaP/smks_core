@@ -1,6 +1,6 @@
 import logging
 import maya.cmds as mc
-
+import pymel.core as pm
 
 SPACE = ' ' * 4
 
@@ -101,26 +101,31 @@ def create_constraint(
 
     from given leader item onto given follower item.
     """
+    for leader in leaders:
+        if type(leader) is not pm.nt.Transform:
+            raise TypeError(
+                'leader {} should be of type {}. Got type {}.'.format(
+                    leader, pm.nt.Transform, type(leader)))
     maya_constraint_func = get_maya_constraint(
         '{}Constraint'.format(constraint_type))
     logging.debug('maya_constraint_func: {}'.format(maya_constraint_func))
-    logging.debug('leaders:')
+    logging.info('leaders:')
     for leader in leaders:
-        logging.debug('{}- {}'.format(SPACE, leader))
+        logging.info('{}- {} ({})'.format(SPACE, leader, leader.type()))
 
-    logging.debug('follower: {}'.format(follower))
+    logging.info('follower: {} ({})'.format(follower, follower.type()))
     locked_attrs = []
     # Un-Lock attrs
     for channel in 'trs':
         for axis in 'xyz':
-            attr = '{}.{}{}'.format(follower, channel, axis)
+            attr = pm.Attribute(follower + '.' + channel + axis)
             logging.debug('{}- {}'.format(SPACE * 2, attr))
-            if mc.getAttr(attr, lock=True):
+            if attr.get(lock=True):
                 logging.debug(
                     '{} is locked and will be temporarily unlocked'.format(
                         SPACE * 3))
                 locked_attrs.append(attr)
-                mc.setAttr(attr, lock=False)
+                attr.set(lock=False)
 
     new_constraint_nodes = maya_constraint_func(
         leaders, follower, mo=maintainOffset)
@@ -129,7 +134,7 @@ def create_constraint(
     # Re-Lock attrs
     for attr in locked_attrs:
         logging.debug('{}Re-locking {}...'.format(SPACE, attr))
-        mc.setAttr(attr, lock=True)
+        attr.set(lock=True)
     return new_constraint_nodes[0]
 
 
