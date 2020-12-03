@@ -91,7 +91,7 @@ def get_maya_constraint(constraint_type):
         - 'orient': mc.orientConstraint
         - 'parent': mc.parentConstraint
     """
-    return mc.__dict__.get(constraint_type, None)
+    return pm.__dict__.get(constraint_type, None)
 
 
 def create_constraint(
@@ -135,26 +135,23 @@ def create_constraint(
     for attr in locked_attrs:
         logging.debug('{}Re-locking {}...'.format(SPACE, attr))
         attr.set(lock=True)
-    return new_constraint_nodes[0]
+    return new_constraint_nodes
 
 
 def get_weight_alias_list(constraint):
     """Return alias list from a constraint node."""
     valid_types = ('parent', 'point', 'orient', 'scale')
-    object_type = mc.objectType(constraint)
-    if 'Constraint' not in object_type:
-        logging.error(
+    if 'Constraint' not in constraint.type():
+        raise TypeError(
             "Given object is not a constraint and is of type '{}'".format(
-                object_type))
-        return False
+                constraint.type()))
 
-    if object_type[:-10] not in valid_types:
-        logging.error(
+    if constraint.type()[:-10] not in valid_types:
+        raise TypeError(
             "given object is not of a valid constraint_type ({}). Valid types"
-            " are {}".format(object_type, valid_types))
-        return False
+            " are {}".format(constraint.type(), valid_types))
 
-    maya_constraint_func = get_maya_constraint(object_type)
+    maya_constraint_func = get_maya_constraint(constraint.type())
     return maya_constraint_func(constraint, query=True, weightAliasList=True)
 
 

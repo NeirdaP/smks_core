@@ -61,7 +61,7 @@ class CamRigger(object):
 
         self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
         self.default_cam_name = self.naming_convention.get_name(
-            'supa', 'camera', side=None)
+            '', 'camera', side=None)
         self.scale_ratio = scale
         self.scale = (self.scale_ratio,) * 3
 
@@ -237,12 +237,16 @@ class CamRigger(object):
                 default_leader_index=2,
                 maintain_offset=True)
 
-        hierarchy = {
-            self.aim_display_null: [self.up_null, self.aim_null],
-            # self.offset_anim: [self.up_null, ],
-            # self.aim_anim: [self.focus_anim, ],
-        }
-        self.parent_dict(hierarchy)
+        # hierarchy = {
+        #     self.aim_display_null: [self.up_null, self.aim_null],
+        #     # self.offset_anim: [self.up_null, ],
+        #     # self.aim_anim: [self.focus_anim, ],
+        # }
+        logging.info('self.aim_display_null: {}'.format(self.aim_display_null))
+        logging.info('self.up_null: {}'.format(self.up_null))
+        logging.info('self.aim_null: {}'.format(self.aim_null))
+        pm.parent(self.up_null, self.aim_null, self.aim_display_null)
+        # self.parent_dict(hierarchy)
 
     def add_focus(self):
         pm.xform(self.focus_anim, ws=True, t=self.focus_point)
@@ -299,7 +303,7 @@ class CamRigger(object):
             ('camera', self.cam),
             ('focus', self.focus_anim)]
         if self.aim_system:
-            settings.append('aim', self.aim_display_null)
+            settings.append(['aim', self.aim_display_null])
 
         for n, target in settings:
             new_attr = attributes.add_attr(self.position_anim, 'bool', n, dv=1)

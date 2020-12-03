@@ -1,6 +1,6 @@
 """Module regrouping tools to create constraint_switches."""
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators
 
@@ -154,7 +154,7 @@ def constraint_switch(
             # for leader_item, short_leader_item in zip(
             #         leader_items, short_leader_items):
             for leader_item in leader_items:
-                logging.debug('leader_item: {}'.format(leader_item))
+                logging.info('leader_item: {}'.format(leader_item))
 
                 # Get Follower item matrix
                 matrix = pm.xform(
@@ -162,26 +162,32 @@ def constraint_switch(
                 logging.debug('{}matrix: {}'.format(SPACE, matrix))
 
                 # Create Leader Null
+                if leader_item == 'World':
+                    leader_item_short = leader_item.lower()
+                else:
+                    leader_item_short = leader_item.shortName()
+
                 leader_null_name = ('_'.join([
                     constrained_item.shortName(),
-                    leader_item.shortName(),
+                    leader_item_short,
                     'parent']))
-                logging.debug(
+                logging.info(
                     '{}leader_null_name: {}'.format(
                         SPACE * 2, leader_null_name))
                 leader_null = pm.createNode('transform', n=leader_null_name)
-                logging.debug('leader_null: {}'.format(leader_null))
+                logging.info('leader_null: {}'.format(leader_null))
 
                 # Apply matrix to leader_null
                 pm.xform(leader_null, ws=True, matrix=matrix)
 
                 # Parent leader_null to leader_item
-                pm.parent(leader_null, leader_item)
+                if pm.objExists(leader_item):
+                    pm.parent(leader_null, leader_item)
 
                 # Check new applied matrix
-                matrix = pm.xform(
-                    leader_null, query=True, ws=True, matrix=True)
-                logging.debug('{}matrix: {}'.format(SPACE, matrix))
+                # matrix = pm.xform(
+                #     leader_null, query=True, ws=True, matrix=True)
+                # logging.debug('{}matrix: {}'.format(SPACE, matrix))
 
                 leader_nulls.append(leader_null)
 
@@ -213,37 +219,27 @@ def constraint_switch(
 
             weights_aliases = constraint.get_weight_alias_list(
                 new_constraint)
-            logging.debug("weights_aliases: {}".format(weights_aliases))
+            logging.info("weights_aliases: {}".format(weights_aliases))
 
-            if weights_aliases:
-                i = 0
-                for weight_alias, leader_item in zip(
-                        weights_aliases, leader_items):
-                    # Create network --------------------------------------
-                    cnd_node = pm.createNode(
-                        'condition',
-                        name='_'.join((
-                            constrained_item.shortName(),
-                            constraint_type,
-                            leader_item,
-                            'switch',
-                            'cnd')))
+            for i, weight_alias in enumerate(weights_aliases):
+                # Create network --------------------------------------
+                cnd_node = pm.createNode(
+                    'condition',
+                    name='_'.join((
+                        constrained_item.shortName(),
+                        constraint_type,
+                        leader_items[i].shortName(),
+                        'switch',
+                        'cnd')))
 
-                    # Set Network nodes values ----------------------------
-                    cnd_node.firstTerm.set(i)
-                    cnd_node.colorIfTrueR.set(1)
-                    cnd_node.colorIfFalseR.set(0)
+                # Set Network nodes values ----------------------------
+                cnd_node.firstTerm.set(i)
+                cnd_node.colorIfTrueR.set(1)
+                cnd_node.colorIfFalseR.set(0)
 
-                    # Connect Network input and output --------------------
-                    connections = (
-                        (control_attr, cnd_node.secondTerm),
-                        (
-                            cnd_node.outColorR,
-                            '.'.join((new_constraint, weight_alias))),
-                    )
-                    for connection in connections:
-                        pm.connectAttr(*connection)
+                # Connect Network input and output --------------------
+                pm.connectAttr(control_attr, cnd_node.secondTerm)
+                pm.connectAttr(cnd_node.outColorR, weight_alias)
 
-                    i += 1
     logging.debug('Constraints Added.\n{}'.format('-' * 80))
     # ---------------------------------------------------------------------
