@@ -1,5 +1,5 @@
 """Rigging Lib."""
-import copy
+# import copy
 from smks_core.utils.maya import lib
 
 #  __     __   __          __
@@ -85,77 +85,77 @@ DEFAULT_AUTO_COLOR_STATE = True
 # GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'
 
 
-_NAMING_CONVENTION = {
-    'Automonk': {
-        'side': {
-            'front': 'f',
-            'back': 'b',
-            'left': 'l',
-            'right': 'r',
-            'middle': 'c',
-        },
-        'item_type': {
-            'locator': 'loc',
-            'joint': 'skin',
-            'skin_joint': 'skin',
-            'base_joint': 'jnt',
-            'controller': 'anim',
-            'guide': 'guide',
-            'transform': 'null',
-            'rivet': 'rivet',
-            'setRange': 'setRange',
-            'multDoubleLinear': 'mult',
-            'multiplyDivide': 'md',
-            'addDoubleLinear': 'add',
-            'camera': 'supa_cam',
-        },
-        'attribute': {
-            'reset': 'resetAttr',
-            'skin': 'skin_dict',
-            'multiply': 'mult',
-            'roll': 'auto_roll',
-        },
-        'set': {
-            'all_controllers': 'all_anim_set',
-        },
-    },
-    'Karlab': {
-        'item_type': {
-            'controller': 'ctrl',
-        },
-        'set': {
-            'all_controllers': 'all_ctrl_set',
-        },
-    },
-    'Advanced_Skeleton': {
-        'side': {
-            'left': 'L',
-            'right': 'R',
-            'middle': 'M',
-            'front': 'F',
-            'back': 'B',
-        },
-    },
-    'Rabbids': {
-        'side': {
-            'left': 'L',
-            'right': 'R',
-        },
-        'side_particle': 'suffix',
-        'type_particle': 'prefix',
-    }
-}
+# _NAMING_CONVENTION = {
+#     'Automonk': {
+#         'side': {
+#             'front': 'f',
+#             'back': 'b',
+#             'left': 'l',
+#             'right': 'r',
+#             'middle': 'c',
+#         },
+#         'item_type': {
+#             'locator': 'loc',
+#             'joint': 'skin',
+#             'skin_joint': 'skin',
+#             'base_joint': 'jnt',
+#             'controller': 'anim',
+#             'guide': 'guide',
+#             'transform': 'null',
+#             'rivet': 'rivet',
+#             'setRange': 'setRange',
+#             'multDoubleLinear': 'mult',
+#             'multiplyDivide': 'md',
+#             'addDoubleLinear': 'add',
+#             'camera': 'supa_cam',
+#         },
+#         'attribute': {
+#             'reset': 'resetAttr',
+#             'skin': 'skin_dict',
+#             'multiply': 'mult',
+#             'roll': 'auto_roll',
+#         },
+#         'set': {
+#             'all_controllers': 'all_anim_set',
+#         },
+#     },
+#     'Karlab': {
+#         'item_type': {
+#             'controller': 'ctrl',
+#         },
+#         'set': {
+#             'all_controllers': 'all_ctrl_set',
+#         },
+#     },
+#     'Advanced_Skeleton': {
+#         'side': {
+#             'left': 'L',
+#             'right': 'R',
+#             'middle': 'M',
+#             'front': 'F',
+#             'back': 'B',
+#         },
+#     },
+#     'Rabbids': {
+#         'side': {
+#             'left': 'L',
+#             'right': 'R',
+#         },
+#         'side_particle': 'suffix',
+#         'type_particle': 'prefix',
+#     }
+# }
 
-DEFAULT_CAM_NAME = _NAMING_CONVENTION.get(
-    'Automonk').get('item_type').get('camera')
-SKIN_ATTR_NAME = _NAMING_CONVENTION.get(
-    'Automonk').get('attribute').get('skin')
-
-
-def get_naming_conventions():
-    naming_conventions = _NAMING_CONVENTION.keys()
-    return sorted(naming_conventions)
+# DEFAULT_CAM_NAME = _NAMING_CONVENTION.get(
+#     'Automonk').get('item_type').get('camera')
+# SKIN_ATTR_NAME = _NAMING_CONVENTION.get(
+#     'Automonk').get('attribute').get('skin')
 
 
-def get_naming_convention(naming_fashion):
-    return copy.deepcopy(_NAMING_CONVENTION.get(naming_fashion))
+# def get_naming_conventions():
+#     naming_conventions = _NAMING_CONVENTION.keys()
+#     return sorted(naming_conventions)
+
+
+# def get_naming_convention(naming_fashion):
+#     return copy.deepcopy(_NAMING_CONVENTION.get(naming_fashion))

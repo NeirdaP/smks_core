@@ -53,22 +53,17 @@ def add_null(item, suffix='null'):
     # Create null -------------------------------------------------------------
     new_null = pm.createNode('transform', n=null_name)
     logging.debug('new_null: {}'.format(new_null))
-
     pm.xform(
         new_null, ws=True, matrix=pm.xform(item, q=True, ws=True, matrix=True))
-
     if item.getParent():
-        new_null = pm.parent(new_null, item.getParent(), absolute=True)
-        logging.debug('new_null (after rename): {}'.format(new_null))
-
-    # item_renamed = mc.parent(item, new_null)
-    # logging.debug('item_renamed: {}'.format(item_renamed))
+        pm.parent(new_null, item.getParent(), absolute=True)
+    pm.parent(item, new_null)
 
     if item.type() == 'joint':
         for channel in ('r', 'jo'):
             for axis in 'xyz':
-                pm.setAttr(
-                    '{}.{}{}'.format(item, channel, axis), 0)
+                attr = pm.Attribute(item + '.' + channel + axis)
+                attr.set(0)
 
     logging.debug('new_null: {}'.format(new_null))
     # -------------------------------------------------------------------------

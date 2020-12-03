@@ -4,7 +4,8 @@ import pymel.core as pm
 from ..utils.maya import attributes, create_items, decorators, display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
-from . import lib, create, rig_tools, constraint_switch
+from smks_core.rigging import lib, create, rig_tools, constraint_switch
+from smks_core.rigging import naming_conventions as nc
 
 SPACE = ' ' * 4
 
@@ -43,11 +44,24 @@ class CamRigger(object):
         for parent, children in input_dict.iteritems():
             pm.parent(children, parent)
 
-    def __init__(self, cam=None, scale=15, aim_system=False, *args, **kwargs):
+    def __init__(
+            self, cam=None, scale=15, aim_system=False, naming_convention=None,
+            *args, **kwargs):
         super(CamRigger, self).__init__(*args, **kwargs)
 
+        if naming_convention:
+            if isinstance(naming_convention, nc.NamingConvention):
+                self.naming_convention = naming_convention
+            else:
+                raise TypeError(
+                    'Provided naming_convention {} is not of expected type {}'
+                    .format(naming_convention, nc.NamingConvention))
+        else:
+            self.naming_convention = nc.NamingConvention()
+
         self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
-        self.default_cam_name = lib.DEFAULT_CAM_NAME
+        self.default_cam_name = self.naming_convention.get_name(
+            'supa', 'camera', side=None)
         self.scale_ratio = scale
         self.scale = (self.scale_ratio,) * 3
 
@@ -376,11 +390,12 @@ class CamRigger(object):
         # logging.debug('self.up_anim: {}'.format(self.up_anim))
 
         for anim in (self.position_anim, self.offset_anim):
-            pm.setAttr('{}.rotateOrder'.format(anim), 2)
+            anim.rotateOrder.set(2)
 
         # Hierarchy
         logging.debug('Adding null to position_anim...')
         self.position_null = rig_tools.add_null(self.position_anim)
+        # raise RuntimeError('tmp stop')
 
         # Applying cam matrix to position_null
         matrix = pm.xform(self.cam, q=True, ws=True, matrix=True)
