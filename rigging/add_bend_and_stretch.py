@@ -1,6 +1,6 @@
 import logging
 import maya.cmds as mc
-from smks_core.utils.maya import attributes, joints, maya_qt
+from smks_core.utils.maya import attributes, decorators, joints
 from smks_core.rigging import create, rig_tools
 from smks_core.rigging import skin_proxy
 
@@ -172,7 +172,7 @@ def _connect_chain_items(
         mc.connectAttr(source, dest)
 
 
-@maya_qt.undoable
+@decorators.undoable
 def add_bend_and_stretch(
         chain_items, splits=5, base_name='', create_proxy=True):
 

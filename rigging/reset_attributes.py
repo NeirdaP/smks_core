@@ -5,11 +5,12 @@ import maya.cmds as mc
 import ast
 from . import lib
 from smks_core.utils.maya import attributes
-from . import name
+from . import name, naming_conventions as nc
 
 
 SPACE = ' ' * 4
 RESET_ATTR_NAME = name.get_reset_attr_name()
+DEFAULT_NAMING_CONVENTION = nc.NamingConvention()
 
 
 def add_resetAttribut(listObj=[]):
@@ -145,7 +146,8 @@ def store_default_values(anim_controllers=[]):
     logging.debug("{}Done.".format(SPACE))
 
 
-def get_stored_reset_attr_data(item, naming_fashion='Automonk'):
+def get_stored_reset_attr_data(
+        item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Get Stored Reset Attr Data."""
     logging.debug('Getting stored_reset_attr_data...')
     logging.debug('RESET_ATTR_NAME: {}'.format(RESET_ATTR_NAME))

@@ -1,6 +1,7 @@
-import maya.cmds
+# import maya.cmds
+import pymel.core as pm
 import logging
-from smks_core.utils.maya import joints, name as maya_name, maya_qt
+from smks_core.utils.maya import joints, name as maya_name, decorators
 from . import create
 
 
@@ -8,8 +9,8 @@ SPACE = ' ' * 4
 
 
 def create_proxy_curve_item(item, base_shape, main_axis, name):
-    matrix = maya.cmds.xform(item, q=True, ws=True, matrix=True)
-    radius = maya.cmds.getAttr('{}.radius'.format(item))
+    matrix = pm.xform(item, q=True, ws=True, matrix=True)
+    radius = pm.getAttr('{}.radius'.format(item))
     curve_item = create.create_preset_curve(
         shape_preset=base_shape,
         shape_direction=main_axis,
@@ -17,14 +18,14 @@ def create_proxy_curve_item(item, base_shape, main_axis, name):
         name=name,
     )
     logging.info('curve_item: {}'.format(curve_item))
-    maya.cmds.xform(curve_item, ws=True, matrix=matrix)
+    pm.xform(curve_item, ws=True, matrix=matrix)
 
     # check shapes
-    shapes = maya.cmds.listRelatives(curve_item, c=True, shapes=True)
+    shapes = pm.listRelatives(curve_item, c=True, shapes=True)
     if not shapes:
         raise RuntimeError('curve_item {} has no shape'.format(curve_item))
     for shape in shapes:
-        if maya.cmds.objectType(shape) != 'nurbsCurve':
+        if pm.objectType(shape) != 'nurbsCurve':
             raise RuntimeError(
                 "curve_item's shape '{}' is not of type nurbsCurve".format(
                     shape))
@@ -40,7 +41,7 @@ def check_curve_items(curve_items):
     return True
 
 
-@maya_qt.undoable
+@decorators.undoable
 def create_skin_proxy(
         items, base_shape='Square', pre_inter=0, post_inter=0,
         name='skin_proxy', main_axis=None):
@@ -64,17 +65,13 @@ def create_skin_proxy(
         return skin_proxy
 
     # Get base_name
-    base_name = ''
-    if not name:
-        base_name = maya_name.get_base_name(items[0])
-    else:
-        base_name = str(name)
+    base_name = maya_name.get_base_name(items[0]) if not name else str(name)
 
     # Create a curve for each item
     curve_items = []
     proxy_base_name = '{}_skin_proxy'.format(base_name)
     proxy_build_name = '{}_build'.format(proxy_base_name)
-    build_grp = maya.cmds.createNode(
+    build_grp = pm.createNode(
         'transform', name='_'.join((proxy_build_name, 'grp')))
 
     for item in reparented_items:
@@ -90,7 +87,7 @@ def create_skin_proxy(
             logging.debug(
                 '{}Pre inter curve_item: {}'.format(SPACE * 3, curve_item))
             curve_items.append(curve_item)
-            maya.cmds.move(
+            pm.move(
                 main_axis[0] * pre_inter * sign,
                 main_axis[1] * pre_inter * sign,
                 main_axis[2] * pre_inter * sign,
@@ -114,7 +111,7 @@ def create_skin_proxy(
                 '{}Post inter curve_item: {}'.format(
                     SPACE * 3, curve_item))
             curve_items.append(curve_item)
-            maya.cmds.move(
+            pm.move(
                 main_axis[0] * post_inter * sign,
                 main_axis[1] * post_inter * sign,
                 main_axis[2] * post_inter * sign,
@@ -123,14 +120,13 @@ def create_skin_proxy(
 
     logging.debug('curve_items: {}'.format(curve_items))
     if not check_curve_items(curve_items):
-        raise RuntimeError(
-            'Something went wrong during curve_items creation.')
+        raise RuntimeError('Something went wrong during curve_items creation.')
 
-    maya.cmds.parent(curve_items, build_grp)
+    pm.parent(curve_items, build_grp)
 
     # Create loft item skin_proxy
-    # maya.cmds.nurbsToPolygonsPref()
-    nodes = maya.cmds.loft(
+    # pm.nurbsToPolygonsPref()
+    nodes = pm.loft(
         curve_items,
         degree=1,
         sectionSpans=1,
@@ -142,24 +138,21 @@ def create_skin_proxy(
     logging.debug('{}nodes: {}'.format(SPACE * 2, nodes))
     nurbsTessellate = ''
     for node in nodes:
-        if maya.cmds.objectType(node) == 'loft':
-            connections = maya.cmds.listConnections(
+        if pm.objectType(node) == 'loft':
+            connections = pm.listConnections(
                 '.'.join([node, 'outputSurface']))
             for connection in connections:
-                if maya.cmds.objectType(connection) == 'nurbsTessellate':
+                if pm.objectType(connection) == 'nurbsTessellate':
                     nurbsTessellate = connection
-                    maya.cmds.setAttr(
+                    pm.setAttr(
                         '.'.join([nurbsTessellate, 'format']), 3)
 
     logging.debug(' ')
     for item, parent in zip(reparented_items, parents):
         logging.debug(
             "{}Parenting '{}' to '{}'...".format(SPACE * 2, item, parent))
-        try:
-            maya.cmds.parent(item, parent)
-        except Exception:
-            print Exception
+        pm.parent(item, parent)
 
-    maya.cmds.select(cl=True)
-    maya.cmds.skinCluster(items, skin_proxy, tsb=True, maximumInfluences=1)
+    pm.select(cl=True)
+    pm.skinCluster(items, skin_proxy, tsb=True, maximumInfluences=1)
     return skin_proxy, build_grp

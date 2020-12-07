@@ -276,6 +276,7 @@ class EyeController(object):
         self.base.select()
         # pprint.pprint(self.model.__dict__)
 
+    @decorators.undoable
     def create_rig(self):
         """
         Run the entire eye setup procedure based on user queried features.

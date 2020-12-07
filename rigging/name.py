@@ -3,7 +3,7 @@ import maya.cmds as mc
 import maya.mel as mel
 import logging
 from smks_core.utils.maya import name
-from . import lib
+from . import lib, naming_conventions as nc
 
 SPACE = ' ' * 4
 
@@ -54,53 +54,71 @@ def rename_particle(old, new, relative_to='|'):
         amount, len(items_renamed)))
 
 
-def get_item_name(core_name, side, item_type, naming_fashion):
-    default_naming = lib.get_naming_convention('Automonk')
-    naming_convention = lib.get_naming_convention(naming_fashion)
+# def get_item_name(core_name, side, item_type, naming_fashion):
+#     default_naming = lib.get_naming_convention('Automonk')
+#     naming_convention = lib.get_naming_convention(naming_fashion)
 
-    type_particle = naming_convention.get(
-        item_type, default_naming.get(item_type))
+#     type_particle = naming_convention.get(
+#         item_type, default_naming.get(item_type))
 
-    side_particle = naming_convention.get(side, default_naming.get(side))
+#     side_particle = naming_convention.get(side, default_naming.get(side))
 
-    if naming_fashion == 'Karlab':
-        return '_'.join([core_name, type_particle])
-    elif naming_fashion == 'AdvancedSkeleton':
-        return '_'.join([core_name, side_particle])
-    elif naming_convention == 'Rabbid':
-        return '_'.join([core_name, side_particle])
-    else:
-        return '_'.join([side_particle, core_name, type_particle])
-
-
-def get_reset_attr_name(naming_fashion='Automonk'):
-    return lib.get_naming_convention(naming_fashion).get('attribute').get(
-        'reset')
+#     if naming_fashion == 'Karlab':
+#         return '_'.join([core_name, type_particle])
+#     elif naming_fashion == 'AdvancedSkeleton':
+#         return '_'.join([core_name, side_particle])
+#     elif naming_convention == 'Rabbid':
+#         return '_'.join([core_name, side_particle])
+#     else:
+#         return '_'.join([side_particle, core_name, type_particle])
 
 
-def get_skin_attr_name(naming_fashion='Automonk'):
-    return lib.get_naming_convention(naming_fashion).get('attribute').get(
-        'skin')
+def get_reset_attr_name(naming_convention=None):
+    # return lib.get_naming_convention(naming_fashion).get('attribute').get(
+    #     'reset')
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
+    return naming_convention.get_attr_name('reset')
 
 
-def get_mult_attr_name(naming_fashion='Automonk'):
-    return lib.get_naming_convention(naming_fashion).get('attribute').get(
-        'multiply')
+def get_skin_attr_name(naming_convention=None):
+    # return lib.get_naming_convention(naming_fashion).get('attribute').get(
+    #     'skin')
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
+    return naming_convention.get_attr_name('skin')
 
 
-def get_roll_attr_name(naming_fashion='Automonk'):
-    return lib.get_naming_convention(naming_fashion).get('attribute').get(
-        'roll')
+def get_mult_attr_name(naming_convention=None):
+    # return lib.get_naming_convention(naming_fashion).get('attribute').get(
+    #     'multiply')
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
+    return naming_convention.get_attr_name('multiply')
 
 
-def get_global_anim_selection_set_name(naming_fashion='Automonk'):
-    return lib.get_naming_convention(naming_fashion).get('set').get(
-        'all_controllers')
+def get_roll_attr_name(naming_convention=None):
+    # return lib.get_naming_convention(naming_fashion).get('attribute').get(
+    #     'roll')
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
+    return naming_convention.get_attr_name('roll')
 
 
-def get_default_cam_name(naming_fashion='Automonk'):
-    return lib.get_naming_convention(naming_fashion).get('item_type').get(
-        'camera')
+def get_global_anim_selection_set_name(naming_convention=None):
+    # return lib.get_naming_convention(naming_fashion).get('set').get(
+    #     'all_controllers')
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
+    return naming_convention.get_set_name('all_controllers')
+
+
+def get_default_cam_name(naming_convention=None):
+    # return lib.get_naming_convention(naming_fashion).get('item_type').get(
+    #     'camera')
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
+    return naming_convention.get_name('', 'camera')
 
 
 def rename_hik(char, name):

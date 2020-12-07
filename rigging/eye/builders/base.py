@@ -187,6 +187,25 @@ class Base(object):
         # connect attributes
         pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)
 
+    def _create_render_msh(self):
+        self.msh, bs_node = blendshape_tools.add_output_blendshape(
+            self.system_msh)
+        pm.rename(self.msh, self._get_name(self.name, 'mesh', self.side))
+        logging.debug('self.msh: {}'.format(self.msh))
+        pm.parent(self.msh, self.msh_grp)
+
+    def _assign_shader(self):
+        shader_name = '{}_lambert'.format(self.name)
+        if not pm.objExists(shader_name):
+            self.shader = shaders.assign_lambert(
+                self.msh, shader_name, use_existing=True)
+            self.shader.color.set(self.color)
+            return True
+        else:
+            self.shader = shaders.assign_lambert(
+                self.msh, shader_name, use_existing=True)
+        return False
+
     def _create_aim_anim(self):
         logging.info('_create_aim_anim: {}'.format(self._create_aim_anim))
         self._create_anim_grp()
@@ -218,24 +237,30 @@ class Base(object):
         self.aim_anim_null.translate.set(
             [axis * 4 * self.radius for axis in self.primary_axis])
 
-    def _create_render_msh(self):
-        self.msh, bs_node = blendshape_tools.add_output_blendshape(
-            self.system_msh)
-        pm.rename(self.msh, self._get_name(self.name, 'mesh', self.side))
-        logging.debug('self.msh: {}'.format(self.msh))
-        pm.parent(self.msh, self.msh_grp)
+    def _create_skin_jnt(self):
+        self.eye_skin = pm.createNode('joint', n=self._get_name(
+            'eye_skin', 'skin_joint', self.side))
 
-    def _assign_shader(self):
-        shader_name = '{}_lambert'.format(self.name)
-        if not pm.objExists(shader_name):
-            self.shader = shaders.assign_lambert(
-                self.msh, shader_name, use_existing=True)
-            self.shader.color.set(self.color)
-            return True
-        else:
-            self.shader = shaders.assign_lambert(
-                self.msh, shader_name, use_existing=True)
-        return False
+    def _create_eye_up(self):
+        self.eye_up = self._create_node('eye_up', 'locator')
+
+    def _connect_aim_system(self):
+        logging.info('self.aim_anim: {}'.format(self.aim_anim))
+        logging.info('self.eye_skin: {}'.format(self.eye_skin))
+        logging.info(
+            "pm.aimConstraint('{}', '{}', aimVector={}, upVector={}, "
+            "worldUpType='object', worldUpObject='{}')".format(
+                self.aim_anim,
+                self.eye_skin,
+                self.primary_axis,
+                self.secondary_axis,
+                self.eye_up))
+        pm.aimConstraint(
+            self.aim_anim, self.eye_skin,
+            aimVector=self.primary_axis,
+            upVector=self.secondary_axis,
+            worldUpType='object',
+            worldUpObject=self.eye_up)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -248,8 +273,10 @@ class Base(object):
     def create_rig(self):
         logging.debug('Creating rig base on self.eye_loc: {}'.format(
             self.eye_loc))
-        # self.create_msh()
         self._create_aim_anim()
+        self._create_skin_jnt()
+        self._create_eye_up()
+        self._connect_aim_system()
 
     def place_eye_loc(self):
         pm.xform(self.eye_loc, ws=True, m=pm.xform(

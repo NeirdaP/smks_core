@@ -95,6 +95,22 @@ class NamingConvention(object):
                     item_type, self.types.keys()))
         return self.types.get(item_type)
 
+    def get_attr_type_particle(self, attr_type):
+        if attr_type not in self.attributes.keys():
+            raise RuntimeError(
+                'No definition of item_type "{}" in current naming convention.'
+                ' Valid attributes are: {}'.format(
+                    attr_type, self.attributes.keys()))
+        return self.attributes.get(attr_type)
+
+    def get_set_type_particle(self, set_type):
+        if set_type not in self.sets.keys():
+            raise RuntimeError(
+                'No definition of item_type "{}" in current naming convention.'
+                ' Valid sets are: {}'.format(
+                    set_type, self.sets.keys()))
+        return self.sets.get(set_type)
+
     def get_name(self, core_name, item_type, side=None):
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
@@ -104,6 +120,12 @@ class NamingConvention(object):
         logging.debug('type_particle: {}'.format(type_particle))
         return '_'.join(
             filter(None, [side_particle, core_name, type_particle]))
+
+    def get_attr_name(self, att_type):
+        return self.get_attr_type_particle(att_type)
+
+    def get_set_name(self, set_type):
+        return self.get_set_type_particle(set_type)
 
     def get_side(self, name):
         sides = []
