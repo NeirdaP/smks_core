@@ -11,6 +11,14 @@ class Cornea(base.Base):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     eye_radius_attr = eye_tools.cdistant_property('eye_radius_attr')
 
+    @property
+    def system_msh(self):
+        return self.controller.cornea_system_msh
+
+    @system_msh.setter
+    def system_msh(self, system_msh):
+        self.controller.cornea_system_msh = system_msh
+
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -46,4 +54,4 @@ class Cornea(base.Base):
 
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
-        return
+        self._bind_skin()

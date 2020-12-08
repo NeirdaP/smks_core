@@ -3,7 +3,7 @@ import logging
 import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes, shaders, xforms
-from smks_core.rigging import blendshape_tools
+from smks_core.rigging import axes, blendshape_tools
 from smks_core.rigging.eye import lib, tools as eye_tools
 
 SPACE = ' ' * 4
@@ -57,6 +57,15 @@ class Base(object):
     lofted_surf_grp = eye_tools.clocal_property('lofted_surf_grp', '')
     eye_loc = eye_tools.clocal_property(lib.EYE_LOC_ATTR, '')
     eye_loc_attr = eye_tools.clocal_property('eye_loc_attr', '')
+    eye_skin = eye_tools.clocal_property('eye_skin', '')
+
+    # @property
+    # def system_msh(self):
+    #     return self.controller.base_system_msh
+
+    # @system_msh.setter
+    # def system_msh(self, system_msh):
+    #     self.controller.base_system_msh = system_msh
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -241,8 +250,29 @@ class Base(object):
         self.eye_skin = pm.createNode('joint', n=self._get_name(
             'eye_skin', 'skin_joint', self.side))
 
+    def _bind_skin(self):
+        pm.skinCluster(
+            self.eye_skin, self.system_msh, maximumInfluences=1,
+            obeyMaxInfluences=True)
+
     def _create_eye_up(self):
-        self.eye_up = self._create_node('eye_up', 'locator')
+        self.eye_up = pm.spaceLocator(
+            name=self._get_name('eye_up', 'locator', self.side))
+        logging.debug('self.eye_up: {}'.format(self.eye_up))
+
+        offset = pm.xform(self.eye_loc, q=True, ws=True, t=True)
+        pm.parent(self.eye_up, self.eye_loc, r=True)
+        # pm.move(self.eye_up)
+        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        up_axis = axes.get_closest_axis(
+            self.eye_loc, ignore_axis=self.primary_axis,
+            target_world_axis=self.secondary_axis)
+        logging.info('up_axis: {}'.format(up_axis))
+
+        offset = [a + b * self.radius for a, b in zip(offset, up_axis)]
+        pm.move(
+            offset[0], offset[1], offset[2],
+            self.eye_up, objectSpace=True, relative=True)
 
     def _connect_aim_system(self):
         logging.info('self.aim_anim: {}'.format(self.aim_anim))
@@ -275,6 +305,7 @@ class Base(object):
             self.eye_loc))
         self._create_aim_anim()
         self._create_skin_jnt()
+        # self._bind_skin()
         self._create_eye_up()
         self._connect_aim_system()
 

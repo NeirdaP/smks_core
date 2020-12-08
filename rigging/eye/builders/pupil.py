@@ -29,6 +29,14 @@ class Pupil(base.Base):
     pupil_revolve_surf = eye_tools.clocal_property(
         'pupil_revolve_surf', '')
 
+    @property
+    def system_msh(self):
+        return self.controller.pupil_system_msh
+
+    @system_msh.setter
+    def system_msh(self, system_msh):
+        self.controller.pupil_system_msh = system_msh
+
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -197,4 +205,4 @@ class Pupil(base.Base):
 
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
-        return
+        self._bind_skin()

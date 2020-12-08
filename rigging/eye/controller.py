@@ -1,7 +1,7 @@
 import logging
 import pprint
 from smks_core.utils.maya import axes, decorators, joints, xforms
-from smks_core.rigging import naming_conventions as nc
+from smks_core.rigging import name
 from smks_core.rigging.eye import tools as eye_tools
 from smks_core.rigging.eye.builders import base
 from smks_core.rigging.eye.builders import cornea
@@ -43,6 +43,15 @@ class EyeController(object):
     eye_loc = eye_tools.mlocal_property('eye_loc', '')
     anim_grp = eye_tools.mlocal_property('anim_grp', '')
 
+    eye_skin = eye_tools.mlocal_property('eye_skin', '')
+
+    # base_system_msh = eye_tools.mlocal_property('base_system_msh', '')
+    cornea_system_msh = eye_tools.mlocal_property('cornea_system_msh', '')
+    eyeball_system_msh = eye_tools.mlocal_property('eyeball_system_msh', '')
+    iris_system_msh = eye_tools.mlocal_property('iris_system_msh', '')
+    pupil_system_msh = eye_tools.mlocal_property('pupil_system_msh', '')
+    specular_system_msh = eye_tools.mlocal_property('specular_system_msh', '')
+
     @property
     def val_data(self):
         return self.model.val_data
@@ -78,11 +87,11 @@ class EyeController(object):
         logging.debug('side: {}'.format(side))
         self.side = side
 
-        self.naming_convention = nc.NamingConvention()
+        self.naming_convention = name.DEFAULT_NAMING_CONVENTION
         if naming_convention:
             logging.debug('naming_convention: {}'.format(naming_convention))
-            # if type(naming_convention) is not nc.NamingConvention:
-            #     raise RuntimeError('Please provide a valid naming_convention')
+            if not name.check_convention(naming_convention):
+                raise RuntimeError('Please provide a valid naming_convention')
             self.naming_convention = naming_convention
             # self.model.naming_convention = naming_convention
         self.model.naming_convention = self.naming_convention.name

@@ -4,7 +4,7 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, blendshapes, decorators, deformers
 from smks_core.utils.maya import name as maya_name
-from smks_core.rigging import add_grouped_blendshapes, naming_conventions as nc
+from smks_core.rigging import add_grouped_blendshapes, name as rig_name
 from smks_core.rigging import deformers as rig_deformers, safe_duplicate
 
 SPACE = ' ' * 4
@@ -199,7 +199,7 @@ def add_output_blendshape(item, naming_convention=None):
     and connect given item as an active blendshape of this new duplicate.
     """
     if naming_convention is None:
-        naming_convention = nc.NamingConvention()
+        naming_convention = rig_name.DEFAULT_NAMING_CONVENTION
     pm.select(clear=True)
     output_bs = safe_duplicate.safe_duplicate(item)
     pm.rename(output_bs, naming_convention.get_name(item, 'output_bs'))

@@ -18,7 +18,8 @@ def create_controller(
         name='new_controller',
         suffix='anim',
         direction=(0, 1, 0),
-        scale=(1, 1, 1)):
+        scale=(1, 1, 1),
+        naming_convention=None):
     """Create Controller."""
     shapes_dicts = shapes_lib_manager.get_shape_dicts(shape_type)
 
@@ -30,11 +31,18 @@ def create_controller(
     return curve_item
 
 
-def add_null(item, suffix='null'):
+def add_null(item, suffix='null', naming_convention=None):
     """Add a null as a parent of the given item."""
     logging.debug('item: {}'.format(item))
 
+    if naming_convention is None:
+        naming_convention = nc.NamingConvention()
+
     item = pm.PyNode(item)
+    valid_types = (pm.nt.Transform, pm.nt.Joint)
+    if type(item) not in valid_types:
+        raise RuntimeError('Expected item of type {}, got {}.'.format(
+            valid_types, type(item)))
     logging.debug('item: {}'.format(item))
 
     # Get parent_name ---------------------------------------------------------
@@ -46,7 +54,7 @@ def add_null(item, suffix='null'):
     # -------------------------------------------------------------------------
 
     # Get null_name -----------------------------------------------------------
-    null_name = name.resolve_name('_'.join((item.name(), suffix)))
+    null_name = name.resolve_name('_'.join((item.nodeName(), suffix)))
     logging.debug('null_name: {}'.format(null_name))
     # -------------------------------------------------------------------------
 
@@ -172,23 +180,21 @@ def parent_items(item, controller):
             pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
 
 
-def connect_items(item, item_short, controller):
+def connect_items(item, item_short, controller, tolerance=0.0001):
     # Check if resetting item with a null is necessary-------------
     reset_item = False
     for channel in 'trs':
-        # translate, rotate, scale
         for axis in 'xyz':
-            attr = pm.PyNode('{}.{}{}'.format(item_short, channel, axis))
-            tol = 0.0001
-            if not -1 * tol <= attr.get() <= tol:
+            attr = pm.Attribute('{}.{}{}'.format(item, channel, axis))
+            if not -1 * tolerance <= attr.get() <= tolerance:
                 logging.debug(
-                    "{}attr '{}' is not null ({})".format(
+                    "{}attr '{}' is not null ({}) and will be reset.".format(
                         SPACE * 4, attr, attr.get()))
                 reset_item = True
     if reset_item:
-        logging.debug("Adding null on item_short '{}'...".format(item_short))
-        item_null, item_short = add_null(item_short)
-        logging.debug("Added item_null: '{}'".format(item_null))
+        logging.debug("Adding null to item '{}'...".format(item))
+        item_null = add_null(item)
+        logging.debug("{}Added item_null: '{}'".format(SPACE, item_null))
     # -------------------------------------------------------------
 
     # Connect Attributes ------------------------------------------
@@ -197,8 +203,8 @@ def connect_items(item, item_short, controller):
         # translate, rotate, scale
         for axis in 'xyz':
             pm.connectAttr(
-                '{}.{}{}'.format(controller, attr, axis),
-                '{}.{}{}'.format(item, attr, axis))
+                '{}.{}{}'.format(controller.shortName(), attr, axis),
+                '{}.{}{}'.format(item.shortName(), attr, axis))
     # -------------------------------------------------------------
 
 

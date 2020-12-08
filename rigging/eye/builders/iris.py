@@ -50,6 +50,14 @@ class Iris(base.Base):
     iris_inner_depth_attr = eye_tools.clocal_property(
         'iris_inner_depth_attr', '')
 
+    @property
+    def system_msh(self):
+        return self.controller.iris_system_msh
+
+    @system_msh.setter
+    def system_msh(self, system_msh):
+        self.controller.iris_system_msh = system_msh
+
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -313,4 +321,4 @@ class Iris(base.Base):
 
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
-        return
+        self._bind_skin()

@@ -3,9 +3,15 @@ import maya.cmds as mc
 import maya.mel as mel
 import logging
 from smks_core.utils.maya import name
-from . import lib, naming_conventions as nc
+from . import lib
+from smks_core.rigging.naming_conventions import _abstract, supamonks, rabbids
 
 SPACE = ' ' * 4
+
+SUPAMONKS_NAMING_CONVENTION = supamonks.Supamonks()
+RABBIDS_NAMING_CONVENTION = rabbids.Rabbids()
+
+DEFAULT_NAMING_CONVENTION = SUPAMONKS_NAMING_CONVENTION
 
 
 def get_item_side(item):
@@ -77,7 +83,7 @@ def get_reset_attr_name(naming_convention=None):
     # return lib.get_naming_convention(naming_fashion).get('attribute').get(
     #     'reset')
     if naming_convention is None:
-        naming_convention = nc.NamingConvention()
+        naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_attr_name('reset')
 
 
@@ -85,7 +91,7 @@ def get_skin_attr_name(naming_convention=None):
     # return lib.get_naming_convention(naming_fashion).get('attribute').get(
     #     'skin')
     if naming_convention is None:
-        naming_convention = nc.NamingConvention()
+        naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_attr_name('skin')
 
 
@@ -93,7 +99,7 @@ def get_mult_attr_name(naming_convention=None):
     # return lib.get_naming_convention(naming_fashion).get('attribute').get(
     #     'multiply')
     if naming_convention is None:
-        naming_convention = nc.NamingConvention()
+        naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_attr_name('multiply')
 
 
@@ -101,7 +107,7 @@ def get_roll_attr_name(naming_convention=None):
     # return lib.get_naming_convention(naming_fashion).get('attribute').get(
     #     'roll')
     if naming_convention is None:
-        naming_convention = nc.NamingConvention()
+        naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_attr_name('roll')
 
 
@@ -109,7 +115,7 @@ def get_global_anim_selection_set_name(naming_convention=None):
     # return lib.get_naming_convention(naming_fashion).get('set').get(
     #     'all_controllers')
     if naming_convention is None:
-        naming_convention = nc.NamingConvention()
+        naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_set_name('all_controllers')
 
 
@@ -117,7 +123,7 @@ def get_default_cam_name(naming_convention=None):
     # return lib.get_naming_convention(naming_fashion).get('item_type').get(
     #     'camera')
     if naming_convention is None:
-        naming_convention = nc.NamingConvention()
+        naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_name('', 'camera')
 
 
@@ -132,3 +138,33 @@ def rename_hik(char, name):
     # rename Character
     mel.eval('hikSetCurrentCharacter("{}");'.format(new_name))
     mel.eval('hikRenameConnectedNodes("{}","{}");'.format(new_name, char))
+
+
+def get_conventions():
+    """Return a tuple of naming convention instances"""
+    return (
+        SUPAMONKS_NAMING_CONVENTION,
+        RABBIDS_NAMING_CONVENTION,
+    )
+
+
+def get_convention_names():
+    """Return a list of naming convetion names."""
+    return tuple(_.name for _ in get_conventions())
+
+
+# def get_null_name(core_name):
+#     return '_'.join(filter(None, [type_particle, core_name, side_particle]))
+
+
+def get_sides():
+    return DEFAULT_NAMING_CONVENTION.valid_sides
+
+
+def check_convention(naming_convention):
+    if not isinstance(naming_convention, _abstract.AbstractNamingConvention):
+        raise TypeError(
+            'naming_convention {} is not of a valide type. Please use naming '
+            'conventions that inherit from {}'.format(
+                naming_convention, _abstract.AbstractNamingConvention))
+    return True

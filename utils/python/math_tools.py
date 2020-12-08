@@ -66,9 +66,9 @@ def get_distance_between_positions(position_a, position_b):
 
 
 def compare_values(value_a, value_b, tolerance=0.0001):
-    '''
+    """
     return True if both values are the same according to tolerance
-    '''
+    """
     if abs(value_a - value_b) < tolerance:
         return True
     return False

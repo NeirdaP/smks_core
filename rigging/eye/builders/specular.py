@@ -23,6 +23,14 @@ class Specular(base.Base):
     default_eyeball_sections = eye_tools.clocal_property(
         'default_eyeball_sections', '')
 
+    @property
+    def system_msh(self):
+        return self.controller.specular_system_msh
+
+    @system_msh.setter
+    def system_msh(self, system_msh):
+        self.controller.specular_system_msh = system_msh
+
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -155,4 +163,4 @@ class Specular(base.Base):
 
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
-        return
+        self._bind_skin()

@@ -1,0 +1,73 @@
+import logging
+from . import _abstract
+
+
+class Rabbids(_abstract.AbstractNamingConvention):
+    def __init__(self):
+        super(Rabbids, self).__init__()
+        # self.name = 'rabbids'
+
+    @property
+    def sides(self):
+        return {
+            'left': 'L',
+            'right': 'R',
+            'middle': '',
+            None: '',
+        }
+
+    @property
+    def types(self):
+        return {
+            'controller': 'c',
+            'group': '',
+            'locator': 'loc',
+            'mesh': 'msh',
+            'nurbsCurve': 'crv',
+            'nurbsSurface': 'surf',
+            'addDoubleLinear': 'adl',
+            'setRange': 'sr',
+            'multDoubleLinear': 'mdl',
+            'multiplyDivide': 'md',
+            'pointOnCurveInfo': 'poci',
+            'reverseSurface': 'rs',
+            'curveInfo': 'ci',
+            'ramp': 'ramp',
+            'place2dTexture': 'p2t',
+            'blendShape': 'bsNode',
+            'input_bs': 'input_bs',
+            'output_bs': 'output_bs',
+        }
+
+    @property
+    def attributes(self):
+        return {}
+
+    @property
+    def sets(self):
+        return {
+            'global_set': 'set_all',
+            'all_controllers': 'ctrl_all',
+        }
+
+    @property
+    def core_names(self):
+        return {
+            'root_controller': 'WORLD',
+            'root_sub_controller': 'WALK',
+            'fly': 'FLY',
+        }
+
+    def get_name(self, core_name, item_type, side=None):
+        logging.info('core_name: {}'.format(core_name))
+        side_particle = self.get_side_particle(side)
+        type_particle = self.get_item_type_particle(item_type)
+        core_name = self.get_core_name(core_name)
+        logging.info('side_particle: {}'.format(side_particle))
+        logging.info('core_name: {}'.format(core_name))
+        logging.info('type_particle: {}'.format(type_particle))
+        if core_name == 'WORLD':
+            side_particle = ''
+            type_particle = ''
+        return '_'.join(
+            filter(None, [type_particle, core_name, side_particle]))

@@ -22,7 +22,7 @@ def get_item_position(item):
 
 
 def get_facing_ratios(item, world_axis):
-    world_mat = mc.xform(item, q=True, m=True, ws=True)
+    world_mat = pm.xform(item, q=True, m=True, ws=True)
     x_axis = om.MVector(world_mat[0:3])
     y_axis = om.MVector(world_mat[4:7])
     z_axis = om.MVector(world_mat[8:11])
