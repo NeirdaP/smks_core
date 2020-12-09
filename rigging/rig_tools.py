@@ -6,8 +6,8 @@ import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, axes, create_items, decorators
 from smks_core.utils.maya import display, joints, lib as maya_lib, name
-from . import create, display as rig_display, lib, shapes_lib_manager
-from . import curve_tools
+from . import create, display as rig_display, lib, name as rig_name
+from . import curve_tools, shapes_lib_manager
 
 
 SPACE = ' ' * 4
@@ -23,7 +23,7 @@ def create_controller(
     """Create Controller."""
     shapes_dicts = shapes_lib_manager.get_shape_dicts(shape_type)
 
-    curve_item = curve_tools.curve_tools.build_curve(
+    curve_item = curve_tools.build_curve(
         {shape_type: shapes_dicts}, direction=direction, scale=scale,
         name=name, suffix=suffix)
 
@@ -31,12 +31,11 @@ def create_controller(
     return curve_item
 
 
-def add_null(item, suffix='null', naming_convention=None):
+def add_null(
+        item, suffix='null',
+        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
     """Add a null as a parent of the given item."""
     logging.debug('item: {}'.format(item))
-
-    if naming_convention is None:
-        naming_convention = nc.NamingConvention()
 
     item = pm.PyNode(item)
     valid_types = (pm.nt.Transform, pm.nt.Joint)
