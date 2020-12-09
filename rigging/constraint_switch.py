@@ -80,17 +80,17 @@ def constraint_switch(
             return False
 
     if not constrained_items:
-        logging.error('Please provide at least one constrained_item')
-        return False
+        raise RuntimeError('Please provide at least one constrained_item')
+
     valid_types = (pm.nt.Transform, )
     for item in constrained_items:
         item_type = type(item)
         if item_type not in valid_types:
             logging.warning('item: {} is of type {}'.format(
                 constrained_items, item_type))
-            raise RuntimeError(
-                "constrained_items must be of type: {}.".format(
-                    valid_types))
+            raise RuntimeError("constrained_items must be of type: {}.".format(
+                valid_types))
+
     logging.debug('constraint_types checked.\n{}'.format('-' * 80))
     # ---------------------------------------------------------------------
 

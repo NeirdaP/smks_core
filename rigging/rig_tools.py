@@ -27,7 +27,7 @@ def create_controller(
         {shape_type: shapes_dicts}, direction=direction, scale=scale,
         name=name, suffix=suffix)
 
-    logging.debug('curve_item: {}'.format(curve_item))
+    logging.info('curve_item ({}): {}'.format(type(curve_item), curve_item))
     return curve_item
 
 

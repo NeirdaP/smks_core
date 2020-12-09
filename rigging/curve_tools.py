@@ -3,6 +3,7 @@ import os
 import copy
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import decorators, shapes as maya_shapes
 from smks_core.utils.python import json_tools
 from . import shapes_lib_manager, script_curve, update_item_shape
@@ -123,6 +124,7 @@ def set_lib_curve_direction(transform, direction):
         rotation=rotation_dict.get(tuple(direction), (0, 0, 0)))
 
 
+@decorators.undoable
 def build_curve(
         curve_script,
         direction=(0, 1, 0),
@@ -133,126 +135,118 @@ def build_curve(
     if not curve_script:
         raise RuntimeError("Please provide a curve_script")
 
-    mc.undoInfo(openChunk=True)
     root_transform = ''
-    try:
-        logging.debug('{}direction: {}'.format(SPACE, direction))
+    logging.debug('{}direction: {}'.format(SPACE, direction))
+    logging.debug(
+        '{}curve_script: {} ({})'
+        .format(SPACE, curve_script, type(curve_script)))
+
+    for item_name, shape_dicts in curve_script.iteritems():
+        logging.debug('{}item_name: {}'.format(SPACE * 2, item_name))
         logging.debug(
-            '{}curve_script: {} ({})'
-            .format(SPACE, curve_script, type(curve_script)))
-
-        for item_name, shape_dicts in curve_script.iteritems():
-            logging.debug('{}item_name: {}'.format(SPACE * 2, item_name))
+            '{}shape_dicts: {} (type: {})'
+            .format(SPACE * 2, shape_dicts, type(shape_dicts)))
+        if not shape_dicts:
             logging.debug(
-                '{}shape_dicts: {} (type: {})'
-                .format(SPACE * 2, shape_dicts, type(shape_dicts)))
-            if not shape_dicts:
-                logging.debug(
-                    "{}Item '{}' has no shape dict associated and will be "
-                    "ignored."
-                    .format(SPACE * 3, item_name))
-                continue
+                "{}Item '{}' has no shape dict associated and will be "
+                "ignored."
+                .format(SPACE * 3, item_name))
+            continue
 
-            # Create Root Transform
-            root_name = str(item_name)
+        # Create Root Transform
+        root_name = str(item_name)
+        if name:
+            root_name = str(name)
+
+        if suffix:
+            root_name = '_'.join((root_name, suffix))
+        root_transform = pm.createNode('transform', name=root_name)
+        logging.debug(
+            '{}root_transform: {}'.format(SPACE * 2, root_transform))
+        for shape_dict in shape_dicts:
+            # Create new curve from script
+            # pprint.pprint(shape_dict)
+            logging.debug(
+                '{}shape_dict: {}'.format(SPACE * 3, shape_dict))
+            fresh_dict = copy.deepcopy(shape_dict)
+            logging.debug('Removing overrideColor Index from dict...')
+            removed_index = fresh_dict.pop('overrideColor', None)
+            logging.debug(
+                '{}Removed index: {}'.format(SPACE, removed_index))
+
+            # Mirror --------------------------------------------------
+            if scale != (1, 1, 1):
+                points = fresh_dict.get('point')
+                logging.debug(
+                    '{}points: {}'.format(SPACE * 4, points))
+                scaled_points = []
+                for point in points:
+                    x, y, z = point
+                    sx, sy, sz = scale
+                    scaled_values = [x * sx, y * sy, z * sz]
+                    scaled_points.append(scaled_values)
+                logging.debug('{}scaled_points: {}'.format(
+                    SPACE * 4, scaled_points))
+
+                fresh_dict['point'] = scaled_points
+                logging.debug(
+                    '{}Updated shape dict with scaled points.'
+                    .format(SPACE * 3))
+                logging.debug(
+                    '{}fresh_dict: {}'.format(SPACE * 4, fresh_dict))
+            # -------------------------------------------------------------
+            logging.debug('pm.curve(**{})'.format(fresh_dict))
+
+            transform = pm.curve(**fresh_dict)
             if name:
-                root_name = str(name)
-
-            if suffix:
-                root_name = '_'.join((root_name, suffix))
-            root_transform = mc.createNode('transform', name=root_name)
-            logging.debug(
-                '{}root_transform: {}'.format(SPACE * 2, root_transform))
-            for shape_dict in shape_dicts:
-                # Create new curve from script
-                # pprint.pprint(shape_dict)
                 logging.debug(
-                    '{}shape_dict: {}'.format(SPACE * 3, shape_dict))
-                fresh_dict = copy.deepcopy(shape_dict)
-                logging.debug('Removing overrideColor Index from dict...')
-                removed_index = fresh_dict.pop('overrideColor', None)
+                    "A 'name' argument has been provided ('{}')."
+                    .format(SPACE * 4, name))
                 logging.debug(
-                    '{}Removed index: {}'.format(SPACE, removed_index))
+                    "Renaming transform ('{}'), into name ('{}')"
+                    .format(SPACE * 4, transform, name))
+                transform = pm.rename(transform, name)
+            logging.debug("transform: '{}'".format(transform))
 
-                # Mirror --------------------------------------------------
-                if scale != (1, 1, 1):
-                    points = fresh_dict.get('point')
-                    logging.debug(
-                        '{}points: {}'.format(SPACE * 4, points))
-                    scaled_points = []
-                    for point in points:
-                        x, y, z = point
-                        sx, sy, sz = scale
-                        scaled_values = [x * sx, y * sy, z * sz]
-                        scaled_points.append(scaled_values)
-                    logging.debug('{}scaled_points: {}'.format(
-                        SPACE * 4, scaled_points))
+            if direction != (0, 0, 0):
+                logging.debug('Applying curve direction...')
+                set_lib_curve_direction(
+                    transform, direction)
+            else:
+                logging.debug('No direction provided')
 
-                    fresh_dict['point'] = scaled_points
-                    logging.debug(
-                        '{}Updated shape dict with scaled points.'
-                        .format(SPACE * 3))
-                    logging.debug(
-                        '{}fresh_dict: {}'.format(SPACE * 4, fresh_dict))
-                # -------------------------------------------------------------
-                logging.debug('mc.curve(**{})'.format(fresh_dict))
+            # Parent transform's shape(s) to root_transform
+            # Get shapes
+            # shapes = mc.listRelatives(
+            #     transform, shapes=True, fullPath=True)
+            shapes = transform.getShapes()
+            logging.debug('{}{} shape{} found...'.format(
+                SPACE * 5, len(shapes), 's' * len(shapes) > 1))
+            if shapes:
+                if removed_index is not None:
+                    for shape in shapes:
+                        logging.debug(
+                            'setting shape overrideColor to {}...'
+                            .format(removed_index))
 
-                transform = mc.curve(**fresh_dict)
-                if name:
-                    logging.debug(
-                        "A 'name' argument has been provided ('{}')."
-                        .format(SPACE * 4, name))
-                    logging.debug(
-                        "Renaming transform ('{}'), into name ('{}')"
-                        .format(SPACE * 4, transform, name))
-                    transform = mc.rename(transform, name)
-                logging.debug("transform: '{}'".format(transform))
+                        shape.overrideEnabled.set(1)
+                        shape.overrideColor.set(removed_index)
 
-                if direction != (0, 0, 0):
-                    logging.debug('Applying curve direction...')
-                    set_lib_curve_direction(
-                        transform, direction)
-                else:
-                    logging.debug('No direction provided')
-
-                # Parent transform's shape(s) to root_transform
-                # Get shapes
-                shapes = mc.listRelatives(
-                    transform, shapes=True, fullPath=True)
-                plural = ''
-                shapes_amount = len(shapes)
-                if shapes_amount > 1:
-                    plural = 's'
+                        # for attr, value in settings:
+                        #     try:
+                        #         logging.debug(
+                        #             'Setting attr {} to value {}...'
+                        #             .format(attr, value))
+                        #         mc.setAttr(
+                        #             '.'.join([shape.name(), attr]), value)
+                        #     except Exception as e:
+                        #         logging.warning(
+                        #             'Exception: {}'.format(e))
                 logging.debug(
-                    '{}{} shape{} found...'
-                    .format(SPACE * 5, shapes_amount, plural))
-                if shapes:
-                    if removed_index is not None:
-                        for shape in shapes:
-                            logging.debug(
-                                'setting shape overrideColor to {}...'
-                                .format(removed_index))
-                            settings = (
-                                ('overrideEnabled', 1),
-                                ('overrideColor', removed_index)
-                            )
-                            for attr, value in settings:
-                                try:
-                                    logging.debug(
-                                        'Setting attr {} to value {}...'
-                                        .format(attr, value))
-                                    mc.setAttr(
-                                        '.'.join([shape, attr]), value)
-                                except Exception as e:
-                                    logging.warning(
-                                        'Exception: {}'.format(e))
-                    logging.debug(
-                        '{}Parenting shapes ({}) to matching_name ({})...'
-                        .format(SPACE * 6, shapes, root_transform))
-                    mc.parent(shapes, root_transform, s=True, r=True)
-                    mc.delete(transform)
-    finally:
-        mc.undoInfo(closeChunk=True)
+                    '{}Parenting shapes ({}) to matching_name ({})...'
+                    .format(SPACE * 6, shapes, root_transform))
+                pm.parent(shapes, root_transform, s=True, r=True)
+                pm.delete(transform)
 
     return root_transform
 
@@ -273,16 +267,13 @@ def export_curve_scripts(
     # Check if destination_file_path already exists
     override = 1
     if os.path.isfile(destination_file_path):
+        message = "destination_file_path '{}' already exists.".format(
+            destination_file_path)
         if override:
-            mc.warning(
-                "destination_file_path '{}' already exists."
-                "\nOverriding it..."
-                .format(destination_file_path))
+            mc.warning(message + "\nOverriding it...")
         else:
-            raise RuntimeError(
-                "destination_file_path '{}' already exists."
-                "\nSaving aborted."
-                .format(destination_file_path))
+            raise RuntimeError(message + "\nSaving aborted.".format(
+                destination_file_path))
 
     # Get items to save
     if not items:
