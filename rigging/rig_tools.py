@@ -485,9 +485,8 @@ def lock_items(items_to_lock):
         logging.debug('{}item: {}'.format(SPACE, item))
         for channel in ('t', 'r', 's'):
             logging.debug('{}channel: {}'.format(SPACE * 2, channel))
-            attr = '.'.join((item, channel))
             for axis in ('x', 'y', 'z'):
-                full_attr = str(attr + axis)
+                full_attr = pm.PyNode('{}.{}{}'.format(item, channel, axis))
                 logging.debug("{}Locking full_attr: '{}'...".format(
                     SPACE * 3, full_attr))
                 # if pm.lockNode(full_attr, q=True):

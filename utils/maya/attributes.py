@@ -38,7 +38,7 @@ def format_dv(attr_type, dv):
     Return given dv value of the appropriate python type based on given maya
     attr_type and pymel mapped types.
     """
-    logging.debug('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
+    logging.info('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
     mapped_types = {
         'double': float,
         'long': int,
@@ -47,7 +47,11 @@ def format_dv(attr_type, dv):
         # 'double3': Vector,
         # 'matrix': Matrix,
         'stringArray': [str],
+        'enum': int,
     }
+    if attr_type not in mapped_types:
+        raise RuntimeError("attr_type '{}' is not in mapped_types {}".format(
+            attr_type, mapped_types.keys()))
     python_type = mapped_types.get(attr_type)
     return python_type if python_type is None else python_type(dv)
 
@@ -63,10 +67,10 @@ def add_attr(
     logging.debug('nn: {}'.format(nn))
     logging.debug('dt: {}'.format(dt))
     logging.debug('at: {}'.format(at))
-    logging.debug('en: {}'.format(en))
-    logging.debug('min_value: {}'.format(min_value))
-    logging.debug('max_value: {}'.format(max_value))
-    logging.debug('dv: {}'.format(dv))
+    logging.info('en: {}'.format(en))
+    logging.info('min_value: {}'.format(min_value))
+    logging.info('max_value: {}'.format(max_value))
+    logging.info('dv: {}'.format(dv))
     logging.debug('parent: {}'.format(parent))
     logging.debug('children: {}'.format(children))
 
@@ -115,9 +119,9 @@ def add_attr(
             smart_dvs.append(format_dv(attr_type, dv))
 
     # Print smart_dvs ---------------------------------------------------------
-    logging.debug('smart_dvs:')
+    logging.info('smart_dvs:')
     for dv in smart_dvs:
-        logging.debug("{}- '{}' ({})".format(SPACE, dv, type(dv)))
+        logging.info("{}- '{}' ({})".format(SPACE, dv, type(dv)))
 
     # Define new attributes arguments list ------------------------------------
     attrs_args = []
@@ -152,6 +156,10 @@ def add_attr(
                     args['dv'] = smart_dvs[n]
                 if smart_type == 'enum':
                     args['en'] = en
+                    args['minValue'] = 0
+                    args['maxValue'] = len(en.split(':'))
+                    args['hasMinValue'] = False
+                    args['hasMaxValue'] = False
                 # elif smart_type == 'compound':
                 #     args['multi'] = True
                 #     args['nc'] = 3
@@ -181,7 +189,7 @@ def add_attr(
     logging.info('{}attrs_args: {}'.format(SPACE, attrs_args))
     new_attrs = []
     for args in attrs_args:
-        logging.debug('{}pm.addAttr({}, {})'.format(SPACE * 2, item, args))
+        logging.info("{}pm.addAttr('{}', **{})".format(SPACE * 2, item, args))
         pm.addAttr(item, **args)
         new_attr = pm.Attribute('{}.{}'.format(item, args.get('ln')))
         logging.debug('new_attr: {}'.format(new_attr))
@@ -205,6 +213,30 @@ def add_attr(
                     kwargs['type'] = smart_type
                 else:
                     logging.debug('{}(non-string types))'.format(SPACE * 3))
+
+                minValue = pm.addAttr(new_attr, q=True, minValue=True)
+                logging.info('minValue: {}'.format(minValue))
+
+                maxValue = pm.addAttr(new_attr, q=True, maxValue=True)
+                logging.info('maxValue: {}'.format(maxValue))
+
+                logging.info('minValue: {}'.format(pm.addAttr(
+                    new_attr, q=True, minValue=True)))
+                logging.info('maxValue: {}'.format(pm.addAttr(
+                    new_attr, q=True, maxValue=True)))
+
+                hasMin = pm.addAttr(new_attr, q=True, hasMinValue=True)
+                logging.info('hasMinValue: {}'.format(hasMin))
+
+                hasMax = pm.addAttr(new_attr, q=True, hasMaxValue=True)
+                logging.info('hasMaxValue: {}'.format(hasMax))
+
+                if hasMin and hasMax:
+                    if minValue > maxValue:
+                        raise ValueError(
+                            'minValue {} is greater than maxValue {}'.format(
+                                minValue, maxValue))
+
                 new_attr.set(smart_dv, **kwargs)
 
     if not new_attrs:

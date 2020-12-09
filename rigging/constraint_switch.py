@@ -69,33 +69,29 @@ def constraint_switch(
     #     logging.info('{}- {}'.format(SPACE, item))
 
     # Check constraint_types ----------------------------------------------
-    logging.debug('{}\nChecking constraint_types...'.format('-' * 80))
+    logging.info('{}\nChecking constraint_types...'.format('-' * 80))
     valid_constraint_types = ('point', 'parent', 'orient', 'scale')
     for constraint_type in constraint_types:
         if constraint_type not in valid_constraint_types:
-            logging.error(
-                "given constraint_type '{}' is not a valid constraint "
-                "type. Can olny be '{}'".format(
-                    constraint_type, valid_constraint_types))
-            return False
+            raise TypeError(
+                "Expected constraint type '{}', got '{}'.".format(
+                    valid_constraint_types, constraint_type))
 
     if not constrained_items:
         raise RuntimeError('Please provide at least one constrained_item')
 
-    valid_types = (pm.nt.Transform, )
+    valid_types = (pm.nt.Transform, pm.nt.Joint)
     for item in constrained_items:
         item_type = type(item)
         if item_type not in valid_types:
-            logging.warning('item: {} is of type {}'.format(
-                constrained_items, item_type))
-            raise RuntimeError("constrained_items must be of type: {}.".format(
-                valid_types))
+            raise RuntimeError("item '{}' is of type ({}), expected {}".format(
+                constrained_items, item_type, valid_types))
 
     logging.debug('constraint_types checked.\n{}'.format('-' * 80))
     # ---------------------------------------------------------------------
 
     # Check leader_items --------------------------------------------------
-    logging.debug('{}\nChecking eader_items...'.format('-' * 80))
+    logging.debug('{}\nChecking leader_items...'.format('-' * 80))
     unrecognized_leader_items = []
     logging.debug('leader_items: ')
     for i, leader_item in enumerate(leader_items):
@@ -209,9 +205,13 @@ def constraint_switch(
             control_attr = attributes.add_attr(
                 control_object,
                 'enum', '_'.join((constraint_type, 'leader')),
-                en=en, dv=None)
+                en=en, dv=default_leader_index)
+            logging.info(
+                'default_leader_index: {}'.format(default_leader_index))
+            logging.info('len(nice_names): {}'.format(len(nice_names)))
+            logging.info('control_attr.get(): {}'.format(control_attr.get()))
             # pm.setAttr(control_attr, default_leader_index)
-            control_attr.set(default_leader_index)
+            # control_attr.set(default_leader_index)
 
             new_constraint = constraint.create_constraint(
                 leader_items, constrained_item, constraint_type)
