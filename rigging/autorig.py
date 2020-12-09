@@ -633,14 +633,15 @@ class AutoRig(AbstractAutorig):
         pm.select(clear=True)
 
     def _store_data(self, data_type, data, position='left'):
-        root_anim = self.anims.get(self.root)
+        root_anim = pm.PyNode(self.anims.get(str(self.root)))
         # hps_tools.store_text_data(root_anim, 'asset_name', self.asset_root)
         transform, node = pm.textCurves(name=data_type, object=True, text=data)
+        transform = pm.PyNode(transform)
         # mc.setAttr('{}.rx'.format(transform), -90)
         transform.rx.set(90)
         pm.parent(transform, root_anim)
-        root_anim_shape = pm.listRelatives(root_anim, s=True)
-        bbox = pm.exactWorldBoundingBox(root_anim_shape)
+        # root_anim_shape = pm.listRelatives(root_anim, s=True)
+        bbox = pm.exactWorldBoundingBox(root_anim.getShapes())
         sizex, sizey, sizez = [bbox[i + 3] - bbox[i] for i in range(3)]
         margin = abs(sizez * .05)
         if position == 'left':

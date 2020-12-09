@@ -10,8 +10,8 @@ SPACE = ' ' * 4
 
 
 def get_distance_between_items(item_a, item_b):
-    position_a = mc.xform(item_a, q=True, t=True, ws=True)
-    position_b = mc.xform(item_b, q=True, t=True, ws=True)
+    position_a = pm.xform(item_a, q=True, t=True, ws=True)
+    position_b = pm.xform(item_b, q=True, t=True, ws=True)
     return math_tools.get_distance_between_positions(position_a, position_b)
 
 
