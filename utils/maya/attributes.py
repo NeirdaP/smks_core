@@ -38,7 +38,7 @@ def format_dv(attr_type, dv):
     Return given dv value of the appropriate python type based on given maya
     attr_type and pymel mapped types.
     """
-    logging.info('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
+    logging.debug('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
     mapped_types = {
         'double': float,
         'long': int,
@@ -67,10 +67,10 @@ def add_attr(
     logging.debug('nn: {}'.format(nn))
     logging.debug('dt: {}'.format(dt))
     logging.debug('at: {}'.format(at))
-    logging.info('en: {}'.format(en))
-    logging.info('min_value: {}'.format(min_value))
-    logging.info('max_value: {}'.format(max_value))
-    logging.info('dv: {}'.format(dv))
+    logging.debug('en: {}'.format(en))
+    logging.debug('min_value: {}'.format(min_value))
+    logging.debug('max_value: {}'.format(max_value))
+    logging.debug('dv: {}'.format(dv))
     logging.debug('parent: {}'.format(parent))
     logging.debug('children: {}'.format(children))
 
@@ -119,9 +119,9 @@ def add_attr(
             smart_dvs.append(format_dv(attr_type, dv))
 
     # Print smart_dvs ---------------------------------------------------------
-    logging.info('smart_dvs:')
+    logging.debug('smart_dvs:')
     for dv in smart_dvs:
-        logging.info("{}- '{}' ({})".format(SPACE, dv, type(dv)))
+        logging.debug("{}- '{}' ({})".format(SPACE, dv, type(dv)))
 
     # Define new attributes arguments list ------------------------------------
     attrs_args = []
@@ -186,10 +186,10 @@ def add_attr(
     # Create all Attributes in a row (because of maya API) and list them all --
     logging.debug('Creating {} attribute{}...'.format(
         len(attrs_args), 's' * len(attrs_args)))
-    logging.info('{}attrs_args: {}'.format(SPACE, attrs_args))
+    logging.debug('{}attrs_args: {}'.format(SPACE, attrs_args))
     new_attrs = []
     for args in attrs_args:
-        logging.info("{}pm.addAttr('{}', **{})".format(SPACE * 2, item, args))
+        logging.debug("{}pm.addAttr('{}', **{})".format(SPACE * 2, item, args))
         pm.addAttr(item, **args)
         new_attr = pm.Attribute('{}.{}'.format(item, args.get('ln')))
         logging.debug('new_attr: {}'.format(new_attr))
@@ -215,21 +215,21 @@ def add_attr(
                     logging.debug('{}(non-string types))'.format(SPACE * 3))
 
                 minValue = pm.addAttr(new_attr, q=True, minValue=True)
-                logging.info('minValue: {}'.format(minValue))
+                logging.debug('minValue: {}'.format(minValue))
 
                 maxValue = pm.addAttr(new_attr, q=True, maxValue=True)
-                logging.info('maxValue: {}'.format(maxValue))
+                logging.debug('maxValue: {}'.format(maxValue))
 
-                logging.info('minValue: {}'.format(pm.addAttr(
+                logging.debug('minValue: {}'.format(pm.addAttr(
                     new_attr, q=True, minValue=True)))
-                logging.info('maxValue: {}'.format(pm.addAttr(
+                logging.debug('maxValue: {}'.format(pm.addAttr(
                     new_attr, q=True, maxValue=True)))
 
                 hasMin = pm.addAttr(new_attr, q=True, hasMinValue=True)
-                logging.info('hasMinValue: {}'.format(hasMin))
+                logging.debug('hasMinValue: {}'.format(hasMin))
 
                 hasMax = pm.addAttr(new_attr, q=True, hasMaxValue=True)
-                logging.info('hasMaxValue: {}'.format(hasMax))
+                logging.debug('hasMaxValue: {}'.format(hasMax))
 
                 if hasMin and hasMax:
                     if minValue > maxValue:
@@ -599,9 +599,9 @@ def report_attributes(
     - Copy it's value
     - re-connecting it from the new dest attribute
     """
-    logging.info('src_item: {}'.format(src_item))
-    logging.info('attrs: {}'.format(attrs))
-    logging.info('dest_item: {}'.format(dest_item))
+    logging.debug('src_item: {}'.format(src_item))
+    logging.debug('attrs: {}'.format(attrs))
+    logging.debug('dest_item: {}'.format(dest_item))
     for source_attr in attrs:
         logging.debug('{}- {}'.format(SPACE, source_attr))
         if type(source_attr) is not pm.Attribute:

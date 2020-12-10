@@ -5,12 +5,12 @@ import maya.cmds as mc
 import ast
 from . import lib
 from smks_core.utils.maya import attributes
-from . import name, naming_conventions as nc
+from . import name
 
 
 SPACE = ' ' * 4
 RESET_ATTR_NAME = name.get_reset_attr_name()
-DEFAULT_NAMING_CONVENTION = nc.NamingConvention()
+DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 
 
 def add_resetAttribut(listObj=[]):

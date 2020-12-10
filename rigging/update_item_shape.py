@@ -1,6 +1,7 @@
 """Update Item Shape."""
 import logging
-import maya.cmds
+# import maya.cmds
+import pymel.core as pm
 from smks_core.utils.maya import decorators, display, name, selection
 from smks_core.utils.maya import shapes as maya_shapes, xforms
 from . import lib
@@ -11,7 +12,7 @@ SPACE = ' ' * 4
 
 def _get_shape_color(shape, indent=0):
     logging.info("{}Getting color_index...".format(SPACE * indent))
-    color_index = maya.cmds.getAttr('{}.overrideColor'.format(shape))
+    color_index = pm.getAttr('{}.overrideColor'.format(shape))
     logging.info('{}color_index: {}'.format(SPACE * (indent + 1), color_index))
     return color_index
 
@@ -58,14 +59,14 @@ def _set_shape_nice_name(ref_shape, item, indent=0):
     logging.debug('{}nice_name: {}'.format(SPACE * (indent + 1), nice_name))
 
     logging.debug("{}Renaming shape with nice_name'...".format(SPACE * indent))
-    ref_shape = maya.cmds.rename(ref_shape, '{}#'.format(nice_name))
+    ref_shape = pm.rename(ref_shape, '{}#'.format(nice_name))
     logging.info('{}ref_shape: {}'.format(SPACE * (indent + 1), ref_shape))
     return ref_shape
 
 
 def _parent_shape(ref_shape, item, indent=0):
     logging.debug("{}Parenting to item '{}'...".format(SPACE * 4, item))
-    ref_shape = maya.cmds.parent(ref_shape, item, r=True, s=True)[0]
+    ref_shape = pm.parent(ref_shape, item, r=True, s=True)[0]
     logging.info('{}ref_shape: {}'.format(SPACE * 5, ref_shape))
     return ref_shape
 
@@ -108,7 +109,7 @@ def add_shape_to_item(
                     shape)
                 sizes.append(xforms.get_pivots_size(shape_components))
         if replace_shape:
-            maya.cmds.delete(shapes)
+            pm.delete(shapes)
 
     if color_indexes:
         logging.info('{}Found {} color_index{}:'.format(
@@ -129,8 +130,7 @@ def add_shape_to_item(
     # ---------------------------------------------------------------------
 
     # Create ref_shapes ---------------------------------------------------
-    ref_duplicate = maya.cmds.duplicate(
-        ref_shape_item, rr=True, rc=True)[0]
+    ref_duplicate = pm.duplicate(ref_shape_item, rr=True, rc=True)[0]
     ref_shapes = maya_shapes.get_shapes(ref_duplicate)
     ref_sizes = []
     for shape in ref_shapes:
@@ -155,7 +155,7 @@ def add_shape_to_item(
         if color_indexes:
             _set_shape_color(ref_shape, i, color_indexes, indent=5)
 
-    maya.cmds.delete(ref_duplicate)
+    pm.delete(ref_duplicate)
 
 
 @decorators.undoable
@@ -164,7 +164,7 @@ def add_shape_to_items(items, ref_shape_item, replace_shape=False):
     for item in items:
         add_shape_to_item(
             item, ref_shape_item, replace_shape=replace_shape)
-    maya.cmds.delete(ref_shape_item)
+    pm.delete(ref_shape_item)
 
 
 def update_items_shape(
@@ -174,11 +174,11 @@ def update_items_shape(
     logging.debug('Start...')
     selected_items = selection.get_selected_items()
     for item in items:
-        shape_ref_duplicate = maya.cmds.duplicate(
+        shape_ref_duplicate = pm.duplicate(
             shape_ref_item, rr=True, rc=True)[0]
         if scale != (1, 1, 1):
             maya_shapes.scale_shapes(shape_ref_duplicate, scale=scale)
         add_shape_to_item(
             item, shape_ref_duplicate, replace_shape=replace_shape)
-        maya.cmds.delete(shape_ref_duplicate)
+        pm.delete(shape_ref_duplicate)
     selection.select_items(selected_items, replace=True)

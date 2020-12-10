@@ -3,12 +3,12 @@ import logging
 import maya.cmds
 from smks_core.utils.maya import lib as maya_lib
 from smks_core.utils.maya import attributes, name as maya_name
-from smks_core.rigging import name, naming_conventions as nc
+from smks_core.rigging import name
 from . import display, lib, rig_tools, maya_abstract
 
 
 SPACE = ' ' * 4
-DEFAULT_NAMING_CONVENTION = nc.NamingConvention()
+DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 
 
 class RigFkChain(maya_abstract.MayaAbstract):

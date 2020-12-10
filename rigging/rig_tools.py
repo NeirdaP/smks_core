@@ -27,7 +27,7 @@ def create_controller(
         {shape_type: shapes_dicts}, direction=direction, scale=scale,
         name=name, suffix=suffix)
 
-    logging.info('curve_item ({}): {}'.format(type(curve_item), curve_item))
+    logging.debug('curve_item ({}): {}'.format(type(curve_item), curve_item))
     return curve_item
 
 
@@ -37,7 +37,10 @@ def add_null(
     """Add a null as a parent of the given item."""
     logging.debug('item: {}'.format(item))
 
-    item = pm.PyNode(item)
+    if type(item) not in (pm.nt.Transform, pm.nt.Joint):
+        # item = pm.PyNode(item)
+        raise TypeError("Unexpected item type {} on item '{}'".format(
+            type(item), item))
     valid_types = (pm.nt.Transform, pm.nt.Joint)
     if type(item) not in valid_types:
         raise RuntimeError('Expected item of type {}, got {}.'.format(
@@ -132,23 +135,19 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
 def get_parent(item, force_parent=None):
     # item_relatives = pm.listRelatives(item, p=True)
     logging.debug('Detecting item_parent...')
-    if not pm.objExists(force_parent):
-        raise NameError("Given force_parent '{}' does not exist.".format(
-            force_parent))
-    return force_parent if force_parent else item.getParent()
-    # if item_relatives:
-    #     item_parent = item_relatives[0]
-    # if force_parent:
-
-    #     item_parent = force_parent
-    # return item_parent
+    if force_parent:
+        if not pm.objExists(force_parent):
+            raise NameError("Given force_parent '{}' does not exist.".format(
+                force_parent))
+        return force_parent
+    return item.getParent()
 
 
 def get_radius(item, radius=None, decrease_ratio=0.6):
     #   Get join radius
     logging.debug('{}'.format(item))
     logging.debug('{}Looking for a radius attribute...'.format(SPACE))
-    radius_attr = '{}.radius'.format(item)
+    radius_attr = pm.Attribute('{}.radius'.format(item))
     logging.debug('{}radius_attr: '.format(SPACE * 2, radius_attr))
 
     if pm.objExists(radius_attr):
@@ -173,10 +172,17 @@ def get_scale(item):
 def parent_items(item, controller):
     logging.debug("{}parenting item '{}' to controller '{}'...".format(
         SPACE * 3, item, controller))
-    item = pm.parent(item, controller)
+    if type(item) in (tuple, list,):
+        valid_types = (str, unicode, pm.nt.Transform, pm.nt.Joint)
+        raise TypeError(
+            'Got item of unexpected type {}. Valid types are: {}'.format(
+                type(item), valid_types))
+    pm.parent(item, controller)
     for attr in ('r', 'jo'):
         for axis in 'xyz':
-            pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
+            full_attr = pm.Attribute('{}.{}{}'.format(item, attr, axis))
+            full_attr.set(0)
+            # pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
 
 
 def connect_items(item, item_short, controller, tolerance=0.0001):
@@ -319,13 +325,13 @@ def rig_items(
                 logging.debug(
                     "{}parenting controller '{}' to last controller '{}'"
                     "...".format(SPACE * 3, controller, controllers[-1]))
-                controller = pm.parent(controller, controllers[-1])
+                pm.parent(controller, controllers[-1])
             else:
                 if item_parent not in items:
                     logging.debug(
                         "{}parenting controller '{}' to item_parent '{}'"
                         "...".format(SPACE * 3, controller, item_parent))
-                    controller = pm.parent(controller, item_parent)
+                    pm.parent(controller, item_parent)
         # -----------------------------------------------------------------
 
         if add_nulls:

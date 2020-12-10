@@ -6,6 +6,7 @@ from smks_core.utils.maya import attributes, constraint, decorators
 
 
 SPACE = ' ' * 4
+LINE = '-' * 80
 
 
 def get_nice_names_from_exceptions(leader_items, exceptions):
@@ -14,19 +15,19 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
     """
     nice_names = []
     for leader_item in leader_items:
-        logging.debug('{}- {}'.format(SPACE, leader_item))
+        logging.info('{}- {}'.format(SPACE, leader_item))
         name_parts = leader_item.split('_')
         for exception in exceptions:
             while exception in name_parts:
-                logging.debug(
+                logging.info(
                     '{}Removing exception {}...'.format(SPACE * 2, exception))
                 name_parts.remove(exception)
         nice_name = ' '.join(name_parts)
         nice_names.append(nice_name)
 
     for leader_item, nice_name in zip(leader_items, nice_names):
-        logging.debug('{}- leader_item: {}'.format(SPACE, leader_item))
-        logging.debug('{}nice_name: {}'.format(SPACE * 2, nice_name))
+        logging.info('{}- leader_item: {}'.format(SPACE, leader_item))
+        logging.info('{}nice_name: {}'.format(SPACE * 2, nice_name))
 
     return nice_names
 
@@ -55,9 +56,11 @@ def constraint_switch(
         control_object='',
         default_leader_index=0,
         maintain_offset=True,
-        ignore_namespaces=True):
+        ignore_namespaces=True,
+        indent=0):
     """Create a constraint switch system."""
-
+    logging.info('{}Applying constraint_switch...'.format(
+        SPACE * (indent + 1)))
     world_parent_grp_name = 'world_parent_grp'
     leader_items = list(leader_items)
     # short_leader_items = [i.split('|')[-1] for i in leader_items]
@@ -69,7 +72,7 @@ def constraint_switch(
     #     logging.info('{}- {}'.format(SPACE, item))
 
     # Check constraint_types ----------------------------------------------
-    logging.info('{}\nChecking constraint_types...'.format('-' * 80))
+    logging.info('{}Checking constraint_types...'.format(SPACE * (indent + 2)))
     valid_constraint_types = ('point', 'parent', 'orient', 'scale')
     for constraint_type in constraint_types:
         if constraint_type not in valid_constraint_types:
@@ -87,37 +90,48 @@ def constraint_switch(
             raise RuntimeError("item '{}' is of type ({}), expected {}".format(
                 constrained_items, item_type, valid_types))
 
-    logging.debug('constraint_types checked.\n{}'.format('-' * 80))
+    logging.info('{}constraint_types checked.'.format(SPACE * (indent + 2)))
     # ---------------------------------------------------------------------
 
     # Check leader_items --------------------------------------------------
-    logging.debug('{}\nChecking leader_items...'.format('-' * 80))
+    logging.info('{}Checking leader_items...'.format(SPACE * (indent + 2)))
     unrecognized_leader_items = []
-    logging.debug('leader_items: ')
+    logging.info('{}leader_items:'.format(SPACE * (indent + 3)))
     for i, leader_item in enumerate(leader_items):
-        logging.debug('{}- {}'.format(SPACE, leader_item))
+        # logging.info('{}- {}'.format(SPACE * (indent + 4)), leader_item)
+        logging.info('{}- {}'.format(SPACE * (indent + 4), leader_item))
         if leader_item == 'World':
+            logging.info(
+                "{}leader_item is 'World', looking for an existing "
+                "world_parent_grp nammed '{}'".format(
+                    SPACE * (indent + 5), world_parent_grp_name))
             if not pm.objExists(world_parent_grp_name):
+                logging.info(
+                    "{}No world_parent_grp nammed '{}' could be found. "
+                    "Creating one".format(
+                        SPACE * (indent + 6), world_parent_grp_name))
                 leader_items[i] = pm.createNode(
                     'transform', name=world_parent_grp_name)
-            logging.debug(
-                '{}renamed: {}'.format(SPACE * 2, leader_items[i]))
+                logging.info(
+                    "{}leader_items[{}]: '{}'".format(
+                        SPACE * (indent + 7), i, leader_items[i]))
         else:
             if not pm.objExists(leader_item):
-                logging.debug(
+                logging.info(
                     "{}leader_item {} doesn't exist".format(
                         SPACE * 2, leader_item))
                 unrecognized_leader_items.append(leader_item)
-    logging.debug('leader_items checked.\n{}'.format('-' * 80))
+    logging.info('{}leader_items checked.'.format(SPACE * (indent + 2)))
     # ---------------------------------------------------------------------
 
     # ask user if parent must be created under the world or ignored when
     # parent could not be found
     force_creation = 0
     if unrecognized_leader_items:
-        logging.debug('unrecognized_leader_items:')
+        logging.info('{}unrecognized_leader_items:'.format(
+            SPACE * (indent + 2)))
         for item in unrecognized_leader_items:
-            logging.debug('{}- {}'.format(SPACE, item))
+            logging.info('{}- {}'.format(SPACE, item))
         logging.error(
             '{} leader items could not be found. Do you want to ignore '
             'them or to force the creation of a leader_null under the '
@@ -133,20 +147,20 @@ def constraint_switch(
     # ---------------------------------------------------------------------
 
     # Add Constraints -----------------------------------------------------
-    logging.debug('{}\nAdding Constraints...'.format('-' * 80))
+    logging.info('{}\nAdding Constraints...'.format('-' * 80))
     # nice_constrained_items = get_nice_names(constrained_items)
     for constrained_item in constrained_items:
-        logging.debug(
+        logging.info(
             '{}constrained_item: {}'.format(SPACE, constrained_item))
         # constrained_item_short = constrained_item.split('|')[-1]
-        # logging.debug(
+        # logging.info(
         #     '{}constrained_item_short: {}'.format(
         #         SPACE * 2, constrained_item_short))
 
         leader_nulls = []
-        logging.debug('maintain_offset: {}'.format(maintain_offset))
+        logging.info('maintain_offset: {}'.format(maintain_offset))
         if maintain_offset:
-            logging.debug('Activating maintain offset...')
+            logging.info('Activating maintain offset...')
             # for leader_item, short_leader_item in zip(
             #         leader_items, short_leader_items):
             for leader_item in leader_items:
@@ -155,7 +169,7 @@ def constraint_switch(
                 # Get Follower item matrix
                 matrix = pm.xform(
                     constrained_item, query=True, ws=True, matrix=True)
-                logging.debug('{}matrix: {}'.format(SPACE, matrix))
+                logging.info('{}matrix: {}'.format(SPACE, matrix))
 
                 # Create Leader Null
                 if leader_item == 'World':
@@ -183,7 +197,7 @@ def constraint_switch(
                 # Check new applied matrix
                 # matrix = pm.xform(
                 #     leader_null, query=True, ws=True, matrix=True)
-                # logging.debug('{}matrix: {}'.format(SPACE, matrix))
+                # logging.info('{}matrix: {}'.format(SPACE, matrix))
 
                 leader_nulls.append(leader_null)
 
@@ -215,7 +229,7 @@ def constraint_switch(
 
             new_constraint = constraint.create_constraint(
                 leader_items, constrained_item, constraint_type)
-            logging.debug("Added constraint: {}".format(new_constraint))
+            logging.info("Added constraint: {}".format(new_constraint))
 
             weights_aliases = constraint.get_weight_alias_list(
                 new_constraint)
@@ -241,5 +255,5 @@ def constraint_switch(
                 pm.connectAttr(control_attr, cnd_node.secondTerm)
                 pm.connectAttr(cnd_node.outColorR, weight_alias)
 
-    logging.debug('Constraints Added.\n{}'.format('-' * 80))
+    logging.info('Constraints Added.\n{}'.format('-' * 80))
     # ---------------------------------------------------------------------

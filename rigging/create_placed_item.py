@@ -1,5 +1,6 @@
 import logging
-import maya.cmds
+# import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import decorators, joints, lib, shapes
 from smks_core.utils.maya import xforms
 from . import create
@@ -13,21 +14,21 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
         Create a placed locator on each item from the selection
         Inspired from cometScripts
     '''
-    selected_items = maya.cmds.ls(sl=True, long=True)
+    selected_items = pm.ls(sl=True, long=True)
     for item in selected_items:
         logging.debug('item: {}'.format(item))
         short_name = item.split('|')[-1]
         logging.debug('short_name: {}'.format(short_name))
-        new_locator = maya.cmds.spaceLocator(name=short_name + suffix)[0]
+        new_locator = pm.spaceLocator(name=short_name + suffix)[0]
         if constraint:
-            p_const = maya.cmds.parentConstraint(
+            p_const = pm.parentConstraint(
                 item, new_locator, mo=False)
-            maya.cmds.select(clear=True)
-            maya.cmds.delete(p_const)
+            pm.select(clear=True)
+            pm.delete(p_const)
         else:
-            matrix = maya.cmds.xform(item, q=True, ws=True, matrix=True)
-            maya.cmds.xform(new_locator, ws=True, matrix=matrix)
-    maya.cmds.select(selected_items, replace=True)
+            matrix = pm.xform(item, q=True, ws=True, matrix=True)
+            pm.xform(new_locator, ws=True, matrix=matrix)
+    pm.select(selected_items, replace=True)
 
 
 def create_item_at_center(
@@ -53,19 +54,24 @@ def create_item_at_center(
         name=name)
     logging.debug('new_node: {}'.format(new_node))
     if transform_type not in lib.TRANSFORM_TYPES:
-        transform = maya.cmds.listRelatives(new_node, parent=True)[0]
+        # transform = maya.cmds.listRelatives(new_node, parent=True)[0]
+        transform = new_node.getParent()
     else:
         transform = new_node
-        if maya.cmds.objExists('{}.jo'.format(transform)):
+        jo_attr = pm.Attribute('{}.{}'.format(transform, 'jo'))
+        if pm.objExists(jo_attr):
             for axis in ('x', 'y', 'z'):
-                maya.cmds.setAttr('{}.jo{}'.format(transform, axis), k=True)
-    item = maya.cmds.rename(transform, name)
+                jo_axis_attr = pm.Attribute(
+                    '{}.{}'.format(transform, 'jo', axis))
+                # maya.cmds.setAttr('{}.jo{}'.format(transform, axis), k=True)
+                jo_axis_attr.set(k=True)
+    item = pm.rename(transform, name)
     logging.debug('item: {}'.format(item))
 
     logging.debug('Placing item {} at center {}...'.format(item, center))
-    maya.cmds.xform(item, ws=True, translation=center)
+    pm.xform(item, ws=True, translation=center)
     logging.debug(
-        maya.cmds.xform(item, query=True, ws=True, translation=True))
+        pm.xform(item, query=True, ws=True, translation=True))
     if aim and up:
         logging.warning('Aim and Up Functionnality not yet implemented')
     return item
@@ -113,18 +119,22 @@ def create_placed_item(
         name=name)
     if transform_type == 'joint':
         # Set radius joint's from given item's bouding box
-        bbox = maya.cmds.xform(
-            atomic_components, q=True, ws=True, boundingBox=True)
+        # str_atomic_components = [str(_) for _ in atomic_components]
+        # bbox = mc.xform(
+        #     str_atomic_components, q=True, ws=True, boundingBox=True)
+        bbox = pm.exactWorldBoundingBox(atomic_components)
         size = []
         for i in range(3):
             size.append(bbox[i + 3] - bbox[i])
-        maya.cmds.setAttr('{}.radius'.format(placed_item), max(size))
+        # maya.cmds.setAttr('{}.radius'.format(placed_item), max(size))
+        placed_item.radius.set(max(size))
     if suffix:
-        placed_item = maya.cmds.rename(
+        placed_item = pm.rename(
             placed_item, '_'.join((placed_item, suffix)))
     logging.debug('placed_item: {}'.format(placed_item))
 
-    maya.cmds.setAttr("{}.displayLocalAxis".format(placed_item), local_axis)
+    # maya.cmds.setAttr("{}.displayLocalAxis".format(placed_item), local_axis)
+    placed_item.displayLocalAxis.set(local_axis)
 
     return placed_item
 
@@ -158,11 +168,11 @@ def create_placed_items(
                 'aimVector': aimVector, 'upVector': upVector}
 
             center_components = shapes.get_atomic_components(item)
-            logging.debug(
+            logging.info(
                 'center_components ({}):'.format(len(center_components)))
 
             for component in center_components:
-                logging.debug('{}- {}'.format(SPACE, component))
+                logging.info('{}- {}'.format(SPACE, component))
 
             center = xforms.get_pivots_center(center_components)
             logging.debug('center: {}'.format(center))
@@ -235,21 +245,22 @@ def create_placed_items(
                     logging.debug(
                         'constraint_config ({}):'.format(
                             constraint_config))
-                    constraint = maya.cmds.aimConstraint(
+                    constraint = pm.aimConstraint(
                         placed_item, placed_items[-1], **constraint_config)
-                    maya.cmds.delete(constraint)
+                    pm.delete(constraint)
                     if up_objects:
-                        maya.cmds.delete(up_objects)
+                        pm.delete(up_objects)
                 if auto_parent:
-                    maya.cmds.parent(placed_item, placed_items[-1])
+                    pm.parent(placed_item, placed_items[-1])
 
             center_positions.append(center)
             up_positions.append(up)
             placed_items.append(placed_item)
 
         if transform_type == 'joint':
-            maya.cmds.makeIdentity(placed_items[0], apply=True)
-            maya.cmds.setAttr('{}.jo'.format(placed_items[-1]), 0, 0, 0)
+            pm.makeIdentity(placed_items[0], apply=True)
+            # maya.cmds.setAttr('{}.jo'.format(placed_items[-1]), 0, 0, 0)
+            placed_items[-1].jo.set(0, 0, 0)
 
             # Resize joints radius
             for i, item in enumerate(placed_items):
@@ -259,15 +270,17 @@ def create_placed_items(
                 if i in range(len(radii)):
                     radius = radii[i]
                 logging.debug('item: {} (radius: {})'.format(item, radius))
-                maya.cmds.setAttr('{}.radius'.format(item), radius)
+                # maya.cmds.setAttr('{}.radius'.format(item), radius)
+                item.radius.set(radius)
         else:
-            maya.cmds.setAttr('{}.r'.format(placed_items[-1]), 0, 0, 0)
+            # maya.cmds.setAttr('{}.r'.format(placed_items[-1]), 0, 0, 0)
+            placed_items[-1].r.set(0, 0, 0)
         logging.debug('placed_items: {}'.format(placed_items))
 
         renamed_placed_items = []
         if suffix:
             for placed_item in placed_items:
-                renamed_placed_item = maya.cmds.rename(
+                renamed_placed_item = pm.rename(
                     placed_item, '_'.join((placed_item, suffix)))
                 renamed_placed_items.append(renamed_placed_item)
         else:
@@ -313,10 +326,10 @@ def create_placed_items(
 
 def create_replace_locators(source_items):
     for item in source_items:
-        if not maya.cmds.objExists(item):
+        if not pm.objExists(item):
             logging.debug('item {} does not exist'.format(item))
             continue
         for step in ['new', 'old']:
-            maya.cmds.select(item, replace=True)
+            pm.select(item, replace=True)
             create_placed_clones(
                 suffix='_{}_loc'.format(step), constraint=True)

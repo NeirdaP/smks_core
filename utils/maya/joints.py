@@ -1,6 +1,7 @@
 """Joints Module."""
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 from . import decorators
 
 
@@ -10,8 +11,8 @@ SPACE = ' ' * 4
 def get_radius(item):
     """Return item radius."""
     radius = 1.0  # default radius
-    if mc.nodeType(item) == 'joint':
-        return mc.getAttr('{}.radius'.format(item))
+    if pm.nodeType(item) == 'joint':
+        return pm.getAttr('{}.radius'.format(item))
     else:
         logging.warning(
             "item '{}' is not a joint thus a default radius of 1.0 will be"
@@ -22,7 +23,7 @@ def get_radius(item):
 def get_main_axis_old(item, tolerance=0.001):
     """Get Main Axis (Deprecated)."""
     main_axis = None
-    translates = mc.xform(item, query=True, t=True)
+    translates = pm.xform(item, query=True, t=True)
     logging.debug('translates: {}'.format(translates))
 
     main_axis = [0, 0, 0]
@@ -42,7 +43,7 @@ def set_draw_style(items, state_index):
             'Invalid state_index {} to set draw style'.format(state_index))
         return False
     for item in items:
-        mc.setAttr('{}.drawStyle'.format(item), state_index)
+        pm.setAttr('{}.drawStyle'.format(item), state_index)
 
 
 def valid_axis(axis):
@@ -63,14 +64,14 @@ def valid_axis(axis):
 
 def get_main_axis(item, child):
     """Get Main Axis."""
-    relatives = mc.listRelatives(child, parent=True, fullPath=True)
+    relatives = pm.listRelatives(child, parent=True, fullPath=True)
     child_parent = None
     if relatives:
         child_parent = relatives[0]
     logging.debug('child_parent: {}'.format(child_parent))
 
     logging.debug('item: {}'.format(item))
-    listed_homonyms = mc.ls(item, long=True)
+    listed_homonyms = pm.ls(item, long=True)
 
     chain_main_axis = [0, 0, 0]
     if listed_homonyms:
@@ -88,7 +89,7 @@ def get_main_axis(item, child):
                 child, item))
         # raise RuntimeError(message)
 
-    translates = mc.getAttr('.'.join((child, 't')))[0]
+    translates = pm.getAttr('.'.join((child, 't')))[0]
     abs_translates = [abs(t) for t in translates]
     logging.debug('abs_translates:')
     max_value = max(abs_translates)
@@ -114,16 +115,16 @@ def get_smart_main_axis(main_item, ref_item):
     if not valid_main_axis:
         logging.debug('{}main_item: {}'.format(SPACE * 2, main_item))
 
-        main_duplicate = mc.duplicate(main_item, po=True)[0]
-        ref_duplicate = mc.duplicate(ref_item, po=True)[0]
-        mc.parent(ref_duplicate, main_duplicate)
+        main_duplicate = pm.duplicate(main_item, po=True)[0]
+        ref_duplicate = pm.duplicate(ref_item, po=True)[0]
+        pm.parent(ref_duplicate, main_duplicate)
         logging.debug('{}main_duplicate: {}'.format(SPACE * 2, main_duplicate))
         logging.debug('{}ref_duplicate: {}'.format(SPACE * 2, ref_duplicate))
         main_axis = get_main_axis(main_duplicate, ref_duplicate)
         logging.debug(
             '{}main_axis (from duplicate): {}'.format(SPACE * 2, main_axis))
         valid_main_axis = valid_axis(main_axis)
-        mc.delete(main_duplicate, ref_duplicate)
+        pm.delete(main_duplicate, ref_duplicate)
     logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
     if valid_main_axis:
         return main_axis
@@ -139,12 +140,12 @@ def get_smart_main_axis(main_item, ref_item):
 def mirror_joint(joint, mirror_plane=(0, 0, 0)):
     """Mirror given joints and rename them appropriately."""
     joints_to_mirror = [joint]
-    relatives = mc.listRelatives(joint, ad=True)
+    relatives = pm.listRelatives(joint, ad=True)
     joints_to_mirror.extend(list(reversed(relatives)))
     logging.debug('joints_to_mirror: {}'.format(joints_to_mirror))
 
     mirrorXY, mirrorXZ, mirrorYZ = mirror_plane
-    mirrored_joints = mc.mirrorJoint(
+    mirrored_joints = pm.mirrorJoint(
         joint, mirrorXY=mirrorXY, mirrorXZ=mirrorXZ, mirrorYZ=mirrorYZ,
         mirrorBehavior=True)
     logging.debug('mirrored_joints: {}'.format(mirrored_joints))
@@ -162,13 +163,13 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
     replace_table = {'l': 'r', 'r': 'l'}
     for j, joint_name in enumerate(mirrored_joints):
         logging.debug('{}- {}'.format(SPACE, joint_name))
-        name_parts = joint_name.split('_')
+        name_parts = str(joint_name).split('_')
         for i, name_part in enumerate(name_parts):
             if name_part in replace_table:
                 name_parts[i] = replace_table.get(name_part)
 
         joint_name_last_character = name_part[-1][-1]
-        joints_to_mirror_last_character = joints_to_mirror[j][-1]
+        joints_to_mirror_last_character = str(joints_to_mirror[j])[-1]
         logging.debug(
             '{}joint_name_last_character: {}'.format(
                 SPACE * 2, joint_name_last_character))
@@ -189,11 +190,11 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
         logging.debug('{}new_name: {}'.format(SPACE * 2, new_name))
 
         # Insert a 'mirrored' name part
-        if new_name != joint_name and mc.objExists(new_name):
+        if new_name != joint_name and pm.objExists(new_name):
             name_parts.insert(-1, 'mirrored')
             new_name = '_'.join(name_parts)
 
-        renamed_joint = mc.rename(joint_name, new_name)
+        renamed_joint = pm.rename(joint_name, new_name)
         logging.debug('{}renamed_joint: {}'.format(SPACE * 2, renamed_joint))
         renamed_mirrored_joints.append(renamed_joint)
 
@@ -203,21 +204,21 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
 def unparent(item):
     """Unparent item and returns his previous parent's name."""
     logging.debug('Unparenting item from its parent...')
-    stored_item_parent = mc.listRelatives(item, p=True)
+    stored_item_parent = pm.listRelatives(item, p=True)
     logging.debug('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
-    mc.parent(item, world=True)
+    pm.parent(item, world=True)
     return stored_item_parent
 
 
 def reverse_joint_orient(jnt):
     logging.info('jnt: {}'.format(jnt))
-    # jnt_parent = mc.listRelatives(jnt, p=True)[0]
-    jnt_children = mc.listRelatives(jnt, c=True, type='transform')[0]
+    # jnt_parent = pm.listRelatives(jnt, p=True)[0]
+    jnt_children = pm.listRelatives(jnt, c=True, type='transform')[0]
 
-    jnt_children = mc.parent(jnt_children, w=True)
-    mc.setAttr('{}.rx'.format(jnt), 180)
-    mc.makeIdentity(jnt, apply=True, t=False, r=True, s=False)
-    jnt_children = mc.parent(jnt_children, jnt)
+    jnt_children = pm.parent(jnt_children, w=True)
+    pm.setAttr('{}.rx'.format(jnt), 180)
+    pm.makeIdentity(jnt, apply=True, t=False, r=True, s=False)
+    jnt_children = pm.parent(jnt_children, jnt)
 
 
 @decorators.undoable
@@ -246,8 +247,8 @@ def orient_joint(
         [worldUpType=string],
         [worldUpVector=[float, float, float]])
     """
-    stored_selection = mc.ls(sl=True)
-    mc.select(clear=True)
+    stored_selection = pm.ls(sl=True)
+    pm.select(clear=True)
     item = None
     aim = None
     up = None
@@ -265,11 +266,11 @@ def orient_joint(
     logging.debug('aim: {}'.format(aim))
     logging.debug('up: {}'.format(up))
 
-    if not mc.objExists(item):
+    if not pm.objExists(item):
         raise RuntimeError('Please provide at least one joint to orient')
 
     is_joint = False
-    if mc.objectType(item) == 'joint':
+    if pm.objectType(item) == 'joint':
         is_joint = True
 
     if args_amount == 1 and is_joint:
@@ -279,10 +280,10 @@ def orient_joint(
             logging.debug(
                 'setting full_attr {} value to (0, 0, 0) ...'.format(
                     full_attr))
-            mc.setAttr(full_attr, 0, 0, 0)
+            pm.setAttr(full_attr, 0, 0, 0)
         return True
 
-    if not mc.objExists(aim):
+    if not pm.objExists(aim):
         raise RuntimeError(
             'Please provide at least two items to aim at each other')
 
@@ -293,13 +294,13 @@ def orient_joint(
         'worldUpVector': worldUpVector,
     }
     if up:
-        if mc.objExists(up):
+        if pm.objExists(up):
             params_dict['worldUpType'] = 'object'
             params_dict['worldUpObject'] = up
 
     relatives_dict = {}
     for maya_obj in (item, aim, up):
-        relatives_dict[maya_obj] = mc.listRelatives(maya_obj, ad=True)
+        relatives_dict[maya_obj] = pm.listRelatives(maya_obj, ad=True)
 
     sequences = ((item, aim), (item, up), (aim, item), (up, item))
     parents_dict = {}
@@ -319,43 +320,43 @@ def orient_joint(
         logging.debug('{}- {}: {}'.format(SPACE, key, value))
 
     logging.debug(
-        'mc.aimConstraint({}, {}, **{}'.format(
+        'pm.aimConstraint({}, {}, **{}'.format(
             aim, item, params_dict))
     # return False
-    aim_constraint = mc.aimConstraint(aim, item, **params_dict)
+    aim_constraint = pm.aimConstraint(aim, item, **params_dict)
     logging.debug('{}aim_constraint: {}'.format(SPACE, aim_constraint))
 
-    mc.delete(aim_constraint)
+    pm.delete(aim_constraint)
 
     if parents_dict:
         for child, parent in parents_dict.iteritems():
             logging.debug(
                 'Reparenting child {} to its previous parent {}...'.format(
                     child, parent))
-            mc.parent(child, parent)
+            pm.parent(child, parent)
 
     if is_joint:
         logging.debug("Resetting {}'s rotations...".format(item))
-        mc.makeIdentity(item, apply=True, t=False, r=True, s=False)
-    mc.select(stored_selection, replace=True)
+        pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
+    pm.select(stored_selection, replace=True)
 
 
 def get_joints_orient(root_joint):
-    joints = mc.listRelatives(root_joint, ad=True, type='joint')
+    joints = pm.listRelatives(root_joint, ad=True, type='joint')
     logging.info('{} items found:'.format(len(joints)))
     skel_dict = {}
     for jnt in joints:
         logging.info('{}- {}'.format(SPACE, jnt))
         jnt_dict = {}
         for channel in ('jo', 'r'):
-            jnt_dict[channel] = mc.getAttr('.'.join([jnt, channel]))
+            jnt_dict[channel] = pm.getAttr('.'.join([jnt, channel]))
         logging.info('{}- {}'.format(SPACE * 2, jnt_dict))
         skel_dict[jnt] = jnt_dict
     return skel_dict
 
 
 def set_joints_orient(root_joint, skel_dict):
-    joints = mc.listRelatives(root_joint, ad=True, type='joint')
+    joints = pm.listRelatives(root_joint, ad=True, type='joint')
     logging.info('{} items found:'.format(len(joints)))
     for jnt in joints:
         logging.info('{}- {}'.format(SPACE, jnt))
@@ -363,4 +364,4 @@ def set_joints_orient(root_joint, skel_dict):
         jnt_dict = skel_dict.get(jnt)
         logging.info('{}- {}'.format(SPACE * 2, jnt_dict))
         for channel, value in jnt_dict.iteritems():
-            mc.setAttr('.'.join([jnt, channel]), value)
+            pm.setAttr('.'.join([jnt, channel]), value)

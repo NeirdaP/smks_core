@@ -36,24 +36,20 @@ def get_facing_ratios(item, world_axis):
 
 def get_pivots_center(items, create_loc=False):
     """Returns given item pivots average position."""
-    logger = logging.getLogger("smks_core.maya")
-
     if not items:
-        message = 'Please provide items'
-        logging.error(message)
-        raise RuntimeError(message)
+        raise RuntimeError('Please provide items')
 
-    logger.debug('items:')
+    logging.debug('items:')
     for item in items:
-        logger.debug('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
 
     flatten_items = mc.ls(items, flatten=True)
     positions = []
-    logger.debug('flatten_items:')
+    logging.debug('flatten_items:')
     for item in flatten_items:
-        logger.debug('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
         raw_positions = mc.xform(item, q=True, ws=True, t=True)
-        logger.debug('{}raw_positions: {}'.format(SPACE * 2, raw_positions))
+        logging.debug('{}raw_positions: {}'.format(SPACE * 2, raw_positions))
         values_amount = len(raw_positions)
         if values_amount % 3:
             raise RuntimeError(
@@ -64,16 +60,16 @@ def get_pivots_center(items, create_loc=False):
                     type(raw_positions)))
         coordinates_3d = [
             raw_positions[i:i + 3] for i in range(0, len(raw_positions), 3)]
-        logger.debug('{}coordinates_3d:'.format(SPACE * 3))
+        logging.debug('{}coordinates_3d:'.format(SPACE * 3))
         for position in coordinates_3d:
-            logger.debug('{}position: {}'.format(SPACE * 4, position))
+            logging.debug('{}position: {}'.format(SPACE * 4, position))
             positions.append(position)
-    logger.debug('positions:')
+    logging.debug('positions:')
     for position in position:
-        logger.debug('{}- {}'.format(SPACE, position))
+        logging.debug('{}- {}'.format(SPACE, position))
 
     average_position = math_tools.get_coordinates_average(positions)
-    logger.debug('average_position: {}'.format(average_position))
+    logging.debug('average_position: {}'.format(average_position))
     if create_loc:
         locator = mc.spaceLocator(n='average_position_loc#')[0]
         mc.xform(locator, ws=True, t=average_position)
@@ -81,22 +77,19 @@ def get_pivots_center(items, create_loc=False):
 
 
 def get_pivots_size(items):
-    '''
-    '''
-    logger = logging.getLogger("smks_core.maya")
-
+    """Return higher distance"""
     higher_distance = 0.0
     for item_a, item_b in zip(items, reversed(items)):
         if item_a != item_b:
-            logger.debug(
+            logging.debug(
                 "{}- item_a: '{}', item_b: '{}'".format(SPACE, item_a, item_b))
             distance = get_distance_between_items(item_a, item_b)
-            logger.debug('{}distance: {}'.format(SPACE * 2, distance))
+            logging.debug('{}distance: {}'.format(SPACE * 2, distance))
 
             if distance > higher_distance:
                 higher_distance = distance
 
-    logger.debug('{}higher_distance: {}'.format(SPACE, higher_distance))
+    logging.debug('{}higher_distance: {}'.format(SPACE, higher_distance))
     return higher_distance
 
 
@@ -107,16 +100,14 @@ def get_lookat_matrix(
         aimVector=(1, 0, 0),
         upVector=(0, 1, 0)):
     # matrix = list(lib.IDENTITY)
-    logger = logging.getLogger("smks_core.maya")
-
     nodes = []
     if not aim:
         aim = [c + aimVector[i] for i, c in enumerate(center)]
-    logger.debug('aim: {}'.format(aim))
+    logging.debug('aim: {}'.format(aim))
 
     if not up:
         up = [c + upVector[i] for i, c in enumerate(center)]
-    logger.debug('up: {}'.format(up))
+    logging.debug('up: {}'.format(up))
 
     settings = (('center', center), ('aim', aim), ('up', up))
     for name, position in settings:
@@ -125,8 +116,8 @@ def get_lookat_matrix(
         shape = mc.createNode(
             'locator', parent=node,
             name='_'.join(['lookat', name, 'tmp', 'Shape']))
-        logger.debug('{}name: {}'.format(SPACE, name))
-        logger.debug('{}position: {}'.format(SPACE, position))
+        logging.debug('{}name: {}'.format(SPACE, name))
+        logging.debug('{}position: {}'.format(SPACE, position))
         mc.xform(node, ws=True, t=position)
         nodes.append(node)
     center_object, aim_object, up_object = nodes

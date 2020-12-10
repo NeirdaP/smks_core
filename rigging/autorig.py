@@ -2,8 +2,8 @@
 import os
 import logging
 import datetime
-import pprint
-import maya.cmds as mc
+# import pprint
+# import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import axes, joints, lib, xforms
 from smks_core.rigging import constraint_switch, rig_tools
@@ -188,11 +188,11 @@ class AutoRig(AbstractAutorig):
     @property
     def orient_switch_items(self):
         orient_switch_items = []
-        logging.info('orient_limbs:')
+        logging.debug('orient_limbs:')
         for orient_limb in self.orient_limbs:
-            logging.info('{}- {}'.format(SPACE, orient_limb))
+            logging.debug('{}- {}'.format(SPACE, orient_limb))
             limb = '{}{}'.format(self.namespace, orient_limb)
-            logging.info('{}limb: {}'.format(SPACE * 2, limb))
+            logging.debug('{}limb: {}'.format(SPACE * 2, limb))
             if pm.ls(limb, type='joint'):
                 orient_switch_items.append(limb)
             else:
@@ -201,9 +201,9 @@ class AutoRig(AbstractAutorig):
                     if pm.ls(sided_limb, type='joint'):
                         orient_switch_items.append(sided_limb)
 
-        logging.info('orient_switch_items:')
+        logging.debug('orient_switch_items:')
         for item in orient_switch_items:
-            logging.info('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
         return orient_switch_items
 
     @property
@@ -413,28 +413,28 @@ class AutoRig(AbstractAutorig):
                 base_jnts = pm.ls(sided_limbs, type='joint')
                 if not base_jnts:
                     continue
-                logging.info('{}self.ik_jnts: {}'.format(
+                logging.debug('{}self.ik_jnts: {}'.format(
                     SPACE * 2, self.ik_jnts))
-                logging.info('{}Looking for ik_jnts...'.format(SPACE * 2))
+                logging.debug('{}Looking for ik_jnts...'.format(SPACE * 2))
                 ik_jnts = []
-                logging.info('{}base_jnts:'.format(SPACE * 3))
+                logging.debug('{}base_jnts:'.format(SPACE * 3))
                 for jnt_name in base_jnts:
-                    logging.info('{}- {} ({})'.format(
+                    logging.debug('{}- {} ({})'.format(
                         SPACE * 4, jnt_name, type(jnt_name)))
                     ik_jnt = self.ik_jnts.get(jnt_name.name())
-                    logging.info('{}ik_jnt: {} ({})'.format(
+                    logging.debug('{}ik_jnt: {} ({})'.format(
                         SPACE * 5, ik_jnt, type(ik_jnt)))
                     ik_jnt = pm.PyNode(ik_jnt)
-                    logging.info('{}ik_jnt: {} ({})'.format(
+                    logging.debug('{}ik_jnt: {} ({})'.format(
                         SPACE * 5, ik_jnt, type(ik_jnt)))
                     ik_jnts.append(ik_jnt)
                 # ik_jnts = [pm.PyNode(self.ik_jnts.get(_)) for _ in base_jnts]
                 anim_outputs = [
                     pm.PyNode(self.anim_outputs.get(_.name()))
                     for _ in base_jnts]
-                logging.info('{}limbs:'.format(SPACE * 2))
+                logging.debug('{}limbs:'.format(SPACE * 2))
                 for limb in limbs:
-                    logging.info('{}- {}'.format(SPACE * 3, limb))
+                    logging.debug('{}- {}'.format(SPACE * 3, limb))
                     if limb in (self.arm, self.leg):
                         sided_limb = '{}{}'.format(side, limb)
                         fk_pv = hps_rigging.create_fk_pv(
@@ -458,15 +458,15 @@ class AutoRig(AbstractAutorig):
                     for foot_base_jnt in foot_base_jnts:
                         if foot_base_jnt not in base_jnts:
                             base_jnts.append(foot_base_jnt)
-                logging.info('self.ik_switch_attrs: {}'.format(
+                logging.debug('self.ik_switch_attrs: {}'.format(
                     self.ik_switch_attrs))
-                logging.info('base_jnts: {}'.format(base_jnts))
+                logging.debug('base_jnts: {}'.format(base_jnts))
                 switch_dest_attrs = [
                     self.ik_switch_attrs[_.name()] for _ in base_jnts]
 
-                logging.info('{}switch_dest_attrs:'.format(SPACE * 3))
+                logging.debug('{}switch_dest_attrs:'.format(SPACE * 3))
                 for attr in switch_dest_attrs:
-                    logging.info('{}- {}'.format(SPACE * 4, attr))
+                    logging.debug('{}- {}'.format(SPACE * 4, attr))
 
                 switch_attr = hps_rigging.create_ik_switch(
                     side, parent_anim, switch_dest_attrs)
@@ -475,11 +475,11 @@ class AutoRig(AbstractAutorig):
                     # mc.setAttr(switch_attr, 10)
                     switch_attr.set(10)
 
-                logging.info('{}ik_jnts:'.format(SPACE * 3))
+                logging.debug('{}ik_jnts:'.format(SPACE * 3))
                 for base_jnt, ik_jnt in zip(base_jnts, ik_jnts):
-                    logging.info(
+                    logging.debug(
                         '{}- base_jnt: {}'.format(SPACE * 3, base_jnt))
-                    logging.info(
+                    logging.debug(
                         '{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
                 ik_handle, anim = hps_rigging.rig_ik_chain(
@@ -490,9 +490,9 @@ class AutoRig(AbstractAutorig):
 
                 hand_ik_jnt = None
                 foot_ik_jnts = None
-                logging.info('{}sided_limbs:'.format(SPACE * 2))
+                logging.debug('{}sided_limbs:'.format(SPACE * 2))
                 for limb in sided_limbs:
-                    logging.info(
+                    logging.debug(
                         '{}- {} ({})'.format(SPACE * 3, limb, type(limb)))
 
                     if limb.endswith(self.hand):
@@ -504,9 +504,9 @@ class AutoRig(AbstractAutorig):
                         hps_rigging.rig_ik_hand(hand_ik_jnt, anim)
 
                     if limb.endswith(self.foot):
-                        logging.info('{}side: {}'.format(SPACE * 2, side))
-                        logging.info('{}limb: {}'.format(SPACE * 2, limb))
-                        pprint.pprint(self.ik_jnts)
+                        logging.debug('{}side: {}'.format(SPACE * 2, side))
+                        logging.debug('{}limb: {}'.format(SPACE * 2, limb))
+                        # pprint.pprint(self.ik_jnts)
                         foot_ik_jnts = [
                             pm.PyNode(
                                 self.ik_jnts.get('{}{}'.format(side, limb)))
@@ -514,7 +514,7 @@ class AutoRig(AbstractAutorig):
                         # foot_ik_jnt = self._get_limb_ik_jnt(limb)
                         # logging.debug('{}foot_ik_jnt: {}'.format(
                         #     SPACE * 2, foot_ik_jnt))
-                        logging.info('{}foot_ik_jnts: {}'.format(
+                        logging.debug('{}foot_ik_jnts: {}'.format(
                             SPACE * 2, foot_ik_jnts))
 
                         logging.debug('{}Rigging Foot...'.format(SPACE * 2))
@@ -559,28 +559,28 @@ class AutoRig(AbstractAutorig):
     def _patch_fingers(self):
         for jnt, ik_fingers_jnt in self.ik_fingers_jnts.iteritems():
             jnt = pm.PyNode(jnt)
-            logging.info('{}jnt: {}'.format(SPACE, jnt))
-            logging.info('{}ik_fingers_jnt: {}'.format(SPACE, ik_fingers_jnt))
+            logging.debug('{}jnt: {}'.format(SPACE, jnt))
+            logging.debug('{}ik_fingers_jnt: {}'.format(SPACE, ik_fingers_jnt))
 
             pm.parentConstraint(jnt, ik_fingers_jnt)
 
             anim = pm.PyNode(self.anims.get(jnt.name()))
-            logging.info('{}anim: {}'.format(SPACE * 2, anim))
+            logging.debug('{}anim: {}'.format(SPACE * 2, anim))
             # jnt_children = mc.listRelatives(jnt, ad=True, type='joint')
             jnt_children = jnt.getChildren(ad=True, type='joint')
 
-            logging.info('{}jnt_children: {}'.format(SPACE * 2, jnt_children))
-            logging.info('{}Listing anim {} children...'.format(SPACE, anim))
+            logging.debug('{}jnt_children: {}'.format(SPACE * 2, jnt_children))
+            logging.debug('{}Listing anim {} children...'.format(SPACE, anim))
             # anim_children = mc.listRelatives(anim, c=True, type='transform')
             anim_children = anim.getChildren(type='transform')
-            logging.info('{}anim_children: {}'.format(
+            logging.debug('{}anim_children: {}'.format(
                 SPACE * 2, anim_children))
             # anim_children = mc.parent(anim_children, ik_fingers_jnt)
             pm.parent(anim_children, ik_fingers_jnt)
 
             for child in jnt_children:
                 child_anim = pm.PyNode(self.anims.get(child.name()))
-                logging.info('{}Constraining child {} by anim {}...'.format(
+                logging.debug('{}Constraining child {} by anim {}...'.format(
                     SPACE * 3, child, child_anim))
                 xforms.matrix_constraint(
                     child_anim, child, chn=(1, 1, 1, 1), mo=True,
@@ -589,11 +589,11 @@ class AutoRig(AbstractAutorig):
     def _set_display(self):
         for anims in (
                 self.anims.values(), self.ik_anims, self.ik_pvs.values()):
-            logging.info('{}anims: {}'.format(SPACE, anims))
+            logging.debug('{}anims: {}'.format(SPACE, anims))
             if not anims:
                 continue
             for _ in anims:
-                logging.info('{}_: {}'.format(SPACE * 2, _))
+                logging.debug('{}_: {}'.format(SPACE * 2, _))
                 hps_display.set_auto_color([_])
 
         rig_layer = hps_display.add_to_display_layer(

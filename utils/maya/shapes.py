@@ -1,7 +1,7 @@
 """Shapes Module."""
 import re
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
 from . import decorators, lib, name
@@ -39,7 +39,7 @@ def get_ghost_shapes(item):
     """Get Ghost Shapes."""
     item = pm.PyNode(item)
     shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
-    if item.type() in lib.DEFORMABLE_TYPES:
+    if pm.objectType(item) in lib.DEFORMABLE_TYPES:
         shapes = [item]
     logging.debug('shapes: {}'.format(shapes))
 
@@ -52,7 +52,7 @@ def get_ghost_shapes(item):
                 SPACE * 2, len(connections), connections))
             real_connections = []
             for connection in connections:
-                if connection.type() != 'hyperLayout':
+                if pm.objectType(connection) != 'hyperLayout':
                     real_connections.append(connection)
             logging.debug('{}real_connections ({}): {}'.format(
                 SPACE * 2, len(real_connections), real_connections))
@@ -197,7 +197,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     """Get geometry nearest UV."""
     # Get input_surface's shape (taking only shape 0, ignoring every other
     # potential shape)
-    if input_geometry.type() == 'transform':
+    if pm.objectType(input_geometry) == 'transform':
         input_shape = pm.listRelatives(input_geometry, shapes=True)[0]
     else:
         input_shape = input_geometry
@@ -265,7 +265,7 @@ def optimize_smooth(items):
     if items:
         for item in items:
             shapes = []
-            if item.type() == "transform":
+            if pm.objectType(item) == "transform":
                 logging.debug(
                     "{}Getting '{}' 's shapes...".format(SPACE * 4, item))
                 shapes = pm.listRelatives(item, c=True, s=True)
@@ -278,7 +278,7 @@ def optimize_smooth(items):
 
             if shapes:
                 for shape in shapes:
-                    if shape.type() == "mesh":
+                    if pm.objectType(shape) == "mesh":
                         logging.debug(
                             "{}optimizing shape '{}'..."
                             .format(SPACE * 6, shape))
@@ -304,12 +304,12 @@ def get_shape_atomic_components(shape):
     #     # logging.warning()
     #     # return []
     #     raise TypeError("Unrecognized shape_type: '{}'".format(shape_type))
-    component_name = shapes_dict.get(shape.type())
+    component_name = shapes_dict.get(pm.objectType(shape))
     logging.debug('component_name: {}'.format(component_name))
     if not component_name:
         raise NameError(
-            'No component_name could be found for shape.type() {}'.format(
-                shape.type()))
+            'No component_name could be found for pm.objectType(shape) {}'
+            .format(pm.objectType(shape)))
         # return []
 
     pattern = '{}.{}'.format(shape, component_name)
@@ -335,54 +335,56 @@ def get_atomic_components(items):
 
     if not items:
         raise RuntimeError('No items provided to get atomic components from.')
+    logging.info('items: {} ({})'.format(items, type(items)))
 
     atomic_components = []
     plural = 's' if len(items) > 1 else ''
     logging.info('Getting atomic_components on {} item{}...'.format(
         len(items), plural))
     for item in items:
-        logging.debug('{}item: {}'.format(SPACE, item))
+        item = str(item)
+        logging.info('{}item: {}'.format(SPACE, item))
         if '.' in item:
-            logging.debug('{}item is a component!'.format(SPACE * 2))
+            logging.info('{}item is a component!'.format(SPACE * 2))
             pm.select(item, replace=True)
-            logging.debug('{}Looking for edges and faces in items...'.format(
+            logging.info('{}Looking for edges and faces in items...'.format(
                 SPACE * 3))
             if '.e' in item or '.f' in item:
                 maya.mel.eval('ConvertSelectionToVertices;')
             atomic_components.extend(pm.ls(sl=True, fl=True))
             pm.select(clear=True)
         else:
-            logging.debug('{}Getting item type...'.format(SPACE * 2))
-            # item_type = mc.objectType(item)
-            # logging.debug('{}item_type: {}'.format(SPACE * 3, item_type))
-            if item.type() in lib.TRANSFORM_TYPES:
-                logging.debug(
+            logging.info('{}Getting item type...'.format(SPACE * 2))
+            item_type = pm.objectType(item)
+            logging.info('{}item_type: {}'.format(SPACE * 3, item_type))
+            if item_type in lib.TRANSFORM_TYPES:
+                logging.info(
                     '{}item is of a transform type! Listing its shapes...'
                     .format(SPACE * 4))
                 shapes = pm.listRelatives(
                     item, shapes=True, fullPath=True, noIntermediate=True)
                 if not shapes:
-                    logging.debug(
+                    logging.info(
                         '{}No shape found.'.format(SPACE * 5))
                 else:
-                    logging.debug('{}Found {} shape on item'.format(
+                    logging.info('{}Found {} shape on item'.format(
                         SPACE * 5, len(shapes)))
                     for shape in shapes:
-                        if shape.type() == 'locator':
+                        if pm.objectType(shape) == 'locator':
                             atomic_components.append(item)
                         else:
                             atomic_components.extend(
                                 get_shape_atomic_components(shape))
             else:
-                logging.debug(
+                logging.info(
                     '{}item is of a deformable type! getting its components...'
                     .format(SPACE * 4))
                 atomic_components.extend(get_shape_atomic_components(item))
 
-    logging.debug('{}atomic_components ({}):'.format(
+    logging.info('{}atomic_components ({}):'.format(
         SPACE, len(atomic_components)))
     for component in atomic_components:
-        logging.debug('{}- {}'.format(SPACE * 2, component))
+        logging.info('{}- {}'.format(SPACE * 2, component))
 
     # Remove duplicates
     atomic_components_set = set(atomic_components)
