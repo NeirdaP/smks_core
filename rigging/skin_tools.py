@@ -6,10 +6,10 @@ import maya.cmds as mc
 import pymel.core as pm
 import ast
 from smks_core.utils.maya import attributes, decorators, scene, skin, shapes
-from . import naming_conventions as nc
+from . import name
 
 # SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
-naming_convention = nc.NamingConvention()
+naming_convention = name.DEFAULT_NAMING_CONVENTION
 SKIN_ATTR_NAME = naming_convention.get_attr_name('skin')
 logging.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
 
