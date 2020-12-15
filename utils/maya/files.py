@@ -91,7 +91,17 @@ def export_obj(file_path):
 
 def reference_file(file_path, namespace='default_reference_namespace'):
     """Import a File as a reference."""
-    pm.file(
-        file_path, reference=True, type='mayaAscii', ignoreVersion=True,
-        options='v=0', mergeNamespacesOnClash=False,
-        preserveReferences=True, namespace=namespace)
+    # pm.file(
+    #     file_path, reference=True, type='mayaAscii', ignoreVersion=True,
+    #     options='v=0', mergeNamespacesOnClash=False,
+    #     preserveReferences=True, namespace=namespace)
+    pm.createReference(
+        file_path,
+        namespace=namespace,
+        # reference=True,
+        # type='mayaAscii',
+        # ignoreVersion=True,
+        # options='v=0',
+        # mergeNamespacesOnClash=False,
+        # preserveReferences=True,
+    )
