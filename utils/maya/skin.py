@@ -14,9 +14,12 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     if not pm.objExists(source_input):
         raise RuntimeError("source_input '{}{}' doesn't exist".format(
             SPACE, source_input))
+
     if type(source_input) in (str, unicode):
         source_input = pm.PyNode(source_input)
-    if type(source_input) in (list, tuple, dict):
+
+    if type(source_input) not in \
+            list(lib.SKIN_SOURCE_TYPES) + list(lib.TRANSFORM_TYPES):
         raise RuntimeError(
             'Expected a single type source_input, got type: {}'.format(
                 type(source_input)))
@@ -27,33 +30,33 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     # Get Shapes --------------------------------------------------------------
     logging.info("{}Identifying source_geo from source_input...".format(
         SPACE))
-    name_parts = source_input.split('.')
+    # name_parts = source_input.split('.')
+    # if len(name_parts) > 1:
+    #     source_geo = str(name_parts[0])
 
-    if type(source_input) is pm.Attribute:
-        source_transform = source_input.node
-    elif type(source_input) in (pm.nt.Transform, pm.nt.Joint):
-        raise
-
-    if len(name_parts) > 1:
-        source_geo = str(name_parts[0])
-
-    else:
-        source_geo = str(source_input)
-    logging.info("{}source_geo: {}".format(SPACE * 2, source_geo))
-
-    logging.info("{}Identifying object_type...".format(SPACE))
-    logging.info("{}Identifying shapes from source_input...".format(SPACE))
     shapes = []
-    if type(source_geo) in lib.SKIN_SOURCE_TYPES:
-        shapes.append(source_geo)
-    elif type(source_geo) is pm.nt.Transform:
-        logging.info("{}Listing shapes...".format(SPACE))
-        shapes = source_geo.getShapes()
-        if not shapes:
-            raise RuntimeError("Item '{}' has no shape!".format(source_geo))
-    else:
-        raise TypeError(
-            "Unrecognized objectType '{}'".format(type(source_geo)))
+    if type(source_input) in lib.TRANSFORM_TYPES:
+        shapes = source_input.getShapes()
+    elif type(source_input) in lib.SKIN_SOURCE_TYPES:
+        shapes.append(source_input)
+
+    # else:
+    #     source_geo = str(source_input)
+    # logging.info("{}source_geo: {}".format(SPACE * 2, source_geo))
+
+    # logging.info("{}Identifying object_type...".format(SPACE))
+    # logging.info("{}Identifying shapes from source_input...".format(SPACE))
+    # shapes = []
+    # if type(source_geo) in lib.SKIN_SOURCE_TYPES:
+    #     shapes.append(source_geo)
+    # elif type(source_geo) is pm.nt.Transform:
+    #     logging.info("{}Listing shapes...".format(SPACE))
+    #     shapes = source_geo.getShapes()
+    #     if not shapes:
+    #         raise RuntimeError("Item '{}' has no shape!".format(source_geo))
+    # else:
+    #     raise TypeError(
+    #         "Unrecognized objectType '{}'".format(type(source_geo)))
 
     logging.info("{}shapes:".format(SPACE))
     for shape in shapes:

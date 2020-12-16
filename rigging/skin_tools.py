@@ -234,6 +234,7 @@ def copy_skin(
             else:
                 raise RuntimeError(
                     'Unrecognized mirror tuple {}'.format(mirror))
+            logging.info('Copying skinWeights in mirror mode...')
             pm.copySkinWeights(
                 ss=source_skinCluster,
                 ds=destination_skinCluster,
@@ -255,6 +256,7 @@ def copy_skin(
                     .format(
                         SPACE * 3,
                         source_skinCluster, destination_skinCluster))
+                logging.info('Copying skinWeights...')
                 pm.copySkinWeights(
                     noMirror=True,
                     surfaceAssociation='closestPoint',
