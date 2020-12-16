@@ -14,101 +14,105 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     if not pm.objExists(source_input):
         raise RuntimeError("source_input '{}{}' doesn't exist".format(
             SPACE, source_input))
+    if type(source_input) in (str, unicode):
+        source_input = pm.PyNode(source_input)
+    if type(source_input) in (list, tuple, dict):
+        raise RuntimeError(
+            'Expected a single type source_input, got type: {}'.format(
+                type(source_input)))
 
-    logging.debug('source_input: {}'.format(source_input))
+    logging.info('source_input: {} (type: {})'.format(
+        source_input, type(source_input)))
 
     # Get Shapes --------------------------------------------------------------
-    logging.debug("{}Identifying source_geo from source_input...".format(
+    logging.info("{}Identifying source_geo from source_input...".format(
         SPACE))
-    source_geo = ''
     name_parts = source_input.split('.')
+
+    if type(source_input) is pm.Attribute:
+        source_transform = source_input.node
+    elif type(source_input) in (pm.nt.Transform, pm.nt.Joint):
+        raise
+
     if len(name_parts) > 1:
         source_geo = str(name_parts[0])
+
     else:
         source_geo = str(source_input)
-    logging.debug("{}source_geo: {}".format(SPACE * 2, source_geo))
+    logging.info("{}source_geo: {}".format(SPACE * 2, source_geo))
 
-    logging.debug("{}Identifying object_type...".format(SPACE))
-    object_type = pm.objectType(source_geo)
-
-    logging.debug("{}Identifying shapes from source_input...".format(SPACE))
+    logging.info("{}Identifying object_type...".format(SPACE))
+    logging.info("{}Identifying shapes from source_input...".format(SPACE))
     shapes = []
-    skinnable_types = list(lib.DEFORMABLE_TYPES)
-    skinnable_types.append('fosterParent')
-    if object_type in skinnable_types:
-        shapes.append([0])
-    elif object_type in ('transform', 'fosterParent'):
-        logging.debug("{}Listing shapes...".format(SPACE))
-        shapes = pm.listRelatives(
-            source_geo, shapes=True, fullPath=True)
+    if type(source_geo) in lib.SKIN_SOURCE_TYPES:
+        shapes.append(source_geo)
+    elif type(source_geo) is pm.nt.Transform:
+        logging.info("{}Listing shapes...".format(SPACE))
+        shapes = source_geo.getShapes()
         if not shapes:
-            message = (
-                "Item '{}' has no shape!".format(source_geo))
-            logging.error(message)
-            raise RuntimeError(message)
+            raise RuntimeError("Item '{}' has no shape!".format(source_geo))
     else:
-        message = ("Unrecognized objectType '{}'".format(object_type))
-        logging.error(message)
-        raise TypeError(message)
+        raise TypeError(
+            "Unrecognized objectType '{}'".format(type(source_geo)))
 
-    logging.debug("{}shapes:".format(SPACE))
+    logging.info("{}shapes:".format(SPACE))
     for shape in shapes:
-        logging.debug("{}- {}".format(SPACE * 2, shape))
+        logging.info("{}- {} ({})".format(SPACE * 2, shape, type(shape)))
     # -------------------------------------------------------------------------
 
     # Searching for related skin Cluster --------------------------------------
-    logging.debug(
+    logging.info(
         "{}Getting related skinCluster from each shape...".format(SPACE))
 
     skinClusters = []
     for shape in shapes:
         logging.info("{}- shape: {}".format(SPACE * 2, shape))
 
-        logging.debug("{}listing shape's connections...".format(SPACE * 3))
+        logging.info("{}listing shape's connections...".format(SPACE * 3))
 
         connections = pm.listConnections(shape)
         if not connections:
-            logging.debug("{}No connections.".format(SPACE * 4))
+            logging.info("{}No connections.".format(SPACE * 4))
             continue
 
-        logging.debug("{}connections:".format(SPACE * 4))
+        logging.info("{}connections:".format(SPACE * 4))
         for connection in connections:
             connectedObjectType = pm.objectType(connection)
 
-            logging.debug(
+            logging.info(
                 "{}- {} (type: {})"
                 .format(SPACE * 5, connection, connectedObjectType))
 
             if connectedObjectType == 'objectSet':
-                logging.debug(
+                logging.info(
                     "{}objectSet type detected! Listing sub_connections..."
                     .format(SPACE * 6))
 
                 sub_connections = pm.listConnections(connection)
                 if not sub_connections:
-                    logging.debug("{}No sub_connections.".format(SPACE * 7))
+                    logging.info("{}No sub_connections.".format(SPACE * 7))
                     continue
 
-                logging.debug("{}sub_connections:".format(SPACE * 7))
+                logging.info("{}sub_connections:".format(SPACE * 7))
                 for sub_connection in sub_connections:
                     connectedSubObjectType = pm.objectType(
                         sub_connection)
-                    logging.debug(
+                    logging.info(
                         "{}- {} (type: {})"
                         .format(
                             SPACE * 8, sub_connection, connectedSubObjectType))
                     if connectedSubObjectType == seeked_deformer_type:
-                        logging.debug(
+                        logging.info(
                             "{}connectedSubObject of seeked_deformer_type ({})"
                             " detected!"
                             .format(SPACE * 8, seeked_deformer_type))
                         if sub_connection not in skinClusters:
-                            logging.debug(
+                            logging.info(
                                 "{}Adding '{}' to the skinClusters list..."
                                 .format(SPACE * 9, sub_connection))
                             skinClusters.append(sub_connection)
                         else:
-                            logging.debug(
+                            logging.info(
                                 "{}connectedSubObjectType has already "
                                 "been added to the skinClusters list."
                                 .format(SPACE * 9, SPACE))

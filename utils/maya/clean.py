@@ -18,6 +18,49 @@ def _check_imported_nodes(imported_nodes):
         raise RuntimeError('More than 2 nodes have been imported')
 
 
+def export_item(item, backup_grp_name=lib.CLEAN_BACKUP_GRP):
+    # parents = pm.listRelatives(item, parent=True)
+    # parent = parents[0] if parents else None
+    item_nice = str(item.name()).replace('|', '_')
+    item_short = str(item.shortName())
+
+    # Export item into an obj file
+    pm.select(item, r=True)
+    exported_obj_file = files.export_obj(
+        os.path.join(lib.OBJ_EXPORT_PATH, '{}.obj'.format(item_nice)))
+    logging.info('exported_obj_file: {}'.format(exported_obj_file))
+    imported_nodes = files.import_file(exported_obj_file)
+
+    _check_imported_nodes(imported_nodes)
+
+    clean_item = pm.PyNode(imported_nodes[0])
+    logging.info('clean_item: {}'.format(clean_item))
+
+    # Rename
+    pm.rename(item, '_'.join([item_nice, time_tools.get_timestamp()]))
+    pm.rename(clean_item, item_short)
+
+    # Re parent _clean_item like original item was
+    if item.getParent():
+        pm.parent(clean_item, item.getParent())
+
+    if backup_grp_name:
+        if not pm.objExists(backup_grp_name):
+            backup_grp = create_items.create_system_grp(backup_grp_name)
+        else:
+            backup_grp = pm.PyNode(backup_grp_name)
+        pm.parent(item, backup_grp)
+        backup_grp.v.set(False)
+
+    if clean_item.shortName() != item_short:
+        raise RuntimeError(
+            'clean_item "{}" does not have expected short name "{}"'
+            .format(clean_item.shortName(), item_short))
+
+    logging.info(
+        'Cleaned item: "{}" and backup the original item as "{}"'.format(
+            clean_item, item))
+
 @decorators.undoable
 def clean_item(
         item,
@@ -36,51 +79,10 @@ def clean_item(
             'More than 1 item is nammed "{}" in the scene.'.format(item))
 
     # Store item_nice name, getting rid of Maya invalid caracters
-    item_nice = str(item.name()).replace('|', '_')
-    item_short = str(item.shortName())
 
     clean_item = item
     if obj_export:
-        # parents = pm.listRelatives(item, parent=True)
-        # parent = parents[0] if parents else None
-
-        # Export item into an obj file
-        pm.select(item, r=True)
-        exported_obj_file = files.export_obj(
-            os.path.join(
-                lib.OBJ_EXPORT_PATH, '{}.obj'.format(item_nice)))
-        logging.info('exported_obj_file: {}'.format(exported_obj_file))
-        imported_nodes = files.import_file(exported_obj_file)
-
-        _check_imported_nodes(imported_nodes)
-
-        clean_item = pm.PyNode(imported_nodes[0])
-        logging.info('clean_item: {}'.format(clean_item))
-
-        # Rename
-        pm.rename(item, '_'.join([item_nice, time_tools.get_timestamp()]))
-        pm.rename(clean_item, item_short)
-
-        # Re parent _clean_item like original item was
-        if item.getParent():
-            pm.parent(clean_item, item.getParent())
-
-        if backup_grp_name:
-            if not pm.objExists(backup_grp_name):
-                backup_grp = create_items.create_system_grp(backup_grp_name)
-            else:
-                backup_grp = pm.PyNode(backup_grp_name)
-            pm.parent(item, backup_grp)
-            backup_grp.v.set(False)
-
-        if clean_item.shortName() != item_short:
-            raise RuntimeError(
-                'clean_item "{}" does not have expected short name "{}"'
-                .format(clean_item.shortName(), item_short))
-
-        logging.info(
-            'Cleaned item: "{}" and backup the original item as "{}"'.format(
-                clean_item, item))
+        export_item(item, backup_grp_name)
 
 
 def clean_items(items):

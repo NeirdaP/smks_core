@@ -304,15 +304,14 @@ def get_selected_deformers():
     selected_deformers = []
     selected_items = get_selected_items()
     for item in selected_items:
-        object_type = pm.objectType(item)
-        if object_type in 'nonLinear':
+        if type(item) is pm.nt.NonLinear:
             selected_deformers.append(item)
-        elif object_type in lib.TRANSFORM_TYPES:
+        elif type(item) in lib.TRANSFORM_TYPES:
             raw_connections = pm.listConnections(item, s=True)
             if raw_connections:
                 connections = list(set(raw_connections))
                 for connection in connections:
-                    if pm.objectType(connection) in 'nonLinear':
+                    if type(connection) in pm.nt.NonLinear:
                         selected_deformers.append(connection)
 
     amount = len(selected_deformers)
@@ -328,29 +327,40 @@ def get_selected_joints():
     """Return selected items of type joint."""
     selected_joints = []
     for item in get_selected_items():
-        if mc.objectType(item) == 'joint':
+        if type(item) is pm.nt.Joint:
             selected_joints.append(item)
     return selected_joints
 
 
 def get_selected_items_of_type(item_type, orderedSelection=False):
     """Return a list."""
-    callback_dict = {
-        'transform': get_selected_transforms,
-        'joint': get_selected_joints,
-        'objectSet': get_selected_sets,
-        'mesh': get_selected_meshes,
-        'attribute': get_selected_attributes,
-        'nurbsCurve': get_selected_curves,
-        'deformer': get_selected_deformers,
-        'reference': get_selected_reference,
-    }
-    callback = callback_dict.get(item_type, get_selected_items)
-    return callback(orderedSelection=orderedSelection)
+    return pm.ls(sl=True, type=item_type, orderedSelection=orderedSelection)
+    # callback_dict = {
+    #     'transform': get_selected_transforms,
+    #     'joint': get_selected_joints,
+    #     'objectSet': get_selected_sets,
+    #     'mesh': get_selected_meshes,
+    #     'attribute': get_selected_attributes,
+    #     'nurbsCurve': get_selected_curves,
+    #     'deformer': get_selected_deformers,
+    #     'reference': get_selected_reference,
+    # }
+
+    # types_dict = {
+    #     'transform': pm.nt.Transform,
+    #     'joint': pm.nt.Joint,
+    #     'objectSet': pm.nt.ObjectSet,
+    #     'mesh': pm.nt.Mesh,
+    #     'attribute': pm.nt.Attribute,
+    #     'nurbsCurve': pm.nt.NurbsCurve,
+    #     'deformer': pm.nt.Deformer,
+    #     'reference': pm.nt.Reference,
+    # }
+    # callback = callback_dict.get(item_type, get_selected_items)
+    # return callback(orderedSelection=orderedSelection)
 
 
-def get_selected_attributes(
-        main=True, shape=True, history=True, output=True):
+def get_selected_attributes(main=True, shape=True, history=True, output=True):
     """Return Selected Attributes from the Channel Box."""
     channel_box = 'mainChannelBox'
     return_list = []

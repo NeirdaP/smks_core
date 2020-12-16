@@ -345,7 +345,9 @@ def get_atomic_components(items):
         item = str(item)
         logging.info('{}item: {}'.format(SPACE, item))
         if '.' in item:
-            logging.info('{}item is a component!'.format(SPACE * 2))
+            logging.info(
+                '{}item is identified as a component of type {}.'.format(
+                    SPACE * 2, type(item)))
             pm.select(item, replace=True)
             logging.info('{}Looking for edges and faces in items...'.format(
                 SPACE * 3))

@@ -1,14 +1,32 @@
 """Maya Library."""
+import pymel.core as pm
 
 # TYPES
-TRANSFORM_TYPES = ('transform', 'joint')
+# TRANSFORM_TYPES = ('transform', 'joint')          # old maya.cmds definitions
+TRANSFORM_TYPES = (pm.nt.Transform, pm.nt.Joint)
 
-DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
+# DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
+DEFORMABLE_TYPES = (
+    pm.nt.NurbsCurve, pm.nt.NurbsSurface, pm.nt.Mesh, pm.nt.Lattice)
+
+PYMEL_TYPE_DICT = {
+    'transform': pm.nt.Transform,
+    'joint': pm.nt.Joint,
+    'objectSet': pm.nt.ObjectSet,
+    'mesh': pm.nt.Mesh,
+    'nurbsCurve': pm.nt.NurbsCurve,
+    # 'deformer': pm.nt.Deformer,
+    'reference': pm.nt.Reference,
+    'attribute': pm.Attribute,
+}
+
+
+SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)
+SKIN_SOURCE_TYPES.append(pm.nt.FosterParent)
 
 BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
 
-SHAPE_TYPES = list(DEFORMABLE_TYPES)
-SHAPE_TYPES.extend(['locator', 'camera'])
+SHAPE_TYPES = list(DEFORMABLE_TYPES).extend([pm.nt.Locator, pm.nt.Camera])
 
 DEFORMER_TYPES = ('nonLinear')
 

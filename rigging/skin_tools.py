@@ -283,8 +283,7 @@ def copy_skin_vertices(source_geo, destination_items):
     """
     Copy Skin Influences from a source geometry, on just a few components.
     """
-    destination_components = shapes.get_atomic_components(
-        destination_items)
+    destination_components = shapes.get_atomic_components(destination_items)
     destination_geos = {}
     logging.debug('destination_components:')
     for component in destination_components:
