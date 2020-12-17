@@ -17,6 +17,14 @@ SKIN_SOURCE_TYPES.append('fosterParent')
 SHAPE_TYPES = list(DEFORMABLE_TYPES)
 SHAPE_TYPES.extend(['locator', 'camera'])
 
+COMPONENT_NAMES = {
+    'mesh': 'vtx[*]',
+    'lattice': 'pt[*][*][*]',
+    'nurbsCurve': 'cv[*]',
+    'nurbsSurface': 'cv[*][*]',
+    'bezierCurve': 'cv[*]',
+}
+
 #  ____        __  __      _   _____
 # |  _ \ _   _|  \/  | ___| | |_   _|   _ _ __   ___  ___
 # | |_) | | | | |\/| |/ _ \ |   | || | | | '_ \ / _ \/ __|

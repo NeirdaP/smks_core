@@ -289,28 +289,16 @@ def optimize_smooth(items):
 
 def get_shape_atomic_components(shape):
     """Get Shape Atomic Componnet."""
-    shapes_dict = {
-        'mesh': 'vtx[*]',
-        'lattice': 'pt[*][*][*]',
-        'nurbsCurve': 'cv[*]',
-        'nurbsSurface': 'cv[*][*]'
-    }
+
     if not name.check_homonyms(shape):
         return []
 
-    # shape_type = shape.type()
-    # logging.debug('shape_type: {}'.format(shape_type))
-    # if shape_type not in shapes_dict:
-    #     # logging.warning()
-    #     # return []
-    #     raise TypeError("Unrecognized shape_type: '{}'".format(shape_type))
-    component_name = shapes_dict.get(pm.objectType(shape))
+    component_name = lib.COMPONENT_NAMES.get(pm.objectType(shape))
     logging.debug('component_name: {}'.format(component_name))
     if not component_name:
-        raise NameError(
+        raise TypeError(
             'No component_name could be found for pm.objectType(shape) {}'
             .format(pm.objectType(shape)))
-        # return []
 
     pattern = '{}.{}'.format(shape, component_name)
     logging.debug('pattern: {}'.format(pattern))
