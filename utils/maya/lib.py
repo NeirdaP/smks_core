@@ -1,32 +1,46 @@
 """Maya Library."""
 import pymel.core as pm
 
-# TYPES
-# TRANSFORM_TYPES = ('transform', 'joint')          # old maya.cmds definitions
-TRANSFORM_TYPES = (pm.nt.Transform, pm.nt.Joint)
+#  __  __                     _____
+# |  \/  | __ _ _   _  __ _  |_   _|   _ _ __   ___  ___
+# | |\/| |/ _` | | | |/ _` |   | || | | | '_ \ / _ \/ __|
+# | |  | | (_| | |_| | (_| |   | || |_| | |_) |  __/\__ \
+# |_|  |_|\__,_|\__, |\__,_|   |_| \__, | .__/ \___||___/
+#               |___/              |___/|_|
+TRANSFORM_TYPES = ('transform', 'joint')
+BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
+DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
 
-# DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
-DEFORMABLE_TYPES = (
-    pm.nt.NurbsCurve, pm.nt.NurbsSurface, pm.nt.Mesh, pm.nt.Lattice)
+SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)
+SKIN_SOURCE_TYPES.append('fosterParent')
 
+SHAPE_TYPES = list(DEFORMABLE_TYPES)
+SHAPE_TYPES.extend(['locator', 'camera'])
+
+#  ____        __  __      _   _____
+# |  _ \ _   _|  \/  | ___| | |_   _|   _ _ __   ___  ___
+# | |_) | | | | |\/| |/ _ \ |   | || | | | '_ \ / _ \/ __|
+# |  __/| |_| | |  | |  __/ |   | || |_| | |_) |  __/\__ \
+# |_|    \__, |_|  |_|\___|_|   |_| \__, | .__/ \___||___/
+#        |___/                      |___/|_|
 PYMEL_TYPE_DICT = {
     'transform': pm.nt.Transform,
     'joint': pm.nt.Joint,
     'objectSet': pm.nt.ObjectSet,
     'mesh': pm.nt.Mesh,
     'nurbsCurve': pm.nt.NurbsCurve,
-    # 'deformer': pm.nt.Deformer,
     'reference': pm.nt.Reference,
+    'lattice': pm.nt.Lattice,
+    'fosterParent': pm.nt.FosterParent,
+    'camera': pm.nt.Camera,
+    'locator': pm.nt.Locator,
     'attribute': pm.Attribute,
 }
 
-
-SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)
-SKIN_SOURCE_TYPES.append(pm.nt.FosterParent)
-
-BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
-
-SHAPE_TYPES = list(DEFORMABLE_TYPES).extend([pm.nt.Locator, pm.nt.Camera])
+PM_TRANSFORM_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in TRANSFORM_TYPES]
+PM_DEFORMABLE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in DEFORMABLE_TYPES]
+PM_SKIN_SOURCE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SKIN_SOURCE_TYPES]
+PM_SHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHAPE_TYPES]
 
 DEFORMER_TYPES = ('nonLinear')
 
