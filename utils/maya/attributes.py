@@ -873,6 +873,13 @@ def set_default_value(attribute, new_value):
     return True
 
 
+def get_default_value(attribute, new_value):
+    """Set DEfault Value."""
+    if not pm.objExists(attribute):
+        raise NameError("attribute '{}' doesn't exist.")
+    return pm.addAttr(attribute, q=True, dv=new_value)
+
+
 def randomize_selection(
         tx=None, ty=None, tz=None,
         rx=None, ry=None, rz=None,

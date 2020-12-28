@@ -1,7 +1,7 @@
 import os
 import logging
 import pymel.core as pm
-from . import create_items, decorators, files
+from . import create_items, decorators, files, shaders
 from smks_core.utils.python import time_tools
 from smks_core.pipe import lib
 
@@ -61,6 +61,7 @@ def export_item(item, backup_grp_name=lib.CLEAN_BACKUP_GRP):
         'Cleaned item: "{}" and backup the original item as "{}"'.format(
             clean_item, item))
 
+
 @decorators.undoable
 def clean_item(
         item,
@@ -78,15 +79,23 @@ def clean_item(
         raise RuntimeError(
             'More than 1 item is nammed "{}" in the scene.'.format(item))
 
-    # Store item_nice name, getting rid of Maya invalid caracters
+    # get shader
+    shader = shaders.get_shader(item)
 
-    clean_item = item
+    # Store item_nice name, getting rid of Maya invalid caracters
+    # clean_item = item
     if obj_export:
         export_item(item, backup_grp_name)
 
 
 def clean_items(items):
+    if not items:
+        raise RuntimeError('No items to clean were provided.')
     cleaned = [clean_item(_) for _ in items]
+    if not cleaned:
+        raise RuntimeError(
+            'None of the {} provided items could be cleaned.'.format(
+                len(items)))
     message = 'Succesfuly cleaned {}/{} items.'.format(
         len(cleaned), len(items))
     logging.info(message)

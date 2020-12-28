@@ -284,15 +284,30 @@ def get_shader_connections(shape):
     if not connections:
         raise RuntimeError('No connections found on shape: {}'.format(shape))
 
-    for connection in connections:
-        if shape in connection:
-            src_attrs.append(connection)
+    logging.info('connections:')
+    for src, dest in connections:
+        logging.info('{}- {} -> {}'.format(SPACE, src, dest))
+        src_node_name = src.node()
+        src_node_type = src.node().type()
+        dest_node_name = dest.node()
+        dest_node_type = dest.node().type()
+
+        logging.info('{}src.node(): {} (type: {})'.format(
+            SPACE * 2, src_node_name, src_node_type))
+        logging.info('{}dest.node(): {} (type: {})'.format(
+            SPACE * 2, dest_node_name, dest_node_type))
+        if shape in str(src_node_name):
+            logging.info('{}Adding src_node_name to src_attrs...'.format(
+                SPACE * 3))
+            src_attrs.append(src_node_name)
         else:
-            dest_attrs.append(connection)
+            logging.info('{}Adding dest_node_name to dest_attrs...'.format(
+                SPACE * 3))
+            dest_attrs.append(dest_node_name)
 
     shader_connections = []
     for src, dest in zip(src_attrs, dest_attrs):
-        logging.debug('{} -> {}'.format(src, dest))
+        logging.info('{} -> {}'.format(src, dest))
         shader_connections.append([src, dest])
     return shader_connections
 
