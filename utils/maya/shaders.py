@@ -319,6 +319,7 @@ def get_shader_connections(shape):
 def get_assigned_shaders(shape):
     for src, dest in get_shader_connections(shape):
         logging.info('{}dest: {}'.format(SPACE, dest))
+        logging.info("pm.listConnections('{}', p=True, c=True)".format(dest))
         connections = pm.listConnections(dest, p=True, c=True)
         logging.info('{}connections: {}'.format(SPACE * 2, connections))
 
