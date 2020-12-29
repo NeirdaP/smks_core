@@ -5,7 +5,7 @@ from ..utils.maya import attributes, create_items, decorators, display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
 from smks_core.rigging import lib, create, rig_tools, constraint_switch
-from smks_core.rigging import rig_name, naming_conventions as nc
+from smks_core.rigging import name as rig_name, naming_conventions as nc
 
 SPACE = ' ' * 4
 
