@@ -17,6 +17,8 @@ SKIN_SOURCE_TYPES.append('fosterParent')
 SHAPE_TYPES = list(DEFORMABLE_TYPES)
 SHAPE_TYPES.extend(['locator', 'camera'])
 
+SHADER_TYPES = ('lambert', 'blinn', 'phong')
+
 COMPONENT_NAMES = {
     'mesh': 'vtx[*]',
     'lattice': 'pt[*][*][*]',
@@ -42,6 +44,10 @@ PYMEL_TYPE_DICT = {
     'fosterParent': pm.nt.FosterParent,
     'camera': pm.nt.Camera,
     'locator': pm.nt.Locator,
+    'lambert': pm.nt.Lambert,
+    'blinn': pm.nt.Blinn,
+    'phong': pm.nt.Phong,
+    # 'lambert': pm.nt.Lambert,
     'attribute': pm.Attribute,
 }
 
@@ -49,6 +55,7 @@ PM_TRANSFORM_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in TRANSFORM_TYPES]
 PM_DEFORMABLE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in DEFORMABLE_TYPES]
 PM_SKIN_SOURCE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SKIN_SOURCE_TYPES]
 PM_SHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHAPE_TYPES]
+PM_SHADER_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHADER_TYPES]
 
 DEFORMER_TYPES = ('nonLinear')
 

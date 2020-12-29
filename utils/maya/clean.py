@@ -1,7 +1,7 @@
 import os
 import logging
 import pymel.core as pm
-from . import create_items, decorators, files, shaders
+from . import create_items, decorators, files, shaders as shader_tools
 from smks_core.utils.python import time_tools
 from smks_core.pipe import lib
 
@@ -80,7 +80,13 @@ def clean_item(
             'More than 1 item is nammed "{}" in the scene.'.format(item))
 
     # get shader
-    shader = shaders.get_shader(item)
+    logging.info('Getting assigned shaders...')
+    assigned_shaders = []
+    for shape in item.getShapes():
+        shaders = shader_tools.get_assigned_shaders(shape)
+        if shaders:
+            assigned_shaders.extend(shaders)
+    logging.info('assigned_shaders: {}'.format(assigned_shaders))
 
     # Store item_nice name, getting rid of Maya invalid caracters
     # clean_item = item

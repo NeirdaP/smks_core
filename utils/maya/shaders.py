@@ -4,6 +4,7 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
+from . import lib
 
 SPACE = ' ' * 4
 
@@ -317,11 +318,18 @@ def get_shader_connections(shape):
 
 
 def get_assigned_shaders(shape):
+    shaders = []
     for src, dest in get_shader_connections(shape):
         logging.info('{}dest: {}'.format(SPACE, dest))
         logging.info("pm.listConnections('{}', p=True, c=True)".format(dest))
         connections = pm.listConnections(dest, p=True, c=True)
         logging.info('{}connections: {}'.format(SPACE * 2, connections))
+        for sub_src, sub_dest in connections:
+            if type(sub_src) in lib.PM_SHADER_TYPES:
+                shaders.append(sub_src)
+            if type(sub_dest) in lib.PM_SHADER_TYPES:
+                shaders.append(sub_dest)
+    return shaders
 
 
 def get_new_dest_attr(dest_attr, indent=0):
