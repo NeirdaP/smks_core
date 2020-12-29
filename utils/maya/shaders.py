@@ -277,39 +277,50 @@ def remove_all_shaders():
 
 def get_shader_connections(shape):
     """Return given shape's shader connections."""
+    shape = pm.PyNode(shape)
+    if not isinstance(shape, pm.nt.Shape):
+        raise RuntimeError('Expected {}, got {}'.format(
+            pm.nt.Shape, type(shape)))
+
     connections = pm.listConnections(
         shape, type='shadingEngine', p=True, c=True)
     src_attrs = []
     dest_attrs = []
     if not connections:
         raise RuntimeError('No connections found on shape: {}'.format(shape))
-
     logging.info('connections:')
     for src, dest in connections:
         logging.info('{}- {} -> {}'.format(SPACE, src, dest))
-        src_node_name = src.node()
-        src_node_type = src.node().type()
-        dest_node_name = dest.node()
-        dest_node_type = dest.node().type()
-
         logging.info('{}src.node(): {} (type: {})'.format(
-            SPACE * 2, src_node_name, src_node_type))
+            SPACE * 2, src.node(), src.node().type()))
+        logging.info('{}shape: {} (type: {})'.format(
+            SPACE * 2, shape, shape.type()))
+        logging.info('{}shape is src.node(): {}'.format(
+            SPACE * 2, shape is src.node()))
         logging.info('{}dest.node(): {} (type: {})'.format(
-            SPACE * 2, dest_node_name, dest_node_type))
-        if shape in str(src_node_name):
-            logging.info('{}Adding src_node_name to src_attrs...'.format(
-                SPACE * 3))
-            src_attrs.append(src_node_name)
-        else:
-            logging.info('{}Adding dest_node_name to dest_attrs...'.format(
-                SPACE * 3))
-            dest_attrs.append(dest_node_name)
+            SPACE * 2, dest.node(), type(dest.node())))
+
+        if str(src.node()) == str(shape):
+            logging.info('{}Adding src.node() {} to src_attrs...'.format(
+                SPACE * 3, src.node()))
+            src_attrs.append(src.node())
+        if type(dest.node()) is pm.nt.ShadingEngine:
+            logging.info('{}Adding dest.node() {} to dest_attrs...'.format(
+                SPACE * 3, dest.node()))
+            dest_attrs.append(dest.node())
 
     shader_connections = []
     for src, dest in zip(src_attrs, dest_attrs):
         logging.info('{} -> {}'.format(src, dest))
         shader_connections.append([src, dest])
     return shader_connections
+
+
+def get_assigned_shaders(shape):
+    for src, dest in get_shader_connections(shape):
+        logging.info('{}dest: {}'.format(SPACE, dest))
+        connections = pm.listConnections(dest, p=True, c=True)
+        logging.info('{}connections: {}'.format(SPACE * 2, connections))
 
 
 def get_new_dest_attr(dest_attr, indent=0):

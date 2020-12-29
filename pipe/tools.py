@@ -2,6 +2,7 @@
 import getpass
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import attributes, scene, name
 from smks_core.rigging import selection_sets
 from . import lib, path_tools
@@ -214,7 +215,7 @@ def add_type_to_static_bksn(item_type='mesh'):
     return bksn
 
 
-def get_vray_attr_value(asset_name, asset_type):
+def compute_vray_attr_value(asset_name, asset_type):
     values = [
         'ASSETNAME={}'.format(asset_name),
         'TYPENAME={}'.format(asset_type),
@@ -232,20 +233,32 @@ def update_vray_attr(item, asset_name='', asset_type=''):
 
     # Update
     logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
-    value = get_vray_attr_value(asset_name=asset_name, asset_type=asset_type)
+    value = compute_vray_attr_value(
+        asset_name=asset_name, asset_type=asset_type)
     logging.debug('value: {}'.format(value))
     attributes.update_attr(vray_user_attr, value)
     return vray_user_attr
 
 
-def update_vray_attr_from_asset():
+def get_vray_attr_value(item):
+    vray_attr = pm.Attribute(str(item) + '.' + lib.VRAY_ATTR)
+    return vray_attr.get()
+
+
+def update_vray_attr_from_asset(item):
     """
     Update or Add Vray user attribute on every member of the <ASSET>_BKSN with
     value:
     'ASSETNAME={asset_name}', 'TYPENAME={asset_type}', '{asset_name}=sel'
     """
+    logging.info('Updating vrayUserAttr on {}...'.format(item))
     asset_name = path_tools.get_scene_info('asset').split('=')[-1]
     asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
+    update_vray_attr(item, asset_name=asset_name, asset_type=asset_type)
+
+
+def update_bksn_members_vray_attr_from_asset():
+    asset_name = path_tools.get_scene_info('asset').split('=')[-1]
     core_name = '{}_BKSN'.format(asset_name)
     bksn_sets = mc.ls(
         core_name, '{}_STATIC'.format(core_name), type='objectSet')
@@ -255,7 +268,7 @@ def update_vray_attr_from_asset():
     if not bksn_members:
         raise RuntimeError('No BKSN or STATIC BKSN members')
     for member in bksn_members:
-        update_vray_attr(member, asset_name=asset_name, asset_type=asset_type)
+        update_vray_attr_from_asset(member)
 
 
 def tidy_asset(root_node):
