@@ -4,6 +4,7 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
+from . import lib
 
 SPACE = ' ' * 4
 
@@ -277,24 +278,58 @@ def remove_all_shaders():
 
 def get_shader_connections(shape):
     """Return given shape's shader connections."""
+    shape = pm.PyNode(shape)
+    if not isinstance(shape, pm.nt.Shape):
+        raise RuntimeError('Expected {}, got {}'.format(
+            pm.nt.Shape, type(shape)))
+
     connections = pm.listConnections(
         shape, type='shadingEngine', p=True, c=True)
     src_attrs = []
     dest_attrs = []
     if not connections:
         raise RuntimeError('No connections found on shape: {}'.format(shape))
+    logging.info('connections:')
+    for src, dest in connections:
+        logging.info('{}- {} -> {}'.format(SPACE, src, dest))
+        logging.info('{}src.node(): {} (type: {})'.format(
+            SPACE * 2, src.node(), src.node().type()))
+        logging.info('{}shape: {} (type: {})'.format(
+            SPACE * 2, shape, shape.type()))
+        logging.info('{}shape is src.node(): {}'.format(
+            SPACE * 2, shape is src.node()))
+        logging.info('{}dest.node(): {} (type: {})'.format(
+            SPACE * 2, dest.node(), type(dest.node())))
 
-    for connection in connections:
-        if shape in connection:
-            src_attrs.append(connection)
-        else:
-            dest_attrs.append(connection)
+        if str(src.node()) == str(shape):
+            logging.info('{}Adding src.node() {} to src_attrs...'.format(
+                SPACE * 3, src.node()))
+            src_attrs.append(src.node())
+        if type(dest.node()) is pm.nt.ShadingEngine:
+            logging.info('{}Adding dest.node() {} to dest_attrs...'.format(
+                SPACE * 3, dest.node()))
+            dest_attrs.append(dest.node())
 
     shader_connections = []
     for src, dest in zip(src_attrs, dest_attrs):
-        logging.debug('{} -> {}'.format(src, dest))
+        logging.info('{} -> {}'.format(src, dest))
         shader_connections.append([src, dest])
     return shader_connections
+
+
+def get_assigned_shaders(shape):
+    shaders = []
+    for src, dest in get_shader_connections(shape):
+        logging.info('{}dest: {}'.format(SPACE, dest))
+        logging.info("pm.listConnections('{}', p=True, c=True)".format(dest))
+        connections = pm.listConnections(dest, p=True, c=True)
+        logging.info('{}connections: {}'.format(SPACE * 2, connections))
+        for sub_src, sub_dest in connections:
+            if type(sub_src) in lib.PM_SHADER_TYPES:
+                shaders.append(sub_src)
+            if type(sub_dest) in lib.PM_SHADER_TYPES:
+                shaders.append(sub_dest)
+    return shaders
 
 
 def get_new_dest_attr(dest_attr, indent=0):

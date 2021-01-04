@@ -362,7 +362,9 @@ def get_selected_items_of_type(item_type, orderedSelection=False):
 
 def get_selected_attributes(main=True, shape=True, history=True, output=True):
     """Return Selected Attributes from the Channel Box."""
-    channel_box = 'mainChannelBox'
+    # channel_box = 'mainChannelBox'
+    channel_boxes = pm.lsUI(type='channelBox')
+    channel_box = channel_boxes[0]
     return_list = []
 
     settings = []
@@ -389,7 +391,7 @@ def get_selected_attributes(main=True, shape=True, history=True, output=True):
         logging.debug("{}Getting '{}'...".format(SPACE * 2, obj_setting))
         object_dict = {'query': True}
         object_dict[obj_setting] = True
-        objects = mc.channelBox(channel_box, **object_dict)
+        objects = pm.channelBox(channel_box, **object_dict)
 
         if objects:
             logging.debug(
@@ -400,8 +402,7 @@ def get_selected_attributes(main=True, shape=True, history=True, output=True):
             logging.debug("{}Getting '{}'...".format(SPACE * 3, attr_setting))
             attributes_dict = {'query': True}
             attributes_dict[attr_setting] = True
-            attributes = mc.channelBox(
-                channel_box, **attributes_dict)
+            attributes = pm.channelBox(channel_box, **attributes_dict)
 
             if attributes:
                 logging.debug(
@@ -409,7 +410,7 @@ def get_selected_attributes(main=True, shape=True, history=True, output=True):
                         SPACE * 3, len(attributes), attr_setting))
                 for obj in objects:
                     for attr in attributes:
-                        return_list.append('.'.join((obj, attr)))
+                        return_list.append(pm.Attribute(obj + '.' + attr))
         else:
             logging.debug(
                 "{}No object could be found from '{}'".format(

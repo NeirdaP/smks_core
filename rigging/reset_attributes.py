@@ -2,15 +2,16 @@
 import logging
 import traceback
 import maya.cmds as mc
+import pymel.core as pm
 import ast
 from . import lib
-from smks_core.utils.maya import attributes
+from smks_core.utils.maya import attributes, decorators
 from . import name
 
 
 SPACE = ' ' * 4
-RESET_ATTR_NAME = name.get_reset_attr_name()
 DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
+RESET_ATTR_NAME = name.get_reset_attr_name()
 
 
 def add_resetAttribut(listObj=[]):
@@ -150,70 +151,76 @@ def get_stored_reset_attr_data(
         item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Get Stored Reset Attr Data."""
     logging.debug('Getting stored_reset_attr_data...')
-    logging.debug('RESET_ATTR_NAME: {}'.format(RESET_ATTR_NAME))
-    reset_data_attr = '.'.join([item, RESET_ATTR_NAME])
-    stored_reset_attr_data = None
+    reset_data_attr = (
+        str(item) + '.' + name.get_reset_attr_name(naming_convention))
+    # stored_reset_attr_data = None
     if mc.objExists(reset_data_attr):
-        stored_reset_attr_data = ast.literal_eval(
-            mc.getAttr(reset_data_attr))
-    logging.debug('stored_reset_attr_data: {}'.format(stored_reset_attr_data))
-    return stored_reset_attr_data
+        reset_data_attr = pm.PyNode(reset_data_attr)
+        return ast.literal_eval(reset_data_attr.get())
 
 
-def get_reset_attr_data(item):
+def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Get Reset Attribut Data."""
     logging.debug('Getting reset_attr_data...')
     reset_attr_data = {}
     attrs = attributes.get_item_attrs(item)
     if not attrs:
         return reset_attr_data
-    if RESET_ATTR_NAME in attrs:
-        attrs.remove(RESET_ATTR_NAME)
+    reset_attr_name = name.get_reset_attr_name(naming_convention)
+    if reset_attr_name in attrs:
+        attrs.remove(reset_attr_name)
     for attr in attrs:
         logging.debug(attr)
-        attr_type = mc.getAttr('.'.join([item, attr]), type=True)
-        logging.debug('    {}'.format(attr_type))
-        if attr_type not in lib.NON_RESETABLE_ATTRIBUTE_TYPES:
-            reset_attr_data[attr] = mc.getAttr('.'.join([item, attr]))
+        full_attr = pm.Attribute(str(item) + '.' + attr)
+        logging.debug('{}{}'.format(SPACE, full_attr.get(type=True)))
+        if full_attr.get(type=True) not in \
+                lib.PM_NON_RESETABLE_ATTRIBUTE_TYPES:
+            logging.info('item: {} ({})'.format(item, type(item)))
+            logging.info('full_attr: {} ({})'.format(
+                full_attr, type(full_attr)))
+            reset_attr_data[attr] = full_attr.get()
     return reset_attr_data
 
 
-def store_reset_attr_data(item):
+def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Store Reset Attribute Data."""
     logging.debug('Setting reset_attr_data...')
-    if not mc.objExists(item):
-        logging.warning("item: {} doesn't exist.".format(item))
-        return False
+    logging.info('item: {} ({})'.format(item, type(item)))
+    if not pm.objExists(item):
+        raise RuntimeError("item: {} doesn't exist.".format(str(item)))
     # Get reset data dictionnary
     reset_attr_data = get_reset_attr_data(item)
     if not reset_attr_data:
-        logging.warning(
-            "No reset_attr_data could be found for item: {}."
-            .format(item))
-        return False
+        raise RuntimeError(
+            "No reset_attr_data could be found for item: {}.".format(item))
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
-    reset_data_attr = '.'.join([item, RESET_ATTR_NAME])
+    reset_attr_name = name.get_reset_attr_name(naming_convention)
+    reset_data_attr = str(item) + '.' + reset_attr_name
     if not mc.objExists(reset_data_attr):
         logging.debug(
             "Item '{}' has no {} attribute yet. Creating it..."
-            .format(item, RESET_ATTR_NAME))
-        mc.addAttr(item, ln=RESET_ATTR_NAME, dt='string')
-        mc.setAttr(reset_data_attr, lock=False)
+            .format(item, reset_data_attr))
+        reset_data_attr = attributes.add_attr(
+            item, 'string', ln=reset_attr_name)
+        reset_data_attr.set(lock=False)
+    else:
+        reset_data_attr = pm.Attribute(reset_data_attr)
 
-    locked = mc.getAttr(reset_data_attr, lock=True)
+    locked = reset_data_attr.get(lock=True)
     if locked:
         logging.debug(
             "reset_data_attr '{}' is locked. Unlocking it to update it..."
             .format(reset_data_attr))
-        mc.setAttr(reset_data_attr, lock=False)
+        reset_data_attr.set(lock=True)
     # Set reset_data_attr's value to str_reset_attr_data
-    mc.setAttr(reset_data_attr, str_reset_attr_data, type='string')
+    # mc.setAttr(reset_data_attr, str_reset_attr_data, type='string')
+    reset_data_attr.set(str_reset_attr_data)
+
     if locked:
-        logging.debug(
-            "Re-locking reset_data_attr '{}'..."
-            .format(reset_data_attr))
-        mc.setAttr(reset_data_attr, lock=True)
+        logging.debug("Re-locking reset_data_attr '{}'...".format(
+            reset_data_attr))
+        reset_data_attr.set(lock=True)
     logging.debug("Successfully stored reset data.")
     return True
 
@@ -329,84 +336,78 @@ def apply_resetAttribut(listObj=[]):
 #                     mc.setAttr('.'.join([item, attr]), value)
 
 
+@decorators.undoable
 def reset_item_attrs(item, exceptions=[]):
     """Reset given item's attributes."""
-    mc.undoInfo(openChunk=True)
     reset_amount = 0
     type_exceptions = ('string',)
-    try:
-        logging.debug("item: '{}'".format(item))
-        keyable_attrs = mc.listAttr(item, k=True)
-        amount = len(keyable_attrs)
-        logging.debug("{}Found {} keyable unlocked attrs".format(
-            SPACE, amount))
+    logging.debug("item: '{}'".format(item))
+    keyable_attrs = pm.listAttr(item, k=True)
+    amount = len(keyable_attrs)
+    logging.debug("{}Found {} keyable unlocked attrs".format(
+        SPACE, amount))
 
-        reset_attr_data = get_stored_reset_attr_data(item)
-        logging.debug("{}Found {} reset_attr data".format(
-            SPACE, len(reset_attr_data.items())))
+    reset_attr_data = get_stored_reset_attr_data(item)
+    logging.debug("{}Found {} reset_attr data".format(
+        SPACE, len(reset_attr_data.items())))
 
-        for attr in keyable_attrs:
-            full_attr = '.'.join([item, attr])
-            logging.debug('{}- {}'.format(SPACE * 2, full_attr))
-            logging.debug('Getting reset value...')
-            reset_value = reset_attr_data.get(attr, None)
-            if reset_value is None:
-                logging.debug(
-                    'No reset_value could be found for attr: {}'.format(
-                        SPACE * 3, attr))
-                logging.debug('Using 0 as reset_value'.format(SPACE * 3))
-                reset_value = 0
+    for attr in keyable_attrs:
+        full_attr = pm.Attribute(str(item) + '.' + str(attr))
+        logging.debug('{}- {}'.format(SPACE * 2, full_attr))
+        logging.debug('Getting reset value...')
+        reset_value = reset_attr_data.get(attr, None)
+        if reset_value is None:
+            logging.debug(
+                'No reset_value could be found for attr: {}'.format(
+                    SPACE * 3, attr))
+            logging.debug('Using 0 as reset_value'.format(SPACE * 3))
+            reset_value = 0
 
-            skip = False
-            if attr in exceptions:
-                logging.debug(
-                    '{}is in the exceptions list and will be skipped.'.format(
-                        SPACE * 3))
+        skip = False
+        if attr in exceptions:
+            logging.debug(
+                '{}is in the exceptions list and will be skipped.'.format(
+                    SPACE * 3))
+            skip = True
+
+        for flag in ('lock',):
+            if pm.getAttr(full_attr, **{flag: True}):
+                logging.debug('{}flag: {} is True'.format(SPACE * 3, flag))
                 skip = True
 
-            for flag in ('lock',):
-                if mc.getAttr(full_attr, **{flag: True}):
-                    logging.debug('{}flag: {} is True'.format(SPACE * 3, flag))
-                    skip = True
+        if full_attr.get(type=True) in type_exceptions:
+            logging.debug(
+                '{}is of a type exception and will be skipped.'.format(
+                    SPACE * 3))
+            skip = True
 
-            if mc.getAttr(full_attr, type=True) in type_exceptions:
-                logging.debug(
-                    '{}is of a type exception and will be skipped.'.format(
-                        SPACE * 3))
-                skip = True
-
-            if not skip:
-                logging.debug("{}Resetting attr '{}' to value: {}".format(
-                    SPACE * 3, attr, reset_value))
-                mc.setAttr(full_attr, reset_value)
-                reset_amount += 1
-            else:
-                logging.debug("{}Skipping attr...".format(SPACE * 3, attr))
-        return True
-    finally:
-        mc.undoInfo(closeChunk=True)
-        message = 'reset {}/{} attributes.'.format(reset_amount, amount)
-        if amount:
-            message = ' '.join(['Successfully', message])
-        mc.headsUpMessage(message)
+        if not skip:
+            logging.debug("{}Resetting attr '{}' to value: {}".format(
+                SPACE * 3, attr, reset_value))
+            full_attr.set(reset_value)
+            reset_amount += 1
+        else:
+            logging.debug("{}Skipping attr...".format(SPACE * 3, attr))
+    return True
+    message = 'reset {}/{} attributes.'.format(reset_amount, amount)
+    if amount:
+        message = ' '.join(['Successfully', message])
+    mc.headsUpMessage(message)
 
 
+@decorators.undoable
 def reset_items_attrs(items, exceptions=[]):
     """Reset given items' attributes."""
     items_amount = len(items)
     logging.debug('Resetting {} items...'.format(items_amount))
     logging.debug('exceptions: {}'.format(exceptions))
-    mc.undoInfo(openChunk=True)
     amount = 0
-    try:
-        for item in items:
-            if reset_item_attrs(item, exceptions=exceptions):
-                amount += 1
-    finally:
-        mc.undoInfo(closeChunk=True)
-        message = 'reset {}/{} item{}.'.format(
-            amount, items_amount, 's' * (items_amount > 1))
-        if amount:
-            message = ' '.join(['Successfully', message])
-        mc.headsUpMessage(message, time=3)
-        return amount
+    for item in items:
+        if reset_item_attrs(item, exceptions=exceptions):
+            amount += 1
+    message = 'reset {}/{} item{}.'.format(
+        amount, items_amount, 's' * (items_amount > 1))
+    if amount:
+        message = ' '.join(['Successfully', message])
+    mc.headsUpMessage(message, time=3)
+    return amount
