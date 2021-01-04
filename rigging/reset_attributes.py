@@ -2,6 +2,7 @@
 import logging
 import traceback
 import maya.cmds as mc
+import pymel.core as pm
 import ast
 from . import lib
 from smks_core.utils.maya import attributes
@@ -9,8 +10,8 @@ from . import name
 
 
 SPACE = ' ' * 4
-RESET_ATTR_NAME = name.get_reset_attr_name()
 DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
+RESET_ATTR_NAME = name.get_reset_attr_name()
 
 
 def add_resetAttribut(listObj=[]):
@@ -150,17 +151,15 @@ def get_stored_reset_attr_data(
         item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Get Stored Reset Attr Data."""
     logging.debug('Getting stored_reset_attr_data...')
-    logging.debug('RESET_ATTR_NAME: {}'.format(RESET_ATTR_NAME))
-    reset_data_attr = '.'.join([item, RESET_ATTR_NAME])
-    stored_reset_attr_data = None
+    reset_data_attr = (
+        str(item) + '.' + name.get_reset_attr_name(DEFAULT_NAMING_CONVENTION))
+    # stored_reset_attr_data = None
     if mc.objExists(reset_data_attr):
-        stored_reset_attr_data = ast.literal_eval(
-            mc.getAttr(reset_data_attr))
-    logging.debug('stored_reset_attr_data: {}'.format(stored_reset_attr_data))
-    return stored_reset_attr_data
+        reset_data_attr = pm.PyNode(reset_data_attr)
+        return ast.literal_eval(reset_data_attr.get())
 
 
-def get_reset_attr_data(item):
+def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Get Reset Attribut Data."""
     logging.debug('Getting reset_attr_data...')
     reset_attr_data = {}
@@ -171,44 +170,52 @@ def get_reset_attr_data(item):
         attrs.remove(RESET_ATTR_NAME)
     for attr in attrs:
         logging.debug(attr)
-        attr_type = mc.getAttr('.'.join([item, attr]), type=True)
-        logging.debug('    {}'.format(attr_type))
-        if attr_type not in lib.NON_RESETABLE_ATTRIBUTE_TYPES:
-            reset_attr_data[attr] = mc.getAttr('.'.join([item, attr]))
+        full_attr = pm.Attribute(str(item) + '.' + attr)
+        logging.debug('{}{}'.format(SPACE, full_attr.get(type=True)))
+        if full_attr.get(type=True) not in \
+                lib.PM_NON_RESETABLE_ATTRIBUTE_TYPES:
+            logging.info('item: {} ({})'.format(item, type(item)))
+            logging.info('full_attr: {} ({})'.format(
+                full_attr, type(full_attr)))
+            reset_attr_data[attr] = full_attr.get()
     return reset_attr_data
 
 
 def store_reset_attr_data(item):
     """Store Reset Attribute Data."""
     logging.debug('Setting reset_attr_data...')
-    if not mc.objExists(item):
-        logging.warning("item: {} doesn't exist.".format(item))
-        return False
+    logging.info('item: {} ({})'.format(item, type(item)))
+    if not pm.objExists(item):
+        raise RuntimeError("item: {} doesn't exist.".format(str(item)))
     # Get reset data dictionnary
     reset_attr_data = get_reset_attr_data(item)
     if not reset_attr_data:
-        logging.warning(
-            "No reset_attr_data could be found for item: {}."
-            .format(item))
-        return False
+        raise RuntimeError(
+            "No reset_attr_data could be found for item: {}.".format(item))
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
-    reset_data_attr = '.'.join([item, RESET_ATTR_NAME])
+    reset_attr_name = name.get_reset_attr_name(DEFAULT_NAMING_CONVENTION)
+    reset_data_attr = str(item) + '.' + reset_attr_name
     if not mc.objExists(reset_data_attr):
         logging.debug(
             "Item '{}' has no {} attribute yet. Creating it..."
-            .format(item, RESET_ATTR_NAME))
-        mc.addAttr(item, ln=RESET_ATTR_NAME, dt='string')
-        mc.setAttr(reset_data_attr, lock=False)
+            .format(item, reset_data_attr))
+        reset_data_attr = attributes.add_attr(
+            item, 'string', ln=reset_attr_name)
+        reset_data_attr.set(lock=False)
+    else:
+        reset_data_attr = pm.Attribute(reset_data_attr)
 
-    locked = mc.getAttr(reset_data_attr, lock=True)
+    locked = reset_data_attr.get(lock=True)
     if locked:
         logging.debug(
             "reset_data_attr '{}' is locked. Unlocking it to update it..."
             .format(reset_data_attr))
-        mc.setAttr(reset_data_attr, lock=False)
+        reset_data_attr.set(lock=True)
     # Set reset_data_attr's value to str_reset_attr_data
-    mc.setAttr(reset_data_attr, str_reset_attr_data, type='string')
+    # mc.setAttr(reset_data_attr, str_reset_attr_data, type='string')
+    reset_data_attr.set(str_reset_attr_data)
+
     if locked:
         logging.debug(
             "Re-locking reset_data_attr '{}'..."
