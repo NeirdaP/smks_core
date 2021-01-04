@@ -59,6 +59,13 @@ def get_items_bounding_box(items):
     return box_min + box_max
 
 
+def get_node_dimensions(node):
+    bbox = mc.exactWorldBoundingBox(node)
+    box_min = bbox[:3]
+    box_max = bbox[3:]
+    return [abs(box_max[i] - box_min[i]) for i in range(3)]
+
+
 def get_dimensions(items):
     for item in items:
         if mc.objExists(item) == 0:
