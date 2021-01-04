@@ -11,11 +11,13 @@ DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
 DEFAULT_DIRECTION = tuple(rig_lib.DEFAULT_DIRECTION)
 SPACE = ' ' * 4
 
+logger = logging.getLogger(__name__)
+
 
 def create_transform(transform_type, name='new_transform#'):
     """Create a transform node with the given transform type and name."""
     new_transform = pm.createNode(transform_type, name=name)
-    logging.debug('new_transform: {}'.format(new_transform))
+    logger.debug('new_transform: {}'.format(new_transform))
     return new_transform
 
 
@@ -28,11 +30,11 @@ def create_group(name, children=[]):
     if children:
         for child in children:
             if not pm.objExists(child):
-                logging.warning(
+                logger.warning(
                     "Given child name '{}' does not exist".format(child))
             else:
                 if len(pm.ls(child)) > 1:
-                    logging.warning(
+                    logger.warning(
                         "More than one child named '{}' has been found, "
                         "therefore Ignoring it.".format(child))
                 else:
@@ -42,12 +44,12 @@ def create_group(name, children=[]):
         valid_children_length = len(valid_children)
         children_length = len(children)
         if valid_children_length < children_length:
-            logging.warning(
+            logger.warning(
                 "Only {}/{} valid children have been found from given children"
                 " list.".format(valid_children_length, children_length))
         pm.parent(valid_children, new_group)
     else:
-        logging.warning(
+        logger.warning(
             'No valid children could be fround from given children list.')
 
     return new_group
@@ -74,9 +76,9 @@ def create_curve_shape(
         scale=(1,) * 3,
         name='new_curve_shape#'):
     """Create a curve shape."""
-    logging.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
-    logging.debug('{}shape_direction: {}'.format(SPACE * 3, shape_direction))
-    logging.debug("{}pm.curve(name='{}', **{})".format(
+    logger.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
+    logger.debug('{}shape_direction: {}'.format(SPACE * 3, shape_direction))
+    logger.debug("{}pm.curve(name='{}', **{})".format(
         SPACE * 3, name, shape_dict))
 
     transform_name = '{}_tmp'.format(name)
@@ -86,16 +88,16 @@ def create_curve_shape(
     tmp_transform = pm.curve(name=transform_name, **shape_dict)
     curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
 
-    logging.debug('tmp_transform: {}'.format(tmp_transform))
-    logging.debug('scale: {}'.format(scale))
+    logger.debug('tmp_transform: {}'.format(tmp_transform))
+    logger.debug('scale: {}'.format(scale))
     maya_shapes.scale_shapes(tmp_transform, scale)
     # shapes = pm.listRelatives(tmp_transform, c=True, shapes=True)
     shapes = tmp_transform.getShapes()
-    logging.debug(
+    logger.debug(
         '{}Parenting shapes ({}) to transform {}'.format(
             SPACE * 4, shapes, transform))
-    logging.debug('{}shapes: {}'.format(SPACE * 4, shapes))
-    logging.debug('{}transform: {}'.format(SPACE * 4, transform))
+    logger.debug('{}shapes: {}'.format(SPACE * 4, shapes))
+    logger.debug('{}transform: {}'.format(SPACE * 4, transform))
     pm.parent(tmp_transform.getShapes(), transform, relative=True, s=True)
     for s, shape in enumerate(shapes):
         if override_color:
@@ -120,7 +122,7 @@ def create_shape(
     shape_name = '{}Shape'.format(name)
     # Get shape Amount (from shape_preset if nurbsCurve shape type si required)
     if 'nurbs' in shape_type:
-        logging.debug('{}shape_preset: {}'.format(SPACE, shape_preset))
+        logger.debug('{}shape_preset: {}'.format(SPACE, shape_preset))
         if not shape_preset:
             raise RuntimeError(
                 "A shape preset is mandatory with '{}' shape type.".format(
@@ -131,10 +133,10 @@ def create_shape(
             raise RuntimeError(
                 'No shape_dict were found from shape_preset name: {}'
                 .format(shape_preset))
-        logging.debug(
+        logger.debug(
             '{}shape_dicts ({}):'.format(SPACE, len(shape_dicts)))
         for i, shape_dict in enumerate(shape_dicts):
-            logging.debug('{}- {}'.format(SPACE * 2, shape_dict))
+            logger.debug('{}- {}'.format(SPACE * 2, shape_dict))
             shapes = create_curve_shape(
                 shape_dict=shape_dict,
                 transform=transform,
@@ -143,14 +145,14 @@ def create_shape(
                 name='{}_{}'.format(name, i + 1))
             new_shapes.extend(shapes)
     else:
-        logging.debug(
+        logger.debug(
             "{}pm.createNode('{}', p='{}', name='{}')".format(
                 SPACE, shape_type, transform, shape_name))
         new_shape = pm.createNode(
             shape_type, p=transform, name=shape_name)
-        logging.debug('{}new_shape: {}'.format(SPACE * 2, new_shape))
+        logger.debug('{}new_shape: {}'.format(SPACE * 2, new_shape))
         new_shapes.append(new_shape)
-    logging.debug('new_shapes: {}'.format(new_shapes))
+    logger.debug('new_shapes: {}'.format(new_shapes))
 
     if shape_type == 'nurbsSurface':
         create_surface_shape(
@@ -170,16 +172,16 @@ def create_item(
         name='new_item#'):
 
     # Log inputs ##############################################################
-    logging.debug('-' * 80)
-    logging.debug('transform_type: {}'.format(transform_type))
-    logging.debug('shape_type: {}'.format(shape_type))
-    logging.debug('shape_preset: {}'.format(shape_preset))
-    logging.debug('shape_direction: {}'.format(shape_direction))
-    logging.debug('ref_transform: {}'.format(ref_transform))
-    logging.debug('matrix: {}'.format(matrix))
-    logging.debug('scale: {}'.format(scale))
-    logging.debug('name: {}'.format(name))
-    logging.debug('-' * 80)
+    logger.debug('-' * 80)
+    logger.debug('transform_type: {}'.format(transform_type))
+    logger.debug('shape_type: {}'.format(shape_type))
+    logger.debug('shape_preset: {}'.format(shape_preset))
+    logger.debug('shape_direction: {}'.format(shape_direction))
+    logger.debug('ref_transform: {}'.format(ref_transform))
+    logger.debug('matrix: {}'.format(matrix))
+    logger.debug('scale: {}'.format(scale))
+    logger.debug('name: {}'.format(name))
+    logger.debug('-' * 80)
     ###########################################################################
 
     # Check inputs ############################################################
@@ -191,18 +193,18 @@ def create_item(
     if transform_type:
         if transform_type not in maya_lib.TRANSFORM_TYPES:
             valid_types = maya_lib.TRANSFORM_TYPES
-            logging.debug('Valid types are:')
+            logger.debug('Valid types are:')
             for valid_type in valid_types:
-                logging.debug('{}- {}'.format(SPACE, valid_type))
+                logger.debug('{}- {}'.format(SPACE, valid_type))
             raise TypeError(
                 "specified transform_type '{}' is not valid.".format(
                     transform_type))
     if shape_type:
         if shape_type not in maya_lib.SHAPE_TYPES:
             valid_types = maya_lib.SHAPE_TYPES
-            logging.debug('Valid types are:')
+            logger.debug('Valid types are:')
             for valid_type in valid_types:
-                logging.debug('{}- {}'.format(SPACE, valid_type))
+                logger.debug('{}- {}'.format(SPACE, valid_type))
             raise TypeError(
                 "specified shape_type '{}' is not valid. Valid types are: '{}"
                 .format(shape_type, valid_types))
@@ -219,7 +221,7 @@ def create_item(
             raise ValueError(
                 'matrix had invalid size {}'.format(length))
         pm.xform(transform, ws=True, matrix=matrix)
-        logging.debug(
+        logger.debug(
             'succesfully created transform: {}'.format(transform))
     elif ref_transform:
         if type(ref_transform) in (str, unicode):
@@ -230,21 +232,21 @@ def create_item(
                     'ref_transform was espected to be of type transform or '
                     'joint, got {})'.format(ref_transform.type()))
 
-    logging.debug('transform: {}'.format(transform))
+    logger.debug('transform: {}'.format(transform))
     #######################################################################
 
     # Create Shapes #######################################################
     shapes = []
     if shape_type and transform:
-        logging.debug(
+        logger.debug(
             "{}Adding shape(s) of type '{}' to transform '{}'...".format(
                 SPACE * 3, shape_type, transform))
-        logging.debug(
+        logger.debug(
             "{}shape_preset: '{}'".format(SPACE * 4, shape_preset))
-        logging.debug(
+        logger.debug(
             "{}shape_direction: '{}'".format(SPACE * 4, shape_direction))
-        logging.debug("{}scale: '{}'".format(SPACE * 4, scale))
-        logging.debug("{}transform: '{}'".format(SPACE * 4, transform))
+        logger.debug("{}scale: '{}'".format(SPACE * 4, scale))
+        logger.debug("{}transform: '{}'".format(SPACE * 4, transform))
         shapes.append(
             create_shape(
                 shape_type,
@@ -253,8 +255,8 @@ def create_item(
                 shape_direction=shape_direction,
                 scale=scale,
                 name=transform))
-    logging.debug('shapes:')
-    [logging.debug('{}- {}'.format(SPACE, s)) for s in shapes]
+    logger.debug('shapes:')
+    [logger.debug('{}- {}'.format(SPACE, s)) for s in shapes]
     #######################################################################
 
     return transform
@@ -271,21 +273,21 @@ def create_items(
         name='new_item#'):
     """Create Items."""
     # Log inputs ##############################################################
-    logging.debug('-' * 80)
-    logging.debug('transform_type: {}'.format(transform_type))
-    logging.debug('shape_type: {}'.format(shape_type))
-    logging.debug('shape_preset: {}'.format(shape_preset))
-    logging.debug('shape_direction: {}'.format(shape_direction))
-    logging.debug('ref_transforms: {}'.format(ref_transforms))
-    logging.debug('matrices: {}'.format(matrices))
-    logging.debug('scale: {}'.format(scale))
-    logging.debug('name: {}'.format(name))
-    logging.debug('-' * 80)
+    logger.debug('-' * 80)
+    logger.debug('transform_type: {}'.format(transform_type))
+    logger.debug('shape_type: {}'.format(shape_type))
+    logger.debug('shape_preset: {}'.format(shape_preset))
+    logger.debug('shape_direction: {}'.format(shape_direction))
+    logger.debug('ref_transforms: {}'.format(ref_transforms))
+    logger.debug('matrices: {}'.format(matrices))
+    logger.debug('scale: {}'.format(scale))
+    logger.debug('name: {}'.format(name))
+    logger.debug('-' * 80)
     ###########################################################################
 
     transforms = []
     if transform_type and matrices:
-        logging.debug(
+        logger.debug(
             'matrices provided and no ref transform. Using matrices...')
         for matrix in matrices:
             transform = create_item(
@@ -300,12 +302,12 @@ def create_items(
             )
             transforms.append(transform)
     elif ref_transforms and not matrices:
-        logging.debug(
+        logger.debug(
             'ref transforms provided. Using ref transforms...')
         for ref_transform in ref_transforms:
             transforms.append(ref_transform)
 
-    logging.debug('transforms: {}'.format(transforms))
+    logger.debug('transforms: {}'.format(transforms))
     return transforms
 
 
@@ -317,13 +319,13 @@ def create_preset_curve(
         name='new_preset_curve#'):
     """Create a controller using create_item function."""
     # Log inputs ##############################################################
-    logging.debug('-' * 80)
-    logging.debug('shape_preset: {}'.format(shape_preset))
-    logging.debug('transform_type: {}'.format(transform_type))
-    logging.debug('shape_direction: {}'.format(shape_direction))
-    logging.debug('scale: {}'.format(scale))
-    logging.debug('name: {}'.format(name))
-    logging.debug('-' * 80)
+    logger.debug('-' * 80)
+    logger.debug('shape_preset: {}'.format(shape_preset))
+    logger.debug('transform_type: {}'.format(transform_type))
+    logger.debug('shape_direction: {}'.format(shape_direction))
+    logger.debug('scale: {}'.format(scale))
+    logger.debug('name: {}'.format(name))
+    logger.debug('-' * 80)
     ###########################################################################
     preset_curve = create_item(
         transform_type=transform_type,
