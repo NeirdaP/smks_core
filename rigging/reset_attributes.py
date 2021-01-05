@@ -369,7 +369,7 @@ def reset_item_attrs(item, exceptions=[]):
             logging.info(
                 '{}No reset_value could be found for attr: {}'.format(
                     SPACE * 4, attr))
-            reset_value = 1 if attr == 'visiblity' else 0
+            reset_value = 1 if 'scale' in attr else 0
             logging.info('{}Using {} as reset_value'.format(
                 SPACE * 4, reset_value))
 
