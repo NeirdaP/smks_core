@@ -154,9 +154,12 @@ def get_stored_reset_attr_data(
     reset_data_attr = (
         str(item) + '.' + name.get_reset_attr_name(naming_convention))
     # stored_reset_attr_data = None
+    result = {}
     if mc.objExists(reset_data_attr):
         reset_data_attr = pm.PyNode(reset_data_attr)
-        return ast.literal_eval(reset_data_attr.get())
+        result = ast.literal_eval(reset_data_attr.get())
+
+    return result if result else {}
 
 
 def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
@@ -341,53 +344,62 @@ def reset_item_attrs(item, exceptions=[]):
     """Reset given item's attributes."""
     reset_amount = 0
     type_exceptions = ('string',)
-    logging.debug("item: '{}'".format(item))
+    logging.info("item: '{}'".format(item))
     keyable_attrs = pm.listAttr(item, k=True)
     amount = len(keyable_attrs)
-    logging.debug("{}Found {} keyable unlocked attrs".format(
+    logging.info("{}Found {} keyable unlocked attrs".format(
         SPACE, amount))
 
     reset_attr_data = get_stored_reset_attr_data(item)
-    logging.debug("{}Found {} reset_attr data".format(
-        SPACE, len(reset_attr_data.items())))
+    if reset_attr_data:
+        logging.info("{}Found {} reset_attr data".format(
+            SPACE, len(reset_attr_data.items())))
+    logging.info("{}Item has no reset_attr data".format(SPACE))
+
+    # Adding exception for visibility
+    if 'visibility' not in exceptions:
+        exceptions.append('visibility')
 
     for attr in keyable_attrs:
         full_attr = pm.Attribute(str(item) + '.' + str(attr))
-        logging.debug('{}- {}'.format(SPACE * 2, full_attr))
-        logging.debug('Getting reset value...')
+        logging.info('{}- {}'.format(SPACE * 2, full_attr))
+        logging.info('{}Getting reset value...'.format(SPACE * 3))
         reset_value = reset_attr_data.get(attr, None)
         if reset_value is None:
-            logging.debug(
-                'No reset_value could be found for attr: {}'.format(
-                    SPACE * 3, attr))
-            logging.debug('Using 0 as reset_value'.format(SPACE * 3))
-            reset_value = 0
+            logging.info(
+                '{}No reset_value could be found for attr: {}'.format(
+                    SPACE * 4, attr))
+            reset_value = 1 if attr == 'visiblity' else 0
+            logging.info('{}Using {} as reset_value'.format(
+                SPACE * 4, reset_value))
 
         skip = False
         if attr in exceptions:
-            logging.debug(
+            logging.info(
                 '{}is in the exceptions list and will be skipped.'.format(
                     SPACE * 3))
             skip = True
 
         for flag in ('lock',):
             if pm.getAttr(full_attr, **{flag: True}):
-                logging.debug('{}flag: {} is True'.format(SPACE * 3, flag))
+                logging.info('{}flag: {} is True'.format(SPACE * 3, flag))
+                logging.info('{}is locked and will be skipped.'.format(
+                    SPACE * 3))
                 skip = True
 
-        if full_attr.get(type=True) in type_exceptions:
-            logging.debug(
+        if full_attr.type() in type_exceptions:
+            logging.info(
                 '{}is of a type exception and will be skipped.'.format(
                     SPACE * 3))
             skip = True
 
         if not skip:
-            logging.debug("{}Resetting attr '{}' to value: {}".format(
+            logging.info("{}Resetting attr '{}' to value: {}".format(
                 SPACE * 3, attr, reset_value))
             full_attr.set(reset_value)
             reset_amount += 1
         else:
-            logging.debug("{}Skipping attr...".format(SPACE * 3, attr))
+            logging.info("{}Skipping attr...".format(SPACE * 3, attr))
     return True
     message = 'reset {}/{} attributes.'.format(reset_amount, amount)
     if amount:
