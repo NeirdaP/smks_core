@@ -1,5 +1,6 @@
 """Rivet Module."""
-import maya.mel
+# import maya.mel
+import pymel.core as pm
 import logging
 import traceback
 # from smks_core.utils.python import math_tools
@@ -28,7 +29,7 @@ def create_rivet(
         raise RuntimeError('Please provide 2 edges.')
 
     base_name = '_'.join([name, rivet_suffix])
-    maya.cmds.undoInfo(openChunk=True)
+    pm.undoInfo(openChunk=True)
     rivet_item = None
 
     # Override transform and shape types if none is specified
@@ -43,13 +44,13 @@ def create_rivet(
         node_types = ('loft', 'pointOnSurfaceInfo')
         for node_type in node_types:
             node_name = '_'.join([base_name, node_type])
-            nodes.append(maya.cmds.createNode(node_type, name=node_name))
+            nodes.append(pm.createNode(node_type, name=node_name))
         loft, pointOnSurfaceInfo = nodes
 
         # set loft attributes
-        maya.cmds.setAttr('{}.ic'.format(loft), s=2)
+        pm.setAttr('{}.ic'.format(loft), s=2)
         for attr in ('u', 'rsn'):
-            maya.cmds.setAttr('{}.{}'.format(loft, attr), True)
+            pm.setAttr('{}.{}'.format(loft, attr), True)
 
         l_cvs = []
         tmp_curves = []
@@ -69,31 +70,31 @@ def create_rivet(
             # Create curveFromMeshEdge node
             node_type = 'curveFromMeshEdge'
             node_name = '{}_{}_{}'.format(base_name, i, node_type)
-            curveFromMeshEdge = maya.cmds.createNode(node_type, name=node_name)
+            curveFromMeshEdge = pm.createNode(node_type, name=node_name)
 
             # Set curveFromMeshEdge attributes
             for attr, value in zip(('ihi', 'ei[0]'), (1, edge_index)):
-                maya.cmds.setAttr(
+                pm.setAttr(
                     '{}.{}'.format(curveFromMeshEdge, attr), value)
-            maya.cmds.connectAttr(
+            pm.connectAttr(
                 '{}.w'.format(item_name), '{}.im'.format(curveFromMeshEdge))
 
             output_node = curveFromMeshEdge
             if check_twist:
                 logging.debug('{}checking twist...'.format(SPACE * 3))
-                curve = maya.cmds.curve(
+                curve = pm.curve(
                     d=1,
                     p=[(0, 0, 0), (0, 1, 0)],
                     name='{}_{}_{}'.format(base_name, i, 'crv'))
                 logging.debug('{}curve: {}'.format(SPACE * 3, curve))
-                shapes = maya.cmds.listRelatives(curve, shapes=True)
+                shapes = pm.listRelatives(curve, shapes=True)
                 cvs = []
                 for shape in shapes:
                     logging.debug('{}- {}'.format(SPACE * 4, shape))
-                    maya.cmds.connectAttr(
+                    pm.connectAttr(
                         '{}.oc'.format(curveFromMeshEdge),
                         '{}.cr'.format(shape))
-                    cvs = maya.cmds.ls(
+                    cvs = pm.ls(
                         '{}.cv[*]'.format(shape), fl=True, sn=True)
 
                     if not cvs:
@@ -139,21 +140,21 @@ def create_rivet(
                             twist = True
                     if twist:
                         node_type = 'reverseCurve'
-                        reverseCurve = maya.cmds.createNode(
+                        reverseCurve = pm.createNode(
                             node_type, name='_'.join([base_name, node_type]))
-                        maya.cmds.connectAttr(
+                        pm.connectAttr(
                             '{}.oc'.format(curveFromMeshEdge),
                             '{}.ic'.format(reverseCurve))
                         output_node = reverseCurve
                 else:
                     l_cvs = list(cvs)
                 tmp_curves.append(curve)
-            maya.cmds.connectAttr(
+            pm.connectAttr(
                 '{}.oc'.format(output_node), '{}.ic[{}]'.format(loft, i))
 
         if tmp_curves and delete_tmp_curves:
-            maya.cmds.select(clear=True)
-            maya.cmds.delete(tmp_curves)
+            pm.select(clear=True)
+            pm.delete(tmp_curves)
 
         # rivet_item = create.create_items(
         #     transform_type=transform_type,
@@ -176,26 +177,26 @@ def create_rivet(
         logging.debug('rivet_item: {}'.format(rivet_item))
 
         node_type = 'aimConstraint'
-        aimConstraint = maya.cmds.createNode(
+        aimConstraint = pm.createNode(
             node_type, p=rivet_item, name='_'.join([base_name, node_type]))
-        maya.cmds.setAttr('{}.tg[0].tw'.format(aimConstraint), 1)
+        pm.setAttr('{}.tg[0].tw'.format(aimConstraint), 1)
         for attr, value in (('a', (0, 1, 0)), ('u', (0, 0, 1))):
-            maya.cmds.setAttr(
+            pm.setAttr(
                 '{}.{}'.format(aimConstraint, attr), *value, type='double3')
 
         for axis in 'xyz':
             for channel in 'trs':
-                maya.cmds.setAttr(
+                pm.setAttr(
                     '{}.{}{}'.format(aimConstraint, channel, axis), k=False)
-            maya.cmds.connectAttr(
+            pm.connectAttr(
                 '{}.cr{}'.format(aimConstraint, axis),
                 '{}.r{}'.format(rivet_item, axis))
 
         # Set pointOnSurfaceInfo attributes
-        maya.cmds.connectAttr(
+        pm.connectAttr(
             '{}.os'.format(loft), '{}.is'.format(pointOnSurfaceInfo))
 
-        maya.cmds.connectAttr(
+        pm.connectAttr(
             '{}.position'.format(pointOnSurfaceInfo),
             '{}.translate'.format(rivet_item))
 
@@ -224,18 +225,18 @@ def create_rivet(
                 min_value=0,
                 max_value=1,
                 dv=value)
-            maya.cmds.connectAttr(
+            pm.connectAttr(
                 new_attr,
-                '.'.join([pointOnSurfaceInfo, key]))
-            # maya.cmds.setAttr('{}.{}'.format(pointOnSurfaceInfo, key), value)
+                '.'.join([str(pointOnSurfaceInfo), key]))
+            # pm.setAttr('{}.{}'.format(pointOnSurfaceInfo, key), value)
         for source, destination in (('n', 'tg[0].tt'), ('tv', 'wu')):
-            maya.cmds.connectAttr(
+            pm.connectAttr(
                 '{}.{}'.format(pointOnSurfaceInfo, source),
                 '{}.{}'.format(aimConstraint, destination))
 
-        maya.cmds.select(rivet_item, replace=True)
+        pm.select(rivet_item, replace=True)
     except Exception:
         traceback.print_exc()
-    maya.cmds.undoInfo(closeChunk=True)
+    pm.undoInfo(closeChunk=True)
 
     return rivet_item
