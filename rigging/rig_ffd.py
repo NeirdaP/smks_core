@@ -1,6 +1,6 @@
 """Rig Ffd Module."""
 import logging
-import pprint
+# import pprint
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import axes, decorators, shapes as maya_shapes
@@ -210,7 +210,7 @@ def create_sided_joints_from_ffd(
             axes.show_local_axes(joint)
             sided_joints[side_prefix].append(joint)
 
-    pprint.pprint(sided_joints)
+    # pprint.pprint(sided_joints)
 
     return sided_joints
 
@@ -327,6 +327,7 @@ def rig_ffd(
     if auto_rig:
         logging.debug(
             "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
+        logging.info('{}using shape_aspect: {}'.format(SPACE, shape_aspect))
         controllers, followers_dict = rig_tools.rig_items(
             joints,
             shape_preset=shape_aspect,
