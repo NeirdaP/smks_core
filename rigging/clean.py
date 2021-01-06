@@ -1,7 +1,7 @@
 """Clean Module."""
 import maya.cmds as mc
 import logging
-from smks_core.utils.maya import display, scene, get_type_objects
+from smks_core.utils.maya import decorators, display, scene, get_type_objects
 
 SPACE = ' ' * 4
 
@@ -53,6 +53,7 @@ def get_hidden_items(items=[], children=False, object_type=None):
         return mc.ls(search_items, iv=True, type='transform')
 
 
+@decorators.undoable
 def delete_hidden_items(items=[], children=False, object_type=None):
     """
     Delete Hidden Items.
@@ -60,17 +61,13 @@ def delete_hidden_items(items=[], children=False, object_type=None):
     Delete Every hidden item from the scene
     optionnal: Specify an object_type to filter items to delete by item type.
     """
-    mc.undoInfo(openChunk=True)
-    try:
-        stored_selection = mc.ls(sl=True)
-        mc.select(clear=True)
-        hidden_items = get_hidden_items(
-            items, children=children, object_type=object_type)
-        for item in hidden_items:
-            if mc.objExists(item):
-                logging.debug('{}- Deleting item {} ({})...'.format(
-                    SPACE, item, mc.objectType(item)))
-                mc.delete(item)
-        mc.select(stored_selection, replace=True)
-    finally:
-        mc.undoInfo(closeChunk=True)
+    stored_selection = mc.ls(sl=True)
+    mc.select(clear=True)
+    hidden_items = get_hidden_items(
+        items, children=children, object_type=object_type)
+    for item in hidden_items:
+        if mc.objExists(item):
+            logging.debug('{}- Deleting item {} ({})...'.format(
+                SPACE, item, mc.objectType(item)))
+            mc.delete(item)
+    mc.select(stored_selection, replace=True)

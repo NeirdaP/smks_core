@@ -269,18 +269,16 @@ def orient_joint(
     if not pm.objExists(item):
         raise RuntimeError('Please provide at least one joint to orient')
 
-    is_joint = False
-    if pm.objectType(item) == 'joint':
-        is_joint = True
+    is_joint = pm.objectType(item) == 'joint'
 
     if args_amount == 1 and is_joint:
         logging.debug('Reorienting single joint...')
         for attr in ('r', 'jo'):
-            full_attr = '.'.join([item, attr])
-            logging.debug(
-                'setting full_attr {} value to (0, 0, 0) ...'.format(
-                    full_attr))
-            pm.setAttr(full_attr, 0, 0, 0)
+            full_attr = pm.Attribute(str(item) + '.' + str(attr))
+            logging.debug('setting full_attr {} value to (0, 0, 0) ...'.format(
+                full_attr))
+            # pm.setAttr(full_attr, 0, 0, 0)
+            full_attr.set(0, 0, 0)
         return True
 
     if not pm.objExists(aim):
