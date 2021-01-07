@@ -60,6 +60,7 @@ def export_item(item, backup_grp_name=lib.CLEAN_BACKUP_GRP):
     logging.info(
         'Cleaned item: "{}" and backup the original item as "{}"'.format(
             clean_item, item))
+    return clean_item
 
 
 @decorators.undoable
@@ -88,10 +89,23 @@ def clean_item(
             assigned_shaders.extend(shaders)
     logging.info('assigned_shaders: {}'.format(assigned_shaders))
 
+    assigned_shader = None
+    if assigned_shaders:
+        if len(assigned_shaders) > 1:
+            raise RuntimeError(
+                'More than one Shader has been found on item : {}'.format(
+                    item))
+        assigned_shader = assigned_shaders[0]
+
     # Store item_nice name, getting rid of Maya invalid caracters
     # clean_item = item
     if obj_export:
         export_item(item, backup_grp_name)
+
+    if assigned_shader:
+        shader_tools.assign_shader(
+            [item],
+            assigned_shader.type(), assigned_shader.name(), use_existing=True)
 
 
 def clean_items(items):
