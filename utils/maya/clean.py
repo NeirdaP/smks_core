@@ -69,6 +69,10 @@ def clean_item(
         obj_export=True,
         # backup_suffix='clean_backup',
         backup_grp_name=lib.CLEAN_BACKUP_GRP):
+    """
+    Clean given item by exporting it as an obj file, re-importing it and
+    re-applying its shaders.
+    """
     pm.makeIdentity(item, apply=True, t=True, r=True, s=True, n=False, pn=True)
     pm.delete(item, ch=True)
 
@@ -93,10 +97,10 @@ def clean_item(
     if assigned_shaders:
         if len(assigned_shaders) > 1:
             raise RuntimeError(
-                'More than one Shader has been found on item : {}'.format(
-                    item))
+                'More than one ({}) shaders are connected to item : {}'
+                .format(len(assigned_shaders), item))
         assigned_shader = assigned_shaders[0]
-
+    logging.info('assigned_shader: {}'.format(assigned_shader))
     # Store item_nice name, getting rid of Maya invalid caracters
     # clean_item = item
     if obj_export:
