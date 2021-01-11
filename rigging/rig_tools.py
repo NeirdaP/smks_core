@@ -569,3 +569,11 @@ def set_rotate_orders(items=None):
     for item in items:
         item.rotateOrder.set(k=False, cb=True, lock=False)
         # pm.setAttr('{}.rotateOrder'.format(item), k=False, cb=True, lock=False)
+
+
+def create_node(
+        core_name, node_type, side=None,
+        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
+    return pm.createNode(
+        node_type,
+        naming_convention.get_name(core_name, node_type, side=side))
