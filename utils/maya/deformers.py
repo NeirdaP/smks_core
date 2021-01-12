@@ -1,6 +1,7 @@
 """Deformers Module."""
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 import maya.mel
 from smks_core.utils.python import list_tools
 
@@ -9,13 +10,13 @@ SPACE = ' ' * 4
 
 def get_deformer_from_handle(handle):
     """Return nonLinear deformer node connected to given handle."""
-    connections = mc.listConnections(handle)
+    connections = pm.listConnections(handle)
     deformers = []
     logging.debug('{} connections:'.format(handle))
     for connection in connections:
-        object_type = mc.objectType(connection)
-        logging.debug('{}- {} ({})'.format(SPACE, connection, object_type))
-        if object_type == 'nonLinear' and connection not in deformers:
+        logging.debug(
+            '{}- {} ({})'.format(SPACE, connection, connection.type()))
+        if connection.type() == 'nonLinear' and connection not in deformers:
             deformers.append(connection)
     if not deformers:
         raise RuntimeError(

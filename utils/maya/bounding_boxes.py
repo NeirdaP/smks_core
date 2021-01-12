@@ -1,6 +1,7 @@
 import sys
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import shapes as maya_shapes
 
@@ -8,19 +9,21 @@ SPACE = ' ' * 4
 
 
 def get_b_box(item):
-    if mc.objExists(item) == 0:
+    if pm.objExists(item) == 0:
         raise NameError("Item '{}' doesn't exist.")
 
-    b_box = mc.exactWorldBoundingBox(item)
+    b_box = pm.exactWorldBoundingBox(item)
     logging.debug("b_box: {}".format(b_box))
     return b_box
 
 
 def get_shape_world_bounding_box(shape, world_mtx):
-    box_min = mc.getAttr('{}.boundingBoxMin'.format(shape))[0]
-    box_max = mc.getAttr('{}.boundingBoxMax'.format(shape))[0]
-    logging.debug(box_min)
-    logging.debug(box_max)
+    # box_min = mc.getAttr('{}.boundingBoxMin'.format(shape))[0]
+    # box_max = mc.getAttr('{}.boundingBoxMax'.format(shape))[0]
+    box_min = shape.boundingBoxMin.get()
+    box_max = shape.boundingBoxMax.get()
+    logging.info('box_min: {}'.format(box_min))
+    logging.info('box_max: {}'.format(box_max))
     corners = []
     for i in range(8):
         pos = [
@@ -47,7 +50,7 @@ def get_items_bounding_box(items):
     box_min = [sys.float_info.max] * 3
     box_max = [-sys.float_info.max] * 3
     for item in items:
-        world_mtx = mc.xform(item, query=True, matrix=True, ws=True)
+        world_mtx = pm.xform(item, query=True, matrix=True, ws=True)
         shapes = maya_shapes.get_shapes(item)
         for shape in shapes:
             shape_min, shape_max = get_shape_world_bounding_box(
@@ -60,7 +63,7 @@ def get_items_bounding_box(items):
 
 
 def get_node_dimensions(node):
-    bbox = mc.exactWorldBoundingBox(node)
+    bbox = pm.exactWorldBoundingBox(node)
     box_min = bbox[:3]
     box_max = bbox[3:]
     return [abs(box_max[i] - box_min[i]) for i in range(3)]
@@ -68,7 +71,7 @@ def get_node_dimensions(node):
 
 def get_dimensions(items):
     for item in items:
-        if mc.objExists(item) == 0:
+        if pm.objExists(item) == 0:
             raise NameError("Item '{}' doesn't exist.".format(item))
 
     b_box = get_items_bounding_box(items)

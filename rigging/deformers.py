@@ -76,19 +76,18 @@ def add_nonLinear(
             "Deformer type '{}' is not valid.".format(deformer_type))
 
     # Create deformer
-    deformer, handle = mc.nonLinear(
-        geometries, type=deformer_type, name=name)
+    deformer, handle = pm.nonLinear(geometries, type=deformer_type, name=name)
 
-    connections = mc.listConnections('{}.message'.format(deformer))
+    connections = pm.listConnections('{}.message'.format(deformer))
     deformer_set = None
     for connected_node in connections:
-        if mc.objectType(connected_node) == 'objectSet':
+        if connected_node.type() == 'objectSet':
             deformer_set = str(connected_node)
 
     if name:
-        deformer = mc.rename(deformer, name)
-        handle = mc.rename(handle, '{}_handle'.format(name))
-        deformer_set = mc.rename(deformer_set, '{}_set'.format(name))
+        pm.rename(deformer, name)
+        pm.rename(handle, '{}_handle'.format(name))
+        pm.rename(deformer_set, '{}_set'.format(name))
 
     logging.debug(
         'Created deformer {} and handle {} and deformer {}'

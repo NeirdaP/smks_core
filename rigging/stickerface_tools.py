@@ -72,24 +72,3 @@ def add_mass_compensation(
 
     pm.connectAttr(length_attr, squash_ratio_div_md.input1X)
     pm.connectAttr(glob_scl_mdl.output, squash_ratio_div_md.input2X)
-
-
-def lamp_patch():
-    super_root = pm.PyNode('superROOT')
-    anim_nulls = pm.ls('face_center_loc', 'face_up_loc', '*anim_null*')
-    for anim_null in anim_nulls:
-        # loc_duplicate = pm.spaceLocator(n='{}_loc'.format(str(anim_null)))
-        # matrix = pm.xform(anim_null, q=True, ws=True, matrix=True)
-        # pm.xform(loc_duplicate, ws=True, matrix=matrix)
-        for channel in 'tr':
-            md = pm.createNode('multiplyDivide', n='{}_{}_md'.format(
-                anim_null, channel))
-            md.input1.set(
-                pm.xform(anim_null, q=True, ws=True, **{
-                    't': channel == 't', 'ro': channel == 'r'}))
-            for axis in 'XYZ':
-                pm.connectAttr(super_root.globalScale, '{}.input2{}'.format(
-                    md, axis))
-            pm.connectAttr(md.output, '{}.{}'.format(anim_null, channel))
-        # pm.parentConstraint(loc_duplicate, anim_null)
-        # pm.parent(loc_duplicate, super_root)
