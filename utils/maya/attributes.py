@@ -137,7 +137,7 @@ def add_attr(
         if smart_nns:
             args['nn'] = smart_nns[n]
 
-        if smart_type in ('bool', 'long', 'enum', 'double', 'double3'):
+        if smart_type in ('bool', 'long', 'float', 'enum', 'double', 'double3'):
             args['at'] = smart_type
             if smart_parent:
                 args['p'] = smart_parent
@@ -327,7 +327,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         logging.error(msg)
         raise RuntimeError(msg)
 
-    output = None
+    # output = None
     for source_attr in source_attrs:
         logging.debug("")
         logging.debug("source_attr: {}".format(source_attr))
@@ -599,16 +599,17 @@ def report_attributes(
     - Copy it's value
     - re-connecting it from the new dest attribute
     """
-    logging.debug('src_item: {}'.format(src_item))
-    logging.debug('attrs: {}'.format(attrs))
-    logging.debug('dest_item: {}'.format(dest_item))
+    logging.info('src_item: {}'.format(src_item))
+    logging.info('attrs: {}'.format(attrs))
+    logging.info('dest_item: {}'.format(dest_item))
     for source_attr in attrs:
         logging.debug('{}- {}'.format(SPACE, source_attr))
         if type(source_attr) is not pm.Attribute:
-            raise RuntimeError(
-                'source attribute {} was expected to be of type {}. Got {} '
-                'instead.'.format(
-                    source_attr, pm.Attribute, type(source_attr)))
+            source_attr = pm.Attribute(str(src_item) + '.' + str(source_attr))
+            # raise RuntimeError(
+            #     'source attribute {} was expected to be of type {}. Got {} '
+            #     'instead.'.format(
+            #         source_attr, pm.Attribute, type(source_attr)))
         # if '.' not in source_attr:
         #     logging.debug(
         #         "{}Creating new '{}' attribute on dest_item...".format(
@@ -627,18 +628,21 @@ def report_attributes(
             #     attr_long_name = '_'.join([src_item_short, source_attr])
             #     if custom_name:
             #         attr_long_name = '_'.join([custom_name, source_attr])
-        new_leader_attr = add_attr(
-            dest_item,
-            source_attr.get(type=True),
-            ln=pm.attributeName(source_attr, long=True),
-            nn=pm.attributeName(source_attr),
-            # dv=source_attr.get()
-        )
-        if source_attr.get(lock=True):
-            new_leader_attr.set(lock=True)
-        else:
-            new_leader_attr.set(source_attr.get())
-        pm.connectAttr(new_leader_attr, source_attr)
+        logging.info('{}source_attr: {} ({})'.format(
+            SPACE * 2, source_attr, source_attr.type()))
+        if source_attr.type() not in ('TdataCompound',):
+            new_leader_attr = add_attr(
+                dest_item,
+                source_attr.type(),
+                ln=pm.attributeName(source_attr, long=True),
+                nn=pm.attributeName(source_attr),
+                # dv=source_attr.get()
+            )
+            if source_attr.get(lock=True):
+                new_leader_attr.set(lock=True)
+            else:
+                new_leader_attr.set(source_attr.get())
+            pm.connectAttr(new_leader_attr, source_attr)
         # else:
         #     raise RuntimeError(
         #         "{}Multi Attributes containing '.' are Ignored.".format(

@@ -1,6 +1,6 @@
 """Deformers Module."""
 import logging
-import maya.cmds as mc
+# import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, history
 
@@ -12,11 +12,11 @@ SPACE = ' ' * 4
 def report_deformer_attributes(
         deformer, dest_item, custom_name='', explicit_long_name=True):
     """Report Deformer Attributes onto dest item."""
-    if not mc.objExists(deformer):
+    if not pm.objExists(deformer):
         raise RuntimeError('Given deformer {} does not exist.'.format(
             deformer))
 
-    if not mc.objExists(dest_item):
+    if not pm.objExists(dest_item):
         raise RuntimeError('Given dest_item {} does not exist.'.format(
             dest_item))
 
@@ -25,7 +25,7 @@ def report_deformer_attributes(
     logging.debug('explicit_long_name: {}'.format(explicit_long_name))
 
     # get attr list
-    deformer_attributes = mc.listAttr(deformer, k=True, v=True)
+    deformer_attributes = pm.listAttr(deformer, k=True, v=True)
     if not deformer_attributes:
         raise RuntimeError(
             'Unable to find any deformer attribute from deformer {}.'.format(

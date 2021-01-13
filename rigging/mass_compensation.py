@@ -1,27 +1,54 @@
-import maya.cmds
+# import maya.cmds
+import pymel.core as pm
+from smks_core.rigging import name
 
 
-def add_mass_compensation(input_attr, base_name):
-    '''
-    y = 1/x^0.5
-    z = 1/x^0.5
-    '''
+def get_stretch_ratio_attr(
+        input_attr, base_name, global_scale_attr=None,
+        naming_convention=name.DEFAULT_NAMING_CONVENTION):
+    """
+    Return an attribute that reflects the stretchiness or squashiness of the
+    given input_attr, based on its original value (considered its rest value).
+    Optionnally, the rest value can be multiplied by a global_scale_attr.
+    output = input_attr_dynamic_value / input_attr_rest_value (* global_scale_attr)
+    """
     if not base_name:
         base_name = '{}_mass_compensation'.format(input_attr)
-    # Square Root Multiply Divide
-    sqrt_md = maya.cmds.createNode(
-        'multiplyDivide', name='_'.join([base_name, 'sqrt', 'md']))
-    maya.cmds.setAttr('{}.operation'.format(sqrt_md), 3)
-    maya.cmds.setAttr('{}.input2X'.format(sqrt_md), .5)
-    maya.cmds.connectAttr(input_attr, '{}.input1X'.format(sqrt_md))
 
-    # Mass Compensation Multiply Divide
-    mass_comp_md = maya.cmds.createNode(
-        'multiplyDivide',
-        name='_'.join([base_name, 'mass', 'comp', 'md']))
-    maya.cmds.setAttr('{}.operation'.format(mass_comp_md), 2)
-    maya.cmds.setAttr('{}.input1X'.format(mass_comp_md), 1)
-    maya.cmds.connectAttr(
-        '{}.outputX'.format(sqrt_md), '{}.input2X'.format(mass_comp_md))
+    # Mass Compensation Ratio Multiply Divide
+    mass_comp_ratio_md = pm.createNode(
+        'multiplyDivide', name=naming_convention.get_name(
+            '{}_mass_comp'.format(base_name), 'multiplyDivide'))
+    mass_comp_ratio_md.operation.set(2)
+    pm.connectAttr(input_attr, mass_comp_ratio_md.input1X)
+    if global_scale_attr:
+        glob_scale_mdl = pm.createNode(
+            'multDoubleLinear',
+            n=naming_convention.get_name(
+                '{}_global_scale'.format(base_name), 'multDoubleLinear'))
+        glob_scale_mdl.input1.set(input_attr.get())
+        pm.connectAttr(global_scale_attr, glob_scale_mdl.input2)
 
-    return '{}.outputX'.format(mass_comp_md)
+        pm.connectAttr(glob_scale_mdl.output, mass_comp_ratio_md.input2X)
+    else:
+        mass_comp_ratio_md.input2X.set(input_attr.get())
+
+    return mass_comp_ratio_md.outputX
+
+
+def add_mass_compensation(
+        stretch_ratio_attr, base_name,
+        naming_convention=name.DEFAULT_NAMING_CONVENTION):
+    '''
+    Return an attribute that allows mass conservation when used in combination
+    with input tretch_ratio_attr
+    output = 1/input^0.5
+    '''
+    inv_sqrt_md = pm.createNode(
+        'multiplyDivide', name=naming_convention.get_name(
+            '{}_inv_sqrt'.format(base_name), 'multiplyDivide'))
+    inv_sqrt_md.operation.set(3)
+    inv_sqrt_md.input2X.set(-0.5)
+    pm.connectAttr(stretch_ratio_attr, inv_sqrt_md.input1X)
+
+    return inv_sqrt_md.outputX
