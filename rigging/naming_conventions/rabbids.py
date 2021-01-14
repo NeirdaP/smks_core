@@ -12,7 +12,7 @@ class Rabbids(_abstract.AbstractNamingConvention):
         return {
             'left': 'L',
             'right': 'R',
-            'middle': 'C',
+            'middle': '',
             None: '',
         }
 

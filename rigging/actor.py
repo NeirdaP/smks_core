@@ -22,6 +22,8 @@ def actorize(
     anims = []
     nulls = []
 
+    anim_grp_name = 'anim_grp'
+
     # this value should be 3, for x, y, z
     vector_length = 3
 
@@ -49,6 +51,28 @@ def actorize(
     settings = ['root_controller', 'root_sub_controller']
     if add_fly:
         settings.append('fly')
+
+    # Define root_grp ---------------------------------------------------------
+    root_grp = None
+    if add_root_grp:
+        root_grp = pm.createNode(
+            'transform', name=naming_convention.get_name(
+                core_name='root_grp', item_type='group', side=None))
+    # -------------------------------------------------------------------------
+
+    # Define anim_grp ---------------------------------------------------------
+    anim_grp = None
+    if add_anim_grp:
+        if not pm.objExists(anim_grp_name):
+            # Create anim_grp
+            anim_grp = pm.createNode('transform', name=anim_grp_name)
+        else:
+            anim_grp = pm.PyNode(anim_grp_name)
+
+        if root_grp:
+            pm.parent(anim_grp, root_grp)
+    # -------------------------------------------------------------------------
+
     for core_name in settings:
         ctrl_dict = controllers_dict.get(core_name)
         shape_preset = ctrl_dict.get('shape', 'Square')
@@ -61,7 +85,7 @@ def actorize(
             scale=(size,) * 3,
             name=naming_convention.get_name(
                 core_name=core_name, item_type='controller',
-                # side='middle',
+                side='middle',
             ))
         display.set_color(anim, color)
         anim = pm.PyNode(anim)
@@ -69,7 +93,13 @@ def actorize(
             pm.parent(anim, anims[-1])
             null = rig_tools.add_null(
                 anim, naming_convention=naming_convention)
-            anims.append(null)
+            nulls.append(null)
+        else:
+            if anim_grp:
+                pm.parent(anim, anim_grp)
+            else:
+                if root_grp:
+                    pm.parent(anim, root_grp)
 
         # Set anims color
         anims.append(anim)
@@ -85,11 +115,6 @@ def actorize(
     if len(anims) > 2:
         fly = anims[2]
         logging.info("Optionnal Fly controller '{}' created.".format(fly))
-
-    if add_anim_grp:
-        # Create anim_grp
-        anim_grp = pm.createNode('transform', name='anim_grp')
-        pm.parent(nulls[0], anim_grp)
 
     # Create msh_grp if needed
     asset_name = path_tools.get_scene_info('asset')
@@ -125,11 +150,6 @@ def actorize(
         pm.parent(items, anims[-1])
         pm.sets(items, name='{}_BKSN'.format(asset_name))
 
-    if add_root_grp:
-        root_grp = pm.createNode(
-            'transform', name=naming_convention.get_name(
-                core_name='root_grp', item_type='group', side=None))
-        pm.parent(root_controller, root_grp)
 
     logging.debug('{}Detecting asset from scene...'.format(SPACE))
 

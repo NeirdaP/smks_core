@@ -129,12 +129,19 @@ class AbstractNamingConvention(object):
         return self.sets.get(set_type)
 
     def get_name(self, core_name, item_type, side=None):
+        core_name = self.get_core_name(str(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
-        core_name = str(core_name)
         logging.debug('side_particle: {}'.format(side_particle))
         logging.debug('core_name: {}'.format(core_name))
         logging.debug('type_particle: {}'.format(type_particle))
+        if item_type == 'transform':
+            # Remove controller particle from core name
+            core_name = core_name.replace(
+                '{}_'.format(self.get_side_particle(
+                    self.get_side(core_name))),
+                '')
+
         return '_'.join(
             filter(None, [side_particle, core_name, type_particle]))
 
