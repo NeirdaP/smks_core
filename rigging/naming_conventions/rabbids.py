@@ -12,7 +12,7 @@ class Rabbids(_abstract.AbstractNamingConvention):
         return {
             'left': 'L',
             'right': 'R',
-            'middle': '',
+            'middle': 'C',
             None: '',
         }
 
@@ -21,6 +21,7 @@ class Rabbids(_abstract.AbstractNamingConvention):
         return {
             'controller': 'c',
             'group': '',
+            'transform': 'ROOT',
             'locator': 'loc',
             'mesh': 'msh',
             'nurbsCurve': 'crv',
@@ -56,7 +57,23 @@ class Rabbids(_abstract.AbstractNamingConvention):
             'root_controller': 'WORLD',
             'root_sub_controller': 'WALK',
             'fly': 'FLY',
+            'root_grp': 'ALL',
         }
+
+    def get_side(self, name):
+        sides = []
+        for _ in name.split('_'):
+            if _ in self.sides.values():
+                sides.append(_)
+        if not sides:
+            return None
+        if len(sides) > 1:
+            raise RuntimeError(
+                'More than one side has been found from name "{}"'.format(
+                    name))
+
+        return self.sides.keys()[
+            self.sides.values().index(sides[0])]
 
     def get_name(self, core_name, item_type, side=None):
         logging.info('core_name: {}'.format(core_name))
@@ -69,5 +86,10 @@ class Rabbids(_abstract.AbstractNamingConvention):
         if core_name == 'WORLD':
             side_particle = ''
             type_particle = ''
+        if item_type == 'transform':
+            # Remove controller particle from core name
+            core_name = core_name.replace(
+                '{}_'.format(self.get_item_type_particle('controller')),
+                '')
         return '_'.join(
             filter(None, [type_particle, core_name, side_particle]))

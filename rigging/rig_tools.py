@@ -57,6 +57,11 @@ def add_null(
 
     # Get null_name -----------------------------------------------------------
     null_name = name.resolve_name('_'.join((item.nodeName(), suffix)))
+    null_name = naming_convention.get_name(
+        core_name=str(item),
+        item_type='transform',
+        side=naming_convention.get_side(str(item)),
+    )
     logging.debug('null_name: {}'.format(null_name))
     # -------------------------------------------------------------------------
 

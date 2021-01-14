@@ -5,16 +5,22 @@ import logging
 import pymel.core as pm
 from ..utils.maya import decorators, display
 from ..pipe import tools, path_tools
-from . import lib, create, rig_tools
+from . import lib, create, rig_tools, name
 
 SPACE = ' ' * 4
 
+DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
+
 
 @decorators.undoable
-def actorize(items, detect_size=True):
+def actorize(
+        items, detect_size=True, add_fly=False, add_msh_grp=True,
+        add_root_grp=False, add_anim_grp=True, raise_error=False,
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create a position and traj anim controllers from selected items."""
     position = None
     anims = []
+    nulls = []
 
     # this value should be 3, for x, y, z
     vector_length = 3
@@ -36,66 +42,96 @@ def actorize(items, detect_size=True):
 
     logging.debug('size: {}'.format(size))
     controllers_dict = {
-        'position': {'color': 'green'},
-        'traj': {'shape': 'Arrow4'}
+        'root_controller': {'color': 'green'},
+        'root_sub_controller': {'shape': 'Arrow4'},
+        'fly': {'shape': 'Fly'},
     }
-    settings = ('position', 'traj')
-    for part in settings:
-        ctrl_dict = controllers_dict.get(part)
+    settings = ['root_controller', 'root_sub_controller']
+    if add_fly:
+        settings.append('fly')
+    for core_name in settings:
+        ctrl_dict = controllers_dict.get(core_name)
         shape_preset = ctrl_dict.get('shape', 'Square')
         color = ctrl_dict.get('color', 'yellow')
-        name = '_'.join(['c', part, 'anim'])
+        # name = '_'.join(['c', part, 'anim'])
         anim = create.create_item(
             shape_type='nurbsCurve',
             shape_preset=shape_preset,
             shape_direction=tuple(lib.ACTOR_DIRECTION),
             scale=(size,) * 3,
-            name=name)
+            name=naming_convention.get_name(
+                core_name=core_name, item_type='controller',
+                # side='middle',
+            ))
         display.set_color(anim, color)
         anim = pm.PyNode(anim)
+        if anims:
+            pm.parent(anim, anims[-1])
+            null = rig_tools.add_null(
+                anim, naming_convention=naming_convention)
+            anims.append(null)
 
         # Set anims color
         anims.append(anim)
 
-    position, traj = anims
+    root_controller = anims[0]
+    logging.info("root_controller '{}' created.".format(root_controller))
 
-    position_null = rig_tools.add_null(position)
-    pm.parent(traj, position)
+    root_sub_controller = anims[1]
+    logging.info("root_sub_controller '{}' created.".format(
+        root_sub_controller))
+
+    fly = None
+    if len(anims) > 2:
+        fly = anims[2]
+        logging.info("Optionnal Fly controller '{}' created.".format(fly))
+
+    if add_anim_grp:
+        # Create anim_grp
+        anim_grp = pm.createNode('transform', name='anim_grp')
+        pm.parent(nulls[0], anim_grp)
 
     # Create msh_grp if needed
-    msh_grp_name = 'msh_grp'
-    if not pm.objExists(msh_grp_name):
-        msh_grp = pm.createNode('transform', name='msh_grp')
+    asset_name = path_tools.get_scene_info('asset')
+    if not asset_name and raise_error:
+        raise NameError('Unable to get asset name from scene title.')
+    logging.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
+    if add_msh_grp:
+        msh_grp_name = 'msh_grp'
+        if not pm.objExists(msh_grp_name):
+            msh_grp = pm.createNode('transform', name='msh_grp')
+        else:
+            msh_grp = pm.PyNode(msh_grp_name)
+
+        for item in items:
+            if pm.lockNode(item, query=True)[0]:
+                pm.lockNode(item, lock=False)
+
+        for item in items:
+            if item.name() != msh_grp.name():
+                pm.parent(item, msh_grp)
+        pm.parent(msh_grp, root_sub_controller)
+
+        logging.debug('{}Adding vray_attrs...'.format(SPACE))
+
+        asset_type = path_tools.get_scene_info('asset_type')
+        logging.debug('{}asset_type: {}'.format(SPACE * 2, asset_type))
+
+        tools.update_vray_attr(
+            msh_grp, asset_name=asset_name, asset_type=asset_type)
+
+        pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
     else:
-        msh_grp = pm.PyNode(msh_grp_name)
+        pm.parent(items, anims[-1])
+        pm.sets(items, name='{}_BKSN'.format(asset_name))
 
-    for item in items:
-        if pm.lockNode(item, query=True)[0]:
-            pm.lockNode(item, lock=False)
-
-    for item in items:
-        if item.name() != msh_grp.name():
-            pm.parent(item, msh_grp)
-
-    # Create anim_grp
-    anim_grp = pm.createNode('transform', name='anim_grp')
-    position_null = pm.parent(position_null, anim_grp)
-
-    pm.parent(msh_grp, traj)
+    if add_root_grp:
+        root_grp = pm.createNode(
+            'transform', name=naming_convention.get_name(
+                core_name='root_grp', item_type='group', side=None))
+        pm.parent(root_controller, root_grp)
 
     logging.debug('{}Detecting asset from scene...'.format(SPACE))
-
-    asset_name = path_tools.get_scene_info('asset')
-    logging.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
-
-    asset_type = path_tools.get_scene_info('asset_type')
-    logging.debug('{}asset_type: {}'.format(SPACE * 2, asset_type))
-
-    logging.debug('{}Adding vray_attrs...'.format(SPACE))
-    tools.update_vray_attr(
-        msh_grp, asset_name=asset_name, asset_type=asset_type)
-
-    pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
 
     return position
 

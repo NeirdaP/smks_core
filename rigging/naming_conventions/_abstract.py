@@ -60,6 +60,7 @@ class AbstractNamingConvention(object):
             'blendShape': 'bsNode',
             'input_bs': 'input_bs',
             'output_bs': 'output_bs',
+            'loft': 'loft',
         }
 
     @property
@@ -83,6 +84,7 @@ class AbstractNamingConvention(object):
             'root_controller': 'position',
             'root_sub_controller': 'traj',
             'fly': 'fly',
+            'root_grp': 'root',
         }
 
     def get_side_particle(self, side):
