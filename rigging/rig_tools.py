@@ -11,6 +11,7 @@ from . import curve_tools, shapes_lib_manager
 
 
 SPACE = ' ' * 4
+DEFAULT_NAMING_CONVENTION = rig_name.DEFAULT_NAMING_CONVENTION
 
 
 def create_controller(
@@ -19,13 +20,18 @@ def create_controller(
         suffix='anim',
         direction=(0, 1, 0),
         scale=(1, 1, 1),
-        naming_convention=None):
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create Controller."""
     shapes_dicts = shapes_lib_manager.get_shape_dicts(shape_type)
 
     curve_item = curve_tools.build_curve(
         {shape_type: shapes_dicts}, direction=direction, scale=scale,
-        name=name, suffix=suffix)
+        name=naming_convention.get_name(
+            core_name=name,
+            item_type='controller',
+            side=naming_convention.get_side(name),
+        ),
+        suffix=suffix)
 
     logging.debug('curve_item ({}): {}'.format(type(curve_item), curve_item))
     return curve_item
@@ -33,7 +39,7 @@ def create_controller(
 
 def add_null(
         item, suffix='null',
-        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a null as a parent of the given item."""
     logging.debug('item: {}'.format(item))
 
@@ -578,7 +584,7 @@ def set_rotate_orders(items=None):
 
 def create_node(
         core_name, node_type, side=None,
-        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     return pm.createNode(
         node_type,
         naming_convention.get_name(core_name, node_type, side=side))

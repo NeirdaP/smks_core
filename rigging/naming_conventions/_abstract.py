@@ -97,7 +97,7 @@ class AbstractNamingConvention(object):
 
     def get_core_name(self, core_name):
         if core_name not in self.core_names:
-            logging.error(
+            logging.debug(
                 'No definition of core_name {} in current naming convention. '
                 'Registered core_names are: {}'
                 .format(core_name, self.core_names.keys()))
@@ -135,12 +135,12 @@ class AbstractNamingConvention(object):
         logging.debug('side_particle: {}'.format(side_particle))
         logging.debug('core_name: {}'.format(core_name))
         logging.debug('type_particle: {}'.format(type_particle))
-        if item_type == 'transform':
-            # Remove controller particle from core name
-            core_name = core_name.replace(
-                '{}_'.format(self.get_side_particle(
-                    self.get_side(core_name))),
-                '')
+        # if item_type == 'transform':
+        # Remove side particle from core name
+        side = self.get_side(core_name)
+        side_prefix = '{}_'.format(side)
+        if core_name.startswith(side_prefix):
+            core_name = core_name.replace(side_prefix, '')
 
         return '_'.join(
             filter(None, [side_particle, core_name, type_particle]))
@@ -157,8 +157,10 @@ class AbstractNamingConvention(object):
             if _ in self.sides.values():
                 sides.append(_)
         if not sides:
-            raise RuntimeError(
-                'Unable to get side from name "{}"'.format(name))
+            message = 'Unable to get side from name "{}"'.format(name)
+            # raise RuntimeError(message)
+            logging.warning(message)
+            return None
         if len(sides) > 1:
             raise RuntimeError(
                 'More than one side has been found from name "{}"'.format(
