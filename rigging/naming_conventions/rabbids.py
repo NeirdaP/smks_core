@@ -21,7 +21,7 @@ class Rabbids(_abstract.AbstractNamingConvention):
         return {
             'controller': 'c',
             'group': '',
-            'transform': 'ROOT',
+            'transform': 'root',
             'locator': 'loc',
             'mesh': 'msh',
             'nurbsCurve': 'crv',
