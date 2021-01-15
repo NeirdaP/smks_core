@@ -14,8 +14,13 @@ DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 
 @decorators.undoable
 def actorize(
-        items, size=-1, add_fly=False, add_msh_grp=True,
-        add_root_grp=False, add_bksn=True, add_anim_grp=True,
+        items, size=-1,
+        add_fly=False,
+        add_msh_grp=True,
+        add_root_grp=False,
+        add_bksn=True,
+        add_vray_attr=True,
+        add_anim_grp=True,
         raise_error=False,
         naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create a position and traj anim controllers from selected items."""
@@ -117,7 +122,7 @@ def actorize(
 
     # Create msh_grp if neededas
     asset_name = None
-    if add_bksn:
+    if add_bksn or add_vray_attr:
         asset_name = path_tools.get_scene_info('asset')
         logging.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
         if not asset_name and raise_error:
@@ -144,11 +149,12 @@ def actorize(
         asset_type = path_tools.get_scene_info('asset_type')
         logging.debug('{}asset_type: {}'.format(SPACE * 2, asset_type))
 
-        if asset_name:
+        if add_vray_attr:
             tools.update_vray_attr(
                 msh_grp, asset_name=asset_name, asset_type=asset_type)
 
-        pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
+        if add_bksn:
+            pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
     else:
         pm.parent(items, anims[-1])
         pm.sets(items, name='{}_BKSN'.format(asset_name))
