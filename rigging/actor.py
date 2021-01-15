@@ -14,7 +14,7 @@ DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 
 @decorators.undoable
 def actorize(
-        items, detect_size=True, add_fly=False, add_msh_grp=True,
+        items, size=-1, add_fly=False, add_msh_grp=True,
         add_root_grp=False, add_anim_grp=True, raise_error=False,
         naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create a position and traj anim controllers from selected items."""
@@ -28,8 +28,7 @@ def actorize(
     vector_length = 3
 
     # default size
-    size = 1.0
-    if detect_size:
+    if size <= 0:
         logging.debug('{}Detecting size...'.format(SPACE))
         bbox = pm.exactWorldBoundingBox(items)
         logging.debug('{}bbox: {}'.format(SPACE * 2, bbox))
@@ -68,7 +67,6 @@ def actorize(
             anim_grp = pm.createNode('transform', name=anim_grp_name)
         else:
             anim_grp = pm.PyNode(anim_grp_name)
-
         if root_grp:
             pm.parent(anim_grp, root_grp)
     # -------------------------------------------------------------------------
@@ -133,9 +131,9 @@ def actorize(
                 pm.lockNode(item, lock=False)
 
         for item in items:
-            if item.name() != msh_grp.name():
+            if item != msh_grp.name():
                 pm.parent(item, msh_grp)
-        pm.parent(msh_grp, root_sub_controller)
+        pm.parent(msh_grp, anims[-1])
 
         logging.debug('{}Adding vray_attrs...'.format(SPACE))
 
@@ -149,7 +147,6 @@ def actorize(
     else:
         pm.parent(items, anims[-1])
         pm.sets(items, name='{}_BKSN'.format(asset_name))
-
 
     logging.debug('{}Detecting asset from scene...'.format(SPACE))
 
