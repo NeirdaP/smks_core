@@ -22,7 +22,7 @@ def create_squash(
     item_short = item.split('|')[-1]
     # Get base_name from item
     name_parts = item_short.split('_')
-    if name_parts[-1] in ('anim', 'skin' 'jnt', 'ribbonJnt'):
+    if name_parts[-1] in ('anim', 'skin' 'jnt', 'ribbonJnt', 's'):
         del name_parts[-1]
 
     name_parts.append('squash')
@@ -43,9 +43,9 @@ def create_squash(
     logging.debug('squash_null: {}'.format(squash_null))
 
     # Create squash_anim
-    squash_anim_name = '_'.join((base_name, 'anim'))
-    squash_anim_name = '_'.join((base_name, 'anim'))
-    logging.debug('squash_anim_name: {}'.format(squash_anim_name))
+    # squash_anim_name = '_'.join((base_name, 'anim'))
+    # squash_anim_name = '_'.join((base_name, 'anim'))
+    # logging.debug('squash_anim_name: {}'.format(squash_anim_name))
     # mel_cmd = (
     #     'amSrc(amPath()+"amCreateObject.mel");'
     #     'amCreateObject("cube", <<1,0,0>>, 10, "{}");'
@@ -55,7 +55,7 @@ def create_squash(
 
     squash_anim = rig_tools.create_controller(
         'Cube',
-        name=squash_anim_name,
+        name=base_name,
         suffix=None,
         # direction=(0, 1, 0),
         scale=scale,
