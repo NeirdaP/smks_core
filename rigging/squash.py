@@ -13,7 +13,8 @@ DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 
 
 @decorators.undoable
-def create_squash(item, naming_convention=DEFAULT_NAMING_CONVENTION):
+def create_squash(
+        item, scale=(1, ) * 3, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a Squash Controller."""
     if not pm.objExists(item):
         raise NameError("Input item '{}' doesn't exist.".format(item))
@@ -21,32 +22,30 @@ def create_squash(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     item_short = item.split('|')[-1]
     # Get base_name from item
     name_parts = item_short.split('_')
-    if name_parts[-1] in ('anim', 'skin' 'jnt', 'ribbonJnt'):
+    if name_parts[-1] in ('anim', 'skin' 'jnt', 'ribbonJnt', 's'):
         del name_parts[-1]
-    basename = '_'.join(name_parts)
-    squash_basename = '_'.join((basename, 'squash'))
-    logging.debug('squash_basename: {}'.format(squash_basename))
 
-    # get item_parent
-    item_parents = pm.listRelatives(item, parent=True)
-    item_parent = ''
-    if item_parents:
-        item_parent = item_parents[0]
-    logging.debug('item_parent: {}'.format(item_parent))
+    name_parts.append('squash')
+    base_name = '_'.join(name_parts)
+    logging.debug('base_name: {}'.format(base_name))
 
     # Create squash_null
-    squash_null_name = '_'.join((squash_basename, 'null'))
-    squash_null = pm.group(em=True, n=squash_null_name)
-    squash_null = pm.parent(squash_null, item, relative=True)[0]
-    if item_parent:
-        squash_null = pm.parent(squash_null, item_parent)[0]
+    squash_null = pm.group(em=True, n=naming_convention.get_name(
+        base_name, 'transform'))
+    pm.parent(squash_null, item, relative=True)
+
+    # get item_parent
+    if item.getParent():
+        logging.debug('item_parent: {}'.format(item.getParent()))
+        pm.parent(squash_null, item.getParent())
     else:
-        squash_null = pm.parent(squash_null, world=True)[0]
+        pm.parent(squash_null, world=True)
     logging.debug('squash_null: {}'.format(squash_null))
 
     # Create squash_anim
-    squash_anim_name = '_'.join((squash_basename, 'anim'))
-    logging.debug('squash_anim_name: {}'.format(squash_anim_name))
+    # squash_anim_name = '_'.join((base_name, 'anim'))
+    # squash_anim_name = '_'.join((base_name, 'anim'))
+    # logging.debug('squash_anim_name: {}'.format(squash_anim_name))
     # mel_cmd = (
     #     'amSrc(amPath()+"amCreateObject.mel");'
     #     'amCreateObject("cube", <<1,0,0>>, 10, "{}");'
@@ -55,43 +54,43 @@ def create_squash(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     # squash_anim = maya.mel.eval(mel_cmd)
 
     squash_anim = rig_tools.create_controller(
-        'Sphere',
-        name=squash_anim_name,
+        'Cube',
+        name=base_name,
         suffix=None,
         # direction=(0, 1, 0),
-        # scale=(1, ) * 3,
+        scale=scale,
         naming_convention=naming_convention)
 
     display.set_color(squash_anim, 'orange')
-    pm.parent(squash_anim, squash_null, relative=True)[0]
+    pm.parent(squash_anim, squash_null, relative=True)
     logging.debug('squash_anim: {}'.format(squash_anim))
 
     # Create pivot_null
-    pivot_null_name = '_'.join((squash_basename, 'pivot', 'null'))
-    pivot_null = pm.group(em=True, n=pivot_null_name)
-    pm.parent(pivot_null, squash_null, relative=True)[0]
+    pivot_null = pm.group(em=True, n=naming_convention.get_name(
+        '{}_pivot'.format(base_name), 'transform'))
+    pm.parent(pivot_null, squash_null, relative=True)
     logging.debug('pivot_null: {}'.format(pivot_null))
 
     # Create item_null
-    item_null_name = '_'.join((squash_basename, 'item', 'null'))
-    item_null = pm.group(em=True, n=item_null_name)
-    pm.parent(item_null, pivot_null, relative=True)[0]
-    pm.parent(item, item_null)[0]
+    item_null = pm.group(em=True, n=naming_convention.get_name(
+        '{}_item'.format(base_name), 'transform'))
+    pm.parent(item_null, pivot_null, relative=True)
+    pm.parent(item, item_null)
     logging.debug('item_null: {}'.format(item_null))
 
     # Create multiplyDivide nodes (rot_md, scale_md, sqn_md and sqscl_md)
     mds = []
     for function in ('rot', 'scl', 'sqn', 'sqscl'):
-        md_name = '_'.join((squash_basename, function, 'md'))
-        md = pm.createNode('multiplyDivide', n=md_name)
+        md = pm.createNode('multiplyDivide', n=naming_convention.get_name(
+            '_'.join((base_name, function)), 'multiplyDivide'))
         # pm.setAttr('.'.join((md, 'operation')), 1)
         md.operation.set(1)
         mds.append(md)
     rot_md, scale_md, sqn_md, sqscl_md = mds
 
     # Create plus minus average
-    pma_name = '_'.join((squash_basename, 'pivotMove', 'pma'))
-    pma = pm.createNode('plusMinusAverage', n=pma_name)
+    pma = pm.createNode('plusMinusAverage', n=naming_convention.get_name(
+        '{}_pivotMove'.format(base_name), 'plusMinusAverage'))
 
     # Set values
     # pm.setAttr('.'.join((sqn_md, 'operation')), 3)   # POW

@@ -291,8 +291,13 @@ def get_shader_connections(shape):
         shape, type='shadingEngine', p=True, c=True)
     src_attrs = []
     dest_attrs = []
+    ghost_shapes = []
     if not connections:
-        raise RuntimeError('No connections found on shape: {}'.format(shape))
+        message = 'No connections found on shape: {}'.format(shape)
+        # raise RuntimeError(message)
+        logging.warning(message)
+        logging.info('adding shape {} to ghost shapes...'.format(shape))
+        ghost_shapes.append(shape)
     logging.info('connections:')
     for src, dest in connections:
         logging.info('{}- {} -> {}'.format(SPACE, src, dest))
@@ -451,17 +456,15 @@ def restore_shaders(items):
                         '{}src_attr: {}'.format(SPACE * 4, src_attr))
                     src_attr_parts = src_attr.split('.')
                     src_attr_parts[0] = shape
-                    new_src_attr = '.'.join(src_attr_parts)
-                    logging.info(
-                        '{}new_src_attr: {}'.format(
-                            SPACE * 5, new_src_attr))
+                    new_src_attr = '.'.join(str(src_attr_parts))
+                    logging.info('{}new_src_attr: {}'.format(
+                        SPACE * 5, new_src_attr))
 
-                    logging.info(
-                        '{}dest_attr: {}'.format(SPACE * 4, dest_attr))
+                    logging.info('{}dest_attr: {}'.format(
+                        SPACE * 4, dest_attr))
                     new_dest_attr = get_new_dest_attr(dest_attr, indent=5)
-                    logging.info(
-                        '{}new_dest_attr: {}'.format(
-                            SPACE * 5, new_dest_attr))
+                    logging.info('{}new_dest_attr: {}'.format(
+                        SPACE * 5, new_dest_attr))
 
                     logging.info('{}Connecting {} -> {}...'.format(
                         SPACE * 4, new_src_attr, new_dest_attr))
