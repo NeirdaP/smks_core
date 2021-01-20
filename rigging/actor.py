@@ -150,7 +150,7 @@ def actorize(
 
     logging.debug('{}Detecting asset from scene...'.format(SPACE))
 
-    return position
+    return anims
 
 
 def actorize_selection():
