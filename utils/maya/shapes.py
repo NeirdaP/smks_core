@@ -403,3 +403,7 @@ def scale_shapes(item, scale=(1, 1, 1)):
     logging.debug('sz: {}'.format(sz))
     pm.scale(components, scale)
     # mc.scale(components, scale)
+
+
+def get_intermediate_state(shape):
+    return shape.intermediateObject.get()
