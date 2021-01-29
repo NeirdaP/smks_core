@@ -146,10 +146,9 @@ def actorize(
 
         logging.debug('{}Adding vray_attrs...'.format(SPACE))
 
-        asset_type = path_tools.get_scene_info('asset_type')
-        logging.debug('{}asset_type: {}'.format(SPACE * 2, asset_type))
-
         if add_vray_attr:
+            asset_type = path_tools.get_scene_info('asset_type')
+            logging.debug('{}asset_type: {}'.format(SPACE * 2, asset_type))
             tools.update_vray_attr(
                 msh_grp, asset_name=asset_name, asset_type=asset_type)
 
