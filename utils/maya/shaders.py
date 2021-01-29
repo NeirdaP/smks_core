@@ -296,32 +296,32 @@ def get_shader_connections(shape):
         message = 'No connections found on shape: {}'.format(shape)
         # raise RuntimeError(message)
         logging.warning(message)
-        logging.info('adding shape {} to ghost shapes...'.format(shape))
+        logging.debug('adding shape {} to ghost shapes...'.format(shape))
         ghost_shapes.append(shape)
-    logging.info('connections:')
+    logging.debug('connections:')
     for src, dest in connections:
-        logging.info('{}- {} -> {}'.format(SPACE, src, dest))
-        logging.info('{}src.node(): {} (type: {})'.format(
+        logging.debug('{}- {} -> {}'.format(SPACE, src, dest))
+        logging.debug('{}src.node(): {} (type: {})'.format(
             SPACE * 2, src.node(), src.node().type()))
-        logging.info('{}shape: {} (type: {})'.format(
+        logging.debug('{}shape: {} (type: {})'.format(
             SPACE * 2, shape, shape.type()))
-        logging.info('{}shape is src.node(): {}'.format(
+        logging.debug('{}shape is src.node(): {}'.format(
             SPACE * 2, shape is src.node()))
-        logging.info('{}dest.node(): {} (type: {})'.format(
+        logging.debug('{}dest.node(): {} (type: {})'.format(
             SPACE * 2, dest.node(), type(dest.node())))
 
         if str(src.node()) == str(shape):
-            logging.info('{}Adding src.node() {} to src_attrs...'.format(
+            logging.debug('{}Adding src.node() {} to src_attrs...'.format(
                 SPACE * 3, src.node()))
             src_attrs.append(src.node())
         if type(dest.node()) is pm.nt.ShadingEngine:
-            logging.info('{}Adding dest.node() {} to dest_attrs...'.format(
+            logging.debug('{}Adding dest.node() {} to dest_attrs...'.format(
                 SPACE * 3, dest.node()))
             dest_attrs.append(dest.node())
 
     shader_connections = []
     for src, dest in zip(src_attrs, dest_attrs):
-        logging.info('{} -> {}'.format(src, dest))
+        logging.debug('{} -> {}'.format(src, dest))
         shader_connections.append([src, dest])
     return shader_connections
 
@@ -329,26 +329,26 @@ def get_shader_connections(shape):
 def get_assigned_shaders(shape):
     shaders = []
     for src, dest in get_shader_connections(shape):
-        logging.info('{}dest: {}'.format(SPACE, dest))
-        logging.info("pm.listConnections('{}', p=True, c=True)".format(dest))
+        logging.debug('{}dest: {}'.format(SPACE, dest))
+        logging.debug("pm.listConnections('{}', p=True, c=True)".format(dest))
         connections = pm.listConnections(dest, p=False, c=True)
-        logging.info('{}connections: {}'.format(SPACE * 2, connections))
+        logging.debug('{}connections: {}'.format(SPACE * 2, connections))
         for sub_src, sub_dest in connections:
-            logging.info('{}lib.PM_SHADER_TYPES:'.format(SPACE * 3))
+            logging.debug('{}lib.PM_SHADER_TYPES:'.format(SPACE * 3))
             for t in lib.PM_SHADER_TYPES:
-                logging.info('{}- {}'.format(SPACE * 4, t))
-            logging.info(
+                logging.debug('{}- {}'.format(SPACE * 4, t))
+            logging.debug(
                 '{}Looking for type(sub_src) {} in lib.PM_SHADER_TYPES...'
                 .format(SPACE * 3, type(sub_src)))
             if type(sub_src) in lib.PM_SHADER_TYPES:
-                logging.info('{}sub_src is a shader: {}'.format(
+                logging.debug('{}sub_src is a shader: {}'.format(
                     SPACE * 4, sub_src))
                 shaders.append(sub_src)
-            logging.info(
+            logging.debug(
                 '{}Looking for type(sub_dest) {} in lib.PM_SHADER_TYPES...'
                 .format(SPACE * 3, type(sub_dest)))
             if type(sub_dest) in lib.PM_SHADER_TYPES:
-                logging.info('{}sub_dest is a shader: {}'.format(
+                logging.debug('{}sub_dest is a shader: {}'.format(
                     SPACE * 4, sub_dest))
                 shaders.append(sub_dest)
     return shaders
