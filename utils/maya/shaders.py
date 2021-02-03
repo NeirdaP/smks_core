@@ -51,6 +51,8 @@ def assignObjectListToShader(objList=None, shader=None):
     """
     # assign selection to the shader
     shaderSG = get_shading_group(shader)
+    logging.info('shaderSG: {}'.format(shaderSG))
+    logging.info('objList: {}'.format(objList))
     if objList:
         if shaderSG:
             # pm.sets(objList, e=True, forceElement=shaderSG)
