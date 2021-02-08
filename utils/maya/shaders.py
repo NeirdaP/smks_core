@@ -65,6 +65,31 @@ def assignObjectListToShader(objList=None, shader=None):
         logging.debug('{}No objects to assign shader to'.format(SPACE * 2))
 
 
+def unassign_shader(shape, shader=None):
+    """
+    Unassign shader
+    """
+    if not shader:
+        shader = get_assigned_shaders(shape)
+        logging.info('shader: {}'.format(shader))
+    if not shader:
+        raise RuntimeError(
+            'No shader seems to be assigned to shape:\n{}{}'.format(
+                SPACE, shape))
+    shading_group = get_shading_group(shader)
+    logging.info('shading_group: {}'.format(shading_group))
+
+    shape = str(shape)
+    shading_group = str(shading_group)
+    logging.info('unassigning shape from shading_group...'.format())
+    logging.info('{}shape: {}({})'.format(SPACE, shading_group, type(shape)))
+    logging.info('{}shading group: {} ({})'.format(
+        SPACE, shading_group, type(shading_group)))
+    logging.info("maya.cmds.sets('{}', rm='{}')".format(
+        str(shape), str(shading_group)))
+    mc.sets(shape, rm=str(shading_group))
+
+
 def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
     """
     Create a new shader and return a list containing:
