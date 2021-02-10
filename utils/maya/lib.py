@@ -1,6 +1,8 @@
 """Maya Library."""
 import pymel.core as pm
 
+
+DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
 #  __  __                     _____
 # |  \/  | __ _ _   _  __ _  |_   _|   _ _ __   ___  ___
 # | |\/| |/ _` | | | |/ _` |   | || | | | '_ \ / _ \/ __|
