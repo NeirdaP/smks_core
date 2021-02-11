@@ -139,13 +139,11 @@ def create_skin_proxy(
     nurbsTessellate = ''
     for node in nodes:
         if pm.objectType(node) == 'loft':
-            connections = pm.listConnections(
-                '.'.join([node, 'outputSurface']))
+            connections = pm.listConnections(node.outputSurface)
             for connection in connections:
                 if pm.objectType(connection) == 'nurbsTessellate':
                     nurbsTessellate = connection
-                    pm.setAttr(
-                        '.'.join([nurbsTessellate, 'format']), 3)
+                    pm.setAttr('{}.format'.format(nurbsTessellate), 3)
 
     logging.debug(' ')
     for item, parent in zip(reparented_items, parents):
