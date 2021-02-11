@@ -3,6 +3,7 @@ import os
 import logging
 import pprint
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.python import json_tools
 from smks_core.pipe import tools
 
@@ -174,6 +175,15 @@ class MayaItem(object):
 def parent(child, parent):
     """parent given child to given parent en return new child name."""
     return mc.parent(child, parent)[0]
+
+
+def unparent(item):
+    """Unparent item and returns his previous parent's name."""
+    logging.debug('Unparenting item from its parent...')
+    stored_item_parent = pm.listRelatives(item, p=True)
+    logging.debug('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
+    pm.parent(item, world=True)
+    return stored_item_parent
 
 
 def check_root_joint(joint):
