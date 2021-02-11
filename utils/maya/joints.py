@@ -88,7 +88,8 @@ def get_main_axis(item, child):
                 child, item))
         # raise RuntimeError(message)
 
-    translates = pm.getAttr('.'.join((child, 't')))[0]
+    # translates = pm.getAttr('.'.join((str(child), 't')))[0]
+    translates = child.translate.get()
     abs_translates = [abs(t) for t in translates]
     logging.debug('abs_translates:')
     max_value = max(abs_translates)
