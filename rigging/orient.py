@@ -8,7 +8,7 @@ SPACE = ' ' * 4
 
 @decorators.undoable
 def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
-
+    """item, target, up_item"""
     item = None
     target = None
     up_item = None
@@ -67,6 +67,7 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
     aim_constraint = pm.aimConstraint(
         target, item, **settings)
     logging.info('aim_constraint: {}'.format(aim_constraint))
+    # raise RuntimeError('TMP')
     pm.delete(aim_constraint)
 
     if item_is_joint:
