@@ -365,26 +365,27 @@ def rig_items(
                 len(items), len(controllers)))
 
     for i, item in enumerate(items):
-        item_short = name.get_item_short_name(item)
-        if len(pm.ls(item_short)) > 1:
-            raise NameError(
-                "More than one item has short name: '{}'".format(item_short))
+        # item_short = name.get_item_short_name(item)
+        item_short = item.shortName()
+        if len(pm.ls(item.shortName())) > 1:
+            raise NameError("More than one item has short name: '{}'".format(
+                item.shortName()))
         controller = controllers[i]
         if 'hierarchy' in rig_mode:
             parent_items(item, controller)
         if 'connection' in rig_mode:
-            connect_items(item, item_short, controller)
+            connect_items(item, item.shortName(), controller)
         if 'point' in rig_mode:
             pm.pointConstraint(controller, item)
         if 'orient' in rig_mode:
             pm.orientConstraint(controller, item)
         if 'parent' in rig_mode:
             pm.parentConstraint(controller, item)
-        long_list = pm.ls(item_short, long=True)
+        long_list = pm.ls(item.shortName(), long=True)
         if len(long_list) != 1:
             raise RuntimeError(
                 'More than one item long name found for name: {}'.format(
-                    item_short))
+                    item.shortName()))
         item_long = long_list[0]
         followers.append(item_long)
 
@@ -394,7 +395,8 @@ def rig_items(
             len(controllers)))
         rig_display.set_auto_color(controllers)
 
-    return controllers, followers
+    return controllers
+    # return controllers, followers
 
 
 def joints_from_cvs(long_name_curve, parent=False):

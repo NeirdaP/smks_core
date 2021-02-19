@@ -1,7 +1,8 @@
 """Attributes Module."""
 import logging
-# import maya.cmds as mc
+import maya.cmds as mc
 import pymel.core as pm
+import pprint
 import random
 from . import lib
 from smks_core.utils.python import list_tools
@@ -56,23 +57,74 @@ def format_dv(attr_type, dv):
     return python_type if python_type is None else python_type(dv)
 
 
+def get_attr_names(item, attrs_args):
+    """
+    Given a list of attr_args (Maya Args), adds attributes to given item
+    """
+    attr_names = []
+    for args in attrs_args:
+        logging.info("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
+        mc.addAttr(str(item), **args)
+        attr_name = '{}.{}'.format(item, args.get('ln'))
+        logging.info('{}Added attr: {} ({})'.format(
+            SPACE * 2, attr_name, mc.objExists(attr_name)))
+
+        # # Test if new attr exists
+        # if not pm.objExists(attr_name):
+        #     raise RuntimeError('Attribute {} was not created.'.format(
+        #         attr_name))
+        # if not pm.ls(attr_name):
+        #     raise RuntimeError('Attribute {} was not created.'.format(
+        #         attr_name))
+
+        # # Get of which type should be the mewly created attr
+        # if 'dt' in args:
+        #     smart_type = args.get('dt', None)
+        #     new_attr_type = pm.addAttr(attr_name, q=True, dt=True)
+        # elif 'at' in args:
+        #     smart_type = args.get('at', None)
+        #     new_attr_type = pm.addAttr(attr_name, q=True, at=True)
+        # else:
+        #     raise TypeError(
+        #         'Expected either DataType (dt) or AttributeType (at), got '
+        #         'neither.')
+
+        # logging.info('Checking if attr has been created...')
+        # logging.info('pm.objExists({}): {}'.format(
+        #     SPACE * 3, attr_name, pm.objExists(attr_name)))
+
+        # if new_attr_type != smart_type:
+        #     raise RuntimeError(
+        #         'Created attr {} type ({}) is different from required type {}.'
+        #         .format(attr_name, new_attr_type, smart_type))
+        attr_names.append(attr_name)
+
+    for _ in attr_names:
+        logging.info('{}- {}'.format(SPACE, _))
+    return attr_names
+
+
 # @decorators.undoable
 def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
     """Add Attr."""
-    logging.debug('item: {}'.format(item))
-    logging.debug('attr_type: {}'.format(attr_type))
-    logging.debug('ln: {}'.format(ln))
-    logging.debug('nn: {}'.format(nn))
-    logging.debug('dt: {}'.format(dt))
-    logging.debug('at: {}'.format(at))
-    logging.debug('en: {}'.format(en))
-    logging.debug('min_value: {}'.format(min_value))
-    logging.debug('max_value: {}'.format(max_value))
-    logging.debug('dv: {}'.format(dv))
-    logging.debug('parent: {}'.format(parent))
-    logging.debug('children: {}'.format(children))
+    logging.info('item: {}'.format(item))
+    logging.info('attr_type: {}'.format(attr_type))
+    logging.info('ln: {}'.format(ln))
+    logging.info('nn: {}'.format(nn))
+    logging.info('dt: {}'.format(dt))
+    logging.info('at: {}'.format(at))
+    logging.info('en: {}'.format(en))
+    logging.info('min_value: {}'.format(min_value))
+    logging.info('max_value: {}'.format(max_value))
+    logging.info('dv: {}'.format(dv))
+    logging.info('parent: {}'.format(parent))
+    logging.info('children: {}'.format(children))
+
+    if pm.objExists('{}.{}'.format(item, ln)):
+        raise RuntimeError('An attribute nammed {}.{} already exists'.format(
+            item, ln))
 
     if not ln:
         raise NameError('Please specify an attribute long name.')
@@ -84,9 +136,8 @@ def add_attr(
 
     smart_types = [attr_type]
     smart_lns = [ln.split('|')[-1]]
-    smart_dvs = []
-
     smart_nns = [nn] if nn else []
+    smart_dvs = []
 
     # Multi Attributes --------------------------------------------------------
     if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
@@ -119,9 +170,9 @@ def add_attr(
             smart_dvs.append(format_dv(attr_type, dv))
 
     # Print smart_dvs ---------------------------------------------------------
-    logging.debug('smart_dvs:')
+    logging.info('smart_dvs:')
     for dv in smart_dvs:
-        logging.debug("{}- '{}' ({})".format(SPACE, dv, type(dv)))
+        logging.info("{}- '{}' ({})".format(SPACE, dv, type(dv)))
 
     # Define new attributes arguments list ------------------------------------
     attrs_args = []
@@ -129,6 +180,7 @@ def add_attr(
     n = 0
     lock = False
     for smart_type, smart_ln in zip(smart_types, smart_lns):
+        # logging.info('{}smart_type: {}'.format(SPACE, smart_type))
         args = {
             'ln': smart_ln,
             'keyable': True,
@@ -137,7 +189,10 @@ def add_attr(
         if smart_nns:
             args['nn'] = smart_nns[n]
 
-        if smart_type in ('bool', 'long', 'float', 'enum', 'double', 'double3'):
+        if smart_type in (
+                'bool', 'long', 'float', 'enum', 'double',
+                'double3', 'float3'
+        ):
             args['at'] = smart_type
             if smart_parent:
                 args['p'] = smart_parent
@@ -160,9 +215,6 @@ def add_attr(
                     args['maxValue'] = len(en.split(':'))
                     args['hasMinValue'] = False
                     args['hasMaxValue'] = False
-                # elif smart_type == 'compound':
-                #     args['multi'] = True
-                #     args['nc'] = 3
 
         elif smart_type in ('string', ):
             args['dt'] = smart_type
@@ -178,24 +230,31 @@ def add_attr(
 
         # Print args ----------------------------------------------------------
         for key, value in args.iteritems():
-            logging.debug('{}{}: {}'.format(SPACE, key, value))
+            logging.info('{}{}: {}'.format(SPACE, key, value))
 
         attrs_args.append(args)
         n += 1
 
     # Create all Attributes in a row (because of maya API) and list them all --
-    logging.debug('Creating {} attribute{}...'.format(
-        len(attrs_args), 's' * len(attrs_args)))
-    logging.debug('{}attrs_args: {}'.format(SPACE, attrs_args))
-    new_attrs = []
-    for args in attrs_args:
-        logging.debug("{}pm.addAttr('{}', **{})".format(SPACE * 2, item, args))
-        pm.addAttr(item, **args)
-        new_attr = pm.Attribute('{}.{}'.format(item, args.get('ln')))
-        logging.debug('new_attr: {}'.format(new_attr))
-        new_attrs.append(new_attr)
+    logging.info('Creating {} attribute{}...'.format(
+        len(attrs_args), 's' * (len(attrs_args) > 1)))
+    logging.info('{}attrs_args:'.format(SPACE))
+    pprint.pprint(attrs_args)
+    # for attr_args in attrs_args:
+    #     for key, value in attr_args:
+    #         logging.info('{}- {}: {}'.format(SPACE * 3, key, value))
+
+    attr_names = get_attr_names(item, attrs_args)
 
     # Check attributes and set default value and lock state -------------------
+    new_attrs = []
+    for attr_name in attr_names:
+        logging.info('pm.objExists({}): {}'.format(
+            attr_name, pm.objExists(attr_name)))
+        new_attr = pm.Attribute(attr_name)
+        logging.info('new_attr: {}'.format(new_attr))
+        new_attrs.append(new_attr)
+
     for new_attr in new_attrs:
         if not pm.objExists(new_attr):
             raise RuntimeError('Could not create attribute {}'.format(
@@ -204,32 +263,32 @@ def add_attr(
         # Default Value and Lock ----------------------------------------------
         kwargs = {'lock': lock}
         if smart_dvs:
-            logging.debug('{}Setting {} default value{}...'.format(
+            logging.info('{}Setting {} default value{}...'.format(
                 SPACE, len(smart_dvs), 's' * len(smart_dvs)))
             for smart_dv in smart_dvs:
-                logging.debug('{}- {}'.format(SPACE * 2, smart_dv))
+                logging.info('{}- {}'.format(SPACE * 2, smart_dv))
                 if smart_type in ('string', ):
-                    logging.debug('{}(type {})'.format(SPACE * 3, smart_type))
+                    logging.info('{}(type {})'.format(SPACE * 3, smart_type))
                     kwargs['type'] = smart_type
                 else:
-                    logging.debug('{}(non-string types))'.format(SPACE * 3))
+                    logging.info('{}(non-string types))'.format(SPACE * 3))
 
                 minValue = pm.addAttr(new_attr, q=True, minValue=True)
-                logging.debug('minValue: {}'.format(minValue))
+                logging.info('minValue: {}'.format(minValue))
 
                 maxValue = pm.addAttr(new_attr, q=True, maxValue=True)
-                logging.debug('maxValue: {}'.format(maxValue))
+                logging.info('maxValue: {}'.format(maxValue))
 
-                logging.debug('minValue: {}'.format(pm.addAttr(
+                logging.info('minValue: {}'.format(pm.addAttr(
                     new_attr, q=True, minValue=True)))
-                logging.debug('maxValue: {}'.format(pm.addAttr(
+                logging.info('maxValue: {}'.format(pm.addAttr(
                     new_attr, q=True, maxValue=True)))
 
                 hasMin = pm.addAttr(new_attr, q=True, hasMinValue=True)
-                logging.debug('hasMinValue: {}'.format(hasMin))
+                logging.info('hasMinValue: {}'.format(hasMin))
 
                 hasMax = pm.addAttr(new_attr, q=True, hasMaxValue=True)
-                logging.debug('hasMaxValue: {}'.format(hasMax))
+                logging.info('hasMaxValue: {}'.format(hasMax))
 
                 if hasMin and hasMax:
                     if minValue > maxValue:
@@ -241,20 +300,13 @@ def add_attr(
 
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
+    new_attr = new_attrs[0]
 
-    # Compute output to be either a single string if only one attribute has
-    # been added, ar a list, in case of double3, float3, multi, etc...
-    # plural = ''
-    # output = None
-    # if len(new_attrs) > 1:
-    #     plural = 's'
-    #     output = list(new_attrs)
-    # else:
-    #     output = new_attrs[0]
-
-    # if smart_type in ('string', ) and dv is not None:
-    #     # pm.setAttr(new_attr, str(dv), type='string')
-    #     new_attr.set(dv)
+    # new_attr_type = pm.addAttr(new_attr, q=True, dt=True)
+    # if new_attr_type != attr_type and attr_type != 'separator':
+    #     raise RuntimeError(
+    #         'Created attr {} type ({}) is different from required type {}.'
+    #         .format(new_attr, new_attr_type, attr_type))
 
     logging.debug('Succesfully Added {} attribute{}:'.format(
         len(new_attrs), 's' * len(new_attrs)))
@@ -555,7 +607,7 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
 @decorators.undoable
 def break_connections(attr, source=True, destination=False, silent=False):
     """Break connections for specified attribute."""
-    logging.debug('breaking connections on attr: {}...'.format(attr))
+    logging.info('breaking connections on attr: {}...'.format(attr))
     connections = pm.listConnections(
         attr, p=True, source=source, destination=destination)
     # stored_value = pm.getAttr(attr)

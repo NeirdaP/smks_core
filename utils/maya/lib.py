@@ -65,6 +65,7 @@ ANIM_CURVE_TYPES = tuple(
     ['animCurve{}'.format(c) for c in ('TL', 'TU', 'TA', 'TT')])
 
 MULTI_ATTRIBUTE_TYPES = ('double3', 'float3')
+ATTR_TYPES = ('double', 'float', 'double3')
 
 IN_TAN_TYPES = ['linear', 'spline', 'clamped', 'flat', 'plateau', 'auto']
 
