@@ -170,7 +170,9 @@ def create_smart_ik_system(
 
 
 @decorators.undoable
-def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
+def create_ik_chain_from_curve(
+        n, curve, up_object='', transform_type='joint', smart=True,
+        radius=1.0):
     """
     Create an n joints Ik Chain from given curve.
 
@@ -205,7 +207,8 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
     if curve_shape.form() and not up_object:
         cvs = mc.ls('{}.cv[*]'.format(curve), sn=True, fl=True)
         up_object = create_placed_item.create_placed_item(
-            cvs, name='{}_up_loc'.format(base_name))
+            cvs, transform_type=transform_type,
+            name='{}_up_loc'.format(base_name))
     logging.debug(
         "Parenting up_object '{}' to ik_system_grp '{}'...".format(
             up_object, ik_system_grp))
