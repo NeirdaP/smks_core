@@ -212,7 +212,9 @@ def get_selected_transforms(orderedSelection=False):
     items such as components
     Return strictly selected transforms if from_components is set to False.
     """
-    return pm.ls(type='transform', sl=True)
+    selected_transforms = pm.ls(type='transform', sl=True)
+    logging.info('selected_transforms: {}'.format(selected_transforms))
+    return selected_transforms
 
 
 def get_related_transforms():

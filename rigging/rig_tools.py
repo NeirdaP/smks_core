@@ -37,21 +37,20 @@ def create_controller(
     return curve_item
 
 
-def add_null(
-        item, suffix='null',
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+def add_null(item, suffix='', naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a null as a parent of the given item."""
-    logging.debug('item: {}'.format(item))
+    logging.info('item: {}'.format(item))
 
     if type(item) not in (pm.nt.Transform, pm.nt.Joint):
         # item = pm.PyNode(item)
         raise TypeError("Unexpected item type {} on item '{}'".format(
             type(item), item))
     valid_types = (pm.nt.Transform, pm.nt.Joint)
+    logging.info('valid_types: {}'.format(valid_types))
     if type(item) not in valid_types:
         raise RuntimeError('Expected item of type {}, got {}.'.format(
             valid_types, type(item)))
-    logging.debug('item: {}'.format(item))
+    logging.info('item: {}'.format(item))
 
     # Get parent_name ---------------------------------------------------------
     # parent_name = ''
@@ -62,18 +61,20 @@ def add_null(
     # -------------------------------------------------------------------------
 
     # Get null_name -----------------------------------------------------------
-    null_name = name.resolve_name('_'.join((item.nodeName(), suffix)))
+    core_name = name.resolve_name('{}_{}'.format(item.nodeName(), suffix))
+    logging.info('core_name: {}'.format(core_name))
     null_name = naming_convention.get_name(
-        core_name=str(item),
+        core_name=core_name,
         item_type='transform',
-        side=naming_convention.get_side(str(item)),
+        # side=naming_convention.get_side(str(item)),
+        side=None,
     )
-    logging.debug('null_name: {}'.format(null_name))
+    logging.info('null_name 2: {}'.format(null_name))
     # -------------------------------------------------------------------------
 
     # Create null -------------------------------------------------------------
     new_null = pm.createNode('transform', n=null_name)
-    logging.debug('new_null: {}'.format(new_null))
+    logging.info('new_null: {}'.format(new_null))
     pm.xform(
         new_null, ws=True, matrix=pm.xform(item, q=True, ws=True, matrix=True))
     if item.getParent():
@@ -86,7 +87,7 @@ def add_null(
                 attr = pm.Attribute(item + '.' + channel + axis)
                 attr.set(0)
 
-    logging.debug('new_null: {}'.format(new_null))
+    logging.info('new_null: {}'.format(new_null))
     # -------------------------------------------------------------------------
 
     return new_null
@@ -99,20 +100,25 @@ def add_nulls(items):
 
 
 @decorators.undoable
-def add_cancel_null(item, cancel_attrs=('t',)):
+def add_cancel_null(
+        item, cancel_attrs=('t',),
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a cancel null as parent of the given item."""
+    logging.info('Adding cancel_null on item {}...'.format(item))
     root_null = None
     # root_null = add_null(item, 'root_null')
-    root_null = add_null(item, 'root_null')
-    logging.debug('root_null: {}'.format(root_null))
+    root_null = add_null(
+        item, 'root', naming_convention=naming_convention)
+    logging.info('root_null: {}'.format(root_null))
 
     # cancel_null = add_null(item, 'cancel_null')
-    cancel_null = add_null(item, 'cancel_null')
-    logging.debug('cancel_null: {}'.format(cancel_null))
+    cancel_null = add_null(
+        item, 'cancel', naming_convention=naming_convention)
+    logging.info('cancel_null: {}'.format(cancel_null))
 
-    logging.debug('{}connecting {} attrs...'.format(SPACE, len(cancel_attrs)))
+    logging.info('{}connecting {} attrs...'.format(SPACE, len(cancel_attrs)))
     for attr in cancel_attrs:
-        logging.debug('{}- {}'.format(SPACE * 2, attr))
+        logging.info('{}- {}'.format(SPACE * 2, attr))
 
         # Create multiplyDivide -------------------------------------------
         md_name = root_null.replace('_null', '_cancel_md')
@@ -121,8 +127,8 @@ def add_cancel_null(item, cancel_attrs=('t',)):
         # md_input2 = '.'.join((md, 'input2'))
         # md_output = '.'.join((md, 'output'))
 
-        item_attr = '.'.join((item, attr))
-        cancel_attr = '.'.join((cancel_null, attr))
+        item_attr = '{}.{}'.format(item, attr)
+        cancel_attr = '{}.{}'.format(cancel_null, attr)
 
         md.input2.set([-1, -1, -1])
 
@@ -298,7 +304,7 @@ def rig_items(
             controller_name = controller_name.replace('_jnt', '')
 
         if base_name:
-            controller_name = '_'.join((base_name, str(i + 1)))
+            controller_name = '{}_{}'.format(base_name, str(i + 1))
         logging.debug(
             "{}controller_name: '{}'".format(SPACE * 2, controller_name))
 
@@ -312,7 +318,7 @@ def rig_items(
             transform_type=lib.DEFAULT_TRANSFORM_TYPE,
             shape_direction=direction,
             scale=scale,
-            name='_'.join([controller_name, anim_suffix]))
+            name='{}_{}'.format(controller_name, anim_suffix))
         logging.debug("{}controller: '{}'".format(SPACE * 2, controller))
 
         # Set controller Xform matrix -------------------------------------
