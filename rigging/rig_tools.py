@@ -37,7 +37,7 @@ def create_controller(
     return curve_item
 
 
-def add_null(item, suffix='', naming_convention=DEFAULT_NAMING_CONVENTION):
+def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a null as a parent of the given item."""
     logging.info('item: {}'.format(item))
 
@@ -61,7 +61,7 @@ def add_null(item, suffix='', naming_convention=DEFAULT_NAMING_CONVENTION):
     # -------------------------------------------------------------------------
 
     # Get null_name -----------------------------------------------------------
-    core_name = name.resolve_name('{}_{}'.format(item.nodeName(), suffix))
+    core_name = name.resolve_name(item.nodeName())
     logging.info('core_name: {}'.format(core_name))
     null_name = naming_convention.get_name(
         core_name=core_name,

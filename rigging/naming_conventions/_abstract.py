@@ -157,6 +157,7 @@ class AbstractNamingConvention(object):
         for _ in name.split('_'):
             if _ in self.sides.values():
                 sides.append(_)
+        logging.info('sides: {}'.format(sides))
         if not sides:
             message = 'Unable to get side from name "{}"'.format(name)
             # raise RuntimeError(message)
