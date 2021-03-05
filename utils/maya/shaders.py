@@ -325,30 +325,30 @@ def get_shader_connections(shape):
         logging.warning(message)
         logging.debug('adding shape {} to ghost shapes...'.format(shape))
         ghost_shapes.append(shape)
-    logging.debug('connections:')
+    logging.info('connections:')
     for src, dest in connections:
-        logging.debug('{}- {} -> {}'.format(SPACE, src, dest))
-        logging.debug('{}src.node(): {} (type: {})'.format(
+        logging.info('{}- {} -> {}'.format(SPACE, src, dest))
+        logging.info('{}src.node(): {} (type: {})'.format(
             SPACE * 2, src.node(), src.node().type()))
-        logging.debug('{}shape: {} (type: {})'.format(
+        logging.info('{}shape: {} (type: {})'.format(
             SPACE * 2, shape, shape.type()))
-        logging.debug('{}shape is src.node(): {}'.format(
+        logging.info('{}shape is src.node(): {}'.format(
             SPACE * 2, shape is src.node()))
-        logging.debug('{}dest.node(): {} (type: {})'.format(
+        logging.info('{}dest.node(): {} (type: {})'.format(
             SPACE * 2, dest.node(), type(dest.node())))
 
         if str(src.node()) == str(shape):
-            logging.debug('{}Adding src.node() {} to src_attrs...'.format(
+            logging.info('{}Adding src.node() {} to src_attrs...'.format(
                 SPACE * 3, src.node()))
             src_attrs.append(src.node())
         if type(dest.node()) is pm.nt.ShadingEngine:
-            logging.debug('{}Adding dest.node() {} to dest_attrs...'.format(
+            logging.info('{}Adding dest.node() {} to dest_attrs...'.format(
                 SPACE * 3, dest.node()))
             dest_attrs.append(dest.node())
 
     shader_connections = []
     for src, dest in zip(src_attrs, dest_attrs):
-        logging.debug('{} -> {}'.format(src, dest))
+        logging.info('{} -> {}'.format(src, dest))
         shader_connections.append([src, dest])
     return shader_connections
 
@@ -481,9 +481,9 @@ def restore_shaders(items):
                         '{}- {} -> {}'.format(SPACE, src_attr, dest_attr))
                     logging.info(
                         '{}src_attr: {}'.format(SPACE * 4, src_attr))
-                    src_attr_parts = src_attr.split('.')
-                    src_attr_parts[0] = shape
-                    new_src_attr = '.'.join(str(src_attr_parts))
+                    src_attr_parts = str(src_attr).split('.')
+                    src_attr_parts[0] = str(shape)
+                    new_src_attr = '.'.join(src_attr_parts)
                     logging.info('{}new_src_attr: {}'.format(
                         SPACE * 5, new_src_attr))
 
@@ -496,4 +496,6 @@ def restore_shaders(items):
                     logging.info('{}Connecting {} -> {}...'.format(
                         SPACE * 4, new_src_attr, new_dest_attr))
 
-                    mc.connectAttr(new_src_attr, new_dest_attr, f=True)
+                    # pm.connectAttr(new_src_attr, new_dest_attr, f=True)
+                    assignObjectListToShader(
+                        objList=[new_src_attr], shader=new_dest_attr)
