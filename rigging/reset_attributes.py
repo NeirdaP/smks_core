@@ -426,6 +426,9 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
             logging.debug("{}Resetting attr '{}' to value: {}".format(
                 SPACE * 3, attr, reset_value))
             full_attr.set(reset_value)
+            # full_attr.setKey(reset_value)
+            pm.setKeyframe(
+                item, attribute=attr, t=[pm.currentTime(), pm.currentTime()])
             reset_amount += 1
         else:
             logging.debug("{}Skipping attr...".format(SPACE * 3, attr))
