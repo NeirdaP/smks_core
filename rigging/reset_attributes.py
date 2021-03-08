@@ -5,7 +5,7 @@ import maya.cmds as mc
 import pymel.core as pm
 import ast
 from . import lib
-from smks_core.utils.maya import attributes, decorators
+from smks_core.utils.maya import attributes, decorators, lib as maya_lib
 from . import name
 
 
@@ -178,8 +178,8 @@ def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
         logging.debug('{}{}'.format(SPACE, full_attr.get(type=True)))
         if full_attr.get(type=True) not in \
                 lib.PM_NON_RESETABLE_ATTRIBUTE_TYPES:
-            logging.info('item: {} ({})'.format(item, type(item)))
-            logging.info('full_attr: {} ({})'.format(
+            logging.debug('item: {} ({})'.format(item, type(item)))
+            logging.debug('full_attr: {} ({})'.format(
                 full_attr, type(full_attr)))
             reset_attr_data[attr] = full_attr.get()
     return reset_attr_data
@@ -188,7 +188,7 @@ def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Store Reset Attribute Data."""
     logging.debug('Setting reset_attr_data...')
-    logging.info('item: {} ({})'.format(item, type(item)))
+    logging.debug('item: {} ({})'.format(item, type(item)))
     if not pm.objExists(item):
         raise RuntimeError("item: {} doesn't exist.".format(str(item)))
     # Get reset data dictionnary
@@ -340,70 +340,101 @@ def apply_resetAttribut(listObj=[]):
 
 
 @decorators.undoable
-def reset_item_attrs(item, exceptions=[]):
+def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
     """Reset given item's attributes."""
+
     reset_amount = 0
-    type_exceptions = ('string',)
-    logging.info("item: '{}'".format(item))
+    # type_exceptions = ('string',)
+    logging.debug("item: '{}'".format(item))
     keyable_attrs = pm.listAttr(item, k=True)
+    custom_attributes = pm.listAttr(item, k=True, ud=True)
     amount = len(keyable_attrs)
-    logging.info("{}Found {} keyable unlocked attrs".format(
-        SPACE, amount))
+    logging.debug("{}Found {} keyable unlocked attrs".format(SPACE, amount))
+    # mc.progressWindow(
+    #     title='Resetting Attributes...',
+    #     progress=0,
+    #     status='Vertex {}/{}'.format(0, amount),
+    #     isInterruptable=True,
+    #     maxValue=amount)
 
     reset_attr_data = get_stored_reset_attr_data(item)
     if reset_attr_data:
-        logging.info("{}Found {} reset_attr data".format(
+        logging.debug("{}Found {} reset_attr data".format(
             SPACE, len(reset_attr_data.items())))
-    logging.info("{}Item has no reset_attr data".format(SPACE))
+    logging.debug("{}Item has no reset_attr data".format(SPACE))
 
     # Adding exception for visibility
     if 'visibility' not in exceptions:
         exceptions.append('visibility')
 
-    for attr in keyable_attrs:
+    for i, attr in enumerate(keyable_attrs):
+        # if mc.progressWindow(query=True, isCancelled=True):
+        #     raise RuntimeError('Cancelled')
+
+        # mc.progressWindow(
+        #     edit=True, progress=i, status='Vertex: {}/{}'.format(i, amount))
         full_attr = pm.Attribute(str(item) + '.' + str(attr))
-        logging.info('{}- {}'.format(SPACE * 2, full_attr))
-        logging.info('{}Getting reset value...'.format(SPACE * 3))
+        logging.debug('{}- {}'.format(SPACE * 2, full_attr))
+        logging.debug('{}Getting reset value...'.format(SPACE * 3))
         reset_value = reset_attr_data.get(attr, None)
         if reset_value is None:
-            logging.info(
+            logging.debug(
                 '{}No reset_value could be found for attr: {}'.format(
                     SPACE * 4, attr))
             reset_value = 1 if 'scale' in attr else 0
-            logging.info('{}Using {} as reset_value'.format(
+            if attr in custom_attributes and \
+                    full_attr.type() not in type_exceptions:
+                reset_value = pm.addAttr(full_attr, q=True, dv=True)
+            logging.debug('{}Using {} as reset_value'.format(
                 SPACE * 4, reset_value))
 
         skip = False
         if attr in exceptions:
-            logging.info(
+            logging.debug(
                 '{}is in the exceptions list and will be skipped.'.format(
                     SPACE * 3))
             skip = True
 
         for flag in ('lock',):
+            logging.debug('{}Getting info for flag {}...'.format(
+                SPACE * 3, flag))
+            info = pm.getAttr(full_attr, **{flag: True})
+            logging.debug('{}info: {}...'.format(SPACE * 4, info))
             if pm.getAttr(full_attr, **{flag: True}):
-                logging.info('{}flag: {} is True'.format(SPACE * 3, flag))
-                logging.info('{}is locked and will be skipped.'.format(
+                logging.debug('{}flag: {} is True'.format(SPACE * 3, flag))
+                logging.debug('{}is locked and will be skipped.'.format(
                     SPACE * 3))
                 skip = True
 
+        logging.debug('{}Looking for input connections...'.format(SPACE * 3))
+        connections = pm.listConnections(full_attr)
+        if connections:
+            for connection in connections:
+                if connection.type() not in maya_lib.ANIM_CURVE_TYPES:
+                    logging.debug(
+                        '{}is connected with type {} and will be skipped.'
+                        .format(SPACE * 3, connection.type()))
+                    skip = True
+
         if full_attr.type() in type_exceptions:
-            logging.info(
+            logging.debug(
                 '{}is of a type exception and will be skipped.'.format(
                     SPACE * 3))
             skip = True
 
         if not skip:
-            logging.info("{}Resetting attr '{}' to value: {}".format(
+            logging.debug("{}Resetting attr '{}' to value: {}".format(
                 SPACE * 3, attr, reset_value))
             full_attr.set(reset_value)
             reset_amount += 1
         else:
-            logging.info("{}Skipping attr...".format(SPACE * 3, attr))
+            logging.debug("{}Skipping attr...".format(SPACE * 3, attr))
     return True
     message = 'reset {}/{} attributes.'.format(reset_amount, amount)
     if amount:
         message = ' '.join(['Successfully', message])
+    # mc.progressWindow(endProgress=1)
+    logging.info(message)
     mc.headsUpMessage(message)
 
 
@@ -411,15 +442,35 @@ def reset_item_attrs(item, exceptions=[]):
 def reset_items_attrs(items, exceptions=[]):
     """Reset given items' attributes."""
     items_amount = len(items)
-    logging.debug('Resetting {} items...'.format(items_amount))
-    logging.debug('exceptions: {}'.format(exceptions))
+    logging.info('Resetting {} item{}...'.format(
+        items_amount, 's' * (1 > items_amount)))
+    logging.info('exceptions: {}'.format(exceptions))
     amount = 0
-    for item in items:
+    # mc.progressWindow(
+    #     title='Resetting Attributes...',
+    #     progress=amount,
+    #     status='Item {}/{}'.format(amount, items_amount),
+    #     isInterruptable=True,
+    #     maxValue=items_amount)
+
+    mc.progressWindow(
+        title='Resetting Attributes...', isInterruptable=True,
+        maxValue=items_amount)
+
+    for i, item in enumerate(items):
+        if mc.progressWindow(query=True, isCancelled=True):
+            raise RuntimeError('Cancelled')
+
+        mc.progressWindow(
+            edit=True, progress=i,
+            status='Item: {}/{}'.format(i, items_amount))
         if reset_item_attrs(item, exceptions=exceptions):
             amount += 1
     message = 'reset {}/{} item{}.'.format(
         amount, items_amount, 's' * (items_amount > 1))
     if amount:
         message = ' '.join(['Successfully', message])
+    mc.progressWindow(endProgress=1)
+    logging.info(message)
     mc.headsUpMessage(message, time=3)
     return amount
