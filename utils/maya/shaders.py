@@ -4,7 +4,7 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
-from . import lib
+from . import lib, scene
 
 SPACE = ' ' * 4
 
@@ -53,16 +53,32 @@ def assignObjectListToShader(objList=None, shader=None):
     shaderSG = get_shading_group(shader)
     logging.info('shaderSG: {}'.format(shaderSG))
     logging.info('objList: {}'.format(objList))
-    if objList:
-        if shaderSG:
-            # pm.sets(objList, e=True, forceElement=shaderSG)
-            pm.sets(shaderSG, forceElement=objList)
-        else:
-            logging.debug(
-                '{}The provided shader didn\'t return any shaderSG'
-                .format(SPACE * 3))
-    else:
+    if not objList:
         logging.debug('{}No objects to assign shader to'.format(SPACE * 2))
+
+    if shaderSG:
+        for shape in objList:
+            for connection in pm.listConnections(
+                    '{}.instObjGroups'.format(shape)):
+                logging.info('{}- {} ({})'.format(
+                    SPACE, connection, connection.type()))
+                if connection.type() == 'reference':
+                    logging.debug('{}connection is of type: {}'.format(
+                        SPACE * 2, connection.type()))
+                    scene.mPrint(shape)
+                    raise RuntimeError(
+                        'shape "{}" is connected to a referenced shader that '
+                        'seem to no longer exist.\nPlease remove "failed '
+                        'connectAttr" reference edits concerning that shape '
+                        'from the Reference Editor.'
+                        .format(shape))
+
+        # pm.sets(objList, e=True, forceElement=shaderSG)
+        pm.sets(shaderSG, forceElement=objList)
+    else:
+        logging.debug(
+            '{}The provided shader didn\'t return any shaderSG'.format(
+                SPACE * 3))
 
 
 def unassign_shader(shape, shader=None):
