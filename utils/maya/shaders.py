@@ -185,7 +185,10 @@ def create_new_lambert(base_name):
 
 
 def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
-    """Assign a lamber shader to given meshes."""
+    """
+    NOT CURRENTLY SUPPORTED
+    Assign a lamber shader to given meshes.
+    """
     # creating a new lambert shader for eyes
     logging.info('assigning shader...')
     logging.info('{}meshes: {}'.format(SPACE, meshes))
