@@ -228,3 +228,7 @@ def get_multiple_shaped_items(items=[]):
     for item in multiple_shaped_items:
         print str(item)
     return multiple_shaped_items
+
+
+def get_pynode_item(item_name):
+    return pm.PyNode(item_name)

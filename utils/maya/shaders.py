@@ -4,7 +4,7 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
-from . import lib, scene
+from . import exceptions, lib, scene
 
 SPACE = ' ' * 4
 
@@ -66,12 +66,15 @@ def assignObjectListToShader(objList=None, shader=None):
                     logging.debug('{}connection is of type: {}'.format(
                         SPACE * 2, connection.type()))
                     scene.mPrint(shape)
-                    raise RuntimeError(
+                    raise exceptions.ReferencedShadingError(
                         'shape "{}" is connected to a referenced shader that '
                         'seem to no longer exist.\nPlease remove "failed '
                         'connectAttr" reference edits concerning that shape '
                         'from the Reference Editor.'
-                        .format(shape))
+                        .format(shape),
+                        reference=connection,
+                        shape=shape,
+                        shader=shaderSG)
 
         # pm.sets(objList, e=True, forceElement=shaderSG)
         pm.sets(shaderSG, forceElement=objList)

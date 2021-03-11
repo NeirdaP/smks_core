@@ -1,5 +1,4 @@
 import logging
-import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import shapes as maya_shapes
