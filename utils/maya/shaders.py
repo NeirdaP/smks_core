@@ -32,10 +32,15 @@ def get_shading_group(shader=None):
             shader, d=True, et=True, t='shadingEngine')
         if connected_shading_engines:
             if len(connected_shading_engines) != 1:
-                raise RuntimeError(
-                    '{} connected_shading_engines has been found!'.format(
-                        len(connected_shading_engines)))
-            shading_group = connected_shading_engines[0]
+                for sg in connected_shading_engines:
+                    if sg.name() == 'initialShadingGroup':
+                        shading_group = sg
+                if not shading_group:
+                    raise RuntimeError(
+                        '{} connected_shading_engines have been found!'.format(
+                            len(connected_shading_engines)))
+            else:
+                shading_group = connected_shading_engines[0]
             logging.debug('Returning shading_group: {}'.format(shading_group))
             logging.debug('{}type: {}'.format(SPACE, type(shading_group)))
             return shading_group
