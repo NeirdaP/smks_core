@@ -54,7 +54,7 @@ def mass_constraint(
         master = selected_items[-1]
 
         for slave in slaves:
-            print "constraining slave {}".format(slave)
+            print("constraining slave {}".format(slave))
             if parentConstraint:
                 mc.parentConstraint(master, slave, mo=maintainOffset)
 
