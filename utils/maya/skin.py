@@ -8,6 +8,10 @@ import time
 
 SPACE = ' ' * 4
 
+TRANSFORM_TYPES = list(lib.TRANSFORM_TYPES) + list(lib.PM_TRANSFORM_TYPES)
+SKIN_SOURCE_TYPES = list(lib.SKIN_SOURCE_TYPES) + \
+    list(lib.PM_SKIN_SOURCE_TYPES)
+
 
 def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     """Get skinCluster from a geometry transform."""
@@ -18,8 +22,9 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     if type(source_input) in (str, unicode):
         source_input = pm.PyNode(source_input)
 
-    if type(source_input) not in \
-            list(lib.SKIN_SOURCE_TYPES) + list(lib.PM_TRANSFORM_TYPES):
+    valid = TRANSFORM_TYPES + SKIN_SOURCE_TYPES
+    logging.info('valid: {}'.format(valid))
+    if type(source_input) not in valid:
         raise RuntimeError(
             'Expected a single type source_input, got type: {}'.format(
                 type(source_input)))
@@ -35,9 +40,9 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     #     source_geo = str(name_parts[0])
 
     shapes = []
-    if type(source_input) in lib.PM_TRANSFORM_TYPES:
+    if type(source_input) in TRANSFORM_TYPES:
         shapes = source_input.getShapes()
-    elif type(source_input) in lib.PM_SKIN_SOURCE_TYPES:
+    elif type(source_input) in SKIN_SOURCE_TYPES:
         shapes.append(source_input)
 
     # else:

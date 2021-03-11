@@ -1,5 +1,4 @@
 import logging
-import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import shapes as maya_shapes
@@ -16,9 +15,9 @@ def get_shapes(item, shape_type='all'):
         raise RuntimeError(
             "shape_type must be one the following valid_types: {}".format(
                 valid_shape_types))
-    shapes = mc.listRelatives(
+    shapes = pm.listRelatives(
         item, shapes=True, noIntermediate=False, fullPath=True)
-    deformed_shapes = mc.listRelatives(
+    deformed_shapes = pm.listRelatives(
         item, shapes=True, noIntermediate=True, fullPath=True)
     logging.debug('shapes: {}'.format(shapes))
     logging.debug('deformed_shapes: {}'.format(deformed_shapes))

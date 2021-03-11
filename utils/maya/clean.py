@@ -1,12 +1,14 @@
 import os
 import logging
 import pymel.core as pm
-from . import create_items, decorators, files, shaders as shader_tools
+from . import create_items, decorators, files, shaders as shader_tools, scene
+from . import lib as maya_lib
 from smks_core.utils.python import time_tools
 from smks_core.pipe import lib
 
 
 SPACE = ' ' * 4
+DEFAULT_MAYA_SHAPE_SUFFIX = maya_lib.DEFAULT_MAYA_SHAPE_SUFFIX
 
 
 def _check_imported_nodes(imported_nodes):
@@ -124,3 +126,21 @@ def clean_items(items):
         len(cleaned), len(items))
     logging.info(message)
     return message
+
+
+def clean_shape_names(shape_suffix=DEFAULT_MAYA_SHAPE_SUFFIX):
+    items = pm.ls(type='transform')
+    multiple_shaped_items = scene.get_multiple_shaped_items(items)
+    if multiple_shaped_items:
+        raise RuntimeError('{} items have multiple shapes'.format(
+            len(multiple_shaped_items)))
+
+    for item in items:
+        for shape in item.getShapes():
+            new_shape_name = '{}{}'.format(str(item), shape_suffix)
+            logging.info('{}Renaming {} into {}...'.format(
+                SPACE, str(shape), new_shape_name))
+            try:
+                pm.rename(shape, new_shape_name)
+            except Exception as e:
+                print e

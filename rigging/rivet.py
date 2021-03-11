@@ -181,11 +181,10 @@ def create_rivet(
 
     node_type = 'aimConstraint'
     aimConstraint = pm.createNode(
-        node_type, p=rivet_item, name='_'.join([base_name, node_type]))
+        node_type, p=rivet_item, name='{}_{}'.format(base_name, node_type))
     pm.setAttr('{}.tg[0].tw'.format(aimConstraint), 1)
     for attr, value in (('a', (0, 1, 0)), ('u', (0, 0, 1))):
-        pm.setAttr(
-            '{}.{}'.format(aimConstraint, attr), *value, type='double3')
+        pm.setAttr('{}.{}'.format(aimConstraint, attr), *value, type='double3')
 
     for axis in 'xyz':
         for channel in 'trs':
@@ -228,9 +227,7 @@ def create_rivet(
             min_value=0,
             max_value=1,
             dv=value)
-        pm.connectAttr(
-            new_attr,
-            '.'.join([str(pointOnSurfaceInfo), key]))
+        pm.connectAttr(new_attr, '{}.{}'.format(pointOnSurfaceInfo, key))
         # pm.setAttr('{}.{}'.format(pointOnSurfaceInfo, key), value)
     for source, destination in (('n', 'tg[0].tt'), ('tv', 'wu')):
         pm.connectAttr(

@@ -183,3 +183,7 @@ def as_list(obj):
     if type(obj) in (tuple, list):
         return list(obj)
     return [obj]
+
+
+def plural(input_list):
+    return 's' * (len(input_list) > 1)

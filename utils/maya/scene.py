@@ -2,6 +2,7 @@
 import sys
 import traceback
 import maya.cmds as mc
+import pymel.core as pm
 import maya.mel
 import logging
 from smks_core.utils.python import list_tools
@@ -212,3 +213,22 @@ def delete_unused_nodes():
     logging.debug('Looking for unused nodes in the scene...')
     maya.mel.eval('MLdeleteUnused;')
     return 0
+
+
+def get_multiple_shaped_items(items=[]):
+    multiple_shaped_items = []
+    if not items:
+        items = pm.ls(type='transform')
+    print len(items)
+    for item in items:
+        shapes = item.getShapes()
+        if len(shapes) > 1:
+            multiple_shaped_items.append(item)
+
+    for item in multiple_shaped_items:
+        print str(item)
+    return multiple_shaped_items
+
+
+def get_pynode_item(item_name):
+    return pm.PyNode(item_name)

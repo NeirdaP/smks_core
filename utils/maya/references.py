@@ -392,7 +392,7 @@ def rename_reference(ref_node, search, replace):
     logging.info('{}current_namespace: {}'.format(
         SPACE * 2, current_namespace))
 
-    if maya.cmds.namespace(exists=wanted_namespace):
+    if mc.namespace(exists=wanted_namespace):
         raise RuntimeError(
             "new wanted namespace '{}' already exists".format(
                 wanted_namespace))
@@ -413,3 +413,67 @@ def rename_reference(ref_node, search, replace):
                 new_ref_node))
 
     return new_ref_node
+
+
+def unload_reference(ref_node):
+    mc.file(unloadReference=ref_node)
+
+
+def get_reference_edits_of_type(item, attribute, edit_type='connectAttr'):
+    """
+    Return a list of reference edits of specific edit_type that affect given
+    item.attribute
+    """
+    logging.info('listing referenceEdits...')
+    full_name_attribute = '{}.{}'.format(str(item.longName()), str(attribute))
+    logging.info('full_name_attribute: {}'.format(full_name_attribute))
+    if not mc.objExists(full_name_attribute):
+        raise AttributeError(
+            'Specified attribute "{}"" does not exist.'.format(
+                full_name_attribute))
+    edits = mc.referenceQuery(
+        full_name_attribute,
+        editCommand=edit_type,
+        failedEdits=True,
+        successfulEdits=False,
+        editStrings=True,
+    )
+    for edit in edits:
+        logging.info('{}- {}'.format(SPACE, edit))
+    return edits
+
+
+def remove_reference_edits_of_type(
+        ref_node, item, attribute, edit_type='connectAttr'):
+    """
+    Removeany reference edit of specific edit_type that affects given
+    item.attribute
+    """
+    logging.info('ref_node: {}'.format(ref_node))
+    logging.info('item: {}'.format(item))
+    logging.info('attribute: {}'.format(attribute))
+
+    edits = get_reference_edits_of_type(item, attribute, edit_type=edit_type)
+    for edit in edits:
+        logging.info('{}- {}'.format(SPACE, edit))
+    logging.info('Removing {} reference edits...'.format(len(edits)))
+
+    mc.file(unloadReference=str(ref_node))
+    try:
+        logging.info('{}Removing referenceEdits {}...'.format(SPACE, edit))
+        mc.referenceEdit(
+            '{}.{}'.format(str(item), str(attribute)),
+            editCommand=edit_type, removeEdits=True)
+
+        remaining_edits = get_reference_edits_of_type(
+            item, attribute, edit_type=edit_type)
+        if remaining_edits:
+            logging.warning('{}/{} edits remain after removing them.'.format(
+                len(edits), len(remaining_edits)))
+        for edit in remaining_edits:
+            logging.info('{}- {}'.format(SPACE, edit))
+
+    except Exception:
+        raise
+    finally:
+        mc.file(loadReference=str(ref_node))

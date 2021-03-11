@@ -217,13 +217,14 @@ def add_input_blendshape(
             input_target, main_item, frontOfChain=frontOfChain,
             topologyCheck=topologyCheck, name=bs_node_name)[0]
 
-    for target in pm.blendShape(bs_node, q=True, target=True):
+    # for target in pm.blendShape(bs_node, q=True, target=True):
+    for weight in pm.listAttr(bs_node.w, m=True):
         # target = target.split(':')[-1]
         logging.debug('{}bs_node: {}'.format(SPACE, bs_node))
-        logging.debug('{}traget: {}'.format(SPACE, target))
-        bs = pm.Attribute('{}.{}'.format(str(bs_node), target))
-        logging.debug('{}Setting target {} value to 1...'.format(
-            SPACE * 2, target))
+        logging.debug('{}weight: {}'.format(SPACE, weight))
+        bs = pm.Attribute('{}.{}'.format(str(bs_node), weight))
+        logging.debug('{}Setting weight {} value to 1...'.format(
+            SPACE * 2, weight))
         # pm.setAttr(bs, 1)
         bs.set(1)
     return bs_node

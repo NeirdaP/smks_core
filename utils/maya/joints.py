@@ -2,7 +2,6 @@
 import logging
 # import maya.cmds as mc
 import pymel.core as pm
-from . import decorators
 
 
 SPACE = ' ' * 4
@@ -89,7 +88,8 @@ def get_main_axis(item, child):
                 child, item))
         # raise RuntimeError(message)
 
-    translates = pm.getAttr('.'.join((child, 't')))[0]
+    # translates = pm.getAttr('.'.join((str(child), 't')))[0]
+    translates = child.translate.get()
     abs_translates = [abs(t) for t in translates]
     logging.debug('abs_translates:')
     max_value = max(abs_translates)
@@ -201,15 +201,6 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
     return renamed_mirrored_joints
 
 
-def unparent(item):
-    """Unparent item and returns his previous parent's name."""
-    logging.debug('Unparenting item from its parent...')
-    stored_item_parent = pm.listRelatives(item, p=True)
-    logging.debug('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
-    pm.parent(item, world=True)
-    return stored_item_parent
-
-
 def reverse_joint_orient(jnt):
     logging.info('jnt: {}'.format(jnt))
     # jnt_parent = pm.listRelatives(jnt, p=True)[0]
@@ -219,124 +210,6 @@ def reverse_joint_orient(jnt):
     pm.setAttr('{}.rx'.format(jnt), 180)
     pm.makeIdentity(jnt, apply=True, t=False, r=True, s=False)
     jnt_children = pm.parent(jnt_children, jnt)
-
-
-@decorators.undoable
-def orient_joint(
-        args, maintainOffset=False,
-        aimVector=(1, 0, 0),
-        upVector=(0, 1, 0),
-        worldUpVector=(0, 1, 0)):
-    """
-    orient_joint.
-
-    aimConstraint(
-        [target...] object ,
-        [aimVector=[float, float, float]],
-        [layer=string],
-        [maintainOffset=boolean],
-        [name=string],
-        [offset=[float, float, float]],
-        [remove=boolean],
-        [skip=string],
-        [targetList=boolean],
-        [upVector=[float, float, float]],
-        [weight=float],
-        [weightAliasList=boolean],
-        [worldUpObject=name],
-        [worldUpType=string],
-        [worldUpVector=[float, float, float]])
-    """
-    stored_selection = pm.ls(sl=True)
-    pm.select(clear=True)
-    item = None
-    aim = None
-    up = None
-    if args:
-        args_amount = len(args)
-        item = args[0]
-        if args_amount > 1:
-            aim = args[1]
-            if args_amount > 2:
-                up = args[2]
-    else:
-        logging.error('args: {}'.format(args))
-        raise RuntimeError('Wrong args were passed.')
-    logging.debug('item: {}'.format(item))
-    logging.debug('aim: {}'.format(aim))
-    logging.debug('up: {}'.format(up))
-
-    if not pm.objExists(item):
-        raise RuntimeError('Please provide at least one joint to orient')
-
-    is_joint = pm.objectType(item) == 'joint'
-
-    if args_amount == 1 and is_joint:
-        logging.debug('Reorienting single joint...')
-        for attr in ('r', 'jo'):
-            full_attr = pm.Attribute(str(item) + '.' + str(attr))
-            logging.debug('setting full_attr {} value to (0, 0, 0) ...'.format(
-                full_attr))
-            # pm.setAttr(full_attr, 0, 0, 0)
-            full_attr.set(0, 0, 0)
-        return True
-
-    if not pm.objExists(aim):
-        raise RuntimeError(
-            'Please provide at least two items to aim at each other')
-
-    params_dict = {
-        'maintainOffset': maintainOffset,
-        'aimVector': aimVector,
-        'upVector': upVector,
-        'worldUpVector': worldUpVector,
-    }
-    if up:
-        if pm.objExists(up):
-            params_dict['worldUpType'] = 'object'
-            params_dict['worldUpObject'] = up
-
-    relatives_dict = {}
-    for maya_obj in (item, aim, up):
-        relatives_dict[maya_obj] = pm.listRelatives(maya_obj, ad=True)
-
-    sequences = ((item, aim), (item, up), (aim, item), (up, item))
-    parents_dict = {}
-    for a, b in sequences:
-        if a and relatives_dict[b]:
-            if a in relatives_dict[b]:
-                parents_dict[a] = unparent(a)
-
-    for child, parent in parents_dict.iteritems():
-        logging.debug(
-            'child {} is now unparented and his parent {} has been stored'
-            .format(child, parent))
-
-    logging.debug('Creating aimConstraint...')
-    logging.debug('params_dict:')
-    for key, value in params_dict.iteritems():
-        logging.debug('{}- {}: {}'.format(SPACE, key, value))
-
-    logging.debug(
-        'pm.aimConstraint({}, {}, **{}'.format(
-            aim, item, params_dict))
-    # return False
-    aim_constraint = pm.aimConstraint(aim, item, **params_dict)
-    logging.debug('{}aim_constraint: {}'.format(SPACE, aim_constraint))
-
-    pm.delete(aim_constraint)
-
-    if parents_dict:
-        for child, parent in parents_dict.iteritems():
-            logging.debug(
-                'Reparenting child {} to its previous parent {}...'.format(
-                    child, parent))
-            pm.parent(child, parent)
-
-    if is_joint:
-        logging.debug("Resetting {}'s rotations...".format(item))
-        pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
-    pm.select(stored_selection, replace=True)
 
 
 def get_joints_orient(root_joint):

@@ -1,0 +1,8 @@
+
+class ReferencedShadingError(Exception):
+    def __init__(self, message, reference, shape, shader):
+        super(ReferencedShadingError, self).__init__(message)
+
+        self.reference = reference
+        self.shape = shape
+        self.shader = shader

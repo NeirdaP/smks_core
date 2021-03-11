@@ -1,29 +1,54 @@
 import logging
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import decorators
+
+SPACE = ' ' * 4
 
 
 @decorators.undoable
-def reorient_items(
-        item, target, up_item=None, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
+def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
+    """item, target, up_item"""
+    item = None
+    target = None
+    up_item = None
+    if not items:
+        raise RuntimeError('Expected at least one item got {}.'.format(items))
+    if len(items) == 1:
+        item = items[0]
+    elif len(items) == 2:
+        item, target = items
+    elif len(items) == 3:
+        item, target, up_item = items
+    else:
+        raise RuntimeError('Expected at most 3 items, got {}'.format(
+            len(items)))
 
     if not item:
         raise RuntimeError('item cannot be {}.'.format(item))
+
+    item_is_joint = pm.objectType(item) == 'joint'
     if not target:
-        raise RuntimeError('target cannot be {}.'.format(target))
+        logging.info(
+            'Since no target has been provided, item will be self oriented.')
+        item.rotate.set([0, 0, 0])
+        if item_is_joint:
+            item.jo.set([0, 0, 0])
+        return item
 
-    item_children = mc.listRelatives(item, c=True)
+    item_children = pm.listRelatives(item, c=True)
     if item_children:
-        item_children = mc.parent(item_children, w=True)
+        item_children = pm.parent(item_children, w=True)
 
-    target_parent = None
-    target_parents = mc.listRelatives(target, p=True)
-    if target_parents:
-        target_parent = target_parents[0]
-        target = mc.parent(target, w=True)[0]
+    target_parent = target.getParent()
+    # target_parents = pm.listRelatives(target, p=True)
+    if target_parent:
+        # target_parent = target_parents[0]
+        pm.parent(target, w=True)
 
     logging.info('item: {}'.format(item))
     logging.info('target: {}'.format(target))
+    logging.info('target_parent: {}'.format(target_parent))
 
     # Set default aim and up settings
     settings = {'aimVector': aim_axis, 'upVector': up_axis}
@@ -36,29 +61,147 @@ def reorient_items(
         settings['worldUpObject'] = up_item
 
     # Create constraint
-    logging.info("mc.aimConstraint('{}', '{}', **{})".format(
+    logging.info("pm.aimConstraint('{}', '{}', **{})".format(
         target, item, str(settings)))
 
-    aim_constraint = mc.aimConstraint(
+    aim_constraint = pm.aimConstraint(
         target, item, **settings)
     logging.info('aim_constraint: {}'.format(aim_constraint))
-    mc.delete(aim_constraint)
+    # raise RuntimeError('TMP')
+    pm.delete(aim_constraint)
 
-    if mc.objectType(item) == 'joint':
-        logging.info(
-            "Freezing joint ({})'s rotates...".format(item))
-        mc.makeIdentity(item, apply=True, t=False, r=True, s=False)
+    if item_is_joint:
+        logging.info("Freezing joint ({})'s rotates...".format(item))
+        pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
 
     if item_children:
-        item_children = mc.parent(item_children, item)
+        item_children = pm.parent(item_children, item)
 
     if target_parent:
-        target = mc.parent(target, target_parent)[0]
+        pm.parent(target, target_parent)
 
     logging.info(
         "Succesfully re-oriented '{}' toward '{}' on {} aim axis".format(
             item, target, aim_axis))
     return item
+
+
+# @decorators.undoable
+# def orient_joint(
+#         args, maintainOffset=False,
+#         aimVector=(1, 0, 0),
+#         upVector=(0, 1, 0),
+#         worldUpVector=(0, 1, 0)):
+#     """
+#     orient_joint.
+
+#     aimConstraint(
+#         [target...] object ,
+#         [aimVector=[float, float, float]],
+#         [layer=string],
+#         [maintainOffset=boolean],
+#         [name=string],
+#         [offset=[float, float, float]],
+#         [remove=boolean],
+#         [skip=string],
+#         [targetList=boolean],
+#         [upVector=[float, float, float]],
+#         [weight=float],
+#         [weightAliasList=boolean],
+#         [worldUpObject=name],
+#         [worldUpType=string],
+#         [worldUpVector=[float, float, float]])
+#     """
+#     stored_selection = pm.ls(sl=True)
+#     pm.select(clear=True)
+#     item = None
+#     aim = None
+#     up = None
+#     if args:
+#         args_amount = len(args)
+#         item = args[0]
+#         if args_amount > 1:
+#             aim = args[1]
+#             if args_amount > 2:
+#                 up = args[2]
+#     else:
+#         logging.error('args: {}'.format(args))
+#         raise RuntimeError('Wrong args were passed.')
+#     logging.debug('item: {}'.format(item))
+#     logging.debug('aim: {}'.format(aim))
+#     logging.debug('up: {}'.format(up))
+
+#     if not pm.objExists(item):
+#         raise RuntimeError('Please provide at least one joint to orient')
+
+#     is_joint = pm.objectType(item) == 'joint'
+
+#     if args_amount == 1 and is_joint:
+#         logging.debug('Reorienting single joint...')
+#         for attr in ('r', 'jo'):
+#             full_attr = pm.Attribute(str(item) + '.' + str(attr))
+#             logging.debug('setting full_attr {} value to (0, 0, 0) ...'.format(
+#                 full_attr))
+#             # pm.setAttr(full_attr, 0, 0, 0)
+#             full_attr.set(0, 0, 0)
+#         return True
+
+#     if not pm.objExists(aim):
+#         raise RuntimeError(
+#             'Please provide at least two items to aim at each other')
+
+#     params_dict = {
+#         'maintainOffset': maintainOffset,
+#         'aimVector': aimVector,
+#         'upVector': upVector,
+#         'worldUpVector': worldUpVector,
+#     }
+#     if up:
+#         if pm.objExists(up):
+#             params_dict['worldUpType'] = 'object'
+#             params_dict['worldUpObject'] = up
+
+#     relatives_dict = {}
+#     for maya_obj in (item, aim, up):
+#         relatives_dict[maya_obj] = pm.listRelatives(maya_obj, ad=True)
+
+#     sequences = ((item, aim), (item, up), (aim, item), (up, item))
+#     parents_dict = {}
+#     for a, b in sequences:
+#         if a and relatives_dict[b]:
+#             if a in relatives_dict[b]:
+#                 parents_dict[a] = hierarchy.unparent(a)
+
+#     for child, parent in parents_dict.iteritems():
+#         logging.debug(
+#             'child {} is now unparented and his parent {} has been stored'
+#             .format(child, parent))
+
+#     logging.debug('Creating aimConstraint...')
+#     logging.debug('params_dict:')
+#     for key, value in params_dict.iteritems():
+#         logging.debug('{}- {}: {}'.format(SPACE, key, value))
+
+#     logging.debug(
+#         'pm.aimConstraint({}, {}, **{}'.format(
+#             aim, item, params_dict))
+#     # return False
+#     aim_constraint = pm.aimConstraint(aim, item, **params_dict)
+#     logging.debug('{}aim_constraint: {}'.format(SPACE, aim_constraint))
+
+#     pm.delete(aim_constraint)
+
+#     if parents_dict:
+#         for child, parent in parents_dict.iteritems():
+#             logging.info(
+#                 'Reparenting child {} to its previous parent {}...'.format(
+#                     child, parent))
+#             pm.parent(child, parent)
+
+#     if is_joint:
+#         logging.debug("Resetting {}'s rotations...".format(item))
+#         pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
+#     pm.select(stored_selection, replace=True)
 
 
 @decorators.undoable

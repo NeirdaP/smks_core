@@ -13,7 +13,7 @@ def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
     maya.cmds.namespace(setNamespace=facial_namespace)
     try:
         blendshapes.add_input_blendshape(
-            [reciever, result], prefix='{}:'.format(facial_namespace),
+            result, reciever, prefix='{}:'.format(facial_namespace),
             topologyCheck=False)
     finally:
         maya.cmds.namespace(setNamespace=':')
@@ -34,17 +34,24 @@ def remove_name_part(name, part):
     return '_'.join(name_parts)
 
 
-def get_reciever(result, result_part, reciever_ns='mod'):
+def get_reciever(result, replace=(lib.RESULT_PART, ''), reciever_ns='mod'):
+    """
+    remove_result_part (default True), removes given result part from the name
+    If False, replace result part by reciever suffix instead
+    """
     logging.info('looking for a reciever...'.format(result))
     logging.info('{}result: {}'.format(SPACE, result))
-    logging.info('{}result_part: {}'.format(SPACE, result_part))
+    logging.info('{}replace: {}'.format(SPACE, replace))
 
     reciever = None
 
     result_core_name = result.split(':')[-1]
     logging.info('{}result_core_name: {}'.format(SPACE * 2, result_core_name))
 
-    base_rcv = remove_name_part(result_core_name, result_part)
+    # base_rcv = remove_name_part(result_core_name, result_part)
+    logging.info('Replacing result_core_name {} (replace {} by {})...'.format(
+        result_core_name, replace[0], replace[1]))
+    base_rcv = result_core_name.replace(*replace)
     alt_rcv = base_rcv.replace('head', 'body')
     ns_rcv = ':'.join([reciever_ns, base_rcv])
     ns_alt_rcv = ':'.join([reciever_ns, alt_rcv])
@@ -65,12 +72,12 @@ def get_reciever(result, result_part, reciever_ns='mod'):
     return None
 
 
-def get_recievers(facial_results, result_part):
+def get_recievers(facial_results, replace=(lib.RESULT_PART, '')):
     recievers = {}
     missing_recievers = {}
     for result in facial_results:
         logging.debug('{}- {}'.format(SPACE, result))
-        reciever = get_reciever(result, result_part)
+        reciever = get_reciever(result, replace)
         logging.debug('{}reciever: {}'.format(SPACE * 2, reciever))
         if reciever is not None:
             logging.debug('{}Found reciever {}.'.format(SPACE * 3, reciever))
@@ -86,17 +93,17 @@ def get_recievers(facial_results, result_part):
 def connect_facial(
         facial_namespace=lib.FACIAL_NS,
         set_name=lib.RESULTS_SET_NAME,
-        result_part=lib.RESULT_PART):
+        replace=(lib.RESULT_PART, '')):
     """Connect Facial Rig to the Main Body Rig Geometry."""
 
-    logging.debug('{}result_part: {}'.format(SPACE, result_part))
+    logging.debug('{}replace: {}'.format(SPACE, replace))
     # Get facial results
     results_set_name = ':'.join((facial_namespace, set_name))
     facial_results = maya.cmds.sets(results_set_name, q=True)
     logging.debug('facial_results ({}):'.format(len(facial_results)))
 
     # Get Reciever items
-    recievers, missing_recievers = get_recievers(facial_results, result_part)
+    recievers, missing_recievers = get_recievers(facial_results, replace)
     logging.debug('{}recievers: {}'.format(SPACE * 2, recievers))
 
     message = 'No recievers could be found.'

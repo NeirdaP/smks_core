@@ -1,6 +1,8 @@
 """Maya Library."""
 import pymel.core as pm
 
+
+DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
 #  __  __                     _____
 # |  \/  | __ _ _   _  __ _  |_   _|   _ _ __   ___  ___
 # | |\/| |/ _` | | | |/ _` |   | || | | | '_ \ / _ \/ __|
@@ -61,8 +63,10 @@ DEFORMER_TYPES = ('nonLinear')
 
 ANIM_CURVE_TYPES = tuple(
     ['animCurve{}'.format(c) for c in ('TL', 'TU', 'TA', 'TT')])
+# PM_ANIM_CURVE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in ANIM_CURVE_TYPES]
 
 MULTI_ATTRIBUTE_TYPES = ('double3', 'float3')
+ATTR_TYPES = ('double', 'float', 'double3')
 
 IN_TAN_TYPES = ['linear', 'spline', 'clamped', 'flat', 'plateau', 'auto']
 

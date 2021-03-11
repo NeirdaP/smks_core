@@ -53,6 +53,7 @@ def create_item_at_center(
         matrix=matrix,
         name=name)
     logging.debug('new_node: {}'.format(new_node))
+    logging.info('transform_type: {}'.format(transform_type))
     if transform_type not in lib.TRANSFORM_TYPES:
         # transform = maya.cmds.listRelatives(new_node, parent=True)[0]
         transform = new_node.getParent()
@@ -94,6 +95,8 @@ def create_placed_item(
         logging.debug('{}- {}'.format(SPACE, item))
     if not items:
         raise RuntimeError('No items provided.')
+
+    logging.info('transform_type: {}'.format(transform_type))
 
     # Convert Items into atomic_components
     atomic_components = shapes.get_atomic_components(items)

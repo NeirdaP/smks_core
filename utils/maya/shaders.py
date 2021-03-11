@@ -4,7 +4,7 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
-from . import lib
+from . import exceptions, lib, scene
 
 SPACE = ' ' * 4
 
@@ -51,16 +51,62 @@ def assignObjectListToShader(objList=None, shader=None):
     """
     # assign selection to the shader
     shaderSG = get_shading_group(shader)
-    if objList:
-        if shaderSG:
-            # pm.sets(objList, e=True, forceElement=shaderSG)
-            pm.sets(shaderSG, forceElement=objList)
-        else:
-            logging.debug(
-                '{}The provided shader didn\'t return any shaderSG'
-                .format(SPACE * 3))
-    else:
+    logging.info('shaderSG: {}'.format(shaderSG))
+    logging.info('objList: {}'.format(objList))
+    if not objList:
         logging.debug('{}No objects to assign shader to'.format(SPACE * 2))
+
+    if shaderSG:
+        for shape in objList:
+            for connection in pm.listConnections(
+                    '{}.instObjGroups'.format(shape)):
+                logging.info('{}- {} ({})'.format(
+                    SPACE, connection, connection.type()))
+                if connection.type() == 'reference':
+                    logging.debug('{}connection is of type: {}'.format(
+                        SPACE * 2, connection.type()))
+                    scene.mPrint(shape)
+                    raise exceptions.ReferencedShadingError(
+                        'shape "{}" is connected to a referenced shader that '
+                        'seem to no longer exist.\nPlease remove "failed '
+                        'connectAttr" reference edits concerning that shape '
+                        'from the Reference Editor.'
+                        .format(shape),
+                        reference=connection,
+                        shape=shape,
+                        shader=shaderSG)
+
+        # pm.sets(objList, e=True, forceElement=shaderSG)
+        pm.sets(shaderSG, forceElement=objList)
+    else:
+        logging.debug(
+            '{}The provided shader didn\'t return any shaderSG'.format(
+                SPACE * 3))
+
+
+def unassign_shader(shape, shader=None):
+    """
+    Unassign shader
+    """
+    if not shader:
+        shader = get_assigned_shaders(shape)
+        logging.info('shader: {}'.format(shader))
+    if not shader:
+        raise RuntimeError(
+            'No shader seems to be assigned to shape:\n{}{}'.format(
+                SPACE, shape))
+    shading_group = get_shading_group(shader)
+    logging.info('shading_group: {}'.format(shading_group))
+
+    shape = str(shape)
+    shading_group = str(shading_group)
+    logging.info('unassigning shape from shading_group...'.format())
+    logging.info('{}shape: {}({})'.format(SPACE, shading_group, type(shape)))
+    logging.info('{}shading group: {} ({})'.format(
+        SPACE, shading_group, type(shading_group)))
+    logging.info("maya.cmds.sets('{}', rm='{}')".format(
+        str(shape), str(shading_group)))
+    mc.sets(shape, rm=str(shading_group))
 
 
 def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
@@ -296,7 +342,7 @@ def get_shader_connections(shape):
         message = 'No connections found on shape: {}'.format(shape)
         # raise RuntimeError(message)
         logging.warning(message)
-        logging.info('adding shape {} to ghost shapes...'.format(shape))
+        logging.debug('adding shape {} to ghost shapes...'.format(shape))
         ghost_shapes.append(shape)
     logging.info('connections:')
     for src, dest in connections:
@@ -329,26 +375,26 @@ def get_shader_connections(shape):
 def get_assigned_shaders(shape):
     shaders = []
     for src, dest in get_shader_connections(shape):
-        logging.info('{}dest: {}'.format(SPACE, dest))
-        logging.info("pm.listConnections('{}', p=True, c=True)".format(dest))
+        logging.debug('{}dest: {}'.format(SPACE, dest))
+        logging.debug("pm.listConnections('{}', p=True, c=True)".format(dest))
         connections = pm.listConnections(dest, p=False, c=True)
-        logging.info('{}connections: {}'.format(SPACE * 2, connections))
+        logging.debug('{}connections: {}'.format(SPACE * 2, connections))
         for sub_src, sub_dest in connections:
-            logging.info('{}lib.PM_SHADER_TYPES:'.format(SPACE * 3))
+            logging.debug('{}lib.PM_SHADER_TYPES:'.format(SPACE * 3))
             for t in lib.PM_SHADER_TYPES:
-                logging.info('{}- {}'.format(SPACE * 4, t))
-            logging.info(
+                logging.debug('{}- {}'.format(SPACE * 4, t))
+            logging.debug(
                 '{}Looking for type(sub_src) {} in lib.PM_SHADER_TYPES...'
                 .format(SPACE * 3, type(sub_src)))
             if type(sub_src) in lib.PM_SHADER_TYPES:
-                logging.info('{}sub_src is a shader: {}'.format(
+                logging.debug('{}sub_src is a shader: {}'.format(
                     SPACE * 4, sub_src))
                 shaders.append(sub_src)
-            logging.info(
+            logging.debug(
                 '{}Looking for type(sub_dest) {} in lib.PM_SHADER_TYPES...'
                 .format(SPACE * 3, type(sub_dest)))
             if type(sub_dest) in lib.PM_SHADER_TYPES:
-                logging.info('{}sub_dest is a shader: {}'.format(
+                logging.debug('{}sub_dest is a shader: {}'.format(
                     SPACE * 4, sub_dest))
                 shaders.append(sub_dest)
     return shaders
@@ -454,9 +500,9 @@ def restore_shaders(items):
                         '{}- {} -> {}'.format(SPACE, src_attr, dest_attr))
                     logging.info(
                         '{}src_attr: {}'.format(SPACE * 4, src_attr))
-                    src_attr_parts = src_attr.split('.')
-                    src_attr_parts[0] = shape
-                    new_src_attr = '.'.join(str(src_attr_parts))
+                    src_attr_parts = str(src_attr).split('.')
+                    src_attr_parts[0] = str(shape)
+                    new_src_attr = '.'.join(src_attr_parts)
                     logging.info('{}new_src_attr: {}'.format(
                         SPACE * 5, new_src_attr))
 
@@ -469,4 +515,6 @@ def restore_shaders(items):
                     logging.info('{}Connecting {} -> {}...'.format(
                         SPACE * 4, new_src_attr, new_dest_attr))
 
-                    mc.connectAttr(new_src_attr, new_dest_attr, f=True)
+                    # pm.connectAttr(new_src_attr, new_dest_attr, f=True)
+                    assignObjectListToShader(
+                        objList=[new_src_attr], shader=new_dest_attr)
