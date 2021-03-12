@@ -1,5 +1,5 @@
 import logging
-import pprint
+# import pprint
 from smks_core.utils.maya import axes, decorators, joints, xforms
 from smks_core.rigging import name
 from smks_core.rigging.eye import tools as eye_tools
@@ -13,7 +13,7 @@ from smks_core.rigging.eye.builders import specular
 
 SPACE = ' ' * 4
 
-print 'eye.controller'
+# print 'eye.controller'
 
 
 class EyeController(object):

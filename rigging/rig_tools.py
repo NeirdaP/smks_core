@@ -39,18 +39,18 @@ def create_controller(
 
 def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a null as a parent of the given item."""
-    logging.info('item: {}'.format(item))
+    logging.debug('item: {}'.format(item))
 
     if type(item) not in (pm.nt.Transform, pm.nt.Joint):
         # item = pm.PyNode(item)
         raise TypeError("Unexpected item type {} on item '{}'".format(
             type(item), item))
     valid_types = (pm.nt.Transform, pm.nt.Joint)
-    logging.info('valid_types: {}'.format(valid_types))
+    logging.debug('valid_types: {}'.format(valid_types))
     if type(item) not in valid_types:
         raise RuntimeError('Expected item of type {}, got {}.'.format(
             valid_types, type(item)))
-    logging.info('item: {}'.format(item))
+    logging.debug('item: {}'.format(item))
 
     # Get parent_name ---------------------------------------------------------
     # parent_name = ''
@@ -62,19 +62,19 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 
     # Get null_name -----------------------------------------------------------
     core_name = name.resolve_name(item.nodeName())
-    logging.info('core_name: {}'.format(core_name))
+    logging.debug('core_name: {}'.format(core_name))
     null_name = naming_convention.get_name(
         core_name=core_name,
         item_type='transform',
         # side=naming_convention.get_side(str(item)),
         side=None,
     )
-    logging.info('null_name 2: {}'.format(null_name))
+    # logging.debug('null_name 2: {}'.format(null_name))
     # -------------------------------------------------------------------------
 
     # Create null -------------------------------------------------------------
     new_null = pm.createNode('transform', n=null_name)
-    logging.info('new_null: {}'.format(new_null))
+    logging.debug('new_null: {}'.format(new_null))
     pm.xform(
         new_null, ws=True, matrix=pm.xform(item, q=True, ws=True, matrix=True))
     if item.getParent():
@@ -87,7 +87,7 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
                 attr = pm.Attribute(item + '.' + channel + axis)
                 attr.set(0)
 
-    logging.info('new_null: {}'.format(new_null))
+    logging.debug('new_null: {}'.format(new_null))
     # -------------------------------------------------------------------------
 
     return new_null
@@ -104,21 +104,21 @@ def add_cancel_null(
         item, cancel_attrs=('t',),
         naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a cancel null as parent of the given item."""
-    logging.info('Adding cancel_null on item {}...'.format(item))
+    logging.debug('Adding cancel_null on item {}...'.format(item))
     root_null = None
     # root_null = add_null(item, 'root_null')
     root_null = add_null(
         item, 'root', naming_convention=naming_convention)
-    logging.info('root_null: {}'.format(root_null))
+    logging.debug('root_null: {}'.format(root_null))
 
     # cancel_null = add_null(item, 'cancel_null')
     cancel_null = add_null(
         item, 'cancel', naming_convention=naming_convention)
-    logging.info('cancel_null: {}'.format(cancel_null))
+    logging.debug('cancel_null: {}'.format(cancel_null))
 
-    logging.info('{}connecting {} attrs...'.format(SPACE, len(cancel_attrs)))
+    logging.debug('{}connecting {} attrs...'.format(SPACE, len(cancel_attrs)))
     for attr in cancel_attrs:
-        logging.info('{}- {}'.format(SPACE * 2, attr))
+        logging.debug('{}- {}'.format(SPACE * 2, attr))
 
         # Create multiplyDivide -------------------------------------------
         md_name = root_null.replace('_null', '_cancel_md')
@@ -496,7 +496,7 @@ def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
 def delete_useless_duplicates():
     useless_duplicates = pm.ls('*skin1')
     if useless_duplicates:
-        logging.info('Deleting {} useless duplicates..'.format(
+        logging.debug('Deleting {} useless duplicates..'.format(
             len(useless_duplicates)))
         pm.delete(useless_duplicates)
 

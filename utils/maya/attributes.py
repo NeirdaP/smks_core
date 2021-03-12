@@ -63,10 +63,10 @@ def get_attr_names(item, attrs_args):
     """
     attr_names = []
     for args in attrs_args:
-        logging.info("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
+        logging.debug("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
         mc.addAttr(str(item), **args)
         attr_name = '{}.{}'.format(item, args.get('ln'))
-        logging.info('{}Added attr: {} ({})'.format(
+        logging.debug('{}Added attr: {} ({})'.format(
             SPACE * 2, attr_name, mc.objExists(attr_name)))
 
         # # Test if new attr exists
@@ -100,7 +100,7 @@ def get_attr_names(item, attrs_args):
         attr_names.append(attr_name)
 
     for _ in attr_names:
-        logging.info('{}- {}'.format(SPACE, _))
+        logging.debug('{}- {}'.format(SPACE, _))
     return attr_names
 
 
@@ -109,18 +109,18 @@ def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
     """Add Attr."""
-    logging.info('item: {}'.format(item))
-    logging.info('attr_type: {}'.format(attr_type))
-    logging.info('ln: {}'.format(ln))
-    logging.info('nn: {}'.format(nn))
-    logging.info('dt: {}'.format(dt))
-    logging.info('at: {}'.format(at))
-    logging.info('en: {}'.format(en))
-    logging.info('min_value: {}'.format(min_value))
-    logging.info('max_value: {}'.format(max_value))
-    logging.info('dv: {}'.format(dv))
-    logging.info('parent: {}'.format(parent))
-    logging.info('children: {}'.format(children))
+    logging.debug('item: {}'.format(item))
+    logging.debug('attr_type: {}'.format(attr_type))
+    logging.debug('ln: {}'.format(ln))
+    logging.debug('nn: {}'.format(nn))
+    logging.debug('dt: {}'.format(dt))
+    logging.debug('at: {}'.format(at))
+    logging.debug('en: {}'.format(en))
+    logging.debug('min_value: {}'.format(min_value))
+    logging.debug('max_value: {}'.format(max_value))
+    logging.debug('dv: {}'.format(dv))
+    logging.debug('parent: {}'.format(parent))
+    logging.debug('children: {}'.format(children))
 
     if pm.objExists('{}.{}'.format(item, ln)):
         raise RuntimeError('An attribute nammed {}.{} already exists'.format(
@@ -170,9 +170,9 @@ def add_attr(
             smart_dvs.append(format_dv(attr_type, dv))
 
     # Print smart_dvs ---------------------------------------------------------
-    logging.info('smart_dvs:')
+    logging.debug('smart_dvs:')
     for dv in smart_dvs:
-        logging.info("{}- '{}' ({})".format(SPACE, dv, type(dv)))
+        logging.debug("{}- '{}' ({})".format(SPACE, dv, type(dv)))
 
     # Define new attributes arguments list ------------------------------------
     attrs_args = []
@@ -230,16 +230,16 @@ def add_attr(
 
         # Print args ----------------------------------------------------------
         for key, value in args.iteritems():
-            logging.info('{}{}: {}'.format(SPACE, key, value))
+            logging.debug('{}{}: {}'.format(SPACE, key, value))
 
         attrs_args.append(args)
         n += 1
 
     # Create all Attributes in a row (because of maya API) and list them all --
-    logging.info('Creating {} attribute{}...'.format(
+    logging.debug('Creating {} attribute{}...'.format(
         len(attrs_args), 's' * (len(attrs_args) > 1)))
-    logging.info('{}attrs_args:'.format(SPACE))
-    pprint.pprint(attrs_args)
+    logging.debug('{}attrs_args:'.format(SPACE))
+    # pprint.pprint(attrs_args)
     # for attr_args in attrs_args:
     #     for key, value in attr_args:
     #         logging.info('{}- {}: {}'.format(SPACE * 3, key, value))
@@ -249,10 +249,10 @@ def add_attr(
     # Check attributes and set default value and lock state -------------------
     new_attrs = []
     for attr_name in attr_names:
-        logging.info('pm.objExists({}): {}'.format(
+        logging.debug('pm.objExists({}): {}'.format(
             attr_name, pm.objExists(attr_name)))
         new_attr = pm.Attribute(attr_name)
-        logging.info('new_attr: {}'.format(new_attr))
+        logging.debug('new_attr: {}'.format(new_attr))
         new_attrs.append(new_attr)
 
     for new_attr in new_attrs:
@@ -263,32 +263,32 @@ def add_attr(
         # Default Value and Lock ----------------------------------------------
         kwargs = {'lock': lock}
         if smart_dvs:
-            logging.info('{}Setting {} default value{}...'.format(
+            logging.debug('{}Setting {} default value{}...'.format(
                 SPACE, len(smart_dvs), 's' * len(smart_dvs)))
             for smart_dv in smart_dvs:
-                logging.info('{}- {}'.format(SPACE * 2, smart_dv))
+                logging.debug('{}- {}'.format(SPACE * 2, smart_dv))
                 if smart_type in ('string', ):
-                    logging.info('{}(type {})'.format(SPACE * 3, smart_type))
+                    logging.debug('{}(type {})'.format(SPACE * 3, smart_type))
                     kwargs['type'] = smart_type
                 else:
-                    logging.info('{}(non-string types))'.format(SPACE * 3))
+                    logging.debug('{}(non-string types))'.format(SPACE * 3))
 
                 minValue = pm.addAttr(new_attr, q=True, minValue=True)
-                logging.info('minValue: {}'.format(minValue))
+                logging.debug('minValue: {}'.format(minValue))
 
                 maxValue = pm.addAttr(new_attr, q=True, maxValue=True)
-                logging.info('maxValue: {}'.format(maxValue))
+                logging.debug('maxValue: {}'.format(maxValue))
 
-                logging.info('minValue: {}'.format(pm.addAttr(
+                logging.debug('minValue: {}'.format(pm.addAttr(
                     new_attr, q=True, minValue=True)))
-                logging.info('maxValue: {}'.format(pm.addAttr(
+                logging.debug('maxValue: {}'.format(pm.addAttr(
                     new_attr, q=True, maxValue=True)))
 
                 hasMin = pm.addAttr(new_attr, q=True, hasMinValue=True)
-                logging.info('hasMinValue: {}'.format(hasMin))
+                logging.debug('hasMinValue: {}'.format(hasMin))
 
                 hasMax = pm.addAttr(new_attr, q=True, hasMaxValue=True)
-                logging.info('hasMaxValue: {}'.format(hasMax))
+                logging.debug('hasMaxValue: {}'.format(hasMax))
 
                 if hasMin and hasMax:
                     if minValue > maxValue:
@@ -607,7 +607,7 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
 @decorators.undoable
 def break_connections(attr, source=True, destination=False, silent=False):
     """Break connections for specified attribute."""
-    logging.info('breaking connections on attr: {}...'.format(attr))
+    logging.debug('breaking connections on attr: {}...'.format(attr))
     connections = pm.listConnections(
         attr, p=True, source=source, destination=destination)
     # stored_value = pm.getAttr(attr)
@@ -651,9 +651,9 @@ def report_attributes(
     - Copy it's value
     - re-connecting it from the new dest attribute
     """
-    logging.info('src_item: {}'.format(src_item))
-    logging.info('attrs: {}'.format(attrs))
-    logging.info('dest_item: {}'.format(dest_item))
+    logging.debug('src_item: {}'.format(src_item))
+    logging.debug('attrs: {}'.format(attrs))
+    logging.debug('dest_item: {}'.format(dest_item))
     for source_attr in attrs:
         logging.debug('{}- {}'.format(SPACE, source_attr))
         if type(source_attr) is not pm.Attribute:
@@ -680,7 +680,7 @@ def report_attributes(
             #     attr_long_name = '_'.join([src_item_short, source_attr])
             #     if custom_name:
             #         attr_long_name = '_'.join([custom_name, source_attr])
-        logging.info('{}source_attr: {} ({})'.format(
+        logging.debug('{}source_attr: {} ({})'.format(
             SPACE * 2, source_attr, source_attr.type()))
         if source_attr.type() not in ('TdataCompound',):
             new_leader_attr = add_attr(
