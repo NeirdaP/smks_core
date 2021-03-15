@@ -175,7 +175,7 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
 
     if typ:
         ls_arguments['typ'] = typ
-    logging.debug('ls_arguments: {}'.format(ls_arguments))
+    logging.info('ls_arguments: {}'.format(ls_arguments))
 
     selected_items = pm.ls(**ls_arguments)
     logging.debug('selected_items: {}'.format(selected_items))
@@ -242,18 +242,11 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
         if shapes and item not in transforms:
             transforms.append(item)
     amount = 0
-    plural = ''
-
-    # transforms = set(matching_transforms)
-    if transforms:
-        amount = len(transforms)
-        if amount > 1:
-            plural = 'es'
-    logging.debug(
+    logging.info(
         "Found {} transform{} of type '{}' from selection".format(
-            amount, plural, typ))
+            amount, 'es' * (amount > 1), typ))
     for transform in transforms:
-        logging.debug('{}- {}'.format(SPACE, transform))
+        logging.info('{}- {}'.format(SPACE, transform))
     return list(transforms)
 
 

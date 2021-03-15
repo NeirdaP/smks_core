@@ -185,8 +185,8 @@ def add_smart_input_blendshape(item):
     #     item, rr=True, n='{}_input_bs'.format(short_name))[0]
     # logging.debug('{}input_bs: {}'.format(SPACE, input_bs))
     mc.select(clear=True)
-    input_bs = safe_duplicate.safe_duplicate(item)
-    bs_node = blendshapes.add_input_blendshape(item, input_bs)
+    input_bs = safe_duplicate.safe_duplicate(item, 'input_bs')
+    bs_node = blendshapes.add_input_blendshape(input_bs, item)
     # for attr in envelope_attrs:
     #     mc.setAttr(attr, 1)
     return input_bs, bs_node

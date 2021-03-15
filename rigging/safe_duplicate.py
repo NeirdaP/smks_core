@@ -7,11 +7,11 @@ SPACE = ' ' * 4
 
 
 @decorators.undoable
-def safe_duplicate(item):
+def safe_duplicate(item, suffix='safe_duplicate'):
     disabled_envelopes = deformers.disable_deformers(item)
     item_short = item.split('|')[-1].split(':')[-1]
     duplicate_item = pm.duplicate(
-        item, rr=True, n='{}_safe_duplicate'.format(item_short))[0]
+        item, rr=True, n='{}_{}'.format(item_short, suffix))[0]
     ghost_shapes = shapes.get_ghost_shapes(duplicate_item)
     if ghost_shapes:
         logging.info('deleting {} ghost_shapes:'.format(len(ghost_shapes)))
