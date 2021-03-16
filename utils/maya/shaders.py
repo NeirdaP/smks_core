@@ -55,9 +55,16 @@ def assignObjectListToShader(objList=None, shader=None):
         shader: Name of the shader to assigne on every object.
     """
     # assign selection to the shader
+    if not pm.objExists(shader):
+        raise NameError("No item named '{}' exists.".format(shader))
+    if type(shader) not in lib.PM_SHADER_TYPES:
+        raise TypeError(
+            "Expected a an item of type shader ({}), got '{}'.".format(
+                lib.PM_SHADER_TYPES, type(shader)))
+
     shaderSG = get_shading_group(shader)
-    logging.info('shaderSG: {}'.format(shaderSG))
-    logging.info('objList: {}'.format(objList))
+    logging.debug('shaderSG: {}'.format(shaderSG))
+    logging.debug('objList: {}'.format(objList))
     if not objList:
         logging.debug('{}No objects to assign shader to'.format(SPACE * 2))
 

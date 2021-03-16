@@ -84,6 +84,13 @@ class Base(object):
             pm.parent(self.anim_grp, self.global_anim_grp)
         return self.anim_grp
 
+    def _create_skin_grp(self):
+        if not self.skin_grp:
+            # self.global_skin_grp = self._create_global_group('skin')
+            self.skin_grp = self._create_group('skin')
+            pm.parent(self.skin_grp, self._grp)
+        return self.skin_grp
+
     def _get_name(self, *args, **kwargs):
         return self.controller.get_name(*args, **kwargs)
 
@@ -224,14 +231,19 @@ class Base(object):
                 'eye_aim', 'controller', self.side))
 
         self.aim_anim_null = self._create_null('aim_anim')
+        self.anim_null = self._create_null('anim')
         pm.parent(self.aim_anim, self.aim_anim_null)
-        pm.parent(self.aim_anim_null, self.anim_grp)
+        pm.parent(self.aim_anim_null, self.anim_null)
+        pm.parent(self.anim_null, self.anim_grp)
 
         # self._connect_control_attribute()
         logging.info('self.eye_loc: {}'.format(self.eye_loc))
         attrs = [
             _.attrName() for _ in self.eye_loc.listAttr(ud=True)
             if _.type() != 'string']
+        logging.info('Copying attrs:')
+        for attr in attrs:
+            logging.info('{}- {}'.format(SPACE, attr))
         pm.copyAttr(
             self.eye_loc, self.aim_anim,
             outConnections=True, values=True, attribute=attrs)
@@ -255,13 +267,32 @@ class Base(object):
             self.eye_skin, self.system_msh, maximumInfluences=1,
             obeyMaxInfluences=True)
 
+    def _create_eye_aim(self):
+        self.eye_aim = pm.spaceLocator(
+            name=self._get_name('eye_aim', 'locator', self.side))
+        logging.debug('self.eye_aim: {}'.format(self.eye_aim))
+
+        offset = (0, ) * 3
+        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        # aim_axis = axes.get_closest_axis(
+        #     self.eye_loc, ignore_axis=self.secondary_axis,
+        #     target_world_axis=self.primary_axis)
+        # logging.info('aim_axis: {}'.format(aim_axis))
+
+        offset = [
+            a + b * self.radius for a, b in zip(offset, self.primary_axis)]
+        pm.move(
+            offset[0], offset[1], offset[2],
+            self.eye_aim, objectSpace=True, relative=True)
+
     def _create_eye_up(self):
         self.eye_up = pm.spaceLocator(
             name=self._get_name('eye_up', 'locator', self.side))
         logging.debug('self.eye_up: {}'.format(self.eye_up))
 
-        offset = pm.xform(self.eye_loc, q=True, ws=True, t=True)
-        pm.parent(self.eye_up, self.eye_loc, r=True)
+        # offset = pm.xform(self.eye_loc, q=True, ws=True, t=True)
+        offset = (0, ) * 3
+        # pm.parent(self.eye_up, self.eye_loc, r=True)
         # pm.move(self.eye_up)
         logging.info('self.eye_loc: {}'.format(self.eye_loc))
         up_axis = axes.get_closest_axis(
@@ -275,18 +306,18 @@ class Base(object):
             self.eye_up, objectSpace=True, relative=True)
 
     def _connect_aim_system(self):
-        logging.info('self.aim_anim: {}'.format(self.aim_anim))
+        logging.info('self.eye_aim: {}'.format(self.eye_aim))
         logging.info('self.eye_skin: {}'.format(self.eye_skin))
         logging.info(
             "pm.aimConstraint('{}', '{}', aimVector={}, upVector={}, "
             "worldUpType='object', worldUpObject='{}')".format(
-                self.aim_anim,
+                self.eye_aim,
                 self.eye_skin,
                 self.primary_axis,
                 self.secondary_axis,
                 self.eye_up))
         pm.aimConstraint(
-            self.aim_anim, self.eye_skin,
+            self.eye_aim, self.eye_skin,
             aimVector=self.primary_axis,
             upVector=self.secondary_axis,
             worldUpType='object',
@@ -306,6 +337,7 @@ class Base(object):
         self._create_aim_anim()
         self._create_skin_jnt()
         # self._bind_skin()
+        self._create_eye_aim()
         self._create_eye_up()
         self._connect_aim_system()
 

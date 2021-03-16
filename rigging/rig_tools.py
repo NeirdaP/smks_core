@@ -5,7 +5,8 @@ import logging
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, axes, create_items, decorators
-from smks_core.utils.maya import display, joints, lib as maya_lib, name
+from smks_core.utils.maya import display, hierarchy, joints
+from smks_core.utils.maya import lib as maya_lib, name
 from . import create, display as rig_display, lib, name as rig_name
 from . import curve_tools, shapes_lib_manager
 
@@ -149,15 +150,15 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
     return root_nulls, renamed_items
 
 
-def get_parent(item, force_parent=None):
-    # item_relatives = pm.listRelatives(item, p=True)
-    logging.debug('Detecting item_parent...')
-    if force_parent:
-        if not pm.objExists(force_parent):
-            raise NameError("Given force_parent '{}' does not exist.".format(
-                force_parent))
-        return force_parent
-    return item.getParent()
+# def get_parent(item, force_parent=None):
+#     # item_relatives = pm.listRelatives(item, p=True)
+#     logging.debug('Detecting item_parent...')
+#     if force_parent:
+#         if not pm.objExists(force_parent):
+#             raise NameError("Given force_parent '{}' does not exist.".format(
+#                 force_parent))
+#         return force_parent
+#     return item.getParent()
 
 
 def get_radius(item, radius=None, decrease_ratio=0.6):
@@ -283,7 +284,7 @@ def rig_items(
         # -----------------------------------------------------------------
 
         # Get Parent ------------------------------------------------------
-        item_parent = get_parent(item, force_parent=force_parent)
+        item_parent = hierarchy.get_parent(item, force_parent=force_parent)
         logging.debug("{}item_parent: '{}'".format(SPACE * 2, item_parent))
         item_parents.append(item_parent)
         # -----------------------------------------------------------------
