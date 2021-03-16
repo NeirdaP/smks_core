@@ -70,6 +70,7 @@ def set_property(model, name, val):
     logging.debug('{}type(val): {}'.format(SPACE, type(val)))
     types = {
         str: 'str',
+        unicode: 'str',
         float: 'float',
         tuple: 'tuple',
         list: 'list',

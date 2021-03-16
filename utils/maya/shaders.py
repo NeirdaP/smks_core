@@ -204,6 +204,11 @@ def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
         raise RuntimeError("shading_engine: '{}' doesn't exist...".format(
             shading_engine))
 
+    if type(meshes) not in (tuple, list):
+        logging.warning(
+            "Expected a 'meshes' argument of type 'tuple' or 'list', got '{}'."
+            " Converting it to a tuple.".format(type(meshes)))
+        meshes = [meshes]
     assignObjectListToShader(meshes, shading_node)
     # mc.sets(meshes, e=True, forceElement=shading_engine)
     pm.sets(shading_engine, forceElement=meshes)

@@ -137,12 +137,6 @@ class EyeController(object):
             'specular': [1, 1, 1],
         }
 
-        # Update Properties
-        self._set_side()
-        self._set_radius()
-        self._set_primary_axis()
-        self._set_secondary_axis()
-
         # Builders
         self.base = base.Base(self)
         self.cornea = cornea.Cornea(self)
@@ -180,7 +174,10 @@ class EyeController(object):
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _set_side(self):
-        if not self.side:
+        if self.side:
+            raise RuntimeError("side has already been defined to: '{}'".format(
+                self.side))
+        if self.center_item and self.tip_item:
             logging.debug('self.naming_convention: {}'.format(
                 self.naming_convention))
             center_side = self.naming_convention.get_side(self.center_item)
@@ -190,6 +187,8 @@ class EyeController(object):
                     'Center and tip items have different sides ("{}", "{}"").'
                     .format(center_side, tip_side))
             self.side = center_side
+        else:
+            self.side = None
 
     def _set_radius(self):
         """
@@ -238,6 +237,13 @@ class EyeController(object):
         logging.debug('self.eye_loc: {}'.format(self.eye_loc))
         logging.debug('self.model.eye_loc: {}'.format(self.eye_loc))
 
+    def _set_properties(self):
+        # Update Properties
+        self._set_side()
+        self._set_radius()
+        self._set_primary_axis()
+        self._set_secondary_axis()
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -273,6 +279,7 @@ class EyeController(object):
             [self.specular, True],
             # [self.eyelid, True],
         )
+        self._set_properties()
         for builder, state in settings:
             if state:
                 builder.create_msh()
