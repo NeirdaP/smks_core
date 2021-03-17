@@ -236,6 +236,9 @@ class Base(object):
         pm.parent(self.aim_anim_null, self.anim_null)
         pm.parent(self.anim_null, self.anim_grp)
 
+        pm.xform(self.anim_null, ws=True, m=pm.xform(
+            self.eye_loc, ws=True, m=True, q=True))
+
         # self._connect_control_attribute()
         logging.info('self.eye_loc: {}'.format(self.eye_loc))
         attrs = [
@@ -244,15 +247,10 @@ class Base(object):
         logging.info('Copying attrs:')
         for attr in attrs:
             logging.info('{}- {}'.format(SPACE, attr))
-        pm.copyAttr(
-            self.eye_loc, self.aim_anim,
-            outConnections=True, values=True, attribute=attrs)
-        # attributes.report_attributes(
-        #     self.eye_loc,
-        #     [
-        #         _ for _ in self.eye_loc.listAttr(ud=True)
-        #         if _.type() != 'string'],
-        #     self.aim_anim)
+        # pm.copyAttr(
+        #     self.eye_loc, self.aim_anim,
+        #     outConnections=True, values=True, attribute=attrs)
+        attributes.report_attributes(self.eye_loc, attrs, self.aim_anim)
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(
