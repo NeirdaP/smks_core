@@ -3,6 +3,7 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 import pprint
+import traceback
 import random
 from . import lib
 from smks_core.utils.python import list_tools
@@ -115,7 +116,7 @@ def add_attr(
     logging.debug('nn: {}'.format(nn))
     logging.debug('dt: {}'.format(dt))
     logging.debug('at: {}'.format(at))
-    logging.debug('en: {}'.format(en))
+    logging.info('en: {}'.format(en))
     logging.debug('min_value: {}'.format(min_value))
     logging.debug('max_value: {}'.format(max_value))
     logging.debug('dv: {}'.format(dv))
@@ -651,11 +652,11 @@ def report_attributes(
     - Copy it's value
     - re-connecting it from the new dest attribute
     """
-    logging.debug('src_item: {}'.format(src_item))
-    logging.debug('attrs: {}'.format(attrs))
-    logging.debug('dest_item: {}'.format(dest_item))
+    logging.info('src_item: {}'.format(src_item))
+    logging.info('attrs: {}'.format(attrs))
+    logging.info('dest_item: {}'.format(dest_item))
     for source_attr in attrs:
-        logging.debug('{}- {}'.format(SPACE, source_attr))
+        logging.info('{}- {}'.format(SPACE, source_attr))
         if type(source_attr) is not pm.Attribute:
             source_attr = pm.Attribute(str(src_item) + '.' + str(source_attr))
             # raise RuntimeError(
@@ -680,16 +681,63 @@ def report_attributes(
             #     attr_long_name = '_'.join([src_item_short, source_attr])
             #     if custom_name:
             #         attr_long_name = '_'.join([custom_name, source_attr])
-        logging.debug('{}source_attr: {} ({})'.format(
+        logging.info('{}source_attr: {} ({})'.format(
             SPACE * 2, source_attr, source_attr.type()))
         if source_attr.type() not in ('TdataCompound',):
-            new_leader_attr = add_attr(
-                dest_item,
-                source_attr.type(),
-                ln=pm.attributeName(source_attr, long=True),
-                nn=pm.attributeName(source_attr),
-                # dv=source_attr.get()
-            )
+            # new_leader_attr = add_attr(
+            #     dest_item,
+            #     source_attr.type(),
+            #     # ln=pm.attributeName(source_attr, long=True),
+            #     ln=source_attr.attrName(longName=True, includeNode=False),
+            #     nn=source_attr.attrName(longName=False, includeNode=False),
+            #     en=pm.addAttr(source_attr, q=True, en=True),
+            #     dv=pm.addAttr(source_attr, q=True, dv=True)
+            #     # dv=source_attr.get()
+            # )
+
+            kwargs = {}
+            for _ in (
+                    'ln', 'nn', 'at', 'dt', 'en', 'keyable',
+                    'minValue', 'hnv', 'maxValue', 'hxv', 'dv', 'parent'):
+                query_args = {'q': True}
+                query_args[_] = True
+                try:
+                    value = pm.addAttr(source_attr, **query_args)
+                    if _ == 'parent' and \
+                            value.attrName(includeNode=True) == \
+                            source_attr.attrName(includeNode=True):
+                        value = None
+                    elif _ == 'dt' and value == 'TdataNumeric':
+                        value = None
+                except TypeError:
+                    traceback.print_exc()
+                    logging.warning(
+                        "Unable to query initial value for {}, using ' '"
+                        " instead".format(_))
+                    value = ' '
+                logging.info(
+                    '{}{}: {} ({})'.format(SPACE * 3, _, value, type(value)))
+                if value is not None:
+                    kwargs[_] = value
+
+            pprint.pprint(kwargs)
+
+            pm.addAttr(dest_item, **kwargs)
+            # new_leader_attr = add_attr(
+            #     dest_item,
+            #     attr_type=source_attr.type(),
+            #     ln=ln,
+            #     nn=nn,
+            #     dt=dt,
+            #     at=at,
+            #     en=en,
+            #     min_value=min_value,
+            #     max_value=max_value,
+            #     dv=dv,
+            #     parent=parent,
+            # )
+            new_leader_attr = pm.Attribute(
+                '{}.{}'.format(dest_item, source_attr.attrName()))
             if source_attr.get(lock=True):
                 new_leader_attr.set(lock=True)
             else:
