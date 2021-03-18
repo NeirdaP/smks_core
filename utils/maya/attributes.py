@@ -116,7 +116,7 @@ def add_attr(
     logging.debug('nn: {}'.format(nn))
     logging.debug('dt: {}'.format(dt))
     logging.debug('at: {}'.format(at))
-    logging.info('en: {}'.format(en))
+    logging.debug('en: {}'.format(en))
     logging.debug('min_value: {}'.format(min_value))
     logging.debug('max_value: {}'.format(max_value))
     logging.debug('dv: {}'.format(dv))
@@ -652,49 +652,17 @@ def report_attributes(
     - Copy it's value
     - re-connecting it from the new dest attribute
     """
-    logging.info('src_item: {}'.format(src_item))
-    logging.info('attrs: {}'.format(attrs))
-    logging.info('dest_item: {}'.format(dest_item))
+    logging.debug('src_item: {}'.format(src_item))
+    logging.debug('attrs: {}'.format(attrs))
+    logging.debug('dest_item: {}'.format(dest_item))
     for source_attr in attrs:
-        logging.info('{}- {}'.format(SPACE, source_attr))
+        logging.debug('{}- {}'.format(SPACE, source_attr))
         if type(source_attr) is not pm.Attribute:
             source_attr = pm.Attribute(str(src_item) + '.' + str(source_attr))
-            # raise RuntimeError(
-            #     'source attribute {} was expected to be of type {}. Got {} '
-            #     'instead.'.format(
-            #         source_attr, pm.Attribute, type(source_attr)))
-        # if '.' not in source_attr:
-        #     logging.debug(
-        #         "{}Creating new '{}' attribute on dest_item...".format(
-        #             SPACE * 2, source_attr))
-        #     full_src_attribute = '.'.join([src_item, source_attr])
-        #     if not pm.objExists(full_src_attribute):
-        #         raise RuntimeError(
-        #             'Given attr {} does not exist.'.format(full_src_attribute))
-            # attr_long_name = source_attr
-            # if explicit_long_name:
-            #     logging.debug(
-            #         '{}Getting explicit long name...'.format(SPACE * 3))
-            #     src_item_short = src_item.split('|')[-1]
-            #     logging.debug(
-            #         '{}src_item_short: {}'.format(SPACE * 3, src_item_short))
-            #     attr_long_name = '_'.join([src_item_short, source_attr])
-            #     if custom_name:
-            #         attr_long_name = '_'.join([custom_name, source_attr])
-        logging.info('{}source_attr: {} ({})'.format(
+
+        logging.debug('{}source_attr: {} ({})'.format(
             SPACE * 2, source_attr, source_attr.type()))
         if source_attr.type() not in ('TdataCompound',):
-            # new_leader_attr = add_attr(
-            #     dest_item,
-            #     source_attr.type(),
-            #     # ln=pm.attributeName(source_attr, long=True),
-            #     ln=source_attr.attrName(longName=True, includeNode=False),
-            #     nn=source_attr.attrName(longName=False, includeNode=False),
-            #     en=pm.addAttr(source_attr, q=True, en=True),
-            #     dv=pm.addAttr(source_attr, q=True, dv=True)
-            #     # dv=source_attr.get()
-            # )
-
             kwargs = {}
             for _ in (
                     'ln', 'nn', 'at', 'dt', 'en', 'keyable',
@@ -715,38 +683,24 @@ def report_attributes(
                         "Unable to query initial value for {}, using ' '"
                         " instead".format(_))
                     value = ' '
-                logging.info(
+                logging.debug(
                     '{}{}: {} ({})'.format(SPACE * 3, _, value, type(value)))
                 if value is not None:
                     kwargs[_] = value
 
             pprint.pprint(kwargs)
 
+            new_attr_name = '{}.{}'.format(dest_item, source_attr.attrName())
+            if pm.objExists(new_attr_name):
+                raise NameError('An attribute name {} already exists.'.format(
+                    new_attr_name))
             pm.addAttr(dest_item, **kwargs)
-            # new_leader_attr = add_attr(
-            #     dest_item,
-            #     attr_type=source_attr.type(),
-            #     ln=ln,
-            #     nn=nn,
-            #     dt=dt,
-            #     at=at,
-            #     en=en,
-            #     min_value=min_value,
-            #     max_value=max_value,
-            #     dv=dv,
-            #     parent=parent,
-            # )
-            new_leader_attr = pm.Attribute(
-                '{}.{}'.format(dest_item, source_attr.attrName()))
+            new_leader_attr = pm.Attribute(new_attr_name)
             if source_attr.get(lock=True):
                 new_leader_attr.set(lock=True)
             else:
                 new_leader_attr.set(source_attr.get())
             pm.connectAttr(new_leader_attr, source_attr)
-        # else:
-        #     raise RuntimeError(
-        #         "{}Multi Attributes containing '.' are Ignored.".format(
-        #             SPACE * 2))
 
 
 def treat_similar_attributes(

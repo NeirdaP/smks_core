@@ -82,11 +82,11 @@ class Base(object):
             self.global_anim_grp = self._create_global_group('anim')
             self.anim_grp = self._create_group('anim')
             pm.parent(self.anim_grp, self.global_anim_grp)
+            pm.parent(self.global_anim_grp, self.root)
         return self.anim_grp
 
     def _create_skin_grp(self):
         if not self.skin_grp:
-            # self.global_skin_grp = self._create_global_group('skin')
             self.skin_grp = self._create_group('skin')
             pm.parent(self.skin_grp, self._grp)
         return self.skin_grp
@@ -132,7 +132,8 @@ class Base(object):
         # pm.parenConstraint(self.msh_grp)
         self.eye_loc.localScale.set([2, 2, 2])
 
-    def _create_system_grps(self):
+    def _create_msh_system_grps(self):
+        self.root = self._create_global_group('root_grp')
         self.global_setup_grp = self._create_global_group('setup')
         self.global_msh_grp = self._create_global_group('msh')
 
@@ -159,6 +160,8 @@ class Base(object):
         #                     self.lofted_surf_grp: {}}}}},
         #     self.global_anim_grp: {self.anim_grp},
         #     self.global_msh_grp: {self.msh_grp}}
+        pm.parent(self.global_msh_grp, self.root)
+        pm.parent(self.global_setup_grp, self.root)
         pm.parent(self.system_grp, self.global_setup_grp)
 
         pm.parent(self.build_grp, self.system_grp)
@@ -247,31 +250,44 @@ class Base(object):
         logging.info('Copying attrs:')
         for attr in attrs:
             logging.info('{}- {}'.format(SPACE, attr))
-        # pm.copyAttr(
-        #     self.eye_loc, self.aim_anim,
-        #     outConnections=True, values=True, attribute=attrs)
+
         attributes.report_attributes(self.eye_loc, attrs, self.aim_anim)
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(
             [axis * 4 * self.radius for axis in self.primary_axis])
 
+    def _create_skin_system_grp(self):
+        self.skin_system_grp = self._create_group('skin_system')
+        pm.parent(self.skin_system_grp, self.global_setup_grp)
+
     def _create_skin_jnt(self):
         self.eye_skin = pm.createNode('joint', n=self._get_name(
-            'eye_skin', 'skin_joint', self.side))
+            'eye', 'skin_joint', self.side))
+        pm.parent(self.eye_skin, self.skin_system_grp)
 
     def _bind_skin(self):
         pm.skinCluster(
             self.eye_skin, self.system_msh, maximumInfluences=1,
             obeyMaxInfluences=True)
 
-    def _create_eye_aim(self):
-        self.eye_aim = pm.spaceLocator(
+    def _create_aim_system_grp(self):
+        self.aim_system_grp = self._create_group('aim_system')
+        pm.parent(self.aim_system_grp, self.global_setup_grp)
+
+    def _create_aim_loc(self):
+        self.aim_loc = pm.spaceLocator(
             name=self._get_name('eye_aim', 'locator', self.side))
-        logging.debug('self.eye_aim: {}'.format(self.eye_aim))
+        logging.debug('self.aim_loc: {}'.format(self.aim_loc))
 
         offset = (0, ) * 3
         logging.info('self.eye_loc: {}'.format(self.eye_loc))
+
+        self.aim_loc_null = self._create_null('aim_loc')
+
+        pm.parent(self.aim_loc, self.aim_loc_null)
+        pm.parent(self.aim_loc_null, self.aim_system_grp)
+
         # aim_axis = axes.get_closest_axis(
         #     self.eye_loc, ignore_axis=self.secondary_axis,
         #     target_world_axis=self.primary_axis)
@@ -279,19 +295,24 @@ class Base(object):
 
         offset = [
             a + b * self.radius for a, b in zip(offset, self.primary_axis)]
+
         pm.move(
             offset[0], offset[1], offset[2],
-            self.eye_aim, objectSpace=True, relative=True)
+            self.aim_loc_null, objectSpace=True, relative=True)
+        pm.connectAttr(self.aim_anim.t, self.aim_loc.t)
+        pm.connectAttr(self.aim_anim_null.t, self.aim_loc_null.t)
 
-    def _create_eye_up(self):
-        self.eye_up = pm.spaceLocator(
+    def _create_up_loc(self):
+        self.up_loc = pm.spaceLocator(
             name=self._get_name('eye_up', 'locator', self.side))
-        logging.debug('self.eye_up: {}'.format(self.eye_up))
+        logging.debug('self.up_loc: {}'.format(self.up_loc))
+
+        pm.parent(self.up_loc, self.aim_system_grp)
 
         # offset = pm.xform(self.eye_loc, q=True, ws=True, t=True)
         offset = (0, ) * 3
-        # pm.parent(self.eye_up, self.eye_loc, r=True)
-        # pm.move(self.eye_up)
+        # pm.parent(self.up_loc, self.eye_loc, r=True)
+        # pm.move(self.up_loc)
         logging.info('self.eye_loc: {}'.format(self.eye_loc))
         up_axis = axes.get_closest_axis(
             self.eye_loc, ignore_axis=self.primary_axis,
@@ -301,31 +322,31 @@ class Base(object):
         offset = [a + b * self.radius for a, b in zip(offset, up_axis)]
         pm.move(
             offset[0], offset[1], offset[2],
-            self.eye_up, objectSpace=True, relative=True)
+            self.up_loc, objectSpace=True, relative=True)
 
     def _connect_aim_system(self):
-        logging.info('self.eye_aim: {}'.format(self.eye_aim))
+        logging.info('self.aim_loc: {}'.format(self.aim_loc))
         logging.info('self.eye_skin: {}'.format(self.eye_skin))
         logging.info(
             "pm.aimConstraint('{}', '{}', aimVector={}, upVector={}, "
             "worldUpType='object', worldUpObject='{}')".format(
-                self.eye_aim,
+                self.aim_loc,
                 self.eye_skin,
                 self.primary_axis,
                 self.secondary_axis,
-                self.eye_up))
+                self.up_loc))
         pm.aimConstraint(
-            self.eye_aim, self.eye_skin,
+            self.aim_loc, self.eye_skin,
             aimVector=self.primary_axis,
             upVector=self.secondary_axis,
             worldUpType='object',
-            worldUpObject=self.eye_up)
+            worldUpObject=self.up_loc)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_msh(self):
-        self._create_system_grps()
+        self._create_msh_system_grps()
         self._create_eye_loc()
         self._create_control_attribute()
 
@@ -333,10 +354,12 @@ class Base(object):
         logging.debug('Creating rig base on self.eye_loc: {}'.format(
             self.eye_loc))
         self._create_aim_anim()
+        self._create_skin_system_grp()
         self._create_skin_jnt()
         # self._bind_skin()
-        self._create_eye_aim()
-        self._create_eye_up()
+        self._create_aim_system_grp()
+        self._create_aim_loc()
+        self._create_up_loc()
         self._connect_aim_system()
 
     def place_eye_loc(self):
