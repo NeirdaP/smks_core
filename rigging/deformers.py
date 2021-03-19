@@ -145,3 +145,7 @@ def disable_deformers(item, exclude_types=[]):
             pm.setAttr(envelope_attr, 0)
             disabled_envelopes.append(envelope_attr)
     return disabled_envelopes
+
+
+def add_ff_deformer(geometries):
+    pass

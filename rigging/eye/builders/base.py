@@ -58,6 +58,7 @@ class Base(object):
     eye_loc = eye_tools.clocal_property(lib.EYE_LOC_ATTR, '')
     eye_loc_attr = eye_tools.clocal_property('eye_loc_attr', '')
     eye_skin = eye_tools.clocal_property('eye_skin', '')
+    ffd = eye_tools.clocal_property('ffd', '')
 
     # @property
     # def system_msh(self):
@@ -127,6 +128,7 @@ class Base(object):
         self.eye_loc = pm.spaceLocator(
             name=self._get_name('eye', 'locator', self.side))
         logging.debug('self.eye_loc: {}'.format(self.eye_loc))
+        pm.parent(self.eye_loc, self.root)
 
         xforms.matrix_constraint(self.eye_loc, self.msh_grp)
         # pm.parenConstraint(self.msh_grp)
@@ -342,6 +344,41 @@ class Base(object):
             worldUpType='object',
             worldUpObject=self.up_loc)
 
+    def _add_skin_system(self):
+        self._create_skin_system_grp()
+        self._create_skin_jnt()
+
+    def _add_aim_system(self):
+        self._create_aim_anim()
+        self._create_aim_system_grp()
+        self._create_aim_loc()
+        self._create_up_loc()
+        self._connect_aim_system()
+
+    def _create_ffd_system(self):
+        self.ffd_system_grp = self._create_group('ffd_system')
+        self.ffd_null = self._create_null('ffd')
+        pm.select(clear=True)
+        lattice_nodes = pm.lattice(
+            divisions=(3, ) * 3,
+            ldivisions=(3, ) * 3,
+        )
+        self.ffd, self.lattice, self.lattice_base = lattice_nodes
+        logging.info('self.ffd: {}'.format(self.ffd))
+        logging.info('self.lattice: {}'.format(self.lattice))
+        logging.info('self.lattice_base: {}'.format(self.lattice_base))
+        pm.parent(self.lattice, self.ffd_null)
+        pm.parent(self.lattice_base, self.ffd_null)
+        pm.parent(self.ffd_null, self.ffd_system_grp)
+        pm.parent(self.ffd_system_grp, self.global_setup_grp)
+
+        pm.xform(self.ffd_null, matrix=pm.xform(
+            self.eye_loc, q=True, ws=True, matrix=True))
+        self.ffd_null.s.set((self.radius * 2, ) * 3)
+
+    def _assign_ffd(self):
+        pm.lattice(self.ffd, e=True, g=self.msh)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -353,14 +390,12 @@ class Base(object):
     def create_rig(self):
         logging.debug('Creating rig base on self.eye_loc: {}'.format(
             self.eye_loc))
-        self._create_aim_anim()
-        self._create_skin_system_grp()
-        self._create_skin_jnt()
         # self._bind_skin()
-        self._create_aim_system_grp()
-        self._create_aim_loc()
-        self._create_up_loc()
-        self._connect_aim_system()
+        self._add_skin_system()
+        self._add_aim_system()
+
+    def add_ffd(self):
+        self._create_ffd_system()
 
     def place_eye_loc(self):
         pm.xform(self.eye_loc, ws=True, m=pm.xform(

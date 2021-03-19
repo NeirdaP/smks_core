@@ -24,6 +24,7 @@ class Pupil(base.Base):
     iris_depth_max_attr = eye_tools.clocal_property('iris_depth_max_attr', '')
     eyeball_aperture_attr = eye_tools.clocal_property(
         'eyeball_aperture_attr', '')
+    ffd = eye_tools.cdistant_property('ffd')
 
     # Local properties
     pupil_revolve_surf = eye_tools.clocal_property(
@@ -206,3 +207,6 @@ class Pupil(base.Base):
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
         self._bind_skin()
+
+    def add_ffd(self):
+        self._assign_ffd()

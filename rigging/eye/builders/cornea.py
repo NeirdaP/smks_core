@@ -10,6 +10,7 @@ class Cornea(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     eye_radius_attr = eye_tools.cdistant_property('eye_radius_attr')
+    ffd = eye_tools.cdistant_property('ffd')
 
     @property
     def system_msh(self):
@@ -55,3 +56,6 @@ class Cornea(base.Base):
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
         self._bind_skin()
+
+    def add_ffd(self):
+        self._assign_ffd()

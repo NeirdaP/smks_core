@@ -20,6 +20,7 @@ class Eyeball(base.Base):
     primary_axis = eye_tools.cdistant_property('primary_axis')
     iris_fade_crv = eye_tools.cdistant_property('iris_fade_crv')
     primary_axis_name = eye_tools.cdistant_property('primary_axis_name')
+    ffd = eye_tools.cdistant_property('ffd')
 
     # Local properties
     eyeball_revolve_crv = eye_tools.clocal_property('eyeball_revolve_crv', '')
@@ -277,3 +278,6 @@ class Eyeball(base.Base):
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
         self._bind_skin()
+
+    def add_ffd(self):
+        self._assign_ffd()

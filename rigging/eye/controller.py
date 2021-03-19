@@ -42,8 +42,8 @@ class EyeController(object):
 
     eye_loc = eye_tools.mlocal_property('eye_loc', '')
     anim_grp = eye_tools.mlocal_property('anim_grp', '')
-
     eye_skin = eye_tools.mlocal_property('eye_skin', '')
+    ffd = eye_tools.mlocal_property('ffd', '')
 
     # base_system_msh = eye_tools.mlocal_property('base_system_msh', '')
     cornea_system_msh = eye_tools.mlocal_property('cornea_system_msh', '')
@@ -51,6 +51,7 @@ class EyeController(object):
     iris_system_msh = eye_tools.mlocal_property('iris_system_msh', '')
     pupil_system_msh = eye_tools.mlocal_property('pupil_system_msh', '')
     specular_system_msh = eye_tools.mlocal_property('specular_system_msh', '')
+    type_data = eye_tools.cdistant_property('type_data')
 
     @property
     def val_data(self):
@@ -313,6 +314,9 @@ class EyeController(object):
             for builder, state in settings:
                 if state:
                     builder.create_rig()
+            for builder, state in settings:
+                if state:
+                    builder.add_ffd()
             logging.info('Done creating rig.')
 
     # def show_view():

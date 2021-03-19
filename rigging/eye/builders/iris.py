@@ -29,6 +29,7 @@ class Iris(base.Base):
     pupil_revolve_surf = eye_tools.cdistant_property('pupil_revolve_surf')
     eyeball_revolve_surf = eye_tools.cdistant_property('eyeball_revolve_surf')
     iris_color = eye_tools.cdistant_property('iris_color')
+    ffd = eye_tools.cdistant_property('ffd')
 
     # Local properties
     eyeball_revolve_crv_node = eye_tools.clocal_property(
@@ -322,3 +323,6 @@ class Iris(base.Base):
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
         self._bind_skin()
+
+    def add_ffd(self):
+        self._assign_ffd()

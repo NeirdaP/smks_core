@@ -164,3 +164,6 @@ class Specular(base.Base):
     def create_rig(self):
         logging.info('Creating rig {}'.format(self.__class__.__name__))
         self._bind_skin()
+
+    def add_ffd(self):
+        self._assign_ffd()
