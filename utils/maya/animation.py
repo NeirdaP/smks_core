@@ -1,8 +1,7 @@
 """Animation Module."""
-import traceback
 import logging
 import maya.cmds
-from . import lib
+from . import lib, decorators
 import maya.cmds as mc
 from smks_core.utils.maya import display
 
@@ -10,7 +9,8 @@ SPACE = ' ' * 4
 
 
 def remove_items_anim_curves(items):
-    """Remove Every anim curve affecting given items."""
+    """Remove Every anim curve affecting given items.
+    """
     for item in items:
         logging.debug('{}Found item: {}'.format(SPACE * 4, item))
         keyable_attributes = mc.listAttr(
@@ -57,7 +57,8 @@ def remove_items_anim_curves(items):
 
 
 def remove_all_anim_curves():
-    """Remove all the scene anim curves."""
+    """Remove all the scene anim curves.
+    """
     logging.debug('{}Removing Anim Curves...'.format(SPACE * 2))
     mc.currentTime(0)
     mc.select(clear=True)
@@ -128,44 +129,72 @@ def remove_anim_curves(anim_set_name='anim_set', items=[]):
 
 # Animation
 def get_current_frame():
-    """Get Current Frame."""
+    """Get Current Frame.
+
+    :return: Time Slider's Current Frame number
+    :rtype: float
+    """
     current_frame = mc.currentTime(q=True)
     return current_frame
 
 
 def get_current_time_range_min():
-    """Get Current Time Range Minimum."""
+    """Get Current Time Range Minimum.
+
+    :return: Time Range's Minimum frame number
+    :rtype: float
+    """
     min_time = mc.playbackOptions(q=True, minTime=True)
     return min_time
 
 
 def get_current_time_range_max():
-    """Get Current Time Range Maximum."""
+    """Get Current Time Range Maximum.
+
+    :return: Time Range's Maximum frame number
+    :rtype: float
+    """
     max_time = mc.playbackOptions(q=True, maxTime=True)
     return max_time
 
 
 def get_global_time_range_min():
-    """Get Global Time Range Minimum."""
+    """Get Global Time Range Minimum.
+
+    :return: Global Time Range's Minimum frame number
+    :rtype: float
+    """
     global_min_time = mc.playbackOptions(
         q=True, animationStartTime=True)
     return global_min_time
 
 
 def get_global_time_range_max():
-    """Get Global Time Range Maximum."""
+    """Get Global Time Range Maximum.
+
+    :return: Global Time Range's Maximum frame number
+    :rtype: float
+    """
     global_max_time = mc.playbackOptions(
         q=True, animationEndTime=True)
     return global_max_time
 
 
 def get_playback_slider():
-    """Get Playback Slider."""
+    """Get Playback Slider.
+
+    :return: Global Time Range's Maximum frame number
+    :rtype: unicode
+    """
     return maya.mel.eval('$temp_variable = $gPlayBackSlider')
 
 
 def get_selected_time_range(playback_slider=None):
-    """Get Selected Time Range."""
+    """Get Selected Time Range.
+
+    :return: Selected time range as such: [float(minimum), float(maximum)]
+    :rtype: list
+    """
     if not playback_slider:
         playback_slider = maya.mel.eval(
             '$temp_variable = $gPlayBackSlider')
@@ -178,7 +207,11 @@ def get_selected_time_range(playback_slider=None):
 
 def get_item_anim_data(
         item=None, min_time=None, max_time=None, progress_callback=None):
-    """Get Item animation Data."""
+    """Get Item animation Data.
+
+    :return: dict containing all item's animation data
+    :rtype: dict
+    """
     logging.debug('item: {}'.format(item))
     logging.debug('min_time: {}'.format(min_time))
     logging.debug('max_time: {}'.format(max_time))
@@ -378,7 +411,11 @@ def get_item_anim_data(
 
 def get_items_anim_data(
         items=None, min_time=None, max_time=None, progress_callback=None):
-    """Get Items Animation Data."""
+    """Get Items Animation Data.
+
+    :return: dict containing the name of items (keys) and anim_data (values)
+    :rtype: dict
+    """
     logging.debug('get_items_anim_data()...')
     logging.debug('items: {}'.format(items))
     logging.debug('min_time: {}'.format(min_time))
@@ -441,7 +478,12 @@ def apply_anim_data_on_item(
         use_short_name=True,
         ignore_namespace=False,
         time_offset=0.0):
-    """Apply Animation Data on Item."""
+    """Apply Animation Data on Item.
+
+    :return: `True` if animation data have been successfully applyied, `False`
+        otherwise
+    :rtype: bool
+    """
     logging.debug('saved_asset_name: {}'.format(saved_asset_name))
     logging.debug('saved_asset_id: {}'.format(saved_asset_id))
     logging.debug('item: {}'.format(item))
@@ -497,7 +539,7 @@ def apply_anim_data_on_item(
 
         logging.debug('frames: {}'.format(frames))
         if not frames:
-            warning_logging.warning(
+            logging.warning(
                 "attr '{}' has no frames data.".format(attr))
             return False
 
@@ -576,7 +618,11 @@ def apply_anim_data_on_item(
 
 
 def set_default_tangent(tangent_mode, tangent_type):
-    """Set Default In and Out Tangent Modes."""
+    """Set Default In and Out Tangent Modes.
+
+    :return: `True` if tangent was successfully set, `False` otherwise
+    :rtype: bool
+    """
     if tangent_mode not in ('in', 'out'):
         logging.warning(
             'Unrecognized tangent mode "{}" (must be either "in" or "out").'
@@ -605,12 +651,20 @@ def set_default_tangent(tangent_mode, tangent_type):
 
 
 def get_anim_curves():
-    """Return All Anim curves."""
+    """Return All Anim curves.
+
+    :return: a list containing of all animation curves
+    :rtype: list
+    """
     return mc.ls(typ=lib.ANIM_CURVE_TYPES)
 
 
 def select_anim_curves():
-    """Select all anim curves."""
+    """Select all anim curves.
+
+    :return: the amount of selected animation curves
+    :rtype: int
+    """
     anim_curves = get_anim_curves()
     amount = 0
     if anim_curves:
@@ -624,24 +678,31 @@ def select_anim_curves():
 
 
 def offset_anim_curve(anim_curve, offset):
-    """Offset a single Animation Curve."""
-    mc.keyframe(
-        anim_curve, e=True, iub=True, r=True, o='move', tc=offset)
+    """Offset a single Animation Curve.
+
+    :return: None
+    :rtype: None
+    """
+    mc.keyframe(anim_curve, e=True, iub=True, r=True, o='move', tc=offset)
 
 
+@decorators.undoable
 def offset_anim_curves(anim_curves, offset):
-    """Offset given Animation Curves."""
-    mc.undoInfo(openChunk=True)
-    try:
-        for anim_curve in anim_curves:
-            offset_anim_curve(anim_curve, offset)
-    except Exception:
-        traceback.print_exc()
-    mc.undoInfo(closeChunk=True)
+    """Offset given Animation Curves.
+
+    :return: None
+    :rtype: None
+    """
+    for anim_curve in anim_curves:
+        offset_anim_curve(anim_curve, offset)
 
 
 def get_item_anim_connections(item, attrs=[]):
-    """Get Item animation connections."""
+    """Get Item animation connections.
+
+    :return: None
+    :rtype: None
+    """
     specified_amount = len(attrs)
     if not attrs:
         attrs = mc.listAttr(item, keyable=True)
@@ -696,6 +757,9 @@ def toggleManipTool(mode='Move'):
     Object, Local, World in Move mode
     and Object, Local, Gimbal in Rotate mode
     Default mode is 'Move'
+
+    :return: None
+    :rtype: None
     """
     cmd_dict = {
         'Move': (mc.manipMoveContext, ('Objet', 'Local', 'World')),

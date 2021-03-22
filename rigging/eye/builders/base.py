@@ -60,13 +60,13 @@ class Base(object):
     eye_skin = eye_tools.clocal_property('eye_skin', '')
     ffd = eye_tools.clocal_property('ffd', '')
 
-    # @property
-    # def system_msh(self):
-    #     return self.controller.base_system_msh
+    @property
+    def system_msh(self):
+        return self._system_msh
 
-    # @system_msh.setter
-    # def system_msh(self, system_msh):
-    #     self.controller.base_system_msh = system_msh
+    @system_msh.setter
+    def system_msh(self, system_msh):
+        self._system_msh = system_msh
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -74,6 +74,7 @@ class Base(object):
     def __init__(self, controller):
         super(Base, self).__init__()
         self.controller = controller
+        self._system_msh = None
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`

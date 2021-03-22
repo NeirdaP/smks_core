@@ -146,6 +146,26 @@ class EyeController(object):
         self.pupil = pupil.Pupil(self)
         self.specular = specular.Specular(self)
 
+        self.parts = (
+            self.base,
+            self.cornea,
+            self.eyeball,
+            self.iris,
+            self.pupil,
+            self.specular,
+            # self.eyelid,
+        )
+
+        self.build = {
+            self.base: True,
+            self.cornea: False,
+            self.eyeball: True,
+            self.iris: True,
+            self.pupil: True,
+            self.specular: True,
+            # self.eyelid: True,
+        }
+
         self.view = None
 
     #         ___          __   __   __   __   ___  __  ___    ___  __
@@ -266,24 +286,31 @@ class EyeController(object):
         """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
 
+    @property
+    def system_mshs(self):
+        """
+        Return system meshes for every eye part of the eye
+        (cornea, eyeball, iris, pupil)
+
+        :return: all system meshes from eye parts
+        :rtype: list
+        """
+        system_mshs = []
+        for part in self.parts:
+            if self.build.get(part):
+                if part.system_msh:
+                    system_mshs.append(part.system_msh)
+        return system_mshs
+
     @decorators.undoable
     def create_msh(self):
         """
         Run the entire eye setup procedure based on user queried features.
         """
-        settings = (
-            [self.base, True],
-            [self.cornea, True],
-            [self.eyeball, True],
-            [self.iris, True],
-            [self.pupil, True],
-            [self.specular, True],
-            # [self.eyelid, True],
-        )
         self._set_properties()
-        for builder, state in settings:
-            if state:
-                builder.create_msh()
+        for part in self.parts:
+            if self.build.get(part):
+                part.create_msh()
         self.base.store_model()
 
         logging.debug('center_item: {}'.format(self.center_item))
@@ -302,21 +329,13 @@ class EyeController(object):
         for eye_loc in eye_tools.get_selected_eye_locs():
             # self.eye_loc = eye_loc
             self._set_model(*eye_tools.get_stored_model(eye_loc))
-            settings = (
-                [self.base, True],
-                [self.cornea, False],
-                [self.eyeball, True],
-                [self.iris, True],
-                [self.pupil, True],
-                [self.specular, True],
-                # [self.eyelid, True],
-            )
-            for builder, state in settings:
-                if state:
-                    builder.create_rig()
-            for builder, state in settings:
-                if state:
-                    builder.add_ffd()
+
+            for part in self.parts:
+                if self.build.get(part):
+                    part.create_rig()
+            for part in self.parts:
+                if self.build.get(part):
+                    part.add_ffd()
             logging.info('Done creating rig.')
 
     # def show_view():

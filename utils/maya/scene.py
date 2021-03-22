@@ -99,7 +99,12 @@ def check_namespace(namespace):
 
 
 def delete_namespace(namespace):
-    """Delete given namespace (and its content) from the scene."""
+    """
+    Delete given namespace (and its content) from the scene.
+
+    :return: None
+    :rtype: None
+    """
     if mc.namespaceInfo(currentNamespace=True) == namespace:
         mc.namespace(setNamespace=':')
 
@@ -206,6 +211,12 @@ def lock_nodes(items, state):
 # .__/ \__, |___ | \| |___    \__, \__/ | \|  |  |___ | \|  |
 #
 def get_all_transforms():
+    """
+    Get all transforms
+
+    :return: a list of all scene transform nodes
+    :rtype: List
+    """
     return mc.ls(type='transform')
 
 
@@ -231,4 +242,11 @@ def get_multiple_shaped_items(items=[]):
 
 
 def get_pynode_item(item_name):
+    """
+    Get a PyNode instance from given item name. return type depends on the
+    original maya type of item
+
+    :return: A PyNode instance of given item
+    :rtype: pm.PyNode
+    """
     return pm.PyNode(item_name)
