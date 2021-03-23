@@ -1,6 +1,6 @@
 import logging
-# import pprint
-from smks_core.utils.maya import axes, decorators, joints, xforms
+import pprint
+from smks_core.utils.maya import axes, decorators, joints, pymel_tools, xforms
 from smks_core.rigging import name
 from smks_core.rigging.eye import tools as eye_tools
 from smks_core.rigging.eye.builders import base
@@ -31,6 +31,8 @@ class EyeController(object):
     secondary_axis = eye_tools.mlocal_property('secondary_axis', '')
     msh_grp = eye_tools.mlocal_property('msh_grp', '')
     system_grp = eye_tools.mlocal_property('system_grp', '')
+    root = eye_tools.mlocal_property('root', '')
+    global_setup_grp = eye_tools.mlocal_property('global_setup_grp', '')
 
     build_surf_grp = eye_tools.mlocal_property('build_surf_grp', '')
     pupil_revolve_surf = eye_tools.mlocal_property('pupil_revolve_surf', '')
@@ -51,7 +53,18 @@ class EyeController(object):
     iris_system_msh = eye_tools.mlocal_property('iris_system_msh', '')
     pupil_system_msh = eye_tools.mlocal_property('pupil_system_msh', '')
     specular_system_msh = eye_tools.mlocal_property('specular_system_msh', '')
-    type_data = eye_tools.cdistant_property('type_data')
+    type_data = eye_tools.mdistant_property('type_data')
+
+    # Attributes
+    eyeball_tip_attr = eye_tools.mlocal_property('eyeball_tip_attr', '')
+    iris_inner_depth_attr = eye_tools.mlocal_property(
+        'iris_inner_depth_attr', '')
+
+    # Build Curves
+    iris_outer_loft_build_crv = eye_tools.mlocal_property(
+        'iris_outer_loft_build_crv', '')
+    iris_inner_loft_build_crv = eye_tools.mlocal_property(
+        'iris_inner_loft_build_crv', '')
 
     @property
     def val_data(self):
@@ -69,16 +82,30 @@ class EyeController(object):
     def primary_axis_name(self):
         return axes.get_axis_from_vector(self.primary_axis)
 
-    # Attributes
-    eyeball_tip_attr = eye_tools.mlocal_property('eyeball_tip_attr', '')
-    iris_inner_depth_attr = eye_tools.mlocal_property(
-        'iris_inner_depth_attr', '')
+    @property
+    def system_mshs(self):
+        """
+        Return system meshes for every eye part of the eye
+        (cornea, eyeball, iris, pupil)
 
-    # Build Curves
-    iris_outer_loft_build_crv = eye_tools.mlocal_property(
-        'iris_outer_loft_build_crv', '')
-    iris_inner_loft_build_crv = eye_tools.mlocal_property(
-        'iris_inner_loft_build_crv', '')
+        :return: all system meshes from eye parts
+        :rtype: list
+        """
+        system_mshs = []
+        for part in self.parts:
+            if self.build.get(part):
+                if part.system_msh:
+                    system_mshs.append(part.system_msh)
+        return system_mshs
+
+    @property
+    def edit_uv_duplicates(self):
+        edit_uv_duplicates = []
+        for part in self.parts:
+            if self.build.get(part):
+                if part.system_msh:
+                    edit_uv_duplicates.append(part.system_msh)
+        return edit_uv_duplicates
 
     def __init__(
             self, model, center_item, tip_item,
@@ -242,21 +269,37 @@ class EyeController(object):
     def _set_secondary_axis(self):
         self.secondary_axis = (0, 1, 0)
 
-    def _set_model(self, val_dict, type_dict):
+    def _set_model(self, eye_loc):
         # logging.info('val_dict:')
         # pprint.pprint(val_dict)
 
         # logging.info('type_dict:')
         # pprint.pprint(type_dict)
-        logging.debug('Restoring model...')
-        for key, value in val_dict.iteritems():
-            logging.debug("{}- '{}': {} ({})".format(
-                SPACE, key, value, type_dict.get(key)))
-            typed_value = eye_tools.format_value(value, type_dict.get(key))
-            eye_tools.set_property(self.model, key, typed_value)
 
-        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
-        logging.debug('self.model.eye_loc: {}'.format(self.eye_loc))
+        logging.info('Restoring model...')
+        logging.info('self.model.__dict__ (before):')
+        pprint.pprint(self.model.__dict__)
+
+        logging.info('eye_loc: {}'.format(eye_loc))
+        namespace = pymel_tools.get_namespace(eye_loc)
+        logging.info('namespace: {}'.format(namespace))
+
+        val_dict, type_dict = eye_tools.get_stored_model(eye_loc)
+        # logging.info('val_dict:')
+        # pprint.pprint(val_dict)
+        # logging.info('type_dict:')
+        # pprint.pprint(type_dict)
+
+        for key, value in val_dict.iteritems():
+            logging.info("{}- '{}': {} ({})".format(
+                SPACE, key, value, type_dict.get(key)))
+            typed_value = eye_tools.format_value(
+                value, type_dict.get(key), ns=namespace)
+            self.model.set_property(key, typed_value)
+
+        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        logging.info('self.model.__dict__ (after):')
+        pprint.pprint(self.model.__dict__)
 
     def _set_properties(self):
         # Update Properties
@@ -286,22 +329,6 @@ class EyeController(object):
         """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
 
-    @property
-    def system_mshs(self):
-        """
-        Return system meshes for every eye part of the eye
-        (cornea, eyeball, iris, pupil)
-
-        :return: all system meshes from eye parts
-        :rtype: list
-        """
-        system_mshs = []
-        for part in self.parts:
-            if self.build.get(part):
-                if part.system_msh:
-                    system_mshs.append(part.system_msh)
-        return system_mshs
-
     @decorators.undoable
     def create_msh(self):
         """
@@ -327,9 +354,7 @@ class EyeController(object):
         """
 
         for eye_loc in eye_tools.get_selected_eye_locs():
-            # self.eye_loc = eye_loc
-            self._set_model(*eye_tools.get_stored_model(eye_loc))
-
+            self._set_model(eye_loc)
             for part in self.parts:
                 if self.build.get(part):
                     part.create_rig()
@@ -337,6 +362,19 @@ class EyeController(object):
                 if self.build.get(part):
                     part.add_ffd()
             logging.info('Done creating rig.')
+
+    @decorators.undoable
+    def edit_uvs(self):
+        logging.info('system_mshs:')
+        for _ in self.controller.system_mshs:
+            logging.info('{}- {}'.format(SPACE, _))
+        # self.edit_uv_duplicates = safe_duplicate.safe_duplicates(
+        #     self.system_mshs)
+        raise RuntimeError('Not fully implemented yet.')
+
+    @decorators.undoable
+    def update_uvs(self):
+        raise RuntimeError('Not implemented yet.')
 
     # def show_view():
         # self.view = EyeView()

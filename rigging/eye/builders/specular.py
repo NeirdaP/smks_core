@@ -11,17 +11,17 @@ class Specular(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    default_specular_radius = eye_tools.clocal_property(
-        'default_specular_radius', '')
-    default_specular_depth_ratio = eye_tools.clocal_property(
-        'default_specular_depth_ratio', '')
-    default_specular_voffset = eye_tools.clocal_property(
-        'default_specular_voffset', '')
-    default_specular_hoffset = eye_tools.clocal_property(
-        'default_specular_hoffset', '')
-    naming_convention = eye_tools.clocal_property('naming_convention', '')
-    default_eyeball_sections = eye_tools.clocal_property(
-        'default_eyeball_sections', '')
+    default_specular_radius = eye_tools.ctrl_property(
+        'default_specular_radius')
+    default_specular_depth_ratio = eye_tools.ctrl_property(
+        'default_specular_depth_ratio')
+    default_specular_voffset = eye_tools.ctrl_property(
+        'default_specular_voffset')
+    default_specular_hoffset = eye_tools.ctrl_property(
+        'default_specular_hoffset')
+    naming_convention = eye_tools.ctrl_property('naming_convention', '')
+    default_eyeball_sections = eye_tools.ctrl_property(
+        'default_eyeball_sections')
 
     @property
     def system_msh(self):

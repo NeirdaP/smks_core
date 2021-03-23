@@ -5,6 +5,7 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, shaders, xforms
 from smks_core.rigging import axes, blendshape_tools
 from smks_core.rigging.eye import lib, tools as eye_tools
+from smks_core.rigging import safe_duplicate
 
 SPACE = ' ' * 4
 
@@ -16,15 +17,15 @@ class Base(object):
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
-    radius = eye_tools.cdistant_property('radius')
-    side = eye_tools.cdistant_property('side')
-    primary_axis = eye_tools.cdistant_property('primary_axis')
-    secondary_axis = eye_tools.cdistant_property('secondary_axis')
-    definition = eye_tools.cdistant_property('definition')
-    center_item = eye_tools.cdistant_property('center_item')
-    val_data = eye_tools.cdistant_property('val_data')
-    safe_val_data = eye_tools.cdistant_property('safe_val_data')
-    type_data = eye_tools.cdistant_property('type_data')
+    radius = eye_tools.ctrl_property('radius')
+    side = eye_tools.ctrl_property('side')
+    primary_axis = eye_tools.ctrl_property('primary_axis')
+    secondary_axis = eye_tools.ctrl_property('secondary_axis')
+    definition = eye_tools.ctrl_property('definition')
+    center_item = eye_tools.ctrl_property('center_item')
+    val_data = eye_tools.ctrl_property('val_data')
+    safe_val_data = eye_tools.ctrl_property('safe_val_data')
+    type_data = eye_tools.ctrl_property('type_data')
 
     @property
     def name(self):
@@ -41,24 +42,29 @@ class Base(object):
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
-    msh_grp = eye_tools.clocal_property('msh_grp', '')
-    system_msh_grp = eye_tools.clocal_property('system_msh_grp', '')
-    eye_radius_attr = eye_tools.clocal_property('eye_radius_attr', '')
-    aim_anim = eye_tools.clocal_property('aim_anim', '')
-    system_grp = eye_tools.clocal_property('system_grp', '')
-    anim_grp = eye_tools.clocal_property('anim_grp', '')
-    build_grp = eye_tools.clocal_property('build_grp', '')
-    build_crv_grp = eye_tools.clocal_property('build_crv_grp', '')
-    build_surf_grp = eye_tools.clocal_property('build_surf_grp', '')
-    revolve_build_crv_grp = eye_tools.clocal_property(
+    root = eye_tools.ctrl_property('root', '')
+    global_setup_grp = eye_tools.ctrl_property('global_setup_grp', '')
+    msh_grp = eye_tools.ctrl_property('msh_grp', '')
+    system_msh_grp = eye_tools.ctrl_property('system_msh_grp', '')
+    eye_radius_attr = eye_tools.ctrl_property('eye_radius_attr', '')
+    aim_anim = eye_tools.ctrl_property('aim_anim', '')
+    system_grp = eye_tools.ctrl_property('system_grp', '')
+    anim_grp = eye_tools.ctrl_property('anim_grp', '')
+    build_grp = eye_tools.ctrl_property('build_grp', '')
+    build_crv_grp = eye_tools.ctrl_property('build_crv_grp', '')
+    build_surf_grp = eye_tools.ctrl_property('build_surf_grp', '')
+    revolve_build_crv_grp = eye_tools.ctrl_property(
         'revolve_build_crv_grp', '')
-    loft_build_crv_grp = eye_tools.clocal_property('loft_build_crv_grp', '')
-    revolved_surf_grp = eye_tools.clocal_property('revolved_surf_grp', '')
-    lofted_surf_grp = eye_tools.clocal_property('lofted_surf_grp', '')
-    eye_loc = eye_tools.clocal_property(lib.EYE_LOC_ATTR, '')
-    eye_loc_attr = eye_tools.clocal_property('eye_loc_attr', '')
-    eye_skin = eye_tools.clocal_property('eye_skin', '')
-    ffd = eye_tools.clocal_property('ffd', '')
+    loft_build_crv_grp = eye_tools.ctrl_property('loft_build_crv_grp', '')
+    revolved_surf_grp = eye_tools.ctrl_property('revolved_surf_grp', '')
+    lofted_surf_grp = eye_tools.ctrl_property('lofted_surf_grp', '')
+    eye_loc = eye_tools.ctrl_property(lib.EYE_LOC_ATTR, '')
+    eye_loc_attr = eye_tools.ctrl_property('eye_loc_attr', '')
+    eye_skin = eye_tools.ctrl_property('eye_skin', '')
+    ffd = eye_tools.ctrl_property('ffd', '')
+
+    # Part Specific attributes
+    msh = eye_tools.ctrl_property('{}_msh'.format(__name__), '')
 
     @property
     def system_msh(self):

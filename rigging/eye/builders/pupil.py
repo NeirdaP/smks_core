@@ -10,25 +10,20 @@ class Pupil(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  Distant properties
-    default_eyeball_sections = eye_tools.clocal_property(
-        'default_eyeball_sections', '')
-    default_pupil_radius = eye_tools.clocal_property(
-        'default_pupil_radius', '')
-    default_pupil_depth = eye_tools.clocal_property('default_pupil_depth', '')
-    default_pupil_width = eye_tools.clocal_property('default_pupil_width', '')
-    default_pupil_height = eye_tools.clocal_property(
-        'default_pupil_height', '')
-    iris_inner_depth_attr = eye_tools.clocal_property(
-        'iris_inner_depth_attr', '')
-    iris_depth_min_attr = eye_tools.clocal_property('iris_depth_min_attr', '')
-    iris_depth_max_attr = eye_tools.clocal_property('iris_depth_max_attr', '')
-    eyeball_aperture_attr = eye_tools.clocal_property(
-        'eyeball_aperture_attr', '')
-    ffd = eye_tools.cdistant_property('ffd')
+    ffd = eye_tools.ctrl_property('ffd')
+    default_eyeball_sections = eye_tools.ctrl_property(
+        'default_eyeball_sections')
+    default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius')
+    default_pupil_depth = eye_tools.ctrl_property('default_pupil_depth')
+    default_pupil_width = eye_tools.ctrl_property('default_pupil_width')
+    default_pupil_height = eye_tools.ctrl_property('default_pupil_height')
+    iris_inner_depth_attr = eye_tools.ctrl_property('iris_inner_depth_attr')
+    iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr')
+    iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr')
+    eyeball_aperture_attr = eye_tools.ctrl_property('eyeball_aperture_attr')
 
     # Local properties
-    pupil_revolve_surf = eye_tools.clocal_property(
-        'pupil_revolve_surf', '')
+    pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf', '')
 
     @property
     def system_msh(self):

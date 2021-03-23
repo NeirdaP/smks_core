@@ -10,3 +10,13 @@ def cast_node(name):
     :rtype: pm.PyNode
     """
     return pm.PyNode(name)
+
+
+def get_namespace(pynode):
+    """
+    Return item's namespace using builtin pymel method namespace()
+
+    :return: namespace or '' if none
+    :rtype: unicode
+    """
+    return pynode.namespace()

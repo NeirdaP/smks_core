@@ -11,44 +11,44 @@ class Iris(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    primary_axis_name = eye_tools.cdistant_property('primary_axis_name')
-    default_pupil_radius = eye_tools.cdistant_property('default_pupil_radius')
-    default_iris_radius = eye_tools.cdistant_property('default_iris_radius')
-    default_iris_fade = eye_tools.cdistant_property('default_iris_fade')
-    default_iris_radius_offset = eye_tools.cdistant_property(
+    primary_axis_name = eye_tools.ctrl_property('primary_axis_name')
+    default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius')
+    default_iris_radius = eye_tools.ctrl_property('default_iris_radius')
+    default_iris_fade = eye_tools.ctrl_property('default_iris_fade')
+    default_iris_radius_offset = eye_tools.ctrl_property(
         'default_iris_radius_offset')
-    default_iris_inner_depth = eye_tools.cdistant_property(
+    default_iris_inner_depth = eye_tools.ctrl_property(
         'default_iris_inner_depth')
-    default_iris_outer_depth = eye_tools.cdistant_property(
+    default_iris_outer_depth = eye_tools.ctrl_property(
         'default_iris_outer_depth')
-    default_iris_width = eye_tools.cdistant_property('default_iris_width')
-    default_iris_height = eye_tools.cdistant_property('default_iris_height')
-    naming_convention = eye_tools.cdistant_property('naming_convention')
-    eyeball_aperture_attr = eye_tools.cdistant_property(
+    default_iris_width = eye_tools.ctrl_property('default_iris_width')
+    default_iris_height = eye_tools.ctrl_property('default_iris_height')
+    naming_convention = eye_tools.ctrl_property('naming_convention')
+    eyeball_aperture_attr = eye_tools.ctrl_property(
         'eyeball_aperture_attr')
-    pupil_revolve_surf = eye_tools.cdistant_property('pupil_revolve_surf')
-    eyeball_revolve_surf = eye_tools.cdistant_property('eyeball_revolve_surf')
-    iris_color = eye_tools.cdistant_property('iris_color')
-    ffd = eye_tools.cdistant_property('ffd')
+    pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf')
+    eyeball_revolve_surf = eye_tools.ctrl_property('eyeball_revolve_surf')
+    iris_color = eye_tools.ctrl_property('iris_color')
+    ffd = eye_tools.ctrl_property('ffd')
 
     # Local properties
-    eyeball_revolve_crv_node = eye_tools.clocal_property(
+    eyeball_revolve_crv_node = eye_tools.ctrl_property(
         'eyeball_revolve_crv_node', '')
-    eyeball_tip_attr = eye_tools.clocal_property('eyeball_tip_attr', '')
-    eyeball_radius_attr = eye_tools.clocal_property('eyeball_radius_attr', '')
-    iris_inner_loft_build_crv = eye_tools.clocal_property(
+    eyeball_tip_attr = eye_tools.ctrl_property('eyeball_tip_attr', '')
+    eyeball_radius_attr = eye_tools.ctrl_property('eyeball_radius_attr', '')
+    iris_inner_loft_build_crv = eye_tools.ctrl_property(
         'iris_inner_loft_build_crv', '')
 
-    iris_fade_crv = eye_tools.clocal_property('iris_fade_crv', '')
-    eyeball_loft_build_crvs = eye_tools.clocal_property(
+    iris_fade_crv = eye_tools.ctrl_property('iris_fade_crv', '')
+    eyeball_loft_build_crvs = eye_tools.ctrl_property(
         'eyeball_loft_build_crvs', '')
-    iris_outer_loft_build_crv = eye_tools.clocal_property(
+    iris_outer_loft_build_crv = eye_tools.ctrl_property(
         'iris_outer_loft_build_crv', '')
-    iris_system_outer_loft_build_crv = eye_tools.clocal_property(
+    iris_system_outer_loft_build_crv = eye_tools.ctrl_property(
         'iris_system_outer_loft_build_crv', '')
-    iris_depth_min_attr = eye_tools.clocal_property('iris_depth_min_attr', '')
-    iris_depth_max_attr = eye_tools.clocal_property('iris_depth_max_attr', '')
-    iris_inner_depth_attr = eye_tools.clocal_property(
+    iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr', '')
+    iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr', '')
+    iris_inner_depth_attr = eye_tools.ctrl_property(
         'iris_inner_depth_attr', '')
 
     @property

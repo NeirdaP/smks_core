@@ -1,4 +1,8 @@
-print 'eye_model'
+# print 'eye_model'
+import logging
+
+
+SPACE = ' ' * 4
 
 
 class EyeModel(object):
@@ -8,53 +12,58 @@ class EyeModel(object):
         super(EyeModel, self).__init__()
 
         # Default Settings
-
         self.val_data = {}
         self.safe_val_data = {}
         self.type_data = {}
 
-        # self.primary_axis = None
-        # self.secondary_axis = None
-        # self.naming_convention = None
+    def set_property(self, name, val):
+        """
+        Sets a property type and value representation into:
+        - val_data
+        - safe_val_data
+        - type_data
+        """
+        logging.info("Setting property '{}' to val: {}...".format(name, val))
 
-        # # Building attributes
-        # self.side = None
-        # self.primary_axis_name = None
+        self.val_data[name] = val
+        self.safe_val_data[name] = val
+        logging.debug('{}self.model.safe_val_data[name]: {}'.format(
+            SPACE, self.safe_val_data.get(name)))
 
-        # # Global groups
-        # self.global_setup_grp = None
-        # self.global_anim_grp = None
-        # self.global_msh_grp = None
+        logging.info(
+            '{}Looking for val type and safe_val conversion...'.format(SPACE))
+        logging.info('{}type(val): {}'.format(SPACE * 2, type(val)))
+        types = {
+            str: 'str',
+            unicode: 'str',
+            float: 'float',
+            tuple: 'tuple',
+            list: 'list',
+            # pm.nt.Transform: 'Transform',
+            # pm.Attribute: 'Attribute',
+        }
+        if val is None:
+            logging.debug('{}val is of type: {}'.format(SPACE * 2, None))
+            vtype = 'None'
+        elif type(val) in types:
+            logging.debug('{}val is of type: {}'.format(SPACE * 2, type(val)))
+            vtype = types.get(type(val))
+        else:
+            logging.debug('{}val is of other type: {}'.format(
+                SPACE * 2, val.type()))
+            vtype = val.type()
 
-        # self.eye_loc = None
+            logging.debug(
+                '{}Converting and storing safe_val_data {} {}...'.format(
+                    SPACE * 2, str(val), val.name()))
+            self.safe_val_data[name] = str(val)
 
-        # # Eye groups
-        # self.system_grp = None
-        # self.anim_grp = None
-        # self.build_grp = None
-        # self.build_crv_grp = None
-        # self.revolve_build_crv_grp = None
-        # self.loft_build_crv_grp = None
-        # self.revolved_surf_grp = None
-        # self.lofted_surf_grp = None
-        # self.msh_grp = None
+        logging.info('{}Storing {} type ({})...'.format(SPACE, name, vtype))
+        self.type_data[name] = vtype
 
-        # # Attributes
-        # self.eye_radius_attr = None
-        # self.eyeball_aperture_attr = None
-        # self.eyeball_tip_attr = None
-        # self.iris_depth_attr = None
-        # self.aim_anim = None
-        # self.iris_depth_min_attr = None
-        # self.iris_depth_max_attr = None
-        # # self.pupil_system_radius_attr = None
-
-        # # NURBs Curves
-        # self.eyeball_loft_build_crvs = None
-        # self.iris_outer_loft_build_crv = None
-        # self.iris_inner_loft_build_crv = None
-
-        # # NURBs Surfaces
-        # self.pupil_revolve_surf = None
-        # self.iris_system_outer_loft_build_crv = None
-        # self.eyeball_revolve_surf = None
+        logging.info('{}self.model.val_data[name]: {}'.format(
+            SPACE, self.val_data.get(name)))
+        logging.info('{}self.model.safe_val_data.get({}): {}'.format(
+            SPACE, name, self.safe_val_data.get(name)))
+        logging.info('{}self.model.type_data.get({}): {}'.format(
+            SPACE, name, self.type_data.get(name)))

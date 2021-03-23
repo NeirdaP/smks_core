@@ -101,7 +101,11 @@ def get_name_parts_from_item(item=None, part=None):
 
 
 def get_namespaces_from_item(item=None):
-    """Return a list of namespaces."""
+    """Return a list of namespaces.
+
+    :return: list of namespaces
+    :rtype: list
+    """
     if not item:
         message = ('No item given to get namespace from.')
         scene.mPrint(message)
