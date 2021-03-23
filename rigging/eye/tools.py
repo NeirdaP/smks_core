@@ -44,46 +44,6 @@ def mdistant_property(name):
     return pro
 
 
-# def set_property(model, name, val):
-#     logging.info('Storing {} val ({})...'.format(name, val))
-#     model.val_data[name] = val
-#     model.safe_val_data[name] = val
-#     logging.info('{}self.model.val_data[name]: {}'.format(
-#         SPACE, model.val_data.get(name)))
-#     logging.info('{}self.model.safe_val_data[name]: {}'.format(
-#         SPACE, model.safe_val_data.get(name)))
-
-#     # self.model.type_data = {}
-#     logging.info('{}type(val): {}'.format(SPACE, type(val)))
-#     types = {
-#         str: 'str',
-#         unicode: 'str',
-#         float: 'float',
-#         tuple: 'tuple',
-#         list: 'list',
-#         # pm.nt.Transform: 'Transform',
-#         # pm.Attribute: 'Attribute',
-#     }
-#     if val is None:
-#         logging.info('{}val is of type: {}'.format(SPACE * 2, None))
-#         vtype = 'None'
-#     elif type(val) in types:
-#         logging.info('{}val is of type: {}'.format(SPACE * 2, type(val)))
-#         vtype = types.get(type(val))
-#     else:
-#         logging.info('{}val is of other type: {}'.format(
-#             SPACE * 2, val.type()))
-#         vtype = val.type()
-#         logging.info('{}Storing safe_val_data {} {}...'.format(
-#             SPACE * 2, str(val), val.name()))
-#         model.safe_val_data[name] = str(val)
-
-#     logging.info('{}self.model.safe_val_data.get({}): {}'.format(
-#         SPACE, name, model.safe_val_data.get(name)))
-#     logging.info('{}Storing {} type ({})...'.format(SPACE, name, vtype))
-#     model.type_data[name] = vtype
-
-
 def mlocal_property(name, val):
     """
     Add a settable property on model
