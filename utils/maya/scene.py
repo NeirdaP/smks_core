@@ -239,14 +239,3 @@ def get_multiple_shaped_items(items=[]):
     for item in multiple_shaped_items:
         print str(item)
     return multiple_shaped_items
-
-
-def get_pynode_item(item_name):
-    """
-    Get a PyNode instance from given item name. return type depends on the
-    original maya type of item
-
-    :return: A PyNode instance of given item
-    :rtype: pm.PyNode
-    """
-    return pm.PyNode(item_name)
