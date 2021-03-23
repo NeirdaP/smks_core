@@ -10,6 +10,9 @@ SPACE = ' ' * 4
 
 
 def cdistant_property(name):
+    """
+    Add a read-only property on controller
+    """
     logging.debug('Adding property: {}...'.format(name))
 
     @property
@@ -20,6 +23,9 @@ def cdistant_property(name):
 
 
 def clocal_property(name, val):
+    """
+    Add a settable property on controller
+    """
     logging.debug('Adding property: {}...'.format(name))
 
     @property
@@ -50,6 +56,9 @@ def format_value(value, type_name):
 
 
 def mdistant_property(name):
+    """
+    Add a read-only property on model
+    """
     @property
     def pro(self):
         logging.debug('Getting {} val...'.format(name))
@@ -98,6 +107,9 @@ def set_property(model, name, val):
 
 
 def mlocal_property(name, val):
+    """
+    Add a settable property on model
+    """
     @property
     def pro(self):
         logging.debug('Getting {} val...'.format(name))
@@ -124,7 +136,7 @@ def get_selected_eye_locs():
     for item in selected_items:
         logging.info('{}- {}'.format(SPACE, item.name()))
         logging.info('{}attr:'.format(SPACE * 2))
-        for attr in item.listAttr():
+        for attr in item.listAttr(ud=True):
             logging.info('{}- {}'.format(SPACE * 3, attr.attrName()))
             if lib.EYE_LOC_ATTR in attr.attrName() and item not in eye_locs:
                 eye_locs.append(item)
