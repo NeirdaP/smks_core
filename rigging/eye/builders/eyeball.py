@@ -4,6 +4,7 @@ from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
 from smks_core.rigging.eye import tools as eye_tools
 from . import base
+import pprint
 
 
 class Eyeball(base.Base):
@@ -19,7 +20,7 @@ class Eyeball(base.Base):
     primary_axis = eye_tools.ctrl_property('primary_axis')
     iris_fade_crv = eye_tools.ctrl_property('iris_fade_crv')
     primary_axis_name = eye_tools.ctrl_property('primary_axis_name')
-    ffd = eye_tools.ctrl_property('ffd')
+    # ffd = eye_tools.ctrl_property('ffd')
 
     # Local properties
     eyeball_revolve_crv = eye_tools.ctrl_property('eyeball_revolve_crv', '')
@@ -33,6 +34,7 @@ class Eyeball(base.Base):
         'eyeball_loft_build_crvs', '')
     eyeball_revolve_surf = eye_tools.ctrl_property(
         'eyeball_revolve_surf', '')
+    msh = eye_tools.ctrl_property('eyeball_msh', '')
 
     @property
     def system_msh(self):
@@ -279,4 +281,10 @@ class Eyeball(base.Base):
         self._bind_skin()
 
     def add_ffd(self):
+        logging.info('self.msh: {}'.format(self.msh))
+        logging.info('self.controller.eyeball_msh: {}'.format(
+            self.controller.eyeball_msh))
+        logging.info('self.controller.model:')
+        pprint.pprint(self.controller.model.__dict__)
+
         self._assign_ffd()

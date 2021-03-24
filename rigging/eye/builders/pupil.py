@@ -10,7 +10,7 @@ class Pupil(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  Distant properties
-    ffd = eye_tools.ctrl_property('ffd')
+    # ffd = eye_tools.ctrl_property('ffd')
     default_eyeball_sections = eye_tools.ctrl_property(
         'default_eyeball_sections')
     default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius')
@@ -24,6 +24,7 @@ class Pupil(base.Base):
 
     # Local properties
     pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf', '')
+    msh = eye_tools.ctrl_property('pupil_msh', '')
 
     @property
     def system_msh(self):

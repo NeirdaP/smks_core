@@ -29,7 +29,7 @@ class Iris(base.Base):
     pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf')
     eyeball_revolve_surf = eye_tools.ctrl_property('eyeball_revolve_surf')
     iris_color = eye_tools.ctrl_property('iris_color')
-    ffd = eye_tools.ctrl_property('ffd')
+    # ffd = eye_tools.ctrl_property('ffd')
 
     # Local properties
     eyeball_revolve_crv_node = eye_tools.ctrl_property(
@@ -50,6 +50,7 @@ class Iris(base.Base):
     iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr', '')
     iris_inner_depth_attr = eye_tools.ctrl_property(
         'iris_inner_depth_attr', '')
+    msh = eye_tools.ctrl_property('iris_msh', '')
 
     @property
     def system_msh(self):

@@ -2,7 +2,8 @@ import logging
 import pprint
 from smks_core.utils.maya import axes, decorators, joints, pymel_tools, xforms
 from smks_core.rigging import name
-from smks_core.rigging.eye import tools as eye_tools
+from smks_core.rigging.eye.tools import model_property, get_stored_model
+from smks_core.rigging.eye.tools import format_value, get_selected_eye_locs
 from smks_core.rigging.eye.builders import base
 from smks_core.rigging.eye.builders import cornea
 from smks_core.rigging.eye.builders import eyeball
@@ -22,49 +23,58 @@ class EyeController(object):
     # |  | \__/ |__/ |___ |___    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
 
     # Local properties
-    center_item = eye_tools.mlocal_property('center_item', '')
-    tip_item = eye_tools.mlocal_property('tip_item', '')
+    center_item = model_property('center_item', '')
+    tip_item = model_property('tip_item', '')
 
-    side = eye_tools.mlocal_property('side', '')
-    radius = eye_tools.mlocal_property('radius', '')
-    primary_axis = eye_tools.mlocal_property('primary_axis', '')
-    secondary_axis = eye_tools.mlocal_property('secondary_axis', '')
-    msh_grp = eye_tools.mlocal_property('msh_grp', '')
-    system_grp = eye_tools.mlocal_property('system_grp', '')
-    root = eye_tools.mlocal_property('root', '')
-    global_setup_grp = eye_tools.mlocal_property('global_setup_grp', '')
+    side = model_property('side', '')
+    radius = model_property('radius', '')
+    primary_axis = model_property('primary_axis', '')
+    secondary_axis = model_property('secondary_axis', '')
+    msh_grp = model_property('msh_grp', '')
+    system_grp = model_property('system_grp', '')
+    root = model_property('root', '')
+    global_setup_grp = model_property('global_setup_grp', '')
 
-    build_surf_grp = eye_tools.mlocal_property('build_surf_grp', '')
-    pupil_revolve_surf = eye_tools.mlocal_property('pupil_revolve_surf', '')
-    iris_system_outer_loft_build_crv = eye_tools.mlocal_property(
+    build_surf_grp = model_property('build_surf_grp', '')
+    pupil_revolve_surf = model_property('pupil_revolve_surf', '')
+    iris_system_outer_loft_build_crv = model_property(
         'iris_system_outer_loft_build_crv', '')
-    eyeball_revolve_surf = eye_tools.mlocal_property(
+    eyeball_revolve_surf = model_property(
         'eyeball_revolve_surf', '')
-    eye_radius_attr = eye_tools.mlocal_property('eye_radius_attr', '')
+    eye_radius_attr = model_property('eye_radius_attr', '')
 
-    eye_loc = eye_tools.mlocal_property('eye_loc', '')
-    anim_grp = eye_tools.mlocal_property('anim_grp', '')
-    eye_skin = eye_tools.mlocal_property('eye_skin', '')
-    ffd = eye_tools.mlocal_property('ffd', '')
+    eye_loc = model_property('eye_loc', '')
+    anim_grp = model_property('anim_grp', '')
+    eye_skin = model_property('eye_skin', '')
+    ffd = model_property('ffd', '')
 
-    # base_system_msh = eye_tools.mlocal_property('base_system_msh', '')
-    cornea_system_msh = eye_tools.mlocal_property('cornea_system_msh', '')
-    eyeball_system_msh = eye_tools.mlocal_property('eyeball_system_msh', '')
-    iris_system_msh = eye_tools.mlocal_property('iris_system_msh', '')
-    pupil_system_msh = eye_tools.mlocal_property('pupil_system_msh', '')
-    specular_system_msh = eye_tools.mlocal_property('specular_system_msh', '')
-    type_data = eye_tools.mdistant_property('type_data')
+    # base_system_msh = model_property('base_system_msh', '')
+    cornea_system_msh = model_property('cornea_system_msh', '')
+    eyeball_system_msh = model_property('eyeball_system_msh', '')
+    iris_system_msh = model_property('iris_system_msh', '')
+    pupil_system_msh = model_property('pupil_system_msh', '')
+    specular_system_msh = model_property('specular_system_msh', '')
 
     # Attributes
-    eyeball_tip_attr = eye_tools.mlocal_property('eyeball_tip_attr', '')
-    iris_inner_depth_attr = eye_tools.mlocal_property(
+    eyeball_tip_attr = model_property('eyeball_tip_attr', '')
+    iris_inner_depth_attr = model_property(
         'iris_inner_depth_attr', '')
 
     # Build Curves
-    iris_outer_loft_build_crv = eye_tools.mlocal_property(
+    iris_outer_loft_build_crv = model_property(
         'iris_outer_loft_build_crv', '')
-    iris_inner_loft_build_crv = eye_tools.mlocal_property(
+    iris_inner_loft_build_crv = model_property(
         'iris_inner_loft_build_crv', '')
+
+    type_data = model_property('type_data')
+
+    # Part specific attributes
+    base_msh = model_property('base_msh', '')
+    cornea_msh = model_property('cornea_msh', '')
+    eyeball_msh = model_property('eyeball_msh', '')
+    iris_msh = model_property('iris_msh', '')
+    pupil_msh = model_property('pupil_msh', '')
+    specular_msh = model_property('specular_msh', '')
 
     @property
     def val_data(self):
@@ -221,6 +231,11 @@ class EyeController(object):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    @staticmethod
+    def _get_stored_model(eye_loc):
+        stored_model = get_stored_model(eye_loc)
+        return stored_model
+
     def _set_side(self):
         if self.side:
             raise RuntimeError("side has already been defined to: '{}'".format(
@@ -269,35 +284,36 @@ class EyeController(object):
     def _set_secondary_axis(self):
         self.secondary_axis = (0, 1, 0)
 
-    def _set_model(self, eye_loc):
-        # logging.info('val_dict:')
-        # pprint.pprint(val_dict)
+    def _print_model(self, stored_model):
+        logging.info('Printing stored model...')
+        val_data, type_data = stored_model
+        logging.info('val_data:')
+        pprint.pprint(val_data)
+        logging.info('type_data:')
+        pprint.pprint(type_data)
 
-        # logging.info('type_dict:')
-        # pprint.pprint(type_dict)
+    def _set_model(self, stored_model, namespace):
+        logging.info('Setting self.mode from stored_model...')
 
-        logging.info('Restoring model...')
         logging.info('self.model.__dict__ (before):')
         pprint.pprint(self.model.__dict__)
 
-        logging.info('eye_loc: {}'.format(eye_loc))
-        namespace = pymel_tools.get_namespace(eye_loc)
-        logging.info('namespace: {}'.format(namespace))
+        val_data, type_data = stored_model
 
-        val_dict, type_dict = eye_tools.get_stored_model(eye_loc)
-        # logging.info('val_dict:')
-        # pprint.pprint(val_dict)
-        # logging.info('type_dict:')
-        # pprint.pprint(type_dict)
+        logging.info('{}Setting {} val_data and {} type_data)...'.format(
+            SPACE, len(val_data), len(type_data)))
+        logging.info('val_data:')
+        pprint.pprint(val_data)
+        logging.info('type_data:')
+        pprint.pprint(type_data)
 
-        for key, value in val_dict.iteritems():
+        for key, value in val_data.iteritems():
             logging.info("{}- '{}': {} ({})".format(
-                SPACE, key, value, type_dict.get(key)))
-            typed_value = eye_tools.format_value(
-                value, type_dict.get(key), ns=namespace)
-            self.model.set_property(key, typed_value)
+                SPACE, key, value, type_data.get(key)))
+            _type = type_data.get(key)
+            typed_value = format_value(value, _type, ns=namespace)
+            self.model.set(key, typed_value)
 
-        logging.info('self.eye_loc: {}'.format(self.eye_loc))
         logging.info('self.model.__dict__ (after):')
         pprint.pprint(self.model.__dict__)
 
@@ -329,6 +345,20 @@ class EyeController(object):
         """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
 
+    def store_model(self):
+        logging.info(
+            'Storing model ({} safe_val_data and {} type_data)...'.format(
+                len(self.safe_val_data), len(self.type_data)))
+        # logging.debug('{}self.val_data:'.format(SPACE))
+        # pprint.pprint(self.val_data)
+        logging.info('{}self.safe_val_data:'.format(SPACE))
+        pprint.pprint(self.safe_val_data)
+
+        logging.info('{}self.type_data:'.format(SPACE))
+        pprint.pprint(self.type_data)
+
+        self.base.store_model(self.safe_val_data, self.type_data)
+
     @decorators.undoable
     def create_msh(self):
         """
@@ -338,7 +368,7 @@ class EyeController(object):
         for part in self.parts:
             if self.build.get(part):
                 part.create_msh()
-        self.base.store_model()
+        self.store_model()
 
         logging.debug('center_item: {}'.format(self.center_item))
         if self.center_item:
@@ -353,8 +383,14 @@ class EyeController(object):
         Run the entire eye setup procedure based on user queried features.
         """
 
-        for eye_loc in eye_tools.get_selected_eye_locs():
-            self._set_model(eye_loc)
+        for eye_loc in get_selected_eye_locs():
+            namespace = pymel_tools.get_namespace(eye_loc)
+            logging.info('namespace: {}'.format(namespace))
+
+            stored_model = self._get_stored_model(eye_loc)
+            self._print_model(stored_model)
+
+            self._set_model(stored_model, namespace)
             for part in self.parts:
                 if self.build.get(part):
                     part.create_rig()
@@ -366,7 +402,7 @@ class EyeController(object):
     @decorators.undoable
     def edit_uvs(self):
         logging.info('system_mshs:')
-        for _ in self.controller.system_mshs:
+        for _ in self.system_mshs:
             logging.info('{}- {}'.format(SPACE, _))
         # self.edit_uv_duplicates = safe_duplicate.safe_duplicates(
         #     self.system_mshs)

@@ -62,9 +62,7 @@ class Base(object):
     eye_loc_attr = eye_tools.ctrl_property('eye_loc_attr', '')
     eye_skin = eye_tools.ctrl_property('eye_skin', '')
     ffd = eye_tools.ctrl_property('ffd', '')
-
-    # Part Specific attributes
-    msh = eye_tools.ctrl_property('{}_msh'.format(__name__), '')
+    msh = eye_tools.ctrl_property('base_msh', '')
 
     @property
     def system_msh(self):
@@ -81,6 +79,9 @@ class Base(object):
         super(Base, self).__init__()
         self.controller = controller
         self._system_msh = None
+        # Part Specific attributes
+        # self.msh = eye_tools.ctrl_property(
+        #     '{}_msh'.format(self.__class__.__name__.lower()), '')
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -218,7 +219,8 @@ class Base(object):
     def _create_render_msh(self):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(
             self.system_msh)
-        pm.rename(self.msh, self._get_name(self.name, 'mesh', self.side))
+        self.msh = pm.rename(
+            self.msh, self._get_name(self.name, 'mesh', self.side))
         logging.debug('self.msh: {}'.format(self.msh))
         pm.parent(self.msh, self.msh_grp)
 
@@ -384,6 +386,8 @@ class Base(object):
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
     def _assign_ffd(self):
+        logging.info('self.ffd: {}'.format(self.ffd))
+        logging.info('self.msh: {}'.format(self.msh))
         pm.lattice(self.ffd, e=True, g=self.msh)
 
     #  __        __          __            ___ ___       __   __   __
@@ -408,7 +412,7 @@ class Base(object):
         pm.xform(self.eye_loc, ws=True, m=pm.xform(
             self.center_item, q=True, ws=True, m=True))
 
-    def store_model(self):
+    def store_model(self, safe_val_data, type_data):
         """store model representation in self.eye_loc_attr."""
         logging.debug('Storing model...')
         logging.debug('{}self.val_data:'.format(SPACE))
@@ -420,8 +424,8 @@ class Base(object):
         logging.debug('{}self.type_data:'.format(SPACE))
         # pprint.pprint(self.type_data)
 
-        pm.setAttr(self.val_data_attr, json.dumps(self.safe_val_data))
-        pm.setAttr(self.type_data_attr, json.dumps(self.type_data))
+        pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
+        pm.setAttr(self.type_data_attr, json.dumps(type_data))
 
     def select(self):
         pm.select(self.eye_loc, replace=True)

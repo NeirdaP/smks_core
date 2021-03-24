@@ -30,21 +30,7 @@ def ctrl_property(name, val=None):
     return pro
 
 
-def mdistant_property(name):
-    """
-    Add a read-only property on model
-
-    :return: class property
-    :rtype: property
-    """
-    @property
-    def pro(self):
-        logging.debug('Getting {} val...'.format(name))
-        return self.model.val_data.get(name)
-    return pro
-
-
-def mlocal_property(name, val):
+def model_property(name, val=None):
     """
     Add a settable property on model
 
@@ -54,12 +40,26 @@ def mlocal_property(name, val):
     @property
     def pro(self):
         logging.debug('Getting {} val...'.format(name))
-        return self.model.val_data.get(name)
+        return self.model.get(name)
 
-    @pro.setter
-    def pro(self, val):
-        self.model.set_property(name, val)
-        # pprint.pprint(self.model.type_data)
+    if val is not None:
+        @pro.setter
+        def pro(self, val):
+            self.model.set(name, val)
+            # pprint.pprint(self.model.type_data)
+    return pro
+
+
+def custom_property(name, val=None):
+    @property
+    def pro(self):
+        logging.debug('Getting {} val...'.format(name))
+        return self.controller.model.get(name)
+
+    if val is not None:
+        @pro.setter
+        def pro(self, val):
+            self.controller.model.set(name, val)
     return pro
 
 
@@ -71,6 +71,12 @@ def mtype_property(name):
 
 
 def get_selected_eye_locs():
+    """
+    Get Selected Eye Locs
+
+    :return: list of selected pymel Transforms [pm.Transform, pm.Transform]
+    :rtype: list
+    """
     eye_locs = []
     selected_items = selection.get_selected_transforms()
     logging.info('selected_items: {}'.format(selected_items))
@@ -117,6 +123,6 @@ def format_value(value, type_name, ns=''):
     if correct_type is None:
         return None
     elif correct_type in (pm.PyNode, pm.Attribute):
-        value = '{}:{}'.format(ns, value) if ns else value
+        value = ns + value if ns else value
 
     return correct_type(value)

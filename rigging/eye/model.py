@@ -16,9 +16,9 @@ class EyeModel(object):
         self.safe_val_data = {}
         self.type_data = {}
 
-    def set_property(self, name, val):
+    def set(self, name, val):
         """
-        Sets a property type and value representation into:
+        Sets an attribute type and value representation into:
         - val_data
         - safe_val_data
         - type_data
@@ -67,3 +67,6 @@ class EyeModel(object):
             SPACE, name, self.safe_val_data.get(name)))
         logging.info('{}self.model.type_data.get({}): {}'.format(
             SPACE, name, self.type_data.get(name)))
+
+    def get(self, name):
+        return self.val_data.get(name)

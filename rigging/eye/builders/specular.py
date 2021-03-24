@@ -22,6 +22,7 @@ class Specular(base.Base):
     naming_convention = eye_tools.ctrl_property('naming_convention', '')
     default_eyeball_sections = eye_tools.ctrl_property(
         'default_eyeball_sections')
+    msh = eye_tools.ctrl_property('specular_msh', '')
 
     @property
     def system_msh(self):

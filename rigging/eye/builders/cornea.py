@@ -10,7 +10,8 @@ class Cornea(base.Base):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     eye_radius_attr = eye_tools.ctrl_property('eye_radius_attr')
-    ffd = eye_tools.ctrl_property('ffd')
+    # ffd = eye_tools.ctrl_property('ffd')
+    msh = eye_tools.ctrl_property('cornea_msh', '')
 
     @property
     def system_msh(self):
