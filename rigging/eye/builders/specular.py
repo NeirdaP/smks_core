@@ -19,10 +19,12 @@ class Specular(base.Base):
         'default_specular_voffset')
     default_specular_hoffset = eye_tools.ctrl_property(
         'default_specular_hoffset')
+    reverse = eye_tools.ctrl_property('reverse')
     naming_convention = eye_tools.ctrl_property('naming_convention', '')
     default_eyeball_sections = eye_tools.ctrl_property(
         'default_eyeball_sections')
     msh = eye_tools.ctrl_property('specular_msh', '')
+    reverse = eye_tools.ctrl_property('reverse')
 
     @property
     def system_msh(self):
@@ -96,6 +98,8 @@ class Specular(base.Base):
         self.specular_revolve_surf = revolve_nodes[0]
         self.specular_revolve_surf_node = revolve_nodes[1]
 
+        # if not self.reverse:
+        #     pm.reverseSurface(self.specular_revolve_surf, d=0, ch=True, rpo=1)
         pm.reverseSurface(self.specular_revolve_surf, d=0, ch=True, rpo=1)
 
         pm.parent(self.specular_revolve_surf, self.revolved_surf_grp)

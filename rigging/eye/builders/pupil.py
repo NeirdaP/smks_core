@@ -21,6 +21,7 @@ class Pupil(base.Base):
     iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr')
     iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr')
     eyeball_aperture_attr = eye_tools.ctrl_property('eyeball_aperture_attr')
+    # reverse = eye_tools.ctrl_property('reverse')
 
     # Local properties
     pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf', '')
@@ -63,9 +64,12 @@ class Pupil(base.Base):
         pupil_revolve_surf_node = revolve_nodes[1]
 
         # Reverse Surface
-        reverse_surf = self._create_node(self.name, node_type='reverseSurface')
+        # if not self.reverse:
+        reverse_surf = self._create_node(
+            self.name, node_type='reverseSurface')
         pm.connectAttr(
-            pupil_revolve_surf_node.outputSurface, reverse_surf.inputSurface)
+            pupil_revolve_surf_node.outputSurface,
+            reverse_surf.inputSurface)
         pm.connectAttr(
             reverse_surf.outputSurface,
             self.pupil_revolve_surf.getShape().create, force=True)
@@ -99,20 +103,31 @@ class Pupil(base.Base):
             'pupil_revolve_crv', node_type='setRange')
 
         # Iris Depth (X Channel)
+        # new_min = 10 if self.reverse else -10
         pm.connectAttr(
             self.iris_inner_depth_attr,
             self.pupil_revolve_crv_set_range.valueX)
         self.pupil_revolve_crv_set_range.oldMinX.set(-10)
         self.pupil_revolve_crv_set_range.oldMaxX.set(10)
+
+        reverse = sum(self.primary_axis) < 0
         pm.connectAttr(
-            self.iris_depth_min_attr,
+            self.iris_depth_max_attr if reverse else self.iris_depth_min_attr,
             self.pupil_revolve_crv_set_range.minX)
         pm.connectAttr(
-            self.iris_depth_max_attr,
+            self.iris_depth_min_attr if reverse else self.iris_depth_max_attr,
             self.pupil_revolve_crv_set_range.maxX)
         pm.connectAttr(
             self.pupil_revolve_crv_set_range.outValueX,
             self.pupil_revolve_crv.translateX)
+
+        # reverse_mdl = self._create_node(
+        #     'pupil_crv_translate', node_type='multDoubleLinear')
+        # pm.connectAttr(
+        #     self.pupil_revolve_crv_set_range.outValueX, reverse_mdl.input1)
+        # reverse_mdl.input2.set(1 if self.reverse else -1)
+        # pm.connectAttr(reverse_mdl.output, self.pupil_revolve_crv.translateX)
+
 
         # Pupil Radius (Y channel)
         pm.connectAttr(

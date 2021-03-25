@@ -20,6 +20,8 @@ class Base(object):
     radius = eye_tools.ctrl_property('radius')
     side = eye_tools.ctrl_property('side')
     primary_axis = eye_tools.ctrl_property('primary_axis')
+    # abs_primary_axis = eye_tools.ctrl_property('abs_primary_axis')
+    # reverse = eye_tools.ctrl_property('reverse')
     secondary_axis = eye_tools.ctrl_property('secondary_axis')
     definition = eye_tools.ctrl_property('definition')
     center_item = eye_tools.ctrl_property('center_item')

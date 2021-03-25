@@ -18,8 +18,10 @@ class Eyeball(base.Base):
     naming_convention = eye_tools.ctrl_property('naming_convention')
     eyeball_color = eye_tools.ctrl_property('eyeball_color')
     primary_axis = eye_tools.ctrl_property('primary_axis')
+    # reverse = eye_tools.ctrl_property('reverse')
     iris_fade_crv = eye_tools.ctrl_property('iris_fade_crv')
     primary_axis_name = eye_tools.ctrl_property('primary_axis_name')
+    abs_primary_axis_name = eye_tools.ctrl_property('abs_primary_axis_name')
     # ffd = eye_tools.ctrl_property('ffd')
 
     # Local properties
@@ -91,6 +93,18 @@ class Eyeball(base.Base):
             n=self._get_name(self.name, 'nurbsSurface', self.side))
         self.eyeball_revolve_surf = revolve_nodes[0]
         self.eyeball_revolve_surf_node = revolve_nodes[1]
+
+        # # Reverse Surface
+        # if self.reverse:
+        #     reverse_surf = self._create_node(
+        #         self.name, node_type='reverseSurface')
+        #     pm.connectAttr(
+        #         self.eyeball_revolve_surf_node.outputSurface,
+        #         reverse_surf.inputSurface)
+        #     pm.connectAttr(
+        #         reverse_surf.outputSurface,
+        #         self.eyeball_revolve_surf.getShape().create, force=True)
+
         pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
 
     def _create_loft_build_curves(self):
@@ -152,6 +166,7 @@ class Eyeball(base.Base):
             n=self._get_name('eyeball_lofted', 'nurbsSurface', self.side))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
+
         pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):
@@ -215,9 +230,11 @@ class Eyeball(base.Base):
         pm.connectAttr(self.u_offset_ramp.outColor, self.shader.transparency)
 
     def _unfold_uvs(self):
+        logging.info('self.abs_primary_axis_name: {}'.format(
+            self.abs_primary_axis_name))
         pm.polyProjection(
             self.system_msh.faces, ch=True, type='Planar', ibd=True,
-            md=self.primary_axis_name)
+            md=self.abs_primary_axis_name)
         pm.polyMapCut(
             self.system_msh.e[369], self.system_msh.e[371],
             self.system_msh.e[373], self.system_msh.e[375],
@@ -233,19 +250,24 @@ class Eyeball(base.Base):
             self.system_msh.map[352:367],
             u=0, v=-1.0)
 
+        # l: 192:351 front
+        # l: 0:191 + 352:367 back
+
         # Unfold
         scene.load_plugin('Unfold3D')
         shells = [
             [self.system_msh.map[192:351], ],
             [self.system_msh.map[0:191], self.system_msh.map[352:367]]
         ]
+        shell = shells[1] if sum(self.primary_axis) > 0 else shells[0]
         pm.polyFlipUV(
-            shells[1], flipType=0, local=True, usePivot=True, pivotU=0.5,
+            shell, flipType=0, local=True, usePivot=True, pivotU=0.5,
             pivotV=-0.5, cutUV=1)
 
+        # raise RuntimeError('stop')
         for shell in shells:
             pm.u3dOptimize(
-                shell, iterations=8, power=1, surfangle=1,
+                shell, iterations=8, power=1,surfangle=1,
                 borderintersection=False, triangleflip=True, mapsize=1024,
                 roomspace=0)
 

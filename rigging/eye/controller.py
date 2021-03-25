@@ -29,6 +29,8 @@ class EyeController(object):
     side = model_property('side', '')
     radius = model_property('radius', '')
     primary_axis = model_property('primary_axis', '')
+    abs_primary_axis = model_property('abs_primary_axis', '')
+    # reverse = model_property('reverse', '')
     secondary_axis = model_property('secondary_axis', '')
     msh_grp = model_property('msh_grp', '')
     system_grp = model_property('system_grp', '')
@@ -91,6 +93,10 @@ class EyeController(object):
     @property
     def primary_axis_name(self):
         return axes.get_axis_from_vector(self.primary_axis)
+
+    @property
+    def abs_primary_axis_name(self):
+        return axes.get_axis_from_vector(self.abs_primary_axis)
 
     @property
     def system_mshs(self):
@@ -281,8 +287,20 @@ class EyeController(object):
             self.primary_axis = self.default_primary_axis
         logging.info('{}Primary Axis: {}'.format(SPACE * 2, self.primary_axis))
 
+        self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
+        logging.info('{}abs_primary_axis: {}'.format(
+            SPACE * 2, self.abs_primary_axis))
+
+        # Detecting reverse mode for negative primary axes
+        # self.reverse = True if sum(self.primary_axis) < 0 else False
+        # self.reverse = False
+        # if self.reverse:
+        #     logging.info('{}Activating Reverse mode'.format(SPACE * 3))
+
     def _set_secondary_axis(self):
-        self.secondary_axis = (0, 1, 0)
+        # self.secondary_axis = (0, 1, 0)
+        self.secondary_axis = [
+            self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
 
     def _print_model(self, stored_model):
         logging.info('Printing stored model...')

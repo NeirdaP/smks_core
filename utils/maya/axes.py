@@ -40,11 +40,26 @@ def show_items_local_axes(items):
 
 
 def get_axis_from_vector(vector_axis):
-    try:
-        return lib.ALL_AXES[lib.ALL_AXES_VEC.index(vector_axis)]
-    except Exception:
+    # try:
+    #     return lib.ALL_AXES[lib.ALL_AXES_VEC.index(vector_axis)]
+    # except Exception:
+    #     raise ValueError(
+    #         '{} is not a valid vector axis value'.format(vector_axis))
+    matching_indexes = []
+    for i, ref_axis in enumerate(lib.ALL_AXES_VEC):
+        matching = True
+        for test_value, ref_value in zip(vector_axis, ref_axis):
+            if not test_value == ref_value:
+                matching = False
+        if matching:
+            logging.info('Found matching axis: {}'.format(ref_axis))
+            matching_indexes.append(i)
+
+    if len(matching_indexes) > 1:
         raise ValueError(
-            '{} is not a valid vector axis value'.format(vector_axis))
+            'More than one ({}) reference axis matches input axis {}'.format(
+                len(matching_indexes), vector_axis))
+    return lib.ALL_AXES[matching_indexes[0]]
 
 
 def get_axis_from_name(axis_name):

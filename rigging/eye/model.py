@@ -39,6 +39,7 @@ class EyeModel(object):
             float: 'float',
             tuple: 'tuple',
             list: 'list',
+            bool: 'bool',
             # pm.nt.Transform: 'Transform',
             # pm.Attribute: 'Attribute',
         }
