@@ -1,12 +1,12 @@
-import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
 from smks_core.rigging.eye import tools as eye_tools
-from . import base
+from . import _abstract
 
 
-class Specular(base.Base):
+class Specular(_abstract.Builder):
+    _name = 'specular'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -19,12 +19,12 @@ class Specular(base.Base):
         'default_specular_voffset')
     default_specular_hoffset = eye_tools.ctrl_property(
         'default_specular_hoffset')
-    reverse = eye_tools.ctrl_property('reverse')
     naming_convention = eye_tools.ctrl_property('naming_convention', '')
     default_eyeball_sections = eye_tools.ctrl_property(
         'default_eyeball_sections')
-    msh = eye_tools.ctrl_property('specular_msh', '')
-    reverse = eye_tools.ctrl_property('reverse')
+    msh = eye_tools.ctrl_property('{}_msh'.format(_name), '')
+    system_msh = eye_tools.ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = eye_tools.ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):
@@ -165,10 +165,3 @@ class Specular(base.Base):
         self._create_system_msh()
         self._create_render_msh()
         self._assign_shader()
-
-    def create_rig(self):
-        logging.info('Creating rig {}'.format(self.__class__.__name__))
-        self._bind_skin()
-
-    def add_ffd(self):
-        self._assign_ffd()

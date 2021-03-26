@@ -3,11 +3,11 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
 from smks_core.rigging.eye import tools as eye_tools
-from . import base
-import pprint
+from . import _abstract
 
 
-class Eyeball(base.Base):
+class Eyeball(_abstract.Builder):
+    _name = 'eyeball'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -36,7 +36,9 @@ class Eyeball(base.Base):
         'eyeball_loft_build_crvs', '')
     eyeball_revolve_surf = eye_tools.ctrl_property(
         'eyeball_revolve_surf', '')
-    msh = eye_tools.ctrl_property('eyeball_msh', '')
+    msh = eye_tools.ctrl_property('{}_msh'.format(_name), '')
+    system_msh = eye_tools.ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = eye_tools.ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):
@@ -297,16 +299,3 @@ class Eyeball(base.Base):
             self._create_transparency_ramp()
             self._create_offset_ramps()
             self._connect_ramps_to_shader()
-
-    def create_rig(self):
-        logging.info('Creating rig {}'.format(self.__class__.__name__))
-        self._bind_skin()
-
-    def add_ffd(self):
-        logging.info('self.msh: {}'.format(self.msh))
-        logging.info('self.controller.eyeball_msh: {}'.format(
-            self.controller.eyeball_msh))
-        logging.info('self.controller.model:')
-        pprint.pprint(self.controller.model.__dict__)
-
-        self._assign_ffd()

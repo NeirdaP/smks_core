@@ -5,12 +5,11 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, shaders, xforms
 from smks_core.rigging import axes, blendshape_tools
 from smks_core.rigging.eye import lib, tools as eye_tools
-from smks_core.rigging import safe_duplicate
 
 SPACE = ' ' * 4
 
 
-class Base(object):
+class Core(object):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -64,7 +63,6 @@ class Base(object):
     eye_loc_attr = eye_tools.ctrl_property('eye_loc_attr', '')
     eye_skin = eye_tools.ctrl_property('eye_skin', '')
     ffd = eye_tools.ctrl_property('ffd', '')
-    msh = eye_tools.ctrl_property('base_msh', '')
 
     @property
     def system_msh(self):
@@ -78,7 +76,7 @@ class Base(object):
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, controller):
-        super(Base, self).__init__()
+        super(Core, self).__init__()
         self.controller = controller
         self._system_msh = None
         # Part Specific attributes
@@ -431,3 +429,6 @@ class Base(object):
 
     def select(self):
         pm.select(self.eye_loc, replace=True)
+
+    def create_uv_msh(self):
+        pass

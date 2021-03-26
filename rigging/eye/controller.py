@@ -4,7 +4,8 @@ from smks_core.utils.maya import axes, decorators, joints, pymel_tools, xforms
 from smks_core.rigging import name
 from smks_core.rigging.eye.tools import model_property, get_stored_model
 from smks_core.rigging.eye.tools import format_value, get_selected_eye_locs
-from smks_core.rigging.eye.builders import base
+from smks_core.rigging.eye.builders import core
+from smks_core.rigging.eye.builders import _abstract
 from smks_core.rigging.eye.builders import cornea
 from smks_core.rigging.eye.builders import eyeball
 from smks_core.rigging.eye.builders import iris
@@ -50,7 +51,7 @@ class EyeController(object):
     eye_skin = model_property('eye_skin', '')
     ffd = model_property('ffd', '')
 
-    # base_system_msh = model_property('base_system_msh', '')
+    # core_system_msh = model_property('core_system_msh', '')
     cornea_system_msh = model_property('cornea_system_msh', '')
     eyeball_system_msh = model_property('eyeball_system_msh', '')
     iris_system_msh = model_property('iris_system_msh', '')
@@ -71,12 +72,18 @@ class EyeController(object):
     type_data = model_property('type_data')
 
     # Part specific attributes
-    base_msh = model_property('base_msh', '')
+    # core_msh = model_property('core_msh', '')
     cornea_msh = model_property('cornea_msh', '')
     eyeball_msh = model_property('eyeball_msh', '')
     iris_msh = model_property('iris_msh', '')
     pupil_msh = model_property('pupil_msh', '')
     specular_msh = model_property('specular_msh', '')
+
+    cornea_uv_msh = model_property('cornea_uv_msh', '')
+    eyeball_uv_msh = model_property('eyeball_uv_msh', '')
+    iris_uv_msh = model_property('iris_uv_msh', '')
+    pupil_uv_msh = model_property('pupil_uv_msh', '')
+    specular_uv_msh = model_property('specular_uv_msh', '')
 
     @property
     def val_data(self):
@@ -107,21 +114,14 @@ class EyeController(object):
         :return: all system meshes from eye parts
         :rtype: list
         """
-        system_mshs = []
-        for part in self.parts:
-            if self.build.get(part):
-                if part.system_msh:
-                    system_mshs.append(part.system_msh)
-        return system_mshs
+        return [
+            part.system_msh for part, state in self.build.iteritems() if state]
 
     @property
-    def edit_uv_duplicates(self):
-        edit_uv_duplicates = []
-        for part in self.parts:
-            if self.build.get(part):
-                if part.system_msh:
-                    edit_uv_duplicates.append(part.system_msh)
-        return edit_uv_duplicates
+    def uv_mshs(self):
+        return [
+            part.uv_msh for part, state in self.build.iteritems()
+            if state and isinstance(part, _abstract.Builder)]
 
     def __init__(
             self, model, center_item, tip_item,
@@ -182,7 +182,7 @@ class EyeController(object):
         }
 
         # Builders
-        self.base = base.Base(self)
+        self.core = core.Core(self)
         self.cornea = cornea.Cornea(self)
         self.eyeball = eyeball.Eyeball(self)
         self.iris = iris.Iris(self)
@@ -190,7 +190,7 @@ class EyeController(object):
         self.specular = specular.Specular(self)
 
         self.parts = (
-            self.base,
+            self.core,
             self.cornea,
             self.eyeball,
             self.iris,
@@ -200,7 +200,7 @@ class EyeController(object):
         )
 
         self.build = {
-            self.base: True,
+            self.core: True,
             self.cornea: False,
             self.eyeball: True,
             self.iris: True,
@@ -375,7 +375,7 @@ class EyeController(object):
         logging.info('{}self.type_data:'.format(SPACE))
         pprint.pprint(self.type_data)
 
-        self.base.store_model(self.safe_val_data, self.type_data)
+        self.core.store_model(self.safe_val_data, self.type_data)
 
     @decorators.undoable
     def create_msh(self):
@@ -391,8 +391,8 @@ class EyeController(object):
         logging.debug('center_item: {}'.format(self.center_item))
         if self.center_item:
             logging.debug('Placing eye_loc on Center Item...')
-            self.base.place_eye_loc()
-        self.base.select()
+            self.core.place_eye_loc()
+        self.core.select()
         # pprint.pprint(self.model.__dict__)
 
     @decorators.undoable
@@ -409,22 +409,33 @@ class EyeController(object):
             self._print_model(stored_model)
 
             self._set_model(stored_model, namespace)
-            for part in self.parts:
-                if self.build.get(part):
+            for part, state in self.build.iteritems():
+                if state:
                     part.create_rig()
-            for part in self.parts:
-                if self.build.get(part):
+
+            for part, state in self.build.iteritems():
+                if state:
                     part.add_ffd()
             logging.info('Done creating rig.')
 
     @decorators.undoable
     def edit_uvs(self):
-        logging.info('system_mshs:')
-        for _ in self.system_mshs:
-            logging.info('{}- {}'.format(SPACE, _))
-        # self.edit_uv_duplicates = safe_duplicate.safe_duplicates(
-        #     self.system_mshs)
-        raise RuntimeError('Not fully implemented yet.')
+        for eye_loc in get_selected_eye_locs():
+            namespace = pymel_tools.get_namespace(eye_loc)
+            logging.info('namespace: {}'.format(namespace))
+
+            stored_model = self._get_stored_model(eye_loc)
+            self._print_model(stored_model)
+
+            self._set_model(stored_model, namespace)
+
+            for part, state in self.build.iteritems():
+                if state:
+                    part.create_uv_msh()
+
+            logging.info('uv_mshs:')
+            for _ in self.uv_mshs:
+                logging.info('{}- {}'.format(SPACE, _))
 
     @decorators.undoable
     def update_uvs(self):
