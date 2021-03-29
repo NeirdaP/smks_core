@@ -2,7 +2,7 @@ import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
-from smks_core.rigging.eye import tools as eye_tools
+from smks_core.rigging.eye.tools import ctrl_property
 from . import _abstract
 
 
@@ -12,33 +12,26 @@ class Eyeball(_abstract.Builder):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    default_eyeball_ratio = eye_tools.ctrl_property('default_eyeball_ratio')
-    default_eyeball_sections = eye_tools.ctrl_property(
-        'default_eyeball_sections')
-    naming_convention = eye_tools.ctrl_property('naming_convention')
-    eyeball_color = eye_tools.ctrl_property('eyeball_color')
-    primary_axis = eye_tools.ctrl_property('primary_axis')
-    # reverse = eye_tools.ctrl_property('reverse')
-    iris_fade_crv = eye_tools.ctrl_property('iris_fade_crv')
-    primary_axis_name = eye_tools.ctrl_property('primary_axis_name')
-    abs_primary_axis_name = eye_tools.ctrl_property('abs_primary_axis_name')
-    # ffd = eye_tools.ctrl_property('ffd')
+    default_eyeball_ratio = ctrl_property('default_eyeball_ratio')
+    default_eyeball_sections = ctrl_property('default_eyeball_sections')
+    naming_convention = ctrl_property('naming_convention')
+    eyeball_color = ctrl_property('eyeball_color')
+    primary_axis = ctrl_property('primary_axis')
+    iris_fade_crv = ctrl_property('iris_fade_crv')
+    primary_axis_name = ctrl_property('primary_axis_name')
+    abs_primary_axis_name = ctrl_property('abs_primary_axis_name')
 
     # Local properties
-    eyeball_revolve_crv = eye_tools.ctrl_property('eyeball_revolve_crv', '')
-    eyeball_revolve_crv_node = eye_tools.ctrl_property(
-        'eyeball_revolve_crv_node', '')
-    eyeball_tip_attr = eye_tools.ctrl_property('eyeball_tip_attr', '')
-    eyeball_radius_attr = eye_tools.ctrl_property('eyeball_radius_attr', '')
-    eyeball_aperture_attr = eye_tools.ctrl_property(
-        'eyeball_aperture_attr', '')
-    eyeball_loft_build_crvs = eye_tools.ctrl_property(
-        'eyeball_loft_build_crvs', '')
-    eyeball_revolve_surf = eye_tools.ctrl_property(
-        'eyeball_revolve_surf', '')
-    msh = eye_tools.ctrl_property('{}_msh'.format(_name), '')
-    system_msh = eye_tools.ctrl_property('{}_system_msh'.format(_name), '')
-    uv_msh = eye_tools.ctrl_property('{}_uv_msh'.format(_name), '')
+    eyeball_revolve_crv = ctrl_property('eyeball_revolve_crv', '')
+    eyeball_revolve_crv_node = ctrl_property('eyeball_revolve_crv_node', '')
+    eyeball_tip_attr = ctrl_property('eyeball_tip_attr', '')
+    eyeball_radius_attr = ctrl_property('eyeball_radius_attr', '')
+    eyeball_aperture_attr = ctrl_property('eyeball_aperture_attr', '')
+    eyeball_loft_build_crvs = ctrl_property('eyeball_loft_build_crvs', '')
+    eyeball_revolve_surf = ctrl_property('eyeball_revolve_surf', '')
+    msh = ctrl_property('{}_msh'.format(_name), '')
+    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):
@@ -95,17 +88,6 @@ class Eyeball(_abstract.Builder):
             n=self._get_name(self.name, 'nurbsSurface', self.side))
         self.eyeball_revolve_surf = revolve_nodes[0]
         self.eyeball_revolve_surf_node = revolve_nodes[1]
-
-        # # Reverse Surface
-        # if self.reverse:
-        #     reverse_surf = self._create_node(
-        #         self.name, node_type='reverseSurface')
-        #     pm.connectAttr(
-        #         self.eyeball_revolve_surf_node.outputSurface,
-        #         reverse_surf.inputSurface)
-        #     pm.connectAttr(
-        #         reverse_surf.outputSurface,
-        #         self.eyeball_revolve_surf.getShape().create, force=True)
 
         pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
 
@@ -269,7 +251,7 @@ class Eyeball(_abstract.Builder):
         # raise RuntimeError('stop')
         for shell in shells:
             pm.u3dOptimize(
-                shell, iterations=8, power=1,surfangle=1,
+                shell, iterations=8, power=1, surfangle=1,
                 borderintersection=False, triangleflip=True, mapsize=1024,
                 roomspace=0)
 

@@ -1,6 +1,7 @@
 import logging
 import pprint
 from smks_core.utils.maya import axes, decorators, joints, pymel_tools, xforms
+from smks_core.utils.maya import uvs
 from smks_core.rigging import name
 from smks_core.rigging.eye.tools import model_property, get_stored_model
 from smks_core.rigging.eye.tools import format_value, get_selected_eye_locs
@@ -37,6 +38,7 @@ class EyeController(object):
     system_grp = model_property('system_grp', '')
     root = model_property('root', '')
     global_setup_grp = model_property('global_setup_grp', '')
+    uv_msh_grp = model_property('uv_msh_grp', '')
 
     build_surf_grp = model_property('build_surf_grp', '')
     pupil_revolve_surf = model_property('pupil_revolve_surf', '')
@@ -335,6 +337,15 @@ class EyeController(object):
         logging.info('self.model.__dict__ (after):')
         pprint.pprint(self.model.__dict__)
 
+        for part in self.parts:
+            if isinstance(part, _abstract.Builder) and self.build.get(part):
+                for suffix in ('msh', 'uv_msh'):
+                    name = '{}_{}'.format(part.name, suffix)
+                    value = self.model.get(name)
+                    logging.info('Setting attr {} to value {}'.format(
+                        name, value))
+                    setattr(self, name, value)
+
     def _set_properties(self):
         # Update Properties
         self._set_side()
@@ -409,12 +420,12 @@ class EyeController(object):
             self._print_model(stored_model)
 
             self._set_model(stored_model, namespace)
-            for part, state in self.build.iteritems():
-                if state:
+            for part in self.parts:
+                if self.build.get(part):
                     part.create_rig()
 
-            for part, state in self.build.iteritems():
-                if state:
+            for part in self.parts:
+                if self.build.get(part):
                     part.add_ffd()
             logging.info('Done creating rig.')
 
@@ -429,9 +440,11 @@ class EyeController(object):
 
             self._set_model(stored_model, namespace)
 
-            for part, state in self.build.iteritems():
-                if state:
+            for part in self.parts:
+                if self.build.get(part):
                     part.create_uv_msh()
+
+            self._set_model(stored_model, namespace)
 
             logging.info('uv_mshs:')
             for _ in self.uv_mshs:
@@ -439,7 +452,28 @@ class EyeController(object):
 
     @decorators.undoable
     def update_uvs(self):
-        raise RuntimeError('Not implemented yet.')
+        logging.info('uv_mshs:')
+        for _ in self.uv_mshs:
+            logging.info('{}- {}'.format(SPACE, _))
+
+        # set sampleSpace to component based
+        sample_space = 4
+
+        # set transfer_uvs to single UV set
+        transfer_uvs = 1
+
+        # set delete history (after uv transfert) to True
+        delete_history = True
+
+        for part in self.parts:
+            if isinstance(part, _abstract.Builder):
+                uvs.transferUV(
+                    source_msh=part.uv_msh,
+                    dest_meshes=part.msh,
+                    transferUVs=transfer_uvs,
+                    sample_space=sample_space,
+                    delete_history=delete_history,
+                )
 
     # def show_view():
         # self.view = EyeView()

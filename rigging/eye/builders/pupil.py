@@ -10,7 +10,6 @@ class Pupil(_abstract.Builder):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  Distant properties
-    # ffd = eye_tools.ctrl_property('ffd')
     default_eyeball_sections = eye_tools.ctrl_property(
         'default_eyeball_sections')
     default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius')
@@ -21,7 +20,6 @@ class Pupil(_abstract.Builder):
     iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr')
     iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr')
     eyeball_aperture_attr = eye_tools.ctrl_property('eyeball_aperture_attr')
-    # reverse = eye_tools.ctrl_property('reverse')
 
     # Local properties
     pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf', '')

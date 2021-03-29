@@ -254,7 +254,29 @@ def transfert_shape_uvs(
 def transferUV(
         source_msh, dest_meshes, transferUVs=1,
         sample_space=0, delete_history=True, relock=False):
-    """Transfert UVs from source_msh to dest_meshes list."""
+    """
+    Transfert UVs from source_msh to dest_meshes list.
+
+    transferUVs: Controls UV set transfer.
+        0 means no UV sets are transferred,
+        1 means that a single UV set (specified by sourceUVSet and targetUVSet)
+            is transferred
+        2 means that all UV sets are transferred.
+
+    sampleSpace: Selects which space the attribute transfer is performed in.
+        0 is world space,
+        1 is model space,
+        4 is component-based,
+        5 is topology-based.
+
+        The default is world space.
+    """
+    if not dest_meshes:
+        raise ValueError('Expected dest_meshes input, got {}'.format(
+            dest_meshes))
+    if type(dest_meshes) not in (list, tuple):
+        raise ValueError('Expected list input for dest_meshes, got {}'.format(
+            type(dest_meshes)))
 
     if sample_space not in (0, 4):
         raise RuntimeError(
