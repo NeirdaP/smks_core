@@ -38,10 +38,10 @@ class Core(object):
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
     root = ctrl_property('root', '')
+    # groups
     global_setup_grp = ctrl_property('global_setup_grp', '')
     msh_grp = ctrl_property('msh_grp', '')
     system_msh_grp = ctrl_property('system_msh_grp', '')
-    eye_radius_attr = ctrl_property('eye_radius_attr', '')
     aim_anim = ctrl_property('aim_anim', '')
     system_grp = ctrl_property('system_grp', '')
     anim_grp = ctrl_property('anim_grp', '')
@@ -53,8 +53,14 @@ class Core(object):
     revolved_surf_grp = ctrl_property('revolved_surf_grp', '')
     lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
     uv_msh_grp = ctrl_property('uv_msh_grp', '')
+    # locator
     eye_loc = ctrl_property(lib.EYE_LOC_ATTR, '')
+    # attributes
+    eye_radius_attr = ctrl_property('eye_radius_attr', '')
     eye_loc_attr = ctrl_property('eye_loc_attr', '')
+    # val_data_attr = ctrl_property('val_data_attr', '')
+    # type_data_attr = ctrl_property('type_data_attr', '')
+    # rigging nodes
     eye_skin = ctrl_property('eye_skin', '')
     ffd = ctrl_property('ffd', '')
 
@@ -73,6 +79,8 @@ class Core(object):
         super(Core, self).__init__()
         self.controller = controller
         self._system_msh = None
+        self.val_data_attr = None
+        self.type_data_attr = None
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -165,21 +173,54 @@ class Core(object):
         for _ in (self.global_setup_grp, ):
             _.visibility.set(False)
 
+    def _get_val_data_attr(self, attr_name=lib.EYE_LOC_VAL_ATTR):
+        if not self.eye_loc:
+            raise RuntimeError('No eye_loc could be found.')
+        val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+        logging.info('Checking if val_data_attr_name ({}) exists...'.format(
+            val_data_attr_name))
+        if not pm.objExists(val_data_attr_name):
+            logging.info('{}It does not: Creating it...'.format(SPACE))
+            self.val_data_attr = attributes.add_attr(
+                item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+        else:
+            if not self.val_data_attr:
+                self.val_data_attr = pm.Attribute(val_data_attr_name)
+
+        logging.info('{}self.val_data_attr: {}'.format(
+            SPACE, self.val_data_attr))
+        return self.val_data_attr
+
+    def _get_type_data_attr(self, attr_name=lib.EYE_LOC_TYPE_ATTR):
+        if not self.eye_loc:
+            raise RuntimeError('No eye_loc could be found.')
+        type_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+        logging.info('Checking if type_data_attr_name ({}) exists...'.format(
+            type_data_attr_name))
+        if not pm.objExists(type_data_attr_name):
+            logging.info('{}It does not: Creating it...'.format(SPACE))
+            self.type_data_attr = attributes.add_attr(
+                item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+        else:
+            if not self.type_data_attr:
+                self.type_data_attr = pm.Attribute(type_data_attr_name)
+
+        logging.info('{}self.type_data_attr: {}'.format(
+            SPACE, self.type_data_attr))
+        return self.type_data_attr
+
     def _create_control_attribute(self):
         # Create eye_loc attribute
         logging.debug('Adding attr {} on {}...'.format(
             lib.EYE_LOC_ATTR, self.eye_loc))
-        # pm.select(clear=True)
-        # # self.eye_loc_attr = pm.addAttr(
-        # #     self.eye_loc, ln='bob', dt='string')
-        self.eye_loc_attr = attributes.add_attr(
-            item=self.eye_loc, attr_type='string', ln=lib.EYE_LOC_ATTR, dv='')
-        self.val_data_attr = attributes.add_attr(
-            item=self.eye_loc, attr_type='string',
-            ln=lib.EYE_LOC_VAL_ATTR, dv='')
-        self.type_data_attr = attributes.add_attr(
-            item=self.eye_loc, attr_type='string',
-            ln=lib.EYE_LOC_TYPE_ATTR, dv='')
+        loc = self.eye_loc
+        tp = 'string'
+        self.eye_loc_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_ATTR)
+        # self.val_data_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_VAL_ATTR)
+        # self.type_data_attr = attributes.add_attr(
+        #     loc, tp, lib.EYE_LOC_TYPE_ATTR)
+        self._get_val_data_attr()
+        self._get_type_data_attr()
 
         logging.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
 
@@ -396,6 +437,9 @@ class Core(object):
 
         logging.debug('{}self.type_data:'.format(SPACE))
         # pprint.pprint(self.type_data)
+
+        self._get_val_data_attr()
+        self._get_type_data_attr()
 
         pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
         pm.setAttr(self.type_data_attr, json.dumps(type_data))

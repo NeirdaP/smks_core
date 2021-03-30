@@ -32,38 +32,40 @@ class EyeController(object):
     radius = model_property('radius', '')
     primary_axis = model_property('primary_axis', '')
     abs_primary_axis = model_property('abs_primary_axis', '')
-    # reverse = model_property('reverse', '')
     secondary_axis = model_property('secondary_axis', '')
+
+    # Groups
+    root = model_property('root', '')
+
+    global_setup_grp = model_property('global_setup_grp', '')
     msh_grp = model_property('msh_grp', '')
     system_grp = model_property('system_grp', '')
-    root = model_property('root', '')
-    global_setup_grp = model_property('global_setup_grp', '')
+    anim_grp = model_property('anim_grp', '')
     uv_msh_grp = model_property('uv_msh_grp', '')
-
     build_surf_grp = model_property('build_surf_grp', '')
+
+    # Rigging nodes
+    eye_loc = model_property('eye_loc', '')
+
+    eye_skin = model_property('eye_skin', '')
+    ffd = model_property('ffd', '')
     pupil_revolve_surf = model_property('pupil_revolve_surf', '')
     iris_system_outer_loft_build_crv = model_property(
         'iris_system_outer_loft_build_crv', '')
     eyeball_revolve_surf = model_property(
         'eyeball_revolve_surf', '')
-    eye_radius_attr = model_property('eye_radius_attr', '')
-
-    eye_loc = model_property('eye_loc', '')
-    anim_grp = model_property('anim_grp', '')
-    eye_skin = model_property('eye_skin', '')
-    ffd = model_property('ffd', '')
-
-    # core_system_msh = model_property('core_system_msh', '')
-    cornea_system_msh = model_property('cornea_system_msh', '')
-    eyeball_system_msh = model_property('eyeball_system_msh', '')
-    iris_system_msh = model_property('iris_system_msh', '')
-    pupil_system_msh = model_property('pupil_system_msh', '')
-    specular_system_msh = model_property('specular_system_msh', '')
 
     # Attributes
+    # val_data_attr = model_property('val_data_attr', '')
+    # type_data_attr = model_property('type_data_attr', '')
     eyeball_tip_attr = model_property('eyeball_tip_attr', '')
+    eye_radius_attr = model_property('eye_radius_attr', '')
     iris_inner_depth_attr = model_property(
         'iris_inner_depth_attr', '')
+    # Data
+    # val_data = model_property('val_data')
+    # safe_val_data = model_property('safe_val_data')
+    # type_data = model_property('type_data')
 
     # Build Curves
     iris_outer_loft_build_crv = model_property(
@@ -71,10 +73,13 @@ class EyeController(object):
     iris_inner_loft_build_crv = model_property(
         'iris_inner_loft_build_crv', '')
 
-    type_data = model_property('type_data')
+    # Part specific meshes
+    cornea_system_msh = model_property('cornea_system_msh', '')
+    eyeball_system_msh = model_property('eyeball_system_msh', '')
+    iris_system_msh = model_property('iris_system_msh', '')
+    pupil_system_msh = model_property('pupil_system_msh', '')
+    specular_system_msh = model_property('specular_system_msh', '')
 
-    # Part specific attributes
-    # core_msh = model_property('core_msh', '')
     cornea_msh = model_property('cornea_msh', '')
     eyeball_msh = model_property('eyeball_msh', '')
     iris_msh = model_property('iris_msh', '')
@@ -444,36 +449,56 @@ class EyeController(object):
                 if self.build.get(part):
                     part.create_uv_msh()
 
-            self._set_model(stored_model, namespace)
+            self.store_model()
 
             logging.info('uv_mshs:')
             for _ in self.uv_mshs:
                 logging.info('{}- {}'.format(SPACE, _))
 
     @decorators.undoable
-    def update_uvs(self):
-        logging.info('uv_mshs:')
-        for _ in self.uv_mshs:
-            logging.info('{}- {}'.format(SPACE, _))
+    def update_uvs(self, sample_space=4, transfer_uvs=1, delete_history=True):
+        """
+        sampleSpace is set to component based by default
+        transfer_uvs is set to single UV set by default
+        delete history (after uv transfert) is set to True by default
+        """
+        for eye_loc in get_selected_eye_locs():
+            namespace = pymel_tools.get_namespace(eye_loc)
+            logging.info('namespace: {}'.format(namespace))
 
-        # set sampleSpace to component based
-        sample_space = 4
+            stored_model = self._get_stored_model(eye_loc)
+            self._print_model(stored_model)
 
-        # set transfer_uvs to single UV set
-        transfer_uvs = 1
+            self._set_model(stored_model, namespace)
 
-        # set delete history (after uv transfert) to True
-        delete_history = True
+            logging.info('uv_mshs:')
+            for _ in self.uv_mshs:
+                logging.info('{}- {}'.format(SPACE, _))
 
-        for part in self.parts:
-            if isinstance(part, _abstract.Builder):
-                uvs.transferUV(
-                    source_msh=part.uv_msh,
-                    dest_meshes=part.msh,
-                    transferUVs=transfer_uvs,
-                    sample_space=sample_space,
-                    delete_history=delete_history,
-                )
+            for part in self.parts:
+                logging.info('{}part: {}'.format(SPACE, part))
+                if isinstance(part, _abstract.Builder):
+                    logging.info('{}part.__dict__: {}'.format(
+                        SPACE * 2, part.__dict__))
+                    source_msh = part.uv_msh
+                    logging.info('{}source_msh (part.uv_msh): {}'.format(
+                        SPACE * 2, source_msh))
+
+                    dest_meshes = [part.msh]
+                    logging.info('{}dest_meshes ([part.msh]): {}'.format(
+                        SPACE * 2, dest_meshes))
+
+                    mana = [part.mana]
+                    logging.info('{}mana ([part.mana]): {}'.format(
+                        SPACE * 2, mana))
+
+                    uvs.transferUV(
+                        source_msh=part.uv_msh,
+                        dest_meshes=part.msh,
+                        transferUVs=transfer_uvs,
+                        sample_space=sample_space,
+                        delete_history=delete_history,
+                    )
 
     # def show_view():
         # self.view = EyeView()
