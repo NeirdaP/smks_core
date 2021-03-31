@@ -6,7 +6,7 @@ from smks_core.utils.maya import dependencies_of
 ASSIGNATIONS_ATTRIBUTE = '_smks_assignations'
 
 
-def get_shaders_from_objects(maya_objects):
+def get_shaders_from_objects(maya_objects, get_dependencies=False):
     if not maya_objects:
         maya_objects = cmds.ls(selection=True)
 
@@ -18,7 +18,8 @@ def get_shaders_from_objects(maya_objects):
             connections = cmds.ls(cmds.listConnections(shading, d=False, s=True), materials=True)
             if connections:
                 shaders.update(connections)
-    shaders.update(dependencies_of(shaders))
+    if get_dependencies:
+        shaders.update(dependencies_of(shaders))
     return list(shaders)
 
 
