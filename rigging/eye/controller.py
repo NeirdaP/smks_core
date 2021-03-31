@@ -241,6 +241,35 @@ class EyeController(object):
         return self.view.create_pupil
         # return self.create_pupil_check_box.isChecked()
 
+    @property
+    def selected_eye_locs(self):
+        selected_eye_locs = get_selected_eye_locs()
+        if not selected_eye_locs:
+            raise RuntimeError('Select at least one Eye Locator first.')
+        return selected_eye_locs
+
+    @property
+    def buildable_parts(self):
+        """
+        buildable parts
+
+        :return: every part than can be built including core
+        :rtype: list
+        """
+        return [part for part in self.parts if self.build.get(part)]
+
+    @property
+    def builders(self):
+        """
+        builders
+
+        :return: every part than can be built and inherits from
+        _abstract_builder
+        :rtype: list
+        """
+        return [part for part in self.buildable_parts if isinstance(
+            part, _abstract.Builder)]
+
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
@@ -298,14 +327,7 @@ class EyeController(object):
         logging.info('{}abs_primary_axis: {}'.format(
             SPACE * 2, self.abs_primary_axis))
 
-        # Detecting reverse mode for negative primary axes
-        # self.reverse = True if sum(self.primary_axis) < 0 else False
-        # self.reverse = False
-        # if self.reverse:
-        #     logging.info('{}Activating Reverse mode'.format(SPACE * 3))
-
     def _set_secondary_axis(self):
-        # self.secondary_axis = (0, 1, 0)
         self.secondary_axis = [
             self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
 
@@ -342,14 +364,13 @@ class EyeController(object):
         logging.info('self.model.__dict__ (after):')
         pprint.pprint(self.model.__dict__)
 
-        for part in self.parts:
-            if isinstance(part, _abstract.Builder) and self.build.get(part):
-                for suffix in ('msh', 'uv_msh'):
-                    name = '{}_{}'.format(part.name, suffix)
-                    value = self.model.get(name)
-                    logging.info('Setting attr {} to value {}'.format(
-                        name, value))
-                    setattr(self, name, value)
+        for part in self.builders:
+            for suffix in ('msh', 'uv_msh'):
+                name = '{}_{}'.format(part.name, suffix)
+                value = self.model.get(name)
+                logging.info('Setting attr {} to value {}'.format(
+                    name, value))
+                setattr(self, name, value)
 
     def _set_properties(self):
         # Update Properties
@@ -399,9 +420,8 @@ class EyeController(object):
         Run the entire eye setup procedure based on user queried features.
         """
         self._set_properties()
-        for part in self.parts:
-            if self.build.get(part):
-                part.create_msh()
+        for part in self.buildable_parts:
+            part.create_msh()
         self.store_model()
 
         logging.debug('center_item: {}'.format(self.center_item))
@@ -417,7 +437,7 @@ class EyeController(object):
         Run the entire eye setup procedure based on user queried features.
         """
 
-        for eye_loc in get_selected_eye_locs():
+        for eye_loc in self.selected_eye_locs:
             namespace = pymel_tools.get_namespace(eye_loc)
             logging.info('namespace: {}'.format(namespace))
 
@@ -425,18 +445,16 @@ class EyeController(object):
             self._print_model(stored_model)
 
             self._set_model(stored_model, namespace)
-            for part in self.parts:
-                if self.build.get(part):
-                    part.create_rig()
+            for part in self.buildable_parts:
+                part.create_rig()
 
-            for part in self.parts:
-                if self.build.get(part):
-                    part.add_ffd()
+            for part in self.buildable_parts:
+                part.add_ffd()
             logging.info('Done creating rig.')
 
     @decorators.undoable
     def edit_uvs(self):
-        for eye_loc in get_selected_eye_locs():
+        for eye_loc in self.selected_eye_locs:
             namespace = pymel_tools.get_namespace(eye_loc)
             logging.info('namespace: {}'.format(namespace))
 
@@ -445,9 +463,8 @@ class EyeController(object):
 
             self._set_model(stored_model, namespace)
 
-            for part in self.parts:
-                if self.build.get(part):
-                    part.create_uv_msh()
+            for part in self.buildable_parts:
+                part.create_uv_msh()
 
             self.store_model()
 
@@ -462,7 +479,7 @@ class EyeController(object):
         transfer_uvs is set to single UV set by default
         delete history (after uv transfert) is set to True by default
         """
-        for eye_loc in get_selected_eye_locs():
+        for eye_loc in self.selected_eye_locs:
             namespace = pymel_tools.get_namespace(eye_loc)
             logging.info('namespace: {}'.format(namespace))
 
@@ -475,30 +492,28 @@ class EyeController(object):
             for _ in self.uv_mshs:
                 logging.info('{}- {}'.format(SPACE, _))
 
-            for part in self.parts:
+            for part in self.builders:
                 logging.info('{}part: {}'.format(SPACE, part))
-                if isinstance(part, _abstract.Builder):
-                    logging.info('{}part.__dict__: {}'.format(
-                        SPACE * 2, part.__dict__))
-                    source_msh = part.uv_msh
-                    logging.info('{}source_msh (part.uv_msh): {}'.format(
-                        SPACE * 2, source_msh))
+                logging.info('{}part.__dict__: {}'.format(
+                    SPACE * 2, part.__dict__))
+                source_msh = part.uv_msh
+                logging.info('{}source_msh (part.uv_msh): {}'.format(
+                    SPACE * 2, source_msh))
 
-                    dest_meshes = [part.msh]
-                    logging.info('{}dest_meshes ([part.msh]): {}'.format(
-                        SPACE * 2, dest_meshes))
+                dest_meshes = [part.msh]
+                logging.info('{}dest_meshes ([part.msh]): {}'.format(
+                    SPACE * 2, dest_meshes))
 
-                    mana = [part.mana]
-                    logging.info('{}mana ([part.mana]): {}'.format(
-                        SPACE * 2, mana))
+                if not source_msh:
+                    raise RuntimeError('Unable to get source mesh')
 
-                    uvs.transferUV(
-                        source_msh=part.uv_msh,
-                        dest_meshes=part.msh,
-                        transferUVs=transfer_uvs,
-                        sample_space=sample_space,
-                        delete_history=delete_history,
-                    )
+                if not dest_meshes:
+                    raise RuntimeError('Unable to get destination meshes')
 
-    # def show_view():
-        # self.view = EyeView()
+                uvs.transferUV(
+                    source_msh=source_msh,
+                    dest_meshes=dest_meshes,
+                    transferUVs=transfer_uvs,
+                    sample_space=sample_space,
+                    delete_history=delete_history,
+                )
