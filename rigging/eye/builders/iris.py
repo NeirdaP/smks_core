@@ -1,12 +1,12 @@
-import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
 from smks_core.rigging.eye import tools as eye_tools
-from . import base
+from . import _abstract
 
 
-class Iris(base.Base):
+class Iris(_abstract.Builder):
+    _name = 'iris'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -50,7 +50,9 @@ class Iris(base.Base):
     iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr', '')
     iris_inner_depth_attr = eye_tools.ctrl_property(
         'iris_inner_depth_attr', '')
-    msh = eye_tools.ctrl_property('iris_msh', '')
+    msh = eye_tools.ctrl_property('{}_msh'.format(_name), '')
+    system_msh = eye_tools.ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = eye_tools.ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):
@@ -320,10 +322,3 @@ class Iris(base.Base):
 
         self._create_render_msh()
         self._assign_shader()
-
-    def create_rig(self):
-        logging.info('Creating rig {}'.format(self.__class__.__name__))
-        self._bind_skin()
-
-    def add_ffd(self):
-        self._assign_ffd()

@@ -1,10 +1,12 @@
 import logging
 import pprint
 from smks_core.utils.maya import axes, decorators, joints, pymel_tools, xforms
+from smks_core.utils.maya import uvs
 from smks_core.rigging import name
 from smks_core.rigging.eye.tools import model_property, get_stored_model
 from smks_core.rigging.eye.tools import format_value, get_selected_eye_locs
-from smks_core.rigging.eye.builders import base
+from smks_core.rigging.eye.builders import core
+from smks_core.rigging.eye.builders import _abstract
 from smks_core.rigging.eye.builders import cornea
 from smks_core.rigging.eye.builders import eyeball
 from smks_core.rigging.eye.builders import iris
@@ -29,36 +31,41 @@ class EyeController(object):
     side = model_property('side', '')
     radius = model_property('radius', '')
     primary_axis = model_property('primary_axis', '')
+    abs_primary_axis = model_property('abs_primary_axis', '')
     secondary_axis = model_property('secondary_axis', '')
+
+    # Groups
+    root = model_property('root', '')
+
+    global_setup_grp = model_property('global_setup_grp', '')
     msh_grp = model_property('msh_grp', '')
     system_grp = model_property('system_grp', '')
-    root = model_property('root', '')
-    global_setup_grp = model_property('global_setup_grp', '')
-
+    anim_grp = model_property('anim_grp', '')
+    uv_msh_grp = model_property('uv_msh_grp', '')
     build_surf_grp = model_property('build_surf_grp', '')
+
+    # Rigging nodes
+    eye_loc = model_property('eye_loc', '')
+
+    eye_skin = model_property('eye_skin', '')
+    ffd = model_property('ffd', '')
     pupil_revolve_surf = model_property('pupil_revolve_surf', '')
     iris_system_outer_loft_build_crv = model_property(
         'iris_system_outer_loft_build_crv', '')
     eyeball_revolve_surf = model_property(
         'eyeball_revolve_surf', '')
-    eye_radius_attr = model_property('eye_radius_attr', '')
-
-    eye_loc = model_property('eye_loc', '')
-    anim_grp = model_property('anim_grp', '')
-    eye_skin = model_property('eye_skin', '')
-    ffd = model_property('ffd', '')
-
-    # base_system_msh = model_property('base_system_msh', '')
-    cornea_system_msh = model_property('cornea_system_msh', '')
-    eyeball_system_msh = model_property('eyeball_system_msh', '')
-    iris_system_msh = model_property('iris_system_msh', '')
-    pupil_system_msh = model_property('pupil_system_msh', '')
-    specular_system_msh = model_property('specular_system_msh', '')
 
     # Attributes
+    # val_data_attr = model_property('val_data_attr', '')
+    # type_data_attr = model_property('type_data_attr', '')
     eyeball_tip_attr = model_property('eyeball_tip_attr', '')
+    eye_radius_attr = model_property('eye_radius_attr', '')
     iris_inner_depth_attr = model_property(
         'iris_inner_depth_attr', '')
+    # Data
+    # val_data = model_property('val_data')
+    # safe_val_data = model_property('safe_val_data')
+    # type_data = model_property('type_data')
 
     # Build Curves
     iris_outer_loft_build_crv = model_property(
@@ -66,15 +73,24 @@ class EyeController(object):
     iris_inner_loft_build_crv = model_property(
         'iris_inner_loft_build_crv', '')
 
-    type_data = model_property('type_data')
+    # Part specific meshes
+    cornea_system_msh = model_property('cornea_system_msh', '')
+    eyeball_system_msh = model_property('eyeball_system_msh', '')
+    iris_system_msh = model_property('iris_system_msh', '')
+    pupil_system_msh = model_property('pupil_system_msh', '')
+    specular_system_msh = model_property('specular_system_msh', '')
 
-    # Part specific attributes
-    base_msh = model_property('base_msh', '')
     cornea_msh = model_property('cornea_msh', '')
     eyeball_msh = model_property('eyeball_msh', '')
     iris_msh = model_property('iris_msh', '')
     pupil_msh = model_property('pupil_msh', '')
     specular_msh = model_property('specular_msh', '')
+
+    cornea_uv_msh = model_property('cornea_uv_msh', '')
+    eyeball_uv_msh = model_property('eyeball_uv_msh', '')
+    iris_uv_msh = model_property('iris_uv_msh', '')
+    pupil_uv_msh = model_property('pupil_uv_msh', '')
+    specular_uv_msh = model_property('specular_uv_msh', '')
 
     @property
     def val_data(self):
@@ -93,6 +109,10 @@ class EyeController(object):
         return axes.get_axis_from_vector(self.primary_axis)
 
     @property
+    def abs_primary_axis_name(self):
+        return axes.get_axis_from_vector(self.abs_primary_axis)
+
+    @property
     def system_mshs(self):
         """
         Return system meshes for every eye part of the eye
@@ -101,21 +121,14 @@ class EyeController(object):
         :return: all system meshes from eye parts
         :rtype: list
         """
-        system_mshs = []
-        for part in self.parts:
-            if self.build.get(part):
-                if part.system_msh:
-                    system_mshs.append(part.system_msh)
-        return system_mshs
+        return [
+            part.system_msh for part, state in self.build.iteritems() if state]
 
     @property
-    def edit_uv_duplicates(self):
-        edit_uv_duplicates = []
-        for part in self.parts:
-            if self.build.get(part):
-                if part.system_msh:
-                    edit_uv_duplicates.append(part.system_msh)
-        return edit_uv_duplicates
+    def uv_mshs(self):
+        return [
+            part.uv_msh for part, state in self.build.iteritems()
+            if state and isinstance(part, _abstract.Builder)]
 
     def __init__(
             self, model, center_item, tip_item,
@@ -176,7 +189,7 @@ class EyeController(object):
         }
 
         # Builders
-        self.base = base.Base(self)
+        self.core = core.Core(self)
         self.cornea = cornea.Cornea(self)
         self.eyeball = eyeball.Eyeball(self)
         self.iris = iris.Iris(self)
@@ -184,7 +197,7 @@ class EyeController(object):
         self.specular = specular.Specular(self)
 
         self.parts = (
-            self.base,
+            self.core,
             self.cornea,
             self.eyeball,
             self.iris,
@@ -194,7 +207,7 @@ class EyeController(object):
         )
 
         self.build = {
-            self.base: True,
+            self.core: True,
             self.cornea: False,
             self.eyeball: True,
             self.iris: True,
@@ -227,6 +240,35 @@ class EyeController(object):
     def create_pupil(self):
         return self.view.create_pupil
         # return self.create_pupil_check_box.isChecked()
+
+    @property
+    def selected_eye_locs(self):
+        selected_eye_locs = get_selected_eye_locs()
+        if not selected_eye_locs:
+            raise RuntimeError('Select at least one Eye Locator first.')
+        return selected_eye_locs
+
+    @property
+    def buildable_parts(self):
+        """
+        buildable parts
+
+        :return: every part than can be built including core
+        :rtype: list
+        """
+        return [part for part in self.parts if self.build.get(part)]
+
+    @property
+    def builders(self):
+        """
+        builders
+
+        :return: every part than can be built and inherits from
+        _abstract_builder
+        :rtype: list
+        """
+        return [part for part in self.buildable_parts if isinstance(
+            part, _abstract.Builder)]
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -281,8 +323,13 @@ class EyeController(object):
             self.primary_axis = self.default_primary_axis
         logging.info('{}Primary Axis: {}'.format(SPACE * 2, self.primary_axis))
 
+        self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
+        logging.info('{}abs_primary_axis: {}'.format(
+            SPACE * 2, self.abs_primary_axis))
+
     def _set_secondary_axis(self):
-        self.secondary_axis = (0, 1, 0)
+        self.secondary_axis = [
+            self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
 
     def _print_model(self, stored_model):
         logging.info('Printing stored model...')
@@ -316,6 +363,14 @@ class EyeController(object):
 
         logging.info('self.model.__dict__ (after):')
         pprint.pprint(self.model.__dict__)
+
+        for part in self.builders:
+            for suffix in ('msh', 'uv_msh'):
+                name = '{}_{}'.format(part.name, suffix)
+                value = self.model.get(name)
+                logging.info('Setting attr {} to value {}'.format(
+                    name, value))
+                setattr(self, name, value)
 
     def _set_properties(self):
         # Update Properties
@@ -357,7 +412,7 @@ class EyeController(object):
         logging.info('{}self.type_data:'.format(SPACE))
         pprint.pprint(self.type_data)
 
-        self.base.store_model(self.safe_val_data, self.type_data)
+        self.core.store_model(self.safe_val_data, self.type_data)
 
     @decorators.undoable
     def create_msh(self):
@@ -365,16 +420,15 @@ class EyeController(object):
         Run the entire eye setup procedure based on user queried features.
         """
         self._set_properties()
-        for part in self.parts:
-            if self.build.get(part):
-                part.create_msh()
+        for part in self.buildable_parts:
+            part.create_msh()
         self.store_model()
 
         logging.debug('center_item: {}'.format(self.center_item))
         if self.center_item:
             logging.debug('Placing eye_loc on Center Item...')
-            self.base.place_eye_loc()
-        self.base.select()
+            self.core.place_eye_loc()
+        self.core.select()
         # pprint.pprint(self.model.__dict__)
 
     @decorators.undoable
@@ -383,7 +437,7 @@ class EyeController(object):
         Run the entire eye setup procedure based on user queried features.
         """
 
-        for eye_loc in get_selected_eye_locs():
+        for eye_loc in self.selected_eye_locs:
             namespace = pymel_tools.get_namespace(eye_loc)
             logging.info('namespace: {}'.format(namespace))
 
@@ -391,26 +445,75 @@ class EyeController(object):
             self._print_model(stored_model)
 
             self._set_model(stored_model, namespace)
-            for part in self.parts:
-                if self.build.get(part):
-                    part.create_rig()
-            for part in self.parts:
-                if self.build.get(part):
-                    part.add_ffd()
+            for part in self.buildable_parts:
+                part.create_rig()
+
+            for part in self.buildable_parts:
+                part.add_ffd()
             logging.info('Done creating rig.')
 
     @decorators.undoable
     def edit_uvs(self):
-        logging.info('system_mshs:')
-        for _ in self.system_mshs:
-            logging.info('{}- {}'.format(SPACE, _))
-        # self.edit_uv_duplicates = safe_duplicate.safe_duplicates(
-        #     self.system_mshs)
-        raise RuntimeError('Not fully implemented yet.')
+        for eye_loc in self.selected_eye_locs:
+            namespace = pymel_tools.get_namespace(eye_loc)
+            logging.info('namespace: {}'.format(namespace))
+
+            stored_model = self._get_stored_model(eye_loc)
+            self._print_model(stored_model)
+
+            self._set_model(stored_model, namespace)
+
+            for part in self.buildable_parts:
+                part.create_uv_msh()
+
+            self.store_model()
+
+            logging.info('uv_mshs:')
+            for _ in self.uv_mshs:
+                logging.info('{}- {}'.format(SPACE, _))
 
     @decorators.undoable
-    def update_uvs(self):
-        raise RuntimeError('Not implemented yet.')
+    def update_uvs(self, sample_space=4, transfer_uvs=1, delete_history=True):
+        """
+        sampleSpace is set to component based by default
+        transfer_uvs is set to single UV set by default
+        delete history (after uv transfert) is set to True by default
+        """
+        for eye_loc in self.selected_eye_locs:
+            namespace = pymel_tools.get_namespace(eye_loc)
+            logging.info('namespace: {}'.format(namespace))
 
-    # def show_view():
-        # self.view = EyeView()
+            stored_model = self._get_stored_model(eye_loc)
+            self._print_model(stored_model)
+
+            self._set_model(stored_model, namespace)
+
+            logging.info('uv_mshs:')
+            for _ in self.uv_mshs:
+                logging.info('{}- {}'.format(SPACE, _))
+
+            for part in self.builders:
+                logging.info('{}part: {}'.format(SPACE, part))
+                logging.info('{}part.__dict__: {}'.format(
+                    SPACE * 2, part.__dict__))
+                source_msh = part.uv_msh
+                logging.info('{}source_msh (part.uv_msh): {}'.format(
+                    SPACE * 2, source_msh))
+
+                dest_meshes = [part.msh]
+                logging.info('{}dest_meshes ([part.msh]): {}'.format(
+                    SPACE * 2, dest_meshes))
+
+                if not source_msh:
+                    raise RuntimeError('Unable to get source mesh')
+
+                if not dest_meshes:
+                    raise RuntimeError('Unable to get destination meshes')
+
+                uvs.transferUV(
+                    source_msh=source_msh,
+                    dest_meshes=dest_meshes,
+                    transferUVs=transfer_uvs,
+                    sample_space=sample_space,
+                    delete_history=delete_history,
+                )

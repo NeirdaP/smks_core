@@ -114,6 +114,7 @@ def format_value(value, type_name, ns=''):
         'float': float,
         'tuple': tuple,
         'list': list,
+        'bool': bool,
         'double': pm.Attribute,
         'transform': pm.PyNode,
         'attribute': pm.Attribute

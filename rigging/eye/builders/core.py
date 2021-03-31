@@ -1,31 +1,30 @@
 import logging
-# import pprint
 import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes, shaders, xforms
 from smks_core.rigging import axes, blendshape_tools
-from smks_core.rigging.eye import lib, tools as eye_tools
-from smks_core.rigging import safe_duplicate
+from smks_core.rigging.eye import lib
+from smks_core.rigging.eye.tools import ctrl_property
 
 SPACE = ' ' * 4
 
 
-class Base(object):
+class Core(object):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
-    radius = eye_tools.ctrl_property('radius')
-    side = eye_tools.ctrl_property('side')
-    primary_axis = eye_tools.ctrl_property('primary_axis')
-    secondary_axis = eye_tools.ctrl_property('secondary_axis')
-    definition = eye_tools.ctrl_property('definition')
-    center_item = eye_tools.ctrl_property('center_item')
-    val_data = eye_tools.ctrl_property('val_data')
-    safe_val_data = eye_tools.ctrl_property('safe_val_data')
-    type_data = eye_tools.ctrl_property('type_data')
+    radius = ctrl_property('radius')
+    side = ctrl_property('side')
+    primary_axis = ctrl_property('primary_axis')
+    secondary_axis = ctrl_property('secondary_axis')
+    definition = ctrl_property('definition')
+    center_item = ctrl_property('center_item')
+    val_data = ctrl_property('val_data')
+    safe_val_data = ctrl_property('safe_val_data')
+    type_data = ctrl_property('type_data')
 
     @property
     def name(self):
@@ -35,34 +34,35 @@ class Base(object):
     def color(self):
         return self.controller.get_color(self.name)
 
-    # @property
-    # def eye_loc_attr(self):
-    #     return self.eye_loc.eye_loc
-
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
-    root = eye_tools.ctrl_property('root', '')
-    global_setup_grp = eye_tools.ctrl_property('global_setup_grp', '')
-    msh_grp = eye_tools.ctrl_property('msh_grp', '')
-    system_msh_grp = eye_tools.ctrl_property('system_msh_grp', '')
-    eye_radius_attr = eye_tools.ctrl_property('eye_radius_attr', '')
-    aim_anim = eye_tools.ctrl_property('aim_anim', '')
-    system_grp = eye_tools.ctrl_property('system_grp', '')
-    anim_grp = eye_tools.ctrl_property('anim_grp', '')
-    build_grp = eye_tools.ctrl_property('build_grp', '')
-    build_crv_grp = eye_tools.ctrl_property('build_crv_grp', '')
-    build_surf_grp = eye_tools.ctrl_property('build_surf_grp', '')
-    revolve_build_crv_grp = eye_tools.ctrl_property(
-        'revolve_build_crv_grp', '')
-    loft_build_crv_grp = eye_tools.ctrl_property('loft_build_crv_grp', '')
-    revolved_surf_grp = eye_tools.ctrl_property('revolved_surf_grp', '')
-    lofted_surf_grp = eye_tools.ctrl_property('lofted_surf_grp', '')
-    eye_loc = eye_tools.ctrl_property(lib.EYE_LOC_ATTR, '')
-    eye_loc_attr = eye_tools.ctrl_property('eye_loc_attr', '')
-    eye_skin = eye_tools.ctrl_property('eye_skin', '')
-    ffd = eye_tools.ctrl_property('ffd', '')
-    msh = eye_tools.ctrl_property('base_msh', '')
+    root = ctrl_property('root', '')
+    # groups
+    global_setup_grp = ctrl_property('global_setup_grp', '')
+    msh_grp = ctrl_property('msh_grp', '')
+    system_msh_grp = ctrl_property('system_msh_grp', '')
+    aim_anim = ctrl_property('aim_anim', '')
+    system_grp = ctrl_property('system_grp', '')
+    anim_grp = ctrl_property('anim_grp', '')
+    build_grp = ctrl_property('build_grp', '')
+    build_crv_grp = ctrl_property('build_crv_grp', '')
+    build_surf_grp = ctrl_property('build_surf_grp', '')
+    revolve_build_crv_grp = ctrl_property('revolve_build_crv_grp', '')
+    loft_build_crv_grp = ctrl_property('loft_build_crv_grp', '')
+    revolved_surf_grp = ctrl_property('revolved_surf_grp', '')
+    lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
+    uv_msh_grp = ctrl_property('uv_msh_grp', '')
+    # locator
+    eye_loc = ctrl_property(lib.EYE_LOC_ATTR, '')
+    # attributes
+    eye_radius_attr = ctrl_property('eye_radius_attr', '')
+    eye_loc_attr = ctrl_property('eye_loc_attr', '')
+    # val_data_attr = ctrl_property('val_data_attr', '')
+    # type_data_attr = ctrl_property('type_data_attr', '')
+    # rigging nodes
+    eye_skin = ctrl_property('eye_skin', '')
+    ffd = ctrl_property('ffd', '')
 
     @property
     def system_msh(self):
@@ -76,12 +76,11 @@ class Base(object):
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, controller):
-        super(Base, self).__init__()
+        super(Core, self).__init__()
         self.controller = controller
         self._system_msh = None
-        # Part Specific attributes
-        # self.msh = eye_tools.ctrl_property(
-        #     '{}_msh'.format(self.__class__.__name__.lower()), '')
+        self.val_data_attr = None
+        self.type_data_attr = None
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -139,7 +138,6 @@ class Base(object):
         pm.parent(self.eye_loc, self.root)
 
         xforms.matrix_constraint(self.eye_loc, self.msh_grp)
-        # pm.parenConstraint(self.msh_grp)
         self.eye_loc.localScale.set([2, 2, 2])
 
     def _create_msh_system_grps(self):
@@ -158,18 +156,6 @@ class Base(object):
         self.msh_grp = self._create_group('msh')
         self.system_msh_grp = self._create_group('system_msh')
 
-        # parent_dict = {
-        #     self.global_setup_grp: {
-        #         self.system_grp: {
-        #             self.build_grp: {
-        #                 self.build_crv_grp: {
-        #                     self.loft_build_crv_grp: {},
-        #                     self.revolve_build_crv_grp: {}},
-        #                 self.build_surf_grp: {
-        #                     self.revolved_surf_grp: {},
-        #                     self.lofted_surf_grp: {}}}}},
-        #     self.global_anim_grp: {self.anim_grp},
-        #     self.global_msh_grp: {self.msh_grp}}
         pm.parent(self.global_msh_grp, self.root)
         pm.parent(self.global_setup_grp, self.root)
         pm.parent(self.system_grp, self.global_setup_grp)
@@ -187,21 +173,54 @@ class Base(object):
         for _ in (self.global_setup_grp, ):
             _.visibility.set(False)
 
+    def _get_val_data_attr(self, attr_name=lib.EYE_LOC_VAL_ATTR):
+        if not self.eye_loc:
+            raise RuntimeError('No eye_loc could be found.')
+        val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+        logging.info('Checking if val_data_attr_name ({}) exists...'.format(
+            val_data_attr_name))
+        if not pm.objExists(val_data_attr_name):
+            logging.info('{}It does not: Creating it...'.format(SPACE))
+            self.val_data_attr = attributes.add_attr(
+                item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+        else:
+            if not self.val_data_attr:
+                self.val_data_attr = pm.Attribute(val_data_attr_name)
+
+        logging.info('{}self.val_data_attr: {}'.format(
+            SPACE, self.val_data_attr))
+        return self.val_data_attr
+
+    def _get_type_data_attr(self, attr_name=lib.EYE_LOC_TYPE_ATTR):
+        if not self.eye_loc:
+            raise RuntimeError('No eye_loc could be found.')
+        type_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+        logging.info('Checking if type_data_attr_name ({}) exists...'.format(
+            type_data_attr_name))
+        if not pm.objExists(type_data_attr_name):
+            logging.info('{}It does not: Creating it...'.format(SPACE))
+            self.type_data_attr = attributes.add_attr(
+                item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+        else:
+            if not self.type_data_attr:
+                self.type_data_attr = pm.Attribute(type_data_attr_name)
+
+        logging.info('{}self.type_data_attr: {}'.format(
+            SPACE, self.type_data_attr))
+        return self.type_data_attr
+
     def _create_control_attribute(self):
         # Create eye_loc attribute
         logging.debug('Adding attr {} on {}...'.format(
             lib.EYE_LOC_ATTR, self.eye_loc))
-        # pm.select(clear=True)
-        # # self.eye_loc_attr = pm.addAttr(
-        # #     self.eye_loc, ln='bob', dt='string')
-        self.eye_loc_attr = attributes.add_attr(
-            item=self.eye_loc, attr_type='string', ln=lib.EYE_LOC_ATTR, dv='')
-        self.val_data_attr = attributes.add_attr(
-            item=self.eye_loc, attr_type='string',
-            ln=lib.EYE_LOC_VAL_ATTR, dv='')
-        self.type_data_attr = attributes.add_attr(
-            item=self.eye_loc, attr_type='string',
-            ln=lib.EYE_LOC_TYPE_ATTR, dv='')
+        loc = self.eye_loc
+        tp = 'string'
+        self.eye_loc_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_ATTR)
+        # self.val_data_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_VAL_ATTR)
+        # self.type_data_attr = attributes.add_attr(
+        #     loc, tp, lib.EYE_LOC_TYPE_ATTR)
+        self._get_val_data_attr()
+        self._get_type_data_attr()
 
         logging.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
 
@@ -286,6 +305,10 @@ class Base(object):
         self.aim_system_grp = self._create_group('aim_system')
         pm.parent(self.aim_system_grp, self.global_setup_grp)
 
+    def _create_uv_msh_grp(self):
+        self.uv_msh_grp = self._create_group('uv_msh')
+        pm.parent(self.uv_msh_grp, self.global_setup_grp)
+
     def _create_aim_loc(self):
         self.aim_loc = pm.spaceLocator(
             name=self._get_name('eye_aim', 'locator', self.side))
@@ -298,11 +321,6 @@ class Base(object):
 
         pm.parent(self.aim_loc, self.aim_loc_null)
         pm.parent(self.aim_loc_null, self.aim_system_grp)
-
-        # aim_axis = axes.get_closest_axis(
-        #     self.eye_loc, ignore_axis=self.secondary_axis,
-        #     target_world_axis=self.primary_axis)
-        # logging.info('aim_axis: {}'.format(aim_axis))
 
         offset = [
             a + b * self.radius for a, b in zip(offset, self.primary_axis)]
@@ -320,10 +338,7 @@ class Base(object):
 
         pm.parent(self.up_loc, self.aim_system_grp)
 
-        # offset = pm.xform(self.eye_loc, q=True, ws=True, t=True)
         offset = (0, ) * 3
-        # pm.parent(self.up_loc, self.eye_loc, r=True)
-        # pm.move(self.up_loc)
         logging.info('self.eye_loc: {}'.format(self.eye_loc))
         up_axis = axes.get_closest_axis(
             self.eye_loc, ignore_axis=self.primary_axis,
@@ -401,7 +416,6 @@ class Base(object):
     def create_rig(self):
         logging.debug('Creating rig base on self.eye_loc: {}'.format(
             self.eye_loc))
-        # self._bind_skin()
         self._add_skin_system()
         self._add_aim_system()
 
@@ -424,8 +438,14 @@ class Base(object):
         logging.debug('{}self.type_data:'.format(SPACE))
         # pprint.pprint(self.type_data)
 
+        self._get_val_data_attr()
+        self._get_type_data_attr()
+
         pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
         pm.setAttr(self.type_data_attr, json.dumps(type_data))
 
     def select(self):
         pm.select(self.eye_loc, replace=True)
+
+    def create_uv_msh(self):
+        self._create_uv_msh_grp()

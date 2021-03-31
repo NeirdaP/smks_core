@@ -1,16 +1,15 @@
-import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging.eye import tools as eye_tools
-from . import base
+from . import _abstract
 
 
-class Pupil(base.Base):
+class Pupil(_abstract.Builder):
+    _name = 'pupil'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  Distant properties
-    # ffd = eye_tools.ctrl_property('ffd')
     default_eyeball_sections = eye_tools.ctrl_property(
         'default_eyeball_sections')
     default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius')
@@ -24,7 +23,9 @@ class Pupil(base.Base):
 
     # Local properties
     pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf', '')
-    msh = eye_tools.ctrl_property('pupil_msh', '')
+    msh = eye_tools.ctrl_property('{}_msh'.format(_name), '')
+    system_msh = eye_tools.ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = eye_tools.ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):
@@ -63,9 +64,12 @@ class Pupil(base.Base):
         pupil_revolve_surf_node = revolve_nodes[1]
 
         # Reverse Surface
-        reverse_surf = self._create_node(self.name, node_type='reverseSurface')
+        # if not self.reverse:
+        reverse_surf = self._create_node(
+            self.name, node_type='reverseSurface')
         pm.connectAttr(
-            pupil_revolve_surf_node.outputSurface, reverse_surf.inputSurface)
+            pupil_revolve_surf_node.outputSurface,
+            reverse_surf.inputSurface)
         pm.connectAttr(
             reverse_surf.outputSurface,
             self.pupil_revolve_surf.getShape().create, force=True)
@@ -99,20 +103,31 @@ class Pupil(base.Base):
             'pupil_revolve_crv', node_type='setRange')
 
         # Iris Depth (X Channel)
+        # new_min = 10 if self.reverse else -10
         pm.connectAttr(
             self.iris_inner_depth_attr,
             self.pupil_revolve_crv_set_range.valueX)
         self.pupil_revolve_crv_set_range.oldMinX.set(-10)
         self.pupil_revolve_crv_set_range.oldMaxX.set(10)
+
+        reverse = sum(self.primary_axis) < 0
         pm.connectAttr(
-            self.iris_depth_min_attr,
+            self.iris_depth_max_attr if reverse else self.iris_depth_min_attr,
             self.pupil_revolve_crv_set_range.minX)
         pm.connectAttr(
-            self.iris_depth_max_attr,
+            self.iris_depth_min_attr if reverse else self.iris_depth_max_attr,
             self.pupil_revolve_crv_set_range.maxX)
         pm.connectAttr(
             self.pupil_revolve_crv_set_range.outValueX,
             self.pupil_revolve_crv.translateX)
+
+        # reverse_mdl = self._create_node(
+        #     'pupil_crv_translate', node_type='multDoubleLinear')
+        # pm.connectAttr(
+        #     self.pupil_revolve_crv_set_range.outValueX, reverse_mdl.input1)
+        # reverse_mdl.input2.set(1 if self.reverse else -1)
+        # pm.connectAttr(reverse_mdl.output, self.pupil_revolve_crv.translateX)
+
 
         # Pupil Radius (Y channel)
         pm.connectAttr(
@@ -199,10 +214,3 @@ class Pupil(base.Base):
         self._create_render_msh()
         self._assign_shader()
         self.controller.finish_iris_creation()
-
-    def create_rig(self):
-        logging.info('Creating rig {}'.format(self.__class__.__name__))
-        self._bind_skin()
-
-    def add_ffd(self):
-        self._assign_ffd()

@@ -2,39 +2,36 @@ import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
-from smks_core.rigging.eye import tools as eye_tools
-from . import base
-import pprint
+from smks_core.rigging.eye.tools import ctrl_property
+from . import _abstract
 
 
-class Eyeball(base.Base):
+class Eyeball(_abstract.Builder):
+    _name = 'eyeball'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    default_eyeball_ratio = eye_tools.ctrl_property('default_eyeball_ratio')
-    default_eyeball_sections = eye_tools.ctrl_property(
-        'default_eyeball_sections')
-    naming_convention = eye_tools.ctrl_property('naming_convention')
-    eyeball_color = eye_tools.ctrl_property('eyeball_color')
-    primary_axis = eye_tools.ctrl_property('primary_axis')
-    iris_fade_crv = eye_tools.ctrl_property('iris_fade_crv')
-    primary_axis_name = eye_tools.ctrl_property('primary_axis_name')
-    # ffd = eye_tools.ctrl_property('ffd')
+    default_eyeball_ratio = ctrl_property('default_eyeball_ratio')
+    default_eyeball_sections = ctrl_property('default_eyeball_sections')
+    naming_convention = ctrl_property('naming_convention')
+    eyeball_color = ctrl_property('eyeball_color')
+    primary_axis = ctrl_property('primary_axis')
+    iris_fade_crv = ctrl_property('iris_fade_crv')
+    primary_axis_name = ctrl_property('primary_axis_name')
+    abs_primary_axis_name = ctrl_property('abs_primary_axis_name')
 
     # Local properties
-    eyeball_revolve_crv = eye_tools.ctrl_property('eyeball_revolve_crv', '')
-    eyeball_revolve_crv_node = eye_tools.ctrl_property(
-        'eyeball_revolve_crv_node', '')
-    eyeball_tip_attr = eye_tools.ctrl_property('eyeball_tip_attr', '')
-    eyeball_radius_attr = eye_tools.ctrl_property('eyeball_radius_attr', '')
-    eyeball_aperture_attr = eye_tools.ctrl_property(
-        'eyeball_aperture_attr', '')
-    eyeball_loft_build_crvs = eye_tools.ctrl_property(
-        'eyeball_loft_build_crvs', '')
-    eyeball_revolve_surf = eye_tools.ctrl_property(
-        'eyeball_revolve_surf', '')
-    msh = eye_tools.ctrl_property('eyeball_msh', '')
+    eyeball_revolve_crv = ctrl_property('eyeball_revolve_crv', '')
+    eyeball_revolve_crv_node = ctrl_property('eyeball_revolve_crv_node', '')
+    eyeball_tip_attr = ctrl_property('eyeball_tip_attr', '')
+    eyeball_radius_attr = ctrl_property('eyeball_radius_attr', '')
+    eyeball_aperture_attr = ctrl_property('eyeball_aperture_attr', '')
+    eyeball_loft_build_crvs = ctrl_property('eyeball_loft_build_crvs', '')
+    eyeball_revolve_surf = ctrl_property('eyeball_revolve_surf', '')
+    msh = ctrl_property('{}_msh'.format(_name), '')
+    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):
@@ -91,6 +88,7 @@ class Eyeball(base.Base):
             n=self._get_name(self.name, 'nurbsSurface', self.side))
         self.eyeball_revolve_surf = revolve_nodes[0]
         self.eyeball_revolve_surf_node = revolve_nodes[1]
+
         pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
 
     def _create_loft_build_curves(self):
@@ -152,6 +150,7 @@ class Eyeball(base.Base):
             n=self._get_name('eyeball_lofted', 'nurbsSurface', self.side))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
+
         pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):
@@ -215,9 +214,11 @@ class Eyeball(base.Base):
         pm.connectAttr(self.u_offset_ramp.outColor, self.shader.transparency)
 
     def _unfold_uvs(self):
+        logging.info('self.abs_primary_axis_name: {}'.format(
+            self.abs_primary_axis_name))
         pm.polyProjection(
             self.system_msh.faces, ch=True, type='Planar', ibd=True,
-            md=self.primary_axis_name)
+            md=self.abs_primary_axis_name)
         pm.polyMapCut(
             self.system_msh.e[369], self.system_msh.e[371],
             self.system_msh.e[373], self.system_msh.e[375],
@@ -233,16 +234,21 @@ class Eyeball(base.Base):
             self.system_msh.map[352:367],
             u=0, v=-1.0)
 
+        # l: 192:351 front
+        # l: 0:191 + 352:367 back
+
         # Unfold
         scene.load_plugin('Unfold3D')
         shells = [
             [self.system_msh.map[192:351], ],
             [self.system_msh.map[0:191], self.system_msh.map[352:367]]
         ]
+        shell = shells[1] if sum(self.primary_axis) > 0 else shells[0]
         pm.polyFlipUV(
-            shells[1], flipType=0, local=True, usePivot=True, pivotU=0.5,
+            shell, flipType=0, local=True, usePivot=True, pivotU=0.5,
             pivotV=-0.5, cutUV=1)
 
+        # raise RuntimeError('stop')
         for shell in shells:
             pm.u3dOptimize(
                 shell, iterations=8, power=1, surfangle=1,
@@ -275,16 +281,3 @@ class Eyeball(base.Base):
             self._create_transparency_ramp()
             self._create_offset_ramps()
             self._connect_ramps_to_shader()
-
-    def create_rig(self):
-        logging.info('Creating rig {}'.format(self.__class__.__name__))
-        self._bind_skin()
-
-    def add_ffd(self):
-        logging.info('self.msh: {}'.format(self.msh))
-        logging.info('self.controller.eyeball_msh: {}'.format(
-            self.controller.eyeball_msh))
-        logging.info('self.controller.model:')
-        pprint.pprint(self.controller.model.__dict__)
-
-        self._assign_ffd()
