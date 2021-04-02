@@ -1,6 +1,7 @@
 import logging
 from . import core
 import pymel.core as pm
+from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
 
 
@@ -14,20 +15,52 @@ class Builder(core.Core):
     def __init__(self, controller):
         super(Builder, self).__init__(controller)
 
+    def _check_uv_geometies(self):
+        source_msh = self.uv_msh
+        logging.debug('{}source_msh (part.uv_msh): {}'.format(
+            SPACE * 2, source_msh))
+
+        dest_meshes = [self.msh]
+        logging.debug('{}dest_meshes ([part.msh]): {}'.format(
+            SPACE * 2, dest_meshes))
+        if not source_msh:
+            raise RuntimeError('Unable to get source mesh')
+
+        if not dest_meshes:
+            raise RuntimeError('Unable to get destination meshes')
+        return (source_msh, dest_meshes)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_rig(self):
-        logging.info('Creating rig {}'.format(self.name))
+        logging.debug('Creating rig {}'.format(self.name))
         self._bind_skin()
 
     def add_ffd(self):
-        logging.info('Adding Ffd {}'.format(self.name))
+        logging.debug('Adding Ffd {}'.format(self.name))
         self._assign_ffd()
 
-    def create_uv_msh(self):
-        logging.info('Creating {} uv_msh ...'.format(self.name))
-        self.uv_msh = safe_duplicate.safe_duplicate(self.system_msh)
-        logging.info('{}Parenting uv_msh {} to uv_msh_grp {}'.format(
+    def edit_uvs(self):
+        logging.debug('Creating {} uv_msh ...'.format(self.name))
+        self.uv_msh = safe_duplicate.safe_duplicate(
+            self.system_msh, suffix='uv_msh')
+        logging.debug('{}Parenting uv_msh {} to uv_msh_grp {}'.format(
             SPACE, self.uv_msh, self.uv_msh_grp))
         pm.parent(self.uv_msh, self.uv_msh_grp)
+
+    def update_uvs(self, sample_space=4, transfer_uvs=1, delete_history=True):
+        source_msh, dest_meshes = self._check_uv_geometies()
+        uvs.transferUV(
+            source_msh=source_msh,
+            dest_meshes=dest_meshes,
+            transferUVs=transfer_uvs,
+            sample_space=sample_space,
+            delete_history=delete_history,
+        )
+
+    def delete_uv_msh(self):
+        try:
+            pm.delete(self.uv_msh)
+        except pm.MayaNodeError:
+            logging.info('{} uv_msh deleted.'.format(self.name))

@@ -1,7 +1,7 @@
 import logging
-import pprint
-from smks_core.utils.maya import axes, decorators, joints, pymel_tools, xforms
-from smks_core.utils.maya import uvs
+# import pprint
+from smks_core.utils.maya import axes, decorators, display, joints, pymel_tools
+from smks_core.utils.maya import selection, uis, xforms
 from smks_core.rigging import name
 from smks_core.rigging.eye.tools import model_property, get_stored_model
 from smks_core.rigging.eye.tools import format_value, get_selected_eye_locs
@@ -121,14 +121,19 @@ class EyeController(object):
         :return: all system meshes from eye parts
         :rtype: list
         """
-        return [
-            part.system_msh for part, state in self.build.iteritems() if state]
+        return [part.system_msh for part in self.builders]
+
+    @property
+    def mshs(self):
+        return [part.msh for part in self.builders]
 
     @property
     def uv_mshs(self):
-        return [
-            part.uv_msh for part, state in self.build.iteritems()
-            if state and isinstance(part, _abstract.Builder)]
+        return [part.uv_msh for part in self.builders]
+
+    @property
+    def selected_eye_loc(self):
+        return self._selected_eye_loc
 
     def __init__(
             self, model, center_item, tip_item,
@@ -217,6 +222,7 @@ class EyeController(object):
         }
 
         self.view = None
+        self._selected_eye_loc = None
 
     #         ___          __   __   __   __   ___  __  ___    ___  __
     # \  / | |__  |  |    |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -317,14 +323,15 @@ class EyeController(object):
             self.primary_axis = joints.get_smart_main_axis(
                 self.center_item, self.tip_item)
         else:
-            logging.info(
+            logging.debug(
                 "No center and tip items provided: using default primary axis."
             )
             self.primary_axis = self.default_primary_axis
-        logging.info('{}Primary Axis: {}'.format(SPACE * 2, self.primary_axis))
+        logging.debug('{}Primary Axis: {}'.format(
+            SPACE * 2, self.primary_axis))
 
         self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
-        logging.info('{}abs_primary_axis: {}'.format(
+        logging.debug('{}abs_primary_axis: {}'.format(
             SPACE * 2, self.abs_primary_axis))
 
     def _set_secondary_axis(self):
@@ -332,43 +339,43 @@ class EyeController(object):
             self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
 
     def _print_model(self, stored_model):
-        logging.info('Printing stored model...')
+        logging.debug('Printing stored model...')
         val_data, type_data = stored_model
-        logging.info('val_data:')
-        pprint.pprint(val_data)
-        logging.info('type_data:')
-        pprint.pprint(type_data)
+        logging.debug('val_data:')
+        # pprint.pprint(val_data)
+        logging.debug('type_data:')
+        # pprint.pprint(type_data)
 
     def _set_model(self, stored_model, namespace):
-        logging.info('Setting self.mode from stored_model...')
+        logging.debug('Setting self.mode from stored_model...')
 
-        logging.info('self.model.__dict__ (before):')
-        pprint.pprint(self.model.__dict__)
+        logging.debug('self.model.__dict__ (before):')
+        # pprint.pprint(self.model.__dict__)
 
         val_data, type_data = stored_model
 
-        logging.info('{}Setting {} val_data and {} type_data)...'.format(
+        logging.debug('{}Setting {} val_data and {} type_data)...'.format(
             SPACE, len(val_data), len(type_data)))
-        logging.info('val_data:')
-        pprint.pprint(val_data)
-        logging.info('type_data:')
-        pprint.pprint(type_data)
+        logging.debug('val_data:')
+        # pprint.pprint(val_data)
+        logging.debug('type_data:')
+        # pprint.pprint(type_data)
 
         for key, value in val_data.iteritems():
-            logging.info("{}- '{}': {} ({})".format(
+            logging.debug("{}- '{}': {} ({})".format(
                 SPACE, key, value, type_data.get(key)))
             _type = type_data.get(key)
             typed_value = format_value(value, _type, ns=namespace)
             self.model.set(key, typed_value)
 
-        logging.info('self.model.__dict__ (after):')
-        pprint.pprint(self.model.__dict__)
+        logging.debug('self.model.__dict__ (after):')
+        # pprint.pprint(self.model.__dict__)
 
         for part in self.builders:
             for suffix in ('msh', 'uv_msh'):
                 name = '{}_{}'.format(part.name, suffix)
                 value = self.model.get(name)
-                logging.info('Setting attr {} to value {}'.format(
+                logging.debug('Setting attr {} to value {}'.format(
                     name, value))
                 setattr(self, name, value)
 
@@ -401,16 +408,16 @@ class EyeController(object):
         self.iris.finish_creation()
 
     def store_model(self):
-        logging.info(
+        logging.debug(
             'Storing model ({} safe_val_data and {} type_data)...'.format(
                 len(self.safe_val_data), len(self.type_data)))
         # logging.debug('{}self.val_data:'.format(SPACE))
         # pprint.pprint(self.val_data)
-        logging.info('{}self.safe_val_data:'.format(SPACE))
-        pprint.pprint(self.safe_val_data)
+        logging.debug('{}self.safe_val_data:'.format(SPACE))
+        # pprint.pprint(self.safe_val_data)
 
-        logging.info('{}self.type_data:'.format(SPACE))
-        pprint.pprint(self.type_data)
+        logging.debug('{}self.type_data:'.format(SPACE))
+        # pprint.pprint(self.type_data)
 
         self.core.store_model(self.safe_val_data, self.type_data)
 
@@ -439,7 +446,7 @@ class EyeController(object):
 
         for eye_loc in self.selected_eye_locs:
             namespace = pymel_tools.get_namespace(eye_loc)
-            logging.info('namespace: {}'.format(namespace))
+            logging.debug('namespace: {}'.format(namespace))
 
             stored_model = self._get_stored_model(eye_loc)
             self._print_model(stored_model)
@@ -450,70 +457,71 @@ class EyeController(object):
 
             for part in self.buildable_parts:
                 part.add_ffd()
-            logging.info('Done creating rig.')
+            logging.debug('Done creating rig.')
+
+    def _get_selected_eye_loc(self):
+        if not self._selected_eye_loc:
+            selected_eye_locs = self.selected_eye_locs
+            if len(selected_eye_locs) > 1:
+                logging.debug(
+                    'More than one eye locator is currently selected. Using'
+                    ' only the first one: {}'.format(selected_eye_locs[0]))
+        return selected_eye_locs[0]
+
+    def _set_selected_eye_loc(self, eye_loc):
+        self._selected_eye_loc = eye_loc
+        logging.debug('self._selected_eye_loc: {}'.format(
+            self._selected_eye_loc))
 
     @decorators.undoable
     def edit_uvs(self):
-        for eye_loc in self.selected_eye_locs:
-            namespace = pymel_tools.get_namespace(eye_loc)
-            logging.info('namespace: {}'.format(namespace))
+        self._set_selected_eye_loc(self._get_selected_eye_loc())
+        namespace = pymel_tools.get_namespace(self.selected_eye_loc)
+        logging.debug('namespace: {}'.format(namespace))
 
-            stored_model = self._get_stored_model(eye_loc)
-            self._print_model(stored_model)
+        stored_model = self._get_stored_model(self.selected_eye_loc)
+        self._print_model(stored_model)
 
-            self._set_model(stored_model, namespace)
+        self._set_model(stored_model, namespace)
 
-            for part in self.buildable_parts:
-                part.create_uv_msh()
+        for part in self.buildable_parts:
+            part.edit_uvs()
 
-            self.store_model()
+        self.store_model()
 
-            logging.info('uv_mshs:')
-            for _ in self.uv_mshs:
-                logging.info('{}- {}'.format(SPACE, _))
+        logging.debug('uv_mshs:')
+        for _ in self.uv_mshs:
+            logging.debug('{}- {}'.format(SPACE, _))
+        display.focus(self.uv_mshs)
+        uis.uv_editor()
+        selection.select_items(self.uv_mshs)
 
     @decorators.undoable
-    def update_uvs(self, sample_space=4, transfer_uvs=1, delete_history=True):
+    def update_uvs(self):
         """
         sampleSpace is set to component based by default
         transfer_uvs is set to single UV set by default
         delete history (after uv transfert) is set to True by default
         """
-        for eye_loc in self.selected_eye_locs:
-            namespace = pymel_tools.get_namespace(eye_loc)
-            logging.info('namespace: {}'.format(namespace))
+        namespace = pymel_tools.get_namespace(self.selected_eye_loc)
+        logging.debug('namespace: {}'.format(namespace))
 
-            stored_model = self._get_stored_model(eye_loc)
-            self._print_model(stored_model)
+        stored_model = self._get_stored_model(self.selected_eye_loc)
+        # self._print_model(stored_model)
 
-            self._set_model(stored_model, namespace)
+        self._set_model(stored_model, namespace)
 
-            logging.info('uv_mshs:')
-            for _ in self.uv_mshs:
-                logging.info('{}- {}'.format(SPACE, _))
+        logging.debug('uv_mshs:')
+        for _ in self.uv_mshs:
+            logging.debug('{}- {}'.format(SPACE, _))
 
-            for part in self.builders:
-                logging.info('{}part: {}'.format(SPACE, part))
-                logging.info('{}part.__dict__: {}'.format(
-                    SPACE * 2, part.__dict__))
-                source_msh = part.uv_msh
-                logging.info('{}source_msh (part.uv_msh): {}'.format(
-                    SPACE * 2, source_msh))
+        for part in self.buildable_parts:
+            part.update_uvs()
 
-                dest_meshes = [part.msh]
-                logging.info('{}dest_meshes ([part.msh]): {}'.format(
-                    SPACE * 2, dest_meshes))
+        for part in self.buildable_parts:
+            part.delete_uv_msh()
 
-                if not source_msh:
-                    raise RuntimeError('Unable to get source mesh')
-
-                if not dest_meshes:
-                    raise RuntimeError('Unable to get destination meshes')
-
-                uvs.transferUV(
-                    source_msh=source_msh,
-                    dest_meshes=dest_meshes,
-                    transferUVs=transfer_uvs,
-                    sample_space=sample_space,
-                    delete_history=delete_history,
-                )
+        display.focus(self.mshs)
+        uis.uv_editor()
+        selection.select_items(self.mshs)
+        self._set_selected_eye_loc(None)

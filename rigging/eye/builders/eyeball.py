@@ -79,7 +79,7 @@ class Eyeball(_abstract.Builder):
 
     def _create_nurbs_geometry(self):
         # generate nurbs geometry
-        logging.info('self.primary_axis : {}'.format(self.primary_axis))
+        logging.debug('self.primary_axis : {}'.format(self.primary_axis))
         logging.debug('self.default_eyeball_sections : {}'.format(
             self.default_eyeball_sections))
         revolve_nodes = pm.revolve(
@@ -214,7 +214,7 @@ class Eyeball(_abstract.Builder):
         pm.connectAttr(self.u_offset_ramp.outColor, self.shader.transparency)
 
     def _unfold_uvs(self):
-        logging.info('self.abs_primary_axis_name: {}'.format(
+        logging.debug('self.abs_primary_axis_name: {}'.format(
             self.abs_primary_axis_name))
         pm.polyProjection(
             self.system_msh.faces, ch=True, type='Planar', ibd=True,

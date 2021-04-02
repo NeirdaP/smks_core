@@ -23,16 +23,16 @@ class EyeModel(object):
         - safe_val_data
         - type_data
         """
-        logging.info("Setting property '{}' to val: {}...".format(name, val))
+        logging.debug("Setting property '{}' to val: {}...".format(name, val))
 
         self.val_data[name] = val
         self.safe_val_data[name] = val
         logging.debug('{}self.model.safe_val_data[name]: {}'.format(
             SPACE, self.safe_val_data.get(name)))
 
-        logging.info(
+        logging.debug(
             '{}Looking for val type and safe_val conversion...'.format(SPACE))
-        logging.info('{}type(val): {}'.format(SPACE * 2, type(val)))
+        logging.debug('{}type(val): {}'.format(SPACE * 2, type(val)))
         types = {
             str: 'str',
             unicode: 'str',
@@ -59,14 +59,14 @@ class EyeModel(object):
                     SPACE * 2, str(val), val.name()))
             self.safe_val_data[name] = str(val)
 
-        logging.info('{}Storing {} type ({})...'.format(SPACE, name, vtype))
+        logging.debug('{}Storing {} type ({})...'.format(SPACE, name, vtype))
         self.type_data[name] = vtype
 
-        logging.info('{}self.model.val_data[name]: {}'.format(
+        logging.debug('{}self.model.val_data[name]: {}'.format(
             SPACE, self.val_data.get(name)))
-        logging.info('{}self.model.safe_val_data.get({}): {}'.format(
+        logging.debug('{}self.model.safe_val_data.get({}): {}'.format(
             SPACE, name, self.safe_val_data.get(name)))
-        logging.info('{}self.model.type_data.get({}): {}'.format(
+        logging.debug('{}self.model.type_data.get({}): {}'.format(
             SPACE, name, self.type_data.get(name)))
 
     def get(self, name):

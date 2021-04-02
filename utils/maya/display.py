@@ -303,3 +303,9 @@ def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
     logging.debug('Reset {}/{} overrideDisplayType attributes'.format(
         len(reset_items), len(items)))
     return reset_items
+
+
+def focus(items):
+    pm.select(items, replace=True)
+    pm.viewFit()
+    pm.select(clear=True)

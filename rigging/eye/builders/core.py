@@ -177,17 +177,17 @@ class Core(object):
         if not self.eye_loc:
             raise RuntimeError('No eye_loc could be found.')
         val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
-        logging.info('Checking if val_data_attr_name ({}) exists...'.format(
+        logging.debug('Checking if val_data_attr_name ({}) exists...'.format(
             val_data_attr_name))
         if not pm.objExists(val_data_attr_name):
-            logging.info('{}It does not: Creating it...'.format(SPACE))
+            logging.debug('{}It does not: Creating it...'.format(SPACE))
             self.val_data_attr = attributes.add_attr(
                 item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
         else:
             if not self.val_data_attr:
                 self.val_data_attr = pm.Attribute(val_data_attr_name)
 
-        logging.info('{}self.val_data_attr: {}'.format(
+        logging.debug('{}self.val_data_attr: {}'.format(
             SPACE, self.val_data_attr))
         return self.val_data_attr
 
@@ -195,17 +195,17 @@ class Core(object):
         if not self.eye_loc:
             raise RuntimeError('No eye_loc could be found.')
         type_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
-        logging.info('Checking if type_data_attr_name ({}) exists...'.format(
+        logging.debug('Checking if type_data_attr_name ({}) exists...'.format(
             type_data_attr_name))
         if not pm.objExists(type_data_attr_name):
-            logging.info('{}It does not: Creating it...'.format(SPACE))
+            logging.debug('{}It does not: Creating it...'.format(SPACE))
             self.type_data_attr = attributes.add_attr(
                 item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
         else:
             if not self.type_data_attr:
                 self.type_data_attr = pm.Attribute(type_data_attr_name)
 
-        logging.info('{}self.type_data_attr: {}'.format(
+        logging.debug('{}self.type_data_attr: {}'.format(
             SPACE, self.type_data_attr))
         return self.type_data_attr
 
@@ -256,7 +256,7 @@ class Core(object):
         return False
 
     def _create_aim_anim(self):
-        logging.info('_create_aim_anim: {}'.format(self._create_aim_anim))
+        logging.debug('_create_aim_anim: {}'.format(self._create_aim_anim))
         self._create_anim_grp()
 
         self.aim_anim, self.aim_anim_node = pm.circle(
@@ -273,13 +273,13 @@ class Core(object):
             self.eye_loc, ws=True, m=True, q=True))
 
         # self._connect_control_attribute()
-        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
         attrs = [
             _.attrName() for _ in self.eye_loc.listAttr(ud=True)
             if _.type() != 'string']
-        logging.info('Copying attrs:')
+        logging.debug('Copying attrs:')
         for attr in attrs:
-            logging.info('{}- {}'.format(SPACE, attr))
+            logging.debug('{}- {}'.format(SPACE, attr))
 
         attributes.report_attributes(self.eye_loc, attrs, self.aim_anim)
 
@@ -315,7 +315,7 @@ class Core(object):
         logging.debug('self.aim_loc: {}'.format(self.aim_loc))
 
         offset = (0, ) * 3
-        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
 
         self.aim_loc_null = self._create_null('aim_loc')
 
@@ -339,11 +339,11 @@ class Core(object):
         pm.parent(self.up_loc, self.aim_system_grp)
 
         offset = (0, ) * 3
-        logging.info('self.eye_loc: {}'.format(self.eye_loc))
+        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
         up_axis = axes.get_closest_axis(
             self.eye_loc, ignore_axis=self.primary_axis,
             target_world_axis=self.secondary_axis)
-        logging.info('up_axis: {}'.format(up_axis))
+        logging.debug('up_axis: {}'.format(up_axis))
 
         offset = [a + b * self.radius for a, b in zip(offset, up_axis)]
         pm.move(
@@ -351,9 +351,9 @@ class Core(object):
             self.up_loc, objectSpace=True, relative=True)
 
     def _connect_aim_system(self):
-        logging.info('self.aim_loc: {}'.format(self.aim_loc))
-        logging.info('self.eye_skin: {}'.format(self.eye_skin))
-        logging.info(
+        logging.debug('self.aim_loc: {}'.format(self.aim_loc))
+        logging.debug('self.eye_skin: {}'.format(self.eye_skin))
+        logging.debug(
             "pm.aimConstraint('{}', '{}', aimVector={}, upVector={}, "
             "worldUpType='object', worldUpObject='{}')".format(
                 self.aim_loc,
@@ -388,9 +388,9 @@ class Core(object):
             ldivisions=(3, ) * 3,
         )
         self.ffd, self.lattice, self.lattice_base = lattice_nodes
-        logging.info('self.ffd: {}'.format(self.ffd))
-        logging.info('self.lattice: {}'.format(self.lattice))
-        logging.info('self.lattice_base: {}'.format(self.lattice_base))
+        logging.debug('self.ffd: {}'.format(self.ffd))
+        logging.debug('self.lattice: {}'.format(self.lattice))
+        logging.debug('self.lattice_base: {}'.format(self.lattice_base))
         pm.parent(self.lattice, self.ffd_null)
         pm.parent(self.lattice_base, self.ffd_null)
         pm.parent(self.ffd_null, self.ffd_system_grp)
@@ -401,9 +401,17 @@ class Core(object):
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
     def _assign_ffd(self):
-        logging.info('self.ffd: {}'.format(self.ffd))
-        logging.info('self.msh: {}'.format(self.msh))
+        logging.debug('self.ffd: {}'.format(self.ffd))
+        logging.debug('self.msh: {}'.format(self.msh))
         pm.lattice(self.ffd, e=True, g=self.msh)
+
+    def _set_edit_uvs_visibility(self):
+        pm.showHidden(self.uv_msh_grp, a=True)
+        pm.hide(self.msh_grp)
+
+    def _restore_visibility(self):
+        pm.hide(self.global_setup_grp)
+        pm.showHidden(self.msh_grp, a=True)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -447,5 +455,12 @@ class Core(object):
     def select(self):
         pm.select(self.eye_loc, replace=True)
 
-    def create_uv_msh(self):
+    def edit_uvs(self):
         self._create_uv_msh_grp()
+        self._set_edit_uvs_visibility()
+
+    def update_uvs(self):
+        self._restore_visibility()
+
+    def delete_uv_msh(self):
+        pm.delete(self.uv_msh_grp)
