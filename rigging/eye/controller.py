@@ -242,7 +242,8 @@ class EyeController(object):
     def selected_eye_locs(self):
         selected_eye_locs = get_selected_eye_locs()
         if not selected_eye_locs:
-            raise RuntimeError('Select at least one Eye Locator first.')
+            raise exceptions.EyeLocSelectionError(
+                'Select at least one Eye Locator first.')
         return selected_eye_locs
 
     @property
@@ -487,23 +488,25 @@ class EyeController(object):
 
     @decorators.undoable
     def edit_uvs(self):
-        self._set_selected_eye_loc(self._get_selected_eye_loc())
-        namespace = pymel_tools.get_namespace(self.selected_eye_loc)
-        logging.debug('namespace: {}'.format(namespace))
-
-        stored_model = self._get_stored_model(self.selected_eye_loc)
-        self._print_model(stored_model)
-
-        self._set_model(stored_model, namespace)
-
         try:
+            self._set_selected_eye_loc(self._get_selected_eye_loc())
+
+            namespace = pymel_tools.get_namespace(self.selected_eye_loc)
+            logging.info('namespace: {}'.format(namespace))
+
+            stored_model = self._get_stored_model(self.selected_eye_loc)
+            self._print_model(stored_model)
+
+            self._set_model(stored_model, namespace)
+
             for part in self.buildable_parts:
                 part.edit_uvs()
         except exceptions.EditUvStateError:
             raise exceptions.EditUvStateError(
                 'Eye {} was already in Edit UVs mode'.format(
                     self.selected_eye_loc))
-
+        except Exception:
+            raise
         self.store_model()
 
         logging.debug('uv_mshs:')
