@@ -3,7 +3,7 @@ import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes, shaders, xforms
 from smks_core.rigging import axes, blendshape_tools
-from smks_core.rigging.eye import lib
+from smks_core.rigging.eye import exceptions, lib
 from smks_core.rigging.eye.tools import ctrl_property
 
 SPACE = ' ' * 4
@@ -103,8 +103,14 @@ class Core(object):
         return self.controller.get_name(*args, **kwargs)
 
     def _create_node(self, name, node_type):
-        node = pm.createNode(node_type, n=self._get_name(
-            name, node_type, self.side))
+        node_name = self._get_name(name, node_type, self.side)
+        if pm.objExists(node_name):
+            py_node = pm.PyNode(node_name)
+            raise NameError(
+                'A node nammed {} and of type {} already exists'.format(
+                    py_node, py_node.type()))
+        node = pm.createNode(node_type, n=node_name)
+
         logging.debug('node: {}'.format(node))
         return node
 
@@ -120,8 +126,13 @@ class Core(object):
         return group
 
     def _create_group(self, name):
-        node = pm.createNode('transform', n=self._get_name(
-            'eye_{}'.format(name), 'group', self.side))
+        node_name = self._get_name('eye_{}'.format(name), 'group', self.side)
+        if pm.objExists(node_name):
+            py_node = pm.PyNode(node_name)
+            raise NameError(
+                'A node nammed {} and of type {} already exists'.format(
+                    py_node, py_node.type()))
+        node = pm.createNode('transform', n=node_name)
         logging.debug('group: {}'.format(node))
         return node
 
@@ -306,7 +317,10 @@ class Core(object):
         pm.parent(self.aim_system_grp, self.global_setup_grp)
 
     def _create_uv_msh_grp(self):
-        self.uv_msh_grp = self._create_group('uv_msh')
+        try:
+            self.uv_msh_grp = self._create_group('uv_msh')
+        except NameError:
+            raise exceptions.EditUvStateError('uv_msh_grp already exists')
         pm.parent(self.uv_msh_grp, self.global_setup_grp)
 
     def _create_aim_loc(self):

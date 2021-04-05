@@ -9,3 +9,8 @@ class EyeLocSelectionError(Exception):
 class StoredModelError(Exception):
     def __init__(self, message):
         super(StoredModelError, self).__init__(message)
+
+
+class EditUvStateError(Exception):
+    def __init__(self, message):
+        super(EditUvStateError, self).__init__(message)

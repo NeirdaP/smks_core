@@ -2,7 +2,10 @@ import logging
 # import pprint
 from smks_core.utils.maya import axes, decorators, display, joints, pymel_tools
 from smks_core.utils.maya import selection, uis, xforms
+from supa.lib.py_tools.qt.dialogs.eye_mod_dialog import EyeModDialog
+from supa.lib.py_tools.qt.dialogs.eye_rig_dialog import EyeRigDialog
 from smks_core.rigging import name
+from smks_core.rigging.eye import exceptions, model
 from smks_core.rigging.eye.tools import model_property, get_stored_model
 from smks_core.rigging.eye.tools import format_value, get_selected_eye_locs
 from smks_core.rigging.eye.builders import core
@@ -15,8 +18,6 @@ from smks_core.rigging.eye.builders import specular
 
 
 SPACE = ' ' * 4
-
-# print 'eye.controller'
 
 
 class EyeController(object):
@@ -135,25 +136,15 @@ class EyeController(object):
     def selected_eye_loc(self):
         return self._selected_eye_loc
 
-    def __init__(
-            self, model, center_item, tip_item,
-            side=None, naming_convention=None):
+    def __init__(self):
         super(EyeController, self).__init__()
-        self.model = model
-        logging.debug('side: {}'.format(side))
-        self.side = side
+        self.model = model.EyeModel()
 
-        self.naming_convention = name.DEFAULT_NAMING_CONVENTION
-        if naming_convention:
-            logging.debug('naming_convention: {}'.format(naming_convention))
-            if not name.check_convention(naming_convention):
-                raise RuntimeError('Please provide a valid naming_convention')
-            self.naming_convention = naming_convention
-            # self.model.naming_convention = naming_convention
-        self.model.naming_convention = self.naming_convention.name
+        self._set_naming_convention(None)
 
-        self.center_item = center_item
-        self.tip_item = tip_item
+        self.center_item = None
+        self.tip_item = None
+        self.side = None
 
         # Default Settings
         self.default_primary_axis = (1, 0, 0)
@@ -279,6 +270,18 @@ class EyeController(object):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _set_naming_convention(self, naming_convention):
+        if naming_convention:
+            logging.debug('naming_convention: {}'.format(naming_convention))
+            if not name.check_convention(naming_convention):
+                raise RuntimeError('Please provide a valid naming_convention')
+            self.naming_convention = naming_convention
+            # self.model.naming_convention = naming_convention
+        else:
+            logging.info('Setting default naming convention...')
+            self.naming_convention = name.DEFAULT_NAMING_CONVENTION
+        self.model.naming_convention = self.naming_convention.name
+
     @staticmethod
     def _get_stored_model(eye_loc):
         stored_model = get_stored_model(eye_loc)
@@ -389,6 +392,14 @@ class EyeController(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    def create_mod_view(self):
+        self.view = EyeModDialog(self)
+        self.view.show()
+
+    def create_rig_view(self):
+        self.view = EyeRigDialog(self)
+        self.view.show()
+
     def get_name(self, core_name, item_type, side=None):
         """
         Common method to get any new created item's name according to defined
@@ -472,6 +483,7 @@ class EyeController(object):
         self._selected_eye_loc = eye_loc
         logging.debug('self._selected_eye_loc: {}'.format(
             self._selected_eye_loc))
+        self.view.set_selected_eye_loc(self._selected_eye_loc)
 
     @decorators.undoable
     def edit_uvs(self):
@@ -484,8 +496,13 @@ class EyeController(object):
 
         self._set_model(stored_model, namespace)
 
-        for part in self.buildable_parts:
-            part.edit_uvs()
+        try:
+            for part in self.buildable_parts:
+                part.edit_uvs()
+        except exceptions.EditUvStateError:
+            raise exceptions.EditUvStateError(
+                'Eye {} was already in Edit UVs mode'.format(
+                    self.selected_eye_loc))
 
         self.store_model()
 
