@@ -1,11 +1,11 @@
 # import maya.cmds
 import pymel.core as pm
-from smks_core.rigging import name
+from smks_core.rigging import naming
 
 
 def get_stretch_ratio_attr(
         input_attr, base_name, global_scale_attr=None,
-        naming_convention=name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=naming.DEFAULT_NAMING_CONVENTION):
     """
     Return an attribute that reflects the stretchiness or squashiness of the
     given input_attr, based on its original value (considered its rest value).
@@ -38,7 +38,7 @@ def get_stretch_ratio_attr(
 
 def add_mass_compensation(
         stretch_ratio_attr, base_name,
-        naming_convention=name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=naming.DEFAULT_NAMING_CONVENTION):
     '''
     Return an attribute that allows mass conservation when used in combination
     with input tretch_ratio_attr

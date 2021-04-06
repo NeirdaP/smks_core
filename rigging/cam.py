@@ -5,7 +5,7 @@ from ..utils.maya import attributes, create_items, decorators, display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
 from smks_core.rigging import lib, create, rig_tools, constraint_switch
-from smks_core.rigging import name as rig_name, naming_conventions as nc
+from smks_core.rigging import naming, naming_conventions as nc
 
 SPACE = ' ' * 4
 
@@ -57,7 +57,7 @@ class CamRigger(object):
                     'Provided naming_convention {} is not of expected type {}'
                     .format(naming_convention, nc.NamingConvention))
         else:
-            self.naming_convention = rig_name.DEFAULT_NAMING_CONVENTION
+            self.naming_convention = naming.DEFAULT_NAMING_CONVENTION
 
         self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
         self.default_cam_name = self.naming_convention.get_name(

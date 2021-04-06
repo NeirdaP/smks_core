@@ -4,12 +4,12 @@ import logging
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, display
-from smks_core.rigging import name, rig_tools
+from smks_core.rigging import naming, rig_tools
 
 SPACE = ' ' * 4
 
 
-DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
+DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 
 @decorators.undoable

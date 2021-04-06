@@ -1,5 +1,7 @@
 # print 'eye_model'
 import logging
+import pprint
+from smks_core.rigging import naming
 
 
 SPACE = ' ' * 4
@@ -23,16 +25,16 @@ class EyeModel(object):
         - safe_val_data
         - type_data
         """
-        logging.debug("Setting property '{}' to val: {}...".format(name, val))
+        logging.info("Setting property '{}' to val: {}...".format(name, val))
 
         self.val_data[name] = val
         self.safe_val_data[name] = val
-        logging.debug('{}self.model.safe_val_data[name]: {}'.format(
+        logging.info('{}self.model.safe_val_data[name]: {}'.format(
             SPACE, self.safe_val_data.get(name)))
 
-        logging.debug(
+        logging.info(
             '{}Looking for val type and safe_val conversion...'.format(SPACE))
-        logging.debug('{}type(val): {}'.format(SPACE * 2, type(val)))
+        logging.info('{}type(val): {}'.format(SPACE * 2, type(val)))
         types = {
             str: 'str',
             unicode: 'str',
@@ -43,12 +45,24 @@ class EyeModel(object):
             # pm.nt.Transform: 'Transform',
             # pm.Attribute: 'Attribute',
         }
+        convention_types = naming.get_convention_dict()
+        pprint.pprint(convention_types)
+        for key, value in convention_types.iteritems():
+            logging.info('{}checking if {} is of type {}'.format(
+                SPACE, type(val), key))
+            if isinstance(val, key):
+                logging.info('{}it is!'.format(SPACE * 2))
+                vtype = value
+            else:
+                logging.info('{}no.'.format(SPACE * 2))
         if val is None:
             logging.debug('{}val is of type: {}'.format(SPACE * 2, None))
             vtype = 'None'
         elif type(val) in types:
             logging.debug('{}val is of type: {}'.format(SPACE * 2, type(val)))
             vtype = types.get(type(val))
+        elif type(val) in convention_types:
+            vtype = convention_types.get(type(val))
         else:
             logging.debug('{}val is of other type: {}'.format(
                 SPACE * 2, val.type()))

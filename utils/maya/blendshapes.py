@@ -2,7 +2,7 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 from . import lib
-from smks_core.rigging import name
+from smks_core.rigging import naming
 
 SPACE = ' ' * 4
 
@@ -189,8 +189,8 @@ def add_input_blendshape(
     """
 
     if naming_convention is None:
-        naming_convention = name.DEFAULT_NAMING_CONVENTION
-    name.check_convention(naming_convention)
+        naming_convention = naming.DEFAULT_NAMING_CONVENTION
+    naming.check_convention(naming_convention)
 
     # input_target = pm.PyNode(input_target)
     if not pm.objExists(input_target):

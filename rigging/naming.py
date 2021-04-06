@@ -4,7 +4,10 @@ import maya.mel as mel
 import logging
 from smks_core.utils.maya import name
 from . import lib
-from smks_core.rigging.naming_conventions import _abstract, supamonks, rabbids
+from smks_core.rigging.naming_conventions import supamonks, rabbids
+from smks_core.rigging.exceptions import NamingConventionTypeError
+from smks_core.rigging.naming_conventions._abstract import \
+    AbstractNamingConvention
 
 SPACE = ' ' * 4
 
@@ -143,14 +146,27 @@ def rename_hik(char, name):
 def get_conventions():
     """Return a tuple of naming convention instances"""
     return (
-        SUPAMONKS_NAMING_CONVENTION,
-        RABBIDS_NAMING_CONVENTION,
+        supamonks.Supamonks(),
+        rabbids.Rabbids(),
     )
 
 
 def get_convention_names():
     """Return a list of naming convetion names."""
     return tuple(_.name for _ in get_conventions())
+
+
+def get_convention_types():
+    """Return a list of naming convetion names."""
+    return tuple(type(_) for _ in get_conventions())
+
+
+def get_convention_dict():
+    convention_dict = {}
+    for conv_type, conv_name in zip(
+            get_convention_types(), get_convention_names()):
+        convention_dict[conv_type] = conv_name
+    return convention_dict
 
 
 # def get_null_name(core_name):
@@ -162,9 +178,15 @@ def get_sides():
 
 
 def check_convention(naming_convention):
-    if not isinstance(naming_convention, _abstract.AbstractNamingConvention):
-        raise TypeError(
-            'naming_convention {} is not of a valide type. Please use naming '
-            'conventions that inherit from {}'.format(
-                naming_convention, _abstract.AbstractNamingConvention))
+    logging.info('Checking naming_convention: {}...'.format(naming_convention))
+    logging.info('type: {}'.format(type(naming_convention)))
+    logging.info(
+        'isinstance(naming_convention, AbstractNamingConvention): {}'
+        .format(isinstance(
+            naming_convention, AbstractNamingConvention)))
+    if not isinstance(naming_convention, AbstractNamingConvention):
+        raise NamingConventionTypeError(
+            'naming_convention {} is not of a valid type. Please use a naming '
+            'convention that inherits from {}'.format(
+                naming_convention, AbstractNamingConvention))
     return True

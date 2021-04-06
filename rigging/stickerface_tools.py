@@ -1,6 +1,6 @@
 import pymel.core as pm
 import logging
-from smks_core.rigging import name, rig_tools
+from smks_core.rigging import naming, rig_tools
 
 CONFIG_NULLS = [
     u'browL_anim_null',
@@ -47,7 +47,7 @@ def select_config_nulls():
 
 def add_mass_compensation(
         length_attr, main_attr, compensated_attrs,
-        naming_convention=name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=naming.DEFAULT_NAMING_CONVENTION):
 
     if type(main_attr) is not pm.Attribute:
         raise TypeError('Expected main_attr of type {}, got {}'.format(

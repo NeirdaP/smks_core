@@ -5,12 +5,12 @@ import pymel.core as pm
 import maya.cmds as mc
 from smks_core.utils.maya import decorators, lib as maya_lib
 from smks_core.utils.maya import attributes, name as maya_name
-from smks_core.rigging import name
+from smks_core.rigging import naming
 from . import display, lib, rig_tools, maya_abstract
 
 
 SPACE = ' ' * 4
-DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
+DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 
 class RigFkChain(maya_abstract.MayaAbstract):
@@ -18,7 +18,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
 
     DEFAULT_TYPE = 'joint'
     DEFAULT_ATTRS = (1,) * 3
-    MULT_ATTR = str(name.get_mult_attr_name(
+    MULT_ATTR = str(naming.get_mult_attr_name(
         naming_convention=DEFAULT_NAMING_CONVENTION))
 
     @staticmethod
@@ -359,7 +359,8 @@ class RigFkChain(maya_abstract.MayaAbstract):
                 item, attr_name, caps_axes))
         mult_attr = attributes.add_attr(
             item, 'double3', attr_name, children=caps_axes)
-        logging.debug('{}mult_attr: {}'.format(SPACE * (1 + indent), mult_attr))
+        logging.debug('{}mult_attr: {}'.format(
+            SPACE * (1 + indent), mult_attr))
 
         logging.debug(
             '{}mult_attr: {}'.format(SPACE * (1 + indent), mult_attr))
