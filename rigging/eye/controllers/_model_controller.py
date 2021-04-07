@@ -2,6 +2,7 @@ import logging
 from smks_core.rigging.eye.tools import format_value, get_stored_model
 from smks_core.rigging.eye.tools import model_property
 from smks_core.rigging.eye import model
+import pprint
 
 
 SPACE = ' ' * 4
@@ -98,18 +99,23 @@ class ModelController(object):
     def type_data(self):
         return self.model.type_data
 
+    def _get_current_model(self):
+        return self.model.safe_val_data, self.model.type_data
+
     @staticmethod
     def _get_stored_model(eye_loc):
         stored_model = get_stored_model(eye_loc)
         return stored_model
 
     def _print_model(self, stored_model):
-        logging.debug('Printing stored model...')
+        logging.info('Printing stored model...')
         val_data, type_data = stored_model
-        logging.debug('val_data:')
-        # pprint.pprint(val_data)
-        logging.debug('type_data:')
-        # pprint.pprint(type_data)
+        logging.info('val_data:')
+        pprint.pprint(val_data)
+        # logging.info('safe_val_data:')
+        # pprint.pprint(safe_val_data)
+        logging.info('type_data:')
+        pprint.pprint(type_data)
 
     def _set_model(self, stored_model, namespace):
         logging.debug('Setting self.mode from stored_model...')
@@ -130,7 +136,12 @@ class ModelController(object):
             logging.debug("{}- '{}': {} ({})".format(
                 SPACE, key, value, type_data.get(key)))
             _type = type_data.get(key)
+
             typed_value = format_value(value, _type, ns=namespace)
+            if value is not None and typed_value is None:
+                raise ValueError(
+                    'Got {} as input, and {} as output.'.format(
+                        value, typed_value))
             self.model.set(key, typed_value)
 
         logging.debug('self.model.__dict__ (after):')

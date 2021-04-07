@@ -123,7 +123,7 @@ class Iris(_abstract.Builder):
         iris_depth_min_add = self._create_node(
             'iris_depth_min', node_type='addDoubleLinear')
         iris_depth_min_mult = self._create_node(
-            'iris_depth_max', node_type='multDoubleLinear')
+            'iris_depth_min', node_type='multDoubleLinear')
 
         pm.connectAttr(self.eyeball_tip_attr, iris_depth_min_add.input1)
         iris_depth_min_mult.input1.set(-.5)

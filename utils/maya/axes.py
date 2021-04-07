@@ -52,7 +52,7 @@ def get_axis_from_vector(vector_axis):
             if not test_value == ref_value:
                 matching = False
         if matching:
-            logging.info('Found matching axis: {}'.format(ref_axis))
+            logging.debug('Found matching axis: {}'.format(ref_axis))
             matching_indexes.append(i)
 
     if len(matching_indexes) > 1:

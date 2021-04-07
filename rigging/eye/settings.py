@@ -1,7 +1,7 @@
 
-class Default(object):
+class DefaultSettings(object):
     def __init__(self):
-        super(Default, self).__init__()
+        super(DefaultSettings, self).__init__()
         # Default Settings
         self.default_primary_axis = (1, 0, 0)
         self.default_secondary_axis = (0, 1, 0)
@@ -9,7 +9,7 @@ class Default(object):
         self.definition = 32
         self.default_eyeball_sections = 16
         self.default_eyeball_ratio = 0.97
-        self.radius = 1.0
+        self.default_radius = 1.0
 
         self.default_iris_radius = 3.0
         self.default_iris_fade = 5
@@ -39,6 +39,3 @@ class Default(object):
             'pupil': [0, 0, 0],
             'specular': [1, 1, 1],
         }
-
-    def get(self, key):
-        return self.__dict__.get(key)

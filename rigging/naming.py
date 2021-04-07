@@ -6,8 +6,8 @@ from smks_core.utils.maya import name
 from . import lib
 from smks_core.rigging.naming_conventions import supamonks, rabbids
 from smks_core.rigging.exceptions import NamingConventionTypeError
-from smks_core.rigging.naming_conventions._abstract import \
-    AbstractNamingConvention
+from smks_core.rigging.naming_conventions._abstract_naming_convention import \
+    NamingConvention
 
 SPACE = ' ' * 4
 
@@ -161,13 +161,20 @@ def get_convention_types():
     return tuple(type(_) for _ in get_conventions())
 
 
-def get_convention_dict():
-    convention_dict = {}
+def get_convention_name_dict():
+    convention_name_dict = {}
     for conv_type, conv_name in zip(
             get_convention_types(), get_convention_names()):
-        convention_dict[conv_type] = conv_name
-    return convention_dict
+        convention_name_dict[conv_type] = conv_name
+    return convention_name_dict
 
+
+def get_convention_type_dict():
+    convention_type_dict = {}
+    for conv_name, conv_type in zip(
+            get_convention_names(), get_convention_types()):
+        convention_type_dict[conv_type] = conv_name
+    return convention_type_dict
 
 # def get_null_name(core_name):
 #     return '_'.join(filter(None, [type_particle, core_name, side_particle]))
@@ -178,15 +185,17 @@ def get_sides():
 
 
 def check_convention(naming_convention):
-    logging.info('Checking naming_convention: {}...'.format(naming_convention))
-    logging.info('type: {}'.format(type(naming_convention)))
-    logging.info(
-        'isinstance(naming_convention, AbstractNamingConvention): {}'
+    logging.debug('Checking naming_convention: {}...'.format(
+        naming_convention))
+    logging.debug('type: {}'.format(type(naming_convention)))
+    logging.debug(
+        'isinstance(naming_convention, NamingConvention): {}'
         .format(isinstance(
-            naming_convention, AbstractNamingConvention)))
-    if not isinstance(naming_convention, AbstractNamingConvention):
+            naming_convention, NamingConvention)))
+    if not isinstance(naming_convention, NamingConvention):
         raise NamingConventionTypeError(
-            'naming_convention {} is not of a valid type. Please use a naming '
-            'convention that inherits from {}'.format(
-                naming_convention, AbstractNamingConvention))
+            'naming_convention {} is not of a valid type.\n'
+            'Please use a naming convention that inherits from class:\n{}'
+            .format(
+                naming_convention, NamingConvention.name, NamingConvention))
     return True

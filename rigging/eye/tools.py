@@ -1,8 +1,10 @@
 import logging
 # import pprint
+import json
 import pymel.core as pm
 from smks_core.utils.maya import selection
 from smks_core.utils.python import dict_tools
+from smks_core.rigging import naming
 from . import lib
 
 
@@ -109,21 +111,105 @@ def get_stored_model(eye_loc):
 
 
 def format_value(value, type_name, ns=''):
-    types = {
+    logging.info('Formatting value {} of type {}...'.format(value, type_name))
+    standard_types = {
         'str': str,
         'float': float,
         'tuple': tuple,
         'list': list,
         'bool': bool,
+    }
+    pymel_types = {
         'double': pm.Attribute,
         'transform': pm.PyNode,
-        'attribute': pm.Attribute
+        'attribute': pm.Attribute,
     }
-    correct_type = types.get(type_name)
-    logging.debug('correct_type: {}'.format(correct_type))
-    if correct_type is None:
-        return None
-    elif correct_type in (pm.PyNode, pm.Attribute):
-        value = ns + value if ns else value
+    naming_convention_types = naming.get_convention_type_dict()
 
-    return correct_type(value)
+    all_types = {}
+    all_types.update(standard_types)
+    all_types.update(pymel_types)
+    all_types.update(naming_convention_types)
+
+    correct_type = all_types.get(type_name)
+    logging.info('{}correct_type: {}'.format(SPACE, correct_type))
+    if correct_type is None:
+        logging.info('{}returning None'.format(SPACE * 2))
+        return None
+
+    if correct_type in standard_types.values():
+        logging.info('{}returning Standard Instance {}'.format(
+            SPACE * 2, correct_type))
+        return json.loads(value)
+        # return correct_type(value)
+
+    if correct_type in pymel_types.values():
+        logging.info('{}returning Pymel Instance {}'.format(
+            SPACE * 2, correct_type))
+        value = ns + value if ns else value
+        return correct_type(value)
+
+    if correct_type in naming_convention_types.values():
+        naming_convention = naming.get_convention_type_dict().get(correct_type)
+        logging.info(
+            'Found naming_convention type {} from correct_type {}'.format(
+                naming_convention, correct_type))
+        logging.info('{}returning NamingConvention {}'.format(
+            SPACE * 2, naming_convention))
+        return naming_convention()
+
+    raise RuntimeError(
+        'Unable to determine any correct output from value {}'.format(value))
+
+
+def _get_value_type(val):
+    entry_types = {
+        str: 'str',
+        unicode: 'str',
+        float: 'float',
+        tuple: 'tuple',
+        list: 'list',
+        bool: 'bool',
+        # pm.nt.Transform: 'Transform',
+        # pm.Attribute: 'Attribute',
+    }
+    entry_types.update(naming.get_convention_type_dict())
+
+    vtype = type(val)
+    if val is None:
+        vtype = 'None'
+    elif type(val) in entry_types:
+        vtype = entry_types.get(type(val))
+    else:
+        vtype = val.type()
+    return vtype
+
+
+def _get_safe_value(val):
+    if val is None:
+        return None
+    safe_val = None
+    while safe_val is None:
+        try:
+            safe_val = json.dumps(val)
+            break
+        except TypeError as e:
+            logging.info(e)
+        try:
+            safe_val = val.name()
+            break
+        except (AttributeError, TypeError) as e:
+            logging.info(e)
+        try:
+            safe_val = val.name
+            break
+        except AttributeError as e:
+            logging.info(e)
+        break
+
+    if safe_val is None:
+        raise RuntimeError(
+            'Unable to determine a safe_val from val {} (type: {})'.format(
+                val, type(val)))
+
+    return safe_val

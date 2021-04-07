@@ -141,14 +141,14 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
     if pm.objExists(shader_name):
         shading_node = pm.PyNode(shader_name)
         shading_engine = get_shading_group(shading_node)
-        logging.info("{}Using existing shading_node: '{}'.".format(
+        logging.debug("{}Using existing shading_node: '{}'.".format(
             SPACE * 3, shading_node))
-        logging.info("{}Using existing shading_engine: '{}'.".format(
+        logging.debug("{}Using existing shading_engine: '{}'.".format(
             SPACE * 3, shading_engine))
     else:
         shader_name = (shader_name)
         shading_engine = ('{}SG'.format(shader_name))
-        logging.info("{}Creating shader named: '{}'...".format(
+        logging.debug("{}Creating shader named: '{}'...".format(
             SPACE * 3, shader_name))
 
         shading_node = pm.shadingNode(
@@ -165,13 +165,13 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
         #     f=True)
         pm.connectAttr(shading_node.outColor, shading_engine.surfaceShader)
 
-        logging.info("{}Created shading_node: '{}'.".format(
+        logging.debug("{}Created shading_node: '{}'.".format(
             SPACE * 3, shading_node))
-        logging.info("{}Created shading_engine: '{}'.".format(
+        logging.debug("{}Created shading_engine: '{}'.".format(
             SPACE * 3, shading_engine))
 
-    logging.info('shader_name: {}'.format(shader_name))
-    logging.info('shading_engine: {}'.format(shading_engine))
+    logging.debug('shader_name: {}'.format(shader_name))
+    logging.debug('shading_engine: {}'.format(shading_engine))
 
     return [shading_node, shading_engine]
 
@@ -193,14 +193,12 @@ def create_new_lambert(base_name):
 
 def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
     """
-    NOT CURRENTLY SUPPORTED
     Assign a lamber shader to given meshes.
     """
-    # creating a new lambert shader for eyes
-    logging.info('assigning shader...')
-    logging.info('{}meshes: {}'.format(SPACE, meshes))
-    logging.info('{}shader_type: {}'.format(SPACE, shader_type))
-    logging.info('{}shader_base_name: {}'.format(SPACE, shader_base_name))
+    logging.debug('assigning shader...')
+    logging.debug('{}meshes: {}'.format(SPACE, meshes))
+    logging.debug('{}shader_type: {}'.format(SPACE, shader_type))
+    logging.debug('{}shader_base_name: {}'.format(SPACE, shader_base_name))
     shading_node, shading_engine = create_shader(
         shader_type, shader_base_name, use_existing)
     if not shading_node:
@@ -212,12 +210,11 @@ def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
             shading_engine))
 
     if type(meshes) not in (tuple, list):
-        logging.warning(
+        logging.debug(
             "Expected a 'meshes' argument of type 'tuple' or 'list', got '{}'."
             " Converting it to a tuple.".format(type(meshes)))
         meshes = [meshes]
     assignObjectListToShader(meshes, shading_node)
-    # mc.sets(meshes, e=True, forceElement=shading_engine)
     pm.sets(shading_engine, forceElement=meshes)
 
     return shading_node

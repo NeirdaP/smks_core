@@ -1,9 +1,9 @@
 import logging
 
 
-class AbstractNamingConvention(object):
+class NamingConvention(object):
     def __init__(self):
-        super(AbstractNamingConvention, self).__init__()
+        super(NamingConvention, self).__init__()
         # self.name = 'abstract'
 
     @property
@@ -157,11 +157,11 @@ class AbstractNamingConvention(object):
         for _ in name.split('_'):
             if _ in self.sides.values():
                 sides.append(_)
-        logging.info('sides: {}'.format(sides))
+        logging.debug('sides: {}'.format(sides))
         if not sides:
             message = 'Unable to get side from name "{}"'.format(name)
             # raise RuntimeError(message)
-            logging.warning(message)
+            logging.debug(message)
             return None
         if len(sides) > 1:
             raise RuntimeError(

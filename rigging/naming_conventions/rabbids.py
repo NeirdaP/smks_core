@@ -1,8 +1,8 @@
 import logging
-from . import _abstract
+from ._abstract_naming_convention import NamingConvention
 
 
-class Rabbids(_abstract.AbstractNamingConvention):
+class Rabbids(NamingConvention):
     def __init__(self):
         super(Rabbids, self).__init__()
         # self.name = 'rabbids'

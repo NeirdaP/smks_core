@@ -203,7 +203,7 @@ def add_input_blendshape(
 
     bs_node_name = naming_convention.get_name(
         '{}{}'.format(prefix, main_item.nodeName()), 'blendShape')
-    logging.info('bs_node_name: {}'.format(bs_node_name))
+    logging.debug('bs_node_name: {}'.format(bs_node_name))
     if pm.objExists(bs_node_name):
         logging.warning('Name {} already exists'.format(bs_node_name))
         bs_node = pm.PyNode(bs_node_name)
@@ -220,10 +220,10 @@ def add_input_blendshape(
     # for target in pm.blendShape(bs_node, q=True, target=True):
     for weight in pm.listAttr(bs_node.w, m=True):
         # target = target.split(':')[-1]
-        logging.info('{}bs_node: {}'.format(SPACE, bs_node))
-        logging.info('{}weight: {}'.format(SPACE, weight))
+        logging.debug('{}bs_node: {}'.format(SPACE, bs_node))
+        logging.debug('{}weight: {}'.format(SPACE, weight))
         bs = pm.Attribute('{}.{}'.format(str(bs_node), weight))
-        logging.info('{}Setting weight {} value to 1...'.format(
+        logging.debug('{}Setting weight {} value to 1...'.format(
             SPACE * 2, weight))
         # pm.setAttr(bs, 1)
         bs.set(1)

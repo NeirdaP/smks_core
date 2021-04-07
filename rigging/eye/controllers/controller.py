@@ -4,7 +4,8 @@ from smks_core.utils.maya import axes, decorators, display, joints, pymel_tools
 from smks_core.utils.maya import selection, uis, xforms
 from smks_core.rigging.eye.controllers._model_controller import ModelController
 from smks_core.rigging.eye.controllers._view_controller import ViewController
-from smks_core.rigging.eye import exceptions, settings
+from smks_core.rigging.eye import exceptions
+from smks_core.rigging.eye.settings import DefaultSettings
 from smks_core.rigging.eye.tools import get_selected_eye_locs
 from smks_core.rigging.eye.builders import core
 from smks_core.rigging.eye.builders import _abstract
@@ -15,12 +16,24 @@ from smks_core.rigging.eye.builders import pupil
 from smks_core.rigging.eye.builders import specular
 from smks_core.rigging.exceptions import NamingConventionTypeError
 from smks_core.rigging import naming
+from smks_core.rigging.naming_conventions._abstract_naming_convention import \
+    NamingConvention
 
 
 SPACE = ' ' * 4
 
 
-class EyeController(ModelController, ViewController):
+class EyeController(ModelController, ViewController, DefaultSettings):
+    @property
+    def selected_naming_convention(self):
+        convention = naming.DEFAULT_NAMING_CONVENTION
+        check1 = isinstance(convention, NamingConvention)
+        logging.debug('check1: {}'.format(check1))
+        check2 = naming.check_convention(convention)
+        logging.debug('check2: {}'.format(check2))
+        return convention
+        # return self.view.naming_convention
+
     @property
     def primary_axis_name(self):
         return axes.get_axis_from_vector(self.primary_axis)
@@ -89,7 +102,7 @@ class EyeController(ModelController, ViewController):
         # self.center_item = None
         # self.tip_item = None
         # self.side = None
-        self.default = settings.Default()
+        # self.default = settings.Default()
 
         # Builders
         self.core = core.Core(self)
@@ -128,50 +141,55 @@ class EyeController(ModelController, ViewController):
         """
         set radius
         """
-        if not self.radius:
+        if self.center_item and self.tip_item:
             logging.debug(
                 "Getting radius and axis from center and tip items...")
             self.radius = xforms.get_distance_between_items(
                 self.center_item, self.tip_item)
+        else:
+            self.radius = self.default_radius
         logging.debug('{}self.radius: {}'.format(SPACE, self.radius))
-
-    def _init_secondary_axis(self):
-        self.secondary_axis = [
-            self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
-
-    def _init_abs_primary_axis(self):
-        self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
-        logging.debug('{}abs_primary_axis: {}'.format(
-            SPACE * 2, self.abs_primary_axis))
 
     def _init_primary_axis(self):
         """Return primary axis based on center and tip items' orientation."""
         if self.center_item and self.tip_item:
-            logging.debug("Getting primary axis from center and tip items...")
-            logging.debug('{}self.center_item: {}'.format(
+            logging.info("Getting primary axis from center and tip items...")
+            logging.info('{}self.center_item: {}'.format(
                 SPACE, self.center_item))
-            logging.debug('{}self.tip_item: {}'.format(
+            logging.info('{}self.tip_item: {}'.format(
                 SPACE, self.tip_item))
             self.primary_axis = joints.get_smart_main_axis(
                 self.center_item, self.tip_item)
         else:
-            logging.debug(
+            logging.info(
                 "No center and tip items provided: using default primary axis."
             )
-            self.primary_axis = self.default.get('primary_axis')
-        logging.debug('{}Primary Axis: {}'.format(
+            self.primary_axis = self.default_primary_axis
+        logging.info('{}Primary Axis: {}'.format(
             SPACE * 2, self.primary_axis))
+
+    def _init_abs_primary_axis(self):
+        logging.info('primary_axis: {}'.format(self.primary_axis))
+        self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
+        logging.info('{}abs_primary_axis: {}'.format(
+            SPACE * 2, self.abs_primary_axis))
+
+    def _init_secondary_axis(self):
+        logging.info('primary_axis: {}'.format(self.primary_axis))
+        self.secondary_axis = [
+            self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
 
     def _initialize(self):
         # self.set_naming_convention(self.naming_convention)
         print self.selected_naming_convention
         self.naming_convention = self.selected_naming_convention
+        self.check_naming_convention()
         self.set_center(self.selected_center_item)
         self.set_tip(self.selected_tip_item)
         self.set_side(self.selected_side)
-        self._init_secondary_axis()
-        self._init_abs_primary_axis()
         self._init_primary_axis()
+        self._init_abs_primary_axis()
+        self._init_secondary_axis()
         self._init_radius()
 
     def _get_selected_eye_loc(self):
@@ -202,6 +220,13 @@ class EyeController(ModelController, ViewController):
     #         self.naming_convention = naming.DEFAULT_NAMING_CONVENTION
     #     self.model.naming_convention = self.naming_convention.name
 
+    def check_naming_convention(self, convention=None):
+        if convention is None:
+            convention = self.naming_convention
+        logging.info('Checking convention {} (type: {})'.format(
+            convention, type(convention)))
+        naming.check_convention(convention)
+
     def set_center(self, center_item):
         self.center_item = center_item
 
@@ -209,9 +234,9 @@ class EyeController(ModelController, ViewController):
         self.tip_item = tip_item
 
     def set_side(self, side):
-        if self.side:
-            raise RuntimeError("side has already been defined to: '{}'".format(
-                self.side))
+        # if self.side:
+        #     raise RuntimeError("side has already been defined to: '{}'".format(
+        #         self.side))
         if self.center_item and self.tip_item:
             logging.info("Using center and tip item's side by default...")
             logging.debug('self.naming_convention: {}'.format(
@@ -292,6 +317,7 @@ class EyeController(ModelController, ViewController):
             self._print_model(stored_model)
 
             self._set_model(stored_model, namespace)
+            self.check_naming_convention()
             for part in self.buildable_parts:
                 part.create_rig()
 
@@ -358,3 +384,22 @@ class EyeController(ModelController, ViewController):
         uis.uv_editor()
         selection.select_items(self.mshs)
         self._set_selected_eye_loc(None)
+
+    def print_stored_model(self):
+        for eye_loc in self.selected_eye_locs:
+            namespace = pymel_tools.get_namespace(eye_loc)
+            logging.debug('namespace: {}'.format(namespace))
+
+            stored_model = self._get_stored_model(eye_loc)
+            self._print_model(stored_model)
+
+    def set_stored_model(self):
+        for eye_loc in self.selected_eye_locs:
+            namespace = pymel_tools.get_namespace(eye_loc)
+            logging.debug('namespace: {}'.format(namespace))
+
+            stored_model = self._get_stored_model(eye_loc)
+            self._set_model(stored_model, namespace)
+
+    def print_current_model(self):
+        self._print_model(self._get_current_model())

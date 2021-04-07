@@ -33,19 +33,21 @@ class ViewController(object):
         # return self.create_pupil_check_box.isChecked()
 
     @property
-    def selected_naming_convention(self):
-        return self.view.naming_convention
-
-    @property
     def selected_center_item(self):
+        logging.debug('Returning selected_center_item: {}'.format(
+            self.view.center))
         return self.view.center
 
     @property
     def selected_tip_item(self):
+        logging.debug('Returning selected_tip_item: {}'.format(
+            self.view.tip))
         return self.view.tip
 
     @property
     def selected_side(self):
+        logging.debug('Returning selected_tip_item: {}'.format(
+            self.view.side))
         return self.view.side
 
     def _set_selected_eye_loc(self, eye_loc):
