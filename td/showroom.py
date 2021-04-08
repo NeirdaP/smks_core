@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.utils.maya import bounding_boxes
+from smks_core.utils.maya import bounding_boxes, decorators
 import logging
 
 SPACE = ' ' * 4
@@ -67,11 +67,82 @@ def get_biggest_item(items):
     return biggest_item
 
 
+def get_camera():
+    cameras = [
+        c for c in pm.ls(cameras=True)
+        if not pm.camera(c, q=True, startupCamera=True)]
+    namespaced_cameras = []
+    logging.debug('cameras:')
+    for camera in cameras:
+        logging.debug('{}- {}'.format(SPACE, camera))
+        orthographic = camera.orthographic.get()
+        logging.debug('{}orthographic: {}'.format(SPACE, orthographic))
+        if camera.namespace() and not orthographic:
+            logging.debug('{}appending camera: {}'.format(SPACE * 2, camera))
+            namespaced_cameras.append(camera)
+
+    if not namespaced_cameras:
+        raise RuntimeError('No namespaced camera could be found.')
+
+    camera = namespaced_cameras[0]
+    if len(namespaced_cameras) > 1:
+
+        logging.warning(
+            'More than one namespaced camera has been found. Using only the '
+            'first one ({})'.format(camera))
+        for _ in namespaced_cameras:
+            logging.warning('{}- {}'.format(SPACE, _))
+    return camera
+
+
+def set_key(item, frame, v=None, at=None, itt='flat', ott='step'):
+    logging.info('Setting keyframe on item {}...'.format(item))
+    logging.info('{}frame: {}'.format(SPACE, frame))
+    logging.info('{}v: {}'.format(SPACE, v))
+    logging.info('{}at: {}'.format(SPACE, at))
+    logging.info('{}itt: {}'.format(SPACE, itt))
+    logging.info('{}ott: {}'.format(SPACE, ott))
+    keyframes = pm.setKeyframe(
+        item, v=False, at='v', ott=ott, itt=itt, t=[frame, frame])
+    logging.info('Set {} keyframe(s)'.format(keyframes))
+
+
+def animate_camera(camera, items, first_frame=1.0):
+    frame = first_frame
+    # pm.setKeyframe(camera, ott='step', t=[frame, frame])
+    pm.autoKeyframe(state=True)
+    set_key(camera, first_frame)
+
+    logging.info('Setting keyframes...')
+    for i, item in enumerate(items):
+        frame = first_frame + i
+        logging.info('{}- {}'.format(SPACE, frame))
+        set_key(item, first_frame, v=0, at='visibility')
+        set_key(item, frame, v=1, at='visibility')
+        set_key(item, frame + 1, v=0, at='visibility')
+        pm.currentTime(frame)
+        pm.select(item, r=True)
+        pm.showHidden(item, above=True)
+        pm.viewFit(camera)
+        pm.refresh()
+        set_key(camera, frame)
+
+
+@decorators.undoable
 def create_showroom():
+
+    # Get items
     items = get_items()
     logging.info('items ({}):'.format(len(items)))
     for item in items:
         logging.info('{}- {}'.format(SPACE, item))
 
+    # Get biggest items
     biggest_item = get_biggest_item(items)
     logging.info('biggest_item: {}'.format(biggest_item))
+
+    # Get Camera
+    camera = get_camera()
+    logging.info('camera: {}'.format(camera))
+
+    animate_camera(camera, items)
