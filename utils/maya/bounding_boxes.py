@@ -89,3 +89,12 @@ def get_dimensions(items):
 
 def get_item_bounding_box(item):
     return get_items_bounding_box([item, ])
+
+
+def get_bounding_box_center(item):
+    bbox = get_item_bounding_box(item)
+    dimensions = get_node_dimensions(item)
+    center = []
+    for i in range(3):
+        center.append(bbox[i] + dimensions[i] * .5)
+    return center
