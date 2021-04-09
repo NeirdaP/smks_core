@@ -47,9 +47,9 @@ def set_key(item, frame, v=None, at=None, itt='flat', ott='step'):
         kwargs['v'] = v
     if at is not None:
         kwargs['at'] = at
-    logging.info("pm.setKeyframe('{}', **{})".format(item, kwargs))
+    logging.debug("pm.setKeyframe('{}', **{})".format(item, kwargs))
     keyframes = pm.setKeyframe(item, **kwargs)
-    logging.info('Set {} keyframe(s)'.format(keyframes))
+    logging.debug('Set {} keyframe(s)'.format(keyframes))
 
 
 def set_cam_position(camera, item, margin_factor=1):
@@ -67,7 +67,8 @@ def get_camera_aim(camera):
     connections = pm.listConnections(camera.rx)
     camera_aim = None
     for connection in connections:
-        logging.info('{}- {} ({})'.format(SPACE, connection, type(connection)))
+        logging.debug('{}- {} ({})'.format(
+            SPACE, connection, type(connection)))
         if connection.type() == 'lookAt':
             camera_aim = list(set(pm.listConnections(connection.target)))
 
@@ -78,8 +79,8 @@ def get_camera_aim(camera):
 
 def create_sys_camera():
     sys_cam_xform, sys_cam_shape = pm.camera(n='sys_camera')
-    logging.info('sys_cam_xform: {}'.format(sys_cam_xform))
-    logging.info('sys_cam_shape: {}'.format(sys_cam_shape))
+    logging.debug('sys_cam_xform: {}'.format(sys_cam_xform))
+    logging.debug('sys_cam_shape: {}'.format(sys_cam_shape))
 
     mel.eval('cameraMakeNode 2 "{}"'.format(sys_cam_xform))
     sys_aim = get_camera_aim(sys_cam_xform)
@@ -100,6 +101,17 @@ def get_items(name_pattern='*:*position_anim'):
         asset_name, asset_id = get_asset_info(root_node)
         logging.debug('{}asset_name: {}'.format(SPACE * 3, asset_name))
         logging.debug('{}asset_id: {}'.format(SPACE * 3, asset_id))
+        root_nodes.append(root_node)
+
+    if not root_nodes:
+        raise RuntimeError(
+            'Unable to get root_nodes from name_pattern {}'.format(
+                name_pattern))
+    # if len(root_nodes) > 1:
+    #     message = 'More than one root_node has been found:'
+    #     for _ in root_nodes:
+    #         message += '\n- {}'.format(_)
+    #     raise RuntimeError(message)
 
     return root_nodes
 
@@ -157,7 +169,36 @@ def get_camera():
     return camera
 
 
-def animate_camera(camera, items, first_frame=1.0):
+def fit_item(first_frame, frame, sys_cam, sys_aim, item, biggest_item=None):
+    # rig_bbox.draw_bounding_box(item)
+    logging.info('{}- {}'.format(SPACE, frame))
+
+    # Animate item visibility
+    set_key(item, first_frame, v=0, at='visibility')
+    set_key(item, frame, v=1, at='visibility')
+    set_key(item, frame + 1, v=0, at='visibility')
+
+    # Change current frame
+    pm.currentTime(frame)
+
+    # Define focus item to fit the view
+    focus_item = biggest_item if biggest_item is not None else item
+    pm.select(focus_item, r=True)
+    pm.showHidden(focus_item, above=True)
+
+    # Mov Camera to boundning box corner
+    set_cam_position(sys_cam, focus_item)
+    set_aim_position(sys_aim, focus_item)
+
+    # Fit the view on selected focus item
+    pm.viewFit(sys_cam)
+    pm.refresh()
+
+    # Key camera
+    set_key(sys_cam, frame)
+
+
+def animate_camera(camera, items, biggest_item, first_frame=1.0):
     frame = first_frame
     # pm.setKeyframe(camera, ott='step', t=[frame, frame])
     pm.autoKeyframe(state=True)
@@ -169,43 +210,32 @@ def animate_camera(camera, items, first_frame=1.0):
 
     logging.info('Setting keyframes...')
     for i, item in enumerate(items):
-        rig_bbox.draw_bounding_box(item)
-        frame = first_frame + i
-        logging.info('{}- {}'.format(SPACE, frame))
-        set_key(item, first_frame, v=0, at='visibility')
-        set_key(item, frame, v=1, at='visibility')
-        set_key(item, frame + 1, v=0, at='visibility')
-        pm.currentTime(frame)
-        pm.select(item, r=True)
-        pm.showHidden(item, above=True)
-
-        set_cam_position(sys_cam, item)
-        set_aim_position(sys_aim, item)
-
-        pm.viewFit(sys_cam)
-
-        pm.refresh()
-        set_key(camera, frame)
+        frame += 1
+        fit_item(first_frame, frame, sys_cam, sys_aim, item)
+        frame += 1
+        fit_item(first_frame, frame, sys_cam, sys_aim, item, biggest_item)
 
 
 @decorators.undoable
-def create_showroom(camera=None, items=[]):
+def create_showroom(camera=None, items=None):
 
-    if not items:
+    if items is None:
         # Get default items
         items = get_items()
 
     logging.info('items ({}):'.format(len(items)))
     for item in items:
         logging.info('{}- {}'.format(SPACE, item))
+    if not items:
+        raise RuntimeError('Please provide items')
 
     # Get biggest items
     biggest_item = get_biggest_item(items)
     logging.info('biggest_item: {}'.format(biggest_item))
 
-    if not camera:
+    if camera is None:
         # Get Default Camera
         camera = get_camera()
     logging.info('camera: {}'.format(camera))
 
-    animate_camera(camera, items)
+    animate_camera(camera, items, biggest_item)
