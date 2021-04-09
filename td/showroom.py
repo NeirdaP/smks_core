@@ -1,26 +1,10 @@
 import pymel.core as pm
 from maya import mel
 from smks_core.utils.maya import bounding_boxes, decorators
+from smks_core.rigging import bounding_boxes as rig_bbox
 import logging
 
 SPACE = ' ' * 4
-
-
-def get_items(name_pattern='*:*position_anim'):
-    items = pm.ls(name_pattern)
-
-    logging.debug('items ({}):'.format(len(items)))
-    root_nodes = []
-    for i, item in enumerate(items):
-        logging.debug('{}- {} {}'.format(SPACE, i, item))
-        root_node = get_root_node(item)
-        logging.debug('{}root_node: {}'.format(SPACE * 2, root_node))
-
-        asset_name, asset_id = get_asset_info(root_node)
-        logging.debug('{}asset_name: {}'.format(SPACE * 3, asset_name))
-        logging.debug('{}asset_id: {}'.format(SPACE * 3, asset_id))
-
-    return root_nodes
 
 
 def get_root_node(item):
@@ -49,6 +33,75 @@ def get_size(item):
 
 def get_cube_root(value):
     return value ** (1. / 3.)
+
+
+def set_key(item, frame, v=None, at=None, itt='flat', ott='step'):
+    logging.info('Setting keyframe on item {}...'.format(item))
+    # logging.info('{}frame: {}'.format(SPACE, frame))
+    # logging.info('{}v: {}'.format(SPACE, v))
+    # logging.info('{}at: {}'.format(SPACE, at))
+    # logging.info('{}itt: {}'.format(SPACE, itt))
+    # logging.info('{}ott: {}'.format(SPACE, ott))
+    kwargs = {'itt': itt, 'ott': ott, 't': [frame, frame]}
+    if v is not None:
+        kwargs['v'] = v
+    if at is not None:
+        kwargs['at'] = at
+    logging.info("pm.setKeyframe('{}', **{})".format(item, kwargs))
+    keyframes = pm.setKeyframe(item, **kwargs)
+    logging.info('Set {} keyframe(s)'.format(keyframes))
+
+
+def set_cam_position(camera, item, margin_factor=1):
+    bbox = bounding_boxes.get_item_bounding_box(item)
+    position = [_ * margin_factor for _ in bbox[3:]]
+    pm.xform(camera, ws=True, t=position)
+
+
+def set_aim_position(aim, item):
+    center = bounding_boxes.get_bounding_box_center(item)
+    pm.xform(aim, ws=True, t=center)
+
+
+def get_camera_aim(camera):
+    connections = pm.listConnections(camera.rx)
+    camera_aim = None
+    for connection in connections:
+        logging.info('{}- {} ({})'.format(SPACE, connection, type(connection)))
+        if connection.type() == 'lookAt':
+            camera_aim = list(set(pm.listConnections(connection.target)))
+
+    if len(camera_aim) > 1:
+        raise RuntimeError('More than one aim target has been found')
+    return camera_aim[0]
+
+
+def create_sys_camera():
+    sys_cam_xform, sys_cam_shape = pm.camera(n='sys_camera')
+    logging.info('sys_cam_xform: {}'.format(sys_cam_xform))
+    logging.info('sys_cam_shape: {}'.format(sys_cam_shape))
+
+    mel.eval('cameraMakeNode 2 "{}"'.format(sys_cam_xform))
+    sys_aim = get_camera_aim(sys_cam_xform)
+
+    return sys_cam_xform, sys_aim
+
+
+def get_items(name_pattern='*:*position_anim'):
+    items = pm.ls(name_pattern)
+
+    logging.debug('items ({}):'.format(len(items)))
+    root_nodes = []
+    for i, item in enumerate(items):
+        logging.debug('{}- {} {}'.format(SPACE, i, item))
+        root_node = get_root_node(item)
+        logging.debug('{}root_node: {}'.format(SPACE * 2, root_node))
+
+        asset_name, asset_id = get_asset_info(root_node)
+        logging.debug('{}asset_name: {}'.format(SPACE * 3, asset_name))
+        logging.debug('{}asset_id: {}'.format(SPACE * 3, asset_id))
+
+    return root_nodes
 
 
 def get_biggest_item(items):
@@ -104,23 +157,6 @@ def get_camera():
     return camera
 
 
-def set_key(item, frame, v=None, at=None, itt='flat', ott='step'):
-    logging.info('Setting keyframe on item {}...'.format(item))
-    # logging.info('{}frame: {}'.format(SPACE, frame))
-    # logging.info('{}v: {}'.format(SPACE, v))
-    # logging.info('{}at: {}'.format(SPACE, at))
-    # logging.info('{}itt: {}'.format(SPACE, itt))
-    # logging.info('{}ott: {}'.format(SPACE, ott))
-    kwargs = {'itt': itt, 'ott': ott, 't': [frame, frame]}
-    if v is not None:
-        kwargs['v'] = v
-    if at is not None:
-        kwargs['at'] = at
-    logging.info("pm.setKeyframe('{}', **{})".format(item, kwargs))
-    keyframes = pm.setKeyframe(item, **kwargs)
-    logging.info('Set {} keyframe(s)'.format(keyframes))
-
-
 def animate_camera(camera, items, first_frame=1.0):
     frame = first_frame
     # pm.setKeyframe(camera, ott='step', t=[frame, frame])
@@ -133,6 +169,7 @@ def animate_camera(camera, items, first_frame=1.0):
 
     logging.info('Setting keyframes...')
     for i, item in enumerate(items):
+        rig_bbox.draw_bounding_box(item)
         frame = first_frame + i
         logging.info('{}- {}'.format(SPACE, frame))
         set_key(item, first_frame, v=0, at='visibility')
@@ -149,41 +186,6 @@ def animate_camera(camera, items, first_frame=1.0):
 
         pm.refresh()
         set_key(camera, frame)
-
-
-def set_cam_position(camera, item, margin_factor=2):
-    bbox = bounding_boxes.get_item_bounding_box(item)
-    position = [_ * margin_factor for _ in bbox[3:]]
-    pm.xform(camera, ws=True, t=position)
-
-
-def set_aim_position(aim, item):
-    center = bounding_boxes.get_bounding_box_center(item)
-    pm.xform(aim, ws=True, t=center)
-
-
-def get_camera_aim(camera):
-    connections = pm.listConnections(camera.rx)
-    camera_aim = None
-    for connection in connections:
-        logging.info('{}- {} ({})'.format(SPACE, connection, type(connection)))
-        if connection.type() == 'lookAt':
-            camera_aim = list(set(pm.listConnections(connection.target)))
-
-    if len(camera_aim) > 1:
-        raise RuntimeError('More than one aim target has been found')
-    return camera_aim[0]
-
-
-def create_sys_camera():
-    sys_cam_xform, sys_cam_shape = pm.camera(n='sys_camera')
-    logging.info('sys_cam_xform: {}'.format(sys_cam_xform))
-    logging.info('sys_cam_shape: {}'.format(sys_cam_shape))
-
-    mel.eval('cameraMakeNode 2 "{}"'.format(sys_cam_xform))
-    sys_aim = get_camera_aim(sys_cam_xform)
-
-    return sys_cam_xform, sys_aim
 
 
 @decorators.undoable
