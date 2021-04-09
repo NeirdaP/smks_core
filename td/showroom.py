@@ -169,7 +169,8 @@ def get_camera():
     return camera
 
 
-def fit_item(first_frame, frame, sys_cam, sys_aim, item, biggest_item=None):
+def fit_item(
+        first_frame, frame, camera, sys_cam, sys_aim, item, biggest_item=None):
     # rig_bbox.draw_bounding_box(item)
     logging.info('{}- {}'.format(SPACE, frame))
 
@@ -185,6 +186,9 @@ def fit_item(first_frame, frame, sys_cam, sys_aim, item, biggest_item=None):
     focus_item = biggest_item if biggest_item is not None else item
     pm.select(focus_item, r=True)
     pm.showHidden(focus_item, above=True)
+    set_key(focus_item, first_frame, v=0, at='visibility')
+    set_key(focus_item, frame, v=1, at='visibility')
+    set_key(focus_item, frame + 1, v=0, at='visibility')
 
     # Mov Camera to boundning box corner
     set_cam_position(sys_cam, focus_item)
@@ -192,14 +196,25 @@ def fit_item(first_frame, frame, sys_cam, sys_aim, item, biggest_item=None):
 
     # Fit the view on selected focus item
     pm.viewFit(sys_cam)
+    pm.viewFit(sys_cam)
     pm.refresh()
 
     # Key camera
     set_key(sys_cam, frame)
 
+    # Apply sys_cam xform to camera
+    pm.xform(camera, ws=True, matrix=pm.xform(
+        sys_cam, q=True, ws=True, matrix=True))
+
+    set_key(camera, frame)
+
 
 def animate_camera(camera, items, biggest_item, first_frame=1.0):
     frame = first_frame
+
+    if frame < pm.playbackOptions(q=True, minTime=True):
+        pm.playbackOptions(min=frame)
+
     # pm.setKeyframe(camera, ott='step', t=[frame, frame])
     pm.autoKeyframe(state=True)
     set_key(camera, first_frame)
@@ -211,9 +226,17 @@ def animate_camera(camera, items, biggest_item, first_frame=1.0):
     logging.info('Setting keyframes...')
     for i, item in enumerate(items):
         frame += 1
-        fit_item(first_frame, frame, sys_cam, sys_aim, item)
+        fit_item(
+            first_frame, frame, camera, sys_cam, sys_aim, item)
         frame += 1
-        fit_item(first_frame, frame, sys_cam, sys_aim, item, biggest_item)
+        fit_item(
+            first_frame, frame, camera, sys_cam, sys_aim, item, biggest_item)
+
+    # Define end_frame
+    end_frame = frame + 1
+    if end_frame > pm.playbackOptions(q=True, maxTime=True):
+        pm.playbackOptions(max=end_frame)
+    pm.currentTime(first_frame)
 
 
 @decorators.undoable
