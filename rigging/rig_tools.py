@@ -4,10 +4,19 @@ from __future__ import print_function
 import logging
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes, axes, create_items, decorators
-from smks_core.utils.maya import display, hierarchy, joints
-from smks_core.utils.maya import lib as maya_lib, name
-from . import create, display as rig_display, lib, name as rig_name
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import axes
+from smks_core.utils.maya import create_items
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import display
+from smks_core.utils.maya import hierarchy
+from smks_core.utils.maya import joints
+from smks_core.utils.maya import lib as maya_lib
+from smks_core.utils.maya import name
+from smks_core.rigging import create
+from smks_core.rigging import display as rig_display
+from smks_core.rigging import lib
+from smks_core.rigging import naming as rig_name
 from . import curve_tools, shapes_lib_manager
 
 

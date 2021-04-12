@@ -2,11 +2,12 @@
 import logging
 # import maya.cmds
 import pymel.core as pm
-from smks_core.utils.maya import attributes, decorators
-from . import name
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import decorators
+from smks_core.rigging import naming
 
 
-DEFAULT_BLEND_ATTR = name.get_roll_attr_name()
+DEFAULT_BLEND_ATTR = naming.get_roll_attr_name()
 
 
 def _rig_wheel(

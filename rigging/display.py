@@ -1,7 +1,8 @@
 """Rigging Display Module."""
 import logging
 from smks_core.utils.maya import decorators, display
-from . import lib, name as rigging_name
+from smks_core.rigging import lib
+from smks_core.rigging import naming as rigging_name
 
 
 SPACE = ' ' * 4

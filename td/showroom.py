@@ -88,8 +88,8 @@ def create_sys_camera():
     return sys_cam_xform, sys_aim
 
 
-def get_items(name_pattern='*:*position_anim'):
-    items = pm.ls(name_pattern)
+def get_items(name_patterns=[]):
+    items = pm.ls(name_patterns)
 
     logging.debug('items ({}):'.format(len(items)))
     root_nodes = []
@@ -105,8 +105,8 @@ def get_items(name_pattern='*:*position_anim'):
 
     if not root_nodes:
         raise RuntimeError(
-            'Unable to get root_nodes from name_pattern {}'.format(
-                name_pattern))
+            'Unable to get root_nodes from name_patterns {}'.format(
+                name_patterns))
     # if len(root_nodes) > 1:
     #     message = 'More than one root_node has been found:'
     #     for _ in root_nodes:
@@ -240,11 +240,11 @@ def animate_camera(camera, items, biggest_item, first_frame=1.0):
 
 
 @decorators.undoable
-def create_showroom(camera=None, items=None):
+def create_showroom(camera=None, items=None, name_patterns=[]):
 
     if items is None:
         # Get default items
-        items = get_items()
+        items = get_items(name_patterns=name_patterns)
 
     logging.info('items ({}):'.format(len(items)))
     for item in items:
