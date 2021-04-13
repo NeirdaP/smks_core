@@ -63,7 +63,7 @@ def get_items_bounding_box(items):
 
 
 def get_node_dimensions(node):
-    bbox = pm.exactWorldBoundingBox(node)
+    bbox = get_b_box(node)
     box_min = bbox[:3]
     box_max = bbox[3:]
     return [abs(box_max[i] - box_min[i]) for i in range(3)]
@@ -88,13 +88,17 @@ def get_dimensions(items):
 
 
 def get_item_bounding_box(item):
-    return get_items_bounding_box([item, ])
+    bbox = get_items_bounding_box([item, ])
+    logging.info('bbox: {}'.format(bbox))
+    return bbox
 
 
 def get_bounding_box_center(item):
-    bbox = get_item_bounding_box(item)
+    # bbox = get_item_bounding_box(item)
+    bbox = get_b_box(item)
     dimensions = get_node_dimensions(item)
     center = []
     for i in range(3):
         center.append(bbox[i] + dimensions[i] * .5)
+    logging.info('center: {}'.format(center))
     return center

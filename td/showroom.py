@@ -37,29 +37,41 @@ def get_cube_root(value):
 
 def set_key(item, frame, v=None, at=None, itt='flat', ott='step'):
     logging.info('Setting keyframe on item {}...'.format(item))
-    # logging.info('{}frame: {}'.format(SPACE, frame))
-    # logging.info('{}v: {}'.format(SPACE, v))
-    # logging.info('{}at: {}'.format(SPACE, at))
-    # logging.info('{}itt: {}'.format(SPACE, itt))
-    # logging.info('{}ott: {}'.format(SPACE, ott))
+    logging.info('{}frame: {}'.format(SPACE, frame))
+    logging.info('{}v: {}'.format(SPACE, v))
+    logging.info('{}at: {}'.format(SPACE, at))
+    logging.info('{}itt: {}'.format(SPACE, itt))
+    logging.info('{}ott: {}'.format(SPACE, ott))
     kwargs = {'itt': itt, 'ott': ott, 't': [frame, frame]}
     if v is not None:
         kwargs['v'] = v
     if at is not None:
         kwargs['at'] = at
-    logging.debug("pm.setKeyframe('{}', **{})".format(item, kwargs))
+    logging.info("pm.setKeyframe('{}', **{})".format(item, kwargs))
+
+    if at:
+        full_attr = '{}.{}'.format(item, at)
+        connections = pm.listConnections(full_attr, s=True, d=False)
+        for connection in connections:
+            connection_type = connection.type()
+            if 'animCurve' not in connection_type:
+                raise RuntimeError(
+                    'A connection of type {} already exists on attribute {}'
+                    .format(connection_type, full_attr))
     keyframes = pm.setKeyframe(item, **kwargs)
     logging.debug('Set {} keyframe(s)'.format(keyframes))
 
 
 def set_cam_position(camera, item, margin_factor=1):
-    bbox = bounding_boxes.get_item_bounding_box(item)
+    bbox = bounding_boxes.get_b_box(item)
     position = [_ * margin_factor for _ in bbox[3:]]
+    logging.info("pm.xform('{}', ws=True, t={}".format(camera, position))
     pm.xform(camera, ws=True, t=position)
 
 
 def set_aim_position(aim, item):
     center = bounding_boxes.get_bounding_box_center(item)
+    logging.info("pm.xform('{}', ws=True, t={}".format(aim, center))
     pm.xform(aim, ws=True, t=center)
 
 
@@ -166,7 +178,7 @@ def get_camera():
             'first one ({})'.format(camera))
         for _ in namespaced_cameras:
             logging.warning('{}- {}'.format(SPACE, _))
-    return camera
+    return camera.getParent()
 
 
 def fit_item(
@@ -178,6 +190,8 @@ def fit_item(
     set_key(item, first_frame, v=0, at='visibility')
     set_key(item, frame, v=1, at='visibility')
     set_key(item, frame + 1, v=0, at='visibility')
+
+    camera_shape = camera.getShape()
 
     # Change current frame
     pm.currentTime(frame)
@@ -195,8 +209,9 @@ def fit_item(
     set_aim_position(sys_aim, focus_item)
 
     # Fit the view on selected focus item
-    pm.viewFit(sys_cam)
-    pm.viewFit(sys_cam)
+    sys_cam_shape = sys_cam.getShape()
+    pm.viewFit(sys_cam_shape)
+    pm.viewFit(sys_cam_shape)
     pm.refresh()
 
     # Key camera
@@ -205,12 +220,33 @@ def fit_item(
     # Apply sys_cam xform to camera
     pm.xform(camera, ws=True, matrix=pm.xform(
         sys_cam, q=True, ws=True, matrix=True))
-
     set_key(camera, frame)
 
+    # Copy shape attributes' values
+    shape_attrs = pm.listAttr(sys_cam_shape, k=True)
+    for attr in shape_attrs:
+        if attr == 'focalLength':
+            logging.info('{}attr: {}'.format(SPACE, attr))
+            source_attr = '{}.{}'.format(sys_cam_shape, attr)
+            dest_attr = '{}.{}'.format(camera_shape, attr)
 
-def animate_camera(camera, items, biggest_item, first_frame=1.0):
+            logging.info("{}Getting source_attr's value from : {}".format(
+                SPACE * 2, source_attr))
+            value = pm.getAttr(source_attr)
+            logging.info('{}value: {}'.format(SPACE * 3, value))
+            set_key(camera_shape, frame, v=value, at=attr)
+            dest_value = pm.getAttr(dest_attr)
+            logging.info('{}dest_value: {}'.format(SPACE * 4, dest_value))
+
+
+def animate_camera(
+        camera, items, biggest_item, first_frame=1.0, biggest_ref_frame=False):
+
     frame = first_frame
+    last_frame = len(items)
+    pm.progressWindow(
+        title='Creating Showroom',
+        progress=frame, isInterruptable=True, maxValue=last_frame)
 
     if frame < pm.playbackOptions(q=True, minTime=True):
         pm.playbackOptions(min=frame)
@@ -224,23 +260,31 @@ def animate_camera(camera, items, biggest_item, first_frame=1.0):
         set_key(_, first_frame, v=0, at='translate')
 
     logging.info('Setting keyframes...')
-    for i, item in enumerate(items):
+    for item in items:
         frame += 1
+        pm.progressWindow(
+            edit=True,
+            progress=frame,
+            status='Animating Camera on frame {}/{}'.format(frame, last_frame))
         fit_item(
             first_frame, frame, camera, sys_cam, sys_aim, item)
-        frame += 1
-        fit_item(
-            first_frame, frame, camera, sys_cam, sys_aim, item, biggest_item)
+        if biggest_ref_frame:
+            frame += 1
+            fit_item(
+                first_frame, frame, camera, sys_cam, sys_aim, item,
+                biggest_item)
 
     # Define end_frame
     end_frame = frame + 1
     if end_frame > pm.playbackOptions(q=True, maxTime=True):
         pm.playbackOptions(max=end_frame)
     pm.currentTime(first_frame)
+    pm.progressWindow(endProgress=1)
 
 
 @decorators.undoable
-def create_showroom(camera=None, items=None, name_patterns=[]):
+def create_showroom(
+        camera=None, items=None, name_patterns=[], biggest_ref_frame=False):
 
     if items is None:
         # Get default items
@@ -261,4 +305,5 @@ def create_showroom(camera=None, items=None, name_patterns=[]):
         camera = get_camera()
     logging.info('camera: {}'.format(camera))
 
-    animate_camera(camera, items, biggest_item)
+    animate_camera(
+        camera, items, biggest_item, biggest_ref_frame=biggest_ref_frame)
