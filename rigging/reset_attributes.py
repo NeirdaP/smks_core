@@ -6,12 +6,12 @@ import pymel.core as pm
 import ast
 from . import lib
 from smks_core.utils.maya import attributes, decorators, lib as maya_lib
-from . import name
+from . import naming
 
 
 SPACE = ' ' * 4
-DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
-RESET_ATTR_NAME = name.get_reset_attr_name()
+DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
+RESET_ATTR_NAME = naming.get_reset_attr_name()
 
 
 def add_resetAttribut(listObj=[]):
@@ -152,7 +152,7 @@ def get_stored_reset_attr_data(
     """Get Stored Reset Attr Data."""
     logging.debug('Getting stored_reset_attr_data...')
     reset_data_attr = (
-        str(item) + '.' + name.get_reset_attr_name(naming_convention))
+        str(item) + '.' + naming.get_reset_attr_name(naming_convention))
     # stored_reset_attr_data = None
     result = {}
     if mc.objExists(reset_data_attr):
@@ -169,7 +169,7 @@ def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     attrs = attributes.get_item_attrs(item)
     if not attrs:
         return reset_attr_data
-    reset_attr_name = name.get_reset_attr_name(naming_convention)
+    reset_attr_name = naming.get_reset_attr_name(naming_convention)
     if reset_attr_name in attrs:
         attrs.remove(reset_attr_name)
     for attr in attrs:
@@ -198,7 +198,7 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
             "No reset_attr_data could be found for item: {}.".format(item))
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
-    reset_attr_name = name.get_reset_attr_name(naming_convention)
+    reset_attr_name = naming.get_reset_attr_name(naming_convention)
     reset_data_attr = str(item) + '.' + reset_attr_name
     if not mc.objExists(reset_data_attr):
         logging.debug(

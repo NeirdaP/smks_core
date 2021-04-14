@@ -12,7 +12,7 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import lib as maya_lib
-from smks_core.utils.maya import name
+from smks_core.utils.maya import naming
 from smks_core.rigging import create
 from smks_core.rigging import display as rig_display
 from smks_core.rigging import lib
@@ -71,7 +71,7 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     # -------------------------------------------------------------------------
 
     # Get null_name -----------------------------------------------------------
-    core_name = name.resolve_name(item.nodeName())
+    core_name = naming.resolve_name(item.nodeName())
     logging.debug('core_name: {}'.format(core_name))
     null_name = naming_convention.get_name(
         core_name=core_name,
@@ -308,7 +308,7 @@ def rig_items(
 
         # Create controller -----------------------------------------------
         # Create controller_name from item's name
-        item_short = name.get_item_short_name(item)
+        item_short = naming.get_item_short_name(item)
         controller_name = item_short.replace('_skin', '')
         if controller_name == item_short:
             controller_name = controller_name.replace('_jnt', '')
@@ -338,7 +338,7 @@ def rig_items(
         # Parent Controller to Last controller ----------------------------
         reparent = True
         if reparent and item_parent:
-            last_item_short = name.get_item_short_name(items[i - 1])
+            last_item_short = naming.get_item_short_name(items[i - 1])
             logging.debug(
                 "{}item_parent '{}' is declared.".format(
                     SPACE * 2, item_parent))
@@ -381,7 +381,7 @@ def rig_items(
                 len(items), len(controllers)))
 
     for i, item in enumerate(items):
-        # item_short = name.get_item_short_name(item)
+        # item_short = naming.get_item_short_name(item)
         item_short = item.shortName()
         if len(pm.ls(item.shortName())) > 1:
             raise NameError("More than one item has short name: '{}'".format(

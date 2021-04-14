@@ -1,6 +1,6 @@
 import maya.cmds as mc
 import logging
-from smks_core.utils.maya import name, get_type_objects
+from smks_core.utils.maya import naming, get_type_objects
 from . import lib
 
 SPACE = ' ' * 4
@@ -44,13 +44,14 @@ def create_pattern_set(
     logging.debug("{}remove_name_pattern '{}'".format(
         SPACE * (indent + 1), remove_name_pattern))
 
-    items_from_pattern = name.get_items_from_name_pattern(name_pattern)
+    items_from_pattern = naming.get_items_from_name_pattern(name_pattern)
 
     logging.debug('{}{} limbs found from name_pattern'.format(
         SPACE * (indent + 1), len(items_from_pattern)))
     set_limbs = list(items_from_pattern)
     if remove_name_pattern:
-        unwanted_items = name.get_items_from_name_pattern(remove_name_pattern)
+        unwanted_items = naming.get_items_from_name_pattern(
+            remove_name_pattern)
         if unwanted_items:
             logging.debug(
                 '{}{} unwanted_items found from remove_name_pattern.'.format(

@@ -3,13 +3,18 @@ import sys
 import logging
 # import maya.cmds as mc
 import pymel.core as pm
-from ..utils.maya import decorators, display
-from ..pipe import tools, path_tools
-from . import lib, create, rig_tools, name
+from ..utils.maya import decorators
+from ..utils.maya import display
+from ..pipe import tools
+from ..pipe import path_tools
+from . import lib
+from . import create
+from . import rig_tools
+from . import naming
 
 SPACE = ' ' * 4
 
-DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
+DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 
 @decorators.undoable
@@ -24,7 +29,7 @@ def actorize(
         raise_error=False,
         naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create a position and traj anim controllers from selected items."""
-    position = None
+    # position = None
     anims = []
     nulls = []
 
@@ -35,19 +40,22 @@ def actorize(
 
     # default size
     if size <= 0:
-        logging.debug('{}Detecting size...'.format(SPACE))
+        logging.info('{}Detecting size...'.format(SPACE))
         bbox = pm.exactWorldBoundingBox(items)
-        logging.debug('{}bbox: {}'.format(SPACE * 2, bbox))
+        logging.info('{}bbox: {}'.format(SPACE * 2, bbox))
 
         sizes = [
             extreme[1] - extreme[0]
             for extreme in [
                 bbox[axis_index:len(bbox):vector_length]
                 for axis_index in range(vector_length)]]
-        if sys.float_info.min < size < sys.float_info.max:
+        logging.info('{}sizes: {}'.format(SPACE * 2, sizes))
+        if sys.float_info.min < abs(size) < sys.float_info.max:
+            logging.info(
+                '{}Using the greatest of xyz dimensions as size'.format(SPACE))
             size = max(sizes)
 
-    logging.debug('size: {}'.format(size))
+    logging.info('size: {}'.format(size))
     controllers_dict = {
         'root_controller': {'color': 'green'},
         'root_sub_controller': {'shape': 'Arrow4'},

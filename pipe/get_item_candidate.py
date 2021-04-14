@@ -1,5 +1,5 @@
 import logging
-from smks_core.utils.maya import name
+from smks_core.utils.maya import naming
 from . import lib
 
 
@@ -27,7 +27,7 @@ def get_best_item_candidate(
     item_candidate = None
 
     # Get short name by keeping only last name particle
-    saved_item_short = name.get_item_short_name(
+    saved_item_short = naming.get_item_short_name(
         item=saved_item_long)
     logger.debug('saved_item_short: {}'.format(saved_item_short))
 
@@ -38,7 +38,7 @@ def get_best_item_candidate(
         item_candidate = saved_item_long
 
     # split item_name to get namespace
-    saved_namespaces = name.get_namespaces_from_item(
+    saved_namespaces = naming.get_namespaces_from_item(
         item=saved_item_short)
     namespace = None
     if saved_namespaces:
@@ -76,7 +76,7 @@ def get_best_item_candidate(
     logger.debug('item_candidate: {}'.format(item_candidate))
 
     # Get core_name from item_candidate
-    item_core_name = name.get_core_name_from_item(item_candidate)
+    item_core_name = naming.get_core_name_from_item(item_candidate)
     logger.debug('item_core_name: {}'.format(item_core_name))
 
     # If argument ignore_namespace is True, return only core_name

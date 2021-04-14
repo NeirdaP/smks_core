@@ -1,5 +1,5 @@
 import maya.cmds
-from smks_core.utils.maya import name as maya_name
+from smks_core.utils.maya import naming as maya_name
 from smks_core.utils.maya import attributes
 
 

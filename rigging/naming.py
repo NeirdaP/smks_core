@@ -2,7 +2,7 @@
 import maya.cmds as mc
 import maya.mel as mel
 import logging
-from smks_core.utils.maya import name
+from smks_core.utils.maya import naming
 from . import lib
 from smks_core.rigging.naming_conventions import supamonks, rabbids
 from smks_core.rigging.exceptions import NamingConventionTypeError
@@ -22,7 +22,7 @@ def get_item_side(item):
     if '_' not in item:
         logging.error("Given item ('{}') has no '_' in its name.".format(item))
         return None
-    item_short_name = name.get_item_short_name(item)
+    item_short_name = naming.get_item_short_name(item)
     splits = item_short_name.split('_')
     return splits[lib.SIDE_INDEX]
 
