@@ -1,7 +1,9 @@
 # import maya.cmds
 import pymel.core as pm
 import logging
-from smks_core.utils.maya import joints, name as maya_name, decorators
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import joints
+from smks_core.utils.maya import naming as maya_name
 from . import create
 
 

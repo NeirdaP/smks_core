@@ -146,8 +146,8 @@ def rename_hik(char, name):
 def get_conventions():
     """Return a tuple of naming convention instances"""
     return (
-        supamonks.Supamonks(),
-        rabbids.Rabbids(),
+        SUPAMONKS_NAMING_CONVENTION,
+        RABBIDS_NAMING_CONVENTION,
     )
 
 

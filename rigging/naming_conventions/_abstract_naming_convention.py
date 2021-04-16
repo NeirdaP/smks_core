@@ -3,6 +3,13 @@ import logging
 
 class NamingConvention(object):
     def __init__(self):
+        print('self: {}'.format(self))
+        print('NamingConvention: {}'.format(NamingConvention))
+        if self is None:
+            RuntimeError('Self is None')
+        if NamingConvention is None:
+            RuntimeError('NamingConvention ({}) is None'.format(
+                NamingConvention))
         super(NamingConvention, self).__init__()
         # self.name = 'abstract'
 

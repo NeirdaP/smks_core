@@ -1,9 +1,12 @@
 """Update Item Shape."""
 import logging
-# import maya.cmds
 import pymel.core as pm
-from smks_core.utils.maya import decorators, display, name, selection
-from smks_core.utils.maya import shapes as maya_shapes, xforms
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import display
+from smks_core.utils.maya import naming
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import shapes as maya_shapes
+from smks_core.utils.maya import xforms
 from . import lib
 
 
@@ -94,7 +97,7 @@ def add_shape_to_item(
         for shape in shapes:
             logging.debug('{}- {}'.format(SPACE * 3, shape))
 
-            if not name.check_homonyms(shape):
+            if not naming.check_homonyms(shape):
                 raise RuntimeError(
                     'shape is not valid. Please check script editor.')
 

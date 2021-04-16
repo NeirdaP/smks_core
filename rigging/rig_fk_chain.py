@@ -3,8 +3,10 @@ import logging
 # import pprint
 import pymel.core as pm
 import maya.cmds as mc
-from smks_core.utils.maya import decorators, lib as maya_lib
-from smks_core.utils.maya import attributes, name as maya_name
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import lib as maya_lib
+from smks_core.utils.maya import naming as maya_name
 from smks_core.rigging import naming
 from . import display, lib, rig_tools, maya_abstract
 

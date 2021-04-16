@@ -3,7 +3,9 @@ import maya.cmds as mc
 import pymel.core as pm
 import logging
 from smks_core.rigging import create_placed_item
-from smks_core.utils.maya import decorators, name, attributes
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import naming
+from smks_core.utils.maya import attributes
 
 SPACE = '   '
 
@@ -19,7 +21,7 @@ def create_joint_chain_from_curve(
     logging.debug('curve: {}'.format(curve))
 
     # Get Base Name
-    base_name = name.get_base_name(curve)
+    base_name = naming.get_base_name(curve)
     logging.debug('base_name: {}'.format(base_name))
 
     # Get Curve Length
@@ -190,7 +192,7 @@ def create_ik_chain_from_curve(
     #         'Curve has too much shapes ({})'.format(shapes_amount))
     # curve_shape = curve_shapes[0]
 
-    base_name = name.get_base_name(curve)
+    base_name = naming.get_base_name(curve)
     logging.debug('base_name: {}'.format(base_name))
 
     # Create Group

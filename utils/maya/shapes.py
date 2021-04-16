@@ -4,7 +4,7 @@ import logging
 # import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
-from . import decorators, lib, name
+from . import decorators, lib, naming
 
 
 SPACE = ' ' * 4
@@ -290,7 +290,7 @@ def optimize_smooth(items):
 def get_shape_atomic_components(shape):
     """Get Shape Atomic Componnet."""
 
-    if not name.check_homonyms(shape):
+    if not naming.check_homonyms(shape):
         return []
 
     component_name = lib.COMPONENT_NAMES.get(pm.objectType(shape))

@@ -3,7 +3,9 @@ import getpass
 import logging
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes, scene, name
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import scene
+from smks_core.utils.maya import naming
 from smks_core.rigging import selection_sets
 from . import lib, path_tools
 
@@ -273,7 +275,7 @@ def update_bksn_members_vray_attr_from_asset():
 
 def tidy_asset(root_node):
     """Tidy Asset root node accoding to the pipe."""
-    namespace = name.get_namespaces_from_item(root_node)
+    namespace = naming.get_namespaces_from_item(root_node)
     logging.debug('namespace: {}'.format(namespace))
 
     asset, asset_id = namespace[0].split('_id')
@@ -347,7 +349,7 @@ def tidy_asset(root_node):
 
 
 def sort_homonyms():
-    typed_homonyms = name.get_scene_homonyms(by_type=True)
+    typed_homonyms = naming.get_scene_homonyms(by_type=True)
     types_amount = len(typed_homonyms)
     sets = []
     homonyms = 0

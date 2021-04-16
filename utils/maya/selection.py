@@ -2,7 +2,9 @@
 import maya.cmds as mc
 import pymel.core as pm
 import logging
-from . import lib, name, scene
+from . import lib
+from . import naming
+from . import scene
 
 
 SPACE = ' ' * 4
@@ -23,7 +25,7 @@ def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
     """Return controllers from namespace sequence."""
     logging.debug('ns_seq: {}'.format(ns_seq))
 
-    body_controllers_pattern = name.get_pattern_from_name_parts(
+    body_controllers_pattern = naming.get_pattern_from_name_parts(
         ns_seq, anim_suffix)
     controllers = mc.ls(body_controllers_pattern)
 
@@ -45,7 +47,7 @@ def select_controllers(
     """
     # Get namespace_seqs
     logging.debug('Getting namespace_seqs from selection...')
-    namespace_seqs = name.get_namespaces_from_items(get_selected_items())
+    namespace_seqs = naming.get_namespaces_from_items(get_selected_items())
     logging.debug('namespace_seqs: {}'.format(namespace_seqs))
     for ns_seq in namespace_seqs:
         logging.debug('{} - {}'.format(SPACE, ns_seq))
@@ -149,7 +151,7 @@ def select_replaced_items(items=[], search='', replace=''):
             "Both search and replace are empty!"
             " select_replaced_items() aborted.")
 
-    replaced_items = name.get_replaced_items(items, search, replace)
+    replaced_items = naming.get_replaced_items(items, search, replace)
     mc.select(replaced_items, r=True)
 
 
