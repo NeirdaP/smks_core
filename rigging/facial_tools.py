@@ -1,6 +1,7 @@
 """Facial Tools Module."""
 import logging
-import maya.cmds
+# import maya.cmds
+import pymel.core as pm
 from smks_core.utils.maya import blendshapes
 from smks_core.pipe import tools, lib
 
@@ -10,13 +11,13 @@ SPACE = ' ' * 4
 
 def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
     """Connect Facial Result Geometry."""
-    maya.cmds.namespace(setNamespace=facial_namespace)
+    pm.namespace(setNamespace=facial_namespace)
     try:
         blendshapes.add_input_blendshape(
             result, reciever, prefix='{}:'.format(facial_namespace),
             topologyCheck=False)
     finally:
-        maya.cmds.namespace(setNamespace=':')
+        pm.namespace(setNamespace=':')
 
 
 def replace_name_part(name, part):
@@ -61,9 +62,10 @@ def get_reciever(result, replace=(lib.RESULT_PART, ''), reciever_ns='mod'):
     logging.info('{}ns_rcv: {}'.format(SPACE * 2, ns_rcv))
     logging.info('{}ns_alt_rcv: {}'.format(SPACE * 2, ns_alt_rcv))
 
-    for reciever in (base_rcv, alt_rcv, ns_rcv, ns_alt_rcv):
-        logging.info('{}- {}'.format(SPACE * 3, reciever))
-        if maya.cmds.objExists(reciever):
+    for reciever_name in (base_rcv, alt_rcv, ns_rcv, ns_alt_rcv):
+        logging.info('{}- {}'.format(SPACE * 3, reciever_name))
+        if pm.objExists(reciever_name):
+            reciever = pm.PyNode(reciever_name)
             logging.info('{}Found an existing reciever: {}'.format(
                 SPACE * 4, reciever))
             return reciever
@@ -99,7 +101,7 @@ def connect_facial(
     logging.debug('{}replace: {}'.format(SPACE, replace))
     # Get facial results
     results_set_name = ':'.join((facial_namespace, set_name))
-    facial_results = maya.cmds.sets(results_set_name, q=True)
+    facial_results = pm.sets(results_set_name, q=True)
     logging.debug('facial_results ({}):'.format(len(facial_results)))
 
     # Get Reciever items
@@ -137,36 +139,36 @@ def parent_set_members(
     """Parent given set's member as children of the given parent_item."""
     # Get items to parent_item
     head_children_set_name = ':'.join((facial_namespace, set_name))
-    if not maya.cmds.objExists(parent_item):
+    if not pm.objExists(parent_item):
         logging.error(
             "Given parent_item '{}' doesn't exist.".format(parent_item))
         return
 
-    if not maya.cmds.objExists(head_children_set_name):
+    if not pm.objExists(head_children_set_name):
         logging.error(
             "Given set '{}' doesn't exist.".format(head_children_set_name))
         return
 
-    items_to_parent = maya.cmds.sets(head_children_set_name, q=True)
+    items_to_parent = pm.sets(head_children_set_name, q=True)
     if not items_to_parent:
         logging.error("set '{}' has no member.".format(head_children_set_name))
         return
     logging.debug('items_to_parent ({}):'.format(len(items_to_parent)))
 
     for item in items_to_parent:
-        maya.cmds.parent(items_to_parent, parent_item)
+        pm.parent(items_to_parent, parent_item)
 
 
 def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
     """Turn off the visibility of the given set's members."""
     hide_set_name = ':'.join((facial_namespace, set_name))
 
-    if not maya.cmds.objExists(hide_set_name):
+    if not pm.objExists(hide_set_name):
         logging.error("Given set '{}' doesn't exist.".format(hide_set_name))
         return
 
     # Get items to hide
-    items_to_hide = maya.cmds.sets(hide_set_name, q=True)
+    items_to_hide = pm.sets(hide_set_name, q=True)
     logging.debug('items_to_hide ({}):'.format(len(items_to_hide)))
 
     if not items_to_hide:
@@ -175,7 +177,7 @@ def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
         return
 
     for item in items_to_hide:
-        maya.cmds.setAttr('{}.v'.format(item), 0)
+        pm.setAttr('{}.v'.format(item), 0)
 
 
 def check_facial_scene():
@@ -192,7 +194,7 @@ def check_facial_scene():
         successes.append('Scene name is valid.')
 
     # Check results_set_grp
-    if not maya.cmds.objExists(lib.RESULTS_SET_NAME):
+    if not pm.objExists(lib.RESULTS_SET_NAME):
         warnings.append(
             "No set nammed '{}' could be found."
             .format(lib.RESULTS_SET_NAME))
@@ -200,7 +202,7 @@ def check_facial_scene():
         successes.append('results_set exists.')
 
         # Check results_set content
-        set_members = maya.cmds.sets(lib.RESULTS_SET_NAME, q=True)
+        set_members = pm.sets(lib.RESULTS_SET_NAME, q=True)
         if not set_members:
             warnings.append(
                 "results set is empty."

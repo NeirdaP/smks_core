@@ -9,7 +9,7 @@ from smks_core.utils.maya import axes
 from smks_core.utils.maya import create_items
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
-from smks_core.utils.maya import hierarchy
+# from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import lib as maya_lib
 from smks_core.utils.maya import naming
@@ -49,18 +49,18 @@ def create_controller(
 
 def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a null as a parent of the given item."""
-    logging.debug('item: {}'.format(item))
+    logging.info('item: {}'.format(item))
 
     if type(item) not in (pm.nt.Transform, pm.nt.Joint):
         # item = pm.PyNode(item)
         raise TypeError("Unexpected item type {} on item '{}'".format(
             type(item), item))
     valid_types = (pm.nt.Transform, pm.nt.Joint)
-    logging.debug('valid_types: {}'.format(valid_types))
+    logging.info('valid_types: {}'.format(valid_types))
     if type(item) not in valid_types:
         raise RuntimeError('Expected item of type {}, got {}.'.format(
             valid_types, type(item)))
-    logging.debug('item: {}'.format(item))
+    logging.info('item: {}'.format(item))
 
     # Get parent_name ---------------------------------------------------------
     # parent_name = ''
@@ -71,15 +71,16 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     # -------------------------------------------------------------------------
 
     # Get null_name -----------------------------------------------------------
-    core_name = naming.resolve_name(item.nodeName())
-    logging.debug('core_name: {}'.format(core_name))
+    # core_name = naming.resolve_name(item.nodeName())
+    # logging.debug('core_name: {}'.format(core_name))
     null_name = naming_convention.get_name(
-        core_name=core_name,
+        core_name=item.nodeName(),
         item_type='transform',
         # side=naming_convention.get_side(str(item)),
         side=None,
     )
-    # logging.debug('null_name 2: {}'.format(null_name))
+    null_name = naming.resolve_name(null_name)
+    logging.debug('null_name: {}'.format(null_name))
     # -------------------------------------------------------------------------
 
     # Create null -------------------------------------------------------------
@@ -293,7 +294,8 @@ def rig_items(
         # -----------------------------------------------------------------
 
         # Get Parent ------------------------------------------------------
-        item_parent = hierarchy.get_parent(item, force_parent=force_parent)
+        # item_parent = hierarchy.get_parent(item, force_parent=force_parent)
+        item_parent = item.getParent()
         logging.debug("{}item_parent: '{}'".format(SPACE * 2, item_parent))
         item_parents.append(item_parent)
         # -----------------------------------------------------------------
@@ -303,7 +305,8 @@ def rig_items(
         if scale is None:
             scale = tuple(maya_lib.DEFAULT_SCALE)
 
-        scale = get_scale(item)
+        # scale = get_scale(item)
+        scale = (item.radius, ) * 3
         logging.debug('scale: {}'.format(scale))
 
         # Create controller -----------------------------------------------

@@ -105,10 +105,10 @@ class NamingConvention(object):
 
     def get_core_name(self, core_name):
         if core_name not in self.core_names:
-            logging.debug(
-                'No definition of core_name {} in current naming convention. '
-                'Registered core_names are: {}'
-                .format(core_name, self.core_names.keys()))
+            # print(
+            #     'No definition of core_name {} in current naming convention. '
+            #     'Registered core_names are: {}'
+            #     .format(core_name, self.core_names.keys()))
             return core_name
         return self.core_names.get(core_name)
 
@@ -140,9 +140,9 @@ class NamingConvention(object):
         core_name = self.get_core_name(str(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
-        logging.debug('side_particle: {}'.format(side_particle))
-        logging.debug('core_name: {}'.format(core_name))
-        logging.debug('type_particle: {}'.format(type_particle))
+        # print('side_particle: {}'.format(side_particle))
+        # print('core_name: {}'.format(core_name))
+        # print('type_particle: {}'.format(type_particle))
         # if item_type == 'transform':
         # Remove side particle from core name
         side = self.get_side(core_name)
@@ -164,11 +164,11 @@ class NamingConvention(object):
         for _ in name.split('_'):
             if _ in self.sides.values():
                 sides.append(_)
-        logging.debug('sides: {}'.format(sides))
+        # print('sides: {}'.format(sides))
         if not sides:
-            message = 'Unable to get side from name "{}"'.format(name)
+            # message = 'Unable to get side from name "{}"'.format(name)
             # raise RuntimeError(message)
-            logging.debug(message)
+            # print(message)
             return None
         if len(sides) > 1:
             raise RuntimeError(
