@@ -93,7 +93,7 @@ def write_file(data_dict, json_file_path, progress_callback=None):
 
     logging.debug('data_dict:')
     for key, value in data_dict.items():
-        logging.debug(data_dict)
+        logging.debug("\t%s=%s" % (key, value))
 
     logging.debug('json_file_path: {}'.format(json_file_path))
 
