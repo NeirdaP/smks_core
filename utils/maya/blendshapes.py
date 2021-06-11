@@ -2,6 +2,7 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 from . import lib
+from . import decorators
 from smks_core.rigging import naming
 
 SPACE = ' ' * 4
@@ -31,7 +32,7 @@ def get_blendshapes_nodes_from_item(item):
     logging.debug("Getting blendshape nodes from item '{}'...".format(item))
 
     # Get Shapes
-    shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+    shapes = pm.listRelatives(item, shapes=True, fullPath=True)
     if not shapes:
         logging.error("Given item has no shape")
         return []
@@ -40,7 +41,7 @@ def get_blendshapes_nodes_from_item(item):
     # Get Connections
     connections = []
     for shape in shapes:
-        shape_connections = mc.listConnections(shape)
+        shape_connections = pm.listConnections(shape)
         if shape_connections:
             connections.extend(shape_connections)
 
@@ -60,14 +61,14 @@ def get_blendshapes_nodes_from_item(item):
         set_connections = []
         for object_set in object_sets:
             logging.debug('{}- {}'.format(SPACE, object_set))
-            set_connections.extend(mc.listConnections(object_set))
+            set_connections.extend(pm.listConnections(object_set))
 
         bs_nodes = []
         bcs_nodes = []
         if set_connections:
-            bs_nodes = mc.ls(set_connections, type='blendShape')
+            bs_nodes = pm.ls(set_connections, type='blendShape')
             try:
-                bcs_nodes = mc.ls(set_connections, type='DPK_bcs')
+                bcs_nodes = pm.ls(set_connections, type='DPK_bcs')
             except Exception as e:
                 print e
 
@@ -83,18 +84,19 @@ def get_blendshapes_nodes_from_item(item):
         return bs_nodes + bcs_nodes
 
 
+@decorators.undoable
 def create_corrective_blendshape(geometry, driver_attribute):
     """Create Corrective blendshape."""
     logging.debug('geometry: {}'.format(geometry))
     logging.debug('driver_attribute: {}'.format(driver_attribute))
 
-    if not mc.objExists(geometry):
+    if not pm.objExists(geometry):
         raise NameError("Given geometry doesn't exist")
 
-    if not mc.objExists(driver_attribute):
+    if not pm.objExists(driver_attribute):
         raise NameError("Given driver_attribute doesn't exist")
 
-    mc.undoInfo(openChunk=True)
+    # mc.undoInfo(openChunk=True)
 
     # Compute new names
     skinned_bs_name = '{}_{}_skin_bs'.format(geometry, driver_attribute)
@@ -112,7 +114,7 @@ def create_corrective_blendshape(geometry, driver_attribute):
 
     skinned_bs, corrective_bs_geo, tmp_pose_geo = duplicates
 
-    mc.undoInfo(closeChunk=True)
+    # mc.undoInfo(closeChunk=True)
 
     return tmp_pose_geo
 

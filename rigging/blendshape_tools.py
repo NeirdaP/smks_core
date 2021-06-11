@@ -35,7 +35,7 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
     #     raise RuntimeError(
     #         "Given source_item '{}' doesn't exist.".format(source_item))
 
-    if not mc.objExists(destination_item):
+    if not pm.objExists(destination_item):
         raise RuntimeError(
             "Given destination_item '{}' doesn't exist.".format(
                 destination_item))
@@ -52,12 +52,12 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
 
         destination_item_short = destination_item.split('|')[-1]
         new_bsNode_name = '{}_bsNode'.format(destination_item_short)
-        if mc.objExists(new_bsNode_name):
+        if pm.objExists(new_bsNode_name):
             logging.debug(
                 '{}A blendshape node named "{}" already exists in the scene. '
                 'Renaming it...'.format(SPACE * 3, new_bsNode_name))
-            mc.rename(new_bsNode_name, '_'.join([new_bsNode_name, 'old']))
-            if mc.objExists(new_bsNode_name):
+            pm.rename(new_bsNode_name, '_'.join([new_bsNode_name, 'old']))
+            if pm.objExists(new_bsNode_name):
                 raise RuntimeError(
                     'A blendshape node named "{}" still exists in the scene '
                     'even after renaming it!'.format(new_bsNode_name))
@@ -66,7 +66,7 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
         # all the source input blendshapes
         logging.debug('Creating a new blendShape node nammed: {}...'.format(
             new_bsNode_name))
-        new_blendshape_node = mc.blendShape(
+        new_blendshape_node = pm.blendShape(
             input_blendshapes, destination_item, tc=False, n=new_bsNode_name)
         new_blendshape_nodes.append(new_blendshape_node)
 
