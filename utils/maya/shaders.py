@@ -522,12 +522,19 @@ def restore_shaders(items):
                     new_src_attr = '.'.join(src_attr_parts)
                     logging.info('{}new_src_attr: {}'.format(
                         SPACE * 5, new_src_attr))
+                    new_src_attr = pm.PyNode(new_src_attr)
+                    logging.info('{}new_src_attr: {} ({})'.format(
+                        SPACE * 5, new_src_attr, type(new_src_attr)))
 
                     logging.info('{}dest_attr: {}'.format(
                         SPACE * 4, dest_attr))
                     new_dest_attr = get_new_dest_attr(dest_attr, indent=5)
                     logging.info('{}new_dest_attr: {}'.format(
                         SPACE * 5, new_dest_attr))
+
+                    new_dest_attr = pm.PyNode(new_dest_attr)
+                    logging.info('{}new_dest_attr: {} ({})'.format(
+                        SPACE * 5, new_dest_attr, type(new_dest_attr)))
 
                     logging.info('{}Connecting {} -> {}...'.format(
                         SPACE * 4, new_src_attr, new_dest_attr))
