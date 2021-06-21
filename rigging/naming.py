@@ -173,7 +173,7 @@ def get_convention_type_dict():
     convention_type_dict = {}
     for conv_name, conv_type in zip(
             get_convention_names(), get_convention_types()):
-        convention_type_dict[conv_type] = conv_name
+        convention_type_dict[conv_name] = conv_type
     return convention_type_dict
 
 # def get_null_name(core_name):

@@ -1,10 +1,11 @@
 import logging
-# import pprint
+import pprint
 import json
 import pymel.core as pm
 from smks_core.utils.maya import selection
 from smks_core.utils.python import dict_tools
 from smks_core.rigging import naming
+from smks_core.rigging.naming_conventions import supamonks
 from . import lib
 
 
@@ -124,7 +125,12 @@ def format_value(value, type_name, ns=''):
         'transform': pm.PyNode,
         'attribute': pm.Attribute,
     }
-    naming_convention_types = naming.get_convention_type_dict()
+
+    # naming_convention_types = naming.get_convention_type_dict()
+    naming_convention_types = {
+        'Supamonks': supamonks.Supamonks,
+    }
+    pprint.pprint(naming_convention_types)
 
     all_types = {}
     all_types.update(standard_types)
@@ -150,13 +156,18 @@ def format_value(value, type_name, ns=''):
         return correct_type(value)
 
     if correct_type in naming_convention_types.values():
-        naming_convention = naming.get_convention_type_dict().get(correct_type)
+        logging.info('correct_type: {}'.format(correct_type))
+        # tmp_dict = naming.get_convention_type_dict()
+        # pprint.pprint(tmp_dict)
+
+        # naming_convention = tmp_dict.get(correct_type)
+        naming_convention = naming_convention_types.get(correct_type)
         logging.info(
             'Found naming_convention type {} from correct_type {}'.format(
                 naming_convention, correct_type))
-        logging.info('{}returning NamingConvention {}'.format(
-            SPACE * 2, naming_convention))
-        return naming_convention()
+        logging.info('{}returning NamingConvention {} ({})'.format(
+            SPACE * 2, naming_convention, type(naming_convention)))
+        return correct_type()
 
     raise RuntimeError(
         'Unable to determine any correct output from value {}'.format(value))
@@ -173,7 +184,7 @@ def _get_value_type(val):
         # pm.nt.Transform: 'Transform',
         # pm.Attribute: 'Attribute',
     }
-    entry_types.update(naming.get_convention_type_dict())
+    entry_types.update(naming.get_convention_name_dict())
 
     vtype = type(val)
     if val is None:
