@@ -124,6 +124,7 @@ def format_value(value, type_name, ns=''):
         'double': pm.Attribute,
         'transform': pm.PyNode,
         'attribute': pm.Attribute,
+        'joint': pm.PyNode
     }
 
     # naming_convention_types = naming.get_convention_type_dict()
@@ -153,6 +154,8 @@ def format_value(value, type_name, ns=''):
         logging.info('{}returning Pymel Instance {}'.format(
             SPACE * 2, correct_type))
         value = ns + value if ns else value
+        print(correct_type)
+        print(value)
         return correct_type(value)
 
     if correct_type in naming_convention_types.values():
