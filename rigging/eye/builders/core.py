@@ -448,6 +448,9 @@ class Core(object):
         pm.xform(self.eye_loc, ws=True, m=pm.xform(
             self.center_item, q=True, ws=True, m=True))
 
+        for axis in ('X', 'Y', 'Z'):
+            pm.setAttr("{}.localScale{}".format(self.eye_loc.getShape(), axis), self.radius * 1.5)
+
     def store_model(self, safe_val_data, type_data):
         """store model representation in self.eye_loc_attr."""
         logging.debug('Storing model...')
