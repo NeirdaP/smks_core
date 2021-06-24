@@ -57,6 +57,7 @@ class Core(object):
     eye_loc = ctrl_property(lib.EYE_LOC_ATTR, '')
     # attributes
     eye_radius_attr = ctrl_property('eye_radius_attr', '')
+    loc_size_attr = ctrl_property('loc_size_attr', '')
     eye_loc_attr = ctrl_property('eye_loc_attr', '')
     # val_data_attr = ctrl_property('val_data_attr', '')
     # type_data_attr = ctrl_property('type_data_attr', '')
@@ -149,7 +150,6 @@ class Core(object):
         pm.parent(self.eye_loc, self.root)
 
         xforms.matrix_constraint(self.eye_loc, self.msh_grp)
-        self.eye_loc.localScale.set([2, 2, 2])
 
     def _create_msh_system_grps(self):
         self.root = self._create_global_group('root_grp')
@@ -241,6 +241,10 @@ class Core(object):
         self.eye_radius_attr = attributes.add_attr(
             self.eye_loc, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
+
+        self.loc_size_attr = attributes.add_attr(
+            self.eye_loc, 'double', 'loc_size',
+            min_value=0.01, max_value=None, dv=2)
 
     def _connect_control_attribute(self):
         # connect attributes
@@ -427,6 +431,15 @@ class Core(object):
         pm.hide(self.global_setup_grp)
         pm.showHidden(self.msh_grp, a=True)
 
+    def _connect_attributes(self):
+
+        mdl = pm.createNode("multDoubleLinear", n="eye_loc_size_mdl")
+        pm.connectAttr(self.eye_radius_attr, '{}.i1'.format(mdl))
+        pm.connectAttr(self.loc_size_attr, '{}.i2'.format(mdl))
+
+        for axis in ('X', 'Y', 'Z'):
+            pm.connectAttr('{}.o'.format(mdl), '{}.localScale{}'.format(self.eye_loc.getShape(), axis))
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -434,6 +447,7 @@ class Core(object):
         self._create_msh_system_grps()
         self._create_eye_loc()
         self._create_control_attribute()
+        self._connect_attributes()
 
     def create_rig(self):
         logging.debug('Creating rig base on self.eye_loc: {}'.format(
@@ -447,9 +461,6 @@ class Core(object):
     def place_eye_loc(self):
         pm.xform(self.eye_loc, ws=True, m=pm.xform(
             self.center_item, q=True, ws=True, m=True))
-
-        for axis in ('X', 'Y', 'Z'):
-            pm.setAttr("{}.localScale{}".format(self.eye_loc.getShape(), axis), self.radius * 1.5)
 
     def store_model(self, safe_val_data, type_data):
         """store model representation in self.eye_loc_attr."""
