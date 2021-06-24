@@ -10,6 +10,7 @@ class Pupil(_abstract.Builder):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  Distant properties
+    primary_axis_name = eye_tools.ctrl_property('primary_axis_name')
     default_eyeball_sections = eye_tools.ctrl_property(
         'default_eyeball_sections')
     default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius')
@@ -200,6 +201,12 @@ class Pupil(_abstract.Builder):
         self.anim.overrideEnabled.set(True)
         self.anim.overrideDisplayType.set(2)
 
+    def _unfold_uvs(self):
+
+        pm.polyProjection(
+            self.msh.faces, ch=True, type='Planar', ibd=True,
+            md=self.primary_axis_name)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -214,3 +221,4 @@ class Pupil(_abstract.Builder):
         self._create_render_msh()
         self._assign_shader()
         self.controller.finish_iris_creation()
+        self._unfold_uvs()
