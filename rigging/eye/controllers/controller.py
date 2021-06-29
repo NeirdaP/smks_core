@@ -1,7 +1,7 @@
 import logging
 # import pprint
 from smks_core.utils.maya import axes, decorators, display, joints, pymel_tools
-from smks_core.utils.maya import selection, uis, xforms
+from smks_core.utils.maya import selection, uis, xforms, uvs
 from smks_core.rigging.eye.controllers._model_controller import ModelController
 from smks_core.rigging.eye.controllers._view_controller import ViewController
 from smks_core.rigging.eye import exceptions
@@ -18,6 +18,7 @@ from smks_core.rigging.exceptions import NamingConventionTypeError
 from smks_core.rigging import naming
 from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
+
 
 
 SPACE = ' ' * 4
@@ -302,8 +303,10 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         self._initialize()
         for part in self.buildable_parts:
             part.create_msh()
-        self.store_model()
 
+        uvs.layout_uvs(part.system_msh.faces for part in self.buildable_parts if part.system_msh)
+
+        self.store_model()
 
         logging.debug('center_item: {}'.format(self.center_item))
         if self.center_item:
