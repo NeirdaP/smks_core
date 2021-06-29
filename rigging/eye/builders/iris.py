@@ -217,8 +217,9 @@ class Iris(_abstract.Builder):
 
     def _unfold_uvs(self):
         pm.polyProjection(
-            self.system_msh.faces, ch=True, type='Planar', ibd=True,
+            self.system_msh.faces, ch=False, type='Planar', ibd=True,
             md=self.primary_axis_name)
+
 
     def _finish_connect_control_attributes(self):
         set_range = self._create_node('iris_outer', node_type='setRange')

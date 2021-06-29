@@ -204,7 +204,7 @@ class Pupil(_abstract.Builder):
     def _unfold_uvs(self):
 
         pm.polyProjection(
-            self.msh.faces, ch=True, type='Planar', ibd=True,
+            self.system_msh.faces, ch=False, type='Planar', ibd=True,
             md=self.primary_axis_name)
 
     #  __        __          __            ___ ___       __   __   __
@@ -218,7 +218,8 @@ class Pupil(_abstract.Builder):
         self._create_system_attributes()
         self._connect_pupil_attributes()
         self._create_system_msh()
+        self._unfold_uvs()
         self._create_render_msh()
         self._assign_shader()
         self.controller.finish_iris_creation()
-        self._unfold_uvs()
+

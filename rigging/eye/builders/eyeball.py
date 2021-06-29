@@ -217,7 +217,7 @@ class Eyeball(_abstract.Builder):
         logging.debug('self.abs_primary_axis_name: {}'.format(
             self.abs_primary_axis_name))
         pm.polyProjection(
-            self.system_msh.faces, ch=True, type='Planar', ibd=True,
+            self.system_msh.faces, ch=False, type='Planar', ibd=True,
             md=self.abs_primary_axis_name)
         pm.polyMapCut(
             self.system_msh.e[369], self.system_msh.e[371],

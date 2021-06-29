@@ -154,7 +154,8 @@ class Specular(_abstract.Builder):
 
     def _unfold_uvs(self):
 
-        pm.polyAutoProjection(self.msh)
+        pm.polyAutoProjection(self.system_msh, ch=False)
+
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -168,6 +169,7 @@ class Specular(_abstract.Builder):
         self._create_revolve_surface()
         self._connect_control_attributes()
         self._create_system_msh()
+        self._unfold_uvs()
         self._create_render_msh()
         self._assign_shader()
-        self._unfold_uvs()
+
