@@ -1049,3 +1049,13 @@ def show_items_joint_orient(items, keyable=True):
     """Show items joint orient."""
     for item in items:
         show_item_joint_orient(item, keyable=keyable)
+
+
+def set_items_rotate_order_for_anim(items):
+    """
+    Function that prepares rotate order to be displayed in channel box but
+    specifically non-keyable to ease animation process.
+    """
+    for item in items:
+        pm.cutKey(item, at='ro')
+        pm.setAttr('{}.rotateOrder'.format(item), lock=True, cb=True)
