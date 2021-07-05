@@ -296,3 +296,8 @@ def transferUV(
             sample_space=sample_space,
             delete_history=delete_history,
             relock=relock)
+
+
+def layout_uvs(mshs=[]):
+    pm.select(mshs)
+    pm.runtime.LayoutUV()

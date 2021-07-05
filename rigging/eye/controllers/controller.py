@@ -1,7 +1,7 @@
 import logging
 # import pprint
 from smks_core.utils.maya import axes, decorators, display, joints, pymel_tools
-from smks_core.utils.maya import selection, uis, xforms
+from smks_core.utils.maya import selection, uis, xforms, uvs
 from smks_core.rigging.eye.controllers._model_controller import ModelController
 from smks_core.rigging.eye.controllers._view_controller import ViewController
 from smks_core.rigging.eye import exceptions
@@ -18,6 +18,7 @@ from smks_core.rigging.exceptions import NamingConventionTypeError
 from smks_core.rigging import naming
 from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
+
 
 
 SPACE = ' ' * 4
@@ -68,7 +69,7 @@ class EyeController(ModelController, ViewController, DefaultSettings):
     @property
     def selected_eye_locs(self):
         selected_eye_locs = get_selected_eye_locs()
-        if not selected_eye_locs:
+        if not selected_eye_locs and not self.selected_eye_loc:
             raise exceptions.EyeLocSelectionError(
                 'Select at least one Eye Locator first.')
         return selected_eye_locs
@@ -192,14 +193,22 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         self._init_secondary_axis()
         self._init_radius()
 
+
     def _get_selected_eye_loc(self):
         selected_eye_locs = self.selected_eye_locs
-        if not self._selected_eye_loc:
+        print('selected_eye_locs = ', selected_eye_locs)
+        if selected_eye_locs:
             if len(selected_eye_locs) > 1:
                 display.message(
                     'More than one eye locator is currently selected. Using'
-                    ' only the first one ({})'.format(self._selected_eye_loc))
-        return selected_eye_locs[0]
+                    ' only the first one ({})'.format(selected_eye_locs[0]))
+            print('returning', selected_eye_locs[0])
+            return self.selected_eye_locs[0]
+
+        elif self.selected_eye_loc:
+            print('returning', self.selected_eye_loc)
+            return self.selected_eye_loc
+
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -294,6 +303,9 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         self._initialize()
         for part in self.buildable_parts:
             part.create_msh()
+
+        uvs.layout_uvs(part.system_msh.faces for part in self.buildable_parts if part.system_msh)
+
         self.store_model()
 
         logging.debug('center_item: {}'.format(self.center_item))
@@ -332,7 +344,6 @@ class EyeController(ModelController, ViewController, DefaultSettings):
 
             namespace = pymel_tools.get_namespace(self.selected_eye_loc)
             logging.info('namespace: {}'.format(namespace))
-
             stored_model = self._get_stored_model(self.selected_eye_loc)
             self._print_model(stored_model)
 
@@ -380,10 +391,14 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         for part in self.buildable_parts:
             part.delete_uv_msh()
 
+        stored_model = self._get_stored_model(self.selected_eye_loc)
+
+        self._set_model(stored_model, namespace)
+
         display.focus(self.mshs)
         uis.uv_editor()
         selection.select_items(self.mshs)
-        self._set_selected_eye_loc(None)
+        #self._set_selected_eye_loc(self._get_selected_eye_loc())
 
     def print_stored_model(self):
         for eye_loc in self.selected_eye_locs:
