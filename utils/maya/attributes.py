@@ -1058,4 +1058,4 @@ def set_items_rotate_order_for_anim(items):
     """
     for item in items:
         pm.cutKey(item, at='ro')
-        pm.setAttr('{}.rotateOrder'.format(item), lock=True, cb=True)
+        pm.setAttr('{}.rotateOrder'.format(item), lock=False, cb=True, k=False)

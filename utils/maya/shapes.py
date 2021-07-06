@@ -123,7 +123,7 @@ def get_ring_centers(c=True, j=True):
     edges = []
     joints = []
     for one in sel:
-        strip = re.search(r"\[([0-9]+)\]", one)
+        strip = re.search(r"\[([0-9]+)\]", str(one))
         num.append(strip.group(1))
     size = len(num)
     if (size):
