@@ -44,6 +44,8 @@ PYMEL_TYPE_DICT = {
     'reference': pm.nt.Reference,
     'lattice': pm.nt.Lattice,
     'fosterParent': pm.nt.FosterParent,
+    'blendShape': pm.nt.BlendShape,
+    # 'DPK_bcs': pm.nt.DPK_bcs,
     'camera': pm.nt.Camera,
     'locator': pm.nt.Locator,
     'lambert': pm.nt.Lambert,
@@ -54,6 +56,7 @@ PYMEL_TYPE_DICT = {
 }
 
 PM_TRANSFORM_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in TRANSFORM_TYPES]
+PM_BLENDSHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in BLENDSHAPE_TYPES]
 PM_DEFORMABLE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in DEFORMABLE_TYPES]
 PM_SKIN_SOURCE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SKIN_SOURCE_TYPES]
 PM_SHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHAPE_TYPES]

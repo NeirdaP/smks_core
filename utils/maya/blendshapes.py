@@ -3,15 +3,21 @@ import maya.cmds as mc
 import pymel.core as pm
 from . import lib
 from . import decorators
+from .exceptions import *
 from smks_core.rigging import naming
 
 SPACE = ' ' * 4
 
 
 def is_valid_bs_node(bs_node):
-    if mc.objectType(bs_node) not in lib.BLENDSHAPE_TYPES:
-        raise RuntimeError("bs_node '{}' is not of a valid type {}".format(
-            bs_node, lib.BLENDSHAPE_TYPES))
+    logging.info('bs_node: {}'.format(bs_node))
+    logging.info('pm.objectType(bs_node): {}'.format(pm.objectType(bs_node)))
+    logging.info('type(bs_node): {}'.format(type(bs_node)))
+
+    if type(bs_node) not in lib.PM_BLENDSHAPE_TYPES:
+        raise InvalidBlendshapeNodeError(
+            "bs_node '{}' is not of a valid type {}".format(
+                bs_node, lib.BLENDSHAPE_TYPES))
     return True
 
 
@@ -29,14 +35,14 @@ def get_scene_bs_nodes(indent=0):
 
 def get_blendshapes_nodes_from_item(item):
     """Return a list of blendshape nodes affecting given item."""
-    logging.debug("Getting blendshape nodes from item '{}'...".format(item))
+    logging.info("Getting blendshape nodes from item '{}'...".format(item))
 
     # Get Shapes
     shapes = pm.listRelatives(item, shapes=True, fullPath=True)
     if not shapes:
         logging.error("Given item has no shape")
         return []
-    logging.debug('shapes {}'.format(len(shapes)))
+    logging.info('shapes {}'.format(len(shapes)))
 
     # Get Connections
     connections = []
@@ -49,18 +55,18 @@ def get_blendshapes_nodes_from_item(item):
         logging.error("Given item has no connections")
         return []
     else:
-        logging.debug('connections {}'.format(len(connections)))
+        logging.info('connections {}'.format(len(connections)))
         for connection in connections:
-            logging.debug('{}- {}'.format(SPACE, connection))
+            logging.info('{}- {}'.format(SPACE, connection))
 
         object_sets = set(mc.ls(connections, type='objectSet'))
         if not object_sets:
             logging.error("Given item belongs to no object_set")
             return []
-        logging.debug('object_sets {}'.format(len(object_sets)))
+        logging.info('object_sets {}'.format(len(object_sets)))
         set_connections = []
         for object_set in object_sets:
-            logging.debug('{}- {}'.format(SPACE, object_set))
+            logging.info('{}- {}'.format(SPACE, object_set))
             set_connections.extend(pm.listConnections(object_set))
 
         bs_nodes = []
@@ -73,14 +79,14 @@ def get_blendshapes_nodes_from_item(item):
                 print e
 
         if bs_nodes:
-            logging.debug('Found {} bs_nodes'.format(len(bs_nodes)))
+            logging.info('Found {} bs_nodes'.format(len(bs_nodes)))
             for bs_node in bs_nodes:
-                logging.debug('{}- {}'.format(SPACE, bs_node))
+                logging.info('{}- {}'.format(SPACE, bs_node))
 
         if bcs_nodes:
-            logging.debug('Found {} bcs_nodes'.format(len(bcs_nodes)))
+            logging.info('Found {} bcs_nodes'.format(len(bcs_nodes)))
             for bcs_node in bcs_nodes:
-                logging.debug('{}- {}'.format(SPACE, bcs_node))
+                logging.info('{}- {}'.format(SPACE, bcs_node))
         return bs_nodes + bcs_nodes
 
 
@@ -280,13 +286,15 @@ def add_input_blendshapes(
 
 
 def get_blendshapes_name_from_node(bs_node):
-    is_valid_bs_node(bs_node)
-    if not mc.objectType(bs_node) in ('blendShape', 'DPK_bcs'):
-        logging.error(
+    try:
+        is_valid_bs_node(bs_node)
+    except InvalidBlendshapeNodeError:
+        raise InvalidBlendshapeNodeError(
             'given bs_node is not of type blendShape ({})'
             .format(mc.objectType(bs_node)))
-        return []
-    return mc.listAttr("{}.weight".format(bs_node), m=True)
+    return pm.listConnections(bs_node.inputTarget)
+    # listAttr is non reliable with blendshapes that have a namespace
+    # return mc.listAttr("{}.weight".format(bs_node), m=True)
 
 
 def get_item_blendshapes(item):
@@ -314,35 +322,6 @@ def get_history(item, indent=0):
                     if node not in shapes:
                         if mc.objectType(node) not in input_type_exceptions:
                             real_history_nodes.append(node)
-    logging.debug("{}item '{}' has {} real_history_nodes".format(
-        SPACE * (indent), item, len(real_history_nodes)))
-    for node in real_history_nodes:
-        logging.debug("{}- {}".format(SPACE * (indent + 1), node))
-    return real_history_nodes
-
-
-def get_deform_history(item, indent=0):
-    history_nodes = mc.listHistory(item, levels=0, allConnections=True)
-    future_history_nodes = mc.listHistory(
-        item, levels=0, future=True, allConnections=True)
-    # input_connections = mc.listConnections(
-    #     item, source=True, destination=False)
-    # input_type_exceptions = ('displayLayer', )
-    # output_type_exceptions = ('transferAttributes', )
-    # shapes = mc.listRelatives(item, shapes=True)
-    # logging.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
-    real_history_nodes = []
-    for node in history_nodes:
-        # logging.debug("{}- {}".format(SPACE * (indent + 1), node))
-        # if input_connections:
-        #     if node in input_connections:
-        #         if shapes:
-        #             if node not in shapes:
-        #                 if mc.objectType(node) not in input_type_exceptions:
-        #                     real_history_nodes.append(node)
-        real_history_nodes.append(node)
-    for node in future_history_nodes:
-        real_history_nodes.append(node)
     logging.debug("{}item '{}' has {} real_history_nodes".format(
         SPACE * (indent), item, len(real_history_nodes)))
     for node in real_history_nodes:

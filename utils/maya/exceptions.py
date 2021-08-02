@@ -1,4 +1,9 @@
 
+class InvalidBlendshapeNodeError(Exception):
+    def __init__(self, message):
+        super(InvalidBlendshapeNodeError, self).__init__(message)
+
+
 class ReferencedShadingError(Exception):
     def __init__(self, message, reference, shape, shader):
         super(ReferencedShadingError, self).__init__(message)

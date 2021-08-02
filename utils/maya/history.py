@@ -96,3 +96,32 @@ def get_history_deformers(item, envelope_attributes=False):
     if envelope_attributes:
         return envelope_attrs
     return deformers
+
+
+def get_deform_history(item, indent=0):
+    history_nodes = mc.listHistory(item, levels=0, allConnections=True)
+    future_history_nodes = mc.listHistory(
+        item, levels=0, future=True, allConnections=True)
+    # input_connections = mc.listConnections(
+    #     item, source=True, destination=False)
+    # input_type_exceptions = ('displayLayer', )
+    # output_type_exceptions = ('transferAttributes', )
+    # shapes = mc.listRelatives(item, shapes=True)
+    # logging.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
+    real_history_nodes = []
+    for node in history_nodes:
+        # logging.debug("{}- {}".format(SPACE * (indent + 1), node))
+        # if input_connections:
+        #     if node in input_connections:
+        #         if shapes:
+        #             if node not in shapes:
+        #                 if mc.objectType(node) not in input_type_exceptions:
+        #                     real_history_nodes.append(node)
+        real_history_nodes.append(node)
+    for node in future_history_nodes:
+        real_history_nodes.append(node)
+    logging.debug("{}item '{}' has {} real_history_nodes".format(
+        SPACE * (indent), item, len(real_history_nodes)))
+    for node in real_history_nodes:
+        logging.debug("{}- {}".format(SPACE * (indent + 1), node))
+    return real_history_nodes

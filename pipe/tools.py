@@ -227,11 +227,16 @@ def compute_vray_attr_value(asset_name, asset_type):
     return ';'.join(values)
 
 
+def get_item_vray_user_attr(item):
+    attr = lib.VRAY_ATTR
+    item_vray_user_attr = pm.Attribute('{}.{}'.format(item, attr))
+    return item_vray_user_attr
+
+
 def update_vray_attr(item, asset_name='', asset_type=''):
     """Update item's Vray Attribute."""
     # Get  attr full name
-    attr = lib.VRAY_ATTR
-    vray_user_attr = '{}.{}'.format(item, attr)
+    vray_user_attr = get_item_vray_user_attr(item)
 
     # Update
     logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
@@ -243,8 +248,28 @@ def update_vray_attr(item, asset_name='', asset_type=''):
 
 
 def get_vray_attr_value(item):
-    vray_attr = pm.Attribute(str(item) + '.' + lib.VRAY_ATTR)
+    vray_attr = get_item_vray_user_attr(item)
     return vray_attr.get()
+
+
+def update_vray_attr_sub_value(item, searched_key, new_value):
+    vray_user_attr = get_item_vray_user_attr(item)
+    previous_value = get_vray_attr_value(item)
+    logging.info('previous_value: {}'.format(previous_value))
+    sub_values = previous_value.split(';')
+    new_value = ''
+    for i, sub_value in enumerate(sub_values):
+        logging.info('{}- {}'.format(SPACE, sub_value))
+        key, value = sub_value.split('=')
+        if key == searched_key:
+            sub_values[i] = '{}={}'.format(key, new_value)
+        else:
+            sub_value
+    logging.info('new_value: {}'.format(new_value))
+    if previous_value == new_value:
+        logging.warning('previous and new values are identical!')
+
+    attributes.update_attr(vray_user_attr, new_value)
 
 
 def update_vray_attr_from_asset(item):
