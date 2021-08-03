@@ -193,7 +193,6 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         self._init_secondary_axis()
         self._init_radius()
 
-
     def _get_selected_eye_loc(self):
         selected_eye_locs = self.selected_eye_locs
         print('selected_eye_locs = ', selected_eye_locs)
@@ -208,7 +207,6 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         elif self.selected_eye_loc:
             print('returning', self.selected_eye_loc)
             return self.selected_eye_loc
-
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -304,7 +302,9 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         for part in self.buildable_parts:
             part.create_msh()
 
-        uvs.layout_uvs(part.system_msh.faces for part in self.buildable_parts if part.system_msh)
+        uvs.layout_uvs(
+            part.system_msh.faces for part in self.buildable_parts
+            if part.system_msh)
 
         self.store_model()
 

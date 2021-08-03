@@ -1,4 +1,3 @@
-import logging
 
 
 class NamingConvention(object):
@@ -12,6 +11,7 @@ class NamingConvention(object):
                 NamingConvention))
         super(NamingConvention, self).__init__()
         # self.name = 'abstract'
+        self.default_type_particle = 'item'
 
     @property
     def valid_sides(self):
@@ -114,11 +114,13 @@ class NamingConvention(object):
 
     def get_item_type_particle(self, item_type):
         if item_type not in self.types:
-            raise RuntimeError(
+            message = (
                 'No definition of item_type "{}" in current naming convention.'
                 ' Valid types are: {}'.format(
                     item_type, self.types.keys()))
-        return self.types.get(item_type)
+            # raise RuntimeError(message)
+            print(message)
+        return self.types.get(item_type, self.default_type_particle)
 
     def get_attr_type_particle(self, attr_type):
         if attr_type not in self.attributes.keys():

@@ -187,14 +187,14 @@ def get_sides():
 def check_convention(naming_convention):
     logging.debug('Checking naming_convention: {}...'.format(
         naming_convention))
-    logging.debug('type: {}'.format(type(naming_convention)))
+    logging.debug('{}type(naming_convention): {}'.format(
+        SPACE, type(naming_convention)))
     logging.debug(
-        'isinstance(naming_convention, NamingConvention): {}'
-        .format(isinstance(
-            naming_convention, NamingConvention)))
+        '{}isinstance(naming_convention, NamingConvention): {}'
+        .format(SPACE, isinstance(naming_convention, NamingConvention)))
     if not isinstance(naming_convention, NamingConvention):
-        raise NamingConventionTypeError(
-            'naming_convention {} is not of a valid type.\n'
+        raise TypeError(
+            '{}naming_convention {} is not of a valid type.\n'
             'Please use a naming convention that inherits from class:\n{}'
             .format(
                 naming_convention, NamingConvention.name, NamingConvention))
