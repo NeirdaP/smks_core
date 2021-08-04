@@ -43,12 +43,12 @@ def get_pivots_center(items, create_loc=False):
     for item in items:
         logging.debug('{}- {}'.format(SPACE, item))
 
-    flatten_items = mc.ls(items, flatten=True)
+    flatten_items = pm.ls(items, flatten=True)
     positions = []
     logging.debug('flatten_items:')
     for item in flatten_items:
         logging.debug('{}- {}'.format(SPACE, item))
-        raw_positions = mc.xform(item, q=True, ws=True, t=True)
+        raw_positions = pm.xform(item, q=True, ws=True, t=True)
         logging.debug('{}raw_positions: {}'.format(SPACE * 2, raw_positions))
         values_amount = len(raw_positions)
         if values_amount % 3:
@@ -71,8 +71,8 @@ def get_pivots_center(items, create_loc=False):
     average_position = math_tools.get_coordinates_average(positions)
     logging.debug('average_position: {}'.format(average_position))
     if create_loc:
-        locator = mc.spaceLocator(n='average_position_loc#')[0]
-        mc.xform(locator, ws=True, t=average_position)
+        locator = pm.spaceLocator(n='average_position_loc#')[0]
+        pm.xform(locator, ws=True, t=average_position)
     return average_position
 
 

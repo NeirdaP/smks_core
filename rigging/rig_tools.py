@@ -21,7 +21,7 @@ from . import curve_tools, shapes_lib_manager
 
 
 SPACE = ' ' * 4
-DEFAULT_NAMING_CONVENTION = rig_name.DEFAULT_NAMING_CONVENTION
+# DEFAULT_NAMING_CONVENTION = rig_name.DEFAULT_NAMING_CONVENTION
 
 
 def create_controller(
@@ -30,7 +30,7 @@ def create_controller(
         suffix='anim',
         direction=(0, 1, 0),
         scale=(1, 1, 1),
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
     """Create Controller."""
     shapes_dicts = shapes_lib_manager.get_shape_dicts(shape_type)
 
@@ -47,7 +47,9 @@ def create_controller(
     return curve_item
 
 
-def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
+def add_null(
+        item, naming_convention=rig_name.DEFAULT_NAMING_CONVENTION,
+        extra_part=''):
     """Add a null as a parent of the given item."""
     logging.info('item: {}'.format(item))
 
@@ -78,6 +80,7 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION):
         item_type='transform',
         # side=naming_convention.get_side(str(item)),
         side=None,
+        extra_part=extra_part,
     )
     null_name = naming.resolve_name(null_name)
     logging.debug('null_name: {}'.format(null_name))
@@ -113,18 +116,19 @@ def add_nulls(items):
 @decorators.undoable
 def add_cancel_null(
         item, cancel_attrs=('t',),
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
     """Add a cancel null as parent of the given item."""
     logging.debug('Adding cancel_null on item {}...'.format(item))
     root_null = None
     # root_null = add_null(item, 'root_null')
+    logging.info('naming_convention: {}'.format(naming_convention))
     root_null = add_null(
-        item, 'root', naming_convention=naming_convention)
+        item, naming_convention=naming_convention, extra_part='root')
     logging.debug('root_null: {}'.format(root_null))
 
     # cancel_null = add_null(item, 'cancel_null')
     cancel_null = add_null(
-        item, 'cancel', naming_convention=naming_convention)
+        item, naming_convention=naming_convention, extra_part='cancel')
     logging.debug('cancel_null: {}'.format(cancel_null))
 
     logging.debug('{}connecting {} attrs...'.format(SPACE, len(cancel_attrs)))
@@ -605,7 +609,7 @@ def set_rotate_orders(items=None):
 
 def create_node(
         core_name, node_type, side=None,
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
     return pm.createNode(
         node_type,
         naming_convention.get_name(core_name, node_type, side=side))

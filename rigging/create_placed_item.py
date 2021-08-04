@@ -1,9 +1,14 @@
 import logging
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import decorators, joints, lib, shapes
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import joints
+from smks_core.utils.maya import lib
+from smks_core.utils.maya import shapes
 from smks_core.utils.maya import xforms
-from . import create
+from smks_core.rigging import create
+from smks_core.rigging import naming
+from smks_core.rigging import lib as rig_lib
 
 SPACE = ' ' * 4
 
@@ -35,9 +40,9 @@ def create_item_at_center(
         center=(0, 0, 0),
         aim=(),
         up=(),
-        transform_type='transform',
+        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
-        shape_preset=lib.TRANSFORM_TYPES[0],
+        shape_preset=rig_lib.DEFAULT_TRANSFORM_TYPE,
         name='centered_item#'):
 
     matrix = xforms.get_lookat_matrix(
@@ -53,18 +58,16 @@ def create_item_at_center(
         matrix=matrix,
         name=name)
     logging.debug('new_node: {}'.format(new_node))
-    logging.info('transform_type: {}'.format(transform_type))
+    logging.debug('transform_type: {}'.format(transform_type))
     if transform_type not in lib.TRANSFORM_TYPES:
-        # transform = maya.cmds.listRelatives(new_node, parent=True)[0]
         transform = new_node.getParent()
     else:
         transform = new_node
-        jo_attr = pm.Attribute('{}.{}'.format(transform, 'jo'))
+        jo_attr = '{}.{}'.format(transform, 'jo')
         if pm.objExists(jo_attr):
-            for axis in ('x', 'y', 'z'):
+            for axis in 'xYz':
                 jo_axis_attr = pm.Attribute(
                     '{}.{}'.format(transform, 'jo', axis))
-                # maya.cmds.setAttr('{}.jo{}'.format(transform, axis), k=True)
                 jo_axis_attr.set(k=True)
     item = pm.rename(transform, name)
     logging.debug('item: {}'.format(item))
@@ -81,22 +84,25 @@ def create_item_at_center(
 @decorators.undoable
 def create_placed_item(
         items,
-        transform_type='transform',
+        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
-        shape_preset=lib.TRANSFORM_TYPES[0],
+        shape_preset=rig_lib.DEFAULT_TRANSFORM_TYPE,
         aim=[],
         up=[],
         local_axis=True,
         name='placed_item#',
-        suffix=''):
-
+        naming_convention=naming.DEFAULT_NAMING_CONVENTION,
+        item_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        # suffix='',
+):
     logging.debug('items ({}):'.format(len(items)))
+    logging.info('item_type: {}'.format(item_type))
     for item in items:
         logging.debug('{}- {}'.format(SPACE, item))
     if not items:
         raise RuntimeError('No items provided.')
 
-    logging.info('transform_type: {}'.format(transform_type))
+    logging.debug('transform_type: {}'.format(transform_type))
 
     # Convert Items into atomic_components
     atomic_components = shapes.get_atomic_components(items)
@@ -111,6 +117,9 @@ def create_placed_item(
     center = xforms.get_pivots_center(atomic_components)
     logging.debug('center: {}'.format(center))
 
+    item_name = naming_convention.get_name(name, item_type)
+    logging.info('item_name: {}'.format(item_name))
+
     # Create Placed Item
     placed_item = create_item_at_center(
         center=center,
@@ -119,7 +128,9 @@ def create_placed_item(
         shape_preset=shape_preset,
         aim=aim,
         up=up,
-        name=name)
+        name=item_name,
+    )
+
     if transform_type == 'joint':
         # Set radius joint's from given item's bouding box
         # str_atomic_components = [str(_) for _ in atomic_components]
@@ -131,9 +142,9 @@ def create_placed_item(
             size.append(bbox[i + 3] - bbox[i])
         # maya.cmds.setAttr('{}.radius'.format(placed_item), max(size))
         placed_item.radius.set(max(size))
-    if suffix:
-        placed_item = pm.rename(
-            placed_item, '_'.join((placed_item, suffix)))
+    # if suffix:
+    #     placed_item = pm.rename(
+    #         placed_item, '_'.join((placed_item, suffix)))
     logging.debug('placed_item: {}'.format(placed_item))
 
     # maya.cmds.setAttr("{}.displayLocalAxis".format(placed_item), local_axis)
@@ -145,9 +156,9 @@ def create_placed_item(
 @decorators.undoable
 def create_placed_items(
         items,
-        transform_type='transform',
+        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
-        shape_preset=lib.TRANSFORM_TYPES[0],
+        shape_preset=rig_lib.DEFAULT_TRANSFORM_TYPE,
         ups=[],
         orient=2,
         auto_parent=2,
@@ -155,11 +166,13 @@ def create_placed_items(
         name='',
         aimVector=(1, 0, 0),
         upVector=(0, 1, 0),
-        suffix='',
+        # suffix='',
         mirror_plane=(0, 0, 0),
-        min_size=0.1
+        min_size=0.1,
+        naming_convention=naming.DEFAULT_NAMING_CONVENTION,
+        item_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
 ):
-
+    logging.info('item_type: {}'.format(item_type))
     placed_items = []
     center_positions = []
     up_positions = []
@@ -171,11 +184,11 @@ def create_placed_items(
                 'aimVector': aimVector, 'upVector': upVector}
 
             center_components = shapes.get_atomic_components(item)
-            logging.info(
+            logging.debug(
                 'center_components ({}):'.format(len(center_components)))
 
             for component in center_components:
-                logging.info('{}- {}'.format(SPACE, component))
+                logging.debug('{}- {}'.format(SPACE, component))
 
             center = xforms.get_pivots_center(center_components)
             logging.debug('center: {}'.format(center))
@@ -212,7 +225,9 @@ def create_placed_items(
                             up=[],
                             local_axis=True,
                             name='tmp_up_{}_loc'.format(n),
-                            suffix='')
+                            naming_convention=naming_convention,
+                            item_type=item_type,
+                        )
                         constraint_config['worldUpType'] = "object"
                         constraint_config['worldUpObject'] = up_object
                         up_objects.append(up_object)
@@ -230,7 +245,9 @@ def create_placed_items(
                 up=up,
                 local_axis=local_axis,
                 name='{}_{}'.format(name, i + 1),
-                suffix='')
+                naming_convention=naming_convention,
+                item_type=item_type,
+            )
             # radius = sys.float_info.max
             if size:
                 radius = size
@@ -281,13 +298,13 @@ def create_placed_items(
         logging.debug('placed_items: {}'.format(placed_items))
 
         renamed_placed_items = []
-        if suffix:
-            for placed_item in placed_items:
-                renamed_placed_item = pm.rename(
-                    placed_item, '_'.join((placed_item, suffix)))
-                renamed_placed_items.append(renamed_placed_item)
-        else:
-            renamed_placed_items = list(placed_items)
+        # if suffix:
+        #     for placed_item in placed_items:
+        #         renamed_placed_item = pm.rename(
+        #             placed_item, '_'.join((placed_item, suffix)))
+        #         renamed_placed_items.append(renamed_placed_item)
+        # else:
+        #     renamed_placed_items = list(placed_items)
         logging.debug(
             'renamed_placed_items: {}'.format(renamed_placed_items))
 

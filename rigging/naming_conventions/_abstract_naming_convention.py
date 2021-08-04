@@ -2,8 +2,8 @@
 
 class NamingConvention(object):
     def __init__(self):
-        print('self: {}'.format(self))
-        print('NamingConvention: {}'.format(NamingConvention))
+        # print('self: {}'.format(self))
+        # print('NamingConvention: {}'.format(NamingConvention))
         if self is None:
             RuntimeError('Self is None')
         if NamingConvention is None:
@@ -69,6 +69,7 @@ class NamingConvention(object):
             'input_bs': 'input_bs',
             'output_bs': 'output_bs',
             'loft': 'loft',
+            'lattice': 'ffd',
         }
 
     @property
@@ -138,7 +139,7 @@ class NamingConvention(object):
                     set_type, self.sets.keys()))
         return self.sets.get(set_type)
 
-    def get_name(self, core_name, item_type, side=None):
+    def get_name(self, core_name, item_type, side=None, extra_part=''):
         core_name = self.get_core_name(str(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
@@ -152,8 +153,8 @@ class NamingConvention(object):
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
 
-        return '_'.join(
-            filter(None, [side_particle, core_name, type_particle]))
+        return '_'.join(filter(None, [
+            side_particle, core_name, extra_part, type_particle]))
 
     def get_attr_name(self, att_type):
         return self.get_attr_type_particle(att_type)
