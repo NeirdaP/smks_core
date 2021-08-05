@@ -5,7 +5,7 @@ from smks_core.utils.maya import lib, xforms
 
 SPACE = ' ' * 4
 
-print 'GUIDES'
+# print 'GUIDES'
 
 
 def get_aim_null(

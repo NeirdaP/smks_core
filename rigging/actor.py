@@ -1,16 +1,15 @@
 """actor.py."""
 import sys
 import logging
-# import maya.cmds as mc
 import pymel.core as pm
 from ..utils.maya import decorators
 from ..utils.maya import display
 from ..pipe import tools
-from ..pipe import path_tools
 from . import lib
 from . import create
 from . import rig_tools
 from . import naming
+from smks_core.rigging import attributes
 
 SPACE = ' ' * 4
 
@@ -119,6 +118,8 @@ def actorize(
     root_controller = anims[0]
     logging.info("root_controller '{}' created.".format(root_controller))
 
+    attributes.add_scale_attributes(root_controller)
+
     root_sub_controller = anims[1]
     logging.info("root_sub_controller '{}' created.".format(
         root_sub_controller))
@@ -131,7 +132,8 @@ def actorize(
     # Create msh_grp if neededas
     asset_name = None
     if add_bksn or add_vray_attr:
-        asset_name = path_tools.get_scene_info('asset')
+        # asset_name = path_tools.get_scene_info('asset')
+        asset_name = tools.get_asset_name()
         logging.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
         if not asset_name and raise_error:
             raise NameError('Unable to get asset name from scene title.')
@@ -155,7 +157,8 @@ def actorize(
         logging.debug('{}Adding vray_attrs...'.format(SPACE))
 
         if add_vray_attr:
-            asset_type = path_tools.get_scene_info('asset_type')
+            # asset_type = path_tools.get_scene_info('asset_type')
+            asset_type = tools.get_asset_type()
             logging.debug('{}asset_type: {}'.format(SPACE * 2, asset_type))
             tools.update_vray_attr(
                 msh_grp, asset_name=asset_name, asset_type=asset_type)

@@ -2,15 +2,63 @@
 import getpass
 import logging
 import maya.cmds as mc
-import pymel.core as pm
-from smks_core.utils.maya import attributes
+from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
 from smks_core.utils.maya import scene
 from smks_core.utils.maya import naming
 from smks_core.rigging import selection_sets
-from . import lib, path_tools
-
+from smks_core.pipe import attributes
 
 SPACE = ' ' * 4
+
+
+def get_hook_asset(flow_shad_anim):
+    asset = flow_shad_anim.asset
+    logging.info('asset (hook): {}'.format(asset))
+    return asset
+
+
+def get_maya_task():
+    # script editor/maya tools
+    try:
+        current_task = _SESSION.kabaret_context._mng.parent
+        return current_task
+    except Exception:
+        raise
+
+
+def get_maya_asset():
+    current_task = get_maya_task()
+    manager = current_task._mng
+    asset = manager.parent
+    logging.info('asset (maya): {}'.format(asset))
+    return asset
+
+
+def get_asset(flow_shad_anim=None):
+    asset = None
+    if flow_shad_anim is None:
+        asset = get_maya_asset()
+    else:
+        asset = get_hook_asset(flow_shad_anim)
+    if asset is None:
+        logging.info('Unable to get asset')
+
+    return asset
+
+
+def get_asset_name(flow_shad_anim=None):
+    asset = get_asset(flow_shad_anim)
+    logging.info('asset: {}'.format(asset))
+
+    asset_name = asset.name()
+    logging.info('asset_name: {}'.format(asset_name))
+    return asset_name
+
+
+def get_asset_type(flow_shad_anim=None):
+    asset_type = type(get_asset(flow_shad_anim))
+    logging.info('asset_type: {}'.format(asset_type))
+    return asset_type
 
 
 def get_current_user():
@@ -157,31 +205,33 @@ def get_selected_assets(get_ids=False):
         return asset_names
 
 
-def get_bksn_name():
+def get_bksn_name(flow_shad_anim=None):
     """Return BKSN Name."""
     # get asset$
     logging.debug('Getting bksn_name from scene info...')
-    asset = path_tools.get_scene_info('asset')
-    logging.debug('{}asset: {}'.format(SPACE, asset))
+    # asset = path_tools.get_scene_info('asset')
+    asset_name = get_asset_name(flow_shad_anim)
+    logging.debug('{}asset_name: {}'.format(SPACE, asset_name))
 
-    bksn_name = '_'.join((asset, 'BKSN'))
+    bksn_name = '_'.join((asset_name, 'BKSN'))
     logging.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
 
 
-def get_static_bksn_name():
+def get_static_bksn_name(flow_shad_anim=None):
     """Return STATIC BKSN Name."""
     # get asset$
     logging.debug('Getting bksn_name from scene info...')
-    asset = path_tools.get_scene_info('asset')
-    logging.debug('{}asset: {}'.format(SPACE, asset))
+    # asset = path_tools.get_scene_info('asset')
+    asset_name = get_asset_name(flow_shad_anim)
+    logging.debug('{}asset_name: {}'.format(SPACE, asset_name))
 
-    bksn_name = '_'.join((asset, 'BKSN', 'STATIC'))
+    bksn_name = '_'.join((asset_name, 'BKSN', 'STATIC'))
     logging.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
 
 
-def add_to_BKSN(name_pattern='msh_grp'):
+def add_to_BKSN(name_pattern='msh_grp', flow_shad_anim=None):
     """
     Add To BKSN.
 
@@ -191,11 +241,11 @@ def add_to_BKSN(name_pattern='msh_grp'):
     """
     bksn = selection_sets.create_pattern_set(
         name_pattern=name_pattern,
-        set_name=get_bksn_name(), fill_existing=True)
+        set_name=get_bksn_name(flow_shad_anim), fill_existing=True)
     logging.debug('bksn: {}'.format(bksn))
 
 
-def add_type_to_BKSN(item_type='mesh'):
+def add_type_to_BKSN(item_type='mesh', flow_shad_anim=None):
     """
     Add To BKSN.
 
@@ -204,98 +254,18 @@ def add_type_to_BKSN(item_type='mesh'):
     already exist.
     """
     bksn = selection_sets.create_type_set(
-        item_type=item_type, set_name=get_bksn_name(), fill_existing=True)
+        item_type=item_type,
+        set_name=get_bksn_name(flow_shad_anim), fill_existing=True)
     logging.debug('bksn: {}'.format(bksn))
     return bksn
 
 
-def add_type_to_static_bksn(item_type='mesh'):
+def add_type_to_static_bksn(item_type='mesh', flow_shad_anim=None):
     bksn = selection_sets.create_type_set(
         item_type=item_type,
-        set_name=get_static_bksn_name(), fill_existing=True)
+        set_name=get_static_bksn_name(flow_shad_anim), fill_existing=True)
     logging.debug('bksn: {}'.format(bksn))
     return bksn
-
-
-def compute_vray_attr_value(asset_name, asset_type):
-    values = [
-        'ASSETNAME={}'.format(asset_name),
-        'TYPENAME={}'.format(asset_type),
-        '{}=sel'.format(asset_name),
-    ]
-    logging.debug('values: {}'.format(values))
-    return ';'.join(values)
-
-
-def get_item_vray_user_attr(item):
-    attr = lib.VRAY_ATTR
-    item_vray_user_attr = pm.Attribute('{}.{}'.format(item, attr))
-    return item_vray_user_attr
-
-
-def update_vray_attr(item, asset_name='', asset_type=''):
-    """Update item's Vray Attribute."""
-    # Get  attr full name
-    vray_user_attr = get_item_vray_user_attr(item)
-
-    # Update
-    logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
-    value = compute_vray_attr_value(
-        asset_name=asset_name, asset_type=asset_type)
-    logging.debug('value: {}'.format(value))
-    attributes.update_attr(vray_user_attr, value)
-    return vray_user_attr
-
-
-def get_vray_attr_value(item):
-    vray_attr = get_item_vray_user_attr(item)
-    return vray_attr.get()
-
-
-def update_vray_attr_sub_value(item, searched_key, new_value):
-    vray_user_attr = get_item_vray_user_attr(item)
-    previous_value = get_vray_attr_value(item)
-    logging.info('previous_value: {}'.format(previous_value))
-    sub_values = previous_value.split(';')
-    new_value = ''
-    for i, sub_value in enumerate(sub_values):
-        logging.info('{}- {}'.format(SPACE, sub_value))
-        key, value = sub_value.split('=')
-        if key == searched_key:
-            sub_values[i] = '{}={}'.format(key, new_value)
-        else:
-            sub_value
-    logging.info('new_value: {}'.format(new_value))
-    if previous_value == new_value:
-        logging.warning('previous and new values are identical!')
-
-    attributes.update_attr(vray_user_attr, new_value)
-
-
-def update_vray_attr_from_asset(item):
-    """
-    Update or Add Vray user attribute on every member of the <ASSET>_BKSN with
-    value:
-    'ASSETNAME={asset_name}', 'TYPENAME={asset_type}', '{asset_name}=sel'
-    """
-    logging.info('Updating vrayUserAttr on {}...'.format(item))
-    asset_name = path_tools.get_scene_info('asset').split('=')[-1]
-    asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
-    update_vray_attr(item, asset_name=asset_name, asset_type=asset_type)
-
-
-def update_bksn_members_vray_attr_from_asset():
-    asset_name = path_tools.get_scene_info('asset').split('=')[-1]
-    core_name = '{}_BKSN'.format(asset_name)
-    bksn_sets = mc.ls(
-        core_name, '{}_STATIC'.format(core_name), type='objectSet')
-    bksn_members = []
-    for bksn in bksn_sets:
-        bksn_members += mc.sets(bksn, q=True)
-    if not bksn_members:
-        raise RuntimeError('No BKSN or STATIC BKSN members')
-    for member in bksn_members:
-        update_vray_attr_from_asset(member)
 
 
 def tidy_asset(root_node):
@@ -397,3 +367,33 @@ def sort_homonyms():
         mc.delete(mc.ls('*homonyms_set'))
         message = ('Well Done!\nNo homonyms in the scene :)')
     return message
+
+
+def update_vray_attr_from_asset(item, flow_shad_anim=None):
+    """
+    Update or Add Vray user attribute on every member of the <ASSET>_BKSN with
+    value:
+    'ASSETNAME={asset_name}', 'TYPENAME={asset_type}', '{asset_name}=sel'
+    """
+    logging.info('Updating vrayUserAttr on {}...'.format(item))
+    # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
+    asset_name = get_asset_name(flow_shad_anim)
+    # asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
+    asset_type = get_asset_type(flow_shad_anim)
+    attributes.update_vray_attr(
+        item, asset_name=asset_name, asset_type=asset_type)
+
+
+def update_bksn_members_vray_attr_from_asset(flow_shad_anim=None):
+    # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
+    asset_name = get_asset_name(flow_shad_anim)
+    core_name = '{}_BKSN'.format(asset_name)
+    bksn_sets = mc.ls(
+        core_name, '{}_STATIC'.format(core_name), type='objectSet')
+    bksn_members = []
+    for bksn in bksn_sets:
+        bksn_members += mc.sets(bksn, q=True)
+    if not bksn_members:
+        raise RuntimeError('No BKSN or STATIC BKSN members')
+    for member in bksn_members:
+        update_vray_attr_from_asset(member)
