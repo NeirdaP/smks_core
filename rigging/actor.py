@@ -10,6 +10,7 @@ from . import create
 from . import rig_tools
 from . import naming
 from smks_core.rigging import attributes
+from smks_core.pipe import attributes as pipe_attributes
 
 SPACE = ' ' * 4
 
@@ -160,7 +161,7 @@ def actorize(
             # asset_type = path_tools.get_scene_info('asset_type')
             asset_type = tools.get_asset_type()
             logging.debug('{}asset_type: {}'.format(SPACE * 2, asset_type))
-            tools.update_vray_attr(
+            pipe_attributes.update_vray_attr(
                 msh_grp, asset_name=asset_name, asset_type=asset_type)
 
         if add_bksn:

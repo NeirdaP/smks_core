@@ -69,9 +69,7 @@ def blend_attributes(leader_attr, follower_attr):
     # mc.setAttr('.'.join([add, 'input1']), 1)
     add.input1.set(1)
     # mc.connectAttr('.'.join([mult, 'output']), '.'.join([add, 'input2']))
-    pm.connecAttr(mult.output, add.input2)
+    pm.connectAttr(mult.output, add.input2)
 
     # mc.connectAttr('.'.join([add, 'output']), follower_attr)
     pm.connectAttr(add.output, follower_attr)
-
-    return True

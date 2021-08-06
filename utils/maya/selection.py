@@ -177,7 +177,7 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
 
     if typ:
         ls_arguments['typ'] = typ
-    logging.info('ls_arguments: {}'.format(ls_arguments))
+    logging.debug('ls_arguments: {}'.format(ls_arguments))
 
     selected_items = pm.ls(**ls_arguments)
     logging.debug('selected_items: {}'.format(selected_items))
