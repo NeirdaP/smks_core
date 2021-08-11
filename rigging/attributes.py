@@ -3,6 +3,7 @@ import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
+from smks_core.utils.maya import shapes
 from smks_core.rigging import naming
 
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
@@ -73,3 +74,38 @@ def blend_attributes(leader_attr, follower_attr):
 
     # mc.connectAttr('.'.join([add, 'output']), follower_attr)
     pm.connectAttr(add.output, follower_attr)
+
+
+def get_inMesh_attr(item_transform):
+    """
+    Return item's inMesh attribute
+    Raise an error if given item has more than one shape
+    """
+    source_shape = shapes.get_single_shape(item_transform)
+    return source_shape.inMesh
+
+
+def get_outMesh_attr(item_transform):
+    """
+    Return item's outMesh attribute
+    Raise an error if given item has more than one shape
+    """
+    source_shape = shapes.get_single_shape(item_transform)
+    return source_shape.outMesh
+
+
+def check_connectable_meshs(source_msh, dest_msh):
+    """
+    Return True if dest_msh has no incoming connection in his shape's inMesh
+    attribute and False otherwise
+    Raise an Error if dest_msh has more than one shape
+    """
+    return attributes.check_connectable_attribute(get_inMesh_attr(dest_msh))
+
+
+@decorators.undoable
+def connect_meshes(source_msh, dest_msh):
+    source_attr = get_outMesh_attr(source_msh)
+    dest_attr = get_inMesh_attr(dest_msh)
+    logging.debug('Connecting {} -> {}'.format(source_attr, dest_attr))
+    pm.connectAttr(source_attr, dest_attr)

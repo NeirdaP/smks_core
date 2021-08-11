@@ -11,7 +11,11 @@ from smks_core.pipe import attributes
 SPACE = ' ' * 4
 
 
-def get_hook_asset(flow_shad_anim):
+def get_asset_from_hook(flow_shad_anim):
+    """
+    Return current asset from Kabaret flow_shad_anim instance.
+    Requires Kabaret
+    """
     asset = flow_shad_anim.asset
     logging.info('asset (hook): {}'.format(asset))
     return asset
@@ -26,7 +30,8 @@ def get_maya_task():
         raise
 
 
-def get_maya_asset():
+def get_asset_from_maya():
+    """Return current asset from Maya Kabaret current_task. Requires Kabaret"""
     current_task = get_maya_task()
     manager = current_task._mng
     asset = manager.parent
@@ -37,9 +42,9 @@ def get_maya_asset():
 def get_asset(flow_shad_anim=None):
     asset = None
     if flow_shad_anim is None:
-        asset = get_maya_asset()
+        asset = get_asset_from_maya()
     else:
-        asset = get_hook_asset(flow_shad_anim)
+        asset = get_asset_from_hook(flow_shad_anim)
     if asset is None:
         logging.info('Unable to get asset')
 

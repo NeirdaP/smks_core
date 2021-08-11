@@ -12,8 +12,20 @@ SPACE = ' ' * 4
 
 def get_shapes(item):
     """Get item's shapes."""
-    shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
+    # shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
+    shapes = pm.listRelatives(item, c=True, s=True, fullPath=False)
     return shapes
+
+
+def get_single_shape(item):
+    shapes = item.getShapes()
+    if not shapes:
+        raise RuntimeError('item ({}) does not have any shape'.format(
+            item))
+    if len(shapes) > 1:
+        raise RuntimeError('item {} has more than one shape ({})'.format(
+            item, len(shapes)))
+    return shapes[0]
 
 
 def get_deformable_items(indent=0):

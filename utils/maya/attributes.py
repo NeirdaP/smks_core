@@ -1059,3 +1059,21 @@ def set_items_rotate_order_for_anim(items):
     for item in items:
         pm.cutKey(item, at='ro')
         pm.setAttr('{}.rotateOrder'.format(item), lock=False, cb=True, k=False)
+
+
+def check_connectable_attribute(attribute):
+    """
+    Return True if given attribute has no incoming_connection and False
+    otherwise.
+
+    """
+    logging.info('attribute: {} ({})'.format(attribute, attribute.type()))
+    logging.info('Checking for attribute\'s incoming connections...')
+    incoming_connections = pm.listConnections(
+        attribute, p=True, s=True, d=False)
+    if incoming_connections:
+        logging.info('incoming_connections')
+        for connection in incoming_connections:
+            logging.info('{}- {}'.format(SPACE, connection))
+        return False
+    return True
