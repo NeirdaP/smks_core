@@ -66,6 +66,12 @@ def get_asset_type(flow_shad_anim=None):
     return asset_type
 
 
+def get_asset_type_name(flow_shad_anim=None):
+    asset_type_name = get_asset(flow_shad_anim).asset_type_name()
+    logging.info('asset_type_name: {}'.format(asset_type_name))
+    return asset_type_name
+
+
 def get_current_user():
     """Return the current user using getpass.getuser()."""
     current_user = getpass.getuser()
@@ -384,9 +390,10 @@ def update_vray_attr_from_asset(item, flow_shad_anim=None):
     # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
     asset_name = get_asset_name(flow_shad_anim)
     # asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
-    asset_type = get_asset_type(flow_shad_anim)
+    asset_type_name = get_asset_type_name(flow_shad_anim)
+    logging.info('asset_type_name: {}'.format(asset_type_name))
     attributes.update_vray_attr(
-        item, asset_name=asset_name, asset_type=asset_type)
+        item, asset_name=asset_name, asset_type=asset_type_name)
 
 
 def update_bksn_members_vray_attr_from_asset(flow_shad_anim=None):

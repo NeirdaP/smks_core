@@ -81,7 +81,9 @@ def get_inMesh_attr(item_transform):
     Return item's inMesh attribute
     Raise an error if given item has more than one shape
     """
-    source_shape = shapes.get_single_shape(item_transform)
+    source_shape = shapes.get_shape(item_transform)
+    logging.info('source_shape: {} (type: {})'.format(
+        source_shape, type(source_shape)))
     return source_shape.inMesh
 
 
@@ -90,7 +92,7 @@ def get_outMesh_attr(item_transform):
     Return item's outMesh attribute
     Raise an error if given item has more than one shape
     """
-    source_shape = shapes.get_single_shape(item_transform)
+    source_shape = shapes.get_shape(item_transform)
     return source_shape.outMesh
 
 

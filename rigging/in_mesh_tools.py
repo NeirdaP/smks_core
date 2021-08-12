@@ -8,7 +8,10 @@ SPACE = ' ' * 4
 
 def get_in_msh(item):
     in_msh_attr = attributes.get_inMesh_attr(item)
+    logging.info('Listing {} connections...'.format(in_msh_attr))
     connections = pm.listConnections(in_msh_attr, p=False, s=True, d=False)
+    for connection in connections:
+        logging.info('{}- {}'.format(SPACE, connection))
     return connections
 
 

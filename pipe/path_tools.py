@@ -299,3 +299,6 @@ def get_asset_file_path(
         'shad_anim',
         '{}={}_for_anim.ma'.format(version, asset_name),
     )
+
+def ():
+    asset.sources.path()

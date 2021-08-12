@@ -10,22 +10,27 @@ from . import decorators, lib, naming
 SPACE = ' ' * 4
 
 
-def get_shapes(item):
-    """Get item's shapes."""
+def get_shapes(item, noIntermediate=True):
+    """
+    Return a list with given item's noIntermediate shapes
+    If noIntermediate optionnal argument is set to False, intermediaite shapes
+    are returned in the list as well.
+    """
     # shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
-    shapes = pm.listRelatives(item, c=True, s=True, fullPath=False)
+    # shapes = pm.listRelatives(item, c=True, s=True, fullPath=False)
+    shapes = item.getShapes(noIntermediate=noIntermediate)
     return shapes
 
 
-def get_single_shape(item):
-    shapes = item.getShapes()
+def get_shape(item):
+    shapes = item.getShape()
     if not shapes:
         raise RuntimeError('item ({}) does not have any shape'.format(
             item))
-    if len(shapes) > 1:
-        raise RuntimeError('item {} has more than one shape ({})'.format(
-            item, len(shapes)))
-    return shapes[0]
+    # if len(shapes) > 1:
+    #     raise RuntimeError('item {} has more than one shape ({})'.format(
+    #         item, len(shapes)))
+    return shapes
 
 
 def get_deformable_items(indent=0):

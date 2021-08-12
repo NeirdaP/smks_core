@@ -159,10 +159,11 @@ def actorize(
 
         if add_vray_attr:
             # asset_type = path_tools.get_scene_info('asset_type')
-            asset_type = tools.get_asset_type()
-            logging.debug('{}asset_type: {}'.format(SPACE * 2, asset_type))
+            asset_type_name = tools.get_asset_type_name()
+            logging.debug('{}asset_type_name: {}'.format(
+                SPACE * 2, asset_type_name))
             pipe_attributes.update_vray_attr(
-                msh_grp, asset_name=asset_name, asset_type=asset_type)
+                msh_grp, asset_name=asset_name, asset_type=asset_type_name)
 
         if add_bksn:
             pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
