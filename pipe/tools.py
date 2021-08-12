@@ -5,7 +5,7 @@ import maya.cmds as mc
 from smks_core.utils.maya import scene
 from smks_core.utils.maya import naming
 from smks_core.rigging import selection_sets
-from smks_core.pipe import assets
+from smks_core.pipe import kabaret_tools
 
 
 SPACE = ' ' * 4
@@ -157,7 +157,7 @@ def get_selected_assets(get_ids=False):
 
 def update_bksn_members_vray_attr_from_asset(asset):
     # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
-    asset_name = assets.get_asset_name(asset)
+    asset_name = kabaret_tools.get_asset_name(asset)
     core_name = '{}_BKSN'.format(asset_name)
     bksn_sets = mc.ls(
         core_name, '{}_STATIC'.format(core_name), type='objectSet')
@@ -167,7 +167,7 @@ def update_bksn_members_vray_attr_from_asset(asset):
     if not bksn_members:
         raise RuntimeError('No BKSN or STATIC BKSN members')
     for member in bksn_members:
-        assets.update_vray_attr_from_asset(member)
+        kabaret_tools.update_vray_attr_from_asset(member)
 
 
 def add_to_BKSN(asset, name_pattern='msh_grp'):
@@ -180,7 +180,7 @@ def add_to_BKSN(asset, name_pattern='msh_grp'):
     """
     bksn = selection_sets.create_pattern_set(
         name_pattern=name_pattern,
-        set_name=assets.get_bksn_name(asset), fill_existing=True)
+        set_name=kabaret_tools.get_bksn_name(asset), fill_existing=True)
     logging.debug('bksn: {}'.format(bksn))
 
 
@@ -194,7 +194,7 @@ def add_type_to_BKSN(asset, item_type='mesh'):
     """
     bksn = selection_sets.create_type_set(
         item_type=item_type,
-        set_name=assets.get_bksn_name(asset), fill_existing=True)
+        set_name=kabaret_tools.get_bksn_name(asset), fill_existing=True)
     logging.debug('bksn: {}'.format(bksn))
     return bksn
 
@@ -202,7 +202,7 @@ def add_type_to_BKSN(asset, item_type='mesh'):
 def add_type_to_static_bksn(asset, item_type='mesh'):
     bksn = selection_sets.create_type_set(
         item_type=item_type,
-        set_name=assets.get_static_bksn_name(asset), fill_existing=True)
+        set_name=kabaret_tools.get_static_bksn_name(asset), fill_existing=True)
     logging.debug('bksn: {}'.format(bksn))
     return bksn
 
