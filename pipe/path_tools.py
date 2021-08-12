@@ -192,7 +192,7 @@ def get_shapes_file_path(scene_type):
 
 
 def get_default_file_path(scene_type, version='VALID', item=None):
-    """Get DEfault Fil Path."""
+    """Get Default File Path."""
     # get current scene path --------------------------------------------------
     current_file_path = get_scene_info('file_path')
     logging.debug('current_file_path: {}'.format(current_file_path))
@@ -300,5 +300,11 @@ def get_asset_file_path(
         '{}={}_for_anim.ma'.format(version, asset_name),
     )
 
-def ():
-    asset.sources.path()
+
+# Smks_studio/Kabaret related functions
+def get_asset_sources_path(asset):
+    """
+    Return given asset's sources path
+    """
+    # asset = get_asset()
+    return asset.sources.path()
