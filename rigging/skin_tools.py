@@ -348,57 +348,79 @@ def restore_skin(geometry, skin_backup, new_influences=[]):
     # return True
 
 
-def import_skin(item, stored_skin_file_path):
-    """Import a specific item's skin data from an external sfile."""
-    print 'looking for file at: {}'.format(stored_skin_file_path)
-    if not os.path.isfile(stored_skin_file_path):
-        raise RuntimeError('Skin data file not found.')
+# def import_skin_old(item, stored_skin_file_path):
+#     """Import a specific item's skin data from an external sfile."""
+#     logging.info('looking for file at: {}'.format(stored_skin_file_path))
+#     if not os.path.isfile(stored_skin_file_path):
+#         raise RuntimeError('Skin data file not found.')
 
-    if not mc.objExists(item):
-        raise RuntimeError('No item nammed {} exists in the scene.'.format(
-            item))
+#     if not mc.objExists(item):
+#         raise RuntimeError('No item nammed {} exists in the scene.'.format(
+#             item))
 
-    namespace = 'skin'
-    while mc.objExists(namespace):
-        logging.info("Something nammed '{}' already exists.".format(namespace))
-        namespace += '_tmp'
-        logging.info("{}Using namespace: '{}'.".format(SPACE, namespace))
-    if mc.objExists(namespace):
-        raise RuntimeError(
-            'An item nammed {} already exists'.format(namespace))
-    mc.file(stored_skin_file_path, i=True, namespace=namespace)
+#     namespace = 'skin'
+#     while mc.objExists(namespace):
+#         logging.info("Something nammed '{}' already exists.".format(namespace))
+#         namespace += '_tmp'
+#         logging.info("{}Using namespace: '{}'.".format(SPACE, namespace))
+#     if mc.objExists(namespace):
+#         raise RuntimeError(
+#             'An item nammed {} already exists'.format(namespace))
+#     mc.file(stored_skin_file_path, i=True, namespace=namespace)
 
-    # Restore skin on body_msh from latest skin backup
-    namespace_content = mc.namespaceInfo(
-        namespace, listNamespace=True)
-    if not namespace_content:
-        raise RuntimeError('Namespace {} is empty.'.format(namespace))
+#     # Restore skin on body_msh from latest skin backup
+#     namespace_content = mc.namespaceInfo(
+#         namespace, listNamespace=True)
+#     if not namespace_content:
+#         raise RuntimeError('Namespace {} is empty.'.format(namespace))
 
-    namespace_transforms = mc.ls(namespace_content, et='transform')
-    if not namespace_transforms:
-        raise RuntimeError('No transform found from namespace {}.'.format(
-            namespace))
+#     namespace_transforms = mc.ls(namespace_content, et='transform')
+#     if not namespace_transforms:
+#         raise RuntimeError('No transform found from namespace {}.'.format(
+#             namespace))
 
-    if len(namespace_transforms) > 1:
-        raise RuntimeError(
-            'More than 1 transform found from namespace {}.'.format(namespace))
+#     if len(namespace_transforms) > 1:
+#         raise RuntimeError(
+#             'More than 1 transform found from namespace {}.'.format(namespace))
 
-    skin_backup = namespace_transforms[0]
+#     skin_backup = namespace_transforms[0]
 
-    if not mc.objExists(skin_backup):
-        raise RuntimeError('No skin_backup {}.'.format(skin_backup))
+#     if not mc.objExists(skin_backup):
+#         raise RuntimeError('No skin_backup {}.'.format(skin_backup))
 
-    logging.debug(
-        "Restoring skin on item '{}' from skin_backup '{}'..."
-        .format(item, skin_backup))
+#     logging.debug(
+#         "Restoring skin on item '{}' from skin_backup '{}'..."
+#         .format(item, skin_backup))
 
-    # if restore_skin(item, skin_backup):
-    #     scene.delete_namespace(namespace)
-    #     return True
-    # else:
-    #     return False
-    restore_skin(item, skin_backup)
-    scene.delete_namespace(namespace)
+#     # if restore_skin(item, skin_backup):
+#     #     scene.delete_namespace(namespace)
+#     #     return True
+#     # else:
+#     #     return False
+#     restore_skin(item, skin_backup)
+#     scene.delete_namespace(namespace)
+
+def import_skin(item, file_path):
+    deformers = skin.get_skin_cluster(item)
+    logging.info('Exporting deformers: {}'.format(deformers))
+    # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
+    # logging.info('file_name: {}'.format(file_name))
+    # file_path = '.'.join([file_path, ext])
+    logging.info('file_path: {}'.format(file_path))
+
+    dirname = os.path.dirname(file_path)
+    logging.info('dirname: {}'.format(dirname))
+
+    basename = os.path.basename(file_path)
+    logging.info('basename: {}'.format(basename))
+
+    result = pm.deformerWeights(
+        basename,
+        im=True,
+        deformer=deformers,
+        format="XML",
+        path=dirname)
+    return result
 
 
 # def export_skin_old(
@@ -427,6 +449,7 @@ def import_skin(item, stored_skin_file_path):
 #         type='mayaAscii', preserveReferences=True, exportSelected=True)
 
 #     return skin_backup
+
 
 def export_skin(item, file_path):
     deformers = skin.get_skin_cluster(item)
