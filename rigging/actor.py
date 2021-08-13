@@ -4,7 +4,7 @@ import logging
 import pymel.core as pm
 from ..utils.maya import decorators
 from ..utils.maya import display
-from ..pipe import tools
+from ..pipe import kabaret_tools as kbt
 from . import lib
 from . import create
 from . import rig_tools
@@ -134,7 +134,8 @@ def actorize(
     asset_name = None
     if add_bksn or add_vray_attr:
         # asset_name = path_tools.get_scene_info('asset')
-        asset_name = tools.get_asset_name()
+        asset = kbt.get_asset()
+        asset_name = kbt.get_asset_name(asset)
         logging.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
         if not asset_name and raise_error:
             raise NameError('Unable to get asset name from scene title.')
@@ -159,7 +160,7 @@ def actorize(
 
         if add_vray_attr:
             # asset_type = path_tools.get_scene_info('asset_type')
-            asset_type_name = tools.get_asset_type_name()
+            asset_type_name = kbt.get_asset_type_name(asset)
             logging.debug('{}asset_type_name: {}'.format(
                 SPACE * 2, asset_type_name))
             pipe_attributes.update_vray_attr(
