@@ -401,32 +401,54 @@ def import_skin(item, stored_skin_file_path):
     scene.delete_namespace(namespace)
 
 
-def export_skin(
-        item, store_destination_skin_file_path):
-    """Export item's skin data into an external dedicated file."""
-    logging.debug("Storing item '{}' Weights...".format(item))
-    skin_backup = store_skin(item)
-    logging.debug('skin_backup: {}'.format(skin_backup))
-    if not skin_backup:
-        raise RuntimeError('Skin Export Failed.')
-    logging.debug('Successfully created skin_backup: {}'.format(skin_backup))
+# def export_skin_old(
+#         item, store_destination_skin_file_path):
+#     """Export item's skin data into an external dedicated file."""
+#     logging.debug("Storing item '{}' Weights...".format(item))
+#     skin_backup = store_skin(item)
+#     logging.debug('skin_backup: {}'.format(skin_backup))
+#     if not skin_backup:
+#         raise RuntimeError('Skin Export Failed.')
+#     logging.debug('Successfully created skin_backup: {}'.format(skin_backup))
 
-    logging.debug(
-        'Saving skin_backup into file: {}...'
-        .format(store_destination_skin_file_path))
+#     logging.debug(
+#         'Saving skin_backup into file: {}...'
+#         .format(store_destination_skin_file_path))
 
-    mc.select(skin_backup, replace=True)
-    dirname = os.path.split(store_destination_skin_file_path)[0]
-    basename = os.path.basename(store_destination_skin_file_path)
-    logging.debug('dirname: {}'.format(dirname))
-    logging.debug('basename: {}'.format(basename))
-    if not os.path.exists(dirname):
-        os.makedirs(dirname)
-    mc.file(
-        store_destination_skin_file_path, force=True, options='v=0',
-        type='mayaAscii', preserveReferences=True, exportSelected=True)
+#     mc.select(skin_backup, replace=True)
+#     dirname = os.path.split(store_destination_skin_file_path)[0]
+#     basename = os.path.basename(store_destination_skin_file_path)
+#     logging.debug('dirname: {}'.format(dirname))
+#     logging.debug('basename: {}'.format(basename))
+#     if not os.path.exists(dirname):
+#         os.makedirs(dirname)
+#     mc.file(
+#         store_destination_skin_file_path, force=True, options='v=0',
+#         type='mayaAscii', preserveReferences=True, exportSelected=True)
 
-    return skin_backup
+#     return skin_backup
+
+def export_skin(item, file_path, ext='xml'):
+    deformers = skin.get_skin_cluster(item)
+    logging.info('Exporting deformers: {}'.format(deformers))
+    # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
+    # logging.info('file_name: {}'.format(file_name))
+    file_path = '.'.join([file_path, ext])
+    logging.info('file_path: {}'.format(file_path))
+
+    dirname = os.path.dirname(file_path)
+    logging.info('dirname: {}'.format(dirname))
+
+    basename = os.path.basename(file_path)
+    logging.info('basename: {}'.format(basename))
+
+    result = pm.deformerWeights(
+        basename,
+        export=True,
+        deformer=deformers,
+        format="XML",
+        path=dirname)
+    return result
 
 
 def get_missing_influences(skin_data):
@@ -491,7 +513,6 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
     # logging.debug('updated_skin_dict')
     # pprint.pprint(updated_skin_dict)
 
-    return updated_skin_dict
 
 
 # def get_mirror_influences(src_item, dest_item, replace=('l', 'r')):

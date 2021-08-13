@@ -1,119 +1,8 @@
 import os
-import getpass
+# import getpass
 import logging
-from smks_core.utils.maya import scene
-
-
-# Scene Info
-def get_scene_info(queried_part, path=None):
-    """Query scene name infos (project or root_name)."""
-    logging.debug('Queried part: {}'.format(queried_part))
-    queriable_parts = (
-        'root', 'project', 'asset_type', 'scene_type', 'file_path',
-        'file_name', 'asset', 'version')
-    logging.debug('queriable_parts: {}'.format(queriable_parts))
-    if queried_part not in queriable_parts:
-        raise NameError(
-            "queried_part '{}' is not queriable.".format(queried_part))
-    # -------------------------------------------------------------------------
-
-    if not path:
-        # Get scene_full_path -------------------------------------------------
-        scene_full_path = scene.get_scene_full_path()
-        if not scene_full_path:
-            logging.warning("Current scene is untitled.")
-            return ''
-        logging.debug('scene_full_path: {}'.format(scene_full_path))
-        # ----------------------------------------------------------------------
-    else:
-        if not os.path.isfile(path):
-            RuntimeError("provided path \n'{}'\n does not exist!".format(path))
-        scene_full_path = path
-    logging.debug('scene_full_path: {}'.format(scene_full_path))
-
-    scene_parts = split_path(scene_full_path)
-    logging.debug('scene_parts: {}'.format(scene_parts))
-
-    file_path = '/'.join(scene_parts[:-1])
-    logging.debug('file_path: {}'.format(file_path))
-
-    # Check Root Name ---------------------------------------------------------
-    expected_root_names = ['PROJECTS', 'KABARET_PROJECTS']
-    if not scene_parts:
-        return ''
-    logging.debug('scene_parts[1]: {}'.format(scene_parts[1]))
-    if scene_parts[1] not in expected_root_names:
-        raise NameError(
-            "scene_parts[1] {} is not in expected_root_names {}"
-            .format(scene_parts[1], expected_root_names))
-    # -------------------------------------------------------------------------
-    # project = scene_parts[2]
-
-    # asset_type = scene_parts[6]
-
-    # scene_type = scene_parts[-2]
-    # if scene_type == 'fx_setup':
-
-    # logging.debug("scene_type: '{}'".format(scene_type))
-    # 'P:\KABARET_PROJECTS\SeptOn\WORK\banks\Bank\CHARS\Ours\fx_setup\facial'
-
-    file_name = scene_parts[-1]
-
-    # Get Core file name ------------------------------------------------------
-    core_file_name = file_name.split('.')[0]
-    logging.debug("core_file_name: '{}'".format(core_file_name))
-    # -------------------------------------------------------------------------
-
-    # Get Version -------------------------------------------------------------
-    version = ''
-    version_parts = core_file_name.split('=')
-    logging.debug('version_parts: {}'.format(version_parts))
-    # -------------------------------------------------------------------------
-
-    if version_parts:
-        no_version_core_name = version_parts[-1]
-
-        logging.debug('no_version_core_name: {}'.format(no_version_core_name))
-        if len(version_parts) > 1:
-            version = version_parts[0]
-
-    logging.debug("version: '{}'".format(version))
-    # -------------------------------------------------------------------------
-
-    core_fn_parts = no_version_core_name.split('_')
-    asset = ''
-
-    logging.debug('core_fn_parts[-1]: {}'.format(core_fn_parts[-1]))
-    logging.debug('core_fn_parts[-2]: {}'.format(core_fn_parts[-2]))
-
-    if core_fn_parts[-1] == 'anim' and core_fn_parts[-2] == 'for':
-        del core_fn_parts[-1]
-        del core_fn_parts[-1]
-    elif core_fn_parts[-1] in ('mod', 'setup', 'facial'):
-        del core_fn_parts[-1]
-
-    asset = '_'.join(core_fn_parts)
-
-    logging.debug('asset: {}'.format(asset))
-
-    root_project_path = os.path.join(
-        scene_parts[0], os.path.sep, scene_parts[1])
-    if queried_part == 'root':
-        return root_project_path
-    elif queried_part == 'project':
-        return scene_parts[2]
-    elif queried_part == 'scene_type':
-        return scene_parts[-2]
-    elif queried_part == 'asset':
-        return asset
-    elif queried_part == 'asset_type':
-        return scene_parts[6]
-    elif queried_part == 'file_path':
-        return file_path
-    elif queried_part == 'file_name':
-        return file_name
-    elif queried_part == 'version':
-        return version
+# from smks_core.utils.maya import scene
+from smks_core.pipe import kabaret_tools as kbt
 
 
 def split_path(file_path):
@@ -140,16 +29,16 @@ def check_file_exists(file_path):
     return os.path.isfile(file_path)
 
 
-def get_away_file_path():
-    """Get Away File Path."""
-    return os.path.join(
-        get_scene_info('root'), get_scene_info('project'), 'AWAY')
+# def get_away_file_path():
+#     """Get Away File Path."""
+#     return os.path.join(
+#         get_scene_info('root'), get_scene_info('project'), 'AWAY')
 
 
-def get_user_file_path():
-    """Get User File Path."""
-    current_user = getpass.getuser()
-    return os.path.join(get_away_file_path(), 'Users', current_user)
+# def get_user_file_path():
+#     """Get User File Path."""
+#     current_user = getpass.getuser()
+#     return os.path.join(get_away_file_path(), 'Users', current_user)
 
 
 def get_facial_file_path(current_file_path):
@@ -172,13 +61,15 @@ def get_facial_file_path(current_file_path):
 
 
 def get_skin_file_path(item):
-    """Get Skin Fil Path."""
-    asset = get_scene_info('asset')
-    return os.path.join(
-        get_user_file_path(),
-        asset,
-        'skin_export',
-        '{}_skin_export.ma'.format(item))
+    """Get Skin File Path."""
+    # asset = get_scene_info('asset')
+    # return os.path.join(
+    #     get_user_file_path(),
+    #     asset,
+    #     'skin_export',
+    #     '{}_skin_export.ma'.format(item))
+    return kbt.get_item_skin_export_path_from_task(
+        item, kbt.get_current_task())
 
 
 def get_shapes_file_path(scene_type):
@@ -193,19 +84,26 @@ def get_shapes_file_path(scene_type):
 
 def get_default_file_path(scene_type, version='VALID', item=None):
     """Get Default File Path."""
+    logging.info('Getting default_file_path...')
+
+    current_task = kbt.get_current_task()
+
     # get current scene path --------------------------------------------------
-    current_file_path = get_scene_info('file_path')
-    logging.debug('current_file_path: {}'.format(current_file_path))
+    # current_file_path = get_scene_info('file_path')
+    current_file_path = kbt.get_maya_task_path(current_task)
+    logging.info('current_file_path: {}'.format(current_file_path))
     # -------------------------------------------------------------------------
 
     # get current_scene_type --------------------------------------------------
-    current_scene_type = get_scene_info('scene_type')
-    logging.debug('current_scene_type: {}'.format(current_scene_type))
+    # current_scene_type = get_scene_info('scene_type')
+    current_scene_type = kbt.get_maya_task_name(current_task)
+    logging.info('current_scene_type: {}'.format(current_scene_type))
     # -------------------------------------------------------------------------
 
     # get current_file_name ---------------------------------------------------
-    current_file_name = get_scene_info('file_name')
-    logging.debug('current_file_name: {}'.format(current_file_name))
+    # current_file_name = get_scene_info('file_name')
+    current_file_name = kbt.get_path_basename_from_task(current_task)
+    logging.info('current_file_name: {}'.format(current_file_name))
     # -------------------------------------------------------------------------
 
     if current_scene_type == scene_type:
@@ -219,7 +117,7 @@ def get_default_file_path(scene_type, version='VALID', item=None):
     file_path = current_file_path.replace(current_scene_type, scene_type)
     if scene_type == 'facial':
         file_path = get_facial_file_path(current_file_path)
-    logging.debug('file_path: {}'.format(file_path))
+    logging.info('file_path: {}'.format(file_path))
     # -------------------------------------------------------------------------
 
     # get file_name -----------------------------------------------------------
@@ -228,13 +126,13 @@ def get_default_file_path(scene_type, version='VALID', item=None):
         valid_prefix = '{}='.format(version)
     if valid_prefix not in file_name:
         file_name = '{}{}'.format(valid_prefix, file_name)
-    logging.debug('file_name: {}'.format(file_name))
+    logging.info('file_name: {}'.format(file_name))
     # -------------------------------------------------------------------------
 
     # Compute full_name -------------------------------------------------------
     # full_path = os.path.join(file_path, file_name)
     full_path = '/'.join([file_path, file_name])
-    logging.debug('full_path: {}'.format(full_path))
+    logging.info('full_path: {}'.format(full_path))
     # -------------------------------------------------------------------------
 
     return full_path
@@ -300,11 +198,113 @@ def get_asset_file_path(
         '{}={}_for_anim.ma'.format(version, asset_name),
     )
 
+# Scene Info
+# def get_scene_info(queried_part, path=None):
+#     """Query scene name infos (project or root_name)."""
+#     logging.debug('Queried part: {}'.format(queried_part))
+#     queriable_parts = (
+#         'root', 'project', 'asset_type', 'scene_type', 'file_path',
+#         'file_name', 'asset', 'version')
+#     logging.debug('queriable_parts: {}'.format(queriable_parts))
+#     if queried_part not in queriable_parts:
+#         raise NameError(
+#             "queried_part '{}' is not queriable.".format(queried_part))
+#     # -------------------------------------------------------------------------
 
-# Smks_studio/Kabaret related functions
-def get_asset_sources_path(asset):
-    """
-    Return given asset's sources path
-    """
-    # asset = get_asset()
-    return asset.sources.path()
+#     if not path:
+#         # Get scene_full_path -------------------------------------------------
+#         scene_full_path = scene.get_scene_full_path()
+#         if not scene_full_path:
+#             logging.warning("Current scene is untitled.")
+#             return ''
+#         logging.debug('scene_full_path: {}'.format(scene_full_path))
+#         # ----------------------------------------------------------------------
+#     else:
+#         if not os.path.isfile(path):
+#             RuntimeError("provided path \n'{}'\n does not exist!".format(path))
+#         scene_full_path = path
+#     logging.debug('scene_full_path: {}'.format(scene_full_path))
+
+#     scene_parts = split_path(scene_full_path)
+#     logging.debug('scene_parts: {}'.format(scene_parts))
+
+#     file_path = '/'.join(scene_parts[:-1])
+#     logging.debug('file_path: {}'.format(file_path))
+
+#     # Check Root Name ---------------------------------------------------------
+#     expected_root_names = ['PROJECTS', 'KABARET_PROJECTS']
+#     if not scene_parts:
+#         return ''
+#     logging.debug('scene_parts[1]: {}'.format(scene_parts[1]))
+#     if scene_parts[1] not in expected_root_names:
+#         raise NameError(
+#             "scene_parts[1] {} is not in expected_root_names {}"
+#             .format(scene_parts[1], expected_root_names))
+#     # -------------------------------------------------------------------------
+#     # project = scene_parts[2]
+
+#     # asset_type = scene_parts[6]
+
+#     # scene_type = scene_parts[-2]
+#     # if scene_type == 'fx_setup':
+
+#     # logging.debug("scene_type: '{}'".format(scene_type))
+#     # 'P:\KABARET_PROJECTS\SeptOn\WORK\banks\Bank\CHARS\Ours\fx_setup\facial'
+
+#     file_name = scene_parts[-1]
+
+#     # Get Core file name ------------------------------------------------------
+#     core_file_name = file_name.split('.')[0]
+#     logging.debug("core_file_name: '{}'".format(core_file_name))
+#     # -------------------------------------------------------------------------
+
+#     # Get Version -------------------------------------------------------------
+#     version = ''
+#     version_parts = core_file_name.split('=')
+#     logging.debug('version_parts: {}'.format(version_parts))
+#     # -------------------------------------------------------------------------
+
+#     if version_parts:
+#         no_version_core_name = version_parts[-1]
+
+#         logging.debug('no_version_core_name: {}'.format(no_version_core_name))
+#         if len(version_parts) > 1:
+#             version = version_parts[0]
+
+#     logging.debug("version: '{}'".format(version))
+#     # -------------------------------------------------------------------------
+
+#     core_fn_parts = no_version_core_name.split('_')
+#     asset = ''
+
+#     logging.debug('core_fn_parts[-1]: {}'.format(core_fn_parts[-1]))
+#     logging.debug('core_fn_parts[-2]: {}'.format(core_fn_parts[-2]))
+
+#     if core_fn_parts[-1] == 'anim' and core_fn_parts[-2] == 'for':
+#         del core_fn_parts[-1]
+#         del core_fn_parts[-1]
+#     elif core_fn_parts[-1] in ('mod', 'setup', 'facial'):
+#         del core_fn_parts[-1]
+
+#     asset = '_'.join(core_fn_parts)
+
+#     logging.debug('asset: {}'.format(asset))
+
+#     root_project_path = os.path.join(
+#         scene_parts[0], os.path.sep, scene_parts[1])
+#     if queried_part == 'root':
+#         return root_project_path
+#     elif queried_part == 'project':
+#         return scene_parts[2]
+#     elif queried_part == 'scene_type':
+#         return scene_parts[-2]
+#     elif queried_part == 'asset':
+#         return asset
+#     elif queried_part == 'asset_type':
+#         return scene_parts[6]
+#     elif queried_part == 'file_path':
+#         return file_path
+#     elif queried_part == 'file_name':
+#         return file_name
+#     elif queried_part == 'version':
+#         return version
