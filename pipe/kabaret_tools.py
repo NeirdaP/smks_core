@@ -43,9 +43,7 @@ def get_asset_from_task(task):
     """
     Return current asset from Maya Kabaret current_task.
     """
-    current_task = get_current_task()
-    manager = current_task._mng
-    asset = manager.parent
+    asset = task._mng.parent
     logging.info('asset (maya): {}'.format(asset))
     return asset
 
@@ -64,6 +62,11 @@ def get_asset(flow_shad_anim=None):
     Return current asset instance based on either current_task if inside of a
     maya task scene or from the optionnal flow_shad_anim argument.
     Note: flow_shad_anim is mandatory when outside Maya (e.g.: hook script)
+
+    :param [flow_shad_anim]: flow_shad_anim instance, defaults to None
+    :type [flow_shad_anim]: [FlowShadAnim] optional
+    :return: Asset instance]
+    :rtype: Asset
     """
     asset = None
     if flow_shad_anim is None:
@@ -77,9 +80,21 @@ def get_asset(flow_shad_anim=None):
     return asset
 
 
+def get_project_from_asset(asset):
+    return asset._mng.parent._mng.parent._mng.parent._mng.parent
+
+
+def get_project_mame_from_asset(asset):
+    """
+    :return: string of parent project related to given asset instance
+    :rtype: str
+    """
+    return get_project_from_asset(asset).name()
+
+
 def get_asset_name(asset):
     """
-    Return a string of the givent asset's name
+    Return a string of the given asset's name
     """
     # asset = get_asset(flow_shad_anim)
     logging.info('asset: {}'.format(asset))
@@ -176,7 +191,7 @@ def get_asset_skin_export_path_from_task(task, skin_data_folder_name='skin'):
     return os.path.join(asset_sources_path, task_name, skin_data_folder_name)
 
 
-def get_item_skin_export_path_from_task(item, task):
+def get_item_skin_export_path_from_task(item, task, ext='xml'):
     logging.info('Getting item_skin_export_path_from_task...')
     asset_path = get_asset_skin_export_path_from_task(task)
     logging.info('{}asset_path: {}'.format(SPACE, asset_path))
@@ -186,4 +201,16 @@ def get_item_skin_export_path_from_task(item, task):
     else:
         item_skin_export_path = os.path.join(asset_path, item)
     logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
-    return item_skin_export_path
+    return '.'.join([item_skin_export_path, ext])
+
+
+def get_asset_path(asset):
+    return asset.path()
+
+
+def get_mod_path_from_asset(asset):
+    return asset.mod.path()
+
+
+def get_facial_path_from_asset(asset):
+    return asset.fx_setup.facial.path()

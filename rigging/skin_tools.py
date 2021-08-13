@@ -428,12 +428,12 @@ def import_skin(item, stored_skin_file_path):
 
 #     return skin_backup
 
-def export_skin(item, file_path, ext='xml'):
+def export_skin(item, file_path):
     deformers = skin.get_skin_cluster(item)
     logging.info('Exporting deformers: {}'.format(deformers))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
     # logging.info('file_name: {}'.format(file_name))
-    file_path = '.'.join([file_path, ext])
+    # file_path = '.'.join([file_path, ext])
     logging.info('file_path: {}'.format(file_path))
 
     dirname = os.path.dirname(file_path)

@@ -5,6 +5,9 @@ import logging
 from smks_core.pipe import kabaret_tools as kbt
 
 
+MAYA_PATH_SEPARATOR = '/'
+
+
 def split_path(file_path):
     """
     split_path.
@@ -41,23 +44,30 @@ def check_file_exists(file_path):
 #     return os.path.join(get_away_file_path(), 'Users', current_user)
 
 
-def get_facial_file_path(current_file_path):
-    fx_part = 'fx_setup'
-    facial_part = 'facial'
+def get_facial_file_path(task):
+    """
+    Return facial file path from given task
+    :return: string of facial file path
+    :rtype: String
+    """
+    # fx_part = 'fx_setup'
+    # facial_part = 'facial'
 
-    path_head, path_tail = os.path.split(current_file_path)
-    logging.debug('path_head: {}'.format(path_head))
-    logging.debug('path_tail: {}'.format(path_tail))
+    # path_head, path_tail = os.path.split(current_file_path)
+    # logging.debug('path_head: {}'.format(path_head))
+    # logging.debug('path_tail: {}'.format(path_tail))
 
-    if path_tail == 'facial':
-        raise RuntimeError('given file path is already a facial path')
-    if fx_part in path_head:
-        raise RuntimeError('{} is already in path'.format(fx_part))
-    path = os.path.join(path_head, fx_part, facial_part)
-    path = os.path.normpath(path)
-    path = path.replace(os.path.sep, '/')
-    logging.debug('path: {}'.format(path))
-    return path
+    # if path_tail == 'facial':
+    #     raise RuntimeError('given file path is already a facial path')
+    # if fx_part in path_head:
+    #     raise RuntimeError('{} is already in path'.format(fx_part))
+    # path = os.path.join(path_head, fx_part, facial_part)
+    # path = os.path.normpath(path)
+    # path = path.replace(os.path.sep, '/')
+    # logging.debug('path: {}'.format(path))
+    # return path
+    asset = kbt.get_asset_from_task(task)
+    return kbt.get_facial_path_from_asset(asset)
 
 
 def get_skin_file_path(item):
@@ -116,7 +126,7 @@ def get_default_file_path(scene_type, version='VALID', item=None):
     # get file_path -----------------------------------------------------------
     file_path = current_file_path.replace(current_scene_type, scene_type)
     if scene_type == 'facial':
-        file_path = get_facial_file_path(current_file_path)
+        file_path = get_facial_file_path(current_task)
     logging.info('file_path: {}'.format(file_path))
     # -------------------------------------------------------------------------
 
@@ -131,7 +141,12 @@ def get_default_file_path(scene_type, version='VALID', item=None):
 
     # Compute full_name -------------------------------------------------------
     # full_path = os.path.join(file_path, file_name)
-    full_path = '/'.join([file_path, file_name])
+    normalized_path = os.path.normpath(file_path)
+    logging.info('normalized_path: {}'.format(normalized_path))
+
+    maya_path = normalized_path.replace('\\', MAYA_PATH_SEPARATOR)
+
+    full_path = MAYA_PATH_SEPARATOR.join([maya_path, file_name])
     logging.info('full_path: {}'.format(full_path))
     # -------------------------------------------------------------------------
 
