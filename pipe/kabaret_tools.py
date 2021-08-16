@@ -2,12 +2,17 @@
 import os
 import logging
 from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
-from smks_core.pipe import attributes
+from smks_core.utils.maya import attributes as maya_attributes
+from smks_core.pipe import attributes as pipe_attributes
 
 SPACE = ' ' * 4
 
 
-# task ------------------------------------------------------------------------
+#  _____         _
+# |_   _|_ _ ___| | __
+#   | |/ _` / __| |/ /
+#   | | (_| \__ \   <
+#   |_|\__,_|___/_|\_\
 def get_current_task():
     """
     Return the current_task instance when in a maya scene open with Kabaret.
@@ -38,7 +43,11 @@ def get_path_basename_from_task(task):
     return task.scene.path_basename()
 
 
-# asset -----------------------------------------------------------------------
+#     _                 _
+#    / \   ___ ___  ___| |_
+#   / _ \ / __/ __|/ _ \ __|
+#  / ___ \\__ \__ \  __/ |_
+# /_/   \_\___/___/\___|\__|
 def get_asset_from_task(task):
     """
     Return current asset from Maya Kabaret current_task.
@@ -122,12 +131,51 @@ def get_asset_type_name(asset):
     return '{}S'.format(asset_type_name)
 
 
-# VrayUserAttribute -----------------------------------------------------------
-def update_vray_attr_from_asset(asset, item):
+# __     __               _   _                _   _   _
+# \ \   / / __ __ _ _   _| | | |___  ___ _ __ / \ | |_| |_ _ __
+#  \ \ / / '__/ _` | | | | | | / __|/ _ \ '__/ _ \| __| __| '__|
+#   \ V /| | | (_| | |_| | |_| \__ \  __/ | / ___ \ |_| |_| |
+#    \_/ |_|  \__,_|\__, |\___/|___/\___|_|/_/   \_\__|\__|_|
+#                   |___/
+def compute_vray_attr_value(asset):
+    """
+    :return: asset's vrayUserAttribute value
+    :rtype: str
+    """
+    # values = [
+    #     'ASSETNAME={}'.format(asset_name),
+    #     'TYPENAME={}'.format(asset_type),
+    #     '{}=sel'.format(asset_name),
+    # ]
+    # logging.debug('values: {}'.format(values))
+    # return ';'.join(values)
+    return asset.get_vray_user_attributes_str()
+
+
+def update_vray_attr(item, asset):
+    """
+    Update given item's vrayUserAttribute value
+    :return: item's Vray Attribute.
+    :rtype: None
+    """
+    # Get  attr full name
+    vray_user_attr = pipe_attributes.get_item_vray_user_attr_name(item)
+
+    # Update
+    logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
+    value = compute_vray_attr_value(asset)
+    logging.debug('value: {}'.format(value))
+    maya_attributes.update_attr(vray_user_attr, value)
+    return vray_user_attr
+
+
+def update_vray_attr_from_asset(item, asset):
     """
     Update or Add Vray user attribute on every member of the <ASSET>_BKSN with
     value:
     'ASSETNAME={asset_name}', 'TYPENAME={asset_type}', '{asset_name}=sel'
+    :return: None
+    :rtype: None
     """
     logging.info('Updating vrayUserAttr on {}...'.format(item))
     # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
@@ -135,16 +183,21 @@ def update_vray_attr_from_asset(asset, item):
     # asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
     asset_type_name = get_asset_type_name(asset)
     logging.info('asset_type_name: {}'.format(asset_type_name))
-    attributes.update_vray_attr(
+    pipe_attributes.update_vray_attr(
         item, asset_name=asset_name, asset_type=asset_type_name)
 
 
-# BKSN ------------------------------------------------------------------------
+#  ____  _  ______  _   _
+# | __ )| |/ / ___|| \ | |
+# |  _ \| ' /\___ \|  \| |
+# | |_) | . \ ___) | |\  |
+# |____/|_|\_\____/|_| \_|
 def get_bksn_name(asset):
-    """Return BKSN Name."""
-    # get asset$
+    """
+    :return: BKSN Name from given asset
+    :rtype: str
+    """
     logging.debug('Getting bksn_name from scene info...')
-    # asset = path_tools.get_scene_info('asset')
     asset_name = get_asset_name(asset)
     logging.debug('{}asset_name: {}'.format(SPACE, asset_name))
 
@@ -154,10 +207,11 @@ def get_bksn_name(asset):
 
 
 def get_static_bksn_name(asset):
-    """Return STATIC BKSN Name."""
-    # get asset$
+    """
+    :return: STATIC BKSN Name from given asset
+    :rtype: str
+    """
     logging.debug('Getting bksn_name from scene info...')
-    # asset = path_tools.get_scene_info('asset')
     asset_name = get_asset_name(asset)
     logging.debug('{}asset_name: {}'.format(SPACE, asset_name))
 
@@ -166,10 +220,39 @@ def get_static_bksn_name(asset):
     return bksn_name
 
 
-# Paths -----------------------------------------------------------------------
+#  _____ _ _        ____       _   _
+# |  ___(_) | ___  |  _ \ __ _| |_| |__  ___
+# | |_  | | |/ _ \ | |_) / _` | __| '_ \/ __|
+# |  _| | | |  __/ |  __/ (_| | |_| | | \__ \
+# |_|   |_|_|\___| |_|   \__,_|\__|_| |_|___/
+def get_asset_path(asset):
+    """
+    :return: given asset's root file path
+    :rtype: str
+    """
+    return asset.path()
+
+
+def get_mod_path_from_asset(asset):
+    """
+    :return: given asset's mod file path
+    :rtype: str
+    """
+    return asset.mod.path()
+
+
+def get_facial_path_from_asset(asset):
+    """
+    :return: given asset's facial file path
+    :rtype: str
+    """
+    return asset.fx_setup.facial.path()
+
+
 def get_asset_sources_path_from_asset(asset):
     """
-    Return given asset's sources path
+    :return: given asset's sources path
+    :rtype: str
     """
     # asset = get_asset()
     return asset.sources.path()
@@ -177,21 +260,22 @@ def get_asset_sources_path_from_asset(asset):
 
 def get_asset_skin_export_path_from_task(task, skin_data_folder_name='skin'):
     """
-    Return a path to export skin data related to:
-    - the current asset (asset_type, asset_name)
-    - the current task (setup)
+    :return: directory path to export skin data including current_task name
+    :rtype: str
     """
-    task_name = get_maya_task_name(task)
-
     asset = get_asset_from_task(task)
-    # asset_name = get_asset_name(asset)
-    # asset_type_name = get_asset_type_name(asset)
     asset_sources_path = get_asset_sources_path_from_asset(asset)
+
+    task_name = get_maya_task_name(task)
 
     return os.path.join(asset_sources_path, task_name, skin_data_folder_name)
 
 
 def get_item_skin_export_path_from_task(item, task, ext='xml'):
+    """
+    :return: skin data export file path located in asset/sources
+    :rtype: str
+    """
     logging.info('Getting item_skin_export_path_from_task...')
     asset_path = get_asset_skin_export_path_from_task(task)
     logging.info('{}asset_path: {}'.format(SPACE, asset_path))
@@ -202,15 +286,3 @@ def get_item_skin_export_path_from_task(item, task, ext='xml'):
         item_skin_export_path = os.path.join(asset_path, item)
     logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
     return '.'.join([item_skin_export_path, ext])
-
-
-def get_asset_path(asset):
-    return asset.path()
-
-
-def get_mod_path_from_asset(asset):
-    return asset.mod.path()
-
-
-def get_facial_path_from_asset(asset):
-    return asset.fx_setup.facial.path()
