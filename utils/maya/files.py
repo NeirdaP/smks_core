@@ -1,8 +1,9 @@
 """File Module."""
+import os
 import pymel.core as pm
-import maya.cmds as mc
 import maya.mel as mel
 from . import scene
+import logging
 
 
 def get_scene_path(startingDirectory):
@@ -41,17 +42,6 @@ def import_automonk_file(file_path):
 
 def import_file(file_path, namespace='default_import_namespace'):
     """Import File."""
-    # pm.file(
-    #     file_path,
-    #     i=True,
-    #     type='mayaAscii',
-    #     ignoreVersion=True,
-    #     options='v=0',
-    #     renameAll=True,
-    #     mergeNamespacesOnClash=False,
-    #     namespace=namespace,
-    #     preserveReferences=True,
-    # )
     return pm.importFile(
         file_path, namespace=namespace,
         ignoreVersion=True,
@@ -59,34 +49,26 @@ def import_file(file_path, namespace='default_import_namespace'):
         returnNewNodes=True)
 
 
-# def import_obj(file_path):
-#     return pm.file(
-#         file_path, i=True, type='OBJ', ignoreVersion=True,
-#         mergeNamespacesOnClash=False, rpr='new', options='mo=1',
-#         returnNewNodes=True, pr=True)
-#     return pm.importFile(
-#         file_path, namespace=namespace,
-#         ignoreVersion=True,
-#         mergeNamespacesOnClash=False, renameAll=True, preserveReferences=True)
-
-
 def export_obj(file_path):
+    """
+    Export selected as obj file
+    Note: mel.eval allows to specify options to avoid exporting materials
+    """
     scene.load_plugin('objExport')
+    logging.info('exporting selected items to location:')
+    logging.info('file_path: {}'.format(file_path))
+    dirname = os.path.dirname(file_path)
+    if not os.path.isdir(dirname):
+        message = ('Required dirname: {} does not exist'.format(
+            dirname))
+        logging.warning(message)
+        # raise RuntimeError(message)
+        logging.info('Creating directory {}...'.format(dirname))
+        os.mkdir(dirname)
+    options = ('groups=0;ptgroups=0;materials=0;smoothing=0;normals=0')
     return mel.eval(
-        'file -force -options "groups=0;ptgroups=0;materials=0;'
-        'smoothing=0;normals=0" -typ "OBJexport" -es "E:/TPS/wall_msh.obj";')
-    # options = ('groups=0; ptgroups=0; materials=0; smoothing=0; normals=0')
-    # return mc.file(
-    #     file_path, force=True, options=options,
-    #     type='OBJexport',
-    #     preserveReferences=False,
-    #     exportSelected=True)
-    # return pm.exportSelected(
-    #     file_path,
-    #     type='OBJexport',
-    #     force=True,
-    #     options="groups=0;ptgroups=0;materials=0;smoothing=0;normals=0",
-    # )
+        'file -force -options "{}" -typ "OBJexport" -es "{}";'
+        .format(options, file_path.replace('\\', '/')))
 
 
 def reference_file(file_path, namespace='default_reference_namespace'):
