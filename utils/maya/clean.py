@@ -95,6 +95,8 @@ def clean_item(
             assigned_shaders.extend(shaders)
     logging.info('assigned_shaders: {}'.format(assigned_shaders))
 
+    assigned_shaders = list(set(assigned_shaders))
+
     assigned_shader = None
     if assigned_shaders:
         if len(assigned_shaders) > 1:
