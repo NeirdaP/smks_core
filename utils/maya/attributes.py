@@ -64,40 +64,11 @@ def get_attr_names(item, attrs_args):
     """
     attr_names = []
     for args in attrs_args:
-        logging.debug("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
+        logging.info("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
         mc.addAttr(str(item), **args)
         attr_name = '{}.{}'.format(item, args.get('ln'))
         logging.debug('{}Added attr: {} ({})'.format(
             SPACE * 2, attr_name, mc.objExists(attr_name)))
-
-        # # Test if new attr exists
-        # if not pm.objExists(attr_name):
-        #     raise RuntimeError('Attribute {} was not created.'.format(
-        #         attr_name))
-        # if not pm.ls(attr_name):
-        #     raise RuntimeError('Attribute {} was not created.'.format(
-        #         attr_name))
-
-        # # Get of which type should be the mewly created attr
-        # if 'dt' in args:
-        #     smart_type = args.get('dt', None)
-        #     new_attr_type = pm.addAttr(attr_name, q=True, dt=True)
-        # elif 'at' in args:
-        #     smart_type = args.get('at', None)
-        #     new_attr_type = pm.addAttr(attr_name, q=True, at=True)
-        # else:
-        #     raise TypeError(
-        #         'Expected either DataType (dt) or AttributeType (at), got '
-        #         'neither.')
-
-        # logging.info('Checking if attr has been created...')
-        # logging.info('pm.objExists({}): {}'.format(
-        #     SPACE * 3, attr_name, pm.objExists(attr_name)))
-
-        # if new_attr_type != smart_type:
-        #     raise RuntimeError(
-        #         'Created attr {} type ({}) is different from required type {}.'
-        #         .format(attr_name, new_attr_type, smart_type))
         attr_names.append(attr_name)
 
     for _ in attr_names:
@@ -985,30 +956,6 @@ def randomize_selection(
         pm.xform(item, ws=True, s=scales)
 
 
-def reverse_attributes(attribute1, attribute2):
-    """
-    Link attribute1 to attribute2.
-
-    such as:
-        attribute2 = 1-attribute1.
-    """
-    attributes = [attribute1, attribute2]
-    for input_attribute in attributes:
-        if not pm.objExists(input_attribute):
-            print(
-                "Error: Given attribute ({}) doesn't exist"
-                .format(input_attribute))
-            return
-
-    base_name = attribute1.split('.', 2)[1]
-
-    reverse = pm.createNode(
-        'reverse', name='{}_reverse'.format(base_name))
-
-    pm.connectAttr(attribute1, '{}.inputX'.format(reverse))
-    pm.connectAttr('{}.outputX'.format(reverse), attribute2)
-
-
 def check_anim_controllers_list(anim_controllers=[]):
     """Check anim controllers list."""
     # Check given anim_controllers' list
@@ -1077,3 +1024,16 @@ def check_connectable_attribute(attribute):
             logging.info('{}- {}'.format(SPACE, connection))
         return False
     return True
+
+
+def get_alias_attr(attribute):
+    """
+    :return: Return the alias attribute if exists or return attribute itself
+    :rtype: pm.Attribute
+    """
+    node = attribute.node()
+    alias = pm.aliasAttr(attribute, q=True)
+    alias_attr = attribute
+    if alias:
+        alias_attr = pm.Attribute('{}.{}'.format(node, alias))
+    return alias_attr

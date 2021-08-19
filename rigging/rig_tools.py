@@ -74,9 +74,11 @@ def add_null(
 
     # Get null_name -----------------------------------------------------------
     # core_name = naming.resolve_name(item.nodeName())
-    # logging.debug('core_name: {}'.format(core_name))
+    core_name = naming_convention.get_core_name(item.nodeName())
+    logging.info('core_name: {}'.format(core_name))
+
     null_name = naming_convention.get_name(
-        core_name=item.nodeName(),
+        core_name=core_name,
         item_type='transform',
         # side=naming_convention.get_side(str(item)),
         side=None,
@@ -274,7 +276,8 @@ def rig_items(
         scale=None,
         rig_mode=lib.RIG_MODES[0],
         force_parent=None,
-        auto_color=True):
+        auto_color=True,
+        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
     """Add a controller on given item."""
     if rig_mode not in lib.RIG_MODES:
         raise RuntimeError("'{}' is not a valid rig_mode.".format(rig_mode))
@@ -286,9 +289,13 @@ def rig_items(
     controllers = []
     followers = []
     item_parents = []
-    logging.debug("items: '{}'".format(items))
+    logging.debug("{}items: '{}'".format(SPACE, items))
+    for item in items:
+        logging.debug('{}- {}'.format(SPACE * 2, item))
+    logging.debug("{}direction: '{}'".format(SPACE, direction))
 
     # return controllers
+    logging.debug('{}Creating controllers...'.format(SPACE))
     for i, item in enumerate(items):
         logging.debug('{}- {}'.format(SPACE, item))
 
@@ -314,28 +321,41 @@ def rig_items(
         logging.debug('scale: {}'.format(scale))
 
         # Create controller -----------------------------------------------
-        # Create controller_name from item's name
-        item_short = naming.get_item_short_name(item)
-        controller_name = item_short.replace('_skin', '')
-        if controller_name == item_short:
-            controller_name = controller_name.replace('_jnt', '')
 
+        # Define core_name
         if base_name:
-            controller_name = '{}_{}'.format(base_name, str(i + 1))
+            core_name = base_name
+        else:
+            # from item's name
+            core_name = naming_convention.get_core_name(item)
+        # Define side from item's name
+        side = naming_convention.get_side(item)
+
+        # Define controller name using naming convention
+        # Create controller_name from item's name
+        # if base_name:
+        #     controller_name = '{}_{}'.format(base_name, str(i + 1))
+        # item_short = naming.get_item_short_name(item)
+        # controller_name = item_short.replace('_skin', '')
+        # if controller_name == item_short:
+        #     controller_name = controller_name.replace('_jnt', '')
+        # anim_suffix = 'anim'
+        # controller_name = '{}_{}'.format(controller_name, anim_suffix)
+        controller_name = naming_convention.get_name(
+            core_name=core_name,
+            item_type='controller',
+            side=side,
+            extra_part='')
         logging.debug(
             "{}controller_name: '{}'".format(SPACE * 2, controller_name))
 
-        anim_suffix = 'anim'
-
-        logging.debug(
-            "{}direction: '{}'".format(SPACE * 2, direction))
-
+        # Create controller
         controller = create.create_preset_curve(
             shape_preset=shape_preset,
             transform_type=lib.DEFAULT_TRANSFORM_TYPE,
             shape_direction=direction,
             scale=scale,
-            name='{}_{}'.format(controller_name, anim_suffix))
+            name=controller_name)
         logging.debug("{}controller: '{}'".format(SPACE * 2, controller))
 
         # Set controller Xform matrix -------------------------------------

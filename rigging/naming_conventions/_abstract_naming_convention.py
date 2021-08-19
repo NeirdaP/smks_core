@@ -70,6 +70,7 @@ class NamingConvention(object):
             'output_bs': 'output_bs',
             'loft': 'loft',
             'lattice': 'ffd',
+            'reverse': 'rvs',
         }
 
     @property
@@ -88,7 +89,11 @@ class NamingConvention(object):
         }
 
     @property
-    def core_names(self):
+    def special_core_names(self):
+        """
+        :return: dict of defined special core names
+        :rtype: dict
+        """
         return {
             'root_controller': 'position',
             'root_sub_controller': 'traj',
@@ -97,6 +102,10 @@ class NamingConvention(object):
         }
 
     def get_side_particle(self, side):
+        """
+        :return: side text particle
+        :rtype: str
+        """
         if side not in self.sides:
             raise RuntimeError(
                 'No definition of side {} in current naming convention. '
@@ -104,14 +113,12 @@ class NamingConvention(object):
                 .format(side, self.sides.keys()))
         return self.sides.get(side)
 
-    def get_core_name(self, core_name):
-        if core_name not in self.core_names:
-            # print(
-            #     'No definition of core_name {} in current naming convention. '
-            #     'Registered core_names are: {}'
-            #     .format(core_name, self.core_names.keys()))
-            return core_name
-        return self.core_names.get(core_name)
+    def get_special_core_name(self, core_name):
+        """
+        :return: special_core_name if defined, otherwise core_name
+        :rtype: str
+        """
+        return self.special_core_names.get(core_name, core_name)
 
     def get_item_type_particle(self, item_type):
         if item_type not in self.types:
@@ -140,7 +147,7 @@ class NamingConvention(object):
         return self.sets.get(set_type)
 
     def get_name(self, core_name, item_type, side=None, extra_part=''):
-        core_name = self.get_core_name(str(core_name))
+        core_name = self.get_special_core_name(str(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
         # print('side_particle: {}'.format(side_particle))
@@ -163,6 +170,9 @@ class NamingConvention(object):
         return self.get_set_type_particle(set_type)
 
     def get_side(self, name):
+        """
+
+        """
         sides = []
         for _ in name.split('_'):
             if _ in self.sides.values():
@@ -180,3 +190,16 @@ class NamingConvention(object):
 
         return self.sides.keys()[
             self.sides.values().index(sides[0])]
+
+    def get_core_name(self, name):
+        core_parts = []
+        for _ in name.split('_'):
+            if _ not in self.sides.values() and _ not in self.types.values():
+                core_parts.append(_)
+
+        if not core_parts:
+            raise RuntimeError(
+                "Unable to get anything else than side or type parts from name"
+                ": '{}'".format(name))
+
+        return '_'.join(core_parts)

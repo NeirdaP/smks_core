@@ -3,6 +3,7 @@ import maya.cmds as mc
 import pymel.core as pm
 import logging
 from smks_core.rigging import create_placed_item
+from smks_core.rigging import attributes as rig_attributes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import attributes
@@ -163,7 +164,7 @@ def create_smart_ik_system(
                 # weight0_attr = '.'.join((parent_constraint, weights[0]))
                 # weight1_attr = '.'.join((parent_constraint, weights[1]))
                 # attributes.reverse_attributes(weight0_attr, weight1_attr)
-                attributes.reverse_attributes(*weights)
+                rig_attributes.reverse_attributes(*weights)
                 logging.debug('Connecting {} -> {}...'.format(
                     switch_attr, weights[0]))
                 pm.connectAttr(switch_attr, weights[0])
