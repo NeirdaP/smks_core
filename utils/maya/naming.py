@@ -61,6 +61,13 @@ def get_namespaces_from_items(items):
         logging.error('No item provided to get namespaces from')
     return items_namespaces
 
+def remove_namespaces_from_maya_name(name):
+    """
+    :param name: maya name
+    :return: the same name without namespaces
+    """
+    return '|'.join([part.rsplit(':', 1)[-1] for part in name.split('|')])
+
 
 def get_item_short_name(item=None):
     """Return the short name of the object (may contain namespaces though)."""
