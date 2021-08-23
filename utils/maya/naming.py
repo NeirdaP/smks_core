@@ -65,6 +65,7 @@ def remove_namespaces_from_maya_name(name):
     """
     :param name: maya name
     :return: the same name without namespaces
+    :rtype: str
     """
     return '|'.join([part.rsplit(':', 1)[-1] for part in name.split('|')])
 
