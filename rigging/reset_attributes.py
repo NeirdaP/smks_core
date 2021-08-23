@@ -149,17 +149,21 @@ def store_default_values(anim_controllers=[]):
 
 def get_stored_reset_attr_data(
         item, naming_convention=DEFAULT_NAMING_CONVENTION):
-    """Get Stored Reset Attr Data."""
-    logging.debug('Getting stored_reset_attr_data...')
-    reset_data_attr = (
-        str(item) + '.' + naming.get_reset_attr_name(naming_convention))
-    # stored_reset_attr_data = None
+    """
+    :return: Stored Reset Attr Data.
+    :rtype: dict
+    """
+    logging.info('Getting stored_reset_attr_data...')
+    logging.info('{}item: {}'.format(SPACE, item))
+    reset_attr_name = naming.get_reset_attr_name(naming_convention)
     result = {}
-    if mc.objExists(reset_data_attr):
-        reset_data_attr = pm.PyNode(reset_data_attr)
+    try:
+        reset_data_attr = pm.Attribute('{}.{}'.format(item, reset_attr_name))
         result = ast.literal_eval(reset_data_attr.get())
-
-    return result if result else {}
+    except Exception as e:
+        logging.warning(e)
+    finally:
+        return result
 
 
 def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
@@ -425,11 +429,15 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
         if not skip:
             logging.debug("{}Resetting attr '{}' to value: {}".format(
                 SPACE * 3, attr, reset_value))
-            full_attr.set(reset_value)
-            # full_attr.setKey(reset_value)
-            pm.setKeyframe(
-                item, attribute=attr, t=[pm.currentTime(), pm.currentTime()])
-            reset_amount += 1
+            try:
+                full_attr.set(reset_value)
+                pm.setKeyframe(
+                    item, attribute=attr,
+                    t=[pm.currentTime(), pm.currentTime()])
+            except Exception as e:
+                logging.warning(e)
+            finally:
+                reset_amount += 1
         else:
             logging.debug("{}Skipping attr...".format(SPACE * 3, attr))
     return True
@@ -461,8 +469,8 @@ def reset_items_attrs(items, exceptions=[]):
         maxValue=items_amount)
 
     for i, item in enumerate(items):
-        if mc.progressWindow(query=True, isCancelled=True):
-            raise RuntimeError('Cancelled')
+        # if mc.progressWindow(query=True, isCancelled=True):
+        #     raise RuntimeError('Cancelled')
 
         mc.progressWindow(
             edit=True, progress=i,
