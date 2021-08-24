@@ -4,12 +4,13 @@ import logging
 # import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
-from . import decorators, lib, naming
+from . import decorators, lib, naming, cmds_compatibility
 
 
 SPACE = ' ' * 4
 
 
+@cmds_compatibility
 def get_shapes(item, noIntermediate=True):
     """
     Return a list with given item's noIntermediate shapes
@@ -22,6 +23,7 @@ def get_shapes(item, noIntermediate=True):
     return shapes
 
 
+@cmds_compatibility
 def get_shape(item):
     shapes = item.getShape()
     if not shapes:
@@ -177,7 +179,7 @@ def get_ring_centers(c=True, j=True):
             out.append(joints[0])
         pm.select(out)
     else:
-        print "Nothing is selected"
+        print("Nothing is selected")
     return points
 
 
@@ -424,3 +426,12 @@ def scale_shapes(item, scale=(1, 1, 1)):
 
 def get_intermediate_state(shape):
     return shape.intermediateObject.get()
+
+
+@cmds_compatibility
+def get_children_shapes(items=None):
+    if items is None:
+        items = pm.ls(selection=True)
+    items = items + pm.listRelatives(items, allDescendents=True, path=True, fullPath=True)
+    items = pm.ls(items, shapes=True, transforms=True)
+    return items
