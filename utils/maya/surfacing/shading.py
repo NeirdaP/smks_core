@@ -140,3 +140,16 @@ def assign_from_baked_assignations(shaders, attribute=ASSIGNATIONS_ATTRIBUTE):
         if objects:
             assign_shader(shader, objects.split(';'))
 
+
+def get_shaders_from_shading_node(shading_node):
+    connections = [shading_node]
+    all_shaders = list()
+
+    while connections:
+        shading_groupes = cmds.ls(connections, type="shadingEngine")
+        if shading_groupes:
+            shaders = cmds.ls(cmds.listConnections(shading_groupes, d=False, s=True), materials=True)
+            all_shaders += shaders
+        connections = cmds.listConnections(connections, d=True, s=False)
+
+    return all_shaders
