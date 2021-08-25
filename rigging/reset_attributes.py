@@ -4,9 +4,11 @@ import traceback
 import maya.cmds as mc
 import pymel.core as pm
 import ast
-from . import lib
-from smks_core.utils.maya import attributes, decorators, lib as maya_lib
-from . import naming
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import lib as maya_lib
+from smks_core.rigging import lib
+from smks_core.rigging import naming
 
 
 SPACE = ' ' * 4
@@ -15,7 +17,11 @@ RESET_ATTR_NAME = naming.get_reset_attr_name()
 
 
 def add_resetAttribut(listObj=[]):
-    """Add Reset Attribut Feature."""
+    """
+    Add Reset Attribut Feature.
+
+    :param listObj: list of items to reset
+    """
     if not listObj:
         listObj = mc.ls(sl=True)
 
@@ -30,68 +36,53 @@ def add_resetAttribut(listObj=[]):
                 logging.debug('{}{}'.format(SPACE * 5, attr))
 
             # Remove attribut in use and vector attributs
-            logging.debug(
-                '{}Looking for attributes to ignore...'.format(SPACE * 4))
+            logging.debug('{}Looking for attributes to ignore...'.format(
+                SPACE * 4))
             valid_attrs = []
             ignored_types = ['double3', 'string', 'float3']
             for attribut in all_attr:
+                full_attr = '{}.{}'.format(obj, attribut)
                 try:
                     # get attribut's input connections
                     input_connections = mc.listConnections(
-                        (obj + '.' + attribut),
-                        d=False,
-                        s=True
-                    )
+                        full_attr, d=False, s=True)
                     connections_amount = 0
                     if input_connections:
                         connections_amount = len(input_connections)
                     # get attribute's type
-                    typeAt = mc.getAttr(
-                        (obj + '.' + attribut),
-                        type=True
-                    )
+                    typeAt = mc.getAttr(full_attr, type=True)
 
                     logging.debug(
-                        '{}Attribute: {} (type: {}) (connections: {})'
-                        .format(
-                            SPACE * 6, attribut, typeAt,
-                            connections_amount)
-                    )
+                        '{}Attribute: {} (type: {}) (connections: {})'.format(
+                            SPACE * 6, attribut, typeAt, connections_amount))
                     if input_connections:
                         logging.debug(
                             '{}has input connections and will be ignored'
-                            .format(SPACE * 7, attribut)
-                        )
+                            .format(SPACE * 7, attribut))
                     if typeAt in ignored_types:
                         logging.debug(
-                            '{}is a {} attribute and will be ignored'
-                            .format(SPACE * 7, attribut, typeAt)
-                        )
+                            '{}is a {} attribute and will be ignored'.format(
+                                SPACE * 7, attribut, typeAt))
 
                     if input_connections or typeAt in ignored_types:
                         logging.debug(
-                            '{}Ignoring {}.'.format(SPACE * 7, attribut)
-                        )
+                            '{}Ignoring {}.'.format(SPACE * 7, attribut))
                     else:
                         logging.debug(
                             '{}is a valid attribute.'
-                            .format(SPACE * 7, attribut)
-                        )
+                            .format(SPACE * 7, attribut))
                         valid_attrs.append(attribut)
                 except Exception:
                     traceback.print_exc()
 
             if not valid_attrs:
                 logging.debug(
-                    '{}No valid attribute could be found on {}.'
-                    .format(SPACE * 5, obj)
-                )
+                    '{}No valid attribute could be found on {}.'.format(
+                        SPACE * 5, obj))
                 return
 
-            logging.debug(
-                '{}List of valid attributes of {}...'
-                .format(SPACE * 4, obj)
-            )
+            logging.debug('{}List of valid attributes of {}...'.format(
+                SPACE * 4, obj))
             for valid_attr in valid_attrs:
                 logging.debug('{}'.format(SPACE * 5, valid_attr))
 
@@ -112,25 +103,20 @@ def add_resetAttribut(listObj=[]):
             rstAt_val = str(d_attr)
 
             # Create or update 'resetAttr'
-            if mc.objExists(obj + '.resetAttr'):
-                mc.setAttr((obj + '.resetAttr'), lock=False)
-                mc.setAttr(
-                    (obj + '.resetAttr'),
-                    rstAt_val, lock=True, type='string'
-                )
-                logging.debug(
-                    '{}Reset value updated on: {}'.format(SPACE * 5, obj)
-                )
+            reset_attr = '{}.resetAttr'.format(obj)
+            if mc.objExists(reset_attr):
+                mc.setAttr(reset_attr, lock=False)
+                mc.setAttr(reset_attr, rstAt_val, lock=True, type='string')
+                logging.debug('{}Reset value updated on: {}'.format(
+                    SPACE * 5, obj))
             else:
                 mc.addAttr(obj, ln='resetAttr', dt='string')
                 mc.setAttr(
                     (obj + '.resetAttr'), rstAt_val,
-                    lock=True, type='string'
-                )
+                    lock=True, type='string')
                 logging.debug(
                     '{}Reset attribut created on: {}'
-                    .format(SPACE * 5, obj)
-                )
+                    .format(SPACE * 5, obj))
 
 
 def store_default_values(anim_controllers=[]):
@@ -291,57 +277,6 @@ def apply_resetAttribut(listObj=[]):
                                 )
                                 mc.setAttr(animAt, dv)
 
-# def apply_reset_attr_data(item, attr_filter=(False, False, False)):
-#     """Apply Reset Attr Data."""
-#     logging.debug('item: {}'.format(item))
-
-#     # Filtering
-#     attrs_long_name = []
-#     attrs_short_name = []
-#     if attr_filter:
-#         translates, rotates, scales = attr_filter
-#         if translates:
-#             logging.debug('Reset translates is: ON')
-#             attrs_long_name.append('translate')
-#             attrs_short_name.append('t')
-#         if rotates:
-#             logging.debug('Reset rotates is: ON')
-#             attrs_long_name.append('rotate')
-#             attrs_short_name.append('r')
-#         if scales:
-#             logging.debug('Reset scales is: ON')
-#             attrs_long_name.append('scale')
-#             attrs_short_name.append('s')
-#     logging.debug('attrs_long_name: {}...'.format(attrs_long_name))
-#     logging.debug('attrs_short_name: {}...'.format(attrs_short_name))
-
-#     filtered_attrs = []
-#     for long_name_attr, short_name_attr in \
-#             zip(attrs_long_name, attrs_short_name):
-#         for axis in ('x', 'y', 'z'):
-#             filtered_attrs.append('{}{}'.format(short_name_attr, axis))
-#             filtered_attrs.append(
-#                 '{}{}'.format(long_name_attr, axis.capitalize()))
-#     logging.debug('filtered_attrs: {}...'.format(filtered_attrs))
-
-#     reset_attr_data = get_stored_reset_attr_data(item)
-#     if reset_attr_data:
-#         for attr, value in reset_attr_data.iteritems():
-#             logging.debug('attr: {}...'.format(attr))
-#             locked = mc.getAttr('.'.join([item, attr]), lock=True)
-#             if not locked:
-#                 if filtered_attrs:
-#                     if attr in filtered_attrs:
-#                         logging.debug('Attr is in filtered_attrs...')
-#                         logging.debug(
-#                             'Setting value {} on attr {}...'
-#                             .format(attr, value))
-#                         mc.setAttr('.'.join([item, attr]), value)
-#                 else:
-#                     logging.debug(
-#                         'Setting value {} on attr {}...'.format(attr, value))
-#                     mc.setAttr('.'.join([item, attr]), value)
-
 
 @decorators.undoable
 def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
@@ -354,12 +289,6 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
     custom_attributes = pm.listAttr(item, k=True, ud=True)
     amount = len(keyable_attrs)
     logging.debug("{}Found {} keyable unlocked attrs".format(SPACE, amount))
-    # mc.progressWindow(
-    #     title='Resetting Attributes...',
-    #     progress=0,
-    #     status='Vertex {}/{}'.format(0, amount),
-    #     isInterruptable=True,
-    #     maxValue=amount)
 
     reset_attr_data = get_stored_reset_attr_data(item)
     if reset_attr_data:
@@ -372,11 +301,6 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
         exceptions.append('visibility')
 
     for i, attr in enumerate(keyable_attrs):
-        # if mc.progressWindow(query=True, isCancelled=True):
-        #     raise RuntimeError('Cancelled')
-
-        # mc.progressWindow(
-        #     edit=True, progress=i, status='Vertex: {}/{}'.format(i, amount))
         full_attr = pm.Attribute(str(item) + '.' + str(attr))
         logging.debug('{}- {}'.format(SPACE * 2, full_attr))
         logging.debug('{}Getting reset value...'.format(SPACE * 3))
@@ -444,7 +368,6 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
     message = 'reset {}/{} attributes.'.format(reset_amount, amount)
     if amount:
         message = ' '.join(['Successfully', message])
-    # mc.progressWindow(endProgress=1)
     logging.info(message)
     mc.headsUpMessage(message)
 
@@ -457,30 +380,20 @@ def reset_items_attrs(items, exceptions=[]):
         items_amount, 's' * (1 > items_amount)))
     logging.info('exceptions: {}'.format(exceptions))
     amount = 0
-    # mc.progressWindow(
-    #     title='Resetting Attributes...',
-    #     progress=amount,
-    #     status='Item {}/{}'.format(amount, items_amount),
-    #     isInterruptable=True,
-    #     maxValue=items_amount)
 
     mc.progressWindow(
         title='Resetting Attributes...', isInterruptable=True,
         maxValue=items_amount)
 
     for i, item in enumerate(items):
-        # if mc.progressWindow(query=True, isCancelled=True):
-        #     raise RuntimeError('Cancelled')
-
         mc.progressWindow(
-            edit=True, progress=i,
-            status='Item: {}/{}'.format(i, items_amount))
+            edit=True, progress=i, status='Item: {}/{}'.format(
+                i, items_amount))
         if reset_item_attrs(item, exceptions=exceptions):
             amount += 1
-    message = 'reset {}/{} item{}.'.format(
-        amount, items_amount, 's' * (items_amount > 1))
-    if amount:
-        message = ' '.join(['Successfully', message])
+    message = '{}reset {}/{} item{}.'.format(
+        'Successfully ' * (amount > 0), amount, items_amount, 's' * (
+            items_amount > 1))
     mc.progressWindow(endProgress=1)
     logging.info(message)
     mc.headsUpMessage(message, time=3)
