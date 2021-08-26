@@ -8,13 +8,22 @@ SPACE = ' ' * 4
 
 
 def get_local_axes_state(item):
-    logging.debug('Checking current local axis state of item {}'.format(item))
+    """
+    :param item: Maya item (string or pm.PyNode)
+    :return: Boolean state of item's local Rotation Axes display
+    :rtype: bool
+    """
+    if not pm.objExists(item):
+        raise RuntimeError('item {} does not exist.'.format(item))
+    logging.info('Checking current local axis state of item {}'.format(item))
+    logging.info('pm.toggle(\'{}\', la=True, q=True)'.format(item))
     state = pm.toggle(item, la=True, q=True)
     logging.debug('state: {}'.format(state))
     return state
 
 
 def hide_local_axes(item):
+    logging.info('Hiding local axes of item {}'.format(item))
     state = get_local_axes_state(item)
     if state:
         pm.toggle(item, la=True)
@@ -28,9 +37,9 @@ def show_local_axes(item):
 
 def hide_items_local_axes(items):
     """Hide tems Local Axes."""
-    logging.debug('{} items'.format(len(items)))
+    logging.info('{} items'.format(len(items)))
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        logging.info('{}- {}'.format(SPACE, item))
         hide_local_axes(item)
 
 

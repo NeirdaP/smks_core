@@ -1,9 +1,9 @@
 """Skin Module."""
 import logging
+import time
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators, lib
-import time
 
 
 SPACE = ' ' * 4
@@ -13,8 +13,42 @@ SKIN_SOURCE_TYPES = list(lib.SKIN_SOURCE_TYPES) + \
     list(lib.PM_SKIN_SOURCE_TYPES)
 
 
+def get_skin_influences(item):
+    """
+    :param item: Maya item
+    :return: influences that deform given item through a skinCluster node
+    :rtype: list
+    """
+    return pm.skinCluster(item, q=True, inf=True)
+
+
+def get_shapes(item):
+    """
+    :param item: Pymel Maya item (pm.PyNode)
+    :return: list of shapes
+    :rtype: list
+    """
+    logging.info("{}Identifying shapes from item...".format(
+        SPACE))
+    shapes = []
+    if type(item) in TRANSFORM_TYPES:
+        shapes = item.getShapes()
+    elif type(item) in SKIN_SOURCE_TYPES:
+        shapes.append(item)
+
+    logging.info("{}shapes:".format(SPACE))
+    for shape in shapes:
+        logging.info("{}- {} ({})".format(SPACE * 2, shape, type(shape)))
+
+    return shapes
+
+
 def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
-    """Get skinCluster from a geometry transform."""
+    """
+    :param source_input: skinned geometry
+    :param seeked_deformer_type: string of deformer type (Optionnal)
+    :return: skinCluster that deforms given source_input.
+    """
     if not pm.objExists(source_input):
         raise RuntimeError("source_input '{}{}' doesn't exist".format(
             SPACE, source_input))
@@ -33,39 +67,8 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
         source_input, type(source_input)))
 
     # Get Shapes --------------------------------------------------------------
-    logging.info("{}Identifying source_geo from source_input...".format(
-        SPACE))
-    # name_parts = source_input.split('.')
-    # if len(name_parts) > 1:
-    #     source_geo = str(name_parts[0])
+    shapes = get_shapes(source_input)
 
-    shapes = []
-    if type(source_input) in TRANSFORM_TYPES:
-        shapes = source_input.getShapes()
-    elif type(source_input) in SKIN_SOURCE_TYPES:
-        shapes.append(source_input)
-
-    # else:
-    #     source_geo = str(source_input)
-    # logging.info("{}source_geo: {}".format(SPACE * 2, source_geo))
-
-    # logging.info("{}Identifying object_type...".format(SPACE))
-    # logging.info("{}Identifying shapes from source_input...".format(SPACE))
-    # shapes = []
-    # if type(source_geo) in lib.SKIN_SOURCE_TYPES:
-    #     shapes.append(source_geo)
-    # elif type(source_geo) is pm.nt.Transform:
-    #     logging.info("{}Listing shapes...".format(SPACE))
-    #     shapes = source_geo.getShapes()
-    #     if not shapes:
-    #         raise RuntimeError("Item '{}' has no shape!".format(source_geo))
-    # else:
-    #     raise TypeError(
-    #         "Unrecognized objectType '{}'".format(type(source_geo)))
-
-    logging.info("{}shapes:".format(SPACE))
-    for shape in shapes:
-        logging.info("{}- {} ({})".format(SPACE * 2, shape, type(shape)))
     # -------------------------------------------------------------------------
 
     # Searching for related skin Cluster --------------------------------------
@@ -87,9 +90,8 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
         for connection in connections:
             connectedObjectType = pm.objectType(connection)
 
-            logging.info(
-                "{}- {} (type: {})"
-                .format(SPACE * 5, connection, connectedObjectType))
+            logging.info("{}- {} (type: {})".format(
+                SPACE * 5, connection, connectedObjectType))
 
             if connectedObjectType == 'objectSet':
                 logging.info(
@@ -105,10 +107,8 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
                 for sub_connection in sub_connections:
                     connectedSubObjectType = pm.objectType(
                         sub_connection)
-                    logging.info(
-                        "{}- {} (type: {})"
-                        .format(
-                            SPACE * 8, sub_connection, connectedSubObjectType))
+                    logging.info("{}- {} (type: {})".format(
+                        SPACE * 8, sub_connection, connectedSubObjectType))
                     if connectedSubObjectType == seeked_deformer_type:
                         logging.info(
                             "{}connectedSubObject of seeked_deformer_type ({})"
@@ -128,7 +128,12 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
 
 
 def get_single_influenced_items(items):
-    """Get Single Skin Influenced Items Usefull to switch for a constraint."""
+    """
+    :param items: List of maya items
+    :return: items that have only one active influence Usefull to switch for a
+    constraint to reduce evaluation time.
+    :rtype: list
+    """
     if not items:
         raise RuntimeError('No items given.')
 
@@ -158,16 +163,14 @@ def get_single_influenced_items(items):
             not_skinned_items.append(item)
 
     # Print result
-    logging.info(
-        'Found {} items with single influence:'.format(
-            len(single_influenced_items)))
+    logging.info('Found {} items with single influence:'.format(
+        len(single_influenced_items)))
     for item, influence in single_influenced_items:
         logging.info('{}- {}'.format(SPACE, item))
 
     if not_skinned_items:
-        logging.info(
-            'Found {} items without any skinCluster:'.format(
-                len(not_skinned_items)))
+        logging.info('Found {} items without any skinCluster:'.format(
+            len(not_skinned_items)))
         for item in not_skinned_items:
             logging.info('{}- {}'.format(SPACE, item))
 
@@ -175,7 +178,11 @@ def get_single_influenced_items(items):
 
 
 def get_skin_data(raw_item):
-    """Get Skin Data from a skinned object."""
+    """
+    :param raw_item: maya item name (can be a long name)
+    :return: Get Skin Data from a skinned object.
+    :rtype: dict
+    """
     start = time.time()
     logging.info('start: {}'.format(start))
 
@@ -260,7 +267,10 @@ def get_skin_data(raw_item):
 
 @decorators.undoable
 def set_skin_data(item, skin_dict, ignore_missing=True):
-    """Apply Dict."""
+    """
+    Apply Dict.
+    :param
+    """
     if not mc.objExists(item):
         raise NameError('item {} does not exist'.format(item))
 

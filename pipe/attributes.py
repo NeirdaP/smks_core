@@ -20,6 +20,9 @@ def get_item_vray_user_attr(item):
     """
     Return a pymel object of items vrayUserAttribute if it exists, and raise an
     error if not.
+    :param item: Maya item
+    :return: Maya Pymel Attribute instance
+    :rtype: pm.Attribute
     """
     attr_name = get_item_vray_user_attr_name(item)
     item_vray_user_attr = pm.Attribute(attr_name)

@@ -539,7 +539,8 @@ def delete_useless_duplicates():
 
 
 def get_suffix_items(suffixes=('skin', 'grp', 'null', 'ribbonJnt')):
-    return pm.ls(['*_{}'.format(_) for _ in suffixes], sn=True, long=True)
+    return pm.ls(
+        ['*_{}'.format(_) for _ in suffixes], type=['transform', 'joint'])
 
 
 def lock_items(items_to_lock):
@@ -579,6 +580,10 @@ def lock_rig(lock_by_suffix=True):
         items_to_lock = get_suffix_items(('skin', 'grp', 'null', 'ribbonJnt'))
     else:
         items_to_lock = get_shapeless_transforms()
+
+    logging.info('items_to_lock:')
+    for item in items_to_lock:
+        logging.info('{}- {}'.format(SPACE, item))
 
     # Hide Rotation Axes
     axes.hide_items_local_axes(items_to_lock)

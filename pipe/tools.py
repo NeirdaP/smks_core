@@ -167,7 +167,7 @@ def update_bksn_members_vray_attr_from_asset(asset):
     if not bksn_members:
         raise RuntimeError('No BKSN or STATIC BKSN members')
     for member in bksn_members:
-        kbt.update_vray_attr_from_asset(member)
+        kbt.update_item_vray_attr_from_asset(member, asset)
 
 
 def add_to_BKSN(asset, name_pattern='msh_grp'):

@@ -169,7 +169,7 @@ def update_vray_attr(item, asset):
     return vray_user_attr
 
 
-def update_vray_attr_from_asset(item, asset):
+def update_item_vray_attr_from_asset(item, asset):
     """
     Update or Add Vray user attribute on every member of the <ASSET>_BKSN with
     value:
@@ -179,12 +179,11 @@ def update_vray_attr_from_asset(item, asset):
     """
     logging.info('Updating vrayUserAttr on {}...'.format(item))
     # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
-    asset_name = get_asset_name(asset)
+    # asset_name = get_asset_name(asset)
     # asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
     asset_type_name = get_asset_type_name(asset)
     logging.info('asset_type_name: {}'.format(asset_type_name))
-    pipe_attributes.update_vray_attr(
-        item, asset_name=asset_name, asset_type=asset_type_name)
+    update_vray_attr(item, asset)
 
 
 #  ____  _  ______  _   _

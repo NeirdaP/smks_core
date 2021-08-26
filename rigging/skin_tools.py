@@ -5,7 +5,10 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 import ast
-from smks_core.utils.maya import attributes, decorators, scene, skin, shapes
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import skin
+from smks_core.utils.maya import shapes
 from . import naming
 
 # SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
@@ -14,13 +17,22 @@ SKIN_ATTR_NAME = naming_convention.get_attr_name('skin')
 logging.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
 
 SPACE = ' ' * 4
+BALISE = '-' * 80
 
 
 @decorators.undoable
 def copy_skin(
         source_geo, destination_geo, component_selection=[], mirror=None):
-    """Copy Skin form source geometry to destination geometry."""
-    logging.debug('-' * 79)
+    """
+    Copy Skin form source geometry to destination geometry.
+    :param source_geo: Skinned geometry
+    :paran destination_geo: Geometry to copy skin weights onto
+    :param component_selection: Destination Geometry Components to copy skin
+    weights onto (Optionnal)
+    :param mirror: Tuple or List of (search, replace) strings
+    :return: None
+    """
+    logging.debug(BALISE)
     logging.debug('Copying skin...')
 
     # Checking source_geo -------------------------------------------------
@@ -39,7 +51,7 @@ def copy_skin(
     # ---------------------------------------------------------------------
 
     # Getting source skinCluster ------------------------------------------
-    logging.debug(' ' * 79)
+    logging.debug(BALISE)
     logging.debug("{}Getting source_skinCluster from source_geo...".format(
         SPACE))
     source_skinClusters = skin.get_skin_cluster(source_geo)
@@ -62,7 +74,7 @@ def copy_skin(
     # ---------------------------------------------------------------------
 
     # Getting source influences -------------------------------------------
-    logging.debug(' ' * 79)
+    logging.debug(BALISE)
     logging.debug(
         "{}Checking the amount of influences from source_skinCluster..."
         .format(SPACE * 3))
