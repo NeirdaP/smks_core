@@ -4,8 +4,10 @@ import logging
 from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
 from smks_core.utils.maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
+from smks_core.rigging import lib
 
 SPACE = ' ' * 4
+SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
 
 
 #  _____         _
@@ -270,7 +272,7 @@ def get_asset_skin_export_path_from_task(task, skin_data_folder_name='skin'):
     return os.path.join(asset_sources_path, task_name, skin_data_folder_name)
 
 
-def get_item_skin_export_path_from_task(item, task, ext='xml'):
+def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
     """
     :return: skin data export file path located in asset/sources
     :rtype: str
@@ -282,6 +284,6 @@ def get_item_skin_export_path_from_task(item, task, ext='xml'):
     if item is None:
         item_skin_export_path = asset_path
     else:
-        item_skin_export_path = os.path.join(asset_path, item)
+        item_skin_export_path = os.path.join(asset_path, str(item))
     logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
     return '.'.join([item_skin_export_path, ext])

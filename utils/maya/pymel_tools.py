@@ -1,3 +1,4 @@
+import logging
 import pymel.core as pm
 
 
@@ -20,3 +21,18 @@ def get_namespace(pynode):
     :rtype: unicode
     """
     return pynode.namespace()
+
+
+def get_pymel_item(item):
+    """
+    Convert given item into a pymel instance or return item if it already is
+    :return: PyNode instance of given item, or item if it already is
+    :rtype: pm.PyNode
+    """
+    if item is None:
+        raise NameError('Expected a string or a Pymel item, got \'None\'')
+    try:
+        return pm.PyNode(item)
+    except Exception as e:
+        logging.warning(e)
+        return item

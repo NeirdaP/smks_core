@@ -87,3 +87,21 @@ def reference_file(file_path, namespace='default_reference_namespace'):
         # mergeNamespacesOnClash=False,
         # preserveReferences=True,
     )
+
+
+def get_windows_path(maya_file_path):
+    """
+    :return: file path using exclusively '\\' separators
+    :rtype: str
+    """
+    win_path = maya_file_path.replace('/', '\\')
+    return win_path
+
+
+def get_maya_path(windows_file_path):
+    """
+    :return: file path using exclusively '/' separators
+    :rtype: str
+    """
+    maya_path = windows_file_path.replace('\\', '/')
+    return maya_path

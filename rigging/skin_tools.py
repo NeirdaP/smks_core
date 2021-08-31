@@ -9,12 +9,16 @@ from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import skin
 from smks_core.utils.maya import shapes
+from smks_core.utils.maya import files
+from smks_core.utils.python import json_tools
+from smks_core.rigging import lib
 from . import naming
 
 # SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
 naming_convention = naming.DEFAULT_NAMING_CONVENTION
 SKIN_ATTR_NAME = naming_convention.get_attr_name('skin')
 logging.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
+SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
 
 SPACE = ' ' * 4
 BALISE = '-' * 80
@@ -128,44 +132,25 @@ def copy_skin(
 
     # Getting destination_skinCluster -------------------------------------
     logging.debug(
-        "{}Getting destination_skinClusters from destination_geo..."
-        .format(SPACE))
-    destination_skinClusters = skin.get_skin_cluster(
-        destination_geo)
+        "{}Getting destination_skinClusters from destination_geo...".format(
+            SPACE))
+    destination_skinClusters = skin.get_skin_cluster(destination_geo)
     if not destination_skinClusters:
         # Create a destination_skinCluster if none exists yet -------------
         logging.debug(
             "{}No skinCluster found on destination_geo.".format(SPACE * 2))
 
-        destination_geo_short_name = destination_geo.split('|')[-1]
-        new_skinClutser_name = (
-            '{}_skinCluster'.format(destination_geo_short_name))
+        # destination_geo_short_name = destination_geo.split('|')[-1]
+        logging.debug('{}Creating new skin_cluster...'.format(SPACE * 3))
+        skin_cluster = skin.create_skin_cluster(
+            destination_geo, source_influences)
         logging.debug(
-            "{}Creating one named {}...".format(
-                SPACE * 3, new_skinClutser_name))
-        logging.info(
-            '{}source_influences: {}'.format(SPACE * 4, source_influences))
-        logging.info(
-            '{}destination_geo: {}'.format(SPACE * 4, destination_geo))
-        logging.info(
-            'pm.skinCluster({}, {}, tsb=True, name={}, **{})'.format(
-                source_influences, destination_geo, new_skinClutser_name,
-                source_dict))
-        pm.select(clear=True)
-        new_skinCluster = pm.skinCluster(
-            source_influences, destination_geo, tsb=True,
-            name=new_skinClutser_name, **source_dict)
-
-        destination_skinClusters.append(new_skinCluster)
-        logging.debug(
-            "{}new_skinCluster: {}".format(SPACE * 4, new_skinCluster))
+            '{}skin_cluster: {}'.format(SPACE * 4, skin_cluster))
+        destination_skinClusters.append(skin_cluster)
         # -----------------------------------------------------------------
 
-    logging.info(
-        "{}destination_skinClusters ({}): '{}'..."
-        .format(
-            SPACE * 2,
-            len(destination_skinClusters), destination_skinClusters))
+    logging.info("{}destination_skinClusters ({}): '{}'...".format(
+        SPACE * 2, len(destination_skinClusters), destination_skinClusters))
 
     if not destination_skinClusters:
         raise RuntimeError(
@@ -181,9 +166,8 @@ def copy_skin(
             SPACE * 2, destination_skinCluster))
         destination_influences = pm.skinCluster(
             destination_skinCluster, q=True, inf=True)
-        logging.debug(
-            "{}destination_influences ({}): "
-            .format(SPACE * 4, len(destination_influences)))
+        logging.debug("{}destination_influences ({}): ".format(
+            SPACE * 4, len(destination_influences)))
         for destination_influence in destination_influences:
             logging.debug('{}{}'.format(SPACE * 5, destination_influence))
         # -----------------------------------------------------------------
@@ -360,61 +344,51 @@ def restore_skin(geometry, skin_backup, new_influences=[]):
     # return True
 
 
-# def import_skin_old(item, stored_skin_file_path):
-#     """Import a specific item's skin data from an external sfile."""
-#     logging.info('looking for file at: {}'.format(stored_skin_file_path))
-#     if not os.path.isfile(stored_skin_file_path):
-#         raise RuntimeError('Skin data file not found.')
+def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
+    """
+    :return: remaped skin data dict
+    :rtype: dict
+    """
+    mc.progressWindow(edit=True, maxValue=max_value + 1)
 
-#     if not mc.objExists(item):
-#         raise RuntimeError('No item nammed {} exists in the scene.'.format(
-#             item))
+    for key in adict.keys():
+        logging.debug('')
+        logging.debug('{}- key: {}'.format(SPACE * degree, key))
+        value = adict.get(key)
+        logging.debug('{}value: (type: {}) {}'.format(
+            SPACE * (1 + degree), type(value), isinstance(value, dict)))
+        if key == k:
+            logging.debug('{}found a {} key!'.format(
+                SPACE * (2 + degree), key))
+            # replaced_value = value.replace(*remap)
+            replaced_value = '{}{}'.format(value, suffix)
+            logging.debug('{}replacing value {} by {}'.format(
+                SPACE * (3 + degree), value, replaced_value))
+            adict[key] = replaced_value
+        elif isinstance(value, dict):
+            logging.debug(
+                '{}value is a dict, recursively calling function...'.format(
+                    SPACE * (2 + degree)))
+            remap_skin_data(
+                value, k, suffix=suffix, degree=degree + 1,
+                max_value=max_value + len(value))
 
-#     namespace = 'skin'
-#     while mc.objExists(namespace):
-#         logging.info("Something nammed '{}' already exists.".format(namespace))
-#         namespace += '_tmp'
-#         logging.info("{}Using namespace: '{}'.".format(SPACE, namespace))
-#     if mc.objExists(namespace):
-#         raise RuntimeError(
-#             'An item nammed {} already exists'.format(namespace))
-#     mc.file(stored_skin_file_path, i=True, namespace=namespace)
+        elif isinstance(value, list):
+            for item in value:
+                if isinstance(item, dict):
+                    remap_skin_data(
+                        item, k, suffix=suffix, degree=degree + 1,
+                        max_value=max_value + len(item))
+        mc.progressWindow(
+            edit=True, progress=mc.progressWindow(q=True, progress=True) + 1)
 
-#     # Restore skin on body_msh from latest skin backup
-#     namespace_content = mc.namespaceInfo(
-#         namespace, listNamespace=True)
-#     if not namespace_content:
-#         raise RuntimeError('Namespace {} is empty.'.format(namespace))
 
-#     namespace_transforms = mc.ls(namespace_content, et='transform')
-#     if not namespace_transforms:
-#         raise RuntimeError('No transform found from namespace {}.'.format(
-#             namespace))
+def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
+    skin_clusters = skin.get_skin_cluster(item)
+    if not skin_clusters:
+        raise RuntimeError('Given item has no skinCluster input.')
 
-#     if len(namespace_transforms) > 1:
-#         raise RuntimeError(
-#             'More than 1 transform found from namespace {}.'.format(namespace))
-
-#     skin_backup = namespace_transforms[0]
-
-#     if not mc.objExists(skin_backup):
-#         raise RuntimeError('No skin_backup {}.'.format(skin_backup))
-
-#     logging.debug(
-#         "Restoring skin on item '{}' from skin_backup '{}'..."
-#         .format(item, skin_backup))
-
-#     # if restore_skin(item, skin_backup):
-#     #     scene.delete_namespace(namespace)
-#     #     return True
-#     # else:
-#     #     return False
-#     restore_skin(item, skin_backup)
-#     scene.delete_namespace(namespace)
-
-def import_skin(item, file_path):
-    deformers = skin.get_skin_cluster(item)
-    logging.info('Exporting deformers: {}'.format(deformers))
+    logging.info('Importing skin_clusters: {}'.format(skin_clusters))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
     # logging.info('file_name: {}'.format(file_name))
     # file_path = '.'.join([file_path, ext])
@@ -422,48 +396,69 @@ def import_skin(item, file_path):
 
     dirname = os.path.dirname(file_path)
     logging.info('dirname: {}'.format(dirname))
+    dirname = files.get_maya_path(dirname)
+    logging.info('dirname (fixed): {}'.format(dirname))
 
     basename = os.path.basename(file_path)
     logging.info('basename: {}'.format(basename))
 
+    if remap:
+        logging.info('Remaping through new {} file creation'.format(
+            SKIN_DATA_EXT))
+        if SKIN_DATA_EXT != 'JSON':
+            raise RuntimeError('Not implemented yet.')
+
+        basename = basename.replace(
+            '.{}'.format(SKIN_DATA_EXT), '_remaped.{}'.format(SKIN_DATA_EXT))
+        logging.info('basename (remaped): {}'.format(basename))
+
+        skin_data_dict = json_tools.get_dict_from_file(file_path)
+
+        mc.progressWindow(
+            title='Remaping Skin Data...', progress=0,
+            status='Reading Skin Data\'s degree {}'.format(0),
+            maxValue=len(skin_data_dict),
+            isInterruptable=False)
+
+        remap_skin_data(skin_data_dict, 'source', suffix='_glm')
+
+        mc.progressWindow(endProgress=1)
+
+        # add a 'remaped' suffix to the file name to save it to a different
+        # location
+        remaped_file_path = os.path.join(dirname, basename)
+        logging.info('remaped_file_path: {}'.format(remaped_file_path))
+
+        json_tools.write_file(
+            skin_data_dict, remaped_file_path, progress_callback=False)
+
+    logging.info(
+        "pm.deformerWeights('{}', im=True, deformer={}, format='{}', "
+        "remap='{}', path='{}')".format(
+            basename, skin_clusters, ext, remap, dirname))
     result = pm.deformerWeights(
         basename,
         im=True,
-        deformer=deformers,
-        format="XML",
+        deformer=skin_clusters,
+        format=ext,
+        # remap=remap,
         path=dirname)
     return result
 
 
-# def export_skin_old(
-#         item, store_destination_skin_file_path):
-#     """Export item's skin data into an external dedicated file."""
-#     logging.debug("Storing item '{}' Weights...".format(item))
-#     skin_backup = store_skin(item)
-#     logging.debug('skin_backup: {}'.format(skin_backup))
-#     if not skin_backup:
-#         raise RuntimeError('Skin Export Failed.')
-#     logging.debug('Successfully created skin_backup: {}'.format(skin_backup))
-
-#     logging.debug(
-#         'Saving skin_backup into file: {}...'
-#         .format(store_destination_skin_file_path))
-
-#     mc.select(skin_backup, replace=True)
-#     dirname = os.path.split(store_destination_skin_file_path)[0]
-#     basename = os.path.basename(store_destination_skin_file_path)
-#     logging.debug('dirname: {}'.format(dirname))
-#     logging.debug('basename: {}'.format(basename))
-#     if not os.path.exists(dirname):
-#         os.makedirs(dirname)
-#     mc.file(
-#         store_destination_skin_file_path, force=True, options='v=0',
-#         type='mayaAscii', preserveReferences=True, exportSelected=True)
-
-#     return skin_backup
+def create_skin_export_directory(dirname):
+    """
+    Create given directory, including missing parent directories only if it
+    does not already exist
+    :return: None
+    :rtype: NoneType
+    """
+    logging.info('creating directories if necessary...')
+    if not os.path.isdir(dirname):
+        os.makedirs(dirname)
 
 
-def export_skin(item, file_path):
+def export_skin(item, file_path, ext=SKIN_DATA_EXT):
     deformers = skin.get_skin_cluster(item)
     logging.info('Exporting deformers: {}'.format(deformers))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
@@ -474,16 +469,26 @@ def export_skin(item, file_path):
     dirname = os.path.dirname(file_path)
     logging.info('dirname: {}'.format(dirname))
 
+    # dirname = dirname.replace('\\', '/')
+    # logging.info('dirname (fixed): {}'.format(dirname))
+
+    create_skin_export_directory(dirname)
+
     basename = os.path.basename(file_path)
     logging.info('basename: {}'.format(basename))
 
-    result = pm.deformerWeights(
+    logging.info(
+        'pm.deformerWeights(\'{}\', export=True, deformer={}, format={}, '
+        'path=\'{}\')'.format(basename, deformers, ext, dirname))
+    export_path = pm.deformerWeights(
         basename,
         export=True,
         deformer=deformers,
-        format="XML",
+        format=ext,
         path=dirname)
-    return result
+    logging.info('Exported deformer weights to: {}'.format(
+        files.get_windows_path(export_path)))
+    return export_path
 
 
 def get_missing_influences(skin_data):

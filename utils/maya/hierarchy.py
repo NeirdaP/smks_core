@@ -4,11 +4,22 @@ import logging
 import pprint
 import maya.cmds as mc
 import pymel.core as pm
+from smks_core.utils.maya import pymel_tools
 from smks_core.utils.python import json_tools
 from smks_core.pipe import tools
 
 
 SPACE = ' ' * 4
+
+
+def get_indent(input_int):
+    """
+    :param input_int: positive Integer
+    """
+    if input_int < 0:
+        raise ValueError(
+            'input_int should be stricly positive (got {}).'.format(input_int))
+    return SPACE * input_int
 
 
 class MayaItem(object):
@@ -228,3 +239,30 @@ def get_root(items):
     """Find the closer from root items in given list."""
     for item in items:
         pass
+
+
+def get_all_parents(item, all_parents=[]):
+    """
+    :param item:
+    :return: a list of all parents
+    :rtype' list
+    """
+    item = pymel_tools.get_pymel_item(item)
+    indent = len(all_parents)
+    logging.debug('{}- {}'.format(get_indent(indent), item))
+    logging.debug('{}all_parents ({}): {}'.format(
+        get_indent(indent + 1), len(all_parents), all_parents))
+
+    parent = item.getParent()
+    logging.debug('{}parent: {}'.format(get_indent(indent + 1), parent))
+    if parent is not None:
+        all_parents.append(parent)
+        get_all_parents(parent, all_parents=all_parents)
+
+    logging.debug(
+        '{} Item has no parent ({}). Returning all parents.'
+        .format(SPACE * (len(all_parents) + 2), parent))
+    logging.debug('{}all_parents ({}): {}'.format(
+        get_indent(indent + 1), len(all_parents), all_parents))
+
+    return all_parents

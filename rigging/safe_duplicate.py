@@ -1,6 +1,8 @@
 import logging
 import pymel.core as pm
-from smks_core.utils.maya import decorators, shapes
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import pymel_tools
+from smks_core.utils.maya import shapes
 from smks_core.rigging import deformers
 
 SPACE = ' ' * 4
@@ -8,10 +10,14 @@ SPACE = ' ' * 4
 
 @decorators.undoable
 def safe_duplicate(item, suffix='safe_duplicate'):
+    """
+    :rtype: pm.Transform
+    """
+    item = pymel_tools.get_pymel_item(item)
     disabled_envelopes = deformers.disable_deformers(item)
-    item_short = item.split('|')[-1].split(':')[-1]
-    duplicate_item = pm.duplicate(
-        item, rr=True, n='{}_{}'.format(item_short, suffix))[0]
+    # item_short = item.split('|')[-1].split(':')[-1]
+    duplicate_item = pm.duplicate(item, rr=True, n='{}_{}'.format(
+        item.shortName(stripNamespace=True), suffix))[0]
     ghost_shapes = shapes.get_ghost_shapes(duplicate_item)
     if ghost_shapes:
         logging.info('deleting {} ghost_shapes:'.format(len(ghost_shapes)))

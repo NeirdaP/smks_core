@@ -127,6 +127,26 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     return skinClusters
 
 
+def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
+    logging.debug("{}Creating skinCluster...".format(SPACE * (0 + indent)))
+    logging.info('{}source_influences: {}'.format(
+        SPACE * (1 + indent), joints))
+    logging.info('{}destination_geo: {}'.format(SPACE * (1 + indent), item))
+
+    if not name:
+        name = '{}_skinCluster'.format(item.shortName())
+
+    pm.select(clear=True)
+
+    logging.info(
+        "pm.skinCluster({}, '{}', tsb=True, name='{}', **{})".format(
+            joints, item, name, kwargs))
+
+    skin_cluster = pm.skinCluster(
+        joints, item, tsb=True, name=name, **kwargs)
+    return skin_cluster
+
+
 def get_single_influenced_items(items):
     """
     :param items: List of maya items
