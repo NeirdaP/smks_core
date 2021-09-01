@@ -4,13 +4,17 @@ import logging
 # import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
-from . import decorators, lib, naming, cmds_compatibility
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import lib
+from smks_core.utils.maya import naming
+# from smks_core.utils.maya import cmds_compatibility
+from smks_core.utils.maya import pymel_tools
 
 
 SPACE = ' ' * 4
 
 
-@cmds_compatibility
+# @cmds_compatibility
 def get_shapes(item, noIntermediate=True):
     """
     Return a list with given item's noIntermediate shapes
@@ -19,12 +23,14 @@ def get_shapes(item, noIntermediate=True):
     """
     # shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
     # shapes = pm.listRelatives(item, c=True, s=True, fullPath=False)
+    item = pymel_tools.get_pymel_item(item)
     shapes = item.getShapes(noIntermediate=noIntermediate)
     return shapes
 
 
-@cmds_compatibility
+# @cmds_compatibility
 def get_shape(item):
+    item = pymel_tools.get_pymel_item(item)
     shapes = item.getShape()
     if not shapes:
         raise RuntimeError('item ({}) does not have any shape'.format(
@@ -428,10 +434,17 @@ def get_intermediate_state(shape):
     return shape.intermediateObject.get()
 
 
-@cmds_compatibility
+# @cmds_compatibility
 def get_children_shapes(items=None):
+    """
+    :return: given items' shapes and transforms
+    :rtype: list
+    """
     if items is None:
         items = pm.ls(selection=True)
-    items = items + pm.listRelatives(items, allDescendents=True, path=True, fullPath=True)
+    else:
+        items = [pymel_tools.get_pymel_item(item) for item in items]
+    items += pm.listRelatives(
+        items, allDescendents=True, path=True, fullPath=True)
     items = pm.ls(items, shapes=True, transforms=True)
     return items

@@ -13,11 +13,18 @@ def safe_duplicate(item, suffix='safe_duplicate'):
     """
     :rtype: pm.Transform
     """
+    if item is None:
+        raise RuntimeError(
+            'Expected a maya item to safe_duplicate, got {}'.format(item))
+    if isinstance(item, (list, tuple, dict)):
+        raise RuntimeError('Please provide only one input item to duplicate')
     item = pymel_tools.get_pymel_item(item)
     disabled_envelopes = deformers.disable_deformers(item)
     # item_short = item.split('|')[-1].split(':')[-1]
-    duplicate_item = pm.duplicate(item, rr=True, n='{}_{}'.format(
-        item.shortName(stripNamespace=True), suffix))[0]
+    duplicate_name = '{}_{}'.format(
+        item.shortName(stripNamespace=True), suffix)
+    logging.info('duplicate_name: {}'.format(duplicate_name))
+    duplicate_item = pm.duplicate(item, rr=True, n=duplicate_name)[0]
     ghost_shapes = shapes.get_ghost_shapes(duplicate_item)
     if ghost_shapes:
         logging.info('deleting {} ghost_shapes:'.format(len(ghost_shapes)))

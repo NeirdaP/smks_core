@@ -75,7 +75,7 @@ def make_interesting(state=True):
 
 
 def get_history(item):
-    return pm.listHistory(pm.PyNode(item), pruneDagObjects=True, gl=True)
+    return pm.listHistory(item, pruneDagObjects=True, gl=True)
 
 
 def get_history_deformers(item, envelope_attributes=False):

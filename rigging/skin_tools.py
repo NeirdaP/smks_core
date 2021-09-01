@@ -349,7 +349,11 @@ def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
     :return: remaped skin data dict
     :rtype: dict
     """
-    mc.progressWindow(edit=True, maxValue=max_value + 1)
+    mc.progressWindow(
+        edit=True,
+        status='Reading Skin Data\'s degree {}'.format(degree),
+        maxValue=max_value + len(adict))
+    logging.debug('{}max_value: {}'.format(SPACE * degree, max_value))
 
     for key in adict.keys():
         logging.debug('')
