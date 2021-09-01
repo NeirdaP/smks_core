@@ -1037,3 +1037,27 @@ def get_alias_attr(attribute):
     if alias:
         alias_attr = pm.Attribute('{}.{}'.format(node, alias))
     return alias_attr
+
+
+def get_available_attr_from_multi(attr):
+
+    """
+    returns the next available attribute in an attribute list (attr[0], attr[1])
+    :param attr: full path of the list attribute to get available attribute
+    :return: full path of the next available attribute
+    """
+    attr_list = cmds.listAttr(attr, multi=True)
+    node = attr.split(".")[0]
+    multi_attr = attr.split(".")[1]
+    if attr_list:
+        for at in attr_list:
+            if not cmds.listConnections(attr):
+                return "{}.{}".format(node, at)
+
+    if attr_list:
+        index = len(attr_list)
+    else:
+        index = 0
+
+    return "{}.{}[{}]".format(node, multi_attr, index)
+
