@@ -13,6 +13,7 @@ from smks_core.utils.maya import files
 from smks_core.utils.python import json_tools
 from smks_core.rigging import lib
 from . import naming
+from smks_core.pipe import kabaret_tools as kbt
 
 # SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
 naming_convention = naming.DEFAULT_NAMING_CONVENTION
@@ -558,7 +559,6 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
     # pprint.pprint(updated_skin_dict)
 
 
-
 # def get_mirror_influences(src_item, dest_item, replace=('l', 'r')):
 #     skinCluser = skin.get_skin_cluster(src_item)
 #     influences = mc.skinCluer(skinCluser, q=True, inf=True)
@@ -570,3 +570,16 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
 #     mc.skinCluster(
 #         mirror_influences, dest_item, tsb=True,
 #         name='_'.join([dest_item, 'skinCluster']), **source_dict)[0]
+
+
+def transfert_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
+    """
+    transfert skin weights from soucre_geometry to dest_geometry
+    :param source_geometry: maya geometry deformed by a skinCluster
+    :param dest _geometry: maya geometry that already has a skinCluster on it
+    """
+    current_task = kbt.get_current_task()
+    skin_export_path = kbt.get_item_skin_export_path_from_task(
+        source_geometry, current_task)
+    export_skin(source_geometry, skin_export_path)
+    import_skin(dest_geometry, skin_export_path, remap=remap)

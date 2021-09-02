@@ -2,6 +2,7 @@
 import os
 import logging
 from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
+from smks_studio.flow.organ.project.bank.asset import Asset
 from smks_core.utils.maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.rigging import lib
@@ -56,6 +57,11 @@ def get_asset_from_task(task):
     """
     asset = task._mng.parent
     logging.info('asset (maya): {}'.format(asset))
+    if not isinstance(asset, Asset):
+        raise TypeError(
+            'Current File is not declared as a proper Kabaret Asset ({}).'
+            'Please re-open a proprer version of that file through Kabaret.'
+            .format(type(asset)))
     return asset
 
 

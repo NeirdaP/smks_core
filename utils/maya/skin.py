@@ -1,7 +1,8 @@
 """Skin Module."""
 import logging
 import time
-import maya.cmds as mc
+from maya import cmds as mc
+from maya import mel
 import pymel.core as pm
 from smks_core.utils.maya import decorators, lib
 
@@ -375,3 +376,26 @@ def set_skin_data(item, skin_dict, ignore_missing=True):
             delta, 's' * (delta >= 2)))
 
     mc.progressWindow(endProgress=1)
+
+
+def smooth_skin_weights(geo):
+    """
+    smooth weights on  given geometry
+    """
+    mc.select(geo, replace=True)
+    logging.info('current selection: {}'.format(mc.ls(sl=True)))
+    mel.eval('doSmoothSkinWeightsArgList 3 { "0", "5", "0", "1"   }')
+
+
+def normalize_weights(geo, skin_cluster):
+    """
+    Normalize skin weights on given geometry and skinCluster
+    """
+    current_selection = pm.ls(sl=True)
+    pm.select(geo, replace=True)
+    logging.info(
+        'normalizing weights on geo: \'{}\' (skinCluster: \'{}\')'.format(
+            geo, skin_cluster))
+    result = pm.skinPercent(skin_cluster, normalize=True)
+    pm.select(current_selection, r=True)
+    return result
