@@ -20,10 +20,11 @@ def safe_duplicate(item, suffix='safe_duplicate'):
         raise RuntimeError('Please provide only one input item to duplicate')
     item = pymel_tools.get_pymel_item(item)
     disabled_envelopes = deformers.disable_deformers(item)
-    # item_short = item.split('|')[-1].split(':')[-1]
-    duplicate_name = '{}_{}'.format(
-        item.shortName(stripNamespace=True), suffix)
+
+    # Get item node name to avoid weird names including parents on duplicate
+    duplicate_name = '{}_{}'.format(item.nodeName(stripNamespace=True), suffix)
     logging.info('duplicate_name: {}'.format(duplicate_name))
+
     duplicate_item = pm.duplicate(item, rr=True, n=duplicate_name)[0]
     ghost_shapes = shapes.get_ghost_shapes(duplicate_item)
     if ghost_shapes:
