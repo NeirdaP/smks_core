@@ -5,6 +5,7 @@ from maya import cmds as mc
 from maya import mel
 import pymel.core as pm
 from smks_core.utils.maya import decorators, lib
+from smks_core.utils.maya import pymel_tools
 
 
 SPACE = ' ' * 4
@@ -44,31 +45,28 @@ def get_shapes(item):
     return shapes
 
 
-def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
+def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
     """
-    :param source_input: skinned geometry
+    :param item: skinned geometry
     :param seeked_deformer_type: string of deformer type (Optionnal)
-    :return: skinCluster that deforms given source_input.
+    :return: skinCluster that deforms given item.
     """
-    if not pm.objExists(source_input):
-        raise RuntimeError("source_input '{}{}' doesn't exist".format(
-            SPACE, source_input))
+    if not pm.objExists(item):
+        raise RuntimeError("item '{}{}' doesn't exist".format(
+            SPACE, item))
 
-    if type(source_input) in (str, unicode):
-        source_input = pm.PyNode(source_input)
+    item = pymel_tools.get_pymel_item(item)
 
     valid = TRANSFORM_TYPES + SKIN_SOURCE_TYPES
     logging.info('valid: {}'.format(valid))
-    if type(source_input) not in valid:
-        raise RuntimeError(
-            'Expected a single type source_input, got type: {}'.format(
-                type(source_input)))
+    if type(item) not in valid:
+        raise RuntimeError('Expected a single type item, got type: {}'.format(
+            type(item)))
 
-    logging.info('source_input: {} (type: {})'.format(
-        source_input, type(source_input)))
+    logging.info('item: {} (type: {})'.format(item, type(item)))
 
     # Get Shapes --------------------------------------------------------------
-    shapes = get_shapes(source_input)
+    shapes = get_shapes(item)
 
     # -------------------------------------------------------------------------
 
@@ -76,7 +74,7 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
     logging.info(
         "{}Getting related skinCluster from each shape...".format(SPACE))
 
-    skinClusters = []
+    skin_clusters = []
     for shape in shapes:
         logging.info("{}- shape: {}".format(SPACE * 2, shape))
 
@@ -115,17 +113,26 @@ def get_skin_cluster(source_input, seeked_deformer_type='skinCluster'):
                             "{}connectedSubObject of seeked_deformer_type ({})"
                             " detected!"
                             .format(SPACE * 8, seeked_deformer_type))
-                        if sub_connection not in skinClusters:
+                        if sub_connection not in skin_clusters:
                             logging.info(
-                                "{}Adding '{}' to the skinClusters list..."
+                                "{}Adding '{}' to the skin_clusters list..."
                                 .format(SPACE * 9, sub_connection))
-                            skinClusters.append(sub_connection)
+                            skin_clusters.append(sub_connection)
                         else:
                             logging.info(
                                 "{}connectedSubObjectType has already "
-                                "been added to the skinClusters list."
+                                "been added to the skin_clusters list."
                                 .format(SPACE * 9, SPACE))
-    return skinClusters
+    if not skin_clusters:
+        logging.warning(
+            'No skin cluster could be found from given item \'{}\''.format(
+                item))
+        return None
+    if len(skin_clusters) > 1:
+        raise IndexError(
+            'More than one skinCluster has been found on item \'{}\''.format(
+                item))
+    return skin_clusters[0]
 
 
 def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
@@ -399,3 +406,36 @@ def normalize_weights(geo, skin_cluster):
     result = pm.skinPercent(skin_cluster, normalize=True)
     pm.select(current_selection, r=True)
     return result
+
+
+def remove_unused_influences(item, target_influences=[]):
+    """
+    removeUnusedInfluences from given skin_cluster.
+    The MEL version runs slowly, over every influence one at a time.
+
+    :param skin_cluster: maya skinCluster node name (str, pm.nt.SkinCluster)
+    :param: target_influences (optionnal) allows to look for unused influences
+     only in this list instead of all the skin cluster's influences
+    :return: list of removed influences
+    :rtype: list
+    """
+    skin_cluster = get_skin_cluster(item)
+    all_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
+    weighted_influences = pm.skinCluster(skin_cluster, q=True, wi=True)
+    unused_influences = [
+        inf for inf in all_influences if inf not in weighted_influences]
+    if target_influences:
+        unused_influences = [
+            inf for inf in all_influences
+            if inf in target_influences
+            if inf not in weighted_influences
+        ]
+    logging.info('{}/{} influences appear to be unused.'.format(
+        len(unused_influences), len(all_influences)))
+    logging.info('unused_influences')
+    for influence in unused_influences:
+        logging.info('{}- {}'.format(SPACE, influence))
+    pm.skinCluster(skin_cluster, e=True, removeInfluence=unused_influences)
+    logging.info('Removed {} unused influences.'.format(
+        len(unused_influences)))
+    return unused_influences
