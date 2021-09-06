@@ -368,4 +368,3 @@ def split_name_to_digits(name):
 
     logging.info('{}name_parts: {}'.format(SPACE * (2), name_parts))
     return name_parts
-
