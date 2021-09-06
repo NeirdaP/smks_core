@@ -51,9 +51,9 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
     :param seeked_deformer_type: string of deformer type (Optionnal)
     :return: skinCluster that deforms given item.
     """
+    logging.info('item: {}'.format(item))
     if not pm.objExists(item):
-        raise RuntimeError("item '{}{}' doesn't exist".format(
-            SPACE, item))
+        raise RuntimeError("{}item '{}' doesn't exist".format(SPACE, item))
 
     item = pymel_tools.get_pymel_item(item)
 
