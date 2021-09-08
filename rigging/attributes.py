@@ -3,6 +3,7 @@ import logging
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
+from smks_core.utils.maya.exceptions import NoShapeError
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import shapes
 from smks_core.rigging import naming
@@ -125,8 +126,11 @@ def get_outMesh_attr(item_transform):
     Raise an error if given item has more than one shape
     """
     item_transform = pymel_tools.get_pymel_item(item_transform)
-    source_shape = shapes.get_shape(item_transform)
-    return source_shape.outMesh
+    try:
+        source_shape = shapes.get_shape(item_transform)
+        return source_shape.outMesh
+    except Exception:
+        raise
 
 
 def check_connectable_meshs(source_msh, dest_msh):

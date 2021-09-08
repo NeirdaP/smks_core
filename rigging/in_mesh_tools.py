@@ -24,26 +24,39 @@ def get_in_msh(item, i=0):
 
 
 def is_mesh(item, indent=0):
-    if isinstance(item, pm.nt.Mesh):
-        logging.info('item {} is a mesh!'.format(item))
-        return True
+    logging.info('{}Checking if item \'{}\' is a Mesh...'.format(
+        SPACE * (0 + indent), item.type()))
+
     if item is None:
+        logging.warning('{}Given item is \'{}\'.'.format(SPACE * (1 + indent)))
         return False
-    else:
-        logging.info('item {} is not a mesh ({}).'.format(item, type(item)))
+    elif isinstance(item, pm.nt.Mesh):
+        logging.info('{}It is a {}!'.format(SPACE * (1 + indent), item.type()))
+        return True
+    elif isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
+        logging.info('{}It is a {}: Looking for shapes...'.format(
+            SPACE * (1 + indent), item.type()))
         shapes = item.getShapes(noIntermediate=True)
+        logging.info('{}shapes: {}'.format(
+            SPACE * (2 + indent), shapes if shapes else ''))
         for shape in shapes:
-            logging.info('{}shape: {}'.format(SPACE * (2 + indent), shape))
+            logging.info('{}- {}'.format(SPACE * (3 + indent), shape))
             if isinstance(shape, pm.nt.Mesh):
-                logging.info('item {} is a mesh transform!'.format(item))
+                logging.info('{}item {} is a {}!'.format(
+                    SPACE * (4 + indent), shape.type(), item.type()))
                 return True
+    else:
+        logging.info('{}It is not a Mesh but a {} node.'.format(
+            SPACE * (1 * indent), item.type()))
+
         return False
 
 
 def get_out_mshs(item, i=0):
     slog('item: {}'.format(item), o=0, i=i)
-    out_msh_attr = attributes.get_outMesh_attr(item)
     out_mshs = []
+
+    out_msh_attr = attributes.get_outMesh_attr(item)
     slog('out_msh_attr: {}'.format(out_msh_attr), o=1, i=i)
     slog(
         'Listing attribute {}\'s connections...'.format(out_msh_attr),
@@ -71,6 +84,17 @@ def get_out_mshs(item, i=0):
         return out_mshs
     else:
         return out_mshs
+
+
+def get_connected_mshs(item, valid_types=(pm.nt.Mesh, )):
+    # get connections
+    connections = []
+
+    connected_mshs = []
+    for connection in connections:
+        logging.info('{}- {}'.format(SPACE * 1, connection))
+        if type(connection) not in valid_types:
+            connected_mshs += get_connected_mshs(connection)
 
 
 def get_out_msh(item):

@@ -123,21 +123,21 @@ def copy_skin(
     # ---------------------------------------------------------------------
 
     # Getting destination_skinCluster -------------------------------------
-    logging.debug(
+    logging.info(
         "{}Getting destination_skinClusters from destination_geo...".format(
             SPACE))
     destination_skinCluster = skin.get_skin_cluster(destination_geo)
     if destination_skinCluster is None:
         # Create a destination_skinCluster if none exists yet -------------
-        logging.debug(
+        logging.info(
             "{}No skinCluster found on destination_geo.".format(SPACE * 2))
 
         # destination_geo_short_name = destination_geo.split('|')[-1]
-        logging.debug('{}Creating new skin_cluster...'.format(SPACE * 3))
-        skin_cluster = skin.create_skin_cluster(
+        logging.info('{}Creating new skin_cluster...'.format(SPACE * 3))
+        destination_skinCluster = skin.create_skin_cluster(
             destination_geo, source_influences)
-        logging.debug(
-            '{}skin_cluster: {}'.format(SPACE * 4, skin_cluster))
+        logging.info('{}destination_skinCluster: {}'.format(
+            SPACE * 4, destination_skinCluster))
         # -----------------------------------------------------------------
 
     logging.info("{}destination_skinCluster: '{}'...".format(
