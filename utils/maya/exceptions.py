@@ -16,3 +16,8 @@ class ReferencedShadingError(Exception):
         self.reference = reference
         self.shape = shape
         self.shader = shader
+
+
+class NoSkinClusterError(Exception):
+    def __init__(self, message):
+        super(NoSkinClusterError, self).__init__(message)

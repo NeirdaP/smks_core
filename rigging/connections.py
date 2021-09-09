@@ -17,7 +17,8 @@ def slog(message, prefix='', suffix='', i=0, o=0, logger=None):
 def get_in_msh(item, i=0):
     in_msh_attr = attributes.get_inMesh_attr(item)
     slog('Listing {} connections...'.format(in_msh_attr))
-    connections = pm.listConnections(in_msh_attr, p=False, s=True, d=False)
+    connections = pm.listConnections(
+        in_msh_attr, p=False, s=True, d=False, skipConversionNodes=True)
     for connection in connections:
         slog(connection, o=1, i=i)
     return connections
@@ -28,7 +29,8 @@ def is_mesh(item, indent=0):
         SPACE * (0 + indent), item.type()))
 
     if item is None:
-        logging.warning('{}Given item is \'{}\'.'.format(SPACE * (1 + indent)))
+        logging.warning(
+            '{}Given item is \'{}\'.'.format(SPACE * (1 + indent), item))
         return False
     elif isinstance(item, pm.nt.Mesh):
         logging.info('{}It is a {}!'.format(SPACE * (1 + indent), item.type()))
@@ -61,7 +63,8 @@ def get_out_mshs(item, i=0):
     slog(
         'Listing attribute {}\'s connections...'.format(out_msh_attr),
         o=2, i=i)
-    connections = pm.listConnections(out_msh_attr, p=False, s=False, d=True)
+    connections = pm.listConnections(
+        out_msh_attr, p=False, s=False, d=True, skipConversionNodes=True)
     slog(
         'connections: {}'.format(connections if not connections else ''),
         o=3, i=i)
