@@ -1060,4 +1060,3 @@ def get_available_attr_from_multi(attr):
         index = 0
 
     return "{}.{}[{}]".format(node, multi_attr, index)
-

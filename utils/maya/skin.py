@@ -51,19 +51,19 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
     :param seeked_deformer_type: string of deformer type (Optionnal)
     :return: skinCluster that deforms given item.
     """
-    logging.info('item: {}'.format(item))
+    logging.debug('item: {}'.format(item))
     if not pm.objExists(item):
         raise RuntimeError("{}item '{}' doesn't exist".format(SPACE, item))
 
     item = pymel_tools.get_pymel_item(item)
 
     valid = TRANSFORM_TYPES + SKIN_SOURCE_TYPES
-    logging.info('valid: {}'.format(valid))
+    logging.debug('valid: {}'.format(valid))
     if type(item) not in valid:
         raise RuntimeError('Expected a single type item, got type: {}'.format(
             type(item)))
 
-    logging.info('item: {} (type: {})'.format(item, type(item)))
+    logging.debug('item: {} (type: {})'.format(item, type(item)))
 
     # Get Shapes --------------------------------------------------------------
     shapes = get_shapes(item)
@@ -71,55 +71,55 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
     # -------------------------------------------------------------------------
 
     # Searching for related skin Cluster --------------------------------------
-    logging.info(
+    logging.debug(
         "{}Getting related skinCluster from each shape...".format(SPACE))
 
     skin_clusters = []
     for shape in shapes:
-        logging.info("{}- shape: {}".format(SPACE * 2, shape))
+        logging.debug("{}- shape: {}".format(SPACE * 2, shape))
 
-        logging.info("{}listing shape's connections...".format(SPACE * 3))
+        logging.debug("{}listing shape's connections...".format(SPACE * 3))
 
         connections = pm.listConnections(shape)
         if not connections:
-            logging.info("{}No connections.".format(SPACE * 4))
+            logging.debug("{}No connections.".format(SPACE * 4))
             continue
 
-        logging.info("{}connections:".format(SPACE * 4))
+        logging.debug("{}connections:".format(SPACE * 4))
         for connection in connections:
             connectedObjectType = pm.objectType(connection)
 
-            logging.info("{}- {} (type: {})".format(
+            logging.debug("{}- {} (type: {})".format(
                 SPACE * 5, connection, connectedObjectType))
 
             if connectedObjectType == 'objectSet':
-                logging.info(
+                logging.debug(
                     "{}objectSet type detected! Listing sub_connections..."
                     .format(SPACE * 6))
 
                 sub_connections = pm.listConnections(connection)
                 if not sub_connections:
-                    logging.info("{}No sub_connections.".format(SPACE * 7))
+                    logging.debug("{}No sub_connections.".format(SPACE * 7))
                     continue
 
-                logging.info("{}sub_connections:".format(SPACE * 7))
+                logging.debug("{}sub_connections:".format(SPACE * 7))
                 for sub_connection in sub_connections:
                     connectedSubObjectType = pm.objectType(
                         sub_connection)
-                    logging.info("{}- {} (type: {})".format(
+                    logging.debug("{}- {} (type: {})".format(
                         SPACE * 8, sub_connection, connectedSubObjectType))
                     if connectedSubObjectType == seeked_deformer_type:
-                        logging.info(
+                        logging.debug(
                             "{}connectedSubObject of seeked_deformer_type ({})"
                             " detected!"
                             .format(SPACE * 8, seeked_deformer_type))
                         if sub_connection not in skin_clusters:
-                            logging.info(
+                            logging.debug(
                                 "{}Adding '{}' to the skin_clusters list..."
                                 .format(SPACE * 9, sub_connection))
                             skin_clusters.append(sub_connection)
                         else:
-                            logging.info(
+                            logging.debug(
                                 "{}connectedSubObjectType has already "
                                 "been added to the skin_clusters list."
                                 .format(SPACE * 9, SPACE))
@@ -136,13 +136,13 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
 
 
 def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
-    logging.debug("{}Creating skinCluster...".format(SPACE * (0 + indent)))
+    logging.info("{}Creating skinCluster...".format(SPACE * (0 + indent)))
     logging.info('{}source_influences: {}'.format(
         SPACE * (1 + indent), joints))
     logging.info('{}destination_geo: {}'.format(SPACE * (1 + indent), item))
 
     if not name:
-        name = '{}_skinCluster'.format(item.shortName())
+        name = '{}_skinCluster'.format(item.nodeName())
 
     pm.select(clear=True)
 

@@ -9,7 +9,7 @@ SPACE = ' ' * 4
 
 
 @decorators.undoable
-def safe_duplicate(item, suffix='safe_duplicate'):
+def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True):
     """
     :rtype: pm.Transform
     """
@@ -19,7 +19,10 @@ def safe_duplicate(item, suffix='safe_duplicate'):
     if isinstance(item, (list, tuple, dict)):
         raise RuntimeError('Please provide only one input item to duplicate')
     item = pymel_tools.get_pymel_item(item)
-    disabled_envelopes = deformers.disable_deformers(item)
+
+    disabled_envelopes = []
+    if disable_deformers:
+        disabled_envelopes = deformers.disable_deformers(item)
 
     # Get item node name to avoid weird names including parents on duplicate
     duplicate_name = '{}_{}'.format(item.nodeName(stripNamespace=True), suffix)
