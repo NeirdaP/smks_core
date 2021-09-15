@@ -19,8 +19,8 @@ DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 @decorators.undoable
 def actorize(
-        asset=None,
         items, size=-1,
+        asset=None,
         add_fly=False,
         add_msh_grp=True,
         add_root_grp=False,
