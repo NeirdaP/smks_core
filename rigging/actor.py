@@ -19,6 +19,7 @@ DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 @decorators.undoable
 def actorize(
+        asset=None,
         items, size=-1,
         add_fly=False,
         add_msh_grp=True,
@@ -134,7 +135,8 @@ def actorize(
     asset_name = None
     if add_bksn or add_vray_attr:
         # asset_name = path_tools.get_scene_info('asset')
-        asset = kbt.get_asset()
+        if asset is None:
+            asset = kbt.get_asset()
         asset_name = kbt.get_asset_name(asset)
         logging.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
         if not asset_name and raise_error:
