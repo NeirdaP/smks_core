@@ -93,15 +93,20 @@ def assign_shader(shader, objects):
         if not object_shd_group:
             object_shd_group = cmds.sets(name='%sSG' % shader, empty=True, renderable=True,
                                          noSurfaceShader=True)
+        if isinstance(object_shd_group, (list, tuple)):
+            object_shd_group = object_shd_group[0]
         try:
             shapes = cmds.listRelatives(object, shapes=True, fullPath=True)
             if shapes:
                 for shape in shapes:
                     cmds.sets(shape, e=True, forceElement=object_shd_group)
-            cmds.sets(object, e=True, forceElement=object_shd_group)
+            cmds.sets(cmds.ls(object, geometry=True), e=True, forceElement=object_shd_group)
         except ValueError as e:
             errors.append("Error when assign matertials: %r" % str(e))
-        cmds.connectAttr('%s.outColor' % shader, '%s.surfaceShader' % object_shd_group)
+        try:
+            cmds.connectAttr('%s.outColor' % shader, '%s.surfaceShader' % object_shd_group)
+        except RuntimeError as e:
+            print(e)
         try:
             cmds.connectAttr('%s.displacement' % shader, '%s.displacementShader' % object_shd_group)
         except RuntimeError:
