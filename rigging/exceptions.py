@@ -1,3 +1,6 @@
+class InputError(Exception):
+    def __init__(self, message):
+        super(InputError, self).__init__(message)
 
 
 #                         __

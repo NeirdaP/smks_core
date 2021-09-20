@@ -7,7 +7,7 @@ import pymel.core as pm
 import ast
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import skin
+from smks_core.utils.maya import skinning
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import files
 from smks_core.utils.python import json_tools
@@ -59,7 +59,7 @@ def copy_skin(
     logging.debug(BALISE)
     logging.debug("{}Getting source_skinCluster from source_geo...".format(
         SPACE))
-    source_skinCluster = skin.get_skin_cluster(source_geo)
+    source_skinCluster = skinning.get_skin_cluster(source_geo)
     logging.debug("{}source_skinCluster: '{}'...".format(
         SPACE * 2, source_skinCluster))
 
@@ -126,7 +126,7 @@ def copy_skin(
     logging.info(
         "{}Getting destination_skinClusters from destination_geo...".format(
             SPACE))
-    destination_skinCluster = skin.get_skin_cluster(destination_geo)
+    destination_skinCluster = skinning.get_skin_cluster(destination_geo)
     if destination_skinCluster is None:
         # Create a destination_skinCluster if none exists yet -------------
         logging.info(
@@ -134,7 +134,7 @@ def copy_skin(
 
         # destination_geo_short_name = destination_geo.split('|')[-1]
         logging.info('{}Creating new skin_cluster...'.format(SPACE * 3))
-        destination_skinCluster = skin.create_skin_cluster(
+        destination_skinCluster = skinning.create_skin_cluster(
             destination_geo, source_influences)
         logging.info('{}destination_skinCluster: {}'.format(
             SPACE * 4, destination_skinCluster))
@@ -308,7 +308,7 @@ def store_skin(geometry):
     """Store geometry's skin data."""
     logging.debug('geometry: {}'.format(geometry))
 
-    skin_data = skin.get_skin_data(geometry)
+    skin_data = skinning.get_skin_data(geometry)
     logging.debug('skin_data: {}'.format(skin_data))
 
     nice_name = geometry
@@ -330,7 +330,7 @@ def restore_skin(geometry, skin_backup, new_influences=[]):
     skin_data = get_skin_dict(skin_backup)
     updated_skin_dict = update_skin_dict_missing_influences(
         skin_data, new_influences)
-    skin.set_skin_data(geometry, updated_skin_dict)
+    skinning.set_skin_data(geometry, updated_skin_dict)
     # return True
 
 
@@ -378,11 +378,15 @@ def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
 
 
 def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
-    skin_clusters = skin.get_skin_cluster(item)
-    if not skin_clusters:
+    """
+    Import skin weight on selected item
+    :param item: maya deformable item
+    """
+    skin_cluster = skinning.get_skin_cluster(item)
+    if not skin_cluster:
         raise RuntimeError('Given item has no skinCluster input.')
 
-    logging.info('Importing skin_clusters: {}'.format(skin_clusters))
+    logging.info('Importing skin_cluster: {}'.format(skin_cluster))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
     # logging.info('file_name: {}'.format(file_name))
     # file_path = '.'.join([file_path, ext])
@@ -399,8 +403,10 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     if remap:
         logging.info('Remaping through new {} file creation'.format(
             SKIN_DATA_EXT))
-        if SKIN_DATA_EXT != 'JSON':
-            raise RuntimeError('Not implemented yet.')
+        if SKIN_DATA_EXT != ext:
+            raise RuntimeError(
+                'Expected a file extention of type \'{}\', got \'{}\''.format(
+                    ext, SKIN_DATA_EXT))
 
         basename = basename.replace(
             '.{}'.format(SKIN_DATA_EXT), '_remaped.{}'.format(SKIN_DATA_EXT))
@@ -429,14 +435,16 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     logging.info(
         "pm.deformerWeights('{}', im=True, deformer={}, format='{}', "
         "remap='{}', path='{}')".format(
-            basename, skin_clusters, ext, remap, dirname))
+            basename, skin_cluster, ext, remap, dirname))
     result = pm.deformerWeights(
         basename,
         im=True,
-        deformer=skin_clusters,
+        deformer=skin_cluster,
         format=ext,
         # remap=remap,
         path=dirname)
+
+    skinning.normalize_weights(item, skin_cluster)
     return result
 
 
@@ -453,7 +461,7 @@ def create_skin_export_directory(dirname):
 
 
 def export_skin(item, file_path, ext=SKIN_DATA_EXT):
-    deformers = skin.get_skin_cluster(item)
+    deformers = skinning.get_skin_cluster(item)
     logging.info('Exporting deformers: {}'.format(deformers))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
     # logging.info('file_name: {}'.format(file_name))
@@ -549,7 +557,7 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
 
 
 # def get_mirror_influences(src_item, dest_item, replace=('l', 'r')):
-#     skinCluser = skin.get_skin_cluster(src_item)
+#     skinCluser = skinning.get_skin_cluster(src_item)
 #     influences = mc.skinCluer(skinCluser, q=True, inf=True)
 
 #     return [inf.replace() for inf in influences]
