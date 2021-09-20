@@ -2,19 +2,40 @@
 import logging
 # import maya.cmds as mc
 import pymel.core as pm
-from ..utils.maya import display, shapes as maya_shapes, lib as maya_lib
-from . import shapes_lib_manager, curve_tools, lib as rig_lib
+from smks_core.utils.maya import display
+from smks_core.utils.maya import shapes as maya_shapes
+from smks_core.utils.maya import lib as maya_lib
+from smks_core.rigging import curve_tools
+from smks_core.rigging import lib as rig_lib
+from smks_core.rigging import naming
+from smks_core.rigging import shapes_lib_manager
 
 
 IDENTITY = list(maya_lib.IDENTITY)
 DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
 DEFAULT_DIRECTION = tuple(rig_lib.DEFAULT_DIRECTION)
+DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
+DEFAULT_SCALE = (1,) * 3
 SPACE = ' ' * 4
 
 logger = logging.getLogger(__name__)
 
 
-def create_transform(transform_type, name='new_transform#'):
+def create_node(
+        core_name, node_type, side=None, parent=None,
+        naming_convention=DEFAULT_NAMING_CONVENTION):
+    transform_types = {
+        'group': 'transform',
+        'joint': 'joint',
+    }
+    transform_type = transform_types.get(node_type)
+    node_name = naming_convention.get_name(
+        core_name=core_name, item_type=node_type, side=side)
+    node = pm.createNode(transform_type, name=node_name, parent=parent)
+    return node
+
+
+def create_transform(transform_type, name='new_transform#', parent=None):
     """Create a transform node with the given transform type and name."""
     new_transform = pm.createNode(transform_type, name=name)
     logger.debug('new_transform: {}'.format(new_transform))
@@ -73,7 +94,7 @@ def create_curve_shape(
         shape_dict={},
         transform=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_DIRECTION,
-        scale=(1,) * 3,
+        scale=DEFAULT_SCALE,
         name='new_curve_shape#'):
     """Create a curve shape."""
     logger.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
@@ -114,7 +135,7 @@ def create_shape(
         transform,
         shape_preset=rig_lib.DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
-        scale=(1,) * 3,
+        scale=DEFAULT_SCALE,
         name='new_shape#'):
 
     new_shapes = []
@@ -168,7 +189,8 @@ def create_item(
         shape_direction=DEFAULT_DIRECTION,
         ref_transform=None,
         matrix=list(IDENTITY),
-        scale=(1,) * 3,
+        scale=DEFAULT_SCALE,
+        parent=None,
         name='new_item#'):
 
     # Log inputs ##############################################################
@@ -215,7 +237,7 @@ def create_item(
     # Create transform ####################################################
     if transform_type and matrix:
         transform = create_transform(
-            transform_type=transform_type, name=name)
+            transform_type=transform_type, name=name, parent=parent)
         length = len(matrix)
         if length != 16:
             raise ValueError(
@@ -269,7 +291,7 @@ def create_items(
         shape_direction=DEFAULT_DIRECTION,
         ref_transforms=[],
         matrices=[list(IDENTITY), ],
-        scale=(1,) * 3,
+        scale=DEFAULT_SCALE,
         name='new_item#'):
     """Create Items."""
     # Log inputs ##############################################################
@@ -315,7 +337,7 @@ def create_preset_curve(
         shape_preset=rig_lib.DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_DIRECTION,
-        scale=(1,) * 3,
+        scale=DEFAULT_SCALE,
         name='new_preset_curve#'):
     """Create a controller using create_item function."""
     # Log inputs ##############################################################
@@ -337,3 +359,22 @@ def create_preset_curve(
         matrix=list(IDENTITY),
         name=name)
     return preset_curve
+
+
+def create_controller(
+        name='new_controller#',
+        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        shape_direction=DEFAULT_DIRECTION,
+        side=None,
+        scale=DEFAULT_SCALE,
+        parent=None,
+        naming_convention=DEFAULT_NAMING_CONVENTION
+):
+    return create_item(
+        shape_type='nurbsCurve',
+        shape_preset=shape_preset,
+        shape_direction=shape_direction,
+        scale=scale,
+        parent=parent,
+        name=naming_convention.get_name(
+            core_name=name, item_type='controller', side=side))

@@ -1,13 +1,13 @@
 import logging
 import maya.cmds as mc
-from smks_core.utils.maya import skin
+from smks_core.utils.maya import skinning
 
 SPACE = ' ' * 4
 
 
 def get_single_influence_items(items):
     """Return a list of deformed by only one skin influence items."""
-    single_influenced_items = skin.get_single_influenced_items(items)
+    single_influenced_items = skinning.get_single_influenced_items(items)
     if not single_influenced_items:
         message = "No single_influenced_item to optimize."
         logging.error(message)
@@ -26,7 +26,7 @@ def skin_to_constraint(items):
 
     for item, influence in single_influenced_items:
         # Get related SkinClusters names
-        skinClusters = skin.get_skin_cluster(item)
+        skinClusters = skinning.get_skin_cluster(item)
         logging.debug("{}skinClusters: {}".format(SPACE, skinClusters))
         if skinClusters:
             logging.debug(

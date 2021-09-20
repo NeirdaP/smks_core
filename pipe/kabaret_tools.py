@@ -2,9 +2,11 @@
 import os
 import logging
 from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
+from smks_studio.flow.organ.project.bank.asset import Asset
 from smks_core.utils.maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.rigging import lib
+from smks_core.utils.maya import pymel_tools
 
 SPACE = ' ' * 4
 SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
@@ -26,10 +28,11 @@ def get_current_task():
         raise
 
 
-def get_maya_task_name(task):
+def get_maya_task_name(task, degree=0):
     """
     Return a string of given Kabaret task's name.
     """
+    # return task._mng.parent.name()
     return task.name()
 
 
@@ -50,13 +53,25 @@ def get_path_basename_from_task(task):
 #   / _ \ / __/ __|/ _ \ __|
 #  / ___ \\__ \__ \  __/ |_
 # /_/   \_\___/___/\___|\__|
-def get_asset_from_task(task):
+def get_asset_from_task(task, degree=0):
     """
     Return current asset from Maya Kabaret current_task.
     """
-    asset = task._mng.parent
-    logging.info('asset (maya): {}'.format(asset))
-    return asset
+    logging.info('{}Getting parent task from task ({}): {}'.format(
+        SPACE * (0 + degree), task.name(), task))
+    parent_task = task._mng.parent
+    logging.info('{}parent_task ({}): {}'.format(
+        SPACE * (1 + degree), parent_task.name(), parent_task))
+    if isinstance(parent_task, Asset):
+        logging.info('{}parent_task ({}) is an Asset!'.format(
+            SPACE * (2 + degree), parent_task.name()))
+        logging.info('{}Returning {}...'.format(
+            SPACE * (3 + degree), parent_task))
+        return parent_task
+    else:
+        logging.info('{}parent_task ({}) is not an Asset!'.format(
+            SPACE * (1 + degree), parent_task.name()))
+        return get_asset_from_task(parent_task, degree + 1)
 
 
 def get_asset_from_flow_shad_anim(flow_shad_anim):
@@ -83,10 +98,11 @@ def get_asset(flow_shad_anim=None):
     if flow_shad_anim is None:
         current_task = get_current_task()
         asset = get_asset_from_task(current_task)
+        logging.info('asset: {}'.format(asset))
     else:
         asset = get_asset_from_flow_shad_anim(flow_shad_anim)
     if asset is None:
-        logging.info('Unable to get asset')
+        raise RuntimeError('Unable to get asset')
 
     return asset
 
@@ -265,9 +281,13 @@ def get_asset_skin_export_path_from_task(task, skin_data_folder_name='skin'):
     :rtype: str
     """
     asset = get_asset_from_task(task)
+    logging.info('asset: {}'.format(asset))
+
     asset_sources_path = get_asset_sources_path_from_asset(asset)
+    logging.info('asset_sources_path: {}'.format(asset_sources_path))
 
     task_name = get_maya_task_name(task)
+    logging.info('task_name: {}'.format(task_name))
 
     return os.path.join(asset_sources_path, task_name, skin_data_folder_name)
 
@@ -277,6 +297,7 @@ def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
     :return: skin data export file path located in asset/sources
     :rtype: str
     """
+    item = pymel_tools.get_pymel_item(item)
     logging.info('Getting item_skin_export_path_from_task...')
     asset_path = get_asset_skin_export_path_from_task(task)
     logging.info('{}asset_path: {}'.format(SPACE, asset_path))
@@ -284,6 +305,7 @@ def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
     if item is None:
         item_skin_export_path = asset_path
     else:
-        item_skin_export_path = os.path.join(asset_path, str(item))
+        item_skin_export_path = os.path.join(
+            asset_path, item.nodeName(stripNamespace=True))
     logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
     return '.'.join([item_skin_export_path, ext])

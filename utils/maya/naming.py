@@ -61,6 +61,7 @@ def get_namespaces_from_items(items):
         logging.error('No item provided to get namespaces from')
     return items_namespaces
 
+
 def remove_namespaces_from_maya_name(name):
     """
     :param name: maya name
@@ -334,3 +335,36 @@ def remove_all_namespaces():
                 logging.debug('{}Removing namespace {}...'.format(SPACE, ns))
                 mc.namespace(
                     removeNamespace=ns, mergeNamespaceWithRoot=True)
+
+
+def split_name_to_digits(name):
+    """
+    Split a name when digits sequence occur
+    :return: list of non-numeric and numeric sequences from given name
+    :rtype: list
+    """
+    name_parts = []
+    current_part = ''
+    for i, character in enumerate(name):
+        if i:
+            last_character = name[i - 1]
+            if character.isdigit():
+                logging.info('{}Found digit: {}!'.format(
+                    SPACE * (1), character))
+                # if last character was not a digit
+                if not last_character.isdigit():
+                    # reinitialize current_part
+                    name_parts.append(current_part)
+                    current_part = ''
+            else:
+                # if last character was a digit
+                if last_character.isdigit():
+                    # reinitialize current_part
+                    name_parts.append(current_part)
+                    current_part = ''
+        current_part += character
+    if current_part:
+        name_parts.append(current_part)
+
+    logging.info('{}name_parts: {}'.format(SPACE * (2), name_parts))
+    return name_parts

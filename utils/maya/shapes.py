@@ -7,6 +7,7 @@ import maya.mel
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import lib
 from smks_core.utils.maya import naming
+from smks_core.utils.maya import exceptions as err
 # from smks_core.utils.maya import cmds_compatibility
 from smks_core.utils.maya import pymel_tools
 
@@ -31,14 +32,17 @@ def get_shapes(item, noIntermediate=True):
 # @cmds_compatibility
 def get_shape(item):
     item = pymel_tools.get_pymel_item(item)
-    shapes = item.getShape()
-    if not shapes:
-        raise RuntimeError('item ({}) does not have any shape'.format(
-            item))
-    # if len(shapes) > 1:
-    #     raise RuntimeError('item {} has more than one shape ({})'.format(
-    #         item, len(shapes)))
-    return shapes
+    try:
+        shape = item.getShape()
+        if not shape:
+            raise AttributeError(
+                'item \'{}\' does not have any shape'.format(item))
+        return shape
+    except AttributeError:
+        raise err.NoShapeError(
+            'item \'{}\' does not have any shape'.format(item))
+    except Exception:
+        raise
 
 
 def get_deformable_items(indent=0):

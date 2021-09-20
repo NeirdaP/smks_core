@@ -5,7 +5,7 @@ import logging
 from smks_core.utils.maya import naming
 from . import lib
 from smks_core.rigging.naming_conventions import supamonks, rabbids
-from smks_core.rigging.exceptions import NamingConventionTypeError
+# from smks_core.rigging.exceptions import NamingConventionTypeError
 from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
 
@@ -199,3 +199,49 @@ def check_convention(naming_convention):
             .format(
                 naming_convention, NamingConvention.name, NamingConvention))
     return True
+
+
+def get_parent_name_parts_from_digits(name_parts, indent=0):
+    """
+    Get parent name from digits
+    :param name: maya name (string)
+    :return: list of non-numeric and numeric (reduced by 1) sequences from
+    given name
+    :rtype: list
+    """
+
+    parent_name_parts = []
+    for part in name_parts:
+        if part.isdigit():
+            digit = int(part)
+            logging.info('{}digit: {}'.format(SPACE * (2 + indent), digit))
+
+            if digit > 0:
+                logging.info('{}looking for parent digit...'.format(
+                    SPACE * (3 + indent)))
+                parent_digit = '{:02d}'.format(digit - 1)
+                logging.info('{}parent_digit: {}'.format(
+                    SPACE * (4 + indent), parent_digit))
+                parent_name_parts.append(parent_digit)
+            else:
+                parent_name_parts.append(part)
+        else:
+            parent_name_parts.append(part)
+
+    logging.info('{}parent_name_parts: {}'.format(
+        SPACE * (0 + indent), parent_name_parts))
+    return parent_name_parts
+
+
+def get_parent_name_from_digits(name):
+    """
+    :return: parent name guessed from digits reduction (-1)
+    :rtype: string
+    """
+    name_parts = naming.split_name_to_digits(name)
+
+    parent_name_parts = get_parent_name_parts_from_digits(name_parts)
+
+    if name_parts != parent_name_parts:
+        return ''.join(parent_name_parts)
+    return None

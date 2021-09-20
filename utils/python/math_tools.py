@@ -65,6 +65,10 @@ def get_distance_between_positions(position_a, position_b):
     return math.sqrt(result)
 
 
+def is_close(a, b, rel_tol=1e-09, abs_tol=0.0):
+    return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
+
+
 def compare_values(value_a, value_b, tolerance=0.0001):
     """
     return True if both values are the same according to tolerance
