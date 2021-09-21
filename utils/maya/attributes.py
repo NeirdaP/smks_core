@@ -13,19 +13,16 @@ from smks_core.utils.maya import decorators
 SPACE = ' ' * 4
 
 
-def get_s(input_list):
-    if type(input_list) not in (list, tuple):
-        raise TypeError(
-            'input_list should either be of type {} or {}, got {}'.format(
-                list, tuple, type(input_list)))
-    return 's' * len(input_list)
-
-
 def get_multi_smart_dv(dv):
+    """
+    :return: return a 3 list of three times given dv if it's a float and dv
+    otherwise
+    :rtype: list
+    """
     smart_dvs = []
     if type(dv) in (list, tuple):
         if len(dv) not in (1, 3):
-            raise RuntimeError(
+            raise ValueError(
                 'Length of default values list should be either 1 or 3. Got {}'
                 .format(len(dv)))
         for value in dv:
@@ -80,7 +77,21 @@ def get_attr_names(item, attrs_args):
 def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
-    """Add Attr."""
+    """
+    Add a new Maya custom attr to given item.
+    :param item: maya item
+    :param attr_type: maya attribute type
+    :param ln: long name of the new attribute
+    :param nn: nice name of the new attribute (optionnal)
+    :param dt: data type (optionnal)
+    :param at: attribute type (optionnal)
+    :param en: enum sequence string (using ':' separators)
+    :param min_value: minimum value (optionnal)
+    :param max_value: maximum value (optionnal)
+
+    :return: new custom attribute
+    :rtype: pm.nt.Attribute
+    """
     logging.debug('item: {}'.format(item))
     logging.debug('attr_type: {}'.format(attr_type))
     logging.debug('ln: {}'.format(ln))
@@ -274,12 +285,6 @@ def add_attr(
         raise RuntimeError('No attribute was created.')
     new_attr = new_attrs[0]
 
-    # new_attr_type = pm.addAttr(new_attr, q=True, dt=True)
-    # if new_attr_type != attr_type and attr_type != 'separator':
-    #     raise RuntimeError(
-    #         'Created attr {} type ({}) is different from required type {}.'
-    #         .format(new_attr, new_attr_type, attr_type))
-
     logging.debug('Succesfully Added {} attribute{}:'.format(
         len(new_attrs), 's' * len(new_attrs)))
     logging.debug('{}- {}'.format(SPACE, new_attr))
@@ -335,14 +340,12 @@ def copy_attributes(source_item, destination_item, copy_value=False):
     """
     if pm.objExists(source_item) == 0:
         raise NameError(
-            "source_item '{}' doesn't exist.".format(source_item)
-        )
+            "source_item '{}' doesn't exist.".format(source_item))
 
     if pm.objExists(destination_item) == 0:
         return
         raise NameError(
-            "destination_item '{}' doesn't exist.".format(destination_item)
-        )
+            "destination_item '{}' doesn't exist.".format(destination_item))
 
     # source_attrs = pm.listAttr(source_item, ud=True, m=False)
     source_attrs = get_item_attrs(source_item)
@@ -493,127 +496,6 @@ def split_attr(attr):
     return elementary_attrs
 
 
-def connect_attribute(source_attr, dest_attr, force=False):
-    """Connect Attribute."""
-    logging.debug(
-        "Connecting '{}' -> '{}'".format(source_attr, dest_attr))
-    source_split_attr = split_attr(source_attr)
-    dest_split_attr = split_attr(dest_attr)
-    if len(source_split_attr) != len(dest_split_attr):
-        raise IndexError(
-            'Different amounts of elementary attrs have been found'
-            ' for source ({}) and destination ({}) attrs!'
-            .format(source_attr, dest_attr))
-    for src_at, dest_at in zip(source_split_attr, dest_split_attr):
-        pm.connectAttr(src_at, dest_at, force=force)
-
-
-def shadow_connect_attr(source_attr, dest_attr, force=False):
-    """
-    Set dest_attr's value with source_attr's value without connecting them.
-    """
-    value = pm.getAttr(source_attr)
-
-    locked = pm.getAttr(dest_attr, lock=True)
-    if locked and force:
-        logging.debug(
-            "{}dest_attr '{}' is Locked."
-            .format(' ' * 5 * 4, dest_attr))
-        if force:
-            logging.debug(
-                "{}Unlocking '{}'..."
-                .format(' ' * 6 * 4, dest_attr))
-            pm.setAttr(dest_attr, lock=False)
-            logging.debug(
-                "{}Updating '{}' -> '{}'"
-                .format(' ' * 6 * 4, source_attr, dest_attr))
-            pm.setAttr(dest_attr, value)
-            logging.debug(
-                "{}Relocking '{}'..."
-                .format(' ' * 6 * 4, dest_attr))
-            pm.setAttr(dest_attr, lock=True)
-
-    if not locked:
-        logging.debug(
-            "Updating '{}' -> '{}'".format(source_attr, dest_attr))
-        pm.setAttr(dest_attr, value)
-
-
-def disconnect_attr(source_attr, dest_attr):
-    """Dictonnect Attribute."""
-    pm.disconnectAttr(source_attr, dest_attr)
-
-
-def treat_attributes(source_attrs, dest_attrs, action, force=False):
-    """
-    Treat Attribute by applying on of the specified following actions.
-
-    Actions:
-        - connect
-        - update
-        - disconnect
-    """
-    if not source_attrs:
-        logging.debug("sources_attrs is empty.")
-    if not dest_attrs:
-        logging.debug("dest_attrs is empty.")
-
-    for source_attr, dest_attr in zip(source_attrs, dest_attrs):
-        logging.debug("source_attr '{}'".format(source_attr))
-        logging.debug("dest_attr '{}'".format(dest_attr))
-        logging.debug(
-            "Checking if both attributes exist '{}' -> '{}'"
-            .format(source_attr, dest_attr))
-        if pm.objExists(source_attr) and pm.objExists(dest_attr):
-            if action == 'connect':
-                connect_attribute(source_attr, dest_attr)
-            elif action == 'update':
-                shadow_connect_attr(source_attr, dest_attr, force=force)
-            elif action == 'disconnect':
-                disconnect_attr(source_attr, dest_attr)
-            else:
-                logging.error(
-                    "Unrecognized action '{}'.".format(action))
-
-
-@decorators.undoable
-def break_connections(attr, source=True, destination=False, silent=False):
-    """Break connections for specified attribute."""
-    logging.debug('breaking connections on attr: {}...'.format(attr))
-    connections = pm.listConnections(
-        attr, p=True, source=source, destination=destination)
-    # stored_value = pm.getAttr(attr)
-    if not connections:
-        if not silent:
-            logging.warning('No connection found.')
-        return
-    for connection in connections:
-        logging.debug('{}- {}'.format(SPACE, connection))
-        pm.disconnectAttr(connection, attr)
-        connection_type = pm.objectType(connection)
-        logging.debug(
-            '{} checking connection type ({})...'.format(
-                SPACE * 2, connection_type))
-        if connection_type == 'animCurveTL':
-            logging.debug(
-                '{}Removing useless anim curve...'.format(SPACE * 3))
-            pm.delete(connection.split('.')[0])
-        else:
-            logging.debug(
-                '{}connection_type {} != from {}.'.format(
-                    SPACE * 3, connection_type, 'animCurveTL'))
-
-
-def connect_attributes(source_attrs, dest_attrs, force=False):
-    """Connect attributes."""
-    treat_attributes(source_attrs, dest_attrs, 'connect', force=force)
-
-
-def update_attributes(source_attrs, dest_attrs):
-    """Update attributes."""
-    treat_attributes(source_attrs, dest_attrs, 'update')
-
-
 def report_attributes(
         src_item, attrs, dest_item, custom_name='', explicit_long_name=True):
     """
@@ -672,115 +554,6 @@ def report_attributes(
             else:
                 new_leader_attr.set(source_attr.get())
             pm.connectAttr(new_leader_attr, source_attr)
-
-
-def treat_similar_attributes(
-        source_item,
-        destination_item,
-        action,
-        search=(''),
-        replace=('')):
-    """Treat similar attributes."""
-    logging.debug('source_item: {}'.format(source_item))
-    logging.debug('destination_item: {}'.format(destination_item))
-
-    # source_attributes
-    source_attributes = get_item_attrs(
-        source_item, ignore_parents_for_multi=True)
-    logging.debug('source_attributes: {}'.format(source_attributes))
-
-    destination_attributes = get_item_attrs(destination_item)
-    logging.debug('destination_attributes: {}'.format(destination_attributes))
-
-    # matching_attributes
-    logging.debug('Looking for matching_attributes...')
-    matching_attributes = list_tools.get_matching_items(
-        source_attributes, destination_attributes
-    )
-    logging.debug("matching_attributes: '{}'".format(matching_attributes))
-
-    # mismatching_attributes
-    logging.debug('Looking for mismatching_attributes...')
-    zipped_mismatch_attrs = list_tools.get_mismatching_items(
-        source_attributes, destination_attributes)
-    mismatching_attributes1, missmatching_attributes2 = zipped_mismatch_attrs
-    logging.debug(
-        "mismatching_attributes1: '{}'".format(mismatching_attributes1))
-    logging.debug(
-        "missmatching_attributes2: '{}'".format(missmatching_attributes2))
-
-    source_attributes = list(matching_attributes)
-    destination_attributes = list(matching_attributes)
-
-    if mismatching_attributes1 and missmatching_attributes2:
-        # alt_attributes
-        alt_attributes1, alt_attributes2 = list_tools.get_alt_items(
-            mismatching_attributes1,
-            missmatching_attributes2,
-            search,
-            replace
-        )
-        logging.debug('alt_attributes1: {}'.format(alt_attributes1))
-        logging.debug('alt_attributes2: {}'.format(alt_attributes2))
-
-        # source_attributes
-        source_attributes.extend(alt_attributes1)
-
-        # destination_attributes
-        destination_attributes.extend(alt_attributes2)
-
-    logging.debug('source_attributes: {}'.format(source_attributes))
-    logging.debug('destination_attributes: {}'.format(destination_attributes))
-
-    # raise NameError("tmp Debug.")
-
-    if len(source_attributes) != len(destination_attributes):
-        raise IndexError(
-            "source_attributes ({}) and destination_attributes ({})"
-            "have different lengths"
-            .format(len(source_attributes), len(destination_attributes))
-        )
-
-    if action == 'connect':
-        # connect_attributes
-        connect_attributes(
-            [source_item + '.' + attr for attr in source_attributes],
-            [destination_item + '.' + attr for attr in destination_attributes]
-        )
-    elif action == 'update':
-        update_attributes(
-            [source_item + '.' + attr for attr in source_attributes],
-            [destination_item + '.' + attr for attr in destination_attributes]
-        )
-
-
-def connect_similar_attributes(
-    source_item,
-    destination_item,
-    search=(''),
-    replace=('')
-):
-    """Connect similar attributes."""
-    treat_similar_attributes(
-        source_item,
-        destination_item,
-        'connect',
-        search=search,
-        replace=replace)
-
-
-def update_similar_attributes(
-        source_item,
-        destination_item,
-        search=(''),
-        replace=('')):
-    """Update similar attributes."""
-    treat_similar_attributes(
-        source_item,
-        destination_item,
-        'update',
-        search=search,
-        replace=replace)
 
 
 def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):
@@ -956,35 +729,6 @@ def randomize_selection(
         pm.xform(item, ws=True, s=scales)
 
 
-def check_anim_controllers_list(anim_controllers=[]):
-    """Check anim controllers list."""
-    # Check given anim_controllers' list
-    if not anim_controllers:
-        logging.debug(
-            "{}Error: No anim controller was provided.".format(SPACE * 2))
-        return 0
-
-    for anim_controller in anim_controllers:
-        logging.debug('{}{}'.format(SPACE * 2, anim_controller))
-
-    return 1
-
-
-def restore_default_values(anim_controllers):
-    """Restore Default Values."""
-    # Check given anim_controllers' list
-    if not check_anim_controllers_list(anim_controllers=anim_controllers):
-        raise RuntimeError('No anim_controller was provided.')
-
-    # Store Every Attribute's Default Value ###
-    logging.debug(
-        "{}Restoring Every Attribute's Default Value...".format(SPACE))
-
-    logging.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
-    apply_resetAttribut(listObj=anim_controllers)
-    logging.debug("{}Done.".format(SPACE * 1))
-
-
 def show_item_joint_orient(item, keyable=True):
     """Show item joint orient."""
     for axis in 'xyz':
@@ -1008,24 +752,6 @@ def set_items_rotate_order_for_anim(items):
         pm.setAttr('{}.rotateOrder'.format(item), lock=False, cb=True, k=False)
 
 
-def check_connectable_attribute(attribute):
-    """
-    Return True if given attribute has no incoming_connection and False
-    otherwise.
-
-    """
-    logging.info('attribute: {} ({})'.format(attribute, attribute.type()))
-    logging.info('Checking for attribute\'s incoming connections...')
-    incoming_connections = pm.listConnections(
-        attribute, p=True, s=True, d=False)
-    if incoming_connections:
-        logging.info('incoming_connections')
-        for connection in incoming_connections:
-            logging.info('{}- {}'.format(SPACE, connection))
-        return False
-    return True
-
-
 def get_alias_attr(attribute):
     """
     :return: Return the alias attribute if exists or return attribute itself
@@ -1039,24 +765,25 @@ def get_alias_attr(attribute):
     return alias_attr
 
 
-def get_available_attr_from_multi(attr):
-
+def get_inMesh_attr(source_shape):
     """
-    returns the next available attribute in an attribute list (attr[0], attr[1])
-    :param attr: full path of the list attribute to get available attribute
-    :return: full path of the next available attribute
+    Return item's inMesh attribute
+    Raise an error if given item has more than one shape
+    :param source_shape: Maya shape node
+    :return: given shape's inMesh attribute
+    :rtype: pm.nt.Attribute
     """
-    attr_list = mc.listAttr(attr, multi=True)
-    node = attr.split(".")[0]
-    multi_attr = attr.split(".")[1]
-    if attr_list:
-        for at in attr_list:
-            if not mc.listConnections(attr):
-                return "{}.{}".format(node, at)
+    # source_shape = shapes.get_shape(item_transform)
+    logging.info('source_shape: {} (type: {})'.format(
+        source_shape, type(source_shape)))
+    return source_shape.inMesh
 
-    if attr_list:
-        index = len(attr_list)
-    else:
-        index = 0
 
-    return "{}.{}[{}]".format(node, multi_attr, index)
+def get_outMesh_attr(source_shape):
+    """
+    Return item's outMesh attribute
+    Raise an error if given item has more than one shape
+    """
+    # item_transform = pymel_tools.get_pymel_item(item_transform)
+    # source_shape = shapes.get_shape(item_transform)
+    return source_shape.outMesh

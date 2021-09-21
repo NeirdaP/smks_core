@@ -1,12 +1,14 @@
 """Attributes."""
 import logging
 import pymel.core as pm
+from smks_core.utils.python import list_tools
 from smks_core.utils.maya import attributes
+from smks_core.utils.maya import connections
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya.exceptions import NoShapeError
-from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import shapes
+# from smks_core.utils.maya import pymel_tools
 from smks_core.rigging import naming
+# from smks_core.utils.maya.exceptions import NoShapeError
 
 SPACE = ' ' * 4
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
@@ -109,109 +111,196 @@ def reverse_attributes(
     pm.connectAttr(reverse.outputX, follower_attr)
 
 
-def get_inMesh_attr(item_transform):
-    """
-    Return item's inMesh attribute
-    Raise an error if given item has more than one shape
-    """
-    source_shape = shapes.get_shape(item_transform)
-    logging.info('source_shape: {} (type: {})'.format(
-        source_shape, type(source_shape)))
-    return source_shape.inMesh
-
-
-def get_outMesh_attr(item_transform):
-    """
-    Return item's outMesh attribute
-    Raise an error if given item has more than one shape
-    """
-    item_transform = pymel_tools.get_pymel_item(item_transform)
-    try:
-        source_shape = shapes.get_shape(item_transform)
-        return source_shape.outMesh
-    except Exception:
-        raise
-
-
 def check_connectable_meshs(source_msh, dest_msh):
     """
     Return True if dest_msh has no incoming connection in his shape's inMesh
     attribute and False otherwise
     Raise an Error if dest_msh has more than one shape
     """
-    return attributes.check_connectable_attribute(get_inMesh_attr(dest_msh))
+    source_shape = shapes.get_shape(source_msh)
+    return connections.check_connectable_attribute(attributes.get_inMesh_attr(
+        source_shape))
 
 
-@decorators.undoable
-def connect_meshes(source_msh, dest_msh):
-    source_attr = get_outMesh_attr(source_msh)
-    dest_attr = get_inMesh_attr(dest_msh)
-    logging.debug('Connecting {} -> {}'.format(source_attr, dest_attr))
-    pm.connectAttr(source_attr, dest_attr)
-
-
-def get_outcoming_connections(node):
+def shadow_connect_attr(source_attr, dest_attr, force=False):
     """
-    :return: list of tuples of each connected couple (source, dest)
-    :rtype: list
+    Set dest_attr's value with source_attr's value without connecting them.
     """
-    outcoming_connections = pm.listConnections(node, p=True, s=False, d=True)
-    connection_table = []
-    for start_plug in outcoming_connections:
-        # Reading where connectio ends
-        end_plug = pm.listConnections(start_plug, p=True, s=True, d=False)[0]
-        start_plug = attributes.get_alias_attr(start_plug)
-        end_plug = attributes.get_alias_attr(end_plug)
-        connection_table.append((start_plug, end_plug))
-    logging.info('outcoming_connections:')
-    for start, end in connection_table:
-        logging.info('{}- {} ({}) -> {} ({})'.format(
-            SPACE, start, type(start), end, type(end)))
-    return connection_table
-    return connection_table
+    value = pm.getAttr(source_attr)
+
+    locked = pm.getAttr(dest_attr, lock=True)
+    if locked and force:
+        logging.debug(
+            "{}dest_attr '{}' is Locked."
+            .format(' ' * 5 * 4, dest_attr))
+        if force:
+            logging.debug(
+                "{}Unlocking '{}'..."
+                .format(' ' * 6 * 4, dest_attr))
+            pm.setAttr(dest_attr, lock=False)
+            logging.debug(
+                "{}Updating '{}' -> '{}'"
+                .format(' ' * 6 * 4, source_attr, dest_attr))
+            pm.setAttr(dest_attr, value)
+            logging.debug(
+                "{}Relocking '{}'..."
+                .format(' ' * 6 * 4, dest_attr))
+            pm.setAttr(dest_attr, lock=True)
+
+    if not locked:
+        logging.debug(
+            "Updating '{}' -> '{}'".format(source_attr, dest_attr))
+        pm.setAttr(dest_attr, value)
 
 
-def get_incoming_connections(node):
+def treat_attributes(source_attrs, dest_attrs, action, force=False):
     """
-    :return: list of tuples of each connected couple (source, dest)
-    :rtype: list
+    Treat Attribute by applying on of the specified following actions.
+
+    Actions:
+        - connect
+        - update
+        - disconnect
     """
-    incoming_connections = pm.listConnections(node, p=True, s=True, d=False)
-    connection_table = []
-    for end_plug in incoming_connections:
-        # Reading where connectio ends
-        start_plug = pm.listConnections(end_plug, p=True, s=False, d=True)[0]
-        start_plug = attributes.get_alias_attr(start_plug)
-        end_plug = attributes.get_alias_attr(end_plug)
-        connection_table.append((start_plug, end_plug))
+    if not source_attrs:
+        logging.debug("sources_attrs is empty.")
+    if not dest_attrs:
+        logging.debug("dest_attrs is empty.")
 
-    logging.info('incoming_connections:')
-    for start, end in connection_table:
-        logging.info('{}- {} ({}) -> {} ({})'.format(
-            SPACE, start, type(start), end, type(end)))
-    return connection_table
+    for source_attr, dest_attr in zip(source_attrs, dest_attrs):
+        logging.debug("source_attr '{}'".format(source_attr))
+        logging.debug("dest_attr '{}'".format(dest_attr))
+        logging.debug(
+            "Checking if both attributes exist '{}' -> '{}'"
+            .format(source_attr, dest_attr))
+        if pm.objExists(source_attr) and pm.objExists(dest_attr):
+            if action == 'connect':
+                connections.connect_attribute(source_attr, dest_attr)
+            elif action == 'update':
+                shadow_connect_attr(source_attr, dest_attr, force=force)
+            elif action == 'disconnect':
+                connections.disconnect_attr(source_attr, dest_attr)
+            else:
+                logging.error(
+                    "Unrecognized action '{}'.".format(action))
 
 
-@decorators.undoable
-def transfert_node_connections(old_node, new_node, suffix='_bs'):
-    incoming_connections = get_incoming_connections(old_node)
-    outcoming_connections = get_outcoming_connections(old_node)
+def connect_attributes(source_attrs, dest_attrs, force=False):
+    """Connect attributes."""
+    treat_attributes(source_attrs, dest_attrs, 'connect', force=force)
 
-    logging.info('outcoming_connections:')
-    for start, end in outcoming_connections:
-        logging.info('{}- {} ({}) -> {} ({})'.format(
-            SPACE, start, type(start), end, type(end)))
-        node = start.node()
-        logging.info('node: {} (type: {})'.format(node, type(node)))
-        if node.name() != old_node.name():
-            raise NameError(
-                'node.name() {} != old_node.name() {}'.format(node, old_node))
-        attr_name = start.attrName()
-        new_start = pm.Attribute('{}.{}{}'.format(new_node, attr_name, suffix))
-        logging.info('{}Connecting {}- {} -> {}'.format(
-            SPACE * 2, new_start, end))
-        try:
-            pm.connectAttr(new_start, end, f=True)
 
-        except Exception as e:
-            print e
+def update_attributes(source_attrs, dest_attrs):
+    """Update attributes."""
+    treat_attributes(source_attrs, dest_attrs, 'update')
+
+
+#  __                       __          ___ ___  __     __       ___  ___  __
+# /__` |  |\/| | |     /\  |__)     /\   |   |  |__) | |__) |  |  |  |__  /__`
+# .__/ |  |  | | |___ /~~\ |  \    /~~\  |   |  |  \ | |__) \__/  |  |___ .__/
+def treat_similar_attributes(
+        source_item,
+        destination_item,
+        action,
+        search=(''),
+        replace=('')):
+    """Treat similar attributes."""
+    logging.debug('source_item: {}'.format(source_item))
+    logging.debug('destination_item: {}'.format(destination_item))
+
+    # source_attributes
+    source_attributes = attributes.get_item_attrs(
+        source_item, ignore_parents_for_multi=True)
+    logging.debug('source_attributes: {}'.format(source_attributes))
+
+    destination_attributes = attributes.get_item_attrs(destination_item)
+    logging.debug('destination_attributes: {}'.format(destination_attributes))
+
+    # matching_attributes
+    logging.debug('Looking for matching_attributes...')
+    matching_attributes = list_tools.get_matching_items(
+        source_attributes, destination_attributes
+    )
+    logging.debug("matching_attributes: '{}'".format(matching_attributes))
+
+    # mismatching_attributes
+    logging.debug('Looking for mismatching_attributes...')
+    zipped_mismatch_attrs = list_tools.get_mismatching_items(
+        source_attributes, destination_attributes)
+    mismatching_attributes1, missmatching_attributes2 = zipped_mismatch_attrs
+    logging.debug(
+        "mismatching_attributes1: '{}'".format(mismatching_attributes1))
+    logging.debug(
+        "missmatching_attributes2: '{}'".format(missmatching_attributes2))
+
+    source_attributes = list(matching_attributes)
+    destination_attributes = list(matching_attributes)
+
+    if mismatching_attributes1 and missmatching_attributes2:
+        # alt_attributes
+        alt_attributes1, alt_attributes2 = list_tools.get_alt_items(
+            mismatching_attributes1,
+            missmatching_attributes2,
+            search,
+            replace
+        )
+        logging.debug('alt_attributes1: {}'.format(alt_attributes1))
+        logging.debug('alt_attributes2: {}'.format(alt_attributes2))
+
+        # source_attributes
+        source_attributes.extend(alt_attributes1)
+
+        # destination_attributes
+        destination_attributes.extend(alt_attributes2)
+
+    logging.debug('source_attributes: {}'.format(source_attributes))
+    logging.debug('destination_attributes: {}'.format(destination_attributes))
+
+    # raise NameError("tmp Debug.")
+
+    if len(source_attributes) != len(destination_attributes):
+        raise IndexError(
+            "source_attributes ({}) and destination_attributes ({})"
+            "have different lengths"
+            .format(len(source_attributes), len(destination_attributes))
+        )
+
+    if action == 'connect':
+        # connect_attributes
+        connect_attributes(
+            [source_item + '.' + attr for attr in source_attributes],
+            [destination_item + '.' + attr for attr in destination_attributes]
+        )
+    elif action == 'update':
+        update_attributes(
+            [source_item + '.' + attr for attr in source_attributes],
+            [destination_item + '.' + attr for attr in destination_attributes]
+        )
+
+
+def update_similar_attributes(
+        source_item,
+        destination_item,
+        search=(''),
+        replace=('')):
+    """Update similar attributes."""
+    treat_similar_attributes(
+        source_item,
+        destination_item,
+        'update',
+        search=search,
+        replace=replace)
+
+
+def connect_similar_attributes(
+        source_item,
+        destination_item,
+        search=(''),
+        replace=('')):
+    """Connect similar attributes."""
+    treat_similar_attributes(
+        source_item,
+        destination_item,
+        'connect',
+        search=search,
+        replace=replace)

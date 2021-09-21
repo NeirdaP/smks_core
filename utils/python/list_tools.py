@@ -4,6 +4,27 @@ import logging
 SPACE = ' ' * 4
 
 
+def print_list(input_list, label, indent=0):
+    """
+    print a list using logging.info and indents for clarity
+    """
+    logging.info('{}{}'.format(SPACE * (0 + indent), label))
+    for _ in input_list:
+        logging.info('{}- {}'.format(SPACE * (1 + indent), _))
+
+
+def get_s(input_list):
+    """
+    :return: 's' only if input_list has a two or more length
+    :rtype: str
+    """
+    if type(input_list) not in (list, tuple):
+        raise TypeError(
+            'input_list should either be of type {} or {}, got {}'.format(
+                list, tuple, type(input_list)))
+    return 's' * len(input_list) > 2
+
+
 def compare_attribute_lists(attr_list1, attr_list2):
     """Compare attribute lists."""
     message = ''

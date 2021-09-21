@@ -1,0 +1,37 @@
+import maya.cmds as mc
+import traceback
+from smks_core.maya import decorators
+from smks_core.maya import display
+
+
+@decorators.undoable
+def toggle_shapes_from_set_visibility(selected_set=None, state=False):
+    mc.undoInfo(openChunk=True)
+    try:
+        if not selected_set:
+            selected_sets = mc.ls(sl=True, type='objectSet')
+            if not selected_sets:
+                print "Please provide a set to hide members shapes"
+                return False
+
+        success = True
+        for selected_set in selected_sets:
+            items = mc.sets(selected_set, query=True)
+            if type(items) in (list, unicode, str):
+                success = display.display_shapes(items=items, state=state)
+            else:
+                print "Unrecognized items {}".format(items)
+        return success
+    except Exception:
+        traceback.print_exc()
+    mc.undoInfo(closeChunk=True)
+
+
+def hide_shapes_from_set(selected_set=None):
+    return toggle_shapes_from_set_visibility(
+        selected_set=selected_set, state=False)
+
+
+def show_shapes_from_set(selected_set=None):
+    return toggle_shapes_from_set_visibility(
+        selected_set=selected_set, state=True)

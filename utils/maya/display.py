@@ -309,3 +309,27 @@ def focus(items):
     pm.select(items, replace=True)
     pm.viewFit()
     pm.select(clear=True)
+
+
+def display_shape(item, state=False):
+    if not item:
+        print "Please provide an item to hide"
+        return False
+    shapes = mc.listRelatives(item, shapes=True)
+    logging.debug('shapes: {}'.format(shapes))
+    for shape in shapes:
+        action = 'Hiding'
+        if state:
+            action = 'Showing'
+        logging.debug("{} shape '{}'...".format(action, shape))
+        mc.setAttr('{}.visibility'.format(shape), state)
+    return True
+
+
+def display_shapes(items, state=False):
+    if not items:
+        print "Please provide at least one item to hide"
+        return False
+    for item in items:
+        display_shape(item=item, state=state)
+    return True

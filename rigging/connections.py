@@ -1,92 +1,34 @@
 import logging
 import pymel.core as pm
-from smks_core.rigging import attributes
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import shapes
+from smks_core.utils.python import logging_tools as lt
 
 
 SPACE = ' ' * 4
 
 
-def slog(message, prefix='', suffix='', i=0, o=0, logger=None):
-    final_message = '{}{}{}'.format(SPACE * (i + o), message, suffix)
-    if logger:
-        logger.info(final_message)
-    else:
-        logging.info(final_message)
+def connect_attribute(source_attr, dest_attr, force=False):
+    """Connect Attribute."""
+    logging.debug("Connecting '{}' -> '{}'".format(source_attr, dest_attr))
+    source_split_attr = attributes.split_attr(source_attr)
+    dest_split_attr = attributes.split_attr(dest_attr)
+    if len(source_split_attr) != len(dest_split_attr):
+        raise IndexError(
+            'Different amounts of elementary attrs have been found'
+            ' for source ({}) and destination ({}) attrs!'
+            .format(source_attr, dest_attr))
+    for src_at, dest_at in zip(source_split_attr, dest_split_attr):
+        pm.connectAttr(src_at, dest_at, force=force)
 
 
-def get_in_msh(item, i=0):
-    in_msh_attr = attributes.get_inMesh_attr(item)
-    slog('Listing {} connections...'.format(in_msh_attr))
-    connections = pm.listConnections(
-        in_msh_attr, p=False, s=True, d=False, skipConversionNodes=True)
-    for connection in connections:
-        slog(connection, o=1, i=i)
-    return connections
-
-
-def is_mesh(item, indent=0):
-    logging.info('{}Checking if item \'{}\' is a Mesh...'.format(
-        SPACE * (0 + indent), item.type()))
-
-    if item is None:
-        logging.warning(
-            '{}Given item is \'{}\'.'.format(SPACE * (1 + indent), item))
-        return False
-    elif isinstance(item, pm.nt.Mesh):
-        logging.info('{}It is a {}!'.format(SPACE * (1 + indent), item.type()))
-        return True
-    elif isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
-        logging.info('{}It is a {}: Looking for shapes...'.format(
-            SPACE * (1 + indent), item.type()))
-        shapes = item.getShapes(noIntermediate=True)
-        logging.info('{}shapes: {}'.format(
-            SPACE * (2 + indent), shapes if shapes else ''))
-        for shape in shapes:
-            logging.info('{}- {}'.format(SPACE * (3 + indent), shape))
-            if isinstance(shape, pm.nt.Mesh):
-                logging.info('{}item {} is a {}!'.format(
-                    SPACE * (4 + indent), shape.type(), item.type()))
-                return True
-    else:
-        logging.info('{}It is not a Mesh but a {} node.'.format(
-            SPACE * (1 * indent), item.type()))
-
-        return False
-
-
-def get_out_mshs(item, i=0):
-    slog('item: {}'.format(item), o=0, i=i)
-    out_mshs = []
-
-    out_msh_attr = attributes.get_outMesh_attr(item)
-    slog('out_msh_attr: {}'.format(out_msh_attr), o=1, i=i)
-    slog(
-        'Listing attribute {}\'s connections...'.format(out_msh_attr),
-        o=2, i=i)
-    connections = pm.listConnections(
-        out_msh_attr, p=False, s=False, d=True, skipConversionNodes=True)
-    slog(
-        'connections: {}'.format(connections if not connections else ''),
-        o=3, i=i)
-    for connection in connections:
-        # Check type of each connection
-        cn_type = type(connection)
-        slog('- {} (type: {})'.format(connection, cn_type), o=4, i=i)
-        if is_mesh(connection):
-            slog(
-                'Connection {} is of type {}!'.format(connection, cn_type),
-                o=5, i=i)
-            out_mshs.append(connection)
-        else:
-            slog(
-                'Connection {} is not of type {} ({}).'.format(
-                    connection, pm.nt.Mesh, cn_type), o=5, i=i)
-    if not out_mshs:
-        for connection in connections:
-            out_mshs += get_out_mshs(connection, i=i + 1)
-        return out_mshs
-    else:
-        return out_mshs
+@decorators.undoable
+def connect_meshes(source_msh, dest_msh):
+    source_attr = attributes.get_outMesh_attr(source_msh)
+    dest_attr = attributes.get_inMesh_attr(dest_msh)
+    logging.debug('Connecting {} -> {}'.format(source_attr, dest_attr))
+    pm.connectAttr(source_attr, dest_attr)
 
 
 def get_connected_mshs(item, valid_types=(pm.nt.Mesh, )):
@@ -100,18 +42,14 @@ def get_connected_mshs(item, valid_types=(pm.nt.Mesh, )):
             connected_mshs += get_connected_mshs(connection)
 
 
-def get_out_msh(item):
-    out_mshs = get_out_mshs(item)
-    if out_mshs:
-        if len(out_mshs) > 1:
-            raise RuntimeError(
-                'Item \'{}\' has more than one out mesh. Use get_out_mshs() '
-                'function instead, if you do want to get a list of them.')
-        out_msh = out_mshs[0]
-        if out_msh:
-            if is_mesh(out_msh):
-                return out_msh
-    return None
+def get_in_msh(item, i=0):
+    in_msh_attr = attributes.get_inMesh_attr(item)
+    lt.slog('Listing {} connections...'.format(in_msh_attr))
+    connections = pm.listConnections(
+        in_msh_attr, p=False, s=True, d=False, skipConversionNodes=True)
+    for connection in connections:
+        lt.slog(connection, o=1, i=i)
+    return connections
 
 
 def select_in_msh(items):
@@ -125,6 +63,55 @@ def select_in_msh(items):
     pm.select(connected_mshs, r=True)
 
 
+def get_out_mshs(item, i=0):
+    lt.slog('item: {}'.format(item), o=0, i=i)
+    out_mshs = []
+
+    out_msh_attr = attributes.get_outMesh_attr(item)
+    lt.slog('out_msh_attr: {}'.format(out_msh_attr), o=1, i=i)
+    lt.slog(
+        'Listing attribute {}\'s connections...'.format(out_msh_attr),
+        o=2, i=i)
+    connections = pm.listConnections(
+        out_msh_attr, p=False, s=False, d=True, skipConversionNodes=True)
+    lt.slog(
+        'connections: {}'.format(connections if not connections else ''),
+        o=3, i=i)
+    for connection in connections:
+        # Check type of each connection
+        cn_type = type(connection)
+        lt.slog('- {} (type: {})'.format(connection, cn_type), o=4, i=i)
+        if shapes.is_mesh(connection):
+            lt.slog(
+                'Connection {} is of type {}!'.format(connection, cn_type),
+                o=5, i=i)
+            out_mshs.append(connection)
+        else:
+            lt.slog(
+                'Connection {} is not of type {} ({}).'.format(
+                    connection, pm.nt.Mesh, cn_type), o=5, i=i)
+    if not out_mshs:
+        for connection in connections:
+            out_mshs += get_out_mshs(connection, i=i + 1)
+        return out_mshs
+    else:
+        return out_mshs
+
+
+def get_out_msh(item):
+    out_mshs = get_out_mshs(item)
+    if out_mshs:
+        if len(out_mshs) > 1:
+            raise RuntimeError(
+                'Item \'{}\' has more than one out mesh. Use get_out_mshs() '
+                'function instead, if you do want to get a list of them.')
+        out_msh = out_mshs[0]
+        if out_msh:
+            if shapes.is_mesh(out_msh):
+                return out_msh
+    return None
+
+
 def select_out_msh(items):
     connected_mshs = []
     for item in items:
@@ -134,3 +121,70 @@ def select_out_msh(items):
     if len(items) != len(connected_mshs):
         raise RuntimeError('Not all given items have connected input meshes')
     pm.select(connected_mshs, r=True)
+
+
+def get_outcoming_connections(node):
+    """
+    :return: list of tuples of each connected couple (source, dest)
+    :rtype: list
+    """
+    outcoming_connections = pm.listConnections(node, p=True, s=False, d=True)
+    connection_table = []
+    for start_plug in outcoming_connections:
+        # Reading where connectio ends
+        end_plug = pm.listConnections(start_plug, p=True, s=True, d=False)[0]
+        start_plug = attributes.get_alias_attr(start_plug)
+        end_plug = attributes.get_alias_attr(end_plug)
+        connection_table.append((start_plug, end_plug))
+    logging.info('outcoming_connections:')
+    for start, end in connection_table:
+        logging.info('{}- {} ({}) -> {} ({})'.format(
+            SPACE, start, type(start), end, type(end)))
+    return connection_table
+    return connection_table
+
+
+def get_incoming_connections(node):
+    """
+    :return: list of tuples of each connected couple (source, dest)
+    :rtype: list
+    """
+    incoming_connections = pm.listConnections(node, p=True, s=True, d=False)
+    connection_table = []
+    for end_plug in incoming_connections:
+        # Reading where connectio ends
+        start_plug = pm.listConnections(end_plug, p=True, s=False, d=True)[0]
+        start_plug = attributes.get_alias_attr(start_plug)
+        end_plug = attributes.get_alias_attr(end_plug)
+        connection_table.append((start_plug, end_plug))
+
+    logging.info('incoming_connections:')
+    for start, end in connection_table:
+        logging.info('{}- {} ({}) -> {} ({})'.format(
+            SPACE, start, type(start), end, type(end)))
+    return connection_table
+
+
+@decorators.undoable
+def transfert_node_connections(old_node, new_node, suffix='_bs'):
+    incoming_connections = get_incoming_connections(old_node)
+    outcoming_connections = get_outcoming_connections(old_node)
+
+    logging.info('outcoming_connections:')
+    for start, end in outcoming_connections:
+        logging.info('{}- {} ({}) -> {} ({})'.format(
+            SPACE, start, type(start), end, type(end)))
+        node = start.node()
+        logging.info('node: {} (type: {})'.format(node, type(node)))
+        if node.name() != old_node.name():
+            raise NameError(
+                'node.name() {} != old_node.name() {}'.format(node, old_node))
+        attr_name = start.attrName()
+        new_start = pm.Attribute('{}.{}{}'.format(new_node, attr_name, suffix))
+        logging.info('{}Connecting {}- {} -> {}'.format(
+            SPACE * 2, new_start, end))
+        try:
+            pm.connectAttr(new_start, end, f=True)
+
+        except Exception as e:
+            print e

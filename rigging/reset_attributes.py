@@ -372,6 +372,20 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
     mc.headsUpMessage(message)
 
 
+def check_anim_controllers_list(anim_controllers=[]):
+    """Check anim controllers list."""
+    # Check given anim_controllers' list
+    if not anim_controllers:
+        logging.debug(
+            "{}Error: No anim controller was provided.".format(SPACE * 2))
+        return 0
+
+    for anim_controller in anim_controllers:
+        logging.debug('{}{}'.format(SPACE * 2, anim_controller))
+
+    return 1
+
+
 @decorators.undoable
 def reset_items_attrs(items, exceptions=[]):
     """Reset given items' attributes."""
@@ -398,3 +412,18 @@ def reset_items_attrs(items, exceptions=[]):
     logging.info(message)
     mc.headsUpMessage(message, time=3)
     return amount
+
+
+def restore_default_values(anim_controllers):
+    """Restore Default Values."""
+    # Check given anim_controllers' list
+    if not check_anim_controllers_list(anim_controllers=anim_controllers):
+        raise RuntimeError('No anim_controller was provided.')
+
+    # Store Every Attribute's Default Value ###
+    logging.debug(
+        "{}Restoring Every Attribute's Default Value...".format(SPACE))
+
+    logging.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
+    apply_resetAttribut(listObj=anim_controllers)
+    logging.debug("{}Done.".format(SPACE * 1))
