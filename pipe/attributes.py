@@ -34,21 +34,36 @@ def get_vray_attr_value(item):
     return vray_attr.get()
 
 
-def update_vray_attr_sub_value(item, searched_key, new_value):
+def update_vray_attr_sub_value(item, searched_key, new_sub_value):
     vray_user_attr = get_item_vray_user_attr(item)
+    logging.info('vray_user_attr: {}'.format(vray_user_attr))
+
     previous_value = get_vray_attr_value(item)
     logging.info('previous_value: {}'.format(previous_value))
-    sub_values = previous_value.split(';')
-    new_value = ''
-    for i, sub_value in enumerate(sub_values):
+
+    value_dict = {}
+    for sub_value in previous_value.split(';'):
         logging.info('{}- {}'.format(SPACE, sub_value))
-        key, value = sub_value.split('=')
+        split_parts = sub_value.split('=')
+        logging.info('{}split_parts: {}'.format(SPACE * 2, split_parts))
+        key, value = split_parts
         if key == searched_key:
-            sub_values[i] = '{}={}'.format(key, new_value)
+            value_dict[key] = new_sub_value
         else:
-            sub_value
+            value_dict[key] = value
+    if searched_key not in value_dict.keys():
+        value_dict[searched_key] = new_sub_value
+
+    new_parts = []
+    for key, value in value_dict.iteritems():
+        new_parts.append('{}={}'.format(key, value))
+    logging.info('new_parts: {}'.format(new_parts))
+
+    new_value = ';'.join(new_parts)
     logging.info('new_value: {}'.format(new_value))
     if previous_value == new_value:
         logging.warning('previous and new values are identical!')
 
+    logging.info('Updating vray_user_attr \'{}\' with new_value: {}'.format(
+        vray_user_attr, new_value))
     attributes.update_attr(vray_user_attr, new_value)
