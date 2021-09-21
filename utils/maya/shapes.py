@@ -45,6 +45,29 @@ def get_shape(item):
         raise
 
 
+def get_shapes_from_set(set_name):
+    """
+    Return a list of the shapes.
+    """
+    item_type = pm.objectType(set_name)
+    if item_type != 'objectSet':
+        raise TypeError(
+            "Object '{}'  (type: '{}') is not an 'objectSet'!"
+            .format(set_name, item_type))
+
+    set_members = pm.sets(set_name, q=True)
+    shapes = []
+    if set_members:
+        for item in set_members:
+            shapes.extend(pm.listRelatives(item, ad=True, shape=True))
+
+    logging.debug('shapes:')
+    for shape in shapes:
+        logging.debug('    - {}'.format(shape))
+
+    return shapes
+
+
 def get_deformable_items(indent=0):
     """Get Deformable Items."""
     logging.debug('{}Getting deformable_items...'.format(SPACE * indent))
@@ -452,3 +475,33 @@ def get_children_shapes(items=None):
         items, allDescendents=True, path=True, fullPath=True)
     items = pm.ls(items, shapes=True, transforms=True)
     return items
+
+
+def is_mesh(item, indent=0):
+    logging.info('{}Checking if item \'{}\' is a Mesh...'.format(
+        SPACE * (0 + indent), item.type()))
+
+    if item is None:
+        logging.warning(
+            '{}Given item is \'{}\'.'.format(SPACE * (1 + indent), item))
+        return False
+    elif isinstance(item, pm.nt.Mesh):
+        logging.info('{}It is a {}!'.format(SPACE * (1 + indent), item.type()))
+        return True
+    elif isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
+        logging.info('{}It is a {}: Looking for shapes...'.format(
+            SPACE * (1 + indent), item.type()))
+        shapes = item.getShapes(noIntermediate=True)
+        logging.info('{}shapes: {}'.format(
+            SPACE * (2 + indent), shapes if shapes else ''))
+        for shape in shapes:
+            logging.info('{}- {}'.format(SPACE * (3 + indent), shape))
+            if isinstance(shape, pm.nt.Mesh):
+                logging.info('{}item {} is a {}!'.format(
+                    SPACE * (4 + indent), shape.type(), item.type()))
+                return True
+    else:
+        logging.info('{}It is not a Mesh but a {} node.'.format(
+            SPACE * (1 * indent), item.type()))
+
+        return False

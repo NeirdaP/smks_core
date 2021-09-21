@@ -26,10 +26,12 @@ def get_scene_cameras(shape_only=False):
 
 
 def create_camera_rig():
-    '''
-    Creates a simple camera rig to allow animation curve wise animation methods
+    """
+    Creates a simple camera rig to allow curve wise animation methods
     as well as optionnal aim targetting
-    '''
+    :return: maya camera transform
+    :rtype: str
+    """
     root = maya.cmds.createNode('transform', name='cam_root_grp')
 
     # Create position controller
@@ -58,8 +60,11 @@ def create_default_camera(name):
 
     ratio = cmds.getAttr("defaultResolution.deviceAspectRatio")
 
-    cameras = cmds.camera(aspectRatio=ratio, focalLength=50,
-                          nearClipPlane=0.001, farClipPlane=10000, farFocusDistance=30.2354,
-                          orthographicWidth=30, displayResolution=True, centerOfInterest=47.41)
-    cameras[0] = cmds.rename(cameras[0], name)  # rename here because camera() add an id at the end of the name
+    cameras = cmds.camera(
+        aspectRatio=ratio, focalLength=50,
+        nearClipPlane=0.001, farClipPlane=10000, farFocusDistance=30.2354,
+        orthographicWidth=30, displayResolution=True, centerOfInterest=47.41)
+
+    # rename here because camera() add an id at the end of the name
+    cameras[0] = cmds.rename(cameras[0], name)
     return cameras
