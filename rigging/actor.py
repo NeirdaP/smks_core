@@ -28,7 +28,7 @@ DEFAULT_SIZE = lib.DEFAULT_SIZE
 
 
 def get_size_from_items(items):
-    print 'bordel'
+    # print 'bordel'
     if not items:
         raise exceptions.InputError(
             'Expected an items list with at least one item to get size from, '
@@ -41,7 +41,7 @@ def get_size_from_items(items):
     bbox = pm.exactWorldBoundingBox(items)
     logging.info('{}bbox: {}'.format(SPACE * 2, bbox))
 
-    raise RuntimeError('tmp')
+    # raise RuntimeError('tmp')
 
     sizes = [
         extreme[1] - extreme[0]
