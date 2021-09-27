@@ -2,7 +2,7 @@
 import os
 import logging
 from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
-from smks_studio.flow.organ.project.bank.asset import Asset
+# from smks_studio.flow.organ.project.bank.asset import Asset
 from smks_core.utils.maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.rigging import lib
@@ -53,25 +53,28 @@ def get_path_basename_from_task(task):
 #   / _ \ / __/ __|/ _ \ __|
 #  / ___ \\__ \__ \  __/ |_
 # /_/   \_\___/___/\___|\__|
-def get_asset_from_task(task, degree=0):
+def get_asset_from_task(task):
     """
     Return current asset from Maya Kabaret current_task.
     """
-    logging.info('{}Getting parent task from task ({}): {}'.format(
-        SPACE * (0 + degree), task.name(), task))
-    parent_task = task._mng.parent
-    logging.info('{}parent_task ({}): {}'.format(
-        SPACE * (1 + degree), parent_task.name(), parent_task))
-    if isinstance(parent_task, Asset):
-        logging.info('{}parent_task ({}) is an Asset!'.format(
-            SPACE * (2 + degree), parent_task.name()))
-        logging.info('{}Returning {}...'.format(
-            SPACE * (3 + degree), parent_task))
-        return parent_task
-    else:
-        logging.info('{}parent_task ({}) is not an Asset!'.format(
-            SPACE * (1 + degree), parent_task.name()))
-        return get_asset_from_task(parent_task, degree + 1)
+    # logging.info('{}Getting parent task from task ({}): {}'.format(
+    #     SPACE * (0 + degree), task.name(), task))
+    # parent_task = task._mng.parent
+    # logging.info('{}parent_task ({}): {}'.format(
+    #     SPACE * (1 + degree), parent_task.name(), parent_task))
+    # if isinstance(parent_task, Asset):
+    #     logging.info('{}parent_task ({}) is an Asset!'.format(
+    #         SPACE * (2 + degree), parent_task.name()))
+    #     logging.info('{}Returning {}...'.format(
+    #         SPACE * (3 + degree), parent_task))
+    #     return parent_task
+    # else:
+    #     logging.info('{}parent_task ({}) is not an Asset!'.format(
+    #         SPACE * (1 + degree), parent_task.name()))
+    #     return get_asset_from_task(parent_task, degree + 1)
+    logging.info('Getting Asset instance from task ({}): {}'.format(
+        task.name(), task))
+    return task.asset
 
 
 def get_asset_from_flow_shad_anim(flow_shad_anim):
