@@ -48,6 +48,23 @@ def get_path_basename_from_task(task):
     return task.scene.path_basename()
 
 
+def find_attr_in_parents(start_object, attribute_name):
+    """
+    .. codeauthor:: Steeve VINCENT <https://gitlab.com/firegreen>
+    Check all parents to find an attribute corresponding to attribute_name
+    :param start_object: object from which we check parents
+    :param attribute_name: the name of attribute to find
+    :return: the corresponding attribute if it exists, None otherwise
+    """
+    parent = start_object._mng.parent
+    while parent:
+        try:
+            return getattr(parent, attribute_name)
+        except AttributeError:
+            parent = parent._mng.parent
+    return None
+
+
 #     _                 _
 #    / \   ___ ___  ___| |_
 #   / _ \ / __/ __|/ _ \ __|
@@ -74,7 +91,8 @@ def get_asset_from_task(task):
     #     return get_asset_from_task(parent_task, degree + 1)
     logging.info('Getting Asset instance from task ({}): {}'.format(
         task.name(), task))
-    return task.asset
+    # return task.asset
+    return find_attr_in_parents(task, 'asset')
 
 
 def get_asset_from_flow_shad_anim(flow_shad_anim):
@@ -183,9 +201,9 @@ def update_vray_attr(item, asset):
     vray_user_attr = pipe_attributes.get_item_vray_user_attr_name(item)
 
     # Update
-    logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
+    logging.info("Updating vray_user_attr: '{}'...".format(vray_user_attr))
     value = compute_vray_attr_value(asset)
-    logging.debug('value: {}'.format(value))
+    logging.info('value: {}'.format(value))
     maya_attributes.update_attr(vray_user_attr, value)
     return vray_user_attr
 
