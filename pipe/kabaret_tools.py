@@ -48,21 +48,22 @@ def get_path_basename_from_task(task):
     return task.scene.path_basename()
 
 
-def find_attr_in_parents(start_object, attribute_name):
+def find_attr_in_flow(kabaret_object, attribute_name):
     """
     .. codeauthor:: Steeve VINCENT <https://gitlab.com/firegreen>
     Check all parents to find an attribute corresponding to attribute_name
-    :param start_object: object from which we check parents
+    :param kabaret_object: object from which we check parents
     :param attribute_name: the name of attribute to find
     :return: the corresponding attribute if it exists, None otherwise
     """
-    parent = start_object._mng.parent
-    while parent:
+
+    while kabaret_object:
         try:
-            return getattr(parent, attribute_name)
+            return getattr(kabaret_object, attribute_name)
         except AttributeError:
-            parent = parent._mng.parent
-    return None
+            parent = kabaret_object._mng.parent
+            return find_attr_in_flow(parent, attribute_name)
+        return None
 
 
 #     _                 _
@@ -74,25 +75,12 @@ def get_asset_from_task(task):
     """
     Return current asset from Maya Kabaret current_task.
     """
-    # logging.info('{}Getting parent task from task ({}): {}'.format(
-    #     SPACE * (0 + degree), task.name(), task))
-    # parent_task = task._mng.parent
-    # logging.info('{}parent_task ({}): {}'.format(
-    #     SPACE * (1 + degree), parent_task.name(), parent_task))
-    # if isinstance(parent_task, Asset):
-    #     logging.info('{}parent_task ({}) is an Asset!'.format(
-    #         SPACE * (2 + degree), parent_task.name()))
-    #     logging.info('{}Returning {}...'.format(
-    #         SPACE * (3 + degree), parent_task))
-    #     return parent_task
-    # else:
-    #     logging.info('{}parent_task ({}) is not an Asset!'.format(
-    #         SPACE * (1 + degree), parent_task.name()))
-    #     return get_asset_from_task(parent_task, degree + 1)
     logging.info('Getting Asset instance from task ({}): {}'.format(
         task.name(), task))
-    # return task.asset
-    return find_attr_in_parents(task, 'asset')
+    logging.info('task_asset: {}'.format(task.asset))
+    asset = find_attr_in_flow(task, 'asset')
+    logging.info('find_attr_in_parents(task, \'asset\'): {}'.format(asset))
+    return asset
 
 
 def get_asset_from_flow_shad_anim(flow_shad_anim):
