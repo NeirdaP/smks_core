@@ -4,6 +4,7 @@ import logging
 import pymel.core as pm
 import maya.cmds as mc
 from smks_core.utils.maya import attributes
+from smks_core.utils.maya import connections
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import lib as maya_lib
 from smks_core.utils.maya import naming as maya_name
@@ -319,7 +320,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
             logging.info('current_item_attr: {}'.format(current_item_attr))
             split_attrs = attributes.split_attr(current_item_attr)
             for attr in split_attrs:
-                attributes.break_connections(attr)
+                connections.break_connections(attr)
 
         # Create blendColors Node
         blend = pm.createNode(

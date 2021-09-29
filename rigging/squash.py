@@ -3,8 +3,12 @@ import logging
 # import maya.mel
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes, decorators, display
-from smks_core.rigging import naming, rig_tools
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import connections
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import display
+from smks_core.rigging import naming
+from smks_core.rigging import rig_tools
 
 SPACE = ' ' * 4
 
@@ -161,4 +165,4 @@ def patch_squash(
         pm.parent(child, parent)
 
     # break connections
-    attributes.break_connections('{}.r'.format(pvt_null))
+    connections.break_connections('{}.r'.format(pvt_null))

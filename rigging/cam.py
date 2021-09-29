@@ -1,7 +1,11 @@
 import logging
 # import maya.cmds as mc
 import pymel.core as pm
-from ..utils.maya import attributes, create_items, decorators, display
+from ..utils.maya import attributes
+from ..utils.maya import connections
+from ..utils.maya import create_items
+from ..utils.maya import decorators
+from ..utils.maya import display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
 from smks_core.rigging import lib, create, rig_tools, constraint_switch
@@ -143,7 +147,7 @@ class CamRigger(object):
 
     def clear_cam_inputs(self):
         for attr in [self.cam + '.' + at for at in maya_lib.XFORM_ATTRIBUTES]:
-            attributes.break_connections(attr)
+            connections.break_connections(attr)
 
     def create_cam(self):
         logging.debug('{}Creating new cam...'.format(SPACE))
