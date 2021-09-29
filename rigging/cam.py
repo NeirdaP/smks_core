@@ -8,8 +8,10 @@ from ..utils.maya import decorators
 from ..utils.maya import display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
+from ..pipe import kabaret_tools as kbt
 from smks_core.rigging import lib, create, rig_tools, constraint_switch
 from smks_core.rigging import naming, naming_conventions as nc
+
 
 SPACE = ' ' * 4
 
@@ -342,7 +344,7 @@ class CamRigger(object):
                 ['{}.{}'.format(item, a) for a in xform_attrs])
 
     def add_bksn(self):
-        tools.add_to_BKSN(name_pattern=self.cam.name())
+        tools.add_to_BKSN(kbt.get_asset(), name_pattern=self.cam.name())
 
     def rig_cam(self, cam_constraint=False):
         if not self.cam:
