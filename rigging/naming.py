@@ -19,7 +19,7 @@ DEFAULT_NAMING_CONVENTION = SUPAMONKS_NAMING_CONVENTION
 
 def get_item_side(item):
     """Return item side."""
-    if '_' not in item:
+    if '_' not in str(item):
         logging.error("Given item ('{}') has no '_' in its name.".format(item))
         return None
     item_short_name = naming.get_item_short_name(item)

@@ -1,0 +1,54 @@
+import logging
+# import maya.cmds
+import pymel.core as pm
+from smks_core.rigging import orient
+from smks_core.utils.maya import display
+
+
+def reorient_template_joints(input_items):
+    """item, target, up_item"""
+    if len(input_items) > 3:
+        raise RuntimeError(
+            'Please select at most 3 template_joints (target, aiming and up')
+    if len(input_items) < 2:
+        raise RuntimeError(
+            'Please select at least 2 template_joints (target, and aiming')
+
+    template_joints = []
+    for _ in input_items:
+        template_joints.append(pm.PyNode(_))
+
+    # Duplicate template_joints
+    duplicates = []
+    for joint in template_joints:
+        duplicate = pm.duplicate(joint, po=True)[0]
+        duplicates.append(duplicate)
+
+    orient.reorient_items(duplicates)
+
+    joint = template_joints[0]
+    duplicate = duplicates[0]
+
+    old_value = joint.jointOrient.get()
+    logging.info('old_value {}'.format(old_value))
+    value = duplicate.jointOrient.get()
+    logging.info('value {}'.format(value))
+    logging.info('Applying value {} to joint {}'.format(value, joint))
+    joint.jointOrient.set(value)
+    logging.info('joint.jointOrient.get() {}'.format(joint.jointOrient.get()))
+
+    # for axis in ('X', 'Y', 'Z'):
+    #     old_value = pm.getAttr('{}.jointOrient{}'.format(joint, axis))
+    #     logging.info('old_value {}'.format(old_value))
+    #     value = pm.getAttr('{}.jointOrient{}'.format(duplicate, axis))
+    #     logging.info('value {}'.format(value))
+    #     logging.info('Applying value {} to joint {}'.format(value, joint))
+    #     pm.setAttr('{}.jointOrient{}'.format(joint, axis), value)
+
+    logging.info('Deleting duplicates {}...'.format(duplicates))
+    pm.delete(duplicates)
+
+    message = 'Reoriented {}'.format(joint)
+    logging.info(message)
+    display.message(message)
+    return True

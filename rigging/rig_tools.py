@@ -9,6 +9,7 @@ from smks_core.utils.maya import axes
 from smks_core.utils.maya import create_items
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
+from smks_core.utils.maya import rotate_orders
 # from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import lib as maya_lib
@@ -214,8 +215,11 @@ def parent_items(item, controller):
     pm.parent(item, controller)
     for attr in ('r', 'jo'):
         for axis in 'xyz':
-            full_attr = pm.Attribute('{}.{}{}'.format(item, attr, axis))
-            full_attr.set(0)
+            try:
+                full_attr = pm.Attribute('{}.{}{}'.format(item, attr, axis))
+                full_attr.set(0)
+            except pm.MayaAttributeError as e:
+                logging.warning(e.message)
             # pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
 
 
@@ -317,7 +321,11 @@ def rig_items(
             scale = tuple(maya_lib.DEFAULT_SCALE)
 
         # scale = get_scale(item)
-        scale = (item.radius, ) * 3
+        if hasattr(item, 'radius'):
+            scale = (item.radius, ) * 3
+        else:
+            logging.warning('Given item \'{}\' has no radius attribute'.format(
+                item))
         logging.debug('scale: {}'.format(scale))
 
         # Create controller -----------------------------------------------
@@ -627,9 +635,7 @@ def set_rotate_orders(items=None):
     """
     if items is None:
         items = get_controllers()
-    for item in items:
-        item.rotateOrder.set(k=False, cb=True, lock=False)
-        # pm.setAttr('{}.rotateOrder'.format(item), k=False, cb=True, lock=False)
+    rotate_orders.set_rotate_orders(items)
 
 
 def create_node(

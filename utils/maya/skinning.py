@@ -295,8 +295,17 @@ def get_skin_data(raw_item):
     return skin_dict
 
 
+def get_skin_influences_from_skin_dict(skin_dict):
+    return skin_dict.get('influences')
+
+def get_skin_weights_from_skin_dict(skin_dict):
+    return skin_dict.get('weights')
+
+def get_max_influences_weights_from_skin_dict(skin_dict):
+    return skin_dict.get('max_influences', 5)
+
 @decorators.undoable
-def set_skin_data(item, skin_dict, ignore_missing=True):
+def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):
     """
     Apply Dict.
     :param
@@ -311,14 +320,11 @@ def set_skin_data(item, skin_dict, ignore_missing=True):
 
     # logging.debug('{0}skin_dict{0}'.format(' ' * 80))
     # pprint.pprint(skin_dict)
-    influences = skin_dict.get('influences')
-    weights = skin_dict.get('weights')
 
-    # create skinCluster
-    max_influences = skin_dict.get('max_influences', 5)
-    omi = False
-    if max_influences:
-        omi = True
+    influences = get_skin_influences_from_skin_dict(skin_dict)
+    weights = get_skin_weights_from_skin_dict(skin_dict)
+    max_influences = get_max_influences_weights_from_skin_dict(skin_dict)
+    omi = True if max_influences else False
 
     logging.debug('influences: {}'.format(influences))
     logging.debug('weights: {}'.format(weights))
@@ -338,6 +344,7 @@ def set_skin_data(item, skin_dict, ignore_missing=True):
     else:
         existing_influences = list(influences)
 
+    # create skinCluster
     logging.debug('{}Setting newSkinCluster node...'.format(SPACE))
     skin_cluster = mc.skinCluster(
         item, existing_influences,

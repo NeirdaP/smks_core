@@ -25,7 +25,7 @@ def set_auto_color(items):
                 SPACE * 3, side))
             logging.warning('Unrecognized side {}'.format(side))
         for part in lib.COLOR_SPECIALS:
-            if part in item:
+            if part in str(item):
                 logging.debug('{}- {}'.format(SPACE, item))
                 side = 'special'
         logging.debug('{}side: {}'.format(SPACE * 3, side))
