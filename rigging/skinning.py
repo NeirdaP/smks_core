@@ -5,14 +5,16 @@ import logging
 import maya.cmds as mc
 import pymel.core as pm
 import ast
+from smks_core.utils.python import json_tools
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import skinning
-from smks_core.utils.maya import shapes
 from smks_core.utils.maya import files
-from smks_core.utils.python import json_tools
+from smks_core.utils.maya import scene
+from smks_core.utils.maya import shapes
+from smks_core.utils.maya import skinning
+from smks_core.rigging import exceptions
 from smks_core.rigging import lib
-from . import naming
+from smks_core.rigging import naming
 from smks_core.pipe import kabaret_tools as kbt
 
 # SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
@@ -289,6 +291,8 @@ def copy_skin_vertices(source_geo, destination_items):
 
 def get_skin_dict(skin_backup):
     """Get skin Dict from skin backup."""
+    logging.info('skin_backup: {}'.format(skin_backup))
+
     skin_data = mc.getAttr('.'.join([skin_backup, SKIN_ATTR_NAME]))
     logging.debug('skin_data: {}'.format(skin_data))
 
@@ -325,13 +329,113 @@ def store_skin(geometry):
 
 
 @decorators.undoable
-def restore_skin(geometry, skin_backup, new_influences=[]):
+def restore_skin_old(geometry, skin_backup, new_influences=[]):
     """Restore skin data from a skin_backup item onto given geometry."""
     skin_data = get_skin_dict(skin_backup)
     updated_skin_dict = update_skin_dict_missing_influences(
         skin_data, new_influences)
     skinning.set_skin_data(geometry, updated_skin_dict)
     # return True
+
+
+def get_skin_data_dict(file_path):
+    """
+    Get a dict from json file at given file_path
+    """
+    logging.info('Getting skin_data_dict from file_path: {}'.format(file_path))
+
+    basename = os.path.basename(file_path)
+    logging.info('{}basename: {}'.format(SPACE, basename))
+
+    file_name, file_extention = os.path.splitext(basename)
+    logging.info('{}file_name: {}'.format(SPACE, file_name))
+    logging.info('{}file_extention: {}'.format(SPACE, file_extention))
+
+    check_file_format_compatibility(file_extention)
+
+    return json_tools.get_dict_from_file(file_path)
+
+
+def check_file_format_compatibility(file_format):
+    """
+    Check given file format and raise an error if given file_format doesn't
+    match the maya_Version requirements.
+    :param file_format: file extention (string, unicode)
+    :rtype: bool
+    """
+    logging.info(
+        'Checking {} file format compatibiliy with current maya version...'
+        .format(file_format))
+    logging.info('{}file_format: {}'.format(SPACE, file_format))
+
+    maya_version = scene.maya_version()
+    logging.info('{}maya_version: {}'.format(SPACE, maya_version))
+    if file_format not in ('xml', 'XML') and maya_version < 2020:
+        raise exceptions.MayaVersionError(
+            '{} file format for deformerWeights function is only supported in '
+            'Maya version 2020 and above.\nYour current version of Maya is: {}'
+            .format(file_format, maya_version))
+    logging.info('{}file_format: {} is compatible with maya_version {}'.format(
+        SPACE, file_format, maya_version))
+    return True
+
+
+def get_skin_data_dict_info(skin_data_dict, info):
+    deformer_weight_dict = skin_data_dict.get('deformerWeight')
+
+    if info in ('fileName', 'worldMatrix'):
+        header_info_dict = deformer_weight_dict.get('headerInfo')
+        return header_info_dict.get(info)
+    elif info in ('name', 'group', 'stride', 'size', 'max', 'points'):
+        shapes_list = deformer_weight_dict.get('shapes')
+        infos = []
+        for shape_dict in shapes_list:
+            infos.append(shape_dict.get(info))
+        return infos
+    elif info in (
+            'deformer', 'source', 'shape', 'layer', 'defaultValue', 'points'):
+        weights_list = deformer_weight_dict.get('weights')
+        infos = []
+        for weights_dict in weights_list:
+            infos.append(weights_dict.get(info))
+        return infos
+
+
+def get_influences_from_skin_data_dict(skin_data_dict):
+    sources = get_skin_data_dict_info(skin_data_dict, 'source')
+    return sources
+
+
+def restore_skin(item, file_path):
+
+    skin_cluster = skinning.get_skin_cluster(item)
+
+    basename = os.path.basename(file_path)
+    logging.info('{}basename: {}'.format(SPACE, basename))
+
+    file_name, file_extention = os.path.splitext(basename)
+    logging.info('{}file_name: {}'.format(SPACE, file_name))
+    logging.info('{}file_extention: {}'.format(SPACE, file_extention))
+
+    # if file_extention in ('xml', 'XML') & maya_version < 2020:
+    #     raise exceptions.MayaVersionError(
+    #         '{} file format is only supported on Maya version 2020 and above. '
+    #         'Your current Maya version is: {}'.format(
+    #             file_extention, maya_version))
+
+    skin_data_dict = get_skin_data_dict(file_path)
+    logging.info('skin_data_dict: {}'.format(skin_data_dict))
+    skin_influences = get_influences_from_skin_data_dict(skin_data_dict)
+    logging.info('skin_influences {}: {}'.format(
+        len(skin_influences), skin_influences))
+
+    if not skin_cluster:
+        skin_cluster = skinning.create_skin_cluster(item, skin_influences)
+    logging.info('skin_cluster: {}'.format(skin_cluster))
+
+    import_skin(item, file_path)
+
+    skinning.normalize_weights(item, skin_cluster)
 
 
 def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
@@ -384,7 +488,7 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     """
     skin_cluster = skinning.get_skin_cluster(item)
     if not skin_cluster:
-        raise RuntimeError('Given item has no skinCluster input.')
+        raise exceptions.HistoryError('Given item has no skinCluster input.')
 
     logging.info('Importing skin_cluster: {}'.format(skin_cluster))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
@@ -412,7 +516,7 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
             '.{}'.format(SKIN_DATA_EXT), '_remaped.{}'.format(SKIN_DATA_EXT))
         logging.info('basename (remaped): {}'.format(basename))
 
-        skin_data_dict = json_tools.get_dict_from_file(file_path)
+        skin_data_dict = get_skin_data_dict(file_path)
 
         mc.progressWindow(
             title='Remaping Skin Data...', progress=0,
@@ -436,11 +540,12 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
         "pm.deformerWeights('{}', im=True, deformer={}, format='{}', "
         "remap='{}', path='{}')".format(
             basename, skin_cluster, ext, remap, dirname))
+
     result = pm.deformerWeights(
         basename,
         im=True,
         deformer=skin_cluster,
-        format=ext,
+        # format=ext,
         # remap=remap,
         path=dirname)
 
@@ -474,6 +579,7 @@ def export_skin(item, file_path, ext=SKIN_DATA_EXT):
     # dirname = dirname.replace('\\', '/')
     # logging.info('dirname (fixed): {}'.format(dirname))
 
+    check_file_format_compatibility(ext)
     create_skin_export_directory(dirname)
 
     basename = os.path.basename(file_path)
@@ -486,7 +592,7 @@ def export_skin(item, file_path, ext=SKIN_DATA_EXT):
         basename,
         export=True,
         deformer=deformers,
-        format=ext,
+        # format=ext,
         path=dirname)
     logging.info('Exported deformer weights to: {}'.format(
         files.get_windows_path(export_path)))

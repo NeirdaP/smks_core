@@ -141,6 +141,8 @@ def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
         SPACE * (1 + indent), joints))
     logging.info('{}destination_geo: {}'.format(SPACE * (1 + indent), item))
 
+    joints = [pymel_tools.get_pymel_item(jnt) for jnt in joints]
+
     if not name:
         name = '{}_skinCluster'.format(item.nodeName())
 

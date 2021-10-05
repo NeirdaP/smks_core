@@ -2,6 +2,7 @@ import os
 import json
 import pprint
 import logging
+from . import exceptions
 
 
 # by Mirec Miskuf
@@ -30,8 +31,14 @@ def _byteify(data, ignore_dicts=False):
 
 
 def json_load_byteified(file_handle):
-    return _byteify(
-        json.load(file_handle, object_hook=_byteify), ignore_dicts=True)
+    try:
+        json_content = json.load(file_handle, object_hook=_byteify)
+    except ValueError:
+        logging.error(file_handle)
+        raise exceptions.FileTypeError(
+            'Given file\n{}\ndoest not appear to be a proper Json file.'
+            .format(file_handle))
+    return _byteify(json_content, ignore_dicts=True)
 
 
 def json_loads_byteified(json_text):
@@ -41,7 +48,7 @@ def json_loads_byteified(json_text):
 
 def get_dict_from_file(json_file_path, keywords_as_str=True):
     """Function that returns a dict from a given json_file_path."""
-    debug = False
+    debug = True
 
     if not os.path.isfile(json_file_path):
         raise NameError(
@@ -50,8 +57,8 @@ def get_dict_from_file(json_file_path, keywords_as_str=True):
     json_dictionnary = {}
     with open(json_file_path) as source_file:
         json_dictionnary = json_load_byteified(source_file)
-        logging.debug('')
-        logging.debug('anim_data:')
+        logging.info('')
+        logging.info('anim_data:')
         if debug:
             pprint.pprint(json_dictionnary)
     return json_dictionnary

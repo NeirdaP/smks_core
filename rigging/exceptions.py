@@ -1,6 +1,18 @@
+
+
+class MayaVersionError(Exception):
+    def __init__(self, message):
+        super(MayaVersionError, self).__init__(message)
+
+
 class InputError(Exception):
     def __init__(self, message):
         super(InputError, self).__init__(message)
+
+
+class HistoryError(Exception):
+    def __init__(self, message):
+        super(HistoryError, self).__init__(message)
 
 
 #                         __

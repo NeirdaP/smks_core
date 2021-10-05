@@ -17,7 +17,7 @@ SPACE = ' ' * 4
 # |  | /~~\  |  /~~\     \/  |___ |  \ .__/ | \__/ | \|
 #
 def maya_version():
-    return mc.about(version=True).split(' ', 1)[0]
+    return int(mc.about(version=True).split(' ', 1)[0])
 
 
 #  __     __   __
