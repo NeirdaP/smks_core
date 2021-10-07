@@ -48,7 +48,7 @@ def json_loads_byteified(json_text):
 
 def get_dict_from_file(json_file_path, keywords_as_str=True):
     """Function that returns a dict from a given json_file_path."""
-    debug = True
+    debug = False
 
     if not os.path.isfile(json_file_path):
         raise NameError(
@@ -57,8 +57,8 @@ def get_dict_from_file(json_file_path, keywords_as_str=True):
     json_dictionnary = {}
     with open(json_file_path) as source_file:
         json_dictionnary = json_load_byteified(source_file)
-        logging.info('')
-        logging.info('anim_data:')
+        logging.debug('')
+        logging.debug('json_content:')
         if debug:
             pprint.pprint(json_dictionnary)
     return json_dictionnary

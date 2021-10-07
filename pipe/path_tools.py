@@ -132,8 +132,7 @@ def get_default_file_path(scene_type, version='VALID', item=None):
 
     # get file_name -----------------------------------------------------------
     file_name = current_file_name.replace(current_scene_type, scene_type)
-    if version:
-        valid_prefix = '{}='.format(version)
+    valid_prefix = '{}='.format(version) if version else ''
     if valid_prefix not in file_name:
         file_name = '{}{}'.format(valid_prefix, file_name)
     logging.info('file_name: {}'.format(file_name))

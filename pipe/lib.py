@@ -6,6 +6,9 @@ OBJ_EXPORT_PATH = os.path.join('E:', os.path.sep, 'TPS')
 CLEAN_SUFFIX = 'clean_backup'
 CLEAN_BACKUP_GRP = '_'.join([CLEAN_SUFFIX, 'grp'])
 
+# DEFALT_VERSION = 'valid'
+# DEFAULT_SCENE_TYPE = 'skin'
+
 # Lighting settings
 VRAY_ATTR = 'vrayUserAttributes'
 MSH_GRP = 'msh_grp'
