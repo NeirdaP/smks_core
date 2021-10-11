@@ -1,11 +1,13 @@
 import os
 # import getpass
 import logging
+from smks_core import exceptions
 # from smks_core.utils.maya import scene
 from smks_core.pipe import kabaret_tools as kbt
 
 
 MAYA_PATH_SEPARATOR = '/'
+SPACE = ' ' * 4
 
 
 def split_path(file_path):
@@ -92,7 +94,8 @@ def get_shapes_file_path(scene_type):
         '{}_shapes_data_export.json'.format(scene_type))
 
 
-def get_default_file_path(scene_type, version='VALID', item=None):
+def get_default_file_path(
+        scene_type, version='VALID', item=None, versionned=False):
     """Get Default File Path."""
     logging.info('Getting default_file_path...')
 
@@ -145,7 +148,10 @@ def get_default_file_path(scene_type, version='VALID', item=None):
 
     maya_path = normalized_path.replace('\\', MAYA_PATH_SEPARATOR)
 
-    full_path = MAYA_PATH_SEPARATOR.join([maya_path, file_name])
+    if versionned:
+        full_path = MAYA_PATH_SEPARATOR.join([maya_path, item, file_name])
+    else:
+        full_path = MAYA_PATH_SEPARATOR.join([maya_path, file_name])
     logging.info('full_path: {}'.format(full_path))
     # -------------------------------------------------------------------------
 
@@ -158,13 +164,42 @@ def get_default_file_path(scene_type, version='VALID', item=None):
 #     return timestamp
 
 
-def get_latest_version():
-    """return latest version in a given directory."""
-    get_versions()
-    for version in versions:
-        path, file_name = os.path.split(version)
-        timestamp = get_version_timestamp(file_name)
-    pass
+def get_default_versionned_file_path(scene_type, version='VALID', item=None):
+    logging.info(
+        'Returning default versionned file path for item \'{}\''.format(item))
+    return get_default_file_path(scene_type, version, item, versionned=True)
+
+
+def prepare_directory(dirname):
+    """
+    Create given directory, including missing parent directories only if it
+    does not already exist
+    :return: None
+    :rtype: NoneType
+    """
+    logging.info('creating directories if necessary...')
+    if not os.path.isdir(dirname):
+        os.makedirs(dirname)
+
+
+def get_versions(directory_path, ext):
+    raise exceptions.DeprecatedError(
+        'DEPRECATED, USE '
+        'smks_core.rigging.kabaret_tools.get_versions() instead')
+
+
+def get_latest_version(directory_path):
+    """return latest version in a given directory.
+    :param directory_path: path of directory
+    """
+    raise exceptions.DeprecatedError(
+        'DEPRECATED, USE '
+        'smks_core.rigging.kabaret_tools.get_latest_version() instead')
+
+    # for version in get_versions(directory_path):
+    #     path, file_name = os.path.split(version)
+    #     timestamp = get_version_timestamp(file_name)
+    # pass
 
 
 def get_project_from_scene():

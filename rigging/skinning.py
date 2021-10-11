@@ -16,6 +16,7 @@ from smks_core.rigging import exceptions
 from smks_core.rigging import lib
 from smks_core.rigging import naming
 from smks_core.pipe import kabaret_tools as kbt
+from smks_core.pipe import path_tools
 
 # SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
 naming_convention = naming.DEFAULT_NAMING_CONVENTION
@@ -553,18 +554,6 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     return result
 
 
-def create_skin_export_directory(dirname):
-    """
-    Create given directory, including missing parent directories only if it
-    does not already exist
-    :return: None
-    :rtype: NoneType
-    """
-    logging.info('creating directories if necessary...')
-    if not os.path.isdir(dirname):
-        os.makedirs(dirname)
-
-
 def export_skin(item, file_path, ext=SKIN_DATA_EXT):
     deformers = skinning.get_skin_cluster(item)
     logging.info('Exporting deformers: {}'.format(deformers))
@@ -580,7 +569,7 @@ def export_skin(item, file_path, ext=SKIN_DATA_EXT):
     # logging.info('dirname (fixed): {}'.format(dirname))
 
     check_file_format_compatibility(ext)
-    create_skin_export_directory(dirname)
+    path_tools.prepare_directory(dirname)
 
     basename = os.path.basename(file_path)
     logging.info('basename: {}'.format(basename))

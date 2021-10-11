@@ -1,5 +1,6 @@
 # Kabaret Tools
 import os
+import glob
 import logging
 from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
 # from smks_studio.flow.organ.project.bank.asset import Asset
@@ -301,6 +302,23 @@ def get_asset_skin_export_path_from_task(task, skin_data_folder_name='skin'):
     return os.path.join(asset_sources_path, task_name, skin_data_folder_name)
 
 
+def get_versions(directory_path, ext):
+    """
+    return all .ext files in given directory
+    """
+    logging.info('Getting versionned files from directory:')
+    logging.info('{}{}'.format(SPACE, directory_path))
+    versioned_files = glob.glob('{}/*.{}'.format(directory_path, ext))
+    logging.info('{}versioned_files:'.format(SPACE * 2))
+    for file in versioned_files:
+        logging.info('{}- {}'.format(SPACE * 3, file))
+
+
+def get_latest_version(directory_path, ext):
+    versions = get_versions(directory_path, ext)
+    return versions[-1] if versions else None
+
+
 def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
     """
     :return: skin data export file path located in asset/sources
@@ -310,11 +328,24 @@ def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
     logging.info('Getting item_skin_export_path_from_task...')
     asset_path = get_asset_skin_export_path_from_task(task)
     logging.info('{}asset_path: {}'.format(SPACE, asset_path))
-    item_skin_export_path = None
+
     if item is None:
-        item_skin_export_path = asset_path
+        logging.warning('item is None. Returning asset_path: {}'.format(
+            asset_path))
+        return asset_path
     else:
-        item_skin_export_path = os.path.join(
-            asset_path, item.nodeName(stripNamespace=True))
-    logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
-    return '.'.join([item_skin_export_path, ext])
+        node_name = item.nodeName(stripNamespace=True)
+        dirname = os.path.join(asset_path, node_name)
+        logging.info('dirname: {}'.format(dirname))
+
+        latest_version = get_latest_version(dirname, ext)
+        logging.info('latest_version: {}'.format(latest_version))
+        if latest_version is None:
+            latest_version = 0
+
+        basename = '.'.join([latest_version, ext])
+        logging.info('basename: {}'.format(basename))
+
+        item_skin_export_path = os.path.join(dirname, basename)
+        logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
+        return item_skin_export_path

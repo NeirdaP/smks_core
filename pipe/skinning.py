@@ -10,6 +10,21 @@ def mass_skin_action(items, action):
     """
     mass skin export function
     """
+    if not items:
+        raise RuntimeError('Please provide items.')
+
+    logging.info('items: {}'.format(items))
+
+    callbacks = {
+        'import': skinning.import_skin,
+        'export': skinning.export_skin,
+        'restore': skinning.restore_skin,
+    }
+    if action not in callbacks.keys():
+        raise RuntimeError(
+            'Expected a valid action {}. Got: {}.'.format(
+                callbacks.keys(), action))
+
     scene_type = 'skin'
     logging.info('items:')
     for item in items:
@@ -19,16 +34,6 @@ def mass_skin_action(items, action):
         file_path = path_tools.get_default_file_path(scene_type, item=item)
         logging.info('file_path: {}'.format(file_path))
 
-        callbacks = {
-            'import': skinning.import_skin,
-            'export': skinning.export_skin,
-            'restore': skinning.restore_skin,
-
-        }
-        if action not in callbacks.keys():
-            raise RuntimeError(
-                'Expected a valid action {}. Got: {}.'.format(
-                    callbacks.keys(), action))
         callbacks.get(action)(item, file_path)
 
 

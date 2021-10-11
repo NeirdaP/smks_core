@@ -51,10 +51,11 @@ class CamRigger(object):
             pm.parent(children, parent)
 
     def __init__(
-            self, cam=None, scale=15, aim_system=False, naming_convention=None,
-            *args, **kwargs):
+            self, asset, cam=None, scale=15, aim_system=False,
+            naming_convention=None, *args, **kwargs):
         super(CamRigger, self).__init__(*args, **kwargs)
 
+        self.asset = asset
         if naming_convention:
             if isinstance(naming_convention, nc.NamingConvention):
                 self.naming_convention = naming_convention
@@ -344,7 +345,7 @@ class CamRigger(object):
                 ['{}.{}'.format(item, a) for a in xform_attrs])
 
     def add_bksn(self):
-        tools.add_to_BKSN(kbt.get_asset(), name_pattern=self.cam.name())
+        tools.add_to_BKSN(self.asset, name_pattern=self.cam.name())
 
     def rig_cam(self, cam_constraint=False):
         if not self.cam:
@@ -434,19 +435,19 @@ class CamRigger(object):
         return self.position_anim
 
 
-def rig_cam(cam=None, aim_system=False):
+def rig_cam(asset, cam=None, aim_system=False):
     """
     Rig a given camera (or create a new one) with controlers and optionnal
     aim function
     """
-    CamRigger(cam=cam, aim_system=aim_system)
+    CamRigger(asset, cam=cam, aim_system=aim_system)
 
 
 @decorators.undoable
-def rig_cams(cams=None, aim_system=False):
+def rig_cams(asset, cams=None, aim_system=False):
     pm.select(clear=True)
     if cams:
         for cam in cams:
-            rig_cam(cam, aim_system=aim_system)
+            rig_cam(asset, cam, aim_system=aim_system)
     else:
-        rig_cam(aim_system=aim_system)
+        rig_cam(asset, aim_system=aim_system)
