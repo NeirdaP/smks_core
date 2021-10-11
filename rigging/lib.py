@@ -70,7 +70,6 @@ UP_DICT = {
 DEFAULT_TRANSFORM_TYPE = lib.TRANSFORM_TYPES[0]
 NON_RESETABLE_ATTRIBUTE_TYPES = list(lib.MULTI_ATTRIBUTE_TYPES)
 NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
-SKIN_DATA_EXT = 'JSON'
 
 #  __     __   __
 # |  \ | /__` |__) |     /\  \ /

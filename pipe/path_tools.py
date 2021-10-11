@@ -94,6 +94,14 @@ def get_shapes_file_path(scene_type):
         '{}_shapes_data_export.json'.format(scene_type))
 
 
+def get_maya_path(file_path):
+    normalized_file_path = os.path.normpath(file_path)
+    logging.info('normalized_file_path: {}'.format(normalized_file_path))
+    maya_file_path = normalized_file_path.replace('\\', MAYA_PATH_SEPARATOR)
+    logging.info('maya_file_path: {}'.format(maya_file_path))
+    return maya_file_path
+
+
 def get_default_file_path(
         scene_type, version='VALID', item=None, versionned=False):
     """Get Default File Path."""
@@ -141,21 +149,17 @@ def get_default_file_path(
     logging.info('file_name: {}'.format(file_name))
     # -------------------------------------------------------------------------
 
-    # Compute full_name -------------------------------------------------------
-    # full_path = os.path.join(file_path, file_name)
-    normalized_path = os.path.normpath(file_path)
-    logging.info('normalized_path: {}'.format(normalized_path))
+    dir_path = get_maya_path(file_path)
 
-    maya_path = normalized_path.replace('\\', MAYA_PATH_SEPARATOR)
-
+    # Compute full_path -------------------------------------------------------
     if versionned:
-        full_path = MAYA_PATH_SEPARATOR.join([maya_path, item, file_name])
+        full_path = MAYA_PATH_SEPARATOR.join([dir_path, item, file_name])
     else:
-        full_path = MAYA_PATH_SEPARATOR.join([maya_path, file_name])
+        full_path = MAYA_PATH_SEPARATOR.join([dir_path, file_name])
     logging.info('full_path: {}'.format(full_path))
     # -------------------------------------------------------------------------
 
-    return full_path
+    return get_maya_path(full_path)
 
 
 # def get_timestamp():

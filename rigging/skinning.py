@@ -13,10 +13,10 @@ from smks_core.utils.maya import scene
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import skinning
 from smks_core.rigging import exceptions
-from smks_core.rigging import lib
 from smks_core.rigging import naming
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.pipe import path_tools
+from smks_core.pipe import lib
 
 # SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
 naming_convention = naming.DEFAULT_NAMING_CONVENTION
