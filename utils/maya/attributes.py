@@ -8,6 +8,7 @@ import random
 from . import lib
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import decorators
+from smks_core.utils.maya import pymel_tools
 
 
 SPACE = ' ' * 4
@@ -62,7 +63,7 @@ def get_attr_names(item, attrs_args):
     attr_names = []
     for args in attrs_args:
         logging.info("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
-        mc.addAttr(str(item), **args)
+        mc.addAttr(item.name(), **args)
         attr_name = '{}.{}'.format(item, args.get('ln'))
         logging.debug('{}Added attr: {} ({})'.format(
             SPACE * 2, attr_name, mc.objExists(attr_name)))
@@ -625,7 +626,11 @@ def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
 
 def set_attr_value(attr, value):
     settings = {}
-    if pm.getAttr(attr, type=True) == 'string':
+    logging.info('Getting attr \'{}\' type...'.format(attr))
+    attr_type = pm.getAttr(attr, type=True)
+    logging.info('{}attr_type: \'{}\''.format(SPACE, attr_type))
+    if attr_type == 'string':
+        logging.info('{}Type string detected!'.format(SPACE * 2))
         settings['type'] = 'string'
     logging.debug('Setting value: {}...'.format(value))
     pm.setAttr(attr, value, **settings)
@@ -644,11 +649,13 @@ def update_attr(full_attr, value, replace=True):
     if not pm.objExists(full_attr):
         logging.debug('{}Creating attr...'.format(SPACE))
         item, attr_name = full_attr.split('.')
+        item = pymel_tools.get_pymel_item(item)
+
         value_type = type(value)
         if value_type in (str, unicode):
             attr = add_attr(item, 'string', attr_name)
             if not replace:
-                value = ';'.join([pm.getAttr(full_attr), value])
+                value = ';'.join([full_attr.get(), value])
 
         elif value_type is float:
             attr = add_attr(item, 'double', attr_name)
@@ -657,8 +664,11 @@ def update_attr(full_attr, value, replace=True):
                 "Unable to guess attribute type from value_type '{}'.".format(
                     value_type))
     else:
+        # attr = full_attr
         attr = full_attr
-    logging.debug('attr: {}'.format(attr))
+    attr = pm.Attribute(full_attr)
+    logging.info('attr: {}'.format(attr))
+    logging.info('attr_type: {}'.format(attr.type()))
 
     # Update
     logging.debug("{}Setting value '{}'...".format(SPACE, value))

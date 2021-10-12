@@ -204,7 +204,8 @@ def update_item_vray_attr_from_asset(item, asset):
     :return: None
     :rtype: None
     """
-    logging.info('Updating vrayUserAttr on {}...'.format(item))
+    logging.info('Updating vrayUserAttr on {} (type: {})...'.format(
+        item, item.type()))
     # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
     # asset_name = get_asset_name(asset)
     # asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
