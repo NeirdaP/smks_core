@@ -28,6 +28,18 @@ def get_current_task():
         raise
 
 
+def get_project_from_task(task):
+    return task.root().project()
+
+
+def get_project_path(project):
+    return project.path()
+
+
+def get_project_users_path(project):
+    return os.path.join(get_project_path(project), 'AWAY', 'Users')
+
+
 def get_maya_task_name(task, degree=0):
     """
     Return a string of given Kabaret task's name.
@@ -285,21 +297,27 @@ def get_asset_sources_path_from_asset(asset):
     return asset.sources.path()
 
 
-def get_asset_skin_export_path_from_task(task, skin_data_folder_name='skin'):
-    """
-    :return: directory path to export skin data including current_task name
-    :rtype: str
-    """
+def get_asset_sources_path_from_task(task):
     asset = get_asset_from_task(task)
     logging.info('asset: {}'.format(asset))
 
     asset_sources_path = get_asset_sources_path_from_asset(asset)
     logging.info('asset_sources_path: {}'.format(asset_sources_path))
 
+    return asset_sources_path
+
+
+def get_asset_skin_export_path_from_task(task):
+    """
+    :return: directory path to export skin data including current_task name
+    :rtype: str
+    """
+    asset_sources_path = get_asset_sources_path_from_task(task)
+
     task_name = get_maya_task_name(task)
     logging.info('task_name: {}'.format(task_name))
 
-    return os.path.join(asset_sources_path, task_name, skin_data_folder_name)
+    return os.path.join(asset_sources_path, task_name)
 
 
 def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):

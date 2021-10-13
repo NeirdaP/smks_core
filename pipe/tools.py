@@ -1,4 +1,5 @@
 """Tools Module."""
+import os
 import getpass
 import logging
 import maya.cmds as mc
@@ -12,14 +13,25 @@ SPACE = ' ' * 4
 
 
 def get_current_user():
-    """Return the current user using getpass.getuser()."""
+    """
+    Return the current user using getpass.getuser().
+    :return: current user
+    :rtype: str
+    """
     current_user = getpass.getuser()
     if current_user:
         logging.debug("current_user: '{}'".format(current_user))
     else:
-        logging.warning(
+        raise RuntimeError(
             "Can't get any current user name from getpass.getuser().")
     return current_user
+
+
+def get_project_user_path(project, user=None):
+    if user is None:
+        user = get_current_user()
+    return os.path.join(
+        kbt.get_project_users_path(project), user)
 
 
 def asset_smart_split(item=None):

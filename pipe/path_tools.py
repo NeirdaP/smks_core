@@ -1,11 +1,14 @@
 import os
-# import getpass
 import logging
 from smks_core import exceptions
-# from smks_core.utils.maya import scene
 from smks_core.pipe import kabaret_tools as kbt
+from smks_core.pipe import tools
+from smks_core.pipe import lib
+from smks_core.pipe import versioning
 
 
+SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
+SKIN_DATA_FOLDER_NAME = str(lib.SKIN_DATA_FOLDER_NAME)
 MAYA_PATH_SEPARATOR = '/'
 SPACE = ' ' * 4
 
@@ -34,54 +37,56 @@ def check_file_exists(file_path):
     return os.path.isfile(file_path)
 
 
-# def get_away_file_path():
-#     """Get Away File Path."""
-#     return os.path.join(
-#         get_scene_info('root'), get_scene_info('project'), 'AWAY')
-
-
-# def get_user_file_path():
-#     """Get User File Path."""
-#     current_user = getpass.getuser()
-#     return os.path.join(get_away_file_path(), 'Users', current_user)
-
-
 def get_facial_file_path(task):
     """
     Return facial file path from given task
     :return: string of facial file path
     :rtype: String
     """
-    # fx_part = 'fx_setup'
-    # facial_part = 'facial'
-
-    # path_head, path_tail = os.path.split(current_file_path)
-    # logging.debug('path_head: {}'.format(path_head))
-    # logging.debug('path_tail: {}'.format(path_tail))
-
-    # if path_tail == 'facial':
-    #     raise RuntimeError('given file path is already a facial path')
-    # if fx_part in path_head:
-    #     raise RuntimeError('{} is already in path'.format(fx_part))
-    # path = os.path.join(path_head, fx_part, facial_part)
-    # path = os.path.normpath(path)
-    # path = path.replace(os.path.sep, '/')
-    # logging.debug('path: {}'.format(path))
-    # return path
     asset = kbt.get_asset_from_task(task)
     return kbt.get_facial_path_from_asset(asset)
 
 
-def get_skin_file_path(item):
+def get_item_skin_export_path_from_root(item, root_path, ext=SKIN_DATA_EXT):
+    """
+    :return: skin data export file path located in asset/sources
+    :rtype: str
+    """
+    node_name = item.nodeName(stripNamespace=True)
+    dirname = os.path.join(root_path, node_name)
+    logging.info('dirname: {}'.format(dirname))
+
+    latest_version = versioning.get_latest_version(dirname, ext)
+    logging.info('latest_version: {}'.format(latest_version))
+    if latest_version is None:
+        latest_version = '{:0>3}'.format(1)
+
+    basename = '.'.join([latest_version, ext])
+    logging.info('basename: {}'.format(basename))
+
+    item_skin_export_path = os.path.join(dirname, basename)
+    logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
+    return item_skin_export_path
+
+
+def get_task_skin_file_path(item, task=None):
     """Get Skin File Path."""
-    # asset = get_scene_info('asset')
-    # return os.path.join(
-    #     get_user_file_path(),
-    #     asset,
-    #     'skin_export',
-    #     '{}_skin_export.ma'.format(item))
-    return kbt.get_item_skin_export_path_from_task(
-        item, kbt.get_current_task())
+    if task is None:
+        task = kbt.get_current_task()
+    try:
+        # root_path = kbt.get_item_skin_export_path_from_task(item, task)
+        # root_path = kbt.get_asset_skin_export_path_from_task(task)
+        root_path = kbt.get_asset_sources_path_from_task(task)
+    except AttributeError:
+        root_path = tools.get_project_user_path(
+            kbt.get_project_from_task(task))
+
+    task_name = kbt.get_maya_task_name(task)
+    logging.info('task_name: {}'.format(task_name))
+
+    skin_root_path = os.path.join(root_path, task_name, SKIN_DATA_FOLDER_NAME)
+
+    return get_item_skin_export_path_from_root(item, skin_root_path)
 
 
 def get_shapes_file_path(scene_type):
@@ -111,8 +116,16 @@ def get_default_file_path(
 
     # get current scene path --------------------------------------------------
     # current_file_path = get_scene_info('file_path')
-    current_file_path = kbt.get_maya_task_path(current_task)
-    logging.info('current_file_path: {}'.format(current_file_path))
+    root_path = None
+    try:
+        root_path = kbt.get_maya_task_path(current_task)
+    except AttributeError:
+        project = kbt.get_project_from_task(current_task)
+        user = tools.get_current_user()
+        # Use project_user_path ass root_path
+        root_path = tools.get_project_user_path(project, user=user)
+
+    logging.info('root_path: {}'.format(root_path))
     # -------------------------------------------------------------------------
 
     # get current_scene_type --------------------------------------------------
@@ -121,27 +134,24 @@ def get_default_file_path(
     logging.info('current_scene_type: {}'.format(current_scene_type))
     # -------------------------------------------------------------------------
 
-    # get current_file_name ---------------------------------------------------
-    # current_file_name = get_scene_info('file_name')
-    current_file_name = kbt.get_path_basename_from_task(current_task)
-    logging.info('current_file_name: {}'.format(current_file_name))
-    # -------------------------------------------------------------------------
-
     if current_scene_type == scene_type:
-        return current_file_path
+        return root_path
     elif scene_type == 'skin':
-        return get_skin_file_path(item)
+        return get_task_skin_file_path(item, task=current_task)
     elif scene_type == 'shapes':
         return get_shapes_file_path(current_scene_type)
 
     # get file_path -----------------------------------------------------------
-    file_path = current_file_path.replace(current_scene_type, scene_type)
+    file_path = root_path.replace(current_scene_type, scene_type)
     if scene_type == 'facial':
         file_path = get_facial_file_path(current_task)
     logging.info('file_path: {}'.format(file_path))
     # -------------------------------------------------------------------------
 
-    # get file_name -----------------------------------------------------------
+    # get current_file_name ---------------------------------------------------
+    current_file_name = kbt.get_path_basename_from_task(current_task)
+    logging.info('current_file_name: {}'.format(current_file_name))
+    # -------------------------------------------------------------------------
     file_name = current_file_name.replace(current_scene_type, scene_type)
     valid_prefix = '{}='.format(version) if version else ''
     if valid_prefix not in file_name:

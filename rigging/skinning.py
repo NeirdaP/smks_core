@@ -673,7 +673,13 @@ def transfert_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     logging.info('Transferring skin {} -> {}'.format(
         source_geometry, dest_geometry))
     current_task = kbt.get_current_task()
-    skin_export_path = kbt.get_item_skin_export_path_from_task(
-        source_geometry, current_task)
+
+    # skin_export_path = kbt.get_item_skin_export_path_from_task(
+    #     source_geometry, current_task)
+    # asset_skin_export_path = kbt.get_asset_skin_export_path_from_task(
+    #     current_task)
+    skin_export_path = path_tools.get_task_skin_file_path(
+        source_geometry, task=current_task)
+
     export_skin(source_geometry, skin_export_path)
     import_skin(dest_geometry, skin_export_path, remap=remap)

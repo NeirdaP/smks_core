@@ -27,6 +27,8 @@ def mass_skin_action(items, action):
 
     scene_type = 'skin'
     logging.info('items:')
+    successes = []
+    non_treated_items = []
     for item in items:
         logging.info('{}- {}'.format(SPACE, items))
 
@@ -34,7 +36,18 @@ def mass_skin_action(items, action):
         file_path = path_tools.get_default_file_path(scene_type, item=item)
         logging.info('file_path: {}'.format(file_path))
 
-        callbacks.get(action)(item, file_path)
+        result = callbacks.get(action)(item, file_path)
+        if result:
+            successes.append(item)
+        else:
+            non_treated_items.append(item)
+    logging.info('non_treated_items:')
+    for _ in non_treated_items:
+        logging.info('{}- {}'.format(_))
+    action_name = action[:-1] if action.endswith('e') else action
+    logging.info(
+        'Successfully {}ed {}/{} items. See script editor for more details'
+        .format(action_name, len(successes), len(items)))
 
 
 def mass_skin_import(items):
