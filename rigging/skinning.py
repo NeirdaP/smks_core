@@ -555,6 +555,8 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
 
 
 def export_skin(item, file_path, ext=SKIN_DATA_EXT):
+    if not item:
+        raise RuntimeError('Cannot export skin from \'{}\'.'.format(item))
     deformers = skinning.get_skin_cluster(item)
     logging.info('Exporting deformers: {}'.format(deformers))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
