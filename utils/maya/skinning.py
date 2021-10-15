@@ -60,8 +60,10 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
     valid = TRANSFORM_TYPES + SKIN_SOURCE_TYPES
     logging.debug('valid: {}'.format(valid))
     if type(item) not in valid:
-        raise RuntimeError('Expected a single type item, got type: {}'.format(
-            type(item)))
+        logging.info('Valid types are: {}'.format(valid))
+        raise TypeError(
+            'Expected a single type item, got type: {} (see script editor for '
+            'more information about valid types)'.format(type(item)))
 
     logging.debug('item: {} (type: {})'.format(item, type(item)))
 
@@ -300,11 +302,14 @@ def get_skin_data(raw_item):
 def get_skin_influences_from_skin_dict(skin_dict):
     return skin_dict.get('influences')
 
+
 def get_skin_weights_from_skin_dict(skin_dict):
     return skin_dict.get('weights')
 
+
 def get_max_influences_weights_from_skin_dict(skin_dict):
     return skin_dict.get('max_influences', 5)
+
 
 @decorators.undoable
 def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):

@@ -434,9 +434,11 @@ def restore_skin(item, file_path):
         skin_cluster = skinning.create_skin_cluster(item, skin_influences)
     logging.info('skin_cluster: {}'.format(skin_cluster))
 
-    import_skin(item, file_path)
+    result = import_skin(item, file_path)
 
     skinning.normalize_weights(item, skin_cluster)
+
+    return result
 
 
 def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):

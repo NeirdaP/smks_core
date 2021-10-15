@@ -37,13 +37,14 @@ def mass_skin_action(items, action):
         logging.info('file_path: {}'.format(file_path))
 
         result = callbacks.get(action)(item, file_path)
+        logging.info('result: {}'.format(result))
         if result:
             successes.append(item)
         else:
             non_treated_items.append(item)
     logging.info('non_treated_items:')
     for _ in non_treated_items:
-        logging.info('{}- {}'.format(_))
+        logging.info('{}- {}'.format(SPACE, _))
     action_name = action[:-1] if action.endswith('e') else action
     logging.info(
         'Successfully {}ed {}/{} items. See script editor for more details'
