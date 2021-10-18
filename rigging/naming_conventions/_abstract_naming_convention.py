@@ -203,3 +203,20 @@ class NamingConvention(object):
                 ": '{}'".format(name))
 
         return '_'.join(core_parts)
+
+    def get_type_part(self, name):
+        type_parts = []
+        for _ in name.split('_'):
+            if _ not in self.sides.values() and _ in self.types.values():
+                type_parts.append(_)
+
+        if not type_parts:
+            raise RuntimeError(
+                "Unable to get anything else than side or core parts from name"
+                ": '{}'".format(name))
+
+        if len(type_parts) > 1:
+            raise NameError('Expected a single Type Part, got: {}'.format(
+                type_parts))
+
+        return '_'.join(type_parts)

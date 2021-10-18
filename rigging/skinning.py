@@ -418,12 +418,6 @@ def restore_skin(item, file_path):
     logging.info('{}file_name: {}'.format(SPACE, file_name))
     logging.info('{}file_extention: {}'.format(SPACE, file_extention))
 
-    # if file_extention in ('xml', 'XML') & maya_version < 2020:
-    #     raise exceptions.MayaVersionError(
-    #         '{} file format is only supported on Maya version 2020 and above. '
-    #         'Your current Maya version is: {}'.format(
-    #             file_extention, maya_version))
-
     skin_data_dict = get_skin_data_dict(file_path)
     logging.info('skin_data_dict: {}'.format(skin_data_dict))
     skin_influences = get_influences_from_skin_data_dict(skin_data_dict)

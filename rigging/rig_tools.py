@@ -78,12 +78,17 @@ def add_null(
     core_name = naming_convention.get_core_name(item.nodeName())
     logging.info('core_name: {}'.format(core_name))
 
+    type_part = naming_convention.get_type_part(item.nodeName())
+    logging.info('type_part: {}'.format(type_part))
+
+    smart_extra_part = '_'.join(filter(None, [extra_part, type_part]))
+
     null_name = naming_convention.get_name(
         core_name=core_name,
         item_type='transform',
         # side=naming_convention.get_side(str(item)),
         side=None,
-        extra_part=extra_part,
+        extra_part=smart_extra_part,
     )
     null_name = naming.resolve_name(null_name)
     logging.debug('null_name: {}'.format(null_name))
