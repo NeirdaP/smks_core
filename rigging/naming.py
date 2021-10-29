@@ -185,6 +185,11 @@ def get_sides():
 
 
 def check_convention(naming_convention):
+    """
+    :param naming_convention: Naming Convention instance
+    :return: True if given naming_convention is a valid naming convention
+    :rtype: bool
+    """
     logging.debug('Checking naming_convention: {}...'.format(
         naming_convention))
     logging.debug('{}type(naming_convention): {}'.format(

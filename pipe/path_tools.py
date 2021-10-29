@@ -9,6 +9,7 @@ from smks_core.pipe import versioning
 
 SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
 SKIN_DATA_FOLDER_NAME = str(lib.SKIN_DATA_FOLDER_NAME)
+MODEL_DATA_FOLDER_NAME = 'model'
 MAYA_PATH_SEPARATOR = '/'
 SPACE = ' ' * 4
 
@@ -47,13 +48,12 @@ def get_facial_file_path(task):
     return kbt.get_facial_path_from_asset(asset)
 
 
-def get_item_skin_export_path_from_root(item, root_path, ext=SKIN_DATA_EXT):
+def get_item_skin_export_path_from_root(root_path, item, ext=SKIN_DATA_EXT):
     """
     :return: skin data export file path located in asset/sources
     :rtype: str
     """
-    node_name = item.nodeName(stripNamespace=True)
-    dirname = os.path.join(root_path, node_name)
+    dirname = os.path.join(root_path, item)
     logging.info('dirname: {}'.format(dirname))
 
     latest_version = versioning.get_latest_version(dirname, ext)
@@ -69,10 +69,7 @@ def get_item_skin_export_path_from_root(item, root_path, ext=SKIN_DATA_EXT):
     return item_skin_export_path
 
 
-def get_task_skin_file_path(item, task=None):
-    """Get Skin File Path."""
-    if task is None:
-        task = kbt.get_current_task()
+def get_task_root_path(task):
     try:
         # root_path = kbt.get_item_skin_export_path_from_task(item, task)
         # root_path = kbt.get_asset_skin_export_path_from_task(task)
@@ -80,13 +77,35 @@ def get_task_skin_file_path(item, task=None):
     except AttributeError:
         root_path = tools.get_project_user_path(
             kbt.get_project_from_task(task))
+    finally:
+        return root_path
+
+
+def get_task_skin_file_path(item_name, task=None):
+    """Get Skin File Path."""
+    if task is None:
+        task = kbt.get_current_task()
+
+    root_path = get_task_root_path(task)
 
     task_name = kbt.get_maya_task_name(task)
     logging.info('task_name: {}'.format(task_name))
 
     skin_root_path = os.path.join(root_path, task_name, SKIN_DATA_FOLDER_NAME)
+    return get_item_skin_export_path_from_root(skin_root_path, item_name)
 
-    return get_item_skin_export_path_from_root(item, skin_root_path)
+
+def get_task_model_file_path(item_name, task=None):
+    """Get Skin File Path."""
+    if task is None:
+        task = kbt.get_current_task()
+    root_path = get_task_root_path(task)
+
+    task_name = kbt.get_maya_task_name(task)
+    logging.info('task_name: {}'.format(task_name))
+
+    skin_root_path = os.path.join(root_path, task_name, MODEL_DATA_FOLDER_NAME)
+    return get_item_skin_export_path_from_root(skin_root_path, item_name)
 
 
 def get_shapes_file_path(scene_type):
@@ -134,10 +153,17 @@ def get_default_file_path(
     logging.info('current_scene_type: {}'.format(current_scene_type))
     # -------------------------------------------------------------------------
 
+    try:
+        node_name = item.nodeName(stripNamespace=True)
+    except AttributeError:
+        node_name = item.split(':')[-1].split('.')[0]
+
     if current_scene_type == scene_type:
         return root_path
     elif scene_type == 'skin':
-        return get_task_skin_file_path(item, task=current_task)
+        return get_task_skin_file_path(node_name, task=current_task)
+    elif scene_type == 'model':
+        return get_task_model_file_path(node_name, task=current_task)
     elif scene_type == 'shapes':
         return get_shapes_file_path(current_scene_type)
 
@@ -163,7 +189,7 @@ def get_default_file_path(
 
     # Compute full_path -------------------------------------------------------
     if versionned:
-        full_path = MAYA_PATH_SEPARATOR.join([dir_path, item, file_name])
+        full_path = MAYA_PATH_SEPARATOR.join([dir_path, node_name, file_name])
     else:
         full_path = MAYA_PATH_SEPARATOR.join([dir_path, file_name])
     logging.info('full_path: {}'.format(full_path))

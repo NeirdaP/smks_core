@@ -1,18 +1,27 @@
 import logging
-from smks_core.rigging.eye.tools import format_value, get_stored_model
+import os
+from smks_core.rigging.eye.tools import format_value, get_model_from_loc
 from smks_core.rigging.eye.tools import model_property
-from smks_core.rigging.eye import model
-import pprint
+from smks_core.rigging.eye import exceptions
+from smks_core.rigging.eye import model as eye_model
+from smks_core.rigging.eye import tools
+from smks_core.pipe import path_tools
+from smks_core.pipe import versioning
+from smks_core.utils.maya import pymel_tools
+from smks_core.utils.python import json_tools
+from smks_core.utils.python import dict_tools
+# import pprint
 
 
 SPACE = ' ' * 4
+BALISE = '-' * 80
+EMPTY_MODEL = ({}, {})
 
 
 class ModelController(object):
     def __init__(self):
         super(ModelController, self).__init__()
-        self.model = model.EyeModel()
-        # self.set_naming_convention(None)
+        self._model = None
 
     #       __   __   ___          __   __   __   __   ___  __  ___    ___  __
     # |\/| /  \ |  \ |__  |       |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -88,6 +97,12 @@ class ModelController(object):
     specular_uv_msh = model_property('specular_uv_msh', '')
 
     @property
+    def model(self):
+        if self._model is None:
+            raise exceptions.ModelError('No model has been initialized yet.')
+        return self._model
+
+    @property
     def val_data(self):
         return self.model.val_data
 
@@ -99,58 +114,260 @@ class ModelController(object):
     def type_data(self):
         return self.model.type_data
 
-    def _get_current_model(self):
-        return self.model.safe_val_data, self.model.type_data
+    @property
+    def current_model(self):
+        return self._get_current_model()
+
+    #  __  ___      ___    __            ___ ___       __   __   __
+    # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @staticmethod
+    def _get_model_from_loc(eye_loc):
+        """
+        Return model stored as a stirng custome attribute in given eye_locator
+        :param eye_loc:
+        :return: model ({}, {})
+        :rtype: tuple
+        """
+        logging.debug('Getting model from loc \'{}\'...'.format(eye_loc))
+        model_from_loc = get_model_from_loc(eye_loc)
+        return model_from_loc
 
     @staticmethod
-    def _get_stored_model(eye_loc):
-        stored_model = get_stored_model(eye_loc)
-        return stored_model
+    def _check_empty_model(model):
+        """
+        Check if given model is emprty and raised an error if so.
+        """
+        if model == EMPTY_MODEL:
+            raise exceptions.ModelError('model is empty.')
 
-    def _print_model(self, stored_model):
-        logging.info('Printing stored model...')
-        val_data, type_data = stored_model
-        logging.info('val_data:')
-        pprint.pprint(val_data)
-        # logging.info('safe_val_data:')
-        # pprint.pprint(safe_val_data)
-        logging.info('type_data:')
-        pprint.pprint(type_data)
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _set_model_attr(self, name, val, indent=0):
+        """
+        Sets an attribute type and value representation into:
+        - val_data (raw value)
+        - safe_val_data (json friendly value)
+        - type_data (value type)
+        """
+        logging.info("{}Setting property '{}' to val: {}...".format(
+            SPACE * (indent + 1), name, val))
 
-    def _set_model(self, stored_model, namespace):
-        logging.debug('Setting self.mode from stored_model...')
+        self._model.val_data[name] = val
+        self._model.type_data[name] = tools._get_value_type(val)
+        self._model.safe_val_data[name] = tools._get_safe_value(val)
 
-        logging.debug('self.model.__dict__ (before):')
-        # pprint.pprint(self.model.__dict__)
+        logging.info('{}self.model.val_data[name]: {}'.format(
+            SPACE * (indent + 2), self.model.val_data.get(name)))
+        logging.info('{}self.model.safe_val_data.get({}): {} ({})'.format(
+            SPACE * (indent + 2), name, self.model.safe_val_data.get(name),
+            type(self.model.safe_val_data.get(name))))
+        logging.info('{}self.model.type_data.get({}): {}'.format(
+            SPACE * (indent + 2), name, self.model.type_data.get(name)))
 
-        val_data, type_data = stored_model
+    def _del_model_attr(self, name):
+        """
+        Delete value from triple model representation
+        - val_data (raw value)
+        - safe_val_data (json friendly value)
+        - type_data (value type)
+        """
+        logging.info('Deleting attr \'{}\' from model...')
+        del(self._model.val_data[name])
+        del(self._model.type_data[name])
+        del(self._model.safe_val_data[name])
 
-        logging.debug('{}Setting {} val_data and {} type_data)...'.format(
-            SPACE, len(val_data), len(type_data)))
-        logging.debug('val_data:')
-        # pprint.pprint(val_data)
-        logging.debug('type_data:')
-        # pprint.pprint(type_data)
+    def _get_model_attr(self, name):
+        return self.model.val_data.get(name)
+
+    def _get_current_model(self):
+        return self.safe_val_data, self.type_data
+
+    def _set_current_model(self, model, namespace, indent=0):
+        """
+        Set self.current_model after given model
+        :param model: input model composed of a tuple of two dicts: ({}, {})
+        :param namespace: item namespace (string)
+        """
+        logging.info(
+            '{}Initializing new model...'.format(SPACE * (indent)))
+        self._model = eye_model.EyeModel()
+        logging.info(
+            '{}self.model: {}'.format(SPACE * (indent + 2), self.model))
+
+        logging.info(
+            '{}Setting self.model from model...'.format(SPACE * (indent + 2)))
+        val_data, type_data = model
+
+        logging.info('{}Setting {} val_data and {} type_data)...'.format(
+            SPACE * (indent + 2), len(val_data), len(type_data)))
+        logging.info('{}val_data:'.format(SPACE * (indent + 3)))
+        logging.info('{}type_data:'.format(SPACE * (indent + 3)))
 
         for key, value in val_data.iteritems():
-            logging.debug("{}- '{}': {} ({})".format(
-                SPACE, key, value, type_data.get(key)))
+            logging.info("{}- '{}': {}".format(
+                SPACE * (indent + 4), key, value))
+
+            logging.info('{}Getting _type of value {} ({})...'.format(
+                SPACE * (indent + 5), value, type(value)))
             _type = type_data.get(key)
+            logging.info('{}_type: {}'.format(SPACE * (indent + 6), _type))
 
-            typed_value = format_value(value, _type, ns=namespace)
-            if value is not None and typed_value is None:
-                raise ValueError(
-                    'Got {} as input, and {} as output.'.format(
-                        value, typed_value))
-            self.model.set(key, typed_value)
+            logging.info(
+                '{}Formatting value {} ({}) to get typed_value...'.format(
+                    SPACE * (indent + 5), value, _type))
+            typed_value = format_value(
+                value, _type, ns=namespace, indent=indent + 6)
+            logging.info('{}typed_value: {}'.format(
+                SPACE * (indent + 6), typed_value))
 
-        logging.debug('self.model.__dict__ (after):')
-        # pprint.pprint(self.model.__dict__)
+            logging.info(
+                '{}Setting model attr key \'{}\' to value: {} ({})...'
+                .format(SPACE * (indent + 5), key, value, _type))
+            self._set_model_attr(key, typed_value, indent=indent + 6)
 
         for part in self.builders:
             for suffix in ('msh', 'uv_msh'):
                 name = '{}_{}'.format(part.name, suffix)
-                value = self.model.get(name)
-                logging.debug('Setting attr {} to value {}'.format(
+                value = self._get_model_attr(name)
+                logging.info('Setting attr {} to value {}'.format(
                     name, value))
-                setattr(self, name, value)
+                self._set_model_attr(name, value)
+                # setattr(self.model, name, value)
+
+        logging.info('{}self.global_setup_grp: {}'.format(
+            SPACE * (indent + 1), self.global_setup_grp))
+
+    def _print_model(self, model):
+        logging.info(BALISE)
+        logging.debug('Printing model...')
+        safe_val_data, type_data = model
+        for key, value in safe_val_data.iteritems():
+            logging.info('{}\'{}\': {} ({})'.format(
+                SPACE, key, value, type_data.get(key)))
+        logging.info(BALISE)
+
+    def _save_model_dict_as_json(self, model_dict, name):
+        file_path = path_tools.get_default_versionned_file_path(
+            'model', item=name)
+        logging.debug('file_path: {}'.format(file_path))
+        file_path = versioning.increment_path(file_path)
+        logging.debug('saving model at {}'.format(file_path))
+        path_tools.prepare_directory(os.path.dirname(file_path))
+        json_tools.write_file(model_dict, file_path, progress_callback=None)
+        logging.debug('Succesfully save model_dict at: {}'.format(file_path))
+        return file_path
+
+    def _export_model(self, model, name):
+        """
+        Save model as two json files
+        :param model: any model tuple (corrent or stored model)
+        :param name: name of the data to export
+        """
+        safe_val_data, type_data = model
+        logging.info('Exporting model...')
+        for model_dict, label in (
+                (safe_val_data, 'safe_val'), (type_data, 'type')):
+            file_path = self._save_model_dict_as_json(
+                model_dict, '{}_{}'.format(name, label))
+            logging.info('{}{} data: {}'.format(SPACE, label, file_path))
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    # @decorators.undoable
+    def _set_current_model_from_loc(self, loc, indent=0):
+        """
+        Set current model from loc.
+        """
+        logging.info(BALISE)
+        logging.info('{}loc: {}'.format(SPACE * (indent + 1), loc))
+
+        namespace = pymel_tools.get_namespace(loc)
+        logging.info('{}namespace: {}'.format(SPACE * (indent + 1), namespace))
+
+        model_from_loc = self._get_model_from_loc(loc)
+
+        logging.info(
+            '{}model_from_loc: {}'.format(
+                SPACE * (indent + 1), model_from_loc))
+        # self._print_model(model_from_loc)
+
+        logging.info('{}Setting current_model after model_from_loc...'.format(
+            SPACE * (indent + 1)))
+        self._set_current_model(model_from_loc, namespace, indent=indent + 2)
+        logging.info(BALISE)
+
+    def _set_current_model_from_current_eye_loc(self):
+        self._set_current_model_from_loc(self.current_eye_loc)
+
+    def print_model_from_loc(self, loc):
+        logging.info('Printing model from loc...')
+        if not loc:
+            raise exceptions.EyeLocSelectionError(
+                'No eye loc is currently selected.')
+        logging.info('loc: {}'.format(loc))
+
+        model_from_loc = self._get_model_from_loc(loc)
+        try:
+            self._check_empty_model(model_from_loc)
+        except exceptions.ModelError as e:
+            raise exceptions.ModelError('Stored {}'.format(e.message))
+        logging.info('{}model_from_loc: {}'.format(SPACE * 2, model_from_loc))
+
+        namespace = pymel_tools.get_namespace(loc)
+        logging.debug('{}namespace: {}'.format(SPACE * 2, namespace))
+        self._print_model(model_from_loc)
+
+    def print_current_eye_loc_model(self):
+        logging.info(BALISE)
+        logging.info('Printing selected eye loc model...')
+        self.print_model_from_loc(self.current_eye_loc)
+
+    def print_current_model(self):
+        """
+        Print self.current_model
+        """
+        logging.info(BALISE)
+        logging.info('Printing current model...')
+        try:
+            self._check_empty_model(self.current_model)
+        except exceptions.ModelError as e:
+            raise exceptions.EmptyModelError('Current {}'.format(e.message))
+        logging.info('{}self.current_model: {}'.format(
+            SPACE, self.current_model))
+        self._print_model(self.current_model)
+
+    def export_model_from_loc(self, loc):
+        """
+        Export model stored into self.current_eye_loc as a json file
+        """
+        logging.info('Exporting stored model from \'{}\'...'.format(loc))
+        model_from_loc = self._get_model_from_loc(loc)
+        self._export_model(model_from_loc, 'eye_rig_model_from_loc')
+
+    def export_current_model(self):
+        """
+        Export current model as a json file
+        """
+        logging.info('Exporting current model...')
+        self._export_model(self.current_model, 'eye_rig_current_model')
+
+    def compare_models(self):
+        logging.info('Comparing models...')
+        c_val_data, c_type_data = self.current_model
+        l_val_data, l_type_data = self._get_model_from_loc(
+            self.current_eye_loc)
+
+        settings = {
+            'val_data': (c_val_data, l_val_data),
+            'type_data': (c_type_data, l_type_data),
+        }
+        for dict_type, dicts in settings.iteritems():
+            logging.info('{}{}'.format(SPACE, BALISE))
+            logging.info('{}- {}'.format(SPACE, dict_type))
+            differences = dict_tools.compare_dicts(*dicts)
+            dict_tools.print_differences(differences, indent=2)
+            logging.info('{}{}'.format(SPACE, BALISE))
+            logging.info('')

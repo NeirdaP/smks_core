@@ -1,7 +1,12 @@
 import logging
+from smks_core.utils.maya import exceptions as maya_exceptions
+from smks_core.utils.maya import uvs
 from supa.lib.py_tools.qt.dialogs.eye_mod_dialog import EyeModDialog
 from supa.lib.py_tools.qt.dialogs.eye_rig_dialog import EyeRigDialog
+from supa.lib.py_tools.qt.dialogs.eye_dev_dialog import EyeDevDialog
+from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.rigging import naming
+# from smks_core.rigging.eye import exceptions
 
 
 class ViewController(object):
@@ -15,22 +20,18 @@ class ViewController(object):
     @property
     def create_cornea(self):
         return self.view.create_cornea
-        # return self.create_cornea_check_box.isChecked()
 
     @property
     def create_eyeball(self):
         return self.view.create_eyeball
-        # return self.create_eyeball_check_box.isChecked()
 
     @property
     def create_iris(self):
         return self.view.create_iris
-        # return self.create_iris_check_box.isChecked()
 
     @property
     def create_pupil(self):
         return self.view.create_pupil
-        # return self.create_pupil_check_box.isChecked()
 
     @property
     def selected_center_item(self):
@@ -50,22 +51,26 @@ class ViewController(object):
             self.view.side))
         return self.view.side
 
-    def _set_selected_eye_loc(self, eye_loc):
-        self._selected_eye_loc = eye_loc
-        logging.debug('self._selected_eye_loc: {}'.format(
-            self._selected_eye_loc))
-        self.view.set_selected_eye_loc(self._selected_eye_loc)
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create_mod_view(self):
-        self.view = EyeModDialog(self)
+    def create_view(self, view_type):
+        VIEWS = {'mod': EyeModDialog, 'rig': EyeRigDialog, 'dev': EyeDevDialog}
+        self.view = VIEWS.get(view_type)(self)
         self.view.show()
 
+    def create_mod_view(self):
+        self.create_view('mod')
+
     def create_rig_view(self):
-        self.view = EyeRigDialog(self)
-        self.view.show()
+        self.create_view('rig')
+
+    def create_dev_view(self):
+        self.create_view('dev')
 
     def check_naming_convention(self):
         logging.info('self.selected_naming_convention:')
@@ -74,3 +79,34 @@ class ViewController(object):
         logging.info(type(self.selected_naming_convention))
         logging.info('check:')
         naming.check_convention(self.selected_naming_convention)
+
+    def get_source_shape(self, source_msh):
+        """
+        :return: source shape for UV transfert
+        :rtype: nt.Mesh
+        """
+        try:
+            source_shape = uvs.get_valid_source_shape(source_msh)
+        except maya_exceptions.TooManyShapesError as e:
+            self._choice_dialog = smart_dialogs.ChoiceDialog(
+                message=e.message, items=e.shapes)
+            if self._choice_dialog.exec_():
+                source_shape = self._choice_dialog.user_choice
+                logging.info('source_shape: {}'.format(source_shape))
+        return source_shape
+
+    def get_destination_shapes(self, dest_meshes):
+        destination_shapes = []
+        for dest_msh in dest_meshes:
+            try:
+                destination_shape = uvs.get_valid_dest_shape(dest_msh)
+                destination_shapes.append(destination_shape)
+            except maya_exceptions.TooManyShapesError as e:
+                self._choice_dialog = smart_dialogs.ChoiceDialog(
+                    message=e.message, items=e.shapes)
+                if self._choice_dialog.exec_():
+                    destination_shape = self._choice_dialog.user_choice
+                    logging.info('destination_shape: {}'.format(
+                        destination_shape))
+                    destination_shapes.append(destination_shape)
+        return destination_shapes

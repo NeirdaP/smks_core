@@ -12,6 +12,7 @@ class NamingConvention(object):
         super(NamingConvention, self).__init__()
         # self.name = 'abstract'
         self.default_type_particle = 'item'
+        self.type = 'naming_convention'
 
     @property
     def valid_sides(self):

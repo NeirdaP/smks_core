@@ -1,9 +1,13 @@
 import logging
 import json
 import pymel.core as pm
-from smks_core.utils.maya import attributes, shaders, xforms
-from smks_core.rigging import axes, blendshape_tools
-from smks_core.rigging.eye import exceptions, lib
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import shaders
+from smks_core.utils.maya import xforms
+from smks_core.rigging import axes
+from smks_core.rigging import blendshape_tools
+from smks_core.rigging.eye import exceptions
+from smks_core.rigging.eye import lib
 from smks_core.rigging.eye.tools import ctrl_property
 
 SPACE = ' ' * 4
@@ -428,7 +432,9 @@ class Core(object):
         pm.hide(self.msh_grp)
 
     def _restore_visibility(self):
+        logging.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
         pm.hide(self.global_setup_grp)
+        logging.info('self.msh_grp: {}'.format(self.msh_grp))
         pm.showHidden(self.msh_grp, a=True)
 
     def _connect_attributes(self):
@@ -438,7 +444,9 @@ class Core(object):
         pm.connectAttr(self.loc_size_attr, '{}.i2'.format(mdl))
 
         for axis in ('X', 'Y', 'Z'):
-            pm.connectAttr('{}.o'.format(mdl), '{}.localScale{}'.format(self.eye_loc.getShape(), axis))
+            pm.connectAttr(
+                '{}.o'.format(mdl),
+                '{}.localScale{}'.format(self.eye_loc.getShape(), axis))
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -462,23 +470,27 @@ class Core(object):
         pm.xform(self.eye_loc, ws=True, m=pm.xform(
             self.center_item, q=True, ws=True, m=True))
 
-    def store_model(self, safe_val_data, type_data):
-        """store model representation in self.eye_loc_attr."""
+    def store_model(self, model):
+        """
+        store model representation in self.eye_loc_attr.
+        :param safe_val_data: model safe value data (dict)
+        :param type_data: model type data (dict)
+        """
         logging.debug('Storing model...')
-        logging.debug('{}self.val_data:'.format(SPACE))
-        # pprint.pprint(self.val_data)
+        safe_val_data, type_data = model
+        logging.debug('{}safe_val_data:'.format(SPACE))
+        # pprint.pprint(safe_val_data)
 
-        logging.debug('{}self.safe_val_data:'.format(SPACE))
-        # pprint.pprint(self.safe_val_data)
-
-        logging.debug('{}self.type_data:'.format(SPACE))
-        # pprint.pprint(self.type_data)
+        logging.debug('{}type_data:'.format(SPACE))
+        # pprint.pprint(type_data)
 
         self._get_val_data_attr()
         self._get_type_data_attr()
 
         pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
         pm.setAttr(self.type_data_attr, json.dumps(type_data))
+
+        return self.eye_loc
 
     def select(self):
         pm.select(self.eye_loc, replace=True)
@@ -491,4 +503,7 @@ class Core(object):
         self._restore_visibility()
 
     def delete_uv_msh(self):
+        logging.info('Deleting self.uv_msh_grp \'{}\'...'.format(
+            self.uv_msh_grp))
         pm.delete(self.uv_msh_grp)
+        self.uv_msh_grp = ''

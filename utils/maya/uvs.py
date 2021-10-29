@@ -2,14 +2,18 @@ import logging
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import shapes as maya_shapes
+from . import exceptions
 
 SPACE = ' ' * 4
 
 
-def get_shapes(item, shape_type='all'):
+def get_sorted_shapes_dict(item, shape_type='all'):
     """
-    Return given item's shapes
+    :return: dict of item's shapes sorted by shape type (orig, deformed)
+    :rtype: dict
     """
+    logging.info('Getting shapes of type {} from item \'{}\'...'.format(
+        shape_type, item))
     valid_shape_types = ('all', 'orig', 'deformed')
     if shape_type not in valid_shape_types:
         raise RuntimeError(
@@ -19,8 +23,8 @@ def get_shapes(item, shape_type='all'):
         item, shapes=True, noIntermediate=False, fullPath=True)
     deformed_shapes = pm.listRelatives(
         item, shapes=True, noIntermediate=True, fullPath=True)
-    logging.debug('shapes: {}'.format(shapes))
-    logging.debug('deformed_shapes: {}'.format(deformed_shapes))
+    logging.info('{}shapes: {}'.format(SPACE, shapes))
+    logging.info('{}deformed_shapes: {}'.format(SPACE, deformed_shapes))
     returned_shapes = []
     for shape in shapes:
         logging.debug('{}- {}'.format(SPACE, shape))
@@ -30,6 +34,7 @@ def get_shapes(item, shape_type='all'):
         else:
             if shape_type in ('orig', 'all'):
                 returned_shapes.append(shape)
+    logging.info('Returning: {}'.format(returned_shapes))
     return returned_shapes
 
 
@@ -48,7 +53,7 @@ def get_shapes(item, shape_type='all'):
 #     return changed_shapes
 
 
-def get_source_shape(source_msh):
+def get_source_shapes_dict(source_msh):
     """
     Return a single destination shape to transfer UVs to and return an error
     if more than one shape candidate is found.
@@ -57,7 +62,7 @@ def get_source_shape(source_msh):
 
     source_shapes = {}
     for shape_type in ('orig', 'deformed'):
-        shapes = get_shapes(source_msh, shape_type=shape_type)
+        shapes = get_sorted_shapes_dict(source_msh, shape_type=shape_type)
         list_tools.print_list(shapes, 'source_{}_shapes'.format(shape_type), 2)
         source_shapes[shape_type] = shapes
         if shape_type == 'orig' and shapes:
@@ -67,7 +72,7 @@ def get_source_shape(source_msh):
     return source_shapes
 
 
-def get_destination_shapes(dest_msh):
+def get_destination_shapes_dict(dest_msh):
     """
     Return a single destination shape to transfer UVs to and return an error
     if more than one shape candidate is found.
@@ -75,10 +80,23 @@ def get_destination_shapes(dest_msh):
     logging.debug('{}dest_msh: {}'.format(SPACE, dest_msh))
     dest_shapes = {}
     for shape_type in ('orig', 'deformed'):
-        shapes = get_shapes(dest_msh, shape_type=shape_type)
+        shapes = get_sorted_shapes_dict(dest_msh, shape_type=shape_type)
         list_tools.print_list(shapes, 'dest_{}_shapes'.format(shape_type), 2)
-        dest_shapes[shape_type] = shapes
+        if shapes:
+            dest_shapes[shape_type] = shapes
     return dest_shapes
+
+
+# def get_destination_shape(dest_msh):
+#     dest_shapes = get_destination_shapes_dict(dest_msh)
+#     if not dest_shapes:
+#         raise exceptions.NoShapeError(
+#             'No destination shape could be found from {}.'.format(dest_msh))
+#     if len(dest_shapes) > 1:
+#         raise exceptions.TooManyShapesError(
+#             'More than one ({}) destination shape has been found from {}.'
+#             .format(len(dest_shapes), dest_msh))
+#     return dest_shapes[0]
 
 
 def check_shape_has_components(shape):
@@ -86,18 +104,21 @@ def check_shape_has_components(shape):
     logging.debug("Checking if shape '{}' is deformable...".format(shape))
     if not maya_shapes.get_shape_atomic_components(shape):
         logging.debug("{}Is not deformable!".format(SPACE))
-        raise RuntimeError("shape '{}' has no components.".format(shape))
+        raise exceptions.NoComponentsShapeError(
+            "shape '{}' has no components.".format(shape))
     logging.debug("{}Is deformable.".format(SPACE))
 
 
 def check_destination_shapes(dest_msh):
-    dest_shapes = get_destination_shapes(dest_msh)
-    if not dest_shapes.get('orig', []) and not dest_shapes.get('deformed', []):
-        raise RuntimeError(
+    dest_shapes = get_destination_shapes_dict(dest_msh)
+    dest_shape_orig = dest_shapes.get('orig', [])
+    if not dest_shape_orig and not dest_shapes.get('deformed', []):
+        raise exceptions.NoShapeError(
             'No destination shape found from item {}.'.format(dest_msh))
-    if len(dest_shapes.get('orig', [])) > 1:
-        raise RuntimeError(
-            'More than one destination shape found for {}'.format(dest_msh))
+    if len(dest_shape_orig) > 1:
+        raise exceptions.TooManyShapesError(
+            'More than one destination shape found for {}'.format(dest_msh),
+            shapes=dest_shape_orig)
     for shape_type in ('orig', 'deformed'):
         shapes = dest_shapes.get(shape_type, [])
         for shape in shapes:
@@ -105,15 +126,18 @@ def check_destination_shapes(dest_msh):
 
 
 def check_source_shapes(source_msh):
-    dest_shapes = get_destination_shapes(source_msh)
+    dest_shapes = get_source_shapes_dict(source_msh)
     if not dest_shapes.get('orig', []) and not dest_shapes.get('deformed', []):
-        raise RuntimeError(
+        raise exceptions.NoShapeError(
             'No source shape found from item {}.'.format(source_msh))
-    if len(dest_shapes.get('orig', [])) > 1:
-        raise RuntimeError(
-            'More than one source shape found for {}'.format(source_msh))
+    dest_orig_shapes = dest_shapes.get('orig', [])
+    if len(dest_orig_shapes) > 1:
+        raise exceptions.TooManyShapesError(
+            'More than one source shape found for {}'.format(source_msh),
+            shapes=dest_orig_shapes)
     for shape_type in ('orig', 'deformed'):
         shapes = dest_shapes.get(shape_type, [])
+        logging.info('shapes: {}'.format(shapes))
         for shape in shapes:
             check_shape_has_components(shape)
 
@@ -126,31 +150,31 @@ def get_valid_source_shape(source_mesh):
 def get_valid_dest_shape(dest_msh):
     """Check if input meshes are valid for UV transfer."""
     logging.debug('dest_msh: {}'.format(dest_msh))
-    dest_shapes = get_destination_shapes(dest_msh)
+    dest_shapes = get_destination_shapes_dict(dest_msh)
     valid_dest_shapes = []
     for shape_type in ('orig', 'deformed'):
         shapes = dest_shapes.get(shape_type, [])
         if shape_type == 'orig' and shapes:
             if len(shapes) > 1:
-                raise RuntimeError(
+                raise exceptions.TooManyShapesError(
                     'More than one destination shape found for {}'.format(
-                        dest_msh))
+                        dest_msh), shapes=shapes)
             logging.debug(
                 '{}using {} shapes as valid_dest_shapes...'.format(
                     SPACE * 2, shape_type))
             valid_dest_shapes = shapes
         elif shape_type == 'deformed' and not valid_dest_shapes:
             if len(shapes) > 1:
-                raise RuntimeError(
+                raise exceptions.TooManyShapesError(
                     'More than one destination shape found for {}'.format(
-                        dest_msh))
+                        dest_msh), shapes=shapes)
             logging.debug(
                 '{}using {} shapes as valid_dest_shapes...'.format(
                     SPACE * 2, shape_type))
             valid_dest_shapes = shapes
     list_tools.print_list(valid_dest_shapes, 'valid_dest_shapes', 1)
     if not valid_dest_shapes:
-        raise RuntimeError(
+        raise exceptions.NoShapeError(
             'No suitable dest_shape could be found from item {}'.format(
                 dest_msh))
     valid_dest_shape = valid_dest_shapes[0]
@@ -160,7 +184,7 @@ def get_valid_dest_shape(dest_msh):
 
 def get_intermediate_states(item):
     shape_states = {}
-    # shapes = get_shapes(item)
+    # shapes = get_sorted_shapes_dict(item)
     for shape in item.getShapes():
         # shape_short = shape.split('|')[-1]
         # intermediate_attr = '{}.intermediateObject'.format(shape)
@@ -252,7 +276,7 @@ def transfert_shape_uvs(
 
 
 def transferUV(
-        source_msh, dest_meshes, transferUVs=1,
+        source_shape, dest_shapes, transferUVs=1,
         sample_space=0, delete_history=True, relock=False):
     """
     Transfert UVs from source_msh to dest_meshes list.
@@ -270,28 +294,28 @@ def transferUV(
         5 is topology-based.
 
         The default is world space.
+    :param source_shape: source shape holding desired UVs (shape)
+    :param dest_shape: destination shapes to update UVs for (shape)
     """
-    if not dest_meshes:
-        raise ValueError('Expected dest_meshes input, got {}'.format(
-            dest_meshes))
-    if type(dest_meshes) not in (list, tuple):
-        raise ValueError('Expected list input for dest_meshes, got {}'.format(
-            type(dest_meshes)))
+    if not dest_shapes:
+        raise ValueError('Expected dest_shapes input, got {}'.format(
+            dest_shapes))
+    if type(dest_shapes) not in (list, tuple):
+        raise ValueError('Expected list input for dest_shapes, got {}'.format(
+            type(dest_shapes)))
 
     if sample_space not in (0, 4):
         raise RuntimeError(
             'sample_space should be either 0 (World) or 4 (Component) '
             '(Given Value: {})'.format(sample_space))
 
-    source_shapes = get_shapes(source_msh, shape_type='deformed')
-    logging.info('source_shapes: {}'.format(source_shapes))
-    for dest_msh in dest_meshes:
-        logging.info('{}dest_msh: {}'.format(SPACE, dest_msh))
+    logging.info('source_shape: {}'.format(source_shape))
+    for dest_shape in dest_shapes:
+        logging.info('{}dest_shape: {}'.format(SPACE, dest_shape))
 
-        source_shape = source_shapes[0]
         transfert_shape_uvs(
             source_shape=source_shape,
-            dest_shape=get_valid_dest_shape(dest_msh),
+            dest_shape=dest_shape,
             transferUVs=transferUVs,
             sample_space=sample_space,
             delete_history=delete_history,

@@ -16,6 +16,17 @@ class NoShapeError(Exception):
         super(NoShapeError, self).__init__(message)
 
 
+class TooManyShapesError(Exception):
+    def __init__(self, message, shapes):
+        super(TooManyShapesError, self).__init__(message)
+        self.shapes = shapes
+
+
+class NoComponentsShapeError(Exception):
+    def __init__(self, message):
+        super(NoComponentsShapeError, self).__init__(message)
+
+
 #  __   ___  ___  __   __         ___  __   __
 # |  \ |__  |__  /  \ |__)  |\/| |__  |__) /__`
 # |__/ |___ |    \__/ |  \  |  | |___ |  \ .__/

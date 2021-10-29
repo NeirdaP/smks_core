@@ -77,7 +77,19 @@ def get_key_value_fom_file(json_file_path, key, warning=True):
 
 
 def write_file(data_dict, json_file_path, progress_callback=None):
+    """
+    :param data_dict: Python dictionnary to write as a json file (dict)
+    :param json_file_path: path to write the json file at
+    :param progress_callback: callback to interact with the progress bar
+    (optionnal)
+    """
     logging.debug('')
+
+    if not isinstance(data_dict, dict):
+        logging.error('data_dict:')
+        pprint.pprint(data_dict)
+        raise TypeError('Expected a data_dict of type dict, got: {}'.format(
+            type(data_dict)))
 
     logging.debug('data_dict:')
     for key, value in data_dict.items():

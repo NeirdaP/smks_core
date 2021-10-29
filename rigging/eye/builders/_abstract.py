@@ -52,15 +52,16 @@ class Builder(core.Core):
     def update_uvs(self, sample_space=4, transfer_uvs=1, delete_history=True):
         source_msh, dest_meshes = self._check_uv_geometies()
         uvs.transferUV(
-            source_msh=source_msh,
-            dest_meshes=dest_meshes,
+            source_shape=self.controller.get_source_shape(source_msh),
+            dest_shapes=self.controller.get_destination_shapes(dest_meshes),
             transferUVs=transfer_uvs,
             sample_space=sample_space,
-            delete_history=delete_history,
-        )
+            delete_history=delete_history)
 
     def delete_uv_msh(self):
         try:
             pm.delete(self.uv_msh)
         except pm.MayaNodeError:
             logging.info('{} uv_msh deleted.'.format(self.name))
+        finally:
+            self.uv_msh = ''

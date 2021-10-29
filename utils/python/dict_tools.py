@@ -2,6 +2,8 @@
 import logging
 import ast
 
+SPACE = ' ' * 4
+
 
 def string_as_dict(string_input):
     logging.debug('string_input: {}'.format(string_input))
@@ -10,3 +12,92 @@ def string_as_dict(string_input):
     clean_string = string_input.replace('null', 'None')
     logging.debug('clean_string: {}'.format(clean_string))
     return ast.literal_eval(clean_string)
+
+
+def get_missing_keys(dict_a, dict_b):
+    missing_keys = []
+    for key, a_value in dict_a.iteritems():
+        if key not in dict_b:
+            missing_keys.append(key)
+    return missing_keys
+
+
+def get_different_values(dict_a, dict_b):
+    different_values = {}
+    for key, a_value in dict_a.iteritems():
+        b_value = dict_b.get(key)
+        if a_value != b_value:
+
+            different_values[key] = (a_value, b_value)
+    return different_values
+
+
+def compare_dicts(dict_a, dict_b):
+    """
+    Compare given dicts and return the amount of differences
+    """
+    differences = []
+
+    if not dict_a:
+        differences.append('dict_a is empty.')
+
+    if not dict_b:
+        differences.append('dict_b is empty.')
+
+    if differences:
+        return differences
+
+    length_a = len(dict_a)
+    length_b = len(dict_b)
+    if length_a != length_b:
+        differences.append(
+            'len(dict_a) != len(dict_b) ({} - {})'.format(length_a, length_b))
+
+    b_missing_keys = get_missing_keys(dict_a, dict_b)
+    a_missing_keys = get_missing_keys(dict_b, dict_a)
+
+    a_differences = get_different_values(dict_a, dict_b)
+
+    if a_differences:
+        for key, (a_value, b_value) in a_differences.iteritems():
+            differences.append('{}: {} (a) != (b) {}'.format(
+                key, a_value, b_value))
+
+    b_differences = get_different_values(dict_b, dict_a)
+    if b_differences:
+        for key, (b_value, a_value) in b_differences.iteritems():
+            if key not in a_differences.keys():
+                differences.append('{}: {} (b) != (a) {}'.format(
+                    key, b_value, a_value))
+
+    if b_missing_keys:
+        differences.append(
+            'dict_b has {} missing key{} from dict_a {}'.format(
+                len(b_missing_keys),
+                's' * (len(b_missing_keys) > 1),
+                b_missing_keys
+            )
+        )
+
+    if a_missing_keys:
+        differences.append(
+            'dict_a has {} missing key{} from dict_b {}'.format(
+                len(a_missing_keys),
+                's' * (len(a_missing_keys) > 1),
+                a_missing_keys
+            )
+        )
+
+    if differences:
+        logging.debug('Found {} differences:'.format(len(differences)))
+        for difference in differences:
+            logging.debug('{}- {}'.format(SPACE, difference))
+    return differences
+
+
+def print_differences(differences, indent=0):
+    if differences:
+        logging.info('{}Found {} difference{}:'.format(
+            SPACE * indent, len(differences), 's' * (len(differences) > 1)))
+        for difference in differences:
+            logging.info('{}- {}'.format(SPACE * (indent + 1), difference))

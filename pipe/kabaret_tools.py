@@ -293,8 +293,7 @@ def get_asset_sources_path_from_asset(asset):
     :return: given asset's sources path
     :rtype: str
     """
-    # asset = get_asset()
-    return asset.sources.path()
+    return os.path.normpath(asset.sources.path())
 
 
 def get_asset_sources_path_from_task(task):
