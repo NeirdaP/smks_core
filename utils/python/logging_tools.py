@@ -14,7 +14,7 @@ def get_smks_core_logger(logger_name='smks_core'):
         handler.setFormatter(formatter)
         logger.addHandler(handler)
 
-    logger.setLevel(logging.INFO)
+    logger.setLevel(logging.DEBUG)
     return logger
 
 

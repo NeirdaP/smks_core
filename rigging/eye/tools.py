@@ -8,7 +8,7 @@ from smks_core.rigging.naming_conventions import supamonks
 from . import lib
 
 LOGGER = logging_tools.get_smks_core_logger()
-
+BALISE = '=' * 80
 SPACE = ' ' * 4
 
 
@@ -115,7 +115,8 @@ def get_model_from_loc(eye_loc):
 
 
 def format_value(input_value, type_name, ns='', indent=0):
-    LOGGER.info('{}Formatting value {} of type {}...'.format(
+    LOGGER.debug(BALISE)
+    LOGGER.debug('{}Formatting value {} of type {}...'.format(
         SPACE * indent, input_value, type_name))
     standard_types = {
         'str': str,
@@ -136,26 +137,26 @@ def format_value(input_value, type_name, ns='', indent=0):
         'Supamonks': supamonks.Supamonks,
     }
     for key, value in naming_convention_types.iteritems():
-        LOGGER.info('{}- {}: {}'.format(SPACE * (indent + 1), key, value))
+        LOGGER.debug('{}- {}: {}'.format(SPACE * (indent + 1), key, value))
 
     all_types = {}
     all_types.update(standard_types)
     all_types.update(pymel_types)
     all_types.update(naming_convention_types)
 
-    LOGGER.info('{}Getting correct_type from type_name \'{}\'...'.format(
+    LOGGER.debug('{}Getting correct_type from type_name \'{}\'...'.format(
         SPACE * (indent + 1), type_name))
     correct_type = all_types.get(type_name)
-    LOGGER.info('{}correct_type: {}'.format(
+    LOGGER.debug('{}correct_type: {}'.format(
         SPACE * (indent + 2), correct_type))
 
     # return_value = None
     if correct_type is None:
-        LOGGER.info('{}Returning None.'.format(SPACE * (indent + 3)))
+        LOGGER.debug('{}Returning None.'.format(SPACE * (indent + 3)))
         return None
 
     if correct_type in naming_convention_types.values():
-        LOGGER.info(
+        LOGGER.debug(
             '{}correct_type is in naming_convention_types.values()'.format(
                 SPACE * (indent + 3)))
         # tmp_dict = naming.get_convention_type_dict()
@@ -163,35 +164,41 @@ def format_value(input_value, type_name, ns='', indent=0):
 
         # naming_convention = tmp_dict.get(correct_type)
         naming_convention = naming_convention_types.get(type_name)
-        LOGGER.info(
+        LOGGER.debug(
             '{}Found naming_convention type {} from correct_type {}'.format(
                 SPACE * (indent * 4), naming_convention, correct_type))
-        LOGGER.info('{}Returning NamingConvention {} (type: {})'.format(
+        LOGGER.debug('{}Returning NamingConvention {} (type: {})'.format(
             SPACE * 5, naming_convention, type(naming_convention)))
         return correct_type
 
     if correct_type in standard_types.values():
-        LOGGER.info('{}Returning Standard Instance {}'.format(
+        LOGGER.debug('{}Returning Standard Instance {}'.format(
             SPACE * (indent + 3), correct_type))
         # return_value = json.loads(value)
         return correct_type(input_value)
 
     if correct_type in pymel_types.values():
-        LOGGER.info('{}returning Pymel Instance {}'.format(
+        LOGGER.debug('{}returning Pymel Instance from {}...'.format(
             SPACE * (indent + 2), correct_type))
-        valid_pynel_instance = None
+        valid_pymel_instance = None
         for val in (input_value, ns + input_value):
+            LOGGER.debug('val: {} ({})'.format(val, type(val)))
             try:
-                valid_pynel_instance = pm.PyNode(val)
-            except pm.MayaNodeError as e:
+                valid_pymel_instance = pm.PyNode(val)
+                LOGGER.debug('valid_pymel_instance: {}'.format(
+                    valid_pymel_instance))
+            except (pm.MayaNodeError, pm.MayaAttributeError) as e:
+                LOGGER.error('Failed to cast a Pymel Instance from {}'.format(
+                    val))
                 LOGGER.warning(e.message)
 
-        if valid_pynel_instance is None:
+        if valid_pymel_instance is None:
             LOGGER.error(
                 'Unable to return a valid pymel instance from: {} (ns: {})'
                 .format(input_value, ns))
             # return_value = ''
-        return correct_type(input_value)
+        # return correct_type(input_value)
+        return valid_pymel_instance
 
     # if value is not None and return_value is None:
     #     raise ValueError(

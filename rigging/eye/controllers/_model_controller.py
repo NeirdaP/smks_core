@@ -155,6 +155,8 @@ class ModelController(object):
         LOGGER.info("{}Setting property '{}' to val: {}...".format(
             SPACE * (indent + 1), name, val))
 
+        if val is None:
+            val = ''
         self._model.val_data[name] = val
         self._model.type_data[name] = tools._get_value_type(val)
         self._model.safe_val_data[name] = tools._get_safe_value(val)

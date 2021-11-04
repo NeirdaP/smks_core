@@ -283,6 +283,10 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         Common method to get any new created item's name according to defined
         naming convention.
         """
+        LOGGER.debug('self.naming_convention: {} ({})'.format(
+            self.naming_convention, type(self.naming_convention)))
+        LOGGER.debug('self.naming_convention.get_name: {}'.format(
+            self.naming_convention.get_name))
         return self.naming_convention.get_name(core_name, item_type, side)
 
     def get_color(self, name):
