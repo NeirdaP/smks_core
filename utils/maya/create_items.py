@@ -1,9 +1,10 @@
 import maya.cmds as mc
 import pymel.core as pm
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import display
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def create_transform():
@@ -45,7 +46,7 @@ def create_item(
             pm.parent(item, parent)
             print(
                 "Parented item '{}' to parent '{}'".format(item, parent))
-    logging.debug('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
     return item
 
 
@@ -55,7 +56,7 @@ def create_locator(name='', transform_reference=None, parent=None):
         name=name,
         transform_reference=transform_reference,
         parent=parent)
-    logging.debug('locator: {}'.format(locator))
+    LOGGER.debug('locator: {}'.format(locator))
     return locator
 
 
@@ -77,7 +78,7 @@ def create_snapped_locators(add_frame=True):
     amount = len(locators)
     if amount > 1:
         plural = True
-    logging.debug('Created {} locator{}'.format(amount, 's' * plural))
+    LOGGER.debug('Created {} locator{}'.format(amount, 's' * plural))
     return locators
 
 

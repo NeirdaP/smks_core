@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 from maya import mel
 
@@ -17,15 +17,15 @@ def rig_particles(items):
             name = '{}_ptc'.format(item)
             new_particle, new_particle_shape = mc.nParticle(
                 p=[pos, ], c=1, n=name)
-            logging.debug('new_particle: {}'.format(new_particle))
-            logging.debug('new_particle_shape: {}'.format(new_particle_shape))
+            LOGGER.debug('new_particle: {}'.format(new_particle))
+            LOGGER.debug('new_particle_shape: {}'.format(new_particle_shape))
 
             particles.append(new_particle)
             particle_shapes.append(new_particle_shape)
 
             mc.setAttr('{}.blobbyRadiusScale'.format(new_particle_shape), 40)
 
-        logging.debug('particles: {}'.format(particles))
+        LOGGER.debug('particles: {}'.format(particles))
         mc.select(particles, r=True)
 
         mel.eval('particleToPoly;')

@@ -1,7 +1,7 @@
 """Tools Module."""
 import os
 import getpass
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 from smks_core.utils.maya import scene
 from smks_core.utils.maya import naming
@@ -10,6 +10,7 @@ from smks_core.pipe import kabaret_tools as kbt
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_current_user():
@@ -20,7 +21,7 @@ def get_current_user():
     """
     current_user = getpass.getuser()
     if current_user:
-        logging.debug("current_user: '{}'".format(current_user))
+        LOGGER.debug("current_user: '{}'".format(current_user))
     else:
         raise RuntimeError(
             "Can't get any current user name from getpass.getuser().")
@@ -50,7 +51,7 @@ def asset_smart_split(item=None):
     if not item:
         raise NameError("No item given")
 
-    logging.debug('Start()...')
+    LOGGER.debug('Start()...')
 
     name_parts = item.split(':')
     name_parts_amount = len(name_parts)
@@ -61,7 +62,7 @@ def asset_smart_split(item=None):
         'asset_id': None
     }
 
-    logging.debug('Looking for namespace_pattern...')
+    LOGGER.debug('Looking for namespace_pattern...')
     # Pattern 1 ( RKB ) or 2 ( TFOU ) ...
     if name_parts_amount > 1 and name_parts_amount < 4:
 
@@ -70,7 +71,7 @@ def asset_smart_split(item=None):
             namespace, core_name = name_parts
         elif name_parts_amount == 3:
             namespace, facial, core_name = name_parts
-        logging.debug('namespace: {}'.format(namespace))
+        LOGGER.debug('namespace: {}'.format(namespace))
 
         # Split namespace
         namespace_parts = namespace.split('_')
@@ -79,11 +80,11 @@ def asset_smart_split(item=None):
         # Pattern 1 ( RKB ) a or b...
         if namespace_parts[0] == 'CHR' and \
                 namespace_parts[1] in ('HER', 'ENM'):
-            logging.debug('Pattern 1 ( RKB )')
+            LOGGER.debug('Pattern 1 ( RKB )')
 
             # Pattern 1.a  [ CHR_ENM_name_rig_id ]
             if namespace_parts_amount == 5 and namespace_parts[3] == 'rig':
-                logging.debug('Pattern 1.a')
+                LOGGER.debug('Pattern 1.a')
 
                 name_info['asset_name'] = namespace_parts[2]
                 name_info['asset_id'] = namespace_parts[4]
@@ -93,7 +94,7 @@ def asset_smart_split(item=None):
                     namespace_parts_amount == 6 and\
                     namespace_parts[2] == 'ANG' and\
                     namespace_parts[4] == 'rig':
-                logging.debug('Pattern 1.b')
+                LOGGER.debug('Pattern 1.b')
 
                 name_info['asset_name'] = namespace_parts[4]
                 name_info['asset_id'] = namespace_parts[5]
@@ -101,7 +102,7 @@ def asset_smart_split(item=None):
         # Pattern 2 (TFOU)  [ name_id ]
         elif name_parts_amount > 1 and name_parts_amount < 4 and\
                 '_id' in name_parts[0]:
-            logging.debug("Pattern 2: ('Asset Name'_id#)")
+            LOGGER.debug("Pattern 2: ('Asset Name'_id#)")
 
             if 'id' in namespace_parts[-1]:
                 name_info['asset_name'] = '_'.join(namespace_parts[:-1])
@@ -113,21 +114,21 @@ def asset_smart_split(item=None):
             name_parts[0] in ('CHARS', 'CAMS') and\
             'id' in name_parts[2] and\
             name_parts[3] == 'ForAnim':
-        logging.debug('Pattern 3  ( MINUS )')
+        LOGGER.debug('Pattern 3  ( MINUS )')
 
         name_info['asset_name'] = name_parts[1]
         name_info['asset_id'] = name_parts[2]
 
     # Default
     else:
-        logging.debug('Failed to identify namespace_pattern.')
+        LOGGER.debug('Failed to identify namespace_pattern.')
         raise RuntimeError(
             'Unable to identify any namespace_pattern from selection')
 
     if not name_info:
         raise RuntimeError('name_info corrupted: {}'.format(name_info))
 
-    logging.debug('name_info: {}'.format(name_info))
+    LOGGER.debug('name_info: {}'.format(name_info))
     return name_info
 
 
@@ -145,17 +146,17 @@ def get_selected_assets(get_ids=False):
 
     for item in selected_items:
         name_parts = asset_smart_split(item=item)
-        logging.debug('name_parts: {}'.format(name_parts))
+        LOGGER.debug('name_parts: {}'.format(name_parts))
 
         asset_name = name_parts.get('asset_name', None)
         asset_id = name_parts.get('asset_id', None)
         core_name = name_parts.get('core_name', None)
 
         if not asset_name or not asset_id or not core_name:
-            logging.debug('asset_name: {}'.format(asset_name))
-            logging.debug('asset_id: {}'.format(asset_id))
-            logging.debug('core_name: {}'.format(core_name))
-            logging.debug("Unable to get asset name from {}.".format(item))
+            LOGGER.debug('asset_name: {}'.format(asset_name))
+            LOGGER.debug('asset_id: {}'.format(asset_id))
+            LOGGER.debug('core_name: {}'.format(core_name))
+            LOGGER.debug("Unable to get asset name from {}.".format(item))
         else:
             if asset_name not in asset_names:
                 asset_names.append(asset_name)
@@ -193,7 +194,7 @@ def add_to_BKSN(asset, name_pattern='msh_grp'):
     bksn = selection_sets.create_pattern_set(
         name_pattern=name_pattern,
         set_name=kbt.get_bksn_name(asset), fill_existing=True)
-    logging.debug('bksn: {}'.format(bksn))
+    LOGGER.debug('bksn: {}'.format(bksn))
 
 
 def add_type_to_BKSN(asset, item_type='mesh'):
@@ -207,7 +208,7 @@ def add_type_to_BKSN(asset, item_type='mesh'):
     bksn = selection_sets.create_type_set(
         item_type=item_type,
         set_name=kbt.get_bksn_name(asset), fill_existing=True)
-    logging.debug('bksn: {}'.format(bksn))
+    LOGGER.debug('bksn: {}'.format(bksn))
     return bksn
 
 
@@ -215,18 +216,18 @@ def add_type_to_static_bksn(asset, item_type='mesh'):
     bksn = selection_sets.create_type_set(
         item_type=item_type,
         set_name=kbt.get_static_bksn_name(asset), fill_existing=True)
-    logging.debug('bksn: {}'.format(bksn))
+    LOGGER.debug('bksn: {}'.format(bksn))
     return bksn
 
 
 def tidy_asset(root_node):
     """Tidy Asset root node accoding to the pipe."""
     namespace = naming.get_namespaces_from_item(root_node)
-    logging.debug('namespace: {}'.format(namespace))
+    LOGGER.debug('namespace: {}'.format(namespace))
 
     asset, asset_id = namespace[0].split('_id')
-    logging.debug('{}asset: {}'.format(SPACE, asset))
-    logging.debug('{}asset_id: {}'.format(SPACE, asset_id))
+    LOGGER.debug('{}asset: {}'.format(SPACE, asset))
+    LOGGER.debug('{}asset_id: {}'.format(SPACE, asset_id))
 
     relatives = mc.listRelatives(root_node, p=True, fullPath=True)
     if relatives:
@@ -234,17 +235,17 @@ def tidy_asset(root_node):
     else:
         id_grp = ''
 
-    logging.debug('{}id_grp: {}'.format(SPACE, id_grp))
+    LOGGER.debug('{}id_grp: {}'.format(SPACE, id_grp))
     id_group_short = id_grp.split('|')[-1]
-    logging.debug('{}id_group_short: {}'.format(SPACE * 2, id_group_short))
+    LOGGER.debug('{}id_group_short: {}'.format(SPACE * 2, id_group_short))
 
     update_id_grp = False
     if asset_id not in id_group_short:
-        logging.debug(
+        LOGGER.debug(
             '{}Wrong id_grp {} detected!'.format(SPACE * 3, id_grp))
         update_id_grp = True
     else:
-        logging.debug('{}id_grp {} is OK'.format(
+        LOGGER.debug('{}id_grp {} is OK'.format(
             SPACE * 3, id_grp))
 
     if id_grp:
@@ -255,42 +256,42 @@ def tidy_asset(root_node):
             asset_grp = ''
     else:
         asset_grp = ''
-    logging.debug('{}asset_grp: {}'.format(SPACE, asset_grp))
+    LOGGER.debug('{}asset_grp: {}'.format(SPACE, asset_grp))
     asset_grp_short = asset_grp.split('|')[-1]
-    logging.debug('{}asset_grp_short: {}'.format(SPACE * 2, asset_grp_short))
+    LOGGER.debug('{}asset_grp_short: {}'.format(SPACE * 2, asset_grp_short))
 
     update_asset_grp = False
     if asset not in asset_grp_short:
-        logging.debug('{}Wrong asset_grp {} detected!'.format(
+        LOGGER.debug('{}Wrong asset_grp {} detected!'.format(
             SPACE * 3, asset_grp))
         update_id_grp = True
         update_asset_grp = True
     else:
-        logging.debug('{}asset_grp {} is OK'.format(SPACE * 3, asset_grp))
+        LOGGER.debug('{}asset_grp {} is OK'.format(SPACE * 3, asset_grp))
 
     if update_asset_grp:
-        logging.debug('Updating asset_grp...')
+        LOGGER.debug('Updating asset_grp...')
         if not mc.objExists(asset):
-            logging.debug('{}Creating id_grp {}'.format(SPACE, asset_grp))
+            LOGGER.debug('{}Creating id_grp {}'.format(SPACE, asset_grp))
             asset_grp = mc.createNode(
                 'transform', name=asset, parent='Char')
-            logging.debug('{}asset_grp: {}'.format(SPACE, asset_grp))
+            LOGGER.debug('{}asset_grp: {}'.format(SPACE, asset_grp))
         else:
             asset_grp = asset
 
     if update_id_grp:
-        logging.debug('Updating id_grp...')
+        LOGGER.debug('Updating id_grp...')
         id_grp = 'id{}'.format(asset_id)
-        logging.debug('{}id_grp: {}'.format(SPACE, id_grp))
+        LOGGER.debug('{}id_grp: {}'.format(SPACE, id_grp))
         id_grp_long = '|'.join([asset_grp, id_grp])
-        logging.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
-        logging.debug('Updating id_grp {}...'.format(id_grp))
+        LOGGER.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
+        LOGGER.debug('Updating id_grp {}...'.format(id_grp))
         if not mc.objExists(id_grp_long):
-            logging.debug('{}Creating id_grp {}'.format(SPACE, id_grp))
+            LOGGER.debug('{}Creating id_grp {}'.format(SPACE, id_grp))
             id_grp_long = mc.createNode(
                 'transform', name=id_grp, parent=asset_grp)
-            logging.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
-        logging.debug('Parenting {} to {}...'.format(root_node, id_grp_long))
+            LOGGER.debug('{}id_grp_long: {}'.format(SPACE, id_grp_long))
+        LOGGER.debug('Parenting {} to {}...'.format(root_node, id_grp_long))
         mc.parent(root_node, id_grp_long)
 
 

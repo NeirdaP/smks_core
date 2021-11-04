@@ -1,6 +1,6 @@
 import os
 import glob
-import logging
+from smks_core.utils.python import logging_tools
 
 
 SPACE = ' ' * 4
@@ -10,26 +10,26 @@ def get_versions(directory_path, ext):
     """
     return all .ext files in given directory
     """
-    logging.info('Getting versionned files from directory:')
-    logging.info('{}{}'.format(SPACE, directory_path))
+    LOGGER.info('Getting versionned files from directory:')
+    LOGGER.info('{}{}'.format(SPACE, directory_path))
     versioned_files = glob.glob('{}/*.{}'.format(directory_path, ext))
-    logging.info('{}versioned_files:'.format(SPACE * 2))
+    LOGGER.info('{}versioned_files:'.format(SPACE * 2))
 
     versions = []
     for file in versioned_files:
-        logging.info('{}- {}'.format(SPACE * 3, file))
+        LOGGER.info('{}- {}'.format(SPACE * 3, file))
         basename = os.path.basename(file)
         version, ext = os.path.splitext(basename)
-        logging.info('{}- {} (ext: {})'.format(SPACE * 4, version, ext))
+        LOGGER.info('{}- {} (ext: {})'.format(SPACE * 4, version, ext))
         versions.append(version)
     return sorted(versions)
 
 
 def get_latest_version(directory_path, ext):
     versions = get_versions(directory_path, ext)
-    logging.info('versions:')
+    LOGGER.info('versions:')
     for version in versions:
-        logging.info('{}- {}'.format(SPACE * 1, version))
+        LOGGER.info('{}- {}'.format(SPACE * 1, version))
     return versions[-1] if versions else None
 
 

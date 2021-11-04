@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, lib, skin, xforms
@@ -14,13 +14,13 @@ def get_influence_dict(skinned_geo):
             'Given geometry {} has nos skinCluster attached.'.format(
                 skinned_geo))
     skin_cluster = skin_clusters[0]
-    logging.debug('skin_cluster: {}'.format(skin_cluster))
+    LOGGER.debug('skin_cluster: {}'.format(skin_cluster))
 
     vertices = pm.ls('{}.vtx[*]'.format(skinned_geo), flatten=True)
     influence_dict = {}
     mc.progressWindow(edit=True, maxValue=len(vertices))
     for progress, vertex in enumerate(vertices):
-        logging.debug('{} {}'.format(SPACE, vertex))
+        LOGGER.debug('{} {}'.format(SPACE, vertex))
         mc.progressWindow(
             edit=True,
             progress=progress,
@@ -29,24 +29,24 @@ def get_influence_dict(skinned_geo):
 
         influences = pm.skinPercent(
             skin_cluster, vertex, transform=None, ignoreBelow=0.1, query=True)
-        logging.debug('{}influences:'.format(SPACE * 2))
+        LOGGER.debug('{}influences:'.format(SPACE * 2))
         higher_value = 0
         stronger_influence = None
         for influence in influences:
-            logging.debug('{} {}'.format(SPACE * 3, influence))
+            LOGGER.debug('{} {}'.format(SPACE * 3, influence))
             weight = pm.skinPercent(
                 skin_cluster, vertex, transform=influence, query=True)
-            logging.debug('{} {}'.format(SPACE * 4, weight))
+            LOGGER.debug('{} {}'.format(SPACE * 4, weight))
             if weight > higher_value:
-                logging.debug('{}Updating higher_value'.format(SPACE * 5))
+                LOGGER.debug('{}Updating higher_value'.format(SPACE * 5))
                 higher_value = weight
-                logging.debug('{}higher_value: {}'.format(
+                LOGGER.debug('{}higher_value: {}'.format(
                     SPACE * 6, higher_value))
 
-                logging.debug(
+                LOGGER.debug(
                     '{}Updating stronger_influence'.format(SPACE * 5))
                 stronger_influence = influence
-                logging.debug('{}stronger_influence: {}'.format(
+                LOGGER.debug('{}stronger_influence: {}'.format(
                     SPACE * 6, stronger_influence))
         if stronger_influence not in influence_dict.keys():
             influence_dict[stronger_influence] = []
@@ -70,7 +70,7 @@ def create_puppet_from_skin(
 
     # disable all deformations first
 
-    logging.info('Initializing progressBar...')
+    LOGGER.info('Initializing progressBar...')
     progress = 0
     mc.progressWindow(
         title='Creating puppet from skin', progress=progress,
@@ -81,13 +81,13 @@ def create_puppet_from_skin(
     geo_short = skinned_geo.split('|')[-1].split(':')[-1]
     group = pm.createNode('transform', n='{}_puppet_grp'.format(geo_short))
 
-    # logging.info('faces:')
+    # LOGGER.info('faces:')
     # for face in faces:
-    #     logging.info('{}- {}'.format(SPACE, face))
+    #     LOGGER.info('{}- {}'.format(SPACE, face))
 
-    logging.info('Initializing progressBar...')
+    LOGGER.info('Initializing progressBar...')
     progress = 0
-    logging.info('influences:')
+    LOGGER.info('influences:')
     mc.progressWindow(edit=True, maxValue=len(influence_dict))
     for influence, vertices in influence_dict.iteritems():
         mc.progressWindow(
@@ -103,21 +103,21 @@ def create_puppet_from_skin(
             lock=False, keyable=True, channelBox=True)
         all_faces = pm.ls('{}.f[*]'.format(dupli), flatten=True)
 
-        logging.info('{}- {}'.format(SPACE, influence))
-        logging.debug('{}vertices:'.format(SPACE * 2))
+        LOGGER.info('{}- {}'.format(SPACE, influence))
+        LOGGER.debug('{}vertices:'.format(SPACE * 2))
         for vertex in vertices:
-            logging.debug('{}- {}'.format(SPACE * 3, vertex))
+            LOGGER.debug('{}- {}'.format(SPACE * 3, vertex))
         faces = pm.polyListComponentConversion(vertices, toFace=True)
         faces = ['{}.{}'.format(dupli, _.split('.')[-1]) for _ in faces]
-        logging.info('{}faces:'.format(SPACE * 2))
+        LOGGER.info('{}faces:'.format(SPACE * 2))
         for face in faces:
-            logging.info('{}- {}'.format(SPACE * 3, face))
+            LOGGER.info('{}- {}'.format(SPACE * 3, face))
         pm.select(all_faces, r=True)
         pm.select(faces, d=True)
         pm.delete()
 
         pm.select(clear=True)
-        logging.info('{}Constraining {} by {}'.format(
+        LOGGER.info('{}Constraining {} by {}'.format(
             SPACE * 2, dupli, influence))
         if matrix_Constraint:
             xforms.matrix_constraint(influence, dupli)

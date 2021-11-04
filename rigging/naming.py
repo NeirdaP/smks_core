@@ -1,7 +1,7 @@
 """Rigging Name Module."""
 import maya.cmds as mc
 import maya.mel as mel
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import naming
 from . import lib
 from smks_core.rigging.naming_conventions import supamonks, rabbids
@@ -10,6 +10,7 @@ from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 SUPAMONKS_NAMING_CONVENTION = supamonks.Supamonks()
 RABBIDS_NAMING_CONVENTION = rabbids.Rabbids()
@@ -20,7 +21,7 @@ DEFAULT_NAMING_CONVENTION = SUPAMONKS_NAMING_CONVENTION
 def get_item_side(item):
     """Return item side."""
     if '_' not in str(item):
-        logging.error("Given item ('{}') has no '_' in its name.".format(item))
+        LOGGER.error("Given item ('{}') has no '_' in its name.".format(item))
         return None
     item_short_name = naming.get_item_short_name(item)
     splits = item_short_name.split('_')
@@ -34,10 +35,10 @@ def rename_particle(old, new, relative_to='|'):
     items_to_rename = mc.ls(
         '*{}*'.format(relative_to, old), type='transform', long=True)
     amount = len(items_to_rename)
-    logging.debug('Renamming {} items...'.format(amount))
+    LOGGER.debug('Renamming {} items...'.format(amount))
     items_renamed = []
     for n, item in enumerate(items_to_rename):
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
         old_long_name_parts = item.split('|')
         old_short_name = old_long_name_parts[-1]
 
@@ -53,13 +54,13 @@ def rename_particle(old, new, relative_to='|'):
         new_long_name_parts[-1] = '_'.join(new_short_name_parts)
 
         new_name = '|'.join(new_long_name_parts)
-        logging.debug('{}Renaming {}'.format(SPACE * 2, old_short_name))
-        logging.debug('{}old: {}'.format(SPACE * 3, item))
-        logging.debug('{}into'.format(SPACE * 3))
-        logging.debug('{}new: {}'.format(SPACE * 3, new_name))
+        LOGGER.debug('{}Renaming {}'.format(SPACE * 2, old_short_name))
+        LOGGER.debug('{}old: {}'.format(SPACE * 3, item))
+        LOGGER.debug('{}into'.format(SPACE * 3))
+        LOGGER.debug('{}new: {}'.format(SPACE * 3, new_name))
         items_to_rename[n] = mc.rename(item, new_name)
 
-    logging.debug('Renammed {}/{} controllers.'.format(
+    LOGGER.debug('Renammed {}/{} controllers.'.format(
         amount, len(items_renamed)))
 
 
@@ -190,11 +191,11 @@ def check_convention(naming_convention):
     :return: True if given naming_convention is a valid naming convention
     :rtype: bool
     """
-    logging.debug('Checking naming_convention: {}...'.format(
+    LOGGER.debug('Checking naming_convention: {}...'.format(
         naming_convention))
-    logging.debug('{}type(naming_convention): {}'.format(
+    LOGGER.debug('{}type(naming_convention): {}'.format(
         SPACE, type(naming_convention)))
-    logging.debug(
+    LOGGER.debug(
         '{}isinstance(naming_convention, NamingConvention): {}'
         .format(SPACE, isinstance(naming_convention, NamingConvention)))
     if not isinstance(naming_convention, NamingConvention):
@@ -219,13 +220,13 @@ def get_parent_name_parts_from_digits(name_parts, indent=0):
     for part in name_parts:
         if part.isdigit():
             digit = int(part)
-            logging.info('{}digit: {}'.format(SPACE * (2 + indent), digit))
+            LOGGER.info('{}digit: {}'.format(SPACE * (2 + indent), digit))
 
             if digit > 0:
-                logging.info('{}looking for parent digit...'.format(
+                LOGGER.info('{}looking for parent digit...'.format(
                     SPACE * (3 + indent)))
                 parent_digit = '{:02d}'.format(digit - 1)
-                logging.info('{}parent_digit: {}'.format(
+                LOGGER.info('{}parent_digit: {}'.format(
                     SPACE * (4 + indent), parent_digit))
                 parent_name_parts.append(parent_digit)
             else:
@@ -233,7 +234,7 @@ def get_parent_name_parts_from_digits(name_parts, indent=0):
         else:
             parent_name_parts.append(part)
 
-    logging.info('{}parent_name_parts: {}'.format(
+    LOGGER.info('{}parent_name_parts: {}'.format(
         SPACE * (0 + indent), parent_name_parts))
     return parent_name_parts
 

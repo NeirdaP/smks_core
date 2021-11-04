@@ -1,5 +1,5 @@
 import copy
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import maya.mel as mel
 from smks_core import exceptions
@@ -26,7 +26,7 @@ class ReverseRibbon(object):
         center_pos = mc.xform(projection_center, q=True, ws=True, t=True)
         proj_offset = [a - b for a, b in zip(projected_pos, center_pos)]
         result_pos = [a - b for a, b in zip(center_pos, proj_offset)]
-        logging.debug(
+        LOGGER.debug(
             'Returning projected position\n{0}from point: {1}\n{0}through '
             'center {2}\n{0}{0}{3}'.format(
                 SPACE, projected_pos, center_pos, result_pos))
@@ -104,26 +104,26 @@ class ReverseRibbon(object):
         merge_squences = [(1, 0), (3, 2)]
         height = 0.02
         for i, item in enumerate(self.items):
-            logging.debug("{}- {}: {}".format(SPACE, i, item))
+            LOGGER.debug("{}- {}: {}".format(SPACE, i, item))
             item_short = item.split('|')[-1]
-            logging.debug("{}item_short: {}".format(SPACE * 2, item_short))
+            LOGGER.debug("{}item_short: {}".format(SPACE * 2, item_short))
             last_index = int(i) - 1
             next_index = int(i) + 1
             if last_index < self.items_amount:
                 last_index = int(i)
             if next_index > self.items_amount - 1:
                 next_index = int(i)
-            logging.debug('{}last_index: {}'.format(SPACE * 2, last_index))
-            logging.debug('{}next_index: {}'.format(SPACE * 2, next_index))
+            LOGGER.debug('{}last_index: {}'.format(SPACE * 2, last_index))
+            LOGGER.debug('{}next_index: {}'.format(SPACE * 2, next_index))
 
             last_item = self.items[last_index]
             next_item = self.items[next_index]
-            logging.debug('{}last_item: {}'.format(SPACE * 2, last_item))
-            logging.debug('{}next_item: {}'.format(SPACE * 2, next_item))
+            LOGGER.debug('{}last_item: {}'.format(SPACE * 2, last_item))
+            LOGGER.debug('{}next_item: {}'.format(SPACE * 2, next_item))
 
             plane_size = xforms.get_distance_between_items(
                 self.items[last_index], self.items[next_index])
-            logging.debug('{}plane_size: {}'.format(SPACE * 3, plane_size))
+            LOGGER.debug('{}plane_size: {}'.format(SPACE * 3, plane_size))
             if sizes and not plane_size:
                 plane_size = sizes[-1]
 
@@ -153,7 +153,7 @@ class ReverseRibbon(object):
                 planes,
                 n='_'.join([self.base_name, 'ribbon', 'geo']),
                 ch=False)
-            logging.debug('ribbon_geo: {}'.format(ribbon_geo))
+            LOGGER.debug('ribbon_geo: {}'.format(ribbon_geo))
             mc.polyMergeVertex(d=0.0001, ch=False)
             mc.select(clear=True)
             return [ribbon_geo]
@@ -184,7 +184,7 @@ class ReverseRibbon(object):
         position = self._get_average_position(center_item, relative_item)
         if projected:
             position = self._get_projected_position(relative_item, center_item)
-        logging.debug(
+        LOGGER.debug(
             'Setting {} position to: {}'.format(new_line, position))
         mc.xform(new_line, ws=True, t=position)
         self._lines.append(new_line)

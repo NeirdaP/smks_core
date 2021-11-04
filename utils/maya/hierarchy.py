@@ -1,6 +1,6 @@
 """Hierarchy Tools."""
 import os
-import logging
+from smks_core.utils.python import logging_tools
 import pprint
 import maya.cmds as mc
 import pymel.core as pm
@@ -10,6 +10,7 @@ from smks_core.pipe import tools
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_indent(input_int):
@@ -47,12 +48,12 @@ class MayaItem(object):
         self.get_children()
 
     def get_children(self):
-        logging.debug(
+        LOGGER.debug(
             '{}getting children for {}...'
             .format(self.indent, self.short_name))
         self.children_short_names = mc.listRelatives(
             self.short_name, c=True, type='transform')
-        logging.debug(
+        LOGGER.debug(
             '{}self.children_short_names: {}'
             .format(self.indent, self.children_short_names))
         if self.children_short_names:
@@ -72,14 +73,14 @@ class MayaItem(object):
         return self.matrix
 
     def update_xform_dict(self):
-        self.logging.debug(
+        self.LOGGER.debug(
             '{}Storing {} xform...'.format(self.indent, self.short_name))
         self.xform_dict[self.short_name] = self.get_matrix()
         if self.children:
             for child in self.children:
                 child_xform = child.update_xform_dict()
                 if child_xform:
-                    self.logging.debug(
+                    self.LOGGER.debug(
                         '{}{}Updating xform_dict with {}...'
                         .format(self.indent, self.space, child.short_name))
                     self.xform_dict.update(child_xform)
@@ -100,7 +101,7 @@ class MayaItem(object):
             export_path = path
 
         if not os.path.exists(export_path):
-            self.logging.warning(
+            self.LOGGER.warning(
                 'Directory "{}" does not exist! Creating it...'
                 .format(export_path))
             os.makedirs(export_path)
@@ -117,28 +118,28 @@ class MayaItem(object):
         if not file_path:
             raise RuntimeError('No path to write json file')
 
-        self.logging.debug('Saving xform at path {}...'.format(file_path))
+        self.LOGGER.debug('Saving xform at path {}...'.format(file_path))
 
         if json_tools.write_file(self.xform_dict, file_path):
-            self.logging.debug(
+            self.LOGGER.debug(
                 'Successfully saved xform at: "{}"'.format(file_path))
 
     def apply_xform(self, xform_dict=None):
         mc.undoInfo(openChunk=True)
-        self.logging.debug(xform_dict)
+        self.LOGGER.debug(xform_dict)
         if not xform_dict:
             xform_dict = self.xform_dict
         # self.print_xform_dict()
-        self.logging.debug(
+        self.LOGGER.debug(
             '{}Applying matrix to "{}"...'
             .format(self.indent, self.short_name))
         matrix = xform_dict.get(self.short_name)
-        self.logging.debug(
+        self.LOGGER.debug(
             '{}{}matrix: {}...'.format(self.indent, self.space, matrix))
         if not matrix:
-            self.logging.warning(
+            self.LOGGER.warning(
                 'No matrix found for "{}"'.format(self.short_name))
-            self.logging.debug('self:xform_dict:')
+            self.LOGGER.debug('self:xform_dict:')
             pprint.pprint(xform_dict)
             return
         mc.xform(self.short_name, matrix=matrix, ws=True)
@@ -159,16 +160,16 @@ class MayaItem(object):
                 'face_config')
 
         if not path:
-            self.logging.warning('No filepath to read dict from.')
+            self.LOGGER.warning('No filepath to read dict from.')
             return
         if not os.path.exists(path):
             message = 'Directory "{}" does not exist!'.format(path)
-            self.logging.error(message)
+            self.LOGGER.error(message)
             raise RuntimeError(message)
             os.makedirs(path)
 
         file_path = os.path.join(path, 'face_config.json')
-        self.logging.debug('Reading file: "{}"...'.format(file_path))
+        self.LOGGER.debug('Reading file: "{}"...'.format(file_path))
         self.xform_dict = json_tools.get_dict_from_file(file_path)
 
     def print_xform_dict(self):
@@ -190,9 +191,9 @@ def parent(child, parent):
 
 def unparent(item):
     """Unparent item and returns his previous parent's name."""
-    logging.debug('Unparenting item from its parent...')
+    LOGGER.debug('Unparenting item from its parent...')
     stored_item_parent = pm.listRelatives(item, p=True)
-    logging.debug('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
+    LOGGER.debug('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
     pm.parent(item, world=True)
     return stored_item_parent
 
@@ -217,19 +218,19 @@ def get_full_hierarchy(root_joint):
     reversed_relatives = mc.listRelatives(root_joint, ad=True)
     relatives = list(reversed(reversed_relatives))
     relatives.insert(0, root_joint)
-    logging.debug('relatives:')
+    LOGGER.debug('relatives:')
     return relatives
 
 
 def get_parent(item):
     """Return given item's parent in maya hierarchy."""
     relatives = mc.listRelatives(item, parent=True)
-    logging.debug('{}relatives: {}'.format(SPACE, relatives))
+    LOGGER.debug('{}relatives: {}'.format(SPACE, relatives))
     if relatives:
-        logging.debug(
+        LOGGER.debug(
             '{}Found {} relative'.format(SPACE * 2, len(relatives)))
         for relative in relatives:
-            logging.debug('{}- {}'.format(SPACE, relative))
+            LOGGER.debug('{}- {}'.format(SPACE, relative))
         return relatives[0]
     else:
         return None
@@ -249,20 +250,20 @@ def get_all_parents(item, all_parents=[]):
     """
     item = pymel_tools.get_pymel_item(item)
     indent = len(all_parents)
-    logging.debug('{}- {}'.format(get_indent(indent), item))
-    logging.debug('{}all_parents ({}): {}'.format(
+    LOGGER.debug('{}- {}'.format(get_indent(indent), item))
+    LOGGER.debug('{}all_parents ({}): {}'.format(
         get_indent(indent + 1), len(all_parents), all_parents))
 
     parent = item.getParent()
-    logging.debug('{}parent: {}'.format(get_indent(indent + 1), parent))
+    LOGGER.debug('{}parent: {}'.format(get_indent(indent + 1), parent))
     if parent is not None:
         all_parents.append(parent)
         get_all_parents(parent, all_parents=all_parents)
 
-    logging.debug(
+    LOGGER.debug(
         '{} Item has no parent ({}). Returning all parents.'
         .format(SPACE * (len(all_parents) + 2), parent))
-    logging.debug('{}all_parents ({}): {}'.format(
+    LOGGER.debug('{}all_parents ({}): {}'.format(
         get_indent(indent + 1), len(all_parents), all_parents))
 
     return all_parents

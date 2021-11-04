@@ -1,5 +1,5 @@
 """Script Curve."""
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 
 SPACE = ' ' * 4
@@ -15,30 +15,30 @@ def get_shape_dict_from_items(
     """
     # Check if positions were given
     if not items:
-        logging.error("No items given")
+        LOGGER.error("No items given")
         return None
     # --------------------------------------------------------------------------
 
     # Get shape's CVs -----------------------------------------------------
-    logging.debug('{}items:'.format(SPACE))
+    LOGGER.debug('{}items:'.format(SPACE))
     for item in items:
-        logging.debug('{}- {}'.format(SPACE * 2, item))
+        LOGGER.debug('{}- {}'.format(SPACE * 2, item))
     # ----------------------------------------------------------------------
 
-    logging.debug('{}periodic: {}'.format(SPACE, periodic))
-    logging.debug('{}degree: {}'.format(SPACE, degree))
+    LOGGER.debug('{}periodic: {}'.format(SPACE, periodic))
+    LOGGER.debug('{}degree: {}'.format(SPACE, degree))
 
     # Get points --------------------------------------------------
-    logging.debug('{}Getting max_cvs from items amount...'.format(SPACE))
+    LOGGER.debug('{}Getting max_cvs from items amount...'.format(SPACE))
     cv_amount = len(items)
     max_cvs = int(cv_amount)
-    logging.debug('{}max_cvs: {}'.format(SPACE, max_cvs))
+    LOGGER.debug('{}max_cvs: {}'.format(SPACE, max_cvs))
     if periodic:
-        logging.debug(
+        LOGGER.debug(
             '{}periodic mode is on: Adding degree {} to max_cvs {}...'.format(
                 SPACE * 2, degree, max_cvs))
         max_cvs = cv_amount + degree
-    logging.debug('{}max_cvs: {}'.format(SPACE, max_cvs))
+    LOGGER.debug('{}max_cvs: {}'.format(SPACE, max_cvs))
 
     points = []
     xform_dict = {'q': True, 't': True}
@@ -47,31 +47,31 @@ def get_shape_dict_from_items(
     else:
         xform_dict['os'] = True
     for i in range(max_cvs):
-        logging.debug('{}i: {}/{}'.format(SPACE * 2, i, max_cvs))
+        LOGGER.debug('{}i: {}/{}'.format(SPACE * 2, i, max_cvs))
         n = int(i)
         if i > cv_amount - 1:
             n = i - cv_amount
-        logging.debug('{}n: {}/{}'.format(SPACE * 2, n, max_cvs))
+        LOGGER.debug('{}n: {}/{}'.format(SPACE * 2, n, max_cvs))
         item = items[n]
         points.append(mc.xform(item, **xform_dict))
 
-        logging.debug('')
-    logging.debug('{}points:'.format(SPACE * 2))
+        LOGGER.debug('')
+    LOGGER.debug('{}points:'.format(SPACE * 2))
     for point in points:
-        logging.debug('{}- {}'.format(SPACE * 3, point))
+        LOGGER.debug('{}- {}'.format(SPACE * 3, point))
     # ----------------------------------------------------------------------
 
     # Get knots_list --------------------------------------------------
-    logging.debug('{}Getting knots...'.format(SPACE))
+    LOGGER.debug('{}Getting knots...'.format(SPACE))
 
     knot_offset = 0
     if periodic:
         knot_offset -= (degree - 1)
-    logging.debug('{}knot_offset: {}'.format(SPACE * 3, knot_offset))
+    LOGGER.debug('{}knot_offset: {}'.format(SPACE * 3, knot_offset))
 
     points_amount = len(points)
     knots_end = points_amount + (degree - 1)
-    logging.debug('{}knots_end: {}'.format(SPACE * 3, knots_end))
+    LOGGER.debug('{}knots_end: {}'.format(SPACE * 3, knots_end))
 
     knots = []
     for i in range(knots_end):
@@ -84,11 +84,11 @@ def get_shape_dict_from_items(
                 k += 1
         else:
             k = i + knot_offset
-        logging.debug('{}k: {}'.format(SPACE * 4, k))
+        LOGGER.debug('{}k: {}'.format(SPACE * 4, k))
         knots.append(k)
-    logging.debug('{}knots:'.format(SPACE * 3))
+    LOGGER.debug('{}knots:'.format(SPACE * 3))
     for knot in knots:
-        logging.debug('{}- {}'.format(SPACE * 4, knot))
+        LOGGER.debug('{}- {}'.format(SPACE * 4, knot))
     # ---------------------------------------------------------------------
 
     shape_dict = {}
@@ -109,7 +109,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
     """
     # Check if given curve_item exists
     if not mc.objExists(curve_item):
-        logging.error("Given curve_item '{}' does not exist".format(
+        LOGGER.error("Given curve_item '{}' does not exist".format(
             curve_item))
         return None
     # --------------------------------------------------------------------------
@@ -122,37 +122,37 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
         raise RuntimeError(
             "Given curve_item '{}' has no shape of type 'nurbsCurve'".format(
                 curve_item))
-    logging.debug('shapes:')
+    LOGGER.debug('shapes:')
     for shape in shapes:
-        logging.debug('{}- {}'.format(SPACE, shape))
+        LOGGER.debug('{}- {}'.format(SPACE, shape))
     # --------------------------------------------------------------------------
 
     shape_dicts = []
     for shape in shapes:
         # Get shape's CVs -----------------------------------------------------
-        logging.debug('{}Get shape_cvs...'.format(SPACE * 2))
+        LOGGER.debug('{}Get shape_cvs...'.format(SPACE * 2))
         shape_cvs = mc.ls(
             '{}.cv[*]'.format(shape), sn=True, fl=True)
-        logging.debug('{}shape_cvs:'.format(SPACE * 3))
+        LOGGER.debug('{}shape_cvs:'.format(SPACE * 3))
         for shape_cv in shape_cvs:
-            logging.debug('{}- {}'.format(SPACE * 4, shape_cv))
+            LOGGER.debug('{}- {}'.format(SPACE * 4, shape_cv))
         # ----------------------------------------------------------------------
 
         # Get shape's form ----------------------------------------------------
-        logging.debug('{}Get periodic state...'.format(SPACE * 2))
+        LOGGER.debug('{}Get periodic state...'.format(SPACE * 2))
         form = mc.getAttr('{}.form'.format(shape))
-        logging.debug('{}form: {}'.format(SPACE * 3, form))
+        LOGGER.debug('{}form: {}'.format(SPACE * 3, form))
 
         periodic = False
         if form:
             periodic = True
-        logging.debug('{}periodic: {}'.format(SPACE * 3, periodic))
+        LOGGER.debug('{}periodic: {}'.format(SPACE * 3, periodic))
         # ----------------------------------------------------------------------
 
         # Get shape's degree --------------------------------------------------
-        logging.debug('{}Get degree...'.format(SPACE * 2))
+        LOGGER.debug('{}Get degree...'.format(SPACE * 2))
         degree = mc.getAttr('{}.degree'.format(shape))
-        logging.debug('{}degree: {}'.format(SPACE * 3, degree))
+        LOGGER.debug('{}degree: {}'.format(SPACE * 3, degree))
         # ----------------------------------------------------------------------
 
         shape_dict = get_shape_dict_from_items(
@@ -186,13 +186,13 @@ def get_curve_script_from_items(
     # Check if given curve_item exists
     for item in items:
         if not mc.objExists(item):
-            logging.error("Given item '{}' does not exist".format(item))
+            LOGGER.error("Given item '{}' does not exist".format(item))
             return None
     # --------------------------------------------------------------------------
 
-    logging.debug('items:')
+    LOGGER.debug('items:')
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
     shape_dict = get_shape_dict_from_items(
         items, periodic=periodic, degree=degree, ws=True)
 
@@ -207,15 +207,15 @@ def get_curve_script_from_items(
 
 def get_curve_scripts(items):
     """Get Curve Scripts from Items."""
-    logging.debug('Getting curve scripts from items...')
+    LOGGER.debug('Getting curve scripts from items...')
     curve_scripts = {}
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
         curve_script = get_curve_script(item)
-        logging.debug('{}curve_script: {}'.format(SPACE * 2, curve_script))
+        LOGGER.debug('{}curve_script: {}'.format(SPACE * 2, curve_script))
         curve_scripts.update(curve_script)
 
-    logging.debug('curve_scripts: {}'.format(curve_scripts))
+    LOGGER.debug('curve_scripts: {}'.format(curve_scripts))
     return curve_scripts
 
 

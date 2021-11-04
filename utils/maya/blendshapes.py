@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import pymel.core as pm
 from . import lib
@@ -7,12 +7,13 @@ from .exceptions import *
 from smks_core.rigging import naming
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def is_valid_bs_node(bs_node):
-    logging.info('bs_node: {}'.format(bs_node))
-    logging.info('pm.objectType(bs_node): {}'.format(pm.objectType(bs_node)))
-    logging.info('type(bs_node): {}'.format(type(bs_node)))
+    LOGGER.info('bs_node: {}'.format(bs_node))
+    LOGGER.info('pm.objectType(bs_node): {}'.format(pm.objectType(bs_node)))
+    LOGGER.info('type(bs_node): {}'.format(type(bs_node)))
 
     if type(bs_node) not in lib.PM_BLENDSHAPE_TYPES:
         raise InvalidBlendshapeNodeError(
@@ -27,22 +28,22 @@ def get_scene_bs_nodes(indent=0):
         try:
             bs_nodes += mc.ls(typ=_type)
         except Exception as e:
-            logging.debug(e)
-    logging.debug('{}{} bs_nodes were found in the scene.'.format(
+            LOGGER.debug(e)
+    LOGGER.debug('{}{} bs_nodes were found in the scene.'.format(
         SPACE * (indent), len(bs_nodes)))
     return bs_nodes
 
 
 def get_blendshapes_nodes_from_item(item):
     """Return a list of blendshape nodes affecting given item."""
-    logging.info("Getting blendshape nodes from item '{}'...".format(item))
+    LOGGER.info("Getting blendshape nodes from item '{}'...".format(item))
 
     # Get Shapes
     shapes = pm.listRelatives(item, shapes=True, fullPath=True)
     if not shapes:
-        logging.error("Given item has no shape")
+        LOGGER.error("Given item has no shape")
         return []
-    logging.info('shapes {}'.format(len(shapes)))
+    LOGGER.info('shapes {}'.format(len(shapes)))
 
     # Get Connections
     connections = []
@@ -52,21 +53,21 @@ def get_blendshapes_nodes_from_item(item):
             connections.extend(shape_connections)
 
     if not connections:
-        logging.error("Given item has no connections")
+        LOGGER.error("Given item has no connections")
         return []
     else:
-        logging.info('connections {}'.format(len(connections)))
+        LOGGER.info('connections {}'.format(len(connections)))
         for connection in connections:
-            logging.info('{}- {}'.format(SPACE, connection))
+            LOGGER.info('{}- {}'.format(SPACE, connection))
 
         object_sets = set(mc.ls(connections, type='objectSet'))
         if not object_sets:
-            logging.error("Given item belongs to no object_set")
+            LOGGER.error("Given item belongs to no object_set")
             return []
-        logging.info('object_sets {}'.format(len(object_sets)))
+        LOGGER.info('object_sets {}'.format(len(object_sets)))
         set_connections = []
         for object_set in object_sets:
-            logging.info('{}- {}'.format(SPACE, object_set))
+            LOGGER.info('{}- {}'.format(SPACE, object_set))
             set_connections.extend(pm.listConnections(object_set))
 
         bs_nodes = []
@@ -79,22 +80,22 @@ def get_blendshapes_nodes_from_item(item):
                 print e
 
         if bs_nodes:
-            logging.info('Found {} bs_nodes'.format(len(bs_nodes)))
+            LOGGER.info('Found {} bs_nodes'.format(len(bs_nodes)))
             for bs_node in bs_nodes:
-                logging.info('{}- {}'.format(SPACE, bs_node))
+                LOGGER.info('{}- {}'.format(SPACE, bs_node))
 
         if bcs_nodes:
-            logging.info('Found {} bcs_nodes'.format(len(bcs_nodes)))
+            LOGGER.info('Found {} bcs_nodes'.format(len(bcs_nodes)))
             for bcs_node in bcs_nodes:
-                logging.info('{}- {}'.format(SPACE, bcs_node))
+                LOGGER.info('{}- {}'.format(SPACE, bcs_node))
         return bs_nodes + bcs_nodes
 
 
 @decorators.undoable
 def create_corrective_blendshape(geometry, driver_attribute):
     """Create Corrective blendshape."""
-    logging.debug('geometry: {}'.format(geometry))
-    logging.debug('driver_attribute: {}'.format(driver_attribute))
+    LOGGER.debug('geometry: {}'.format(geometry))
+    LOGGER.debug('driver_attribute: {}'.format(driver_attribute))
 
     if not pm.objExists(geometry):
         raise NameError("Given geometry doesn't exist")
@@ -127,8 +128,8 @@ def create_corrective_blendshape(geometry, driver_attribute):
 
 def add_corrective_blendshape(geometry, corrective_bs_geo, driver_attribute):
     """Add Corrective blendshape."""
-    logging.debug('geometry: {}'.format(geometry))
-    logging.debug('driver_attribute: {}'.format(driver_attribute))
+    LOGGER.debug('geometry: {}'.format(geometry))
+    LOGGER.debug('driver_attribute: {}'.format(driver_attribute))
 
     if not mc.objExists(geometry):
         raise NameError("Given geometry doesn't exist")
@@ -211,9 +212,9 @@ def add_input_blendshape(
 
     bs_node_name = naming_convention.get_name(
         '{}{}'.format(prefix, main_item.nodeName()), 'blendShape')
-    logging.debug('bs_node_name: {}'.format(bs_node_name))
+    LOGGER.debug('bs_node_name: {}'.format(bs_node_name))
     if pm.objExists(bs_node_name):
-        logging.warning('Name {} already exists'.format(bs_node_name))
+        LOGGER.warning('Name {} already exists'.format(bs_node_name))
         bs_node = pm.PyNode(bs_node_name)
         bs_node = pm.blendShape(
             bs_node,
@@ -228,10 +229,10 @@ def add_input_blendshape(
     # for target in pm.blendShape(bs_node, q=True, target=True):
     for weight in pm.listAttr(bs_node.w, m=True):
         # target = target.split(':')[-1]
-        logging.debug('{}bs_node: {}'.format(SPACE, bs_node))
-        logging.debug('{}weight: {}'.format(SPACE, weight))
+        LOGGER.debug('{}bs_node: {}'.format(SPACE, bs_node))
+        LOGGER.debug('{}weight: {}'.format(SPACE, weight))
         bs = pm.Attribute('{}.{}'.format(str(bs_node), weight))
-        logging.debug('{}Setting weight {} value to 1...'.format(
+        LOGGER.debug('{}Setting weight {} value to 1...'.format(
             SPACE * 2, weight))
         # pm.setAttr(bs, 1)
         bs.set(1)
@@ -257,10 +258,10 @@ def add_input_blendshapes(
     for item in deform_items:
         item_short_name = item.split('|')[-1]
         bs_node_name = '{}{}_bsNode'.format(prefix, item_short_name)
-        logging.debug('bs_node_name: {}'.format(bs_node_name))
+        LOGGER.debug('bs_node_name: {}'.format(bs_node_name))
         if mc.objExists(bs_node_name):
             message = 'Name {} already exists'.format(bs_node_name)
-            logging.warning(message)
+            LOGGER.warning(message)
             bs_node = bs_node_name
             targets = mc.blendShape(bs_node, q=True, target=True)
             mc.blendShape(
@@ -277,10 +278,10 @@ def add_input_blendshapes(
         bs_nodes.append(bs_node)
         for target in targets:
             target = target.split(':')[-1]
-            logging.debug('{}bs_node: {}'.format(SPACE, bs_node))
-            logging.debug('{}traget: {}'.format(SPACE, target))
+            LOGGER.debug('{}bs_node: {}'.format(SPACE, bs_node))
+            LOGGER.debug('{}traget: {}'.format(SPACE, target))
             bs = '.'.join((bs_node, target))
-            logging.debug('Setting bs {} value to 1...'.format(bs))
+            LOGGER.debug('Setting bs {} value to 1...'.format(bs))
             mc.setAttr(bs, 1)
     return bs_nodes
 
@@ -312,20 +313,20 @@ def get_history(item, indent=0):
     input_type_exceptions = ('displayLayer', )
     output_type_exceptions = ('transferAttributes', )
     shapes = mc.listRelatives(item, shapes=True)
-    logging.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
+    LOGGER.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
     real_history_nodes = []
     for node in history_nodes:
-        logging.debug("{}- {}".format(SPACE * (indent + 1), node))
+        LOGGER.debug("{}- {}".format(SPACE * (indent + 1), node))
         if input_connections:
             if node in input_connections:
                 if shapes:
                     if node not in shapes:
                         if mc.objectType(node) not in input_type_exceptions:
                             real_history_nodes.append(node)
-    logging.debug("{}item '{}' has {} real_history_nodes".format(
+    LOGGER.debug("{}item '{}' has {} real_history_nodes".format(
         SPACE * (indent), item, len(real_history_nodes)))
     for node in real_history_nodes:
-        logging.debug("{}- {}".format(SPACE * (indent + 1), node))
+        LOGGER.debug("{}- {}".format(SPACE * (indent + 1), node))
     return real_history_nodes
 
 
@@ -335,31 +336,31 @@ def get_static_blendshapes(bs_node, indent=0):
     amount = 0
     if blendshape_names:
         amount = len(blendshape_names)
-    logging.debug("{}bs_node '{}' has {} blendshapes".format(
+    LOGGER.debug("{}bs_node '{}' has {} blendshapes".format(
         SPACE * (indent + 0), bs_node, amount))
     for bs_name in blendshape_names:
-        logging.debug('{}- {}'.format(SPACE * (indent + 1), bs_name))
+        LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), bs_name))
 
     connections = mc.listConnections(bs_node)
     cn_amount = 0
     if connections:
         cn_amount = len(connections)
-    logging.debug("{}bs_node '{}' has {} connections".format(
+    LOGGER.debug("{}bs_node '{}' has {} connections".format(
         SPACE * (indent + 0), bs_node, cn_amount))
     static_blendshapes = []
     for connection in connections:
         for bs_name in blendshape_names:
             if bs_name in connection:
-                logging.debug('{}- {}'.format(SPACE * (indent + 1), bs_name))
+                LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), bs_name))
                 history_nodes = get_history(connection, indent=(indent + 1))
                 if not history_nodes:
-                    logging.debug('{}{} has no history'.format(
+                    LOGGER.debug('{}{} has no history'.format(
                         SPACE * (indent + 2), connection))
                     static_blendshapes.append(connection)
-    logging.debug("{}bs_node has {} static_blendshapes".format(
+    LOGGER.debug("{}bs_node has {} static_blendshapes".format(
         SPACE * (indent), len(static_blendshapes)))
     for bs in static_blendshapes:
-        logging.debug('{}- {}'.format(SPACE * (indent + 1), bs))
+        LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), bs))
     return static_blendshapes
 
 
@@ -370,7 +371,7 @@ def get_all_static_blendshapes(create_set=True, indent=0):
         static_blendshapes += get_static_blendshapes(
             bs_node, indent=(indent + 1))
     for bs in static_blendshapes:
-        logging.debug('{}- {}'.format(SPACE * (indent + 1), bs))
+        LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), bs))
     if create_set:
         mc.sets(static_blendshapes, n='static_blendshapes_set')
     return static_blendshapes

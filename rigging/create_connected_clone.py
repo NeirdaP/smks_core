@@ -1,5 +1,5 @@
 import traceback
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 from smks_core.utils.maya import lib
 # reload(lib)
@@ -8,7 +8,7 @@ SPACE = ' ' * 4
 
 
 def create_connected_clone(original_root_object, search, replace):
-    logger = logging.getLogger("smks_core")
+    logger = LOGGER.getLogger("smks_core")
 
     if not original_root_object:
         raise RuntimeError("Please select an object to clone first.")

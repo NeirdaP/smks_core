@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds as mc
 import pymel.core as pm
 from ..utils.maya import attributes
@@ -8,12 +8,13 @@ from ..utils.maya import decorators
 from ..utils.maya import display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
-from ..pipe import kabaret_tools as kbt
+# from ..pipe import kabaret_tools as kbt
 from smks_core.rigging import lib, create, rig_tools, constraint_switch
 from smks_core.rigging import naming, naming_conventions as nc
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class CamRigger(object):
@@ -73,11 +74,11 @@ class CamRigger(object):
         self.scale = (self.scale_ratio,) * 3
 
         self.aim_system = aim_system
-        logging.info('aim_system: {}'.format(aim_system))
-        logging.info('self.aim_system: {}'.format(self.aim_system))
+        LOGGER.info('aim_system: {}'.format(aim_system))
+        LOGGER.info('self.aim_system: {}'.format(self.aim_system))
 
         self._cam = cam
-        logging.debug('self.cam: {}'.format(self.cam))
+        LOGGER.debug('self.cam: {}'.format(self.cam))
         self.rig_cam()
 
     @property
@@ -118,15 +119,15 @@ class CamRigger(object):
             raise RuntimeError('No self.cam provided.')
         else:
             # Check if cam exists
-            logging.debug("Checking given cam: '{}'...".format(self._cam))
+            LOGGER.debug("Checking given cam: '{}'...".format(self._cam))
             if not pm.objExists(self._cam):
                 raise RuntimeError(
                     'Given cam "{}" does not exist!'.format(self._cam))
             else:
                 cam_type = pm.objectType(self._cam)
-                logging.debug('cam_type: {}'.format(cam_type))
+                LOGGER.debug('cam_type: {}'.format(cam_type))
                 if cam_type in maya_lib.TRANSFORM_TYPES:
-                    logging.debug(
+                    LOGGER.debug(
                         '{}cam_type is one of the TRANSFORM_TYPES'.format(
                             SPACE))
                     cam_shapes = pm.listRelatives(self._cam, shapes=True)
@@ -134,26 +135,26 @@ class CamRigger(object):
                         raise RuntimeError('Given cam have no shape!')
 
                 elif cam_type == 'camera':
-                    logging.warning(
+                    LOGGER.warning(
                         "{}Given cam happens to be a 'cameraShape'.".format(
                             SPACE))
                     cam_shapes.append(str(self._cam))
                     self._cam = pm.listRelatives(self._cam, parent=True)[0]
-                    logging.warning(
+                    LOGGER.warning(
                         "{}Using it's transform '{}' instead.".format(
                             SPACE * 2, self._cam))
                 else:
                     raise RuntimeError(
                         'Unsupported camera type: {}'.format(cam_type))
 
-        logging.debug("{}Given cam '{}' is valid.".format(SPACE, self._cam))
+        LOGGER.debug("{}Given cam '{}' is valid.".format(SPACE, self._cam))
 
     def clear_cam_inputs(self):
         for attr in [self.cam + '.' + at for at in maya_lib.XFORM_ATTRIBUTES]:
             connections.break_connections(attr)
 
     def create_cam(self):
-        logging.debug('{}Creating new cam...'.format(SPACE))
+        LOGGER.debug('{}Creating new cam...'.format(SPACE))
         self.cam = create.create_item(
             transform_type=self.transform_type,
             shape_type='camera',
@@ -167,7 +168,7 @@ class CamRigger(object):
         )
         anims = []
         for name, preset, color, scale_factor in settings:
-            logging.debug('{}- name'.format(SPACE))
+            LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
             anim = create.create_preset_curve(
                 shape_preset=preset,
@@ -184,18 +185,18 @@ class CamRigger(object):
         # self.insert_parent(self.focus_anim, self.aim_anim)
 
         # self.offset_anim = None
-        logging.debug('offset_anim: {}'.format(self.offset_anim))
+        LOGGER.debug('offset_anim: {}'.format(self.offset_anim))
         # Aim Null
-        logging.debug('Adding null to aim_anim...')
+        LOGGER.debug('Adding null to aim_anim...')
         self.aim_null = rig_tools.add_null(self.aim_anim)
-        logging.debug('Parenting aim_null to offset_anim...')
+        LOGGER.debug('Parenting aim_null to offset_anim...')
         # self.aim_null = pm.parent(self.aim_null, self.offset_anim)[0]
         # pm.setAttr('.'.join([self.aim_null, 'tz']), -5)
 
         # Up Null
-        logging.debug('Adding null to up_anim...')
+        LOGGER.debug('Adding null to up_anim...')
         self.up_null = rig_tools.add_null(self.up_anim)
-        # logging.debug('Parenting up_null to offset_anim...')
+        # LOGGER.debug('Parenting up_null to offset_anim...')
         # self.up_null = pm.parent(self.up_null, self.offset_anim)[0]
         # pm.setAttr('.'.join([self.up_null, 'ty']), 5)
         pm.xform(self.up_null, ws=True, t=self.up_point)
@@ -203,7 +204,7 @@ class CamRigger(object):
 
         self.aim_display_null = rig_tools.add_null(
             self.aim_null, suffix='display_null')
-        logging.info('self.aim_display_null: {}'.format(self.aim_display_null))
+        LOGGER.info('self.aim_display_null: {}'.format(self.aim_display_null))
         # self.up_null = pm.parent(self.up_null, self.aim_display_null)[0]
 
         # Display
@@ -214,7 +215,7 @@ class CamRigger(object):
         # pm.connectAttr(
         #     aim_display_attr, '.'.join([self.aim_display_null, 'v']))
 
-        logging.debug('{}self.cam: {}'.format(SPACE, self.cam))
+        LOGGER.debug('{}self.cam: {}'.format(SPACE, self.cam))
 
         self.constraint_null = rig_tools.add_null(self.pan_anim)
 
@@ -229,9 +230,9 @@ class CamRigger(object):
 
         pm.parentConstraint(self.aim_anim, self.focus_null)
 
-        logging.debug('aim_constraints: {}'.format(aim_constraints))
+        LOGGER.debug('aim_constraints: {}'.format(aim_constraints))
         aim_constraint = aim_constraints[0]
-        logging.debug('aim_constraint: {}'.format(aim_constraint))
+        LOGGER.debug('aim_constraint: {}'.format(aim_constraint))
 
         for anim, null in (
                 (self.aim_anim, self.aim_null), (self.up_anim, self.up_null)):
@@ -249,9 +250,9 @@ class CamRigger(object):
         #     # self.offset_anim: [self.up_null, ],
         #     # self.aim_anim: [self.focus_anim, ],
         # }
-        logging.info('self.aim_display_null: {}'.format(self.aim_display_null))
-        logging.info('self.up_null: {}'.format(self.up_null))
-        logging.info('self.aim_null: {}'.format(self.aim_null))
+        LOGGER.info('self.aim_display_null: {}'.format(self.aim_display_null))
+        LOGGER.info('self.up_null: {}'.format(self.up_null))
+        LOGGER.info('self.aim_null: {}'.format(self.aim_null))
         pm.parent(self.up_null, self.aim_null, self.aim_display_null)
         # self.parent_dict(hierarchy)
 
@@ -281,8 +282,8 @@ class CamRigger(object):
             sp=(0, 0, 0), ep=self.focus_point)
         self.distance_tool = pm.listRelatives(
             self.distance_tool_shape, p=True)[0]
-        logging.debug('distance_tool: {}'.format(self.distance_tool))
-        logging.debug(
+        LOGGER.debug('distance_tool: {}'.format(self.distance_tool))
+        LOGGER.debug(
             'distance_tool_shape: {}'.format(self.distance_tool_shape))
 
         for attr in ('focusDistance', 'centerOfInterest'):
@@ -321,11 +322,11 @@ class CamRigger(object):
         Lock every transform attr of the specified items, except for specified
         exception attr.
         """
-        logging.debug('self.pan_anim: {}'.format(self.pan_anim))
-        logging.debug('self.tilt_anim: {}'.format(self.tilt_anim))
-        logging.debug('self.cam: {}'.format(self.cam))
-        logging.debug('self.center_loc: {}'.format(self.center_loc))
-        logging.debug('self.focus_loc: {}'.format(self.focus_loc))
+        LOGGER.debug('self.pan_anim: {}'.format(self.pan_anim))
+        LOGGER.debug('self.tilt_anim: {}'.format(self.tilt_anim))
+        LOGGER.debug('self.cam: {}'.format(self.cam))
+        LOGGER.debug('self.center_loc: {}'.format(self.center_loc))
+        LOGGER.debug('self.focus_loc: {}'.format(self.focus_loc))
         exceptions = {
             self.pan_anim: 'ry',
             self.tilt_anim: 'rx',
@@ -354,7 +355,7 @@ class CamRigger(object):
             raise RuntimeError('Given cam does not exist.')
 
         # Create Controller
-        logging.debug('{}Creating new controllers...'.format(SPACE))
+        LOGGER.debug('{}Creating new controllers...'.format(SPACE))
         anims = []
         settings = (
             ('position', 'Square', 'green', 1),
@@ -368,7 +369,7 @@ class CamRigger(object):
         )
         parent = pm.listRelatives(self.cam, parent=True)
         for name, preset, color, scale_factor in settings:
-            logging.debug('{}- name'.format(SPACE))
+            LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
             anim = create.create_preset_curve(
                 shape_preset=preset,
@@ -378,7 +379,7 @@ class CamRigger(object):
                 name='_'.join([name, 'anim']))
             display.set_color(anim, color)
             if anims:
-                logging.debug('{}Parenting {} to {}...'.format(
+                LOGGER.debug('{}Parenting {} to {}...'.format(
                     SPACE * 2, anim, anims[-1]))
                 anim = pm.parent(anim, anims[-1])[0]
             anims.append(anim)
@@ -390,21 +391,21 @@ class CamRigger(object):
         self.focus_anim = anims[5]
         # self.aim_anim = anims[6]
         # self.up_anim = anims[7]
-        logging.debug('self.position_anim: {}'.format(self.position_anim))
-        logging.debug(
+        LOGGER.debug('self.position_anim: {}'.format(self.position_anim))
+        LOGGER.debug(
             'self.offset_anim: {}'.format(self.offset_anim))
-        logging.debug('self.pan_anim: {}'.format(self.pan_anim))
-        logging.debug('self.tilt_anim: {}'.format(self.tilt_anim))
-        logging.debug('self.swing_anim: {}'.format(self.swing_anim))
-        logging.debug('self.focus_anim: {}'.format(self.focus_anim))
-        # logging.debug('self.aim_anim: {}'.format(self.aim_anim))
-        # logging.debug('self.up_anim: {}'.format(self.up_anim))
+        LOGGER.debug('self.pan_anim: {}'.format(self.pan_anim))
+        LOGGER.debug('self.tilt_anim: {}'.format(self.tilt_anim))
+        LOGGER.debug('self.swing_anim: {}'.format(self.swing_anim))
+        LOGGER.debug('self.focus_anim: {}'.format(self.focus_anim))
+        # LOGGER.debug('self.aim_anim: {}'.format(self.aim_anim))
+        # LOGGER.debug('self.up_anim: {}'.format(self.up_anim))
 
         for anim in (self.position_anim, self.offset_anim):
             anim.rotateOrder.set(2)
 
         # Hierarchy
-        logging.debug('Adding null to position_anim...')
+        LOGGER.debug('Adding null to position_anim...')
         self.position_null = rig_tools.add_null(self.position_anim)
         # raise RuntimeError('tmp stop')
 
@@ -426,7 +427,7 @@ class CamRigger(object):
 
         self.add_focus()
         if self.aim_system:
-            logging.info('Adding Aim System...')
+            LOGGER.info('Adding Aim System...')
             self.add_aim()
         self.add_display_attrs()
         self.lock_attrs()

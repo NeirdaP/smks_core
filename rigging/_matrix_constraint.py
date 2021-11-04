@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds as mc
 
@@ -10,37 +10,37 @@ def matrix_constraint(
         channels=('tx', 'ty', 'tz', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz')):
 
     # Load matrixNodes plugin #################################################
-    logging.debug('Loading matrixNodes plugin...')
+    LOGGER.debug('Loading matrixNodes plugin...')
     mc.loadPlugin('matrixNodes.mll')
 
     # Open a new Undo Chunk ###################################################
     mc.undoInfo(openChunk=True)
 
     try:
-        logging.debug('leader: {}'.format(leader))
-        logging.debug('follower: {}'.format(follower))
+        LOGGER.debug('leader: {}'.format(leader))
+        LOGGER.debug('follower: {}'.format(follower))
 
         # Create mult_matrix node
-        logging.debug('Creating multMatrix node...')
+        LOGGER.debug('Creating multMatrix node...')
         mult_mtx = mc.createNode('multMatrix')
-        logging.debug('{}mult_mtx: {}'.format(SPACE, mult_mtx))
+        LOGGER.debug('{}mult_mtx: {}'.format(SPACE, mult_mtx))
 
         # Create decompose_matrix node
-        logging.debug('Creating decomposeMatrix node...')
+        LOGGER.debug('Creating decomposeMatrix node...')
         dcmp_mtx = mc.createNode('decomposeMatrix')
-        logging.debug('{}dcmp_mtx: {}'.format(SPACE, dcmp_mtx))
+        LOGGER.debug('{}dcmp_mtx: {}'.format(SPACE, dcmp_mtx))
 
         # Connect
         # If Maintain offset is required
         target_index = 0
         if mo:
-            logging.debug('Maintain offset is required!')
-            logging.debug(
+            LOGGER.debug('Maintain offset is required!')
+            LOGGER.debug(
                 '{}Creating offset multMatrix node...'.format(SPACE))
             # Create mult_matrix node #########################################
             offset_mult_mtx = mc.createNode(
                 'multMatrix', n='offset_mult_mtx')
-            logging.debug(
+            LOGGER.debug(
                 '{}offset_mult_mtx: {}'.format(SPACE * 2, offset_mult_mtx))
             mc.connectAttr(
                 '.'.join((follower, 'worldMatrix[0]')),
@@ -50,7 +50,7 @@ def matrix_constraint(
                 '.'.join((offset_mult_mtx, 'matrixIn[1]')))
 
             # Query existing offset ###########################################
-            logging.debug(
+            LOGGER.debug(
                 '{}Getting existing offset matrix...'.format(SPACE))
             offset_matrix = mc.getAttr(
                 '{}.matrixSum'.format(offset_mult_mtx))
@@ -61,10 +61,10 @@ def matrix_constraint(
 
             store_offset = True
             if store_offset:
-                logging.debug(
+                LOGGER.debug(
                     '{}Creating decomposeMatrix node...'.format(SPACE * 2))
                 store_offset_dcmp_mtx = mc.createNode('decomposeMatrix')
-                logging.debug(
+                LOGGER.debug(
                     '{}store_offset_dcmp_mtx: {}'.format(
                         SPACE * 3, store_offset_dcmp_mtx))
         mc.connectAttr(
@@ -73,21 +73,21 @@ def matrix_constraint(
         target_index += 1
 
         # Check for Parent Relatives ##########################################
-        logging.debug('Checking for parent relatives...')
+        LOGGER.debug('Checking for parent relatives...')
         relatives = mc.listRelatives(leader, parent=True)
 
         if relatives:
-            logging.debug(
+            LOGGER.debug(
                 '{}Found {} Relative(s)'.format(SPACE, len(relatives)))
-            logging.debug('{}relatives: {}'.format(SPACE * 2, relatives))
+            LOGGER.debug('{}relatives: {}'.format(SPACE * 2, relatives))
             follower_parent = relatives[0]
             mc.connectAttr(
                 '.'.join((follower_parent, 'worldInverseMatrix[0]')),
                 '.'.join((mult_mtx, 'matrixIn[{}]'.format(target_index))))
         else:
-            logging.debug('{}Unable to find any relative.'.format(SPACE))
+            LOGGER.debug('{}Unable to find any relative.'.format(SPACE))
 
-        logging.debug(
+        LOGGER.debug(
             'Connecting mult_mtx.matrixSum into -> dcmp_matx.inputMatrix...')
         mc.connectAttr(
             '.'.join((mult_mtx, 'matrixSum')),

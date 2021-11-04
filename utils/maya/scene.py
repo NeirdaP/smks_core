@@ -4,12 +4,13 @@ import traceback
 import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.python import list_tools
 from . import decorators
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 #                             ___  __   __     __
@@ -55,26 +56,26 @@ def load_plugin(plugin_list):
 
 
 def wipe_plugins():
-    logging.debug('Looking for unknown plugins in the scene...')
+    LOGGER.debug('Looking for unknown plugins in the scene...')
     unknownPlugins = mc.unknownPlugin(q=True, list=True)
     if unknownPlugins:
-        logging.debug(
+        LOGGER.debug(
             '{}Found {} unknown plugins:'.format(SPACE, len(unknownPlugins)))
         for plugin in unknownPlugins:
-            logging.debug('{}- {}'.format(SPACE * 2, plugin))
+            LOGGER.debug('{}- {}'.format(SPACE * 2, plugin))
 
-        logging.debug('')
-        logging.debug("{}Removing plugins...".format(SPACE * 2))
+        LOGGER.debug('')
+        LOGGER.debug("{}Removing plugins...".format(SPACE * 2))
         for plugin in unknownPlugins:
-            logging.debug("{}Removing '{}'...".format(SPACE * 3, plugin))
+            LOGGER.debug("{}Removing '{}'...".format(SPACE * 3, plugin))
             try:
                 mc.unknownPlugin(plugin, remove=True)
             except Exception:
                 traceback.print_exc()
-        logging.debug('Scene was cleaned from Unknown plugins.')
+        LOGGER.debug('Scene was cleaned from Unknown plugins.')
 
     else:
-        logging.debug('No Unknown plugins found in the scene.')
+        LOGGER.debug('No Unknown plugins found in the scene.')
 
 
 #  __   ___       ___  __  ___    __
@@ -135,14 +136,14 @@ def get_empty_layers():
     layers = mc.ls(typ='displayLayer')
     empty_layers = []
     if layers:
-        logging.debug('scene has {} display layers:'.format(len(layers)))
+        LOGGER.debug('scene has {} display layers:'.format(len(layers)))
         for layer in layers:
-            logging.debug('{}- {}'.format(SPACE, layer))
+            LOGGER.debug('{}- {}'.format(SPACE, layer))
             members = mc.editDisplayLayerMembers(layer, query=True)
             if members:
-                logging.debug('{}{} members'.format(SPACE * 2, len(members)))
+                LOGGER.debug('{}{} members'.format(SPACE * 2, len(members)))
             else:
-                logging.debug('{} no member'.format(SPACE * 2))
+                LOGGER.debug('{} no member'.format(SPACE * 2))
                 empty_layers.append(layer)
     return empty_layers
 
@@ -150,7 +151,7 @@ def get_empty_layers():
 def delete_empty_layers():
     empty_layers = get_empty_layers()
     for layer in empty_layers:
-        logging.debug('deleting layer: {}...'.format(layer))
+        LOGGER.debug('deleting layer: {}...'.format(layer))
         try:
             mc.delete(layer)
         except Exception as e:
@@ -167,7 +168,7 @@ def open_chunk():
 
     This allows user to undo all the rigging in a single Undo command
     """
-    logging.debug(
+    LOGGER.debug(
         '\n{0}\nOpening rig_eye Undo Chunk\n{0}'.format('-' * 80))
     mc.undoInfo(openChunk=True)
 
@@ -178,7 +179,7 @@ def close_chunk():
 
     This allows user to undo all the rigging in a single Undo command
     """
-    logging.debug(
+    LOGGER.debug(
         '\n{0}\nClosing rig_eye Undo Chunk\n{0}'.format('-' * 80))
     mc.undoInfo(closeChunk=True)
 
@@ -188,16 +189,16 @@ def close_chunk():
 # |___ \__/ \__, |  \ .__/
 #
 def lock_node(item, state):
-    logging.debug("setting lock state '{}' to item: {}".format(state, item))
+    LOGGER.debug("setting lock state '{}' to item: {}".format(state, item))
     if not mc.objExists(item):
         raise RuntimeError('item {} does not exist.'.format(item))
     action = '{}lock'.format((1 - state) * 'un')
-    logging.debug('action: {}'.format(action))
+    LOGGER.debug('action: {}'.format(action))
     if mc.lockNode(item, q=True)[0] is state:
-        logging.debug('item {} was already {}ed'.format(
+        LOGGER.debug('item {} was already {}ed'.format(
             item, action))
     else:
-        logging.debug('{}ing item {}...'.format(action, item))
+        LOGGER.debug('{}ing item {}...'.format(action, item))
         mc.lockNode(item, lock=state)
 
 
@@ -221,7 +222,7 @@ def get_all_transforms():
 
 
 def delete_unused_nodes():
-    logging.debug('Looking for unused nodes in the scene...')
+    LOGGER.debug('Looking for unused nodes in the scene...')
     maya.mel.eval('MLdeleteUnused;')
     return 0
 

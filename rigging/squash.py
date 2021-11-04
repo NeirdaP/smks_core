@@ -1,5 +1,5 @@
 """Squash Module."""
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.mel
 # import maya.cmds as mc
 import pymel.core as pm
@@ -31,7 +31,7 @@ def create_squash(
 
     name_parts.append('squash')
     base_name = '_'.join(name_parts)
-    logging.debug('base_name: {}'.format(base_name))
+    LOGGER.debug('base_name: {}'.format(base_name))
 
     # Create squash_null
     squash_null = pm.group(em=True, n=naming_convention.get_name(
@@ -40,16 +40,16 @@ def create_squash(
 
     # get item_parent
     if item.getParent():
-        logging.debug('item_parent: {}'.format(item.getParent()))
+        LOGGER.debug('item_parent: {}'.format(item.getParent()))
         pm.parent(squash_null, item.getParent())
     else:
         pm.parent(squash_null, world=True)
-    logging.debug('squash_null: {}'.format(squash_null))
+    LOGGER.debug('squash_null: {}'.format(squash_null))
 
     # Create squash_anim
     # squash_anim_name = '_'.join((base_name, 'anim'))
     # squash_anim_name = '_'.join((base_name, 'anim'))
-    # logging.debug('squash_anim_name: {}'.format(squash_anim_name))
+    # LOGGER.debug('squash_anim_name: {}'.format(squash_anim_name))
     # mel_cmd = (
     #     'amSrc(amPath()+"amCreateObject.mel");'
     #     'amCreateObject("cube", <<1,0,0>>, 10, "{}");'
@@ -67,20 +67,20 @@ def create_squash(
 
     display.set_color(squash_anim, 'orange')
     pm.parent(squash_anim, squash_null, relative=True)
-    logging.debug('squash_anim: {}'.format(squash_anim))
+    LOGGER.debug('squash_anim: {}'.format(squash_anim))
 
     # Create pivot_null
     pivot_null = pm.group(em=True, n=naming_convention.get_name(
         '{}_pivot'.format(base_name), 'transform'))
     pm.parent(pivot_null, squash_null, relative=True)
-    logging.debug('pivot_null: {}'.format(pivot_null))
+    LOGGER.debug('pivot_null: {}'.format(pivot_null))
 
     # Create item_null
     item_null = pm.group(em=True, n=naming_convention.get_name(
         '{}_item'.format(base_name), 'transform'))
     pm.parent(item_null, pivot_null, relative=True)
     pm.parent(item, item_null)
-    logging.debug('item_null: {}'.format(item_null))
+    LOGGER.debug('item_null: {}'.format(item_null))
 
     # Create multiplyDivide nodes (rot_md, scale_md, sqn_md and sqscl_md)
     mds = []
@@ -131,11 +131,11 @@ def create_squash(
         ((pma, 'output3D'), (item_null, 'scalePivot')),
     )
     for src_parts, dest_parts in connections:
-        logging.debug('{}- src_parts: {}'.format(SPACE, src_parts))
-        logging.debug('{}- dest_parts: {}'.format(SPACE, dest_parts))
+        LOGGER.debug('{}- src_parts: {}'.format(SPACE, src_parts))
+        LOGGER.debug('{}- dest_parts: {}'.format(SPACE, dest_parts))
         src = '.'.join([str(_) for _ in src_parts])
         dest = '.'.join([str(_) for _ in dest_parts])
-        logging.debug('{}- {} -> {}'.format(SPACE * 2, src, dest))
+        LOGGER.debug('{}- {} -> {}'.format(SPACE * 2, src, dest))
         attributes.connect_attributes([src], [dest])
 
     return item_null
@@ -161,7 +161,7 @@ def patch_squash(
         # (null, pvt_null),
     )
     for child, parent in settings:
-        logging.debug('parenting {} to {}...'.format(child, parent))
+        LOGGER.debug('parenting {} to {}...'.format(child, parent))
         pm.parent(child, parent)
 
     # break connections

@@ -1,8 +1,10 @@
 import os
 import json
 import pprint
-import logging
+from smks_core.utils.python import logging_tools
 from . import exceptions
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 # by Mirec Miskuf
@@ -34,7 +36,7 @@ def json_load_byteified(file_handle):
     try:
         json_content = json.load(file_handle, object_hook=_byteify)
     except ValueError:
-        logging.error(file_handle)
+        LOGGER.error(file_handle)
         raise exceptions.FileTypeError(
             'Given file\n{}\ndoest not appear to be a proper Json file.'
             .format(file_handle))
@@ -57,8 +59,8 @@ def get_dict_from_file(json_file_path, keywords_as_str=True):
     json_dictionnary = {}
     with open(json_file_path) as source_file:
         json_dictionnary = json_load_byteified(source_file)
-        logging.debug('')
-        logging.debug('json_content:')
+        LOGGER.debug('')
+        LOGGER.debug('json_content:')
         if debug:
             pprint.pprint(json_dictionnary)
     return json_dictionnary
@@ -66,10 +68,10 @@ def get_dict_from_file(json_file_path, keywords_as_str=True):
 
 def get_key_value_fom_file(json_file_path, key, warning=True):
     json_dictionnary = get_dict_from_file(json_file_path)
-    logging.setLevel(logging.INFO)
+    LOGGER.setLevel(LOGGER.INFO)
 
     if key not in json_dictionnary and warning:
-        logging.warning(
+        LOGGER.warning(
             "Queried key '{}' doesn't exist in the given file.".format(key))
 
     value = json_dictionnary.get(key, None)
@@ -83,19 +85,19 @@ def write_file(data_dict, json_file_path, progress_callback=None):
     :param progress_callback: callback to interact with the progress bar
     (optionnal)
     """
-    logging.debug('')
+    LOGGER.debug('')
 
     if not isinstance(data_dict, dict):
-        logging.error('data_dict:')
+        LOGGER.error('data_dict:')
         pprint.pprint(data_dict)
         raise TypeError('Expected a data_dict of type dict, got: {}'.format(
             type(data_dict)))
 
-    logging.debug('data_dict:')
+    LOGGER.debug('data_dict:')
     for key, value in data_dict.items():
-        logging.debug("\t%s=%s" % (key, value))
+        LOGGER.debug("\t%s=%s" % (key, value))
 
-    logging.debug('json_file_path: {}'.format(json_file_path))
+    LOGGER.debug('json_file_path: {}'.format(json_file_path))
 
     if progress_callback:
         sub_chunk = 1000
@@ -109,8 +111,8 @@ def write_file(data_dict, json_file_path, progress_callback=None):
         indent=4,
         separators=(',', ': '))
 
-    logging.debug('json_content:')
-    # if logging.getEffectiveLevel() == logging.DEBUG:
+    LOGGER.debug('json_content:')
+    # if LOGGER.getEffectiveLevel() == LOGGER.DEBUG:
     #     pprint.pprint(json_content)
 
     if progress_callback:
@@ -119,7 +121,7 @@ def write_file(data_dict, json_file_path, progress_callback=None):
 
     # progress step 2 (Write file) --------------------------------------------
     writing_type = 2
-    logging.debug('Writing file (writing type {})...'.format(writing_type))
+    LOGGER.debug('Writing file (writing type {})...'.format(writing_type))
 
     if writing_type == 1:
         with open(json_file_path, 'w') as destination_file:
@@ -129,7 +131,7 @@ def write_file(data_dict, json_file_path, progress_callback=None):
         destination_file.write(json_content)
         destination_file.close()
 
-    logging.debug('Saved to: {}'.format(json_file_path))
+    LOGGER.debug('Saved to: {}'.format(json_file_path))
 
     if progress_callback:
         progress += progress_step
@@ -139,7 +141,7 @@ def write_file(data_dict, json_file_path, progress_callback=None):
 
 
 def clean_dict(input_dict):
-    logging.info('cleaning input_dict...')
+    LOGGER.info('cleaning input_dict...')
     json_content = json.dumps(
         input_dict,
         sort_keys=True,

@@ -1,5 +1,5 @@
 """Rig Ffd Module."""
-import logging
+from smks_core.utils.python import logging_tools
 # import pprint
 # import maya.cmds as mc
 import pymel.core as pm
@@ -13,8 +13,8 @@ SPACE = ' ' * 4
 def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
     """Return a dict with 3 side keys 'l', 'r' and 'c' including points."""
 
-    logging.debug("lattice_transform: {}".format(lattice_transform))
-    logging.debug("axis: {}".format(axis))
+    LOGGER.debug("lattice_transform: {}".format(lattice_transform))
+    LOGGER.debug("axis: {}".format(axis))
 
     lattice_shapes = pm.listRelatives(
         lattice_transform,
@@ -30,30 +30,30 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
             "More than one shape has been found from lattice_transform "
             "'{}'".format(lattice_transform))
 
-    logging.debug("lattice_shapes ({}):".format(len(lattice_shapes)))
+    LOGGER.debug("lattice_shapes ({}):".format(len(lattice_shapes)))
     points = {}
     for side in 'lrc':
         points[side] = []
     for shape in lattice_shapes:
-        logging.debug('{}- {}'.format(SPACE, shape))
+        LOGGER.debug('{}- {}'.format(SPACE, shape))
         # Get lattice points
         lattice_points = maya_shapes.get_atomic_components([shape])
         if lattice_points:
-            logging.debug(
+            LOGGER.debug(
                 "{}lattice_points ({}): {}".format(
                     SPACE * 2, len(lattice_points), lattice_points))
             for lattice_point in lattice_points:
-                logging.debug('{}{}'.format(SPACE * 3, lattice_point))
+                LOGGER.debug('{}{}'.format(SPACE * 3, lattice_point))
         ffd_relatives = set(
             pm.listConnections(lattice_shapes, type='ffd'))
         ffd_relatives = list(ffd_relatives)
-        logging.debug('ffd_relatives: {}'.format(ffd_relatives))
+        LOGGER.debug('ffd_relatives: {}'.format(ffd_relatives))
 
         divisions = []
         for channel in 'stu':
             divisions.append(
                 pm.getAttr('{}.{}Divisions'.format(shape, channel)))
-        logging.debug("divisions: {}:".format(divisions))
+        LOGGER.debug("divisions: {}:".format(divisions))
 
         # Get Axis Index and Half
         axis_index = 0
@@ -65,17 +65,17 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
         for i, ax in enumerate(axis):
             if ax:
                 divisions_amount = divisions[i]
-                logging.debug('divisions_amount: {}'.format(
+                LOGGER.debug('divisions_amount: {}'.format(
                     divisions_amount))
 
                 half = divisions_amount / 2
-                logging.debug('half: {}'.format(half))
+                LOGGER.debug('half: {}'.format(half))
 
                 rest = divisions_amount % 2
-                logging.debug('rest: {}'.format(rest))
+                LOGGER.debug('rest: {}'.format(rest))
 
                 half_amount = float(divisions_amount - rest) / 2
-                logging.debug('half_amount: {}'.format(half_amount))
+                LOGGER.debug('half_amount: {}'.format(half_amount))
 
                 first_half_pattern = '[0:{}]'.format(half - rest)
                 last_half_pattern = '[{}:{}]'.format(
@@ -89,7 +89,7 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
                 elif ax > 0:
                     left_half_pattern = last_half_pattern
                     right_half_pattern = first_half_pattern
-        logging.debug('axis_index: {}'.format(axis_index))
+        LOGGER.debug('axis_index: {}'.format(axis_index))
 
         settings = (
             (left_half_pattern, 'l'),
@@ -99,42 +99,42 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
         left_points = []
         right_points = []
         for side_pattern, side_prefix in settings:
-            logging.debug('{}side: {}'.format(SPACE, side_prefix))
+            LOGGER.debug('{}side: {}'.format(SPACE, side_prefix))
             axis_pattern = ''
             for i, value in enumerate('***'):
                 if i == axis_index:
                     axis_pattern += side_pattern
                 else:
                     axis_pattern += '[{}]'.format(value)
-            logging.debug('{}axis_pattern: {}'.format(
+            LOGGER.debug('{}axis_pattern: {}'.format(
                 SPACE * 2, axis_pattern))
 
             half_pattern = ('{}.pt{}'.format(shape, axis_pattern))
-            logging.debug('{}half_pattern: {}'.format(
+            LOGGER.debug('{}half_pattern: {}'.format(
                 SPACE * 2, half_pattern))
 
-            logging.debug(
+            LOGGER.debug(
                 '{}pm.ls({}, r=True)'.format(
                     SPACE * 2, half_pattern))
             side_points = pm.ls(half_pattern, flatten=True)
             if not side_points:
                 raise RuntimeError(
                     'Unable to find side_points from pattern.')
-            logging.debug('{}side_points:'.format(SPACE * 2))
+            LOGGER.debug('{}side_points:'.format(SPACE * 2))
             for point in side_points:
-                logging.debug('{}{}'.format(SPACE * 3, point))
+                LOGGER.debug('{}{}'.format(SPACE * 3, point))
             if side_prefix == 'l':
                 left_points = list(side_points)
             elif side_prefix == 'r':
                 right_points = list(side_points)
 
-        logging.debug('left_points:')
+        LOGGER.debug('left_points:')
         for point in left_points:
-            logging.debug('{}{}'.format(SPACE, point))
+            LOGGER.debug('{}{}'.format(SPACE, point))
 
-        logging.debug('right_points:')
+        LOGGER.debug('right_points:')
         for point in right_points:
-            logging.debug('{}{}'.format(SPACE, point))
+            LOGGER.debug('{}{}'.format(SPACE, point))
 
         for point in lattice_points:
             if point in left_points:
@@ -158,7 +158,7 @@ def create_sided_joints_from_ffd(
 
     # Create Root joint ---------------------------------------------------
     center_points = lattice_points.get('c')
-    logging.debug('center_points')
+    LOGGER.debug('center_points')
 
     lattice_transform_short = lattice_transform.split('|')[-1]
 
@@ -184,7 +184,7 @@ def create_sided_joints_from_ffd(
     for side_prefix, points in lattice_points.iteritems():
         count = ''
         for point in points:
-            logging.debug('{}point: {}'.format(SPACE, point))
+            LOGGER.debug('{}point: {}'.format(SPACE, point))
             if side_prefix == 'l':
                 l_count += 1
                 count = str(l_count)
@@ -195,9 +195,9 @@ def create_sided_joints_from_ffd(
                 c_count += 1
                 count = str(c_count)
 
-            logging.debug('{}side_prefix: {}'.format(
+            LOGGER.debug('{}side_prefix: {}'.format(
                 SPACE * 2, side_prefix))
-            logging.debug('{}count: {}'.format(SPACE * 2, count))
+            LOGGER.debug('{}count: {}'.format(SPACE * 2, count))
 
             position = pm.xform(point, q=True, ws=True, t=True)
             orientation = pm.xform(
@@ -237,7 +237,7 @@ def joints_from_ffd(
     root_matrix = pm.xform(root_joint, q=True, ws=True, matrix=True)
     if add_nulls:
         root_null = rig_tools.add_null(root_joint)
-        logging.debug('root_null: {}'.format(root_null))
+        LOGGER.debug('root_null: {}'.format(root_null))
     del sided_joints['root']
 
     # Create Null and parent Groups for the Joints ------------------------
@@ -265,12 +265,12 @@ def joints_from_ffd(
         else:
             pm.parent(joints, parent_group)
             for joint in joints:
-                logging.debug("{}Resetting joint '{}'...".format(
+                LOGGER.debug("{}Resetting joint '{}'...".format(
                     SPACE, joint))
                 for channel in ('r', 'jo'):
                     for axis in 'xyz':
                         attr = '{}.{}{}'.format(joint, channel, axis)
-                        logging.debug("{}- {}".format(SPACE * 2, attr))
+                        LOGGER.debug("{}- {}".format(SPACE * 2, attr))
                         pm.setAttr(attr, 0)
 
     # ---------------------------------------------------------------------
@@ -280,9 +280,9 @@ def joints_from_ffd(
     for side_joints in sided_joints.values():
         joints.extend(side_joints)
 
-    logging.debug('joints:')
+    LOGGER.debug('joints:')
     for joint in joints:
-        logging.debug('{}- {}'.format(SPACE, joint))
+        LOGGER.debug('{}- {}'.format(SPACE, joint))
     # ---------------------------------------------------------------------
 
     if auto_skin:
@@ -320,14 +320,14 @@ def rig_ffd(
         base_name=base_name)
     if not joints:
         raise RuntimeError('No joint created during joints_from_ffd!')
-    logging.debug('joints:')
+    LOGGER.debug('joints:')
     for joint in joints:
-        logging.debug('{}- {}'.format(SPACE, joint))
+        LOGGER.debug('{}- {}'.format(SPACE, joint))
 
     if auto_rig:
-        logging.debug(
+        LOGGER.debug(
             "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
-        logging.info('{}using shape_aspect: {}'.format(SPACE, shape_aspect))
+        LOGGER.info('{}using shape_aspect: {}'.format(SPACE, shape_aspect))
         controllers, followers_dict = rig_tools.rig_items(
             joints,
             shape_preset=shape_aspect,
@@ -336,12 +336,12 @@ def rig_ffd(
             direction=shape_direction,
             scale=(1, 1, 1),
             rig_mode=rig_mode)
-        logging.debug('controllers:')
+        LOGGER.debug('controllers:')
         for controller in controllers:
-            logging.debug('{}- {}'.format(SPACE, controller))
+            LOGGER.debug('{}- {}'.format(SPACE, controller))
         if controllers:
             if auto_color:
-                logging.debug('Applying auto_color ...')
+                LOGGER.debug('Applying auto_color ...')
                 display.set_auto_color(controllers)
         return controllers
     else:

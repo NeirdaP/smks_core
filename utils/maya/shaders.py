@@ -1,6 +1,6 @@
 """Shaders Module."""
 import os
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
@@ -25,7 +25,7 @@ nt.Transform(u'pSphere1')
 def get_shading_group(shader=None):
     """Get the corresponding shadingGroup from a shader's name."""
     if not shader:
-        logging.warning('shader: {}'.format(shader))
+        LOGGER.warning('shader: {}'.format(shader))
         raise RuntimeError('Please provide an existing shader name.')
     if pm.objExists(shader):
         connected_shading_engines = pm.listConnections(
@@ -41,8 +41,8 @@ def get_shading_group(shader=None):
                             len(connected_shading_engines)))
             else:
                 shading_group = connected_shading_engines[0]
-            logging.debug('Returning shading_group: {}'.format(shading_group))
-            logging.debug('{}type: {}'.format(SPACE, type(shading_group)))
+            LOGGER.debug('Returning shading_group: {}'.format(shading_group))
+            LOGGER.debug('{}type: {}'.format(SPACE, type(shading_group)))
             return shading_group
 
 
@@ -63,19 +63,19 @@ def assignObjectListToShader(objList=None, shader=None):
                 lib.PM_SHADER_TYPES, type(shader)))
 
     shaderSG = get_shading_group(shader)
-    logging.debug('shaderSG: {}'.format(shaderSG))
-    logging.debug('objList: {}'.format(objList))
+    LOGGER.debug('shaderSG: {}'.format(shaderSG))
+    LOGGER.debug('objList: {}'.format(objList))
     if not objList:
-        logging.debug('{}No objects to assign shader to'.format(SPACE * 2))
+        LOGGER.debug('{}No objects to assign shader to'.format(SPACE * 2))
 
     if shaderSG:
         for shape in objList:
             for connection in pm.listConnections(
                     '{}.instObjGroups'.format(shape)):
-                logging.info('{}- {} ({})'.format(
+                LOGGER.info('{}- {} ({})'.format(
                     SPACE, connection, connection.type()))
                 if connection.type() == 'reference':
-                    logging.debug('{}connection is of type: {}'.format(
+                    LOGGER.debug('{}connection is of type: {}'.format(
                         SPACE * 2, connection.type()))
                     scene.mPrint(shape)
                     raise exceptions.ReferencedShadingError(
@@ -91,7 +91,7 @@ def assignObjectListToShader(objList=None, shader=None):
         # pm.sets(objList, e=True, forceElement=shaderSG)
         pm.sets(shaderSG, forceElement=objList)
     else:
-        logging.debug(
+        LOGGER.debug(
             '{}The provided shader didn\'t return any shaderSG'.format(
                 SPACE * 3))
 
@@ -102,21 +102,21 @@ def unassign_shader(shape, shader=None):
     """
     if not shader:
         shader = get_assigned_shaders(shape)
-        logging.info('shader: {}'.format(shader))
+        LOGGER.info('shader: {}'.format(shader))
     if not shader:
         raise RuntimeError(
             'No shader seems to be assigned to shape:\n{}{}'.format(
                 SPACE, shape))
     shading_group = get_shading_group(shader)
-    logging.info('shading_group: {}'.format(shading_group))
+    LOGGER.info('shading_group: {}'.format(shading_group))
 
     shape = str(shape)
     shading_group = str(shading_group)
-    logging.info('unassigning shape from shading_group...'.format())
-    logging.info('{}shape: {}({})'.format(SPACE, shading_group, type(shape)))
-    logging.info('{}shading group: {} ({})'.format(
+    LOGGER.info('unassigning shape from shading_group...'.format())
+    LOGGER.info('{}shape: {}({})'.format(SPACE, shading_group, type(shape)))
+    LOGGER.info('{}shading group: {} ({})'.format(
         SPACE, shading_group, type(shading_group)))
-    logging.info("maya.cmds.sets('{}', rm='{}')".format(
+    LOGGER.info("maya.cmds.sets('{}', rm='{}')".format(
         str(shape), str(shading_group)))
     mc.sets(shape, rm=str(shading_group))
 
@@ -141,14 +141,14 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
     if pm.objExists(shader_name):
         shading_node = pm.PyNode(shader_name)
         shading_engine = get_shading_group(shading_node)
-        logging.debug("{}Using existing shading_node: '{}'.".format(
+        LOGGER.debug("{}Using existing shading_node: '{}'.".format(
             SPACE * 3, shading_node))
-        logging.debug("{}Using existing shading_engine: '{}'.".format(
+        LOGGER.debug("{}Using existing shading_engine: '{}'.".format(
             SPACE * 3, shading_engine))
     else:
         shader_name = (shader_name)
         shading_engine = ('{}SG'.format(shader_name))
-        logging.debug("{}Creating shader named: '{}'...".format(
+        LOGGER.debug("{}Creating shader named: '{}'...".format(
             SPACE * 3, shader_name))
 
         shading_node = pm.shadingNode(
@@ -165,13 +165,13 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
         #     f=True)
         pm.connectAttr(shading_node.outColor, shading_engine.surfaceShader)
 
-        logging.debug("{}Created shading_node: '{}'.".format(
+        LOGGER.debug("{}Created shading_node: '{}'.".format(
             SPACE * 3, shading_node))
-        logging.debug("{}Created shading_engine: '{}'.".format(
+        LOGGER.debug("{}Created shading_engine: '{}'.".format(
             SPACE * 3, shading_engine))
 
-    logging.debug('shader_name: {}'.format(shader_name))
-    logging.debug('shading_engine: {}'.format(shading_engine))
+    LOGGER.debug('shader_name: {}'.format(shader_name))
+    LOGGER.debug('shading_engine: {}'.format(shading_engine))
 
     return [shading_node, shading_engine]
 
@@ -195,10 +195,10 @@ def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
     """
     Assign a lamber shader to given meshes.
     """
-    logging.debug('assigning shader...')
-    logging.debug('{}meshes: {}'.format(SPACE, meshes))
-    logging.debug('{}shader_type: {}'.format(SPACE, shader_type))
-    logging.debug('{}shader_base_name: {}'.format(SPACE, shader_base_name))
+    LOGGER.debug('assigning shader...')
+    LOGGER.debug('{}meshes: {}'.format(SPACE, meshes))
+    LOGGER.debug('{}shader_type: {}'.format(SPACE, shader_type))
+    LOGGER.debug('{}shader_base_name: {}'.format(SPACE, shader_base_name))
     shading_node, shading_engine = create_shader(
         shader_type, shader_base_name, use_existing)
     if not shading_node:
@@ -210,7 +210,7 @@ def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
             shading_engine))
 
     if type(meshes) not in (tuple, list):
-        logging.debug(
+        LOGGER.debug(
             "Expected a 'meshes' argument of type 'tuple' or 'list', got '{}'."
             " Converting it to a tuple.".format(type(meshes)))
         meshes = [meshes]
@@ -224,7 +224,7 @@ def assign_lambert(meshes, shader_base_name, use_existing=False):
     """Assign a lamber shader to given meshes."""
     shader = assign_shader(
         meshes, 'lambert', shader_base_name, use_existing=use_existing)
-    logging.debug('shader ({}): {}'.format(repr(shader), shader))
+    LOGGER.debug('shader ({}): {}'.format(repr(shader), shader))
     return shader
 
 
@@ -234,16 +234,16 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
         raise RuntimeError('Please provide a shader.')
 
     # check if shader exists
-    logging.debug(
+    LOGGER.debug(
         "{}Checking if shader '{}' exists...".format(SPACE, shader))
     if not mc.objExists(shader):
         raise RuntimeError(
             "Given shader '{}' doesn't exist. Aborting file connection."
             .format(shader))
-    logging.debug("{}Given shader '{}' exists.".format(SPACE, shader))
+    LOGGER.debug("{}Given shader '{}' exists.".format(SPACE, shader))
 
     # check if texture file exists
-    logging.debug(
+    LOGGER.debug(
         "{}Checking if texture_file '{}' exists..."
         .format(SPACE, texture_file_path))
 
@@ -252,7 +252,7 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
             "{}Given texture_file could not be found at: '{}'. "
             "Aborting file connection.".format(SPACE * 2, texture_file_path))
 
-    logging.debug("{}Given texture_file exists.".format(SPACE))
+    LOGGER.debug("{}Given texture_file exists.".format(SPACE))
 
     file_name = asset_name + "_file"
     file = mc.shadingNode('file', asTexture=True, name=file_name)
@@ -268,7 +268,7 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
         'vertexCameraOne', 'uv', 'uvFilterSize']
 
     for attr in attributeToConnect:
-        logging.debug(
+        LOGGER.debug(
             "{}Connecting '%s.%s' --> '%s'."
             .format(SPACE * 2, place2dTexture, attr, file))
 
@@ -287,7 +287,7 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
     mc.setAttr(
         file + '.fileTextureName', texture_file_path, type="string")
 
-    logging.debug('{}maps_amount: {}'.format(SPACE, maps_amount))
+    LOGGER.debug('{}maps_amount: {}'.format(SPACE, maps_amount))
     if maps_amount > 1:
         # sets the UV tiling mode to 3 UDIM (Mari)
         mc.setAttr(file + '.uvTilingMode', 3)
@@ -296,10 +296,10 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
 def remove_all_shaders():
     """Remove All Shaders."""
     # Remove Anim Curves
-    logging.debug('{}Removing Shaders...'.format(SPACE))
+    LOGGER.debug('{}Removing Shaders...'.format(SPACE))
 
     mc.select(clear=True)
-    logging.debug(
+    LOGGER.debug(
         '{}Looking for every shading_item in the scene...'.format(SPACE))
 
     # list anim_curves (only time typed curves to avoid drivenKey removal)
@@ -310,19 +310,19 @@ def remove_all_shaders():
             "lightFog", "shadingEngine", "place2dTexture", "file"))
 
     if len(shading_items):
-        logging.debug('{}shading_items:'.format(SPACE * 2))
+        LOGGER.debug('{}shading_items:'.format(SPACE * 2))
         shading_clean = []
 
         for item in shading_items:
             if item.endswith('_eye_geo_cgfxShaderSG'):
-                logging.debug('{}Remove {} from list'.format(SPACE * 4, item))
+                LOGGER.debug('{}Remove {} from list'.format(SPACE * 4, item))
             else:
-                logging.debug('{}'.format(SPACE * 4, item))
+                LOGGER.debug('{}'.format(SPACE * 4, item))
                 shading_clean.append(item)
 
         for item in shading_clean:
             shading_item = str(item)
-            logging.debug("{}Deleting: '{}'...".format(
+            LOGGER.debug("{}Deleting: '{}'...".format(
                 SPACE * 3, shading_item))
 
             if mc.objExists(shading_item):
@@ -330,17 +330,17 @@ def remove_all_shaders():
                     # delete curve
                     mc.delete(shading_item)
                     if not mc.objExists(shading_item):
-                        logging.debug('{}Done.'.format(SPACE * 6))
+                        LOGGER.debug('{}Done.'.format(SPACE * 6))
                     else:
-                        logging.debug(
+                        LOGGER.debug(
                             '{}Cannot delete: {}.'
                             .format(SPACE * 6, shading_item))
                 except Exception:
-                    logging.debug('{}Error occured.'.format(SPACE * 5))
+                    LOGGER.debug('{}Error occured.'.format(SPACE * 5))
             else:
-                logging.debug("{}Doesn't exist.".format(SPACE * 4))
+                LOGGER.debug("{}Doesn't exist.".format(SPACE * 4))
 
-    logging.debug('{}Shaders Removed.'.format(SPACE))
+    LOGGER.debug('{}Shaders Removed.'.format(SPACE))
 
 
 def get_shader_connections(shape):
@@ -358,33 +358,33 @@ def get_shader_connections(shape):
     if not connections:
         message = 'No connections found on shape: {}'.format(shape)
         # raise RuntimeError(message)
-        logging.warning(message)
-        logging.debug('adding shape {} to ghost shapes...'.format(shape))
+        LOGGER.warning(message)
+        LOGGER.debug('adding shape {} to ghost shapes...'.format(shape))
         ghost_shapes.append(shape)
-    logging.info('connections:')
+    LOGGER.info('connections:')
     for src, dest in connections:
-        logging.info('{}- {} -> {}'.format(SPACE, src, dest))
-        logging.info('{}src.node(): {} (type: {})'.format(
+        LOGGER.info('{}- {} -> {}'.format(SPACE, src, dest))
+        LOGGER.info('{}src.node(): {} (type: {})'.format(
             SPACE * 2, src.node(), src.node().type()))
-        logging.info('{}shape: {} (type: {})'.format(
+        LOGGER.info('{}shape: {} (type: {})'.format(
             SPACE * 2, shape, shape.type()))
-        logging.info('{}shape is src.node(): {}'.format(
+        LOGGER.info('{}shape is src.node(): {}'.format(
             SPACE * 2, shape is src.node()))
-        logging.info('{}dest.node(): {} (type: {})'.format(
+        LOGGER.info('{}dest.node(): {} (type: {})'.format(
             SPACE * 2, dest.node(), type(dest.node())))
 
         if str(src.node()) == str(shape):
-            logging.info('{}Adding src.node() {} to src_attrs...'.format(
+            LOGGER.info('{}Adding src.node() {} to src_attrs...'.format(
                 SPACE * 3, src.node()))
             src_attrs.append(src.node())
         if type(dest.node()) is pm.nt.ShadingEngine:
-            logging.info('{}Adding dest.node() {} to dest_attrs...'.format(
+            LOGGER.info('{}Adding dest.node() {} to dest_attrs...'.format(
                 SPACE * 3, dest.node()))
             dest_attrs.append(dest.node())
 
     shader_connections = []
     for src, dest in zip(src_attrs, dest_attrs):
-        logging.info('{} -> {}'.format(src, dest))
+        LOGGER.info('{} -> {}'.format(src, dest))
         shader_connections.append([src, dest])
     return shader_connections
 
@@ -392,26 +392,26 @@ def get_shader_connections(shape):
 def get_assigned_shaders(shape):
     shaders = []
     for src, dest in get_shader_connections(shape):
-        logging.debug('{}dest: {}'.format(SPACE, dest))
-        logging.debug("pm.listConnections('{}', p=True, c=True)".format(dest))
+        LOGGER.debug('{}dest: {}'.format(SPACE, dest))
+        LOGGER.debug("pm.listConnections('{}', p=True, c=True)".format(dest))
         connections = pm.listConnections(dest, p=False, c=True)
-        logging.debug('{}connections: {}'.format(SPACE * 2, connections))
+        LOGGER.debug('{}connections: {}'.format(SPACE * 2, connections))
         for sub_src, sub_dest in connections:
-            logging.debug('{}lib.PM_SHADER_TYPES:'.format(SPACE * 3))
+            LOGGER.debug('{}lib.PM_SHADER_TYPES:'.format(SPACE * 3))
             for t in lib.PM_SHADER_TYPES:
-                logging.debug('{}- {}'.format(SPACE * 4, t))
-            logging.debug(
+                LOGGER.debug('{}- {}'.format(SPACE * 4, t))
+            LOGGER.debug(
                 '{}Looking for type(sub_src) {} in lib.PM_SHADER_TYPES...'
                 .format(SPACE * 3, type(sub_src)))
             if type(sub_src) in lib.PM_SHADER_TYPES:
-                logging.debug('{}sub_src is a shader: {}'.format(
+                LOGGER.debug('{}sub_src is a shader: {}'.format(
                     SPACE * 4, sub_src))
                 shaders.append(sub_src)
-            logging.debug(
+            LOGGER.debug(
                 '{}Looking for type(sub_dest) {} in lib.PM_SHADER_TYPES...'
                 .format(SPACE * 3, type(sub_dest)))
             if type(sub_dest) in lib.PM_SHADER_TYPES:
-                logging.debug('{}sub_dest is a shader: {}'.format(
+                LOGGER.debug('{}sub_dest is a shader: {}'.format(
                     SPACE * 4, sub_dest))
                 shaders.append(sub_dest)
     return shaders
@@ -419,7 +419,7 @@ def get_assigned_shaders(shape):
 
 def get_new_dest_attr(dest_attr, indent=0):
     """Return a well computed dest_attribute with proper unused index."""
-    logging.debug(
+    LOGGER.debug(
         '{}[INPUT]: dest_attr: {}'.format(SPACE * (0 + indent), dest_attr))
 
     dest_attr_parts = dest_attr.split('.')
@@ -428,45 +428,45 @@ def get_new_dest_attr(dest_attr, indent=0):
     for i, part in enumerate(dest_attr_parts):
         new_part = str(part)
         if i:
-            logging.debug('{}- {}'.format(SPACE * (1 + indent), part))
-            logging.debug(
+            LOGGER.debug('{}- {}'.format(SPACE * (1 + indent), part))
+            LOGGER.debug(
                 '{}Extracting digits...'.format(SPACE * (2 + indent)))
             digits = list_tools.extract_digits(part)
             if digits:
                 amnt = len(digits)
-                logging.debug(
+                LOGGER.debug(
                     '{}Part has {} digit{}: {}'.format(
                         SPACE * (4 + indent), amnt, 's' * (1 - amnt), digits))
                 if amnt > 1:
                     # raise RuntimeError(
                     #     'More than one digit has been found in part: {}'
                     #     .format(part))
-                    logging.warning(
+                    LOGGER.warning(
                         'More than one digit has been found in part: {}'
                         .format(part))
                 digit = digits[0]
-                logging.debug(
+                LOGGER.debug(
                     '{}digit: {}'.format(SPACE * (5 + indent), digit))
 
                 new_digit = len(mc.listAttr(
                     raw_dest_attr, multi=True))
-                logging.debug(
+                LOGGER.debug(
                     '{}new_digit: {}'.format(SPACE * (5 + indent), new_digit))
 
                 sub_parts = part.split('[')
                 new_part = '['.join(
                     [_.replace(str(digit), str(new_digit)) for _ in sub_parts])
-                logging.debug(
+                LOGGER.debug(
                     '{}new_part: {}'.format(SPACE * (6 + indent), new_part))
         new_parts.append(new_part)
 
-    logging.debug('{}new_parts'.format(SPACE * (0 + indent)))
+    LOGGER.debug('{}new_parts'.format(SPACE * (0 + indent)))
     for part in new_parts:
-        logging.debug('{}- {}'.format(SPACE * (1 + indent), part))
+        LOGGER.debug('{}- {}'.format(SPACE * (1 + indent), part))
 
     new_dest_attr = '.'.join(new_parts)
 
-    logging.debug('{}[OUTPUT]: new_dest_attr: {}'.format(
+    LOGGER.debug('{}[OUTPUT]: new_dest_attr: {}'.format(
         SPACE * (0 + indent), new_dest_attr))
     return new_dest_attr
 
@@ -474,7 +474,7 @@ def get_new_dest_attr(dest_attr, indent=0):
 def restore_shaders(items):
     """Re Apply shaders from intermediate shapes to non intermediate shapes."""
     for item in items:
-        logging.info('{}- item: {}'.format(SPACE, item))
+        LOGGER.info('{}- item: {}'.format(SPACE, item))
         # all_shapes = mc.listRelatives(item, shapes=True)
         all_shapes = item.getShapes()
         # no_intermediate_shapes = pm.listRelatives(
@@ -487,56 +487,56 @@ def restore_shaders(items):
                 intermediate_shapes.append(shape)
 
         connection_dict = {}
-        logging.info('{}intermediate_shapes:'.format(SPACE))
+        LOGGER.info('{}intermediate_shapes:'.format(SPACE))
         for shape in intermediate_shapes:
-            logging.info('{}- {}'.format(SPACE * 2, shape))
+            LOGGER.info('{}- {}'.format(SPACE * 2, shape))
             shader_connections = get_shader_connections(shape)
             if shader_connections:
-                logging.info('{}Found {} shader_connections'.format(
+                LOGGER.info('{}Found {} shader_connections'.format(
                     SPACE * 3, len(shader_connections)))
                 connection_dict[shape] = shader_connections
 
-        logging.info(
+        LOGGER.info(
             '{}found {} shading plugs'.format(SPACE, len(connection_dict)))
         for shape, connection in connection_dict.iteritems():
-            logging.info('{}- {}'.format(SPACE * 2, shape))
-            logging.info('{}{}'.format(SPACE * 3, connection))
+            LOGGER.info('{}- {}'.format(SPACE * 2, shape))
+            LOGGER.info('{}{}'.format(SPACE * 3, connection))
 
-        logging.info('{}no_intermediate_shapes:'.format(SPACE))
+        LOGGER.info('{}no_intermediate_shapes:'.format(SPACE))
         for shape in no_intermediate_shapes:
-            logging.info('{}- {}'.format(SPACE * 2, shape))
+            LOGGER.info('{}- {}'.format(SPACE * 2, shape))
 
-            logging.info('{}Connecting shader...'.format(SPACE * 3))
+            LOGGER.info('{}Connecting shader...'.format(SPACE * 3))
             # lost_shading_engine = None
             for interm_shape, connections in connection_dict.iteritems():
-                logging.info('{}interm_shape: {}'.format(
+                LOGGER.info('{}interm_shape: {}'.format(
                     SPACE * 4, interm_shape))
-                logging.info('{}connections:'.format(SPACE * 4))
+                LOGGER.info('{}connections:'.format(SPACE * 4))
                 for src_attr, dest_attr in connections:
-                    logging.info(
+                    LOGGER.info(
                         '{}- {} -> {}'.format(SPACE, src_attr, dest_attr))
-                    logging.info(
+                    LOGGER.info(
                         '{}src_attr: {}'.format(SPACE * 4, src_attr))
                     src_attr_parts = str(src_attr).split('.')
                     src_attr_parts[0] = str(shape)
                     new_src_attr = '.'.join(src_attr_parts)
-                    logging.info('{}new_src_attr: {}'.format(
+                    LOGGER.info('{}new_src_attr: {}'.format(
                         SPACE * 5, new_src_attr))
                     new_src_attr = pm.PyNode(new_src_attr)
-                    logging.info('{}new_src_attr: {} ({})'.format(
+                    LOGGER.info('{}new_src_attr: {} ({})'.format(
                         SPACE * 5, new_src_attr, type(new_src_attr)))
 
-                    logging.info('{}dest_attr: {}'.format(
+                    LOGGER.info('{}dest_attr: {}'.format(
                         SPACE * 4, dest_attr))
                     new_dest_attr = get_new_dest_attr(dest_attr, indent=5)
-                    logging.info('{}new_dest_attr: {}'.format(
+                    LOGGER.info('{}new_dest_attr: {}'.format(
                         SPACE * 5, new_dest_attr))
 
                     new_dest_attr = pm.PyNode(new_dest_attr)
-                    logging.info('{}new_dest_attr: {} ({})'.format(
+                    LOGGER.info('{}new_dest_attr: {} ({})'.format(
                         SPACE * 5, new_dest_attr, type(new_dest_attr)))
 
-                    logging.info('{}Connecting {} -> {}...'.format(
+                    LOGGER.info('{}Connecting {} -> {}...'.format(
                         SPACE * 4, new_src_attr, new_dest_attr))
 
                     # pm.connectAttr(new_src_attr, new_dest_attr, f=True)

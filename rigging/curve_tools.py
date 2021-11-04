@@ -1,7 +1,7 @@
 """Curve Tools."""
 import os
 import copy
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators, shapes as maya_shapes
@@ -9,6 +9,7 @@ from smks_core.utils.python import json_tools
 from . import shapes_lib_manager, script_curve, update_item_shape
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 @decorators.undoable
@@ -17,44 +18,44 @@ def curve_from_vertices(
         delete_original_shapes=False, scale=(1, 1.1, 1.1)):
     scale = (1, ) * 3
     """old: shape_from_vertices."""
-    logging.debug('transform_ref: {}'.format(transform_ref))
+    LOGGER.debug('transform_ref: {}'.format(transform_ref))
     if not transform_ref:
         raise RuntimeError('Please provide a transform ref.')
     if not mc.objExists(transform_ref):
         raise RuntimeError("Given transform_ref '{}' does not exist.".format(
             transform_ref))
 
-    logging.debug('components_selection:')
+    LOGGER.debug('components_selection:')
     for component in components_selection:
-        logging.debug('{}- {}'.format(SPACE, component))
+        LOGGER.debug('{}- {}'.format(SPACE, component))
 
     vertices = components_selection
     auto_convert_to_vertices = 0
 
     if auto_convert_to_vertices:
-        logging.debug('Converting component selection to vertices...')
+        LOGGER.debug('Converting component selection to vertices...')
         vertices = mc.polyListComponentConversion(
             components_selection,
             fe=True, fv=True, fuv=True, ff=True, tv=True)
 
-        logging.debug('vertices:')
+        LOGGER.debug('vertices:')
         for vertex in vertices:
             print '{}- {}'.format(SPACE, vertex)
 
-    logging.debug('Getting vertices position...')
+    LOGGER.debug('Getting vertices position...')
     vertices_position = []
     vtx = 0
     for vertex in vertices:
-        logging.debug('{}- {}'.format(SPACE, vertex))
+        LOGGER.debug('{}- {}'.format(SPACE, vertex))
         vertex_position = mc.xform(vertex, q=True, ws=True, t=True)
-        logging.debug("{}vertex_position: {}".format(
+        LOGGER.debug("{}vertex_position: {}".format(
             SPACE, vertex_position))
         vertices_position.append(vertex_position)
         vtx += 1
 
-    logging.debug('vertices_position: ')
+    LOGGER.debug('vertices_position: ')
     for vp in vertices_position:
-        logging.debug('{}- {}'.format(SPACE, vp))
+        LOGGER.debug('{}- {}'.format(SPACE, vp))
 
     create_curve = 1
     if create_curve:
@@ -84,9 +85,9 @@ def curve_from_vertices(
     color_index = 0
     for ref_shape in ref_shapes:
         color_index = mc.getAttr('{}.overrideColor'.format(ref_shape))
-        logging.debug("{}color_index: {}".format(SPACE, color_index))
+        LOGGER.debug("{}color_index: {}".format(SPACE, color_index))
         if delete_original_shapes:
-            logging.debug("{}Deletting '{}'...".format(
+            LOGGER.debug("{}Deletting '{}'...".format(
                 SPACE * 2, ref_shape))
             mc.delete(ref_shape)
 
@@ -97,10 +98,10 @@ def curve_from_vertices(
     new_crv_shapes = mc.listRelatives(new_crv_transform, shapes=True)
     for shape in new_crv_shapes:
 
-        logging.debug("{}Setting overrideEnabled to 1...".format(SPACE))
+        LOGGER.debug("{}Setting overrideEnabled to 1...".format(SPACE))
         mc.setAttr('{}.overrideEnabled'.format(shape), 1)
 
-        logging.debug(
+        LOGGER.debug(
             "{}Applying index '{}' to shape '{}'...".format(
                 SPACE, color_index, shape))
         mc.setAttr('{}.overrideColor'.format(shape), color_index)
@@ -116,9 +117,9 @@ def create_curve_from_transforms(transforms, name='curve_from_transforms#'):
 
 def set_lib_curve_direction(transform, direction):
     """Set lib curve direction."""
-    logging.debug('direction: {}'.format(direction))
+    LOGGER.debug('direction: {}'.format(direction))
     rotation_dict = shapes_lib_manager.get('ROTATION_DICT')
-    logging.debug('rotation_dict: {}'.format(rotation_dict))
+    LOGGER.debug('rotation_dict: {}'.format(rotation_dict))
     maya_shapes.rotate_shapes(
         item=transform,
         rotation=rotation_dict.get(tuple(direction), (0, 0, 0)))
@@ -136,18 +137,18 @@ def build_curve(
         raise RuntimeError("Please provide a curve_script")
 
     root_transform = ''
-    logging.debug('{}direction: {}'.format(SPACE, direction))
-    logging.debug(
+    LOGGER.debug('{}direction: {}'.format(SPACE, direction))
+    LOGGER.debug(
         '{}curve_script: {} ({})'
         .format(SPACE, curve_script, type(curve_script)))
 
     for item_name, shape_dicts in curve_script.iteritems():
-        logging.debug('{}item_name: {}'.format(SPACE * 2, item_name))
-        logging.debug(
+        LOGGER.debug('{}item_name: {}'.format(SPACE * 2, item_name))
+        LOGGER.debug(
             '{}shape_dicts: {} (type: {})'
             .format(SPACE * 2, shape_dicts, type(shape_dicts)))
         if not shape_dicts:
-            logging.debug(
+            LOGGER.debug(
                 "{}Item '{}' has no shape dict associated and will be "
                 "ignored."
                 .format(SPACE * 3, item_name))
@@ -161,23 +162,23 @@ def build_curve(
         if suffix:
             root_name = '_'.join((root_name, suffix))
         root_transform = pm.createNode('transform', name=root_name)
-        logging.debug(
+        LOGGER.debug(
             '{}root_transform: {}'.format(SPACE * 2, root_transform))
         for shape_dict in shape_dicts:
             # Create new curve from script
             # pprint.pprint(shape_dict)
-            logging.debug(
+            LOGGER.debug(
                 '{}shape_dict: {}'.format(SPACE * 3, shape_dict))
             fresh_dict = copy.deepcopy(shape_dict)
-            logging.debug('Removing overrideColor Index from dict...')
+            LOGGER.debug('Removing overrideColor Index from dict...')
             removed_index = fresh_dict.pop('overrideColor', None)
-            logging.debug(
+            LOGGER.debug(
                 '{}Removed index: {}'.format(SPACE, removed_index))
 
             # Mirror --------------------------------------------------
             if scale != (1, 1, 1):
                 points = fresh_dict.get('point')
-                logging.debug(
+                LOGGER.debug(
                     '{}points: {}'.format(SPACE * 4, points))
                 scaled_points = []
                 for point in points:
@@ -185,47 +186,47 @@ def build_curve(
                     sx, sy, sz = scale
                     scaled_values = [x * sx, y * sy, z * sz]
                     scaled_points.append(scaled_values)
-                logging.debug('{}scaled_points: {}'.format(
+                LOGGER.debug('{}scaled_points: {}'.format(
                     SPACE * 4, scaled_points))
 
                 fresh_dict['point'] = scaled_points
-                logging.debug(
+                LOGGER.debug(
                     '{}Updated shape dict with scaled points.'
                     .format(SPACE * 3))
-                logging.debug(
+                LOGGER.debug(
                     '{}fresh_dict: {}'.format(SPACE * 4, fresh_dict))
             # -------------------------------------------------------------
-            logging.debug('pm.curve(**{})'.format(fresh_dict))
+            LOGGER.debug('pm.curve(**{})'.format(fresh_dict))
 
             transform = pm.curve(**fresh_dict)
             if name:
-                logging.debug(
+                LOGGER.debug(
                     "A 'name' argument has been provided ('{}')."
                     .format(SPACE * 4, name))
-                logging.debug(
+                LOGGER.debug(
                     "Renaming transform ('{}'), into name ('{}')"
                     .format(SPACE * 4, transform, name))
                 transform = pm.rename(transform, name)
-            logging.debug("transform: '{}'".format(transform))
+            LOGGER.debug("transform: '{}'".format(transform))
 
             if direction != (0, 0, 0):
-                logging.debug('Applying curve direction...')
+                LOGGER.debug('Applying curve direction...')
                 set_lib_curve_direction(
                     transform, direction)
             else:
-                logging.debug('No direction provided')
+                LOGGER.debug('No direction provided')
 
             # Parent transform's shape(s) to root_transform
             # Get shapes
             # shapes = mc.listRelatives(
             #     transform, shapes=True, fullPath=True)
             shapes = transform.getShapes()
-            logging.debug('{}{} shape{} found...'.format(
+            LOGGER.debug('{}{} shape{} found...'.format(
                 SPACE * 5, len(shapes), 's' * len(shapes) > 1))
             if shapes:
                 if removed_index is not None:
                     for shape in shapes:
-                        logging.debug(
+                        LOGGER.debug(
                             'setting shape overrideColor to {}...'
                             .format(removed_index))
 
@@ -234,15 +235,15 @@ def build_curve(
 
                         # for attr, value in settings:
                         #     try:
-                        #         logging.debug(
+                        #         LOGGER.debug(
                         #             'Setting attr {} to value {}...'
                         #             .format(attr, value))
                         #         mc.setAttr(
                         #             '.'.join([shape.name(), attr]), value)
                         #     except Exception as e:
-                        #         logging.warning(
+                        #         LOGGER.warning(
                         #             'Exception: {}'.format(e))
-                logging.debug(
+                LOGGER.debug(
                     '{}Parenting shapes ({}) to matching_name ({})...'
                     .format(SPACE * 6, shapes, root_transform))
                 pm.parent(shapes, root_transform, s=True, r=True)
@@ -283,14 +284,14 @@ def export_curve_scripts(
     # get_items_anim_data #################################################
     if progress_callback:
         # 1: get_items_anim_data
-        logging.debug(
+        LOGGER.debug(
             'progress_callback: {}'.format(progress_callback))
         progress_callback(
             maximum=10000,
             progress=0,
             label_text='Getting items animation data...')
 
-    logging.debug('curve_scripts_dict: {}'.format(curve_scripts_dict))
+    LOGGER.debug('curve_scripts_dict: {}'.format(curve_scripts_dict))
 
     # Write file ##########################################################
     if progress_callback:
@@ -303,8 +304,8 @@ def export_curve_scripts(
             curve_scripts_dict,
             destination_file_path,
             progress_callback=progress_callback):
-        logging.debug('Succesfully Exported Animation Data.')
-        logging.debug(destination_file_path)
+        LOGGER.debug('Succesfully Exported Animation Data.')
+        LOGGER.debug(destination_file_path)
         return True
     else:
         return False
@@ -328,7 +329,7 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
     for item in items:
         # item_short_name = item.split('|')[-1]
         shape_dicts = shape_data.get(item, None)
-        logging.debug('shape_dicts: {}'.format(shape_dicts))
+        LOGGER.debug('shape_dicts: {}'.format(shape_dicts))
         if shape_dicts:
             found_shape_data += 1
             # shape_amount = len(shape_dicts)
@@ -338,7 +339,7 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
                 name=item,
                 suffix='import#')
 
-            logging.debug('ref_shape_item: {}'.format(ref_shape_item))
+            LOGGER.debug('ref_shape_item: {}'.format(ref_shape_item))
             update_item_shape.add_shape_to_item(
                 item,
                 ref_shape_item,
@@ -346,13 +347,13 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
                 scale=(1, 1, 1),
                 smart_resize=False)
 
-            logging.debug(
+            LOGGER.debug(
                 "Deleting ref_shape_item '{}'...".format(ref_shape_item))
             mc.delete(ref_shape_item)
         else:
-            logging.debug('{}Unable to find item: {}'.format(SPACE, item))
+            LOGGER.debug('{}Unable to find item: {}'.format(SPACE, item))
 
-    logging.debug(
+    LOGGER.debug(
         'Found {}/{} shape data.'.format(found_shape_data, len(items)))
 
 
@@ -370,8 +371,8 @@ def copy_cv_position(curves):
         raise RuntimeError(message)
 
     src_crv, dest_crv = curves
-    logging.debug('src_crv: {}'.format(src_crv))
-    logging.debug('dest_crv: {}'.format(dest_crv))
+    LOGGER.debug('src_crv: {}'.format(src_crv))
+    LOGGER.debug('dest_crv: {}'.format(dest_crv))
 
     src_cvs = mc.ls('{}.cv[*]'.format(src_crv), flatten=True)
     dest_cvs = mc.ls('{}.cv[*]'.format(dest_crv), flatten=True)
@@ -381,24 +382,24 @@ def copy_cv_position(curves):
 
     base_offset = None
     for src_cv, dest_cv in zip(src_cvs, dest_cvs):
-        logging.debug('{}src_cv: {}'.format(SPACE, src_cv))
-        logging.debug('{}dest_cv: {}'.format(SPACE, dest_cv))
+        LOGGER.debug('{}src_cv: {}'.format(SPACE, src_cv))
+        LOGGER.debug('{}dest_cv: {}'.format(SPACE, dest_cv))
 
-        logging.debug(
+        LOGGER.debug(
             '{}Calculating source_position from src_cv...'.format(
                 SPACE * 2))
         source_position = mc.xform(src_cv, q=True, os=True, t=True)
-        logging.debug(
+        LOGGER.debug(
             '{}source_position: {}'.format(SPACE * 2, source_position))
         if base_offset is None:
-            logging.debug('{}Calculating base_offset...'.format(
+            LOGGER.debug('{}Calculating base_offset...'.format(
                 SPACE * 3))
             dest_position = mc.xform(
                 dest_cv, q=True, os=True, t=True)
             base_offset = []
             for s_pos, d_pos in zip(source_position, dest_position):
                 base_offset.append(d_pos - s_pos)
-            logging.debug(
+            LOGGER.debug(
                 '{}base_offset: {}'.format(SPACE * 4, base_offset))
         mc.xform(
             dest_cv,

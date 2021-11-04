@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from . import lib, create, rig_tools, rivet
 
@@ -25,8 +25,8 @@ def create_riveted_controllers(
     try:
         auto_select_cvs = True
 
-        logger = logging.getLogger("smks_core.rigging")
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger("smks_core.rigging")
+        logger.setLevel(LOGGER.INFO)
 
         rivet_item = rivet.create_rivet(
             edges=edges,

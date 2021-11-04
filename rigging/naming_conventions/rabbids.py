@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from ._abstract_naming_convention import NamingConvention
 
 
@@ -76,13 +76,13 @@ class Rabbids(NamingConvention):
             self.sides.values().index(sides[0])]
 
     def get_name(self, core_name, item_type, side=None):
-        logging.info('core_name: {}'.format(core_name))
+        LOGGER.info('core_name: {}'.format(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
         core_name = self.get_core_name(core_name)
-        logging.info('side_particle: {}'.format(side_particle))
-        logging.info('core_name: {}'.format(core_name))
-        logging.info('type_particle: {}'.format(type_particle))
+        LOGGER.info('side_particle: {}'.format(side_particle))
+        LOGGER.info('core_name: {}'.format(core_name))
+        LOGGER.info('type_particle: {}'.format(type_particle))
         if core_name == 'WORLD':
             side_particle = ''
             type_particle = ''

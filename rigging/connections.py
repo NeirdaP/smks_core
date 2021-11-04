@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
@@ -11,7 +11,7 @@ SPACE = ' ' * 4
 
 def connect_attribute(source_attr, dest_attr, force=False):
     """Connect Attribute."""
-    logging.debug("Connecting '{}' -> '{}'".format(source_attr, dest_attr))
+    LOGGER.debug("Connecting '{}' -> '{}'".format(source_attr, dest_attr))
     source_split_attr = attributes.split_attr(source_attr)
     dest_split_attr = attributes.split_attr(dest_attr)
     if len(source_split_attr) != len(dest_split_attr):
@@ -27,7 +27,7 @@ def connect_attribute(source_attr, dest_attr, force=False):
 def connect_meshes(source_msh, dest_msh):
     source_attr = attributes.get_outMesh_attr(source_msh)
     dest_attr = attributes.get_inMesh_attr(dest_msh)
-    logging.debug('Connecting {} -> {}'.format(source_attr, dest_attr))
+    LOGGER.debug('Connecting {} -> {}'.format(source_attr, dest_attr))
     pm.connectAttr(source_attr, dest_attr)
 
 
@@ -37,7 +37,7 @@ def get_connected_mshs(item, valid_types=(pm.nt.Mesh, )):
 
     connected_mshs = []
     for connection in connections:
-        logging.info('{}- {}'.format(SPACE * 1, connection))
+        LOGGER.info('{}- {}'.format(SPACE * 1, connection))
         if type(connection) not in valid_types:
             connected_mshs += get_connected_mshs(connection)
 
@@ -56,7 +56,7 @@ def select_in_msh(items):
     connected_mshs = []
     for item in items:
         in_msh = get_in_msh(item)
-        logging.debug('{}- {}: {}'.format(SPACE, item, in_msh))
+        LOGGER.debug('{}- {}: {}'.format(SPACE, item, in_msh))
         connected_mshs.append(in_msh)
     if len(items) != len(connected_mshs):
         raise RuntimeError('Not all given items haveconnected input meshes')
@@ -116,7 +116,7 @@ def select_out_msh(items):
     connected_mshs = []
     for item in items:
         out_msh = get_out_msh(item)
-        logging.debug('{}- {}: {}'.format(SPACE, item, out_msh))
+        LOGGER.debug('{}- {}: {}'.format(SPACE, item, out_msh))
         connected_mshs.append(out_msh)
     if len(items) != len(connected_mshs):
         raise RuntimeError('Not all given items have connected input meshes')
@@ -136,9 +136,9 @@ def get_outcoming_connections(node):
         start_plug = attributes.get_alias_attr(start_plug)
         end_plug = attributes.get_alias_attr(end_plug)
         connection_table.append((start_plug, end_plug))
-    logging.info('outcoming_connections:')
+    LOGGER.info('outcoming_connections:')
     for start, end in connection_table:
-        logging.info('{}- {} ({}) -> {} ({})'.format(
+        LOGGER.info('{}- {} ({}) -> {} ({})'.format(
             SPACE, start, type(start), end, type(end)))
     return connection_table
     return connection_table
@@ -158,9 +158,9 @@ def get_incoming_connections(node):
         end_plug = attributes.get_alias_attr(end_plug)
         connection_table.append((start_plug, end_plug))
 
-    logging.info('incoming_connections:')
+    LOGGER.info('incoming_connections:')
     for start, end in connection_table:
-        logging.info('{}- {} ({}) -> {} ({})'.format(
+        LOGGER.info('{}- {} ({}) -> {} ({})'.format(
             SPACE, start, type(start), end, type(end)))
     return connection_table
 
@@ -170,18 +170,18 @@ def transfert_node_connections(old_node, new_node, suffix='_bs'):
     incoming_connections = get_incoming_connections(old_node)
     outcoming_connections = get_outcoming_connections(old_node)
 
-    logging.info('outcoming_connections:')
+    LOGGER.info('outcoming_connections:')
     for start, end in outcoming_connections:
-        logging.info('{}- {} ({}) -> {} ({})'.format(
+        LOGGER.info('{}- {} ({}) -> {} ({})'.format(
             SPACE, start, type(start), end, type(end)))
         node = start.node()
-        logging.info('node: {} (type: {})'.format(node, type(node)))
+        LOGGER.info('node: {} (type: {})'.format(node, type(node)))
         if node.name() != old_node.name():
             raise NameError(
                 'node.name() {} != old_node.name() {}'.format(node, old_node))
         attr_name = start.attrName()
         new_start = pm.Attribute('{}.{}{}'.format(new_node, attr_name, suffix))
-        logging.info('{}Connecting {}- {} -> {}'.format(
+        LOGGER.info('{}Connecting {}- {} -> {}'.format(
             SPACE * 2, new_start, end))
         try:
             pm.connectAttr(new_start, end, f=True)

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
@@ -39,17 +39,17 @@ def get_pivots_center(items, create_loc=False):
     if not items:
         raise RuntimeError('Please provide items')
 
-    logging.debug('items:')
+    LOGGER.debug('items:')
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
 
     flatten_items = pm.ls(items, flatten=True)
     positions = []
-    logging.debug('flatten_items:')
+    LOGGER.debug('flatten_items:')
     for item in flatten_items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
         raw_positions = pm.xform(item, q=True, ws=True, t=True)
-        logging.debug('{}raw_positions: {}'.format(SPACE * 2, raw_positions))
+        LOGGER.debug('{}raw_positions: {}'.format(SPACE * 2, raw_positions))
         values_amount = len(raw_positions)
         if values_amount % 3:
             raise RuntimeError(
@@ -60,16 +60,16 @@ def get_pivots_center(items, create_loc=False):
                     type(raw_positions)))
         coordinates_3d = [
             raw_positions[i:i + 3] for i in range(0, len(raw_positions), 3)]
-        logging.debug('{}coordinates_3d:'.format(SPACE * 3))
+        LOGGER.debug('{}coordinates_3d:'.format(SPACE * 3))
         for position in coordinates_3d:
-            logging.debug('{}position: {}'.format(SPACE * 4, position))
+            LOGGER.debug('{}position: {}'.format(SPACE * 4, position))
             positions.append(position)
-    logging.debug('positions:')
+    LOGGER.debug('positions:')
     for position in position:
-        logging.debug('{}- {}'.format(SPACE, position))
+        LOGGER.debug('{}- {}'.format(SPACE, position))
 
     average_position = math_tools.get_coordinates_average(positions)
-    logging.debug('average_position: {}'.format(average_position))
+    LOGGER.debug('average_position: {}'.format(average_position))
     if create_loc:
         locator = pm.spaceLocator(n='average_position_loc#')[0]
         pm.xform(locator, ws=True, t=average_position)
@@ -81,15 +81,15 @@ def get_pivots_size(items):
     higher_distance = 0.0
     for item_a, item_b in zip(items, reversed(items)):
         if item_a != item_b:
-            logging.debug(
+            LOGGER.debug(
                 "{}- item_a: '{}', item_b: '{}'".format(SPACE, item_a, item_b))
             distance = get_distance_between_items(item_a, item_b)
-            logging.debug('{}distance: {}'.format(SPACE * 2, distance))
+            LOGGER.debug('{}distance: {}'.format(SPACE * 2, distance))
 
             if distance > higher_distance:
                 higher_distance = distance
 
-    logging.debug('{}higher_distance: {}'.format(SPACE, higher_distance))
+    LOGGER.debug('{}higher_distance: {}'.format(SPACE, higher_distance))
     return higher_distance
 
 
@@ -103,11 +103,11 @@ def get_lookat_matrix(
     nodes = []
     if not aim:
         aim = [c + aimVector[i] for i, c in enumerate(center)]
-    logging.debug('aim: {}'.format(aim))
+    LOGGER.debug('aim: {}'.format(aim))
 
     if not up:
         up = [c + upVector[i] for i, c in enumerate(center)]
-    logging.debug('up: {}'.format(up))
+    LOGGER.debug('up: {}'.format(up))
 
     settings = (('center', center), ('aim', aim), ('up', up))
     for name, position in settings:
@@ -116,8 +116,8 @@ def get_lookat_matrix(
         shape = mc.createNode(
             'locator', parent=node,
             name='_'.join(['lookat', name, 'tmp', 'Shape']))
-        logging.debug('{}name: {}'.format(SPACE, name))
-        logging.debug('{}position: {}'.format(SPACE, position))
+        LOGGER.debug('{}name: {}'.format(SPACE, name))
+        LOGGER.debug('{}position: {}'.format(SPACE, position))
         mc.xform(node, ws=True, t=position)
         nodes.append(node)
     center_object, aim_object, up_object = nodes
@@ -144,11 +144,11 @@ def get_chain_length(items):
     length = 0
     for i, item in enumerate(items):
         if i:
-            logging.info(
+            LOGGER.info(
                 'getting length between {} and {}'.format(items[i - 1], item))
             segment_length = get_distance_between_items(
                 items[i - 1], item)
-            logging.info(
+            LOGGER.info(
                 '{}segment_length: {}'.format(SPACE, segment_length))
             length += segment_length
     return length

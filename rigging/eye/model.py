@@ -1,5 +1,5 @@
 # print 'eye_model'
-import logging
+from smks_core.utils.python import logging_tools
 # import pprint
 
 SPACE = ' ' * 4
@@ -7,8 +7,8 @@ SPACE = ' ' * 4
 
 class EyeModel(object):
     def __init__(self):
-        logging.debug('EyeModel: {}'.format(EyeModel))
-        logging.debug('self: {}'.format(self))
+        LOGGER.debug('EyeModel: {}'.format(EyeModel))
+        LOGGER.debug('self: {}'.format(self))
         super(EyeModel, self).__init__()
 
         # Default Settings

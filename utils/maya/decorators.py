@@ -1,31 +1,32 @@
 # import maya.cmds as mc
 import pymel.core as pm
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def undoable(func):
     """Decorator that allows undoing all given function in a single undo."""
 
     def inner(*args, **kwargs):
-        # logging.debug("Applying 'undoable' decorator to func: {}...".format(
+        # LOGGER.debug("Applying 'undoable' decorator to func: {}...".format(
         #     func.__name__))
-        # logging.debug("{}Opening chunk...".format(SPACE))
+        # LOGGER.debug("{}Opening chunk...".format(SPACE))
         pm.undoInfo(openChunk=True)
         result = None
         try:
             result = func(*args, **kwargs)
         except Exception:
-            logging.debug("{}Closing chunk...".format(SPACE))
+            LOGGER.debug("{}Closing chunk...".format(SPACE))
             pm.undoInfo(closeChunk=True)
             if pm.undoInfo():
                 pm.undo()
             raise
-        # logging.debug("{}Closing chunk...".format(SPACE))
+        # LOGGER.debug("{}Closing chunk...".format(SPACE))
         pm.undoInfo(closeChunk=True)
 
-        logging.debug('result {}'.format(result))
+        LOGGER.debug('result {}'.format(result))
         return result
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__
@@ -36,7 +37,7 @@ def undoable_break(func):
     """Decorator that allows undoing all given function in a single undo."""
 
     def inner(*args, **kwargs):
-        # logging.debug("Applying 'undoable' decorator to func: {}...".format(
+        # LOGGER.debug("Applying 'undoable' decorator to func: {}...".format(
         #     func.__name__))
         pm.undoInfo(openChunk=True)
         try:

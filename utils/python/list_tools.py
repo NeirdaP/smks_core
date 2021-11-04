@@ -1,16 +1,9 @@
 """List Tools Module."""
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
 
-
-def print_list(input_list, label, indent=0):
-    """
-    print a list using logging.info and indents for clarity
-    """
-    logging.info('{}{}'.format(SPACE * (0 + indent), label))
-    for _ in input_list:
-        logging.info('{}- {}'.format(SPACE * (1 + indent), _))
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_s(input_list):
@@ -88,11 +81,11 @@ def get_matching_items(list1, list2):
     similar_list = []
     if list1 and list2:
         for item in list1:
-            logging.debug('{}item: {}'.format('   ' * 3, item))
+            LOGGER.debug('{}item: {}'.format('   ' * 3, item))
             if item in list2:
-                logging.debug('{}is in both lists!'.format('   ' * 4))
+                LOGGER.debug('{}is in both lists!'.format('   ' * 4))
                 similar_list.append(item)
-        logging.debug('similar_list: {}'.format(similar_list))
+        LOGGER.debug('similar_list: {}'.format(similar_list))
 
     return similar_list
 
@@ -114,13 +107,13 @@ def get_mismatching_items(list1, list2):
         for item in list1:
             if item not in list2:
                 mismatching_list1.append(item)
-        logging.debug('mismatching_list1', mismatching_list1)
+        LOGGER.debug('mismatching_list1', mismatching_list1)
 
         mismatching_list2 = []
         for item in list2:
             if item not in list1:
                 mismatching_list2.append(item)
-        logging.debug('mismatching_list2', mismatching_list2)
+        LOGGER.debug('mismatching_list2', mismatching_list2)
 
         return mismatching_list1, mismatching_list2
 
@@ -131,10 +124,10 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
 
     to mismatching_list1 from mismatching_list2 after search and replace
     """
-    logging.debug('mismatching_list1: {}'.format(mismatching_list1))
-    logging.debug('mismatching_list2: {}'.format(mismatching_list2))
-    logging.debug('search: {}'.format(search))
-    logging.debug('replace: {}'.format(replace))
+    LOGGER.debug('mismatching_list1: {}'.format(mismatching_list1))
+    LOGGER.debug('mismatching_list2: {}'.format(mismatching_list2))
+    LOGGER.debug('search: {}'.format(search))
+    LOGGER.debug('replace: {}'.format(replace))
 
     if not mismatching_list1:
         raise NameError("mismatching_list1 is empty")
@@ -143,13 +136,13 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
         raise NameError("mismatching_list2 is empty")
 
     if mismatching_list1 and mismatching_list2:
-        logging.debug('mismatching_list1', mismatching_list1)
-        logging.debug('mismatching_list2', mismatching_list2)
+        LOGGER.debug('mismatching_list1', mismatching_list1)
+        LOGGER.debug('mismatching_list2', mismatching_list2)
 
         alt_items1 = []
         alt_items2 = []
         for item in mismatching_list1:
-            logging.debug("item: '{}'...".format(item))
+            LOGGER.debug("item: '{}'...".format(item))
             if item in mismatching_list2:
                 raise NameError(
                     "item {} from mismatching_list1 already matches "
@@ -161,25 +154,25 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
                 for src, rplc in zip(search, replace):
                     if found == 0:
                         alt_item = item.replace(src, rplc)
-                        logging.debug(
+                        LOGGER.debug(
                             "Checking if alt_item '{}' exists..."
                             .format(alt_item))
                         if alt_item in mismatching_list2:
                             found = 1
-                            logging.debug("Found: '{}' ".format(alt_item))
+                            LOGGER.debug("Found: '{}' ".format(alt_item))
                             alt_items1.append(item)
                             alt_items2.append(alt_item)
                         else:
-                            logging.debug('No')
+                            LOGGER.debug('No')
 
-        logging.debug('alt_items1', alt_items1)
-        logging.debug('alt_items2', alt_items2)
+        LOGGER.debug('alt_items1', alt_items1)
+        LOGGER.debug('alt_items2', alt_items2)
 
-        logging.debug(
+        LOGGER.debug(
             'After mismatching list, only following attribute couples can be '
             'identified:')
         for alt_item1, alt_item2 in zip(alt_items1, alt_items2):
-            logging.debug('    {}  <->  {}'.format(alt_item1, alt_item2))
+            LOGGER.debug('    {}  <->  {}'.format(alt_item1, alt_item2))
         return alt_items1, alt_items2
 
 
@@ -188,8 +181,20 @@ def extract_digits(input_str):
     return [_ for _ in input_str if _.isdigit()]
 
 
+# def print_list(input_list, label, indent=0):
+#     """
+#     print a list using LOGGER.info and indents for clarity
+#     """
+#     LOGGER.info('{}{}'.format(SPACE * (0 + indent), label))
+#     for _ in input_list:
+#         LOGGER.info('{}- {}'.format(SPACE * (1 + indent), _))
+
+
 def print_list(input_list, list_name, indent=0):
-    logging.debug(
+    """
+    print a list using LOGGER.info and indents for clarity
+    """
+    LOGGER.info(
         '{0}- {1} {2}{3}: {4}'.format(
             SPACE * indent,
             len(input_list),

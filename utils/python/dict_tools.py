@@ -1,16 +1,17 @@
 """dict tools module"""
-import logging
+from smks_core.utils.python import logging_tools
 import ast
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def string_as_dict(string_input):
-    logging.debug('string_input: {}'.format(string_input))
+    LOGGER.debug('string_input: {}'.format(string_input))
     if string_input == '':
         raise ValueError('String input should not be empty')
     clean_string = string_input.replace('null', 'None')
-    logging.debug('clean_string: {}'.format(clean_string))
+    LOGGER.debug('clean_string: {}'.format(clean_string))
     return ast.literal_eval(clean_string)
 
 
@@ -89,15 +90,15 @@ def compare_dicts(dict_a, dict_b):
         )
 
     if differences:
-        logging.debug('Found {} differences:'.format(len(differences)))
+        LOGGER.debug('Found {} differences:'.format(len(differences)))
         for difference in differences:
-            logging.debug('{}- {}'.format(SPACE, difference))
+            LOGGER.debug('{}- {}'.format(SPACE, difference))
     return differences
 
 
 def print_differences(differences, indent=0):
     if differences:
-        logging.info('{}Found {} difference{}:'.format(
+        LOGGER.info('{}Found {} difference{}:'.format(
             SPACE * indent, len(differences), 's' * (len(differences) > 1)))
         for difference in differences:
-            logging.info('{}- {}'.format(SPACE * (indent + 1), difference))
+            LOGGER.info('{}- {}'.format(SPACE * (indent + 1), difference))

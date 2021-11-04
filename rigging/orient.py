@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators
@@ -29,7 +29,7 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
 
     item_is_joint = pm.objectType(item) == 'joint'
     if not target:
-        logging.info(
+        LOGGER.info(
             'Since no target has been provided, item will be self oriented.')
         item.rotate.set([0, 0, 0])
         if item_is_joint:
@@ -46,9 +46,9 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
         # target_parent = target_parents[0]
         pm.parent(target, w=True)
 
-    logging.info('item: {}'.format(item))
-    logging.info('target: {}'.format(target))
-    logging.info('target_parent: {}'.format(target_parent))
+    LOGGER.info('item: {}'.format(item))
+    LOGGER.info('target: {}'.format(target))
+    LOGGER.info('target_parent: {}'.format(target_parent))
 
     # Set default aim and up settings
     settings = {'aimVector': aim_axis, 'upVector': up_axis}
@@ -56,22 +56,22 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
     # If 3 items were provided for the reorient, the third item is considered
     # as an up object and settings dict is updated accordingly
     if up_item:
-        logging.info('up_item: {}'.format(up_item))
+        LOGGER.info('up_item: {}'.format(up_item))
         settings['worldUpType'] = 'object'
         settings['worldUpObject'] = up_item
 
     # Create constraint
-    logging.info("pm.aimConstraint('{}', '{}', **{})".format(
+    LOGGER.info("pm.aimConstraint('{}', '{}', **{})".format(
         target, item, str(settings)))
 
     aim_constraint = pm.aimConstraint(
         target, item, **settings)
-    logging.info('aim_constraint: {}'.format(aim_constraint))
+    LOGGER.info('aim_constraint: {}'.format(aim_constraint))
     # raise RuntimeError('TMP')
     pm.delete(aim_constraint)
 
     if item_is_joint:
-        logging.info("Freezing joint ({})'s rotates...".format(item))
+        LOGGER.info("Freezing joint ({})'s rotates...".format(item))
         pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
 
     if item_children:
@@ -80,7 +80,7 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
     if target_parent:
         pm.parent(target, target_parent)
 
-    logging.info(
+    LOGGER.info(
         "Succesfully re-oriented '{}' toward '{}' on {} aim axis".format(
             item, target, aim_axis))
     return item
@@ -125,11 +125,11 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
 #             if args_amount > 2:
 #                 up = args[2]
 #     else:
-#         logging.error('args: {}'.format(args))
+#         LOGGER.error('args: {}'.format(args))
 #         raise RuntimeError('Wrong args were passed.')
-#     logging.debug('item: {}'.format(item))
-#     logging.debug('aim: {}'.format(aim))
-#     logging.debug('up: {}'.format(up))
+#     LOGGER.debug('item: {}'.format(item))
+#     LOGGER.debug('aim: {}'.format(aim))
+#     LOGGER.debug('up: {}'.format(up))
 
 #     if not pm.objExists(item):
 #         raise RuntimeError('Please provide at least one joint to orient')
@@ -137,10 +137,10 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
 #     is_joint = pm.objectType(item) == 'joint'
 
 #     if args_amount == 1 and is_joint:
-#         logging.debug('Reorienting single joint...')
+#         LOGGER.debug('Reorienting single joint...')
 #         for attr in ('r', 'jo'):
 #             full_attr = pm.Attribute(str(item) + '.' + str(attr))
-#             logging.debug('setting full_attr {} value to (0, 0, 0) ...'.format(
+#             LOGGER.debug('setting full_attr {} value to (0, 0, 0) ...'.format(
 #                 full_attr))
 #             # pm.setAttr(full_attr, 0, 0, 0)
 #             full_attr.set(0, 0, 0)
@@ -173,33 +173,33 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
 #                 parents_dict[a] = hierarchy.unparent(a)
 
 #     for child, parent in parents_dict.iteritems():
-#         logging.debug(
+#         LOGGER.debug(
 #             'child {} is now unparented and his parent {} has been stored'
 #             .format(child, parent))
 
-#     logging.debug('Creating aimConstraint...')
-#     logging.debug('params_dict:')
+#     LOGGER.debug('Creating aimConstraint...')
+#     LOGGER.debug('params_dict:')
 #     for key, value in params_dict.iteritems():
-#         logging.debug('{}- {}: {}'.format(SPACE, key, value))
+#         LOGGER.debug('{}- {}: {}'.format(SPACE, key, value))
 
-#     logging.debug(
+#     LOGGER.debug(
 #         'pm.aimConstraint({}, {}, **{}'.format(
 #             aim, item, params_dict))
 #     # return False
 #     aim_constraint = pm.aimConstraint(aim, item, **params_dict)
-#     logging.debug('{}aim_constraint: {}'.format(SPACE, aim_constraint))
+#     LOGGER.debug('{}aim_constraint: {}'.format(SPACE, aim_constraint))
 
 #     pm.delete(aim_constraint)
 
 #     if parents_dict:
 #         for child, parent in parents_dict.iteritems():
-#             logging.info(
+#             LOGGER.info(
 #                 'Reparenting child {} to its previous parent {}...'.format(
 #                     child, parent))
 #             pm.parent(child, parent)
 
 #     if is_joint:
-#         logging.debug("Resetting {}'s rotations...".format(item))
+#         LOGGER.debug("Resetting {}'s rotations...".format(item))
 #         pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
 #     pm.select(stored_selection, replace=True)
 
@@ -226,4 +226,4 @@ def create_3_points_plane(items):
         vertex = '{}.vtx[{}]'.format(plane_tr, i)
         mc.xform(vertex, ws=True, t=pos)
 
-        logging.info('{}: {}'.format(item, pos))
+        LOGGER.info('{}: {}'.format(item, pos))

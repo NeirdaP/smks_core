@@ -1,5 +1,7 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def cast_node(name):
@@ -34,7 +36,7 @@ def get_pymel_item(item):
     try:
         return pm.PyNode(item)
     except Exception as e:
-        logging.warning(e)
+        LOGGER.warning(e)
         return item
 
 

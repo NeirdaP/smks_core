@@ -1,6 +1,9 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 import maya.mel
+
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def copy_anim(
@@ -9,7 +12,7 @@ def copy_anim(
         new_namespace='',
         time_start=0, time_end=0, debug=0):
 
-    logger = logging.getLogger("smks_core.maya")
+    logger = LOGGER.getLogger("smks_core.maya")
 
     for item in controllers_list:
         new_item = item.replace(old_namespace, new_namespace)

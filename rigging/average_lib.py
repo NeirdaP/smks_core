@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import display
@@ -13,7 +13,7 @@ COLORS = ('R', 'G', 'B')
 
 # Private methods #########################################################
 def _init_group(group_name):
-    logger = logging.getLogger("smks_core.rigging")
+    logger = LOGGER.getLogger("smks_core.rigging")
     if not maya.cmds.objExists(group_name):
         group = maya.cmds.group(em=True, n=group_name)
         return group
@@ -32,8 +32,8 @@ def _init_group(group_name):
 def _create_item_from_ref_item(
         system, ref_item, name_suffix, item_type='joint'):
 
-    logger = logging.getLogger("smks_core.rigging")
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger("smks_core.rigging")
+    logger.setLevel(LOGGER.INFO)
 
     logger.debug('')
     logger.debug('ref_item: {}'.format(ref_item))
@@ -88,8 +88,8 @@ def _create_item_from_ref_item(
 
 
 def _create_rotate_master_axis_switch(system, master_item, input_item):
-    logger = logging.getLogger("smks_core.rigging")
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger("smks_core.rigging")
+    logger.setLevel(LOGGER.INFO)
 
     inputs = ['{}.rotate{}'.format(input_item, i) for i in AXES]
     logger.debug('inputs: {}'.format(inputs))
@@ -100,8 +100,8 @@ def _create_rotate_master_axis_switch(system, master_item, input_item):
 
 
 def _create_translate_master_axis_switch(system, master_item, input_item):
-    logger = logging.getLogger("smks_core.rigging")
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger("smks_core.rigging")
+    logger.setLevel(LOGGER.INFO)
 
     inputs = ['{}.translate{}'.format(input_item, i) for i in AXES]
     logger.debug('inputs: {}'.format(inputs))
@@ -112,8 +112,8 @@ def _create_translate_master_axis_switch(system, master_item, input_item):
 
 
 def _create_system_grp(system):
-    logger = logging.getLogger("smks_core.rigging")
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger("smks_core.rigging")
+    logger.setLevel(LOGGER.INFO)
 
     system_grp_name = '_'.join((system.base_name, 'avg', 'system', 'grp'))
     system_grp = maya.cmds.group(em=True, n=system_grp_name)
@@ -151,8 +151,8 @@ def _create_system_grp(system):
 
 
 def _create_avg_null(system, setup_grp):
-    logger = logging.getLogger("smks_core.rigging")
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger("smks_core.rigging")
+    logger.setLevel(LOGGER.INFO)
 
     avg_null_name = '_'.join((system.base_name, 'avg', 'null'))
     avg_null = maya.cmds.group(em=True, n=avg_null_name)
@@ -170,8 +170,8 @@ def _average_base_jnt(
     multiply system.main_item rotation by input rotation_factor_attr
     and then feed it into system.base_jnt's rotation
     '''
-    logger = logging.getLogger("smks_core.rigging")
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger("smks_core.rigging")
+    logger.setLevel(LOGGER.INFO)
 
     # Create Multiply Divide
     avg_md_name = '_'.join((system.base_name, 'avg', 'md'))
@@ -204,8 +204,8 @@ def _duplicate_am_attrs(source_item, destination_item):
 
 
 def _create_rotation_limit_lines(system, avg_null, as_joints=False):
-    logger = logging.getLogger("smks_core.rigging")
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger("smks_core.rigging")
+    logger.setLevel(LOGGER.INFO)
 
     limit_lines = []
     line_length = 3.0

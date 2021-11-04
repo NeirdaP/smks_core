@@ -1,5 +1,5 @@
 # import maya.cmds
-import logging
+from smks_core.utils.python import logging_tools
 import pymel_core as pm
 # from smks_core.utils.maya import naming as maya_name
 from smks_core.utils.maya import attributes
@@ -39,16 +39,16 @@ def create_switchable_duplicate(
     core_name_a = naming_convention.get_core_name(source_a)
     core_name_b = naming_convention.get_core_name(source_b)
     if core_name_a != core_name_b:
-        logging.warning('core_name_a: {}'.format(core_name_a))
-        logging.warning('core_name_b: {}'.format(core_name_b))
+        LOGGER.warning('core_name_a: {}'.format(core_name_a))
+        LOGGER.warning('core_name_b: {}'.format(core_name_b))
         raise NameError(
             'Unable to get a similar core_name from source_a and source_b.')
 
     type_source_a = source_a.type()
     type_source_b = source_b.type()
     if type_source_a != type_source_b:
-        logging.warning('type_source_a: {}'.format(type_source_a))
-        logging.warning('type_source_b: {}'.format(type_source_b))
+        LOGGER.warning('type_source_a: {}'.format(type_source_a))
+        LOGGER.warning('type_source_b: {}'.format(type_source_b))
         raise NameError(
             'Unable to get a similar item_type from source_a and source_b.')
 

@@ -1,13 +1,14 @@
 """Selection Module."""
 import maya.cmds as mc
 import pymel.core as pm
-import logging
+from smks_core.utils.python import logging_tools
 from . import lib
 from . import naming
 from . import scene
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def clear_selection():
@@ -23,16 +24,16 @@ def track_select_order():
 
 def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
     """Return controllers from namespace sequence."""
-    logging.debug('ns_seq: {}'.format(ns_seq))
+    LOGGER.debug('ns_seq: {}'.format(ns_seq))
 
     body_controllers_pattern = naming.get_pattern_from_name_parts(
         ns_seq, anim_suffix)
     controllers = mc.ls(body_controllers_pattern)
 
-    logging.debug(
+    LOGGER.debug(
         '{}controllers: {}'.format(SPACE, controllers))
     for controller in controllers:
-        logging.debug('{} - {}'.format(SPACE * 2, controller))
+        LOGGER.debug('{} - {}'.format(SPACE * 2, controller))
     return controllers
 
 
@@ -46,21 +47,21 @@ def select_controllers(
     'Character_id0:facial:*_anim'.
     """
     # Get namespace_seqs
-    logging.debug('Getting namespace_seqs from selection...')
+    LOGGER.debug('Getting namespace_seqs from selection...')
     namespace_seqs = naming.get_namespaces_from_items(get_selected_items())
-    logging.debug('namespace_seqs: {}'.format(namespace_seqs))
+    LOGGER.debug('namespace_seqs: {}'.format(namespace_seqs))
     for ns_seq in namespace_seqs:
-        logging.debug('{} - {}'.format(SPACE, ns_seq))
+        LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
     if not namespace_seqs:
-        logging.warning('No namespace found from selection.')
+        LOGGER.warning('No namespace found from selection.')
 
     # Add Optionnal Facial Namespace
-    logging.debug('Adding facial_namespace if necessary...')
+    LOGGER.debug('Adding facial_namespace if necessary...')
     body_namespace_seqs = []
     facial_namespace_seqs = []
     if pattern in ('all', facial_namespace):
         for ns_seq in namespace_seqs:
-            logging.debug('{} - {}'.format(SPACE, ns_seq))
+            LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
             if ns_seq:
                 if facial_namespace not in ns_seq:
                     body_namespace_seqs.append(ns_seq)
@@ -69,38 +70,38 @@ def select_controllers(
                     facial_namespace_seqs.append(new_seq)
                 else:
                     facial_namespace_seqs.append(ns_seq)
-    logging.debug('body_namespace_seqs: {}'.format(body_namespace_seqs))
+    LOGGER.debug('body_namespace_seqs: {}'.format(body_namespace_seqs))
     for ns_seq in body_namespace_seqs:
-        logging.debug('{} - {}'.format(SPACE, ns_seq))
+        LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
 
-    logging.debug('facial_namespace_seqs: {}'.format(facial_namespace_seqs))
+    LOGGER.debug('facial_namespace_seqs: {}'.format(facial_namespace_seqs))
     for ns_seq in facial_namespace_seqs:
-        logging.debug('{} - {}'.format(SPACE, ns_seq))
+        LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
 
     # Get controllers from namespace sequences
     assets = []
     body_controllers = []
     for body_namespace_seq in body_namespace_seqs:
-        logging.debug('body_namespace_seq: {}'.format(body_namespace_seq))
+        LOGGER.debug('body_namespace_seq: {}'.format(body_namespace_seq))
         controllers = get_controllers_from_namespaces_seq(
             body_namespace_seq, anim_suffix)
         assets.append(':'.join(body_namespace_seq))
         if controllers:
             body_controllers.extend(controllers)
-    logging.debug('body_controllers ({}):'.format(len(body_controllers)))
+    LOGGER.debug('body_controllers ({}):'.format(len(body_controllers)))
     for controller in body_controllers:
-        logging.debug('{} - {}'.format(SPACE, controller))
+        LOGGER.debug('{} - {}'.format(SPACE, controller))
 
     facial_controllers = []
     for facial_namespace_seq in facial_namespace_seqs:
-        logging.debug('facial_namespace_seq: {}'.format(facial_namespace_seq))
+        LOGGER.debug('facial_namespace_seq: {}'.format(facial_namespace_seq))
         controllers = get_controllers_from_namespaces_seq(
             facial_namespace_seq, anim_suffix)
         if controllers:
             facial_controllers.extend(controllers)
-    logging.debug('facial_controllers ({}):'.format(len(facial_controllers)))
+    LOGGER.debug('facial_controllers ({}):'.format(len(facial_controllers)))
     for controller in facial_controllers:
-        logging.debug('{} - {}'.format(SPACE, controller))
+        LOGGER.debug('{} - {}'.format(SPACE, controller))
 
     # Get Controllers to select -----------------------------------------------
     controllers = []
@@ -110,7 +111,7 @@ def select_controllers(
         controllers = facial_controllers
     elif pattern == 'body':
         controllers = body_controllers
-    logging.debug('controllers: {}'.format(controllers))
+    LOGGER.debug('controllers: {}'.format(controllers))
 
     mc.select(controllers, r=True)
     selected = mc.ls(sl=True)
@@ -128,11 +129,11 @@ def select_controllers(
         assets_plural = True
 
     if sel_amount != ctrl_amount:
-        logging.warning(
+        LOGGER.warning(
             "Selected only {}/{} found controller{} '{}'."
             .format(sel_amount, ctrl_amount, 's' * plural, assets))
     else:
-        logging.debug(
+        LOGGER.debug(
             "Selected {} controller{} from {} asset{}: {}.".format(
                 sel_amount,
                 's' * plural,
@@ -157,9 +158,9 @@ def select_replaced_items(items=[], search='', replace=''):
 
 def select_items(items=[], replace=True):
     """Select Specified items in a replace fashion (by default)."""
-    logging.debug('Items ({}):'.format(len(items)))
+    LOGGER.debug('Items ({}):'.format(len(items)))
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
     pm.select(items, replace=replace)
 
 
@@ -177,12 +178,12 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
 
     if typ:
         ls_arguments['typ'] = typ
-    logging.debug('ls_arguments: {}'.format(ls_arguments))
+    LOGGER.debug('ls_arguments: {}'.format(ls_arguments))
 
     selected_items = pm.ls(**ls_arguments)
-    logging.debug('selected_items: {}'.format(selected_items))
+    LOGGER.debug('selected_items: {}'.format(selected_items))
     if not selected_items:
-        logging.warning('No item selected')
+        LOGGER.warning('No item selected')
     return selected_items
 
 
@@ -215,7 +216,7 @@ def get_selected_transforms(orderedSelection=False):
     Return strictly selected transforms if from_components is set to False.
     """
     selected_transforms = pm.ls(type='transform', sl=True)
-    logging.info('selected_transforms: {}'.format(selected_transforms))
+    LOGGER.info('selected_transforms: {}'.format(selected_transforms))
     return selected_transforms
 
 
@@ -235,20 +236,20 @@ def get_related_transforms():
 def get_selected_items_of_shape_type(typ, orderedSelection=False):
     """Return Selected Items of Shape Type."""
     selected_items = get_selected_items(orderedSelection=orderedSelection)
-    logging.debug('selected_items: {}'.format(selected_items))
+    LOGGER.debug('selected_items: {}'.format(selected_items))
     transforms = []
     for item in selected_items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
         shapes = pm.listRelatives(item, shapes=True, typ=typ)
-        logging.debug('{}shapes:'.format(SPACE * 2))
+        LOGGER.debug('{}shapes:'.format(SPACE * 2))
         if shapes and item not in transforms:
             transforms.append(item)
     amount = 0
-    logging.info(
+    LOGGER.info(
         "Found {} transform{} of type '{}' from selection".format(
             amount, 'es' * (amount > 1), typ))
     for transform in transforms:
-        logging.info('{}- {}'.format(SPACE, transform))
+        LOGGER.info('{}- {}'.format(SPACE, transform))
     return list(transforms)
 
 
@@ -315,7 +316,7 @@ def get_selected_deformers():
     plural = False
     if amount > 1:
         plural = True
-    logging.debug('Found {} deformer{} from {} selected_items'.format(
+    LOGGER.debug('Found {} deformer{} from {} selected_items'.format(
         amount, 's' * plural, len(selected_items)))
     return selected_deformers
 
@@ -380,40 +381,40 @@ def get_selected_attributes(main=True, shape=True, history=True, output=True):
             (
                 '{}ObjectList'.format(field),
                 'selected{}Attributes'.format(field.capitalize())))
-    logging.debug('settings:')
+    LOGGER.debug('settings:')
     for obj_setting, attr_setting in settings:
-        logging.debug("{}- '{}'".format(SPACE, obj_setting))
+        LOGGER.debug("{}- '{}'".format(SPACE, obj_setting))
 
         # Get Objects
-        logging.debug("{}Getting '{}'...".format(SPACE * 2, obj_setting))
+        LOGGER.debug("{}Getting '{}'...".format(SPACE * 2, obj_setting))
         object_dict = {'query': True}
         object_dict[obj_setting] = True
         objects = pm.channelBox(channel_box, **object_dict)
 
         if objects:
-            logging.debug(
+            LOGGER.debug(
                 "{}found {} objects in '{}'".format(
                     SPACE * 2, len(objects), obj_setting))
 
             # Get Attributes
-            logging.debug("{}Getting '{}'...".format(SPACE * 3, attr_setting))
+            LOGGER.debug("{}Getting '{}'...".format(SPACE * 3, attr_setting))
             attributes_dict = {'query': True}
             attributes_dict[attr_setting] = True
             attributes = pm.channelBox(channel_box, **attributes_dict)
 
             if attributes:
-                logging.debug(
+                LOGGER.debug(
                     "{}found {} attributes in '{}'".format(
                         SPACE * 3, len(attributes), attr_setting))
                 for obj in objects:
                     for attr in attributes:
                         return_list.append(pm.Attribute(obj + '.' + attr))
         else:
-            logging.debug(
+            LOGGER.debug(
                 "{}No object could be found from '{}'".format(
                     SPACE * 2, attr_setting))
 
-    logging.debug('return_list: {}'.format(return_list))
+    LOGGER.debug('return_list: {}'.format(return_list))
     if not return_list:
-        logging.warning('No attribute selected')
+        LOGGER.warning('No attribute selected')
     return return_list

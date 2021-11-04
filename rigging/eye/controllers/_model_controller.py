@@ -1,4 +1,3 @@
-import logging
 import os
 from smks_core.rigging.eye.tools import format_value, get_model_from_loc
 from smks_core.rigging.eye.tools import model_property
@@ -8,14 +7,16 @@ from smks_core.rigging.eye import tools
 from smks_core.pipe import path_tools
 from smks_core.pipe import versioning
 from smks_core.utils.maya import pymel_tools
-from smks_core.utils.python import json_tools
 from smks_core.utils.python import dict_tools
+from smks_core.utils.python import json_tools
+from smks_core.utils.python import logging_tools
 # import pprint
 
 
 SPACE = ' ' * 4
 BALISE = '-' * 80
 EMPTY_MODEL = ({}, {})
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ModelController(object):
@@ -129,7 +130,7 @@ class ModelController(object):
         :return: model ({}, {})
         :rtype: tuple
         """
-        logging.debug('Getting model from loc \'{}\'...'.format(eye_loc))
+        LOGGER.debug('Getting model from loc \'{}\'...'.format(eye_loc))
         model_from_loc = get_model_from_loc(eye_loc)
         return model_from_loc
 
@@ -151,19 +152,19 @@ class ModelController(object):
         - safe_val_data (json friendly value)
         - type_data (value type)
         """
-        logging.info("{}Setting property '{}' to val: {}...".format(
+        LOGGER.info("{}Setting property '{}' to val: {}...".format(
             SPACE * (indent + 1), name, val))
 
         self._model.val_data[name] = val
         self._model.type_data[name] = tools._get_value_type(val)
         self._model.safe_val_data[name] = tools._get_safe_value(val)
 
-        logging.info('{}self.model.val_data[name]: {}'.format(
+        LOGGER.info('{}self.model.val_data[name]: {}'.format(
             SPACE * (indent + 2), self.model.val_data.get(name)))
-        logging.info('{}self.model.safe_val_data.get({}): {} ({})'.format(
+        LOGGER.info('{}self.model.safe_val_data.get({}): {} ({})'.format(
             SPACE * (indent + 2), name, self.model.safe_val_data.get(name),
             type(self.model.safe_val_data.get(name))))
-        logging.info('{}self.model.type_data.get({}): {}'.format(
+        LOGGER.info('{}self.model.type_data.get({}): {}'.format(
             SPACE * (indent + 2), name, self.model.type_data.get(name)))
 
     def _del_model_attr(self, name):
@@ -173,7 +174,7 @@ class ModelController(object):
         - safe_val_data (json friendly value)
         - type_data (value type)
         """
-        logging.info('Deleting attr \'{}\' from model...')
+        LOGGER.info('Deleting attr \'{}\' from model...')
         del(self._model.val_data[name])
         del(self._model.type_data[name])
         del(self._model.safe_val_data[name])
@@ -190,39 +191,39 @@ class ModelController(object):
         :param model: input model composed of a tuple of two dicts: ({}, {})
         :param namespace: item namespace (string)
         """
-        logging.info(
+        LOGGER.info(
             '{}Initializing new model...'.format(SPACE * (indent)))
         self._model = eye_model.EyeModel()
-        logging.info(
+        LOGGER.info(
             '{}self.model: {}'.format(SPACE * (indent + 2), self.model))
 
-        logging.info(
+        LOGGER.info(
             '{}Setting self.model from model...'.format(SPACE * (indent + 2)))
         val_data, type_data = model
 
-        logging.info('{}Setting {} val_data and {} type_data)...'.format(
+        LOGGER.info('{}Setting {} val_data and {} type_data)...'.format(
             SPACE * (indent + 2), len(val_data), len(type_data)))
-        logging.info('{}val_data:'.format(SPACE * (indent + 3)))
-        logging.info('{}type_data:'.format(SPACE * (indent + 3)))
+        LOGGER.info('{}val_data:'.format(SPACE * (indent + 3)))
+        LOGGER.info('{}type_data:'.format(SPACE * (indent + 3)))
 
         for key, value in val_data.iteritems():
-            logging.info("{}- '{}': {}".format(
+            LOGGER.info("{}- '{}': {}".format(
                 SPACE * (indent + 4), key, value))
 
-            logging.info('{}Getting _type of value {} ({})...'.format(
+            LOGGER.info('{}Getting _type of value {} ({})...'.format(
                 SPACE * (indent + 5), value, type(value)))
             _type = type_data.get(key)
-            logging.info('{}_type: {}'.format(SPACE * (indent + 6), _type))
+            LOGGER.info('{}_type: {}'.format(SPACE * (indent + 6), _type))
 
-            logging.info(
+            LOGGER.info(
                 '{}Formatting value {} ({}) to get typed_value...'.format(
                     SPACE * (indent + 5), value, _type))
             typed_value = format_value(
                 value, _type, ns=namespace, indent=indent + 6)
-            logging.info('{}typed_value: {}'.format(
+            LOGGER.info('{}typed_value: {}'.format(
                 SPACE * (indent + 6), typed_value))
 
-            logging.info(
+            LOGGER.info(
                 '{}Setting model attr key \'{}\' to value: {} ({})...'
                 .format(SPACE * (indent + 5), key, value, _type))
             self._set_model_attr(key, typed_value, indent=indent + 6)
@@ -231,32 +232,32 @@ class ModelController(object):
             for suffix in ('msh', 'uv_msh'):
                 name = '{}_{}'.format(part.name, suffix)
                 value = self._get_model_attr(name)
-                logging.info('Setting attr {} to value {}'.format(
+                LOGGER.info('Setting attr {} to value {}'.format(
                     name, value))
                 self._set_model_attr(name, value)
                 # setattr(self.model, name, value)
 
-        logging.info('{}self.global_setup_grp: {}'.format(
+        LOGGER.info('{}self.global_setup_grp: {}'.format(
             SPACE * (indent + 1), self.global_setup_grp))
 
     def _print_model(self, model):
-        logging.info(BALISE)
-        logging.debug('Printing model...')
+        LOGGER.info(BALISE)
+        LOGGER.debug('Printing model...')
         safe_val_data, type_data = model
         for key, value in safe_val_data.iteritems():
-            logging.info('{}\'{}\': {} ({})'.format(
+            LOGGER.info('{}\'{}\': {} ({})'.format(
                 SPACE, key, value, type_data.get(key)))
-        logging.info(BALISE)
+        LOGGER.info(BALISE)
 
     def _save_model_dict_as_json(self, model_dict, name):
         file_path = path_tools.get_default_versionned_file_path(
             'model', item=name)
-        logging.debug('file_path: {}'.format(file_path))
+        LOGGER.debug('file_path: {}'.format(file_path))
         file_path = versioning.increment_path(file_path)
-        logging.debug('saving model at {}'.format(file_path))
+        LOGGER.debug('saving model at {}'.format(file_path))
         path_tools.prepare_directory(os.path.dirname(file_path))
         json_tools.write_file(model_dict, file_path, progress_callback=None)
-        logging.debug('Succesfully save model_dict at: {}'.format(file_path))
+        LOGGER.debug('Succesfully save model_dict at: {}'.format(file_path))
         return file_path
 
     def _export_model(self, model, name):
@@ -266,12 +267,12 @@ class ModelController(object):
         :param name: name of the data to export
         """
         safe_val_data, type_data = model
-        logging.info('Exporting model...')
+        LOGGER.info('Exporting model...')
         for model_dict, label in (
                 (safe_val_data, 'safe_val'), (type_data, 'type')):
             file_path = self._save_model_dict_as_json(
                 model_dict, '{}_{}'.format(name, label))
-            logging.info('{}{} data: {}'.format(SPACE, label, file_path))
+            LOGGER.info('{}{} data: {}'.format(SPACE, label, file_path))
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -281,61 +282,62 @@ class ModelController(object):
         """
         Set current model from loc.
         """
-        logging.info(BALISE)
-        logging.info('{}loc: {}'.format(SPACE * (indent + 1), loc))
+        LOGGER.info(BALISE)
+        LOGGER.info('{}loc: {}'.format(SPACE * (indent + 1), loc))
 
         namespace = pymel_tools.get_namespace(loc)
-        logging.info('{}namespace: {}'.format(SPACE * (indent + 1), namespace))
+        LOGGER.info('{}namespace: {}'.format(SPACE * (indent + 1), namespace))
+        print 'bob'
 
         model_from_loc = self._get_model_from_loc(loc)
 
-        logging.info(
+        LOGGER.info(
             '{}model_from_loc: {}'.format(
                 SPACE * (indent + 1), model_from_loc))
         # self._print_model(model_from_loc)
 
-        logging.info('{}Setting current_model after model_from_loc...'.format(
+        LOGGER.info('{}Setting current_model after model_from_loc...'.format(
             SPACE * (indent + 1)))
         self._set_current_model(model_from_loc, namespace, indent=indent + 2)
-        logging.info(BALISE)
+        LOGGER.info(BALISE)
 
     def _set_current_model_from_current_eye_loc(self):
         self._set_current_model_from_loc(self.current_eye_loc)
 
     def print_model_from_loc(self, loc):
-        logging.info('Printing model from loc...')
+        LOGGER.info('Printing model from loc...')
         if not loc:
             raise exceptions.EyeLocSelectionError(
                 'No eye loc is currently selected.')
-        logging.info('loc: {}'.format(loc))
+        LOGGER.info('loc: {}'.format(loc))
 
         model_from_loc = self._get_model_from_loc(loc)
         try:
             self._check_empty_model(model_from_loc)
         except exceptions.ModelError as e:
             raise exceptions.ModelError('Stored {}'.format(e.message))
-        logging.info('{}model_from_loc: {}'.format(SPACE * 2, model_from_loc))
+        LOGGER.info('{}model_from_loc: {}'.format(SPACE * 2, model_from_loc))
 
         namespace = pymel_tools.get_namespace(loc)
-        logging.debug('{}namespace: {}'.format(SPACE * 2, namespace))
+        LOGGER.debug('{}namespace: {}'.format(SPACE * 2, namespace))
         self._print_model(model_from_loc)
 
     def print_current_eye_loc_model(self):
-        logging.info(BALISE)
-        logging.info('Printing selected eye loc model...')
+        LOGGER.info(BALISE)
+        LOGGER.info('Printing selected eye loc model...')
         self.print_model_from_loc(self.current_eye_loc)
 
     def print_current_model(self):
         """
         Print self.current_model
         """
-        logging.info(BALISE)
-        logging.info('Printing current model...')
+        LOGGER.info(BALISE)
+        LOGGER.info('Printing current model...')
         try:
             self._check_empty_model(self.current_model)
         except exceptions.ModelError as e:
             raise exceptions.EmptyModelError('Current {}'.format(e.message))
-        logging.info('{}self.current_model: {}'.format(
+        LOGGER.info('{}self.current_model: {}'.format(
             SPACE, self.current_model))
         self._print_model(self.current_model)
 
@@ -343,7 +345,7 @@ class ModelController(object):
         """
         Export model stored into self.current_eye_loc as a json file
         """
-        logging.info('Exporting stored model from \'{}\'...'.format(loc))
+        LOGGER.info('Exporting stored model from \'{}\'...'.format(loc))
         model_from_loc = self._get_model_from_loc(loc)
         self._export_model(model_from_loc, 'eye_rig_model_from_loc')
 
@@ -351,11 +353,11 @@ class ModelController(object):
         """
         Export current model as a json file
         """
-        logging.info('Exporting current model...')
+        LOGGER.info('Exporting current model...')
         self._export_model(self.current_model, 'eye_rig_current_model')
 
     def compare_models(self):
-        logging.info('Comparing models...')
+        LOGGER.info('Comparing models...')
         c_val_data, c_type_data = self.current_model
         l_val_data, l_type_data = self._get_model_from_loc(
             self.current_eye_loc)
@@ -365,9 +367,9 @@ class ModelController(object):
             'type_data': (c_type_data, l_type_data),
         }
         for dict_type, dicts in settings.iteritems():
-            logging.info('{}{}'.format(SPACE, BALISE))
-            logging.info('{}- {}'.format(SPACE, dict_type))
+            LOGGER.info('{}{}'.format(SPACE, BALISE))
+            LOGGER.info('{}- {}'.format(SPACE, dict_type))
             differences = dict_tools.compare_dicts(*dicts)
             dict_tools.print_differences(differences, indent=2)
-            logging.info('{}{}'.format(SPACE, BALISE))
-            logging.info('')
+            LOGGER.info('{}{}'.format(SPACE, BALISE))
+            LOGGER.info('')

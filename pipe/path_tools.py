@@ -1,5 +1,5 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core import exceptions
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.pipe import tools
@@ -54,18 +54,18 @@ def get_item_skin_export_path_from_root(root_path, item, ext=SKIN_DATA_EXT):
     :rtype: str
     """
     dirname = os.path.join(root_path, item)
-    logging.info('dirname: {}'.format(dirname))
+    LOGGER.info('dirname: {}'.format(dirname))
 
     latest_version = versioning.get_latest_version(dirname, ext)
-    logging.info('latest_version: {}'.format(latest_version))
+    LOGGER.info('latest_version: {}'.format(latest_version))
     if latest_version is None:
         latest_version = '{:0>3}'.format(1)
 
     basename = '.'.join([latest_version, ext])
-    logging.info('basename: {}'.format(basename))
+    LOGGER.info('basename: {}'.format(basename))
 
     item_skin_export_path = os.path.join(dirname, basename)
-    logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
+    LOGGER.info('item_skin_export_path: {}'.format(item_skin_export_path))
     return item_skin_export_path
 
 
@@ -89,7 +89,7 @@ def get_task_skin_file_path(item_name, task=None):
     root_path = get_task_root_path(task)
 
     task_name = kbt.get_maya_task_name(task)
-    logging.info('task_name: {}'.format(task_name))
+    LOGGER.info('task_name: {}'.format(task_name))
 
     skin_root_path = os.path.join(root_path, task_name, SKIN_DATA_FOLDER_NAME)
     return get_item_skin_export_path_from_root(skin_root_path, item_name)
@@ -102,7 +102,7 @@ def get_task_model_file_path(item_name, task=None):
     root_path = get_task_root_path(task)
 
     task_name = kbt.get_maya_task_name(task)
-    logging.info('task_name: {}'.format(task_name))
+    LOGGER.info('task_name: {}'.format(task_name))
 
     skin_root_path = os.path.join(root_path, task_name, MODEL_DATA_FOLDER_NAME)
     return get_item_skin_export_path_from_root(skin_root_path, item_name)
@@ -120,16 +120,16 @@ def get_shapes_file_path(scene_type):
 
 def get_maya_path(file_path):
     normalized_file_path = os.path.normpath(file_path)
-    logging.info('normalized_file_path: {}'.format(normalized_file_path))
+    LOGGER.info('normalized_file_path: {}'.format(normalized_file_path))
     maya_file_path = normalized_file_path.replace('\\', MAYA_PATH_SEPARATOR)
-    logging.info('maya_file_path: {}'.format(maya_file_path))
+    LOGGER.info('maya_file_path: {}'.format(maya_file_path))
     return maya_file_path
 
 
 def get_default_file_path(
         scene_type, version='VALID', item=None, versionned=False):
     """Get Default File Path."""
-    logging.info('Getting default_file_path...')
+    LOGGER.info('Getting default_file_path...')
 
     current_task = kbt.get_current_task()
 
@@ -144,13 +144,13 @@ def get_default_file_path(
         # Use project_user_path ass root_path
         root_path = tools.get_project_user_path(project, user=user)
 
-    logging.info('root_path: {}'.format(root_path))
+    LOGGER.info('root_path: {}'.format(root_path))
     # -------------------------------------------------------------------------
 
     # get current_scene_type --------------------------------------------------
     # current_scene_type = get_scene_info('scene_type')
     current_scene_type = kbt.get_maya_task_name(current_task)
-    logging.info('current_scene_type: {}'.format(current_scene_type))
+    LOGGER.info('current_scene_type: {}'.format(current_scene_type))
     # -------------------------------------------------------------------------
 
     try:
@@ -171,18 +171,18 @@ def get_default_file_path(
     file_path = root_path.replace(current_scene_type, scene_type)
     if scene_type == 'facial':
         file_path = get_facial_file_path(current_task)
-    logging.info('file_path: {}'.format(file_path))
+    LOGGER.info('file_path: {}'.format(file_path))
     # -------------------------------------------------------------------------
 
     # get current_file_name ---------------------------------------------------
     current_file_name = kbt.get_path_basename_from_task(current_task)
-    logging.info('current_file_name: {}'.format(current_file_name))
+    LOGGER.info('current_file_name: {}'.format(current_file_name))
     # -------------------------------------------------------------------------
     file_name = current_file_name.replace(current_scene_type, scene_type)
     valid_prefix = '{}='.format(version) if version else ''
     if valid_prefix not in file_name:
         file_name = '{}{}'.format(valid_prefix, file_name)
-    logging.info('file_name: {}'.format(file_name))
+    LOGGER.info('file_name: {}'.format(file_name))
     # -------------------------------------------------------------------------
 
     dir_path = get_maya_path(file_path)
@@ -192,7 +192,7 @@ def get_default_file_path(
         full_path = MAYA_PATH_SEPARATOR.join([dir_path, node_name, file_name])
     else:
         full_path = MAYA_PATH_SEPARATOR.join([dir_path, file_name])
-    logging.info('full_path: {}'.format(full_path))
+    LOGGER.info('full_path: {}'.format(full_path))
     # -------------------------------------------------------------------------
 
     return get_maya_path(full_path)
@@ -205,7 +205,7 @@ def get_default_file_path(
 
 
 def get_default_versionned_file_path(scene_type, version='VALID', item=None):
-    logging.info(
+    LOGGER.info(
         'Returning default versionned file path for item \'{}\''.format(item))
     return get_default_file_path(scene_type, version, item, versionned=True)
 
@@ -217,7 +217,7 @@ def prepare_directory(dirname):
     :return: None
     :rtype: NoneType
     """
-    logging.info('creating directories if necessary...')
+    LOGGER.info('creating directories if necessary...')
     if not os.path.isdir(dirname):
         os.makedirs(dirname)
 
@@ -250,12 +250,12 @@ def get_project_from_scene():
 
 def get_current_project():
     """Return the currrent project from file name."""
-    logging.debug('Getting current project...')
+    LOGGER.debug('Getting current project...')
     current_project = get_project_from_scene()
     if current_project:
-        logging.debug("current_project: '{}'".format(current_project))
+        LOGGER.debug("current_project: '{}'".format(current_project))
     else:
-        logging.warning(
+        LOGGER.warning(
             "Unable to find current_project from file name. !!")
     return current_project
 
@@ -290,11 +290,11 @@ def get_asset_file_path(
 # Scene Info
 # def get_scene_info(queried_part, path=None):
 #     """Query scene name infos (project or root_name)."""
-#     logging.debug('Queried part: {}'.format(queried_part))
+#     LOGGER.debug('Queried part: {}'.format(queried_part))
 #     queriable_parts = (
 #         'root', 'project', 'asset_type', 'scene_type', 'file_path',
 #         'file_name', 'asset', 'version')
-#     logging.debug('queriable_parts: {}'.format(queriable_parts))
+#     LOGGER.debug('queriable_parts: {}'.format(queriable_parts))
 #     if queried_part not in queriable_parts:
 #         raise NameError(
 #             "queried_part '{}' is not queriable.".format(queried_part))
@@ -304,27 +304,27 @@ def get_asset_file_path(
 #         # Get scene_full_path -------------------------------------------------
 #         scene_full_path = scene.get_scene_full_path()
 #         if not scene_full_path:
-#             logging.warning("Current scene is untitled.")
+#             LOGGER.warning("Current scene is untitled.")
 #             return ''
-#         logging.debug('scene_full_path: {}'.format(scene_full_path))
+#         LOGGER.debug('scene_full_path: {}'.format(scene_full_path))
 #         # ----------------------------------------------------------------------
 #     else:
 #         if not os.path.isfile(path):
 #             RuntimeError("provided path \n'{}'\n does not exist!".format(path))
 #         scene_full_path = path
-#     logging.debug('scene_full_path: {}'.format(scene_full_path))
+#     LOGGER.debug('scene_full_path: {}'.format(scene_full_path))
 
 #     scene_parts = split_path(scene_full_path)
-#     logging.debug('scene_parts: {}'.format(scene_parts))
+#     LOGGER.debug('scene_parts: {}'.format(scene_parts))
 
 #     file_path = '/'.join(scene_parts[:-1])
-#     logging.debug('file_path: {}'.format(file_path))
+#     LOGGER.debug('file_path: {}'.format(file_path))
 
 #     # Check Root Name ---------------------------------------------------------
 #     expected_root_names = ['PROJECTS', 'KABARET_PROJECTS']
 #     if not scene_parts:
 #         return ''
-#     logging.debug('scene_parts[1]: {}'.format(scene_parts[1]))
+#     LOGGER.debug('scene_parts[1]: {}'.format(scene_parts[1]))
 #     if scene_parts[1] not in expected_root_names:
 #         raise NameError(
 #             "scene_parts[1] {} is not in expected_root_names {}"
@@ -337,37 +337,37 @@ def get_asset_file_path(
 #     # scene_type = scene_parts[-2]
 #     # if scene_type == 'fx_setup':
 
-#     # logging.debug("scene_type: '{}'".format(scene_type))
+#     # LOGGER.debug("scene_type: '{}'".format(scene_type))
 #     # 'P:\KABARET_PROJECTS\SeptOn\WORK\banks\Bank\CHARS\Ours\fx_setup\facial'
 
 #     file_name = scene_parts[-1]
 
 #     # Get Core file name ------------------------------------------------------
 #     core_file_name = file_name.split('.')[0]
-#     logging.debug("core_file_name: '{}'".format(core_file_name))
+#     LOGGER.debug("core_file_name: '{}'".format(core_file_name))
 #     # -------------------------------------------------------------------------
 
 #     # Get Version -------------------------------------------------------------
 #     version = ''
 #     version_parts = core_file_name.split('=')
-#     logging.debug('version_parts: {}'.format(version_parts))
+#     LOGGER.debug('version_parts: {}'.format(version_parts))
 #     # -------------------------------------------------------------------------
 
 #     if version_parts:
 #         no_version_core_name = version_parts[-1]
 
-#         logging.debug('no_version_core_name: {}'.format(no_version_core_name))
+#         LOGGER.debug('no_version_core_name: {}'.format(no_version_core_name))
 #         if len(version_parts) > 1:
 #             version = version_parts[0]
 
-#     logging.debug("version: '{}'".format(version))
+#     LOGGER.debug("version: '{}'".format(version))
 #     # -------------------------------------------------------------------------
 
 #     core_fn_parts = no_version_core_name.split('_')
 #     asset = ''
 
-#     logging.debug('core_fn_parts[-1]: {}'.format(core_fn_parts[-1]))
-#     logging.debug('core_fn_parts[-2]: {}'.format(core_fn_parts[-2]))
+#     LOGGER.debug('core_fn_parts[-1]: {}'.format(core_fn_parts[-1]))
+#     LOGGER.debug('core_fn_parts[-2]: {}'.format(core_fn_parts[-2]))
 
 #     if core_fn_parts[-1] == 'anim' and core_fn_parts[-2] == 'for':
 #         del core_fn_parts[-1]
@@ -377,7 +377,7 @@ def get_asset_file_path(
 
 #     asset = '_'.join(core_fn_parts)
 
-#     logging.debug('asset: {}'.format(asset))
+#     LOGGER.debug('asset: {}'.format(asset))
 
 #     root_project_path = os.path.join(
 #         scene_parts[0], os.path.sep, scene_parts[1])

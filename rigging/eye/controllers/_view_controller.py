@@ -1,12 +1,14 @@
-import logging
 from smks_core.utils.maya import exceptions as maya_exceptions
 from smks_core.utils.maya import uvs
+from smks_core.utils.python import logging_tools
 from supa.lib.py_tools.qt.dialogs.eye_mod_dialog import EyeModDialog
 from supa.lib.py_tools.qt.dialogs.eye_rig_dialog import EyeRigDialog
 from supa.lib.py_tools.qt.dialogs.eye_dev_dialog import EyeDevDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.rigging import naming
 # from smks_core.rigging.eye import exceptions
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ViewController(object):
@@ -35,19 +37,19 @@ class ViewController(object):
 
     @property
     def selected_center_item(self):
-        logging.debug('Returning selected_center_item: {}'.format(
+        LOGGER.debug('Returning selected_center_item: {}'.format(
             self.view.center))
         return self.view.center
 
     @property
     def selected_tip_item(self):
-        logging.debug('Returning selected_tip_item: {}'.format(
+        LOGGER.debug('Returning selected_tip_item: {}'.format(
             self.view.tip))
         return self.view.tip
 
     @property
     def selected_side(self):
-        logging.debug('Returning selected_tip_item: {}'.format(
+        LOGGER.debug('Returning selected_tip_item: {}'.format(
             self.view.side))
         return self.view.side
 
@@ -73,11 +75,11 @@ class ViewController(object):
         self.create_view('dev')
 
     def check_naming_convention(self):
-        logging.info('self.selected_naming_convention:')
-        logging.info(self.selected_naming_convention)
-        logging.info('type:')
-        logging.info(type(self.selected_naming_convention))
-        logging.info('check:')
+        LOGGER.info('self.selected_naming_convention:')
+        LOGGER.info(self.selected_naming_convention)
+        LOGGER.info('type:')
+        LOGGER.info(type(self.selected_naming_convention))
+        LOGGER.info('check:')
         naming.check_convention(self.selected_naming_convention)
 
     def get_source_shape(self, source_msh):
@@ -92,7 +94,7 @@ class ViewController(object):
                 message=e.message, items=e.shapes)
             if self._choice_dialog.exec_():
                 source_shape = self._choice_dialog.user_choice
-                logging.info('source_shape: {}'.format(source_shape))
+                LOGGER.info('source_shape: {}'.format(source_shape))
         return source_shape
 
     def get_destination_shapes(self, dest_meshes):
@@ -106,7 +108,7 @@ class ViewController(object):
                     message=e.message, items=e.shapes)
                 if self._choice_dialog.exec_():
                     destination_shape = self._choice_dialog.user_choice
-                    logging.info('destination_shape: {}'.format(
+                    LOGGER.info('destination_shape: {}'.format(
                         destination_shape))
                     destination_shapes.append(destination_shape)
         return destination_shapes

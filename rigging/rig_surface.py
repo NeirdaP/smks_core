@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 
 
@@ -7,17 +7,17 @@ SPACE = ' ' * 4
 
 def distribute_joints(items):
     for item in items:
-        logging.debug(item)
+        LOGGER.debug(item)
         item_short = item.split('|')[-1]
         min_u, max_u = mc.getAttr('{}.minMaxRangeU'.format(item))[0]
-        logging.debug('{}- u_range: [{}, {}]'.format(SPACE, min_u, max_u))
+        LOGGER.debug('{}- u_range: [{}, {}]'.format(SPACE, min_u, max_u))
         u_spans = mc.getAttr('{}.spansU'.format(item))
-        logging.debug('{}- u_spans: {}'.format(SPACE, u_spans))
+        LOGGER.debug('{}- u_spans: {}'.format(SPACE, u_spans))
 
         min_v, max_v = mc.getAttr('{}.minMaxRangeV'.format(item))[0]
-        logging.debug('{}- v_range: [{}, {}]'.format(SPACE, min_v, max_v))
+        LOGGER.debug('{}- v_range: [{}, {}]'.format(SPACE, min_v, max_v))
         v_spans = mc.getAttr('{}.spansV'.format(item))
-        logging.debug('{}- v_spans: {}'.format(SPACE, v_spans))
+        LOGGER.debug('{}- v_spans: {}'.format(SPACE, v_spans))
 
         joints = []
         u_span_size = float(max_u - min_u) / u_spans
@@ -40,10 +40,10 @@ def distribute_joints(items):
                 mc.setAttr('{}.parameterU'.format(point_on_surf_info), u_val)
                 mc.setAttr('{}.parameterV'.format(point_on_surf_info), v_val)
                 # pos = mc.getAttr('{}.position'.format(point_on_surf_info))[0]
-                # logging.debug('{}- pos: {}'.format(SPACE * 2, pos))
+                # LOGGER.debug('{}- pos: {}'.format(SPACE * 2, pos))
                 mc.select(clear=True)
                 joint = mc.joint(n='_'.join([base_name, 'skin']), radius=0.1)
-                logging.debug('{}- joint: {}'.format(SPACE * 3, joint))
+                LOGGER.debug('{}- joint: {}'.format(SPACE * 3, joint))
                 mc.connectAttr(
                     '{}.position'.format(point_on_surf_info),
                     '.'.join([joint, 'translate']))

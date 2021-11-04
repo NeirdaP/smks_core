@@ -1,8 +1,9 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import pymel.core as pm
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_constraint_leaders(constraint):
@@ -11,7 +12,7 @@ def get_constraint_leaders(constraint):
     for connection in connections:
         if connection != constraint and connection not in leaders:
             leaders.append(connection)
-    logging.info('leaders: {}'.format(leaders))
+    LOGGER.info('leaders: {}'.format(leaders))
     return leaders
 
 
@@ -23,7 +24,7 @@ def get_constraints_leaders(constraints=[]):
         leaders += get_constraint_leaders(constraint)
     lead_amnt = len(leaders)
     const_amnt = len(constraints)
-    logging.info('returning {} leader{} from {} constraint{}'.format(
+    LOGGER.info('returning {} leader{} from {} constraint{}'.format(
         lead_amnt, 's' * lead_amnt > 1, const_amnt, 's' * const_amnt > 1))
     return leaders
 
@@ -108,20 +109,20 @@ def create_constraint(
                     leader, pm.nt.Transform, type(leader)))
     maya_constraint_func = get_maya_constraint(
         '{}Constraint'.format(constraint_type))
-    logging.debug('maya_constraint_func: {}'.format(maya_constraint_func))
-    logging.info('leaders:')
+    LOGGER.debug('maya_constraint_func: {}'.format(maya_constraint_func))
+    LOGGER.info('leaders:')
     for leader in leaders:
-        logging.info('{}- {} ({})'.format(SPACE, leader, leader.type()))
+        LOGGER.info('{}- {} ({})'.format(SPACE, leader, leader.type()))
 
-    logging.info('follower: {} ({})'.format(follower, follower.type()))
+    LOGGER.info('follower: {} ({})'.format(follower, follower.type()))
     locked_attrs = []
     # Un-Lock attrs
     for channel in 'trs':
         for axis in 'xyz':
             attr = pm.Attribute(follower + '.' + channel + axis)
-            logging.debug('{}- {}'.format(SPACE * 2, attr))
+            LOGGER.debug('{}- {}'.format(SPACE * 2, attr))
             if attr.get(lock=True):
-                logging.debug(
+                LOGGER.debug(
                     '{} is locked and will be temporarily unlocked'.format(
                         SPACE * 3))
                 locked_attrs.append(attr)
@@ -129,11 +130,11 @@ def create_constraint(
 
     new_constraint_nodes = maya_constraint_func(
         leaders, follower, mo=maintainOffset)
-    logging.debug('new_constraint_nodes: {}'.format(new_constraint_nodes))
+    LOGGER.debug('new_constraint_nodes: {}'.format(new_constraint_nodes))
 
     # Re-Lock attrs
     for attr in locked_attrs:
-        logging.debug('{}Re-locking {}...'.format(SPACE, attr))
+        LOGGER.debug('{}Re-locking {}...'.format(SPACE, attr))
         attr.set(lock=True)
     return new_constraint_nodes
 

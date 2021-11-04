@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
@@ -74,13 +74,13 @@ class Eyeball(_abstract.Builder):
         self.eyeball_revolve_crv.rotate.set(0, 90, 0)
 
         pm.parent(self.eyeball_revolve_crv, self.revolve_build_crv_grp)
-        logging.debug('self.eyeball_revolve_crv: {}'.format(
+        LOGGER.debug('self.eyeball_revolve_crv: {}'.format(
             self.eyeball_revolve_crv))
 
     def _create_nurbs_geometry(self):
         # generate nurbs geometry
-        logging.debug('self.primary_axis : {}'.format(self.primary_axis))
-        logging.debug('self.default_eyeball_sections : {}'.format(
+        LOGGER.debug('self.primary_axis : {}'.format(self.primary_axis))
+        LOGGER.debug('self.default_eyeball_sections : {}'.format(
             self.default_eyeball_sections))
         revolve_nodes = pm.revolve(
             self.eyeball_revolve_crv, axis=self.primary_axis,
@@ -159,7 +159,7 @@ class Eyeball(_abstract.Builder):
             self.eyeball_lofted_surf, name=self._get_name(
                 '{}_system'.format(self.name), 'mesh', self.side))
         pm.parent(self.system_msh, self.system_msh_grp)
-        logging.debug('self.system_msh: {} ({})'.format(
+        LOGGER.debug('self.system_msh: {} ({})'.format(
             self.system_msh, repr(self.system_msh)))
 
     def _create_transparency_ramp(self):
@@ -209,12 +209,12 @@ class Eyeball(_abstract.Builder):
             pm.connectAttr(a.outColor, b.colorEntryList[1].color)
 
     def _connect_ramps_to_shader(self):
-        logging.debug(
+        LOGGER.debug(
             'self.shader ({}): {}'.format(type(self.shader), self.shader))
         pm.connectAttr(self.u_offset_ramp.outColor, self.shader.transparency)
 
     def _unfold_uvs(self):
-        logging.debug('self.abs_primary_axis_name: {}'.format(
+        LOGGER.debug('self.abs_primary_axis_name: {}'.format(
             self.abs_primary_axis_name))
         pm.polyProjection(
             self.system_msh.faces, ch=False, type='Planar', ibd=True,

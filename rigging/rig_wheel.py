@@ -1,5 +1,5 @@
 """Rig Wheel Module."""
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import attributes
@@ -32,19 +32,19 @@ def _rig_wheel(
     blend_mult = pm.createNode(
         'multDoubleLinear', name='{}_blend_mult'.format(nice_name))
 
-    logging.debug('blend_controller: {}'.format(blend_controller))
+    LOGGER.debug('blend_controller: {}'.format(blend_controller))
 
     blend_attr = '{}.{}'.format(blend_controller, blend_attr_name)
 
     if not pm.objExists(blend_attr):
-        logging.debug('Adding blend_attr {} to blend_controller...'.format(
+        LOGGER.debug('Adding blend_attr {} to blend_controller...'.format(
             blend_attr))
         blend_attr = attributes.add_attr(
             blend_controller, 'double', blend_attr_name, min_value=0,
             max_value=1, dv=1)
     else:
         raise RuntimeError('blend_attr {} already exists.'.format(blend_attr))
-    logging.debug('blend_attr: {}'.format(blend_attr))
+    LOGGER.debug('blend_attr: {}'.format(blend_attr))
 
     # Set Values
     # pm.setAttr(blend_attr, 1)
@@ -54,9 +54,9 @@ def _rig_wheel(
     # pm.setAttr('{}.input1'.format(perimeter_mult), radius_value)
     perimeter_mult.input1.set(radius_value)
 
-    logging.debug('rotation_sign: {}'.format(rotation_sign))
+    LOGGER.debug('rotation_sign: {}'.format(rotation_sign))
     rotation_ratio = 360 * rotation_sign
-    logging.debug('rotation_ratio: {}'.format(rotation_ratio))
+    LOGGER.debug('rotation_ratio: {}'.format(rotation_ratio))
 
     # pm.setAttr('{}.input2'.format(rotation_mult), rotation_ratio)
     rotation_mult.input2.set(rotation_ratio)
@@ -89,8 +89,8 @@ def rig_wheel(*args, **kwargs):
 
 
 # def rig_wheel(input_circle, name='wheel#'):
-#     logger = logging.getLogger('rig_wheel')
-#     logger.setLevel(logging.DEBUG)
+#     logger = LOGGER.getLogger('rig_wheel')
+#     logger.setLevel(LOGGER.DEBUG)
 
 #     # Get Center from circle
 #     maya.cmds.xform(input_circle, q=True, ws=True, t=True)

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, decorators, xforms
 
@@ -12,19 +12,19 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
     """
     nice_names = []
     for leader_item in leader_items:
-        logging.debug('{}- {}'.format(SPACE, leader_item))
+        LOGGER.debug('{}- {}'.format(SPACE, leader_item))
         name_parts = leader_item.split('_')
         for exception in exceptions:
             while exception in name_parts:
-                logging.debug(
+                LOGGER.debug(
                     '{}Removing exception {}...'.format(SPACE * 2, exception))
                 name_parts.remove(exception)
         nice_name = ' '.join(name_parts)
         nice_names.append(nice_name)
 
     for leader_item, nice_name in zip(leader_items, nice_names):
-        logging.debug('{}- leader_item: {}'.format(SPACE, leader_item))
-        logging.debug('{}nice_name: {}'.format(SPACE * 2, nice_name))
+        LOGGER.debug('{}- leader_item: {}'.format(SPACE, leader_item))
+        LOGGER.debug('{}nice_name: {}'.format(SPACE * 2, nice_name))
 
     return nice_names
 
@@ -47,16 +47,16 @@ def get_nice_names(leader_items, ignore_namespace=True):
 
 def get_enum(leaders):
     nice_names = get_nice_names(leaders)
-    logging.info('nice_names:')
+    LOGGER.info('nice_names:')
     for name in nice_names:
-        logging.info('{}- {}'.format(SPACE, name))
+        LOGGER.info('{}- {}'.format(SPACE, name))
 
     en = ':'.join(nice_names)
     return en
 
 
 def add_control_attr(controller, leaders, default_leader_index, prefix=''):
-    logging.info('prefix: {}'.format(prefix))
+    LOGGER.info('prefix: {}'.format(prefix))
 
     basename = '_'.join(filter(None, [prefix, 'matrix']))
 
@@ -77,9 +77,9 @@ def get_attrs(t, r, s, sh):
     attrs = [
         attr for option, attr in zip([t, r, s, sh], ['t', 'r', 's', 'sh'])
         if option]
-    logging.info('attrs:')
+    LOGGER.info('attrs:')
     for attr in attrs:
-        logging.info('{}- {} ({})'.format(SPACE, attr, option))
+        LOGGER.info('{}- {} ({})'.format(SPACE, attr, option))
 
 
 def connect_control_attr(
@@ -87,19 +87,19 @@ def connect_control_attr(
         t=True, r=True, s=True, sh=True, f=True, reset_joint_orient=True):
 
     follower_short = follower.split('|')[-1]
-    logging.debug('follower_short: {}'.format(follower_short))
+    LOGGER.debug('follower_short: {}'.format(follower_short))
 
     # Get attrs list
     attrs = get_attrs(t, r, s, sh)
 
     cnds = {}
     for i, leader_item in enumerate(leader_items):
-        logging.info('{}leader_item ({}): {}'.format(SPACE, i, leader_item))
+        LOGGER.info('{}leader_item ({}): {}'.format(SPACE, i, leader_item))
         decompose_matrix_node = decompose_matrix_nodes.get(leader_item)
         attr_dict = {}
-        logging.info('{}attrs:'.format(SPACE * 2))
+        LOGGER.info('{}attrs:'.format(SPACE * 2))
         for attr in attrs:
-            logging.info('{}- {} ({})'.format(SPACE * 3, attr))
+            LOGGER.info('{}- {} ({})'.format(SPACE * 3, attr))
             # Create network --------------------------------------
             cnd = mc.createNode(
                 'condition',
@@ -115,7 +115,7 @@ def connect_control_attr(
                 '{}.colorIfTrue'.format(cnd))
             if i:
                 previous_attr_dict = cnds.get(leader_items[i - 1])
-                logging.info('{}previous_attr_dict: {}'.format(
+                LOGGER.info('{}previous_attr_dict: {}'.format(
                     SPACE * 4, previous_attr_dict))
                 mc.connectAttr(
                     '{}.outColor'.format(previous_attr_dict.get(attr)),
@@ -132,7 +132,7 @@ def connect_control_attr(
             '{}.outColor'.format(last_cnd),
             '{}.{}'.format(follower, attr), f=f)
         if attr == 'r' and reset_joint_orient:
-            logging.info('Resetting joint orient...')
+            LOGGER.info('Resetting joint orient...')
             jo_attr = ('{}.jo'.format(follower))
             if mc.objExists(jo_attr):
                 mc.setAttr(jo_attr, 0, 0, 0)
@@ -152,8 +152,8 @@ def matrix_switch(
     if not mc.objExists(follower):
         raise RuntimeError('follower {} does not exist'.format(follower))
 
-    logging.debug('{}leaders: {}'.format(SPACE, leaders))
-    logging.debug('{}follower: {}'.format(SPACE, follower))
+    LOGGER.debug('{}leaders: {}'.format(SPACE, leaders))
+    LOGGER.debug('{}follower: {}'.format(SPACE, follower))
 
     if not controller:
         controller = follower
@@ -161,7 +161,7 @@ def matrix_switch(
     prefix = ''
     if use_prefix:
         prefix = follower
-        logging.info('Using prefix: {}'.format(prefix))
+        LOGGER.info('Using prefix: {}'.format(prefix))
     control_attr = add_control_attr(
         controller, leaders, default_leader_index, prefix=prefix)
 

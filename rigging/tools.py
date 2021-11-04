@@ -1,5 +1,5 @@
 """Rigging Tools module."""
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.rigging import naming_conventions
 
@@ -14,10 +14,10 @@ def set_attr(attribute, input):
     single_value = ('double', 'float', 'doubleLinear')
     triple_value = ('double3', 'float3')
 
-    logging.debug('attribute: {}'.format(attribute))
-    logging.debug('input is of type {}'.format(type(input)))
+    LOGGER.debug('attribute: {}'.format(attribute))
+    LOGGER.debug('input is of type {}'.format(type(input)))
     if type(input) is pm.general.Attribute:
-        logging.debug('{}Connecting it'.format(SPACE))
+        LOGGER.debug('{}Connecting it'.format(SPACE))
 
         in_type = input.type()
         at_type = attribute.type()
@@ -39,20 +39,20 @@ def set_attr(attribute, input):
         if type(attribute) is pm.general.Attribute:
             at_type = attribute.type()
             if at_type in single_value:
-                logging.debug('{}Setting it at value: {}'.format(SPACE, input))
-                logging.debug('pm.setAttr({}, {})'.format(
+                LOGGER.debug('{}Setting it at value: {}'.format(SPACE, input))
+                LOGGER.debug('pm.setAttr({}, {})'.format(
                     attribute.name(), input))
                 pm.setAttr(attribute, input)
             elif at_type in triple_value:
                 sub_attr = attribute.children()[0]
-                logging.debug('{}Setting {} at value: {}'.format(
+                LOGGER.debug('{}Setting {} at value: {}'.format(
                     SPACE, sub_attr, input))
-                logging.debug(
+                LOGGER.debug(
                     'pm.setAttr({}, {})'.format(sub_attr.name(), input))
                 pm.setAttr(sub_attr, input)
 
     elif type(input) in (list, tuple):
-        logging.debug('{}Looking for sub_type...'.format(SPACE))
+        LOGGER.debug('{}Looking for sub_type...'.format(SPACE))
         settable = True
         connectable = True
         for _ in input:
@@ -60,8 +60,8 @@ def set_attr(attribute, input):
                 settable = False
             if type(_) is not pm.general.Attribute:
                 connectable = False
-        logging.debug('{}settable: {}'.format(SPACE * 2, settable))
-        logging.debug('{}connectable: {}'.format(SPACE * 2, connectable))
+        LOGGER.debug('{}settable: {}'.format(SPACE * 2, settable))
+        LOGGER.debug('{}connectable: {}'.format(SPACE * 2, connectable))
 
         if settable:
             pm.setAttr(attribute, input)
@@ -94,14 +94,14 @@ def connect_mult(input1, input2, output, operation=1, naming_convention=None):
     name = naming_convention.get_name(
         output.split('.')[-1], 'multiplyDivide', side=None)
 
-    logging.debug('Creating a multiplyDivide node nammed {}'.format(name))
+    LOGGER.debug('Creating a multiplyDivide node nammed {}'.format(name))
     mult = pm.createNode('multiplyDivide', n=name)
     mult.operation.set(operation)
 
-    logging.debug('pm.general.Attribute: {}'.format(pm.general.Attribute))
-    logging.debug('type(input1): {}'.format(type(input1)))
-    logging.debug('type(input2): {}'.format(type(input2)))
-    logging.debug('type(output): {}'.format(type(output)))
+    LOGGER.debug('pm.general.Attribute: {}'.format(pm.general.Attribute))
+    LOGGER.debug('type(input1): {}'.format(type(input1)))
+    LOGGER.debug('type(input2): {}'.format(type(input2)))
+    LOGGER.debug('type(output): {}'.format(type(output)))
 
     set_attr(attribute=mult.input1, input=input1)
     set_attr(attribute=mult.input2, input=input2)

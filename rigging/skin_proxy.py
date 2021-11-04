@@ -1,6 +1,6 @@
 # import maya.cmds
 import pymel.core as pm
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import naming as maya_name
@@ -19,7 +19,7 @@ def create_proxy_curve_item(item, base_shape, main_axis, name):
         scale=[radius * .5] * 3,
         name=name,
     )
-    logging.info('curve_item: {}'.format(curve_item))
+    LOGGER.info('curve_item: {}'.format(curve_item))
     pm.xform(curve_item, ws=True, matrix=matrix)
 
     # check shapes
@@ -54,16 +54,16 @@ def create_skin_proxy(
 
     if not main_axis:
         # Get main item/chain's axis
-        logging.info(
+        LOGGER.info(
             "Getting smart_main_axis from '{}' to '{}'..."
             .format(reparented_items[1], reparented_items[0]))
         main_axis = joints.get_smart_main_axis(
             reparented_items[0], reparented_items[1])
-        logging.info('main_axis: {}'.format(main_axis))
+        LOGGER.info('main_axis: {}'.format(main_axis))
 
     # Check if queried base_shape is valid
     if base_shape not in ('Circle', 'Square'):
-        logging.error('base_shape "{}" is not valid.'.format(base_shape))
+        LOGGER.error('base_shape "{}" is not valid.'.format(base_shape))
         return skin_proxy
 
     # Get base_name
@@ -86,7 +86,7 @@ def create_skin_proxy(
             pre_name = '_'.join((proxy_build_name, 'crv'))
             curve_item = create_proxy_curve_item(
                 item, base_shape, main_axis, pre_name)
-            logging.debug(
+            LOGGER.debug(
                 '{}Pre inter curve_item: {}'.format(SPACE * 3, curve_item))
             curve_items.append(curve_item)
             pm.move(
@@ -99,7 +99,7 @@ def create_skin_proxy(
         # Main Crv --------------------------------------------------------
         curve_item = create_proxy_curve_item(
             item, base_shape, main_axis, name)
-        logging.debug(
+        LOGGER.debug(
             '{}Main Crv curve_item: {}'.format(SPACE * 3, curve_item))
         curve_items.append(curve_item)
 
@@ -109,7 +109,7 @@ def create_skin_proxy(
             post_name = '{}_crv'.format(proxy_build_name)
             curve_item = create_proxy_curve_item(
                 item, base_shape, main_axis, post_name)
-            logging.debug(
+            LOGGER.debug(
                 '{}Post inter curve_item: {}'.format(
                     SPACE * 3, curve_item))
             curve_items.append(curve_item)
@@ -120,7 +120,7 @@ def create_skin_proxy(
                 curve_item, objectSpace=True,
                 relative=True)
 
-    logging.debug('curve_items: {}'.format(curve_items))
+    LOGGER.debug('curve_items: {}'.format(curve_items))
     if not check_curve_items(curve_items):
         raise RuntimeError('Something went wrong during curve_items creation.')
 
@@ -137,7 +137,7 @@ def create_skin_proxy(
         reverseSurfaceNormals=False,
         n=proxy_base_name)
     skin_proxy = nodes[0]
-    logging.debug('{}nodes: {}'.format(SPACE * 2, nodes))
+    LOGGER.debug('{}nodes: {}'.format(SPACE * 2, nodes))
     nurbsTessellate = ''
     for node in nodes:
         if pm.objectType(node) == 'loft':
@@ -147,9 +147,9 @@ def create_skin_proxy(
                     nurbsTessellate = connection
                     pm.setAttr('{}.format'.format(nurbsTessellate), 3)
 
-    logging.debug(' ')
+    LOGGER.debug(' ')
     for item, parent in zip(reparented_items, parents):
-        logging.debug(
+        LOGGER.debug(
             "{}Parenting '{}' to '{}'...".format(SPACE * 2, item, parent))
         pm.parent(item, parent)
 

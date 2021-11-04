@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
@@ -6,6 +6,7 @@ from smks_core.utils.maya import shapes
 from smks_core.rigging import deformers
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 @decorators.undoable
@@ -26,14 +27,14 @@ def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True):
 
     # Get item node name to avoid weird names including parents on duplicate
     duplicate_name = '{}_{}'.format(item.nodeName(stripNamespace=True), suffix)
-    logging.info('duplicate_name: {}'.format(duplicate_name))
+    LOGGER.info('duplicate_name: {}'.format(duplicate_name))
 
     duplicate_item = pm.duplicate(item, rr=True, n=duplicate_name)[0]
     ghost_shapes = shapes.get_ghost_shapes(duplicate_item)
     if ghost_shapes:
-        logging.info('deleting {} ghost_shapes:'.format(len(ghost_shapes)))
+        LOGGER.info('deleting {} ghost_shapes:'.format(len(ghost_shapes)))
         for ghost_shape in ghost_shapes:
-            logging.info('{}- {}'.format(SPACE, ghost_shape))
+            LOGGER.info('{}- {}'.format(SPACE, ghost_shape))
         pm.delete(ghost_shapes)
 
     for envelope in disabled_envelopes:
@@ -46,9 +47,9 @@ def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True):
 def safe_duplicates(items):
     duplicates = []
     for item in items:
-        logging.info('item: {}'.format(item))
+        LOGGER.info('item: {}'.format(item))
         duplicate = safe_duplicate(item)
-        logging.info('duplicate: {}'.format(duplicate))
+        LOGGER.info('duplicate: {}'.format(duplicate))
         duplicates.append(duplicate)
-    logging.info('duplicates: {}'.format(duplicates))
+    LOGGER.info('duplicates: {}'.format(duplicates))
     return duplicates

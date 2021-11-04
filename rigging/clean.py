@@ -1,6 +1,6 @@
 """Clean Module."""
 import maya.cmds as mc
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import decorators, display, scene, get_type_objects
 
 SPACE = ' ' * 4
@@ -33,16 +33,16 @@ def get_hidden_items(items=[], children=False, object_type=None):
                 mc.listRelatives(
                     item, fullPath=True, allDescendents=True))
     search_items = list(set(search_items))
-    logging.debug('search_items:')
+    LOGGER.debug('search_items:')
     for item in search_items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
 
     if object_type:
         type_objects = get_type_objects.get_items_of_type(
             object_type=object_type, items=search_items)
-        logging.debug('type_objects:')
+        LOGGER.debug('type_objects:')
         for item in type_objects:
-            logging.debug('- [{}]: {}'.format(mc.objectType(item), item))
+            LOGGER.debug('- [{}]: {}'.format(mc.objectType(item), item))
         # invisible_items = mc.ls(type_objects, iv=True, type='transform')
         invisible_items = display.get_viewport_visiblity(
             type_objects, mode=1)
@@ -67,7 +67,7 @@ def delete_hidden_items(items=[], children=False, object_type=None):
         items, children=children, object_type=object_type)
     for item in hidden_items:
         if mc.objExists(item):
-            logging.debug('{}- Deleting item {} ({})...'.format(
+            LOGGER.debug('{}- Deleting item {} ({})...'.format(
                 SPACE, item, mc.objectType(item)))
             mc.delete(item)
     mc.select(stored_selection, replace=True)

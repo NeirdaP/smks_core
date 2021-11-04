@@ -1,6 +1,8 @@
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds as mc
 import pymel.core as pm
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def convert_poly_to_subdiv(poly_transform):
@@ -76,10 +78,10 @@ def get_poly_intersect_curve(poly1, poly2):
 
 
 def convert_nurbs_to_poly(nurbs, name=None):
-    logging.debug('Converting nurbs geometry {} to polygon...'.format(nurbs))
+    LOGGER.debug('Converting nurbs geometry {} to polygon...'.format(nurbs))
     poly, nurbs_tesselate_node = pm.nurbsToPoly(
         nurbs, mnd=True, constructionHistory=True, format=3, polygonType=1,
         name='{}_poly_geo'.format(nurbs) if not name else name)
-    logging.debug('poly: {}'.format(poly))
-    logging.debug('nurbs_tesselate_node: {}'.format(nurbs_tesselate_node))
+    LOGGER.debug('poly: {}'.format(poly))
+    LOGGER.debug('nurbs_tesselate_node: {}'.format(nurbs_tesselate_node))
     return pm.PyNode(poly)

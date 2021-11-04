@@ -1,11 +1,12 @@
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import shapes as maya_shapes
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_b_box(item):
@@ -13,7 +14,7 @@ def get_b_box(item):
         raise NameError("Item '{}' doesn't exist.")
 
     b_box = pm.exactWorldBoundingBox(item)
-    logging.debug("b_box: {}".format(b_box))
+    LOGGER.debug("b_box: {}".format(b_box))
     return b_box
 
 
@@ -22,8 +23,8 @@ def get_shape_world_bounding_box(shape, world_mtx):
     # box_max = mc.getAttr('{}.boundingBoxMax'.format(shape))[0]
     box_min = shape.boundingBoxMin.get()
     box_max = shape.boundingBoxMax.get()
-    logging.info('box_min: {}'.format(box_min))
-    logging.info('box_max: {}'.format(box_max))
+    LOGGER.info('box_min: {}'.format(box_min))
+    LOGGER.info('box_max: {}'.format(box_max))
     corners = []
     for i in range(8):
         pos = [
@@ -32,10 +33,10 @@ def get_shape_world_bounding_box(shape, world_mtx):
             box_max[2] if ((i >> 2) & 1) else box_min[2],
         ]
         corners.append(pos)
-    logging.debug('corners = \n')
+    LOGGER.debug('corners = \n')
     for c in corners:
-        logging.debug('   {}'.format(c))
-    logging.debug('world mtx = {}'.format(world_mtx))
+        LOGGER.debug('   {}'.format(c))
+    LOGGER.debug('world mtx = {}'.format(world_mtx))
     box_min = [sys.float_info.max] * 3
     box_max = [-sys.float_info.max] * 3
     for pos in corners:
@@ -78,18 +79,18 @@ def get_dimensions(items):
 
     dimensions = []
     for i in range(3):
-        logging.debug("i: {}".format(i))
+        LOGGER.debug("i: {}".format(i))
         j = i + 3
-        logging.debug("j: {}".format(j))
+        LOGGER.debug("j: {}".format(j))
         dimensions.append(b_box[j] - b_box[i])
 
-    logging.debug('dimensions: {}'.format(dimensions))
+    LOGGER.debug('dimensions: {}'.format(dimensions))
     return dimensions
 
 
 def get_item_bounding_box(item):
     bbox = get_items_bounding_box([item, ])
-    logging.info('bbox: {}'.format(bbox))
+    LOGGER.info('bbox: {}'.format(bbox))
     return bbox
 
 
@@ -100,5 +101,5 @@ def get_bounding_box_center(item):
     center = []
     for i in range(3):
         center.append(bbox[i] + dimensions[i] * .5)
-    logging.info('center: {}'.format(center))
+    LOGGER.info('center: {}'.format(center))
     return center

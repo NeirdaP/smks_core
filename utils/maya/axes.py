@@ -1,10 +1,11 @@
 """Axes."""
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds
 import pymel.core as pm
 from . import lib
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_local_axes_state(item):
@@ -15,15 +16,15 @@ def get_local_axes_state(item):
     """
     if not pm.objExists(item):
         raise RuntimeError('item {} does not exist.'.format(item))
-    logging.info('Checking current local axis state of item {}'.format(item))
-    logging.info('pm.toggle(\'{}\', la=True, q=True)'.format(item))
+    LOGGER.info('Checking current local axis state of item {}'.format(item))
+    LOGGER.info('pm.toggle(\'{}\', la=True, q=True)'.format(item))
     state = pm.toggle(item, la=True, q=True)
-    logging.debug('state: {}'.format(state))
+    LOGGER.debug('state: {}'.format(state))
     return state
 
 
 def hide_local_axes(item):
-    logging.info('Hiding local axes of item {}'.format(item))
+    LOGGER.info('Hiding local axes of item {}'.format(item))
     state = get_local_axes_state(item)
     if state:
         pm.toggle(item, la=True)
@@ -37,9 +38,9 @@ def show_local_axes(item):
 
 def hide_items_local_axes(items):
     """Hide tems Local Axes."""
-    logging.info('{} items'.format(len(items)))
+    LOGGER.info('{} items'.format(len(items)))
     for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
+        LOGGER.info('{}- {}'.format(SPACE, item))
         hide_local_axes(item)
 
 
@@ -61,7 +62,7 @@ def get_axis_from_vector(vector_axis):
             if not test_value == ref_value:
                 matching = False
         if matching:
-            logging.debug('Found matching axis: {}'.format(ref_axis))
+            LOGGER.debug('Found matching axis: {}'.format(ref_axis))
             matching_indexes.append(i)
 
     if len(matching_indexes) > 1:

@@ -1,6 +1,21 @@
 import logging
+import sys
 
 SPACE = ' ' * 4
+
+
+def get_smks_core_logger(logger_name='smks_core'):
+    logger = logging.getLogger(logger_name)
+
+    if not len(logger.handlers):
+        handler = logging.StreamHandler(sys.stdout)
+        formatter = logging.Formatter(
+            '[{}] [%(levelname)s] -> %(message)s'.format(logger_name))
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+
+    logger.setLevel(logging.INFO)
+    return logger
 
 
 def slog(message, prefix='', suffix='', i=0, o=0, logger=None):

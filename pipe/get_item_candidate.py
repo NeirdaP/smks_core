@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import naming
 from . import lib
 
@@ -13,7 +13,7 @@ def get_best_item_candidate(
         ignore_namespace=False,
         on_selection_only=[]):
 
-    logger = logging.getLogger("smks_core.pipe")
+    logger = LOGGER.getLogger("smks_core.pipe")
 
     # Print input arguments
     logger.debug('saved_item_long: {}'.format(saved_item_long))

@@ -1,5 +1,5 @@
 """Ribbon Module."""
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import attributes, axes, maya_qt
@@ -102,22 +102,22 @@ class Ribbon(object):
 
         if not self.geometry:
             message = 'No geometry.'
-            logging.error(message)
+            LOGGER.error(message)
             raise RuntimeError(message)
 
         if not maya.cmds.objExists(self.geometry):
             message = "Geometry doesn't exist"
-            logging.error(message)
+            LOGGER.error(message)
             raise RuntimeError(message)
 
         maya.cmds.select(self.geometry, replace=True)
 
         previous_hair_systems = maya.cmds.ls(type='hairSystem')
-        logging.debug('previous_hair_systems: {}'.format(
+        LOGGER.debug('previous_hair_systems: {}'.format(
             previous_hair_systems))
 
         previous_nucleus_nodes = maya.cmds.ls(type='nucleus')
-        logging.debug(
+        LOGGER.debug(
             'previous_nucleus_nodes: {}'.format(previous_nucleus_nodes))
 
         # Pymel's evals are easier to debug and more robust
@@ -141,23 +141,23 @@ class Ribbon(object):
             return False
 
         created_hairsystem = pm.PyNode(new_hair_systems[0])
-        logging.debug('created_hairsystem: {}'.format(created_hairsystem))
+        LOGGER.debug('created_hairsystem: {}'.format(created_hairsystem))
 
         created_nucleus_node = pm.PyNode(new_nucleus_nodes[0])
-        logging.debug('created_nucleus_node: {}'.format(created_nucleus_node))
+        LOGGER.debug('created_nucleus_node: {}'.format(created_nucleus_node))
 
         # Rename Follicles group
         follicles_created = created_hairsystem.listFuture(
             type='follicle')
         follicles_group = pm.nodetypes.DagNode(
             follicles_created[0]).getParent(generations=2)
-        logging.debug('follicles_group: {}'.format(follicles_group))
+        LOGGER.debug('follicles_group: {}'.format(follicles_group))
         maya.cmds.rename(
             str(follicles_group), '{}_follicles_grp'.format(self.base_name))
 
         # Remove curves
         curves_created = created_hairsystem.listFuture(type='nurbsCurve')
-        logging.debug('curves_created: {}'.format(curves_created))
+        LOGGER.debug('curves_created: {}'.format(curves_created))
         curves_group = pm.nodetypes.DagNode(
             curves_created[0]).getParent(generations=2)
 
@@ -184,7 +184,7 @@ class Ribbon(object):
         for follicle_shape in follicles_created:
             self.follicles.append(str(follicle_shape.getParent()))
 
-        logging.debug('self.follicles: {}'.format(self.follicles))
+        LOGGER.debug('self.follicles: {}'.format(self.follicles))
 
     def add_mass_compensation(self):
         """Add Mass Compensation."""
@@ -246,11 +246,11 @@ class Ribbon(object):
                 destination = '{}.s{}'.format(joint, axis)
                 connections = maya.cmds.listConnections(destination, p=True)
                 if connections:
-                    logging.debug(
+                    LOGGER.debug(
                         'Found {} already existing connection on destination '
                         'attr {}'.format(len(connections), destination))
                     for connection in connections:
-                        logging.debug('{}- {}'.format(SPACE, connection))
+                        LOGGER.debug('{}- {}'.format(SPACE, connection))
                         mult = maya.cmds.createNode(
                             'multDoubleLinear',
                             name='_'.join(
@@ -267,12 +267,12 @@ class Ribbon(object):
     def add_skin_proxy(self):
         """Add Skin Proxy."""
         if not self.follower_joints:
-            logging.error('No follower_joints created yet.')
+            LOGGER.error('No follower_joints created yet.')
         if not self.leader_skin_joints:
-            logging.error('No leader_skin_joints created yet.')
+            LOGGER.error('No leader_skin_joints created yet.')
         amount = len(self.leader_skin_joints)
         if amount != 2:
-            logging.error(
+            LOGGER.error(
                 'There should only be 2 leader_skin_joints and not {}.'.format(
                     amount))
 

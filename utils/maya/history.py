@@ -1,9 +1,10 @@
 import pprint
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 import pymel.core as pm
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_interesting_states():
@@ -23,7 +24,7 @@ def get_interesting_states():
         items = pm.ls(type=_typ)
         info = None
         for item in items:
-            logging.info('{}- {}'.format(SPACE, item))
+            LOGGER.info('{}- {}'.format(SPACE, item))
             # new_info = mc.getAttr(
             #     '.'.join([item, 'isHistoricallyInteresting']))
             new_info = item.isHistoricallyInteresting.get()
@@ -88,7 +89,7 @@ def get_history_deformers(item, envelope_attributes=False):
     for history_node in get_history(item):
         envelope_attr = '{}.envelope'.format(history_node)
         if pm.objExists(envelope_attr):
-            logging.info('{}Found enveloppe_attr: {}'.format(
+            LOGGER.info('{}Found enveloppe_attr: {}'.format(
                 SPACE, history_node.envelope))
             envelope_attrs.append(history_node.envelope)
             deformers.append(history_node)
@@ -107,10 +108,10 @@ def get_deform_history(item, indent=0):
     # input_type_exceptions = ('displayLayer', )
     # output_type_exceptions = ('transferAttributes', )
     # shapes = mc.listRelatives(item, shapes=True)
-    # logging.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
+    # LOGGER.debug('{}shapes: {}'.format(SPACE * (indent), shapes))
     real_history_nodes = []
     for node in history_nodes:
-        # logging.debug("{}- {}".format(SPACE * (indent + 1), node))
+        # LOGGER.debug("{}- {}".format(SPACE * (indent + 1), node))
         # if input_connections:
         #     if node in input_connections:
         #         if shapes:
@@ -120,8 +121,8 @@ def get_deform_history(item, indent=0):
         real_history_nodes.append(node)
     for node in future_history_nodes:
         real_history_nodes.append(node)
-    logging.debug("{}item '{}' has {} real_history_nodes".format(
+    LOGGER.debug("{}item '{}' has {} real_history_nodes".format(
         SPACE * (indent), item, len(real_history_nodes)))
     for node in real_history_nodes:
-        logging.debug("{}- {}".format(SPACE * (indent + 1), node))
+        LOGGER.debug("{}- {}".format(SPACE * (indent + 1), node))
     return real_history_nodes

@@ -1,5 +1,5 @@
 """Skin Module."""
-import logging
+from smks_core.utils.python import logging_tools
 import time
 from maya import cmds as mc
 from maya import mel
@@ -30,7 +30,7 @@ def get_shapes(item):
     :return: list of shapes
     :rtype: list
     """
-    logging.info("{}Identifying shapes from item...".format(
+    LOGGER.info("{}Identifying shapes from item...".format(
         SPACE))
     shapes = []
     if type(item) in TRANSFORM_TYPES:
@@ -38,9 +38,9 @@ def get_shapes(item):
     elif type(item) in SKIN_SOURCE_TYPES:
         shapes.append(item)
 
-    logging.info("{}shapes:".format(SPACE))
+    LOGGER.info("{}shapes:".format(SPACE))
     for shape in shapes:
-        logging.info("{}- {} ({})".format(SPACE * 2, shape, type(shape)))
+        LOGGER.info("{}- {} ({})".format(SPACE * 2, shape, type(shape)))
 
     return shapes
 
@@ -51,21 +51,21 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
     :param seeked_deformer_type: string of deformer type (Optionnal)
     :return: skinCluster that deforms given item.
     """
-    logging.debug('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
     if not pm.objExists(item):
         raise RuntimeError("{}item '{}' doesn't exist".format(SPACE, item))
 
     item = pymel_tools.get_pymel_item(item)
 
     valid = TRANSFORM_TYPES + SKIN_SOURCE_TYPES
-    logging.debug('valid: {}'.format(valid))
+    LOGGER.debug('valid: {}'.format(valid))
     if type(item) not in valid:
-        logging.info('Valid types are: {}'.format(valid))
+        LOGGER.info('Valid types are: {}'.format(valid))
         raise TypeError(
             'Expected a single type item, got type: {} (see script editor for '
             'more information about valid types)'.format(type(item)))
 
-    logging.debug('item: {} (type: {})'.format(item, type(item)))
+    LOGGER.debug('item: {} (type: {})'.format(item, type(item)))
 
     # Get Shapes --------------------------------------------------------------
     shapes = get_shapes(item)
@@ -73,60 +73,60 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
     # -------------------------------------------------------------------------
 
     # Searching for related skin Cluster --------------------------------------
-    logging.debug(
+    LOGGER.debug(
         "{}Getting related skinCluster from each shape...".format(SPACE))
 
     skin_clusters = []
     for shape in shapes:
-        logging.debug("{}- shape: {}".format(SPACE * 2, shape))
+        LOGGER.debug("{}- shape: {}".format(SPACE * 2, shape))
 
-        logging.debug("{}listing shape's connections...".format(SPACE * 3))
+        LOGGER.debug("{}listing shape's connections...".format(SPACE * 3))
 
         connections = pm.listConnections(shape)
         if not connections:
-            logging.debug("{}No connections.".format(SPACE * 4))
+            LOGGER.debug("{}No connections.".format(SPACE * 4))
             continue
 
-        logging.debug("{}connections:".format(SPACE * 4))
+        LOGGER.debug("{}connections:".format(SPACE * 4))
         for connection in connections:
             connectedObjectType = pm.objectType(connection)
 
-            logging.debug("{}- {} (type: {})".format(
+            LOGGER.debug("{}- {} (type: {})".format(
                 SPACE * 5, connection, connectedObjectType))
 
             if connectedObjectType == 'objectSet':
-                logging.debug(
+                LOGGER.debug(
                     "{}objectSet type detected! Listing sub_connections..."
                     .format(SPACE * 6))
 
                 sub_connections = pm.listConnections(connection)
                 if not sub_connections:
-                    logging.debug("{}No sub_connections.".format(SPACE * 7))
+                    LOGGER.debug("{}No sub_connections.".format(SPACE * 7))
                     continue
 
-                logging.debug("{}sub_connections:".format(SPACE * 7))
+                LOGGER.debug("{}sub_connections:".format(SPACE * 7))
                 for sub_connection in sub_connections:
                     connectedSubObjectType = pm.objectType(
                         sub_connection)
-                    logging.debug("{}- {} (type: {})".format(
+                    LOGGER.debug("{}- {} (type: {})".format(
                         SPACE * 8, sub_connection, connectedSubObjectType))
                     if connectedSubObjectType == seeked_deformer_type:
-                        logging.debug(
+                        LOGGER.debug(
                             "{}connectedSubObject of seeked_deformer_type ({})"
                             " detected!"
                             .format(SPACE * 8, seeked_deformer_type))
                         if sub_connection not in skin_clusters:
-                            logging.debug(
+                            LOGGER.debug(
                                 "{}Adding '{}' to the skin_clusters list..."
                                 .format(SPACE * 9, sub_connection))
                             skin_clusters.append(sub_connection)
                         else:
-                            logging.debug(
+                            LOGGER.debug(
                                 "{}connectedSubObjectType has already "
                                 "been added to the skin_clusters list."
                                 .format(SPACE * 9, SPACE))
     if not skin_clusters:
-        logging.warning(
+        LOGGER.warning(
             'No skin cluster could be found from given item \'{}\''.format(
                 item))
         return None
@@ -138,10 +138,10 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
 
 
 def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
-    logging.info("{}Creating skinCluster...".format(SPACE * (0 + indent)))
-    logging.info('{}source_influences: {}'.format(
+    LOGGER.info("{}Creating skinCluster...".format(SPACE * (0 + indent)))
+    LOGGER.info('{}source_influences: {}'.format(
         SPACE * (1 + indent), joints))
-    logging.info('{}destination_geo: {}'.format(SPACE * (1 + indent), item))
+    LOGGER.info('{}destination_geo: {}'.format(SPACE * (1 + indent), item))
 
     joints = [pymel_tools.get_pymel_item(jnt) for jnt in joints]
 
@@ -150,14 +150,14 @@ def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
 
     pm.select(clear=True)
 
-    logging.info(
+    LOGGER.info(
         "pm.skinCluster({}, '{}', tsb=True, name='{}', **{})".format(
             [j.name() for j in joints], item, name, kwargs))
 
     skin_cluster = pm.skinCluster(
         joints, item, tsb=True, name=name, **kwargs)
 
-    logging.info('Created sinCluster node: {}'.format(skin_cluster))
+    LOGGER.info('Created sinCluster node: {}'.format(skin_cluster))
     return skin_cluster
 
 
@@ -171,11 +171,11 @@ def get_single_influenced_items(items):
     if not items:
         raise RuntimeError('No items given.')
 
-    logging.debug('items:')
+    LOGGER.debug('items:')
     not_skinned_items = []
     single_influenced_items = []
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
 
         # listHistory
         history_inputs = mc.listHistory(item)
@@ -189,7 +189,7 @@ def get_single_influenced_items(items):
             influences = mc.skinCluster(item, q=True, inf=True)
 
             if len(influences) == 1:
-                logging.debug(
+                LOGGER.debug(
                     "{}item '{}' has only one influence".format(
                         SPACE * 2, item))
                 single_influenced_items.append((item, influences[0]))
@@ -197,16 +197,16 @@ def get_single_influenced_items(items):
             not_skinned_items.append(item)
 
     # Print result
-    logging.info('Found {} items with single influence:'.format(
+    LOGGER.info('Found {} items with single influence:'.format(
         len(single_influenced_items)))
     for item, influence in single_influenced_items:
-        logging.info('{}- {}'.format(SPACE, item))
+        LOGGER.info('{}- {}'.format(SPACE, item))
 
     if not_skinned_items:
-        logging.info('Found {} items without any skinCluster:'.format(
+        LOGGER.info('Found {} items without any skinCluster:'.format(
             len(not_skinned_items)))
         for item in not_skinned_items:
-            logging.info('{}- {}'.format(SPACE, item))
+            LOGGER.info('{}- {}'.format(SPACE, item))
 
     return single_influenced_items
 
@@ -218,7 +218,7 @@ def get_skin_data(raw_item):
     :rtype: dict
     """
     start = time.time()
-    logging.info('start: {}'.format(start))
+    LOGGER.info('start: {}'.format(start))
 
     # ProgressWindow
     mc.progressWindow(
@@ -226,17 +226,17 @@ def get_skin_data(raw_item):
         status='Gathering informations from item...', maxValue=100,
         isInterruptable=True)
 
-    logging.debug('raw_item: {}'.format(raw_item))
+    LOGGER.debug('raw_item: {}'.format(raw_item))
     item = raw_item.split('|')[-1]
     # item = raw_item.split(':')[-1]
 
-    logging.debug('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
 
     # get vertices
-    logging.debug('Listing flatten vertices...')
+    LOGGER.debug('Listing flatten vertices...')
     print type(False)
     vertices = mc.ls('{}.vtx[*]'.format(item), flatten=1)
-    logging.debug('vertices: {}'.format(vertices))
+    LOGGER.debug('vertices: {}'.format(vertices))
 
     # ProgressWindow
     maximum = len(vertices)
@@ -247,14 +247,14 @@ def get_skin_data(raw_item):
     if len(skin_clusters) > 1:
         raise RuntimeError('More than one skinCluster found.')
     skin_cluster = skin_clusters[0]
-    logging.debug('skin_cluster: {}'.format(skin_cluster))
+    LOGGER.debug('skin_cluster: {}'.format(skin_cluster))
 
     # get_influences
     influences = mc.skinCluster(skin_cluster, query=True, inf=True)
-    logging.debug('influences: {}'.format(influences))
+    LOGGER.debug('influences: {}'.format(influences))
 
     max_influences = mc.skinCluster(skin_cluster, query=True, mi=True)
-    logging.debug('max_influences: {}'.format(max_influences))
+    LOGGER.debug('max_influences: {}'.format(max_influences))
 
     skin_dict = {}
     weights = []
@@ -262,10 +262,10 @@ def get_skin_data(raw_item):
     for v_index, vertex in enumerate(vertices):
         if mc.progressWindow(query=True, isCancelled=True):
             raise RuntimeError('Cancelled')
-        logging.debug('{}vertex [{}]: {}'.format(SPACE, vertex, v_index))
+        LOGGER.debug('{}vertex [{}]: {}'.format(SPACE, vertex, v_index))
 
         predicted_vertex = '{}.vtx[{}]'.format(item, v_index)
-        logging.debug('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
+        LOGGER.debug('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
         if vertex != predicted_vertex:
             raise RuntimeError('Unable to predict vertex name')
 
@@ -275,11 +275,11 @@ def get_skin_data(raw_item):
             weight = mc.skinPercent(
                 skin_cluster, vertex, transform=influence, query=True)
             if weight:
-                logging.debug('{}influence: {}'.format(SPACE * 2, influence))
-                logging.debug('{}weight: {}'.format(SPACE * 3, weight))
+                LOGGER.debug('{}influence: {}'.format(SPACE * 2, influence))
+                LOGGER.debug('{}weight: {}'.format(SPACE * 3, weight))
                 vertex_dict[i] = weight
         weights.append(vertex_dict)
-        logging.debug('setting vertex {}'.format(i))
+        LOGGER.debug('setting vertex {}'.format(i))
         mc.progressWindow(
             edit=True, progress=v_index, status='Vertex {}/{}'
             .format(v_index, maximum))
@@ -289,9 +289,9 @@ def get_skin_data(raw_item):
     skin_dict['max_influences'] = max_influences
 
     end = time.time()
-    logging.info('end: {}'.format(end))
+    LOGGER.info('end: {}'.format(end))
     delta = end - start
-    logging.info(
+    LOGGER.info(
         "Executed function 'set_skin_data' in {} second{}.".format(
             delta, 's' * (delta >= 2)))
     mc.progressWindow(endProgress=1)
@@ -321,11 +321,11 @@ def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):
         raise NameError('item {} does not exist'.format(item))
 
     start = time.time()
-    logging.info('start: {}'.format(start))
+    LOGGER.info('start: {}'.format(start))
 
-    logging.debug('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
 
-    # logging.debug('{0}skin_dict{0}'.format(' ' * 80))
+    # LOGGER.debug('{0}skin_dict{0}'.format(' ' * 80))
     # pprint.pprint(skin_dict)
 
     influences = get_skin_influences_from_skin_dict(skin_dict)
@@ -333,14 +333,14 @@ def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):
     max_influences = get_max_influences_weights_from_skin_dict(skin_dict)
     omi = True if max_influences else False
 
-    logging.debug('influences: {}'.format(influences))
-    logging.debug('weights: {}'.format(weights))
-    logging.debug('max_influences: {}'.format(max_influences))
-    logging.debug('omi: {}'.format(omi))
+    LOGGER.debug('influences: {}'.format(influences))
+    LOGGER.debug('weights: {}'.format(weights))
+    LOGGER.debug('max_influences: {}'.format(max_influences))
+    LOGGER.debug('omi: {}'.format(omi))
 
     if ignore_missing:
         existing_influences = []
-        logging.debug('{}Looking for missing influences...'.format(SPACE))
+        LOGGER.debug('{}Looking for missing influences...'.format(SPACE))
         for inf in influences:
             if mc.objExists(inf):
                 existing_influences.append(inf)
@@ -352,13 +352,13 @@ def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):
         existing_influences = list(influences)
 
     # create skinCluster
-    logging.debug('{}Setting newSkinCluster node...'.format(SPACE))
+    LOGGER.debug('{}Setting newSkinCluster node...'.format(SPACE))
     skin_cluster = mc.skinCluster(
         item, existing_influences,
         tsb=True, maximumInfluences=max_influences, obeyMaxInfluences=omi)[0]
-    logging.debug('{}skin_cluster: {}'.format(SPACE * 2, skin_cluster))
+    LOGGER.debug('{}skin_cluster: {}'.format(SPACE * 2, skin_cluster))
 
-    logging.debug('{}Setting vertices weights...'.format(SPACE))
+    LOGGER.debug('{}Setting vertices weights...'.format(SPACE))
     maximum = len(weights)
 
     progress = 0
@@ -377,24 +377,24 @@ def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):
         mc.progressWindow(
             edit=True, progress=i, status='Vertex: {}/{}'.format(i, maximum))
         vertex = '{}.vtx[{}]'.format(item, i)
-        logging.debug('{}- vertex: {}'.format(SPACE * 2, vertex))
+        LOGGER.debug('{}- vertex: {}'.format(SPACE * 2, vertex))
         weights_list = []
-        logging.debug('{}Getting vertex weights_list...'.format(SPACE * 3))
+        LOGGER.debug('{}Getting vertex weights_list...'.format(SPACE * 3))
         for inf_index, weight_value in vertex_weights.iteritems():
             influence = influences[inf_index]
             if influence in existing_influences:
                 weights_list.append((influence, weight_value))
-        logging.debug('{}weights_list: {}'.format(SPACE * 4, weights_list))
+        LOGGER.debug('{}weights_list: {}'.format(SPACE * 4, weights_list))
 
-        logging.debug('{}Setting skinPercent...'.format(SPACE * 3))
+        LOGGER.debug('{}Setting skinPercent...'.format(SPACE * 3))
         mc.skinPercent(
             skin_cluster, vertex, transformValue=weights_list,
             zeroRemainingInfluences=True, normalize=True)
 
     end = time.time()
-    logging.info('end: {}'.format(end))
+    LOGGER.info('end: {}'.format(end))
     delta = end - start
-    logging.info(
+    LOGGER.info(
         "Executed function 'set_skin_data' in {} second{}.".format(
             delta, 's' * (delta >= 2)))
 
@@ -406,7 +406,7 @@ def smooth_skin_weights(geo):
     smooth weights on  given geometry
     """
     mc.select(geo, replace=True)
-    logging.info('current selection: {}'.format(mc.ls(sl=True)))
+    LOGGER.info('current selection: {}'.format(mc.ls(sl=True)))
     mel.eval('doSmoothSkinWeightsArgList 3 { "0", "5", "0", "1"   }')
 
 
@@ -416,7 +416,7 @@ def normalize_weights(geo, skin_cluster):
     """
     current_selection = pm.ls(sl=True)
     pm.select(geo, replace=True)
-    logging.info(
+    LOGGER.info(
         'normalizing weights on geo: \'{}\' (skinCluster: \'{}\')'.format(
             geo, skin_cluster))
     result = pm.skinPercent(skin_cluster, normalize=True)
@@ -446,13 +446,13 @@ def remove_unused_influences(item, target_influences=[]):
             if inf in target_influences
             if inf not in weighted_influences
         ]
-    logging.info('{}/{} influences appear to be unused.'.format(
+    LOGGER.info('{}/{} influences appear to be unused.'.format(
         len(unused_influences), len(all_influences)))
-    logging.info('unused_influences')
+    LOGGER.info('unused_influences')
     for influence in unused_influences:
-        logging.info('{}- {}'.format(SPACE, influence))
+        LOGGER.info('{}- {}'.format(SPACE, influence))
     pm.skinCluster(skin_cluster, e=True, removeInfluence=unused_influences)
-    logging.info('Removed {} unused influences.'.format(
+    LOGGER.info('Removed {} unused influences.'.format(
         len(unused_influences)))
     return unused_influences
 

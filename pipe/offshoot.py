@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
 
@@ -6,9 +6,9 @@ SPACE = ' ' * 4
 def rename_destination_items(items, source_asset, destination_asset):
     items_amount = len(items)
     if items_amount:
-        logging.debug('renaming {} items...'.format(items_amount))
+        LOGGER.debug('renaming {} items...'.format(items_amount))
         for item in items:
-            logging.debug('{}- {}'.format(SPACE, item))
+            LOGGER.debug('{}- {}'.format(SPACE, item))
 
 
 def check_destination_bksn(source_asset, destination_asset):
@@ -35,7 +35,7 @@ def offshoot_asset():
         # New Asset
         destination_asset = ''
 
-        logging.debug(
+        LOGGER.debug(
             "Offshooting Destination Asset '{}' from Source Asset '{}'".format(
                 source_asset, destination_asset))
 

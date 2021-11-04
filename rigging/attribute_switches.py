@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators
@@ -22,31 +22,31 @@ def create_switch_attribute(
     master_item_msg = "Given master item '{}' doesn't exist.".format(
         master_item)
     if not pm.objExists(master_item):
-        logging.error(master_item_msg)
+        LOGGER.error(master_item_msg)
         raise RuntimeError(master_item_msg)
 
     # check choices input *************************************************
     msg = 'Please specify at least two inputs.'
     if not inputs:
-        logging.error(msg)
+        LOGGER.error(msg)
         raise RuntimeError(msg)
     if len(inputs) < 2:
-        logging.error(msg)
+        LOGGER.error(msg)
         raise RuntimeError(msg)
 
     # check attr_name input ***********************************************
     if not attr_name:
         attr_name_msg = "Given attr_name '{}' is not valid.".format(
             attr_name)
-        logging.error(attr_name_msg)
+        LOGGER.error(attr_name_msg)
         raise RuntimeError(attr_name_msg)
     if pm.objExists('.'.join((str(master_item), attr_name))):
         attr_exists_msg = "Given attr_name '{}' already exists.".format(
             attr_name)
-        logging.error(attr_exists_msg)
+        LOGGER.error(attr_exists_msg)
         raise RuntimeError(attr_exists_msg)
 
-    logging.debug('labels: {}'.format(labels))
+    LOGGER.debug('labels: {}'.format(labels))
 
     # Core Script *********************************************************
     # Use label if exists
@@ -56,7 +56,7 @@ def create_switch_attribute(
                 'Please make sure that inputs (currently {}) and labels '
                 'amounts (currently {}) are identical.'
                 .format(len(inputs), len(labels)))
-            logging.error(labels_msg)
+            LOGGER.error(labels_msg)
             raise RuntimeError(labels_msg)
         name_particles = list(labels)
     else:
@@ -66,23 +66,23 @@ def create_switch_attribute(
     en = ':'.join(name_particles)
     switch_attr = attributes.add_attr(master_item, 'enum', '_'.join(
         (attr_name, 'switch')), en=en, dv=None)
-    logging.debug('Created switch_attr: {}'.format(switch_attr))
+    LOGGER.debug('Created switch_attr: {}'.format(switch_attr))
 
     # Create output attr
     output_attr = attributes.add_attr(
         master_item, 'double', '_'.join((attr_name, 'output')))
-    logging.debug('Created output_attr: {}'.format(output_attr))
+    LOGGER.debug('Created output_attr: {}'.format(output_attr))
 
     cnds = []
     index = 0
     short_master_name = master_item.split('|')[-1]
     short_master_name = short_master_name.split(':')[-1]
-    logging.debug('Parsing inputs...')
+    LOGGER.debug('Parsing inputs...')
     for name_particle, input_name in zip(name_particles, inputs):
 
-        logging.debug('{}- index: {}'.format(SPACE, index))
-        logging.debug('{}name_particle: {}'.format(SPACE * 2, name_particle))
-        logging.debug('{}input_name: {}'.format(SPACE * 2, input_name))
+        LOGGER.debug('{}- index: {}'.format(SPACE, index))
+        LOGGER.debug('{}name_particle: {}'.format(SPACE * 2, name_particle))
+        LOGGER.debug('{}input_name: {}'.format(SPACE * 2, input_name))
 
         # Define condition node name
         cnd_name = '_'.join(
@@ -90,7 +90,7 @@ def create_switch_attribute(
 
         # Create condition node
         cnd = pm.createNode('condition', n=cnd_name)
-        logging.debug('{}cnd: {}'.format(SPACE * 2, cnd))
+        LOGGER.debug('{}cnd: {}'.format(SPACE * 2, cnd))
 
         # Condition settings
         # attributes.connect_attribute(switch_attr, '.'.join((cnd, 'firstTerm')))
@@ -101,8 +101,8 @@ def create_switch_attribute(
         # Connect condition nodes together in cascade
 
         # attributes.connect_attribute('.'.join((cnd, 'outColorR')), input_name)
-        logging.info('cnd.outColorR: {}'.format(cnd.outColorR))
-        logging.info('input_name: {}'.format(input_name))
+        LOGGER.info('cnd.outColorR: {}'.format(cnd.outColorR))
+        LOGGER.info('input_name: {}'.format(input_name))
         pm.connectAttr(cnd.outColorR, input_name)
         # pm.setAttr('{}.colorIfTrue'.format(cnd), 1, 1, 1)
         cnd.colorIfTrue.set([1, 1, 1])
@@ -141,27 +141,27 @@ def create_unswitch_attribute(
     master_item_msg = "Given master item '{}' doesn't exist.".format(
         master_item)
     if not pm.objExists(master_item):
-        logging.error(master_item_msg)
+        LOGGER.error(master_item_msg)
         raise RuntimeError(master_item_msg)
 
     # check choices input_name ************************************************
     msg = 'Please specify an input_name.'
     if not input_name:
-        logging.error(msg)
+        LOGGER.error(msg)
         raise RuntimeError(msg)
 
     # check attr_name input_name **********************************************
     if not attr_name:
         attr_name_msg = "Given attr_name '{}' is not valid.".format(attr_name)
-        logging.error(attr_name_msg)
+        LOGGER.error(attr_name_msg)
         raise RuntimeError(attr_name_msg)
     if pm.objExists('.'.join((master_item, attr_name))):
         attr_exists_msg = "Given attr_name '{}' already exists.".format(
             attr_name)
-        logging.error(attr_exists_msg)
+        LOGGER.error(attr_exists_msg)
         raise RuntimeError(attr_exists_msg)
 
-    logging.debug('labels: {}'.format(labels))
+    LOGGER.debug('labels: {}'.format(labels))
 
     # Core Script *************************************************************
     # Use label if exists
@@ -169,7 +169,7 @@ def create_unswitch_attribute(
         labels_msg = (
             'Please provide labels for each desired output attribute.'
             .format(len(labels)))
-        logging.error(labels_msg)
+        LOGGER.error(labels_msg)
         raise RuntimeError(labels_msg)
 
     # Create switch_attr

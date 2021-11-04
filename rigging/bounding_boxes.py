@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.maya import bounding_boxes
 
@@ -10,7 +10,7 @@ def draw_bounding_box(item, name='bounding_box#', degree=1):
     """
     Create a visible curve bounding box from item's EactWorldBoudingBox
     """
-    logging.info('Drawing faces:')
+    LOGGER.info('Drawing faces:')
     bbox = bounding_boxes.get_item_bounding_box(item)
     minX, minY, minZ, maxX, maxY, maxZ = bbox
     points = [
@@ -27,11 +27,11 @@ def draw_bounding_box(item, name='bounding_box#', degree=1):
     ]
 
     for i in range(6):
-        logging.info('{}- {}'.format(SPACE, i))
+        LOGGER.info('{}- {}'.format(SPACE, i))
 
     bbox_crv = pm.curve(
         d=degree,
         p=points,
         k=[i for i in range(len(points) + degree - 1)],
         n='{}_bbox_crv'.format(item))
-    logging.info('bbox_crv: {}'.format(bbox_crv))
+    LOGGER.info('bbox_crv: {}'.format(bbox_crv))

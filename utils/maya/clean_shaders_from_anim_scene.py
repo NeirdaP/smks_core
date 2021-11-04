@@ -1,11 +1,12 @@
 import maya.cmds
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def clean_shaders_from_anim_scene():
-    logger = logging.getLogger("smks_core.maya")
+    logger = LOGGER.getLogger("smks_core.maya")
 
     # list every shadingGroups
     logger.debug(

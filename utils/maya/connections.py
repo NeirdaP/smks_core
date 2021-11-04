@@ -1,9 +1,10 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 import maya.cmds as mc
 from smks_core.utils.maya import decorators
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def disconnect_attr(source_attr, dest_attr):
@@ -19,14 +20,14 @@ def check_connectable_attribute(attribute):
     otherwise.
 
     """
-    logging.info('attribute: {} ({})'.format(attribute, attribute.type()))
-    logging.info('Checking for attribute\'s incoming connections...')
+    LOGGER.info('attribute: {} ({})'.format(attribute, attribute.type()))
+    LOGGER.info('Checking for attribute\'s incoming connections...')
     incoming_connections = pm.listConnections(
         attribute, p=True, s=True, d=False)
     if incoming_connections:
-        logging.info('incoming_connections')
+        LOGGER.info('incoming_connections')
         for connection in incoming_connections:
-            logging.info('{}- {}'.format(SPACE, connection))
+            LOGGER.info('{}- {}'.format(SPACE, connection))
         return False
     return True
 
@@ -57,26 +58,26 @@ def get_available_attr_from_multi(attr):
 @decorators.undoable
 def break_connections(attr, source=True, destination=False, silent=False):
     """Break connections for specified attribute."""
-    logging.debug('breaking connections on attr: {}...'.format(attr))
+    LOGGER.debug('breaking connections on attr: {}...'.format(attr))
     connections = pm.listConnections(
         attr, p=True, source=source, destination=destination)
     # stored_value = pm.getAttr(attr)
     if not connections:
         if not silent:
-            logging.warning('No connection found.')
+            LOGGER.warning('No connection found.')
         return
     for connection in connections:
-        logging.debug('{}- {}'.format(SPACE, connection))
+        LOGGER.debug('{}- {}'.format(SPACE, connection))
         pm.disconnectAttr(connection, attr)
         connection_type = pm.objectType(connection)
-        logging.debug(
+        LOGGER.debug(
             '{} checking connection type ({})...'.format(
                 SPACE * 2, connection_type))
         if connection_type == 'animCurveTL':
-            logging.debug(
+            LOGGER.debug(
                 '{}Removing useless anim curve...'.format(SPACE * 3))
             pm.delete(connection.split('.')[0])
         else:
-            logging.debug(
+            LOGGER.debug(
                 '{}connection_type {} != from {}.'.format(
                     SPACE * 3, connection_type, 'animCurveTL'))

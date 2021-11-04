@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import shapes as maya_shapes
@@ -12,7 +12,7 @@ def get_sorted_shapes_dict(item, shape_type='all'):
     :return: dict of item's shapes sorted by shape type (orig, deformed)
     :rtype: dict
     """
-    logging.info('Getting shapes of type {} from item \'{}\'...'.format(
+    LOGGER.info('Getting shapes of type {} from item \'{}\'...'.format(
         shape_type, item))
     valid_shape_types = ('all', 'orig', 'deformed')
     if shape_type not in valid_shape_types:
@@ -23,18 +23,18 @@ def get_sorted_shapes_dict(item, shape_type='all'):
         item, shapes=True, noIntermediate=False, fullPath=True)
     deformed_shapes = pm.listRelatives(
         item, shapes=True, noIntermediate=True, fullPath=True)
-    logging.info('{}shapes: {}'.format(SPACE, shapes))
-    logging.info('{}deformed_shapes: {}'.format(SPACE, deformed_shapes))
+    LOGGER.info('{}shapes: {}'.format(SPACE, shapes))
+    LOGGER.info('{}deformed_shapes: {}'.format(SPACE, deformed_shapes))
     returned_shapes = []
     for shape in shapes:
-        logging.debug('{}- {}'.format(SPACE, shape))
+        LOGGER.debug('{}- {}'.format(SPACE, shape))
         if shape in deformed_shapes:
             if shape_type in ('deformed', 'all'):
                 returned_shapes.append(shape)
         else:
             if shape_type in ('orig', 'all'):
                 returned_shapes.append(shape)
-    logging.info('Returning: {}'.format(returned_shapes))
+    LOGGER.info('Returning: {}'.format(returned_shapes))
     return returned_shapes
 
 
@@ -42,11 +42,11 @@ def get_sorted_shapes_dict(item, shape_type='all'):
 #     changed_shapes = []
 #     if not shapes:
 #         raise RuntimeError('No shapes provided')
-#     logging.debug('Setting {} shapes...'.format(len(shapes)))
+#     LOGGER.debug('Setting {} shapes...'.format(len(shapes)))
 #     for shape in shapes:
 #         intermediate_attr = '{}.intermediateObject'.format(shape)
 #         if mc.getAttr(intermediate_attr) != state:
-#             logging.debug('Setting {} to state {}'.format(
+#             LOGGER.debug('Setting {} to state {}'.format(
 #                 intermediate_attr, state))
 #             mc.setAttr(intermediate_attr, state)
 #             changed_shapes.append(shape)
@@ -58,7 +58,7 @@ def get_source_shapes_dict(source_msh):
     Return a single destination shape to transfer UVs to and return an error
     if more than one shape candidate is found.
     """
-    logging.debug('{}source_msh: {}'.format(SPACE, source_msh))
+    LOGGER.debug('{}source_msh: {}'.format(SPACE, source_msh))
 
     source_shapes = {}
     for shape_type in ('orig', 'deformed'):
@@ -66,7 +66,7 @@ def get_source_shapes_dict(source_msh):
         list_tools.print_list(shapes, 'source_{}_shapes'.format(shape_type), 2)
         source_shapes[shape_type] = shapes
         if shape_type == 'orig' and shapes:
-            logging.debug(
+            LOGGER.debug(
                 '{}using {} shapes as source shapes...'.format(
                     SPACE * 2, shape_type))
     return source_shapes
@@ -77,7 +77,7 @@ def get_destination_shapes_dict(dest_msh):
     Return a single destination shape to transfer UVs to and return an error
     if more than one shape candidate is found.
     """
-    logging.debug('{}dest_msh: {}'.format(SPACE, dest_msh))
+    LOGGER.debug('{}dest_msh: {}'.format(SPACE, dest_msh))
     dest_shapes = {}
     for shape_type in ('orig', 'deformed'):
         shapes = get_sorted_shapes_dict(dest_msh, shape_type=shape_type)
@@ -101,12 +101,12 @@ def get_destination_shapes_dict(dest_msh):
 
 def check_shape_has_components(shape):
     """Check if given shape has components to detect empty shapes."""
-    logging.debug("Checking if shape '{}' is deformable...".format(shape))
+    LOGGER.debug("Checking if shape '{}' is deformable...".format(shape))
     if not maya_shapes.get_shape_atomic_components(shape):
-        logging.debug("{}Is not deformable!".format(SPACE))
+        LOGGER.debug("{}Is not deformable!".format(SPACE))
         raise exceptions.NoComponentsShapeError(
             "shape '{}' has no components.".format(shape))
-    logging.debug("{}Is deformable.".format(SPACE))
+    LOGGER.debug("{}Is deformable.".format(SPACE))
 
 
 def check_destination_shapes(dest_msh):
@@ -137,7 +137,7 @@ def check_source_shapes(source_msh):
             shapes=dest_orig_shapes)
     for shape_type in ('orig', 'deformed'):
         shapes = dest_shapes.get(shape_type, [])
-        logging.info('shapes: {}'.format(shapes))
+        LOGGER.info('shapes: {}'.format(shapes))
         for shape in shapes:
             check_shape_has_components(shape)
 
@@ -149,7 +149,7 @@ def get_valid_source_shape(source_mesh):
 
 def get_valid_dest_shape(dest_msh):
     """Check if input meshes are valid for UV transfer."""
-    logging.debug('dest_msh: {}'.format(dest_msh))
+    LOGGER.debug('dest_msh: {}'.format(dest_msh))
     dest_shapes = get_destination_shapes_dict(dest_msh)
     valid_dest_shapes = []
     for shape_type in ('orig', 'deformed'):
@@ -159,7 +159,7 @@ def get_valid_dest_shape(dest_msh):
                 raise exceptions.TooManyShapesError(
                     'More than one destination shape found for {}'.format(
                         dest_msh), shapes=shapes)
-            logging.debug(
+            LOGGER.debug(
                 '{}using {} shapes as valid_dest_shapes...'.format(
                     SPACE * 2, shape_type))
             valid_dest_shapes = shapes
@@ -168,7 +168,7 @@ def get_valid_dest_shape(dest_msh):
                 raise exceptions.TooManyShapesError(
                     'More than one destination shape found for {}'.format(
                         dest_msh), shapes=shapes)
-            logging.debug(
+            LOGGER.debug(
                 '{}using {} shapes as valid_dest_shapes...'.format(
                     SPACE * 2, shape_type))
             valid_dest_shapes = shapes
@@ -178,7 +178,7 @@ def get_valid_dest_shape(dest_msh):
             'No suitable dest_shape could be found from item {}'.format(
                 dest_msh))
     valid_dest_shape = valid_dest_shapes[0]
-    logging.debug('valid_dest_shape: {}'.format(valid_dest_shape))
+    LOGGER.debug('valid_dest_shape: {}'.format(valid_dest_shape))
     return valid_dest_shape
 
 
@@ -198,7 +198,7 @@ def set_intermediate_state(shape, state):
     # intermediate_attr = '{}.intermediateObject'.format(shape)
     intermediate_attr = shape.intermediateObject
     if intermediate_attr.get() != state:
-        logging.info('Setting {} state to: {}'.format(
+        LOGGER.info('Setting {} state to: {}'.format(
             intermediate_attr, state))
         intermediate_attr.set(state)
         # mc.setAttr(intermediate_attr, state)
@@ -215,9 +215,9 @@ def transfert_shape_uvs(
     default_uv_channel = 'UVChannel_1'
 
     source_shape = pm.PyNode(source_shape)
-    logging.debug('source_shape {}'.format(source_shape))
+    LOGGER.debug('source_shape {}'.format(source_shape))
     dest_shape = pm.PyNode(dest_shape)
-    logging.debug('dest_shape {}'.format(dest_shape))
+    LOGGER.debug('dest_shape {}'.format(dest_shape))
 
     # set shape states
     source_item = pm.listRelatives(source_shape, p=True, fullPath=True)[0]
@@ -225,28 +225,28 @@ def transfert_shape_uvs(
     shape_states = get_intermediate_states(dest_item)
     for shape, state in shape_states.iteritems():
         # shape = pm.PyNode(shape)
-        logging.info('{}shape {}'.format(SPACE, shape))
+        LOGGER.info('{}shape {}'.format(SPACE, shape))
         # shape_full = '|'.join([dest_item.name(), shape])
-        # logging.debug('{}shape_full {}'.format(SPACE * 2, shape_full))
-        # logging.debug('{}dest_shape {}'.format(SPACE * 2, dest_shape))
+        # LOGGER.debug('{}shape_full {}'.format(SPACE * 2, shape_full))
+        # LOGGER.debug('{}dest_shape {}'.format(SPACE * 2, dest_shape))
         state = (shape.name() != dest_shape.name())
-        logging.debug('{}state: {}'.format(SPACE * 2, state))
-        logging.debug('{}Setting {} state to {}'.format(
+        LOGGER.debug('{}state: {}'.format(SPACE * 2, state))
+        LOGGER.debug('{}Setting {} state to {}'.format(
             SPACE * 3, shape, state))
         set_intermediate_state(shape, state)
 
     # transfert uvs
 
-    logging.debug('{}Transferring attributes from {} to {}...'.format(
+    LOGGER.debug('{}Transferring attributes from {} to {}...'.format(
         SPACE * 2, source_shape, dest_shape))
     lock_state = pm.lockNode(dest_shape, query=True)[0]
-    logging.debug('{}lock_state: {}'.format(SPACE * 3, lock_state))
+    LOGGER.debug('{}lock_state: {}'.format(SPACE * 3, lock_state))
     if lock_state:
-        logging.warning('{}{} is locked.'.format(SPACE * 4, dest_shape))
-        logging.warning('{}Unlocking {}...'.format(SPACE * 5, dest_shape))
+        LOGGER.warning('{}{} is locked.'.format(SPACE * 4, dest_shape))
+        LOGGER.warning('{}Unlocking {}...'.format(SPACE * 5, dest_shape))
         pm.lockNode(dest_shape, lock=False)
-    logging.debug('source_item: {}'.format(source_item))
-    logging.debug('dest_item: {}'.format(dest_item))
+    LOGGER.debug('source_item: {}'.format(source_item))
+    LOGGER.debug('dest_item: {}'.format(dest_item))
     # mc.select(source_item, dest_item, replace=True)
     transfert_node = pm.transferAttributes(
         source_item,
@@ -261,7 +261,7 @@ def transfert_shape_uvs(
         searchMethod=3,
         flipUVs=0,
         colorBorders=1)
-    logging.info('{}created transfert_node: {}'.format(
+    LOGGER.info('{}created transfert_node: {}'.format(
         SPACE * 6, transfert_node))
     if delete_history:
         pm.delete(dest_item, ch=True)
@@ -309,9 +309,9 @@ def transferUV(
             'sample_space should be either 0 (World) or 4 (Component) '
             '(Given Value: {})'.format(sample_space))
 
-    logging.info('source_shape: {}'.format(source_shape))
+    LOGGER.info('source_shape: {}'.format(source_shape))
     for dest_shape in dest_shapes:
-        logging.info('{}dest_shape: {}'.format(SPACE, dest_shape))
+        LOGGER.info('{}dest_shape: {}'.format(SPACE, dest_shape))
 
         transfert_shape_uvs(
             source_shape=source_shape,

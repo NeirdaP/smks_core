@@ -1,5 +1,5 @@
 """Attributes."""
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import attributes
@@ -22,7 +22,7 @@ def add_scale_attributes(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     ScaleY = global_scale_attr * lineup_size_attr
     ScaleZ = global_scale_attr * lineup_size_attr
     """
-    logging.info('Adding scale attributes to {}'.format(item))
+    LOGGER.info('Adding scale attributes to {}'.format(item))
     global_scale_attr = attributes.add_attr(
         item, attr_type='double', ln='globalScale', min_value=0.001, dv=1.0)
     lineup_size_attr = attributes.add_attr(
@@ -48,8 +48,8 @@ def add_scale_attributes(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 #     DEPRECATED - Use reverse_attribute instead
 #     Connect follower_attr = 1 - leader_attr.
 #     """
-#     logging.info('follower_attr: {}'.format(follower_attr))
-#     logging.info('leader_attr: {}'.format(leader_attr))
+#     LOGGER.info('follower_attr: {}'.format(follower_attr))
+#     LOGGER.info('leader_attr: {}'.format(leader_attr))
 #     if not leader_attr:
 #         raise RuntimeError("leader_attr cannot be: '{}'".format(
 #             leader_attr))
@@ -65,8 +65,8 @@ def add_scale_attributes(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 #             follower_attr))
 #     leader_attr = pm.Attribute(leader_attr)
 #     follower_attr = pm.Attribute(follower_attr)
-#     logging.info('follower_attr: {}'.format(follower_attr))
-#     logging.info('leader_attr: {}'.format(leader_attr))
+#     LOGGER.info('follower_attr: {}'.format(follower_attr))
+#     LOGGER.info('leader_attr: {}'.format(leader_attr))
 
 #     mult = pm.createNode('multDoubleLinear', n='mult')
 #     add = pm.createNode('addDoubleLinear', n='add')
@@ -130,25 +130,25 @@ def shadow_connect_attr(source_attr, dest_attr, force=False):
 
     locked = pm.getAttr(dest_attr, lock=True)
     if locked and force:
-        logging.debug(
+        LOGGER.debug(
             "{}dest_attr '{}' is Locked."
             .format(' ' * 5 * 4, dest_attr))
         if force:
-            logging.debug(
+            LOGGER.debug(
                 "{}Unlocking '{}'..."
                 .format(' ' * 6 * 4, dest_attr))
             pm.setAttr(dest_attr, lock=False)
-            logging.debug(
+            LOGGER.debug(
                 "{}Updating '{}' -> '{}'"
                 .format(' ' * 6 * 4, source_attr, dest_attr))
             pm.setAttr(dest_attr, value)
-            logging.debug(
+            LOGGER.debug(
                 "{}Relocking '{}'..."
                 .format(' ' * 6 * 4, dest_attr))
             pm.setAttr(dest_attr, lock=True)
 
     if not locked:
-        logging.debug(
+        LOGGER.debug(
             "Updating '{}' -> '{}'".format(source_attr, dest_attr))
         pm.setAttr(dest_attr, value)
 
@@ -163,14 +163,14 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
         - disconnect
     """
     if not source_attrs:
-        logging.debug("sources_attrs is empty.")
+        LOGGER.debug("sources_attrs is empty.")
     if not dest_attrs:
-        logging.debug("dest_attrs is empty.")
+        LOGGER.debug("dest_attrs is empty.")
 
     for source_attr, dest_attr in zip(source_attrs, dest_attrs):
-        logging.debug("source_attr '{}'".format(source_attr))
-        logging.debug("dest_attr '{}'".format(dest_attr))
-        logging.debug(
+        LOGGER.debug("source_attr '{}'".format(source_attr))
+        LOGGER.debug("dest_attr '{}'".format(dest_attr))
+        LOGGER.debug(
             "Checking if both attributes exist '{}' -> '{}'"
             .format(source_attr, dest_attr))
         if pm.objExists(source_attr) and pm.objExists(dest_attr):
@@ -181,7 +181,7 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
             elif action == 'disconnect':
                 connections.disconnect_attr(source_attr, dest_attr)
             else:
-                logging.error(
+                LOGGER.error(
                     "Unrecognized action '{}'.".format(action))
 
 
@@ -205,32 +205,32 @@ def treat_similar_attributes(
         search=(''),
         replace=('')):
     """Treat similar attributes."""
-    logging.debug('source_item: {}'.format(source_item))
-    logging.debug('destination_item: {}'.format(destination_item))
+    LOGGER.debug('source_item: {}'.format(source_item))
+    LOGGER.debug('destination_item: {}'.format(destination_item))
 
     # source_attributes
     source_attributes = attributes.get_item_attrs(
         source_item, ignore_parents_for_multi=True)
-    logging.debug('source_attributes: {}'.format(source_attributes))
+    LOGGER.debug('source_attributes: {}'.format(source_attributes))
 
     destination_attributes = attributes.get_item_attrs(destination_item)
-    logging.debug('destination_attributes: {}'.format(destination_attributes))
+    LOGGER.debug('destination_attributes: {}'.format(destination_attributes))
 
     # matching_attributes
-    logging.debug('Looking for matching_attributes...')
+    LOGGER.debug('Looking for matching_attributes...')
     matching_attributes = list_tools.get_matching_items(
         source_attributes, destination_attributes
     )
-    logging.debug("matching_attributes: '{}'".format(matching_attributes))
+    LOGGER.debug("matching_attributes: '{}'".format(matching_attributes))
 
     # mismatching_attributes
-    logging.debug('Looking for mismatching_attributes...')
+    LOGGER.debug('Looking for mismatching_attributes...')
     zipped_mismatch_attrs = list_tools.get_mismatching_items(
         source_attributes, destination_attributes)
     mismatching_attributes1, missmatching_attributes2 = zipped_mismatch_attrs
-    logging.debug(
+    LOGGER.debug(
         "mismatching_attributes1: '{}'".format(mismatching_attributes1))
-    logging.debug(
+    LOGGER.debug(
         "missmatching_attributes2: '{}'".format(missmatching_attributes2))
 
     source_attributes = list(matching_attributes)
@@ -244,8 +244,8 @@ def treat_similar_attributes(
             search,
             replace
         )
-        logging.debug('alt_attributes1: {}'.format(alt_attributes1))
-        logging.debug('alt_attributes2: {}'.format(alt_attributes2))
+        LOGGER.debug('alt_attributes1: {}'.format(alt_attributes1))
+        LOGGER.debug('alt_attributes2: {}'.format(alt_attributes2))
 
         # source_attributes
         source_attributes.extend(alt_attributes1)
@@ -253,8 +253,8 @@ def treat_similar_attributes(
         # destination_attributes
         destination_attributes.extend(alt_attributes2)
 
-    logging.debug('source_attributes: {}'.format(source_attributes))
-    logging.debug('destination_attributes: {}'.format(destination_attributes))
+    LOGGER.debug('source_attributes: {}'.format(source_attributes))
+    LOGGER.debug('destination_attributes: {}'.format(destination_attributes))
 
     # raise NameError("tmp Debug.")
 

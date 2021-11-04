@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import rotate_orders
 
 ROTATE_ORDERS_TABLE = {
@@ -63,5 +63,5 @@ ROTATE_ORDERS_TABLE = {
 
 
 def set_rotate_orders():
-    logging.info('Setting Automonk\'s rotate orders..')
+    LOGGER.info('Setting Automonk\'s rotate orders..')
     rotate_orders.set_rotate_orders(ROTATE_ORDERS_TABLE)

@@ -1,5 +1,5 @@
 import pymel.core as pm
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.rigging import naming, rig_tools
 
 CONFIG_NULLS = [
@@ -41,7 +41,7 @@ CONFIG_NULLS = [
 def select_config_nulls():
     pm.select(CONFIG_NULLS, r=True)
     message = 'Selected {} items'.format(len(pm.ls(sl=True)))
-    logging.info(message)
+    LOGGER.info(message)
     pm.headsUpMessage(message)
 
 

@@ -1,5 +1,5 @@
 """Deformers Module."""
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, history
@@ -20,9 +20,9 @@ def report_deformer_attributes(
         raise RuntimeError('Given dest_item {} does not exist.'.format(
             dest_item))
 
-    logging.debug('deformer: {}'.format(deformer))
-    logging.debug('dest_item: {}'.format(dest_item))
-    logging.debug('explicit_long_name: {}'.format(explicit_long_name))
+    LOGGER.debug('deformer: {}'.format(deformer))
+    LOGGER.debug('dest_item: {}'.format(dest_item))
+    LOGGER.debug('explicit_long_name: {}'.format(explicit_long_name))
 
     # get attr list
     deformer_attributes = pm.listAttr(deformer, k=True, v=True)
@@ -35,7 +35,7 @@ def report_deformer_attributes(
         dest_item,
         'separator',
         deformer.upper())
-    logging.debug('deformer_attributes:')
+    LOGGER.debug('deformer_attributes:')
     attributes.report_attributes(
         deformer,
         deformer_attributes,
@@ -43,14 +43,14 @@ def report_deformer_attributes(
         custom_name=custom_name,
         explicit_long_name=explicit_long_name)
     # for deformer_attribute in deformer_attributes:
-    #     logging.debug('{}- {}'.format(SPACE, deformer_attribute))
+    #     LOGGER.debug('{}- {}'.format(SPACE, deformer_attribute))
     #     if '.' not in deformer_attribute:
-    #         logging.debug(
+    #         LOGGER.debug(
     #             "{}Creating new '{}' attribute on dest_item...".format(
     #                 SPACE * 2, deformer_attribute))
     #         full_src_attribute = '.'.join([deformer, deformer_attribute])
     #         short_name = deformer_attribute.split('|')[-1]
-    #         logging.debug('{}short_name: {}'.format(SPACE * 2, short_name))
+    #         LOGGER.debug('{}short_name: {}'.format(SPACE * 2, short_name))
     #         new_leader_attr = attributes.add_attr(
     #             dest_item,
     #             'double',
@@ -60,7 +60,7 @@ def report_deformer_attributes(
     #         mc.connectAttr(
     #             new_leader_attr, full_src_attribute)
     #     else:
-    #         logging.debug(
+    #         LOGGER.debug(
     #             "{}Multi Attributes containing '.' are Ignored.".format(
     #                 SPACE * 2))
 
@@ -89,7 +89,7 @@ def add_nonLinear(
         pm.rename(handle, '{}_handle'.format(name))
         pm.rename(deformer_set, '{}_set'.format(name))
 
-    logging.debug(
+    LOGGER.debug(
         'Created deformer {} and handle {} and deformer {}'
         .format(deformer, handle, deformer_set))
 
@@ -107,7 +107,7 @@ def add_nonLinear(
                 print 'remove_cmd: {}'.format(remove_cmd)
 
         remove_cmd += '}'
-        logging.debug('remove_cmd: {}'.format(remove_cmd))
+        LOGGER.debug('remove_cmd: {}'.format(remove_cmd))
         # mel_command = (
         #     'amReportDeformerAttrs("%s", "%s", %s);'
         #     % (deformer, controller, remove_cmd))
@@ -138,7 +138,7 @@ def disable_deformers(item, exclude_types=[]):
     envelope_attrs = history.get_history_deformers(
         item, envelope_attributes=True)
     if envelope_attrs:
-        logging.info('Found {} envelope_attrs: {}'.format(
+        LOGGER.info('Found {} envelope_attrs: {}'.format(
             len(envelope_attrs), envelope_attrs))
     for envelope_attr in envelope_attrs:
         if pm.getAttr(envelope_attr):

@@ -1,17 +1,20 @@
 """actor.py."""
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import pymel_tools
-from smks_core.pipe import kabaret_tools as kbt
 from smks_core.rigging import attributes
 from smks_core.rigging import create
 from smks_core.rigging import exceptions
 from smks_core.rigging import lib
 from smks_core.rigging import naming
 from smks_core.rigging import rig_tools
+try:
+    from smks_core.pipe import kabaret_tools as kbt
+except Exception:
+    LOGGER.warning('kabaret_tools could not be imported.')
 
 SPACE = ' ' * 4
 
@@ -37,9 +40,9 @@ def get_size_from_items(items):
     # this value should be 3, for x, y, z
     vector_length = 3
 
-    logging.info('{}Detecting size...'.format(SPACE))
+    LOGGER.info('{}Detecting size...'.format(SPACE))
     bbox = pm.exactWorldBoundingBox(items)
-    logging.info('{}bbox: {}'.format(SPACE * 2, bbox))
+    LOGGER.info('{}bbox: {}'.format(SPACE * 2, bbox))
 
     # raise RuntimeError('tmp')
 
@@ -48,31 +51,31 @@ def get_size_from_items(items):
         for extreme in [
             bbox[axis_index:len(bbox):vector_length]
             for axis_index in range(vector_length)]]
-    logging.info('{}sizes: {}'.format(SPACE * 2, sizes))
-    logging.info('{}Using the greatest of xyz dimensions as size'.format(
+    LOGGER.info('{}sizes: {}'.format(SPACE * 2, sizes))
+    LOGGER.info('{}Using the greatest of xyz dimensions as size'.format(
         SPACE))
     size = max(sizes)
 
     if not sys.float_info.min < abs(size) < sys.float_info.max:
         raise ValueError('abs(size) is out of valid range'.format(abs(size)))
 
-    logging.info('size: {}'.format(size))
+    LOGGER.info('size: {}'.format(size))
     return size
 
 
 def get_grp(
         core_name, parent=None, naming_convention=DEFAULT_NAMING_CONVENTION):
     grp_name = naming_convention.get_name(core_name, 'group')
-    logging.info('Looking for grp named: {}...'.format(grp_name))
+    LOGGER.info('Looking for grp named: {}...'.format(grp_name))
     if pm.objExists(grp_name):
-        logging.info('{}Exists!'.format(SPACE))
+        LOGGER.info('{}Exists!'.format(SPACE))
         homonyms = pm.ls(grp_name)
-        logging.info('{}Found {}.'.format(SPACE * 2, len(homonyms)))
+        LOGGER.info('{}Found {}.'.format(SPACE * 2, len(homonyms)))
         if len(homonyms) > 1:
             raise NameError('More than one item is named {}'.format(grp_name))
         grp = pymel_tools.get_pymel_item(grp_name)
         if parent != grp.getParent():
-            logging.warning('{}Reparenting \'{}\' to \'{}\''.format(
+            LOGGER.warning('{}Reparenting \'{}\' to \'{}\''.format(
                 SPACE * 2, grp, parent))
             pm.parent(grp, parent)
         return grp
@@ -114,17 +117,17 @@ def actorize(
     root_grp = None
     if add_root_grp:
         root_grp = get_grp('root', naming_convention=naming_convention)
-        logging.info('root_grp: {}'.format(root_grp))
+        LOGGER.info('root_grp: {}'.format(root_grp))
     # -------------------------------------------------------------------------
 
     # Define anim_grp ---------------------------------------------------------
     anim_grp = None
     if add_anim_grp:
         anim_grp = get_grp('anim', naming_convention=naming_convention)
-        logging.info('anim_grp: {}'.format(anim_grp))
+        LOGGER.info('anim_grp: {}'.format(anim_grp))
 
         if root_grp:
-            logging.info('parenting anim_grp ({}) to root_grp ({})'.format(
+            LOGGER.info('parenting anim_grp ({}) to root_grp ({})'.format(
                 anim_grp, root_grp))
             pm.parent(anim_grp, root_grp)
     # -------------------------------------------------------------------------
@@ -164,26 +167,26 @@ def actorize(
         anims.append(anim)
 
     root_controller = anims[0]
-    logging.info("root_controller '{}' created.".format(root_controller))
+    LOGGER.info("root_controller '{}' created.".format(root_controller))
 
     attributes.add_scale_attributes(root_controller)
 
     root_sub_controller = anims[1]
-    logging.info("root_sub_controller '{}' created.".format(
+    LOGGER.info("root_sub_controller '{}' created.".format(
         root_sub_controller))
 
     fly = None
     if len(anims) > 2:
         fly = anims[2]
-        logging.info("Optionnal Fly controller '{}' created.".format(fly))
+        LOGGER.info("Optionnal Fly controller '{}' created.".format(fly))
 
     asset_name = None
     if add_bksn or add_vray_attr:
-        logging.debug('{}Detecting asset from scene...'.format(SPACE))
+        LOGGER.debug('{}Detecting asset from scene...'.format(SPACE))
         if asset is None:
             asset = kbt.get_asset()
         asset_name = kbt.get_asset_name(asset)
-        logging.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
+        LOGGER.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
         if not asset_name and raise_error:
             raise NameError('Unable to get asset name from scene.')
 
@@ -201,9 +204,9 @@ def actorize(
         pm.parent(msh_grp, anims[-1])
 
         if add_vray_attr:
-            logging.debug('{}Adding vray_attrs...'.format(SPACE))
+            LOGGER.debug('{}Adding vray_attrs...'.format(SPACE))
             asset_type_name = kbt.get_asset_type_name(asset)
-            logging.debug('{}asset_type_name: {}'.format(
+            LOGGER.debug('{}asset_type_name: {}'.format(
                 SPACE * 2, asset_type_name))
             kbt.update_vray_attr(msh_grp, asset)
 

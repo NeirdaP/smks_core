@@ -1,12 +1,12 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 
 
 def get_uv_coordinates(surf_shape, position):
-    logging.debug('surf_shape: {}'.format(surf_shape))
-    logging.debug('position: {}'.format(position))
+    LOGGER.debug('surf_shape: {}'.format(surf_shape))
+    LOGGER.debug('position: {}'.format(position))
     # surf_shapes = mc.listRelatives(surf, shapes=True, noIntermediate=True)
-    # logging.debug('surf_shapes: {}'.format(surf_shapes))
+    # LOGGER.debug('surf_shapes: {}'.format(surf_shapes))
     # if not surf_shapes:
     #     raise RuntimeError('surface {} has no shape'.format(surf))
     # if len(surf_shapes) > 1:

@@ -1,8 +1,8 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 
 
-LOGGER = logging.getLogger("smks_core.rigging")
+LOGGER = logging_tools.get_smks_core_logger()
 
 SPACE = ' ' * 4
 

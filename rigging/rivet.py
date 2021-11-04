@@ -1,7 +1,7 @@
 """Rivet Module."""
 # import maya.mel
 import pymel.core as pm
-import logging
+from smks_core.utils.python import logging_tools
 # from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes, decorators
 from smks_core.utils.maya import xforms, shapes as maya_shapes
@@ -33,12 +33,12 @@ def create_rivet(
     # Override transform and shape types if none is specified
     if not transform_type:
         transform_type = lib.DEFAULT_TRANSFORM_TYPE
-        logging.warning(
+        LOGGER.warning(
             'No transform type has been provided, hence default transform type'
             '  ({}) will be used.'.format(transform_type))
     if not shape_type:
         shape_type = 'locator'
-        logging.warning(
+        LOGGER.warning(
             'No shape type has been provided, hence default shape type ({}) '
             ' will be used.'.format(shape_type))
 
@@ -68,7 +68,7 @@ def create_rivet(
                 'More than one index has been detected from edge {}.'
                 .format(edge))
         edge_index = edge_digits[0]
-        logging.debug('{}edge_index: {}'.format(SPACE * 2, edge_index))
+        LOGGER.debug('{}edge_index: {}'.format(SPACE * 2, edge_index))
 
         # Create curveFromMeshEdge node
         node_type = 'curveFromMeshEdge'
@@ -84,16 +84,16 @@ def create_rivet(
 
         output_node = curveFromMeshEdge
         if check_twist:
-            logging.debug('{}checking twist...'.format(SPACE * 3))
+            LOGGER.debug('{}checking twist...'.format(SPACE * 3))
             curve = pm.curve(
                 d=1,
                 p=[(0, 0, 0), (0, 1, 0)],
                 name='{}_{}_{}'.format(base_name, i, 'crv'))
-            logging.debug('{}curve: {}'.format(SPACE * 3, curve))
+            LOGGER.debug('{}curve: {}'.format(SPACE * 3, curve))
             shapes = pm.listRelatives(curve, shapes=True)
             cvs = []
             for shape in shapes:
-                logging.debug('{}- {}'.format(SPACE * 4, shape))
+                LOGGER.debug('{}- {}'.format(SPACE * 4, shape))
                 pm.connectAttr(
                     '{}.oc'.format(curveFromMeshEdge),
                     '{}.cr'.format(shape))
@@ -104,9 +104,9 @@ def create_rivet(
                     raise RuntimeError(
                         'No Cv could be found from curveShape {}'.format(
                             shape))
-                logging.debug('{}cvs:'.format(SPACE * 5))
+                LOGGER.debug('{}cvs:'.format(SPACE * 5))
                 for cv in cvs:
-                    logging.debug('{}- {}'.format(SPACE * 6, cv))
+                    LOGGER.debug('{}- {}'.format(SPACE * 6, cv))
             if l_cvs:
                 twist = False
                 for j in range(2):
@@ -114,13 +114,13 @@ def create_rivet(
                     diag_cvs = (cvs[j], l_cvs[j])
                     side_length = xforms.get_distance_between_items(
                         *side_cvs)
-                    logging.debug(
+                    LOGGER.debug(
                         '{}side {} ({}) length: {}'.format(
                             SPACE * 7, j, side_cvs, side_length))
 
                     diagonal_length = xforms.get_distance_between_items(
                         *diag_cvs)
-                    logging.debug(
+                    LOGGER.debug(
                         '{}diag {} ({}) length: {}'.format(
                             SPACE * 7,
                             j,
@@ -128,10 +128,10 @@ def create_rivet(
                             diagonal_length))
 
                     if side_length > diagonal_length:
-                        logging.debug(
+                        LOGGER.debug(
                             '{}side {}: dist({} > {})'.format(
                                 SPACE * 8, j, cvs[j], l_cvs[j]))
-                        logging.warning(
+                        LOGGER.warning(
                             "{}Side {} ({}) is longer than diagonal {} "
                             "({}) which may result in a twisted loft. "
                             "Reversing curve's direction".format(
@@ -166,7 +166,7 @@ def create_rivet(
     #     shape_direction=shape_direction,
     #     name=base_name)
 
-    logging.debug('transform_type: {}'.format(transform_type))
+    LOGGER.debug('transform_type: {}'.format(transform_type))
     rivet_item = create.create_item(
         transform_type=transform_type,
         shape_type=shape_type,
@@ -177,7 +177,7 @@ def create_rivet(
         # scale=(1,)*3,
         name=base_name,
     )
-    logging.debug('rivet_item: {}'.format(rivet_item))
+    LOGGER.debug('rivet_item: {}'.format(rivet_item))
 
     node_type = 'aimConstraint'
     aimConstraint = pm.createNode(
@@ -212,14 +212,14 @@ def create_rivet(
         u_value, v_value = maya_shapes.get_geometry_nearest_uv(
             input_geometry=loft,
             item_ref_position=item_ref_position)
-        logging.debug('nearest uv position: {}, {}'.format(
+        LOGGER.debug('nearest uv position: {}, {}'.format(
             u_value, v_value))
         settings_dict = {
             'parameterU': u_value,
             'parameterV': v_value,
             'turnOnPercentage': 0,
         }
-    logging.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
+    LOGGER.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
 
     for key, value in settings_dict.iteritems():
         new_attr = attributes.add_attr(

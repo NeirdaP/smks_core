@@ -1,5 +1,5 @@
 """Update Item Shape."""
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
@@ -14,63 +14,63 @@ SPACE = ' ' * 4
 
 
 def _get_shape_color(shape, indent=0):
-    logging.info("{}Getting color_index...".format(SPACE * indent))
+    LOGGER.info("{}Getting color_index...".format(SPACE * indent))
     color_index = pm.getAttr('{}.overrideColor'.format(shape))
-    logging.info('{}color_index: {}'.format(SPACE * (indent + 1), color_index))
+    LOGGER.info('{}color_index: {}'.format(SPACE * (indent + 1), color_index))
     return color_index
 
 
 def _set_shape_color(ref_shape, i, color_indexes, indent=0):
-    logging.info('{}Getting color_index for shape index: {}...'.format(
+    LOGGER.info('{}Getting color_index for shape index: {}...'.format(
         SPACE * indent, i))
     if i in range(len(color_indexes)):
-        logging.info('{}index {} is within color_indexes range ({})'.format(
+        LOGGER.info('{}index {} is within color_indexes range ({})'.format(
             SPACE * (indent + 1), i, len(color_indexes)))
         color_index = color_indexes[i]
     else:
-        logging.info('{}index {} is out of color_indexes range ({})'.format(
+        LOGGER.info('{}index {} is out of color_indexes range ({})'.format(
             SPACE * (indent + 1), i, len(color_indexes)))
         color_index = color_indexes[-1]
-    logging.info("{}Applying color index '{}' from 'color_indexes'...".format(
+    LOGGER.info("{}Applying color index '{}' from 'color_indexes'...".format(
         SPACE * indent, color_index))
     display.set_color_index(ref_shape, color_index)
 
 
 def _get_shape_scale(size, ref_size, scale, indent=0):
-    logging.info('{}Calculating size/ref_size ratio {}/{}...'.format(
+    LOGGER.info('{}Calculating size/ref_size ratio {}/{}...'.format(
         SPACE * indent, size, ref_size))
     ratio = float(size) / float(ref_size)
-    logging.info('{}ratio: {}'.format(SPACE * (indent + 1), ratio))
+    LOGGER.info('{}ratio: {}'.format(SPACE * (indent + 1), ratio))
 
     scale = [s * ratio for s in scale]
-    logging.info('{}scale: {}'.format(SPACE * (indent + 1), scale))
+    LOGGER.info('{}scale: {}'.format(SPACE * (indent + 1), scale))
     return scale
 
 
 def _set_shape_scale(ref_shape, scale, allow_rescale=True, indent=0):
     if allow_rescale:
-        logging.info("{}Rescaling at value: '{}'...".format(
+        LOGGER.info("{}Rescaling at value: '{}'...".format(
             SPACE * indent, scale))
         maya_shapes.scale_shapes(ref_shape, scale=scale)
     else:
-        logging.info('{}Rescale is disabled!'.format(SPACE * 4))
+        LOGGER.info('{}Rescale is disabled!'.format(SPACE * 4))
 
 
 def _set_shape_nice_name(ref_shape, item, indent=0):
-    logging.debug("{}Defining shape's nice_name...".format(SPACE * indent))
+    LOGGER.debug("{}Defining shape's nice_name...".format(SPACE * indent))
     nice_name = '{}Shape'.format(item.split('|')[-1])
-    logging.debug('{}nice_name: {}'.format(SPACE * (indent + 1), nice_name))
+    LOGGER.debug('{}nice_name: {}'.format(SPACE * (indent + 1), nice_name))
 
-    logging.debug("{}Renaming shape with nice_name'...".format(SPACE * indent))
+    LOGGER.debug("{}Renaming shape with nice_name'...".format(SPACE * indent))
     ref_shape = pm.rename(ref_shape, '{}#'.format(nice_name))
-    logging.info('{}ref_shape: {}'.format(SPACE * (indent + 1), ref_shape))
+    LOGGER.info('{}ref_shape: {}'.format(SPACE * (indent + 1), ref_shape))
     return ref_shape
 
 
 def _parent_shape(ref_shape, item, indent=0):
-    logging.debug("{}Parenting to item '{}'...".format(SPACE * 4, item))
+    LOGGER.debug("{}Parenting to item '{}'...".format(SPACE * 4, item))
     ref_shape = pm.parent(ref_shape, item, r=True, s=True)[0]
-    logging.info('{}ref_shape: {}'.format(SPACE * 5, ref_shape))
+    LOGGER.info('{}ref_shape: {}'.format(SPACE * 5, ref_shape))
     return ref_shape
 
 
@@ -82,20 +82,20 @@ def add_shape_to_item(
         smart_resize=True):
     """Add Shape To Item."""
 
-    logging.debug("Adding ref_shape_item's '{}' shapes to item '{}'...".format(
+    LOGGER.debug("Adding ref_shape_item's '{}' shapes to item '{}'...".format(
         ref_shape_item, item))
 
-    logging.info("{}Getting item's shapes".format(SPACE))
+    LOGGER.info("{}Getting item's shapes".format(SPACE))
     shapes = maya_shapes.get_shapes(item)
 
     # Get previous color indexes and sizes --------------------------------
     color_indexes = []
     sizes = []
     if shapes:
-        logging.info("{}Found {} shape{}".format(
+        LOGGER.info("{}Found {} shape{}".format(
             SPACE * 2, len(shapes), 's' * len(shapes) > 1))
         for shape in shapes:
-            logging.debug('{}- {}'.format(SPACE * 3, shape))
+            LOGGER.debug('{}- {}'.format(SPACE * 3, shape))
 
             if not naming.check_homonyms(shape):
                 raise RuntimeError(
@@ -106,7 +106,7 @@ def add_shape_to_item(
                 color_indexes.append(color_index)
 
             if smart_resize:
-                logging.info('{}smart_resize is on...'.format(SPACE * 4))
+                LOGGER.info('{}smart_resize is on...'.format(SPACE * 4))
                 # Get shape size
                 shape_components = maya_shapes.get_shape_atomic_components(
                     shape)
@@ -115,21 +115,21 @@ def add_shape_to_item(
             pm.delete(shapes)
 
     if color_indexes:
-        logging.info('{}Found {} color_index{}:'.format(
+        LOGGER.info('{}Found {} color_index{}:'.format(
             SPACE, len(color_indexes), 'es' * len(color_indexes) > 1))
         for _ in color_indexes:
-            logging.info('{}- {}'.format(SPACE * 2, _))
+            LOGGER.info('{}- {}'.format(SPACE * 2, _))
     else:
-        logging.info('No color_indexes could be found from shapes.')
+        LOGGER.info('No color_indexes could be found from shapes.')
 
     size = lib.DEFAULT_SIZE
     if sizes:
-        logging.info('{}sizes from smart_resize:'.format(SPACE))
+        LOGGER.info('{}sizes from smart_resize:'.format(SPACE))
         for _ in sizes:
-            logging.info('{}- {}'.format(SPACE * 2, _))
+            LOGGER.info('{}- {}'.format(SPACE * 2, _))
         size = max(sizes)
     else:
-        logging.debug('No sizes could be found from shapes.')
+        LOGGER.debug('No sizes could be found from shapes.')
     # ---------------------------------------------------------------------
 
     # Create ref_shapes ---------------------------------------------------
@@ -143,12 +143,12 @@ def add_shape_to_item(
     ref_size = max(ref_sizes)
 
     if ref_size and size > ref_size:
-        logging.debug("{}Getting scale from smart_resize...".format(SPACE))
+        LOGGER.debug("{}Getting scale from smart_resize...".format(SPACE))
         scale = _get_shape_scale(size, ref_size, scale, indent=2)
 
     # Parent ref_shapes ---------------------------------------------------
     for i, ref_shape in enumerate(ref_shapes):
-        logging.info("{}- '{}'".format(SPACE * 3, ref_shape))
+        LOGGER.info("{}- '{}'".format(SPACE * 3, ref_shape))
         if scale != (1, 1, 1):
             _set_shape_scale(ref_shape, scale, indent=4)
 
@@ -174,7 +174,7 @@ def update_items_shape(
         items, shape_ref_item, replace_shape=True, mirror_axis='None',
         scale=(1, 1, 1)):
     """Update Items Shape."""
-    logging.debug('Start...')
+    LOGGER.debug('Start...')
     selected_items = selection.get_selected_items()
     for item in items:
         shape_ref_duplicate = pm.duplicate(

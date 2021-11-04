@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators
@@ -21,9 +21,9 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
     '''
     selected_items = pm.ls(sl=True, long=True)
     for item in selected_items:
-        logging.debug('item: {}'.format(item))
+        LOGGER.debug('item: {}'.format(item))
         short_name = item.split('|')[-1]
-        logging.debug('short_name: {}'.format(short_name))
+        LOGGER.debug('short_name: {}'.format(short_name))
         new_locator = pm.spaceLocator(name=short_name + suffix)[0]
         if constraint:
             p_const = pm.parentConstraint(
@@ -57,8 +57,8 @@ def create_item_at_center(
         shape_preset=shape_preset,
         matrix=matrix,
         name=name)
-    logging.debug('new_node: {}'.format(new_node))
-    logging.debug('transform_type: {}'.format(transform_type))
+    LOGGER.debug('new_node: {}'.format(new_node))
+    LOGGER.debug('transform_type: {}'.format(transform_type))
     if transform_type not in lib.TRANSFORM_TYPES:
         transform = new_node.getParent()
     else:
@@ -70,14 +70,14 @@ def create_item_at_center(
                     '{}.{}'.format(transform, 'jo', axis))
                 jo_axis_attr.set(k=True)
     item = pm.rename(transform, name)
-    logging.debug('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
 
-    logging.debug('Placing item {} at center {}...'.format(item, center))
+    LOGGER.debug('Placing item {} at center {}...'.format(item, center))
     pm.xform(item, ws=True, translation=center)
-    logging.debug(
+    LOGGER.debug(
         pm.xform(item, query=True, ws=True, translation=True))
     if aim and up:
-        logging.warning('Aim and Up Functionnality not yet implemented')
+        LOGGER.warning('Aim and Up Functionnality not yet implemented')
     return item
 
 
@@ -95,30 +95,30 @@ def create_placed_item(
         item_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
         # suffix='',
 ):
-    logging.debug('items ({}):'.format(len(items)))
-    logging.info('item_type: {}'.format(item_type))
+    LOGGER.debug('items ({}):'.format(len(items)))
+    LOGGER.info('item_type: {}'.format(item_type))
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
     if not items:
         raise RuntimeError('No items provided.')
 
-    logging.debug('transform_type: {}'.format(transform_type))
+    LOGGER.debug('transform_type: {}'.format(transform_type))
 
     # Convert Items into atomic_components
     atomic_components = shapes.get_atomic_components(items)
     if not atomic_components:
         raise RuntimeError(
             'No atomic components could be found from items {}'.format(items))
-    logging.debug('atomic_components ({}):'.format(len(atomic_components)))
+    LOGGER.debug('atomic_components ({}):'.format(len(atomic_components)))
     for vertex in atomic_components:
-        logging.debug('{}- {}'.format(SPACE, vertex))
+        LOGGER.debug('{}- {}'.format(SPACE, vertex))
 
     # Get Center from atomic_components
     center = xforms.get_pivots_center(atomic_components)
-    logging.debug('center: {}'.format(center))
+    LOGGER.debug('center: {}'.format(center))
 
     item_name = naming_convention.get_name(name, item_type)
-    logging.info('item_name: {}'.format(item_name))
+    LOGGER.info('item_name: {}'.format(item_name))
 
     # Create Placed Item
     placed_item = create_item_at_center(
@@ -145,7 +145,7 @@ def create_placed_item(
     # if suffix:
     #     placed_item = pm.rename(
     #         placed_item, '_'.join((placed_item, suffix)))
-    logging.debug('placed_item: {}'.format(placed_item))
+    LOGGER.debug('placed_item: {}'.format(placed_item))
 
     # maya.cmds.setAttr("{}.displayLocalAxis".format(placed_item), local_axis)
     placed_item.displayLocalAxis.set(local_axis)
@@ -172,7 +172,7 @@ def create_placed_items(
         naming_convention=naming.DEFAULT_NAMING_CONVENTION,
         item_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
 ):
-    logging.info('item_type: {}'.format(item_type))
+    LOGGER.info('item_type: {}'.format(item_type))
     placed_items = []
     center_positions = []
     up_positions = []
@@ -184,17 +184,17 @@ def create_placed_items(
                 'aimVector': aimVector, 'upVector': upVector}
 
             center_components = shapes.get_atomic_components(item)
-            logging.debug(
+            LOGGER.debug(
                 'center_components ({}):'.format(len(center_components)))
 
             for component in center_components:
-                logging.debug('{}- {}'.format(SPACE, component))
+                LOGGER.debug('{}- {}'.format(SPACE, component))
 
             center = xforms.get_pivots_center(center_components)
-            logging.debug('center: {}'.format(center))
+            LOGGER.debug('center: {}'.format(center))
 
             size = xforms.get_pivots_size(center_components)
-            logging.debug('size: {}'.format(size))
+            LOGGER.debug('size: {}'.format(size))
 
             up_objects = []
 
@@ -203,17 +203,17 @@ def create_placed_items(
             if ups:
                 n = i - 1
                 if n in range(len(ups)):
-                    logging.debug('ups[n]: {}'.format(ups[n]))
+                    LOGGER.debug('ups[n]: {}'.format(ups[n]))
 
                     up_components = shapes.get_atomic_components(ups[n])
-                    logging.debug(
+                    LOGGER.debug(
                         'up_components ({}):'.format(len(up_components)))
 
                     for vertex in up_components:
-                        logging.debug('{}- {}'.format(SPACE, vertex))
+                        LOGGER.debug('{}- {}'.format(SPACE, vertex))
 
                     up = xforms.get_pivots_center(up_components)
-                    logging.debug('up: {}'.format(up))
+                    LOGGER.debug('up: {}'.format(up))
 
                     create_up_object = 1
                     if create_up_object:
@@ -257,12 +257,12 @@ def create_placed_items(
                 radii.append(radius)
 
                 if orient > 0:
-                    logging.debug('Creating aimConstraint...')
-                    logging.debug(
+                    LOGGER.debug('Creating aimConstraint...')
+                    LOGGER.debug(
                         'placed_item ({}):'.format(placed_item))
-                    logging.debug(
+                    LOGGER.debug(
                         'placed_items[-1] ({}):'.format(placed_items[-1]))
-                    logging.debug(
+                    LOGGER.debug(
                         'constraint_config ({}):'.format(
                             constraint_config))
                     constraint = pm.aimConstraint(
@@ -289,13 +289,13 @@ def create_placed_items(
                     radius = radii[-1]
                 if i in range(len(radii)):
                     radius = radii[i]
-                logging.debug('item: {} (radius: {})'.format(item, radius))
+                LOGGER.debug('item: {} (radius: {})'.format(item, radius))
                 # maya.cmds.setAttr('{}.radius'.format(item), radius)
                 item.radius.set(radius)
         else:
             # maya.cmds.setAttr('{}.r'.format(placed_items[-1]), 0, 0, 0)
             placed_items[-1].r.set(0, 0, 0)
-        logging.debug('placed_items: {}'.format(placed_items))
+        LOGGER.debug('placed_items: {}'.format(placed_items))
 
         renamed_placed_items = []
         # if suffix:
@@ -305,41 +305,41 @@ def create_placed_items(
         #         renamed_placed_items.append(renamed_placed_item)
         # else:
         #     renamed_placed_items = list(placed_items)
-        logging.debug(
+        LOGGER.debug(
             'renamed_placed_items: {}'.format(renamed_placed_items))
 
         if mirror_plane:
-            logging.debug('{}auto_mirror is ON.'.format(SPACE))
+            LOGGER.debug('{}auto_mirror is ON.'.format(SPACE))
 
             # Get items_to_mirror list
-            logging.debug('{}Getting items_to_mirror...'.format(SPACE * 2))
+            LOGGER.debug('{}Getting items_to_mirror...'.format(SPACE * 2))
             items_to_mirror = []
             if auto_parent:
-                logging.debug('{}auto_parent is ON.'.format(SPACE * 2))
+                LOGGER.debug('{}auto_parent is ON.'.format(SPACE * 2))
                 # Only mirror the root item
-                logging.debug(
+                LOGGER.debug(
                     '{}renamed_placed_items[0]: {}'.format(
                         SPACE * 3, renamed_placed_items[0]))
                 items_to_mirror.append(renamed_placed_items[0])
-                logging.debug(
+                LOGGER.debug(
                     '{}items_to_mirror[0]: {}'.format(
                         SPACE * 3, items_to_mirror[0]))
             else:
                 # Mirror every item created
                 items_to_mirror = list(renamed_placed_items)
-            logging.debug('{}items_to_mirror:'.format(SPACE * 2))
+            LOGGER.debug('{}items_to_mirror:'.format(SPACE * 2))
             for item in items_to_mirror:
-                logging.debug('{}- {}'.format(SPACE * 3, item))
+                LOGGER.debug('{}- {}'.format(SPACE * 3, item))
 
             # Mirror items_to_mirror
-            logging.debug(
+            LOGGER.debug(
                 '{}Mirroring items_to_mirror...'.format(SPACE * 2))
             for item in items_to_mirror:
                 renamed_placed_items.extend(
                     joints.mirror_joint(
                         items_to_mirror, mirror_plane=(mirror_plane)))
 
-        logging.debug(
+        LOGGER.debug(
             'renamed_placed_items: {}'.format(renamed_placed_items))
     return renamed_placed_items
 
@@ -347,7 +347,7 @@ def create_placed_items(
 def create_replace_locators(source_items):
     for item in source_items:
         if not pm.objExists(item):
-            logging.debug('item {} does not exist'.format(item))
+            LOGGER.debug('item {} does not exist'.format(item))
             continue
         for step in ['new', 'old']:
             pm.select(item, replace=True)

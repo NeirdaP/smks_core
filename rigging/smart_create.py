@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from ..utils.maya import lib as maya_lib, xforms
 from . import lib as rig_lib, create
@@ -37,11 +37,11 @@ def get_create_at_center_matrices(selected_items):
 def get_create_for_each_matrices(selected_items):
     flatten_selected_items = maya.cmds.ls(selected_items, flatten=True)
     matrices = []
-    logging.debug('matrices:')
+    LOGGER.debug('matrices:')
     for item in flatten_selected_items:
         matrix = get_matrix_from_position(
             xforms.get_item_position(item))
-        logging.debug('{}- {}'.format(SPACE, matrix))
+        LOGGER.debug('{}- {}'.format(SPACE, matrix))
         matrices.append(matrix)
     return matrices
 
@@ -65,9 +65,9 @@ def get_matrices_and_ref_transforms(
     )
 
     matrices = list(DEFAULT_MATRICES)
-    logging.debug('selected_items: {}'.format(selected_items))
-    logging.debug('ref_transforms: {}'.format(ref_transforms))
-    logging.debug('mode: {}'.format(mode))
+    LOGGER.debug('selected_items: {}'.format(selected_items))
+    LOGGER.debug('ref_transforms: {}'.format(ref_transforms))
+    LOGGER.debug('mode: {}'.format(mode))
 
     if selected_items and mode:
         if mode == 1:
@@ -88,8 +88,8 @@ def get_matrices_and_ref_transforms(
             "Please specify a transform type or select transforms to create "
             "new shapes on")
 
-    logging.debug('matrices: {}'.format(matrices))
-    logging.debug('ref_transforms: {}'.format(ref_transforms))
+    LOGGER.debug('matrices: {}'.format(matrices))
+    LOGGER.debug('ref_transforms: {}'.format(ref_transforms))
     return {'matrices': matrices, 'ref_transforms': ref_transforms}
 
 
@@ -102,16 +102,16 @@ def smart_create_items(
         selected_items=[],
         mode=DEFAULT_CREATION_MODE):
 
-    logging.info('-' * 80)
-    logging.info('transform_type: {}'.format(transform_type))
-    logging.info('shape_type: {}'.format(shape_type))
-    logging.info('shape_preset: {}'.format(shape_preset))
-    logging.info('shape_direction: {}'.format(shape_direction))
-    logging.info('ref_transforms: {}'.format(ref_transforms))
-    logging.info('selected_items: {}'.format(selected_items))
-    logging.info('mode: {}'.format(mode))
+    LOGGER.info('-' * 80)
+    LOGGER.info('transform_type: {}'.format(transform_type))
+    LOGGER.info('shape_type: {}'.format(shape_type))
+    LOGGER.info('shape_preset: {}'.format(shape_preset))
+    LOGGER.info('shape_direction: {}'.format(shape_direction))
+    LOGGER.info('ref_transforms: {}'.format(ref_transforms))
+    LOGGER.info('selected_items: {}'.format(selected_items))
+    LOGGER.info('mode: {}'.format(mode))
 
-    logging.info('-' * 80)
+    LOGGER.info('-' * 80)
 
     mode_data = get_matrices_and_ref_transforms(
         transform_type=transform_type,
@@ -119,13 +119,13 @@ def smart_create_items(
         ref_transforms=ref_transforms,
         selected_items=selected_items,
         mode=mode,)
-    logging.info('mode_data: {}'.format(mode_data))
+    LOGGER.info('mode_data: {}'.format(mode_data))
 
     matrices = mode_data.get('matrices')
 
-    logging.debug('matrices:')
+    LOGGER.debug('matrices:')
     for matrix in matrices:
-        logging.debug('{}- {}'.format(SPACE, matrix))
+        LOGGER.debug('{}- {}'.format(SPACE, matrix))
     create.create_items(
         transform_type=transform_type,
         shape_type=shape_type,

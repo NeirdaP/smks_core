@@ -1,6 +1,6 @@
 import maya.cmds
 import traceback
-import logging
+from smks_core.utils.python import logging_tools
 import sys
 import os
 
@@ -14,7 +14,7 @@ try:
     from smks_core.rigging import selection_sets
     from smks_core.pipe import tools
 
-    logger = logging.getLogger('HOOK')
+    logger = LOGGER.getLogger('HOOK')
     logger.info("VERSION: generic_hook_001.py")
 
     auto_bksn = 1

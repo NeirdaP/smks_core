@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds
 import pymel.core as pm
 from smks_core.rigging import orient
@@ -30,25 +30,25 @@ def reorient_template_joints(input_items):
     duplicate = duplicates[0]
 
     old_value = joint.jointOrient.get()
-    logging.info('old_value {}'.format(old_value))
+    LOGGER.info('old_value {}'.format(old_value))
     value = duplicate.jointOrient.get()
-    logging.info('value {}'.format(value))
-    logging.info('Applying value {} to joint {}'.format(value, joint))
+    LOGGER.info('value {}'.format(value))
+    LOGGER.info('Applying value {} to joint {}'.format(value, joint))
     joint.jointOrient.set(value)
-    logging.info('joint.jointOrient.get() {}'.format(joint.jointOrient.get()))
+    LOGGER.info('joint.jointOrient.get() {}'.format(joint.jointOrient.get()))
 
     # for axis in ('X', 'Y', 'Z'):
     #     old_value = pm.getAttr('{}.jointOrient{}'.format(joint, axis))
-    #     logging.info('old_value {}'.format(old_value))
+    #     LOGGER.info('old_value {}'.format(old_value))
     #     value = pm.getAttr('{}.jointOrient{}'.format(duplicate, axis))
-    #     logging.info('value {}'.format(value))
-    #     logging.info('Applying value {} to joint {}'.format(value, joint))
+    #     LOGGER.info('value {}'.format(value))
+    #     LOGGER.info('Applying value {} to joint {}'.format(value, joint))
     #     pm.setAttr('{}.jointOrient{}'.format(joint, axis), value)
 
-    logging.info('Deleting duplicates {}...'.format(duplicates))
+    LOGGER.info('Deleting duplicates {}...'.format(duplicates))
     pm.delete(duplicates)
 
     message = 'Reoriented {}'.format(joint)
-    logging.info(message)
+    LOGGER.info(message)
     display.message(message)
     return True

@@ -1,5 +1,5 @@
 """Reset Attributes."""
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds as mc
 import pymel.core as pm
@@ -26,17 +26,17 @@ def add_resetAttribut(listObj=[]):
         listObj = mc.ls(sl=True)
 
     for obj in listObj:
-        logging.debug('{}Object: {}'.format(SPACE * 3, obj))
+        LOGGER.debug('{}Object: {}'.format(SPACE * 3, obj))
 
         # List all keyable attributs
-        logging.debug('{}List all keyable attributes...'.format(SPACE * 3))
+        LOGGER.debug('{}List all keyable attributes...'.format(SPACE * 3))
         all_attr = mc.listAttr(obj, k=True, u=True, se=True)
         if all_attr:
             for attr in all_attr:
-                logging.debug('{}{}'.format(SPACE * 5, attr))
+                LOGGER.debug('{}{}'.format(SPACE * 5, attr))
 
             # Remove attribut in use and vector attributs
-            logging.debug('{}Looking for attributes to ignore...'.format(
+            LOGGER.debug('{}Looking for attributes to ignore...'.format(
                 SPACE * 4))
             valid_attrs = []
             ignored_types = ['double3', 'string', 'float3']
@@ -52,23 +52,23 @@ def add_resetAttribut(listObj=[]):
                     # get attribute's type
                     typeAt = mc.getAttr(full_attr, type=True)
 
-                    logging.debug(
+                    LOGGER.debug(
                         '{}Attribute: {} (type: {}) (connections: {})'.format(
                             SPACE * 6, attribut, typeAt, connections_amount))
                     if input_connections:
-                        logging.debug(
+                        LOGGER.debug(
                             '{}has input connections and will be ignored'
                             .format(SPACE * 7, attribut))
                     if typeAt in ignored_types:
-                        logging.debug(
+                        LOGGER.debug(
                             '{}is a {} attribute and will be ignored'.format(
                                 SPACE * 7, attribut, typeAt))
 
                     if input_connections or typeAt in ignored_types:
-                        logging.debug(
+                        LOGGER.debug(
                             '{}Ignoring {}.'.format(SPACE * 7, attribut))
                     else:
-                        logging.debug(
+                        LOGGER.debug(
                             '{}is a valid attribute.'
                             .format(SPACE * 7, attribut))
                         valid_attrs.append(attribut)
@@ -76,24 +76,24 @@ def add_resetAttribut(listObj=[]):
                     traceback.print_exc()
 
             if not valid_attrs:
-                logging.debug(
+                LOGGER.debug(
                     '{}No valid attribute could be found on {}.'.format(
                         SPACE * 5, obj))
                 return
 
-            logging.debug('{}List of valid attributes of {}...'.format(
+            LOGGER.debug('{}List of valid attributes of {}...'.format(
                 SPACE * 4, obj))
             for valid_attr in valid_attrs:
-                logging.debug('{}'.format(SPACE * 5, valid_attr))
+                LOGGER.debug('{}'.format(SPACE * 5, valid_attr))
 
             # Create dictionnary
-            logging.debug('{}Creating dictionnary...'.format(SPACE * 4))
+            LOGGER.debug('{}Creating dictionnary...'.format(SPACE * 4))
             d_attr = {}
             for attr in valid_attrs:
-                logging.debug('{}attr: {}'.format(SPACE * 5, attr))
+                LOGGER.debug('{}attr: {}'.format(SPACE * 5, attr))
 
                 full_attr_name = '{}.{}'.format(obj, attr)
-                logging.debug(
+                LOGGER.debug(
                     '{}full_attr_name: {}'
                     .format(SPACE * 5, full_attr_name))
 
@@ -107,14 +107,14 @@ def add_resetAttribut(listObj=[]):
             if mc.objExists(reset_attr):
                 mc.setAttr(reset_attr, lock=False)
                 mc.setAttr(reset_attr, rstAt_val, lock=True, type='string')
-                logging.debug('{}Reset value updated on: {}'.format(
+                LOGGER.debug('{}Reset value updated on: {}'.format(
                     SPACE * 5, obj))
             else:
                 mc.addAttr(obj, ln='resetAttr', dt='string')
                 mc.setAttr(
                     (obj + '.resetAttr'), rstAt_val,
                     lock=True, type='string')
-                logging.debug(
+                LOGGER.debug(
                     '{}Reset attribut created on: {}'
                     .format(SPACE * 5, obj))
 
@@ -126,11 +126,11 @@ def store_default_values(anim_controllers=[]):
         raise RuntimeError('No anim_controller was provided.')
 
     # Store Every Attribute's Default Value ###
-    logging.debug("{}Storing Every Attribute's Default Value...".format(SPACE))
+    LOGGER.debug("{}Storing Every Attribute's Default Value...".format(SPACE))
 
-    logging.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
+    LOGGER.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
     add_resetAttribut(listObj=anim_controllers)
-    logging.debug("{}Done.".format(SPACE))
+    LOGGER.debug("{}Done.".format(SPACE))
 
 
 def get_stored_reset_attr_data(
@@ -139,22 +139,22 @@ def get_stored_reset_attr_data(
     :return: Stored Reset Attr Data.
     :rtype: dict
     """
-    logging.info('Getting stored_reset_attr_data...')
-    logging.info('{}item: {}'.format(SPACE, item))
+    LOGGER.info('Getting stored_reset_attr_data...')
+    LOGGER.info('{}item: {}'.format(SPACE, item))
     reset_attr_name = naming.get_reset_attr_name(naming_convention)
     result = {}
     try:
         reset_data_attr = pm.Attribute('{}.{}'.format(item, reset_attr_name))
         result = ast.literal_eval(reset_data_attr.get())
     except Exception as e:
-        logging.warning(e)
+        LOGGER.warning(e)
     finally:
         return result
 
 
 def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Get Reset Attribut Data."""
-    logging.debug('Getting reset_attr_data...')
+    LOGGER.debug('Getting reset_attr_data...')
     reset_attr_data = {}
     attrs = attributes.get_item_attrs(item)
     if not attrs:
@@ -163,13 +163,13 @@ def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     if reset_attr_name in attrs:
         attrs.remove(reset_attr_name)
     for attr in attrs:
-        logging.debug(attr)
+        LOGGER.debug(attr)
         full_attr = pm.Attribute(str(item) + '.' + attr)
-        logging.debug('{}{}'.format(SPACE, full_attr.get(type=True)))
+        LOGGER.debug('{}{}'.format(SPACE, full_attr.get(type=True)))
         if full_attr.get(type=True) not in \
                 lib.PM_NON_RESETABLE_ATTRIBUTE_TYPES:
-            logging.debug('item: {} ({})'.format(item, type(item)))
-            logging.debug('full_attr: {} ({})'.format(
+            LOGGER.debug('item: {} ({})'.format(item, type(item)))
+            LOGGER.debug('full_attr: {} ({})'.format(
                 full_attr, type(full_attr)))
             reset_attr_data[attr] = full_attr.get()
     return reset_attr_data
@@ -177,8 +177,8 @@ def get_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 
 def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Store Reset Attribute Data."""
-    logging.debug('Setting reset_attr_data...')
-    logging.debug('item: {} ({})'.format(item, type(item)))
+    LOGGER.debug('Setting reset_attr_data...')
+    LOGGER.debug('item: {} ({})'.format(item, type(item)))
     if not pm.objExists(item):
         raise RuntimeError("item: {} doesn't exist.".format(str(item)))
     # Get reset data dictionnary
@@ -191,7 +191,7 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     reset_attr_name = naming.get_reset_attr_name(naming_convention)
     reset_data_attr = str(item) + '.' + reset_attr_name
     if not mc.objExists(reset_data_attr):
-        logging.debug(
+        LOGGER.debug(
             "Item '{}' has no {} attribute yet. Creating it..."
             .format(item, reset_data_attr))
         reset_data_attr = attributes.add_attr(
@@ -202,7 +202,7 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 
     locked = reset_data_attr.get(lock=True)
     if locked:
-        logging.debug(
+        LOGGER.debug(
             "reset_data_attr '{}' is locked. Unlocking it to update it..."
             .format(reset_data_attr))
         reset_data_attr.set(lock=True)
@@ -211,10 +211,10 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     reset_data_attr.set(str_reset_attr_data)
 
     if locked:
-        logging.debug("Re-locking reset_data_attr '{}'...".format(
+        LOGGER.debug("Re-locking reset_data_attr '{}'...".format(
             reset_data_attr))
         reset_data_attr.set(lock=True)
-    logging.debug("Successfully stored reset data.")
+    LOGGER.debug("Successfully stored reset data.")
     return True
 
 
@@ -247,7 +247,7 @@ def apply_resetAttribut(listObj=[]):
                         try:
                             mc.setAttr(ctrl_attr, value)
                         except Exception:
-                            logging.debug(
+                            LOGGER.debug(
                                 '{}Could not set attribut: {}'
                                 .format(SPACE * 8, ctrl_attr)
                             )
@@ -284,17 +284,17 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
 
     reset_amount = 0
     # type_exceptions = ('string',)
-    logging.debug("item: '{}'".format(item))
+    LOGGER.debug("item: '{}'".format(item))
     keyable_attrs = pm.listAttr(item, k=True)
     custom_attributes = pm.listAttr(item, k=True, ud=True)
     amount = len(keyable_attrs)
-    logging.debug("{}Found {} keyable unlocked attrs".format(SPACE, amount))
+    LOGGER.debug("{}Found {} keyable unlocked attrs".format(SPACE, amount))
 
     reset_attr_data = get_stored_reset_attr_data(item)
     if reset_attr_data:
-        logging.debug("{}Found {} reset_attr data".format(
+        LOGGER.debug("{}Found {} reset_attr data".format(
             SPACE, len(reset_attr_data.items())))
-    logging.debug("{}Item has no reset_attr data".format(SPACE))
+    LOGGER.debug("{}Item has no reset_attr data".format(SPACE))
 
     # Adding exception for visibility
     if 'visibility' not in exceptions:
@@ -302,56 +302,56 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
 
     for i, attr in enumerate(keyable_attrs):
         full_attr = pm.Attribute(str(item) + '.' + str(attr))
-        logging.debug('{}- {}'.format(SPACE * 2, full_attr))
-        logging.debug('{}Getting reset value...'.format(SPACE * 3))
+        LOGGER.debug('{}- {}'.format(SPACE * 2, full_attr))
+        LOGGER.debug('{}Getting reset value...'.format(SPACE * 3))
         reset_value = reset_attr_data.get(attr, None)
         if reset_value is None:
-            logging.debug(
+            LOGGER.debug(
                 '{}No reset_value could be found for attr: {}'.format(
                     SPACE * 4, attr))
             reset_value = 1 if 'scale' in attr else 0
             if attr in custom_attributes and \
                     full_attr.type() not in type_exceptions:
                 reset_value = pm.addAttr(full_attr, q=True, dv=True)
-            logging.debug('{}Using {} as reset_value'.format(
+            LOGGER.debug('{}Using {} as reset_value'.format(
                 SPACE * 4, reset_value))
 
         skip = False
         if attr in exceptions:
-            logging.debug(
+            LOGGER.debug(
                 '{}is in the exceptions list and will be skipped.'.format(
                     SPACE * 3))
             skip = True
 
         for flag in ('lock',):
-            logging.debug('{}Getting info for flag {}...'.format(
+            LOGGER.debug('{}Getting info for flag {}...'.format(
                 SPACE * 3, flag))
             info = pm.getAttr(full_attr, **{flag: True})
-            logging.debug('{}info: {}...'.format(SPACE * 4, info))
+            LOGGER.debug('{}info: {}...'.format(SPACE * 4, info))
             if pm.getAttr(full_attr, **{flag: True}):
-                logging.debug('{}flag: {} is True'.format(SPACE * 3, flag))
-                logging.debug('{}is locked and will be skipped.'.format(
+                LOGGER.debug('{}flag: {} is True'.format(SPACE * 3, flag))
+                LOGGER.debug('{}is locked and will be skipped.'.format(
                     SPACE * 3))
                 skip = True
 
-        logging.debug('{}Looking for input connections...'.format(SPACE * 3))
+        LOGGER.debug('{}Looking for input connections...'.format(SPACE * 3))
         connections = pm.listConnections(full_attr)
         if connections:
             for connection in connections:
                 if connection.type() not in maya_lib.ANIM_CURVE_TYPES:
-                    logging.debug(
+                    LOGGER.debug(
                         '{}is connected with type {} and will be skipped.'
                         .format(SPACE * 3, connection.type()))
                     skip = True
 
         if full_attr.type() in type_exceptions:
-            logging.debug(
+            LOGGER.debug(
                 '{}is of a type exception and will be skipped.'.format(
                     SPACE * 3))
             skip = True
 
         if not skip:
-            logging.debug("{}Resetting attr '{}' to value: {}".format(
+            LOGGER.debug("{}Resetting attr '{}' to value: {}".format(
                 SPACE * 3, attr, reset_value))
             try:
                 full_attr.set(reset_value)
@@ -359,16 +359,16 @@ def reset_item_attrs(item, exceptions=[], type_exceptions=('string',)):
                     item, attribute=attr,
                     t=[pm.currentTime(), pm.currentTime()])
             except Exception as e:
-                logging.warning(e)
+                LOGGER.warning(e)
             finally:
                 reset_amount += 1
         else:
-            logging.debug("{}Skipping attr...".format(SPACE * 3, attr))
+            LOGGER.debug("{}Skipping attr...".format(SPACE * 3, attr))
     return True
     message = 'reset {}/{} attributes.'.format(reset_amount, amount)
     if amount:
         message = ' '.join(['Successfully', message])
-    logging.info(message)
+    LOGGER.info(message)
     mc.headsUpMessage(message)
 
 
@@ -376,12 +376,12 @@ def check_anim_controllers_list(anim_controllers=[]):
     """Check anim controllers list."""
     # Check given anim_controllers' list
     if not anim_controllers:
-        logging.debug(
+        LOGGER.debug(
             "{}Error: No anim controller was provided.".format(SPACE * 2))
         return 0
 
     for anim_controller in anim_controllers:
-        logging.debug('{}{}'.format(SPACE * 2, anim_controller))
+        LOGGER.debug('{}{}'.format(SPACE * 2, anim_controller))
 
     return 1
 
@@ -390,9 +390,9 @@ def check_anim_controllers_list(anim_controllers=[]):
 def reset_items_attrs(items, exceptions=[]):
     """Reset given items' attributes."""
     items_amount = len(items)
-    logging.info('Resetting {} item{}...'.format(
+    LOGGER.info('Resetting {} item{}...'.format(
         items_amount, 's' * (1 > items_amount)))
-    logging.info('exceptions: {}'.format(exceptions))
+    LOGGER.info('exceptions: {}'.format(exceptions))
     amount = 0
 
     mc.progressWindow(
@@ -409,7 +409,7 @@ def reset_items_attrs(items, exceptions=[]):
         'Successfully ' * (amount > 0), amount, items_amount, 's' * (
             items_amount > 1))
     mc.progressWindow(endProgress=1)
-    logging.info(message)
+    LOGGER.info(message)
     mc.headsUpMessage(message, time=3)
     return amount
 
@@ -421,9 +421,9 @@ def restore_default_values(anim_controllers):
         raise RuntimeError('No anim_controller was provided.')
 
     # Store Every Attribute's Default Value ###
-    logging.debug(
+    LOGGER.debug(
         "{}Restoring Every Attribute's Default Value...".format(SPACE))
 
-    logging.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
+    LOGGER.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
     apply_resetAttribut(listObj=anim_controllers)
-    logging.debug("{}Done.".format(SPACE * 1))
+    LOGGER.debug("{}Done.".format(SPACE * 1))

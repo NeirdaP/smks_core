@@ -1,7 +1,7 @@
 """Rig Ik Chain Module."""
 import maya.cmds as mc
 import pymel.core as pm
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.rigging import create_placed_item
 from smks_core.rigging import attributes as rig_attributes
 from smks_core.utils.maya import decorators
@@ -19,15 +19,15 @@ def create_joint_chain_from_curve(
         raise RuntimeError("Please provide a positive amount")
 
     # Print Curve Name
-    logging.debug('curve: {}'.format(curve))
+    LOGGER.debug('curve: {}'.format(curve))
 
     # Get Base Name
     base_name = naming.get_base_name(curve)
-    logging.debug('base_name: {}'.format(base_name))
+    LOGGER.debug('base_name: {}'.format(base_name))
 
     # Get Curve Length
     curve_length = pm.arclen(curve)
-    logging.debug('curve_length: {}'.format(curve_length))
+    LOGGER.debug('curve_length: {}'.format(curve_length))
 
     # Get Segment Length
     segment_length = curve_length / n
@@ -89,16 +89,16 @@ def create_smart_ik_system(
             empty=True, name='{}_skin_grp'.format(base_name))
         pm.parent(straight_jnt_grp, skin_grp, smart_ik_system_grp)
 
-    logging.debug('joints ({}):'.format(len(joints)))
+    LOGGER.debug('joints ({}):'.format(len(joints)))
 
     for i, jnt in enumerate(joints):
-        logging.debug('{}- {}'.format(SPACE, jnt))
+        LOGGER.debug('{}- {}'.format(SPACE, jnt))
         n = i + 1
         jnt_duplicate = pm.duplicate(
             jnt, po=True, n='{}_{}_smart_jnt'.format(base_name, n))[0]
 
         pm.parent(jnt_duplicate, smart_ik_grp)
-        logging.debug('{}duplicate: {}'.format(SPACE * 2, jnt_duplicate))
+        LOGGER.debug('{}duplicate: {}'.format(SPACE * 2, jnt_duplicate))
 
         pm.pointConstraint(jnt, jnt_duplicate)
         if i:
@@ -119,7 +119,7 @@ def create_smart_ik_system(
                 pm.parent(
                     straight_duplicate, straight_duplicates[-1])
 
-            logging.debug(
+            LOGGER.debug(
                 '{}straight_duplicate: {}'
                 .format(SPACE * 2, straight_duplicate))
             straight_duplicates.append(straight_duplicate)
@@ -132,7 +132,7 @@ def create_smart_ik_system(
             else:
                 pm.parent(skin_duplicate, skin_duplicates[-1])
 
-            logging.debug(
+            LOGGER.debug(
                 '{}skin_duplicate: {}'.format(SPACE * 2, skin_duplicate))
             skin_duplicates.append(skin_duplicate)
     pm.orientConstraint(smart_ik_joints[-2], smart_ik_joints[-1])
@@ -140,13 +140,13 @@ def create_smart_ik_system(
     if straight_duplicates:
         for i, jnt in enumerate(straight_duplicates):
             if i:
-                logging.debug(
+                LOGGER.debug(
                     'Setting joint orient to 0, 0, 0 on {}...'.format(jnt))
                 # mc.setAttr('{}.jo'.format(jnt), 0, 0, 0)
                 jnt.jo.set([0, 0, 0])
 
         if switch_duplicate:
-            logging.debug(
+            LOGGER.debug(
                 'switch_duplicate is {}...'.format(switch_duplicate))
             switch_attr = attributes.add_attr(
                 smart_ik_system_grp, 'double', 'straight', min_value=0,
@@ -157,15 +157,15 @@ def create_smart_ik_system(
                         straight_duplicates, skin_duplicates):
                 pm.select(cl=True)
                 parent_constraint = pm.parentConstraint(straight, smart, skin)
-                logging.info('parent_constraint: {}'.format(parent_constraint))
+                LOGGER.info('parent_constraint: {}'.format(parent_constraint))
                 weights = pm.parentConstraint(
                     parent_constraint, query=True, wal=True)
-                logging.info('weights: {}'.format(weights))
+                LOGGER.info('weights: {}'.format(weights))
                 # weight0_attr = '.'.join((parent_constraint, weights[0]))
                 # weight1_attr = '.'.join((parent_constraint, weights[1]))
                 # attributes.reverse_attributes(weight0_attr, weight1_attr)
                 rig_attributes.reverse_attributes(*weights)
-                logging.debug('Connecting {} -> {}...'.format(
+                LOGGER.debug('Connecting {} -> {}...'.format(
                     switch_attr, weights[0]))
                 pm.connectAttr(switch_attr, weights[0])
 
@@ -183,7 +183,7 @@ def create_ik_chain_from_curve(
     radius.
     """
     curve = pm.PyNode(curve)
-    logging.debug('radius: {}'.format(radius))
+    LOGGER.debug('radius: {}'.format(radius))
     # curve_shapes = pm.listRelatives(
     #     curve, shapes=True, noIntermediate=True, type='nurbsCurve')
     curve_shape = curve.getShape(noIntermediate=True, type='nurbsCurve')
@@ -194,7 +194,7 @@ def create_ik_chain_from_curve(
     # curve_shape = curve_shapes[0]
 
     base_name = naming.get_base_name(curve)
-    logging.debug('base_name: {}'.format(base_name))
+    LOGGER.debug('base_name: {}'.format(base_name))
 
     # Create Group
     ik_system_grp = mc.group(
@@ -212,25 +212,25 @@ def create_ik_chain_from_curve(
         up_object = create_placed_item.create_placed_item(
             cvs, transform_type=transform_type,
             name='{}_up_loc'.format(base_name))
-    logging.debug(
+    LOGGER.debug(
         "Parenting up_object '{}' to ik_system_grp '{}'...".format(
             up_object, ik_system_grp))
     # up_object = mc.parent(up_object, ik_system_grp)[0]
     pm.parent(up_object, ik_system_grp)[0]
 
-    logging.debug('pm.objExists(curve): {}' .format(pm.objExists(curve)))
+    LOGGER.debug('pm.objExists(curve): {}' .format(pm.objExists(curve)))
     ik_jnts = create_joint_chain_from_curve(
         n=n, curve=curve,
         up_object=up_object,
         joints_parent=base_ik_system_grp,
         radius=radius)
-    logging.info('ik_jnts: {}'.format(ik_jnts))
+    LOGGER.info('ik_jnts: {}'.format(ik_jnts))
 
     ik_handle = pm.ikHandle(
         sj=ik_jnts[0], ee=ik_jnts[-1], sol='ikSplineSolver',
         createCurve=False, curve=curve, name='{}_ikHandle'.format(
             base_name))[0]
-    logging.info(
+    LOGGER.info(
         "Parenting ik_handle '{}' to ik_system_grp '{}'...".format(
             ik_handle, ik_system_grp))
     pm.parent(ik_handle, ik_system_grp)
@@ -244,14 +244,14 @@ def create_ik_chain_from_curve(
         pm.parent(smart_ik_system_grp, ik_system_grp)
         # mc.setAttr('{}.v'.format(base_ik_system_grp), 0)
         base_ik_system_grp.v.set(False)
-    logging.debug('Done')
+    LOGGER.debug('Done')
 
 
 def connect_scales(pattern):
     """Connect Scales on a pattern-based joints list."""
     joints = mc.ls(pattern, sn=True)
 
-    logging.info('joints ({}):'.format(len(joints)))
+    LOGGER.info('joints ({}):'.format(len(joints)))
     for jnt in joints:
         mc.connectAttr(
             'stretch_ratio_divide_md.outputX', '{}.scaleX'.format(jnt))

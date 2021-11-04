@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, constraint, decorators, display
 from smks_core.utils.maya import lib, xforms
@@ -35,7 +35,7 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     segments_amount = len(items) - 1
     display.set_color(guide, 'light blue')
     pt_const = mc.pointConstraint(root_guide, tip_guide, guide, mo=False)[0]
-    logging.info('{}pt_const: {}'.format(SPACE * 3, pt_const))
+    LOGGER.info('{}pt_const: {}'.format(SPACE * 3, pt_const))
 
     guide = mc.parent(guide, aim_null)[0]
 
@@ -43,10 +43,10 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     if smart_offset:
         # Try to find to best offset to fit item's original position
         root_dist = xforms.get_chain_length(items[:i + 1])
-        logging.info('{}root_dist: {}'.format(SPACE * 4, root_dist))
+        LOGGER.info('{}root_dist: {}'.format(SPACE * 4, root_dist))
 
         tip_dist = xforms.get_chain_length(items[i:])
-        logging.info('{}tip_dist: {}'.format(SPACE * 4, tip_dist))
+        LOGGER.info('{}tip_dist: {}'.format(SPACE * 4, tip_dist))
 
         if (root_dist + tip_dist) > length:
             raise RuntimeError(
@@ -71,9 +71,9 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     slide_out_attr = '{}.output1D'.format(slide_pma)
 
     weight_aliases = mc.pointConstraint(pt_const, q=True, wal=True)
-    logging.info('{}weight_aliases:'.format(SPACE * 4))
+    LOGGER.info('{}weight_aliases:'.format(SPACE * 4))
     for alias, attr in zip(weight_aliases, [slide_out_attr, slide_attr]):
-        logging.info('{}- {}: {}'.format(SPACE * 5, alias, attr))
+        LOGGER.info('{}- {}: {}'.format(SPACE * 5, alias, attr))
         mc.connectAttr(attr, '{}.{}'.format(pt_const, alias))
 
     # Rig Offsets
@@ -94,8 +94,8 @@ def guide_items(
         aim_target=None, smart_offset=False):
     """Create guides for given items."""
 
-    logging.info('aim_axis: {}'.format(aim_axis))
-    logging.info('up_axis: {}'.format(up_axis))
+    LOGGER.info('aim_axis: {}'.format(aim_axis))
+    LOGGER.info('up_axis: {}'.format(up_axis))
     if not items:
         raise RuntimeError('no jnts to guide provided.')
 
@@ -103,7 +103,7 @@ def guide_items(
         length = radius = 10
     else:
         length = xforms.get_chain_length(items)
-    logging.info('length: {}'.format(length))
+    LOGGER.info('length: {}'.format(length))
 
     nulls = {}
     guides = {}
@@ -137,22 +137,22 @@ def guide_items(
         guides[item] = guide
 
     # Parent Guides
-    logging.info('Parenting guides...')
+    LOGGER.info('Parenting guides...')
     for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
+        LOGGER.info('{}- {}'.format(SPACE, item))
         relatives = mc.listRelatives(item, p=True)
         parent = relatives[0] if relatives else None
-        logging.info('{}parent: {}'.format(SPACE * 2, parent))
+        LOGGER.info('{}parent: {}'.format(SPACE * 2, parent))
         relatives = mc.listRelatives(item, c=True, type='transform')
-        logging.info('{}relatives: {}'.format(SPACE * 2, relatives))
+        LOGGER.info('{}relatives: {}'.format(SPACE * 2, relatives))
         if relatives:
             children = [
                 _ for _ in relatives
                 if mc.objectType(_) in lib.TRANSFORM_TYPES]
-            logging.info('{}children: {}'.format(SPACE * 2, children))
+            LOGGER.info('{}children: {}'.format(SPACE * 2, children))
         if parent in items:
             guide_parent = mc.parent(nulls.get(item), nulls.get(parent))
-            logging.info('{}guide_parent: {}'.format(
+            LOGGER.info('{}guide_parent: {}'.format(
                 SPACE * 2, guide_parent))
         if children:
             if aim_target in children:
@@ -172,9 +172,9 @@ def guide_items(
                             'Need either a single child or an aim target'
                             ' to perform aimConstraint and guide item {} '
                             'approprietly'.format(item))
-                logging.info('Getting guide up for {}'.format(child))
+                LOGGER.info('Getting guide up for {}'.format(child))
                 guide_up = guide_ups.get(item)
-                logging.info('{}guide_up: {}'.format(SPACE, guide_up))
+                LOGGER.info('{}guide_up: {}'.format(SPACE, guide_up))
                 mc.aimConstraint(
                     item_aim_target, item, w=1, aimVector=aim_axis,
                     upVector=up_axis, worldUpType='object',
@@ -191,14 +191,14 @@ def guide_items(
                     worldUpObject=guide_up, mo=False)
 
     # Constrain items
-    logging.info('Constraining items...')
+    LOGGER.info('Constraining items...')
     root_guide = guides[items[0]]
     tip_guide = guides[items[-1]]
     aim_null = None
     for i, item in enumerate(items):
-        logging.info('{}- {}'.format(SPACE, item))
+        LOGGER.info('{}- {}'.format(SPACE, item))
         guide = guides.get(item)
-        logging.info('{}guide: {}'.format(SPACE * 2, guide))
+        LOGGER.info('{}guide: {}'.format(SPACE * 2, guide))
         if guide not in (root_guide, tip_guide):
             if not aim_null:
                 aim_null = get_aim_null(
@@ -209,10 +209,10 @@ def guide_items(
                 aim_null, guide, i, items, guides,
                 smart_offset=smart_offset)
 
-    logging.info('guides: {}'.format(guides))
-    logging.info('guide_ups: {}'.format(guide_ups))
+    LOGGER.info('guides: {}'.format(guides))
+    LOGGER.info('guide_ups: {}'.format(guide_ups))
     result = [guides, guide_ups]
-    logging.info('result: {}'.format(result))
+    LOGGER.info('result: {}'.format(result))
     return result
 
 

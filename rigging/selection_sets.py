@@ -1,9 +1,10 @@
 import maya.cmds as mc
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import naming, get_type_objects
 from . import lib
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def plural(input_list):
@@ -13,7 +14,7 @@ def plural(input_list):
 def create_set(
         set_limbs, set_name='new_auto_set#', fill_existing=False,
         delete_old=False):
-    logging.debug("Creating set named '{}'...".format(set_name))
+    LOGGER.debug("Creating set named '{}'...".format(set_name))
     if mc.objExists(set_name):
         if delete_old:
             mc.delete(set_name)
@@ -25,10 +26,10 @@ def create_set(
     new_set = mc.sets(set_limbs, name=set_name)
     if new_set:
         if new_set != set_name:
-            logging.warning(
+            LOGGER.warning(
                 "A set named '{}' already exists. New created set is named "
                 "'{}' instead.".format(set_name, new_set))
-        logging.debug(
+        LOGGER.debug(
             "Successfully created set  '{}'  with  {}  limbs."
             .format(new_set, len(set_limbs)))
     return new_set
@@ -37,27 +38,27 @@ def create_set(
 def create_pattern_set(
         name_pattern, set_name='new_auto_set#', remove_name_pattern=None,
         fill_existing=False, delete_old=False, indent=0):
-    logging.debug("{}Creating pattern set with set_name '{}'".format(
+    LOGGER.debug("{}Creating pattern set with set_name '{}'".format(
         SPACE * indent, set_name))
-    logging.debug("{}name_pattern '{}'".format(
+    LOGGER.debug("{}name_pattern '{}'".format(
         SPACE * (indent + 1), name_pattern))
-    logging.debug("{}remove_name_pattern '{}'".format(
+    LOGGER.debug("{}remove_name_pattern '{}'".format(
         SPACE * (indent + 1), remove_name_pattern))
 
     items_from_pattern = naming.get_items_from_name_pattern(name_pattern)
 
-    logging.debug('{}{} limbs found from name_pattern'.format(
+    LOGGER.debug('{}{} limbs found from name_pattern'.format(
         SPACE * (indent + 1), len(items_from_pattern)))
     set_limbs = list(items_from_pattern)
     if remove_name_pattern:
         unwanted_items = naming.get_items_from_name_pattern(
             remove_name_pattern)
         if unwanted_items:
-            logging.debug(
+            LOGGER.debug(
                 '{}{} unwanted_items found from remove_name_pattern.'.format(
                     SPACE * (indent + 2), len(unwanted_items)))
             for unwanted_item in unwanted_items:
-                logging.debug(
+                LOGGER.debug(
                     '{}- {}'.format(SPACE * (indent + 3), unwanted_item))
 
             set_limbs = [
@@ -65,15 +66,15 @@ def create_pattern_set(
                 if item not in unwanted_items
             ]
 
-    logging.debug(
+    LOGGER.debug(
         '{}set_limbs ({}): '.format(SPACE * indent, len(set_limbs)))
     for limb in set_limbs:
-        logging.debug('{}- {}'.format(SPACE * (indent + 1), limb))
+        LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), limb))
 
     new_set = create_set(
         set_limbs, set_name=set_name, fill_existing=fill_existing,
         delete_old=delete_old)
-    logging.debug('{}new_set: {}'.format(SPACE * indent, new_set))
+    LOGGER.debug('{}new_set: {}'.format(SPACE * indent, new_set))
     return new_set
 
 
@@ -95,11 +96,11 @@ def create_suffix_sets(suffixes=[], global_set=False, indent=0):
         if mc.sets(new_set, q=True):
             suffix_sets[suffix] = new_set
         else:
-            logging.debug(
+            LOGGER.debug(
                 "{}Newly created set '{}' is empty and will be aotumatically "
                 "deleted.".format(SPACE * indent, new_set))
             mc.delete(new_set)
-    logging.debug('{}Created {} new set{}'.format(
+    LOGGER.debug('{}Created {} new set{}'.format(
         SPACE * indent, len(suffix_sets), plural(suffix_sets)))
 
     # if global_set:
@@ -113,26 +114,26 @@ def create_suffix_sets(suffixes=[], global_set=False, indent=0):
 def create_type_set(
         item_type, set_name='new_auto_set#', remove_name_pattern=None,
         fill_existing=False, delete_old=False):
-    logging.debug("Creating type set with set_name '{}'".format(set_name))
-    logging.debug("{}item_type: '{}'".format(SPACE, item_type))
-    logging.debug("{}remove_name_pattern '{}'".format(
+    LOGGER.debug("Creating type set with set_name '{}'".format(set_name))
+    LOGGER.debug("{}item_type: '{}'".format(SPACE, item_type))
+    LOGGER.debug("{}remove_name_pattern '{}'".format(
         SPACE, remove_name_pattern))
 
     items_from_pattern = get_type_objects.get_items_of_type(
         object_type=item_type)
 
-    logging.debug(
+    LOGGER.debug(
         '{} limbs found from item_type'.format(len(items_from_pattern)))
     set_limbs = list(items_from_pattern)
-    logging.debug('set_limbs ({}): '.format(len(set_limbs)))
+    LOGGER.debug('set_limbs ({}): '.format(len(set_limbs)))
 
     for limb in set_limbs:
-        logging.debug('    {}'.format(limb))
+        LOGGER.debug('    {}'.format(limb))
 
     new_set = create_set(
         set_limbs, set_name=set_name, fill_existing=fill_existing,
         delete_old=delete_old)
-    logging.debug('new_set: {}'.format(new_set))
+    LOGGER.debug('new_set: {}'.format(new_set))
     return new_set
 
 
@@ -184,13 +185,13 @@ class SelectionSets(object):
     @staticmethod
     def get_members_from_pattern(limb_pattern_parts, indent=0):
         limb_pattern = '_'.join(limb_pattern_parts)
-        logging.debug('{}Searching with limb_pattern: {}'.format(
+        LOGGER.debug('{}Searching with limb_pattern: {}'.format(
             SPACE * indent, limb_pattern))
         members = mc.ls(limb_pattern)
         amount = 0
         if members:
             amount = len(members)
-        logging.debug('{}Found {} members'.format(
+        LOGGER.debug('{}Found {} members'.format(
             SPACE * (indent + 1), amount))
         return members
 
@@ -204,7 +205,7 @@ class SelectionSets(object):
     def get_limb_patterns(self, side, limb, indent=0):
         limb_patterns = []
         for sub_limb in self.sub_limbs.get(limb):
-            logging.debug('{}- {}'.format(SPACE * (indent + 2), sub_limb))
+            LOGGER.debug('{}- {}'.format(SPACE * (indent + 2), sub_limb))
             for suffix in self.suffixes:
                 sub_pattern_parts = ['{}*'.format(sub_limb), suffix]
                 if side:
@@ -223,21 +224,21 @@ class SelectionSets(object):
         return limb_patterns
 
     def create_character_sets(self, indent=0):
-        logging.debug('{}Creating character sets...'.format(SPACE * indent))
+        LOGGER.debug('{}Creating character sets...'.format(SPACE * indent))
 
         self.create_suffix_sets()
 
         self.limb_sets = []
         for limb in self.sub_limbs.keys():
-            logging.debug('{}- limb: {}'.format(SPACE * (indent + 1), limb))
+            LOGGER.debug('{}- limb: {}'.format(SPACE * (indent + 1), limb))
             for side in self.sides.get(limb, ['', ]):
-                logging.debug('{}- side: {}'.format(
+                LOGGER.debug('{}- side: {}'.format(
                     SPACE * (indent + 2), side))
                 limb_patterns = self.get_limb_patterns(side, limb)
-                logging.debug('{}limb_patterns: {}'.format(
+                LOGGER.debug('{}limb_patterns: {}'.format(
                     SPACE * (indent + 3), limb_patterns))
                 set_members = mc.ls(limb_patterns)
-                logging.debug('{}set_members: {}'.format(
+                LOGGER.debug('{}set_members: {}'.format(
                     SPACE * (indent + 4), set_members))
                 if set_members:
                     set_name_parts = [limb, self.set_name_suffix]
@@ -249,6 +250,6 @@ class SelectionSets(object):
                     self.limb_sets.append(new_set)
 
         self.create_all_anim_set()
-        logging.debug('{}self.all_anim_set: {}'.format(
+        LOGGER.debug('{}self.all_anim_set: {}'.format(
             SPACE * indent, self.all_anim_set))
         return self.all_anim_set

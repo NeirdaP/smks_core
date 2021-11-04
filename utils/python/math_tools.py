@@ -1,8 +1,9 @@
-import logging
+from smks_core.utils.python import logging_tools
 import math
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_higher_val(values):
@@ -14,8 +15,8 @@ def get_higher_val(values):
 
 
 # def get_sign(axis):
-#     logger = logging.getLogger('Math')
-#     logger.setLevel(logging.INFO)
+#     logger = LOGGER.getLogger('Math')
+#     logger.setLevel(LOGGER.INFO)
 #     sign = None
 #     x, y, z = axis
 #     logger.debug('x: {}'.format(x))
@@ -34,22 +35,22 @@ def get_higher_val(values):
 
 def get_sign(axis):
     """Get sign."""
-    logging.debug('Getting sign from: {}...'.format(axis))
+    LOGGER.debug('Getting sign from: {}...'.format(axis))
     sign = None
     tol = 0.0001
     for value in axis:
-        logging.debug('{}value: {}'.format(SPACE, value))
+        LOGGER.debug('{}value: {}'.format(SPACE, value))
         if value:
             new_value = value / abs(value)
-            logging.debug('{}new_value: {}'.format(SPACE * 2, new_value))
+            LOGGER.debug('{}new_value: {}'.format(SPACE * 2, new_value))
             if new_value < -tol or new_value > tol:
                 if sign:
                     message = 'sign already has a value'
-                    logging.debug('{}{}'.format(SPACE * 3, message))
+                    LOGGER.debug('{}{}'.format(SPACE * 3, message))
                     RuntimeError(message)
                 sign = new_value
-                logging.debug('{}sign: {}'.format(SPACE * 3, sign))
-    logging.debug('{}Returning sign: {}'.format(SPACE, sign))
+                LOGGER.debug('{}sign: {}'.format(SPACE * 3, sign))
+    LOGGER.debug('{}Returning sign: {}'.format(SPACE, sign))
     return sign
 
 
@@ -89,8 +90,8 @@ def compare_float_lists(list_a, list_b, tolerance=0.0001):
 
 def get_coordinates_average(coordinates3d_list):
     """Return an average 3 dimentional position from all given coordinates."""
-    logger = logging.getLogger("smks_core.python")
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger("smks_core.python")
+    logger.setLevel(LOGGER.INFO)
 
     logger.debug('coordinates3d_list: {}'.format(coordinates3d_list))
     if not coordinates3d_list:

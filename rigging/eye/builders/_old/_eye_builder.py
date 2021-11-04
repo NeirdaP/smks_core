@@ -1,6 +1,6 @@
 """Eye building module."""
 import pprint
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 
 from smks_core.utils.maya import attributes, convert_geometries
@@ -291,13 +291,13 @@ class EyeBuilder(object):
     #     """."""
     #     groups = list(group_list)
     #     for i, group_name in enumerate(group_list):
-    #         logging.debug(
+    #         LOGGER.debug(
     #             "{}Checking if '{}' exists...".format(SPACE, group_name))
     #         if not mc.objExists(group_name):
-    #             logging.debug("{}Creating {}...".format(SPACE * 2, group_name))
+    #             LOGGER.debug("{}Creating {}...".format(SPACE * 2, group_name))
     #             new_group = self._new_global_grp(group_name)
 
-    #             logging.debug(
+    #             LOGGER.debug(
     #                 "{}{} has been succesfully created.".format(
     #                     SPACE * 3, new_group))
     #             groups[i] = new_group
@@ -307,7 +307,7 @@ class EyeBuilder(object):
 
     def create_items(self):
         """Create as many items as necessary for the eye rig."""
-        logging.debug("{}Creating items...".format(SPACE))
+        LOGGER.debug("{}Creating items...".format(SPACE))
 
         # Base grps
 
@@ -352,19 +352,19 @@ class EyeBuilder(object):
 
     def apply_setting(self, a, b, connect):
         """."""
-        logging.debug('a: {}'.format(a))
-        logging.debug('b: {}'.format(b))
-        logging.debug('connect: {}'.format(connect))
+        LOGGER.debug('a: {}'.format(a))
+        LOGGER.debug('b: {}'.format(b))
+        LOGGER.debug('connect: {}'.format(connect))
         if connect:
-            logging.debug('Connecting {} to {}...'.format(a, b))
+            LOGGER.debug('Connecting {} to {}...'.format(a, b))
             mc.connectAttr(a, b)
         else:
-            logging.debug('Setting value {} to attribute {}...'.format(b, a))
+            LOGGER.debug('Setting value {} to attribute {}...'.format(b, a))
             mc.setAttr(a, b)
 
     def create_nodes(self):
         """."""
-        logging.debug("Creating nodes...")
+        LOGGER.debug("Creating nodes...")
         # pprint.pprint(creation_order)
         self.nodes = {}
         node_count = 0
@@ -372,65 +372,65 @@ class EyeBuilder(object):
             node_dict = {}
             self.nodes[node_type] = node_dict
 
-            logging.debug('{}node_type: {}'.format(SPACE, node_type))
-            logging.debug('{}node_names: {}'.format(SPACE, node_names))
+            LOGGER.debug('{}node_type: {}'.format(SPACE, node_type))
+            LOGGER.debug('{}node_names: {}'.format(SPACE, node_names))
 
             for node_name in node_names:
-                logging.info('{}node_name: {}'.format(SPACE * 2, node_name))
+                LOGGER.info('{}node_name: {}'.format(SPACE * 2, node_name))
                 node = mc.createNode(
                     node_type, name=self._set_node_name(node_type, node_name))
-                logging.debug(
+                LOGGER.debug(
                     '{}Succesfully created node: {}'.format(SPACE * 3, node))
                 node_dict[node_name] = node
                 node_count += 1
-        logging.debug(
+        LOGGER.debug(
             'All {} nodes have succesfully been created.'.format(node_count))
 
     def set_nodes(self):
         """."""
-        logging.debug("Setting nodes...")
+        LOGGER.debug("Setting nodes...")
 
-        logging.debug('self.node_settings:')
+        LOGGER.debug('self.node_settings:')
         pprint.pprint(self.node_settings)
 
-        logging.debug('self.nodes:')
+        LOGGER.debug('self.nodes:')
         pprint.pprint(self.nodes)
 
         node_count = 0
         for node_type, node_data in self.node_settings.iteritems():
-            logging.debug('{}node_type: {}'.format(SPACE, node_type))
-            logging.debug('{}node_data: {}'.format(SPACE, node_data))
+            LOGGER.debug('{}node_type: {}'.format(SPACE, node_type))
+            LOGGER.debug('{}node_data: {}'.format(SPACE, node_data))
             for node_name, attribute_settings in node_data.iteritems():
                 attribute_settings = node_data.get(node_name)
-                logging.debug('{}node_name: {}'.format(SPACE * 2, node_name))
+                LOGGER.debug('{}node_name: {}'.format(SPACE * 2, node_name))
 
-                logging.debug('{}attribute_settings:'.format(SPACE * 2))
+                LOGGER.debug('{}attribute_settings:'.format(SPACE * 2))
                 pprint.pprint(attribute_settings)
 
-                logging.debug('{}nodes[node_type]: {}'.format(
+                LOGGER.debug('{}nodes[node_type]: {}'.format(
                     SPACE * 2, self.nodes.get(node_type)))
 
                 node = self.nodes.get(node_type).get(node_name)
-                logging.debug('{}node: {}'.format(SPACE * 3, node))
+                LOGGER.debug('{}node: {}'.format(SPACE * 3, node))
                 node_count += 1
                 for _a, _b in attribute_settings:
-                    logging.debug('_a: {}'.format(_a))
-                    logging.debug('_b: {}'.format(_b))
+                    LOGGER.debug('_a: {}'.format(_a))
+                    LOGGER.debug('_b: {}'.format(_b))
                     a = None
                     b = None
-                    logging.debug('{}Defining a...'.format(SPACE * 3))
-                    logging.debug('{}type: {}'.format(SPACE * 4, type(_a)))
+                    LOGGER.debug('{}Defining a...'.format(SPACE * 3))
+                    LOGGER.debug('{}type: {}'.format(SPACE * 4, type(_a)))
                     connect_both = False
                     if type(_a) in (unicode, str):
-                        logging.debug('{}_a[0]: {}'.format(SPACE * 5, _a[0]))
+                        LOGGER.debug('{}_a[0]: {}'.format(SPACE * 5, _a[0]))
                         len_split = len(_a.split('.'))
-                        logging.debug(
+                        LOGGER.debug(
                             '{}len_split: {}'.format(SPACE * 5, len_split))
                         if _a[0] == '.':
-                            logging.debug(
+                            LOGGER.debug(
                                 '{}using self for source'.format(SPACE * 5))
                             a = '{}{}'.format(node, _a)
-                            logging.debug('{}a: {}'.format(SPACE * 4, a))
+                            LOGGER.debug('{}a: {}'.format(SPACE * 4, a))
                             connect_both = True
                         elif len_split > 1:
                             a = _a
@@ -440,13 +440,13 @@ class EyeBuilder(object):
                                 .format(_a))
                     else:
                         a = _a
-                    logging.debug('{}a: {}'.format(SPACE * 4, a))
+                    LOGGER.debug('{}a: {}'.format(SPACE * 4, a))
 
-                    logging.debug('{}Defining b...'.format(SPACE * 3))
-                    logging.debug('{}type: {}'.format(SPACE * 4, type(_b)))
+                    LOGGER.debug('{}Defining b...'.format(SPACE * 3))
+                    LOGGER.debug('{}type: {}'.format(SPACE * 4, type(_b)))
                     if type(_b) in (unicode, str):
                         if _b[0] == '.':
-                            logging.debug('using self for dest')
+                            LOGGER.debug('using self for dest')
                             b = '{}{}'.format(node, _b)
                             connect_both = True
                         elif len(_b.split('.')) > 1:
@@ -455,21 +455,21 @@ class EyeBuilder(object):
                     else:
                         b = _b
                         connect_both = False
-                    logging.debug('{}b: {}'.format(SPACE * 4, b))
-                    logging.debug('a: {}'.format(a))
-                    logging.debug('b: {}'.format(b))
-                    logging.debug('connect_both: {}'.format(connect_both))
+                    LOGGER.debug('{}b: {}'.format(SPACE * 4, b))
+                    LOGGER.debug('a: {}'.format(a))
+                    LOGGER.debug('b: {}'.format(b))
+                    LOGGER.debug('connect_both: {}'.format(connect_both))
                     self.apply_setting(a, b, connect_both)
 
-        logging.debug(
+        LOGGER.debug(
             'All {} nodes have succesfully been set.'.format(node_count))
 
     def add_attrs(self):
         """Add custom attributes to control eye shape aspect."""
         self.attrs = {}
         for part, attribute_settings in self.attr_settings:
-            logging.debug('part: {}'.format(part))
-            logging.debug('attribute_settings: {}'.format(attribute_settings))
+            LOGGER.debug('part: {}'.format(part))
+            LOGGER.debug('attribute_settings: {}'.format(attribute_settings))
             attributes.add_attr(
                 self.aim_anim, 'separator', '_'.join([part, 'controls']))
             part_dict = {}
@@ -477,13 +477,13 @@ class EyeBuilder(object):
             if attribute_settings:
                 for attr, args in attribute_settings:
                     (min_value, max_value), dv = args
-                    logging.debug('{}attr: {}'.format(SPACE, attr))
-                    logging.debug('{}min_value: {}'.format(SPACE, min_value))
-                    logging.debug('{}max_value: {}'.format(SPACE, max_value))
-                    logging.debug('{}dv: {}'.format(SPACE, dv))
+                    LOGGER.debug('{}attr: {}'.format(SPACE, attr))
+                    LOGGER.debug('{}min_value: {}'.format(SPACE, min_value))
+                    LOGGER.debug('{}max_value: {}'.format(SPACE, max_value))
+                    LOGGER.debug('{}dv: {}'.format(SPACE, dv))
 
                     ln = '_'.join([part, attr])
-                    logging.debug('{}ln: {}'.format(SPACE, ln))
+                    LOGGER.debug('{}ln: {}'.format(SPACE, ln))
 
                     args_dict = {}
                     if min_value is not None:
@@ -492,17 +492,17 @@ class EyeBuilder(object):
                         args_dict['max_value'] = max_value
                     if dv is not None:
                         args_dict['dv'] = dv
-                    logging.debug(
+                    LOGGER.debug(
                         '{}args_dict: {}'.format(SPACE * 3, args_dict))
                     new_attr = attributes.add_attr(
                         self.aim_anim, 'double', ln, **args_dict)
                     part_dict[attr] = new_attr
 
-        logging.debug('self.attrs:')
+        LOGGER.debug('self.attrs:')
         pprint.pprint(self.attrs)
 
-        logging.debug('self.attrs: {}'.format(self.attrs['eye']['radius']))
-        logging.debug('Attributes have been sucessfully added.')
+        LOGGER.debug('self.attrs: {}'.format(self.attrs['eye']['radius']))
+        LOGGER.debug('Attributes have been sucessfully added.')
 
     def connect(self):
         """Connect."""

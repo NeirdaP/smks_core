@@ -1,9 +1,10 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def check_parent_switch(item, ref_item):
-    logger = logging.getLogger("smks_core.maya")
+    logger = LOGGER.getLogger("smks_core.maya")
 
     margin = '    '
 
@@ -19,7 +20,7 @@ def check_parent_switch(item, ref_item):
 
 
 def get_parent_nulls(item):
-    logger = logging.getLogger("smks_core.maya")
+    logger = LOGGER.getLogger("smks_core.maya")
 
     margin = '    '
 
@@ -66,7 +67,7 @@ def get_parent_nulls(item):
 
 
 def mimic_xform(source_transform, destination_transform):
-    logger = logging.getLogger("smks_core.maya")
+    logger = LOGGER.getLogger("smks_core.maya")
 
     margin = '    '
     logger.debug('')
@@ -100,7 +101,7 @@ def mimic_xform(source_transform, destination_transform):
 
 
 def get_xform(transform, xform_type):
-    logger = logging.getLogger("smks_core.maya")
+    logger = LOGGER.getLogger("smks_core.maya")
 
     arguments = {
         'q': True,
@@ -113,7 +114,7 @@ def get_xform(transform, xform_type):
 
 
 def set_xform(transform, xform_type, values):
-    logger = logging.getLogger("smks_core.maya")
+    logger = LOGGER.getLogger("smks_core.maya")
 
     logger.debug('Setting {}.{}: {}...'.format(transform, xform_type, values))
     arguments = {

@@ -1,12 +1,12 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from . import create_items, decorators, files, shaders as shader_tools, scene
 from . import lib as maya_lib
 from smks_core.utils.python import time_tools
 from smks_core.pipe import lib
 
-
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 DEFAULT_MAYA_SHAPE_SUFFIX = maya_lib.DEFAULT_MAYA_SHAPE_SUFFIX
 
@@ -15,7 +15,7 @@ def _check_imported_nodes(imported_nodes):
     if not imported_nodes:
         raise RuntimeError('Nothing was imported')
     for _ in imported_nodes:
-        logging.info('{}- {}'.format(SPACE, _))
+        LOGGER.info('{}- {}'.format(SPACE, _))
     if len(imported_nodes) > 2:
         raise RuntimeError('More than 2 nodes have been imported')
 
@@ -30,13 +30,13 @@ def export_item(item, backup_grp_name=lib.CLEAN_BACKUP_GRP):
     pm.select(item, r=True)
     exported_obj_file = files.export_obj(
         os.path.join(lib.OBJ_EXPORT_PATH, '{}.obj'.format(item_nice)))
-    logging.info('exported_obj_file: {}'.format(exported_obj_file))
+    LOGGER.info('exported_obj_file: {}'.format(exported_obj_file))
     imported_nodes = files.import_file(exported_obj_file)
 
     _check_imported_nodes(imported_nodes)
 
     clean_item = pm.PyNode(imported_nodes[0])
-    logging.info('clean_item: {}'.format(clean_item))
+    LOGGER.info('clean_item: {}'.format(clean_item))
 
     # Rename
     pm.rename(item, '_'.join([item_nice, time_tools.get_timestamp()]))
@@ -59,7 +59,7 @@ def export_item(item, backup_grp_name=lib.CLEAN_BACKUP_GRP):
             'clean_item "{}" does not have expected short name "{}"'
             .format(clean_item.shortName(), item_short))
 
-    logging.info(
+    LOGGER.info(
         'Cleaned item: "{}" and backup the original item as "{}"'.format(
             clean_item, item))
     return clean_item
@@ -87,13 +87,13 @@ def clean_item(
             'More than 1 item is nammed "{}" in the scene.'.format(item))
 
     # get shader
-    logging.info('Getting assigned shaders...')
+    LOGGER.info('Getting assigned shaders...')
     assigned_shaders = []
     for shape in item.getShapes():
         shaders = shader_tools.get_assigned_shaders(shape)
         if shaders:
             assigned_shaders.extend(shaders)
-    logging.info('assigned_shaders: {}'.format(assigned_shaders))
+    LOGGER.info('assigned_shaders: {}'.format(assigned_shaders))
 
     assigned_shaders = list(set(assigned_shaders))
 
@@ -104,7 +104,7 @@ def clean_item(
                 'More than one ({}) shaders are connected to item : {}'
                 .format(len(assigned_shaders), item))
         assigned_shader = assigned_shaders[0]
-    logging.info('assigned_shader: {}'.format(assigned_shader))
+    LOGGER.info('assigned_shader: {}'.format(assigned_shader))
     # Store item_nice name, getting rid of Maya invalid caracters
     # clean_item = item
     if obj_export:
@@ -126,7 +126,7 @@ def clean_items(items):
                 len(items)))
     message = 'Succesfuly cleaned {}/{} items.'.format(
         len(cleaned), len(items))
-    logging.info(message)
+    LOGGER.info(message)
     return message
 
 
@@ -140,7 +140,7 @@ def clean_shape_names(shape_suffix=DEFAULT_MAYA_SHAPE_SUFFIX):
     for item in items:
         for shape in item.getShapes():
             new_shape_name = '{}{}'.format(str(item), shape_suffix)
-            logging.info('{}Renaming {} into {}...'.format(
+            LOGGER.info('{}Renaming {} into {}...'.format(
                 SPACE, str(shape), new_shape_name))
             try:
                 pm.rename(shape, new_shape_name)

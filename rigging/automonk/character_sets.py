@@ -1,13 +1,13 @@
 import pprint
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from smks_core.utils.maya import naming
 from smks_core.rigging import selection_sets
 
 
 def create_character_sets(type_suffix):
-    logger = logging.getLogger(':')
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger(':')
+    logger.setLevel(LOGGER.INFO)
     sides = ('', 'c', 'l', 'r')
     center_body_parts = (
         (

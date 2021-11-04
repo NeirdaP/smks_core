@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 
 SPACE = ' ' * 4
@@ -7,9 +7,9 @@ SPACE = ' ' * 4
 def add_attr():
     from smks_core.utils.maya import attributes, lib
     attr_types = lib.ATTR_TYPES
-    logging.info('attr_types: ')
+    LOGGER.info('attr_types: ')
     for _ in attr_types:
-        logging.info('{}- {}'.format(SPACE, _))
+        LOGGER.info('{}- {}'.format(SPACE, _))
 
     settings = {
         'double3': (1, 1, 1),
@@ -19,7 +19,7 @@ def add_attr():
         attr_name = 'my_{}_test'.format(attr_type)
         new_attr = attributes.add_attr(
             test_item, attr_type=attr_type, ln=attr_name)
-        logging.info('new_attr ({}): {}'.format(
+        LOGGER.info('new_attr ({}): {}'.format(
             pm.addAttr(new_attr, q=True, dt=True), new_attr))
         new_attr.set(default_value)
         value = new_attr.get()

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 
 
@@ -18,5 +18,5 @@ def profile_frame(buffer_size=100):
     mc.currentTime(next_frame, e=True)
     mc.profiler(s=False)
     mc.profiler(o=out_file)
-    logging.info('Saved profile data to: {}'.format(out_file))
+    LOGGER.info('Saved profile data to: {}'.format(out_file))
     mc.currentTime(current_frame, e=True)

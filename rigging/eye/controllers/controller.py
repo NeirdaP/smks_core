@@ -1,4 +1,3 @@
-import logging
 # import pprint
 from smks_core.utils.maya import axes
 from smks_core.utils.maya import decorators
@@ -9,6 +8,7 @@ from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.rigging import naming
+from smks_core.utils.python import logging_tools
 from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
 from smks_core.rigging.eye import exceptions
@@ -26,6 +26,7 @@ from smks_core.rigging.eye.controllers._model_controller import ModelController
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class EyeController(ModelController, ViewController, DefaultSettings):
@@ -36,9 +37,9 @@ class EyeController(ModelController, ViewController, DefaultSettings):
     def selected_naming_convention(self):
         convention = naming.DEFAULT_NAMING_CONVENTION
         check1 = isinstance(convention, NamingConvention)
-        logging.debug('check1: {}'.format(check1))
+        LOGGER.debug('check1: {}'.format(check1))
         check2 = naming.check_convention(convention)
-        logging.debug('check2: {}'.format(check2))
+        LOGGER.debug('check2: {}'.format(check2))
         return convention
         # return self.view.naming_convention
 
@@ -154,40 +155,40 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         set radius
         """
         if self.center_item and self.tip_item:
-            logging.debug(
+            LOGGER.debug(
                 "Getting radius and axis from center and tip items...")
             self.radius = xforms.get_distance_between_items(
                 self.center_item, self.tip_item)
         else:
             self.radius = self.default_radius
-        logging.debug('{}self.radius: {}'.format(SPACE, self.radius))
+        LOGGER.debug('{}self.radius: {}'.format(SPACE, self.radius))
 
     def _init_primary_axis(self):
         """Return primary axis based on center and tip items' orientation."""
         if self.center_item and self.tip_item:
-            logging.info("Getting primary axis from center and tip items...")
-            logging.info('{}self.center_item: {}'.format(
+            LOGGER.info("Getting primary axis from center and tip items...")
+            LOGGER.info('{}self.center_item: {}'.format(
                 SPACE, self.center_item))
-            logging.info('{}self.tip_item: {}'.format(
+            LOGGER.info('{}self.tip_item: {}'.format(
                 SPACE, self.tip_item))
             self.primary_axis = joints.get_smart_main_axis(
                 self.center_item, self.tip_item)
         else:
-            logging.info(
+            LOGGER.info(
                 "No center and tip items provided: using default primary axis."
             )
             self.primary_axis = self.default_primary_axis
-        logging.info('{}Primary Axis: {}'.format(
+        LOGGER.info('{}Primary Axis: {}'.format(
             SPACE * 2, self.primary_axis))
 
     def _init_abs_primary_axis(self):
-        logging.info('primary_axis: {}'.format(self.primary_axis))
+        LOGGER.info('primary_axis: {}'.format(self.primary_axis))
         self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
-        logging.info('{}abs_primary_axis: {}'.format(
+        LOGGER.info('{}abs_primary_axis: {}'.format(
             SPACE * 2, self.abs_primary_axis))
 
     def _init_secondary_axis(self):
-        logging.info('primary_axis: {}'.format(self.primary_axis))
+        LOGGER.info('primary_axis: {}'.format(self.primary_axis))
         self.secondary_axis = [
             self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
 
@@ -219,7 +220,7 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         Set select eye loc to given eye_loc and update view accordingly
         """
         self._current_eye_loc = eye_loc
-        logging.debug('self._current_eye_loc: {}'.format(
+        LOGGER.debug('self._current_eye_loc: {}'.format(
             self._current_eye_loc))
         self.view.set_current_eye_loc(eye_loc)
         self._set_current_model_from_current_eye_loc()
@@ -249,7 +250,7 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         """
         if convention is None:
             convention = self.naming_convention
-        logging.info('Checking convention {} (type: {})'.format(
+        LOGGER.info('Checking convention {} (type: {})'.format(
             convention, type(convention)))
         naming.check_convention(convention)
 
@@ -261,8 +262,8 @@ class EyeController(ModelController, ViewController, DefaultSettings):
 
     def set_side(self, side):
         if self.center_item and self.tip_item:
-            logging.info("Using center and tip item's side by default...")
-            logging.debug('self.naming_convention: {}'.format(
+            LOGGER.info("Using center and tip item's side by default...")
+            LOGGER.debug('self.naming_convention: {}'.format(
                 self.naming_convention))
             center_side = self.naming_convention.get_side(self.center_item)
             tip_side = self.naming_convention.get_side(self.tip_item)
@@ -296,18 +297,18 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         self.iris.finish_creation()
 
     def update_core_model(self):
-        logging.info('Storing self.current_model into {}...'.format(
+        LOGGER.info('Storing self.current_model into {}...'.format(
             self.eye_loc))
-        # logging.debug('{}self.val_data:'.format(SPACE))
+        # LOGGER.debug('{}self.val_data:'.format(SPACE))
         # pprint.pprint(self.val_data)
-        logging.debug('{}self.safe_val_data:'.format(SPACE))
+        LOGGER.debug('{}self.safe_val_data:'.format(SPACE))
         # pprint.pprint(self.safe_val_data)
 
-        logging.debug('{}self.type_data:'.format(SPACE))
+        LOGGER.debug('{}self.type_data:'.format(SPACE))
         # pprint.pprint(self.type_data)
 
         updated_loc = self.core.store_model(self.current_model)
-        logging.info('Stored current_model into: {}'.format(updated_loc))
+        LOGGER.info('Stored current_model into: {}'.format(updated_loc))
 
     @decorators.undoable
     def create_msh(self):
@@ -324,9 +325,9 @@ class EyeController(ModelController, ViewController, DefaultSettings):
 
         self.update_core_model()
 
-        logging.debug('center_item: {}'.format(self.center_item))
+        LOGGER.debug('center_item: {}'.format(self.center_item))
         if self.center_item:
-            logging.debug('Placing eye_loc on Center Item...')
+            LOGGER.debug('Placing eye_loc on Center Item...')
             self.core.place_eye_loc()
         self.core.select()
         # pprint.pprint(self.model.__dict__)
@@ -345,7 +346,7 @@ class EyeController(ModelController, ViewController, DefaultSettings):
 
             for part in self.buildable_parts:
                 part.add_ffd()
-            logging.debug('Done creating rig.')
+            LOGGER.debug('Done creating rig.')
 
     @property
     def current_eye_locs(self):
@@ -379,9 +380,9 @@ class EyeController(ModelController, ViewController, DefaultSettings):
                 raise
             self.update_core_model()
 
-            logging.debug('uv_mshs:')
+            LOGGER.debug('uv_mshs:')
             for _ in self.uv_mshs:
-                logging.debug('{}- {}'.format(SPACE, _))
+                LOGGER.debug('{}- {}'.format(SPACE, _))
             display.focus(self.uv_mshs)
             uis.uv_editor()
             selection.select_items(self.uv_mshs)
@@ -402,15 +403,15 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         if not self.global_setup_grp:
             raise RuntimeError('debug1')
 
-        logging.debug('uv_mshs:')
+        LOGGER.debug('uv_mshs:')
         for _ in self.uv_mshs:
-            logging.debug('{}- {}'.format(SPACE, _))
+            LOGGER.debug('{}- {}'.format(SPACE, _))
 
         if not self.global_setup_grp:
             raise RuntimeError('debug2')
 
         for part in self.buildable_parts:
-            logging.info('self.global_setup_grp (after set model): {}'.format(
+            LOGGER.info('self.global_setup_grp (after set model): {}'.format(
                 self.global_setup_grp))
             part.update_uvs()
 

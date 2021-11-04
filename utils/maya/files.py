@@ -3,7 +3,8 @@ import os
 import pymel.core as pm
 import maya.mel as mel
 from . import scene
-import logging
+from smks_core.utils.python import logging_tools
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_scene_path(startingDirectory):
@@ -55,15 +56,15 @@ def export_obj(file_path):
     Note: mel.eval allows to specify options to avoid exporting materials
     """
     scene.load_plugin('objExport')
-    logging.info('exporting selected items to location:')
-    logging.info('file_path: {}'.format(file_path))
+    LOGGER.info('exporting selected items to location:')
+    LOGGER.info('file_path: {}'.format(file_path))
     dirname = os.path.dirname(file_path)
     if not os.path.isdir(dirname):
         message = ('Required dirname: {} does not exist'.format(
             dirname))
-        logging.warning(message)
+        LOGGER.warning(message)
         # raise RuntimeError(message)
-        logging.info('Creating directory {}...'.format(dirname))
+        LOGGER.info('Creating directory {}...'.format(dirname))
         os.mkdir(dirname)
     options = ('groups=0;ptgroups=0;materials=0;smoothing=0;normals=0')
     return mel.eval(

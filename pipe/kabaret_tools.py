@@ -1,12 +1,21 @@
 # Kabaret Tools
 import os
-import logging
-from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.pipe import lib
 from smks_core.pipe import versioning
 from smks_core.utils.maya import pymel_tools
+
+LOGGER = logging_tools.get_smks_core_logger()
+
+try:
+    from smks_studio.flow.common.dcc_scripts.maya.process.startup \
+        import _SESSION
+except Exception:
+    LOGGER.warning(
+        'Unable to import smks_studio.flow.common.dcc_scripts.maya.process.'
+        'startup._SESSION')
 
 SPACE = ' ' * 4
 SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
@@ -87,11 +96,11 @@ def get_asset_from_task(task):
     """
     Return current asset from Maya Kabaret current_task.
     """
-    logging.info('Getting Asset instance from task ({}): {}'.format(
+    LOGGER.info('Getting Asset instance from task ({}): {}'.format(
         task.name(), task))
-    logging.info('task_asset: {}'.format(task.asset))
+    LOGGER.info('task_asset: {}'.format(task.asset))
     asset = find_attr_in_flow(task, 'asset')
-    logging.info('find_attr_in_parents(task, \'asset\'): {}'.format(asset))
+    LOGGER.info('find_attr_in_parents(task, \'asset\'): {}'.format(asset))
     return asset
 
 
@@ -100,7 +109,7 @@ def get_asset_from_flow_shad_anim(flow_shad_anim):
     Return current asset from Kabaret flow_shad_anim instance.
     """
     asset = flow_shad_anim.asset
-    logging.info('asset (hook): {}'.format(asset))
+    LOGGER.info('asset (hook): {}'.format(asset))
     return asset
 
 
@@ -119,7 +128,7 @@ def get_asset(flow_shad_anim=None):
     if flow_shad_anim is None:
         current_task = get_current_task()
         asset = get_asset_from_task(current_task)
-        logging.info('asset: {}'.format(asset))
+        LOGGER.info('asset: {}'.format(asset))
     else:
         asset = get_asset_from_flow_shad_anim(flow_shad_anim)
     if asset is None:
@@ -145,10 +154,10 @@ def get_asset_name(asset):
     Return a string of the given asset's name
     """
     # asset = get_asset(flow_shad_anim)
-    logging.info('asset: {}'.format(asset))
+    LOGGER.info('asset: {}'.format(asset))
 
     asset_name = asset.name()
-    logging.info('asset_name: {}'.format(asset_name))
+    LOGGER.info('asset_name: {}'.format(asset_name))
     return asset_name
 
 
@@ -157,7 +166,7 @@ def get_asset_type(asset):
     Return the given asset's object type
     """
     asset_type = type(asset)
-    logging.info('asset_type: {}'.format(asset_type))
+    LOGGER.info('asset_type: {}'.format(asset_type))
     return asset_type
 
 
@@ -166,7 +175,7 @@ def get_asset_type_name(asset):
     Return a string of the givent asset's type
     """
     asset_type_name = asset.asset_type_name()
-    logging.info('asset_type_name: {}'.format(asset_type_name))
+    LOGGER.info('asset_type_name: {}'.format(asset_type_name))
     return '{}S'.format(asset_type_name)
 
 
@@ -186,7 +195,7 @@ def compute_vray_attr_value(asset):
     #     'TYPENAME={}'.format(asset_type),
     #     '{}=sel'.format(asset_name),
     # ]
-    # logging.debug('values: {}'.format(values))
+    # LOGGER.debug('values: {}'.format(values))
     # return ';'.join(values)
     return asset.get_vray_user_attributes_str()
 
@@ -201,9 +210,9 @@ def update_vray_attr(item, asset):
     vray_user_attr = pipe_attributes.get_item_vray_user_attr_name(item)
 
     # Update
-    logging.info("Updating vray_user_attr: '{}'...".format(vray_user_attr))
+    LOGGER.info("Updating vray_user_attr: '{}'...".format(vray_user_attr))
     value = compute_vray_attr_value(asset)
-    logging.info('value: {}'.format(value))
+    LOGGER.info('value: {}'.format(value))
     maya_attributes.update_attr(vray_user_attr, value)
     return vray_user_attr
 
@@ -216,13 +225,13 @@ def update_item_vray_attr_from_asset(item, asset):
     :return: None
     :rtype: None
     """
-    logging.info('Updating vrayUserAttr on {} (type: {})...'.format(
+    LOGGER.info('Updating vrayUserAttr on {} (type: {})...'.format(
         item, item.type()))
     # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
     # asset_name = get_asset_name(asset)
     # asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
     asset_type_name = get_asset_type_name(asset)
-    logging.info('asset_type_name: {}'.format(asset_type_name))
+    LOGGER.info('asset_type_name: {}'.format(asset_type_name))
     update_vray_attr(item, asset)
 
 
@@ -236,12 +245,12 @@ def get_bksn_name(asset):
     :return: BKSN Name from given asset
     :rtype: str
     """
-    logging.debug('Getting bksn_name from scene info...')
+    LOGGER.debug('Getting bksn_name from scene info...')
     asset_name = get_asset_name(asset)
-    logging.debug('{}asset_name: {}'.format(SPACE, asset_name))
+    LOGGER.debug('{}asset_name: {}'.format(SPACE, asset_name))
 
     bksn_name = '_'.join((asset_name, 'BKSN'))
-    logging.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
+    LOGGER.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
 
 
@@ -250,12 +259,12 @@ def get_static_bksn_name(asset):
     :return: STATIC BKSN Name from given asset
     :rtype: str
     """
-    logging.debug('Getting bksn_name from scene info...')
+    LOGGER.debug('Getting bksn_name from scene info...')
     asset_name = get_asset_name(asset)
-    logging.debug('{}asset_name: {}'.format(SPACE, asset_name))
+    LOGGER.debug('{}asset_name: {}'.format(SPACE, asset_name))
 
     bksn_name = '_'.join((asset_name, 'BKSN', 'STATIC'))
-    logging.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
+    LOGGER.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
 
 
@@ -298,10 +307,10 @@ def get_asset_sources_path_from_asset(asset):
 
 def get_asset_sources_path_from_task(task):
     asset = get_asset_from_task(task)
-    logging.info('asset: {}'.format(asset))
+    LOGGER.info('asset: {}'.format(asset))
 
     asset_sources_path = get_asset_sources_path_from_asset(asset)
-    logging.info('asset_sources_path: {}'.format(asset_sources_path))
+    LOGGER.info('asset_sources_path: {}'.format(asset_sources_path))
 
     return asset_sources_path
 
@@ -314,7 +323,7 @@ def get_asset_skin_export_path_from_task(task):
     asset_sources_path = get_asset_sources_path_from_task(task)
 
     task_name = get_maya_task_name(task)
-    logging.info('task_name: {}'.format(task_name))
+    LOGGER.info('task_name: {}'.format(task_name))
 
     return os.path.join(asset_sources_path, task_name)
 
@@ -325,27 +334,27 @@ def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
     :rtype: str
     """
     item = pymel_tools.get_pymel_item(item)
-    logging.info('Getting item_skin_export_path_from_task...')
+    LOGGER.info('Getting item_skin_export_path_from_task...')
     asset_path = get_asset_skin_export_path_from_task(task)
-    logging.info('{}asset_path: {}'.format(SPACE, asset_path))
+    LOGGER.info('{}asset_path: {}'.format(SPACE, asset_path))
 
     if item is None:
-        logging.warning('item is None. Returning asset_path: {}'.format(
+        LOGGER.warning('item is None. Returning asset_path: {}'.format(
             asset_path))
         return asset_path
     else:
         node_name = item.nodeName(stripNamespace=True)
         dirname = os.path.join(asset_path, node_name)
-        logging.info('dirname: {}'.format(dirname))
+        LOGGER.info('dirname: {}'.format(dirname))
 
         latest_version = versioning.get_latest_version(dirname, ext)
-        logging.info('latest_version: {}'.format(latest_version))
+        LOGGER.info('latest_version: {}'.format(latest_version))
         if latest_version is None:
             latest_version = '{:0>3}'.format(1)
 
         basename = '.'.join([latest_version, ext])
-        logging.info('basename: {}'.format(basename))
+        LOGGER.info('basename: {}'.format(basename))
 
         item_skin_export_path = os.path.join(dirname, basename)
-        logging.info('item_skin_export_path: {}'.format(item_skin_export_path))
+        LOGGER.info('item_skin_export_path: {}'.format(item_skin_export_path))
         return item_skin_export_path

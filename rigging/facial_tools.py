@@ -1,5 +1,5 @@
 """Facial Tools Module."""
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import blendshapes
@@ -23,7 +23,7 @@ def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
 def replace_name_part(name, part):
     replace_part = '_{}_'.format(part)
     by_part = '_'
-    logging.info("{}Replacing '{}' by '{}'".format(
+    LOGGER.info("{}Replacing '{}' by '{}'".format(
         SPACE * 2, replace_part, by_part))
     return name.replace(replace_part, by_part)
 
@@ -40,37 +40,37 @@ def get_reciever(result, replace=(lib.RESULT_PART, ''), reciever_ns='mod'):
     remove_result_part (default True), removes given result part from the name
     If False, replace result part by reciever suffix instead
     """
-    logging.info('looking for a reciever...'.format(result))
-    logging.info('{}result: {}'.format(SPACE, result))
-    logging.info('{}replace: {}'.format(SPACE, replace))
+    LOGGER.info('looking for a reciever...'.format(result))
+    LOGGER.info('{}result: {}'.format(SPACE, result))
+    LOGGER.info('{}replace: {}'.format(SPACE, replace))
 
     reciever = None
 
     result_core_name = result.split(':')[-1]
-    logging.info('{}result_core_name: {}'.format(SPACE * 2, result_core_name))
+    LOGGER.info('{}result_core_name: {}'.format(SPACE * 2, result_core_name))
 
     # base_rcv = remove_name_part(result_core_name, result_part)
-    logging.info('Replacing result_core_name {} (replace {} by {})...'.format(
+    LOGGER.info('Replacing result_core_name {} (replace {} by {})...'.format(
         result_core_name, replace[0], replace[1]))
     base_rcv = result_core_name.replace(*replace)
     alt_rcv = base_rcv.replace('head', 'body')
     ns_rcv = ':'.join([reciever_ns, base_rcv])
     ns_alt_rcv = ':'.join([reciever_ns, alt_rcv])
 
-    logging.info('{}base_rcv: {}'.format(SPACE * 2, base_rcv))
-    logging.info('{}alt_rcv: {}'.format(SPACE * 2, alt_rcv))
-    logging.info('{}ns_rcv: {}'.format(SPACE * 2, ns_rcv))
-    logging.info('{}ns_alt_rcv: {}'.format(SPACE * 2, ns_alt_rcv))
+    LOGGER.info('{}base_rcv: {}'.format(SPACE * 2, base_rcv))
+    LOGGER.info('{}alt_rcv: {}'.format(SPACE * 2, alt_rcv))
+    LOGGER.info('{}ns_rcv: {}'.format(SPACE * 2, ns_rcv))
+    LOGGER.info('{}ns_alt_rcv: {}'.format(SPACE * 2, ns_alt_rcv))
 
     for reciever_name in (base_rcv, alt_rcv, ns_rcv, ns_alt_rcv):
-        logging.info('{}- {}'.format(SPACE * 3, reciever_name))
+        LOGGER.info('{}- {}'.format(SPACE * 3, reciever_name))
         if pm.objExists(reciever_name):
             reciever = pm.PyNode(reciever_name)
-            logging.info('{}Found an existing reciever: {}'.format(
+            LOGGER.info('{}Found an existing reciever: {}'.format(
                 SPACE * 4, reciever))
             return reciever
         else:
-            logging.info('{}does not exist'.format(SPACE * 4))
+            LOGGER.info('{}does not exist'.format(SPACE * 4))
     return None
 
 
@@ -78,15 +78,15 @@ def get_recievers(facial_results, replace=(lib.RESULT_PART, '')):
     recievers = {}
     missing_recievers = {}
     for result in facial_results:
-        logging.debug('{}- {}'.format(SPACE, result))
+        LOGGER.debug('{}- {}'.format(SPACE, result))
         reciever = get_reciever(result, replace)
-        logging.debug('{}reciever: {}'.format(SPACE * 2, reciever))
+        LOGGER.debug('{}reciever: {}'.format(SPACE * 2, reciever))
         if reciever is not None:
-            logging.debug('{}Found reciever {}.'.format(SPACE * 3, reciever))
+            LOGGER.debug('{}Found reciever {}.'.format(SPACE * 3, reciever))
             recievers[result] = reciever
 
         if result not in recievers.keys():
-            logging.debug('{}Does not exist.'.format(SPACE * 3, reciever))
+            LOGGER.debug('{}Does not exist.'.format(SPACE * 3, reciever))
             reciever = ''
             missing_recievers[result] = reciever
     return recievers, missing_recievers
@@ -98,24 +98,24 @@ def connect_facial(
         replace=(lib.RESULT_PART, '')):
     """Connect Facial Rig to the Main Body Rig Geometry."""
 
-    logging.debug('{}replace: {}'.format(SPACE, replace))
+    LOGGER.debug('{}replace: {}'.format(SPACE, replace))
     # Get facial results
     results_set_name = ':'.join((facial_namespace, set_name))
     facial_results = pm.sets(results_set_name, q=True)
-    logging.debug('facial_results ({}):'.format(len(facial_results)))
+    LOGGER.debug('facial_results ({}):'.format(len(facial_results)))
 
     # Get Reciever items
     recievers, missing_recievers = get_recievers(facial_results, replace)
-    logging.debug('{}recievers: {}'.format(SPACE * 2, recievers))
+    LOGGER.debug('{}recievers: {}'.format(SPACE * 2, recievers))
 
     message = 'No recievers could be found.'
     if recievers:
         message = (
             'Found {}/{} recievers:'
             .format(len(recievers), len(facial_results)))
-        logging.debug(message)
+        LOGGER.debug(message)
         for result, reciever in recievers.iteritems():
-            logging.debug("{}{}   -->   {}".format(SPACE, result, reciever))
+            LOGGER.debug("{}{}   -->   {}".format(SPACE, result, reciever))
             connect_facial_result(result, reciever, facial_namespace)
 
     if missing_recievers:
@@ -128,7 +128,7 @@ def connect_facial(
             .format(amount, len(facial_results), plural))
         for key, value in missing_recievers.iteritems():
             warning_message += ("\n{}{}   -->   {}".format(SPACE, key, value))
-        logging.warning(warning_message)
+        LOGGER.warning(warning_message)
         raise RuntimeError(warning_message)
 
 
@@ -140,20 +140,20 @@ def parent_set_members(
     # Get items to parent_item
     head_children_set_name = ':'.join((facial_namespace, set_name))
     if not pm.objExists(parent_item):
-        logging.error(
+        LOGGER.error(
             "Given parent_item '{}' doesn't exist.".format(parent_item))
         return
 
     if not pm.objExists(head_children_set_name):
-        logging.error(
+        LOGGER.error(
             "Given set '{}' doesn't exist.".format(head_children_set_name))
         return
 
     items_to_parent = pm.sets(head_children_set_name, q=True)
     if not items_to_parent:
-        logging.error("set '{}' has no member.".format(head_children_set_name))
+        LOGGER.error("set '{}' has no member.".format(head_children_set_name))
         return
-    logging.debug('items_to_parent ({}):'.format(len(items_to_parent)))
+    LOGGER.debug('items_to_parent ({}):'.format(len(items_to_parent)))
 
     for item in items_to_parent:
         pm.parent(items_to_parent, parent_item)
@@ -164,15 +164,15 @@ def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
     hide_set_name = ':'.join((facial_namespace, set_name))
 
     if not pm.objExists(hide_set_name):
-        logging.error("Given set '{}' doesn't exist.".format(hide_set_name))
+        LOGGER.error("Given set '{}' doesn't exist.".format(hide_set_name))
         return
 
     # Get items to hide
     items_to_hide = pm.sets(hide_set_name, q=True)
-    logging.debug('items_to_hide ({}):'.format(len(items_to_hide)))
+    LOGGER.debug('items_to_hide ({}):'.format(len(items_to_hide)))
 
     if not items_to_hide:
-        logging.error(
+        LOGGER.error(
             "No member could be found from set '{}'.".format(hide_set_name))
         return
 
@@ -216,14 +216,14 @@ def check_facial_scene():
         if len(warnings) > 1:
             plural = 's have'
         for warning in warnings:
-            logging.warning('{}- {}'.format(SPACE, warning))
-        logging.warning(
+            LOGGER.warning('{}- {}'.format(SPACE, warning))
+        LOGGER.warning(
             '{} warning{} been found.'.format(len(warnings), plural))
         output = (0, warnings)
         return output
 
     for success in successes:
-        logging.debug('{}- {}'.format(SPACE, success))
-    logging.debug('Facial Scene is clean!')
+        LOGGER.debug('{}- {}'.format(SPACE, success))
+    LOGGER.debug('Facial Scene is clean!')
     output = (1, successes)
     return output

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes
@@ -116,7 +116,7 @@ class Core(object):
                     py_node, py_node.type()))
         node = pm.createNode(node_type, n=node_name)
 
-        logging.debug('node: {}'.format(node))
+        LOGGER.debug('node: {}'.format(node))
         return node
 
     def _create_global_group(self, name, side=None):
@@ -127,7 +127,7 @@ class Core(object):
             group = pm.createNode('transform', n=group_name)
         except Exception:
             raise
-        logging.debug('global_group: {}'.format(group))
+        LOGGER.debug('global_group: {}'.format(group))
         return group
 
     def _create_group(self, name):
@@ -138,19 +138,19 @@ class Core(object):
                 'A node nammed {} and of type {} already exists'.format(
                     py_node, py_node.type()))
         node = pm.createNode('transform', n=node_name)
-        logging.debug('group: {}'.format(node))
+        LOGGER.debug('group: {}'.format(node))
         return node
 
     def _create_null(self, name):
         node = pm.createNode('transform', n=self._get_name(
             'eye_{}'.format(name), 'transform', self.side))
-        logging.debug('null: {}'.format(node))
+        LOGGER.debug('null: {}'.format(node))
         return node
 
     def _create_eye_loc(self):
         self.eye_loc = pm.spaceLocator(
             name=self._get_name('eye', 'locator', self.side))
-        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
+        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
         pm.parent(self.eye_loc, self.root)
 
         xforms.matrix_constraint(self.eye_loc, self.msh_grp)
@@ -192,17 +192,17 @@ class Core(object):
         if not self.eye_loc:
             raise RuntimeError('No eye_loc could be found.')
         val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
-        logging.debug('Checking if val_data_attr_name ({}) exists...'.format(
+        LOGGER.debug('Checking if val_data_attr_name ({}) exists...'.format(
             val_data_attr_name))
         if not pm.objExists(val_data_attr_name):
-            logging.debug('{}It does not: Creating it...'.format(SPACE))
+            LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
             self.val_data_attr = attributes.add_attr(
                 item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
         else:
             if not self.val_data_attr:
                 self.val_data_attr = pm.Attribute(val_data_attr_name)
 
-        logging.debug('{}self.val_data_attr: {}'.format(
+        LOGGER.debug('{}self.val_data_attr: {}'.format(
             SPACE, self.val_data_attr))
         return self.val_data_attr
 
@@ -210,23 +210,23 @@ class Core(object):
         if not self.eye_loc:
             raise RuntimeError('No eye_loc could be found.')
         type_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
-        logging.debug('Checking if type_data_attr_name ({}) exists...'.format(
+        LOGGER.debug('Checking if type_data_attr_name ({}) exists...'.format(
             type_data_attr_name))
         if not pm.objExists(type_data_attr_name):
-            logging.debug('{}It does not: Creating it...'.format(SPACE))
+            LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
             self.type_data_attr = attributes.add_attr(
                 item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
         else:
             if not self.type_data_attr:
                 self.type_data_attr = pm.Attribute(type_data_attr_name)
 
-        logging.debug('{}self.type_data_attr: {}'.format(
+        LOGGER.debug('{}self.type_data_attr: {}'.format(
             SPACE, self.type_data_attr))
         return self.type_data_attr
 
     def _create_control_attribute(self):
         # Create eye_loc attribute
-        logging.debug('Adding attr {} on {}...'.format(
+        LOGGER.debug('Adding attr {} on {}...'.format(
             lib.EYE_LOC_ATTR, self.eye_loc))
         loc = self.eye_loc
         tp = 'string'
@@ -237,11 +237,11 @@ class Core(object):
         self._get_val_data_attr()
         self._get_type_data_attr()
 
-        logging.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
+        LOGGER.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
 
         # Create control attribute
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
-        logging.debug('self.radius: {}'.format(self.radius))
+        LOGGER.debug('self.radius: {}'.format(self.radius))
         self.eye_radius_attr = attributes.add_attr(
             self.eye_loc, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
@@ -259,7 +259,7 @@ class Core(object):
             self.system_msh)
         self.msh = pm.rename(
             self.msh, self._get_name(self.name, 'mesh', self.side))
-        logging.debug('self.msh: {}'.format(self.msh))
+        LOGGER.debug('self.msh: {}'.format(self.msh))
         pm.parent(self.msh, self.msh_grp)
 
     def _assign_shader(self):
@@ -275,7 +275,7 @@ class Core(object):
         return False
 
     def _create_aim_anim(self):
-        logging.debug('_create_aim_anim: {}'.format(self._create_aim_anim))
+        LOGGER.debug('_create_aim_anim: {}'.format(self._create_aim_anim))
         self._create_anim_grp()
 
         self.aim_anim, self.aim_anim_node = pm.circle(
@@ -292,13 +292,13 @@ class Core(object):
             self.eye_loc, ws=True, m=True, q=True))
 
         # self._connect_control_attribute()
-        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
+        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
         attrs = [
             _.attrName() for _ in self.eye_loc.listAttr(ud=True)
             if _.type() != 'string']
-        logging.debug('Copying attrs:')
+        LOGGER.debug('Copying attrs:')
         for attr in attrs:
-            logging.debug('{}- {}'.format(SPACE, attr))
+            LOGGER.debug('{}- {}'.format(SPACE, attr))
 
         attributes.report_attributes(self.eye_loc, attrs, self.aim_anim)
 
@@ -334,10 +334,10 @@ class Core(object):
     def _create_aim_loc(self):
         self.aim_loc = pm.spaceLocator(
             name=self._get_name('eye_aim', 'locator', self.side))
-        logging.debug('self.aim_loc: {}'.format(self.aim_loc))
+        LOGGER.debug('self.aim_loc: {}'.format(self.aim_loc))
 
         offset = (0, ) * 3
-        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
+        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
 
         self.aim_loc_null = self._create_null('aim_loc')
 
@@ -356,16 +356,16 @@ class Core(object):
     def _create_up_loc(self):
         self.up_loc = pm.spaceLocator(
             name=self._get_name('eye_up', 'locator', self.side))
-        logging.debug('self.up_loc: {}'.format(self.up_loc))
+        LOGGER.debug('self.up_loc: {}'.format(self.up_loc))
 
         pm.parent(self.up_loc, self.aim_system_grp)
 
         offset = (0, ) * 3
-        logging.debug('self.eye_loc: {}'.format(self.eye_loc))
+        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
         up_axis = axes.get_closest_axis(
             self.eye_loc, ignore_axis=self.primary_axis,
             target_world_axis=self.secondary_axis)
-        logging.debug('up_axis: {}'.format(up_axis))
+        LOGGER.debug('up_axis: {}'.format(up_axis))
 
         offset = [a + b * self.radius for a, b in zip(offset, up_axis)]
         pm.move(
@@ -373,9 +373,9 @@ class Core(object):
             self.up_loc, objectSpace=True, relative=True)
 
     def _connect_aim_system(self):
-        logging.debug('self.aim_loc: {}'.format(self.aim_loc))
-        logging.debug('self.eye_skin: {}'.format(self.eye_skin))
-        logging.debug(
+        LOGGER.debug('self.aim_loc: {}'.format(self.aim_loc))
+        LOGGER.debug('self.eye_skin: {}'.format(self.eye_skin))
+        LOGGER.debug(
             "pm.aimConstraint('{}', '{}', aimVector={}, upVector={}, "
             "worldUpType='object', worldUpObject='{}')".format(
                 self.aim_loc,
@@ -410,9 +410,9 @@ class Core(object):
             ldivisions=(3, ) * 3,
         )
         self.ffd, self.lattice, self.lattice_base = lattice_nodes
-        logging.debug('self.ffd: {}'.format(self.ffd))
-        logging.debug('self.lattice: {}'.format(self.lattice))
-        logging.debug('self.lattice_base: {}'.format(self.lattice_base))
+        LOGGER.debug('self.ffd: {}'.format(self.ffd))
+        LOGGER.debug('self.lattice: {}'.format(self.lattice))
+        LOGGER.debug('self.lattice_base: {}'.format(self.lattice_base))
         pm.parent(self.lattice, self.ffd_null)
         pm.parent(self.lattice_base, self.ffd_null)
         pm.parent(self.ffd_null, self.ffd_system_grp)
@@ -423,8 +423,8 @@ class Core(object):
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
     def _assign_ffd(self):
-        logging.debug('self.ffd: {}'.format(self.ffd))
-        logging.debug('self.msh: {}'.format(self.msh))
+        LOGGER.debug('self.ffd: {}'.format(self.ffd))
+        LOGGER.debug('self.msh: {}'.format(self.msh))
         pm.lattice(self.ffd, e=True, g=self.msh)
 
     def _set_edit_uvs_visibility(self):
@@ -432,9 +432,9 @@ class Core(object):
         pm.hide(self.msh_grp)
 
     def _restore_visibility(self):
-        logging.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
+        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
         pm.hide(self.global_setup_grp)
-        logging.info('self.msh_grp: {}'.format(self.msh_grp))
+        LOGGER.info('self.msh_grp: {}'.format(self.msh_grp))
         pm.showHidden(self.msh_grp, a=True)
 
     def _connect_attributes(self):
@@ -458,7 +458,7 @@ class Core(object):
         self._connect_attributes()
 
     def create_rig(self):
-        logging.debug('Creating rig base on self.eye_loc: {}'.format(
+        LOGGER.debug('Creating rig base on self.eye_loc: {}'.format(
             self.eye_loc))
         self._add_skin_system()
         self._add_aim_system()
@@ -476,12 +476,12 @@ class Core(object):
         :param safe_val_data: model safe value data (dict)
         :param type_data: model type data (dict)
         """
-        logging.debug('Storing model...')
+        LOGGER.debug('Storing model...')
         safe_val_data, type_data = model
-        logging.debug('{}safe_val_data:'.format(SPACE))
+        LOGGER.debug('{}safe_val_data:'.format(SPACE))
         # pprint.pprint(safe_val_data)
 
-        logging.debug('{}type_data:'.format(SPACE))
+        LOGGER.debug('{}type_data:'.format(SPACE))
         # pprint.pprint(type_data)
 
         self._get_val_data_attr()
@@ -503,7 +503,7 @@ class Core(object):
         self._restore_visibility()
 
     def delete_uv_msh(self):
-        logging.info('Deleting self.uv_msh_grp \'{}\'...'.format(
+        LOGGER.info('Deleting self.uv_msh_grp \'{}\'...'.format(
             self.uv_msh_grp))
         pm.delete(self.uv_msh_grp)
         self.uv_msh_grp = ''

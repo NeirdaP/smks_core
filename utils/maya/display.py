@@ -1,5 +1,5 @@
 """Display Moldule."""
-import logging
+from smks_core.utils.python import logging_tools
 import operator
 import maya.cmds as mc
 import pymel.core as pm
@@ -8,6 +8,7 @@ from . import decorators, lib
 SPACE = ' ' * 4
 
 MAYA_COLORS = list(lib.MAYA_COLORS)
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def sorted_colors():
@@ -25,12 +26,12 @@ def sorted_colors():
 
     items_list = my_dict.items()
     items_list.sort(reverse=True)
-    logging.debug(items_list)
+    LOGGER.debug(items_list)
 
     sorted_x = sorted(my_dict.items(), key=operator.itemgetter(1))
-    logging.debug(sorted_x)
+    LOGGER.debug(sorted_x)
     for color in MAYA_COLORS:
-        logging.debug('{}- {}'.format(SPACE, color))
+        LOGGER.debug('{}- {}'.format(SPACE, color))
 
 
 def message(message, time=3.0):
@@ -65,18 +66,18 @@ def get_rgb_code_from_index(queried_index):
 
 def get_viewport_visiblity(items, mode=0):
     """Return items' viewport visibility."""
-    logging.debug('items: {}'.format(items))
+    LOGGER.debug('items: {}'.format(items))
     for item in items:
-        logging.debug('{}{}'.format(SPACE, item))
+        LOGGER.debug('{}{}'.format(SPACE, item))
 
     visible_items = []
     invisible_items = []
     invisible_ancestors = []
 
     for item in items:
-        logging.debug('looking for item({}) long name...'.format(item))
+        LOGGER.debug('looking for item({}) long name...'.format(item))
         long_name = mc.ls(item, long=True)[0]
-        logging.debug('long_name: {}'.format(long_name))
+        LOGGER.debug('long_name: {}'.format(long_name))
         visible = mc.getAttr('{}.v'.format(long_name))
         if mc.objectType(item) == 'joint':
             if mc.getAttr("{}.drawStyle".format(item)):
@@ -84,37 +85,37 @@ def get_viewport_visiblity(items, mode=0):
         if visible:
             ancestors = long_name.split('|')
             if ancestors:
-                logging.debug('ancestors:')
+                LOGGER.debug('ancestors:')
                 for ancestor in ancestors:
-                    logging.debug(ancestor)
+                    LOGGER.debug(ancestor)
                     if ancestor in invisible_ancestors:
                         visible = False
-                        logging.debug(
+                        LOGGER.debug(
                             '{}ancestors {} is already declared as invisible'
                             .format(SPACE, ancestor))
                         if item not in invisible_items:
                             invisible_items.append(item)
                     else:
                         if mc.objExists(ancestor):
-                            logging.debug(
+                            LOGGER.debug(
                                 "Checking ancestor {}'s visiblity..."
                                 .format(ancestor))
                             attr = '{}.v'.format(ancestor)
                             if not mc.getAttr(attr):
-                                logging.debug(
+                                LOGGER.debug(
                                     "{}visiblity is off".format(SPACE))
                                 visible = False
-                                logging.debug(
+                                LOGGER.debug(
                                     '{}Adding it to the list...'
                                     .format(SPACE))
                                 if ancestor not in invisible_ancestors:
                                     invisible_ancestors.append(ancestor)
-                                    logging.debug(
+                                    LOGGER.debug(
                                         '{}ancestors {} has been added to the'
                                         'invisible_ancestors list'
                                         .format(SPACE, ancestor))
                                 else:
-                                    logging.debug(
+                                    LOGGER.debug(
                                         '{}ancestor {} is already in the list.'
                                         .format(SPACE, ancestor))
 
@@ -125,20 +126,20 @@ def get_viewport_visiblity(items, mode=0):
             if item not in invisible_items:
                 invisible_items.append(item)
 
-    logging.debug('\n')
-    logging.debug('invisible_items:')
+    LOGGER.debug('\n')
+    LOGGER.debug('invisible_items:')
     for invisible_item in invisible_items:
-        logging.debug('{}{}'.format(SPACE, invisible_item))
+        LOGGER.debug('{}{}'.format(SPACE, invisible_item))
 
-    logging.debug('invisible_ancestors:')
+    LOGGER.debug('invisible_ancestors:')
     for invisible_ancestor in invisible_ancestors:
-        logging.debug('{}{}'.format(SPACE, invisible_ancestor))
+        LOGGER.debug('{}{}'.format(SPACE, invisible_ancestor))
 
-    logging.debug('visible_items:')
+    LOGGER.debug('visible_items:')
     for visible_item in visible_items:
-        logging.debug('{}{}'.format(SPACE, visible_item))
+        LOGGER.debug('{}{}'.format(SPACE, visible_item))
 
-    logging.debug(
+    LOGGER.debug(
         'visible_items: {}/{} .'.format(len(visible_items), len(items)))
     if mode == 0:
         return visible_items
@@ -151,7 +152,7 @@ def get_viewport_visiblity(items, mode=0):
 def get_index_color(item):
     """Return item's index color."""
     if not mc.objExists(item):
-        logging.warning('item does not exist')
+        LOGGER.warning('item does not exist')
         return None
 
     color_index = None
@@ -179,7 +180,7 @@ def get_color(item):
 
 
 def get_color_targets(item):
-    logging.debug('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
     if not pm.objExists(item):
         raise RuntimeError("Item '{}' does not exist.'".format(item))
 
@@ -196,7 +197,7 @@ def set_color_index(item, color_index):
         item.overrideEnabled.set(1)
         item.overrideColor.set(color_index)
     else:
-        logging.warning(
+        LOGGER.warning(
             'Given color_index is {} and override will be disabled'.format(
                 color_index))
 
@@ -216,14 +217,14 @@ def set_item_display_type(
         raise RuntimeError('Given item cannot be an attribute.')
     enabled_attr = '{}.overrideEnabled'.format(item)
     display_type_attr = '{}.overrideDisplayType'.format(item)
-    logging.info('display_type_attr: {}'.format(display_type_attr))
+    LOGGER.info('display_type_attr: {}'.format(display_type_attr))
 
     # Unlock if required
     locked = []
     for _ in (enabled_attr, display_type_attr):
         state = mc.getAttr(_, lock=True)
         if state and force:
-            logging.info('{}Forcing unlock on {} ...'.format(SPACE, _))
+            LOGGER.info('{}Forcing unlock on {} ...'.format(SPACE, _))
             mc.setAttr(_, lock=False)
             locked.append(_)
 
@@ -231,14 +232,14 @@ def set_item_display_type(
         mc.setAttr(enabled_attr, True)
 
     if mc.getAttr(enabled_attr) and ignore_disabled:
-        logging.warning(
+        LOGGER.warning(
             '{} has .overrideEnabled attribute off and is ignored. '
             'Use ignore_disabled=False to set override display type anyway.'
             .format(display_type_attr))
         return
 
     try:
-        logging.debug('{}Setting {} to value: {}'.format(
+        LOGGER.debug('{}Setting {} to value: {}'.format(
             SPACE, display_type_attr, value))
         mc.setAttr(display_type_attr, value)
     except Exception as e:
@@ -250,7 +251,7 @@ def set_item_display_type(
     # Relock if necessary
     if locked:
         for _ in locked:
-            logging.info('{}Relocking {} ...'.format(SPACE, _))
+            LOGGER.info('{}Relocking {} ...'.format(SPACE, _))
             mc.setAttr(_, lock=True)
 
 
@@ -260,11 +261,11 @@ def set_items_display_type(
         ignore_connected=False):
     """Set given items' display type to new_value."""
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
         shapes = mc.listRelatives(item, shapes=True, fullPath=True)
         if shapes:
             for shape in shapes:
-                logging.debug('{}- {}'.format(SPACE * 2, shape))
+                LOGGER.debug('{}- {}'.format(SPACE * 2, shape))
                 set_item_display_type(
                     shape, value,
                     ignore_disabled=ignore_disabled,
@@ -279,7 +280,7 @@ def set_items_display_type(
 def get_items_with_display_type():
     display_type_attrs = mc.ls('*.overrideDisplayType')
 
-    logging.debug(
+    LOGGER.debug(
         'Found {} overrideDisplayType attributes in current scene.'.format(
             len(display_type_attrs)))
     items = []
@@ -300,7 +301,7 @@ def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
             set_item_display_type(
                 item, replace, ignore_disabled=ignore_disabled)
             reset_items.append(item)
-    logging.debug('Reset {}/{} overrideDisplayType attributes'.format(
+    LOGGER.debug('Reset {}/{} overrideDisplayType attributes'.format(
         len(reset_items), len(items)))
     return reset_items
 
@@ -316,12 +317,12 @@ def display_shape(item, state=False):
         print "Please provide an item to hide"
         return False
     shapes = mc.listRelatives(item, shapes=True)
-    logging.debug('shapes: {}'.format(shapes))
+    LOGGER.debug('shapes: {}'.format(shapes))
     for shape in shapes:
         action = 'Hiding'
         if state:
             action = 'Showing'
-        logging.debug("{} shape '{}'...".format(action, shape))
+        LOGGER.debug("{} shape '{}'...".format(action, shape))
         mc.setAttr('{}.visibility'.format(shape), state)
     return True
 

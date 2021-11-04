@@ -1,5 +1,5 @@
 """Module regrouping tools to create constraint_switches."""
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators
@@ -15,19 +15,19 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
     """
     nice_names = []
     for leader_item in leader_items:
-        logging.info('{}- {}'.format(SPACE, leader_item))
+        LOGGER.info('{}- {}'.format(SPACE, leader_item))
         name_parts = leader_item.split('_')
         for exception in exceptions:
             while exception in name_parts:
-                logging.info(
+                LOGGER.info(
                     '{}Removing exception {}...'.format(SPACE * 2, exception))
                 name_parts.remove(exception)
         nice_name = ' '.join(name_parts)
         nice_names.append(nice_name)
 
     for leader_item, nice_name in zip(leader_items, nice_names):
-        logging.info('{}- leader_item: {}'.format(SPACE, leader_item))
-        logging.info('{}nice_name: {}'.format(SPACE * 2, nice_name))
+        LOGGER.info('{}- leader_item: {}'.format(SPACE, leader_item))
+        LOGGER.info('{}nice_name: {}'.format(SPACE * 2, nice_name))
 
     return nice_names
 
@@ -59,20 +59,20 @@ def constraint_switch(
         ignore_namespaces=True,
         indent=0):
     """Create a constraint switch system."""
-    logging.info('{}Applying constraint_switch...'.format(
+    LOGGER.info('{}Applying constraint_switch...'.format(
         SPACE * (indent + 1)))
     world_parent_grp_name = 'world_parent_grp'
     leader_items = list(leader_items)
     # short_leader_items = [i.split('|')[-1] for i in leader_items]
     # if ignore_namespaces:
-    #     logging.info('ignoring namespaces...')
+    #     LOGGER.info('ignoring namespaces...')
     #     short_leader_items = [i.split(':')[-1] for i in short_leader_items]
-    # logging.info('short_leader_items:')
+    # LOGGER.info('short_leader_items:')
     # for item in short_leader_items:
-    #     logging.info('{}- {}'.format(SPACE, item))
+    #     LOGGER.info('{}- {}'.format(SPACE, item))
 
     # Check constraint_types ----------------------------------------------
-    logging.info('{}Checking constraint_types...'.format(SPACE * (indent + 2)))
+    LOGGER.info('{}Checking constraint_types...'.format(SPACE * (indent + 2)))
     valid_constraint_types = ('point', 'parent', 'orient', 'scale')
     for constraint_type in constraint_types:
         if constraint_type not in valid_constraint_types:
@@ -90,49 +90,49 @@ def constraint_switch(
             raise RuntimeError("item '{}' is of type ({}), expected {}".format(
                 constrained_items, item_type, valid_types))
 
-    logging.info('{}constraint_types checked.'.format(SPACE * (indent + 2)))
+    LOGGER.info('{}constraint_types checked.'.format(SPACE * (indent + 2)))
     # ---------------------------------------------------------------------
 
     # Check leader_items --------------------------------------------------
-    logging.info('{}Checking leader_items...'.format(SPACE * (indent + 2)))
+    LOGGER.info('{}Checking leader_items...'.format(SPACE * (indent + 2)))
     unrecognized_leader_items = []
-    logging.info('{}leader_items:'.format(SPACE * (indent + 3)))
+    LOGGER.info('{}leader_items:'.format(SPACE * (indent + 3)))
     for i, leader_item in enumerate(leader_items):
-        # logging.info('{}- {}'.format(SPACE * (indent + 4)), leader_item)
-        logging.info('{}- {}'.format(SPACE * (indent + 4), leader_item))
+        # LOGGER.info('{}- {}'.format(SPACE * (indent + 4)), leader_item)
+        LOGGER.info('{}- {}'.format(SPACE * (indent + 4), leader_item))
         if leader_item == 'World':
-            logging.info(
+            LOGGER.info(
                 "{}leader_item is 'World', looking for an existing "
                 "world_parent_grp nammed '{}'".format(
                     SPACE * (indent + 5), world_parent_grp_name))
             if not pm.objExists(world_parent_grp_name):
-                logging.info(
+                LOGGER.info(
                     "{}No world_parent_grp nammed '{}' could be found. "
                     "Creating one".format(
                         SPACE * (indent + 6), world_parent_grp_name))
                 leader_items[i] = pm.createNode(
                     'transform', name=world_parent_grp_name)
-                logging.info(
+                LOGGER.info(
                     "{}leader_items[{}]: '{}'".format(
                         SPACE * (indent + 7), i, leader_items[i]))
         else:
             if not pm.objExists(leader_item):
-                logging.info(
+                LOGGER.info(
                     "{}leader_item {} doesn't exist".format(
                         SPACE * 2, leader_item))
                 unrecognized_leader_items.append(leader_item)
-    logging.info('{}leader_items checked.'.format(SPACE * (indent + 2)))
+    LOGGER.info('{}leader_items checked.'.format(SPACE * (indent + 2)))
     # ---------------------------------------------------------------------
 
     # ask user if parent must be created under the world or ignored when
     # parent could not be found
     force_creation = 0
     if unrecognized_leader_items:
-        logging.info('{}unrecognized_leader_items:'.format(
+        LOGGER.info('{}unrecognized_leader_items:'.format(
             SPACE * (indent + 2)))
         for item in unrecognized_leader_items:
-            logging.info('{}- {}'.format(SPACE, item))
-        logging.error(
+            LOGGER.info('{}- {}'.format(SPACE, item))
+        LOGGER.error(
             '{} leader items could not be found. Do you want to ignore '
             'them or to force the creation of a leader_null under the '
             'world for them anyway?'.format(
@@ -147,29 +147,29 @@ def constraint_switch(
     # ---------------------------------------------------------------------
 
     # Add Constraints -----------------------------------------------------
-    logging.info('{}\nAdding Constraints...'.format('-' * 80))
+    LOGGER.info('{}\nAdding Constraints...'.format('-' * 80))
     # nice_constrained_items = get_nice_names(constrained_items)
     for constrained_item in constrained_items:
-        logging.info(
+        LOGGER.info(
             '{}constrained_item: {}'.format(SPACE, constrained_item))
         # constrained_item_short = constrained_item.split('|')[-1]
-        # logging.info(
+        # LOGGER.info(
         #     '{}constrained_item_short: {}'.format(
         #         SPACE * 2, constrained_item_short))
 
         leader_nulls = []
-        logging.info('maintain_offset: {}'.format(maintain_offset))
+        LOGGER.info('maintain_offset: {}'.format(maintain_offset))
         if maintain_offset:
-            logging.info('Activating maintain offset...')
+            LOGGER.info('Activating maintain offset...')
             # for leader_item, short_leader_item in zip(
             #         leader_items, short_leader_items):
             for leader_item in leader_items:
-                logging.info('leader_item: {}'.format(leader_item))
+                LOGGER.info('leader_item: {}'.format(leader_item))
 
                 # Get Follower item matrix
                 matrix = pm.xform(
                     constrained_item, query=True, ws=True, matrix=True)
-                logging.info('{}matrix: {}'.format(SPACE, matrix))
+                LOGGER.info('{}matrix: {}'.format(SPACE, matrix))
 
                 # Create Leader Null
                 if leader_item == 'World':
@@ -181,11 +181,11 @@ def constraint_switch(
                     constrained_item.shortName(),
                     leader_item_short,
                     'parent']))
-                logging.info(
+                LOGGER.info(
                     '{}leader_null_name: {}'.format(
                         SPACE * 2, leader_null_name))
                 leader_null = pm.createNode('transform', n=leader_null_name)
-                logging.info('leader_null: {}'.format(leader_null))
+                LOGGER.info('leader_null: {}'.format(leader_null))
 
                 # Apply matrix to leader_null
                 pm.xform(leader_null, ws=True, matrix=matrix)
@@ -197,7 +197,7 @@ def constraint_switch(
                 # Check new applied matrix
                 # matrix = pm.xform(
                 #     leader_null, query=True, ws=True, matrix=True)
-                # logging.info('{}matrix: {}'.format(SPACE, matrix))
+                # LOGGER.info('{}matrix: {}'.format(SPACE, matrix))
 
                 leader_nulls.append(leader_null)
 
@@ -211,29 +211,29 @@ def constraint_switch(
                     constraint_type))
 
             nice_names = get_nice_names(leader_items)
-            logging.info('nice_names:')
+            LOGGER.info('nice_names:')
             for name in nice_names:
-                logging.info('{}- {}'.format(SPACE, name))
+                LOGGER.info('{}- {}'.format(SPACE, name))
 
             en = ':'.join(nice_names)
             control_attr = attributes.add_attr(
                 control_object,
                 'enum', '_'.join((constraint_type, 'leader')),
                 en=en, dv=default_leader_index)
-            logging.info(
+            LOGGER.info(
                 'default_leader_index: {}'.format(default_leader_index))
-            logging.info('len(nice_names): {}'.format(len(nice_names)))
-            logging.info('control_attr.get(): {}'.format(control_attr.get()))
+            LOGGER.info('len(nice_names): {}'.format(len(nice_names)))
+            LOGGER.info('control_attr.get(): {}'.format(control_attr.get()))
             # pm.setAttr(control_attr, default_leader_index)
             # control_attr.set(default_leader_index)
 
             new_constraint = constraint.create_constraint(
                 leader_items, constrained_item, constraint_type)
-            logging.info("Added constraint: {}".format(new_constraint))
+            LOGGER.info("Added constraint: {}".format(new_constraint))
 
             weights_aliases = constraint.get_weight_alias_list(
                 new_constraint)
-            logging.info("weights_aliases: {}".format(weights_aliases))
+            LOGGER.info("weights_aliases: {}".format(weights_aliases))
 
             for i, weight_alias in enumerate(weights_aliases):
                 # Create network --------------------------------------
@@ -255,5 +255,5 @@ def constraint_switch(
                 pm.connectAttr(control_attr, cnd_node.secondTerm)
                 pm.connectAttr(cnd_node.outColorR, weight_alias)
 
-    logging.info('Constraints Added.\n{}'.format('-' * 80))
+    LOGGER.info('Constraints Added.\n{}'.format('-' * 80))
     # ---------------------------------------------------------------------

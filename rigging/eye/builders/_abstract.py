@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from . import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
@@ -17,11 +17,11 @@ class Builder(core.Core):
 
     def _check_uv_geometies(self):
         source_msh = self.uv_msh
-        logging.debug('{}source_msh (part.uv_msh): {}'.format(
+        LOGGER.debug('{}source_msh (part.uv_msh): {}'.format(
             SPACE * 2, source_msh))
 
         dest_meshes = [self.msh]
-        logging.debug('{}dest_meshes ([part.msh]): {}'.format(
+        LOGGER.debug('{}dest_meshes ([part.msh]): {}'.format(
             SPACE * 2, dest_meshes))
         if not source_msh:
             raise RuntimeError('Unable to get source mesh')
@@ -34,18 +34,18 @@ class Builder(core.Core):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_rig(self):
-        logging.debug('Creating rig {}'.format(self.name))
+        LOGGER.debug('Creating rig {}'.format(self.name))
         self._bind_skin()
 
     def add_ffd(self):
-        logging.debug('Adding Ffd {}'.format(self.name))
+        LOGGER.debug('Adding Ffd {}'.format(self.name))
         self._assign_ffd()
 
     def edit_uvs(self):
-        logging.debug('Creating {} uv_msh ...'.format(self.name))
+        LOGGER.debug('Creating {} uv_msh ...'.format(self.name))
         self.uv_msh = safe_duplicate.safe_duplicate(
             self.system_msh, suffix='uv_msh')
-        logging.debug('{}Parenting uv_msh {} to uv_msh_grp {}'.format(
+        LOGGER.debug('{}Parenting uv_msh {} to uv_msh_grp {}'.format(
             SPACE, self.uv_msh, self.uv_msh_grp))
         pm.parent(self.uv_msh, self.uv_msh_grp)
 
@@ -62,6 +62,6 @@ class Builder(core.Core):
         try:
             pm.delete(self.uv_msh)
         except pm.MayaNodeError:
-            logging.info('{} uv_msh deleted.'.format(self.name))
+            LOGGER.info('{} uv_msh deleted.'.format(self.name))
         finally:
             self.uv_msh = ''

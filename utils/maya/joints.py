@@ -1,9 +1,10 @@
 """Joints Module."""
-import logging
+from smks_core.utils.python import logging_tools
 # import maya.cmds as mc
 import pymel.core as pm
 
 
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 
@@ -13,7 +14,7 @@ def get_radius(item):
     if pm.nodeType(item) == 'joint':
         return pm.getAttr('{}.radius'.format(item))
     else:
-        logging.warning(
+        LOGGER.warning(
             "item '{}' is not a joint thus a default radius of 1.0 will be"
             " used.")
     return radius
@@ -23,14 +24,14 @@ def get_main_axis_old(item, tolerance=0.001):
     """Get Main Axis (Deprecated)."""
     main_axis = None
     translates = pm.xform(item, query=True, t=True)
-    logging.debug('translates: {}'.format(translates))
+    LOGGER.debug('translates: {}'.format(translates))
 
     main_axis = [0, 0, 0]
     for i in range(len(main_axis)):
         if abs(translates[i]) > tolerance:
             main_axis[i] = translates[i] / abs(translates[i])
 
-    logging.debug('main_axis: {}'.format(main_axis))
+    LOGGER.debug('main_axis: {}'.format(main_axis))
 
     return main_axis
 
@@ -38,7 +39,7 @@ def get_main_axis_old(item, tolerance=0.001):
 def set_draw_style(items, state_index):
     """Set items' draw style."""
     if state_index not in range(3):
-        logging.error(
+        LOGGER.error(
             'Invalid state_index {} to set draw style'.format(state_index))
         return False
     for item in items:
@@ -48,9 +49,9 @@ def set_draw_style(items, state_index):
 def valid_axis(axis):
     """Return True if given axis is valid or False otherwise."""
     x, y, z = axis
-    logging.debug('x: {}'.format(x))
-    logging.debug('y: {}'.format(y))
-    logging.debug('z: {}'.format(z))
+    LOGGER.debug('x: {}'.format(x))
+    LOGGER.debug('y: {}'.format(y))
+    LOGGER.debug('z: {}'.format(z))
     if x and not y and not z:
         return True
     elif not x and y and not z:
@@ -67,9 +68,9 @@ def get_main_axis(item, child):
     child_parent = None
     if relatives:
         child_parent = relatives[0]
-    logging.debug('child_parent: {}'.format(child_parent))
+    LOGGER.debug('child_parent: {}'.format(child_parent))
 
-    logging.debug('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
     listed_homonyms = pm.ls(item, long=True)
 
     chain_main_axis = [0, 0, 0]
@@ -80,7 +81,7 @@ def get_main_axis(item, child):
                     child, listed_homonyms))
         else:
             item = listed_homonyms[0]
-    logging.debug('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
 
     if child_parent != item:
         raise RuntimeError(
@@ -91,11 +92,11 @@ def get_main_axis(item, child):
     # translates = pm.getAttr('.'.join((str(child), 't')))[0]
     translates = child.translate.get()
     abs_translates = [abs(t) for t in translates]
-    logging.debug('abs_translates:')
+    LOGGER.debug('abs_translates:')
     max_value = max(abs_translates)
     for i, abs_translate in enumerate(abs_translates):
-        logging.debug('{}- translate [{}]: {}'.format(SPACE, i, translates[i]))
-        logging.debug('{}- abs_translate [{}]: {}'.format(
+        LOGGER.debug('{}- translate [{}]: {}'.format(SPACE, i, translates[i]))
+        LOGGER.debug('{}- abs_translate [{}]: {}'.format(
             SPACE, i, abs_translates))
         if abs_translate == max_value:
             if not abs_translate:
@@ -103,7 +104,7 @@ def get_main_axis(item, child):
                     abs_translate))
             chain_main_axis[i] = translates[i] / abs_translate
 
-    logging.debug("chain_main_axis: {}".format(chain_main_axis))
+    LOGGER.debug("chain_main_axis: {}".format(chain_main_axis))
     return tuple(chain_main_axis)
 
 
@@ -111,29 +112,29 @@ def get_smart_main_axis(main_item, ref_item):
     """Get Smart Main Axis."""
     main_axis = get_main_axis(main_item, ref_item)
     valid_main_axis = valid_axis(main_axis)
-    logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
+    LOGGER.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
     if not valid_main_axis:
-        logging.debug('{}main_item: {}'.format(SPACE * 2, main_item))
+        LOGGER.debug('{}main_item: {}'.format(SPACE * 2, main_item))
 
         main_duplicate = pm.duplicate(main_item, po=True)[0]
         ref_duplicate = pm.duplicate(ref_item, po=True)[0]
         pm.parent(ref_duplicate, main_duplicate)
-        logging.debug('{}main_duplicate: {}'.format(SPACE * 2, main_duplicate))
-        logging.debug('{}ref_duplicate: {}'.format(SPACE * 2, ref_duplicate))
+        LOGGER.debug('{}main_duplicate: {}'.format(SPACE * 2, main_duplicate))
+        LOGGER.debug('{}ref_duplicate: {}'.format(SPACE * 2, ref_duplicate))
         main_axis = get_main_axis(main_duplicate, ref_duplicate)
-        logging.debug(
+        LOGGER.debug(
             '{}main_axis (from duplicate): {}'.format(SPACE * 2, main_axis))
         valid_main_axis = valid_axis(main_axis)
         pm.delete(main_duplicate, ref_duplicate)
-    logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
+    LOGGER.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
     if valid_main_axis:
         return main_axis
     else:
-        logging.debug('{}main_axis: {}'.format(SPACE * 2, main_axis))
+        LOGGER.debug('{}main_axis: {}'.format(SPACE * 2, main_axis))
         msg = (
             "Unable to get any valid main axis from ref_item '{}'."
             .format(ref_item))
-        logging.error(msg)
+        LOGGER.error(msg)
         raise RuntimeError(msg)
 
 
@@ -142,13 +143,13 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
     joints_to_mirror = [joint]
     relatives = pm.listRelatives(joint, ad=True)
     joints_to_mirror.extend(list(reversed(relatives)))
-    logging.debug('joints_to_mirror: {}'.format(joints_to_mirror))
+    LOGGER.debug('joints_to_mirror: {}'.format(joints_to_mirror))
 
     mirrorXY, mirrorXZ, mirrorYZ = mirror_plane
     mirrored_joints = pm.mirrorJoint(
         joint, mirrorXY=mirrorXY, mirrorXZ=mirrorXZ, mirrorYZ=mirrorYZ,
         mirrorBehavior=True)
-    logging.debug('mirrored_joints: {}'.format(mirrored_joints))
+    LOGGER.debug('mirrored_joints: {}'.format(mirrored_joints))
 
     joints_to_mirror_length = len(joints_to_mirror)
     mirrored_joints_length = len(mirrored_joints)
@@ -158,11 +159,11 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
             'lengths.'.format(joints_to_mirror_length, mirrored_joints_length))
 
     # Rename mirrored_joints
-    logging.debug('Renaming mirrored_joints...')
+    LOGGER.debug('Renaming mirrored_joints...')
     renamed_mirrored_joints = []
     replace_table = {'l': 'r', 'r': 'l'}
     for j, joint_name in enumerate(mirrored_joints):
-        logging.debug('{}- {}'.format(SPACE, joint_name))
+        LOGGER.debug('{}- {}'.format(SPACE, joint_name))
         name_parts = str(joint_name).split('_')
         for i, name_part in enumerate(name_parts):
             if name_part in replace_table:
@@ -170,14 +171,14 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
 
         joint_name_last_character = name_part[-1][-1]
         joints_to_mirror_last_character = str(joints_to_mirror[j])[-1]
-        logging.debug(
+        LOGGER.debug(
             '{}joint_name_last_character: {}'.format(
                 SPACE * 2, joint_name_last_character))
-        logging.debug(
+        LOGGER.debug(
             '{}joints_to_mirror_last_character: {}'.format(
                 SPACE * 2, joints_to_mirror_last_character))
         if joint_name_last_character.isdigit():
-            logging.debug(
+            LOGGER.debug(
                 '{}- joint_name_last_character is digit'.format(SPACE * 2))
             if not joints_to_mirror_last_character.isdigit():
                 name_parts[i] = name_parts[i][:-1]
@@ -187,7 +188,7 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
                     name_parts[i] = name_parts[i][:-1]
 
         new_name = '_'.join(name_parts)
-        logging.debug('{}new_name: {}'.format(SPACE * 2, new_name))
+        LOGGER.debug('{}new_name: {}'.format(SPACE * 2, new_name))
 
         # Insert a 'mirrored' name part
         if new_name != joint_name and pm.objExists(new_name):
@@ -195,14 +196,14 @@ def mirror_joint(joint, mirror_plane=(0, 0, 0)):
             new_name = '_'.join(name_parts)
 
         renamed_joint = pm.rename(joint_name, new_name)
-        logging.debug('{}renamed_joint: {}'.format(SPACE * 2, renamed_joint))
+        LOGGER.debug('{}renamed_joint: {}'.format(SPACE * 2, renamed_joint))
         renamed_mirrored_joints.append(renamed_joint)
 
     return renamed_mirrored_joints
 
 
 def reverse_joint_orient(jnt):
-    logging.info('jnt: {}'.format(jnt))
+    LOGGER.info('jnt: {}'.format(jnt))
     # jnt_parent = pm.listRelatives(jnt, p=True)[0]
     jnt_children = pm.listRelatives(jnt, c=True, type='transform')[0]
 
@@ -214,25 +215,25 @@ def reverse_joint_orient(jnt):
 
 def get_joints_orient(root_joint):
     joints = pm.listRelatives(root_joint, ad=True, type='joint')
-    logging.info('{} items found:'.format(len(joints)))
+    LOGGER.info('{} items found:'.format(len(joints)))
     skel_dict = {}
     for jnt in joints:
-        logging.info('{}- {}'.format(SPACE, jnt))
+        LOGGER.info('{}- {}'.format(SPACE, jnt))
         jnt_dict = {}
         for channel in ('jo', 'r'):
             jnt_dict[channel] = pm.getAttr('.'.join([jnt, channel]))
-        logging.info('{}- {}'.format(SPACE * 2, jnt_dict))
+        LOGGER.info('{}- {}'.format(SPACE * 2, jnt_dict))
         skel_dict[jnt] = jnt_dict
     return skel_dict
 
 
 def set_joints_orient(root_joint, skel_dict):
     joints = pm.listRelatives(root_joint, ad=True, type='joint')
-    logging.info('{} items found:'.format(len(joints)))
+    LOGGER.info('{} items found:'.format(len(joints)))
     for jnt in joints:
-        logging.info('{}- {}'.format(SPACE, jnt))
+        LOGGER.info('{}- {}'.format(SPACE, jnt))
 
         jnt_dict = skel_dict.get(jnt)
-        logging.info('{}- {}'.format(SPACE * 2, jnt_dict))
+        LOGGER.info('{}- {}'.format(SPACE * 2, jnt_dict))
         for channel, value in jnt_dict.iteritems():
             pm.setAttr('.'.join([jnt, channel]), value)

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes, name, joints, display
@@ -27,8 +27,8 @@ class AverageSystem(object):
         self.translate_axis_str = 'Z'
 
         # Logger
-        self.logger = logging.getLogger("smks_core.rigging")
-        self.logger.setLevel(logging.INFO)
+        self.logger = LOGGER.getLogger("smks_core.rigging")
+        self.logger.setLevel(LOGGER.INFO)
 
         self.axes = lib.AXES
         self.colors = lib.COLORS
@@ -55,7 +55,7 @@ class AverageSystem(object):
 
     # Private Methods #########################################################
     def _check_items(self):
-        logger = logging.getLogger("smks_core.rigging")
+        logger = LOGGER.getLogger("smks_core.rigging")
         # Check inputs
         items = (
             (self.base_jnt, 'self.base_jnt'),
@@ -84,7 +84,7 @@ class AverageSystem(object):
             raise NameError('Some of the given items do not exist.')
 
     def _apply_settings(self):
-        logger = logging.getLogger("smks_core.rigging")
+        logger = LOGGER.getLogger("smks_core.rigging")
         self._check_items()
 
         # Set Values
@@ -318,8 +318,8 @@ class AverageSystem(object):
         Create an average system at main_item's position relatively to
         reference_item's orientation
         '''
-        logger = logging.getLogger("smks_core.rigging")
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger("smks_core.rigging")
+        logger.setLevel(LOGGER.INFO)
         maya.cmds.select(clear=True)
 
         # Create base_jnt and radius
