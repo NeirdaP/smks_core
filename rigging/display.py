@@ -6,6 +6,7 @@ from smks_core.rigging import naming as rigging_name
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 @decorators.undoable
