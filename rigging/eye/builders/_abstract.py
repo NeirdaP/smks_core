@@ -6,6 +6,7 @@ from smks_core.rigging import safe_duplicate
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Builder(core.Core):

@@ -5,6 +5,8 @@ from smks_core.rigging import tools as rig_tools
 from smks_core.rigging.eye.tools import ctrl_property
 from . import _abstract
 
+LOGGER = logging_tools.get_smks_core_logger()
+
 
 class Eyeball(_abstract.Builder):
     _name = 'eyeball'

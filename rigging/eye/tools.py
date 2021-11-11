@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.utils.maya import selection
 from smks_core.utils.python import dict_tools
 from smks_core.utils.python import logging_tools
-from smks_core.rigging import naming
+# from smks_core.rigging import naming
 from smks_core.rigging.naming_conventions import supamonks
 from . import lib
 
@@ -42,18 +42,43 @@ def model_property(name, val=None):
     @property
     def pro(self):
         LOGGER.debug('Getting {} val...'.format(name))
-        return self._get_model_attr(name)
+        return self.eye_loc.get_model_attr_value(name)
 
     if val is None:
         @pro.setter
         def pro(self, val):
-            self._del_model_attr(name, val)
+            LOGGER.warning('Setting {} to None.'.format(name))
+            self.eye_loc.set_model_attr_value(name, val)
     else:
         @pro.setter
         def pro(self, val):
-            self._set_model_attr(name, val)
+            self.eye_loc.set_model_attr_value(name, val)
             # pprint.pprint(self.model.type_data)
     return pro
+
+
+# def model_property_old(name, val=None):
+#     """
+#     Add a settable property on model
+
+#     :return: class property
+#     :rtype: property
+#     """
+#     @property
+#     def pro(self):
+#         LOGGER.debug('Getting {} val...'.format(name))
+#         return self._get_model_attr(name)
+
+#     if val is None:
+#         @pro.setter
+#         def pro(self, val):
+#             self._del_model_attr(name, val)
+#     else:
+#         @pro.setter
+#         def pro(self, val):
+#             self._set_model_attr(name, val)
+#             # pprint.pprint(self.model.type_data)
+#     return pro
 
 
 # def custom_property(name, val=None):
@@ -214,51 +239,9 @@ def format_value(input_value, type_name, ns='', indent=0):
 
 
 def _get_value_type(val, indent=0):
-    LOGGER.info('{}Getting value type...'.format(SPACE * indent, val))
-    LOGGER.info('{}val: {}'.format(SPACE * (indent + 1), val))
-    entry_types = {
-        str: 'str',
-        unicode: 'str',
-        float: 'float',
-        tuple: 'tuple',
-        list: 'list',
-        bool: 'bool',
-        # pm.nt.Transform: 'Transform',
-        # pm.Attribute: 'Attribute',
-    }
-
-    # Catch naming convention instance
-    convention_name_dict = naming.get_convention_name_dict()
-    LOGGER.info('{}convention_name_dict:'.format(SPACE * (indent + 1)))
-    for key, value in convention_name_dict.iteritems():
-        LOGGER.info('{}{}: {}'.format(SPACE * (indent + 2), key, value))
-
-    if val in convention_name_dict.keys():
-        return convention_name_dict.get(val)
-
-    # entry_types.update(convention_name_dict)
-
-    LOGGER.info('{}entry_types:'.format(SPACE * (indent + 1)))
-    for key, value in entry_types.iteritems():
-        LOGGER.info('{}- {}: {}'.format(SPACE * (indent + 2), key, value))
-
-    vtype = type(val)
-    LOGGER.info('{}vtype: {}'.format(SPACE * (indent + 1), vtype))
-    if val is None:
-        LOGGER.info('{}val is {}'.format(SPACE * (indent + 2), val))
-        vtype = 'None'
-
-    if vtype in entry_types.keys():
-        LOGGER.info('{}vtype is in {}'.format(
-            SPACE * (indent + 2), entry_types))
-        vtype = entry_types.get(vtype)
-    else:
-        LOGGER.info('{}vtype is not in {}'.format(
-            SPACE * (indent + 2), entry_types))
-        vtype = val.type()
-
-    LOGGER.info('{}Returning vtype: {}'.format(SPACE * (indent + 1), vtype))
-    return vtype
+    raise RuntimeError(
+        'Deprecated, use model_loc.ModelLoc._get_type_from_value() method'
+        ' instead')
 
 
 def _get_safe_value(val):

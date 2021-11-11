@@ -5,7 +5,7 @@ import maya.api.OpenMaya as om
 from smks_core.utils.python import math_tools, list_tools
 from . import scene
 
-
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

@@ -145,7 +145,10 @@ def rename_hik(char, name):
 
 
 def get_conventions():
-    """Return a tuple of naming convention instances"""
+    """
+    :return: naming convention instances
+    :rtype: tuple
+    """
     return (
         SUPAMONKS_NAMING_CONVENTION,
         RABBIDS_NAMING_CONVENTION,
@@ -153,27 +156,53 @@ def get_conventions():
 
 
 def get_convention_names():
-    """Return a list of naming convetion names."""
+    """
+    :return: naming convention names.
+    :rtype: list
+    """
     return tuple(_.name for _ in get_conventions())
 
 
 def get_convention_types():
-    """Return a list of naming convetion names."""
+    """
+    :return: naming convention types.
+    :rtype: list
+    """
     return tuple(type(_) for _ in get_conventions())
 
 
+def get_convention_names_types():
+    """
+    :return: aggregated list of names and types tuples
+    :rtype: list
+    """
+    convention_names = get_convention_names()
+    convention_types = get_convention_types()
+    if len(convention_names) != len(convention_types):
+        raise IndexError(
+            'Amounts of convention_names ({}) and convention_types ({}) do not'
+            ' match.'.format(len(convention_names), len(convention_types)))
+    return zip(convention_names, convention_types)
+
+
 def get_convention_name_dict():
+    """
+    :return: a dict that allows to find naming_convention name from type
+    :rtype: dict
+    """
     convention_name_dict = {}
-    for conv_type, conv_name in zip(
-            get_convention_types(), get_convention_names()):
+    for conv_name, conv_type in get_convention_names_types():
         convention_name_dict[conv_type] = conv_name
     return convention_name_dict
 
 
 def get_convention_type_dict():
+    """
+    :return: a dict that allows to find naming_convention type from name
+    :rtype: dict
+    """
     convention_type_dict = {}
-    for conv_name, conv_type in zip(
-            get_convention_names(), get_convention_types()):
+    for conv_name, conv_type in get_convention_names_types():
         convention_type_dict[conv_name] = conv_type
     return convention_type_dict
 

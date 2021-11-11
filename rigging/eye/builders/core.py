@@ -5,12 +5,14 @@ from smks_core.utils.maya import attributes
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
+from smks_core.rigging import model_loc
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import lib
 from smks_core.rigging.eye.tools import ctrl_property
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Core(object):
@@ -146,14 +148,6 @@ class Core(object):
             'eye_{}'.format(name), 'transform', self.side))
         LOGGER.debug('null: {}'.format(node))
         return node
-
-    def _create_eye_loc(self):
-        self.eye_loc = pm.spaceLocator(
-            name=self._get_name('eye', 'locator', self.side))
-        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
-        pm.parent(self.eye_loc, self.root)
-
-        xforms.matrix_constraint(self.eye_loc, self.msh_grp)
 
     def _create_msh_system_grps(self):
         self.root = self._create_global_group('root_grp')
@@ -451,9 +445,21 @@ class Core(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create_msh(self):
+    def create_eye_loc(self):
         self._create_msh_system_grps()
-        self._create_eye_loc()
+        # self.eye_loc = pm.spaceLocator(
+        #     name=self._get_name('eye', 'locator', self.side))
+        self.eye_loc = model_loc.ModelLoc(
+            self._get_name('eye', 'locator', self.side))
+        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
+        pm.parent(self.eye_loc, self.root)
+
+        xforms.matrix_constraint(self.eye_loc, self.msh_grp)
+
+    def create_msh(self):
+        if not self.eye_loc:
+            raise RuntimeError('Expected an eye_loc, got: {}.'.format(
+                self.eye_loc))
         self._create_control_attribute()
         self._connect_attributes()
 

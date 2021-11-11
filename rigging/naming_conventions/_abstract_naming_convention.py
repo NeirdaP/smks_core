@@ -14,6 +14,9 @@ class NamingConvention(object):
         self.default_type_particle = 'item'
         self.type = 'naming_convention'
 
+    def __repr__(self):
+        return repr(self.__class__.__name__)
+
     @property
     def valid_sides(self):
         return [

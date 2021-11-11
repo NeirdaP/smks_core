@@ -10,6 +10,7 @@ from smks_core.rigging import create
 from smks_core.rigging import naming
 from smks_core.rigging import lib as rig_lib
 
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

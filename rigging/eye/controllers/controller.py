@@ -192,49 +192,49 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         self.secondary_axis = [
             self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
 
-    def _initialize(self):
-        # self.set_naming_convention(self.naming_convention)
-        print self.selected_naming_convention
-        self.naming_convention = self.selected_naming_convention
-        self.check_naming_convention()
-        self.set_center(self.selected_center_item)
-        self.set_tip(self.selected_tip_item)
-        self.set_side(self.selected_side)
-        self._init_primary_axis()
-        self._init_abs_primary_axis()
-        self._init_secondary_axis()
-        self._init_radius()
+    # def _initialize(self):
+    #     # self.set_naming_convention(self.naming_convention)
+    #     print self.selected_naming_convention
+    #     self.naming_convention = self.selected_naming_convention
+    #     self.check_naming_convention()
+    #     self.set_center(self.selected_center_item)
+    #     self.set_tip(self.selected_tip_item)
+    #     self.set_side(self.selected_side)
+    #     self._init_primary_axis()
+    #     self._init_abs_primary_axis()
+    #     self._init_secondary_axis()
+    #     self._init_radius()
 
-    @property
-    def current_eye_loc(self):
-        """
-        Return selected eye locator
-        """
-        if not self._current_eye_loc:
-            raise exceptions.EyeLocSelectionError(
-                'No selected eye loc has been set.')
-        return self._current_eye_loc
+    # @property
+    # def current_eye_loc(self):
+    #     """
+    #     Return selected eye locator
+    #     """
+    #     if not self._current_eye_loc:
+    #         raise exceptions.EyeLocSelectionError(
+    #             'No selected eye loc has been set.')
+    #     return self._current_eye_loc
 
-    def _set_current_eye_loc(self, eye_loc):
-        """
-        Set select eye loc to given eye_loc and update view accordingly
-        """
-        self._current_eye_loc = eye_loc
-        LOGGER.debug('self._current_eye_loc: {}'.format(
-            self._current_eye_loc))
-        self.view.set_current_eye_loc(eye_loc)
-        self._set_current_model_from_current_eye_loc()
+    # def _set_current_eye_loc(self, eye_loc):
+    #     """
+    #     Set select eye loc to given eye_loc and update view accordingly
+    #     """
+    #     self._current_eye_loc = eye_loc
+    #     LOGGER.debug('self._current_eye_loc: {}'.format(
+    #         self._current_eye_loc))
+    #     self.view.set_current_eye_loc(eye_loc)
+    #     # self._set_current_model_from_current_eye_loc()
 
-    def update_current_eye_loc(self):
-        """
-        Set the selected eye locator from current selection using the first one
-        """
-        if len(self.selected_eye_locs) > 1:
-            display.message(
-                'More than one eye locator is currently selected. Using'
-                ' only the first one ({})'.format(
-                    self.selected_eye_locs[0]))
-        self._set_current_eye_loc(self.selected_eye_locs[0])
+    # def update_current_eye_loc(self):
+    #     """
+    #     Set the selected eye locator from current selection using the first one
+    #     """
+    #     if len(self.selected_eye_locs) > 1:
+    #         display.message(
+    #             'More than one eye locator is currently selected. Using'
+    #             ' only the first one ({})'.format(
+    #                 self.selected_eye_locs[0]))
+    #     self._set_current_eye_loc(self.selected_eye_locs[0])
 
     def _push_model(self):
         self.update_core_model()
@@ -287,6 +287,9 @@ class EyeController(ModelController, ViewController, DefaultSettings):
             self.naming_convention, type(self.naming_convention)))
         LOGGER.debug('self.naming_convention.get_name: {}'.format(
             self.naming_convention.get_name))
+        LOGGER.debug('core_name: {}'.format(core_name))
+        LOGGER.debug('item_type: {}'.format(item_type))
+        LOGGER.debug('side: {}'.format(side))
         return self.naming_convention.get_name(core_name, item_type, side)
 
     def get_color(self, name):
@@ -314,12 +317,33 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         updated_loc = self.core.store_model(self.current_model)
         LOGGER.info('Stored current_model into: {}'.format(updated_loc))
 
+    def create_limb(self):
+        """
+        Create a new EyeModelLoc that holds a new model and initialize it
+        """
+        LOGGER.info('Creating new eye_loc...')
+        self.eye_loc = self.core.create_eye_loc()
+        LOGGER.info('{}Created new self.eye_loc: {}'.format(
+            SPACE, self.eye_loc))
+
+        LOGGER.info('Initializing eye_loc...')
+        xforms.matrix_constraint(self.eye_loc, self.msh_grp)
+        LOGGER.debug(self.selected_naming_convention)
+        self.naming_convention = self.selected_naming_convention
+        self.check_naming_convention()
+        self.set_center(self.selected_center_item)
+        self.set_tip(self.selected_tip_item)
+        self.set_side(self.selected_side)
+        self._init_primary_axis()
+        self._init_abs_primary_axis()
+        self._init_secondary_axis()
+        self._init_radius()
+
     @decorators.undoable
     def create_msh(self):
         """
         Run the entire eye setup procedure based on user queried features.
         """
-        self._initialize()
         for part in self.buildable_parts:
             part.create_msh()
 

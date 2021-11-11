@@ -8,11 +8,23 @@ LOGGER = logging_tools.get_smks_core_logger()
 
 def string_as_dict(string_input):
     LOGGER.debug('string_input: {}'.format(string_input))
+    if not isinstance(string_input, basestring):
+        raise TypeError(
+            'Expected an inputstring os type basestring, got {}'.format(
+                type(string_input)))
     if string_input == '':
         raise ValueError('String input should not be empty')
+    if not string_input.startswith('{') and not string_input.endswith('}'):
+        raise ValueError(
+            'Expected a string_input starting with {{ and ending with }}, '
+            'got \'{}\''.format(string_input))
     clean_string = string_input.replace('null', 'None')
     LOGGER.debug('clean_string: {}'.format(clean_string))
     return ast.literal_eval(clean_string)
+
+
+def dict_as_string(dict_input):
+    return unicode(dict_input)
 
 
 def get_missing_keys(dict_a, dict_b):

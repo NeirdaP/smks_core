@@ -10,6 +10,7 @@ DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
 
 DEFAULT_CREATION_MODE = 1
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_matrix_from_position(position):

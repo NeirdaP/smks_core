@@ -16,12 +16,12 @@ def get_higher_val(values):
 
 # def get_sign(axis):
 #     logger = LOGGER.getLogger('Math')
-#     logger.setLevel(LOGGER.INFO)
+#     LOGGER.setLevel(LOGGER.INFO)
 #     sign = None
 #     x, y, z = axis
-#     logger.debug('x: {}'.format(x))
-#     logger.debug('y: {}'.format(y))
-#     logger.debug('z: {}'.format(z))
+#     LOGGER.debug('x: {}'.format(x))
+#     LOGGER.debug('y: {}'.format(y))
+#     LOGGER.debug('z: {}'.format(z))
 #     if x and not y and not z:
 #         return x / abs(x)
 #     elif not x and y and not z:
@@ -90,12 +90,9 @@ def compare_float_lists(list_a, list_b, tolerance=0.0001):
 
 def get_coordinates_average(coordinates3d_list):
     """Return an average 3 dimentional position from all given coordinates."""
-    logger = LOGGER.getLogger("smks_core.python")
-    logger.setLevel(LOGGER.INFO)
-
-    logger.debug('coordinates3d_list: {}'.format(coordinates3d_list))
+    LOGGER.debug('coordinates3d_list: {}'.format(coordinates3d_list))
     if not coordinates3d_list:
-        logger.error('Please provide a list of 3D coordinates (x, y, z).')
+        LOGGER.error('Please provide a list of 3D coordinates (x, y, z).')
         return []
 
     x_positions = []
@@ -105,9 +102,9 @@ def get_coordinates_average(coordinates3d_list):
         x_positions.append(x)
         y_positions.append(y)
         z_positions.append(z)
-    logger.debug('x_positions: {}'.format(x_positions))
-    logger.debug('y_positions: {}'.format(y_positions))
-    logger.debug('z_positions: {}'.format(z_positions))
+    LOGGER.debug('x_positions: {}'.format(x_positions))
+    LOGGER.debug('y_positions: {}'.format(y_positions))
+    LOGGER.debug('z_positions: {}'.format(z_positions))
 
     average_position = (
         sum(x_positions) / len(x_positions),
