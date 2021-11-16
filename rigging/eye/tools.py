@@ -1,10 +1,10 @@
-import json
+# import json
 import pymel.core as pm
 from smks_core.utils.maya import selection
 from smks_core.utils.python import dict_tools
 from smks_core.utils.python import logging_tools
 # from smks_core.rigging import naming
-from smks_core.rigging.naming_conventions import supamonks
+# from smks_core.rigging.naming_conventions import supamonks
 from . import lib
 
 LOGGER = logging_tools.get_smks_core_logger()
@@ -139,103 +139,103 @@ def get_model_from_loc(eye_loc):
     ]
 
 
-def format_value(input_value, type_name, ns='', indent=0):
-    LOGGER.debug(BALISE)
-    LOGGER.debug('{}Formatting value {} of type {}...'.format(
-        SPACE * indent, input_value, type_name))
-    standard_types = {
-        'str': str,
-        'float': float,
-        'tuple': tuple,
-        'list': list,
-        'bool': bool,
-    }
-    pymel_types = {
-        'double': pm.Attribute,
-        'transform': pm.PyNode,
-        'attribute': pm.Attribute,
-        'joint': pm.nt.Joint
-    }
+# def format_value(input_value, type_name, ns='', indent=0):
+#     LOGGER.debug(BALISE)
+#     LOGGER.debug('{}Formatting value {} of type {}...'.format(
+#         SPACE * indent, input_value, type_name))
+#     standard_types = {
+#         'str': str,
+#         'float': float,
+#         'tuple': tuple,
+#         'list': list,
+#         'bool': bool,
+#     }
+#     pymel_types = {
+#         'double': pm.Attribute,
+#         'transform': pm.PyNode,
+#         'attribute': pm.Attribute,
+#         'joint': pm.nt.Joint
+#     }
 
-    # naming_convention_types = naming.get_convention_type_dict()
-    naming_convention_types = {
-        'Supamonks': supamonks.Supamonks,
-    }
-    for key, value in naming_convention_types.iteritems():
-        LOGGER.debug('{}- {}: {}'.format(SPACE * (indent + 1), key, value))
+#     # naming_convention_types = naming.get_convention_type_dict()
+#     naming_convention_types = {
+#         'Supamonks': supamonks.Supamonks,
+#     }
+#     for key, value in naming_convention_types.iteritems():
+#         LOGGER.debug('{}- {}: {}'.format(SPACE * (indent + 1), key, value))
 
-    all_types = {}
-    all_types.update(standard_types)
-    all_types.update(pymel_types)
-    all_types.update(naming_convention_types)
+#     all_types = {}
+#     all_types.update(standard_types)
+#     all_types.update(pymel_types)
+#     all_types.update(naming_convention_types)
 
-    LOGGER.debug('{}Getting correct_type from type_name \'{}\'...'.format(
-        SPACE * (indent + 1), type_name))
-    correct_type = all_types.get(type_name)
-    LOGGER.debug('{}correct_type: {}'.format(
-        SPACE * (indent + 2), correct_type))
+#     LOGGER.debug('{}Getting correct_type from type_name \'{}\'...'.format(
+#         SPACE * (indent + 1), type_name))
+#     correct_type = all_types.get(type_name)
+#     LOGGER.debug('{}correct_type: {}'.format(
+#         SPACE * (indent + 2), correct_type))
 
-    # return_value = None
-    if correct_type is None:
-        LOGGER.debug('{}Returning None.'.format(SPACE * (indent + 3)))
-        return None
+#     # return_value = None
+#     if correct_type is None:
+#         LOGGER.debug('{}Returning None.'.format(SPACE * (indent + 3)))
+#         return None
 
-    if correct_type in naming_convention_types.values():
-        LOGGER.debug(
-            '{}correct_type is in naming_convention_types.values()'.format(
-                SPACE * (indent + 3)))
-        # tmp_dict = naming.get_convention_type_dict()
-        # pprint.pprint(tmp_dict)
+#     if correct_type in naming_convention_types.values():
+#         LOGGER.debug(
+#             '{}correct_type is in naming_convention_types.values()'.format(
+#                 SPACE * (indent + 3)))
+#         # tmp_dict = naming.get_convention_type_dict()
+#         # pprint.pprint(tmp_dict)
 
-        # naming_convention = tmp_dict.get(correct_type)
-        naming_convention = naming_convention_types.get(type_name)
-        LOGGER.debug(
-            '{}Found naming_convention type {} from correct_type {}'.format(
-                SPACE * (indent * 4), naming_convention, correct_type))
-        LOGGER.debug('{}Returning NamingConvention {} (type: {})'.format(
-            SPACE * 5, naming_convention, type(naming_convention)))
-        return correct_type
+#         # naming_convention = tmp_dict.get(correct_type)
+#         naming_convention = naming_convention_types.get(type_name)
+#         LOGGER.debug(
+#             '{}Found naming_convention type {} from correct_type {}'.format(
+#                 SPACE * (indent * 4), naming_convention, correct_type))
+#         LOGGER.debug('{}Returning NamingConvention {} (type: {})'.format(
+#             SPACE * 5, naming_convention, type(naming_convention)))
+#         return correct_type
 
-    if correct_type in standard_types.values():
-        LOGGER.debug('{}Returning Standard Instance {}'.format(
-            SPACE * (indent + 3), correct_type))
-        # return_value = json.loads(value)
-        return correct_type(input_value)
+#     if correct_type in standard_types.values():
+#         LOGGER.debug('{}Returning Standard Instance {}'.format(
+#             SPACE * (indent + 3), correct_type))
+#         # return_value = json.loads(value)
+#         return correct_type(input_value)
 
-    if correct_type in pymel_types.values():
-        LOGGER.debug('{}returning Pymel Instance from {}...'.format(
-            SPACE * (indent + 2), correct_type))
-        valid_pymel_instance = None
-        for val in (input_value, ns + input_value):
-            LOGGER.debug('val: {} ({})'.format(val, type(val)))
-            try:
-                valid_pymel_instance = pm.PyNode(val)
-                LOGGER.debug('valid_pymel_instance: {}'.format(
-                    valid_pymel_instance))
-            except (pm.MayaNodeError, pm.MayaAttributeError) as e:
-                LOGGER.error('Failed to cast a Pymel Instance from {}'.format(
-                    val))
-                LOGGER.warning(e.message)
+#     if correct_type in pymel_types.values():
+#         LOGGER.debug('{}returning Pymel Instance from {}...'.format(
+#             SPACE * (indent + 2), correct_type))
+#         valid_pymel_instance = None
+#         for val in (input_value, ns + input_value):
+#             LOGGER.debug('val: {} ({})'.format(val, type(val)))
+#             try:
+#                 valid_pymel_instance = pm.PyNode(val)
+#                 LOGGER.debug('valid_pymel_instance: {}'.format(
+#                     valid_pymel_instance))
+#             except (pm.MayaNodeError, pm.MayaAttributeError) as e:
+#                 LOGGER.error('Failed to cast a Pymel Instance from {}'.format(
+#                     val))
+#                 LOGGER.warning(e.message)
 
-        if valid_pymel_instance is None:
-            LOGGER.error(
-                'Unable to return a valid pymel instance from: {} (ns: {})'
-                .format(input_value, ns))
-            # return_value = ''
-        # return correct_type(input_value)
-        return valid_pymel_instance
+#         if valid_pymel_instance is None:
+#             LOGGER.error(
+#                 'Unable to return a valid pymel instance from: {} (ns: {})'
+#                 .format(input_value, ns))
+#             # return_value = ''
+#         # return correct_type(input_value)
+#         return valid_pymel_instance
 
-    # if value is not None and return_value is None:
-    #     raise ValueError(
-    #         'Got {} as input, and {} as output.'.format(
-    #             value, return_value))
+#     # if value is not None and return_value is None:
+#     #     raise ValueError(
+#     #         'Got {} as input, and {} as output.'.format(
+#     #             value, return_value))
 
-    # LOGGER.info(
-    #     '{}return_value: \'{}\''.format(SPACE * (indent + 1), return_value))
-    # return return_value
+#     # LOGGER.info(
+#     #     '{}return_value: \'{}\''.format(SPACE * (indent + 1), return_value))
+#     # return return_value
 
-    raise RuntimeError(
-        'Unable to determine any correct output from value {}'.format(value))
+#     raise RuntimeError(
+#         'Unable to determine any correct output from value {}'.format(value))
 
 
 def _get_value_type(val, indent=0):
@@ -244,31 +244,31 @@ def _get_value_type(val, indent=0):
         ' instead')
 
 
-def _get_safe_value(val):
-    if val is None:
-        return None
-    safe_val = None
-    while safe_val is None:
-        try:
-            safe_val = json.dumps(val)
-            break
-        except TypeError as e:
-            LOGGER.info(e)
-        try:
-            safe_val = val.name()
-            break
-        except (AttributeError, TypeError) as e:
-            LOGGER.info(e)
-        try:
-            safe_val = val.name
-            break
-        except AttributeError as e:
-            LOGGER.info(e)
-        break
+# def _get_safe_value(val):
+#     if val is None:
+#         return None
+#     safe_val = None
+#     while safe_val is None:
+#         try:
+#             safe_val = json.dumps(val)
+#             break
+#         except TypeError as e:
+#             LOGGER.info(e)
+#         try:
+#             safe_val = val.name()
+#             break
+#         except (AttributeError, TypeError) as e:
+#             LOGGER.info(e)
+#         try:
+#             safe_val = val.name
+#             break
+#         except AttributeError as e:
+#             LOGGER.info(e)
+#         break
 
-    if safe_val is None:
-        raise RuntimeError(
-            'Unable to determine a safe_val from val {} (type: {})'.format(
-                val, type(val)))
+#     if safe_val is None:
+#         raise RuntimeError(
+#             'Unable to determine a safe_val from val {} (type: {})'.format(
+#                 val, type(val)))
 
-    return safe_val
+#     return safe_val

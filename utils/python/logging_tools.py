@@ -4,6 +4,14 @@ import logging
 SPACE = ' ' * 4
 
 
+class Indent(object):
+    def __init__(self, base_indent):
+        self.base_indent = base_indent
+
+    def nt(self, i=0):
+        return SPACE * (self.base_indent + i)
+
+
 def get_smks_core_logger(logger_name='smks_core'):
     logger = logging.getLogger(logger_name)
 

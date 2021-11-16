@@ -27,3 +27,4 @@ def get_float_iterable(input_string):
     raise RuntimeError(
         'Unable to get a float iterable from input_string {} and _type {}'
         .format(input_string, _type))
+
