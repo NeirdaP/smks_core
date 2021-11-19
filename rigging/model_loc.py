@@ -2,9 +2,8 @@
 import ast
 import traceback
 import json
-# import pprint
-# from maya import cmds as mc
 import pymel.core as pm
+from smks_core.utils.maya import pymel_tools
 from smks_core.utils.python import logging_tools
 from smks_core.utils.python import dict_tools
 from pymel.internal.factories import virtualClasses
@@ -15,64 +14,37 @@ LOGGER = logging_tools.get_smks_core_logger()
 BALISE = '=' * 80
 
 
-class CustomTransform(pm.nt.Transform):
+# -----------------------------------------------------------------------------
+class AbstractModelLoc(pymel_tools.CustomPymelTransform):
     """
-    this is an example of how to create your own subdivisions of existing
-    nodes.
+    Class that holds model specific attributes defined through Pymel specific
+    _postCreateVirtual method.
     """
+    _transformClassID = 'model_loc'
+    _registered_models = [
+        '_{}_model'.format(_) for _ in ('raw', 'safe', 'type')]
 
+    #  __             __   __            ___ ___       __   __   __
+    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
+    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
     @classmethod
-    def _isVirtual(cls, obj, name):
-        """
-        This is the callback for determining if a Joint should become a
-        "virtual" LegJoint or JawJoint, etc.
-        Notice that this method is a classmethod, which means it gets passed
-        the class as "cls" instead of an instance as "self".
-        PyMEL code should not be used inside the callback, only API and
-        maya.cmds.
-        """
-        # obj is either an MObject or an MDagPath, depending on whether this
-        # class is a subclass of DependNode or DagNode, respectively.
-        # we use MFnDependencyNode below because it works with either and we
-        # only need to test attribute existence.
-        fn = pm.api.MFnDependencyNode(obj)
-        try:
-            # NOTE: MFnDependencyNode.hasAttribute fails if the attribute does
-            # not exist, so we have to try/except it.
-            # the _transformClassID is stored on subclass of CustomJointBase
-            return fn.hasAttribute(cls._transformClassID)
-        except Exception:
-            pass
-        return False
+    def _postCreateVirtual(cls, newNode, **kwargs):
+        newNode.addAttr(cls._transformClassID)
+        for attr_name in cls._registered_models:
+            newNode.addAttr(attr_name, dataType="string")
+            newNode.attr(attr_name).set('{}')
 
 
-#  __   __   __   __   ___  __  ___    ___  __
-# |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-# |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-class Properties(object):
-    @property
-    def safe_model(self):
-        """
-        :return: dict that is contained (as a string) into self._safe_model
-        :rtype: dict
-        """
-        return self._get_model_dict('_safe_model')
-
-    @property
-    def type_model(self):
-        """
-        :return: dict that is contained (as a string) into self._type_model
-        :rtype: dict
-        """
-        return self._get_model_dict('_type_model')
-
-
-#  __  ___      ___    __            ___ ___       __   __   __
-# /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-# .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+# -----------------------------------------------------------------------------
 class Static(object):
     @staticmethod
     def _get_value_as_safe_value(val, indent=0):
+        """
+        Convert given val into a safely storable as string value
+        :param val: input value (any type)
+        :parem indent: Allow the indentation of any logging message for clarity
+        :return: value representation as a serialisable string
+        """
         ind = logging_tools.Indent(indent)
         LOGGER.debug('Getting val as safe value...')
         LOGGER.debug('{}val: {}'.format(ind.nt(1), val))
@@ -88,21 +60,33 @@ class Static(object):
         safe_val = None
         while safe_val is None:
             try:
+                LOGGER.info(
+                    '{}Trying serialization through json.dumps...'.format(
+                        ind.nt(2)))
                 safe_val = json.dumps(val)
                 break
             except TypeError as e:
-                LOGGER.info(e)
+                LOGGER.error('{}{}'.format(ind.nt(3), e))
             try:
+                LOGGER.info(
+                    '{}Trying to get name() method from val...'.format(
+                        ind.nt(2)))
                 safe_val = val.name()
                 break
             except (AttributeError, TypeError) as e:
-                LOGGER.info(e)
+                LOGGER.error('{}{}'.format(ind.nt(3), e))
             try:
+                LOGGER.info(
+                    '{}Trying to get name attribute from val...'.format(
+                        ind.nt(2)))
                 safe_val = val.name
                 break
             except AttributeError as e:
-                LOGGER.info(e)
+                LOGGER.error('{}{}'.format(ind.nt(3), e))
             break
+        else:
+            raise ValueError('Unable to get safe_value from val: {}'.format(
+                val, type(val)))
 
         if safe_val is None:
             raise RuntimeError(
@@ -130,9 +114,10 @@ class Static(object):
             tuple: 'tuple',
             list: 'list',
             bool: 'bool',
-            # pm.nt.Transform: 'Transform',
-            # pm.Attribute: 'Attribute',
         }
+        LOGGER.debug('{}entry_types:'.format(ind.nt(1)))
+        for key, value in entry_types.iteritems():
+            LOGGER.debug('{}- {}: {}'.format(ind.nt(2), key, value))
 
         # Catch naming convention instance
         convention_name_dict = naming.get_convention_name_dict()
@@ -142,12 +127,6 @@ class Static(object):
 
         if input_value in convention_name_dict.keys():
             return convention_name_dict.get(input_value)
-
-        # entry_types.update(convention_name_dict)
-
-        LOGGER.debug('{}entry_types:'.format(ind.nt(1)))
-        for key, value in entry_types.iteritems():
-            LOGGER.debug('{}- {}: {}'.format(ind.nt(2), key, value))
 
         vtype = type(input_value)
         type_as_string = None
@@ -199,8 +178,6 @@ class Static(object):
             LOGGER.error(
                 'Unable to return a valid pymel instance from: {} (ns: {})'
                 .format(input_value, ns))
-            # return_value = ''
-        # return real_type(input_value)
         return valid_pymel_instance
 
     @classmethod
@@ -259,7 +236,6 @@ class Static(object):
 
         LOGGER.debug('{}Returning typed_value from real_type...'.format(
             ind.nt(3)))
-        # return_value = None
         if real_type is None:
             LOGGER.debug('{}Returning None.'.format(ind.nt(4)))
             return None
@@ -275,17 +251,6 @@ class Static(object):
             LOGGER.debug(
                 '{}real_type is in naming_convention_types.values()'.format(
                     ind.nt(4)))
-            # tmp_dict = naming.get_convention_type_dict()
-            # pprint.pprint(tmp_dict)
-
-            # naming_convention = tmp_dict.get(real_type)
-            # naming_convention = naming_convention_types.get(type_name)
-            # LOGGER.info(
-            #     '{}Found naming_convention type {} from real_type {}'.format(
-            #         ind.nt(5), naming_convention, real_type))
-            # LOGGER.info('{}Returning NamingConvention {} (type: {})'.format(
-            #     ind.nt(6), naming_convention, type(naming_convention)))
-            # return naming_convention
             return real_type()
         elif real_type:
             LOGGER.debug('{}Returning Standard Instance of {} ({})'.format(
@@ -300,15 +265,6 @@ class Static(object):
                 ind.nt(5)))
             return cls._get_pymel_instance(
                 input_value, real_type, ns=ns, indent=3)
-
-        # if value is not None and return_value is None:
-        #     raise ValueError(
-        #         'Got {} as input, and {} as output.'.format(
-        #             value, return_value))
-
-        # LOGGER.info(
-        #     '{}return_value: \'{}\''.format(ind.nt(1), return_value))
-        # return return_value
 
         raise RuntimeError(
             'Unable to determine any correct output from value {}'.format(
@@ -358,10 +314,22 @@ class Static(object):
         return output_dict
 
 
-#  __   __              ___  ___           ___ ___       __   __   __
-# |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
-# |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+# -----------------------------------------------------------------------------
 class Private(object):
+    """
+    Private methods holder class
+    """
+    @classmethod
+    def _check_model_attr_name(cls, model_attr_name):
+        """
+        Raise an error if given model attribute name is not part of the
+        registered model names
+        """
+        if model_attr_name not in cls._registered_models:
+            raise NameError(
+                'Given model_attr_name \'{}\' is not a valid sub model name '
+                '({})'.format(model_attr_name, cls._registered_models))
+
     def _get_safe_value(self, key, indent=0):
         """
         :param key: dict key that will allo to get corresponding type and value
@@ -423,6 +391,7 @@ class Private(object):
         LOGGER.debug('{}buffer_dict: {} ({})'.format(
             ind.nt(4), buffer_dict, type(buffer_dict)))
 
+        # Check if recieved buffer_dict is an actual dict instance
         if not isinstance(buffer_dict, dict):
             raise TypeError(
                 'Expected a value of type dict from attr \'self.{}\'. '
@@ -440,55 +409,72 @@ class Private(object):
         :param value: value to be stored for given key in sub model dict
         """
         ind = logging_tools.Indent(indent)
+
+        # Check given model_attr_name and raise an exception if invalid
         self._check_model_attr_name(model_attr_name)
-        model_attr = self._get_model_attr(model_attr_name)
+
+        # find model_attr from model_attr_name and get its dict value
         buffer_dict = self._get_model_dict(model_attr_name)
+
         LOGGER.debug('{}self.safe_model: {}'.format(ind.nt(), self.safe_model))
 
         LOGGER.debug('{}buffer_dict (before): {} ({})'.format(
             ind.nt(), buffer_dict, type(buffer_dict)))
+
+        # Update dict value
         buffer_dict[key] = value
+
         LOGGER.debug('{}buffer_dict (after): {} ({})'.format(
             ind.nt(), buffer_dict, type(buffer_dict)))
+
         LOGGER.debug('{}buffer_dict[{}]: {}'.format(
             ind.nt(), key, buffer_dict[key]))
+
+        # Convert dict as string that can be held in a maya string attribute
         buffer_string_dict = self._dict_as_string(buffer_dict)
+
         LOGGER.debug('{}buffer_string_dict: {} ({})'.format(
             ind.nt(), buffer_string_dict, type(buffer_string_dict)))
 
+        # get appropriate model_attr from model_attr_name
+        model_attr = self._get_model_attr(model_attr_name)
+
+        # set model_attr'value to buffer_string_dict value
         model_attr.set(buffer_string_dict)
 
         LOGGER.debug('{}model_attr.get(): {}'.format(
             ind.nt(), model_attr.get()))
 
 
-class ModelLoc(CustomTransform, Properties, Static, Private):
+# -----------------------------------------------------------------------------
+class ModelLoc(AbstractModelLoc, Static, Private):
     """
     Create a python object that can be fully stored into a Maya locator and
     extracted back as a model dict
     """
-    _transformClassID = 'model_loc'
-    _registered_models = [
-        '_{}_model'.format(_) for _ in ('raw', 'safe', 'type')]
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    @property
+    def safe_model(self):
+        """
+        :return: dict that is contained (as a string) into self._safe_model
+        :rtype: dict
+        """
+        return self._get_model_dict('_safe_model')
 
-    #  __             __   __            ___ ___       __   __   __
-    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
-    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
-    @classmethod
-    def _postCreateVirtual(cls, newNode, **kwargs):
-        newNode.addAttr(cls._transformClassID)
-        for attr_name in cls._registered_models:
-            newNode.addAttr(attr_name, dataType="string")
-            newNode.attr(attr_name).set('{}')
+    @property
+    def type_model(self):
+        """
+        :return: dict that is contained (as a string) into self._type_model
+        :rtype: dict
+        """
+        return self._get_model_dict('_type_model')
 
-    @classmethod
-    def _check_model_attr_name(cls, model_attr_name):
-        if model_attr_name not in cls._registered_models:
-            raise NameError(
-                'Given model_attr_name \'{}\' is not a valid sub model name '
-                '({})'.format(model_attr_name, cls._registered_models))
-
-    def set_model_attr_value(self, attr_name, attr_value, indent=0):
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    def set_value(self, attr_name, attr_value, indent=0):
         """
         convert given attr_value into a storable value, and store it as a
         string dict on model locator
@@ -520,21 +506,21 @@ class ModelLoc(CustomTransform, Properties, Static, Private):
         """
         :param key: dict key that will allo to get corresponding type and value
         :return: typed value, similar to the value that has been stored into
-        model loc through set_model_attr_value() method
+        model loc through set_value() method
         :rtype: various types depending on stored value and type
         """
         ind = logging_tools.Indent(indent)
-        LOGGER.debug('{}Getting value from key...'.format(ind.nt()))
-        LOGGER.debug('{}key: {}'.format(ind.nt(1), key))
+        LOGGER.info('{}Getting value from key...'.format(ind.nt()))
+        LOGGER.info('{}key: {}'.format(ind.nt(1), key))
 
         safe_value = self._get_safe_value(key)
-        LOGGER.debug('{}safe_value: {}'.format(ind.nt(2), safe_value))
+        LOGGER.info('{}safe_value: {}'.format(ind.nt(2), safe_value))
 
         type_value = self._get_type_value(key)
-        LOGGER.debug('{}type_value: {}'.format(ind.nt(3), type_value))
+        LOGGER.info('{}type_value: {}'.format(ind.nt(3), type_value))
 
         typed_value = self._get_typed_value(safe_value, type_value)
-        LOGGER.debug('{}typed_value: {}'.format(ind.nt(4), typed_value))
+        LOGGER.info('{}typed_value: {}'.format(ind.nt(4), typed_value))
 
         return typed_value
 
@@ -546,11 +532,15 @@ class ModelLoc(CustomTransform, Properties, Static, Private):
         return self.safe_model, self.type_model
 
 
+# -----------------------------------------------------------------------------
+#  __        __          __      ___            __  ___    __        __
+# |__) |  | |__) |    | /  `    |__  |  | |\ | /  `  |  | /  \ |\ | /__`
+# |    \__/ |__) |___ | \__,    |    \__/ | \| \__,  |  | \__/ | \| .__/
 def create_new_model_loc(model_loc_name):
     """
-    Create a new ModelLoc Pymel instance
+    Create a new ModelLoc Pymel instance using Pymel's virtualClasses
+    registration methods.
     """
-    import traceback
 
     try:
         LOGGER.debug("registering virtual class")
@@ -595,7 +585,7 @@ def test():
             LOGGER.info('{}value: {} ({})'.format(
                 ind.nt(4), value, type(value)))
 
-            model_loc.set_model_attr_value(key, value)
+            model_loc.set_value(key, value)
 
             LOGGER.debug('{}model_loc.safe_model: {}'.format(
                 ind.nt(4), model_loc.safe_model))

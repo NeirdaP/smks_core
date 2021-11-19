@@ -107,6 +107,7 @@ class Core(object):
         return self.skin_grp
 
     def _get_name(self, *args, **kwargs):
+        LOGGER.info('self.controller {}'.format(self.controller))
         return self.controller.get_name(*args, **kwargs)
 
     def _create_node(self, name, node_type):
@@ -446,11 +447,12 @@ class Core(object):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_eye_loc(self):
+        eye_loc_name = self._get_name('eye', 'locator', self.side)
+        LOGGER.info('eye_loc_name: {}'.format(eye_loc_name))
+        self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
         self._create_msh_system_grps()
         # self.eye_loc = pm.spaceLocator(
         #     name=self._get_name('eye', 'locator', self.side))
-        self.eye_loc = model_loc.ModelLoc(
-            self._get_name('eye', 'locator', self.side))
         LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
         pm.parent(self.eye_loc, self.root)
 

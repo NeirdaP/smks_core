@@ -1,7 +1,7 @@
 # import json
-import pymel.core as pm
+# import pymel.core as pm
 from smks_core.utils.maya import selection
-from smks_core.utils.python import dict_tools
+# from smks_core.utils.python import dict_tools
 from smks_core.utils.python import logging_tools
 # from smks_core.rigging import naming
 # from smks_core.rigging.naming_conventions import supamonks
@@ -41,18 +41,24 @@ def model_property(name, val=None):
     """
     @property
     def pro(self):
-        LOGGER.debug('Getting {} val...'.format(name))
-        return self.eye_loc.get_model_attr_value(name)
+        LOGGER.debug('Getting {} ({}) val...'.format(name, type(name)))
+        if not self.eye_loc:
+            raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
+        return self.eye_loc.get_value(name)
 
     if val is None:
         @pro.setter
         def pro(self, val):
-            LOGGER.warning('Setting {} to None.'.format(name))
-            self.eye_loc.set_model_attr_value(name, val)
+            LOGGER.warning('Setting {} ({}) to None.'.format(name, type(name)))
+            self.eye_loc.set_value(name, val)
     else:
         @pro.setter
         def pro(self, val):
-            self.eye_loc.set_model_attr_value(name, val)
+            LOGGER.info('Setting {} ({}) to val: {} ({}).'.format(
+                name, type(name), val, type(val)))
+            LOGGER.info('self.eye_loc: {} ({})'.format(
+                self.eye_loc, type(self.eye_loc)))
+            self.eye_loc.set_value(name, val)
             # pprint.pprint(self.model.type_data)
     return pro
 
@@ -131,12 +137,15 @@ def get_model_from_loc(eye_loc):
     :return: stored model representation from an eye locator [{}]
     :rtype: list
     """
-    # eye_loc_attr = pm.Attribute('.'.join([eye_loc.name(), lib.EYE_LOC_ATTR]))
-    return [
-        dict_tools.string_as_dict(pm.Attribute(
-            '.'.join([eye_loc.name(), attr])).get())
-        for attr in (lib.EYE_LOC_VAL_ATTR, lib.EYE_LOC_TYPE_ATTR)
-    ]
+    raise RuntimeError(
+        'Deprecated, use model_loc.ModelLoc.get_model() method'
+        ' instead')
+    # # eye_loc_attr = pm.Attribute('.'.join([eye_loc.name(), lib.EYE_LOC_ATTR]))
+    # return [
+    #     dict_tools.string_as_dict(pm.Attribute(
+    #         '.'.join([eye_loc.name(), attr])).get())
+    #     for attr in (lib.EYE_LOC_VAL_ATTR, lib.EYE_LOC_TYPE_ATTR)
+    # ]
 
 
 # def format_value(input_value, type_name, ns='', indent=0):

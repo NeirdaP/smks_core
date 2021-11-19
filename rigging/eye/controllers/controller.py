@@ -44,6 +44,23 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         # return self.view.naming_convention
 
     @property
+    def naming_convention(self):
+        """
+        Special property that is required during eye_loc creation
+        """
+        if self.eye_loc:
+            if self._naming_convention:
+                return self._naming_convention
+        return self.selected_naming_convention
+
+    @property
+    def side(self):
+        """
+        Special property that is required during eye_loc creation
+        """
+        return self._side if self.eye_loc else self.selected_side
+
+    @property
     def primary_axis_name(self):
         return axes.get_axis_from_vector(self.primary_axis)
 
@@ -146,6 +163,7 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         }
 
         self._current_eye_loc = None
+        self._initialize()
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -192,18 +210,27 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         self.secondary_axis = [
             self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
 
-    # def _initialize(self):
-    #     # self.set_naming_convention(self.naming_convention)
-    #     print self.selected_naming_convention
-    #     self.naming_convention = self.selected_naming_convention
-    #     self.check_naming_convention()
-    #     self.set_center(self.selected_center_item)
-    #     self.set_tip(self.selected_tip_item)
-    #     self.set_side(self.selected_side)
-    #     self._init_primary_axis()
-    #     self._init_abs_primary_axis()
-    #     self._init_secondary_axis()
-    #     self._init_radius()
+    def _initialize(self):
+        # # self.set_naming_convention(self.naming_convention)
+        # print self.selected_naming_convention
+        LOGGER.info('self.selected_naming_convention: {}'.format(
+            self.selected_naming_convention))
+        if not self.eye_loc:
+            LOGGER.warning('No self.eye_loc yet.')
+            return
+        LOGGER.info('self.naming_convention (before): {}'.format(
+            self.naming_convention))
+        self.naming_convention = self.selected_naming_convention
+        LOGGER.info('self.naming_convention (after): {}'.format(
+            self.naming_convention))
+        # self.check_naming_convention()
+        # self.set_center(self.selected_center_item)
+        # self.set_tip(self.selected_tip_item)
+        # self.set_side(self.selected_side)
+        # self._init_primary_axis()
+        # self._init_abs_primary_axis()
+        # self._init_secondary_axis()
+        # self._init_radius()
 
     # @property
     # def current_eye_loc(self):
@@ -283,8 +310,12 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         Common method to get any new created item's name according to defined
         naming convention.
         """
-        LOGGER.debug('self.naming_convention: {} ({})'.format(
+        ind = logging_tools.Indent(0)
+        LOGGER.info('self.naming_convention: {} ({})'.format(
             self.naming_convention, type(self.naming_convention)))
+        if not self.naming_convention:
+            raise NameError('Expected a naming convention, got: {}'.format(
+                self.naming_convention))
         LOGGER.debug('self.naming_convention.get_name: {}'.format(
             self.naming_convention.get_name))
         LOGGER.debug('core_name: {}'.format(core_name))
@@ -317,6 +348,7 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         updated_loc = self.core.store_model(self.current_model)
         LOGGER.info('Stored current_model into: {}'.format(updated_loc))
 
+    @decorators.undoable
     def create_limb(self):
         """
         Create a new EyeModelLoc that holds a new model and initialize it

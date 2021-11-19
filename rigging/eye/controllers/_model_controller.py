@@ -23,18 +23,20 @@ LOGGER = logging_tools.get_smks_core_logger()
 class ModelController(object):
     def __init__(self):
         super(ModelController, self).__init__()
-        self._model = None
+        # self._model = None
+        self.eye_loc = None
 
     #       __   __   ___          __   __   __   __   ___  __  ___    ___  __
     # |\/| /  \ |  \ |__  |       |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |  | \__/ |__/ |___ |___    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
 
     # Local properties
-    naming_convention = model_property('naming_convention', '')
+    _naming_convention = model_property('naming_convention', '')
+    _side = model_property('side', '')
+
     center_item = model_property('center_item', '')
     tip_item = model_property('tip_item', '')
 
-    side = model_property('side', '')
     radius = model_property('radius', '')
     primary_axis = model_property('primary_axis', '')
     abs_primary_axis = model_property('abs_primary_axis', '')
@@ -51,7 +53,7 @@ class ModelController(object):
     build_surf_grp = model_property('build_surf_grp', '')
 
     # Rigging nodes
-    eye_loc = model_property('eye_loc', '')
+    # eye_loc = model_property('eye_loc', '')
 
     eye_skin = model_property('eye_skin', '')
     ffd = model_property('ffd', '')
@@ -98,23 +100,23 @@ class ModelController(object):
     pupil_uv_msh = model_property('pupil_uv_msh', '')
     specular_uv_msh = model_property('specular_uv_msh', '')
 
-    @property
-    def model(self):
-        if self._model is None:
-            raise exceptions.ModelError('No model has been initialized yet.')
-        return self._model
+    # @property
+    # def model(self):
+    #     if self._model is None:
+    #         raise exceptions.ModelError('No model has been initialized yet.')
+    #     return self._model
 
-    @property
-    def val_data(self):
-        return self.model.val_data
+    # @property
+    # def val_data(self):
+    #     return self.model.val_data
 
-    @property
-    def safe_val_data(self):
-        return self.model.safe_val_data
+    # @property
+    # def safe_val_data(self):
+    #     return self.model.safe_val_data
 
-    @property
-    def type_data(self):
-        return self.model.type_data
+    # @property
+    # def type_data(self):
+    #     return self.model.type_data
 
     @property
     def current_model(self):
@@ -192,7 +194,13 @@ class ModelController(object):
         return self.model.val_data.get(name)
 
     def _get_current_model(self):
-        return self.safe_val_data, self.type_data
+        """
+        Get current self.eye_loc model through set_model method
+        :return: a tuple of two dicts
+        :rtype: tuple
+        """
+        return self.eye_loc.get_model()
+        # return self.safe_val_data, self.type_data
 
     def _set_current_model(self, model, namespace, indent=0):
         """
@@ -320,13 +328,14 @@ class ModelController(object):
         self._set_current_model_from_loc(self.current_eye_loc)
 
     def print_model_from_loc(self, loc):
-        LOGGER.info('Printing model from loc...')
-        if not loc:
-            raise exceptions.EyeLocSelectionError(
-                'No eye loc is currently selected.')
-        LOGGER.info('loc: {}'.format(loc))
+        LOGGER.info('Printing model from self.eye_loc...')
+        # if not loc:
+        #     raise exceptions.EyeLocSelectionError(
+        #         'No eye loc is currently selected.')
+        LOGGER.info('self.eye_loc: {}'.format(self.eye_loc))
 
-        model_from_loc = self._get_model_from_loc(loc)
+        # model_from_loc = self._get_model_from_loc(loc)
+        model_from_loc = self.eye_loc.get_model()
         try:
             self._check_empty_model(model_from_loc)
         except exceptions.ModelError as e:
