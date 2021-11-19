@@ -93,6 +93,8 @@ class Static(object):
                 'Unable to determine a safe_val from val {} (type: {})'.format(
                     val, type(val)))
 
+        LOGGER.info('Returning safe_val: {} ({})'.format(
+            safe_val, type(safe_val)))
         return safe_val
 
     @staticmethod
@@ -209,8 +211,9 @@ class Static(object):
 
         pymel_types = {
             'double': pm.Attribute,
-            'transform': pm.PyNode,
             'attribute': pm.Attribute,
+            'transform': pm.PyNode,
+            'transform': pm.nt.Transform,
             'joint': pm.nt.Joint
         }
 
@@ -480,18 +483,18 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         string dict on model locator
         """
         ind = logging_tools.Indent(indent)
-        LOGGER.debug('{}{}'.format(ind.nt(), BALISE))
+        LOGGER.info('{}{}'.format(ind.nt(), BALISE))
         # ---------------------------------------------------------------------
 
-        LOGGER.debug('Setting model attr_name {} to attr_value {}...'.format(
+        LOGGER.info('Setting model attr_name {} to attr_value {}...'.format(
             attr_name, attr_value))
 
         attr_safe_value = self._get_value_as_safe_value(attr_value)
-        LOGGER.debug('{}attr_safe_value: {} ({})'.format(
+        LOGGER.info('{}attr_safe_value: {} ({})'.format(
             ind.nt(1), attr_safe_value, type(attr_safe_value)))
 
         attr_type = self._get_value_type_as_string(attr_value, indent=2)
-        LOGGER.debug('{}attr_type: {} ({})'.format(
+        LOGGER.info('{}attr_type: {} ({})'.format(
             ind.nt(1), attr_type, type(attr_type)))
 
         settings = {
@@ -500,7 +503,10 @@ class ModelLoc(AbstractModelLoc, Static, Private):
             self._set_sub_model_attr_value(
                 '_{}_model'.format(key), attr_name, value)
         # ---------------------------------------------------------------------
-        LOGGER.debug('{}{}'.format(ind.nt(), BALISE))
+
+        LOGGER.info('model is now:')
+        self.print_model()
+        LOGGER.info('{}{}'.format(ind.nt(), BALISE))
 
     def get_value(self, key, indent=0):
         """
@@ -530,6 +536,19 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :rtype: tuple
         """
         return self.safe_model, self.type_model
+
+    def print_model(self, indent=0):
+        """
+        Print model returned by self.get_model() method
+        """
+        ind = logging_tools.Indent(indent)
+        LOGGER.debug(BALISE)
+        LOGGER.debug('Printing model...')
+        safe_val_data, type_data = self.get_model()
+        for key, value in safe_val_data.iteritems():
+            LOGGER.info('{}\'{}\': {} ({})'.format(
+                ind.nt(1), key, value, type_data.get(key)))
+        LOGGER.debug(BALISE)
 
 
 # -----------------------------------------------------------------------------
@@ -568,11 +587,16 @@ def test():
     LOGGER.info('Creating model_loc...')
     model_loc = create_new_model_loc('test_loc')
     LOGGER.info('{}model_loc: {}'.format(ind.nt(), model_loc))
+
+    test_pymel_instance = pm.createNode(
+        'transform', name='my_test_pymel_instance')
+
     test_values = {
         'int_tuple': (1, 0, 1),
         'int_list': [1, 1, 1],
         'name_str': 'my_node_name',
         'naming_convention': naming.DEFAULT_NAMING_CONVENTION,
+        'pymel_instance': test_pymel_instance,
     }
 
     LOGGER.info('{}Starting test values...'.format(ind.nt(2)))

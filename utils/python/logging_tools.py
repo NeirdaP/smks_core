@@ -23,7 +23,7 @@ def get_smks_core_logger(logger_name='smks_core'):
         handler = logging.StreamHandler()
         # FORMAT = '[{}] [%(levelname)s] -> %(message)s'.format(logger_name)
         FORMAT = (
-            '[%(filename)s][line %(lineno)s][%(funcName)s()][%(levelname)s]'
+            '%(filename)s line %(lineno)s %(funcName)s() - %(levelname)s:'
             ' %(message)s')
         formatter = logging.Formatter(FORMAT)
         # logging.basicConfig(format=FORMAT)
