@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import pymel.core as pm
 from maya import cmds as mc
 from smks_core.utils.python import json_tools
@@ -7,7 +7,6 @@ from smks_core.utils.python import json_tools
 SPACE = ' ' * 4
 
 RO_ATTR = 'rotateOrder'
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_rotate_orders_table():

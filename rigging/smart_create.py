@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds
 from ..utils.maya import lib as maya_lib, xforms
 from . import lib as rig_lib, create
@@ -10,7 +10,6 @@ DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
 
 DEFAULT_CREATION_MODE = 1
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_matrix_from_position(position):

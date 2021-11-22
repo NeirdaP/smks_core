@@ -1,5 +1,5 @@
 import copy
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 import maya.mel as mel
 from smks_core import exceptions

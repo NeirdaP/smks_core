@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import pymel.core as pm
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 # -----------------------------------------------------------------------------

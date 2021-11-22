@@ -1,13 +1,12 @@
 """Shaders Module."""
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import exceptions, lib, scene
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 """
 >>> shdr, sg = createSurfaceShader( 'blinn' )

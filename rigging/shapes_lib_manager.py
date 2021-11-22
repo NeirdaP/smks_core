@@ -1,10 +1,9 @@
 import os
 import copy
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.utils.python import json_tools
 
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 current_file_path = os.path.abspath(__file__)
 LOGGER.debug('current_file_path: {}'.format(current_file_path))

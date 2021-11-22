@@ -10,14 +10,13 @@ from smks_core.pipe import versioning
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.python import dict_tools
 from smks_core.utils.python import json_tools
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import pprint
 
 
 SPACE = ' ' * 4
 BALISE = '-' * 80
 EMPTY_MODEL = ({}, {})
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ModelController(object):

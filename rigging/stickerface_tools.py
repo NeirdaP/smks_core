@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.rigging import naming, rig_tools
 
 CONFIG_NULLS = [

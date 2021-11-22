@@ -1,5 +1,5 @@
 """Create Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import display
@@ -18,7 +18,6 @@ DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 DEFAULT_SCALE = (1,) * 3
 SPACE = ' ' * 4
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def create_node(

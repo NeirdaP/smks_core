@@ -1,12 +1,9 @@
 """Animation Module."""
-from smks_core.utils.python import logging_tools
 import maya.cmds
 from . import lib, decorators
 import maya.cmds as mc
 from smks_core.utils.maya import display
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
+from smks_core.logging import LOGGER, SPACE
 
 
 def remove_items_anim_curves(items):

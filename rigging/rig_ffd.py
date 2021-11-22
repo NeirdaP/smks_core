@@ -1,5 +1,5 @@
 """Rig Ffd Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import pprint
 # import maya.cmds as mc
 import pymel.core as pm

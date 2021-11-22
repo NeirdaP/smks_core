@@ -1,9 +1,5 @@
 """List Tools Module."""
-from smks_core.utils.python import logging_tools
-
-SPACE = ' ' * 4
-
-LOGGER = logging_tools.get_smks_core_logger()
+from smks_core.logging import LOGGER, SPACE
 
 
 def get_s(input_list):

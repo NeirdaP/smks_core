@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from . import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
@@ -6,7 +6,6 @@ from smks_core.rigging import safe_duplicate
 
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Builder(core.Core):

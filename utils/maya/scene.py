@@ -4,13 +4,12 @@ import traceback
 import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.utils.python import list_tools
 from . import decorators
 
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 #                             ___  __   __     __

@@ -1,7 +1,7 @@
 """Rig Tools Module."""
 from __future__ import print_function
 
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes
@@ -21,7 +21,6 @@ from smks_core.rigging import naming as rig_name
 from . import curve_tools, shapes_lib_manager
 
 
-LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 # DEFAULT_NAMING_CONVENTION = rig_name.DEFAULT_NAMING_CONVENTION
 

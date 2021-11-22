@@ -1,10 +1,8 @@
 import os
 import json
 import pprint
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from . import exceptions
-
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 # by Mirec Miskuf

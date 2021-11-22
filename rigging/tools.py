@@ -1,5 +1,5 @@
 """Rigging Tools module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.rigging import naming_conventions
 

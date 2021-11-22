@@ -1,7 +1,7 @@
 """Rivet Module."""
 # import maya.mel
 import pymel.core as pm
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes, decorators
 from smks_core.utils.maya import xforms, shapes as maya_shapes

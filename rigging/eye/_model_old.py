@@ -1,9 +1,8 @@
 # print 'eye_model'
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import pprint
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class EyeModel(object):

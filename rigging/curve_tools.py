@@ -1,7 +1,7 @@
 """Curve Tools."""
 import os
 import copy
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators, shapes as maya_shapes
@@ -9,7 +9,6 @@ from smks_core.utils.python import json_tools
 from . import shapes_lib_manager, script_curve, update_item_shape
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 @decorators.undoable

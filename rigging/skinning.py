@@ -1,7 +1,7 @@
 """Skin Tools Module."""
 import os
 import pprint
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
 import ast
@@ -18,7 +18,6 @@ from smks_core.pipe import kabaret_tools as kbt
 from smks_core.pipe import path_tools
 from smks_core.pipe import lib
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 # SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
 naming_convention = naming.DEFAULT_NAMING_CONVENTION

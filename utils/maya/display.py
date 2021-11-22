@@ -1,5 +1,5 @@
 """Display Moldule."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import operator
 import maya.cmds as mc
 import pymel.core as pm
@@ -8,7 +8,6 @@ from . import decorators, lib
 SPACE = ' ' * 4
 
 MAYA_COLORS = list(lib.MAYA_COLORS)
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def sorted_colors():

@@ -1,5 +1,5 @@
 """Skin Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import time
 from maya import cmds as mc
 from maya import mel

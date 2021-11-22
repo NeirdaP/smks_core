@@ -1,5 +1,5 @@
 """Rig Fk Chain Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import pprint
 import pymel.core as pm
 import maya.cmds as mc

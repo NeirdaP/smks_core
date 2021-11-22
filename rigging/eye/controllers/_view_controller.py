@@ -1,6 +1,6 @@
 from smks_core.utils.maya import exceptions as maya_exceptions
 from smks_core.utils.maya import uvs
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.dialogs.eye_mod_dialog import EyeModDialog
 from supa.lib.py_tools.qt.dialogs.eye_rig_dialog import EyeRigDialog
 from supa.lib.py_tools.qt.dialogs.eye_dev_dialog import EyeDevDialog
@@ -8,7 +8,6 @@ from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.rigging import naming
 # from smks_core.rigging.eye import exceptions
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ViewController(object):

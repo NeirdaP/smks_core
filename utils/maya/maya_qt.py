@@ -1,8 +1,7 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 # def undoable(func):
 #     """Pack the entire function exectution into a single undoChunk."""

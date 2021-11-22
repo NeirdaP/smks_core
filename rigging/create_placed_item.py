@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators
@@ -10,7 +10,6 @@ from smks_core.rigging import create
 from smks_core.rigging import naming
 from smks_core.rigging import lib as rig_lib
 
-LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

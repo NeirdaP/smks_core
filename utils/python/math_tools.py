@@ -1,9 +1,5 @@
-from smks_core.utils.python import logging_tools
 import math
-
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
+from smks_core.logging import LOGGER, SPACE
 
 
 def get_higher_val(values):

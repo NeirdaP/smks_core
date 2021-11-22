@@ -8,7 +8,7 @@ from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.rigging import naming
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
 from smks_core.rigging.eye import exceptions
@@ -26,7 +26,6 @@ from smks_core.rigging.eye.controllers._model_controller import ModelController
 
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class EyeController(ModelController, ViewController, DefaultSettings):
@@ -310,7 +309,6 @@ class EyeController(ModelController, ViewController, DefaultSettings):
         Common method to get any new created item's name according to defined
         naming convention.
         """
-        ind = logging_tools.Indent(0)
         LOGGER.info('self.naming_convention: {} ({})'.format(
             self.naming_convention, type(self.naming_convention)))
         if not self.naming_convention:

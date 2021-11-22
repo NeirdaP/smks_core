@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 from . import deformers, rig_tools
 from ..utils.maya import bounding_boxes, deformers as maya_deformers

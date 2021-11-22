@@ -2,12 +2,11 @@
 # import pymel.core as pm
 from smks_core.utils.maya import selection
 # from smks_core.utils.python import dict_tools
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # from smks_core.rigging import naming
 # from smks_core.rigging.naming_conventions import supamonks
 from . import lib
 
-LOGGER = logging_tools.get_smks_core_logger()
 BALISE = '=' * 80
 SPACE = ' ' * 4
 

@@ -1,9 +1,8 @@
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def undoable(func):

@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from . import smart_bend
 from ..utils.maya import bounding_boxes
 

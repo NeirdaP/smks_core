@@ -1,5 +1,5 @@
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core import exceptions
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.pipe import tools

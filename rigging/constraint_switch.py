@@ -1,5 +1,5 @@
 """Module regrouping tools to create constraint_switches."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators

@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from maya import cmds as mc
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import connections

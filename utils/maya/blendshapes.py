@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
 from . import lib
@@ -7,7 +7,6 @@ from .exceptions import *
 from smks_core.rigging import naming
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def is_valid_bs_node(bs_node):

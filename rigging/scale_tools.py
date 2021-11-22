@@ -1,5 +1,5 @@
 import maya.cmds
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 
 
 def get_scale_from_frames(vertex, ref_frame, scaled_frame, center_item):

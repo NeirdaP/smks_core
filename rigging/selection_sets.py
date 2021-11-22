@@ -1,10 +1,9 @@
 import maya.cmds as mc
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import naming, get_type_objects
 from . import lib
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def plural(input_list):

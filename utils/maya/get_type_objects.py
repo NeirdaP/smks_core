@@ -1,12 +1,11 @@
 """Get Type Objects Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import lib
 
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_items_of_type(object_type, items=[]):

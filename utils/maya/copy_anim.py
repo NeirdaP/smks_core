@@ -1,9 +1,8 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds
 import maya.mel
 
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def copy_anim(

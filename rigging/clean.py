@@ -1,6 +1,6 @@
 """Clean Module."""
 import maya.cmds as mc
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import decorators, display, scene, get_type_objects
 
 SPACE = ' ' * 4

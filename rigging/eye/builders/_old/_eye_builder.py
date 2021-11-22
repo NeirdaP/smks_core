@@ -1,6 +1,6 @@
 """Eye building module."""
 import pprint
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 
 from smks_core.utils.maya import attributes, convert_geometries

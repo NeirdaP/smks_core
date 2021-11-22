@@ -1,13 +1,12 @@
 # Kabaret Tools
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.pipe import lib
 from smks_core.pipe import versioning
 from smks_core.utils.maya import pymel_tools
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 try:
     from smks_studio.flow.common.dcc_scripts.maya.process.startup \

@@ -1,10 +1,9 @@
 """Joints Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import maya.cmds as mc
 import pymel.core as pm
 
 
-LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

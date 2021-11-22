@@ -1,10 +1,9 @@
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def create_transform():

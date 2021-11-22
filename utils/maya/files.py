@@ -3,8 +3,7 @@ import os
 import pymel.core as pm
 import maya.mel as mel
 from . import scene
-from smks_core.utils.python import logging_tools
-LOGGER = logging_tools.get_smks_core_logger()
+from smks_core.logging import LOGGER
 
 
 def get_scene_path(startingDirectory):

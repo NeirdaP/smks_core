@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes
@@ -12,7 +12,6 @@ from smks_core.rigging.eye import lib
 from smks_core.rigging.eye.tools import ctrl_property
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Core(object):
