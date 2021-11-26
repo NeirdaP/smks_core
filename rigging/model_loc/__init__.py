@@ -24,7 +24,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :return: dict that is contained (as a string) into self._safe_model
         :rtype: dict
         """
-        return self._get_model_dict('_safe_model')
+        return self._get_unserialized_dict('_safe_model')
 
     @property
     def type_model(self):
@@ -32,7 +32,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :return: dict that is contained (as a string) into self._type_model
         :rtype: dict
         """
-        return self._get_model_dict('_type_model')
+        return self._get_unserialized_dict('_type_model')
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -59,9 +59,11 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         }
         for key, value in settings.iteritems():
             model_name = '_{}_model'.format(key)
-            serialized_dict = self._get_serialized_dict(model_name)
-            serialized_dict[serialized_key] = value
-        serialized_dict
+            unserialized_dict = self._get_unserialized_dict(model_name)
+            unserialized_dict[serialized_key] = value
+            self._set_unserialized_dict(
+                model_name, unserialized_dict, indent=indent + 1)
+        # serialized_dict
 
         # LOGGER.info('Setting model attr_name {} to attr_value {}...'.format(
         #     attr_name, attr_value))
@@ -85,6 +87,25 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         self.print_model()
         LOGGER.info('{}{}'.format(ind.nt(), BALISE))
 
+    def get_serialized_value(self, key, indent=0):
+        """
+        :param key: dict key that will allo to get corresponding type and value
+        :return: a tuple of two serialized values (safe_value, type_value)
+        :rtype: tuple
+        """
+        ind = Indent(indent)
+        LOGGER.info('{}Getting value from key...'.format(ind.nt()))
+        LOGGER.info('{}key: {}'.format(ind.nt(1), key))
+
+        serialized_safe_value = self._get_safe_serialized_value(key)
+        LOGGER.info('{}serialized_safe_value: {}'.format(
+            ind.nt(2), serialized_safe_value))
+
+        serialized_type_value = self._get_type_serialized_value(key)
+        LOGGER.info('{}serialized_type_value: {}'.format(
+            ind.nt(3), serialized_type_value))
+        return serialized_safe_value, serialized_type_value
+
     def get_value(self, key, indent=0):
         """
         :param key: dict key that will allo to get corresponding type and value
@@ -93,19 +114,16 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :rtype: various types depending on stored value and type
         """
         ind = Indent(indent)
-        LOGGER.info('{}Getting value from key...'.format(ind.nt()))
-        LOGGER.info('{}key: {}'.format(ind.nt(1), key))
+        LOGGER.info('{}Getting unserialized value from key...'.format(
+            ind.nt()))
+        LOGGER.info('{}key: {}'.format(ind.nt(), key))
 
-        safe_value = self._get_safe_value(key)
-        LOGGER.info('{}safe_value: {}'.format(ind.nt(2), safe_value))
+        unserialized_value = self._get_unserialized_value(
+            self.get_serialized_value(key), indent=indent + 2)
+        LOGGER.info(
+            '{}unserialized_value: {}'.format(ind.nt(4), unserialized_value))
 
-        type_value = self._get_type_value(key)
-        LOGGER.info('{}type_value: {}'.format(ind.nt(3), type_value))
-
-        typed_value = self._get_typed_value(safe_value, type_value)
-        LOGGER.info('{}typed_value: {}'.format(ind.nt(4), typed_value))
-
-        return typed_value
+        return unserialized_value
 
     def get_model(self):
         """

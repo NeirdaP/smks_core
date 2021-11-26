@@ -44,6 +44,7 @@ def model_property(name, val=None):
         if not self.eye_loc:
             raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
         return self.eye_loc.get_value(name)
+        # return self.eye_loc.get_unserialized_value(name)
 
     if val is None:
         @pro.setter

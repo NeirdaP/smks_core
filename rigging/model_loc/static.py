@@ -166,21 +166,23 @@ class Static(object):
         return valid_pymel_instance
 
     @classmethod
-    def _get_typed_value(cls, input_value, type_name, ns='', indent=0):
+    def _get_unserialized_value(cls, serialized_packed_value, ns='', indent=0):
         """
-        :param input_value: safe value representation (string, unicode)
-        :param type_name: safe type representation (string, unicode)
-        :return: typed value according to both input_value and type_name args
+        :param serialized_value: safe value representation (string, unicode)
+        :param serialized_type_value: safe type representation (str, unicode)
+        :return: typed value according to both serialized_value and
+        serialized_type_value args
         :rtype: various types depending on type name
         """
         ind = Indent(indent)
 
         LOGGER.debug(BALISE)
-        LOGGER.debug('{}Getting typed_value...'.format(ind.nt()))
-        LOGGER.debug('{}input_value: {} ({})'.format(
-            ind.nt(1), input_value, type(input_value)))
-        LOGGER.debug('{}type_name: {} ({})'.format(
-            ind.nt(1), type_name, type(type_name)))
+        serialized_value, serialized_type_value = serialized_packed_value
+        LOGGER.debug('{}Getting unserialized_value...'.format(ind.nt()))
+        LOGGER.debug('{}serialized_value: {} ({})'.format(
+            ind.nt(1), serialized_value, type(serialized_value)))
+        LOGGER.debug('{}serialized_type_value: {} ({})'.format(
+            ind.nt(1), serialized_type_value, type(serialized_type_value)))
 
         iterable_types = {
             'tuple': tuple,
@@ -215,9 +217,10 @@ class Static(object):
         all_types.update(pymel_types)
         all_types.update(naming_convention_types)
 
-        LOGGER.debug('{}Getting real_type from type_name \'{}\'...'.format(
-            ind.nt(1), type_name))
-        real_type = all_types.get(type_name)
+        LOGGER.debug(
+            '{}Getting real_type from serialized_type_value \'{}\'...'.format(
+                ind.nt(1), serialized_type_value))
+        real_type = all_types.get(serialized_type_value)
         LOGGER.debug('{}real_type: {}'.format(ind.nt(2), real_type))
 
         LOGGER.debug('{}Returning typed_value from real_type...'.format(
@@ -226,7 +229,7 @@ class Static(object):
             LOGGER.debug('{}Returning None.'.format(ind.nt(4)))
             return None
         elif real_type in iterable_types.values():
-            evaluated_value = ast.literal_eval(input_value)
+            evaluated_value = ast.literal_eval(serialized_value)
             LOGGER.debug(
                 '{}Returning evaluated_value of iterable type {} ({}).'.format(
                     ind.nt(4), real_type, type(real_type)))
@@ -242,7 +245,7 @@ class Static(object):
             LOGGER.debug('{}Returning Standard Instance of {} ({})'.format(
                 ind.nt(4), real_type, type(real_type)))
             # return_value = json.loads(value)
-            return real_type(input_value)
+            return real_type(serialized_value)
         elif real_type in pymel_types.values():
             LOGGER.debug(
                 '{}real_type is in pymel_instances.values()!'.format(
@@ -250,7 +253,7 @@ class Static(object):
             LOGGER.debug('{}-> Returning pymel_instance...'.format(
                 ind.nt(5)))
             return cls._get_pymel_instance(
-                input_value, real_type, ns=ns, indent=3)
+                serialized_value, real_type, ns=ns, indent=3)
 
         raise RuntimeError(
             'Unable to determine any correct output from value {}'.format(
@@ -278,7 +281,7 @@ class Static(object):
         return model_attr_value
 
     @staticmethod
-    def _dict_as_string(input_dict):
+    def _serialize_dict(input_dict):
         """
         :param input_dict: python dict to convert into a string (unicode)
         :return: unicode representation of given input_dict
@@ -287,7 +290,7 @@ class Static(object):
         return serialization.serialize_dict(input_dict)
 
     @staticmethod
-    def _string_as_dict(input_string):
+    def _unserialize_dict(input_string):
         """
         :param input_string: python string to convert into a dict
         :return: dict interpretation of given input_string
