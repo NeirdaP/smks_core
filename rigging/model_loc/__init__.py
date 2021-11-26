@@ -53,13 +53,27 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         serialized_value_type = self._get_serialized_value_type(attr_value)
 
         settings = {
-            'raw': attr_value,
+            # 'raw': attr_value,
             'safe': serialized_value,
             'type': serialized_value_type
         }
         for key, value in settings.iteritems():
             model_name = '_{}_model'.format(key)
             unserialized_dict = self._get_unserialized_dict(model_name)
+
+            # Check serialized key
+            if not isinstance(serialized_key, basestring):
+                raise TypeError(
+                    'Expected a serialized_key of type {}, got {}'.format(
+                        basestring, type(serialized_key)))
+
+            if key == 'safe':
+                # check serialized value
+                if not isinstance(value, basestring):
+                    raise TypeError(
+                        'Expected a serialized_value of type {}, got {}'
+                        .format(basestring, type(value)))
+
             unserialized_dict[serialized_key] = value
             self._set_unserialized_dict(
                 model_name, unserialized_dict, indent=indent + 1)
@@ -85,6 +99,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
 
         LOGGER.info('model is now:')
         self.print_model()
+
         LOGGER.info('{}{}'.format(ind.nt(), BALISE))
 
     def get_serialized_value(self, key, indent=0):

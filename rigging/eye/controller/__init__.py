@@ -13,7 +13,6 @@ from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye.tools import get_selected_eye_locs
-from smks_core.rigging.eye.settings import DefaultSettings
 from smks_core.rigging.eye.builders import core
 from smks_core.rigging.eye.builders import _abstract
 from smks_core.rigging.eye.builders import cornea
@@ -21,8 +20,9 @@ from smks_core.rigging.eye.builders import eyeball
 from smks_core.rigging.eye.builders import iris
 from smks_core.rigging.eye.builders import pupil
 from smks_core.rigging.eye.builders import specular
-from smks_core.rigging.eye.controllers._view_controller import ViewController
-from smks_core.rigging.eye.controllers._model_controller import ModelController
+from ._view_controller import ViewController
+from ._model_controller import ModelController
+from .settings import DefaultSettings
 
 
 SPACE = ' ' * 4

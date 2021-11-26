@@ -1,17 +1,13 @@
 import os
-# from smks_core.rigging.eye.tools import format_value
 from smks_core.rigging.eye.tools import get_model_from_loc
 from smks_core.rigging.eye.tools import model_property
 from smks_core.rigging.eye import exceptions
-# from smks_core.rigging.eye import model as eye_model
-# from smks_core.rigging.eye import tools
 from smks_core.pipe import path_tools
 from smks_core.pipe import versioning
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.python import dict_tools
 from smks_core.utils.python import json_tools
 from smks_core.logging import LOGGER
-# import pprint
 
 
 SPACE = ' ' * 4
@@ -22,7 +18,6 @@ EMPTY_MODEL = ({}, {})
 class ModelController(object):
     def __init__(self):
         super(ModelController, self).__init__()
-        # self._model = None
         self.eye_loc = None
 
     #       __   __   ___          __   __   __   __   ___  __  ___    ___  __
@@ -99,24 +94,6 @@ class ModelController(object):
     pupil_uv_msh = model_property('pupil_uv_msh', '')
     specular_uv_msh = model_property('specular_uv_msh', '')
 
-    # @property
-    # def model(self):
-    #     if self._model is None:
-    #         raise exceptions.ModelError('No model has been initialized yet.')
-    #     return self._model
-
-    # @property
-    # def val_data(self):
-    #     return self.model.val_data
-
-    # @property
-    # def safe_val_data(self):
-    #     return self.model.safe_val_data
-
-    # @property
-    # def type_data(self):
-    #     return self.model.type_data
-
     @property
     def current_model(self):
         return self._get_current_model()
@@ -147,48 +124,6 @@ class ModelController(object):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _set_model_attr(self, name, val, indent=0):
-        """
-        Sets an attribute type and value representation into:
-        - val_data (raw value)
-        - safe_val_data (json friendly value)
-        - type_data (value type)
-        """
-        raise RuntimeError(
-            'Deprecated, use model_loc.ModelLoc.set_model_attr_value() method'
-            ' instead')
-        # LOGGER.info("{}Setting property '{}' to val: {}...".format(
-        #     SPACE * (indent + 1), name, val))
-
-        # if val is None:
-        #     val = ''
-        # self._model.val_data[name] = val
-        # self._model.type_data[name] = tools._get_value_type(val)
-        # self._model.safe_val_data[name] = tools._get_safe_value(val)
-
-        # LOGGER.info('{}self.model.val_data[name]: {}'.format(
-        #     SPACE * (indent + 2), self.model.val_data.get(name)))
-        # LOGGER.info('{}self.model.safe_val_data.get({}): {} ({})'.format(
-        #     SPACE * (indent + 2), name, self.model.safe_val_data.get(name),
-        #     type(self.model.safe_val_data.get(name))))
-        # LOGGER.info('{}self.model.type_data.get({}): {}'.format(
-        #     SPACE * (indent + 2), name, self.model.type_data.get(name)))
-
-    def _del_model_attr(self, name):
-        """
-        Delete value from triple model representation
-        - val_data (raw value)
-        - safe_val_data (json friendly value)
-        - type_data (value type)
-        """
-        raise RuntimeError(
-            'Deprecated, use model_loc.ModelLoc.???() method'
-            ' instead')
-        # LOGGER.info('Deleting attr \'{}\' from model...')
-        # del(self._model.val_data[name])
-        # del(self._model.type_data[name])
-        # del(self._model.safe_val_data[name])
-
     def _get_model_attr(self, name):
         return self.model.val_data.get(name)
 
@@ -199,65 +134,6 @@ class ModelController(object):
         :rtype: tuple
         """
         return self.eye_loc.get_model()
-        # return self.safe_val_data, self.type_data
-
-    def _set_current_model(self, model, namespace, indent=0):
-        """
-        Set self.current_model after given model
-        :param model: input model composed of a tuple of two dicts: ({}, {})
-        :param namespace: item namespace (string)
-        """
-        raise RuntimeError(
-            'Deprecated, use model_loc.ModelLoc.set_model_attr_value() method'
-            ' instead')
-        # LOGGER.info(
-        #     '{}Initializing new model...'.format(SPACE * (indent)))
-        # self._model = eye_model.EyeModel()
-        # LOGGER.info(
-        #     '{}self.model: {}'.format(SPACE * (indent + 2), self.model))
-
-        # LOGGER.info(
-        #     '{}Setting self.model from model...'.format(SPACE * (indent + 2)))
-        # val_data, type_data = model
-
-        # LOGGER.info('{}Setting {} val_data and {} type_data)...'.format(
-        #     SPACE * (indent + 2), len(val_data), len(type_data)))
-        # LOGGER.info('{}val_data:'.format(SPACE * (indent + 3)))
-        # LOGGER.info('{}type_data:'.format(SPACE * (indent + 3)))
-
-        # for key, value in val_data.iteritems():
-        #     LOGGER.info("{}- '{}': {}".format(
-        #         SPACE * (indent + 4), key, value))
-
-        #     LOGGER.info('{}Getting _type of value {} ({})...'.format(
-        #         SPACE * (indent + 5), value, type(value)))
-        #     _type = type_data.get(key)
-        #     LOGGER.info('{}_type: {}'.format(SPACE * (indent + 6), _type))
-
-        #     LOGGER.info(
-        #         '{}Formatting value {} ({}) to get typed_value...'.format(
-        #             SPACE * (indent + 5), value, _type))
-        #     typed_value = format_value(
-        #         value, _type, ns=namespace, indent=indent + 6)
-        #     LOGGER.info('{}typed_value: {}'.format(
-        #         SPACE * (indent + 6), typed_value))
-
-        #     LOGGER.info(
-        #         '{}Setting model attr key \'{}\' to value: {} ({})...'
-        #         .format(SPACE * (indent + 5), key, value, _type))
-        #     self._set_model_attr(key, typed_value, indent=indent + 6)
-
-        # for part in self.builders:
-        #     for suffix in ('msh', 'uv_msh'):
-        #         name = '{}_{}'.format(part.name, suffix)
-        #         value = self._get_model_attr(name)
-        #         LOGGER.info('Setting attr {} to value {}'.format(
-        #             name, value))
-        #         self._set_model_attr(name, value)
-        #         # setattr(self.model, name, value)
-
-        # LOGGER.info('{}self.global_setup_grp: {}'.format(
-        #     SPACE * (indent + 1), self.global_setup_grp))
 
     def _print_model(self, model):
         LOGGER.info(BALISE)
@@ -296,33 +172,6 @@ class ModelController(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    # @decorators.undoable
-    def _set_current_model_from_loc(self, loc, indent=0):
-        """
-        Set current model from loc.
-        """
-        raise RuntimeError(
-            'Deprecated, use model_loc.ModelLoc.set_model_attr_value() method'
-            ' instead')
-        # LOGGER.info(BALISE)
-        # LOGGER.info('{}loc: {}'.format(SPACE * (indent + 1), loc))
-
-        # namespace = pymel_tools.get_namespace(loc)
-        # LOGGER.info('{}namespace: {}'.format(SPACE * (indent + 1), namespace))
-        # print 'bob'
-
-        # model_from_loc = self._get_model_from_loc(loc)
-
-        # LOGGER.info(
-        #     '{}model_from_loc: {}'.format(
-        #         SPACE * (indent + 1), model_from_loc))
-        # # self._print_model(model_from_loc)
-
-        # LOGGER.info('{}Setting current_model after model_from_loc...'.format(
-        #     SPACE * (indent + 1)))
-        # self._set_current_model(model_from_loc, namespace, indent=indent + 2)
-        # LOGGER.info(BALISE)
-
     def _set_current_model_from_current_eye_loc(self):
         self._set_current_model_from_loc(self.current_eye_loc)
 

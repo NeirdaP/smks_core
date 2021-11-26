@@ -45,8 +45,10 @@ class Private(object):
         if key not in self.safe_model.keys():
             LOGGER.info('self.safe_model:')
             self._print_dict(self.safe_model)
-            raise KeyError('key {} does not exist in self.safe_model.'.format(
-                key))
+            message = 'key {} does not exist in self.safe_model.'.format(
+                key)
+            LOGGER.warning(message)
+            # raise KeyError(message)
         return self.safe_model.get(key)
 
     def _get_type_serialized_value(self, key, indent=0):

@@ -296,6 +296,10 @@ class Static(object):
         :return: dict interpretation of given input_string
         :rtype: dict
         """
+        if not isinstance(input_string, basestring):
+            raise TypeError(
+                'Expected an input_string of type {}, got {}'.format(
+                    basestring, type(input_string)))
         return serialization.unserialize_dict(input_string)
 
     @staticmethod

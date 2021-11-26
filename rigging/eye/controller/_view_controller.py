@@ -6,8 +6,6 @@ from supa.lib.py_tools.qt.dialogs.eye_rig_dialog import EyeRigDialog
 from supa.lib.py_tools.qt.dialogs.eye_dev_dialog import EyeDevDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.rigging import naming
-# from smks_core.rigging.eye import exceptions
-
 
 
 class ViewController(object):
