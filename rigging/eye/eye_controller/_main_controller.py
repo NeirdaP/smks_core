@@ -13,16 +13,11 @@ from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye.tools import get_selected_eye_locs
-from smks_core.rigging.eye.builders import core
-from smks_core.rigging.eye.builders import _abstract
-from smks_core.rigging.eye.builders import cornea
-from smks_core.rigging.eye.builders import eyeball
-from smks_core.rigging.eye.builders import iris
-from smks_core.rigging.eye.builders import pupil
-from smks_core.rigging.eye.builders import specular
 from ._view_controller import ViewController
 from ._model_controller import ModelController
 from smks_core.rigging.eye.settings import DefaultSettings
+from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
+from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 
 
 SPACE = ' ' * 4
@@ -87,7 +82,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         :rtype: list
         """
         return [part for part in self.buildable_parts if isinstance(
-            part, _abstract.Builder)]
+            part, Builder)]
 
     @property
     def system_mshs(self):
@@ -134,12 +129,12 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         super(EyeController, self).__init__()
 
         # Builders
-        self.core = core.Core(self)
-        self.cornea = cornea.Cornea(self)
-        self.eyeball = eyeball.Eyeball(self)
-        self.iris = iris.Iris(self)
-        self.pupil = pupil.Pupil(self)
-        self.specular = specular.Specular(self)
+        self.core = Core(self)
+        self.cornea = Cornea(self)
+        self.eyeball = Eyeball(self)
+        self.iris = Iris(self)
+        self.pupil = Pupil(self)
+        self.specular = Specular(self)
 
         self.parts = (
             self.core,
