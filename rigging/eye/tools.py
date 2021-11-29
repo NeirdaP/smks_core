@@ -56,17 +56,17 @@ def model_property(name, val=None):
     else:
         @pro.setter
         def pro(self, val):
-            LOGGER.info('Setting {} ({}) to val: {} ({}).'.format(
+            LOGGER.debug('Setting {} ({}) to val: {} ({}).'.format(
                 name, type(name), val, type(val)))
-            LOGGER.info('self.eye_loc: {} ({})'.format(
+            LOGGER.debug('self.eye_loc: {} ({})'.format(
                 self.eye_loc, type(self.eye_loc)))
             if not self.eye_loc:
                 raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
             self.eye_loc.set_value(name, val)
 
-            LOGGER.info('Getting output_val back...')
+            LOGGER.debug('Getting output_val back...')
             output_val = self.eye_loc.get_value(name)
-            LOGGER.info('output_val: {}'.format(output_val, type(output_val)))
+            LOGGER.debug('output_val: {}'.format(output_val, type(output_val)))
             # pprint.pprint(self.model.type_data)
     return pro
 

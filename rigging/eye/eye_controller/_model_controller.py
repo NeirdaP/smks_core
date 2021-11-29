@@ -162,12 +162,12 @@ class ModelController(object):
         :param name: name of the data to export
         """
         safe_val_data, type_data = model
-        LOGGER.info('Exporting model...')
+        LOGGER.debug('Exporting model...')
         for model_dict, label in (
                 (safe_val_data, 'safe_val'), (type_data, 'type')):
             file_path = self._save_model_dict_as_json(
                 model_dict, '{}_{}'.format(name, label))
-            LOGGER.info('{}{} data: {}'.format(SPACE, label, file_path))
+            LOGGER.debug('{}{} data: {}'.format(SPACE, label, file_path))
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -217,7 +217,7 @@ class ModelController(object):
         """
         Export model stored into self.current_eye_loc as a json file
         """
-        LOGGER.info('Exporting stored model from \'{}\'...'.format(loc))
+        LOGGER.debug('Exporting stored model from \'{}\'...'.format(loc))
         model_from_loc = self._get_model_from_loc(loc)
         self._export_model(model_from_loc, 'eye_rig_model_from_loc')
 
@@ -225,7 +225,7 @@ class ModelController(object):
         """
         Export current model as a json file
         """
-        LOGGER.info('Exporting current model...')
+        LOGGER.debug('Exporting current model...')
         self._export_model(self.current_model, 'eye_rig_current_model')
 
     def compare_models(self):

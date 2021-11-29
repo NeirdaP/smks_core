@@ -43,11 +43,9 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         string dict on model locator
         """
         ind = Indent(indent)
-        LOGGER.info('{}{}'.format(ind.nt(), BALISE))
-        # ---------------------------------------------------------------------
+        LOGGER.debug('{}{}'.format(ind.nt(), BALISE))
 
         # Get serialized dict
-
         serialized_key = self._get_serialized_key(attr_name)
         serialized_value = self._get_serialized_value(attr_value)
         serialized_value_type = self._get_serialized_value_type(attr_value)
@@ -70,37 +68,21 @@ class ModelLoc(AbstractModelLoc, Static, Private):
             if key == 'safe':
                 # check serialized value
                 if not isinstance(value, basestring):
-                    raise TypeError(
-                        'Expected a serialized_value of type {}, got {}'
-                        .format(basestring, type(value)))
+                    if value is None:
+                        value = 'None'
+                    else:
+                        raise TypeError(
+                            'Expected a serialized_value of type {}, got {}'
+                            .format(basestring, type(value)))
 
             unserialized_dict[serialized_key] = value
             self._set_unserialized_dict(
                 model_name, unserialized_dict, indent=indent + 1)
-        # serialized_dict
 
-        # LOGGER.info('Setting model attr_name {} to attr_value {}...'.format(
-        #     attr_name, attr_value))
-
-        # attr_safe_value = self._get_value_as_safe_value(attr_value)
-        # LOGGER.info('{}attr_safe_value: {} ({})'.format(
-        #     ind.nt(1), attr_safe_value, type(attr_safe_value)))
-
-        # attr_type = self._get_value_type_as_string(attr_value, indent=2)
-        # LOGGER.info('{}attr_type: {} ({})'.format(
-        #     ind.nt(1), attr_type, type(attr_type)))
-
-        # settings = {
-        #     'raw': attr_value, 'safe': attr_safe_value, 'type': attr_type}
-        # for key, value in settings.iteritems():
-        #     self._set_sub_model_attr_value(
-        #         '_{}_model'.format(key), attr_name, value)
-        # ---------------------------------------------------------------------
-
-        LOGGER.info('model is now:')
+        LOGGER.debug('model is now:')
         self.print_model()
 
-        LOGGER.info('{}{}'.format(ind.nt(), BALISE))
+        LOGGER.debug('{}{}'.format(ind.nt(), BALISE))
 
     def get_serialized_value(self, key, indent=0):
         """
@@ -109,15 +91,15 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :rtype: tuple
         """
         ind = Indent(indent)
-        LOGGER.info('{}Getting value from key...'.format(ind.nt()))
-        LOGGER.info('{}key: {}'.format(ind.nt(1), key))
+        LOGGER.debug('{}Getting value from key...'.format(ind.nt()))
+        LOGGER.debug('{}key: {}'.format(ind.nt(1), key))
 
         serialized_safe_value = self._get_safe_serialized_value(key)
-        LOGGER.info('{}serialized_safe_value: {}'.format(
+        LOGGER.debug('{}serialized_safe_value: {}'.format(
             ind.nt(2), serialized_safe_value))
 
         serialized_type_value = self._get_type_serialized_value(key)
-        LOGGER.info('{}serialized_type_value: {}'.format(
+        LOGGER.debug('{}serialized_type_value: {}'.format(
             ind.nt(3), serialized_type_value))
         return serialized_safe_value, serialized_type_value
 
@@ -129,13 +111,13 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :rtype: various types depending on stored value and type
         """
         ind = Indent(indent)
-        LOGGER.info('{}Getting unserialized value from key...'.format(
+        LOGGER.debug('{}Getting unserialized value from key...'.format(
             ind.nt()))
-        LOGGER.info('{}key: {}'.format(ind.nt(), key))
+        LOGGER.debug('{}key: {}'.format(ind.nt(), key))
 
         unserialized_value = self._get_unserialized_value(
             self.get_serialized_value(key), indent=indent + 2)
-        LOGGER.info(
+        LOGGER.debug(
             '{}unserialized_value: {}'.format(ind.nt(4), unserialized_value))
 
         return unserialized_value
@@ -156,7 +138,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         LOGGER.debug('Printing model...')
         safe_val_data, type_data = self.get_model()
         for key, value in safe_val_data.iteritems():
-            LOGGER.info('{}\'{}\': {} ({})'.format(
+            LOGGER.debug('{}\'{}\': {} ({})'.format(
                 ind.nt(1), key, value, type_data.get(key)))
         LOGGER.debug(BALISE)
 
@@ -177,6 +159,12 @@ def create_new_model_loc(model_loc_name):
         # transform = mc.createNode('transform', name=model_loc_name)
         pymel_transform = ModelLoc(name=model_loc_name)
         LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
+
+        LOGGER.debug('Adding Locator shape to model_loc transform...')
+        locator_shape = pm.createNode(
+            'locator', p=pymel_transform, n='{}Shape'.format(
+                pymel_transform.nodeName()))
+        LOGGER.debug('locator_shape: {}'.format(locator_shape))
         return pymel_transform
 
     except Exception:

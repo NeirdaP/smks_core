@@ -106,7 +106,7 @@ class Core(object):
         return self.skin_grp
 
     def _get_name(self, *args, **kwargs):
-        LOGGER.info('self.controller {}'.format(self.controller))
+        LOGGER.debug('self.controller {}'.format(self.controller))
         return self.controller.get_name(*args, **kwargs)
 
     def _create_node(self, name, node_type):
@@ -426,9 +426,9 @@ class Core(object):
         pm.hide(self.msh_grp)
 
     def _restore_visibility(self):
-        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
+        LOGGER.debug('self.global_setup_grp: {}'.format(self.global_setup_grp))
         pm.hide(self.global_setup_grp)
-        LOGGER.info('self.msh_grp: {}'.format(self.msh_grp))
+        LOGGER.debug('self.msh_grp: {}'.format(self.msh_grp))
         pm.showHidden(self.msh_grp, a=True)
 
     def _connect_attributes(self):
@@ -447,7 +447,7 @@ class Core(object):
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_eye_loc(self):
         eye_loc_name = self._get_name('eye', 'locator', self.side)
-        LOGGER.info('eye_loc_name: {}'.format(eye_loc_name))
+        LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
         self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
         self._create_msh_system_grps()
         # self.eye_loc = pm.spaceLocator(
@@ -510,7 +510,7 @@ class Core(object):
         self._restore_visibility()
 
     def delete_uv_msh(self):
-        LOGGER.info('Deleting self.uv_msh_grp \'{}\'...'.format(
+        LOGGER.debug('Deleting self.uv_msh_grp \'{}\'...'.format(
             self.uv_msh_grp))
         pm.delete(self.uv_msh_grp)
         self.uv_msh_grp = ''

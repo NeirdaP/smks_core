@@ -43,12 +43,11 @@ class Private(object):
         LOGGER.debug('Getting model attr dict...')
         LOGGER.debug('{}key: {}'.format(ind.nt(), key))
         if key not in self.safe_model.keys():
-            LOGGER.info('self.safe_model:')
+            LOGGER.debug('self.safe_model:')
             self._print_dict(self.safe_model)
             message = 'key {} does not exist in self.safe_model.'.format(
                 key)
-            LOGGER.warning(message)
-            # raise KeyError(message)
+            LOGGER.debug(message)
         return self.safe_model.get(key)
 
     def _get_type_serialized_value(self, key, indent=0):
@@ -129,7 +128,7 @@ class Private(object):
         ind = Indent(indent)
         self._check_model_attr_name(model_attr_name)
 
-        LOGGER.info('{}Setting Unserialized dict to model_attr {}...'.format(
+        LOGGER.debug('{}Setting Unserialized dict to model_attr {}...'.format(
             ind.nt(), model_attr_name))
         LOGGER.debug('{}model_attr_name: {}'.format(
             ind.nt(1), model_attr_name))

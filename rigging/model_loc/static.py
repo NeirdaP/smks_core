@@ -26,7 +26,7 @@ class Static(object):
             return None
 
         if isinstance(val, basestring):
-            LOGGER.info(
+            LOGGER.debug(
                 '{}val is a subtype of basestring hence already safe'
                 .format(ind.nt(2)))
             return val
@@ -34,15 +34,15 @@ class Static(object):
         safe_val = None
         while safe_val is None:
             try:
-                LOGGER.info(
+                LOGGER.debug(
                     '{}Trying serialization through json.dumps...'.format(
                         ind.nt(2)))
                 safe_val = json.dumps(val)
                 break
             except TypeError as e:
-                LOGGER.error('{}{}'.format(ind.nt(3), e))
+                LOGGER.debug('{}{}'.format(ind.nt(3), e))
             try:
-                LOGGER.info(
+                LOGGER.debug(
                     '{}Trying to get name() method from val...'.format(
                         ind.nt(2)))
                 safe_val = val.name()
@@ -50,7 +50,7 @@ class Static(object):
             except (AttributeError, TypeError) as e:
                 LOGGER.error('{}{}'.format(ind.nt(3), e))
             try:
-                LOGGER.info(
+                LOGGER.debug(
                     '{}Trying to get name attribute from val...'.format(
                         ind.nt(2)))
                 safe_val = val.name
@@ -67,7 +67,7 @@ class Static(object):
                 'Unable to determine a safe_val from val {} (type: {})'.format(
                     val, type(val)))
 
-        LOGGER.info('Returning safe_val: {} ({})'.format(
+        LOGGER.debug('Returning safe_val: {} ({})'.format(
             safe_val, type(safe_val)))
         return safe_val
 
