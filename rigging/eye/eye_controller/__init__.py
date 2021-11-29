@@ -22,13 +22,13 @@ from smks_core.rigging.eye.builders import pupil
 from smks_core.rigging.eye.builders import specular
 from ._view_controller import ViewController
 from ._model_controller import ModelController
-from .settings import DefaultSettings
+from smks_core.rigging.eye.settings import DefaultSettings
 
 
 SPACE = ' ' * 4
 
 
-class EyeController(ModelController, ViewController, DefaultSettings):
+class EyeController(ViewController, ModelController, DefaultSettings):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
