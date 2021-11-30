@@ -6,6 +6,7 @@ import traceback
 import pymel.core as pm
 from smks_core.logging import LOGGER, BALISE, Indent
 from pymel.internal.factories import virtualClasses
+from smks_core.utils.maya import naming as maya_naming
 from smks_core.rigging import naming
 
 
@@ -147,6 +148,29 @@ class ModelLoc(AbstractModelLoc, Static, Private):
 #  __        __          __      ___            __  ___    __        __
 # |__) |  | |__) |    | /  `    |__  |  | |\ | /  `  |  | /  \ |\ | /__`
 # |    \__/ |__) |___ | \__,    |    \__/ | \| \__,  |  | \__/ | \| .__/
+def list_model_locs(indent=0):
+    ind = Indent(indent)
+    namespaces = maya_naming.list_namespaces()
+    namespaces.insert(0, '')
+    model_locs = []
+    LOGGER.info('Listing {} namespaces...'.format(len(namespaces)))
+    for namespace in namespaces:
+        LOGGER.info('{}- {}'.format(ind.nt(1), namespace))
+        pattern = '{}:*._safe_model'.format(namespace)
+        LOGGER.info('{}pattern: {}'.format(ind.nt(2), pattern))
+        eye_loc_attributes = pm.ls(pattern)
+        LOGGER.info('{}eye_loc_attributes: {}'.format(
+            ind.nt(3), eye_loc_attributes))
+
+        for eye_loc_attribute in eye_loc_attributes:
+            transform = eye_loc_attributes.nodeName()
+            if isinstance(transform, ModelLoc):
+                model_locs.append(transform)
+
+    LOGGER.info('Found {} model_locs: {}'.format(len(model_locs), model_locs))
+    return model_locs
+
+
 def create_new_model_loc(model_loc_name):
     """
     Create a new ModelLoc Pymel instance using Pymel's virtualClasses
@@ -157,6 +181,14 @@ def create_new_model_loc(model_loc_name):
         LOGGER.debug("registering virtual class")
         virtualClasses.register(ModelLoc, nameRequired=False)
         # transform = mc.createNode('transform', name=model_loc_name)
+
+        existing_model_locs = list_model_locs()
+        for model_loc in existing_model_locs:
+            if model_loc.core_name == model_loc_name:
+                raise NameError(
+                    'A Model loc named {} already exists. Creation Cancelled.'
+                    .format(model_loc_name))
+
         pymel_transform = ModelLoc(name=model_loc_name)
         LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
 

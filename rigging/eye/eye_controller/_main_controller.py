@@ -55,6 +55,17 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         return self._side if self.eye_loc else self.selected_side
 
     @property
+    def eye_loc(self):
+        return self._eye_loc
+
+    @eye_loc.setter
+    def eye_loc(self, eye_loc):
+        self._eye_loc = eye_loc
+        LOGGER.info('self.eye_loc is now: {}'.format(
+            self.eye_loc, type(self.eye_loc)))
+        self._set_current_eye_loc(self._eye_loc)
+
+    @property
     def primary_axis_name(self):
         return axes.get_axis_from_vector(self.primary_axis)
 
@@ -217,14 +228,6 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         self.naming_convention = self.selected_naming_convention
         LOGGER.info('self.naming_convention (after): {}'.format(
             self.naming_convention))
-        # self.check_naming_convention()
-        # self.set_center(self.selected_center_item)
-        # self.set_tip(self.selected_tip_item)
-        # self.set_side(self.selected_side)
-        # self._init_primary_axis()
-        # self._init_abs_primary_axis()
-        # self._init_secondary_axis()
-        # self._init_radius()
 
     def _push_model(self):
         self.update_core_model()
@@ -314,20 +317,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         updated_loc = self.core.store_model(self.current_model)
         LOGGER.info('Stored current_model into: {}'.format(updated_loc))
 
-    @decorators.undoable
-    def create_limb(self):
-        """
-        Create a new EyeModelLoc that holds a new model and initialize it
-        """
-        LOGGER.info('Creating new eye_loc...')
-        self.core.create_eye_loc()
-        LOGGER.info('{}Created new self.eye_loc: {}'.format(
-            SPACE, self.eye_loc))
-
-        LOGGER.info('Initializing eye_loc...')
-        xforms.matrix_constraint(self.eye_loc, self.msh_grp)
-        # LOGGER.debug(self.selected_naming_convention)
-        # self.naming_convention = self.selected_naming_convention
+    def _init_limb(self):
         self.check_naming_convention()
         self.set_center(self.selected_center_item)
         self.set_tip(self.selected_tip_item)
@@ -336,6 +326,25 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         self._init_abs_primary_axis()
         self._init_secondary_axis()
         self._init_radius()
+
+    @decorators.undoable
+    def create_limb(self):
+        """
+        Create a new EyeModelLoc that holds a new model and initialize it
+        """
+        LOGGER.debug('Creating new eye_loc...')
+        self.core.create_eye_loc()
+        LOGGER.debug('{}Created new self.eye_loc: {}'.format(
+            SPACE, self.eye_loc))
+
+        LOGGER.debug('Initializing eye_loc model...')
+        self._init_limb()
+
+        LOGGER.info('Initializing eye_loc...')
+        self.core.initialize_eye_loc()
+        # xforms.matrix_constraint(self.eye_loc, self.msh_grp)
+        # LOGGER.debug(self.selected_naming_convention)
+        # self.naming_convention = self.selected_naming_convention
 
     @decorators.undoable
     def create_msh(self):

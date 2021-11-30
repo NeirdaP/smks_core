@@ -109,3 +109,6 @@ class ViewController(object):
                         destination_shape))
                     destination_shapes.append(destination_shape)
         return destination_shapes
+
+    def _set_current_eye_loc(self, eye_loc):
+        self.view.set_current_eye_loc(eye_loc)

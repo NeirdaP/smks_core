@@ -1,11 +1,9 @@
 import os
-from smks_core.rigging.eye.tools import get_model_from_loc
 from smks_core.rigging.eye.tools import model_property
 from smks_core.rigging.eye import exceptions
 from smks_core.pipe import path_tools
 from smks_core.pipe import versioning
 from smks_core.utils.maya import pymel_tools
-from smks_core.utils.python import dict_tools
 from smks_core.utils.python import json_tools
 from smks_core.logging import LOGGER
 
@@ -18,7 +16,7 @@ EMPTY_MODEL = ({}, {})
 class ModelController(object):
     def __init__(self):
         super(ModelController, self).__init__()
-        self.eye_loc = None
+        self._eye_loc = None
 
     #       __   __   ___          __   __   __   __   ___  __  ___    ___  __
     # |\/| /  \ |  \ |__  |       |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -47,8 +45,6 @@ class ModelController(object):
     build_surf_grp = model_property('build_surf_grp', '')
 
     # Rigging nodes
-    # eye_loc = model_property('eye_loc', '')
-
     eye_skin = model_property('eye_skin', '')
     ffd = model_property('ffd', '')
     pupil_revolve_surf = model_property('pupil_revolve_surf', '')
@@ -58,16 +54,10 @@ class ModelController(object):
         'eyeball_revolve_surf', '')
 
     # Attributes
-    # val_data_attr = model_property('val_data_attr', '')
-    # type_data_attr = model_property('type_data_attr', '')
     eyeball_tip_attr = model_property('eyeball_tip_attr', '')
     eye_radius_attr = model_property('eye_radius_attr', '')
     iris_inner_depth_attr = model_property(
         'iris_inner_depth_attr', '')
-    # Data
-    # val_data = model_property('val_data')
-    # safe_val_data = model_property('safe_val_data')
-    # type_data = model_property('type_data')
 
     # Build Curves
     iris_outer_loft_build_crv = model_property(
@@ -101,18 +91,6 @@ class ModelController(object):
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @staticmethod
-    def _get_model_from_loc(eye_loc):
-        """
-        Return model stored as a stirng custome attribute in given eye_locator
-        :param eye_loc:
-        :return: model ({}, {})
-        :rtype: tuple
-        """
-        LOGGER.debug('Getting model from loc \'{}\'...'.format(eye_loc))
-        model_from_loc = get_model_from_loc(eye_loc)
-        return model_from_loc
-
     @staticmethod
     def _check_empty_model(model):
         """
@@ -177,12 +155,8 @@ class ModelController(object):
 
     def print_model_from_loc(self, loc):
         LOGGER.info('Printing model from self.eye_loc...')
-        # if not loc:
-        #     raise exceptions.EyeLocSelectionError(
-        #         'No eye loc is currently selected.')
         LOGGER.info('self.eye_loc: {}'.format(self.eye_loc))
 
-        # model_from_loc = self._get_model_from_loc(loc)
         model_from_loc = self.eye_loc.get_model()
         try:
             self._check_empty_model(model_from_loc)
@@ -213,14 +187,6 @@ class ModelController(object):
             SPACE, self.current_model))
         self._print_model(self.current_model)
 
-    def export_model_from_loc(self, loc):
-        """
-        Export model stored into self.current_eye_loc as a json file
-        """
-        LOGGER.debug('Exporting stored model from \'{}\'...'.format(loc))
-        model_from_loc = self._get_model_from_loc(loc)
-        self._export_model(model_from_loc, 'eye_rig_model_from_loc')
-
     def export_current_model(self):
         """
         Export current model as a json file
@@ -228,20 +194,20 @@ class ModelController(object):
         LOGGER.debug('Exporting current model...')
         self._export_model(self.current_model, 'eye_rig_current_model')
 
-    def compare_models(self):
-        LOGGER.info('Comparing models...')
-        c_val_data, c_type_data = self.current_model
-        l_val_data, l_type_data = self._get_model_from_loc(
-            self.current_eye_loc)
+    # def compare_models(self):
+    #     LOGGER.info('Comparing models...')
+    #     c_val_data, c_type_data = self.current_model
+    #     l_val_data, l_type_data = self._get_model_from_loc(
+    #         self.current_eye_loc)
 
-        settings = {
-            'val_data': (c_val_data, l_val_data),
-            'type_data': (c_type_data, l_type_data),
-        }
-        for dict_type, dicts in settings.iteritems():
-            LOGGER.info('{}{}'.format(SPACE, BALISE))
-            LOGGER.info('{}- {}'.format(SPACE, dict_type))
-            differences = dict_tools.compare_dicts(*dicts)
-            dict_tools.print_differences(differences, indent=2)
-            LOGGER.info('{}{}'.format(SPACE, BALISE))
-            LOGGER.info('')
+    #     settings = {
+    #         'val_data': (c_val_data, l_val_data),
+    #         'type_data': (c_type_data, l_type_data),
+    #     }
+    #     for dict_type, dicts in settings.iteritems():
+    #         LOGGER.info('{}{}'.format(SPACE, BALISE))
+    #         LOGGER.info('{}- {}'.format(SPACE, dict_type))
+    #         differences = dict_tools.compare_dicts(*dicts)
+    #         dict_tools.print_differences(differences, indent=2)
+    #         LOGGER.info('{}{}'.format(SPACE, BALISE))
+    #         LOGGER.info('')

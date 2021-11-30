@@ -368,3 +368,9 @@ def split_name_to_digits(name):
 
     LOGGER.info('{}name_parts: {}'.format(SPACE * (2), name_parts))
     return name_parts
+
+
+def list_namespaces():
+    pm.namespace(setNamespace=':')
+    namespaces = pm.namespaceInfo(listOnlyNamespaces=True, recurse=True)
+    return namespaces

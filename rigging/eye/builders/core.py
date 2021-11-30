@@ -30,6 +30,7 @@ class Core(object):
     val_data = ctrl_property('val_data')
     safe_val_data = ctrl_property('safe_val_data')
     type_data = ctrl_property('type_data')
+    selected_side = ctrl_property('selected_side')
 
     @property
     def name(self):
@@ -446,10 +447,24 @@ class Core(object):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_eye_loc(self):
-        eye_loc_name = self._get_name('eye', 'locator', self.side)
+        """
+        Create a new model_loc instance being the eye_loc
+        eye_loc will hold every important node to remind in a couple of
+        serialized dicts stored as Maya custom string attributes on the
+        locator's transform
+        :return: None
+        """
+        LOGGER.info('self.selected_side: {}'.format(self.selected_side))
+        eye_loc_name = self._get_name('eye', 'locator', self.selected_side)
         LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
         self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
+        LOGGER.debug('{}Created new self.eye_loc: {}'.format(
+            SPACE, self.eye_loc))
+
+    def initialize_eye_loc(self):
+        LOGGER.info('self.side: {}'.format(self.side))
         self._create_msh_system_grps()
+        LOGGER.info('self.side: {}'.format(self.side))
         # self.eye_loc = pm.spaceLocator(
         #     name=self._get_name('eye', 'locator', self.side))
         LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
