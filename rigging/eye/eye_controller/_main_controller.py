@@ -334,6 +334,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         """
         LOGGER.debug('Creating new eye_loc...')
         self.core.create_eye_loc()
+
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
             SPACE, self.eye_loc))
 
@@ -342,9 +343,6 @@ class EyeController(ViewController, ModelController, DefaultSettings):
 
         LOGGER.info('Initializing eye_loc...')
         self.core.initialize_eye_loc()
-        # xforms.matrix_constraint(self.eye_loc, self.msh_grp)
-        # LOGGER.debug(self.selected_naming_convention)
-        # self.naming_convention = self.selected_naming_convention
 
     @decorators.undoable
     def create_msh(self):

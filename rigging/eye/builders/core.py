@@ -457,6 +457,7 @@ class Core(object):
         LOGGER.info('self.selected_side: {}'.format(self.selected_side))
         eye_loc_name = self._get_name('eye', 'locator', self.selected_side)
         LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
+
         self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
             SPACE, self.eye_loc))
