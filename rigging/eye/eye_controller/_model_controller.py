@@ -5,11 +5,11 @@ from smks_core.pipe import path_tools
 from smks_core.pipe import versioning
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.python import json_tools
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE, BALISE
 
 
-SPACE = ' ' * 4
-BALISE = '-' * 80
+# SPACE = ' ' * 4
+# BALISE = '-' * 80
 EMPTY_MODEL = ({}, {})
 
 

@@ -8,7 +8,7 @@ from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.rigging import naming
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
 from smks_core.rigging.eye import exceptions
@@ -20,7 +20,7 @@ from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 
 
-SPACE = ' ' * 4
+# SPACE = ' ' * 4
 
 
 class EyeController(ViewController, ModelController, DefaultSettings):
@@ -81,7 +81,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         :return: every part than can be built including core
         :rtype: list
         """
-        return [part for part in self.parts if self.build.get(part)]
+        return [part for part in self.parts if self.build_filter.get(part)]
 
     @property
     def builders(self):
@@ -131,7 +131,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
     @property
     def selected_eye_locs(self):
         selected_eye_locs = get_selected_eye_locs()
-        if not selected_eye_locs and not self.current_eye_loc:
+        if not selected_eye_locs:
             raise exceptions.EyeLocSelectionError(
                 'Select at least one Eye Locator first.')
         return selected_eye_locs
@@ -157,7 +157,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
             # self.eyelid,
         )
 
-        self.build = {
+        self.build_filter = {
             self.core: True,
             self.cornea: False,
             self.eyeball: True,
@@ -229,8 +229,8 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         LOGGER.info('self.naming_convention (after): {}'.format(
             self.naming_convention))
 
-    def _push_model(self):
-        self.update_core_model()
+    # def _push_model(self):
+    #     self.update_core_model()
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -303,19 +303,19 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
 
-    def update_core_model(self):
-        LOGGER.info('Storing self.current_model into {}...'.format(
-            self.eye_loc))
-        # LOGGER.debug('{}self.val_data:'.format(SPACE))
-        # pprint.pprint(self.val_data)
-        LOGGER.debug('{}self.safe_val_data:'.format(SPACE))
-        # pprint.pprint(self.safe_val_data)
+    # def update_core_model(self):
+    #     LOGGER.info('Storing self.current_model into {}...'.format(
+    #         self.eye_loc))
+    #     # LOGGER.debug('{}self.val_data:'.format(SPACE))
+    #     # pprint.pprint(self.val_data)
+    #     LOGGER.debug('{}self.safe_val_data:'.format(SPACE))
+    #     # pprint.pprint(self.safe_val_data)
 
-        LOGGER.debug('{}self.type_data:'.format(SPACE))
-        # pprint.pprint(self.type_data)
+    #     LOGGER.debug('{}self.type_data:'.format(SPACE))
+    #     # pprint.pprint(self.type_data)
 
-        updated_loc = self.core.store_model(self.current_model)
-        LOGGER.info('Stored current_model into: {}'.format(updated_loc))
+    #     # updated_loc = self.core.store_model(self.current_model)
+    #     # LOGGER.info('Stored current_model into: {}'.format(updated_loc))
 
     def _init_limb(self):
         self.check_naming_convention()
@@ -345,25 +345,30 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         self.core.initialize_eye_loc()
 
     @decorators.undoable
-    def create_msh(self):
+    def create_msh(self, indent=0):
         """
         Run the entire eye setup procedure based on user queried features.
         """
-        for part in self.buildable_parts:
-            part.create_msh()
+        ind = Indent(indent)
+        for eye_loc in self.selected_eye_locs:
+            LOGGER.info('Using {} as self.eye_loc...'.format(eye_loc))
+            self.eye_loc = eye_loc
+            LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.eye_loc))
+            for part in self.buildable_parts:
+                part.create_msh()
 
-        uvs.layout_uvs(
-            part.system_msh.faces for part in self.buildable_parts
-            if part.system_msh)
+            uvs.layout_uvs(
+                part.system_msh.faces for part in self.buildable_parts
+                if part.system_msh)
 
-        self.update_core_model()
+            # self.update_core_model()
 
-        LOGGER.debug('center_item: {}'.format(self.center_item))
-        if self.center_item:
-            LOGGER.debug('Placing eye_loc on Center Item...')
-            self.core.place_eye_loc()
-        self.core.select()
-        # pprint.pprint(self.model.__dict__)
+            LOGGER.debug('center_item: {}'.format(self.center_item))
+            if self.center_item:
+                LOGGER.debug('Placing eye_loc on Center Item...')
+                self.core.place_eye_loc()
+            self.core.select()
+            # pprint.pprint(self.model.__dict__)
 
     @decorators.undoable
     def create_rig(self):
@@ -381,16 +386,16 @@ class EyeController(ViewController, ModelController, DefaultSettings):
                 part.add_ffd()
             LOGGER.debug('Done creating rig.')
 
-    @property
-    def current_eye_locs(self):
-        """
-        :return: a list of eye locators using first selected eye locators, or
-        only current_eye_loc if none are currently selected
-        :rtype: list
-        """
-        if self.selected_eye_locs:
-            return self.selected_eye_locs
-        return [self.current_eye_loc, ]
+    # @property
+    # def current_eye_locs(self):
+    #     """
+    #     :return: a list of eye locators using first selected eye locators, or
+    #     only current_eye_loc if none are currently selected
+    #     :rtype: list
+    #     """
+    #     if self.selected_eye_locs:
+    #         return self.selected_eye_locs
+    #     return [self.current_eye_loc, ]
 
     @decorators.undoable
     def edit_uvs(self):
@@ -411,7 +416,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
                         self.current_eye_loc))
             except Exception:
                 raise
-            self.update_core_model()
+            # self.update_core_model()
 
             LOGGER.debug('uv_mshs:')
             for _ in self.uv_mshs:
@@ -457,7 +462,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         if not self.global_setup_grp:
             raise RuntimeError('debug4')
 
-        self.update_core_model()
+        # self.update_core_model()
 
         if not self.global_setup_grp:
             raise RuntimeError('debug5')

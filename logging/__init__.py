@@ -6,9 +6,24 @@ BALISE = '=' * 80
 
 class Indent(object):
     def __init__(self, base_indent):
+        if not isinstance(base_indent, int):
+            raise TypeError(
+                'Expected an integer as base_indent, got {} ({})'.format(
+                    base_indent, type(base_indent)))
         self.base_indent = base_indent
 
     def nt(self, i=0):
+        if not isinstance(i, int):
+            raise TypeError(
+                'Expected an integer as i, got {} ({})'.format(
+                    i, type(i)))
+        print('SPACE: {} ({})'.format(SPACE, type(SPACE)))
+        print('self.base_indent: {} ({})'.format(
+            self.base_indent, type(self.base_indent)))
+        print('i: {} ({})'.format(i, type(i)))
+
+        if SPACE is None:
+            raise TypeError('SPACE is None')
         return SPACE * (self.base_indent + i)
 
 

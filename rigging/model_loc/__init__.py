@@ -13,30 +13,41 @@ from smks_core.rigging import naming
 # |__) |  | |__) |    | /  `    |__  |  | |\ | /  `  |  | /  \ |\ | /__`
 # |    \__/ |__) |___ | \__,    |    \__/ | \| \__,  |  | \__/ | \| .__/
 def list_model_locs(indent=0):
-    ind = Indent(indent)
-    namespaces = maya_naming.list_namespaces()
-    namespaces.insert(0, '')
-    model_locs = []
 
-    LOGGER.debug('Listing {} namespaces...'.format(len(namespaces)))
-    for namespace in namespaces:
-        LOGGER.debug('{}- {}'.format(ind.nt(1), namespace))
-        pattern = '{}:*.model_loc'.format(namespace)
-        LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
-        eye_loc_attributes = pm.ls(pattern)
-        LOGGER.debug('{}Found {} eye_loc_attributes'.format(
-            ind.nt(3), len(eye_loc_attributes)))
+    try:
+        LOGGER.debug("registering virtual class")
+        virtualClasses.register(ModelLoc, nameRequired=False)
+        ind = Indent(indent)
+        namespaces = maya_naming.list_namespaces()
+        namespaces.insert(0, '')
+        model_locs = []
 
-        for eye_loc_attribute in eye_loc_attributes:
-            LOGGER.debug('{}- {}'.format(ind.nt(4), eye_loc_attribute))
-            transform = eye_loc_attribute.node()
-            LOGGER.debug('{}- transform: {} ({})'.format(
-                ind.nt(5), transform, type(transform)))
-            if isinstance(transform, ModelLoc):
-                model_locs.append(transform)
+        LOGGER.debug('Listing {} namespaces...'.format(len(namespaces)))
+        for namespace in namespaces:
+            LOGGER.debug('{}- {}'.format(ind.nt(1), namespace))
+            pattern = '{}:*.model_loc'.format(namespace)
+            LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
+            eye_loc_attributes = pm.ls(pattern)
+            LOGGER.debug('{}Found {} eye_loc_attributes'.format(
+                ind.nt(3), len(eye_loc_attributes)))
 
-    LOGGER.info('Found {} model_locs: {}'.format(len(model_locs), model_locs))
-    return model_locs
+            for eye_loc_attribute in eye_loc_attributes:
+                LOGGER.debug('{}- {}'.format(ind.nt(4), eye_loc_attribute))
+                transform = eye_loc_attribute.node()
+                LOGGER.debug('{}- transform: {} ({})'.format(
+                    ind.nt(5), transform, type(transform)))
+                if isinstance(transform, ModelLoc):
+                    model_locs.append(transform)
+
+        LOGGER.info(
+            'Found {} model_locs: {}'.format(len(model_locs), model_locs))
+        return model_locs
+    except Exception:
+        traceback.print_exc()
+        raise
+    finally:
+        LOGGER.debug("unregistering virtual class")
+        virtualClasses.unregister(ModelLoc)
 
 
 def create_new_model_loc(model_loc_name):
@@ -44,20 +55,19 @@ def create_new_model_loc(model_loc_name):
     Create a new ModelLoc Pymel instance using Pymel's virtualClasses
     registration methods.
     """
+    existing_model_locs = list_model_locs()
+    for model_loc in existing_model_locs:
+        LOGGER.debug('nodeName: {}'.format(model_loc.nodeName()))
+        LOGGER.debug('model_loc_name: {}'.format(model_loc_name))
+        if model_loc.nodeName() == model_loc_name:
+            raise NameError(
+                'A Model loc named {} already exists. Creation Cancelled.'
+                .format(model_loc_name))
 
     try:
         LOGGER.debug("registering virtual class")
         virtualClasses.register(ModelLoc, nameRequired=False)
         # transform = mc.createNode('transform', name=model_loc_name)
-
-        existing_model_locs = list_model_locs()
-        for model_loc in existing_model_locs:
-            LOGGER.debug('nodeName: {}'.format(model_loc.nodeName()))
-            LOGGER.debug('model_loc_name: {}'.format(model_loc_name))
-            if model_loc.nodeName() == model_loc_name:
-                raise NameError(
-                    'A Model loc named {} already exists. Creation Cancelled.'
-                    .format(model_loc_name))
 
         pymel_transform = ModelLoc(name=model_loc_name)
         LOGGER.debug('pymel_transform: {}'.format(pymel_transform))

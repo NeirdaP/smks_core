@@ -1,9 +1,10 @@
 from smks_core.utils.maya import selection
-from smks_core.logging import LOGGER
-from . import lib
+from smks_core.logging import LOGGER, SPACE
+from smks_core.rigging import model_loc
+# from . import lib
 
-BALISE = '=' * 80
-SPACE = ' ' * 4
+# BALISE = '=' * 80
+# SPACE = ' ' * 4
 
 
 def ctrl_property(name, val=None):
@@ -38,6 +39,8 @@ def model_property(name, val=None):
         LOGGER.debug('Getting {} ({}) val...'.format(name, type(name)))
         if not self.eye_loc:
             raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
+            LOGGER.info('self.eye_loc: {} ({})'.format(
+                self.eye_loc, type(self.eye_loc)))
         return self.eye_loc.get_value(name)
         # return self.eye_loc.get_unserialized_value(name)
 
@@ -76,14 +79,22 @@ def get_selected_eye_locs():
     eye_locs = []
     selected_items = selection.get_selected_transforms()
     LOGGER.info('selected_items: {}'.format(selected_items))
-    for item in selected_items:
-        LOGGER.info('{}- {}'.format(SPACE, item.name()))
-        LOGGER.info('{}attr:'.format(SPACE * 2))
-        for attr in item.listAttr(ud=True):
-            LOGGER.info('{}- {}'.format(SPACE * 3, attr.attrName()))
-            if lib.EYE_LOC_ATTR in attr.attrName() and item not in eye_locs:
-                eye_locs.append(item)
+
+    model_locs = model_loc.list_model_locs()
+    LOGGER.info('model_locs: {}'.format(model_locs))
+    eye_locs = [_ for _ in model_locs if _ in selected_items]
+    LOGGER.info(
+        'Found {} eye_locs from {} selected_items and {} model_locs'.format(
+            len(eye_locs), len(selected_items), len(model_locs)))
+
+    # for item in selected_items:
+    #     LOGGER.info('{}- {}'.format(SPACE, item.name()))
+    #     LOGGER.info('{}attr:'.format(SPACE * 2))
+    #     for attr in item.listAttr(ud=True):
+    #         LOGGER.info('{}- {}'.format(SPACE * 3, attr.attrName()))
+    #         if lib.EYE_LOC_ATTR in attr.attrName() and item not in eye_locs:
+    #             eye_locs.append(item)
     LOGGER.info('eye_locs: {}'.format(eye_locs))
     for eye_loc in eye_locs:
-        LOGGER.info('{}- {}'.format(SPACE, eye_loc))
+        LOGGER.info('{}- {}'.format(SPACE, eye_loc, type(eye_loc)))
     return eye_locs

@@ -1,11 +1,11 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from . import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
 
 
-SPACE = ' ' * 4
+# SPACE = ' ' * 4
 
 
 class Builder(core.Core):

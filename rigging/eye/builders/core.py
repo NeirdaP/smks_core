@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes
@@ -11,7 +11,7 @@ from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import lib
 from smks_core.rigging.eye.tools import ctrl_property
 
-SPACE = ' ' * 4
+# SPACE = ' ' * 4
 
 
 class Core(object):
@@ -183,23 +183,23 @@ class Core(object):
         for _ in (self.global_setup_grp, ):
             _.visibility.set(False)
 
-    def _get_val_data_attr(self, attr_name=lib.EYE_LOC_VAL_ATTR):
-        if not self.eye_loc:
-            raise RuntimeError('No eye_loc could be found.')
-        val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
-        LOGGER.debug('Checking if val_data_attr_name ({}) exists...'.format(
-            val_data_attr_name))
-        if not pm.objExists(val_data_attr_name):
-            LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
-            self.val_data_attr = attributes.add_attr(
-                item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
-        else:
-            if not self.val_data_attr:
-                self.val_data_attr = pm.Attribute(val_data_attr_name)
+    # def _get_val_data_attr(self, attr_name=lib.EYE_LOC_VAL_ATTR):
+    #     if not self.eye_loc:
+    #         raise RuntimeError('No eye_loc could be found.')
+    #     val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+    #     LOGGER.debug('Checking if val_data_attr_name ({}) exists...'.format(
+    #         val_data_attr_name))
+    #     if not pm.objExists(val_data_attr_name):
+    #         LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
+    #         self.val_data_attr = attributes.add_attr(
+    #             item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+    #     else:
+    #         if not self.val_data_attr:
+    #             self.val_data_attr = pm.Attribute(val_data_attr_name)
 
-        LOGGER.debug('{}self.val_data_attr: {}'.format(
-            SPACE, self.val_data_attr))
-        return self.val_data_attr
+    #     LOGGER.debug('{}self.val_data_attr: {}'.format(
+    #         SPACE, self.val_data_attr))
+    #     return self.val_data_attr
 
     def _get_type_data_attr(self, attr_name=lib.EYE_LOC_TYPE_ATTR):
         if not self.eye_loc:
@@ -221,18 +221,18 @@ class Core(object):
 
     def _create_control_attribute(self):
         # Create eye_loc attribute
-        LOGGER.debug('Adding attr {} on {}...'.format(
-            lib.EYE_LOC_ATTR, self.eye_loc))
-        loc = self.eye_loc
-        tp = 'string'
-        self.eye_loc_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_ATTR)
+        # LOGGER.debug('Adding attr {} on {}...'.format(
+        #     lib.EYE_LOC_ATTR, self.eye_loc))
+        # loc = self.eye_loc
+        # tp = 'string'
+        # self.eye_loc_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_ATTR)
         # self.val_data_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_VAL_ATTR)
         # self.type_data_attr = attributes.add_attr(
         #     loc, tp, lib.EYE_LOC_TYPE_ATTR)
-        self._get_val_data_attr()
-        self._get_type_data_attr()
+        # self._get_val_data_attr()
+        # self._get_type_data_attr()
 
-        LOGGER.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
+        # LOGGER.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
 
         # Create control attribute
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
@@ -507,8 +507,8 @@ class Core(object):
         LOGGER.debug('{}type_data:'.format(SPACE))
         # pprint.pprint(type_data)
 
-        self._get_val_data_attr()
-        self._get_type_data_attr()
+        # self._get_val_data_attr()
+        # self._get_type_data_attr()
 
         pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
         pm.setAttr(self.type_data_attr, json.dumps(type_data))
