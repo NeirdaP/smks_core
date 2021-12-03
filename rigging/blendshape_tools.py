@@ -1,13 +1,11 @@
 """BlendShape Tools Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, blendshapes, decorators, deformers
 from smks_core.utils.maya import naming as maya_name
 from smks_core.rigging import add_grouped_blendshapes, naming
 from smks_core.rigging import deformers as rig_deformers, safe_duplicate
-
-SPACE = ' ' * 4
 
 
 def get_input_blendshapes_from_item(item=''):

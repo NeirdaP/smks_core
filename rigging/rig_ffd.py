@@ -1,12 +1,10 @@
 """Rig Ffd Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import pprint
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import axes, decorators, shapes as maya_shapes
 from . import create_placed_item, display, lib, rig_tools
-
-SPACE = ' ' * 4
 
 
 @decorators.undoable

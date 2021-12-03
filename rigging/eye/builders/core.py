@@ -11,8 +11,6 @@ from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import lib
 from smks_core.rigging.eye.tools import ctrl_property
 
-# SPACE = ' ' * 4
-
 
 class Core(object):
     #  __   __   __   __   ___  __  ___    ___  __
@@ -179,6 +177,10 @@ class Core(object):
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
         pm.parent(self.msh_grp, self.global_msh_grp)
         pm.parent(self.system_msh_grp, self.system_grp)
+
+        if not self.lofted_surf_grp:
+            raise RuntimeError('self.lofted_surf_grp not found: {}'.format(
+                self.lofted_surf_grp))
 
         for _ in (self.global_setup_grp, ):
             _.visibility.set(False)

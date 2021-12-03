@@ -1,6 +1,6 @@
 # Kabaret Tools
 import os
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.pipe import lib
@@ -16,7 +16,6 @@ except Exception:
         'Unable to import smks_studio.flow.common.dcc_scripts.maya.process.'
         'startup._SESSION')
 
-SPACE = ' ' * 4
 SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
 
 

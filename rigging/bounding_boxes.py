@@ -1,9 +1,6 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import bounding_boxes
-
-
-SPACE = ' ' * 4
 
 
 def draw_bounding_box(item, name='bounding_box#', degree=1):

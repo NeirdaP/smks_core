@@ -1,8 +1,7 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 
 
-SPACE = ' ' * 4
 XFORM_ATTRIBUTES = [c + a for c in 'trs' for a in 'xyz']
 
 

@@ -1,5 +1,6 @@
-from smks_core.logging import LOGGER
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
+
+
 items = maya.cmds.ls(sl=True)
 for item in items:
     LOGGER.debug('{}- {}'.format(SPACE, item))

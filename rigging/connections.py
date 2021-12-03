@@ -1,12 +1,9 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE, slog
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
-from smks_core.logging import LOGGER as lt
-
-
-SPACE = ' ' * 4
+# from smks_core.logging import LOGGER as lt
 
 
 def connect_attribute(source_attr, dest_attr, force=False):
@@ -44,11 +41,11 @@ def get_connected_mshs(item, valid_types=(pm.nt.Mesh, )):
 
 def get_in_msh(item, i=0):
     in_msh_attr = attributes.get_inMesh_attr(item)
-    lt.slog('Listing {} connections...'.format(in_msh_attr))
+    slog('Listing {} connections...'.format(in_msh_attr))
     connections = pm.listConnections(
         in_msh_attr, p=False, s=True, d=False, skipConversionNodes=True)
     for connection in connections:
-        lt.slog(connection, o=1, i=i)
+        slog(connection, o=1, i=i)
     return connections
 
 
@@ -64,30 +61,30 @@ def select_in_msh(items):
 
 
 def get_out_mshs(item, i=0):
-    lt.slog('item: {}'.format(item), o=0, i=i)
+    slog('item: {}'.format(item), o=0, i=i)
     out_mshs = []
 
     out_msh_attr = attributes.get_outMesh_attr(item)
-    lt.slog('out_msh_attr: {}'.format(out_msh_attr), o=1, i=i)
-    lt.slog(
+    slog('out_msh_attr: {}'.format(out_msh_attr), o=1, i=i)
+    slog(
         'Listing attribute {}\'s connections...'.format(out_msh_attr),
         o=2, i=i)
     connections = pm.listConnections(
         out_msh_attr, p=False, s=False, d=True, skipConversionNodes=True)
-    lt.slog(
+    slog(
         'connections: {}'.format(connections if not connections else ''),
         o=3, i=i)
     for connection in connections:
         # Check type of each connection
         cn_type = type(connection)
-        lt.slog('- {} (type: {})'.format(connection, cn_type), o=4, i=i)
+        slog('- {} (type: {})'.format(connection, cn_type), o=4, i=i)
         if shapes.is_mesh(connection):
-            lt.slog(
+            slog(
                 'Connection {} is of type {}!'.format(connection, cn_type),
                 o=5, i=i)
             out_mshs.append(connection)
         else:
-            lt.slog(
+            slog(
                 'Connection {} is not of type {} ({}).'.format(
                     connection, pm.nt.Mesh, cn_type), o=5, i=i)
     if not out_mshs:

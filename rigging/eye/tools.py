@@ -4,7 +4,7 @@ from smks_core.rigging import model_loc
 # from . import lib
 
 # BALISE = '=' * 80
-# SPACE = ' ' * 4
+#
 
 
 def ctrl_property(name, val=None):

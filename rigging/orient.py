@@ -3,8 +3,6 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 
-SPACE = ' ' * 4
-
 
 @decorators.undoable
 def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):

@@ -1,9 +1,7 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 import maya.cmds as mc
 from smks_core.utils.maya import decorators
-
-SPACE = ' ' * 4
 
 
 def disconnect_attr(source_attr, dest_attr):

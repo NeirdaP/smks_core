@@ -1,10 +1,8 @@
 import pymel.core as pm
 from maya import mel
 from smks_core.utils.maya import bounding_boxes, decorators
-from smks_core.rigging import bounding_boxes as rig_bbox
-from smks_core.logging import LOGGER
-
-SPACE = ' ' * 4
+# from smks_core.rigging import bounding_boxes as rig_bbox
+from smks_core.logging import LOGGER, SPACE
 
 
 def get_root_node(item):

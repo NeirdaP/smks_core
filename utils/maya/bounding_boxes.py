@@ -5,7 +5,6 @@ import pymel.core as pm
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import shapes as maya_shapes
 
-SPACE = ' ' * 4
 
 
 def get_b_box(item):

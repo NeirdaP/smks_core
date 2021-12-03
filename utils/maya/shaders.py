@@ -1,12 +1,11 @@
 """Shaders Module."""
 import os
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import exceptions, lib, scene
 
-SPACE = ' ' * 4
 
 """
 >>> shdr, sg = createSurfaceShader( 'blinn' )
@@ -223,7 +222,7 @@ def assign_lambert(meshes, shader_base_name, use_existing=False):
     """Assign a lamber shader to given meshes."""
     shader = assign_shader(
         meshes, 'lambert', shader_base_name, use_existing=use_existing)
-    LOGGER.debug('shader ({}): {}'.format(repr(shader), shader))
+    LOGGER.debug('shader ({}): {}'.format(type(shader), shader))
     return shader
 
 

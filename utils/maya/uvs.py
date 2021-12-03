@@ -1,10 +1,8 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import shapes as maya_shapes
 from . import exceptions
-
-SPACE = ' ' * 4
 
 
 def get_sorted_shapes_dict(item, shape_type='all'):
@@ -324,4 +322,6 @@ def transferUV(
 
 def layout_uvs(mshs=[]):
     pm.select(mshs)
+    LOGGER.info('Applying Layout UV function...')
     pm.runtime.LayoutUV()
+    LOGGER.info('Layout UV applyied.')

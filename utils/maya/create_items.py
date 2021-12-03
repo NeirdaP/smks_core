@@ -3,7 +3,6 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
 
-SPACE = ' ' * 4
 
 
 def create_transform():

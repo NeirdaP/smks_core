@@ -1,11 +1,10 @@
 """Display Moldule."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import operator
 import maya.cmds as mc
 import pymel.core as pm
 from . import decorators, lib
 
-SPACE = ' ' * 4
 
 MAYA_COLORS = list(lib.MAYA_COLORS)
 

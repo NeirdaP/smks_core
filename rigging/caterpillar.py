@@ -1,10 +1,6 @@
 import maya.cmds
 from smks_core.utils.maya import attributes, blendshapes
-
-# reload(blendshapes)
-# reload(attributes)
-
-SPACE = ' ' * 4
+from smks_core.logging import SPACE
 
 
 def create_aligned_duplicates(number, model, length_ref_attr, instance=True):

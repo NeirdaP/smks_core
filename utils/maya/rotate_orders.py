@@ -1,10 +1,8 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from maya import cmds as mc
 from smks_core.utils.python import json_tools
 
-
-SPACE = ' ' * 4
 
 RO_ATTR = 'rotateOrder'
 

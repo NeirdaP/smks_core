@@ -1,11 +1,7 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, constraint, decorators, display
 from smks_core.utils.maya import lib, xforms
-
-SPACE = ' ' * 4
-
-# print 'GUIDES'
 
 
 def get_aim_null(

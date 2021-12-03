@@ -1,9 +1,6 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from . import path_tools
 from smks_core.rigging import skinning
-
-
-SPACE = ' ' * 4
 
 
 def mass_skin_action(items, action):

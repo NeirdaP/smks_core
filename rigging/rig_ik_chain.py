@@ -1,14 +1,12 @@
 """Rig Ik Chain Module."""
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging import create_placed_item
 from smks_core.rigging import attributes as rig_attributes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import attributes
-
-SPACE = '   '
 
 
 @decorators.undoable

@@ -1,9 +1,7 @@
 """Clean Module."""
 import maya.cmds as mc
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import decorators, display, scene, get_type_objects
-
-SPACE = ' ' * 4
 
 
 def clean_item(item):

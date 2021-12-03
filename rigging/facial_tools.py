@@ -1,12 +1,9 @@
 """Facial Tools Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import blendshapes
 from smks_core.pipe import tools, lib
-
-
-SPACE = ' ' * 4
 
 
 def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):

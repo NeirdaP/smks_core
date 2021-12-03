@@ -1,6 +1,4 @@
-from smks_core.logging import LOGGER
-
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
 
 
 def rename_destination_items(items, source_asset, destination_asset):

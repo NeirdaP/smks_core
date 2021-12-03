@@ -1,5 +1,5 @@
 """Attributes Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 import pprint
@@ -9,9 +9,6 @@ from . import lib
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
-
-
-SPACE = ' ' * 4
 
 
 def get_multi_smart_dv(dv):

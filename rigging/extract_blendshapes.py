@@ -1,9 +1,7 @@
 """Extract BlendShapes Module."""
 import maya.cmds as mc
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import blendshapes, deformers, shapes
-
-SPACE = ' ' * 4
 
 
 def extract_blendshapes_from_item(

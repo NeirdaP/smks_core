@@ -1,9 +1,6 @@
 import os
 import glob
-from smks_core.logging import LOGGER
-
-
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
 
 
 def get_versions(directory_path, ext):

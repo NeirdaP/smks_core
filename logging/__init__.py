@@ -1,7 +1,8 @@
 import logging
 
-SPACE = ' ' * 4
-BALISE = '=' * 80
+
+_SPACE = ' ' * 4
+_BALISE = '=' * 80
 
 
 class Indent(object):
@@ -17,10 +18,10 @@ class Indent(object):
             raise TypeError(
                 'Expected an integer as i, got {} ({})'.format(
                     i, type(i)))
-        print('SPACE: {} ({})'.format(SPACE, type(SPACE)))
-        print('self.base_indent: {} ({})'.format(
-            self.base_indent, type(self.base_indent)))
-        print('i: {} ({})'.format(i, type(i)))
+        # print('SPACE: {} ({})'.format(SPACE, type(SPACE)))
+        # print('self.base_indent: {} ({})'.format(
+        #     self.base_indent, type(self.base_indent)))
+        # print('i: {} ({})'.format(i, type(i)))
 
         if SPACE is None:
             raise TypeError('SPACE is None')
@@ -52,12 +53,14 @@ def get_smks_core_logger(logger_name='smks_core'):
     return logger
 
 
-LOGGER = get_smks_core_logger()
-
-
 def slog(message, prefix='', suffix='', i=0, o=0, logger=None):
     final_message = '{}{}{}'.format(SPACE * (i + o), message, suffix)
     if logger:
         logger.info(final_message)
     else:
         logging.info(final_message)
+
+
+LOGGER = get_smks_core_logger()
+SPACE = str(_SPACE)
+BALISE = str(_BALISE)

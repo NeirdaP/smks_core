@@ -1,6 +1,6 @@
 
 import os
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import datetime
 # import pprint
 # import maya.cmds as mc
@@ -10,7 +10,6 @@ from smks_core.rigging import constraint_switch, rig_tools
 from supa.lib.py_tools.projects.HPS import hps_tools, hps_rigging
 from supa.lib.py_tools.projects.HPS import hps_display, hps_lib
 
-SPACE = ' ' * 4
 LINE = '-' * 80
 
 

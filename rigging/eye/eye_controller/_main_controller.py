@@ -20,8 +20,7 @@ from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 
 
-# SPACE = ' ' * 4
-
+#
 
 class EyeController(ViewController, ModelController, DefaultSettings):
     #  __   __   __   __   ___  __  ___    ___  __
@@ -354,21 +353,36 @@ class EyeController(ViewController, ModelController, DefaultSettings):
             LOGGER.info('Using {} as self.eye_loc...'.format(eye_loc))
             self.eye_loc = eye_loc
             LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.eye_loc))
+
             for part in self.buildable_parts:
                 part.create_msh()
 
-            uvs.layout_uvs(
+            # import logging
+            # LOGGER.setLevel(logging.DEBUG)
+
+            LOGGER.debug('{}Setting UVs...'.format(ind.nt(2)))
+            parts_to_map = [
                 part.system_msh.faces for part in self.buildable_parts
-                if part.system_msh)
+                if part.system_msh]
+            LOGGER.info('{}parts_to_map:'.format(ind.nt(3)))
+            for part in parts_to_map:
+                LOGGER.info('{}- {}'.format(ind.nt(4), part))
+            uvs.layout_uvs(parts_to_map)
+            # LOGGER.setLevel(logging.INFO)
 
             # self.update_core_model()
 
-            LOGGER.debug('center_item: {}'.format(self.center_item))
+            LOGGER.debug(
+                '{}center_item: {}'.format(ind.nt(2), self.center_item))
             if self.center_item:
-                LOGGER.debug('Placing eye_loc on Center Item...')
+                LOGGER.debug(
+                    '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
                 self.core.place_eye_loc()
+
+            LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
             self.core.select()
             # pprint.pprint(self.model.__dict__)
+            LOGGER.info('Done creating msh.')
 
     @decorators.undoable
     def create_rig(self):
@@ -376,15 +390,16 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         Run the entire eye setup procedure based on user queried features.
         """
         for eye_loc in self.selected_eye_locs:
-            self._set_current_eye_loc(eye_loc)
+            # self._set_current_eye_loc(eye_loc)
             # self.set_current_model_from_loc(eye_loc)
-            self.check_naming_convention()
+            self.eye_loc = eye_loc
+            # self.check_naming_convention()
             for part in self.buildable_parts:
                 part.create_rig()
 
             for part in self.buildable_parts:
                 part.add_ffd()
-            LOGGER.debug('Done creating rig.')
+            LOGGER.info('Done creating rig.')
 
     # @property
     # def current_eye_locs(self):

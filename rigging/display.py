@@ -1,11 +1,8 @@
 """Rigging Display Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import decorators, display
 from smks_core.rigging import lib
 from smks_core.rigging import naming as rigging_name
-
-
-SPACE = ' ' * 4
 
 
 @decorators.undoable

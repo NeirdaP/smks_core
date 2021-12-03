@@ -1,10 +1,8 @@
 """References Module."""
 import maya.cmds as mc
-from smks_core.logging import LOGGER
-import maya.utils
+from smks_core.logging import LOGGER, SPACE
+# import maya.utils
 from . import lib
-
-SPACE = ' ' * 4
 
 
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):

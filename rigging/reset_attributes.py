@@ -1,5 +1,5 @@
 """Reset Attributes."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds as mc
 import pymel.core as pm
@@ -11,7 +11,6 @@ from smks_core.rigging import lib
 from smks_core.rigging import naming
 
 
-SPACE = ' ' * 4
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 RESET_ATTR_NAME = naming.get_reset_attr_name()
 

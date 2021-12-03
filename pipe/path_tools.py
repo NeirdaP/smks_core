@@ -11,7 +11,6 @@ SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
 SKIN_DATA_FOLDER_NAME = str(lib.SKIN_DATA_FOLDER_NAME)
 MODEL_DATA_FOLDER_NAME = 'model'
 MAYA_PATH_SEPARATOR = '/'
-SPACE = ' ' * 4
 
 
 def split_path(file_path):

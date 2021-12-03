@@ -7,9 +7,6 @@ from smks_core.utils.maya import pymel_tools
 from smks_core.utils.python import json_tools
 from smks_core.logging import LOGGER, SPACE, BALISE
 
-
-# SPACE = ' ' * 4
-# BALISE = '-' * 80
 EMPTY_MODEL = ({}, {})
 
 
@@ -43,6 +40,11 @@ class ModelController(object):
     anim_grp = model_property('anim_grp', '')
     uv_msh_grp = model_property('uv_msh_grp', '')
     build_surf_grp = model_property('build_surf_grp', '')
+    revolve_build_crv_grp = model_property('revolve_build_crv_grp', '')
+    revolved_surf_grp = model_property('revolved_surf_grp', '')
+    loft_build_crv_grp = model_property('loft_build_crv_grp', '')
+    system_msh_grp = model_property('system_msh_grp', '')
+    lofted_surf_grp = model_property('lofted_surf_grp', '')
 
     # Rigging nodes
     eye_skin = model_property('eye_skin', '')

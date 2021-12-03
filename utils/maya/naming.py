@@ -1,11 +1,8 @@
 """Names Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from maya import cmds as mc, mel
 import pymel.core as pm
 from smks_core.utils.maya import scene
-
-
-SPACE = ' ' * 4
 
 
 def get_base_name(item):

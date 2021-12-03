@@ -1,8 +1,5 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-
-
-SPACE = ' ' * 4
 
 
 def snap_item(item_to_snap, snap_target, on_translates, on_rotates, on_scales):

@@ -1,11 +1,8 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, decorators, joints
 from smks_core.rigging import create, rig_tools
 from smks_core.rigging import skin_proxy
-
-
-SPACE = ' ' * 4
 
 
 def _get_split_name(base_name, split):

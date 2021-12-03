@@ -2,8 +2,6 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 
-# SPACE = ' ' * 4
-
 
 def undoable(func):
     """Decorator that allows undoing all given function in a single undo."""
