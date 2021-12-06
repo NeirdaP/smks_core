@@ -101,7 +101,8 @@ class ModelLoc(AbstractModelLoc, Static, Private):
 
     def get_value(self, key, indent=0):
         """
-        :param key: dict key that will allo to get corresponding type and value
+        :param key: dict key that will allow to get corresponding type and
+        value
         :return: typed value, similar to the value that has been stored into
         model loc through set_value() method
         :rtype: various types depending on stored value and type
@@ -111,8 +112,15 @@ class ModelLoc(AbstractModelLoc, Static, Private):
             ind.nt()))
         LOGGER.debug('{}key: {}'.format(ind.nt(), key))
 
+        LOGGER.info('{}self.namespace(): {}'.format(
+            ind.nt(1), self.namespace()))
+
+        serialized_value = self.get_serialized_value(key)
+        LOGGER.debug('{}serialized_value: {}'.format(
+            ind.nt(1), serialized_value))
+
         unserialized_value = self._get_unserialized_value(
-            self.get_serialized_value(key), indent=indent + 2)
+            serialized_value, ns=self.namespace, indent=indent + 2)
         LOGGER.debug(
             '{}unserialized_value: {}'.format(ind.nt(4), unserialized_value))
 

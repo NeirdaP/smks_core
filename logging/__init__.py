@@ -13,6 +13,10 @@ class Indent(object):
                     base_indent, type(base_indent)))
         self.base_indent = base_indent
 
+    @property
+    def space(self):
+        return ' ' * 4
+
     def nt(self, i=0):
         if not isinstance(i, int):
             raise TypeError(
@@ -23,9 +27,9 @@ class Indent(object):
         #     self.base_indent, type(self.base_indent)))
         # print('i: {} ({})'.format(i, type(i)))
 
-        if SPACE is None:
-            raise TypeError('SPACE is None')
-        return SPACE * (self.base_indent + i)
+        if self.space is None:
+            raise TypeError('self.space is None')
+        return self.space * (self.base_indent + i)
 
 
 def get_smks_core_logger(logger_name='smks_core'):

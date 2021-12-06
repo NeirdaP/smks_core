@@ -148,7 +148,14 @@ class Static(object):
         LOGGER.debug('{}returning Pymel Instance from {}...'.format(
             ind.nt(2), real_type))
         valid_pymel_instance = None
-        for val in (input_value, ns + input_value):
+        existing_nodes = pm.ls('::{}'.format(input_value))
+        LOGGER.info('{}existing_nodes: {}'.format(ind.nt(3), existing_nodes))
+        if len(existing_nodes) > 1:
+            raise IndexError(
+                'More than one existing node has been found for \'{}\' with '
+                'namespace \'{}\''.format(input_value, ns))
+
+        for val in existing_nodes:
             LOGGER.debug('val: {} ({})'.format(val, type(val)))
             try:
                 valid_pymel_instance = pm.PyNode(val)
@@ -241,11 +248,6 @@ class Static(object):
                 '{}real_type is in naming_convention_types.values()'.format(
                     ind.nt(4)))
             return real_type()
-        elif real_type:
-            LOGGER.debug('{}Returning Standard Instance of {} ({})'.format(
-                ind.nt(4), real_type, type(real_type)))
-            # return_value = json.loads(value)
-            return real_type(serialized_value)
         elif real_type in pymel_types.values():
             LOGGER.debug(
                 '{}real_type is in pymel_instances.values()!'.format(
@@ -254,6 +256,11 @@ class Static(object):
                 ind.nt(5)))
             return cls._get_pymel_instance(
                 serialized_value, real_type, ns=ns, indent=3)
+        elif real_type:
+            LOGGER.debug('{}Returning Standard Instance of {} ({})'.format(
+                ind.nt(4), real_type, type(real_type)))
+            # return_value = json.loads(value)
+            return real_type(serialized_value)
 
         raise RuntimeError(
             'Unable to determine any correct output from value {}'.format(
