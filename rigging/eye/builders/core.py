@@ -292,7 +292,8 @@ class Core(object):
         LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
         attrs = [
             _.attrName() for _ in self.eye_loc.listAttr(ud=True)
-            if _.type() != 'string']
+            if _.type() != 'string' and _.attrName() != 'model_loc']
+
         LOGGER.debug('Copying attrs:')
         for attr in attrs:
             LOGGER.debug('{}- {}'.format(SPACE, attr))
@@ -406,10 +407,20 @@ class Core(object):
             divisions=(3, ) * 3,
             ldivisions=(3, ) * 3,
         )
-        self.ffd, self.lattice, self.lattice_base = lattice_nodes
-        LOGGER.debug('self.ffd: {}'.format(self.ffd))
-        LOGGER.debug('self.lattice: {}'.format(self.lattice))
-        LOGGER.debug('self.lattice_base: {}'.format(self.lattice_base))
+        LOGGER.info('lattice_nodes: {}'.format(lattice_nodes))
+        ffd = lattice_nodes[0]
+        LOGGER.info('ffd: {}'.format(ffd))
+
+        import logging
+        LOGGER.setLevel(logging.DEBUG)
+        self.ffd = lattice_nodes[0]
+        LOGGER.info('self.ffd: {}'.format(self.ffd))
+        LOGGER.setLevel(logging.INFO)
+        raise RuntimeError('Stop')
+        self.lattice = lattice_nodes[1]
+        self.lattice_base = lattice_nodes[2]
+        LOGGER.info('self.lattice: {}'.format(self.lattice))
+        LOGGER.info('self.lattice_base: {}'.format(self.lattice_base))
         pm.parent(self.lattice, self.ffd_null)
         pm.parent(self.lattice_base, self.ffd_null)
         pm.parent(self.ffd_null, self.ffd_system_grp)
@@ -420,8 +431,8 @@ class Core(object):
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
     def _assign_ffd(self):
-        LOGGER.debug('self.ffd: {}'.format(self.ffd))
-        LOGGER.debug('self.msh: {}'.format(self.msh))
+        LOGGER.info('self.ffd: {}'.format(self.ffd))
+        LOGGER.info('self.msh: {}'.format(self.msh))
         pm.lattice(self.ffd, e=True, g=self.msh)
 
     def _set_edit_uvs_visibility(self):

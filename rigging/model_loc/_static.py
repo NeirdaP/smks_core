@@ -185,10 +185,10 @@ class Static(object):
 
         LOGGER.debug(BALISE)
         serialized_value, serialized_type_value = serialized_packed_value
-        LOGGER.debug('{}Getting unserialized_value...'.format(ind.nt()))
-        LOGGER.debug('{}serialized_value: {} ({})'.format(
+        LOGGER.info('{}Getting unserialized_value...'.format(ind.nt()))
+        LOGGER.info('{}serialized_value: {} ({})'.format(
             ind.nt(1), serialized_value, type(serialized_value)))
-        LOGGER.debug('{}serialized_type_value: {} ({})'.format(
+        LOGGER.info('{}serialized_type_value: {} ({})'.format(
             ind.nt(1), serialized_type_value, type(serialized_type_value)))
 
         iterable_types = {
@@ -206,17 +206,18 @@ class Static(object):
             'attribute': pm.Attribute,
             'transform': pm.PyNode,
             'transform': pm.nt.Transform,
-            'joint': pm.nt.Joint
+            'joint': pm.nt.Joint,
+            'ffd': pm.nt.Ffd,
         }
 
         # naming_convention_types = naming.get_convention_type_dict()
         naming_convention_types = {
             'Supamonks': supamonks.Supamonks,
         }
-        LOGGER.debug('{}naming_convention_types:'.format(ind.nt(1)))
+        LOGGER.info('{}naming_convention_types:'.format(ind.nt(1)))
         for key, value in naming_convention_types.iteritems():
-            LOGGER.debug('{}- key: {}'.format(ind.nt(2), key))
-            LOGGER.debug('{} value: {}'.format(ind.nt(3), value))
+            LOGGER.info('{}- key: {}'.format(ind.nt(2), key))
+            LOGGER.info('{} value: {}'.format(ind.nt(3), value))
 
         all_types = {}
         all_types.update(standard_types)
@@ -232,9 +233,15 @@ class Static(object):
 
         LOGGER.debug('{}Returning typed_value from real_type...'.format(
             ind.nt(3)))
-        if real_type is None:
+
+        if serialized_type_value in ('None', 'none') and real_type is None:
             LOGGER.debug('{}Returning None.'.format(ind.nt(4)))
             return None
+        elif real_type is None:
+            LOGGER.warning(
+                'Got real_type {} from serialized_type_value: {} ({})'.format(
+                    real_type, serialized_type_value,
+                    type(serialized_type_value)))
         elif real_type in iterable_types.values():
             evaluated_value = ast.literal_eval(serialized_value)
             LOGGER.debug(

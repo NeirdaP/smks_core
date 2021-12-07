@@ -153,6 +153,9 @@ def get_references_namespace():
 
 
 def import_reference(ref_node, indent=0):
+    """
+    Import given reference node's content into scene
+    """
     filename = mc.referenceQuery(ref_node, filename=True)
     LOGGER.debug("{}filename: '{}'...".format(SPACE * (indent), filename))
 
