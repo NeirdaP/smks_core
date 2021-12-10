@@ -223,7 +223,7 @@ def parent_items(item, controller):
                 full_attr = pm.Attribute('{}.{}{}'.format(item, attr, axis))
                 full_attr.set(0)
             except pm.MayaAttributeError as e:
-                LOGGER.warning(e.message)
+                LOGGER.warning(e)
             # pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
 
 

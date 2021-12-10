@@ -58,7 +58,7 @@ def compare_attribute_lists(attr_list1, attr_list2):
                     "\n- attr {} has no equal among attr_list1 "
                     .format(attr2)
                 )
-    print message
+    print(message)
 
 
 def get_matching_items(list1, list2):

@@ -242,7 +242,7 @@ def set_item_display_type(
         mc.setAttr(display_type_attr, value)
     except Exception as e:
         if ignore_connected:
-            print e
+            LOGGER.info(e)
         else:
             raise
 
@@ -312,7 +312,7 @@ def focus(items):
 
 def display_shape(item, state=False):
     if not item:
-        print "Please provide an item to hide"
+        LOGGER.info("Please provide an item to hide")
         return False
     shapes = mc.listRelatives(item, shapes=True)
     LOGGER.debug('shapes: {}'.format(shapes))
@@ -327,7 +327,7 @@ def display_shape(item, state=False):
 
 def display_shapes(items, state=False):
     if not items:
-        print "Please provide at least one item to hide"
+        LOGGER.info("Please provide at least one item to hide")
         return False
     for item in items:
         display_shape(item=item, state=state)

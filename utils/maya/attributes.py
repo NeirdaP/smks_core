@@ -701,9 +701,10 @@ def randomize_selection(
     """
     items = pm.ls(sl=True, type='transform')
     pm.select(clear=True)
-    print items
+    LOGGER.info('items:')
 
     for item in items:
+        LOGGER.info('- {}'.format(item))
         translates = pm.xform(item, ws=True, q=True, t=True)
         rotates = pm.xform(item, ws=True, q=True, ro=True)
         scales = pm.xform(item, ws=True, q=True, s=True)

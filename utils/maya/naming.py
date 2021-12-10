@@ -287,7 +287,7 @@ def find_homonyms_inside_lists(list1, list2):
     for item2 in items2:
         short_items2.append(item2.split('|')[-1])
         if items2 in short_items1:
-            print 'One homonym has been found!'
+            LOGGER.info('One homonym has been found!')
             homonyms.append(items2)
     return homonyms
 

@@ -147,7 +147,7 @@ def test():
             successes += 1
             LOGGER.info('{}Success!'.format(ind.nt(6)))
         except Exception as e:
-            errors.append(e.message)
+            errors.append(e)
 
     LOGGER.info('Deleting model_loc: {}...'.format(model_loc))
     LOGGER.info(BALISE)

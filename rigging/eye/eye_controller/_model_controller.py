@@ -163,7 +163,7 @@ class ModelController(object):
         try:
             self._check_empty_model(model_from_loc)
         except exceptions.ModelError as e:
-            raise exceptions.ModelError('Stored {}'.format(e.message))
+            raise exceptions.ModelError('Stored {}'.format(e))
         LOGGER.info('{}model_from_loc: {}'.format(SPACE * 2, model_from_loc))
 
         namespace = pymel_tools.get_namespace(loc)
@@ -184,7 +184,7 @@ class ModelController(object):
         try:
             self._check_empty_model(self.current_model)
         except exceptions.ModelError as e:
-            raise exceptions.EmptyModelError('Current {}'.format(e.message))
+            raise exceptions.EmptyModelError('Current {}'.format(e))
         LOGGER.info('{}self.current_model: {}'.format(
             SPACE, self.current_model))
         self._print_model(self.current_model)

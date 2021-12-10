@@ -164,7 +164,7 @@ class Static(object):
             except (pm.MayaNodeError, pm.MayaAttributeError) as e:
                 LOGGER.error(
                     'Failed to cast a Pymel Instance from {}'.format(val))
-                LOGGER.warning(e.message)
+                LOGGER.warning(e)
 
         if valid_pymel_instance is None:
             LOGGER.error(

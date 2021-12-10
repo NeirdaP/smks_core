@@ -22,7 +22,7 @@ def string_as_dict(string_input):
     try:
         return ast.literal_eval(clean_string)
     except Exception as e:
-        LOGGER.error(e.message)
+        LOGGER.error(e)
         raise
 
 
