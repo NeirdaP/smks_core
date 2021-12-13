@@ -94,7 +94,7 @@ def create_curve_shape(
         scale=DEFAULT_SCALE,
         name='new_curve_shape#'):
     """Create a curve shape."""
-    LOGGER.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
+    LOGGER.info('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
     LOGGER.debug('{}shape_direction: {}'.format(SPACE * 3, shape_direction))
     LOGGER.debug("{}pm.curve(name='{}', **{})".format(
         SPACE * 3, name, shape_dict))
