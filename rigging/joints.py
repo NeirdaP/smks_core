@@ -1,7 +1,5 @@
 import maya.cmds as mc
-from smks_core.logging import LOGGER
-
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
 
 
 def mimic_skeleton(old, new):

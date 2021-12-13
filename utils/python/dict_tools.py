@@ -4,7 +4,7 @@ import ast
 
 
 def string_as_dict(string_input):
-    LOGGER.info('string_input: {} ({})'.format(
+    LOGGER.debug('string_input: {} ({})'.format(
         string_input, type(string_input)))
     if not isinstance(string_input, basestring):
         raise TypeError(
@@ -17,12 +17,12 @@ def string_as_dict(string_input):
             'Expected a string_input starting with {{ and ending with }}, '
             'got \'{}\''.format(string_input))
     clean_string = string_input.replace('null', 'None')
-    LOGGER.info('clean_string: {} ({})'.format(
+    LOGGER.debug('clean_string: {} ({})'.format(
         clean_string, type(clean_string)))
     try:
         return ast.literal_eval(clean_string)
     except Exception as e:
-        LOGGER.error(e.message)
+        LOGGER.error(e)
         raise
 
 

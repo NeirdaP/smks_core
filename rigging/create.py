@@ -1,5 +1,5 @@
 """Create Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import display
@@ -16,8 +16,6 @@ DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
 DEFAULT_DIRECTION = tuple(rig_lib.DEFAULT_DIRECTION)
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 DEFAULT_SCALE = (1,) * 3
-SPACE = ' ' * 4
-
 
 
 def create_node(

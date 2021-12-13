@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 from ..utils.maya import attributes
@@ -11,9 +11,6 @@ from ..pipe import tools
 # from ..pipe import kabaret_tools as kbt
 from smks_core.rigging import lib, create, rig_tools, constraint_switch
 from smks_core.rigging import naming, naming_conventions as nc
-
-
-SPACE = ' ' * 4
 
 
 class CamRigger(object):

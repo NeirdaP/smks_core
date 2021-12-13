@@ -1,8 +1,6 @@
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.logging import LOGGER
-
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
 
 
 def undoable(func):

@@ -1,10 +1,8 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from maya import cmds as mc
 from smks_core.utils.python import json_tools
 
-
-SPACE = ' ' * 4
 
 RO_ATTR = 'rotateOrder'
 
@@ -59,13 +57,13 @@ def set_rotate_orders(rotate_order_table, namespace=''):
             ro_attribute = pm.Attribute(
                 '{}{}.{}'.format(namespace, item, RO_ATTR))
         except pm.MayaAttributeError as e:
-            LOGGER.warning(e.message)
+            LOGGER.warning(e)
             missing_items.append(item)
         LOGGER.info('{}ro_attribute: {}'.format(SPACE * 2, ro_attribute))
         try:
             pm.setAttr(ro_attribute, ro_value)
         except Exception as e:
-            LOGGER.error(e.message)
+            LOGGER.error(e)
             raise
 
     if missing_items:

@@ -1,8 +1,6 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds as mc
-
-SPACE = ' ' * 4
 
 
 def matrix_constraint(

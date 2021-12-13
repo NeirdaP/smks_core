@@ -1,9 +1,7 @@
 """Rigging Tools module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.rigging import naming_conventions
-
-SPACE = ' ' * 4
 
 
 def set_attr(attribute, input):

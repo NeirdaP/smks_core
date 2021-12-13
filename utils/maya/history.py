@@ -1,9 +1,7 @@
 import pprint
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
-
-SPACE = ' ' * 4
 
 
 def get_interesting_states():

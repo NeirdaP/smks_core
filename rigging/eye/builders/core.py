@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import json
 import pymel.core as pm
 from smks_core.utils.maya import attributes
@@ -10,8 +10,6 @@ from smks_core.rigging import blendshape_tools
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import lib
 from smks_core.rigging.eye.tools import ctrl_property
-
-SPACE = ' ' * 4
 
 
 class Core(object):
@@ -30,6 +28,7 @@ class Core(object):
     val_data = ctrl_property('val_data')
     safe_val_data = ctrl_property('safe_val_data')
     type_data = ctrl_property('type_data')
+    selected_side = ctrl_property('selected_side')
 
     @property
     def name(self):
@@ -106,7 +105,7 @@ class Core(object):
         return self.skin_grp
 
     def _get_name(self, *args, **kwargs):
-        LOGGER.info('self.controller {}'.format(self.controller))
+        LOGGER.debug('self.controller {}'.format(self.controller))
         return self.controller.get_name(*args, **kwargs)
 
     def _create_node(self, name, node_type):
@@ -179,26 +178,30 @@ class Core(object):
         pm.parent(self.msh_grp, self.global_msh_grp)
         pm.parent(self.system_msh_grp, self.system_grp)
 
+        if not self.lofted_surf_grp:
+            raise RuntimeError('self.lofted_surf_grp not found: {}'.format(
+                self.lofted_surf_grp))
+
         for _ in (self.global_setup_grp, ):
             _.visibility.set(False)
 
-    def _get_val_data_attr(self, attr_name=lib.EYE_LOC_VAL_ATTR):
-        if not self.eye_loc:
-            raise RuntimeError('No eye_loc could be found.')
-        val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
-        LOGGER.debug('Checking if val_data_attr_name ({}) exists...'.format(
-            val_data_attr_name))
-        if not pm.objExists(val_data_attr_name):
-            LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
-            self.val_data_attr = attributes.add_attr(
-                item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
-        else:
-            if not self.val_data_attr:
-                self.val_data_attr = pm.Attribute(val_data_attr_name)
+    # def _get_val_data_attr(self, attr_name=lib.EYE_LOC_VAL_ATTR):
+    #     if not self.eye_loc:
+    #         raise RuntimeError('No eye_loc could be found.')
+    #     val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+    #     LOGGER.debug('Checking if val_data_attr_name ({}) exists...'.format(
+    #         val_data_attr_name))
+    #     if not pm.objExists(val_data_attr_name):
+    #         LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
+    #         self.val_data_attr = attributes.add_attr(
+    #             item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+    #     else:
+    #         if not self.val_data_attr:
+    #             self.val_data_attr = pm.Attribute(val_data_attr_name)
 
-        LOGGER.debug('{}self.val_data_attr: {}'.format(
-            SPACE, self.val_data_attr))
-        return self.val_data_attr
+    #     LOGGER.debug('{}self.val_data_attr: {}'.format(
+    #         SPACE, self.val_data_attr))
+    #     return self.val_data_attr
 
     def _get_type_data_attr(self, attr_name=lib.EYE_LOC_TYPE_ATTR):
         if not self.eye_loc:
@@ -220,18 +223,18 @@ class Core(object):
 
     def _create_control_attribute(self):
         # Create eye_loc attribute
-        LOGGER.debug('Adding attr {} on {}...'.format(
-            lib.EYE_LOC_ATTR, self.eye_loc))
-        loc = self.eye_loc
-        tp = 'string'
-        self.eye_loc_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_ATTR)
+        # LOGGER.debug('Adding attr {} on {}...'.format(
+        #     lib.EYE_LOC_ATTR, self.eye_loc))
+        # loc = self.eye_loc
+        # tp = 'string'
+        # self.eye_loc_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_ATTR)
         # self.val_data_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_VAL_ATTR)
         # self.type_data_attr = attributes.add_attr(
         #     loc, tp, lib.EYE_LOC_TYPE_ATTR)
-        self._get_val_data_attr()
-        self._get_type_data_attr()
+        # self._get_val_data_attr()
+        # self._get_type_data_attr()
 
-        LOGGER.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
+        # LOGGER.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
 
         # Create control attribute
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
@@ -289,7 +292,8 @@ class Core(object):
         LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
         attrs = [
             _.attrName() for _ in self.eye_loc.listAttr(ud=True)
-            if _.type() != 'string']
+            if _.type() != 'string' and _.attrName() != 'model_loc']
+
         LOGGER.debug('Copying attrs:')
         for attr in attrs:
             LOGGER.debug('{}- {}'.format(SPACE, attr))
@@ -403,10 +407,20 @@ class Core(object):
             divisions=(3, ) * 3,
             ldivisions=(3, ) * 3,
         )
-        self.ffd, self.lattice, self.lattice_base = lattice_nodes
-        LOGGER.debug('self.ffd: {}'.format(self.ffd))
-        LOGGER.debug('self.lattice: {}'.format(self.lattice))
-        LOGGER.debug('self.lattice_base: {}'.format(self.lattice_base))
+        LOGGER.info('lattice_nodes: {}'.format(lattice_nodes))
+        ffd = lattice_nodes[0]
+        LOGGER.info('ffd: {}'.format(ffd))
+
+        import logging
+        LOGGER.setLevel(logging.DEBUG)
+        self.ffd = lattice_nodes[0]
+        LOGGER.info('self.ffd: {}'.format(self.ffd))
+        LOGGER.setLevel(logging.INFO)
+        raise RuntimeError('Stop')
+        self.lattice = lattice_nodes[1]
+        self.lattice_base = lattice_nodes[2]
+        LOGGER.info('self.lattice: {}'.format(self.lattice))
+        LOGGER.info('self.lattice_base: {}'.format(self.lattice_base))
         pm.parent(self.lattice, self.ffd_null)
         pm.parent(self.lattice_base, self.ffd_null)
         pm.parent(self.ffd_null, self.ffd_system_grp)
@@ -417,8 +431,8 @@ class Core(object):
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
     def _assign_ffd(self):
-        LOGGER.debug('self.ffd: {}'.format(self.ffd))
-        LOGGER.debug('self.msh: {}'.format(self.msh))
+        LOGGER.info('self.ffd: {}'.format(self.ffd))
+        LOGGER.info('self.msh: {}'.format(self.msh))
         pm.lattice(self.ffd, e=True, g=self.msh)
 
     def _set_edit_uvs_visibility(self):
@@ -426,9 +440,9 @@ class Core(object):
         pm.hide(self.msh_grp)
 
     def _restore_visibility(self):
-        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
+        LOGGER.debug('self.global_setup_grp: {}'.format(self.global_setup_grp))
         pm.hide(self.global_setup_grp)
-        LOGGER.info('self.msh_grp: {}'.format(self.msh_grp))
+        LOGGER.debug('self.msh_grp: {}'.format(self.msh_grp))
         pm.showHidden(self.msh_grp, a=True)
 
     def _connect_attributes(self):
@@ -446,10 +460,25 @@ class Core(object):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_eye_loc(self):
-        eye_loc_name = self._get_name('eye', 'locator', self.side)
-        LOGGER.info('eye_loc_name: {}'.format(eye_loc_name))
+        """
+        Create a new model_loc instance being the eye_loc
+        eye_loc will hold every important node to remind in a couple of
+        serialized dicts stored as Maya custom string attributes on the
+        locator's transform
+        :return: None
+        """
+        LOGGER.info('self.selected_side: {}'.format(self.selected_side))
+        eye_loc_name = self._get_name('eye', 'locator', self.selected_side)
+        LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
+
         self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
+        LOGGER.debug('{}Created new self.eye_loc: {}'.format(
+            SPACE, self.eye_loc))
+
+    def initialize_eye_loc(self):
+        LOGGER.info('self.side: {}'.format(self.side))
         self._create_msh_system_grps()
+        LOGGER.info('self.side: {}'.format(self.side))
         # self.eye_loc = pm.spaceLocator(
         #     name=self._get_name('eye', 'locator', self.side))
         LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
@@ -491,8 +520,8 @@ class Core(object):
         LOGGER.debug('{}type_data:'.format(SPACE))
         # pprint.pprint(type_data)
 
-        self._get_val_data_attr()
-        self._get_type_data_attr()
+        # self._get_val_data_attr()
+        # self._get_type_data_attr()
 
         pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
         pm.setAttr(self.type_data_attr, json.dumps(type_data))
@@ -510,7 +539,7 @@ class Core(object):
         self._restore_visibility()
 
     def delete_uv_msh(self):
-        LOGGER.info('Deleting self.uv_msh_grp \'{}\'...'.format(
+        LOGGER.debug('Deleting self.uv_msh_grp \'{}\'...'.format(
             self.uv_msh_grp))
         pm.delete(self.uv_msh_grp)
         self.uv_msh_grp = ''

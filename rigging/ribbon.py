@@ -1,12 +1,10 @@
 """Ribbon Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import attributes, axes, maya_qt
 from smks_core.rigging import rig_tools, mass_compensation
 from smks_core.rigging import skin_proxy as skin_proxy_tools
-
-SPACE = ' ' * 4
 
 
 class Ribbon(object):

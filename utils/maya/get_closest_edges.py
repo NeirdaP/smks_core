@@ -1,8 +1,6 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from smks_core.rigging import rivet
-
-SPACE = ' ' * 4
 
 
 def get_closest_face(ref_item, geometry):

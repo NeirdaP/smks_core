@@ -1,5 +1,5 @@
 """Skin Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import time
 from maya import cmds as mc
 from maya import mel
@@ -7,8 +7,6 @@ import pymel.core as pm
 from smks_core.utils.maya import decorators, lib
 from smks_core.utils.maya import pymel_tools
 
-
-SPACE = ' ' * 4
 
 TRANSFORM_TYPES = list(lib.TRANSFORM_TYPES) + list(lib.PM_TRANSFORM_TYPES)
 SKIN_SOURCE_TYPES = list(lib.SKIN_SOURCE_TYPES) + \

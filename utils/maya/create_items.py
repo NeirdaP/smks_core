@@ -3,8 +3,6 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
 
-SPACE = ' ' * 4
-
 
 def create_transform():
     """
@@ -34,7 +32,7 @@ def create_item(
     else:
         raise TypeError("Unrecognized type '{}'".format(item_type))
 
-    print "Created item: {}".format(item)
+    LOGGER.info("Created item: {}".format(item))
     if transform_reference:
         if pm.objExists(transform_reference):
             matrix = pm.xform(

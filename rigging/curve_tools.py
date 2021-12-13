@@ -1,14 +1,12 @@
 """Curve Tools."""
 import os
 import copy
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators, shapes as maya_shapes
 from smks_core.utils.python import json_tools
 from . import shapes_lib_manager, script_curve, update_item_shape
-
-SPACE = ' ' * 4
 
 
 @decorators.undoable
@@ -39,7 +37,7 @@ def curve_from_vertices(
 
         LOGGER.debug('vertices:')
         for vertex in vertices:
-            print '{}- {}'.format(SPACE, vertex)
+            LOGGER.info('{}- {}'.format(SPACE, vertex))
 
     LOGGER.debug('Getting vertices position...')
     vertices_position = []
@@ -64,11 +62,11 @@ def curve_from_vertices(
 
     create_locators = 0
     for i in range(0, len(vertices_position)):
-        print "i: {}".format(i)
-        print 'vertices_position: {}'.format(vertices_position)
+        LOGGER.info("i: {}".format(i))
+        LOGGER.info('vertices_position: {}'.format(vertices_position))
 
         position = vertices_position[i]
-        print "position: {}".format(position)
+        LOGGER.info("position: {}".format(position))
 
         if create_locators:
             null = mc.group(em=True, n="null_tmp_{}".format(i))
@@ -76,7 +74,7 @@ def curve_from_vertices(
 
         if create_curve:
             curve_point = '{}.cv[{}]'.format(new_crv_transform, i)
-            print "curve_point: {}".format(curve_point)
+            LOGGER.info("curve_point: {}".format(curve_point))
             mc.xform(curve_point, ws=True, t=position)
 
     # Get Existing ref shapes

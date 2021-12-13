@@ -4,12 +4,9 @@ import traceback
 import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.python import list_tools
 from . import decorators
-
-
-SPACE = ' ' * 4
 
 
 #                             ___  __   __     __
@@ -50,7 +47,7 @@ def load_plugin(plugin_list):
             try:
                 mc.loadPlugin(plugin, quiet=True)
             except Exception as e:
-                print e
+                print(e)
                 return
 
 
@@ -154,7 +151,7 @@ def delete_empty_layers():
         try:
             mc.delete(layer)
         except Exception as e:
-            print 'Exception: {}'.format(e)
+            print('Exception: {}'.format(e))
 
 
 #            __   __
@@ -230,12 +227,12 @@ def get_multiple_shaped_items(items=[]):
     multiple_shaped_items = []
     if not items:
         items = pm.ls(type='transform')
-    print len(items)
+    LOGGER.info(len(items))
     for item in items:
         shapes = item.getShapes()
         if len(shapes) > 1:
             multiple_shaped_items.append(item)
 
     for item in multiple_shaped_items:
-        print str(item)
+        LOGGER.info(str(item))
     return multiple_shaped_items

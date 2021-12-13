@@ -26,7 +26,7 @@ class Static(object):
             return None
 
         if isinstance(val, basestring):
-            LOGGER.info(
+            LOGGER.debug(
                 '{}val is a subtype of basestring hence already safe'
                 .format(ind.nt(2)))
             return val
@@ -34,15 +34,15 @@ class Static(object):
         safe_val = None
         while safe_val is None:
             try:
-                LOGGER.info(
+                LOGGER.debug(
                     '{}Trying serialization through json.dumps...'.format(
                         ind.nt(2)))
                 safe_val = json.dumps(val)
                 break
             except TypeError as e:
-                LOGGER.error('{}{}'.format(ind.nt(3), e))
+                LOGGER.debug('{}{}'.format(ind.nt(3), e))
             try:
-                LOGGER.info(
+                LOGGER.debug(
                     '{}Trying to get name() method from val...'.format(
                         ind.nt(2)))
                 safe_val = val.name()
@@ -50,7 +50,7 @@ class Static(object):
             except (AttributeError, TypeError) as e:
                 LOGGER.error('{}{}'.format(ind.nt(3), e))
             try:
-                LOGGER.info(
+                LOGGER.debug(
                     '{}Trying to get name attribute from val...'.format(
                         ind.nt(2)))
                 safe_val = val.name
@@ -67,7 +67,7 @@ class Static(object):
                 'Unable to determine a safe_val from val {} (type: {})'.format(
                     val, type(val)))
 
-        LOGGER.info('Returning safe_val: {} ({})'.format(
+        LOGGER.debug('Returning safe_val: {} ({})'.format(
             safe_val, type(safe_val)))
         return safe_val
 
@@ -148,7 +148,14 @@ class Static(object):
         LOGGER.debug('{}returning Pymel Instance from {}...'.format(
             ind.nt(2), real_type))
         valid_pymel_instance = None
-        for val in (input_value, ns + input_value):
+        existing_nodes = pm.ls('::{}'.format(input_value))
+        LOGGER.info('{}existing_nodes: {}'.format(ind.nt(3), existing_nodes))
+        if len(existing_nodes) > 1:
+            raise IndexError(
+                'More than one existing node has been found for \'{}\' with '
+                'namespace \'{}\''.format(input_value, ns))
+
+        for val in existing_nodes:
             LOGGER.debug('val: {} ({})'.format(val, type(val)))
             try:
                 valid_pymel_instance = pm.PyNode(val)
@@ -157,7 +164,7 @@ class Static(object):
             except (pm.MayaNodeError, pm.MayaAttributeError) as e:
                 LOGGER.error(
                     'Failed to cast a Pymel Instance from {}'.format(val))
-                LOGGER.warning(e.message)
+                LOGGER.warning(e)
 
         if valid_pymel_instance is None:
             LOGGER.error(
@@ -166,21 +173,23 @@ class Static(object):
         return valid_pymel_instance
 
     @classmethod
-    def _get_typed_value(cls, input_value, type_name, ns='', indent=0):
+    def _get_unserialized_value(cls, serialized_packed_value, ns='', indent=0):
         """
-        :param input_value: safe value representation (string, unicode)
-        :param type_name: safe type representation (string, unicode)
-        :return: typed value according to both input_value and type_name args
+        :param serialized_value: safe value representation (string, unicode)
+        :param serialized_type_value: safe type representation (str, unicode)
+        :return: typed value according to both serialized_value and
+        serialized_type_value args
         :rtype: various types depending on type name
         """
         ind = Indent(indent)
 
         LOGGER.debug(BALISE)
-        LOGGER.debug('{}Getting typed_value...'.format(ind.nt()))
-        LOGGER.debug('{}input_value: {} ({})'.format(
-            ind.nt(1), input_value, type(input_value)))
-        LOGGER.debug('{}type_name: {} ({})'.format(
-            ind.nt(1), type_name, type(type_name)))
+        serialized_value, serialized_type_value = serialized_packed_value
+        LOGGER.info('{}Getting unserialized_value...'.format(ind.nt()))
+        LOGGER.info('{}serialized_value: {} ({})'.format(
+            ind.nt(1), serialized_value, type(serialized_value)))
+        LOGGER.info('{}serialized_type_value: {} ({})'.format(
+            ind.nt(1), serialized_type_value, type(serialized_type_value)))
 
         iterable_types = {
             'tuple': tuple,
@@ -197,17 +206,18 @@ class Static(object):
             'attribute': pm.Attribute,
             'transform': pm.PyNode,
             'transform': pm.nt.Transform,
-            'joint': pm.nt.Joint
+            'joint': pm.nt.Joint,
+            'ffd': pm.nt.Ffd,
         }
 
         # naming_convention_types = naming.get_convention_type_dict()
         naming_convention_types = {
             'Supamonks': supamonks.Supamonks,
         }
-        LOGGER.debug('{}naming_convention_types:'.format(ind.nt(1)))
+        LOGGER.info('{}naming_convention_types:'.format(ind.nt(1)))
         for key, value in naming_convention_types.iteritems():
-            LOGGER.debug('{}- key: {}'.format(ind.nt(2), key))
-            LOGGER.debug('{} value: {}'.format(ind.nt(3), value))
+            LOGGER.info('{}- key: {}'.format(ind.nt(2), key))
+            LOGGER.info('{} value: {}'.format(ind.nt(3), value))
 
         all_types = {}
         all_types.update(standard_types)
@@ -215,18 +225,25 @@ class Static(object):
         all_types.update(pymel_types)
         all_types.update(naming_convention_types)
 
-        LOGGER.debug('{}Getting real_type from type_name \'{}\'...'.format(
-            ind.nt(1), type_name))
-        real_type = all_types.get(type_name)
+        LOGGER.debug(
+            '{}Getting real_type from serialized_type_value \'{}\'...'.format(
+                ind.nt(1), serialized_type_value))
+        real_type = all_types.get(serialized_type_value)
         LOGGER.debug('{}real_type: {}'.format(ind.nt(2), real_type))
 
         LOGGER.debug('{}Returning typed_value from real_type...'.format(
             ind.nt(3)))
-        if real_type is None:
+
+        if serialized_type_value in ('None', 'none') and real_type is None:
             LOGGER.debug('{}Returning None.'.format(ind.nt(4)))
             return None
+        elif real_type is None:
+            LOGGER.warning(
+                'Got real_type {} from serialized_type_value: {} ({})'.format(
+                    real_type, serialized_type_value,
+                    type(serialized_type_value)))
         elif real_type in iterable_types.values():
-            evaluated_value = ast.literal_eval(input_value)
+            evaluated_value = ast.literal_eval(serialized_value)
             LOGGER.debug(
                 '{}Returning evaluated_value of iterable type {} ({}).'.format(
                     ind.nt(4), real_type, type(real_type)))
@@ -238,11 +255,6 @@ class Static(object):
                 '{}real_type is in naming_convention_types.values()'.format(
                     ind.nt(4)))
             return real_type()
-        elif real_type:
-            LOGGER.debug('{}Returning Standard Instance of {} ({})'.format(
-                ind.nt(4), real_type, type(real_type)))
-            # return_value = json.loads(value)
-            return real_type(input_value)
         elif real_type in pymel_types.values():
             LOGGER.debug(
                 '{}real_type is in pymel_instances.values()!'.format(
@@ -250,7 +262,12 @@ class Static(object):
             LOGGER.debug('{}-> Returning pymel_instance...'.format(
                 ind.nt(5)))
             return cls._get_pymel_instance(
-                input_value, real_type, ns=ns, indent=3)
+                serialized_value, real_type, ns=ns, indent=3)
+        elif real_type:
+            LOGGER.debug('{}Returning Standard Instance of {} ({})'.format(
+                ind.nt(4), real_type, type(real_type)))
+            # return_value = json.loads(value)
+            return real_type(serialized_value)
 
         raise RuntimeError(
             'Unable to determine any correct output from value {}'.format(
@@ -278,7 +295,7 @@ class Static(object):
         return model_attr_value
 
     @staticmethod
-    def _dict_as_string(input_dict):
+    def _serialize_dict(input_dict):
         """
         :param input_dict: python dict to convert into a string (unicode)
         :return: unicode representation of given input_dict
@@ -287,12 +304,16 @@ class Static(object):
         return serialization.serialize_dict(input_dict)
 
     @staticmethod
-    def _string_as_dict(input_string):
+    def _unserialize_dict(input_string):
         """
         :param input_string: python string to convert into a dict
         :return: dict interpretation of given input_string
         :rtype: dict
         """
+        if not isinstance(input_string, basestring):
+            raise TypeError(
+                'Expected an input_string of type {}, got {}'.format(
+                    basestring, type(input_string)))
         return serialization.unserialize_dict(input_string)
 
     @staticmethod

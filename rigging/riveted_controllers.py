@@ -1,9 +1,6 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from . import lib, create, rig_tools, rivet
-
-
-SPACE = ' ' * 4
 
 
 def create_riveted_controllers(

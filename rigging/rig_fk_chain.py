@@ -1,5 +1,5 @@
 """Rig Fk Chain Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import pprint
 import pymel.core as pm
 import maya.cmds as mc
@@ -12,7 +12,6 @@ from smks_core.rigging import naming
 from . import display, lib, rig_tools, maya_abstract
 
 
-SPACE = ' ' * 4
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 

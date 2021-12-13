@@ -1,11 +1,9 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import shapes
 from smks_core.rigging import deformers
-
-SPACE = ' ' * 4
 
 
 @decorators.undoable

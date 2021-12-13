@@ -5,9 +5,6 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, history
 
 
-SPACE = ' ' * 4
-
-
 @decorators.undoable
 def report_deformer_attributes(
         deformer, dest_item, custom_name='', explicit_long_name=True):

@@ -1,15 +1,12 @@
 """Hierarchy Tools."""
 import os
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pprint
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.python import json_tools
 from smks_core.pipe import tools
-
-
-SPACE = ' ' * 4
 
 
 def get_indent(input_int):

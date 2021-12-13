@@ -1,15 +1,12 @@
 """Tools Module."""
 import os
 import getpass
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import scene
 from smks_core.utils.maya import naming
 from smks_core.rigging import selection_sets
 from smks_core.pipe import kabaret_tools as kbt
-
-
-SPACE = ' ' * 4
 
 
 def get_current_user():

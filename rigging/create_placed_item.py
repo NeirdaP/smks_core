@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators
@@ -9,8 +9,6 @@ from smks_core.utils.maya import xforms
 from smks_core.rigging import create
 from smks_core.rigging import naming
 from smks_core.rigging import lib as rig_lib
-
-SPACE = ' ' * 4
 
 
 @decorators.undoable

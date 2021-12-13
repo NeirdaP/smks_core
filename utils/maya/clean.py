@@ -1,12 +1,11 @@
 import os
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from . import create_items, decorators, files, shaders as shader_tools, scene
 from . import lib as maya_lib
 from smks_core.utils.python import time_tools
 from smks_core.pipe import lib
 
-SPACE = ' ' * 4
 DEFAULT_MAYA_SHAPE_SUFFIX = maya_lib.DEFAULT_MAYA_SHAPE_SUFFIX
 
 

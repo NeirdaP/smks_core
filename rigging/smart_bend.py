@@ -1,9 +1,7 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from . import deformers, rig_tools
 from ..utils.maya import bounding_boxes, deformers as maya_deformers
-
-SPACE = ' ' * 4
 
 
 class RigBend(object):

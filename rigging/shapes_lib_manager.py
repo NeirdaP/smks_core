@@ -4,7 +4,6 @@ from smks_core.logging import LOGGER
 from smks_core.utils.python import json_tools
 
 
-
 current_file_path = os.path.abspath(__file__)
 LOGGER.debug('current_file_path: {}'.format(current_file_path))
 
@@ -150,7 +149,8 @@ def get_shape_dicts(shape_name):
     if not shape_name:
         raise NameError('shape_name cannot be empty.')
     input_type = type(shape_name)
-    valid_types = (str, unicode)
+    # valid_types = (str, unicode) # python 2.7
+    valid_types = (str, )
     if input_type not in valid_types:
         LOGGER.debug('shape_name: {}'.format(shape_name))
         raise RuntimeError(

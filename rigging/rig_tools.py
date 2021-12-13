@@ -1,7 +1,7 @@
 """Rig Tools Module."""
 from __future__ import print_function
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes
@@ -21,7 +21,6 @@ from smks_core.rigging import naming as rig_name
 from . import curve_tools, shapes_lib_manager
 
 
-SPACE = ' ' * 4
 # DEFAULT_NAMING_CONVENTION = rig_name.DEFAULT_NAMING_CONVENTION
 
 
@@ -86,8 +85,8 @@ def add_null(
     null_name = naming_convention.get_name(
         core_name=core_name,
         item_type='transform',
-        # side=naming_convention.get_side(str(item)),
-        side=None,
+        side=naming_convention.get_side(item.nodeName()),
+        # side=None,
         extra_part=smart_extra_part,
     )
     null_name = naming.resolve_name(null_name)
@@ -224,7 +223,7 @@ def parent_items(item, controller):
                 full_attr = pm.Attribute('{}.{}{}'.format(item, attr, axis))
                 full_attr.set(0)
             except pm.MayaAttributeError as e:
-                LOGGER.warning(e.message)
+                LOGGER.warning(e)
             # pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
 
 
@@ -401,8 +400,10 @@ def rig_items(
                     pm.parent(controller, item_parent)
         # -----------------------------------------------------------------
 
+        nulls = []
         if add_nulls:
             null = add_null(controller)
+            nulls.append(null)
         # else:
         #     if controllers:
         #         LOGGER.debug(
@@ -484,14 +485,39 @@ def joints_from_cvs(long_name_curve, parent=False):
     return joints
 
 
-def rig_curve(long_name_curve):
+def rig_curve(
+        long_name_curve,
+        shape_preset=lib.DEFAULT_CONTROLLER,
+        add_nulls=True,
+        base_name='',
+        direction=lib.DEFAULT_DIRECTION,
+        scale=None,
+        rig_mode=lib.RIG_MODES[0],
+        force_parent=None,
+        auto_color=True,
+        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
     """
     Rig Curve.
 
     Create controllers for each control vertex of the input crv.
     """
     joints = joints_from_cvs(long_name_curve)
-    rig_items(joints)
+    if not joints:
+        raise RuntimeError(
+            'No joints could be created from long_name_curve {}'.format(
+                long_name_curve))
+    rig_items(
+        joints,
+        shape_preset=shape_preset,
+        add_nulls=add_nulls,
+        base_name=base_name,
+        direction=direction,
+        scale=scale,
+        rig_mode=rig_mode,
+        force_parent=force_parent,
+        auto_color=auto_color,
+        naming_convention=naming_convention
+    )
 
 
 def create_snapped_controller():

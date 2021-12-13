@@ -1,12 +1,10 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 from . import lib
 from . import decorators
 from .exceptions import *
 from smks_core.rigging import naming
-
-SPACE = ' ' * 4
 
 
 def is_valid_bs_node(bs_node):

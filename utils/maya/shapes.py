@@ -1,6 +1,6 @@
 """Shapes Module."""
 import re
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
@@ -10,8 +10,6 @@ from smks_core.utils.maya import naming
 from smks_core.utils.maya import exceptions as err
 # from smks_core.utils.maya import cmds_compatibility
 from smks_core.utils.maya import pymel_tools
-
-SPACE = ' ' * 4
 
 
 # @cmds_compatibility

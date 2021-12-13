@@ -1,13 +1,10 @@
 # import maya.cmds
 import pymel.core as pm
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import naming as maya_name
 from . import create
-
-
-SPACE = ' ' * 4
 
 
 def create_proxy_curve_item(item, base_shape, main_axis, name):

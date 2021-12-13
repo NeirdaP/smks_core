@@ -1,6 +1,6 @@
 """actor.py."""
 import sys
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
@@ -16,7 +16,6 @@ try:
 except Exception:
     LOGGER.warning('kabaret_tools could not be imported.')
 
-SPACE = ' ' * 4
 
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 DEFAULT_SHAPE = 'Square'

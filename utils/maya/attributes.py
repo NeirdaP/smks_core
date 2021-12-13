@@ -1,5 +1,5 @@
 """Attributes Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 import pprint
@@ -9,9 +9,6 @@ from . import lib
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
-
-
-SPACE = ' ' * 4
 
 
 def get_multi_smart_dv(dv):
@@ -704,9 +701,10 @@ def randomize_selection(
     """
     items = pm.ls(sl=True, type='transform')
     pm.select(clear=True)
-    print items
+    LOGGER.info('items:')
 
     for item in items:
+        LOGGER.info('- {}'.format(item))
         translates = pm.xform(item, ws=True, q=True, t=True)
         rotates = pm.xform(item, ws=True, q=True, ro=True)
         scales = pm.xform(item, ws=True, q=True, s=True)

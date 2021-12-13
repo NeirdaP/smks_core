@@ -1,10 +1,8 @@
 """References Module."""
 import maya.cmds as mc
-from smks_core.logging import LOGGER
-import maya.utils
+from smks_core.logging import LOGGER, SPACE
+# import maya.utils
 from . import lib
-
-SPACE = ' ' * 4
 
 
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
@@ -155,6 +153,9 @@ def get_references_namespace():
 
 
 def import_reference(ref_node, indent=0):
+    """
+    Import given reference node's content into scene
+    """
     filename = mc.referenceQuery(ref_node, filename=True)
     LOGGER.debug("{}filename: '{}'...".format(SPACE * (indent), filename))
 

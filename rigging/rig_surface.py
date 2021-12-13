@@ -1,8 +1,5 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-
-
-SPACE = ' ' * 4
 
 
 def distribute_joints(items):

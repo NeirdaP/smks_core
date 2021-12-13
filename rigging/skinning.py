@@ -1,7 +1,7 @@
 """Skin Tools Module."""
 import os
 import pprint
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE, BALISE
 import maya.cmds as mc
 import pymel.core as pm
 import ast
@@ -25,8 +25,7 @@ SKIN_ATTR_NAME = naming_convention.get_attr_name('skin')
 LOGGER.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
 SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
 
-SPACE = ' ' * 4
-BALISE = '-' * 80
+# BALISE = '-' * 80
 
 
 @decorators.undoable

@@ -1,10 +1,8 @@
 """Axes."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds
 import pymel.core as pm
 from . import lib
-
-SPACE = ' ' * 4
 
 
 def get_local_axes_state(item):

@@ -1,12 +1,10 @@
-from smks_core.logging import LOGGER
-import maya.cmds
+from smks_core.logging import LOGGER, SPACE
+# import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')
-
-SPACE = ' ' * 4
 
 
 @decorators.undoable

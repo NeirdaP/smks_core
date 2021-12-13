@@ -6,7 +6,6 @@ from smks_core.rigging.eye.tools import ctrl_property
 from . import _abstract
 
 
-
 class Eyeball(_abstract.Builder):
     _name = 'eyeball'
     #  __   __   __   __   ___  __  ___    ___  __
@@ -152,6 +151,9 @@ class Eyeball(_abstract.Builder):
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
 
+        if not self.lofted_surf_grp:
+            raise RuntimeError('self.lofted_surf_grp not found ({})'.format(
+                self.lofted_surf_grp))
         pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):

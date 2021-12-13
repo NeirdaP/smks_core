@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 
 
 class NamingConvention(object):
@@ -220,7 +221,9 @@ class NamingConvention(object):
                 ": '{}'".format(name))
 
         if len(type_parts) > 1:
-            raise NameError('Expected a single Type Part, got: {}'.format(
-                type_parts))
+            print(
+                'Expected a single Type Part, got: {}. Using the last one only'
+                .format(type_parts))
+            type_parts = type_parts[-1:]
 
         return '_'.join(type_parts)

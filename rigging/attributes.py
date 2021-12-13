@@ -10,7 +10,6 @@ from smks_core.utils.maya import shapes
 from smks_core.rigging import naming
 # from smks_core.utils.maya.exceptions import NoShapeError
 
-SPACE = ' ' * 4
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 

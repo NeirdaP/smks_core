@@ -1,11 +1,8 @@
 """Names Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from maya import cmds as mc, mel
 import pymel.core as pm
 from smks_core.utils.maya import scene
-
-
-SPACE = ' ' * 4
 
 
 def get_base_name(item):
@@ -290,7 +287,7 @@ def find_homonyms_inside_lists(list1, list2):
     for item2 in items2:
         short_items2.append(item2.split('|')[-1])
         if items2 in short_items1:
-            print 'One homonym has been found!'
+            LOGGER.info('One homonym has been found!')
             homonyms.append(items2)
     return homonyms
 
@@ -368,3 +365,9 @@ def split_name_to_digits(name):
 
     LOGGER.info('{}name_parts: {}'.format(SPACE * (2), name_parts))
     return name_parts
+
+
+def list_namespaces():
+    pm.namespace(setNamespace=':')
+    namespaces = pm.namespaceInfo(listOnlyNamespaces=True, recurse=True)
+    return namespaces

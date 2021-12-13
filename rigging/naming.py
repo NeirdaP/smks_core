@@ -1,7 +1,7 @@
 """Rigging Name Module."""
 import maya.cmds as mc
 import maya.mel as mel
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import naming
 from . import lib
 from smks_core.rigging.naming_conventions import supamonks, rabbids
@@ -9,7 +9,6 @@ from smks_core.rigging.naming_conventions import supamonks, rabbids
 from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
 
-SPACE = ' ' * 4
 
 SUPAMONKS_NAMING_CONVENTION = supamonks.Supamonks()
 RABBIDS_NAMING_CONVENTION = rabbids.Rabbids()

@@ -1,11 +1,10 @@
 """Module regrouping tools to create constraint_switches."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators
 
 
-SPACE = ' ' * 4
 LINE = '-' * 80
 
 

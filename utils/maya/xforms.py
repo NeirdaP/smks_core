@@ -1,11 +1,9 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
 from smks_core.utils.python import math_tools, list_tools
 from . import scene
-
-SPACE = ' ' * 4
 
 
 def get_distance_between_items(item_a, item_b):

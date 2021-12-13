@@ -1,10 +1,7 @@
 import traceback
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import lib
-# reload(lib)
-
-SPACE = ' ' * 4
 
 
 def create_connected_clone(original_root_object, search, replace):

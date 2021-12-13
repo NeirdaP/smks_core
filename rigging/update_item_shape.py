@@ -1,5 +1,5 @@
 """Update Item Shape."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
@@ -8,9 +8,6 @@ from smks_core.utils.maya import selection
 from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.utils.maya import xforms
 from . import lib
-
-
-SPACE = ' ' * 4
 
 
 def _get_shape_color(shape, indent=0):

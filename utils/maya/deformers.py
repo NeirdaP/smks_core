@@ -1,11 +1,9 @@
 """Deformers Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
 from smks_core.utils.python import list_tools
-
-SPACE = ' ' * 4
 
 
 def get_deformer_from_handle(handle):

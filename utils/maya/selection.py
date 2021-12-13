@@ -1,13 +1,10 @@
 """Selection Module."""
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from . import lib
 from . import naming
 from . import scene
-
-
-SPACE = ' ' * 4
 
 
 def clear_selection():

@@ -1,5 +1,5 @@
 """Squash Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import maya.mel
 # import maya.cmds as mc
 import pymel.core as pm
@@ -9,8 +9,6 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.rigging import naming
 from smks_core.rigging import rig_tools
-
-SPACE = ' ' * 4
 
 
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION

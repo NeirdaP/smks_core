@@ -1,153 +1,87 @@
-from ._abstract_model_loc import AbstractModelLoc
-from .static import Static
-from .private import Private
 # -*- coding: utf-8 -*-
 import traceback
 import pymel.core as pm
+from ._main import ModelLoc
 from smks_core.logging import LOGGER, BALISE, Indent
 from pymel.internal.factories import virtualClasses
+from smks_core.utils.maya import naming as maya_naming
 from smks_core.rigging import naming
-
-
-# -----------------------------------------------------------------------------
-class ModelLoc(AbstractModelLoc, Static, Private):
-    """
-    Create a python object that can be fully stored into a Maya locator and
-    extracted back as a model dict
-    """
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    @property
-    def safe_model(self):
-        """
-        :return: dict that is contained (as a string) into self._safe_model
-        :rtype: dict
-        """
-        return self._get_model_dict('_safe_model')
-
-    @property
-    def type_model(self):
-        """
-        :return: dict that is contained (as a string) into self._type_model
-        :rtype: dict
-        """
-        return self._get_model_dict('_type_model')
-
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def set_value(self, attr_name, attr_value, indent=0):
-        """
-        convert given attr_value into a storable value, and store it as a
-        string dict on model locator
-        """
-        ind = Indent(indent)
-        LOGGER.info('{}{}'.format(ind.nt(), BALISE))
-        # ---------------------------------------------------------------------
-
-        # Get serialized dict
-
-        serialized_key = self._get_serialized_key(attr_name)
-        serialized_value = self._get_serialized_value(attr_value)
-        serialized_value_type = self._get_serialized_value_type(attr_value)
-
-        settings = {
-            'raw': attr_value,
-            'safe': serialized_value,
-            'type': serialized_value_type
-        }
-        for key, value in settings.iteritems():
-            model_name = '_{}_model'.format(key)
-            serialized_dict = self._get_serialized_dict(model_name)
-            serialized_dict[serialized_key] = value
-        serialized_dict
-
-        # LOGGER.info('Setting model attr_name {} to attr_value {}...'.format(
-        #     attr_name, attr_value))
-
-        # attr_safe_value = self._get_value_as_safe_value(attr_value)
-        # LOGGER.info('{}attr_safe_value: {} ({})'.format(
-        #     ind.nt(1), attr_safe_value, type(attr_safe_value)))
-
-        # attr_type = self._get_value_type_as_string(attr_value, indent=2)
-        # LOGGER.info('{}attr_type: {} ({})'.format(
-        #     ind.nt(1), attr_type, type(attr_type)))
-
-        # settings = {
-        #     'raw': attr_value, 'safe': attr_safe_value, 'type': attr_type}
-        # for key, value in settings.iteritems():
-        #     self._set_sub_model_attr_value(
-        #         '_{}_model'.format(key), attr_name, value)
-        # ---------------------------------------------------------------------
-
-        LOGGER.info('model is now:')
-        self.print_model()
-        LOGGER.info('{}{}'.format(ind.nt(), BALISE))
-
-    def get_value(self, key, indent=0):
-        """
-        :param key: dict key that will allo to get corresponding type and value
-        :return: typed value, similar to the value that has been stored into
-        model loc through set_value() method
-        :rtype: various types depending on stored value and type
-        """
-        ind = Indent(indent)
-        LOGGER.info('{}Getting value from key...'.format(ind.nt()))
-        LOGGER.info('{}key: {}'.format(ind.nt(1), key))
-
-        safe_value = self._get_safe_value(key)
-        LOGGER.info('{}safe_value: {}'.format(ind.nt(2), safe_value))
-
-        type_value = self._get_type_value(key)
-        LOGGER.info('{}type_value: {}'.format(ind.nt(3), type_value))
-
-        typed_value = self._get_typed_value(safe_value, type_value)
-        LOGGER.info('{}typed_value: {}'.format(ind.nt(4), typed_value))
-
-        return typed_value
-
-    def get_model(self):
-        """
-        :return: a tuple containing safe_model and type_model
-        :rtype: tuple
-        """
-        return self.safe_model, self.type_model
-
-    def print_model(self, indent=0):
-        """
-        Print model returned by self.get_model() method
-        """
-        ind = Indent(indent)
-        LOGGER.debug(BALISE)
-        LOGGER.debug('Printing model...')
-        safe_val_data, type_data = self.get_model()
-        for key, value in safe_val_data.iteritems():
-            LOGGER.info('{}\'{}\': {} ({})'.format(
-                ind.nt(1), key, value, type_data.get(key)))
-        LOGGER.debug(BALISE)
 
 
 # -----------------------------------------------------------------------------
 #  __        __          __      ___            __  ___    __        __
 # |__) |  | |__) |    | /  `    |__  |  | |\ | /  `  |  | /  \ |\ | /__`
 # |    \__/ |__) |___ | \__,    |    \__/ | \| \__,  |  | \__/ | \| .__/
+def list_model_locs(indent=0):
+
+    try:
+        LOGGER.debug("registering virtual class")
+        virtualClasses.register(ModelLoc, nameRequired=False)
+        ind = Indent(indent)
+        namespaces = maya_naming.list_namespaces()
+        namespaces.insert(0, '')
+        model_locs = []
+
+        LOGGER.debug('Listing {} namespaces...'.format(len(namespaces)))
+        for namespace in namespaces:
+            LOGGER.debug('{}- {}'.format(ind.nt(1), namespace))
+            pattern = '{}:*.model_loc'.format(namespace)
+            LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
+            eye_loc_attributes = pm.ls(pattern)
+            LOGGER.debug('{}Found {} eye_loc_attributes'.format(
+                ind.nt(3), len(eye_loc_attributes)))
+
+            for eye_loc_attribute in eye_loc_attributes:
+                LOGGER.debug('{}- {}'.format(ind.nt(4), eye_loc_attribute))
+                transform = eye_loc_attribute.node()
+                LOGGER.debug('{}- transform: {} ({})'.format(
+                    ind.nt(5), transform, type(transform)))
+                if isinstance(transform, ModelLoc):
+                    model_locs.append(transform)
+
+        LOGGER.info(
+            'Found {} model_locs: {}'.format(len(model_locs), model_locs))
+        return model_locs
+    except Exception:
+        traceback.print_exc()
+        raise
+    finally:
+        LOGGER.debug("unregistering virtual class")
+        virtualClasses.unregister(ModelLoc)
+
+
 def create_new_model_loc(model_loc_name):
     """
     Create a new ModelLoc Pymel instance using Pymel's virtualClasses
     registration methods.
     """
+    existing_model_locs = list_model_locs()
+    for model_loc in existing_model_locs:
+        LOGGER.debug('nodeName: {}'.format(model_loc.nodeName()))
+        LOGGER.debug('model_loc_name: {}'.format(model_loc_name))
+        if model_loc.nodeName() == model_loc_name:
+            raise NameError(
+                'A Model loc named {} already exists. Creation Cancelled.'
+                .format(model_loc_name))
 
     try:
         LOGGER.debug("registering virtual class")
         virtualClasses.register(ModelLoc, nameRequired=False)
         # transform = mc.createNode('transform', name=model_loc_name)
+
         pymel_transform = ModelLoc(name=model_loc_name)
         LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
+
+        LOGGER.debug('Adding Locator shape to model_loc transform...')
+        locator_shape = pm.createNode(
+            'locator', p=pymel_transform, n='{}Shape'.format(
+                pymel_transform.nodeName()))
+        LOGGER.debug('locator_shape: {}'.format(locator_shape))
         return pymel_transform
 
     except Exception:
         traceback.print_exc()
+        raise
     finally:
         LOGGER.debug("unregistering virtual class")
         virtualClasses.unregister(ModelLoc)
@@ -213,7 +147,7 @@ def test():
             successes += 1
             LOGGER.info('{}Success!'.format(ind.nt(6)))
         except Exception as e:
-            errors.append(e.message)
+            errors.append(e)
 
     LOGGER.info('Deleting model_loc: {}...'.format(model_loc))
     LOGGER.info(BALISE)

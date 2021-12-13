@@ -1,14 +1,11 @@
 import copy
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import maya.mel as mel
 from smks_core import exceptions
 from smks_core.utils.maya import xforms
 from smks_core.utils.python import math_tools
 from . import lib, ribbon_tools
-
-
-SPACE = ' ' * 4
 
 
 class ReverseRibbon(object):
