@@ -20,8 +20,8 @@ class ModelController(object):
     # |  | \__/ |__/ |___ |___    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
 
     # Local properties
-    _naming_convention = model_property('naming_convention', '')
-    _side = model_property('side', '')
+    naming_convention = model_property('naming_convention', '')
+    side = model_property('side', '')
 
     center_item = model_property('center_item', '')
     tip_item = model_property('tip_item', '')

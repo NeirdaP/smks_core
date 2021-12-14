@@ -225,17 +225,17 @@ class Static(object):
         all_types.update(pymel_types)
         all_types.update(naming_convention_types)
 
-        LOGGER.debug(
+        LOGGER.info(
             '{}Getting real_type from serialized_type_value \'{}\'...'.format(
                 ind.nt(1), serialized_type_value))
         real_type = all_types.get(serialized_type_value)
-        LOGGER.debug('{}real_type: {}'.format(ind.nt(2), real_type))
+        LOGGER.info('{}real_type: {}'.format(ind.nt(2), real_type))
 
-        LOGGER.debug('{}Returning typed_value from real_type...'.format(
+        LOGGER.info('{}Returning typed_value from real_type...'.format(
             ind.nt(3)))
 
         if serialized_type_value in ('None', 'none') and real_type is None:
-            LOGGER.debug('{}Returning None.'.format(ind.nt(4)))
+            LOGGER.info('{}Returning None.'.format(ind.nt(4)))
             return None
         elif real_type is None:
             LOGGER.warning(
@@ -244,27 +244,27 @@ class Static(object):
                     type(serialized_type_value)))
         elif real_type in iterable_types.values():
             evaluated_value = ast.literal_eval(serialized_value)
-            LOGGER.debug(
+            LOGGER.info(
                 '{}Returning evaluated_value of iterable type {} ({}).'.format(
                     ind.nt(4), real_type, type(real_type)))
-            LOGGER.debug('{}evaluated_value: {}'.format(
+            LOGGER.info('{}evaluated_value: {}'.format(
                 ind.nt(5), evaluated_value))
             return evaluated_value
         elif real_type in naming_convention_types.values():
-            LOGGER.debug(
+            LOGGER.info(
                 '{}real_type is in naming_convention_types.values()'.format(
                     ind.nt(4)))
             return real_type()
         elif real_type in pymel_types.values():
-            LOGGER.debug(
+            LOGGER.info(
                 '{}real_type is in pymel_instances.values()!'.format(
                     ind.nt(4), real_type))
-            LOGGER.debug('{}-> Returning pymel_instance...'.format(
+            LOGGER.info('{}-> Returning pymel_instance...'.format(
                 ind.nt(5)))
             return cls._get_pymel_instance(
                 serialized_value, real_type, ns=ns, indent=3)
         elif real_type:
-            LOGGER.debug('{}Returning Standard Instance of {} ({})'.format(
+            LOGGER.info('{}Returning Standard Instance of {} ({})'.format(
                 ind.nt(4), real_type, type(real_type)))
             # return_value = json.loads(value)
             return real_type(serialized_value)

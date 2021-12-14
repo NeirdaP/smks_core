@@ -28,7 +28,7 @@ class Core(object):
     val_data = ctrl_property('val_data')
     safe_val_data = ctrl_property('safe_val_data')
     type_data = ctrl_property('type_data')
-    selected_side = ctrl_property('selected_side')
+    # selected_side = ctrl_property('selected_side')
 
     @property
     def name(self):
@@ -459,7 +459,7 @@ class Core(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create_eye_loc(self):
+    def create_eye_loc(self, naming_convention, side):
         """
         Create a new model_loc instance being the eye_loc
         eye_loc will hold every important node to remind in a couple of
@@ -467,8 +467,9 @@ class Core(object):
         locator's transform
         :return: None
         """
-        LOGGER.info('self.selected_side: {}'.format(self.selected_side))
-        eye_loc_name = self._get_name('eye', 'locator', self.selected_side)
+        LOGGER.info('side: {}'.format(side))
+        LOGGER.info('naming_convention: {}'.format(naming_convention))
+        eye_loc_name = self._get_name('eye', 'locator', side)
         LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
 
         self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)

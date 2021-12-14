@@ -108,20 +108,20 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :rtype: various types depending on stored value and type
         """
         ind = Indent(indent)
-        LOGGER.debug('{}Getting unserialized value from key...'.format(
+        LOGGER.info('{}Getting unserialized value from key...'.format(
             ind.nt()))
-        LOGGER.debug('{}key: {}'.format(ind.nt(), key))
+        LOGGER.info('{}key: {}'.format(ind.nt(), key))
 
         LOGGER.info('{}self.namespace(): {}'.format(
             ind.nt(1), self.namespace()))
 
         serialized_value = self.get_serialized_value(key)
-        LOGGER.debug('{}serialized_value: {}'.format(
+        LOGGER.info('{}serialized_value: {}'.format(
             ind.nt(1), serialized_value))
 
         unserialized_value = self._get_unserialized_value(
             serialized_value, ns=self.namespace, indent=indent + 2)
-        LOGGER.debug(
+        LOGGER.info(
             '{}unserialized_value: {}'.format(ind.nt(4), unserialized_value))
 
         return unserialized_value

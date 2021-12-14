@@ -20,8 +20,6 @@ from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 
 
-#
-
 class EyeController(ViewController, ModelController, DefaultSettings):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -36,22 +34,22 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         return convention
         # return self.view.naming_convention
 
-    @property
-    def naming_convention(self):
-        """
-        Special property that is required during eye_loc creation
-        :return: selected_naming_convention from view controller by default
-        """
-        if self.eye_loc and self._naming_convention:
-            return self._naming_convention
-        return self.selected_naming_convention
+    # @property
+    # def naming_convention(self):
+    #     """
+    #     Special property that is required during eye_loc creation
+    #     :return: selected_naming_convention from view controller by default
+    #     """
+    #     if self.eye_loc and self._naming_convention:
+    #         return self._naming_convention
+    #     # return self.selected_naming_convention
 
-    @property
-    def side(self):
-        """
-        Special property that is required during eye_loc creation
-        """
-        return self._side if self.eye_loc else self.selected_side
+    # @property
+    # def side(self):
+    #     """
+    #     Special property that is required during eye_loc creation
+    #     """
+    #     return self._side if self.eye_loc else self.selected_side
 
     @property
     def eye_loc(self):
@@ -331,8 +329,16 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         """
         Create a new EyeModelLoc that holds a new model and initialize it
         """
-        LOGGER.debug('Creating new eye_loc...')
-        self.core.create_eye_loc()
+        LOGGER.info('Creating new eye_loc...')
+        LOGGER.info('self.selected_naming_convention {}'.format(
+            self.selected_naming_convention))
+        LOGGER.info('self.naming_convention {}'.format(self.naming_convention))
+        if self.naming_convention:
+            raise RuntimeError('Naming Convention should not be defined yet.')
+        self.core.create_eye_loc(
+            naming_convention=self.selected_naming_convention,
+            side=self.selected_side
+        )
 
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
             SPACE, self.eye_loc))

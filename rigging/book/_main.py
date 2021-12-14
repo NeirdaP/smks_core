@@ -18,8 +18,7 @@ def offset_bookmark(anim, i, pages):
 def run(
         page_model, pages=3, direction=(0, 1, 0), reference=False,
         asset='ComicBookJLA01'):
-    print('TEST')
-    pass
+    default_asset = 'ComicBookJLA01'
     LOGGER.info('Running book rig...')
     global_controller = 'c_traj_anim'
     # page_offset = 0.01
@@ -50,7 +49,7 @@ def run(
             path = os.path.join(
                 'M:', os.path.sep,
                 'PRISM_PROJECTS', 'Q97', '03_Production',
-                'Assets', 'Props', asset, 'Textures',
+                'Assets', 'Props', default_asset, 'Textures',
                 '{}_img'.format(asset),
                 'FLOPPY 0{}_QUICK_VF_page-{}.jpg'.format(k, digit))
             maya_path = path_tools.get_maya_path(path)
@@ -74,6 +73,7 @@ def run(
 
 def q97_rig(pages, asset='ComicBookJLA01'):
     version = 'v0003'
+    default_asset = 'ComicBookJLA01'
     path = os.path.join(
         'M:',
         os.path.sep,
@@ -82,10 +82,10 @@ def q97_rig(pages, asset='ComicBookJLA01'):
         '03_Production',
         'Assets',
         'Props',
-        asset,
+        default_asset,
         'Export',
         'page',
         version,
-        '{}_page_{}.ma'.format(asset, version),
+        '{}_page_{}.ma'.format(default_asset, version),
     )
     run(page_model=path, pages=pages, asset=asset)
