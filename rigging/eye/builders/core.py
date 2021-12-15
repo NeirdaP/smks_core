@@ -28,7 +28,8 @@ class Core(object):
     val_data = ctrl_property('val_data')
     safe_val_data = ctrl_property('safe_val_data')
     type_data = ctrl_property('type_data')
-    # selected_side = ctrl_property('selected_side')
+    selected_side = ctrl_property('selected_side')
+    selected_naming_convention = ctrl_property('selected_naming_convention')
 
     @property
     def name(self):
@@ -257,7 +258,7 @@ class Core(object):
         self.msh = pm.rename(
             self.msh, self._get_name(self.name, 'mesh', self.side))
         LOGGER.debug('self.msh: {}'.format(self.msh))
-        pm.parent(self.msh, self.msh_grp)
+        pm.parent(self.msh, self.msh_grp, r=True)
 
     def _assign_shader(self):
         shader_name = '{}_lambert'.format(self.name)
@@ -459,7 +460,7 @@ class Core(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create_eye_loc(self, naming_convention, side):
+    def create_eye_loc(self):
         """
         Create a new model_loc instance being the eye_loc
         eye_loc will hold every important node to remind in a couple of
@@ -467,16 +468,15 @@ class Core(object):
         locator's transform
         :return: None
         """
-        LOGGER.info('side: {}'.format(side))
-        LOGGER.info('naming_convention: {}'.format(naming_convention))
-        eye_loc_name = self._get_name('eye', 'locator', side)
+        eye_loc_name = self.controller.get_eye_loc_name(
+            'eye', 'locator')
         LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
 
         self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
             SPACE, self.eye_loc))
 
-    def initialize_eye_loc(self):
+    def initialize_eye_loc_hierarchy(self):
         LOGGER.info('self.side: {}'.format(self.side))
         self._create_msh_system_grps()
         LOGGER.info('self.side: {}'.format(self.side))

@@ -40,11 +40,20 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         """
         ind = Indent(indent)
         LOGGER.debug('{}{}'.format(ind.nt(), BALISE))
+        LOGGER.info('{}Setting value...'.format(ind.nt()))
+        LOGGER.info('{}attr_name: {}'.format(ind.nt(1), attr_name))
+        LOGGER.info('{}attr_value: {}'.format(ind.nt(1), attr_value))
 
         # Get serialized dict
         serialized_key = self._get_serialized_key(attr_name)
         serialized_value = self._get_serialized_value(attr_value)
         serialized_value_type = self._get_serialized_value_type(attr_value)
+        LOGGER.info('{}serialized_key: {}'.format(
+            ind.nt(1), serialized_key))
+        LOGGER.info('{}serialized_value: {}'.format(
+            ind.nt(1), serialized_value))
+        LOGGER.info('{}serialized_value_type: {}'.format(
+            ind.nt(1), serialized_value_type))
 
         settings = {
             # 'raw': attr_value,

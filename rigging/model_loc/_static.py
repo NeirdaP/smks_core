@@ -103,7 +103,13 @@ class Static(object):
             LOGGER.debug('{}{}: {}'.format(ind.nt(2), key, value))
 
         if input_value in convention_name_dict.keys():
-            return convention_name_dict.get(input_value)
+            LOGGER.info(
+                'Identified naming_convention from input_value: {}'.format(
+                    ind.nt(1), input_value))
+            output_value = convention_name_dict.get(input_value)
+            LOGGER.info('{}output_value: {}'.format(ind.nt(2), output_value))
+            raise RuntimeError('TMP')
+            return output_value
 
         vtype = type(input_value)
         type_as_string = None
@@ -270,8 +276,9 @@ class Static(object):
             return real_type(serialized_value)
 
         raise RuntimeError(
-            'Unable to determine any correct output from value {}'.format(
-                value))
+            'Unable to determine any correct output from '
+            'serialized_packed_value: {}'.format(
+                serialized_packed_value))
 
     @staticmethod
     def _get_value_from_dict(attr_name, buffer_dict, indent=0):

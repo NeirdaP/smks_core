@@ -229,6 +229,21 @@ class EyeController(ViewController, ModelController, DefaultSettings):
     # def _push_model(self):
     #     self.update_core_model()
 
+    @staticmethod
+    def _get_name_from_convention(
+            naming_convention, core_name, item_type, side=None):
+        LOGGER.debug('naming_convention: {} ({})'.format(
+            naming_convention, type(naming_convention)))
+        if not naming_convention:
+            raise NameError('Expected a naming convention, got: {}'.format(
+                naming_convention))
+        LOGGER.debug('naming_convention.get_name: {}'.format(
+            naming_convention.get_name))
+        LOGGER.debug('core_name: {}'.format(core_name))
+        LOGGER.debug('item_type: {}'.format(item_type))
+        LOGGER.debug('side: {}'.format(side))
+        return naming_convention.get_name(core_name, item_type, side)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -265,29 +280,34 @@ class EyeController(ViewController, ModelController, DefaultSettings):
                 raise RuntimeError(
                     'Center and tip items have different sides ("{}", "{}"").'
                     .format(center_side, tip_side))
-            self._side = center_side
+            self.side = center_side
         else:
-            self._side = None
-
-        if side and self.side is None:
-            self._side = side
+            self.side = side if side else None
 
     def get_name(self, core_name, item_type, side=None):
         """
         Common method to get any new created item's name according to defined
         naming convention.
         """
-        LOGGER.debug('self.naming_convention: {} ({})'.format(
-            self.naming_convention, type(self.naming_convention)))
-        if not self.naming_convention:
-            raise NameError('Expected a naming convention, got: {}'.format(
-                self.naming_convention))
-        LOGGER.debug('self.naming_convention.get_name: {}'.format(
-            self.naming_convention.get_name))
-        LOGGER.debug('core_name: {}'.format(core_name))
-        LOGGER.debug('item_type: {}'.format(item_type))
-        LOGGER.debug('side: {}'.format(side))
-        return self.naming_convention.get_name(core_name, item_type, side)
+        return self._get_name_from_convention(
+            self.naming_convention, core_name, item_type, side=side)
+
+    def get_eye_loc_name(self, core_name, item_type, indent=0):
+        """
+        Common method to get any new created item's name according to selected
+        naming convention.
+        """
+        ind = Indent(indent)
+        LOGGER.info('Getting eye_loc name...')
+        LOGGER.info('{}self.selected_side: {}'.format(
+            ind.nt(1), self.selected_side))
+        LOGGER.info('{}self.selected_naming_convention: {}'.format(
+            ind.nt(1), self.selected_naming_convention))
+        eye_loc_name = self._get_name_from_convention(
+            self.selected_naming_convention, core_name, item_type,
+            side=self.selected_side)
+        LOGGER.info('{}Returning name: {}'.format(ind.nt(2), eye_loc_name))
+        return eye_loc_name
 
     def get_color(self, name):
         return self.colors.get(name)
@@ -314,7 +334,18 @@ class EyeController(ViewController, ModelController, DefaultSettings):
     #     # updated_loc = self.core.store_model(self.current_model)
     #     # LOGGER.info('Stored current_model into: {}'.format(updated_loc))
 
-    def _init_limb(self):
+    def _init_limb(self, indent=0):
+        """
+        Set values that only controller can acces (such as view properties)
+        in newly created eye locator.
+        :return: None
+        :rtype: Nonetype
+        """
+        ind = Indent(indent)
+        LOGGER.debug('{}Initializing eye_loc model...'.format(ind.nt()))
+
+        self.eye_loc.set_value(
+            'naming_convention', self.selected_naming_convention)
         self.check_naming_convention()
         self.set_center(self.selected_center_item)
         self.set_tip(self.selected_tip_item)
@@ -325,29 +356,24 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         self._init_radius()
 
     @decorators.undoable
-    def create_limb(self):
+    def create_limb(self, indent=0):
         """
         Create a new EyeModelLoc that holds a new model and initialize it
         """
-        LOGGER.info('Creating new eye_loc...')
-        LOGGER.info('self.selected_naming_convention {}'.format(
-            self.selected_naming_convention))
-        LOGGER.info('self.naming_convention {}'.format(self.naming_convention))
-        if self.naming_convention:
-            raise RuntimeError('Naming Convention should not be defined yet.')
-        self.core.create_eye_loc(
-            naming_convention=self.selected_naming_convention,
-            side=self.selected_side
-        )
+        ind = Indent(indent)
+        LOGGER.info('{}Creating new eye_loc...'.format(ind.nt()))
+        LOGGER.info('{}self.selected_naming_convention {}'.format(
+            ind.nt(1), self.selected_naming_convention))
+
+        self.core.create_eye_loc()
 
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
-            SPACE, self.eye_loc))
+            ind.nt(1), self.eye_loc))
 
-        LOGGER.debug('Initializing eye_loc model...')
         self._init_limb()
 
-        LOGGER.info('Initializing eye_loc...')
-        self.core.initialize_eye_loc()
+        LOGGER.debug('{}Initializing eye_loc_hierarchy...'.format(ind.nt()))
+        self.core.initialize_eye_loc_hierarchy()
 
     @decorators.undoable
     def create_msh(self, indent=0):

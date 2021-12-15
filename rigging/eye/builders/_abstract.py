@@ -5,8 +5,6 @@ from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
 
 
-#
-
 class Builder(core.Core):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)

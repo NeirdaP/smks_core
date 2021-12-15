@@ -1,4 +1,3 @@
-from smks_core.logging import LOGGER
 
 
 class NamingConvention(object):
@@ -155,11 +154,6 @@ class NamingConvention(object):
         core_name = self.get_special_core_name(str(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
-        # print('side_particle: {}'.format(side_particle))
-        # print('core_name: {}'.format(core_name))
-        # print('type_particle: {}'.format(type_particle))
-        # if item_type == 'transform':
-        # Remove side particle from core name
         side = self.get_side(core_name)
         side_prefix = '{}_'.format(side)
         if core_name.startswith(side_prefix):

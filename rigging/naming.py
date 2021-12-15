@@ -12,7 +12,6 @@ from smks_core.rigging.naming_conventions._abstract_naming_convention import \
 
 SUPAMONKS_NAMING_CONVENTION = supamonks.Supamonks()
 RABBIDS_NAMING_CONVENTION = rabbids.Rabbids()
-
 DEFAULT_NAMING_CONVENTION = SUPAMONKS_NAMING_CONVENTION
 
 
@@ -24,9 +23,6 @@ def get_item_side(item):
     item_short_name = naming.get_item_short_name(item)
     splits = item_short_name.split('_')
     return splits[lib.SIDE_INDEX]
-
-
-# def get_new_short_name(old, new):
 
 
 def rename_particle(old, new, relative_to='|'):
@@ -60,25 +56,6 @@ def rename_particle(old, new, relative_to='|'):
 
     LOGGER.debug('Renammed {}/{} controllers.'.format(
         amount, len(items_renamed)))
-
-
-# def get_item_name(core_name, side, item_type, naming_fashion):
-#     default_naming = lib.get_naming_convention('Automonk')
-#     naming_convention = lib.get_naming_convention(naming_fashion)
-
-#     type_particle = naming_convention.get(
-#         item_type, default_naming.get(item_type))
-
-#     side_particle = naming_convention.get(side, default_naming.get(side))
-
-#     if naming_fashion == 'Karlab':
-#         return '_'.join([core_name, type_particle])
-#     elif naming_fashion == 'AdvancedSkeleton':
-#         return '_'.join([core_name, side_particle])
-#     elif naming_convention == 'Rabbid':
-#         return '_'.join([core_name, side_particle])
-#     else:
-#         return '_'.join([side_particle, core_name, type_particle])
 
 
 def get_reset_attr_name(naming_convention=None):
@@ -151,6 +128,24 @@ def get_conventions():
         SUPAMONKS_NAMING_CONVENTION,
         RABBIDS_NAMING_CONVENTION,
     )
+
+
+def get_convention(convention_name):
+    """
+    :return: naming_convention instance
+    :rtype:
+    """
+    naming_conventions = {
+        'Supamonks': SUPAMONKS_NAMING_CONVENTION,
+        'Rabbid': RABBIDS_NAMING_CONVENTION,
+        'Default': SUPAMONKS_NAMING_CONVENTION,
+    }
+    naming_convention = naming_conventions.get(convention_name)
+    if naming_convention is None:
+        raise NameError(
+            'Unable to get a proper naming convention from name {}'.format(
+                convention_name))
+    return naming_convention
 
 
 def get_convention_names():

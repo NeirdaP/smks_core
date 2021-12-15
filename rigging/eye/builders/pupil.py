@@ -222,4 +222,3 @@ class Pupil(_abstract.Builder):
         self._create_render_msh()
         self._assign_shader()
         self.controller.finish_iris_creation()
-

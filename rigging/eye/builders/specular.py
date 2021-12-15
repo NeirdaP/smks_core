@@ -156,11 +156,9 @@ class Specular(_abstract.Builder):
 
         pm.polyAutoProjection(self.system_msh, ch=False)
 
-
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-
     def create_msh(self):
         self._create_control_attributes()
         self._create_build_curves()
@@ -172,4 +170,3 @@ class Specular(_abstract.Builder):
         self._unfold_uvs()
         self._create_render_msh()
         self._assign_shader()
-
