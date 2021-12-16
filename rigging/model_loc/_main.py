@@ -121,19 +121,25 @@ class ModelLoc(AbstractModelLoc, Static, Private):
             ind.nt()))
         LOGGER.info('{}key: {}'.format(ind.nt(), key))
 
-        LOGGER.info('{}self.namespace(): {}'.format(
-            ind.nt(1), self.namespace()))
+        try:
+            LOGGER.info('{}self.namespace(): {}'.format(
+                ind.nt(1), self.namespace()))
 
-        serialized_value = self.get_serialized_value(key)
-        LOGGER.info('{}serialized_value: {}'.format(
-            ind.nt(1), serialized_value))
+            serialized_value = self.get_serialized_value(key)
+            LOGGER.info('{}serialized_value: {}'.format(
+                ind.nt(1), serialized_value))
 
-        unserialized_value = self._get_unserialized_value(
-            serialized_value, ns=self.namespace, indent=indent + 2)
-        LOGGER.info(
-            '{}unserialized_value: {}'.format(ind.nt(4), unserialized_value))
+            unserialized_value = self._get_unserialized_value(
+                serialized_value, ns=self.namespace, indent=indent + 2)
+            LOGGER.info(
+                '{}unserialized_value: {}'.format(
+                    ind.nt(4), unserialized_value))
 
-        return unserialized_value
+            return unserialized_value
+        except RuntimeError as e:
+            raise RuntimeError(
+                'Unable to get value from key: "{}" ({})'.format(
+                    key, str(e)))
 
     def get_model(self):
         """

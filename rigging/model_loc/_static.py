@@ -240,7 +240,7 @@ class Static(object):
         LOGGER.info('{}Returning typed_value from real_type...'.format(
             ind.nt(3)))
 
-        if serialized_type_value in ('None', 'none') and real_type is None:
+        if serialized_type_value is None and real_type is None:
             LOGGER.info('{}Returning None.'.format(ind.nt(4)))
             return None
         elif real_type is None:
