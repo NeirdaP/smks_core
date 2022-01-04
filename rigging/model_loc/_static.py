@@ -240,14 +240,15 @@ class Static(object):
         LOGGER.info('{}Returning typed_value from real_type...'.format(
             ind.nt(3)))
 
-        if serialized_type_value is None and real_type is None:
+        if real_type is None:
+            if serialized_type_value != 'None':
+                LOGGER.warning(
+                    'Got real_type {} from serialized_type_value: {} ({})'
+                    .format(
+                        real_type, serialized_type_value,
+                        type(serialized_type_value)))
             LOGGER.info('{}Returning None.'.format(ind.nt(4)))
             return None
-        elif real_type is None:
-            LOGGER.warning(
-                'Got real_type {} from serialized_type_value: {} ({})'.format(
-                    real_type, serialized_type_value,
-                    type(serialized_type_value)))
         elif real_type in iterable_types.values():
             evaluated_value = ast.literal_eval(serialized_value)
             LOGGER.info(

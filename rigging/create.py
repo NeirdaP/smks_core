@@ -100,6 +100,8 @@ def create_curve_shape(
         SPACE * 3, name, shape_dict))
 
     transform_name = '{}_tmp'.format(name)
+
+    LOGGER.info('{}transform_name: {}'.format(SPACE * 3, transform_name))
     shape_name = '{}Shape'.format(name)
     override_color = shape_dict.pop('overrideColor', None)
 

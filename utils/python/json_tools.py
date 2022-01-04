@@ -1,5 +1,6 @@
 import os
 import json
+import sys
 import pprint
 from smks_core.logging import LOGGER
 from . import exceptions
@@ -13,9 +14,14 @@ def _byteify(data, ignore_dicts=False):
     :return: encoded byte strings
     :rtype: str, list or dict
     """
-    # if this is a unicode string, return its string representation
-    if isinstance(data, str):
-        return data.encode('utf-8')
+    if sys.version.startswith('2'):
+        # if this is a unicode string, return its string representation
+        if isinstance(data, unicode):
+            print('repr data:' + repr(data))
+            output = data.encode('utf-8')
+            print('output:' + output)
+            return output
+
     # if this is a list of values, return list of byteified values
     if isinstance(data, list):
         return [_byteify(item, ignore_dicts=True) for item in data]
@@ -48,7 +54,7 @@ def json_loads_byteified(json_text):
 
 def get_dict_from_file(json_file_path, keywords_as_str=True):
     """Function that returns a dict from a given json_file_path."""
-    debug = False
+    debug = True
 
     if not os.path.isfile(json_file_path):
         raise NameError(

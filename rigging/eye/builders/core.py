@@ -150,7 +150,6 @@ class Core(object):
         return node
 
     def _create_msh_system_grps(self):
-        self.root = self._create_global_group('root_grp')
         self.global_setup_grp = self._create_global_group('setup')
         self.global_msh_grp = self._create_global_group('msh')
 
@@ -204,6 +203,13 @@ class Core(object):
     #         SPACE, self.val_data_attr))
     #     return self.val_data_attr
 
+    def _create_rig_system_grps(self):
+        """
+        Create all groups required during create_rig procedure that are not
+        necessary when creating limb or eye meshes
+        """
+        self.root = self._create_global_group('root_grp')
+
     def _get_type_data_attr(self, attr_name=lib.EYE_LOC_TYPE_ATTR):
         if not self.eye_loc:
             raise RuntimeError('No eye_loc could be found.')
@@ -223,21 +229,9 @@ class Core(object):
         return self.type_data_attr
 
     def _create_control_attribute(self):
-        # Create eye_loc attribute
-        # LOGGER.debug('Adding attr {} on {}...'.format(
-        #     lib.EYE_LOC_ATTR, self.eye_loc))
-        # loc = self.eye_loc
-        # tp = 'string'
-        # self.eye_loc_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_ATTR)
-        # self.val_data_attr = attributes.add_attr(loc, tp, lib.EYE_LOC_VAL_ATTR)
-        # self.type_data_attr = attributes.add_attr(
-        #     loc, tp, lib.EYE_LOC_TYPE_ATTR)
-        # self._get_val_data_attr()
-        # self._get_type_data_attr()
-
-        # LOGGER.debug('self.eye_loc_attr: {}'.format(self.eye_loc_attr))
-
-        # Create control attribute
+        """
+        Create eye radius and locator size control attributes on eye_loc
+        """
         attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
         LOGGER.debug('self.radius: {}'.format(self.radius))
         self.eye_radius_attr = attributes.add_attr(
@@ -247,10 +241,6 @@ class Core(object):
         self.loc_size_attr = attributes.add_attr(
             self.eye_loc, 'double', 'loc_size',
             min_value=0.01, max_value=None, dv=2)
-
-    def _connect_control_attribute(self):
-        # connect attributes
-        pm.connectAttr(self.eye_radius_attr, self.aim_anim_node.radius)
 
     def _create_render_msh(self):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(
@@ -417,7 +407,7 @@ class Core(object):
         self.ffd = lattice_nodes[0]
         LOGGER.info('self.ffd: {}'.format(self.ffd))
         LOGGER.setLevel(logging.INFO)
-        raise RuntimeError('Stop')
+        # raise RuntimeError('Stop')
         self.lattice = lattice_nodes[1]
         self.lattice_base = lattice_nodes[2]
         LOGGER.info('self.lattice: {}'.format(self.lattice))
@@ -447,7 +437,9 @@ class Core(object):
         pm.showHidden(self.msh_grp, a=True)
 
     def _connect_attributes(self):
-
+        """
+        Connect control attributes
+        """
         mdl = pm.createNode("multDoubleLinear", n="eye_loc_size_mdl")
         pm.connectAttr(self.eye_radius_attr, '{}.i1'.format(mdl))
         pm.connectAttr(self.loc_size_attr, '{}.i2'.format(mdl))
@@ -456,6 +448,10 @@ class Core(object):
             pm.connectAttr(
                 '{}.o'.format(mdl),
                 '{}.localScale{}'.format(self.eye_loc.getShape(), axis))
+
+    def _initialize_eye_rig(self):
+        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
+        pm.parent(self.eye_loc, self.root)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -468,8 +464,7 @@ class Core(object):
         locator's transform
         :return: None
         """
-        eye_loc_name = self.controller.get_eye_loc_name(
-            'eye', 'locator')
+        eye_loc_name = self.controller.get_eye_loc_name()
         LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
 
         self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
@@ -480,12 +475,7 @@ class Core(object):
         LOGGER.info('self.side: {}'.format(self.side))
         self._create_msh_system_grps()
         LOGGER.info('self.side: {}'.format(self.side))
-        # self.eye_loc = pm.spaceLocator(
-        #     name=self._get_name('eye', 'locator', self.side))
-        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
-        pm.parent(self.eye_loc, self.root)
-
-        xforms.matrix_constraint(self.eye_loc, self.msh_grp)
+        xforms.matrix_constraint(self.eye_loc, self.msh_grp, mo=False)
 
     def create_msh(self):
         if not self.eye_loc:
@@ -497,6 +487,8 @@ class Core(object):
     def create_rig(self):
         LOGGER.debug('Creating rig base on self.eye_loc: {}'.format(
             self.eye_loc))
+        self._create_rig_system_grps()
+        self._initialize_eye_rig()
         self._add_skin_system()
         self._add_aim_system()
 

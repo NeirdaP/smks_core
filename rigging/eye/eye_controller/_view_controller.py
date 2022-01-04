@@ -36,19 +36,28 @@ class ViewController(object):
     def selected_center_item(self):
         LOGGER.debug('Returning selected_center_item: {}'.format(
             self.view.center))
-        return self.view.center
+        if self.view.center == '':
+            return None
+        else:
+            return self.view.center
 
     @property
     def selected_tip_item(self):
         LOGGER.debug('Returning selected_tip_item: {}'.format(
             self.view.tip))
-        return self.view.tip
+        if self.view.tip == '':
+            return None
+        else:
+            return self.view.tip
 
     @property
     def selected_side(self):
         LOGGER.debug('Returning selected_tip_item: {}'.format(
             self.view.side))
-        return self.view.side
+        if self.view.side == '':
+            return None
+        else:
+            return self.view.side
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`

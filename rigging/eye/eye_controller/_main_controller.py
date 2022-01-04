@@ -292,7 +292,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         return self._get_name_from_convention(
             self.naming_convention, core_name, item_type, side=side)
 
-    def get_eye_loc_name(self, core_name, item_type, indent=0):
+    def get_eye_loc_name(self, indent=0):
         """
         Common method to get any new created item's name according to selected
         naming convention.
@@ -304,7 +304,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         LOGGER.info('{}self.selected_naming_convention: {}'.format(
             ind.nt(1), self.selected_naming_convention))
         eye_loc_name = self._get_name_from_convention(
-            self.selected_naming_convention, core_name, item_type,
+            self.selected_naming_convention, 'eye', 'locator',
             side=self.selected_side)
         LOGGER.info('{}Returning name: {}'.format(ind.nt(2), eye_loc_name))
         return eye_loc_name
@@ -372,9 +372,6 @@ class EyeController(ViewController, ModelController, DefaultSettings):
 
         self._init_limb()
 
-        LOGGER.debug('{}Initializing eye_loc_hierarchy...'.format(ind.nt()))
-        self.core.initialize_eye_loc_hierarchy()
-
     @decorators.undoable
     def create_msh(self, indent=0):
         """
@@ -385,6 +382,10 @@ class EyeController(ViewController, ModelController, DefaultSettings):
             LOGGER.info('Using {} as self.eye_loc...'.format(eye_loc))
             self.eye_loc = eye_loc
             LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.eye_loc))
+
+            LOGGER.debug(
+                '{}Initializing eye_loc_hierarchy...'.format(ind.nt()))
+            self.core.initialize_eye_loc_hierarchy()
 
             for part in self.buildable_parts:
                 part.create_msh()
