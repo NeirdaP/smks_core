@@ -101,6 +101,12 @@ class ViewController(object):
             if self._choice_dialog.exec_():
                 source_shape = self._choice_dialog.user_choice
                 LOGGER.info('source_shape: {}'.format(source_shape))
+        LOGGER.info('Returning source_shape: {} ({})'.format(
+            source_shape, type(source_shape)))
+        if not source_shape:
+            raise RuntimeError(
+                'Unable to get any source_shape from source_msh {}'.format(
+                    source_msh))
         return source_shape
 
     def get_destination_shapes(self, dest_meshes):
@@ -117,6 +123,13 @@ class ViewController(object):
                     LOGGER.info('destination_shape: {}'.format(
                         destination_shape))
                     destination_shapes.append(destination_shape)
+
+        LOGGER.info('Returning destination_shapes: {} ({})'.format(
+            destination_shapes, type(destination_shapes)))
+        if not destination_shapes:
+            raise RuntimeError(
+                'Unable to get any destination_shape from dest_msh {}'.format(
+                    dest_msh))
         return destination_shapes
 
     def _set_current_eye_loc(self, eye_loc):

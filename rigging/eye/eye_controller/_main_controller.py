@@ -447,21 +447,21 @@ class EyeController(ViewController, ModelController, DefaultSettings):
 
     @decorators.undoable
     def edit_uvs(self):
-        for eye_loc in self.current_eye_locs:
+        for eye_loc in self.selected_eye_locs:
+            self.eye_loc = eye_loc
             try:
-                self._set_current_eye_loc(eye_loc)
+                # self._set_current_eye_loc(eye_loc)
                 # self.set_current_model_from_loc(eye_loc)
                 # self.print_current_model()
 
-                if not self.global_setup_grp:
-                    raise RuntimeError('Debug 1')
+                # if not self.global_setup_grp:
+                #     raise RuntimeError('Debug 1')
 
                 for part in self.buildable_parts:
                     part.edit_uvs()
             except exceptions.EditUvStateError:
                 raise exceptions.EditUvStateError(
-                    'Eye {} was already in Edit UVs mode'.format(
-                        self.current_eye_loc))
+                    'Eye {} was already in Edit UVs mode'.format(self.eye_loc))
             except Exception:
                 raise
             # self.update_core_model()
@@ -481,39 +481,39 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         delete history (after uv transfert) is set to True by default
         """
 
-        if not self.global_setup_grp:
-            raise RuntimeError('debug0')
+        # if not self.global_setup_grp:
+        #     raise RuntimeError('debug0')
 
-        self.print_model_from_loc(self.current_eye_loc)
+        # self.print_model_from_loc(self.current_eye_loc)
         # self.set_current_model_from_loc()
-        if not self.global_setup_grp:
-            raise RuntimeError('debug1')
+        # if not self.global_setup_grp:
+        #     raise RuntimeError('debug1')
 
         LOGGER.debug('uv_mshs:')
         for _ in self.uv_mshs:
             LOGGER.debug('{}- {}'.format(SPACE, _))
 
-        if not self.global_setup_grp:
-            raise RuntimeError('debug2')
+        # if not self.global_setup_grp:
+        #     raise RuntimeError('debug2')
 
         for part in self.buildable_parts:
             LOGGER.info('self.global_setup_grp (after set model): {}'.format(
                 self.global_setup_grp))
             part.update_uvs()
 
-        if not self.global_setup_grp:
-            raise RuntimeError('debug3')
+        # if not self.global_setup_grp:
+        #     raise RuntimeError('debug3')
 
         for part in self.buildable_parts:
             part.delete_uv_msh()
 
-        if not self.global_setup_grp:
-            raise RuntimeError('debug4')
+        # if not self.global_setup_grp:
+        #     raise RuntimeError('debug4')
 
         # self.update_core_model()
 
-        if not self.global_setup_grp:
-            raise RuntimeError('debug5')
+        # if not self.global_setup_grp:
+        #     raise RuntimeError('debug5')
 
         display.focus(self.mshs)
         uis.uv_editor()

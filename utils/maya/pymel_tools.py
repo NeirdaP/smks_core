@@ -3,7 +3,6 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 
 
-
 # -----------------------------------------------------------------------------
 class CustomPymelTransform(pm.nt.Transform):
     """

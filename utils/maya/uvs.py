@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.python import list_tools
+from smks_core.utils.maya import pymel_tools
 from . import shapes as maya_shapes
 from . import exceptions
 
@@ -142,6 +143,11 @@ def check_source_shapes(source_msh):
 
 def get_valid_source_shape(source_mesh):
     valid_source_shape = ''
+
+    LOGGER.info('Returning valid_source_shape: {} ({})'.format(
+        valid_source_shape, type(valid_source_shape)))
+    if not valid_source_shape:
+        raise RuntimeError('No valid_source_shape could be found.')
     return valid_source_shape
 
 
@@ -212,12 +218,29 @@ def transfert_shape_uvs(
     """transfert Uvs from a specific source shape to a destination shape."""
     default_uv_channel = 'UVChannel_1'
 
-    source_shape = pm.PyNode(source_shape)
-    LOGGER.debug('source_shape {}'.format(source_shape))
-    dest_shape = pm.PyNode(dest_shape)
-    LOGGER.debug('dest_shape {}'.format(dest_shape))
+    if not source_shape:
+        raise exceptions.NoShapeError(
+            'Expected a source_shape, got: "{} ({})"'.format(
+                source_shape, type(source_shape)))
+
+    if not dest_shape:
+        raise exceptions.NoShapeError(
+            'Expected a dest_shape, got: "{} ({})"'.format(
+                dest_shape, type(dest_shape)))
+
+    LOGGER.info('Getting source_shape from {} ({})'.format(
+        source_shape, type(source_shape)))
+    source_shape = pymel_tools.get_pymel_item(source_shape)
+    LOGGER.info('source_shape {}'.format(source_shape))
+
+    LOGGER.info('Getting dest_shape from {} ({})'.format(
+        dest_shape, type(dest_shape)))
+    dest_shape = pymel_tools.get_pymel_item(dest_shape)
+    LOGGER.info('dest_shape {}'.format(dest_shape))
 
     # set shape states
+    LOGGER.info('Getting relatives from source_shape: {} ({})...'.format(
+        source_shape, type(source_shape)))
     source_item = pm.listRelatives(source_shape, p=True, fullPath=True)[0]
     dest_item = pm.listRelatives(dest_shape, p=True, fullPath=True)[0]
     shape_states = get_intermediate_states(dest_item)
@@ -295,9 +318,13 @@ def transferUV(
     :param source_shape: source shape holding desired UVs (shape)
     :param dest_shape: destination shapes to update UVs for (shape)
     """
+    if not source_shape:
+        raise ValueError('Expected source_shape input, got: {} ({})'.format(
+            source_shape, type(source_shape)))
+
     if not dest_shapes:
-        raise ValueError('Expected dest_shapes input, got {}'.format(
-            dest_shapes))
+        raise ValueError('Expected dest_shapes input, got: {} ({})'.format(
+            dest_shapes, type(dest_shapes)))
     if type(dest_shapes) not in (list, tuple):
         raise ValueError('Expected list input for dest_shapes, got {}'.format(
             type(dest_shapes)))
@@ -308,6 +335,8 @@ def transferUV(
             '(Given Value: {})'.format(sample_space))
 
     LOGGER.info('source_shape: {}'.format(source_shape))
+
+    LOGGER.info('dest_shapes:')
     for dest_shape in dest_shapes:
         LOGGER.info('{}dest_shape: {}'.format(SPACE, dest_shape))
 

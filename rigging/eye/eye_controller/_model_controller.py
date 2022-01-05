@@ -152,8 +152,8 @@ class ModelController(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def _set_current_model_from_current_eye_loc(self):
-        self._set_current_model_from_loc(self.current_eye_loc)
+    # def _set_current_model_from_current_eye_loc(self):
+    #     self._set_current_model_from_loc(self.current_eye_loc)
 
     def print_model_from_loc(self, loc):
         LOGGER.info('Printing model from self.eye_loc...')
