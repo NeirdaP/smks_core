@@ -1,5 +1,6 @@
-from smks_core.logging import LOGGER, SPACE
+import sys
 import pymel.core as pm
+from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import pymel_tools
 from . import shapes as maya_shapes
@@ -125,24 +126,43 @@ def check_destination_shapes(dest_msh):
 
 
 def check_source_shapes(source_msh):
-    dest_shapes = get_source_shapes_dict(source_msh)
-    if not dest_shapes.get('orig', []) and not dest_shapes.get('deformed', []):
+    source_shapes = get_source_shapes_dict(source_msh)
+    if not source_shapes.get('orig', []) and not source_shapes.get(
+            'deformed', []):
         raise exceptions.NoShapeError(
             'No source shape found from item {}.'.format(source_msh))
-    dest_orig_shapes = dest_shapes.get('orig', [])
-    if len(dest_orig_shapes) > 1:
+    source_orig_shapes = source_shapes.get('orig', [])
+    if len(source_orig_shapes) > 1:
         raise exceptions.TooManyShapesError(
             'More than one source shape found for {}'.format(source_msh),
-            shapes=dest_orig_shapes)
+            shapes=source_orig_shapes)
     for shape_type in ('orig', 'deformed'):
-        shapes = dest_shapes.get(shape_type, [])
+        shapes = source_shapes.get(shape_type, [])
         LOGGER.info('shapes: {}'.format(shapes))
         for shape in shapes:
             check_shape_has_components(shape)
 
 
-def get_valid_source_shape(source_mesh):
-    valid_source_shape = ''
+def get_valid_source_shape(source_msh, indent=0):
+    # get_source_shapes_dict(source_msh)
+    ind = Indent(indent)
+    source_shapes = get_source_shapes_dict(source_msh)
+    LOGGER.info('source_shapes: {}'.format(source_shapes))
+    if sys.version.startswith('2'):
+        for key, value in source_shapes.iteritems():
+            LOGGER.info('{}{}: {}'.format(ind.nt(1), key, value))
+    elif sys.version.startswith('3'):
+        for key, value in source_shapes.iteritems():
+            LOGGER.info('{}{}: {}'.format(ind.nt(1), key, value))
+    shapes_deformed = source_shapes.get('deformed')
+    if not shapes_deformed:
+        raise RuntimeError('No shape_deformed could be found from {}'.format(
+            source_msh))
+    if len(shapes_deformed) > 1:
+        raise RuntimeError(
+            'More than one Deformed Shape was found from {}'.format(
+                source_msh))
+    valid_source_shape = shapes_deformed[0]
 
     LOGGER.info('Returning valid_source_shape: {} ({})'.format(
         valid_source_shape, type(valid_source_shape)))

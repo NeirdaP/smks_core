@@ -3,6 +3,7 @@ from smks_core.utils.maya import axes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import joints
+from smks_core.utils.maya import references
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
@@ -15,6 +16,7 @@ from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye.tools import get_selected_eye_locs
 from ._view_controller import ViewController
 from ._model_controller import ModelController
+from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.rigging.eye.settings import DefaultSettings
 from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
@@ -450,21 +452,16 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         for eye_loc in self.selected_eye_locs:
             self.eye_loc = eye_loc
             try:
-                # self._set_current_eye_loc(eye_loc)
-                # self.set_current_model_from_loc(eye_loc)
-                # self.print_current_model()
-
-                # if not self.global_setup_grp:
-                #     raise RuntimeError('Debug 1')
-
                 for part in self.buildable_parts:
                     part.edit_uvs()
-            except exceptions.EditUvStateError:
-                raise exceptions.EditUvStateError(
+            except exceptions.EditUvAlreadyActiveError:
+                raise exceptions.EditUvAlreadyActiveError(
                     'Eye {} was already in Edit UVs mode'.format(self.eye_loc))
+            except exceptions.EditUvInactiveError:
+                raise exceptions.EditUvInactiveError(
+                    'Eye {} was not in Edit UVs mode'.format(self.eye_loc))
             except Exception:
                 raise
-            # self.update_core_model()
 
             LOGGER.debug('uv_mshs:')
             for _ in self.uv_mshs:
@@ -480,40 +477,32 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         transfer_uvs is set to single UV set by default
         delete history (after uv transfert) is set to True by default
         """
-
-        # if not self.global_setup_grp:
-        #     raise RuntimeError('debug0')
-
-        # self.print_model_from_loc(self.current_eye_loc)
-        # self.set_current_model_from_loc()
-        # if not self.global_setup_grp:
-        #     raise RuntimeError('debug1')
-
         LOGGER.debug('uv_mshs:')
+        referenced = []
         for _ in self.uv_mshs:
             LOGGER.debug('{}- {}'.format(SPACE, _))
+            if references.node_is_referenced(_):
+                LOGGER.warning('uv_msh {} is a referenced node.'.format(_))
+                referenced = True
 
-        # if not self.global_setup_grp:
-        #     raise RuntimeError('debug2')
+        self.delete_history = True
+        if any(referenced):
+            dialog = smart_dialogs.CinfirmDialog(
+                'Some uv_mshes are referenced hence transfertAttribute history'
+                ' cannot be deleted and uv_mshs will not be deleted.\nDo you'
+                ' still want to continue?')
+            if not dialog.exec_():
+                raise RuntimeError('Aborted by user.')
+            self.delete_history = False
 
         for part in self.buildable_parts:
             LOGGER.info('self.global_setup_grp (after set model): {}'.format(
                 self.global_setup_grp))
             part.update_uvs()
 
-        # if not self.global_setup_grp:
-        #     raise RuntimeError('debug3')
-
-        for part in self.buildable_parts:
-            part.delete_uv_msh()
-
-        # if not self.global_setup_grp:
-        #     raise RuntimeError('debug4')
-
-        # self.update_core_model()
-
-        # if not self.global_setup_grp:
-        #     raise RuntimeError('debug5')
+        if self.delete_history:
+            for part in self.buildable_parts:
+                part.delete_uv_msh()
 
         display.focus(self.mshs)
         uis.uv_editor()

@@ -3,9 +3,12 @@ from . import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
+from smks_core.rigging.eye.tools import ctrl_property
 
 
 class Builder(core.Core):
+    delete_history = ctrl_property('delete_history', '')
+
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -46,14 +49,14 @@ class Builder(core.Core):
             SPACE, self.uv_msh, self.uv_msh_grp))
         pm.parent(self.uv_msh, self.uv_msh_grp)
 
-    def update_uvs(self, sample_space=4, transfer_uvs=1, delete_history=True):
+    def update_uvs(self, sample_space=4, transfer_uvs=1):
         source_msh, dest_meshes = self._check_uv_geometies()
         uvs.transferUV(
             source_shape=self.controller.get_source_shape(source_msh),
             dest_shapes=self.controller.get_destination_shapes(dest_meshes),
             transferUVs=transfer_uvs,
             sample_space=sample_space,
-            delete_history=delete_history)
+            delete_history=self.delete_history)
 
     def delete_uv_msh(self):
         try:

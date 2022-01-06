@@ -1,8 +1,12 @@
 """References Module."""
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
-# import maya.utils
 from . import lib
+
+
+def node_is_referenced(node):
+    return pm.referenceQuery(node, isNodeReferenced=True)
 
 
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):

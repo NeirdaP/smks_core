@@ -86,6 +86,8 @@ class ModelController(object):
     pupil_uv_msh = model_property('pupil_uv_msh', '')
     specular_uv_msh = model_property('specular_uv_msh', '')
 
+    delete_history = model_property('delete_history', '')
+
     @property
     def current_model(self):
         return self._get_current_model()

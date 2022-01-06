@@ -40,19 +40,19 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         """
         ind = Indent(indent)
         LOGGER.debug('{}{}'.format(ind.nt(), BALISE))
-        LOGGER.info('{}Setting value...'.format(ind.nt()))
-        LOGGER.info('{}attr_name: {}'.format(ind.nt(1), attr_name))
-        LOGGER.info('{}attr_value: {}'.format(ind.nt(1), attr_value))
+        LOGGER.debug('{}Setting value...'.format(ind.nt()))
+        LOGGER.debug('{}attr_name: {}'.format(ind.nt(1), attr_name))
+        LOGGER.debug('{}attr_value: {}'.format(ind.nt(1), attr_value))
 
         # Get serialized dict
         serialized_key = self._get_serialized_key(attr_name)
         serialized_value = self._get_serialized_value(attr_value)
         serialized_value_type = self._get_serialized_value_type(attr_value)
-        LOGGER.info('{}serialized_key: {}'.format(
+        LOGGER.debug('{}serialized_key: {}'.format(
             ind.nt(1), serialized_key))
-        LOGGER.info('{}serialized_value: {}'.format(
+        LOGGER.debug('{}serialized_value: {}'.format(
             ind.nt(1), serialized_value))
-        LOGGER.info('{}serialized_value_type: {}'.format(
+        LOGGER.debug('{}serialized_value_type: {}'.format(
             ind.nt(1), serialized_value_type))
 
         settings = {
@@ -117,21 +117,21 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :rtype: various types depending on stored value and type
         """
         ind = Indent(indent)
-        LOGGER.info('{}Getting unserialized value from key...'.format(
+        LOGGER.debug('{}Getting unserialized value from key...'.format(
             ind.nt()))
-        LOGGER.info('{}key: {}'.format(ind.nt(), key))
+        LOGGER.debug('{}key: {}'.format(ind.nt(), key))
 
         try:
-            LOGGER.info('{}self.namespace(): {}'.format(
+            LOGGER.debug('{}self.namespace(): {}'.format(
                 ind.nt(1), self.namespace()))
 
             serialized_value = self.get_serialized_value(key)
-            LOGGER.info('{}serialized_value: {}'.format(
+            LOGGER.debug('{}serialized_value: {}'.format(
                 ind.nt(1), serialized_value))
 
             unserialized_value = self._get_unserialized_value(
                 serialized_value, ns=self.namespace, indent=indent + 2)
-            LOGGER.info(
+            LOGGER.debug(
                 '{}unserialized_value: {}'.format(
                     ind.nt(4), unserialized_value))
 

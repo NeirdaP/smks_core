@@ -1,10 +1,6 @@
 from smks_core.utils.maya import selection
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging import model_loc
-# from . import lib
-
-# BALISE = '=' * 80
-#
 
 
 def ctrl_property(name, val=None):
@@ -42,7 +38,6 @@ def model_property(name, val=None):
             LOGGER.info('self.eye_loc: {} ({})'.format(
                 self.eye_loc, type(self.eye_loc)))
         return self.eye_loc.get_value(name)
-        # return self.eye_loc.get_unserialized_value(name)
 
     if val is None:
         @pro.setter
@@ -65,7 +60,6 @@ def model_property(name, val=None):
             LOGGER.debug('Getting output_val back...')
             output_val = self.eye_loc.get_value(name)
             LOGGER.debug('output_val: {}'.format(output_val, type(output_val)))
-            # pprint.pprint(self.model.type_data)
     return pro
 
 
@@ -87,13 +81,6 @@ def get_selected_eye_locs():
         'Found {} eye_locs from {} selected_items and {} model_locs'.format(
             len(eye_locs), len(selected_items), len(model_locs)))
 
-    # for item in selected_items:
-    #     LOGGER.info('{}- {}'.format(SPACE, item.name()))
-    #     LOGGER.info('{}attr:'.format(SPACE * 2))
-    #     for attr in item.listAttr(ud=True):
-    #         LOGGER.info('{}- {}'.format(SPACE * 3, attr.attrName()))
-    #         if lib.EYE_LOC_ATTR in attr.attrName() and item not in eye_locs:
-    #             eye_locs.append(item)
     LOGGER.info('eye_locs: {}'.format(eye_locs))
     for eye_loc in eye_locs:
         LOGGER.info('{}- {}'.format(SPACE, eye_loc, type(eye_loc)))

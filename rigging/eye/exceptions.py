@@ -11,6 +11,11 @@ class ModelError(Exception):
         super(ModelError, self).__init__(message)
 
 
-class EditUvStateError(Exception):
+class EditUvInactiveError(Exception):
     def __init__(self, message):
-        super(EditUvStateError, self).__init__(message)
+        super(EditUvInactiveError, self).__init__(message)
+
+
+class EditUvAlreadyActiveError(Exception):
+    def __init__(self, message):
+        super(EditUvAlreadyActiveError, self).__init__(message)
