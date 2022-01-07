@@ -6,7 +6,14 @@ from . import lib
 
 
 def node_is_referenced(node):
-    return pm.referenceQuery(node, isNodeReferenced=True)
+    """
+    :return: True is input node is referenced, and False otherwise
+    :rtype: bool
+    """
+    LOGGER.info('Checking if node {} is referenced...'.format(node))
+    result = pm.referenceQuery(node, isNodeReferenced=True)
+    LOGGER.info('result: {}'.format(result))
+    return result
 
 
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):

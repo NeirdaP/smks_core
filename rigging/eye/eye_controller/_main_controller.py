@@ -448,27 +448,31 @@ class EyeController(ViewController, ModelController, DefaultSettings):
     #     return [self.current_eye_loc, ]
 
     @decorators.undoable
-    def edit_uvs(self):
+    def toggle_edit_uvs_button_state(self):
         for eye_loc in self.selected_eye_locs:
             self.eye_loc = eye_loc
             try:
                 for part in self.buildable_parts:
                     part.edit_uvs()
-            except exceptions.EditUvAlreadyActiveError:
-                raise exceptions.EditUvAlreadyActiveError(
-                    'Eye {} was already in Edit UVs mode'.format(self.eye_loc))
-            except exceptions.EditUvInactiveError:
-                raise exceptions.EditUvInactiveError(
-                    'Eye {} was not in Edit UVs mode'.format(self.eye_loc))
+            # except exceptions.EditUvAlreadyActiveError:
+            #     raise exceptions.EditUvAlreadyActiveError(
+            #         'Eye {} was already in Edit UVs mode'.format(self.eye_loc))
+            # except exceptions.EditUvInactiveError:
+            #     raise exceptions.EditUvInactiveError(
+            #         'Eye {} was not in Edit UVs mode'.format(self.eye_loc))
             except Exception:
                 raise
 
-            LOGGER.debug('uv_mshs:')
-            for _ in self.uv_mshs:
-                LOGGER.debug('{}- {}'.format(SPACE, _))
-            display.focus(self.uv_mshs)
-            uis.uv_editor()
-            selection.select_items(self.uv_mshs)
+            self.edit_uvs()
+
+    @decorators.undoable
+    def edit_uvs(self):
+        LOGGER.debug('uv_mshs:')
+        for _ in self.uv_mshs:
+            LOGGER.debug('{}- {}'.format(SPACE, _))
+        display.focus(self.uv_mshs)
+        uis.uv_editor()
+        selection.select_items(self.uv_mshs)
 
     @decorators.undoable
     def update_uvs(self):
@@ -478,16 +482,21 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         delete history (after uv transfert) is set to True by default
         """
         LOGGER.debug('uv_mshs:')
-        referenced = []
         for _ in self.uv_mshs:
             LOGGER.debug('{}- {}'.format(SPACE, _))
-            if references.node_is_referenced(_):
-                LOGGER.warning('uv_msh {} is a referenced node.'.format(_))
-                referenced = True
+
+        LOGGER.debug('mshs:')
+        referenced = []
+        for _ in self.mshs:
+            LOGGER.debug('{}- {}'.format(SPACE, _))
+            referenced.append(references.node_is_referenced(_))
+            if referenced[-1]:
+                LOGGER.warning('msh {} is a referenced node.'.format(_))
 
         self.delete_history = True
+        LOGGER.info('referenced: {}'.format(referenced))
         if any(referenced):
-            dialog = smart_dialogs.CinfirmDialog(
+            dialog = smart_dialogs.ConfirmDialog(
                 'Some uv_mshes are referenced hence transfertAttribute history'
                 ' cannot be deleted and uv_mshs will not be deleted.\nDo you'
                 ' still want to continue?')
@@ -500,9 +509,9 @@ class EyeController(ViewController, ModelController, DefaultSettings):
                 self.global_setup_grp))
             part.update_uvs()
 
-        if self.delete_history:
-            for part in self.buildable_parts:
-                part.delete_uv_msh()
+        # if self.delete_history:
+        #     for part in self.buildable_parts:
+        #         part.delete_uv_msh()
 
         display.focus(self.mshs)
         uis.uv_editor()

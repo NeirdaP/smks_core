@@ -317,7 +317,8 @@ class Core(object):
         try:
             self.uv_msh_grp = self._create_group('uv_msh')
         except NameError:
-            raise exceptions.EditUvStateError('uv_msh_grp already exists')
+            raise exceptions.EditUvAlreadyActiveError(
+                'uv_msh_grp already exists')
         pm.parent(self.uv_msh_grp, self.global_setup_grp)
 
     def _create_aim_loc(self):
