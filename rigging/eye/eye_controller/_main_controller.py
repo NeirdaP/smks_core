@@ -12,11 +12,12 @@ from smks_core.rigging import naming
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.rigging.naming_conventions._abstract_naming_convention import \
     NamingConvention
-from smks_core.rigging.eye import exceptions
+from smks_core.rigging.eye.exceptions import ReferencedGeometryError
+from smks_core.rigging.eye.exceptions import EyeLocSelectionError
+from smks_core.rigging.eye.exceptions import NoEyeMeshesError
 from smks_core.rigging.eye.tools import get_selected_eye_locs
 from ._view_controller import ViewController
 from ._model_controller import ModelController
-from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.rigging.eye.settings import DefaultSettings
 from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
@@ -34,24 +35,6 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         check2 = naming.check_convention(convention)
         LOGGER.debug('check2: {}'.format(check2))
         return convention
-        # return self.view.naming_convention
-
-    # @property
-    # def naming_convention(self):
-    #     """
-    #     Special property that is required during eye_loc creation
-    #     :return: selected_naming_convention from view controller by default
-    #     """
-    #     if self.eye_loc and self._naming_convention:
-    #         return self._naming_convention
-    #     # return self.selected_naming_convention
-
-    # @property
-    # def side(self):
-    #     """
-    #     Special property that is required during eye_loc creation
-    #     """
-    #     return self._side if self.eye_loc else self.selected_side
 
     @property
     def eye_loc(self):
@@ -131,7 +114,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
     def selected_eye_locs(self):
         selected_eye_locs = get_selected_eye_locs()
         if not selected_eye_locs:
-            raise exceptions.EyeLocSelectionError(
+            raise EyeLocSelectionError(
                 'Select at least one Eye Locator first.')
         return selected_eye_locs
 
@@ -322,20 +305,6 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
 
-    # def update_core_model(self):
-    #     LOGGER.info('Storing self.current_model into {}...'.format(
-    #         self.eye_loc))
-    #     # LOGGER.debug('{}self.val_data:'.format(SPACE))
-    #     # pprint.pprint(self.val_data)
-    #     LOGGER.debug('{}self.safe_val_data:'.format(SPACE))
-    #     # pprint.pprint(self.safe_val_data)
-
-    #     LOGGER.debug('{}self.type_data:'.format(SPACE))
-    #     # pprint.pprint(self.type_data)
-
-    #     # updated_loc = self.core.store_model(self.current_model)
-    #     # LOGGER.info('Stored current_model into: {}'.format(updated_loc))
-
     def _init_limb(self, indent=0):
         """
         Set values that only controller can acces (such as view properties)
@@ -436,33 +405,37 @@ class EyeController(ViewController, ModelController, DefaultSettings):
                 part.add_ffd()
             LOGGER.info('Done creating rig.')
 
-    # @property
-    # def current_eye_locs(self):
-    #     """
-    #     :return: a list of eye locators using first selected eye locators, or
-    #     only current_eye_loc if none are currently selected
-    #     :rtype: list
-    #     """
-    #     if self.selected_eye_locs:
-    #         return self.selected_eye_locs
-    #     return [self.current_eye_loc, ]
+    def check_mshs(self):
+        LOGGER.debug('mshs: {}'.format(self.mshs))
+        if not self.mshs:
+            raise NoEyeMeshesError(
+                'Eye Locator \' {} \' has no geometries yet.\n'
+                'Please Create Eye Meshes first.'.format(self.eye_loc))
+
+    def check_referenced_mshs(self):
+        LOGGER.debug('mshs:')
+        referenced = []
+        for _ in self.mshs:
+            LOGGER.debug('{}- {}'.format(SPACE, _))
+            referenced.append(references.node_is_referenced(_))
+            if referenced[-1]:
+                LOGGER.warning('msh {} is a referenced node.'.format(_))
+
+        LOGGER.info('referenced: {}'.format(referenced))
+        if any(referenced):
+            raise ReferencedGeometryError(
+                'The geometries of \' {} \' are referenced in this scene.\n'
+                'Please always edit UVs from a non referenced scene '
+                '(Mod scene).'.format(self.eye_loc))
 
     @decorators.undoable
     def toggle_edit_uvs_button_state(self):
         for eye_loc in self.selected_eye_locs:
             self.eye_loc = eye_loc
-            try:
-                for part in self.buildable_parts:
-                    part.edit_uvs()
-            # except exceptions.EditUvAlreadyActiveError:
-            #     raise exceptions.EditUvAlreadyActiveError(
-            #         'Eye {} was already in Edit UVs mode'.format(self.eye_loc))
-            # except exceptions.EditUvInactiveError:
-            #     raise exceptions.EditUvInactiveError(
-            #         'Eye {} was not in Edit UVs mode'.format(self.eye_loc))
-            except Exception:
-                raise
-
+            self.check_mshs()
+            self.check_referenced_mshs()
+            for part in self.buildable_parts:
+                part.edit_uvs()
             self.edit_uvs()
 
     @decorators.undoable
@@ -470,6 +443,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         LOGGER.debug('uv_mshs:')
         for _ in self.uv_mshs:
             LOGGER.debug('{}- {}'.format(SPACE, _))
+
         display.focus(self.uv_mshs)
         uis.uv_editor()
         selection.select_items(self.uv_mshs)
@@ -485,33 +459,13 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         for _ in self.uv_mshs:
             LOGGER.debug('{}- {}'.format(SPACE, _))
 
-        LOGGER.debug('mshs:')
-        referenced = []
-        for _ in self.mshs:
-            LOGGER.debug('{}- {}'.format(SPACE, _))
-            referenced.append(references.node_is_referenced(_))
-            if referenced[-1]:
-                LOGGER.warning('msh {} is a referenced node.'.format(_))
-
-        self.delete_history = True
-        LOGGER.info('referenced: {}'.format(referenced))
-        if any(referenced):
-            dialog = smart_dialogs.ConfirmDialog(
-                'Some uv_mshes are referenced hence transfertAttribute history'
-                ' cannot be deleted and uv_mshs will not be deleted.\nDo you'
-                ' still want to continue?')
-            if not dialog.exec_():
-                raise RuntimeError('Aborted by user.')
-            self.delete_history = False
-
         for part in self.buildable_parts:
             LOGGER.info('self.global_setup_grp (after set model): {}'.format(
                 self.global_setup_grp))
             part.update_uvs()
 
-        # if self.delete_history:
-        #     for part in self.buildable_parts:
-        #         part.delete_uv_msh()
+        for part in self.buildable_parts:
+            part.delete_uv_msh()
 
         display.focus(self.mshs)
         uis.uv_editor()

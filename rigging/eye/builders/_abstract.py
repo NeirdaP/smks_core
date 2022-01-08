@@ -44,13 +44,14 @@ class Builder(core.Core):
     def edit_uvs(self):
         LOGGER.debug('Creating {} uv_msh ...'.format(self.name))
         self.uv_msh = safe_duplicate.safe_duplicate(
-            self.system_msh, suffix='uv_msh')
+            self.msh, suffix='uv_msh')
         LOGGER.debug('{}Parenting uv_msh {} to uv_msh_grp {}'.format(
             SPACE, self.uv_msh, self.uv_msh_grp))
         pm.parent(self.uv_msh, self.uv_msh_grp)
 
     def update_uvs(self, sample_space=4, transfer_uvs=1):
         source_msh, dest_meshes = self._check_uv_geometies()
+        self.delete_history = True
         uvs.transferUV(
             source_shape=self.controller.get_source_shape(source_msh),
             dest_shapes=self.controller.get_destination_shapes(dest_meshes),

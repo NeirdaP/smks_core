@@ -19,3 +19,13 @@ class EditUvInactiveError(Exception):
 class EditUvAlreadyActiveError(Exception):
     def __init__(self, message):
         super(EditUvAlreadyActiveError, self).__init__(message)
+
+
+class ReferencedGeometryError(Exception):
+    def __init__(self, message):
+        super(ReferencedGeometryError, self).__init__(message)
+
+
+class NoEyeMeshesError(Exception):
+    def __init__(self, message):
+        super(NoEyeMeshesError, self).__init__(message)
