@@ -6,8 +6,6 @@ from smks_core.rigging import selection_sets
 
 
 def create_character_sets(type_suffix):
-    logger = LOGGER.getLogger(':')
-    logger.setLevel(LOGGER.INFO)
     sides = ('', 'c', 'l', 'r')
     center_body_parts = (
         (
@@ -35,7 +33,7 @@ def create_character_sets(type_suffix):
                 sided_sub_parts.append('{}_{}'.format(side, sub_part))
         body_parts.append((center_body_part, sided_sub_parts))
     body_parts.extend(side_body_parts)
-    logger.info('body_parts:')
+    LOGGER.info('body_parts:')
     pprint.pprint(body_parts)
 
     every_part = []
@@ -56,11 +54,11 @@ def create_character_sets(type_suffix):
                 if side:
                     sided_sub_part = '{}_{}'.format(side, sub_part)
                 if sided_sub_part in every_part:
-                    logger.error(
+                    LOGGER.error(
                         "sided_sub_part '{}' cannot be declared with '{}' "
                         "since it has already been assigned to a previous "
                         "body_part!".format(sided_sub_part, sided_body_part))
-                logger.debug(
+                LOGGER.debug(
                     "Adding sided_sub_part '{}' to every_part list...")
                 name_pattern = '{}*{}'.format(sided_sub_part, type_suffix)
                 set_name = '{}_{}_set'.format(sided_sub_part, type_suffix)
