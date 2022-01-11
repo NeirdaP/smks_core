@@ -134,3 +134,11 @@ class ViewController(object):
 
     def _set_current_eye_loc(self, eye_loc):
         self.view.set_current_eye_loc(eye_loc)
+        # self.view.update_model_label()
+
+    def _update_view_model(self):
+        LOGGER.info('Checking view type...')
+        LOGGER.info('self.view: {}'.format(type(self.view)))
+        if isinstance(self.view, EyeDevDialog):
+            LOGGER.info('View is EyeDevDialog! Updating model label...')
+            self.view.update_eye_loc_model()

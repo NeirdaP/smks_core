@@ -526,8 +526,11 @@ class Core(object):
         pm.select(self.eye_loc, replace=True)
 
     def edit_uvs(self):
-        self._create_uv_msh_grp()
-        self._set_edit_uvs_visibility()
+        try:
+            self._create_uv_msh_grp()
+            self._set_edit_uvs_visibility()
+        except exceptions.EditUvAlreadyActiveError:
+            self._set_edit_uvs_visibility()
 
     def update_uvs(self):
         self._restore_visibility()

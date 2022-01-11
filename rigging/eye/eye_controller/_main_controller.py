@@ -46,6 +46,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         LOGGER.info('self.eye_loc is now: {}'.format(
             self.eye_loc, type(self.eye_loc)))
         self._set_current_eye_loc(self._eye_loc)
+        self._update_view_model()
 
     @property
     def primary_axis_name(self):

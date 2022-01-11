@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import ast
 import json
+import traceback
 import pymel.core as pm
 from smks_core import serialization
 from smks_core.logging import LOGGER, Indent
@@ -39,24 +40,27 @@ class Static(object):
                         ind.nt(2)))
                 safe_val = json.dumps(val)
                 break
-            except TypeError as e:
-                LOGGER.debug('{}{}'.format(ind.nt(3), e))
+            except TypeError:
+                traceback.print_exc()
+                # LOGGER.debug('{}{}'.format(ind.nt(3), e))
             try:
                 LOGGER.debug(
                     '{}Trying to get name() method from val...'.format(
                         ind.nt(2)))
                 safe_val = val.name()
                 break
-            except (AttributeError, TypeError) as e:
-                LOGGER.error('{}{}'.format(ind.nt(3), e))
+            except (AttributeError, TypeError):
+                traceback.print_exc()
+                # LOGGER.error('{}{}'.format(ind.nt(3), e))
             try:
                 LOGGER.debug(
                     '{}Trying to get name attribute from val...'.format(
                         ind.nt(2)))
                 safe_val = val.name
                 break
-            except AttributeError as e:
-                LOGGER.error('{}{}'.format(ind.nt(3), e))
+            except AttributeError:
+                traceback.print_exc()
+                # LOGGER.error('{}{}'.format(ind.nt(3), e))
             break
         else:
             raise ValueError('Unable to get safe_value from val: {}'.format(
