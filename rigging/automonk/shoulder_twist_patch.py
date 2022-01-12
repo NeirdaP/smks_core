@@ -1,7 +1,9 @@
 import maya.cmds as mc
+from smks_core.logging import LOGGER
 
 
 def run(side):
+    LOGGER.info('running shoulder_twist_patch ({})'.format(side))
     # Fix shoulder twist
     first_ribbon_null = '{}_arm_ribbon1_first_anim_null'.format(side)
     clavicle_anim = '{}_clavicle_anim'.format(side)

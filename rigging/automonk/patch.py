@@ -1,8 +1,10 @@
 import maya.cmds as mc
 from smks_core.utils.maya import constraint, decorators
+from smks_core.logging import LOGGER
 
 
 def shoulder(side):
+    LOGGER.info('Running shoulder({}) patch...'.format(side))
     # Fix shoulder twist
     first_ribbon_null = '{}_arm_ribbon1_first_anim_null'.format(side)
     clavicle_anim = '{}_clavicle_anim'.format(side)
@@ -26,6 +28,7 @@ def shoulder(side):
 
 
 def hand(side):
+    LOGGER.info('Running shoulder({}) patch...'.format(side))
     # Reparent Arm3 underneath Hand
     hand_null = '{}_hand_fk_anim_null'.format(side)
     arm2_anim = '{}_arm_2_fk_anim'.format(side)
@@ -44,6 +47,7 @@ def hand(side):
 
 
 def neck():
+    LOGGER.info('Running neck() patch...')
     # Reparent Arm3 underneath Hand
     head_anim_null = 'c_head_anim_jnt_null'
     neck1_anim = 'c_neck_1_anim'
@@ -66,6 +70,7 @@ def eyes():
     Disconnect head_anim.scale from eye_aim_jnt.inverscale to avoid
     eye scale bug when scaling the head controller.
     """
+    LOGGER.info('Running eyes() patch...')
     aim_jnts = mc.ls('?_eye_aim_jnt', type='transform')
 
     for jnt in aim_jnts:

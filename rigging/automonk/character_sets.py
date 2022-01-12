@@ -6,6 +6,8 @@ from smks_core.rigging import selection_sets
 
 
 def create_character_sets(type_suffix):
+    LOGGER.info('Creating character sets...')
+    LOGGER.info('type_suffix: {}'.format(type_suffix))
     sides = ('', 'c', 'l', 'r')
     center_body_parts = (
         (

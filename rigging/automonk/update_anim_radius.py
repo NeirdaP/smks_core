@@ -1,7 +1,9 @@
 import maya.cmds as mc
+from smks_core.logging import LOGGER
 
 
 def update_anim_radius():
+    LOGGER.info('updating anim_radius...')
     guides = mc.ls('*_guide')
     for guide in guides:
         animRad_attr = '.'.join([guide, 'animRadius'])
