@@ -1,7 +1,7 @@
 """Selection Module."""
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 from . import lib
 from . import naming
 from . import scene
@@ -229,34 +229,69 @@ def get_related_transforms():
     return transforms
 
 
-def get_selected_items_of_shape_type(typ, orderedSelection=False):
+def get_selected_items_of_shape_type(typ, orderedSelection=False, indent=0):
     """Return Selected Items of Shape Type."""
+    ind = Indent(indent)
     selected_items = get_selected_items(orderedSelection=orderedSelection)
-    LOGGER.debug('selected_items: {}'.format(selected_items))
+    LOGGER.info('{}selected_items: {}'.format(ind.nt(), selected_items))
     transforms = []
     for item in selected_items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        LOGGER.info('{}- {}'.format(ind.nt(1), item))
+        LOGGER.info('{}typ: {}'.format(ind.nt(2), typ))
         shapes = pm.listRelatives(item, shapes=True, typ=typ)
-        LOGGER.debug('{}shapes:'.format(SPACE * 2))
+        LOGGER.info('{}shapes:'.format(ind.nt(3)))
         if shapes and item not in transforms:
             transforms.append(item)
     amount = 0
     LOGGER.info(
-        "Found {} transform{} of type '{}' from selection".format(
-            amount, 'es' * (amount > 1), typ))
+        "{}Found {} transform{} of type '{}' from selection".format(
+            ind.nt(), amount, 'es' * (amount > 1), typ))
     for transform in transforms:
-        LOGGER.info('{}- {}'.format(SPACE, transform))
+        LOGGER.info('{}- {}'.format(ind.nt(1), transform))
     return list(transforms)
 
 
-def get_selected_deformables(orderedSelection=False):
+def get_selected_components_of_shape_type(
+        typ, orderedSelection=False, indent=0):
+    ind = Indent(indent)
+    selected_items = get_selected_items(orderedSelection=orderedSelection)
+    LOGGER.info('selected_items: {}'.format(selected_items))
+    components = []
+    for item in selected_items:
+        LOGGER.info('{}- {}'.format(SPACE, item))
+        if type(item) in lib.PM_COMPONENT_TYPES:
+            LOGGER.info('{}shapes:'.format(ind.nt(2)))
+            components.append(item)
+    return list(components)
+
+
+def get_selected_deformables(orderedSelection=False, indent=0):
     """Return Selected Deformables."""
     deformables = []
-    for typ in lib.DEFORMABLE_TYPES:
+    ind = Indent(indent)
+    LOGGER.info('{}Getting selected deformables...'.format(ind.nt()))
+    LOGGER.info('{}lib.PM_DEFORMABLE_TYPES: '.format(
+        ind.nt(1), lib.PM_DEFORMABLE_TYPES))
+    for typ in lib.PM_DEFORMABLE_TYPES:
+        LOGGER.info('{}typ: {}'.format(ind.nt(1), typ))
         items = get_selected_items_of_shape_type(
             typ=typ, orderedSelection=orderedSelection)
+        LOGGER.info('{}items ({}): {}'.format(ind.nt(2), len(items), items))
         deformables.extend(items)
+    LOGGER.info('{}Returning {} deformables: {}'.format(
+        ind.nt(1), len(deformables), deformables))
     return deformables
+
+
+def get_selected_components(orderedSelection=False, indent=0):
+    ind = Indent(indent)
+    components = []
+    LOGGER.info('Getting selected components...')
+    for typ in lib.PM_COMPONENT_TYPES:
+        LOGGER.info('{}typ: {}'.format(ind.nt(1), typ))
+        items = get_selected_components_of_shape_type(
+            typ=typ, orderedSelection=orderedSelection)
+        components.extend(items)
 
 
 def get_selected_locators(orderedSelection=False):

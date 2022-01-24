@@ -145,7 +145,7 @@ def get_stored_reset_attr_data(
     try:
         reset_data_attr = pm.Attribute('{}.{}'.format(item, reset_attr_name))
         result = ast.literal_eval(reset_data_attr.get())
-    except Exception as e:
+    except AttributeError as e:
         LOGGER.warning(e)
     finally:
         return result

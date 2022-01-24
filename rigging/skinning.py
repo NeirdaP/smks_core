@@ -274,6 +274,11 @@ def copy_skin_vertices(source_geo, destination_items):
     """
     Copy Skin Influences from a source geometry, on just a few components.
     """
+    if not destination_items:
+        raise ValueError('Expected a list of destination items, got {}'.format(
+            destination_items))
+    LOGGER.info('destination_items: {}'.format(destination_items))
+
     destination_components = shapes.get_atomic_components(destination_items)
     destination_geos = {}
     LOGGER.debug('destination_components:')

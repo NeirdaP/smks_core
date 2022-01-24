@@ -12,6 +12,7 @@ DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
 TRANSFORM_TYPES = ('transform', 'joint')
 BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
 DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
+COMPONENT_TYPES = ('', '')
 
 SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)
 SKIN_SOURCE_TYPES.append('fosterParent')
@@ -41,6 +42,7 @@ PYMEL_TYPE_DICT = {
     'objectSet': pm.nt.ObjectSet,
     'mesh': pm.nt.Mesh,
     'nurbsCurve': pm.nt.NurbsCurve,
+    'nurbsSurface': pm.nt.NurbsSurface,
     'reference': pm.nt.Reference,
     'lattice': pm.nt.Lattice,
     'fosterParent': pm.nt.FosterParent,
@@ -58,6 +60,11 @@ PYMEL_TYPE_DICT = {
 PM_TRANSFORM_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in TRANSFORM_TYPES]
 PM_BLENDSHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in BLENDSHAPE_TYPES]
 PM_DEFORMABLE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in DEFORMABLE_TYPES]
+PM_COMPONENT_TYPES = [
+    pm.MeshFace,
+    pm.MeshVertex,
+    pm.MeshEdge,
+]
 PM_SKIN_SOURCE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SKIN_SOURCE_TYPES]
 PM_SHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHAPE_TYPES]
 PM_SHADER_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHADER_TYPES]

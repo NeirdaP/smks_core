@@ -367,6 +367,10 @@ def get_atomic_components(items):
         - control vert (nurbs)
     from selected items (which can be components or objects)
     """
+    if not isinstance(items, (list, tuple)):
+        raise TypeError(
+            'Expected an items input of type (list, tuple), got: {}'.format(
+                type(items)))
     # Convert Items into vertices
     stored_selection = pm.ls(sl=True)
 
