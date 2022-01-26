@@ -413,25 +413,28 @@ def get_influences_from_skin_data_dict(skin_data_dict):
 
 
 def restore_skin(item, file_path):
+    """
+    Function that imports skin data from a json file onti given item
+    """
 
     skin_cluster = skinning.get_skin_cluster(item)
 
     basename = os.path.basename(file_path)
-    LOGGER.info('{}basename: {}'.format(SPACE, basename))
+    LOGGER.debug('{}basename: {}'.format(SPACE, basename))
 
     file_name, file_extention = os.path.splitext(basename)
-    LOGGER.info('{}file_name: {}'.format(SPACE, file_name))
-    LOGGER.info('{}file_extention: {}'.format(SPACE, file_extention))
+    LOGGER.debug('{}file_name: {}'.format(SPACE, file_name))
+    LOGGER.debug('{}file_extention: {}'.format(SPACE, file_extention))
 
     skin_data_dict = get_skin_data_dict(file_path)
-    LOGGER.info('skin_data_dict: {}'.format(skin_data_dict))
+    LOGGER.debug('skin_data_dict: {}'.format(skin_data_dict))
     skin_influences = get_influences_from_skin_data_dict(skin_data_dict)
-    LOGGER.info('skin_influences {}: {}'.format(
+    LOGGER.debug('skin_influences {}: {}'.format(
         len(skin_influences), skin_influences))
 
     if not skin_cluster:
         skin_cluster = skinning.create_skin_cluster(item, skin_influences)
-    LOGGER.info('skin_cluster: {}'.format(skin_cluster))
+    LOGGER.debug('skin_cluster: {}'.format(skin_cluster))
 
     result = import_skin(item, file_path)
 
@@ -492,22 +495,22 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     if not skin_cluster:
         raise exceptions.HistoryError('Given item has no skinCluster input.')
 
-    LOGGER.info('Importing skin_cluster: {}'.format(skin_cluster))
+    LOGGER.debug('Importing skin_cluster: {}'.format(skin_cluster))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
     # LOGGER.info('file_name: {}'.format(file_name))
     # file_path = '.'.join([file_path, ext])
-    LOGGER.info('file_path: {}'.format(file_path))
+    LOGGER.debug('file_path: {}'.format(file_path))
 
     dirname = os.path.dirname(file_path)
-    LOGGER.info('dirname: {}'.format(dirname))
+    LOGGER.debug('dirname: {}'.format(dirname))
     dirname = files.get_maya_path(dirname)
-    LOGGER.info('dirname (fixed): {}'.format(dirname))
+    LOGGER.debug('dirname (fixed): {}'.format(dirname))
 
     basename = os.path.basename(file_path)
-    LOGGER.info('basename: {}'.format(basename))
+    LOGGER.debug('basename: {}'.format(basename))
 
     if remap:
-        LOGGER.info('Remaping through new {} file creation'.format(
+        LOGGER.debug('Remaping through new {} file creation'.format(
             SKIN_DATA_EXT))
         if SKIN_DATA_EXT != ext:
             raise RuntimeError(
@@ -516,7 +519,7 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
 
         basename = basename.replace(
             '.{}'.format(SKIN_DATA_EXT), '_remaped.{}'.format(SKIN_DATA_EXT))
-        LOGGER.info('basename (remaped): {}'.format(basename))
+        LOGGER.debug('basename (remaped): {}'.format(basename))
 
         skin_data_dict = get_skin_data_dict(file_path)
 
@@ -533,12 +536,12 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
         # add a 'remaped' suffix to the file name to save it to a different
         # location
         remaped_file_path = os.path.join(dirname, basename)
-        LOGGER.info('remaped_file_path: {}'.format(remaped_file_path))
+        LOGGER.debug('remaped_file_path: {}'.format(remaped_file_path))
 
         json_tools.write_file(
             skin_data_dict, remaped_file_path, progress_callback=False)
 
-    LOGGER.info(
+    LOGGER.debug(
         "pm.deformerWeights('{}', im=True, deformer={}, format='{}', "
         "remap='{}', path='{}')".format(
             basename, skin_cluster, ext, remap, dirname))

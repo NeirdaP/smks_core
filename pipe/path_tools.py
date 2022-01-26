@@ -152,17 +152,20 @@ def get_default_file_path(
     LOGGER.info('current_scene_type: {}'.format(current_scene_type))
     # -------------------------------------------------------------------------
 
-    try:
-        node_name = item.nodeName(stripNamespace=True)
-    except AttributeError:
-        node_name = item.split(':')[-1].split('.')[0]
+    if item:
+        try:
+            node_name = item.nodeName(stripNamespace=True)
+        except AttributeError:
+            node_name = item.split(':')[-1].split('.')[0]
+
+        if scene_type == 'skin':
+            return get_task_skin_file_path(node_name, task=current_task)
+        elif scene_type == 'model':
+            return get_task_model_file_path(node_name, task=current_task)
 
     if current_scene_type == scene_type:
         return root_path
-    elif scene_type == 'skin':
-        return get_task_skin_file_path(node_name, task=current_task)
-    elif scene_type == 'model':
-        return get_task_model_file_path(node_name, task=current_task)
+
     elif scene_type == 'shapes':
         return get_shapes_file_path(current_scene_type)
 
@@ -188,6 +191,8 @@ def get_default_file_path(
 
     # Compute full_path -------------------------------------------------------
     if versionned:
+        if item is None:
+            raise RuntimeError('item is {}'.format(item))
         full_path = MAYA_PATH_SEPARATOR.join([dir_path, node_name, file_name])
     else:
         full_path = MAYA_PATH_SEPARATOR.join([dir_path, file_name])

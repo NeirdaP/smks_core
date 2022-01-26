@@ -199,7 +199,7 @@ class CamRigger(object):
         self.up_point
 
         self.aim_display_null = rig_tools.add_null(
-            self.aim_null, suffix='display_null')
+            self.aim_null, extra_part='display')
         LOGGER.info('self.aim_display_null: {}'.format(self.aim_display_null))
         # self.up_null = pm.parent(self.up_null, self.aim_display_null)[0]
 

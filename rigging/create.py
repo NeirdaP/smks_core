@@ -94,14 +94,14 @@ def create_curve_shape(
         scale=DEFAULT_SCALE,
         name='new_curve_shape#'):
     """Create a curve shape."""
-    LOGGER.info('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
+    LOGGER.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
     LOGGER.debug('{}shape_direction: {}'.format(SPACE * 3, shape_direction))
     LOGGER.debug("{}pm.curve(name='{}', **{})".format(
         SPACE * 3, name, shape_dict))
 
     transform_name = '{}_tmp'.format(name)
 
-    LOGGER.info('{}transform_name: {}'.format(SPACE * 3, transform_name))
+    LOGGER.debug('{}transform_name: {}'.format(SPACE * 3, transform_name))
     shape_name = '{}Shape'.format(name)
     override_color = shape_dict.pop('overrideColor', None)
 
