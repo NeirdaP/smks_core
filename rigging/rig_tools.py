@@ -14,11 +14,13 @@ from smks_core.utils.maya import rotate_orders
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import lib as maya_lib
 from smks_core.utils.maya import naming
+from smks_core.rigging import attributes as rig_attributes
 from smks_core.rigging import create
 from smks_core.rigging import display as rig_display
 from smks_core.rigging import lib
 from smks_core.rigging import naming as rig_name
-from . import curve_tools, shapes_lib_manager
+from smks_core.rigging import curve_tools
+from smks_core.rigging import shapes_lib
 
 
 # DEFAULT_NAMING_CONVENTION = rig_name.DEFAULT_NAMING_CONVENTION
@@ -32,7 +34,7 @@ def create_controller(
         scale=(1, 1, 1),
         naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
     """Create Controller."""
-    shapes_dicts = shapes_lib_manager.get_shape_dicts(shape_type)
+    shapes_dicts = shapes_lib.get_shape_dicts(shape_type)
 
     curve_item = curve_tools.build_curve(
         {shape_type: shapes_dicts}, direction=direction, scale=scale,
@@ -154,8 +156,8 @@ def add_cancel_null(
 
         md.input2.set([-1, -1, -1])
 
-        attributes.connect_attributes([item_attr], [md.input1])
-        attributes.connect_attributes([md.output], [cancel_attr])
+        rig_attributes.connect_attributes([item_attr], [md.input1])
+        rig_attributes.connect_attributes([md.output], [cancel_attr])
     return root_null, item
 
 

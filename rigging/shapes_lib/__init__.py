@@ -1,5 +1,6 @@
 import os
 import copy
+from six import string_types
 from smks_core.logging import LOGGER
 from smks_core.utils.python import json_tools
 
@@ -13,8 +14,7 @@ LOGGER.debug('current_file_path_parts: {}'.format(current_file_path_parts))
 current_file_dir = os.path.sep.join(current_file_path_parts[:-1])
 LOGGER.debug('current_file_dir: {}'.format(current_file_dir))
 
-SHAPES_LIB_JSON_FILE_PATH = os.path.join(
-    current_file_dir, 'bank', 'shapes_lib.json')
+SHAPES_LIB_JSON_FILE_PATH = os.path.join(current_file_dir, 'shapes_lib.json')
 LOGGER.debug('SHAPES_LIB_JSON_FILE_PATH: {}'.format(SHAPES_LIB_JSON_FILE_PATH))
 
 DEFAULT_SHAPE_PRESET = 'Circle'
@@ -148,14 +148,11 @@ def get_ordered_shapes_list(default):
 def get_shape_dicts(shape_name):
     if not shape_name:
         raise NameError('shape_name cannot be empty.')
-    input_type = type(shape_name)
-    # valid_types = (str, unicode) # python 2.7
-    valid_types = (str, )
-    if input_type not in valid_types:
+    if not isinstance(shape_name, string_types):
         LOGGER.debug('shape_name: {}'.format(shape_name))
         raise RuntimeError(
             'shape_name input should be a of type {}. Given {}'.format(
-                valid_types, input_type))
+                string_types, type(shape_name)))
     shapes_lib = get_shapes_lib()
     if shape_name not in shapes_lib:
         raise NameError(

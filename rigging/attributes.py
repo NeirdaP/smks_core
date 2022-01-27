@@ -8,6 +8,7 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
 # from smks_core.utils.maya import pymel_tools
 from smks_core.rigging import naming
+from smks_core.rigging import connections as rig_connections
 # from smks_core.utils.maya.exceptions import NoShapeError
 
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
@@ -174,11 +175,11 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
             .format(source_attr, dest_attr))
         if pm.objExists(source_attr) and pm.objExists(dest_attr):
             if action == 'connect':
-                connections.connect_attribute(source_attr, dest_attr)
+                rig_connections.connect_attribute(source_attr, dest_attr)
             elif action == 'update':
                 shadow_connect_attr(source_attr, dest_attr, force=force)
             elif action == 'disconnect':
-                connections.disconnect_attr(source_attr, dest_attr)
+                rig_connections.disconnect_attr(source_attr, dest_attr)
             else:
                 LOGGER.error(
                     "Unrecognized action '{}'.".format(action))

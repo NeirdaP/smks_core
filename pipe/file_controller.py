@@ -4,6 +4,7 @@ from smks_core.pipe import path_tools
 from maya import cmds as mc
 from smks_core.pipe import lib as pipe_lib
 from supa.lib.py_tools.qt import lib
+from supa.lib.py_tools.qt import qt_tools as qtl
 
 
 class PaletteController(object):
@@ -102,11 +103,6 @@ class PathController(PaletteController):
 #  __        __          __            ___ ___       __   __   __
 # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
 # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def initialize(self, view):
-        """Initialize."""
-        self._view = view
-        self.set_item(None)
-
     def set_scene_type(self, scene_type):
         self._scene_type = scene_type
 
@@ -133,6 +129,12 @@ class XportPathController(PathController):
     """
     def __init__(self):
         super(XportPathController, self).__init__()
+        self._view = qtl.FilePath(controller=self, label='Import Path')
+        self.initialize()
+
+    def initialize(self):
+        """Initialize."""
+        self.set_item(None)
 
     def get_default_file_path(self, item):
         LOGGER.info('Getting path from item: \'{}\''.format(item))

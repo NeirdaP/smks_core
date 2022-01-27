@@ -8,7 +8,7 @@ from smks_core.utils.maya import lib as maya_lib
 from smks_core.rigging import curve_tools
 from smks_core.rigging import lib as rig_lib
 from smks_core.rigging import naming
-from smks_core.rigging import shapes_lib_manager
+from smks_core.rigging import shapes_lib
 
 
 IDENTITY = list(maya_lib.IDENTITY)
@@ -148,7 +148,7 @@ def create_shape(
                 "A shape preset is mandatory with '{}' shape type.".format(
                     shape_type))
     if shape_type == 'nurbsCurve':
-        shape_dicts = shapes_lib_manager.get_shape_dicts(shape_preset)
+        shape_dicts = shapes_lib.get_shape_dicts(shape_preset)
         if not shape_dicts:
             raise RuntimeError(
                 'No shape_dict were found from shape_preset name: {}'

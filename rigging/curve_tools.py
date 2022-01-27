@@ -6,7 +6,9 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators, shapes as maya_shapes
 from smks_core.utils.python import json_tools
-from . import shapes_lib_manager, script_curve, update_item_shape
+from smks_core.rigging import shapes_lib
+from smks_core.rigging import script_curve
+from smks_core.rigging import update_item_shape
 
 
 @decorators.undoable
@@ -115,7 +117,7 @@ def create_curve_from_transforms(transforms, name='curve_from_transforms#'):
 def set_lib_curve_direction(transform, direction):
     """Set lib curve direction."""
     LOGGER.debug('direction: {}'.format(direction))
-    rotation_dict = shapes_lib_manager.get('ROTATION_DICT')
+    rotation_dict = shapes_lib.get('ROTATION_DICT')
     LOGGER.debug('rotation_dict: {}'.format(rotation_dict))
     maya_shapes.rotate_shapes(
         item=transform,
