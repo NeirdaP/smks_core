@@ -35,7 +35,7 @@ def snap_items(items_to_snap=[], target_items=[]):
         targets = list(target_items)
     else:
         atomic_components = shapes.get_atomic_components(target_items)
-        LOGGER.debug(
+        LOGGER.info(
             '{}atomic_components ({}):'.format(
                 SPACE, len(atomic_components)))
         for component in atomic_components:

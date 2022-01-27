@@ -17,9 +17,9 @@ def _byteify(data, ignore_dicts=False):
     if sys.version.startswith('2'):
         # if this is a unicode string, return its string representation
         if isinstance(data, unicode):
-            print('repr data:' + repr(data))
+            LOGGER.debug('repr data:' + repr(data))
             output = data.encode('utf-8')
-            print('output:' + output)
+            LOGGER.debug('output:' + output)
             return output
 
     # if this is a list of values, return list of byteified values
@@ -54,7 +54,7 @@ def json_loads_byteified(json_text):
 
 def get_dict_from_file(json_file_path, keywords_as_str=True):
     """Function that returns a dict from a given json_file_path."""
-    debug = True
+    debug = False
 
     if not os.path.isfile(json_file_path):
         raise NameError(

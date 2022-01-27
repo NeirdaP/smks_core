@@ -34,6 +34,7 @@ def get_facing_ratios(item, world_axis):
 def get_pivots_center(items, create_loc=False):
     """Returns given item pivots average position."""
     if not items:
+        LOGGER.info('items: {}'.format(items))
         raise RuntimeError('Please provide items')
 
     LOGGER.debug('items:')
