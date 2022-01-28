@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 
 
-def add_attr():
+def test_add_attr():
     from smks_core.utils.maya import attributes, lib
     attr_types = lib.ATTR_TYPES
     LOGGER.info('attr_types: ')
