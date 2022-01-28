@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 import pprint
 import pymel.core as pm
 from smks_core.utils.maya import xforms
@@ -8,8 +8,9 @@ from ..utils.maya import lib
 
 
 @decorators.undoable
-def snap_items(items_to_snap=[], target_items=[]):
+def snap_items(items_to_snap=[], target_items=[], indent=0):
     """snap given items"""
+    ind = Indent(indent)
 
     if not target_items or not items_to_snap:
         LOGGER.error('Check inputs')
@@ -17,11 +18,11 @@ def snap_items(items_to_snap=[], target_items=[]):
 
     LOGGER.debug('items_to_snap:')
     for item in items_to_snap:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
 
     LOGGER.debug('target_items:')
     for item in target_items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
 
     # Get target settings
     settings = {'ws': True}
@@ -35,11 +36,10 @@ def snap_items(items_to_snap=[], target_items=[]):
         targets = list(target_items)
     else:
         atomic_components = shapes.get_atomic_components(target_items)
-        LOGGER.info(
-            '{}atomic_components ({}):'.format(
-                SPACE, len(atomic_components)))
+        LOGGER.info('{}atomic_components ({}):'.format(
+            ind.nt(1), len(atomic_components)))
         for component in atomic_components:
-            LOGGER.debug('{}- {}'.format(SPACE, component))
+            LOGGER.debug('{}- {}'.format(ind.nt(1), component))
 
         settings['translation'] = xforms.get_pivots_center(
             atomic_components)
@@ -50,13 +50,13 @@ def snap_items(items_to_snap=[], target_items=[]):
 
     LOGGER.debug('targets:')
     for target in targets:
-        LOGGER.debug('{}- {}'.format(SPACE, target))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), target))
 
     # Snap items
     for item in items_to_snap:
         LOGGER.debug(
             '{}Snapping item {} at the center of {} targets...'.format(
-                SPACE, item, len(targets)))
+                ind.nt(1), item, len(targets)))
         pm.xform(item, **settings)
 
 
@@ -98,7 +98,10 @@ def snap_by_name_pattern(
         selected_targets=True,
         constraint=False,
         force_unlock=False,
-        delete_const=True):
+        delete_const=True,
+        indent=0):
+
+    ind = Indent(indent)
 
     selected_items = pm.ls(sl=True)
     LOGGER.debug('{} selected_items...'.format(len(selected_items)))
@@ -106,7 +109,7 @@ def snap_by_name_pattern(
     snapped_couples = []
     attrs_to_relock = []
     for item in selected_items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
         if selected_targets:
             target_item = str(item)
             item_to_snap = get_matching_item_to_snap(
