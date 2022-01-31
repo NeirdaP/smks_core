@@ -16,6 +16,31 @@ DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 RESET_ATTR_NAME = naming.get_reset_attr_name()
 
 
+STORE_TABLE = {
+    'translateX': 'tx',
+    'translateY': 'ty',
+    'translateZ': 'tz',
+    'rotateX': 'rx',
+    'rotateY': 'ry',
+    'rotateZ': 'rz',
+    'scaleX': 'sx',
+    'scaleY': 'sy',
+    'scaleZ': 'sz',
+}
+DV_TABLE = {
+    'tx': 0.0,
+    'ty': 0.0,
+    'tz': 0.0,
+    'rx': 0.0,
+    'ry': 0.0,
+    'rz': 0.0,
+    'sx': 1.0,
+    'sy': 1.0,
+    'sz': 1.0,
+    'v': True,
+}
+
+
 def add_resetAttribut(listObj=[], indent=0):
     """
     Add Reset Attribut Feature.
@@ -162,26 +187,71 @@ def get_stored_reset_attr_data(
 
 def get_reset_attr_data(
         item, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
-    """Get Reset Attribut Data."""
+    """Get Reset Attribut Data.
+    :param item: item to get reset_attr_data from
+    :param naming_convention: naming convention (default Supamonks)
+    :param indent: Defines the logging indent (default: 0)
+    :return: Every default value that is not default (0, or 1 for scale)
+    :rtype: dict
+    """
     ind = Indent(indent)
-    LOGGER.debug('Getting reset_attr_data...')
+    LOGGER.info('{}Getting reset_attr_data...'.format(ind.nt()))
+    LOGGER.info('{}item: {}'.format(ind.nt(1), item))
+
     reset_attr_data = {}
-    attrs = attributes.get_item_attrs(item)
+
+    # get keyable attrs
+    attrs = attributes.get_item_attrs(item, short_names=True)
     if not attrs:
         return reset_attr_data
+
+    # get string store attribute
     reset_attr_name = naming.get_reset_attr_name(naming_convention)
+
+    # remove reset_attr_name from attrs
     if reset_attr_name in attrs:
         attrs.remove(reset_attr_name)
+
+    # Fill reset_attr dict
+    LOGGER.info('{}Getting reset attr values...'.format(ind.nt(1)))
     for attr in attrs:
-        LOGGER.debug(attr)
-        full_attr = pm.Attribute(str(item) + '.' + attr)
-        LOGGER.debug('{}{}'.format(ind.nt(1), full_attr.get(type=True)))
-        if full_attr.get(type=True) not in \
-                lib.PM_NON_RESETABLE_ATTRIBUTE_TYPES:
-            LOGGER.debug('item: {} ({})'.format(item, type(item)))
-            LOGGER.debug('full_attr: {} ({})'.format(
-                full_attr, type(full_attr)))
-            reset_attr_data[attr] = full_attr.get()
+        LOGGER.info('{}- attr: {}'.format(ind.nt(2), attr))
+
+        full_attr_name = str(item) + '.' + attr
+        LOGGER.info('{}full_attr_name: {}'.format(ind.nt(3), full_attr_name))
+
+        full_attr = pm.Attribute(full_attr_name)
+        LOGGER.info('{}full_attr: {}'.format(ind.nt(3), full_attr))
+
+        attr_type = full_attr.get(type=True)
+        LOGGER.info('{}attr_type: {}'.format(ind.nt(3), attr_type))
+
+        if attr_type not in lib.PM_NON_RESETABLE_ATTRIBUTE_TYPES:
+            LOGGER.info('{}item: {} ({})'.format(ind.nt(4), item, type(item)))
+            LOGGER.info('{}full_attr: {} ({})'.format(
+                ind.nt(4), full_attr, type(full_attr)))
+            current_value = full_attr.get()
+
+            user_defined = pm.listAttr(
+                full_attr, m=False, v=True, k=True, shortNames=True, ud=True)
+            if user_defined:
+                LOGGER.info('{}is user_defined.'.format(ind.nt(5)))
+                default_value = pm.addAttr(full_attr, q=True, dv=True)
+                if current_value != default_value:
+                    LOGGER.warning(
+                        '{}Updating default value ({}) with current value: {}'
+                        '...'.format(ind.nt(6), default_value, current_value))
+                    pm.addAttr(full_attr, e=True, dv=current_value)
+            else:
+                default_value = DV_TABLE.get(attr, None)
+                if default_value is None:
+                    raise ValueError(
+                        'Unable to get a proper default_Value for attr {}'
+                        .format(attr))
+                if current_value != default_value:
+                    reset_attr_data[attr] = full_attr.get()
+
+    LOGGER.info('{}reset_attr_data: {}'.format(ind.nt(), reset_attr_data))
     return reset_attr_data
 
 
@@ -300,7 +370,9 @@ def get_reset_value(
     ind = Indent(indent)
     LOGGER.info('{}Getting reset value for {}...'.format(ind.nt(), full_attr))
     attr_name = full_attr.attrName()
+    LOGGER.info('{}attr_name: {}'.format(ind.nt(1), attr_name))
     reset_value = reset_attr_data.get(attr_name, None)
+    LOGGER.info('{}reset_value: {}'.format(ind.nt(2), reset_value))
     custom_attributes = pm.listAttr(full_attr.node(), k=True, ud=True)
     if reset_value is None:
         LOGGER.warning(

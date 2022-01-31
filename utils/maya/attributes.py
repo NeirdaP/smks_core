@@ -294,7 +294,7 @@ def add_separator(item, name):
     return add_attr(item, attr_type='separator', ln=name)
 
 
-def get_item_attrs(item, ignore_parents_for_multi=False):
+def get_item_attrs(item, ignore_parents_for_multi=False, short_names=False):
     """
     Get Item Attrs.
 
@@ -308,7 +308,8 @@ def get_item_attrs(item, ignore_parents_for_multi=False):
     if pm.objExists(item) == 0:
         raise NameError("given item '{}' doesn't exist".format(item))
     # raw_item_attrs = pm.listAttr(item, ud=True, m=False, v=True)
-    raw_item_attrs = pm.listAttr(item, m=False, v=True, k=True)
+    raw_item_attrs = pm.listAttr(
+        item, m=False, v=True, k=True, shortNames=short_names)
     if not raw_item_attrs:
         return []
     item_attrs = []
