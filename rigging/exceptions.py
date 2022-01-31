@@ -29,3 +29,8 @@ class NamingConventionTypeError(Exception):
 class GlobalScaleError(Exception):
     def __init__(self, message):
         super(GlobalScaleError, self).__init__(message)
+
+
+class MissingResetAttributeError(Exception):
+    def __init__(self, message):
+        super(MissingResetAttributeError, self).__init__(message)

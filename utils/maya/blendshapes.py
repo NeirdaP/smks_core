@@ -189,11 +189,10 @@ def get_input_blendshapes_from_node(blendshape_node=''):
 
 def add_input_blendshape(
         input_target, main_item, frontOfChain=True, prefix='',
-        topologyCheck=False, naming_convention=None):
+        topologyCheck=False, naming_convention=None, indent=0):
     """
     Add last selected item as blendshape target of every other selected item.
     """
-
     if naming_convention is None:
         naming_convention = naming.DEFAULT_NAMING_CONVENTION
     naming.check_convention(naming_convention)
@@ -207,6 +206,14 @@ def add_input_blendshape(
     if not pm.objExists(main_item):
         raise RuntimeError('main_item {} does not exist'.format(main_item))
 
+    if type(input_target) != type(main_item):
+        raise TypeError(
+            'Unable to connect items of different types:\n'
+            '{0}input_target: \'{1}\' ({2})\n'
+            '{0}main_item: \'{3}\' ({4})'.format(
+                SPACE, input_target, input_target.type(), main_item,
+                main_item.type()))
+
     bs_node_name = naming_convention.get_name(
         '{}{}'.format(prefix, main_item.nodeName()), 'blendShape')
     LOGGER.debug('bs_node_name: {}'.format(bs_node_name))
@@ -219,6 +226,13 @@ def add_input_blendshape(
             t=(main_item, 1, input_target, 1.0))
     else:
         pm.select(clear=True)
+        LOGGER.debug('input_target: {}'.format(input_target))
+        LOGGER.debug('main_item: {}'.format(main_item))
+        LOGGER.debug(
+            'pm.blendShape({}, {}, frontOfChain={}, topologyCheck={}, name={})'
+            .format(
+                input_target, main_item, frontOfChain, topologyCheck,
+                bs_node_name))
         bs_node = pm.blendShape(
             input_target, main_item, frontOfChain=frontOfChain,
             topologyCheck=topologyCheck, name=bs_node_name)[0]

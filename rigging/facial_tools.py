@@ -110,9 +110,9 @@ def connect_facial(
         message = (
             'Found {}/{} recievers:'
             .format(len(recievers), len(facial_results)))
-        LOGGER.debug(message)
+        LOGGER.info(message)
         for result, reciever in recievers.iteritems():
-            LOGGER.debug("{}{}   -->   {}".format(SPACE, result, reciever))
+            LOGGER.info("{}{}   -->   {}".format(SPACE, result, reciever))
             connect_facial_result(result, reciever, facial_namespace)
 
     if missing_recievers:
