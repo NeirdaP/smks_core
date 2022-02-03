@@ -148,11 +148,11 @@ def get_incoming_connections(node):
     """
     incoming_connections = pm.listConnections(node, p=True, s=True, d=False)
     connection_table = []
-    for end_plug in incoming_connections:
+    for start_plug in incoming_connections:
         # Reading where connectio ends
-        start_plug = pm.listConnections(end_plug, p=True, s=False, d=True)[0]
-        start_plug = attributes.get_alias_attr(start_plug)
+        end_plug = pm.listConnections(start_plug, p=True, s=False, d=True)[0]
         end_plug = attributes.get_alias_attr(end_plug)
+        start_plug = attributes.get_alias_attr(start_plug)
         connection_table.append((start_plug, end_plug))
 
     LOGGER.info('incoming_connections:')

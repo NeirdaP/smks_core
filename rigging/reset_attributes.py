@@ -10,6 +10,7 @@ from smks_core.utils.maya import lib as maya_lib
 from smks_core.rigging import lib
 from smks_core.rigging import naming
 from smks_core.rigging import exceptions as rig_exceptions
+from smks_core.rigging import connections as rig_connections
 
 
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
@@ -406,38 +407,39 @@ def get_reset_value(
             .format(type(is_user_defined)))
 
     if full_attr.type() in type_exceptions:
-        LOGGER.warning(
-            'Attribute {} is of exception type {} and will be ignored.'
-            .format(full_attr, full_attr.type()))
+        raise TypeError('Attribute {} is of exception type: {}.'.format(
+            full_attr, full_attr.type()))
     else:
         LOGGER.info('{}Getting reset value for {}...'.format(
             ind.nt(), full_attr))
 
         attr_name = full_attr.attrName()
-        LOGGER.info('{}attr_name: {}'.format(ind.nt(1), attr_name))
+        LOGGER.debug('{}attr_name: {}'.format(ind.nt(1), attr_name))
 
-        reset_value = reset_attr_data.get(attr_name, None)
-        LOGGER.info('{}reset_value: {}'.format(ind.nt(2), reset_value))
+        if is_user_defined:
+            LOGGER.debug(
+                '{}Getting reset value from user_defined default_value...'
+                .format(ind.nt(2)))
+            reset_value = pm.addAttr(full_attr, q=True, dv=True)
+        else:
+            LOGGER.debug(
+                '{}Getting reset value from reset_attr_data...'
+                .format(ind.nt(2)))
+            reset_value = reset_attr_data.get(attr_name, None)
+            if reset_value is None:
+                LOGGER.debug(
+                    '{}No reset_value could be found from reset_attr_data for '
+                    'attr: {}'.format(ind.nt(1), full_attr))
 
-        if reset_value is None:
-            LOGGER.warning(
-                '{}No reset_value could be found from reset_attr_data for attr'
-                ': {}'.format(ind.nt(1), full_attr))
-
-            if attr_name in maya_lib.XFORM_ATTRIBUTES:
-                LOGGER.info(
-                    '{}attr_name \'{}\' is in XFORM_ATTRIBUTES.'.format(
-                        ind.nt(1), attr_name))
-                reset_value = get_xform_default_value(attr_name)
-            elif is_user_defined:
-                LOGGER.info(
-                    '{}Getting reset value from user_defined default_value...'
-                    .format(ind.nt(1)))
-                reset_value = pm.addAttr(full_attr, q=True, dv=True)
-            else:
-                raise AttributeError(
-                    'Unable to define attribute \'{}\' type.'.format(
-                        attr_name))
+                if attr_name in maya_lib.XFORM_ATTRIBUTES:
+                    LOGGER.debug(
+                        '{}attr_name \'{}\' is in XFORM_ATTRIBUTES.'.format(
+                            ind.nt(1), attr_name))
+                    reset_value = get_xform_default_value(attr_name)
+                else:
+                    raise RuntimeError(
+                        'Unable to define reset_value for attribute \'{}\' '
+                        'type ({}).'.format(attr_name, full_attr.type()))
 
     LOGGER.info('{}reset_value: {}'.format(ind.nt(1), reset_value))
     return reset_value
@@ -448,7 +450,7 @@ def reset_item_attrs(
         item, attr_exceptions=[], type_exceptions=('string',), indent=0):
     """Reset given item's attributes."""
     ind = Indent(indent)
-    reset_amount = 0
+
     # type_exceptions = ('string',)
     LOGGER.debug("item: '{}'".format(item))
 
@@ -490,76 +492,77 @@ def reset_item_attrs(
     for attr in user_attributes:
         LOGGER.info('{}- {}'.format(ind.nt(1), attr))
 
+    reset = []
+    skipped = []
     for i, attr in enumerate(all_attrs):
-        full_attr = pm.Attribute(str(item) + '.' + str(attr))
-        LOGGER.debug('{}- {}'.format(ind.nt(2), full_attr))
+        try:
+            full_attr = pm.Attribute(str(item) + '.' + str(attr))
+            LOGGER.debug('{}- {}'.format(ind.nt(2), full_attr))
 
-        skip = False
+            # Check if type is in type exceptions
+            if full_attr.type() in type_exceptions:
+                raise TypeError('{} is of a type_exception ({}).'.format(
+                    attr, full_attr.type()))
 
-        # Check if type is in type exceptions
-        if full_attr.type() in type_exceptions:
-            LOGGER.warning(
-                '{}is of a type exception and will be skipped.'.format(
+            # check if attr is in attr_exceptions
+            elif attr in attr_exceptions:
+                raise AttributeError('{} is an attr_exception.'.format(attr))
+            else:
+                # get reset value
+                reset_value = get_reset_value(
+                    full_attr,
+                    reset_attr_data,
+                    is_user_defined=attr in user_attributes,
+                    type_exceptions=type_exceptions)
+
+                for flag in ('lock',):
+                    LOGGER.debug('{}Getting info for flag {}...'.format(
+                        ind.nt(3), flag))
+                    info = pm.getAttr(full_attr, **{flag: True})
+                    LOGGER.debug('{}info: {}...'.format(ind.nt(4), info))
+                    if pm.getAttr(full_attr, **{flag: True}):
+                        LOGGER.debug('{}flag: {} is True'.format(
+                            ind.nt(3), flag))
+                        LOGGER.debug('{}is locked and will be skipped.'.format(
+                            ind.nt(3)))
+                        raise RuntimeError('{} is locked.'.format(attr))
+
+                LOGGER.debug('{}Looking for input connections...'.format(
                     ind.nt(3)))
-            skip = True
+                # connections = pm.listConnections(full_attr)
+                connections = rig_connections.get_incoming_connections(
+                    full_attr)
+                if connections:
+                    for source_plug, dest_plug in connections:
+                        LOGGER.info('{}- {} > {}'.format(
+                            ind.nt(3), source_plug, dest_plug))
+                        source_type = source_plug.node().type()
+                        if source_type not in maya_lib.ANIM_CURVE_TYPES:
+                            raise RuntimeError(
+                                '{} is connected to a node of type {}. Only '
+                                'Animation Curve connections are allowed.'
+                                .format(attr, source_type))
 
-        # check if attr is in attr_exceptions
-        elif attr in attr_exceptions:
-            LOGGER.debug(
-                '{}is in the attr_exceptions list and will be skipped.'.format(
-                    ind.nt(3)))
-            skip = True
+            full_attr.set(reset_value)
+            pm.setKeyframe(
+                item, attribute=attr,
+                t=[pm.currentTime(), pm.currentTime()])
+            reset.append(attr)
+        except Exception as e:
+            LOGGER.warning("Skipping attr {} because: {}".format(attr, str(e)))
+            skipped.append(attr)
 
-        else:
-            # get reset value
-            reset_value = get_reset_value(
-                full_attr,
-                reset_attr_data,
-                is_user_defined=attr in user_attributes,
-                type_exceptions=type_exceptions)
+    if reset:
+        LOGGER.info('Successfully reset {}/{} attributes.'.format(
+            len(reset), amount))
 
-            for flag in ('lock',):
-                LOGGER.debug('{}Getting info for flag {}...'.format(
-                    ind.nt(3), flag))
-                info = pm.getAttr(full_attr, **{flag: True})
-                LOGGER.debug('{}info: {}...'.format(ind.nt(4), info))
-                if pm.getAttr(full_attr, **{flag: True}):
-                    LOGGER.debug('{}flag: {} is True'.format(ind.nt(3), flag))
-                    LOGGER.debug('{}is locked and will be skipped.'.format(
-                        ind.nt(3)))
-                    skip = True
-
-            LOGGER.debug('{}Looking for input connections...'.format(
-                ind.nt(3)))
-            connections = pm.listConnections(full_attr)
-            if connections:
-                for connection in connections:
-                    if connection.type() not in maya_lib.ANIM_CURVE_TYPES:
-                        LOGGER.debug(
-                            '{}is connected with type {} and will be skipped.'
-                            .format(ind.nt(3), connection.type()))
-                        skip = True
-
-        if not skip:
-            LOGGER.debug("{}Resetting attr '{}' to value: {}".format(
-                ind.nt(3), attr, reset_value))
-            try:
-                full_attr.set(reset_value)
-                pm.setKeyframe(
-                    item, attribute=attr,
-                    t=[pm.currentTime(), pm.currentTime()])
-            except Exception as e:
-                LOGGER.warning(e)
-            finally:
-                reset_amount += 1
-        else:
-            LOGGER.debug("{}Skipping attr...".format(ind.nt(3), attr))
+    if skipped:
+        LOGGER.info('Skipped {}/{} attributes:'.format(len(skipped), amount))
+        for skipped_attr in skipped:
+            LOGGER.info('{}- {}'.format(ind.nt(1), skipped_attr))
     return True
-    message = 'reset {}/{} attributes.'.format(reset_amount, amount)
-    if amount:
-        message = ' '.join(['Successfully', message])
-    LOGGER.info(message)
-    mc.headsUpMessage(message)
+
+    # mc.headsUpMessage(message)
 
 
 def check_anim_controllers_list(anim_controllers=[], indent=0):
@@ -580,6 +583,8 @@ def check_anim_controllers_list(anim_controllers=[], indent=0):
 @decorators.undoable
 def reset_items_attrs(items, attr_exceptions=[]):
     """Reset given items' attributes."""
+    if not items:
+        return 0
     items_amount = len(items)
     LOGGER.info('Resetting {} item{}...'.format(
         items_amount, 's' * (1 > items_amount)))
