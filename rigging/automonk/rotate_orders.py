@@ -12,7 +12,8 @@ ROTATE_ORDERS_TABLE = {
     'c_spine_3_anim': 5,
     'l_arm_1_fk': 3,
     'l_arm_1_fk_anim': 3,
-    'l_arm_1_ribbonJnt': 3,
+    # 'l_arm_1_ribbonJnt': 3,
+    'l_arm_1_ribbonJnt': 0,
     'l_arm_2_skin1': 5,
     'l_eye_ffd_offset_null': 4,
     'l_foot_fk': 3,
@@ -35,10 +36,12 @@ ROTATE_ORDERS_TABLE = {
     'l_leg_ik_anim_null': 3,
     'r_arm_1_fk': 3,
     'r_arm_1_fk_anim': 3,
-    'r_arm_1_ribbonJnt': 3,
+    # 'r_arm_1_ribbonJnt': 3,
+    'r_arm_1_ribbonJnt': 0,
     'r_arm_3_fk': 1,
     'r_arm_3_skin': 1,
-    'r_arm_3_skin_jnt_null': 1,
+    # 'r_arm_3_skin_jnt_null': 1,
+    'r_arm_3_skin_jnt_null': 0,
     'r_eye_ffd_offset_null': 4,
     'r_foot_fk': 3,
     'r_foot_ik': 3,
@@ -65,3 +68,18 @@ ROTATE_ORDERS_TABLE = {
 def set_rotate_orders():
     LOGGER.info('Setting Automonk\'s rotate orders..')
     rotate_orders.set_rotate_orders(ROTATE_ORDERS_TABLE)
+
+
+def check_table():
+    non_mirrorables = []
+    for key, value in ROTATE_ORDERS_TABLE.iteritems():
+        print('- {}'.format(key))
+        for side, mside in ('lr', 'rl'):
+            if key.startswith(side):
+                mirror = key.replace(side, mside, 1)
+                print('{}mirror: {}'.format(' ' * 4, mirror))
+                if mirror not in ROTATE_ORDERS_TABLE.keys():
+                    print('{}does not exist!'.format(' ' * 4))
+                    non_mirrorables.append(key)
+
+    print non_mirrorables
