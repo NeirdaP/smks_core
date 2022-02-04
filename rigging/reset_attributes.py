@@ -187,7 +187,8 @@ def get_stored_reset_attr_data(
 
 
 def get_reset_attr_data(
-        item, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+        item, type_exceptions=('string',),
+        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     """Get Reset Attribut Data.
     :param item: item to get reset_attr_data from
     :param naming_convention: naming convention (default Supamonks)
@@ -239,9 +240,17 @@ def get_reset_attr_data(
                 full_attr, m=False, v=True, k=True, shortNames=True, ud=True)
             if user_defined:
                 LOGGER.info('{}is user_defined.'.format(ind.nt(5)))
+
+                if full_attr.type() in type_exceptions:
+                    raise TypeError(
+                        'Attribute {} is of exception type: {}.'.format(
+                            full_attr, full_attr.type()))
                 default_value = pm.addAttr(full_attr, q=True, dv=True)
                 LOGGER.info('{}default_value: {}'.format(
                     ind.nt(6), default_value))
+                if default_value is None:
+                    raise ValueError(
+                        'User Defined attribute\'s Default value is None.')
 
                 low_default = default_value - tolerance
                 high_default = default_value + tolerance
