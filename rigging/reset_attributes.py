@@ -289,49 +289,86 @@ def get_reset_attr_data(
     return reset_attr_data
 
 
+def add_reset_data_attr(item, reset_attr_name):
+    reset_data_attr = attributes.add_attr(item, 'string', ln=reset_attr_name)
+    reset_data_attr.set(lock=False)
+    return reset_data_attr
+
+
+def unlock_reset_data_attr(reset_data_attr):
+    LOGGER.info(
+        "reset_data_attr '{}' is locked. Unlocking it to update it...".format(
+            reset_data_attr))
+    reset_data_attr.set(lock=True)
+
+
+def relock_reset_data_attr(reset_data_attr):
+    LOGGER.info("Re-locking reset_data_attr '{}'...".format(
+        reset_data_attr))
+    reset_data_attr.set(lock=True)
+
+
 def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Store Reset Attribute Data."""
     LOGGER.info('Setting reset_attr_data...')
     LOGGER.info('item: {} ({})'.format(item, type(item)))
     if not pm.objExists(item):
         raise RuntimeError("item: {} doesn't exist.".format(str(item)))
-    # Get reset data dictionnary
-    reset_attr_data = get_reset_attr_data(item)
-    if not reset_attr_data:
-        raise RuntimeError(
-            "No reset_attr_data could be found for item: {}.".format(item))
+
+    try:
+        # Get reset data dictionnary
+        reset_attr_data = get_reset_attr_data(item)
+    except Exception as e:
+        LOGGER.warning(str(e))
+        reset_attr_data = {}
+
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
     reset_attr_name = naming.get_reset_attr_name(naming_convention)
-    reset_data_attr = str(item) + '.' + reset_attr_name
-    if not mc.objExists(reset_data_attr):
+    reset_data_attr_name = str(item) + '.' + reset_attr_name
+    if not mc.objExists(reset_data_attr_name):
         LOGGER.info(
             "Item '{}' has no {} attribute yet. Creating it..."
-            .format(item, reset_data_attr))
-        reset_data_attr = attributes.add_attr(
-            item, 'string', ln=reset_attr_name)
-        reset_data_attr.set(lock=False)
+            .format(item, reset_data_attr_name))
+        reset_data_attr = add_reset_data_attr(item, reset_attr_name)
     else:
-        reset_data_attr = pm.Attribute(reset_data_attr)
+        reset_data_attr = pm.Attribute(reset_data_attr_name)
 
     locked = reset_data_attr.get(lock=True)
     if locked:
-        LOGGER.info(
-            "reset_data_attr '{}' is locked. Unlocking it to update it..."
-            .format(reset_data_attr))
-        reset_data_attr.set(lock=True)
-    # Set reset_data_attr's value to str_reset_attr_data
-    # mc.setAttr(reset_data_attr, str_reset_attr_data, type='string')
+        unlock_reset_data_attr(reset_data_attr)
+
     reset_data_attr.set(str_reset_attr_data)
 
     if locked:
-        LOGGER.info("Re-locking reset_data_attr '{}'...".format(
-            reset_data_attr))
-        reset_data_attr.set(lock=True)
+        relock_reset_data_attr(reset_data_attr)
 
     LOGGER.info('reset_attr_data: {}'.format(reset_data_attr.get()))
     LOGGER.info("Successfully stored reset data.")
     return True
+
+
+def store_items_reset_attr_data(items):
+    """
+    :param items: list of maya items
+    """
+    warnings = []
+    for item in items:
+        try:
+            store_reset_attr_data(item)
+        except Exception as e:
+            traceback.print_exc()
+            warning = str(e)
+            warnings.append(warning)
+
+    if warnings:
+        for warning in warnings:
+            LOGGER.warning(warning)
+        raise RuntimeError(
+            'store_items_reset_attr_data on {} items, ended with {} warnings'
+            ' (see script editor for more details).'.format(
+                len(items), len(warnings)))
+    return warnings
 
 
 def apply_resetAttribut(listObj=[], indent=0):
