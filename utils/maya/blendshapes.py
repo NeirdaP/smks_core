@@ -216,8 +216,13 @@ def add_input_blendshape(
                 SPACE, target_geo, target_geo.type(), base_geo,
                 base_geo.type()))
 
+    LOGGER.info('prefix: {}'.format(prefix))
+    LOGGER.info('base_geo.nodeName: {}'.format(base_geo.nodeName(
+        stripNamespace=True)))
+
     bs_node_name = naming_convention.get_name(
-        '{}{}'.format(prefix, base_geo.nodeName()), 'blendShape')
+        '{}{}'.format(prefix, base_geo.nodeName(stripNamespace=True)),
+        'blendShape')
     LOGGER.debug('bs_node_name: {}'.format(bs_node_name))
     if pm.objExists(bs_node_name):
         LOGGER.warning('Name {} already exists'.format(bs_node_name))
