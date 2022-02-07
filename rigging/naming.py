@@ -137,7 +137,7 @@ def get_convention(convention_name):
     """
     naming_conventions = {
         'Supamonks': SUPAMONKS_NAMING_CONVENTION,
-        'Rabbid': RABBIDS_NAMING_CONVENTION,
+        'Rabbids': RABBIDS_NAMING_CONVENTION,
         'Default': SUPAMONKS_NAMING_CONVENTION,
     }
     naming_convention = naming_conventions.get(convention_name)

@@ -66,6 +66,16 @@ class Rabbids(NamingConvention):
             (self.CoreElement.FLY, 'FLY'),
         ])
 
+    def get_core_controllers(self):
+        """
+        :return: dict of main controllers, use CoreElement enum as keys
+        :rtype: dict
+        """
+        controllers = OrderedDict()
+        for key, value in self.special_core_names.items():
+            controllers[key] = value
+        return controllers
+
     def get_name(self, core_name, item_type, side=None, extra_part=''):
         LOGGER.info('core_name: {}'.format(core_name))
         side_particle = self.get_side_particle(side)
