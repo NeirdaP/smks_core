@@ -107,9 +107,8 @@ def connect_facial(
 
     message = 'No recievers could be found.'
     if recievers:
-        message = (
-            'Found {}/{} recievers:'
-            .format(len(recievers), len(facial_results)))
+        message = ('Found {}/{} recievers:'.format(
+            len(recievers), len(facial_results)))
         LOGGER.info(message)
         for result, reciever in recievers.iteritems():
             LOGGER.info("{}{}   -->   {}".format(SPACE, result, reciever))
@@ -137,19 +136,17 @@ def parent_set_members(
     # Get items to parent_item
     head_children_set_name = ':'.join((facial_namespace, set_name))
     if not pm.objExists(parent_item):
-        LOGGER.error(
-            "Given parent_item '{}' doesn't exist.".format(parent_item))
-        return
+        raise NameError("Given parent_item '{}' doesn't exist.".format(
+            parent_item))
 
     if not pm.objExists(head_children_set_name):
-        LOGGER.error(
-            "Given set '{}' doesn't exist.".format(head_children_set_name))
-        return
+        raise NameError("Given set '{}' doesn't exist.".format(
+            head_children_set_name))
 
     items_to_parent = pm.sets(head_children_set_name, q=True)
     if not items_to_parent:
-        LOGGER.error("set '{}' has no member.".format(head_children_set_name))
-        return
+        raise RuntimeError("set '{}' has no member.".format(
+            head_children_set_name))
     LOGGER.debug('items_to_parent ({}):'.format(len(items_to_parent)))
 
     for item in items_to_parent:
@@ -161,17 +158,16 @@ def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
     hide_set_name = ':'.join((facial_namespace, set_name))
 
     if not pm.objExists(hide_set_name):
-        LOGGER.error("Given set '{}' doesn't exist.".format(hide_set_name))
-        return
+        raise NameError("Given set '{}' doesn't exist.".format(
+            hide_set_name))
 
     # Get items to hide
     items_to_hide = pm.sets(hide_set_name, q=True)
     LOGGER.debug('items_to_hide ({}):'.format(len(items_to_hide)))
 
     if not items_to_hide:
-        LOGGER.error(
-            "No member could be found from set '{}'.".format(hide_set_name))
-        return
+        raise RuntimeError("No member could be found from set '{}'.".format(
+            hide_set_name))
 
     for item in items_to_hide:
         pm.setAttr('{}.v'.format(item), 0)
