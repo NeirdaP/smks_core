@@ -9,7 +9,7 @@ from smks_core.utils.maya import shapes as maya_shapes
 
 def get_b_box(item):
     if pm.objExists(item) == 0:
-        raise NameError("Item '{}' doesn't exist.")
+        raise NameError("Item '{}' doesn't exist.".format(item))
 
     b_box = pm.exactWorldBoundingBox(item)
     LOGGER.debug("b_box: {}".format(b_box))
