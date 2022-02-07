@@ -66,6 +66,10 @@ ROTATE_ORDERS_TABLE = {
     'r_leg_3_ik': 3,
     'r_leg_3_skin': 3,
     'r_leg_ik_anim_null': 3,
+    'l_arm_3_fk_anim': 1,
+    'l_arm_3_skin_jnt_null': 1,
+    'r_arm_3_fk_anim': 1,
+    'r_arm_3_skin_jnt_null': 1,
 }
 
 
