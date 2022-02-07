@@ -1,3 +1,4 @@
+import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import rotate_orders
 
@@ -12,8 +13,9 @@ ROTATE_ORDERS_TABLE = {
     'c_spine_3_anim': 5,
     'l_arm_1_fk': 3,
     'l_arm_1_fk_anim': 3,
-    'l_arm_1_ribbonJnt': 3,
-    'l_arm_2_skin1': 5,
+    # 'l_arm_1_ribbonJnt': 3,
+    'l_arm_1_ribbonJnt': 0,
+    # 'l_arm_2_skin1': 5,
     'l_eye_ffd_offset_null': 4,
     'l_foot_fk': 3,
     'l_foot_ik': 3,
@@ -35,10 +37,15 @@ ROTATE_ORDERS_TABLE = {
     'l_leg_ik_anim_null': 3,
     'r_arm_1_fk': 3,
     'r_arm_1_fk_anim': 3,
-    'r_arm_1_ribbonJnt': 3,
+    # 'r_arm_1_ribbonJnt': 3,
+    'r_arm_1_ribbonJnt': 0,
     'r_arm_3_fk': 1,
+    'l_arm_3_fk': 1,
     'r_arm_3_skin': 1,
-    'r_arm_3_skin_jnt_null': 1,
+    'l_arm_3_skin': 1,
+    # 'r_arm_3_skin_jnt_null': 1,
+    'r_arm_3_skin_jnt_null': 0,
+    'l_arm_3_skin_jnt_null': 0,
     'r_eye_ffd_offset_null': 4,
     'r_foot_fk': 3,
     'r_foot_ik': 3,
@@ -59,9 +66,72 @@ ROTATE_ORDERS_TABLE = {
     'r_leg_3_ik': 3,
     'r_leg_3_skin': 3,
     'r_leg_ik_anim_null': 3,
+    'l_arm_3_fk_anim': 1,
+    'l_arm_3_skin_jnt_null': 1,
+    'r_arm_3_fk_anim': 1,
+    'r_arm_3_skin_jnt_null': 1,
 }
 
 
 def set_rotate_orders():
     LOGGER.info('Setting Automonk\'s rotate orders..')
     rotate_orders.set_rotate_orders(ROTATE_ORDERS_TABLE)
+
+
+def check_table():
+    non_mirrorables = []
+    for key, value in ROTATE_ORDERS_TABLE.iteritems():
+        print('- {}'.format(key))
+        for side, mside in ('lr', 'rl'):
+            if key.startswith(side):
+                mirror = key.replace(side, mside, 1)
+                print('{}mirror: {}'.format(' ' * 4, mirror))
+                if mirror not in ROTATE_ORDERS_TABLE.keys():
+                    print('{}does not exist!'.format(' ' * 4))
+                    non_mirrorables.append(key)
+
+    print(non_mirrorables)
+
+
+def blend_ro(ik, fk, skin, anim):
+    """
+    First select the ik, then the fk, the ribbonJnt and last the anm switch
+    """
+    ik, fk, skin, anim = pm.ls(ik, fk, skin, anim)
+    print('ik: {}'.format(ik))
+    print('fk: {}'.format(fk))
+    print('skin: {}'.format(skin))
+    print('anim: {}'.format(anim))
+
+    node_name = ik.nodeName().replace('_ik', '_skin')
+    ro_blend = pm.createNode(
+        'blendColors', n='{}_rotOrder_blend'.format(node_name))
+    connections = [
+        (anim.ik, ro_blend.blender),
+        (fk.rotateOrder, ro_blend.color2R),
+        (ik.rotateOrder, ro_blend.color1R),
+        (ro_blend.outputR, skin.rotateOrder),
+    ]
+    for src, dest in connections:
+        pm.connectAttr(src, dest)
+
+
+def blend_rotate_orders():
+
+    for side in 'lr':
+        item_sets = [
+            ('arm_1_ik', 'arm_1_fk', 'arm_1_ribbonJnt', 'arm_switch_anim'),
+            ('arm_2_ik', 'arm_2_fk', 'arm_2_ribbonJnt', 'arm_switch_anim'),
+            ('arm_3_ik', 'arm_3_fk', 'arm_3_skin', 'arm_switch_anim'),
+            ('hand_ik', 'hand_fk', 'hand_skin', 'arm_switch_anim'),
+            ('leg_1_ik', 'leg_1_fk', 'leg_1_ribbonJnt', 'leg_switch_anim'),
+            ('leg_2_ik', 'leg_2_fk', 'leg_2_ribbonJnt', 'leg_switch_anim'),
+            ('leg_3_ik', 'leg_3_fk', 'leg_3_skin', 'leg_switch_anim'),
+            ('foot_ik', 'foot_fk', 'foot_skin', 'leg_switch_anim'),
+            ('toes_ik', 'toes_fk', 'toes_skin', 'leg_switch_anim'),
+            ('toes_tip_ik', 'toes_tip_fk', 'toes_tip_skin', 'leg_switch_anim'),
+        ]
+        for item_set in item_sets:
+            sided_items = ['_'.join([side, part]) for part in item_set]
+            print(sided_items)
+            blend_ro(*[pm.PyNode(item) for item in sided_items])

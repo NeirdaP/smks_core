@@ -72,10 +72,11 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
         LOGGER.info('{}ro_attribute: {}'.format(ind.nt(2), ro_attribute))
         try:
             pre_wmtx = pm.xform(item, q=True, ws=True, matrix=True)
-            pm.setAttr(ro_attribute, ro_value)
+            # pm.setAttr(ro_attribute, ro_value)
+            ro_attribute.set(ro_value)
         except Exception as e:
             LOGGER.error(e)
-            raise
+            # raise
 
         post_wmtx = pm.xform(item, q=True, ws=True, matrix=True)
 
