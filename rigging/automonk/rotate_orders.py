@@ -25,7 +25,8 @@ ROTATE_ORDERS_TABLE = {
     # 'l_glovePart_anim_pose': 5,
     'l_hand_fk': 1,
     'l_hand_fk_anim': 1,
-    'l_hand_ik': 5,
+    # 'l_hand_ik': 5,
+    'l_hand_ik': 1,
     'l_hand_ik_anim': 1,
     'l_hand_ik_anim_null': 5,
     'l_hand_ik_offset_anim': 5,
@@ -70,6 +71,10 @@ ROTATE_ORDERS_TABLE = {
     'l_arm_3_skin_jnt_null': 1,
     'r_arm_3_fk_anim': 1,
     'r_arm_3_skin_jnt_null': 1,
+    'l_arm_ik_fix_jnt': 1,
+    'l_arm_3_ik': 1,
+    'r_arm_ik_fix_jnt': 1,
+    'r_arm_3_ik': 1,
 }
 
 

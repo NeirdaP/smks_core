@@ -1,8 +1,10 @@
+from collections import OrderedDict
 from smks_core.logging import LOGGER
 from ._abstract_naming_convention import NamingConvention
 
 
 class Rabbids(NamingConvention):
+
     def __init__(self):
         super(Rabbids, self).__init__()
         # self.name = 'rabbids'
@@ -52,30 +54,19 @@ class Rabbids(NamingConvention):
         }
 
     @property
-    def core_names(self):
-        return {
-            'root_controller': 'WORLD',
-            'root_sub_controller': 'WALK',
-            'fly': 'FLY',
-            'root_grp': 'ALL',
-        }
+    def special_core_names(self):
+        """
+        :return: dict of defined special core names
+        :rtype: dict
+        """
+        return OrderedDict([
+            (self.CoreElement.ROOT_GROUP, 'ALL'),
+            (self.CoreElement.ROOT, 'WORLD'),
+            (self.CoreElement.WALK, 'WALK'),
+            (self.CoreElement.FLY, 'FLY'),
+        ])
 
-    def get_side(self, name):
-        sides = []
-        for _ in name.split('_'):
-            if _ in self.sides.values():
-                sides.append(_)
-        if not sides:
-            return None
-        if len(sides) > 1:
-            raise RuntimeError(
-                'More than one side has been found from name "{}"'.format(
-                    name))
-
-        return self.sides.keys()[
-            self.sides.values().index(sides[0])]
-
-    def get_name(self, core_name, item_type, side=None):
+    def get_name(self, core_name, item_type, side=None, extra_part=''):
         LOGGER.info('core_name: {}'.format(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
@@ -90,6 +81,7 @@ class Rabbids(NamingConvention):
             # Remove controller particle from core name
             core_name = core_name.replace(
                 '{}_'.format(self.get_item_type_particle('controller')),
-                '')
+                ''
+            )
         return '_'.join(
             filter(None, [type_particle, core_name, side_particle]))

@@ -1,6 +1,16 @@
+from collections import OrderedDict
 
 
 class NamingConvention(object):
+
+    class CoreElement:
+        """
+        Enum listing core elements (especially for special_core_names property)
+        """
+        ROOT, SUB_ROOT = 'root_controller', 'root_sub_controller'
+        FLY, ROOT_GROUP = 'fly', 'root_grp'
+        WALK = SUB_ROOT
+
     def __init__(self):
         # print('self: {}'.format(self))
         # print('NamingConvention: {}'.format(NamingConvention))
@@ -16,6 +26,7 @@ class NamingConvention(object):
 
     def __repr__(self):
         return repr(self.__class__.__name__)
+
 
     @property
     def valid_sides(self):
@@ -95,15 +106,28 @@ class NamingConvention(object):
     @property
     def special_core_names(self):
         """
-        :return: dict of defined special core names
+        :return: OrderedDict of defined special core names,
+        ordered by depth (first is root)
+        :rtype: OrderedDict
+        """
+        return OrderedDict([
+            (self.CoreElement.ROOT_GROUP, 'root'),
+            (self.CoreElement.ROOT, 'position'),
+            (self.CoreElement.WALK, 'traj'),
+            (self.CoreElement.FLY, 'fly'),
+        ])
+
+    def get_core_controllers(self):
+        """
+        :return: dict of main controllers, use CoreElement enum as keys
         :rtype: dict
         """
-        return {
-            'root_controller': 'position',
-            'root_sub_controller': 'traj',
-            'fly': 'fly',
-            'root_grp': 'root',
-        }
+        controllers = OrderedDict()
+        for key, value in self.special_core_names.items():
+            controllers[key] = "{}_{}_{}".format(
+                self.sides['middle'], value, self.types["controller"]
+            )
+        return controllers
 
     def get_side_particle(self, side):
         """
@@ -169,26 +193,17 @@ class NamingConvention(object):
         return self.get_set_type_particle(set_type)
 
     def get_side(self, name):
-        """
-
-        """
         sides = []
-        for _ in name.split('_'):
-            if _ in self.sides.values():
-                sides.append(_)
-        # print('sides: {}'.format(sides))
-        if not sides:
-            # message = 'Unable to get side from name "{}"'.format(name)
-            # raise RuntimeError(message)
-            # print(message)
-            return None
+        names = name.split('_')
+        for n in names:
+            sides.extend(key for key, value in self.sides.items() if n == value)
+
         if len(sides) > 1:
             raise RuntimeError(
-                'More than one side has been found from name "{}"'.format(
-                    name))
+                'More than one side has been found from name "{}"'.format(name)
+            )
 
-        return self.sides.keys()[
-            self.sides.values().index(sides[0])]
+        return sides[0] if sides else None
 
     def get_core_name(self, name):
         core_parts = []
@@ -199,7 +214,8 @@ class NamingConvention(object):
         if not core_parts:
             raise RuntimeError(
                 "Unable to get anything else than side or type parts from name"
-                ": '{}'".format(name))
+                ": '{}'".format(name)
+            )
 
         return '_'.join(core_parts)
 
