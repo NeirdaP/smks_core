@@ -1,5 +1,3 @@
-from collections import OrderedDict
-
 
 class NamingConvention(object):
 
@@ -29,14 +27,12 @@ class NamingConvention(object):
 
     @property
     def valid_sides(self):
-        return [
-            None,
-            'left',
-            'right',
-            'middle',
-            'front',
-            'back',
-        ]
+        """
+        Property that holds an ordered list of valid sides
+        :return: ordered list of valid sides
+        :rtype: list
+        """
+        return list(self.sides.keys())
 
     @property
     def name(self):
@@ -44,17 +40,30 @@ class NamingConvention(object):
 
     @property
     def sides(self):
-        return {
-            'front': 'f',
-            'back': 'b',
-            'left': 'l',
-            'right': 'r',
-            'middle': 'c',
-            None: '',
-        }
+        """
+        Returns a dict of naming convention valid side particle from given side
+        :return: side particles dict for each valid side
+        :rtype: dict
+        """
+        from collections import OrderedDict
+        return OrderedDict(
+            [
+                (None, ''),
+                ('left', 'l'),
+                ('right', 'r'),
+                ('middle', 'c'),
+                ('front', 'f'),
+                ('back', 'b'),
+            ]
+        )
 
     @property
     def types(self):
+        """
+        Returns a dict of name particle associated with each item type
+        :return: mapping idct of item type based name particle
+        :rtype: dict
+        """
         return {
             'locator': 'loc',
             'joint': 'skin',
@@ -89,6 +98,11 @@ class NamingConvention(object):
 
     @property
     def attributes(self):
+        """
+        Returns a dict of attribute names for each specific rigging attribute
+        :return: mapping dict of specific rigging attribute based name
+        :rtype: dict
+        """
         return {
             'reset': 'resetAttr',
             'skin': 'skin_dict',
@@ -98,6 +112,11 @@ class NamingConvention(object):
 
     @property
     def sets(self):
+        """
+        Returns a dict of set names for each specific rigging set
+        :return: mapping dict of specific set names
+        :rtype: dict
+        """
         return {
             'all_controllers': 'all_anim_set',
         }
@@ -109,6 +128,7 @@ class NamingConvention(object):
         ordered by depth (first is root)
         :rtype: OrderedDict
         """
+        from collections import OrderedDict
         return OrderedDict([
             (self.CoreElement.ROOT_GROUP, 'root'),
             (self.CoreElement.ROOT, 'position'),
@@ -121,6 +141,7 @@ class NamingConvention(object):
         :return: dict of main controllers, use CoreElement enum as keys
         :rtype: dict
         """
+        from collections import OrderedDict
         controllers = OrderedDict()
         for key, value in self.special_core_names.items():
             controllers[key] = "{}_{}_{}".format(
@@ -174,6 +195,10 @@ class NamingConvention(object):
         return self.sets.get(set_type)
 
     def get_name(self, core_name, item_type, side=None, extra_part=''):
+        """
+        :return:
+        :rtype: string
+        """
         core_name = self.get_special_core_name(str(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
@@ -186,16 +211,32 @@ class NamingConvention(object):
             side_particle, core_name, extra_part, type_particle]))
 
     def get_attr_name(self, att_type):
+        """
+        Return attribute name from givn attribute type
+        :return: attribute name
+        :rtype: string
+        """
         return self.get_attr_type_particle(att_type)
 
     def get_set_name(self, set_type):
+        """
+        Return set name from given set type
+        :return: set name
+        :rtype: string
+        """
         return self.get_set_type_particle(set_type)
 
     def get_side(self, name):
+        """
+        Return side name part
+        :return: side part
+        :rtype: string
+        """
         sides = []
         names = name.split('_')
         for n in names:
-            sides.extend(key for key, value in self.sides.items() if n == value)
+            sides.extend(
+                key for key, value in self.sides.items() if n == value)
 
         if len(sides) > 1:
             raise RuntimeError(
@@ -205,6 +246,11 @@ class NamingConvention(object):
         return sides[0] if sides else None
 
     def get_core_name(self, name):
+        """
+        Return core name parts as a string, joined by _
+        :return: core name
+        :rtype: string
+        """
         core_parts = []
         for _ in name.split('_'):
             if _ not in self.sides.values() and _ not in self.types.values():
@@ -219,6 +265,11 @@ class NamingConvention(object):
         return '_'.join(core_parts)
 
     def get_type_part(self, name):
+        """
+        Get name part associated with given name
+        :return: type part
+        :rtype: string
+        """
         type_parts = []
         for _ in name.split('_'):
             if _ not in self.sides.values() and _ in self.types.values():
