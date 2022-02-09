@@ -136,11 +136,11 @@ def parent_set_members(
     # Get items to parent_item
     head_children_set_name = ':'.join((facial_namespace, set_name))
     if not pm.objExists(parent_item):
-        raise NameError("Given parent_item '{}' doesn't exist.".format(
+        raise NameError("Given parent_item '{}' does not exist.".format(
             parent_item))
 
     if not pm.objExists(head_children_set_name):
-        raise NameError("Given set '{}' doesn't exist.".format(
+        raise NameError("Given set '{}' does not exist.".format(
             head_children_set_name))
 
     items_to_parent = pm.sets(head_children_set_name, q=True)
@@ -158,7 +158,7 @@ def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
     hide_set_name = ':'.join((facial_namespace, set_name))
 
     if not pm.objExists(hide_set_name):
-        raise NameError("Given set '{}' doesn't exist.".format(
+        raise NameError("Given set '{}' does not exist.".format(
             hide_set_name))
 
     # Get items to hide
