@@ -2,9 +2,9 @@
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
-from . import lib
-from . import naming
-from . import scene
+from smks_core.utils.maya import lib
+from smks_core.utils.maya import naming
+from smks_core.utils.maya import scene
 
 
 def clear_selection():
@@ -292,6 +292,7 @@ def get_selected_components(orderedSelection=False, indent=0):
         items = get_selected_components_of_shape_type(
             typ=typ, orderedSelection=orderedSelection)
         components.extend(items)
+    return components
 
 
 def get_selected_locators(orderedSelection=False):

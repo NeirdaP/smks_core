@@ -7,7 +7,8 @@ import contextlib
 @contextlib.contextmanager
 def profiling(profile_file=None):
     """
-    make a profiling file listing all called functions and the time they were executed
+    make a profiling file listing all called functions and the time they were
+    executed
     Usage:
     with profiling("my_profile.log"):
         # do_something
@@ -25,7 +26,8 @@ def profiling(profile_file=None):
         import io
 
     if not profile_file:
-        profile_file = os.path.join("./.profiling", "%s_%s.log" % (getpass.getuser(), int(time.time())))
+        profile_file = os.path.join("./.profiling", "%s_%s.log" % (
+            getpass.getuser(), int(time.time())))
     elif not profile_file.endswith('.log'):
         profile_file += "_%s_%s.log" % (getpass.getuser(), int(time.time()))
 

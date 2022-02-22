@@ -176,15 +176,15 @@ def get_single_influenced_items(items):
         LOGGER.debug('{}- {}'.format(SPACE, item))
 
         # listHistory
-        history_inputs = mc.listHistory(item)
+        history_inputs = pm.listHistory(item)
         item_skinned = False
         for history_input in history_inputs:
-            if mc.objectType(history_input) == 'skinCluster':
+            if pm.objectType(history_input) == 'skinCluster':
                 item_skinned = True
 
         if item_skinned:
             # get item skinCluster influences
-            influences = mc.skinCluster(item, q=True, inf=True)
+            influences = pm.skinCluster(item, q=True, inf=True)
 
             if len(influences) == 1:
                 LOGGER.debug(

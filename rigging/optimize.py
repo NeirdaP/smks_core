@@ -1,5 +1,6 @@
 from smks_core.logging import LOGGER, SPACE
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import skinning
 
 
@@ -20,35 +21,38 @@ def skin_to_constraint(items):
     Replace skinCluster with a single influence with parent and scale
     constraint.
     """
+    import logging
+    LOGGER.setLevel(logging.DEBUG)
     single_influenced_items = get_single_influence_items(items)
-
     for item, influence in single_influenced_items:
         # Get related SkinClusters names
-        skinClusters = skinning.get_skin_cluster(item)
-        LOGGER.debug("{}skinClusters: {}".format(SPACE, skinClusters))
-        if skinClusters:
+
+        skinCluster = skinning.get_skin_cluster(item)
+        LOGGER.debug("{}skinCluster: {}".format(SPACE, skinCluster))
+        if skinCluster:
             LOGGER.debug(
                 "{}Found {} skinClusters on item '{}'".format(
-                    SPACE, len(skinClusters), item))
-            for skinCluster in skinClusters:
-                # Delete skinClusters
-                LOGGER.debug(
-                    "{}Deleting '{}'...".format(SPACE * 2, skinCluster))
-                mc.delete(skinCluster)
+                    SPACE, skinCluster, item))
+            # Delete skinClusters
+            LOGGER.debug(
+                "{}Deleting '{}'...".format(SPACE * 2, skinCluster))
+            pm.delete(skinCluster)
+            pm.skinCluster(item.getShape(), e=True, ub=True)
 
-                # Replacing each skinCluster by two constraints
-                for channel in ('t', 'r', 's', 'v'):
-                    if channel == 'v':
-                        mc.setAttr(
-                            '{}.{}'.format(item, channel), lock=False)
-                    else:
-                        for axis in ('x', 'y', 'z'):
-                            mc.setAttr(
-                                '{}.{}{}'.format(item, channel, axis),
-                                lock=False)
+            # Replacing each skinCluster by two constraints
+            for channel in ('t', 'r', 's', 'v'):
+                if channel == 'v':
+                    pm.setAttr(
+                        '{}.{}'.format(item, channel), lock=False)
+                else:
+                    for axis in ('x', 'y', 'z'):
+                        pm.setAttr(
+                            '{}.{}{}'.format(item, channel, axis),
+                            lock=False)
 
-                mc.parentConstraint(influence, item, mo=True)
-                mc.scaleConstraint(influence, item, mo=True)
+                pm.parentConstraint(influence, item, mo=True)
+                pm.scaleConstraint(influence, item, mo=True)
 
+    LOGGER.setLevel(logging.INFO)
     LOGGER.info("Successfully optimized '{}' skinClusters.".format(
         len(single_influenced_items)))

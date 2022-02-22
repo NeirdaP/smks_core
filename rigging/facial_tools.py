@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import blendshapes
 from smks_core.pipe import tools, lib
+from smks_core.rigging import naming
 
 
 def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
@@ -220,3 +221,18 @@ def check_facial_scene():
     LOGGER.debug('Facial Scene is clean!')
     output = (1, successes)
     return output
+
+
+def create_facial_set(
+        controllers, naming_convention=naming.DEFAULT_NAMING_CONVENTION):
+    """
+"""
+    facial_anim_set = pm.sets(controller, n=naming_convention.)
+    return facial_anim_set
+
+
+def create_controllers(naming_convention=naming.DEFAULT_NAMING_CONVENTION):
+    """
+Create a group of facial controllers based on given naming_convention
+"""
+    pass

@@ -64,6 +64,9 @@ PM_COMPONENT_TYPES = [
     pm.MeshFace,
     pm.MeshVertex,
     pm.MeshEdge,
+    pm.NurbsCurveCV,
+    pm.NurbsSurfaceCV,
+    pm.LatticePoint,
 ]
 PM_SKIN_SOURCE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SKIN_SOURCE_TYPES]
 PM_SHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHAPE_TYPES]
