@@ -1,11 +1,13 @@
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging import naming
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.naming_conventions import SUPAMONKS_NAMING_CONVENTION
 
 
-def test_naming_convention(
-        naming_convention=naming.DEFAULT_NAMING_CONVENTION, indent=0):
+def test_default_naming_convention(
+        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
 
     ind = Indent(indent)
+    LOGGER.info('Testing {} Naming Convention'.format(naming_convention.name))
 
     successes = []
     fails = []
@@ -57,3 +59,8 @@ def test_naming_convention(
         LOGGER.error('Following tests failed:')
         for fail in fails:
             LOGGER.error('{}{} raised {}'.format(ind.nt(1), *fail))
+
+
+def run():
+    test_default_naming_convention(DEFAULT_NAMING_CONVENTION)
+    test_default_naming_convention(SUPAMONKS_NAMING_CONVENTION)

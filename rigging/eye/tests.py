@@ -2,7 +2,7 @@ import pymel.core as pm
 
 
 def model():
-    from smks_core.rigging.naming_conventions import supamonks
+    from smks_core.naming_conventions import supamonks
     from smks_core.rigging.eye.builders.controllers import controller
     controller = controller.Controller()
     supamonks_instance = supamonks.Supamonks()

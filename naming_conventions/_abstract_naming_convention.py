@@ -136,6 +136,57 @@ class NamingConvention(object):
             (self.CoreElement.FLY, 'fly'),
         ])
 
+    def get_dict_value(self, label, key, input_dict, valid):
+        print('Getting dict value...')
+        print('label: {}'.format(label))
+        print('key: {}'.format(key))
+        print('input_dict: {}'.format(input_dict))
+        print('valid: {}'.format(valid))
+        if key not in input_dict.keys():
+            raise KeyError(
+                'No definition of {} \'{}\' in {} naming convention.\n{}'
+                .format(label, key, self.name, valid))
+        return input_dict.get(key)
+
+    def get_printable_elements(self, elements_label, elements):
+        valid_parts = ['Valid {}:'.format(elements_label), ]
+        print('valid {} parts: {}'.format(elements_label, valid_parts))
+        valid_parts.extend(elements)
+        print('valid {} parts: {}'.format(elements_label, valid_parts))
+        return_value = '\n    - '.join([str(_) for _ in valid_parts])
+        return return_value
+
+    def get_printable_valid_types(self):
+        return self.get_printable_elements('Types', self.types.keys())
+
+    def get_printable_valid_type_parts(self):
+        return self.get_printable_elements('Type Parts', self.types.values())
+
+    def get_printable_valid_sides(self):
+        return self.get_printable_elements('Sides', self.sides.keys())
+
+    def get_printable_valid_side_parts(self):
+        return self.get_printable_elements('Side Parts', self.sides.values())
+
+    def get_printable_valid_attributes(self):
+        return self.get_printable_elements(
+            'Valid Types', self.attributes.values())
+
+    def get_printable_valid_attribute_parts(self):
+        return self.get_printable_elements(
+            'Valid Types', self.attributes.values())
+
+    def get_rules(self):
+        rules = (
+            'Naming Convention Rules:'
+            'object function should always come last as a suffix (msh_grp)',
+            'optionnal object side should always come first as a prefix '
+            '(l_arm_skin)',
+            'try to have only 3 name parts whenever possible using '
+            'lowerCamelCase for the central part (r_foreArmArmor_anim)',
+        )
+        return '\n    - '.join(rules)
+
     def get_core_controllers(self):
         """
         :return: dict of main controllers, use CoreElement enum as keys
@@ -144,9 +195,9 @@ class NamingConvention(object):
         from collections import OrderedDict
         controllers = OrderedDict()
         for key, value in self.special_core_names.items():
-            controllers[key] = "{}_{}_{}".format(
-                self.sides['middle'], value, self.types["controller"]
-            )
+            controllers[key] = '_'.join([
+                self.sides.get('middle'), value, self.types.get('controller')
+            ])
         return controllers
 
     def get_side_particle(self, side):
@@ -154,12 +205,8 @@ class NamingConvention(object):
         :return: side text particle
         :rtype: str
         """
-        if side not in self.sides:
-            raise RuntimeError(
-                'No definition of side {} in current naming convention. '
-                'Valid sides are: {}'
-                .format(side, self.sides.keys()))
-        return self.sides.get(side)
+        return self.get_dict_value(
+            'side', side, self.sides, self.get_printable_valid_sides())
 
     def get_special_core_name(self, core_name):
         """
@@ -169,30 +216,19 @@ class NamingConvention(object):
         return self.special_core_names.get(core_name, core_name)
 
     def get_item_type_particle(self, item_type):
-        if item_type not in self.types:
-            message = (
-                'No definition of item_type "{}" in current naming convention.'
-                ' Valid types are: {}'.format(
-                    item_type, self.types.keys()))
-            # raise RuntimeError(message)
-            print(message)
-        return self.types.get(item_type, self.default_type_particle)
+        return self.get_dict_value(
+            'item_type', item_type, self.types,
+            self.get_printable_valid_types())
 
     def get_attr_type_particle(self, attr_type):
-        if attr_type not in self.attributes.keys():
-            raise RuntimeError(
-                'No definition of item_type "{}" in current naming convention.'
-                ' Valid attributes are: {}'.format(
-                    attr_type, self.attributes.keys()))
-        return self.attributes.get(attr_type)
+        return self.get_dict_value(
+            'atribute_type', attr_type, self.attributes,
+            self.get_printable_valid_attributes())
 
     def get_set_type_particle(self, set_type):
-        if set_type not in self.sets.keys():
-            raise RuntimeError(
-                'No definition of item_type "{}" in current naming convention.'
-                ' Valid sets are: {}'.format(
-                    set_type, self.sets.keys()))
-        return self.sets.get(set_type)
+        return self.get_dict_value(
+            'set_type', set_type, self.sets,
+            self.get_printable_valid_sets())
 
     def get_name(self, core_name, item_type, side=None, extra_part=''):
         """
@@ -207,8 +243,15 @@ class NamingConvention(object):
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
 
-        return '_'.join(filter(None, [
+        print('core_name: {}'.format(core_name))
+        print('side_particle: {}'.format(side_particle))
+        print('type_particle: {}'.format(type_particle))
+        print('side: {}'.format(side))
+        print('side_prefix: {}'.format(side_prefix))
+
+        result_name = '_'.join(filter(None, [
             side_particle, core_name, extra_part, type_particle]))
+        return result_name
 
     def get_attr_name(self, att_type):
         """
@@ -271,14 +314,15 @@ class NamingConvention(object):
         :rtype: string
         """
         type_parts = []
-        for _ in name.split('_'):
-            if _ not in self.sides.values() and _ in self.types.values():
-                type_parts.append(_)
+        for part in name.split('_'):
+            if part not in self.sides.values() and part in self.types.values():
+                type_parts.append(part)
 
         if not type_parts:
-            raise RuntimeError(
-                "Unable to get anything else than side or core parts from name"
-                ": '{}'".format(name))
+            # self.print_valid_type_parts()
+            raise NameError(
+                'No valid type part could be found from name \'{}\'.\n{}'
+                .format(name, self.get_printable_valid_type_parts()))
 
         if len(type_parts) > 1:
             print(

@@ -10,7 +10,7 @@ from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.rigging import naming
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.rigging.naming_conventions._abstract_naming_convention import \
+from smks_core.naming_conventions._abstract_naming_convention import \
     NamingConvention
 from smks_core.rigging.eye.exceptions import ReferencedGeometryError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError

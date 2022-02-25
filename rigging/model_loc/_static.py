@@ -5,7 +5,7 @@ import traceback
 import pymel.core as pm
 from smks_core import serialization
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.naming_conventions import supamonks
+from smks_core.naming_conventions import supamonks
 from smks_core.rigging import naming
 
 BALISE = '=' * 80

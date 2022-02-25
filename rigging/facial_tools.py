@@ -226,13 +226,14 @@ def check_facial_scene():
 def create_facial_set(
         controllers, naming_convention=naming.DEFAULT_NAMING_CONVENTION):
     """
-"""
-    facial_anim_set = pm.sets(controller, n=naming_convention.)
+    """
+    facial_anim_set_name = naming_convention.get_name('anim', 'set')
+    facial_anim_set = pm.sets(controllers, n=facial_anim_set_name)
     return facial_anim_set
 
 
 def create_controllers(naming_convention=naming.DEFAULT_NAMING_CONVENTION):
     """
-Create a group of facial controllers based on given naming_convention
-"""
+    Create a group of facial controllers based on given naming_convention
+    """
     pass

@@ -1,18 +1,14 @@
 """Rigging Name Module."""
 import maya.cmds as mc
 import maya.mel as mel
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.maya import naming
 from . import lib
-from smks_core.rigging.naming_conventions import supamonks, rabbids
-# from smks_core.rigging.exceptions import NamingConventionTypeError
-from smks_core.rigging.naming_conventions._abstract_naming_convention import \
+from smks_core.naming_conventions._abstract_naming_convention import \
     NamingConvention
-
-
-SUPAMONKS_NAMING_CONVENTION = supamonks.Supamonks()
-RABBIDS_NAMING_CONVENTION = rabbids.Rabbids()
-DEFAULT_NAMING_CONVENTION = SUPAMONKS_NAMING_CONVENTION
+# from smks_core.naming_conventions import SUPAMONKS_NAMING_CONVENTION
+# from smks_core.naming_conventions import RABBIDS_NAMING_CONVENTION
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 def get_item_side(item):
@@ -119,92 +115,8 @@ def rename_hik(char, name):
     mel.eval('hikRenameConnectedNodes("{}","{}");'.format(new_name, char))
 
 
-def get_conventions():
-    """
-    :return: naming convention instances
-    :rtype: tuple
-    """
-    return (
-        SUPAMONKS_NAMING_CONVENTION,
-        RABBIDS_NAMING_CONVENTION,
-    )
-
-
-def get_convention(convention_name):
-    """
-    :return: naming_convention instance
-    :rtype:
-    """
-    naming_conventions = {
-        'Supamonks': SUPAMONKS_NAMING_CONVENTION,
-        'Rabbids': RABBIDS_NAMING_CONVENTION,
-        'Default': SUPAMONKS_NAMING_CONVENTION,
-    }
-    naming_convention = naming_conventions.get(convention_name)
-    if naming_convention is None:
-        raise NameError(
-            'Unable to get a proper naming convention from name {}'.format(
-                convention_name))
-    return naming_convention
-
-
-def get_convention_names():
-    """
-    :return: naming convention names.
-    :rtype: list
-    """
-    return tuple(_.name for _ in get_conventions())
-
-
-def get_convention_types():
-    """
-    :return: naming convention types.
-    :rtype: list
-    """
-    return tuple(type(_) for _ in get_conventions())
-
-
-def get_convention_names_types():
-    """
-    :return: aggregated list of names and types tuples
-    :rtype: list
-    """
-    convention_names = get_convention_names()
-    convention_types = get_convention_types()
-    if len(convention_names) != len(convention_types):
-        raise IndexError(
-            'Amounts of convention_names ({}) and convention_types ({}) do not'
-            ' match.'.format(len(convention_names), len(convention_types)))
-    return zip(convention_names, convention_types)
-
-
-def get_convention_name_dict():
-    """
-    :return: a dict that allows to find naming_convention name from type
-    :rtype: dict
-    """
-    convention_name_dict = {}
-    for conv_name, conv_type in get_convention_names_types():
-        convention_name_dict[conv_type] = conv_name
-    return convention_name_dict
-
-
-def get_convention_type_dict():
-    """
-    :return: a dict that allows to find naming_convention type from name
-    :rtype: dict
-    """
-    convention_type_dict = {}
-    for conv_name, conv_type in get_convention_names_types():
-        convention_type_dict[conv_name] = conv_type
-    return convention_type_dict
-
 # def get_null_name(core_name):
 #     return '_'.join(filter(None, [type_particle, core_name, side_particle]))
-
-
-def get_sides():
-    return DEFAULT_NAMING_CONVENTION.valid_sides
 
 
 def check_convention(naming_convention):
@@ -237,7 +149,7 @@ def get_parent_name_parts_from_digits(name_parts, indent=0):
     given name
     :rtype: list
     """
-
+    ind = Indent(indent)
     parent_name_parts = []
     for part in name_parts:
         if part.isdigit():
@@ -246,10 +158,10 @@ def get_parent_name_parts_from_digits(name_parts, indent=0):
 
             if digit > 0:
                 LOGGER.info('{}looking for parent digit...'.format(
-                    SPACE * (3 + indent)))
+                    ind.nt(3)))
                 parent_digit = '{:02d}'.format(digit - 1)
                 LOGGER.info('{}parent_digit: {}'.format(
-                    SPACE * (4 + indent), parent_digit))
+                    ind.nt(4), parent_digit))
                 parent_name_parts.append(parent_digit)
             else:
                 parent_name_parts.append(part)
