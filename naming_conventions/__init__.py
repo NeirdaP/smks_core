@@ -43,10 +43,13 @@
 #     'Supamonks')
 # RABBIDS_NAMING_CONVENTION = NAMING_CONVENTION_MANAGER.get_convention('Rabbids')
 
+from ._abstract_naming_convention import NamingConvention
 from .supamonks import Supamonks
 from .rabbids import Rabbids
 SUPAMONKS_NAMING_CONVENTION = Supamonks()
 RABBIDS_NAMING_CONVENTION = Rabbids()
+
+SPACE = ' ' * 4
 
 DEFAULT_NAMING_CONVENTION = SUPAMONKS_NAMING_CONVENTION
 
@@ -138,3 +141,25 @@ def get_convention_type_dict():
     for conv_name, conv_type in get_convention_names_types():
         convention_type_dict[conv_name] = conv_type
     return convention_type_dict
+
+
+def check_convention(naming_convention):
+    """
+    :param naming_convention: Naming Convention instance
+    :return: True if given naming_convention is a valid naming convention
+    :rtype: bool
+    """
+    # print('Checking naming_convention: {}...'.format(
+    #     naming_convention))
+    # print('{}type(naming_convention): {}'.format(
+    #     SPACE, type(naming_convention)))
+    # print(
+    #     '{}isinstance(naming_convention, NamingConvention): {}'
+    #     .format(SPACE, isinstance(naming_convention, NamingConvention)))
+    if not isinstance(naming_convention, NamingConvention):
+        raise TypeError(
+            '{}naming_convention {} is not of a valid type.\n'
+            'Please use a naming convention that inherits from class:\n{}'
+            .format(
+                naming_convention, NamingConvention.name, NamingConvention))
+    return True

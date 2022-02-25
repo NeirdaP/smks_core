@@ -137,11 +137,11 @@ class NamingConvention(object):
         ])
 
     def get_dict_value(self, label, key, input_dict, valid):
-        print('Getting dict value...')
-        print('label: {}'.format(label))
-        print('key: {}'.format(key))
-        print('input_dict: {}'.format(input_dict))
-        print('valid: {}'.format(valid))
+        # print('Getting dict value...')
+        # print('label: {}'.format(label))
+        # print('key: {}'.format(key))
+        # print('input_dict: {}'.format(input_dict))
+        # print('valid: {}'.format(valid))
         if key not in input_dict.keys():
             raise KeyError(
                 'No definition of {} \'{}\' in {} naming convention.\n{}'
@@ -150,9 +150,9 @@ class NamingConvention(object):
 
     def get_printable_elements(self, elements_label, elements):
         valid_parts = ['Valid {}:'.format(elements_label), ]
-        print('valid {} parts: {}'.format(elements_label, valid_parts))
+        # print('valid {} parts: {}'.format(elements_label, valid_parts))
         valid_parts.extend(elements)
-        print('valid {} parts: {}'.format(elements_label, valid_parts))
+        # print('valid {} parts: {}'.format(elements_label, valid_parts))
         return_value = '\n    - '.join([str(_) for _ in valid_parts])
         return return_value
 
@@ -243,11 +243,11 @@ class NamingConvention(object):
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
 
-        print('core_name: {}'.format(core_name))
-        print('side_particle: {}'.format(side_particle))
-        print('type_particle: {}'.format(type_particle))
-        print('side: {}'.format(side))
-        print('side_prefix: {}'.format(side_prefix))
+        # print('core_name: {}'.format(core_name))
+        # print('side_particle: {}'.format(side_particle))
+        # print('type_particle: {}'.format(type_particle))
+        # print('side: {}'.format(side))
+        # print('side_prefix: {}'.format(side_prefix))
 
         result_name = '_'.join(filter(None, [
             side_particle, core_name, extra_part, type_particle]))
