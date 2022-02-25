@@ -14,12 +14,14 @@ def undoable(func):
         result = None
         try:
             result = func(*args, **kwargs)
-        except Exception:
+        except Exception as e:
+            LOGGER.warning(str(e))
             LOGGER.debug("{}Closing chunk...".format(SPACE))
             pm.undoInfo(closeChunk=True)
             if pm.undoInfo():
                 pm.undo()
-            raise
+            raise e
+
         # LOGGER.debug("{}Closing chunk...".format(SPACE))
         pm.undoInfo(closeChunk=True)
 

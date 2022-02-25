@@ -1,5 +1,5 @@
 """Rig Ffd Module."""
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 # import pprint
 # import maya.cmds as mc
 import pymel.core as pm
@@ -167,7 +167,7 @@ def create_sided_joints_from_ffd(
     orientation = pm.xform(lattice_transform, q=True, ws=True, ro=True)
     root_joint = create_placed_item.create_placed_item(
         center_points, transform_type='joint', aim=[], up=[],
-        local_axis=True, name='c_{}_root_jnt'.format(core_name), suffix='')
+        local_axis=True, name='c_{}_root_jnt'.format(core_name))
     pm.xform(root_joint, ws=True, ro=orientation)
     sided_joints['root'] = root_joint
     # ---------------------------------------------------------------------
@@ -303,13 +303,15 @@ def rig_ffd(
         auto_rig=False,
         auto_color=True,
         rig_mode=lib.DEFAULT_FFD_RIG_MODE,
-        base_name=''):
+        base_name='',
+        indent=0):
     """
     Rig Ffd.
 
     Create one joint and controller per lattice point and skin the Lattice with
     them.
     """
+    ind = Indent(indent)
     joints = joints_from_ffd(
         lattice_transform,
         axis=axis,
@@ -326,13 +328,24 @@ def rig_ffd(
         LOGGER.debug(
             "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
         LOGGER.info('{}using shape_aspect: {}'.format(SPACE, shape_aspect))
+
+        scale = (1, ) * 3
+
+        LOGGER.info('{}joints: {}'.format(ind.nt(1), joints))
+        LOGGER.info('{}shape_aspect: {}'.format(ind.nt(1), shape_aspect))
+        LOGGER.info('{}add_nulls: {}'.format(ind.nt(1), add_nulls))
+        LOGGER.info('{}base_name: {}'.format(ind.nt(1), base_name))
+        LOGGER.info('{}shape_direction: {}'.format(ind.nt(1), shape_direction))
+        LOGGER.info('{}scale: {}'.format(ind.nt(1), scale))
+        LOGGER.info('{}rig_mode: {}'.format(ind.nt(1), rig_mode))
+
         controllers, followers_dict = rig_tools.rig_items(
             joints,
             shape_preset=shape_aspect,
             add_nulls=add_nulls,
             base_name='',
             direction=shape_direction,
-            scale=(1, 1, 1),
+            scale=scale,
             rig_mode=rig_mode)
         LOGGER.debug('controllers:')
         for controller in controllers:
