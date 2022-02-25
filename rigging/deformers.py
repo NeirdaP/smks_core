@@ -1,5 +1,5 @@
 """Deformers Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, history
@@ -7,7 +7,9 @@ from smks_core.utils.maya import attributes, decorators, history
 
 @decorators.undoable
 def report_deformer_attributes(
-        deformer, dest_item, custom_name='', explicit_long_name=True):
+        deformer, dest_item, custom_name='', explicit_long_name=True,
+        indent=0):
+    ind = Indent(indent)
     """Report Deformer Attributes onto dest item."""
     if not pm.objExists(deformer):
         raise RuntimeError('Given deformer {} does not exist.'.format(
@@ -22,45 +24,27 @@ def report_deformer_attributes(
     LOGGER.debug('explicit_long_name: {}'.format(explicit_long_name))
 
     # get attr list
-    deformer_attributes = pm.listAttr(deformer, k=True, v=True)
+    deformer_attributes = pm.listAttr(deformer, k=True, v=True, m=True)
     if not deformer_attributes:
-        raise RuntimeError(
+        raise AttributeError(
             'Unable to find any deformer attribute from deformer {}.'.format(
                 deformer))
 
-    new_leader_attr = attributes.add_attr(
-        dest_item,
-        'separator',
-        deformer.upper())
-    LOGGER.debug('deformer_attributes:')
+    # Adding Separator attribute
+    attributes.add_attr(dest_item, 'separator', deformer.upper())
+
+    # Reporting Deformer Attributes
+    LOGGER.info('Reporting {} deformer attributes:'.format(
+        len(deformer_attributes)))
+    for deformer_attribute in deformer_attributes:
+        LOGGER.info('{}- {}'.format(ind.nt(1), deformer_attribute))
+
     attributes.report_attributes(
         deformer,
         deformer_attributes,
         dest_item,
         custom_name=custom_name,
         explicit_long_name=explicit_long_name)
-    # for deformer_attribute in deformer_attributes:
-    #     LOGGER.debug('{}- {}'.format(SPACE, deformer_attribute))
-    #     if '.' not in deformer_attribute:
-    #         LOGGER.debug(
-    #             "{}Creating new '{}' attribute on dest_item...".format(
-    #                 SPACE * 2, deformer_attribute))
-    #         full_src_attribute = '.'.join([deformer, deformer_attribute])
-    #         short_name = deformer_attribute.split('|')[-1]
-    #         LOGGER.debug('{}short_name: {}'.format(SPACE * 2, short_name))
-    #         new_leader_attr = attributes.add_attr(
-    #             dest_item,
-    #             'double',
-    #             '_'.join([deformer, short_name]),
-    #             nn=short_name,
-    #             dv=mc.getAttr(full_src_attribute))
-    #         mc.connectAttr(
-    #             new_leader_attr, full_src_attribute)
-    #     else:
-    #         LOGGER.debug(
-    #             "{}Multi Attributes containing '.' are Ignored.".format(
-    #                 SPACE * 2))
-
     return True
 
 

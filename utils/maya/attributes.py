@@ -1,9 +1,9 @@
 """Attributes Module."""
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 import maya.cmds as mc
 import pymel.core as pm
 import pprint
-import traceback
+# import traceback
 import random
 from . import lib
 from smks_core.utils.python import list_tools
@@ -506,8 +506,88 @@ def split_attr(attr):
     return elementary_attrs
 
 
+def get_attr_kwargs(attr, indeot=0):
+    ind = Indent(0)
+    kwargs = {}
+    for _ in (
+            'ln', 'nn', 'at', 'dt', 'en', 'keyable',
+            'minValue', 'hnv', 'maxValue', 'hxv', 'dv', 'parent'):
+        query_args = dict()
+        query_args[_] = True
+        LOGGER.info('{}- {}'.format(ind.nt(1), _))
+        LOGGER.info('{}query_args: {}'.format(ind.nt(2), query_args))
+        try:
+            LOGGER.info('{}pm.attributeQuery(\'{}\', n=\'{}\', , **{})'.format(
+                ind.nt(3), attr.attrName(), attr.node(), query_args))
+
+            value = pm.attributeQuery(
+                attr.attrName(), n=attr.node(), **query_args)
+
+            LOGGER.info('{}value: {}'.format(ind.nt(4), value))
+
+            if _ == 'parent' and \
+                    value.attrName(includeNode=True) == \
+                    attr.attrName(includeNode=True):
+                value = None
+            elif _ == 'dt' and value == 'TdataNumeric':
+                value = None
+        except TypeError as e:
+            LOGGER.warning(str(e))
+            LOGGER.warning(
+                "Unable to query initial value for {}, using None"
+                " instead".format(_))
+            # value = ' '
+            value = None
+        LOGGER.info(
+            '{}{}: {} ({})'.format(SPACE * 3, _, value, type(value)))
+        if value is not None:
+            kwargs[_] = value
+
+    LOGGER.info('{} kwargs:'.format(attr))
+    pprint.pprint(kwargs)
+    return kwargs
+
+
+def update_kwargs_for_explicit_long_name(kwargs, explicit_label, indent=0):
+    """
+    Return an addAttr kwargs dict's ln value, using given explicit_label to
+    avoid redundant attribute name
+    :return: updated kwargs dict
+    :rtype: dict
+    """
+    ind = Indent(indent)
+    current_ln = kwargs.get('ln')
+    LOGGER.info('{}current_ln: {}'.format(ind.nt(2), current_ln))
+
+    kwargs['ln'] = '{}_{}'.format(
+        explicit_label,
+        current_ln)
+
+    LOGGER.info('{}kwargs.get(\'ln\'): {}'.format(
+        ind.nt(3), kwargs.get('ln')))
+    return kwargs
+
+
+def add_kwarg_attribute(dest_item, **kwargs):
+    """
+    Function that allows creating a new dynamic attribute with same keyword
+    arguments as usually maya uses but returns the newly created attribute
+    :return: new pymel attribute instamce
+    :rtype: pm.Attribute
+    """
+    new_full_attr_name = '{}.{}'.format(dest_item, kwargs.get('ln'))
+    if pm.objExists(new_full_attr_name):
+        raise NameError('An attribute name {} already exists.'.format(
+            new_full_attr_name))
+    LOGGER.info('pm.addAttr(\'{}\', **{})'.format(dest_item, kwargs))
+    pm.addAttr(dest_item, **kwargs)
+    new_attr = pm.Attribute(new_full_attr_name)
+    return new_attr
+
+
 def report_attributes(
-        src_item, attrs, dest_item, custom_name='', explicit_long_name=True):
+        src_item, attrs, dest_item, custom_name='', explicit_long_name=True,
+        indent=0):
     """
     Report Attribute.
 
@@ -515,50 +595,30 @@ def report_attributes(
     - Copy it's value
     - re-connecting it from the new dest attribute
     """
-    LOGGER.debug('src_item: {}'.format(src_item))
-    LOGGER.debug('attrs: {}'.format(attrs))
-    LOGGER.debug('dest_item: {}'.format(dest_item))
+    ind = Indent(indent)
+    LOGGER.debug('{}src_item: {}'.format(ind.nt(), src_item))
+    LOGGER.debug('{}attrs: {}'.format(ind.nt(), attrs))
+    LOGGER.debug('{}dest_item: {}'.format(ind.nt(), dest_item))
     for source_attr in attrs:
-        LOGGER.debug('{}- {}'.format(SPACE, source_attr))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), source_attr))
         if type(source_attr) is not pm.Attribute:
             source_attr = pm.Attribute(str(src_item) + '.' + str(source_attr))
 
         LOGGER.debug('{}source_attr: {} ({})'.format(
-            SPACE * 2, source_attr, source_attr.type()))
+            ind.nt(2), source_attr, source_attr.type()))
         if source_attr.type() not in ('TdataCompound',):
-            kwargs = {}
-            for _ in (
-                    'ln', 'nn', 'at', 'dt', 'en', 'keyable',
-                    'minValue', 'hnv', 'maxValue', 'hxv', 'dv', 'parent'):
-                query_args = {'q': True}
-                query_args[_] = True
-                try:
-                    value = pm.addAttr(source_attr, **query_args)
-                    if _ == 'parent' and \
-                            value.attrName(includeNode=True) == \
-                            source_attr.attrName(includeNode=True):
-                        value = None
-                    elif _ == 'dt' and value == 'TdataNumeric':
-                        value = None
-                except TypeError:
-                    traceback.print_exc()
-                    LOGGER.warning(
-                        "Unable to query initial value for {}, using ' '"
-                        " instead".format(_))
-                    value = ' '
-                LOGGER.debug(
-                    '{}{}: {} ({})'.format(SPACE * 3, _, value, type(value)))
-                if value is not None:
-                    kwargs[_] = value
+            kwargs = get_attr_kwargs(source_attr)
 
-            pprint.pprint(kwargs)
+            if explicit_long_name:
+                LOGGER.info(
+                    '{}explicit_long_name is {}, using source_item name in the'
+                    ' new attribute name...'.format(
+                        ind.nt(1), explicit_long_name))
+                kwargs = update_kwargs_for_explicit_long_name(
+                    kwargs, source_attr.node().shortName(stripNamespace=True))
 
-            new_attr_name = '{}.{}'.format(dest_item, source_attr.attrName())
-            if pm.objExists(new_attr_name):
-                raise NameError('An attribute name {} already exists.'.format(
-                    new_attr_name))
-            pm.addAttr(dest_item, **kwargs)
-            new_leader_attr = pm.Attribute(new_attr_name)
+            new_leader_attr = add_kwarg_attribute(
+                dest_item, **kwargs)
             if source_attr.get(lock=True):
                 new_leader_attr.set(lock=True)
             else:

@@ -4,8 +4,6 @@ import maya.mel as mel
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.maya import naming
 from . import lib
-from smks_core.naming_conventions._abstract_naming_convention import \
-    NamingConvention
 # from smks_core.naming_conventions import SUPAMONKS_NAMING_CONVENTION
 # from smks_core.naming_conventions import RABBIDS_NAMING_CONVENTION
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
@@ -117,28 +115,6 @@ def rename_hik(char, name):
 
 # def get_null_name(core_name):
 #     return '_'.join(filter(None, [type_particle, core_name, side_particle]))
-
-
-def check_convention(naming_convention):
-    """
-    :param naming_convention: Naming Convention instance
-    :return: True if given naming_convention is a valid naming convention
-    :rtype: bool
-    """
-    LOGGER.debug('Checking naming_convention: {}...'.format(
-        naming_convention))
-    LOGGER.debug('{}type(naming_convention): {}'.format(
-        SPACE, type(naming_convention)))
-    LOGGER.debug(
-        '{}isinstance(naming_convention, NamingConvention): {}'
-        .format(SPACE, isinstance(naming_convention, NamingConvention)))
-    if not isinstance(naming_convention, NamingConvention):
-        raise TypeError(
-            '{}naming_convention {} is not of a valid type.\n'
-            'Please use a naming convention that inherits from class:\n{}'
-            .format(
-                naming_convention, NamingConvention.name, NamingConvention))
-    return True
 
 
 def get_parent_name_parts_from_digits(name_parts, indent=0):

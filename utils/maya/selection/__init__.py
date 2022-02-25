@@ -325,8 +325,10 @@ def get_selected_curves(orderedSelection=False):
 
 def get_selected_nonlinears(orderedSelection=False):
     """Return Selected NonLinear deformers."""
-    return get_selected_items_of_shape_type(
-        typ='nonLinear', orderedSelection=orderedSelection)
+    return get_selected_items(
+        orderedSelection=orderedSelection, typ='nonLinear')
+    # return get_selected_items_of_shape_type(
+    #     typ='nonLinear', orderedSelection=orderedSelection)
 
 
 def get_selected_deformers():
