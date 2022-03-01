@@ -1,10 +1,11 @@
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
+import traceback
 
 
 def undoable(func):
-    """Decorator that allows undoing all given function in a single undo."""
+    """Decorator that allows undoing any given function in a single undo."""
 
     def inner(*args, **kwargs):
         # LOGGER.debug("Applying 'undoable' decorator to func: {}...".format(
@@ -16,10 +17,13 @@ def undoable(func):
             result = func(*args, **kwargs)
         except Exception as e:
             LOGGER.warning(str(e))
+
             LOGGER.debug("{}Closing chunk...".format(SPACE))
             pm.undoInfo(closeChunk=True)
             if pm.undoInfo():
                 pm.undo()
+
+            traceback.print_exc()
             raise e
 
         # LOGGER.debug("{}Closing chunk...".format(SPACE))

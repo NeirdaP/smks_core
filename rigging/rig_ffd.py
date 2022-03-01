@@ -312,6 +312,9 @@ def rig_ffd(
     them.
     """
     ind = Indent(indent)
+
+    # -------------------------------------------------------------------------
+    LOGGER.debug('{}Joints from FFD...'.format(ind.nt()))
     joints = joints_from_ffd(
         lattice_transform,
         axis=axis,
@@ -320,26 +323,29 @@ def rig_ffd(
         base_name=base_name)
     if not joints:
         raise RuntimeError('No joint created during joints_from_ffd!')
+
     LOGGER.debug('joints:')
     for joint in joints:
         LOGGER.debug('{}- {}'.format(SPACE, joint))
+    # -------------------------------------------------------------------------
 
     if auto_rig:
-        LOGGER.debug(
-            "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
-        LOGGER.info('{}using shape_aspect: {}'.format(SPACE, shape_aspect))
+        # ---------------------------------------------------------------------
+        LOGGER.debug('{}Auto_rigging {} joints...'.format(
+            ind.nt(), len(joints)))
 
         scale = (1, ) * 3
 
-        LOGGER.info('{}joints: {}'.format(ind.nt(1), joints))
-        LOGGER.info('{}shape_aspect: {}'.format(ind.nt(1), shape_aspect))
-        LOGGER.info('{}add_nulls: {}'.format(ind.nt(1), add_nulls))
-        LOGGER.info('{}base_name: {}'.format(ind.nt(1), base_name))
-        LOGGER.info('{}shape_direction: {}'.format(ind.nt(1), shape_direction))
-        LOGGER.info('{}scale: {}'.format(ind.nt(1), scale))
-        LOGGER.info('{}rig_mode: {}'.format(ind.nt(1), rig_mode))
+        LOGGER.debug('{}joints: {}'.format(ind.nt(1), joints))
+        LOGGER.debug('{}shape_aspect: {}'.format(ind.nt(1), shape_aspect))
+        LOGGER.debug('{}add_nulls: {}'.format(ind.nt(1), add_nulls))
+        LOGGER.debug('{}base_name: {}'.format(ind.nt(1), base_name))
+        LOGGER.debug('{}shape_direction: {}'.format(
+            ind.nt(1), shape_direction))
+        LOGGER.debug('{}scale: {}'.format(ind.nt(1), scale))
+        LOGGER.debug('{}rig_mode: {}'.format(ind.nt(1), rig_mode))
 
-        controllers, followers_dict = rig_tools.rig_items(
+        controllers = rig_tools.rig_items(
             joints,
             shape_preset=shape_aspect,
             add_nulls=add_nulls,
@@ -347,13 +353,15 @@ def rig_ffd(
             direction=shape_direction,
             scale=scale,
             rig_mode=rig_mode)
+
         LOGGER.debug('controllers:')
         for controller in controllers:
             LOGGER.debug('{}- {}'.format(SPACE, controller))
-        if controllers:
-            if auto_color:
-                LOGGER.debug('Applying auto_color ...')
-                display.set_auto_color(controllers)
+
+        if controllers and auto_color:
+            LOGGER.debug('Applying auto_color on {} controllers...'.format(
+                len(controllers)))
+            display.set_auto_color(controllers)
         return controllers
     else:
         return joints

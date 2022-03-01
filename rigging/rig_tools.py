@@ -4,7 +4,7 @@ from __future__ import print_function
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes
+# from smks_core.utils.maya import attributes
 from smks_core.utils.maya import axes
 from smks_core.utils.maya import create_items
 from smks_core.utils.maya import decorators
@@ -53,18 +53,18 @@ def add_null(
         item, naming_convention=rig_name.DEFAULT_NAMING_CONVENTION,
         extra_part=''):
     """Add a null as a parent of the given item."""
-    LOGGER.info('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
 
     if type(item) not in (pm.nt.Transform, pm.nt.Joint):
         # item = pm.PyNode(item)
         raise TypeError("Unexpected item type {} on item '{}'".format(
             type(item), item))
     valid_types = (pm.nt.Transform, pm.nt.Joint)
-    LOGGER.info('valid_types: {}'.format(valid_types))
+    LOGGER.debug('valid_types: {}'.format(valid_types))
     if type(item) not in valid_types:
         raise RuntimeError('Expected item of type {}, got {}.'.format(
             valid_types, type(item)))
-    LOGGER.info('item: {}'.format(item))
+    LOGGER.debug('item: {}'.format(item))
 
     # Get parent_name ---------------------------------------------------------
     # parent_name = ''
@@ -77,10 +77,10 @@ def add_null(
     # Get null_name -----------------------------------------------------------
     # core_name = naming.resolve_name(item.nodeName())
     core_name = naming_convention.get_core_name(item.nodeName())
-    LOGGER.info('core_name: {}'.format(core_name))
+    LOGGER.debug('core_name: {}'.format(core_name))
 
     type_part = naming_convention.get_type_part(item.nodeName())
-    LOGGER.info('type_part: {}'.format(type_part))
+    LOGGER.debug('type_part: {}'.format(type_part))
 
     smart_extra_part = '_'.join(filter(None, [extra_part, type_part]))
 
@@ -130,7 +130,7 @@ def add_cancel_null(
     LOGGER.debug('Adding cancel_null on item {}...'.format(item))
     root_null = None
     # root_null = add_null(item, 'root_null')
-    LOGGER.info('naming_convention: {}'.format(naming_convention))
+    LOGGER.debug('naming_convention: {}'.format(naming_convention))
     root_null = add_null(
         item, naming_convention=naming_convention, extra_part='root')
     LOGGER.debug('root_null: {}'.format(root_null))
@@ -425,7 +425,7 @@ def rig_items(
 
     for i, item in enumerate(items):
         # item_short = naming.get_item_short_name(item)
-        item_short = item.shortName()
+        # item_short = item.shortName()
         if len(pm.ls(item.shortName())) > 1:
             raise NameError("More than one item has short name: '{}'".format(
                 item.shortName()))
@@ -622,9 +622,9 @@ def lock_rig(lock_by_suffix=True):
     else:
         items_to_lock = get_shapeless_transforms()
 
-    LOGGER.info('items_to_lock:')
+    LOGGER.debug('items_to_lock:')
     for item in items_to_lock:
-        LOGGER.info('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
 
     # Hide Rotation Axes
     axes.hide_items_local_axes(items_to_lock)

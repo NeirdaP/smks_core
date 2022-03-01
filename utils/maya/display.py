@@ -1,5 +1,5 @@
 """Display Moldule."""
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 import operator
 import maya.cmds as mc
 import pymel.core as pm
@@ -177,14 +177,20 @@ def get_color(item):
                 return shape.overrideColor.get()
 
 
-def get_color_targets(item):
-    LOGGER.debug('item: {}'.format(item))
+def get_color_targets(item, indent=0):
+    ind = Indent(indent)
+    LOGGER.debug('{}Getting color targets from item \'{}\'...'.format(
+        ind.nt(), item))
     if not pm.objExists(item):
         raise RuntimeError("Item '{}' does not exist.'".format(item))
 
     # shapes = pm.listRelatives(item, shapes=True, fullPath=True)
     # shapes = item.getShapes(fullPath=True)
     if item.type() in (pm.nt.Transform, pm.nt.Joint):
+        shapes = item.getShapes()
+        LOGGER.debug('{}shapes {}): '.format(ind.nt(1), len(shapes)))
+        for shape in shapes:
+            LOGGER.debug('{}- {}'.format(ind.nt(2), shape))
         return list(item.getShapes())
     else:
         return [item]
