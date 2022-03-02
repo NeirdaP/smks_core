@@ -55,10 +55,10 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
                 namespace))
 
     missing_items = []
-    LOGGER.info('{}Setting rotate_orders...'.format(ind.nt()))
+    LOGGER.debug('{}Setting rotate_orders...'.format(ind.nt()))
     for item_name, ro_value in rotate_order_table.iteritems():
         item = pymel_tools.get_pymel_item(item_name)
-        LOGGER.info('{}- {}'.format(ind.nt(1), item))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
         try:
             LOGGER.debug('{}Getting ro_attribute from item \'{}\'...'.format(
                 ind.nt(2), item))
@@ -69,7 +69,7 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
         except pm.MayaAttributeError as e:
             LOGGER.warning(e)
             missing_items.append(item)
-        LOGGER.info('{}ro_attribute: {}'.format(ind.nt(2), ro_attribute))
+        LOGGER.debug('{}ro_attribute: {}'.format(ind.nt(2), ro_attribute))
         try:
             pre_wmtx = pm.xform(item, q=True, ws=True, matrix=True)
             # pm.setAttr(ro_attribute, ro_value)
@@ -92,13 +92,13 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
         for pre, post in zip(pre_wmtx, post_wmtx):
 
             for attr in lib.XFORM_ATTRIBUTES:
-                LOGGER.info('{}attr: {}'.format(ind.nt(1), attr))
+                LOGGER.debug('{}attr: {}'.format(ind.nt(1), attr))
                 xform_attr = pm.Attribute('{}.{}'.format(item.name(), attr))
-                LOGGER.info('{}xform_attr: {}'.format(ind.nt(2), xform_attr))
+                LOGGER.debug('{}xform_attr: {}'.format(ind.nt(2), xform_attr))
                 connectable_xforms.append(
                     connections.check_connectable_attribute(xform_attr))
 
-            LOGGER.info('{}connectable_xforms: {}'.format(
+            LOGGER.debug('{}connectable_xforms: {}'.format(
                 ind.nt(2), connectable_xforms))
 
             if pre != post:
@@ -120,8 +120,8 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
 
             # If all xform attribures are connectable
             if all(connectable_xforms):
-                LOGGER.info('{}Xforms are connectable.'.format(ind.nt(3)))
-                LOGGER.info('{}Re-Applying pre world matrix...'.format(
+                LOGGER.debug('{}Xforms are connectable.'.format(ind.nt(3)))
+                LOGGER.debug('{}Re-Applying pre world matrix...'.format(
                     ind.nt(4)))
                 pm.xform(item, ws=True, matrix=pre_wmtx)
             else:

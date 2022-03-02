@@ -28,7 +28,7 @@ def shoulder(side):
 
 
 def hand(side):
-    LOGGER.info('Running shoulder({}) patch...'.format(side))
+    LOGGER.info('Running hand({}) patch...'.format(side))
     # Reparent Arm3 underneath Hand
     hand_null = '{}_hand_fk_anim_null'.format(side)
     arm2_anim = '{}_arm_2_fk_anim'.format(side)

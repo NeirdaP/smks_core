@@ -1,4 +1,5 @@
-import maya.cmds
+from maya import cmds
+import os
 """
 # -----------------------------------------------------------------------------
 # PICKER MEL COMMANDS ---------------------------------------------------------
@@ -28,9 +29,21 @@ headsUpMessage -time 2 ("Selected " + `size $sel` + " controllers");
 """
 
 
+def import_picker(tab):
+    path = os.path.join(
+        'L:', os.path.sep, 'RIGBANK', 'automonk', 'abx_picker',
+        '{}_picker.ma'.format(tab))
+    print('path: {}'.format(path))
+    cmds.file(
+        path, i=True, type="mayaAscii", ignoreVersion=True,
+        mergeNamespacesOnClash=False, rpr='new')
+
+def import_body_picker():
+    import_picker('body')
+
+def import_facial_picker():
+    import_picker('facial')
+
 def import_pickers():
-    for tab in ('body', 'face'):
-        maya.cmds.file(
-            'L:/RIGBANK/automonk/abx_picker/{}_picker.ma'.format(tab),
-            i=True, type="mayaAscii", ignoreVersion=True,
-            mergeNamespacesOnClash=False, rpr='new')
+    for tab in ('body', 'facial'):
+        import_picker(tab)

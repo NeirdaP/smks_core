@@ -17,14 +17,14 @@ def check_connectable_attribute(attribute):
     otherwise.
 
     """
-    LOGGER.info('attribute: {} ({})'.format(attribute, attribute.type()))
-    LOGGER.info('Checking for attribute\'s incoming connections...')
+    LOGGER.debug('attribute: {} ({})'.format(attribute, attribute.type()))
+    LOGGER.debug('Checking for attribute\'s incoming connections...')
     incoming_connections = pm.listConnections(
         attribute, p=True, s=True, d=False)
     if incoming_connections:
-        LOGGER.info('incoming_connections')
+        LOGGER.debug('incoming_connections')
         for connection in incoming_connections:
-            LOGGER.info('{}- {}'.format(SPACE, connection))
+            LOGGER.debug('{}- {}'.format(SPACE, connection))
         return False
     return True
 

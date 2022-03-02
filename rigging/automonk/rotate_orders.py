@@ -86,16 +86,16 @@ def set_rotate_orders():
 def check_table():
     non_mirrorables = []
     for key, value in ROTATE_ORDERS_TABLE.iteritems():
-        print('- {}'.format(key))
+        LOGGER.debug('- {}'.format(key))
         for side, mside in ('lr', 'rl'):
             if key.startswith(side):
                 mirror = key.replace(side, mside, 1)
-                print('{}mirror: {}'.format(' ' * 4, mirror))
+                LOGGER.debug('{}mirror: {}'.format(' ' * 4, mirror))
                 if mirror not in ROTATE_ORDERS_TABLE.keys():
-                    print('{}does not exist!'.format(' ' * 4))
+                    LOGGER.debug('{}does not exist!'.format(' ' * 4))
                     non_mirrorables.append(key)
 
-    print(non_mirrorables)
+    LOGGER.debug(non_mirrorables)
 
 
 def blend_ro(ik, fk, skin, anim):
@@ -103,10 +103,10 @@ def blend_ro(ik, fk, skin, anim):
     First select the ik, then the fk, the ribbonJnt and last the anm switch
     """
     ik, fk, skin, anim = pm.ls(ik, fk, skin, anim)
-    print('ik: {}'.format(ik))
-    print('fk: {}'.format(fk))
-    print('skin: {}'.format(skin))
-    print('anim: {}'.format(anim))
+    LOGGER.debug('ik: {}'.format(ik))
+    LOGGER.debug('fk: {}'.format(fk))
+    LOGGER.debug('skin: {}'.format(skin))
+    LOGGER.debug('anim: {}'.format(anim))
 
     node_name = ik.nodeName().replace('_ik', '_skin')
     ro_blend = pm.createNode(
@@ -138,5 +138,5 @@ def blend_rotate_orders():
         ]
         for item_set in item_sets:
             sided_items = ['_'.join([side, part]) for part in item_set]
-            print(sided_items)
+            LOGGER.debug(sided_items)
             blend_ro(*[pm.PyNode(item) for item in sided_items])
