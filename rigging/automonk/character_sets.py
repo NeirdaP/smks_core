@@ -1,13 +1,15 @@
-import pprint
-from smks_core.logging import LOGGER
-import maya.cmds
+# import pprint
+from maya import cmds as mc
+from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import naming
 from smks_core.rigging import selection_sets
 
 
-def create_character_sets(type_suffix):
-    LOGGER.info('Creating character sets...')
-    LOGGER.info('type_suffix: {}'.format(type_suffix))
+def create_character_sets(type_suffix, indent=0):
+    ind = Indent(indent)
+
+    LOGGER.info('{}Creating character sets...'.format(ind.nt()))
+    LOGGER.debug('{}type_suffix: {}'.format(ind.nt(1), type_suffix))
     sides = ('', 'c', 'l', 'r')
     center_body_parts = (
         (
@@ -35,23 +37,29 @@ def create_character_sets(type_suffix):
                 sided_sub_parts.append('{}_{}'.format(side, sub_part))
         body_parts.append((center_body_part, sided_sub_parts))
     body_parts.extend(side_body_parts)
-    LOGGER.info('body_parts:')
-    pprint.pprint(body_parts)
+    LOGGER.debug('{}body_parts:'.format(ind.nt(1)))
+    # pprint.pprint(body_parts)
 
     every_part = []
     body_sets = []
     registered_items = []
     for body_part, sub_parts in body_parts:
+        LOGGER.debug('{}- {}'.format(ind.nt(2), body_part))
+        LOGGER.debug("{}Has {} sub-parts.".format(
+            ind.nt(3), len(sub_parts)))
+        LOGGER.debug('{}sides:'.format(ind.nt(3)))
         for side in sides:
-            print(
-                "\nBody part '{}' has {} sub-parts:"
-                .format(body_part, len(sub_parts)))
+            LOGGER.debug('{}- {}'.format(ind.nt(4), side))
+
             sided_body_part = body_part
             if side:
                 sided_body_part = '{}_{}'.format(side, body_part)
+            LOGGER.debug('{}sided_body_part: {}'.format(
+                ind.nt(5), sided_body_part))
+
             sub_sets = []
             for sub_part in sub_parts:
-                print '    - {}'.format(sub_part)
+                LOGGER.debug('    - {}'.format(sub_part))
                 sided_sub_part = sub_part
                 if side:
                     sided_sub_part = '{}_{}'.format(side, sub_part)
@@ -72,7 +80,7 @@ def create_character_sets(type_suffix):
                     sub_set = selection_sets.create_set(
                         name_pattern, set_name, remove_name_pattern)
                     sub_sets.append(sub_set)
-                    registered_items.extend(maya.cmds.sets(set_name, q=True))
+                    registered_items.extend(mc.sets(set_name, q=True))
             if sub_sets:
                 body_set_name = '{}_{}_set'.format(
                     sided_body_part, type_suffix)
@@ -85,13 +93,13 @@ def create_character_sets(type_suffix):
             body_sets, 'all_{}_set'.format(type_suffix))
 
         # Add every missing items to the all_anim_set
-        all_items = maya.cmds.ls('*{}'.format(type_suffix), sn=True)
-        tip_items = maya.cmds.ls('*_tip_{}'.format(type_suffix), sn=True)
+        all_items = mc.ls('*{}'.format(type_suffix), sn=True)
+        tip_items = mc.ls('*_tip_{}'.format(type_suffix), sn=True)
 
-        # registered_items = maya.cmds.sets(full_body_set, query=True)
-        print 'registered_items:'
+        # registered_items = mc.sets(full_body_set, query=True)
+        LOGGER.debug('registered_items:')
         for item in registered_items:
-            print item
+            LOGGER.debug('{}- {}'.format(ind.nt(1), item))
 
         unwanted_items = registered_items + tip_items
         unregistered_items = [
@@ -99,9 +107,10 @@ def create_character_sets(type_suffix):
             if item not in unwanted_items
         ]
         if unregistered_items:
-            print 'unregistered_items:'
+            LOGGER.debug('unregistered_items:')
             for item in unregistered_items:
-                print item
-            maya.cmds.sets(unregistered_items, addElement=full_body_set)
+                LOGGER.debug('{}- {}'.format(ind.nt(1), item))
+            mc.sets(unregistered_items, addElement=full_body_set)
 
+    LOGGER.info('full_body_set: {}'.format(full_body_set))
     return full_body_set

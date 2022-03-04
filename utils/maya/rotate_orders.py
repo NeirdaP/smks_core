@@ -102,21 +102,21 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
                 ind.nt(2), connectable_xforms))
 
             if pre != post:
-                LOGGER.error('{}- {}'.format(ind.nt(1), item))
-                LOGGER.error('{}i: {}'.format(ind.nt(2), i))
-                LOGGER.error('{}pre: {}'.format(ind.nt(3), pre))
-                LOGGER.error('{}post: {}'.format(ind.nt(3), post))
-                LOGGER.error(
+                LOGGER.debug('{}- {}'.format(ind.nt(1), item))
+                LOGGER.debug('{}i: {}'.format(ind.nt(2), i))
+                LOGGER.debug('{}pre: {}'.format(ind.nt(3), pre))
+                LOGGER.debug('{}post: {}'.format(ind.nt(3), post))
+                LOGGER.debug(
                     '{}Values are different!'.format(ind.nt(4)))
                 matrix_mismatch.append(pre != post)
             i += 1
 
         # If any value mismatch between pre and post matrix occured
         if any(matrix_mismatch):
-            LOGGER.warning('{}- {}'.format(ind.nt(1), item))
-            LOGGER.warning('{}i: {}'.format(ind.nt(2), i))
-            LOGGER.warning('{}pre: {}'.format(ind.nt(3), pre))
-            LOGGER.warning('{}post: {}'.format(ind.nt(3), post))
+            LOGGER.debug('{}- {}'.format(ind.nt(1), item))
+            LOGGER.debug('{}i: {}'.format(ind.nt(2), i))
+            LOGGER.debug('{}pre: {}'.format(ind.nt(3), pre))
+            LOGGER.debug('{}post: {}'.format(ind.nt(3), post))
 
             # If all xform attribures are connectable
             if all(connectable_xforms):
