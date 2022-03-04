@@ -1,9 +1,5 @@
 """Sanity_check module."""
 import maya.cmds as mc
-from smks_core.pipe import lib
-
-MSH_GRP = str(lib.MSH_GRP)
-VRAY_ATTR = str(lib.VRAY_ATTR)
 
 
 def check_bksn(bksn_name):

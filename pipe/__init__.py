@@ -1,11 +1,67 @@
 # """
 #  .. codeauthor:: Steeve VINCENT <https://gitlab.com/firegreen>
 # """
+"""Pipe Lib Module."""
+
+import os
+
+# Paths
+OBJ_EXPORT_PATH = os.path.join('E:', os.path.sep, 'TPS')
+
+# Length Puppet
+LENGTH_PUPPET_NAMESPACE = 'length_puppet'
+LENGTH_PUPPET_REF_NODE = '{}RN'.format(LENGTH_PUPPET_NAMESPACE)
+LENGTH_PUPPET_FILE_NAME = '{}.ma'.format(LENGTH_PUPPET_NAMESPACE)
+LENGTH_PUPPET_FILE_PATH = os.path.join(
+    'L:',
+    os.path.sep,
+    'RIGBANK',
+    LENGTH_PUPPET_NAMESPACE,
+    LENGTH_PUPPET_FILE_NAME
+)
+
+
+CLEAN_SUFFIX = 'clean_backup'
+CLEAN_BACKUP_GRP = '_'.join([CLEAN_SUFFIX, 'grp'])
+
+# Rigging
+SKIN_DATA_FOLDER_NAME = 'skin'
+
+# DEFALT_VERSION = 'valid'
+# DEFAULT_SCENE_TYPE = 'skin'
+
+# Lighting settings
+VRAY_ATTR = 'vrayUserAttributes'
+MSH_GRP = 'msh_grp'
+
+# Facial -> Setup settings
+RESULTS_SET_NAME = 'results_set'
+RESULT_PART = 'RESULT'
+HIDE_SET_NAME = 'hide_set'
+HEAD_CHILDREN_SET_NAME = 'head_children_set'
+
+# per project settings
+project_settings = {
+    'minus': {
+        'NS': ('CHARS', 'PROPS', 'CAM'),
+    },
+}
+
+ASSET_TYPES = ('CHARS', 'PROPS', 'CAMS', 'SETS')
+
+# Namespace settings
+FACIAL_NS = 'facial'
+MINUS_NS = project_settings.get('minus').get('NS')
+
+# Golaem attributes
+GLM_SUFFIX = 'glm'
+SKIN_DATA_EXT = 'json'
 
 
 def find_attr_in_parents(start_object, attribute_name):
     """
     Check all parents to find an attribute corresponding to attribute_name
+    Only designed for Organ Flow
     :param start_object: object from which we check parents
     :param attribute_name: the name of attribute to find
     :return: the corresponding attribute if it exists, None otherwise

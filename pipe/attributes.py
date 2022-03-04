@@ -1,7 +1,6 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes
-from smks_core.pipe import lib
 
 
 def get_item_vray_user_attr_name(item):
@@ -9,7 +8,7 @@ def get_item_vray_user_attr_name(item):
     Return a string value build from given item name and official
     vrayUserAttribute name
     """
-    attr = lib.VRAY_ATTR
+    attr = VRAY_ATTR
     item_vray_user_attr_name = '{}.{}'.format(item, attr)
     return item_vray_user_attr_name
 

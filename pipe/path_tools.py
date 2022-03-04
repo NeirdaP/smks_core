@@ -1,14 +1,11 @@
 import os
 from smks_core.logging import LOGGER
 from smks_core import exceptions
-from smks_core.pipe import kabaret_tools as kbt
-from smks_core.pipe import tools
-from smks_core.pipe import lib
-from smks_core.pipe import versioning
+from . import kabaret_tools as kbt
+from . import tools
+from . import versioning
 
 
-SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
-SKIN_DATA_FOLDER_NAME = str(lib.SKIN_DATA_FOLDER_NAME)
 MODEL_DATA_FOLDER_NAME = 'model'
 MAYA_PATH_SEPARATOR = '/'
 

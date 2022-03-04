@@ -1,6 +1,5 @@
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import naming
-from . import lib
 
 
 def get_best_item_candidate(
@@ -45,9 +44,9 @@ def get_best_item_candidate(
         namespaces_amount = len(saved_namespaces)
         if namespaces_amount < 2:
             namespace = saved_namespaces[0]
-        elif namespaces_amount < 3 and saved_namespaces[1] == lib.FACIAL_NS:
+        elif namespaces_amount < 3 and saved_namespaces[1] == FACIAL_NS:
             namespace, facial = saved_namespaces
-        elif namespaces_amount == 4 and saved_namespaces[0] in lib.MINUS_NS:
+        elif namespaces_amount == 4 and saved_namespaces[0] in MINUS_NS:
             asset_type, asset, id_particle, for_anim = saved_namespaces
         else:
             logger.warning(
