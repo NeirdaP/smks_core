@@ -28,10 +28,10 @@ def create_character_sets(type_suffix):
     character_sets.create_character_sets(type_suffix)
 
 def import_body_picker():
-    pickers.import_body_picker()
+    return pickers.import_body_picker()
 
 def import_facial_picker():
-    pickers.import_facial_picker()
+    return pickers.import_facial_picker()
 
 def shoulder_twist_patch():
     for side in ('lr'):

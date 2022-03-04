@@ -34,16 +34,26 @@ def import_picker(tab):
         'L:', os.path.sep, 'RIGBANK', 'automonk', 'abx_picker',
         '{}_picker.ma'.format(tab))
     print('path: {}'.format(path))
-    cmds.file(
-        path, i=True, type="mayaAscii", ignoreVersion=True,
-        mergeNamespacesOnClash=False, rpr='new')
+    imported_nodes = cmds.file(
+        path,
+        i=True,
+        type="mayaAscii",
+        ignoreVersion=True,
+        mergeNamespacesOnClash=False,
+        rpr='new',
+        returnNewNodes=True
+    )
+    cmds.parent(imported_nodes, 'autoMonk_system_grp')
+    return imported_nodes
 
 def import_body_picker():
-    import_picker('body')
+    return import_picker('body')
 
 def import_facial_picker():
-    import_picker('facial')
+    return import_picker('facial')
 
 def import_pickers():
+    imported_nodes = []
     for tab in ('body', 'facial'):
-        import_picker(tab)
+        imported_nodes.extend(import_picker(tab))
+    return imported_nodes

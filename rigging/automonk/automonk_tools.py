@@ -3,6 +3,7 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.rigging import orient
 from smks_core.utils.maya import display
+from smks_core.utils.maya import pymel_tools
 
 
 def reorient_template_joints(input_items):
@@ -52,3 +53,10 @@ def reorient_template_joints(input_items):
     LOGGER.info(message)
     display.message(message)
     return True
+
+
+def delete_built_rig():
+    for side in 'lr':
+        eye_msh_grp = pymel_tools.get_pymel_item('{}_eye_msh_grp'.format(side))
+        pm.delete(eye_msh_grp)
+
