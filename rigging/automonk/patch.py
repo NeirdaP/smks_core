@@ -1,4 +1,5 @@
 import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import constraint, decorators
 from smks_core.logging import LOGGER
 
@@ -105,3 +106,28 @@ def patch_eye(
                 follower,
                 constraint_type,
                 maintainOffset=True)
+
+@decorators.undoable
+def patch_limits(controller):
+    """
+    Enable limits on given controller and set Min and Max limit attributes
+    keyable
+    """
+    LOGGER.info('Patching {} limits...'.format(controller))
+    # pm.transformLimits(controller, rx=(0, 0), erx=(1, 1))
+    for axis in 'XY':
+        for limit in ('min', 'max'):
+            # pm.connectAttr(limit_attr, controller.minRotXLimit)
+            limit_attr = pm.Attribute('{}.{}Rot{}Limit'.format(
+                controller, limit, axis))
+            limit_enable_attr = pm.Attribute('{}Enable'.format(limit_attr))
+            limit_enable_attr.set(1)
+            limit_attr.set(0, keyable=True)
+
+@decorators.undoable
+def patch_all_limits():
+    for side in 'lr':
+        for limb in ('arm', 'leg'):
+            controller = pm.PyNode('{}_{}_2_fk_anim'.format(side, limb))
+            LOGGER.info('Patching {} limits...'.format(controller))
+            patch_limits(controller)

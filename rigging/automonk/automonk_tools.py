@@ -1,8 +1,10 @@
-from smks_core.logging import LOGGER
+import os
 # import maya.cmds
-import pymel.core as pm
-from smks_core.rigging import orient
 from maya import mel
+import pymel.core as pm
+from smks_core.pipe import path_tools
+from smks_core.rigging import orient
+from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import display
 from smks_core.utils.maya import pymel_tools
 
@@ -56,8 +58,28 @@ def reorient_template_joints(input_items):
     return True
 
 
-def source_mel(file):
-    mel.eval('amSrc(amPath()+\"{}\");'.format(file))
+def get_am_src():
+    import supa
+    supa_file_path = os.path.dirname(supa.__file__)
+    am_src_path = os.path.join(
+        supa_file_path, 'lib', 'mel_tools', 'am', 'amSrc.mel')
+
+    maya_am_src_path = path_tools.get_maya_path(am_src_path)
+    return maya_am_src_path
+
+def run_am_src():
+    am_scr_path = get_am_src()
+    print('Sourcing {}'.format(am_scr_path))
+    mel.eval('source \"{}\";'.format(am_scr_path))
+
+def source_mel(file, ):
+    try:
+        mel.eval('amSrc(amPath()+\"{}\");'.format(file))
+    except Exception as e:
+        import traceback
+        traceback.print_exc(e)
+        run_am_src()
+        mel.eval('amSrc(amPath()+\"{}\");'.format(file))
 
 
 def source_autoMonk2():
@@ -117,15 +139,36 @@ def delete_built_rig():
 
 def list_nodes():
     nodes = pm.ls('*', r=True)
-    return nodes
+    return set(nodes)
 
-def get_remaining_nodes():
+def get_remaining_nodes(indent=0):
+    ind = Indent(indent)
     before_nodes = list_nodes()
     build_rig()
     built_nodes = list_nodes()
     delete_built_rig()
     after_nodes = list_nodes()
 
+    LOGGER.info('')
     LOGGER.info('{} before_nodes'.format(len(before_nodes)))
     LOGGER.info('{} built_nodes'.format(len(built_nodes)))
     LOGGER.info('{} after_nodes'.format(len(after_nodes)))
+
+    # remaining_nodes_list = [_ for _ in after_nodes if _ not in before_nodes]
+    remaining_nodes = after_nodes.difference(before_nodes)
+    LOGGER.info('{} remaining_nodes:'.format(len(remaining_nodes)))
+    for node in remaining_nodes:
+        LOGGER.info('{}- {}'.format(ind.nt(1), node))
+
+    remaining_transforms = set(pm.ls(remaining_nodes, type='transform'))
+    LOGGER.info('{} remaining_transforms:'.format(len(remaining_transforms)))
+    for node in remaining_transforms:
+        LOGGER.info('{}- {}'.format(ind.nt(1), node))
+
+    other_nodes = remaining_nodes.difference(remaining_transforms)
+    LOGGER.info('{} other_nodes:'.format(len(other_nodes)))
+    for node in other_nodes:
+        LOGGER.info('{}- {}'.format(ind.nt(1), node))
+
+    # remaining_nodes_set = pm.sets(remaining_nodes, n='autoMonk_remaining_node_set')
+    # LOGGER.info('{} remaining_nodes_set:'.format(len(remaining_nodes_set)))

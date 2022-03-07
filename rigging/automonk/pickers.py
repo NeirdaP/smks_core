@@ -26,6 +26,50 @@ headsUpMessage -time 2 ("Selected " + `size $sel` + " controllers");
 
 # global string $pickrPrefix;
 # -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# Select all
+# -----------------------------------------------------------------------------
+global string $pickrPrefix;
+python("from smks_core.rigging import abx_picker");
+python("abx_picker.select_all("+$pickrPrefix+")");
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# select Body
+# -----------------------------------------------------------------------------
+global string $pickrPrefix;
+python("from smks_core.rigging import abx_picker");
+python("abx_picker.select_body(\""+$pickrPrefix+"\")");
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# Select Facial
+# -----------------------------------------------------------------------------
+global string $pickrPrefix;
+python("from smks_core.rigging import abx_picker");
+python("abx_picker.select_facial(\""+$pickrPrefix+"\")");
+# -----------------------------------------------------------------------------
+
+
+# -----------------------------------------------------------------------------
+# Switch Kinematics
+# -----------------------------------------------------------------------------
+global string $pickrPrefix;
+python("from smks_core.rigging import abx_picker");
+python("abx_picker.switch_r_arm_kinematics(\""+$pickrPrefix+"\")");
+# -----------------------------------------------------------------------------
+
+
+# -----------------------------------------------------------------------------
+# Reset Attributes
+# -----------------------------------------------------------------------------
+global string $pickrPrefix;
+python("from smks_core.rigging import abx_picker");
+python("abx_picker.reset_attributes()");
+# -----------------------------------------------------------------------------
+
+
 """
 
 

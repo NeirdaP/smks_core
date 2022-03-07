@@ -5,18 +5,7 @@ from . import rotate_orders
 from . import character_sets
 from . import pickers
 from . import patch
-
-# script_path = os.path.join(
-#     'E:', os.path.sep, 'system', 'profiles', 'simonreynaud.SUPAMONKS',
-#     '_scripts', 'suparig')
-# network_path = os.path.join(
-#     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk')
-
-# _path = script_path if os.path.isdir(script_path) else network_path
-
-# if _path not in sys.path:
-#     sys.path.append(_path)
-
+from . import reset_attribute_values
 
 def set_rotate_orders():
     rotate_orders.set_rotate_orders()
@@ -36,3 +25,9 @@ def import_facial_picker():
 def shoulder_twist_patch():
     for side in ('lr'):
         patch.shoulder(side)
+
+def patch_all_limits():
+    patch.patch_all_limits()
+
+def store_reset_attr():
+    reset_attribute_values.store_items_reset_attr_data()

@@ -4,6 +4,7 @@ from smks_core import exceptions
 from . import kabaret_tools as kbt
 from . import tools
 from . import versioning
+from . import SKIN_DATA_EXT
 
 
 MODEL_DATA_FOLDER_NAME = 'model'
