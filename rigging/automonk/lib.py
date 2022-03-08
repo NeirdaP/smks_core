@@ -1,0 +1,1 @@
+SNAP_TARGET_ATTR = 'snap_target'

@@ -6,6 +6,7 @@ from . import character_sets
 from . import pickers
 from . import patch
 from . import reset_attribute_values
+from . import automonk_tools
 
 def set_rotate_orders():
     rotate_orders.set_rotate_orders()
@@ -31,3 +32,7 @@ def patch_all_limits():
 
 def store_reset_attr():
     reset_attribute_values.store_items_reset_attr_data()
+
+def set_snap_target(*args, **kwargs):
+    """Set string attribute value to hold snap_target item name"""
+    automonk_tools.set_snap_target(*args, **kwargs)

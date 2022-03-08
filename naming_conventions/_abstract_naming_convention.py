@@ -1,3 +1,5 @@
+from six import string_types
+
 
 class NamingConvention(object):
 
@@ -108,6 +110,7 @@ class NamingConvention(object):
             'skin': 'skin_dict',
             'multiply': 'mult',
             'roll': 'auto_roll',
+            'ik_switch': 'ik',
         }
 
     @property
@@ -271,11 +274,17 @@ class NamingConvention(object):
 
     def get_side(self, name):
         """
-        Return side name part
+        Return side name part from given name string
+        :param name: string
         :return: side part
         :rtype: string
         """
+        if not isinstance(name, string_types):
+            raise TypeError(
+                'Expected a name argument of type string, got: {}'.format(
+                    type(name)))
         sides = []
+        # print('name: {} ({})'.format(name, type(name)))
         names = name.split('_')
         for n in names:
             sides.extend(

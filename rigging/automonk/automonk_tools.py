@@ -7,6 +7,8 @@ from smks_core.rigging import orient
 from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import display
 from smks_core.utils.maya import pymel_tools
+from smks_core.utils.maya import attributes
+from .lib import SNAP_TARGET_ATTR
 
 
 def reorient_template_joints(input_items):
@@ -172,3 +174,24 @@ def get_remaining_nodes(indent=0):
 
     # remaining_nodes_set = pm.sets(remaining_nodes, n='autoMonk_remaining_node_set')
     # LOGGER.info('{} remaining_nodes_set:'.format(len(remaining_nodes_set)))
+
+
+def set_snap_target(holder, snap_target, snap_target_attr=SNAP_TARGET_ATTR):
+    """Set string attribute value to hold snap_target item name"""
+    py_holder = pymel_tools.get_pymel_item(holder)
+
+    snap_target_attr = attributes.add_attr(
+        py_holder, 'string', ln=snap_target_attr, dv=snap_target)
+    LOGGER.info('snap_target_attr: {}'.format(snap_target_attr))
+
+    value = snap_target_attr.get()
+    LOGGER.info('value: {}'.format(value))
+
+
+def get_snap_target(item, snap_target_attr=SNAP_TARGET_ATTR):
+    snap_target = pm.Attribute('{}.{}'.format(item, snap_target_attr))
+    if not pm.objExists(snap_target):
+        raise NameError(
+            'No snap_target named {} exist in the scene'.format(
+                snap_target))
+    return snap_target.get()
