@@ -1,14 +1,17 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from . import lib, create, rig_tools, rivet
+from smks_core.rigging import create
+from smks_core.rigging import rig_tools
+from smks_core.rigging import rivet
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_DIRECTION
 
 
 def create_riveted_controllers(
         edges,
-        transform_type=lib.DEFAULT_TRANSFORM_TYPE,
+        transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
         shape_preset='LocatorThick',
-        shape_direction=lib.DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_DIRECTION,
         item_ref_position='',
         name='new_rivet#',
         # shapes_dicts=self.model.shapes_dicts,

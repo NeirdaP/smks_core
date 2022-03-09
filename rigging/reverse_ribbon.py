@@ -5,7 +5,8 @@ import maya.mel as mel
 from smks_core import exceptions
 from smks_core.utils.maya import xforms
 from smks_core.utils.python import math_tools
-from . import lib, ribbon_tools
+from smks_core.rigging import ribbon_tools
+from smks_core.rigging import UP_DICT
 
 
 class ReverseRibbon(object):
@@ -68,7 +69,7 @@ class ReverseRibbon(object):
 
     @property
     def up(self):
-        up_dict = copy.deepcopy(lib.UP_DICT)
+        up_dict = copy.deepcopy(UP_DICT)
         if self.normal not in up_dict:
             raise exceptions.NormalError(
                 'Given normal has no definition in up_dict.')

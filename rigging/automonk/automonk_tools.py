@@ -5,10 +5,12 @@ import pymel.core as pm
 from smks_core.pipe import path_tools
 from smks_core.rigging import orient
 from smks_core.logging import LOGGER, Indent
+from smks_core.rigging import rig_tools
 from smks_core.utils.maya import display
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import attributes
-from .lib import SNAP_TARGET_ATTR
+from smks_core.rigging import display as rig_display
+from .lib import SNAP_TARGET_ATTR, PROP_ANIM, PROP_OFFSET_ANIM
 
 
 def reorient_template_joints(input_items):
@@ -195,3 +197,52 @@ def get_snap_target(item, snap_target_attr=SNAP_TARGET_ATTR):
             'No snap_target named {} exist in the scene'.format(
                 snap_target))
     return snap_target.get()
+
+def create_prop_anim():
+    from smks_core.rigging import create
+    prop_offset_anim = create.create_item(
+        shape_type='nurbsCurve',
+        shape_preset='Sphere',
+        name=PROP_OFFSET_ANIM)
+    prop_anim = create.create_item(
+        shape_type='nurbsCurve',
+        shape_preset='Cube',
+        name=PROP_ANIM)
+    display.set_color(prop_anim, 'green')
+    pm.parent(prop_offset_anim, prop_anim)
+    controller_null = rig_tools.add_null(prop_anim)
+
+def patch_prop_offset():
+    LOGGER.info('Patching propOffset...')
+    ref_matrix = pm.xform(PROP_OFFSET_ANIM, q=True, ws=True, matrix=True)
+    prop_parents = pm.ls('*propOffset*parent')
+    for prop_parent in prop_parents:
+        pm.xform(prop_parent, ws=True, matrix=ref_matrix)
+    LOGGER.info('Patch propOffset Done.')
+
+def get_all_controllers():
+    """
+    Return evey item matching '*_anim' pattern
+    (assuming they are all controllers and all of the controllers in the scene)
+    """
+    return pm.ls('*_anim')
+
+def set_auto_color():
+    rig_display.set_auto_color(get_all_controllers())
+
+def patch_limb_3_fk():
+    for side in 'lr':
+        for limb in 'arm', 'leg':
+            controllers = pm.ls(
+                '{}_{}_3_fk_anim'.format(side, limb), type='transform')
+            anim_set = pm.ls(
+                '{}_{}_anim_set'.format(side, limb), type='objectSet')[0]
+            print('anim_set: {}'.format(anim_set))
+            for controller in controllers:
+                keyable_attrs = pm.listAttr(controllers, k=True)
+                for attr in keyable_attrs:
+                    pymel_attr = pm.Attribute('{}.{}'.format(controller, attr))
+                    pymel_attr.set(lock=True)
+                for shape in controller.getShapes():
+                    shape.v.set(False)
+                pm.sets(anim_set, rm=controller)

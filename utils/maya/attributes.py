@@ -582,6 +582,8 @@ def add_kwarg_attribute(dest_item, **kwargs):
     LOGGER.info('pm.addAttr(\'{}\', **{})'.format(dest_item, kwargs))
     pm.addAttr(dest_item, **kwargs)
     new_attr = pm.Attribute(new_full_attr_name)
+    LOGGER.info('Returning new_attr \'{}\' ({}))'.format(
+        new_attr, type(new_attr)))
     return new_attr
 
 
@@ -622,7 +624,15 @@ def report_attributes(
             if source_attr.get(lock=True):
                 new_leader_attr.set(lock=True)
             else:
-                new_leader_attr.set(source_attr.get())
+                source_attr_value = source_attr.get()
+                src_min_value = pm.addAttr(source_attr, q=True, minValue=True)
+                min_value = pm.addAttr(new_leader_attr, q=True, minValue=True)
+                LOGGER.info('source_attr_value: {}'.format(source_attr_value))
+                LOGGER.info('source_attr.get(minValue=True): {}'.format(
+                    min_value))
+                LOGGER.info('new_leader_attr.get(minValue=True): {}'.format(
+                    min_value))
+                new_leader_attr.set(source_attr_value)
             pm.connectAttr(new_leader_attr, source_attr)
 
 
@@ -631,7 +641,7 @@ def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):
     if not attributes:
         raise NameError("No attribute given.")
     for attribute in attributes:
-        if pm.objExists(attribute) == 0:
+        if not pm.objExists(attribute):
             raise NameError("attribute {} doesn't exist".format(attribute))
 
         LOGGER.debug(

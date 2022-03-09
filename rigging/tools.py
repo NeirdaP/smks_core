@@ -1,7 +1,7 @@
 """Rigging Tools module."""
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.rigging import naming_conventions
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 def set_attr(attribute, input):
@@ -67,7 +67,9 @@ def set_attr(attribute, input):
             pm.connectAttr(input, attribute)
 
 
-def connect_mult(input1, input2, output, operation=1, naming_convention=None):
+def connect_mult(
+        input1, input2, output, operation=1,
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Create a multiplyDivide node,
     If operation is set to 1 (Default), set to Multiply mode and connect given
@@ -87,8 +89,6 @@ def connect_mult(input1, input2, output, operation=1, naming_convention=None):
             'output ({}) should always be a Pymel.Attribute().'.format(
                 type(output)))
 
-    if not naming_convention:
-        naming_convention = naming_conventions.NamingConvention()
     name = naming_convention.get_name(
         output.split('.')[-1], 'multiplyDivide', side=None)
 

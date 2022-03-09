@@ -2,9 +2,13 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 import pymel.core as pm
 from smks_core.utils.maya import axes
-from smks_core.utils.maya decorators
-from smks_core.utils.maya shapes as maya_shapes
-from . import create_placed_item, display, lib, rig_tools
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import shapes as maya_shapes
+from smks_core.rigging import create_placed_item
+from smks_core.rigging import display
+from smks_core.rigging import rig_tools
+from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_FFD_CONTROLLER
+from smks_core.rigging import DEFAULT_FFD_RIG_MODE
 
 
 @decorators.undoable
@@ -146,7 +150,7 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
 
 @decorators.undoable
 def create_sided_joints_from_ffd(
-        lattice_transform, axis=lib.DEFAULT_DIRECTION, base_name=''):
+        lattice_transform, axis=DEFAULT_DIRECTION, base_name=''):
     """Create joints with side prefixe from given lattice and axis."""
     lattice_points = get_sided_points_from_ffd(
         lattice_transform, axis=axis)
@@ -156,7 +160,9 @@ def create_sided_joints_from_ffd(
 
     # Create Root joint ---------------------------------------------------
     center_points = lattice_points.get('c')
-    LOGGER.debug('center_points')
+    LOGGER.info('center_points: {}'.format(center_points))
+    if not center_points:
+        raise RuntimeError('No Center points')
 
     lattice_transform_short = lattice_transform.split('|')[-1]
 
@@ -216,7 +222,7 @@ def create_sided_joints_from_ffd(
 @decorators.undoable
 def joints_from_ffd(
         lattice_transform,
-        axis=lib.DEFAULT_DIRECTION,
+        axis=DEFAULT_DIRECTION,
         add_nulls=True,
         auto_skin=True,
         base_name=''):
@@ -295,14 +301,14 @@ def joints_from_ffd(
 @decorators.undoable
 def rig_ffd(
         lattice_transform,
-        axis=lib.DEFAULT_DIRECTION,
-        shape_aspect=lib.DEFAULT_FFD_CONTROLLER,
-        shape_direction=lib.DEFAULT_DIRECTION,
+        axis=DEFAULT_DIRECTION,
+        shape_aspect=DEFAULT_FFD_CONTROLLER,
+        shape_direction=DEFAULT_DIRECTION,
         add_nulls=True,
         auto_skin=True,
         auto_rig=False,
         auto_color=True,
-        rig_mode=lib.DEFAULT_FFD_RIG_MODE,
+        rig_mode=DEFAULT_FFD_RIG_MODE,
         base_name='',
         indent=0):
     """

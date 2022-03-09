@@ -1,11 +1,11 @@
+from smks_core import naming_conventions
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import exceptions as maya_exceptions
 from smks_core.utils.maya import uvs
-from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.dialogs.eye_mod_dialog import EyeModDialog
 from supa.lib.py_tools.qt.dialogs.eye_rig_dialog import EyeRigDialog
 from supa.lib.py_tools.qt.dialogs.eye_dev_dialog import EyeDevDialog
 from supa.lib.py_tools.qt import smart_dialogs
-from smks_core.rigging import naming
 
 
 class ViewController(object):
@@ -86,7 +86,7 @@ class ViewController(object):
         LOGGER.info('type:')
         LOGGER.info(type(self.selected_naming_convention))
         LOGGER.info('check:')
-        naming.check_convention(self.selected_naming_convention)
+        naming_conventions.check_convention(self.selected_naming_convention)
 
     def get_source_shape(self, source_msh):
         """

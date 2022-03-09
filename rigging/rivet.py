@@ -5,16 +5,17 @@ from smks_core.logging import LOGGER, SPACE
 # from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes, decorators
 from smks_core.utils.maya import xforms, shapes as maya_shapes
-from . import create, lib
+from smks_core.rigging import create
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_DIRECTION
 
 
 @decorators.undoable
 def create_rivet(
         edges,
-        transform_type=lib.DEFAULT_TRANSFORM_TYPE,
+        transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
         shape_preset='LocatorThick',
-        shape_direction=lib.DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_DIRECTION,
         item_ref_position='',
         check_twist=True,
         name='new',
@@ -29,7 +30,7 @@ def create_rivet(
 
     # Override transform and shape types if none is specified
     if not transform_type:
-        transform_type = lib.DEFAULT_TRANSFORM_TYPE
+        transform_type = DEFAULT_TRANSFORM_TYPE
         LOGGER.warning(
             'No transform type has been provided, hence default transform type'
             '  ({}) will be used.'.format(transform_type))

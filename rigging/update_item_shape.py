@@ -7,7 +7,7 @@ from smks_core.utils.maya import naming
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.utils.maya import xforms
-from . import lib
+from smks_core.rigging import DEFAULT_SIZE
 
 
 def _get_shape_color(shape, indent=0):
@@ -119,7 +119,7 @@ def add_shape_to_item(
     else:
         LOGGER.info('No color_indexes could be found from shapes.')
 
-    size = lib.DEFAULT_SIZE
+    size = DEFAULT_SIZE
     if sizes:
         LOGGER.info('{}sizes from smart_resize:'.format(SPACE))
         for _ in sizes:

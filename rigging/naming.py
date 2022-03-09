@@ -3,20 +3,24 @@ import maya.cmds as mc
 import maya.mel as mel
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.maya import naming
-from . import lib
-# from smks_core.naming_conventions import SUPAMONKS_NAMING_CONVENTION
-# from smks_core.naming_conventions import RABBIDS_NAMING_CONVENTION
+from smks_core.utils.maya import pymel_tools
+from . import SIDE_INDEX
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
-def get_item_side(item):
+def get_item_side(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Return item side."""
-    if '_' not in str(item):
-        LOGGER.error("Given item ('{}') has no '_' in its name.".format(item))
-        return None
-    item_short_name = naming.get_item_short_name(item)
-    splits = item_short_name.split('_')
-    return splits[lib.SIDE_INDEX]
+    # if '_' not in str(item):
+    #     LOGGER.error("Given item ('{}') has no '_' in its name.".format(item))
+    #     return None
+    # item_short_name = naming.get_item_short_name(item)
+    # splits = item_short_name.split('_')
+    # return splits[SIDE_INDEX]
+    pymel_item = pymel_tools.get_pymel_item(item)
+    normalized_side = naming_convention.get_side(
+        pymel_item.nodeName(stripNamespace=True))
+    return naming_convention.get_side_particle(normalized_side)
+
 
 
 def rename_particle(old, new, relative_to='|'):
@@ -53,48 +57,36 @@ def rename_particle(old, new, relative_to='|'):
 
 
 def get_reset_attr_name(naming_convention=None):
-    # return lib.get_naming_convention(naming_fashion).get('attribute').get(
-    #     'reset')
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_attr_name('reset')
 
 
 def get_skin_attr_name(naming_convention=None):
-    # return lib.get_naming_convention(naming_fashion).get('attribute').get(
-    #     'skin')
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_attr_name('skin')
 
 
 def get_mult_attr_name(naming_convention=None):
-    # return lib.get_naming_convention(naming_fashion).get('attribute').get(
-    #     'multiply')
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_attr_name('multiply')
 
 
 def get_roll_attr_name(naming_convention=None):
-    # return lib.get_naming_convention(naming_fashion).get('attribute').get(
-    #     'roll')
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_attr_name('roll')
 
 
 def get_global_anim_selection_set_name(naming_convention=None):
-    # return lib.get_naming_convention(naming_fashion).get('set').get(
-    #     'all_controllers')
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_set_name('all_controllers')
 
 
 def get_default_cam_name(naming_convention=None):
-    # return lib.get_naming_convention(naming_fashion).get('item_type').get(
-    #     'camera')
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
     return naming_convention.get_name('', 'camera')

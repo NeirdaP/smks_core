@@ -8,8 +8,8 @@ from smks_core.utils.maya import pymel_tools
 from smks_core.rigging import attributes
 from smks_core.rigging import create
 from smks_core.rigging import exceptions
-from smks_core.rigging import lib
-from smks_core.rigging import naming
+from smks_core.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import rig_tools
 try:
     from smks_core.pipe import kabaret_tools as kbt
@@ -17,7 +17,6 @@ except Exception:
     LOGGER.warning('kabaret_tools could not be imported.')
 
 
-DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 DEFAULT_SHAPE = 'Square'
 DEFAULT_COLOR = 'yellow'
 CONTROLLERS_DICT = {
@@ -25,8 +24,6 @@ CONTROLLERS_DICT = {
     'root_sub_controller': {'shape': 'Arrow4'},
     'fly': {'shape': 'Fly'},
 }
-ACTOR_DIRECTION = lib.ACTOR_DIRECTION
-DEFAULT_SIZE = lib.DEFAULT_SIZE
 
 
 def get_size_from_items(items):

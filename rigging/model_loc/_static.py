@@ -4,9 +4,9 @@ import json
 import traceback
 import pymel.core as pm
 from smks_core import serialization
+from smks_core import naming_conventions
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import supamonks
-from smks_core.rigging import naming
 
 BALISE = '=' * 80
 
@@ -101,7 +101,7 @@ class Static(object):
             LOGGER.debug('{}- {}: {}'.format(ind.nt(2), key, value))
 
         # Catch naming convention instance
-        convention_name_dict = naming.get_convention_name_dict()
+        convention_name_dict = naming_conventions.get_convention_name_dict()
         LOGGER.debug('{}convention_name_dict:'.format(ind.nt(1)))
         for key, value in convention_name_dict.iteritems():
             LOGGER.debug('{}{}: {}'.format(ind.nt(2), key, value))
@@ -221,7 +221,6 @@ class Static(object):
             'ffd': pm.nt.Ffd,
         }
 
-        # naming_convention_types = naming.get_convention_type_dict()
         naming_convention_types = {
             'Supamonks': supamonks.Supamonks,
         }

@@ -1,29 +1,23 @@
 """Rig Tools Module."""
-from __future__ import print_function
-
-from smks_core.logging import LOGGER, SPACE
-# import maya.cmds as mc
 import pymel.core as pm
-# from smks_core.utils.maya import attributes
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import axes
 from smks_core.utils.maya import create_items
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import rotate_orders
-# from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import joints
-from smks_core.utils.maya import lib as maya_lib
+from smks_core.utils.maya.lib import DEFAULT_SCALE, TRANSFORM_TYPES
+from smks_core.utils.maya.lib import JOINT_DISPLAY_NONE
 from smks_core.utils.maya import naming
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import attributes as rig_attributes
 from smks_core.rigging import create
 from smks_core.rigging import display as rig_display
-from smks_core.rigging import lib
-from smks_core.rigging import naming as rig_name
+from smks_core.rigging import DEFAULT_SIZE, RIG_MODES, DEFAULT_TRANSFORM_TYPE
+from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_DIRECTION
 from smks_core.rigging import curve_tools
 from smks_core.rigging import shapes_lib
-
-
-# DEFAULT_NAMING_CONVENTION = rig_name.DEFAULT_NAMING_CONVENTION
 
 
 def create_controller(
@@ -32,7 +26,7 @@ def create_controller(
         suffix='anim',
         direction=(0, 1, 0),
         scale=(1, 1, 1),
-        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create Controller."""
     shapes_dicts = shapes_lib.get_shape_dicts(shape_type)
 
@@ -50,15 +44,16 @@ def create_controller(
 
 
 def add_null(
-        item, naming_convention=rig_name.DEFAULT_NAMING_CONVENTION,
+        item, naming_convention=DEFAULT_NAMING_CONVENTION,
         extra_part=''):
     """Add a null as a parent of the given item."""
     LOGGER.debug('item: {}'.format(item))
 
-    if type(item) not in (pm.nt.Transform, pm.nt.Joint):
+    valid_types = (pm.nt.Transform, pm.nt.Joint)
+    if type(item) not in valid_types:
         # item = pm.PyNode(item)
-        raise TypeError("Unexpected item type {} on item '{}'".format(
-            type(item), item))
+        raise TypeError("Expected item of type {}, got '{}'".format(
+            [_.__name__ for _ in valid_types], type(item)))
     valid_types = (pm.nt.Transform, pm.nt.Joint)
     LOGGER.debug('valid_types: {}'.format(valid_types))
     if type(item) not in valid_types:
@@ -125,7 +120,7 @@ def add_nulls(items):
 @decorators.undoable
 def add_cancel_null(
         item, cancel_attrs=('t',),
-        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a cancel null as parent of the given item."""
     LOGGER.debug('Adding cancel_null on item {}...'.format(item))
     root_null = None
@@ -203,7 +198,7 @@ def get_radius(item, radius=None, decrease_ratio=0.6):
     #         SPACE * 2, decrease_ratio))
     #     radius = radius * .6
     LOGGER.debug('{}radius: {}'.format(SPACE * 4, radius))
-    return radius if radius else lib.DEFAULT_SIZE
+    return radius if radius else DEFAULT_SIZE
 
 
 def get_scale(item):
@@ -259,12 +254,12 @@ def connect_items(item, item_short, controller, tolerance=0.0001):
 
 # def rig_items_undoable(
 #         items,
-#         shape_preset=lib.DEFAULT_CONTROLLER,
+#         shape_preset=DEFAULT_CONTROLLER,
 #         add_nulls=True,
 #         base_name='',
-#         direction=lib.DEFAULT_DIRECTION,
+#         direction=DEFAULT_DIRECTION,
 #         scale=None,
-#         rig_mode=lib.RIG_MODES[0],
+#         rig_mode=RIG_MODES[0],
 #         force_parent=None):
 #     rig_items(
 #         items,
@@ -279,17 +274,17 @@ def connect_items(item, item_short, controller, tolerance=0.0001):
 @decorators.undoable
 def rig_items(
         items,
-        shape_preset=lib.DEFAULT_CONTROLLER,
+        shape_preset=DEFAULT_CONTROLLER,
         add_nulls=True,
         base_name='',
-        direction=lib.DEFAULT_DIRECTION,
+        direction=DEFAULT_DIRECTION,
         scale=None,
-        rig_mode=lib.RIG_MODES[0],
+        rig_mode=RIG_MODES[0],
         force_parent=None,
         auto_color=True,
-        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a controller on given item."""
-    if rig_mode not in lib.RIG_MODES:
+    if rig_mode not in RIG_MODES:
         raise RuntimeError("'{}' is not a valid rig_mode.".format(rig_mode))
     if not items:
         raise RuntimeError("You need to provide at least one item to rig.")
@@ -324,7 +319,7 @@ def rig_items(
         # Get Controller shape scale size ---------------------------------
         LOGGER.debug('scale: {}'.format(scale))
         if scale is None:
-            scale = tuple(maya_lib.DEFAULT_SCALE)
+            scale = tuple(DEFAULT_SCALE)
 
         # scale = get_scale(item)
         if hasattr(item, 'radius'):
@@ -366,7 +361,7 @@ def rig_items(
         # Create controller
         controller = create.create_preset_curve(
             shape_preset=shape_preset,
-            transform_type=lib.DEFAULT_TRANSFORM_TYPE,
+            transform_type=DEFAULT_TRANSFORM_TYPE,
             shape_direction=direction,
             scale=scale,
             name=controller_name)
@@ -489,15 +484,15 @@ def joints_from_cvs(long_name_curve, parent=False):
 
 def rig_curve(
         long_name_curve,
-        shape_preset=lib.DEFAULT_CONTROLLER,
+        shape_preset=DEFAULT_CONTROLLER,
         add_nulls=True,
         base_name='',
-        direction=lib.DEFAULT_DIRECTION,
+        direction=DEFAULT_DIRECTION,
         scale=None,
-        rig_mode=lib.RIG_MODES[0],
+        rig_mode=RIG_MODES[0],
         force_parent=None,
         auto_color=True,
-        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Rig Curve.
 
@@ -556,7 +551,7 @@ def clean_rig():
             print(e)
 
 
-def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
+def get_shapeless_transforms(types=(TRANSFORM_TYPES[0])):
     transforms = pm.ls(typ=types, sn=True, long=True)
     shapeless_transforms = []
     for transform in transforms:
@@ -632,7 +627,7 @@ def lock_rig(lock_by_suffix=True):
 
     # Set Joint Draw Style to None
     try:
-        joints.set_draw_style(pm.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
+        joints.set_draw_style(pm.ls(type='joint'), JOINT_DISPLAY_NONE)
     except Exception as e:
         print(e)
 
@@ -673,7 +668,7 @@ def set_rotate_orders(items=None):
 
 def create_node(
         core_name, node_type, side=None,
-        naming_convention=rig_name.DEFAULT_NAMING_CONVENTION):
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     return pm.createNode(
         node_type,
         naming_convention.get_name(core_name, node_type, side=side))

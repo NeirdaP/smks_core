@@ -9,8 +9,13 @@ from ..utils.maya import display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
 # from ..pipe import kabaret_tools as kbt
-from smks_core.rigging import lib, create, rig_tools, constraint_switch
-from smks_core.rigging import naming, naming_conventions as nc
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_TRANSFORM_TYPE
+from smks_core.rigging import create
+from smks_core.rigging import rig_tools
+from smks_core.rigging import constraint_switch
+from smks_core.rigging import naming
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core import naming_conventions as nc
 
 
 class CamRigger(object):
@@ -49,21 +54,14 @@ class CamRigger(object):
 
     def __init__(
             self, asset, cam=None, scale=15, aim_system=False,
-            naming_convention=None, *args, **kwargs):
+            naming_convention=DEFAULT_NAMING_CONVENTION, *args, **kwargs):
         super(CamRigger, self).__init__(*args, **kwargs)
 
         self.asset = asset
-        if naming_convention:
-            if isinstance(naming_convention, nc.NamingConvention):
-                self.naming_convention = naming_convention
-            else:
-                raise TypeError(
-                    'Provided naming_convention {} is not of expected type {}'
-                    .format(naming_convention, nc.NamingConvention))
-        else:
-            self.naming_convention = naming.DEFAULT_NAMING_CONVENTION
+        nc.check_convention(naming_convention)
+        self.naming_convention = DEFAULT_NAMING_CONVENTION
 
-        self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
+        self.transform_type = DEFAULT_TRANSFORM_TYPE
         self.default_cam_name = self.naming_convention.get_name(
             '', 'camera', side=None)
         self.scale_ratio = scale

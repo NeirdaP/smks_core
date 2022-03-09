@@ -4,17 +4,15 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import display
 from smks_core.utils.maya import shapes as maya_shapes
-from smks_core.utils.maya import lib as maya_lib
+from smks_core.utils.maya.lib import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import curve_tools
-from smks_core.rigging import lib as rig_lib
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
+from smks_core.rigging import DEFAULT_DIRECTION
 from smks_core.rigging import naming
 from smks_core.rigging import shapes_lib
 
 
-IDENTITY = list(maya_lib.IDENTITY)
-DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
-DEFAULT_DIRECTION = tuple(rig_lib.DEFAULT_DIRECTION)
-DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 DEFAULT_SCALE = (1,) * 3
 
 
@@ -132,7 +130,7 @@ def create_curve_shape(
 def create_shape(
         shape_type,
         transform,
-        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        shape_preset=DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
         scale=DEFAULT_SCALE,
         name='new_shape#'):
@@ -184,7 +182,7 @@ def create_shape(
 def create_item(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=None,
-        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        shape_preset=DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
         ref_transform=None,
         matrix=list(IDENTITY),
@@ -212,8 +210,8 @@ def create_item(
             "or ref_transform.")
 
     if transform_type:
-        if transform_type not in maya_lib.TRANSFORM_TYPES:
-            valid_types = maya_lib.TRANSFORM_TYPES
+        if transform_type not in TRANSFORM_TYPES:
+            valid_types = TRANSFORM_TYPES
             LOGGER.debug('Valid types are:')
             for valid_type in valid_types:
                 LOGGER.debug('{}- {}'.format(SPACE, valid_type))
@@ -221,8 +219,8 @@ def create_item(
                 "specified transform_type '{}' is not valid.".format(
                     transform_type))
     if shape_type:
-        if shape_type not in maya_lib.SHAPE_TYPES:
-            valid_types = maya_lib.SHAPE_TYPES
+        if shape_type not in SHAPE_TYPES:
+            valid_types = SHAPE_TYPES
             LOGGER.debug('Valid types are:')
             for valid_type in valid_types:
                 LOGGER.debug('{}- {}'.format(SPACE, valid_type))
@@ -286,7 +284,7 @@ def create_item(
 def create_items(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=None,
-        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        shape_preset=DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
         ref_transforms=[],
         matrices=[list(IDENTITY), ],
@@ -333,7 +331,7 @@ def create_items(
 
 
 def create_preset_curve(
-        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        shape_preset=DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_DIRECTION,
         scale=DEFAULT_SCALE,
@@ -362,7 +360,7 @@ def create_preset_curve(
 
 def create_controller(
         name='new_controller#',
-        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        shape_preset=DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
         side=None,
         scale=DEFAULT_SCALE,

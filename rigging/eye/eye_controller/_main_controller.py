@@ -10,6 +10,8 @@ from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.rigging import naming
 from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core import naming_conventions
 from smks_core.naming_conventions._abstract_naming_convention import \
     NamingConvention
 from smks_core.rigging.eye.exceptions import ReferencedGeometryError
@@ -29,10 +31,10 @@ class EyeController(ViewController, ModelController, DefaultSettings):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
     def selected_naming_convention(self):
-        convention = naming.DEFAULT_NAMING_CONVENTION
+        convention = DEFAULT_NAMING_CONVENTION
         check1 = isinstance(convention, NamingConvention)
         LOGGER.debug('check1: {}'.format(check1))
-        check2 = naming.check_convention(convention)
+        check2 = naming_conventions.check_convention(convention)
         LOGGER.debug('check2: {}'.format(check2))
         return convention
 
@@ -243,7 +245,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
             convention = self.naming_convention
         LOGGER.info('Checking convention {} (type: {})'.format(
             convention, type(convention)))
-        naming.check_convention(convention)
+        naming_conventions.check_convention(convention)
 
     def set_center(self, center_item):
         LOGGER.info('Setting self.center_item to: {} ({})'.format(

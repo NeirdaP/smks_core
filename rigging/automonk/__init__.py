@@ -1,4 +1,6 @@
-
+"""
+API used by AutoMonk MEL system to run python patches and tools
+"""
 import os
 import sys
 from . import rotate_orders
@@ -36,3 +38,15 @@ def store_reset_attr():
 def set_snap_target(*args, **kwargs):
     """Set string attribute value to hold snap_target item name"""
     automonk_tools.set_snap_target(*args, **kwargs)
+
+def create_prop_anim():
+    automonk_tools.create_prop_anim()
+
+def patch_prop_offset():
+    automonk_tools.patch_prop_offset()
+
+def set_auto_color():
+    automonk_tools.set_auto_color()
+
+def patch_limb_3_fk():
+    automonk_tools.patch_limb_3_fk()

@@ -1,13 +1,12 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from ..utils.maya import lib as maya_lib, xforms
-from . import lib as rig_lib, create
+from ..utils.maya import xforms
+from ..utils.maya.lib import IDENTITY
+from . import create
+from . import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER, DEFAULT_DIRECTION
 
 
-IDENTITY = list(maya_lib.IDENTITY)
 DEFAULT_MATRICES = [list(IDENTITY), ]
-DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
-
 DEFAULT_CREATION_MODE = 1
 
 
@@ -47,7 +46,7 @@ def get_create_for_each_matrices(selected_items):
 
 def get_matrices_and_ref_transforms(
         transform_type=DEFAULT_TRANSFORM_TYPE,
-        shape_type=rig_lib.DEFAULT_CONTROLLER,
+        shape_type=DEFAULT_CONTROLLER,
         selected_items=[],
         ref_transforms=[],
         mode=DEFAULT_CREATION_MODE):
@@ -94,9 +93,9 @@ def get_matrices_and_ref_transforms(
 
 def smart_create_items(
         transform_type=DEFAULT_TRANSFORM_TYPE,
-        shape_type=rig_lib.DEFAULT_CONTROLLER,
-        shape_preset=rig_lib.DEFAULT_CONTROLLER,
-        shape_direction=rig_lib.DEFAULT_DIRECTION,
+        shape_type=DEFAULT_CONTROLLER,
+        shape_preset=DEFAULT_CONTROLLER,
+        shape_direction=DEFAULT_DIRECTION,
         ref_transforms=[],
         selected_items=[],
         mode=DEFAULT_CREATION_MODE):

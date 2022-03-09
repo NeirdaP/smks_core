@@ -1,10 +1,11 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 import maya.cmds as mc
 import pymel.core as pm
-from . import lib
+from smks_core.utils.maya.lib import PM_BLENDSHAPE_TYPES, BLENDSHAPE_TYPES
 from . import decorators
 from .exceptions import *
-from smks_core.rigging import naming
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core import naming_conventions
 
 
 def is_valid_bs_node(bs_node):
@@ -12,16 +13,16 @@ def is_valid_bs_node(bs_node):
     LOGGER.info('pm.objectType(bs_node): {}'.format(pm.objectType(bs_node)))
     LOGGER.info('type(bs_node): {}'.format(type(bs_node)))
 
-    if type(bs_node) not in lib.PM_BLENDSHAPE_TYPES:
+    if type(bs_node) not in PM_BLENDSHAPE_TYPES:
         raise InvalidBlendshapeNodeError(
             "bs_node '{}' is not of a valid type {}".format(
-                bs_node, lib.BLENDSHAPE_TYPES))
+                bs_node, BLENDSHAPE_TYPES))
     return True
 
 
 def get_scene_bs_nodes(indent=0):
     bs_nodes = []
-    for _type in lib.BLENDSHAPE_TYPES:
+    for _type in BLENDSHAPE_TYPES:
         try:
             bs_nodes += mc.ls(typ=_type)
         except Exception as e:
@@ -196,8 +197,8 @@ def add_input_blendshape(
     ind = Indent(indent)
 
     if naming_convention is None:
-        naming_convention = naming.DEFAULT_NAMING_CONVENTION
-    naming.check_convention(naming_convention)
+        naming_convention = DEFAULT_NAMING_CONVENTION
+    naming_conventions.check_convention(naming_convention)
 
     # target_geo = pm.PyNode(target_geo)
     if not pm.objExists(target_geo):

@@ -3,12 +3,12 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
-from smks_core.utils.maya import lib
+from smks_core.utils.maya.lib import TRANSFORM_TYPES
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import xforms
 from smks_core.rigging import create
 from smks_core.rigging import naming
-from smks_core.rigging import lib as rig_lib
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
 
 
 @decorators.undoable
@@ -38,9 +38,9 @@ def create_item_at_center(
         center=(0, 0, 0),
         aim=(),
         up=(),
-        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
-        shape_preset=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        shape_preset=DEFAULT_CONTROLLER,
         name='centered_item#'):
 
     matrix = xforms.get_lookat_matrix(
@@ -57,7 +57,7 @@ def create_item_at_center(
         name=name)
     LOGGER.debug('new_node: {}'.format(new_node))
     LOGGER.debug('transform_type: {}'.format(transform_type))
-    if transform_type not in lib.TRANSFORM_TYPES:
+    if transform_type not in TRANSFORM_TYPES:
         transform = new_node.getParent()
     else:
         transform = new_node
@@ -82,15 +82,15 @@ def create_item_at_center(
 @decorators.undoable
 def create_placed_item(
         items,
-        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
-        shape_preset=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        shape_preset=DEFAULT_TRANSFORM_TYPE,
         aim=[],
         up=[],
         local_axis=True,
         name='placed_item#',
         naming_convention=naming.DEFAULT_NAMING_CONVENTION,
-        item_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        item_type=DEFAULT_TRANSFORM_TYPE,
         # suffix='',
 ):
     LOGGER.debug('items ({}):'.format(len(items)))
@@ -154,9 +154,9 @@ def create_placed_item(
 @decorators.undoable
 def create_placed_items(
         items,
-        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
-        shape_preset=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        shape_preset=DEFAULT_TRANSFORM_TYPE,
         ups=[],
         orient=2,
         auto_parent=2,
@@ -168,7 +168,7 @@ def create_placed_items(
         mirror_plane=(0, 0, 0),
         min_size=0.1,
         naming_convention=naming.DEFAULT_NAMING_CONVENTION,
-        item_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        item_type=DEFAULT_TRANSFORM_TYPE,
 ):
     LOGGER.info('item_type: {}'.format(item_type))
     placed_items = []
