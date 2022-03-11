@@ -62,6 +62,50 @@ def reorient_template_joints(input_items):
     return True
 
 
+def duplicate_template_joints(
+        root_jnt, last_part='jnt', duplicate_last_part='skin'):
+    """
+    Duplicate hierarchy of the given joint
+    """
+    duplicate_root_jnt = pm.duplicate(root_jnt, rc=True)
+
+    pm.select(duplicate_root_jnt, r=True, hi=True)
+    hierarchy = pm.ls(sl=True)
+    joints = pm.ls(sl=True, type='joint')
+    for joint in joints:
+
+        constraints = pm.listRelatives(joint, type='constraint')
+        if constraints:
+            pm.delete(constraints)
+
+        shapes = joint.getShapes()
+        if shapes:
+            pm.delete(shapes)
+
+        children = pm.listRelatives(joint)
+        if children:
+            for child in children:
+                if child.type() != 'joint':
+                    raise TypeError(
+                        'Expected only joint typed children, got {}'.format(
+                            child.type()))
+        last_name_part = joint.nodeName().split('_')[-1]
+        if last_part not in last_name_part:
+            raise NameError(
+                'Expected a last name part containing {}, got {}'.format(
+                    last_part, last_name_part))
+        pm.rename(joint, joint.replace(last_name_part, 'skin'))
+
+        if not joint.nodeName().endswith(duplicate_last_part):
+            raise NameError(
+                'Expected a joint name ending with {}, got {}'.format(
+                    duplicate_last_part, joint.nodeName()))
+
+        pm.makeIdentity(joint, apply=True, r=True, s=True)
+
+    return hierarchy
+
+
 def get_am_src():
     import supa
     supa_file_path = os.path.dirname(supa.__file__)
@@ -71,10 +115,12 @@ def get_am_src():
     maya_am_src_path = path_tools.get_maya_path(am_src_path)
     return maya_am_src_path
 
+
 def run_am_src():
     am_scr_path = get_am_src()
     print('Sourcing {}'.format(am_scr_path))
     mel.eval('source \"{}\";'.format(am_scr_path))
+
 
 def source_mel(file, ):
     try:
@@ -141,9 +187,11 @@ def delete_built_rig():
     LOGGER.info('cmd: {}'.format(cmd))
     mel.eval(cmd)
 
+
 def list_nodes():
     nodes = pm.ls('*', r=True)
     return set(nodes)
+
 
 def get_remaining_nodes(indent=0):
     ind = Indent(indent)
@@ -198,6 +246,7 @@ def get_snap_target(item, snap_target_attr=SNAP_TARGET_ATTR):
                 snap_target))
     return snap_target.get()
 
+
 def create_prop_anim():
     from smks_core.rigging import create
     prop_offset_anim = create.create_item(
@@ -212,6 +261,7 @@ def create_prop_anim():
     pm.parent(prop_offset_anim, prop_anim)
     controller_null = rig_tools.add_null(prop_anim)
 
+
 def patch_prop_offset():
     LOGGER.info('Patching propOffset...')
     ref_matrix = pm.xform(PROP_OFFSET_ANIM, q=True, ws=True, matrix=True)
@@ -220,6 +270,7 @@ def patch_prop_offset():
         pm.xform(prop_parent, ws=True, matrix=ref_matrix)
     LOGGER.info('Patch propOffset Done.')
 
+
 def get_all_controllers():
     """
     Return evey item matching '*_anim' pattern
@@ -227,8 +278,10 @@ def get_all_controllers():
     """
     return pm.ls('*_anim')
 
+
 def set_auto_color():
     rig_display.set_auto_color(get_all_controllers())
+
 
 def patch_limb_3_fk():
     for side in 'lr':
@@ -237,6 +290,8 @@ def patch_limb_3_fk():
                 '{}_{}_3_fk_anim'.format(side, limb), type='transform')
             anim_set = pm.ls(
                 '{}_{}_anim_set'.format(side, limb), type='objectSet')[0]
+            controllers = pm.ls(
+                '{}_{}_3_skin'.format(side, limb), type='joint')
             print('anim_set: {}'.format(anim_set))
             for controller in controllers:
                 keyable_attrs = pm.listAttr(controllers, k=True)
