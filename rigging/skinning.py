@@ -13,17 +13,14 @@ from smks_core.utils.maya import scene
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import skinning
 from smks_core.rigging import exceptions
-from smks_core.rigging import naming
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.pipe import path_tools
-from smks_core.pipe import lib
+from smks_core.pipe import SKIN_DATA_EXT
 
 
-# SKIN_ATTR_NAME = lib.SKIN_ATTR_NAME
-naming_convention = naming.DEFAULT_NAMING_CONVENTION
-SKIN_ATTR_NAME = naming_convention.get_attr_name('skin')
+SKIN_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('skin')
 LOGGER.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
-SKIN_DATA_EXT = str(lib.SKIN_DATA_EXT)
 
 # BALISE = '-' * 80
 

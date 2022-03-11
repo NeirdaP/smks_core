@@ -2,11 +2,9 @@ import os
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from . import create_items, decorators, files, shaders as shader_tools, scene
-from . import lib as maya_lib
 from smks_core.utils.python import time_tools
-from smks_core.pipe import lib
-
-DEFAULT_MAYA_SHAPE_SUFFIX = maya_lib.DEFAULT_MAYA_SHAPE_SUFFIX
+from smks_core.utils.maya.lib import DEFAULT_MAYA_SHAPE_SUFFIX
+from smks_core.pipe import CLEAN_BACKUP_GRP, OBJ_EXPORT_PATH
 
 
 def _check_imported_nodes(imported_nodes):
@@ -18,7 +16,7 @@ def _check_imported_nodes(imported_nodes):
         raise RuntimeError('More than 2 nodes have been imported')
 
 
-def export_item(item, backup_grp_name=lib.CLEAN_BACKUP_GRP):
+def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
     # parents = pm.listRelatives(item, parent=True)
     # parent = parents[0] if parents else None
     item_nice = str(item.name()).replace('|', '_')
@@ -27,7 +25,7 @@ def export_item(item, backup_grp_name=lib.CLEAN_BACKUP_GRP):
     # Export item into an obj file
     pm.select(item, r=True)
     exported_obj_file = files.export_obj(
-        os.path.join(lib.OBJ_EXPORT_PATH, '{}.obj'.format(item_nice)))
+        os.path.join(OBJ_EXPORT_PATH, '{}.obj'.format(item_nice)))
     LOGGER.info('exported_obj_file: {}'.format(exported_obj_file))
     imported_nodes = files.import_file(exported_obj_file)
 
@@ -68,7 +66,7 @@ def clean_item(
         item,
         obj_export=True,
         # backup_suffix='clean_backup',
-        backup_grp_name=lib.CLEAN_BACKUP_GRP):
+        backup_grp_name=CLEAN_BACKUP_GRP):
     """
     Clean given item by exporting it as an obj file, re-importing it and
     re-applying its shaders.
