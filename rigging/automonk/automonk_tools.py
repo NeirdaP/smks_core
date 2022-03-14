@@ -62,48 +62,103 @@ def reorient_template_joints(input_items):
     return True
 
 
+def get_joint_single_child(group):
+    """
+    Get children joint hierarchy from a jnt group
+    """
+    grp_children = pm.listRelatives(group, type='transform')
+    if len(grp_children) > 1:
+        raise ValueError("Expected one child joint, got: \"{}\"".format(
+            grp_children))
+    child_jnt = grp_children[0]
+    return child_jnt
+
+
+def get_joint_hierarchy(jnt):
+    pm.select(jnt, r=True, hi=True)
+    hierarchy = pm.ls(sl=True)
+    return pm.ls(sl=True, type='joint')
+
+
 def duplicate_template_joints(
-        root_jnt, last_part='jnt', duplicate_last_part='skin'):
+        jnt_root_grp, last_part='jnt', duplicate_last_part='skin', indent=0):
     """
     Duplicate hierarchy of the given joint
     """
-    duplicate_root_jnt = pm.duplicate(root_jnt, rc=True)
+    ind = Indent(indent)
+    jnt_root_grp = pymel_tools.get_pymel_item(jnt_root_grp)
 
-    pm.select(duplicate_root_jnt, r=True, hi=True)
-    hierarchy = pm.ls(sl=True)
-    joints = pm.ls(sl=True, type='joint')
-    for joint in joints:
+    # original_matrix = pm.xform(jnt_root_grp, q=True, ws=True, matrix=True)
 
-        constraints = pm.listRelatives(joint, type='constraint')
+    global_scale = pm.xform(jnt_root_grp, q=True, ws=True, s=True)
+
+    duplicates = pm.duplicate(jnt_root_grp, rc=True)
+    duplicate_jnt_root_grp = duplicates[0]
+    pm.makeIdentity(
+        duplicate_jnt_root_grp, apply=True, t=False, r=True, s=True)
+
+    duplicate_root_jnt = get_joint_single_child(duplicate_jnt_root_grp)
+    root_jnt = get_joint_single_child(jnt_root_grp)
+
+    pm.parent(duplicate_root_jnt, w=True)
+    pm.delete(duplicate_jnt_root_grp)
+
+    jnts = get_joint_hierarchy(root_jnt)
+    duplicate_jnts = get_joint_hierarchy(duplicate_root_jnt)
+
+    for i, duplicate_jnt in enumerate(duplicate_jnts):
+        jnt = jnts[i]
+        LOGGER.info('{}- {}'.format(ind.nt(1), i))
+        LOGGER.info('{}{} (jnt)'.format(ind.nt(2), jnt))
+        LOGGER.info('{}{} (duplicate_jnt)'.format(ind.nt(2), duplicate_jnt))
+        if duplicate_jnt.nodeName()[:-1] != jnt.nodeName():
+            raise NameError('Name mismatch between jnt and duplicateJnt!')
+        constraints = pm.listRelatives(duplicate_jnt, type='constraint')
         if constraints:
             pm.delete(constraints)
 
-        shapes = joint.getShapes()
+        shapes = duplicate_jnt.getShapes()
         if shapes:
             pm.delete(shapes)
 
-        children = pm.listRelatives(joint)
+        children = pm.listRelatives(duplicate_jnt)
         if children:
             for child in children:
                 if child.type() != 'joint':
                     raise TypeError(
                         'Expected only joint typed children, got {}'.format(
                             child.type()))
-        last_name_part = joint.nodeName().split('_')[-1]
+        last_name_part = duplicate_jnt.nodeName().split('_')[-1]
         if last_part not in last_name_part:
             raise NameError(
                 'Expected a last name part containing {}, got {}'.format(
                     last_part, last_name_part))
-        pm.rename(joint, joint.replace(last_name_part, 'skin'))
+        pm.rename(duplicate_jnt, duplicate_jnt.replace(last_name_part, 'skin'))
+        LOGGER.info('{}{} (duplicate_jnt renamed)'.format(
+            ind.nt(2), duplicate_jnt))
 
-        if not joint.nodeName().endswith(duplicate_last_part):
+        if not duplicate_jnt.nodeName().endswith(duplicate_last_part):
             raise NameError(
                 'Expected a joint name ending with {}, got {}'.format(
-                    duplicate_last_part, joint.nodeName()))
+                    duplicate_last_part, duplicate_jnt.nodeName()))
 
-        pm.makeIdentity(joint, apply=True, r=True, s=True)
+        pm.makeIdentity(duplicate_jnt, apply=True, t=False, r=True, s=True)
+        LOGGER.info('{}jnt radius: {}'.format(ind.nt(2), jnt.radius.get()))
+        LOGGER.info('{}current radius: {}'.format(
+            ind.nt(2), duplicate_jnt.radius.get()))
+        new_radius_value = max(global_scale) * jnt.radius.get()
+        LOGGER.info('{}new_radius_value: {}'.format(
+            ind.nt(2), new_radius_value))
+        duplicate_jnt.radius.set(new_radius_value)
+        LOGGER.info('{}current radius: {}'.format(
+            ind.nt(2), duplicate_jnt.radius.get()))
 
-    return hierarchy
+    # root_matrix = pm.xform(hierarchy[0], q=True, ws=True, matrix=True)
+    # if root_matrix != original_matrix:
+    #     LOGGER.warning('root_matrix: {}'.format(root_matrix))
+    #     LOGGER.warning('original_matrix: {}'.format(original_matrix))
+    #     raise ValueError('{} matrix is different from original_matrix')
+    return duplicate_jnts
 
 
 def get_am_src():

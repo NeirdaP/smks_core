@@ -4,8 +4,9 @@ import maya.cmds as mc
 import pymel.core as pm
 import pprint
 # import traceback
+from six import string_types
 import random
-from . import lib
+from .lib import MULTI_ATTRIBUTE_TYPES, AXES
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
@@ -25,7 +26,7 @@ def get_multi_smart_dv(dv):
                 .format(len(dv)))
         for value in dv:
             smart_dvs.append(value)
-    elif type(dv) is float:
+    elif isinstance(dv, float):
         smart_dvs = [dv] * 3
     return smart_dvs
 
@@ -74,7 +75,8 @@ def get_attr_names(item, attrs_args):
 # @decorators.undoable
 def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
-        min_value=None, max_value=None, dv=None, parent=None, children=[]):
+        min_value=None, max_value=None, dv=None, parent=None, children=[],
+        indent=0):
     """
     Add a new Maya custom attr to given item.
     :param item: maya item
@@ -101,8 +103,9 @@ def add_attr(
     LOGGER.debug('max_value: {}'.format(max_value))
     LOGGER.debug('dv: {}'.format(dv))
     LOGGER.debug('parent: {}'.format(parent))
-    LOGGER.debug('children: {}'.format(children))
+    LOGGER.info('children: {}'.format(children))
 
+    ind = Indent(indent)
     if pm.objExists('{}.{}'.format(item, ln)):
         raise RuntimeError('An attribute nammed {}.{} already exists'.format(
             item, ln))
@@ -121,26 +124,51 @@ def add_attr(
     smart_dvs = []
 
     # Multi Attributes --------------------------------------------------------
-    if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
+    if attr_type in MULTI_ATTRIBUTE_TYPES:
         # attr_type needs to change for children
+        LOGGER.info('attr_type {} is in MULTI_ATTRIBUTE_TYPES {}'.format(
+            attr_type, MULTI_ATTRIBUTE_TYPES))
         simple_type = 'double'
         if simple_type in attr_type:
             for i in range(3):
                 smart_types.append(simple_type)
+                LOGGER.info('{}- Adding {} to smart_types...'.format(
+                    ind.nt(1), simple_type))
+        else:
+            default_type = 'bool'
+            LOGGER.info('children:')
+            for child in children:
+                LOGGER.info('{}- {}'.format(ind.nt(1), child))
+            for child in children:
+                LOGGER.info('{}- Adding {} to smart_types...'.format(
+                    ind.nt(1), default_type))
+                smart_types.append(default_type)
+
+        LOGGER.info('smart_types:')
+        for smart_type in smart_types:
+            LOGGER.info('{}- {}'.format(ind.nt(1), smart_type))
 
         # ln needs to change for children -------------------------------------
         if not children:
-            for axis in lib.AXES:
+            for axis in AXES:
                 smart_lns.append('{}{}'.format(ln, axis))
                 if nn:
                     smart_nns.append('{}{}'.format(nn, axis))
         else:
             for child in children:
-                smart_lns.append('{}{}'.format(ln, child))
+                # smart_lns.append('{}{}'.format(ln, child))
+                smart_lns.append('{}'.format(child))
                 if nn:
-                    smart_nns.append('{}{}'.format(nn, child))
+                    # smart_nns.append('{}{}'.format(nn, child))
+                    smart_nns.append('{}'.format(child))
 
         if len(smart_lns) != len(smart_types):
+            LOGGER.warning('smart_lns:')
+            for smart_ln in smart_lns:
+                LOGGER.warning('{}- {}'.format(ind.nt(1), smart_ln))
+            LOGGER.warning('smart_types:')
+            for smart_type in smart_types:
+                LOGGER.warning('{}- {}'.format(ind.nt(1), smart_type))
             raise RuntimeError(
                 'Amounts of longs names ({}) and types ({}) do not match!'
                 .format(len(smart_lns), len(smart_types)))
@@ -185,7 +213,7 @@ def add_attr(
             if dv is not None:
                 args['dv'] = dv
 
-            if smart_type in lib.MULTI_ATTRIBUTE_TYPES:
+            if smart_type in MULTI_ATTRIBUTE_TYPES:
                 smart_parent = smart_ln
             else:
                 if smart_dvs:
@@ -205,6 +233,9 @@ def add_attr(
             args['nn'] = '[{}]{}'.format(
                 ' '.join([_.capitalize() for _ in ln.split('_')]), ' ' * 10)
             lock = True
+        elif smart_type in ('compound'):
+            args['at'] = 'bool'
+
         else:
             raise RuntimeError("Unrecognized smart_type '{}'.".format(
                 smart_type))
@@ -379,7 +410,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         LOGGER.debug("Querying attribute value...")
         tmp_value = pm.getAttr(source_attr_full)
         value = tmp_value
-        if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
+        if attr_type in MULTI_ATTRIBUTE_TYPES:
             if isinstance(tmp_value, list):
                 value = tuple(tmp_value[0])
         LOGGER.debug("value: {}".format(value))
@@ -409,7 +440,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
                 new_attr = pm.Attribute('{}.{}'.format(
                     destination_item, source_attr))
 
-                if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
+                if attr_type in MULTI_ATTRIBUTE_TYPES:
                     LOGGER.debug(
                         "[!] : source_attr_full '{}' is a multi attribute."
                         " Querying children...".format(source_attr_full)
@@ -467,7 +498,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
                         value, attr_type))
                 if attr_type == 'string':
                     new_attr.set(value, type='string')
-                elif attr_type in lib.MULTI_ATTRIBUTE_TYPES:
+                elif attr_type in MULTI_ATTRIBUTE_TYPES:
                     new_attr.set(*value)
                     # pm.setAttr(
                     #     destination_attr_full, *value)
@@ -490,7 +521,7 @@ def split_attr(attr):
     elementary_attrs = []
     object_name = attr.split('.')[0]
     attr_type = pm.getAttr(attr, type=True)
-    if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
+    if attr_type in MULTI_ATTRIBUTE_TYPES:
         children_attrs = pm.listAttr(attr, c=True)[1:]
         # LOGGER.debug('children_attrs:')
         for c_attr in children_attrs:
@@ -603,7 +634,7 @@ def report_attributes(
     LOGGER.debug('{}dest_item: {}'.format(ind.nt(), dest_item))
     for source_attr in attrs:
         LOGGER.debug('{}- {}'.format(ind.nt(1), source_attr))
-        if type(source_attr) is not pm.Attribute:
+        if isinstance(source_attr, pm.Attribute):
             source_attr = pm.Attribute(str(src_item) + '.' + str(source_attr))
 
         LOGGER.debug('{}source_attr: {} ({})'.format(
@@ -731,7 +762,7 @@ def update_attr(full_attr, value, replace=True):
         item = pymel_tools.get_pymel_item(item)
 
         value_type = type(value)
-        if value_type in (str, unicode):
+        if value_type in string_types:
             attr = add_attr(item, 'string', attr_name)
             if not replace:
                 value = ';'.join([full_attr.get(), value])
