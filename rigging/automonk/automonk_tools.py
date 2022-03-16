@@ -13,6 +13,14 @@ from smks_core.rigging import display as rig_display
 from .lib import SNAP_TARGET_ATTR, PROP_ANIM, PROP_OFFSET_ANIM
 
 
+def patch_hand_jnt_shape(hand_jnt='l_hand_jnt'):
+    """
+    function that creates a shiftedCube as shape of the body Template hand
+    joint
+    """
+    hand_jnt = pymel_tools.get_pymel_item(hand_jnt)
+
+
 def reorient_template_joints(input_items):
     """item, target, up_item"""
     if len(input_items) > 3:
@@ -121,9 +129,11 @@ def duplicate_template_joints(
         if shapes:
             pm.delete(shapes)
 
+        LOGGER.info('Getting {} relatives...'.format(duplicate_jnt))
         children = pm.listRelatives(duplicate_jnt)
         if children:
             for child in children:
+                LOGGER.info('- child: {}'.format(child))
                 if child.type() != 'joint':
                     raise TypeError(
                         'Expected only joint typed children, got {}'.format(
@@ -133,7 +143,12 @@ def duplicate_template_joints(
             raise NameError(
                 'Expected a last name part containing {}, got {}'.format(
                     last_part, last_name_part))
-        pm.rename(duplicate_jnt, duplicate_jnt.replace(last_name_part, 'skin'))
+        new_name = duplicate_jnt.replace(last_name_part, 'skin')
+        if pm.objExists(new_name):
+            raise NameError(
+                'Cannot duplicate bodyTemplate joint: An item nammed {} '
+                'already exist.'.format(new_name))
+        pm.rename(duplicate_jnt, new_name)
         LOGGER.info('{}{} (duplicate_jnt renamed)'.format(
             ind.nt(2), duplicate_jnt))
 
