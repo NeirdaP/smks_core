@@ -54,6 +54,11 @@ SPACE = ' ' * 4
 DEFAULT_NAMING_CONVENTION = SUPAMONKS_NAMING_CONVENTION
 
 
+class NamingConventionTypeError(Exception):
+    def __init__(self, message):
+        super(NamingConventionTypeError, self).__init__(message)
+
+
 def get_sides():
     return DEFAULT_NAMING_CONVENTION.valid_sides
 

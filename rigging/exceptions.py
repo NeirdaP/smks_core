@@ -15,14 +15,6 @@ class HistoryError(Exception):
         super(HistoryError, self).__init__(message)
 
 
-#                         __
-# |\ |  /\   |\/| | |\ | / _`
-# | \| /~~\  |  | | | \| \__>
-class NamingConventionTypeError(Exception):
-    def __init__(self, message):
-        super(NamingConventionTypeError, self).__init__(message)
-
-
 #  __        __   __             __   __             ___
 # / _` |    /  \ |__)  /\  |    /__` /  `  /\  |    |__
 # \__> |___ \__/ |__) /~~\ |___ .__/ \__, /~~\ |___ |___

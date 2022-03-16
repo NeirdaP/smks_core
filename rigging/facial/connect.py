@@ -3,11 +3,11 @@ from smks_core.logging import LOGGER, SPACE
 # import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import blendshapes
-from smks_core.pipe import tools, lib
-from smks_core.rigging import naming
+from smks_core.pipe import FACIAL_NS, RESULT_PART, RESULTS_SET_NAME
+from smks_core.pipe import HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME
 
 
-def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
+def connect_facial_result(result, reciever, facial_namespace=FACIAL_NS):
     """Connect Facial Result Geometry."""
     pm.namespace(setNamespace=facial_namespace)
     try:
@@ -33,7 +33,7 @@ def remove_name_part(name, part):
     return '_'.join(name_parts)
 
 
-def get_reciever(result, replace=(lib.RESULT_PART, ''), reciever_ns='mod'):
+def get_reciever(result, replace=(RESULT_PART, ''), reciever_ns='mod'):
     """
     remove_result_part (default True), removes given result part from the name
     If False, replace result part by reciever suffix instead
@@ -72,7 +72,7 @@ def get_reciever(result, replace=(lib.RESULT_PART, ''), reciever_ns='mod'):
     return None
 
 
-def get_recievers(facial_results, replace=(lib.RESULT_PART, '')):
+def get_recievers(facial_results, replace=(RESULT_PART, '')):
     recievers = {}
     missing_recievers = {}
     for result in facial_results:
@@ -91,9 +91,9 @@ def get_recievers(facial_results, replace=(lib.RESULT_PART, '')):
 
 
 def connect_facial(
-        facial_namespace=lib.FACIAL_NS,
-        set_name=lib.RESULTS_SET_NAME,
-        replace=(lib.RESULT_PART, '')):
+        facial_namespace=FACIAL_NS,
+        set_name=RESULTS_SET_NAME,
+        replace=(RESULT_PART, '')):
     """Connect Facial Rig to the Main Body Rig Geometry."""
 
     LOGGER.debug('{}replace: {}'.format(SPACE, replace))
@@ -131,8 +131,8 @@ def connect_facial(
 
 def parent_set_members(
         parent_item='c_head_anim',
-        facial_namespace=lib.FACIAL_NS,
-        set_name=lib.HEAD_CHILDREN_SET_NAME):
+        facial_namespace=FACIAL_NS,
+        set_name=HEAD_CHILDREN_SET_NAME):
     """Parent given set's member as children of the given parent_item."""
     # Get items to parent_item
     head_children_set_name = ':'.join((facial_namespace, set_name))
@@ -154,7 +154,7 @@ def parent_set_members(
         pm.parent(items_to_parent, parent_item)
 
 
-def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
+def hide_items(facial_namespace=FACIAL_NS, set_name=HIDE_SET_NAME):
     """Turn off the visibility of the given set's members."""
     hide_set_name = ':'.join((facial_namespace, set_name))
 
@@ -172,68 +172,3 @@ def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
 
     for item in items_to_hide:
         pm.setAttr('{}.v'.format(item), 0)
-
-
-def check_facial_scene():
-    """Check Facial Scene."""
-    successes = []
-    warnings = []
-    output = ()
-    # Check scene name
-    if not tools.get_scene_info('scene_type') == lib.FACIAL_NS:
-        warnings.append(
-            "Scene_type is not '{}'.".format(lib.FACIAL_NS)
-            .format(lib.RESULTS_SET_NAME))
-    else:
-        successes.append('Scene name is valid.')
-
-    # Check results_set_grp
-    if not pm.objExists(lib.RESULTS_SET_NAME):
-        warnings.append(
-            "No set nammed '{}' could be found."
-            .format(lib.RESULTS_SET_NAME))
-    else:
-        successes.append('results_set exists.')
-
-        # Check results_set content
-        set_members = pm.sets(lib.RESULTS_SET_NAME, q=True)
-        if not set_members:
-            warnings.append(
-                "results set is empty."
-                .format(lib.RESULTS_SET_NAME))
-        else:
-            successes.append(
-                'results_set contains {} members.'.format(len(set_members)))
-
-    if warnings:
-        plural = ' has'
-        if len(warnings) > 1:
-            plural = 's have'
-        for warning in warnings:
-            LOGGER.warning('{}- {}'.format(SPACE, warning))
-        LOGGER.warning(
-            '{} warning{} been found.'.format(len(warnings), plural))
-        output = (0, warnings)
-        return output
-
-    for success in successes:
-        LOGGER.debug('{}- {}'.format(SPACE, success))
-    LOGGER.debug('Facial Scene is clean!')
-    output = (1, successes)
-    return output
-
-
-def create_facial_set(
-        controllers, naming_convention=naming.DEFAULT_NAMING_CONVENTION):
-    """
-    """
-    facial_anim_set_name = naming_convention.get_name('anim', 'set')
-    facial_anim_set = pm.sets(controllers, n=facial_anim_set_name)
-    return facial_anim_set
-
-
-def create_controllers(naming_convention=naming.DEFAULT_NAMING_CONVENTION):
-    """
-    Create a group of facial controllers based on given naming_convention
-    """
-    pass

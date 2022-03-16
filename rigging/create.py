@@ -9,7 +9,6 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import curve_tools
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_DIRECTION
-from smks_core.rigging import naming
 from smks_core.rigging import shapes_lib
 
 

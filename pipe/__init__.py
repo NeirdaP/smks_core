@@ -73,3 +73,18 @@ def find_attr_in_parents(start_object, attribute_name):
         except AttributeError:
             parent = parent._mng.parent
     return None
+
+
+class NoResultSetError(Exception):
+    def __init__(self, message):
+        super(NoResultSetError, self).__init__(message)
+
+
+class EmptyResultSetError(Exception):
+    def __init__(self, message):
+        super(EmptyResultSetError, self).__init__(message)
+
+
+class SceneTypeError(Exception):
+    def __init__(self, message):
+        super(SceneTypeError, self).__init__(message)
