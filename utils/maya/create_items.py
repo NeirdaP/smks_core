@@ -4,26 +4,6 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
 
 
-def create_transform():
-    """
-    Create a maya transform node at given coordinates or snap it on given
-    reference item
-    """
-    transform = mc.createNode()
-    return transform
-
-
-def snap_item(item, reference_item=None, item_coordinates=None):
-    if not item_coordinates and not reference_item:
-        return False
-
-    if item_coordinates:
-        mc.xform()
-        return True
-    elif reference_item:
-        return True
-
-
 def create_item(
         item_type=None, name='', transform_reference=None, parent=None):
     item = None

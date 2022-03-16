@@ -7,50 +7,54 @@ class AbstractTest(object):
     def __init__(self, tests=[]):
         super(AbstractTest, self).__init__()
         self.tests = tests
+        self.successes = []
+        self.fails = []
+        self.runned = 0
+
+    @staticmethod
+    def get_message(list_attribute, state):
+        """
+        Return a message from given list_attribute
+        :param list_attribute: either self.successes or self.fails
+        """
+        message = ''
+        LOGGER.info('')
+        LOGGER.info('Following tests {}:'.format(state))
+        for test_func, result in list_attribute:
+            LOGGER.info('{}{} returned: \"{}\"'.format(
+                SPACE, test_func, result))
+            message += '- {}\n'.format(result)
+        return message
+
+    def get_report(self):
+        LOGGER.info('')
+        report = (
+            '{} Ended with {} successes and {} fails out of {} '
+            'runned tests.'.format(
+                self.__class__,
+                len(self.successes),
+                len(self.fails),
+                self.runned))
+        LOGGER.info(report)
+
+        if self.successes:
+            successes_message = self.get_message(self.successes, 'succeeded')
+
+        if self.fails:
+            fails_message = self.get_message(self.fails, 'failed')
+            raise RuntimeError(fails_message)
+        return successes_message
 
     def run(self):
-        # ind = Indent(indent)
-        exceptions = []
-
-        successes = []
-        fails = []
         for runned, test in enumerate(self.tests):
             try:
+                self.runned += 1
                 LOGGER.info('Testing {}() ...'.format(test.func_name))
                 result = test()
                 LOGGER.info('{}returned: {}'.format(SPACE, result))
-                successes.append([test.func_name, result])
+                self.successes.append([test.func_name, result])
             except Exception as e:
                 traceback.print_exc()
-                fails.append([test.func_name, str(e)])
+                self.fails.append([test.func_name, str(e)])
                 LOGGER.error('{}!! {} !!'.format(SPACE, e))
-
-            except Exception as e:
-                exceptions.append(e)
-
-        LOGGER.info('')
-        report = (
-            'test_facial_scene Ended with {} successes and {} fails out of {} '
-            'runned tests.'.format(len(successes), len(fails), (runned + 1)))
-        LOGGER.info(report)
-
-        successes_message = ''
-        if successes:
-            LOGGER.info('')
-            LOGGER.info('Following Functions succeeded:')
-            for test_func, success in successes:
-                LOGGER.info('{}{} returned: \"{}\"'.format(
-                    SPACE, test_func, success))
-                successes_message += '- {}\n'.format(success)
-
-        if fails:
-            LOGGER.info('')
-            LOGGER.error('Following Functions failed:')
-
-            message = '{}\n\n'.format(report)
-            for test_func, error in fails:
-                LOGGER.error('{} raised: \"{}\"'.format(test_func, error))
-                message += '- {}\n'.format(error)
-
-            raise RuntimeError(message)
-        return successes_message
+        self.get_report()

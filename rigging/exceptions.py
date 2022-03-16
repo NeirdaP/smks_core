@@ -5,6 +5,11 @@ class MayaVersionError(Exception):
         super(MayaVersionError, self).__init__(message)
 
 
+class TransformError(Exception):
+    def __init__(self, message):
+        super(TransformError, self).__init__(message)
+
+
 class InputError(Exception):
     def __init__(self, message):
         super(InputError, self).__init__(message)
@@ -13,6 +18,11 @@ class InputError(Exception):
 class HistoryError(Exception):
     def __init__(self, message):
         super(HistoryError, self).__init__(message)
+
+
+class HierarchyError(Exception):
+    def __init__(self, message):
+        super(HierarchyError, self).__init__(message)
 
 
 #  __        __   __             __   __             ___
