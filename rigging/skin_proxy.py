@@ -10,7 +10,7 @@ from . import create
 def create_proxy_curve_item(item, base_shape, main_axis, name):
     matrix = pm.xform(item, q=True, ws=True, matrix=True)
     radius = pm.getAttr('{}.radius'.format(item))
-    curve_item = create.create_preset_curve(
+    curve_item = create.preset_curve(
         shape_preset=base_shape,
         shape_direction=main_axis,
         scale=[radius * .5] * 3,

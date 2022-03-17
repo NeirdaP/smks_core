@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER, SPACE
 # from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes, decorators
 from smks_core.utils.maya import xforms, shapes as maya_shapes
-from smks_core.rigging import create
+from smks_core.rigging.create import abstract
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_DIRECTION
 
 
@@ -165,7 +165,7 @@ def create_rivet(
     #     name=base_name)
 
     LOGGER.debug('transform_type: {}'.format(transform_type))
-    rivet_item = create.create_item(
+    rivet_item = abstract.dag_node(
         transform_type=transform_type,
         shape_type=shape_type,
         shape_preset=shape_preset,

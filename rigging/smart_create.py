@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from ..utils.maya import xforms
 from ..utils.maya.lib import IDENTITY
-from . import create
+from smks_core.rigging.create import abstract
 from . import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER, DEFAULT_DIRECTION
 
 
@@ -119,15 +119,48 @@ def smart_create_items(
         mode=mode,)
     LOGGER.info('mode_data: {}'.format(mode_data))
 
+    # Get Matrices
     matrices = mode_data.get('matrices')
-
     LOGGER.debug('matrices:')
     for matrix in matrices:
         LOGGER.debug('{}- {}'.format(SPACE, matrix))
-    create.create_items(
-        transform_type=transform_type,
-        shape_type=shape_type,
-        shape_preset=shape_preset,
-        shape_direction=shape_direction,
-        ref_transforms=mode_data.get('ref_transforms'),
-        matrices=matrices)
+
+    # create.create_multi(
+    #     transform_type=transform_type,
+    #     shape_type=shape_type,
+    #     shape_preset=shape_preset,
+    #     shape_direction=shape_direction,
+    #     ref_transforms=mode_data.get('ref_transforms'),
+    #     matrices=matrices)
+    # create.create_items(
+    #     transform_type=transform_type,
+    #     shape_type=shape_type,
+    #     shape_preset=shape_preset,
+    #     shape_direction=shape_direction,
+    #     ref_transforms=mode_data.get('ref_transforms'),
+    #     matrices=matrices)
+
+    if ref_transforms and matrices:
+        raise ValueError(
+            'Please only use ref_transforms or matrices separately')
+    elif ref_transforms and not matrices:
+        LOGGER.info('Returning provided ref_transforms without modification.')
+        return ref_transforms
+    elif transform_type and matrices:
+        LOGGER.debug('Using provided matrices to transform new items...')
+        transforms = []
+        for matrix in matrices:
+            transforms.append(
+                abstract.dag_node(
+                    ref_transform='',
+                    shape_type=shape_type,
+                    matrix=matrix,
+                    shape_direction=shape_direction,
+                    shape_preset=shape_preset,
+                    transform_type=transform_type
+                )
+            )
+        LOGGER.debug('transforms: {}'.format(transforms))
+        return transforms
+    else:
+        raise ValueError('Unrecognized configuration.')

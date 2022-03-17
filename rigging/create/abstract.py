@@ -9,7 +9,7 @@ from smks_core.rigging.create.transform import create_transform
 from smks_core.rigging.create.shape import create_shape
 
 
-def create_dag_node(
+def dag_node(
         name='new_item#',
         parent=None,
         ref_transform=None,
@@ -99,3 +99,33 @@ def create_dag_node(
     #######################################################################
 
     return transform
+
+
+def create_multi(
+        name='new_item#',
+        parent=None,
+        ref_transforms=[],
+        shape_type=None,
+        matrices=[list(IDENTITY), ],
+        scale=DEFAULT_SCALE,
+        shape_direction=DEFAULT_DIRECTION,
+        shape_preset=DEFAULT_CONTROLLER,
+        transform_type=DEFAULT_TRANSFORM_TYPE):
+    """
+    Create multiple items at the same time providing a list of matrices if
+    provided or return the raw list of provided ref_transforms is provided.
+    :return: a list of transform nodes
+    :rtype: list
+    """
+    # Log inputs ##############################################################
+    LOGGER.debug('-' * 80)
+    LOGGER.debug('transform_type: {}'.format(transform_type))
+    LOGGER.debug('shape_type: {}'.format(shape_type))
+    LOGGER.debug('shape_preset: {}'.format(shape_preset))
+    LOGGER.debug('shape_direction: {}'.format(shape_direction))
+    LOGGER.debug('ref_transforms: {}'.format(ref_transforms))
+    LOGGER.debug('matrices: {}'.format(matrices))
+    LOGGER.debug('scale: {}'.format(scale))
+    LOGGER.debug('name: {}'.format(name))
+    LOGGER.debug('-' * 80)
+    ###########################################################################

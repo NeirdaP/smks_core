@@ -9,11 +9,11 @@ from ..utils.maya import display
 from ..utils.maya import lib as maya_lib
 from ..pipe import tools
 # from ..pipe import kabaret_tools as kbt
-from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_TRANSFORM_TYPE
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import create
+from smks_core.rigging.create import abstract
 from smks_core.rigging import rig_tools
 from smks_core.rigging import constraint_switch
-from smks_core.rigging import naming
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core import naming_conventions as nc
 
@@ -149,7 +149,7 @@ class CamRigger(object):
 
     def create_cam(self):
         LOGGER.debug('{}Creating new cam...'.format(SPACE))
-        self.cam = create.create_item(
+        self.cam = abstract.dag_node(
             transform_type=self.transform_type,
             shape_type='camera',
             name=self.default_cam_name)
@@ -164,7 +164,7 @@ class CamRigger(object):
         for name, preset, color, scale_factor in settings:
             LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
-            anim = create.create_preset_curve(
+            anim = create.preset_curve(
                 shape_preset=preset,
                 transform_type=self.transform_type,
                 shape_direction=(0, 0, 1),
@@ -365,7 +365,7 @@ class CamRigger(object):
         for name, preset, color, scale_factor in settings:
             LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
-            anim = create.create_preset_curve(
+            anim = create.preset_curve(
                 shape_preset=preset,
                 transform_type=self.transform_type,
                 shape_direction=(0, 0, 1),

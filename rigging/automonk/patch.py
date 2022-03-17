@@ -107,6 +107,7 @@ def patch_eye(
                 constraint_type,
                 maintainOffset=True)
 
+
 @decorators.undoable
 def patch_limits(controller):
     """
@@ -123,6 +124,7 @@ def patch_limits(controller):
             limit_enable_attr = pm.Attribute('{}Enable'.format(limit_attr))
             limit_enable_attr.set(1)
             limit_attr.set(0, keyable=True)
+
 
 @decorators.undoable
 def patch_all_limits():

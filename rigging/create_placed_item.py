@@ -6,7 +6,7 @@ from smks_core.utils.maya import joints
 from smks_core.utils.maya.lib import TRANSFORM_TYPES
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import xforms
-from smks_core.rigging import create
+from smks_core.rigging.create import abstract
 from smks_core.rigging import naming
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
 
@@ -49,7 +49,7 @@ def create_item_at_center(
         up,
         aimVector=(1, 0, 0),
         upVector=(0, 1, 0))
-    new_node = create.create_item(
+    new_node = abstract.dag_node(
         transform_type=transform_type,
         shape_type=shape_type,
         shape_preset=shape_preset,

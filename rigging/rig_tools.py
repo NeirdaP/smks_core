@@ -1,6 +1,7 @@
 """Rig Tools Module."""
+from six import string_types
 import pymel.core as pm
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.maya import axes
 from smks_core.utils.maya import create_items
 from smks_core.utils.maya import decorators
@@ -209,7 +210,7 @@ def parent_items(item, controller):
     LOGGER.debug("{}parenting item '{}' to controller '{}'...".format(
         SPACE * 3, item, controller))
     if type(item) in (tuple, list,):
-        valid_types = (str, unicode, pm.nt.Transform, pm.nt.Joint)
+        valid_types = string_types.extend([pm.nt.Transform, pm.nt.Joint])
         raise TypeError(
             'Got item of unexpected type {}. Valid types are: {}'.format(
                 type(item), valid_types))
@@ -271,6 +272,30 @@ def connect_items(item, item_short, controller, tolerance=0.0001):
 #         rig_mode=rig_mode,
 #         force_parent=force_parent)
 
+
+def get_parent(item, last_item, items, last_controller, indent=0):
+    ind = Indent(indent)
+
+    LOGGER.debug('{}item: {}'.format(ind.nt(), item))
+    LOGGER.debug('{}last_item: {}'.format(ind.nt(), last_item))
+    LOGGER.debug('{}last_controller: {}'.format(ind.nt(), last_controller))
+
+    item_parent = item.getParent()
+    LOGGER.debug("{}item_parent: '{}'".format(ind.nt(), item_parent))
+
+    if last_controller and item_parent is last_item:
+        parent = last_controller
+        log = 'last_controller'
+    elif item_parent not in items:
+        log = 'item_parent'
+        parent = item_parent
+    else:
+        raise NameError('Unable to define proper parent for {}'.format(item))
+
+    LOGGER.debug("{}Using {} '{}' as parent...".format(ind.nt(), log, parent))
+    return parent
+
+
 @decorators.undoable
 def rig_items(
         items,
@@ -282,7 +307,8 @@ def rig_items(
         rig_mode=RIG_MODES[0],
         force_parent=None,
         auto_color=True,
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        reparent=True):
     """Add a controller on given item."""
     if rig_mode not in RIG_MODES:
         raise RuntimeError("'{}' is not a valid rig_mode.".format(rig_mode))
@@ -293,7 +319,7 @@ def rig_items(
 
     controllers = []
     followers = []
-    item_parents = []
+    parents = []
     LOGGER.debug("{}items: '{}'".format(SPACE, items))
     for item in items:
         LOGGER.debug('{}- {}'.format(SPACE * 2, item))
@@ -309,13 +335,6 @@ def rig_items(
         LOGGER.debug("{}matrix: '{}'".format(SPACE * 2, matrix))
         # -----------------------------------------------------------------
 
-        # Get Parent ------------------------------------------------------
-        # item_parent = hierarchy.get_parent(item, force_parent=force_parent)
-        item_parent = item.getParent()
-        LOGGER.debug("{}item_parent: '{}'".format(SPACE * 2, item_parent))
-        item_parents.append(item_parent)
-        # -----------------------------------------------------------------
-
         # Get Controller shape scale size ---------------------------------
         LOGGER.debug('scale: {}'.format(scale))
         if scale is None:
@@ -329,87 +348,45 @@ def rig_items(
                 item))
         LOGGER.debug('scale: {}'.format(scale))
 
-        # Create controller -----------------------------------------------
-
         # Define core_name
+        item_name = item.nodeName()
         if base_name:
             core_name = base_name
         else:
             # from item's name
-            core_name = naming_convention.get_core_name(item)
-        # Define side from item's name
-        side = naming_convention.get_side(item)
+            core_name = naming_convention.get_core_name(item_name)
 
-        # Define controller name using naming convention
-        # Create controller_name from item's name
-        # if base_name:
-        #     controller_name = '{}_{}'.format(base_name, str(i + 1))
-        # item_short = naming.get_item_short_name(item)
-        # controller_name = item_short.replace('_skin', '')
-        # if controller_name == item_short:
-        #     controller_name = controller_name.replace('_jnt', '')
-        # anim_suffix = 'anim'
-        # controller_name = '{}_{}'.format(controller_name, anim_suffix)
-        controller_name = naming_convention.get_name(
+        # Get controller's parent (usually Last controller) -------------------
+        if reparent:
+            parent = get_parent(
+                item, items[i - 1], items,
+                controllers[-1] if controllers else None)
+            parents.append(parent)
+
+        # Get side from item's name through naming_convention -----------------
+        side = naming_convention.get_side(item_name)
+        LOGGER.debug('side: {}'.format(side))
+
+        # Create controller ---------------------------------------------------
+        controller = create.preset_curve(
             core_name=core_name,
-            item_type='controller',
+            matrix=matrix,
+            naming_convention=naming_convention,
+            parent=parent,
+            # ref_transform=None,
             side=side,
-            extra_part='')
-        LOGGER.debug(
-            "{}controller_name: '{}'".format(SPACE * 2, controller_name))
-
-        # Create controller
-        controller = create.create_preset_curve(
-            shape_preset=shape_preset,
-            transform_type=DEFAULT_TRANSFORM_TYPE,
-            shape_direction=direction,
             scale=scale,
-            name=controller_name)
+            shape_direction=direction,
+            shape_preset=shape_preset,
+            transform_type=DEFAULT_TRANSFORM_TYPE
+        )
         LOGGER.debug("{}controller: '{}'".format(SPACE * 2, controller))
-
-        # Set controller Xform matrix -------------------------------------
-        pm.xform(controller, ws=True, matrix=matrix)
-        # -----------------------------------------------------------------
-
-        # Parent Controller to Last controller ----------------------------
-        reparent = True
-        if reparent and item_parent:
-            last_item_short = naming.get_item_short_name(items[i - 1])
-            LOGGER.debug(
-                "{}item_parent '{}' is declared.".format(
-                    SPACE * 2, item_parent))
-            LOGGER.debug(
-                '{}controllers: {}'.format(SPACE * 2, controllers))
-            LOGGER.debug(
-                '{}item_parent: {}'.format(SPACE * 2, item_parent))
-            LOGGER.debug(
-                '{}last_item_short: {}'.format(SPACE * 2, last_item_short))
-            if controllers and item_parent == last_item_short:
-                LOGGER.debug(
-                    "{}parenting controller '{}' to last controller '{}'"
-                    "...".format(SPACE * 3, controller, controllers[-1]))
-                pm.parent(controller, controllers[-1])
-            else:
-                if item_parent not in items:
-                    LOGGER.debug(
-                        "{}parenting controller '{}' to item_parent '{}'"
-                        "...".format(SPACE * 3, controller, item_parent))
-                    pm.parent(controller, item_parent)
         # -----------------------------------------------------------------
 
         nulls = []
         if add_nulls:
             null = add_null(controller)
             nulls.append(null)
-        # else:
-        #     if controllers:
-        #         LOGGER.debug(
-        #             'Parenting {} to {}...'.format(
-        #                 controller, controllers[-1]))
-        #         try:
-        #             controller = mc.parent(controller, controllers[-1])[0]
-        #         except Exception as e:
-        #             LOGGER.debug(e)
 
         controllers.append(controller)
 

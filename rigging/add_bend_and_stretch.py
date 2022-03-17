@@ -115,7 +115,7 @@ def _create_controller(chain_length, chain_main_axis, base_name, indent=0):
     LOGGER.info(
         '{}controller_name: {}'.format(SPACE * indent, controller_name))
 
-    controller = create.create_preset_curve(
+    controller = create.preset_curve(
         shape_preset='Arrow4',
         # transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_direction=chain_main_axis,

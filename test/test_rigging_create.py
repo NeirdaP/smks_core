@@ -5,7 +5,7 @@ from smks_core.test import AbstractTest
 from smks_core.utils.maya.lib import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
 from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_CONTROLLER
-from smks_core.rigging import create
+from smks_core.rigging.create import abstract
 from smks_core.rigging.exceptions import HierarchyError
 
 
@@ -27,7 +27,7 @@ class RiggingCreateTest(AbstractTest):
                     try:
                         self.runned += 1
                         test_id = (tr_type, shape_type, parent)
-                        item = create.create_item(
+                        item = abstract.dag_node(
                             name='new_item#',
                             parent=parent,
                             ref_transform=None,

@@ -10,7 +10,8 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import attributes
 from smks_core.rigging import display as rig_display
-from .lib import SNAP_TARGET_ATTR, PROP_ANIM, PROP_OFFSET_ANIM
+from .lib import SNAP_TARGET_ATTR, PROP_CORE_NAME, PROP_OFFSET_CORE_NAME
+from .lib import PROP_OFFSET_ANIM
 
 
 def patch_hand_jnt_shape(hand_jnt='l_hand_jnt'):
@@ -292,9 +293,6 @@ def get_remaining_nodes(indent=0):
     for node in other_nodes:
         LOGGER.info('{}- {}'.format(ind.nt(1), node))
 
-    # remaining_nodes_set = pm.sets(remaining_nodes, n='autoMonk_remaining_node_set')
-    # LOGGER.info('{} remaining_nodes_set:'.format(len(remaining_nodes_set)))
-
 
 def set_snap_target(holder, snap_target, snap_target_attr=SNAP_TARGET_ATTR):
     """Set string attribute value to hold snap_target item name"""
@@ -319,17 +317,16 @@ def get_snap_target(item, snap_target_attr=SNAP_TARGET_ATTR):
 
 def create_prop_anim():
     from smks_core.rigging import create
-    prop_offset_anim = create.create_item(
-        shape_type='nurbsCurve',
-        shape_preset='Sphere',
-        name=PROP_OFFSET_ANIM)
-    prop_anim = create.create_item(
-        shape_type='nurbsCurve',
-        shape_preset='Cube',
-        name=PROP_ANIM)
+    prop_offset_anim = create.controller(
+        core_name=PROP_OFFSET_CORE_NAME,
+        shape_preset='Sphere')
+    prop_anim = create.controller(
+        core_name=PROP_CORE_NAME,
+        shape_preset='Cube')
     display.set_color(prop_anim, 'green')
     pm.parent(prop_offset_anim, prop_anim)
     controller_null = rig_tools.add_null(prop_anim)
+    LOGGER.info('Added controller_null: {}'.format(controller_null))
 
 
 def patch_prop_offset():

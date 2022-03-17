@@ -77,8 +77,11 @@ def get_grp(
         return grp
     else:
         # Create anim_grp
-        return create.create_node(
-            core_name, 'group', parent=parent,
+        # return create.create_node(
+        #     core_name, 'group', parent=parent,
+        #     naming_convention=naming_convention)
+        return create.group(
+            core_name=core_name, parent=parent,
             naming_convention=naming_convention)
 
 

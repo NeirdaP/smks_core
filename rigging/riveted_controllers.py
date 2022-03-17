@@ -4,18 +4,21 @@ from smks_core.rigging import create
 from smks_core.rigging import rig_tools
 from smks_core.rigging import rivet
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_DIRECTION
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 def create_riveted_controllers(
         edges,
-        transform_type=DEFAULT_TRANSFORM_TYPE,
+        cancel_null=False,
+        core_name='new_rivet#',
         shape_type='locator',
         shape_preset='LocatorThick',
-        shape_direction=DEFAULT_DIRECTION,
         item_ref_position='',
-        name='new_rivet#',
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        shape_direction=DEFAULT_DIRECTION,
+        transform_type=DEFAULT_TRANSFORM_TYPE,
         # shapes_dicts=self.model.shapes_dicts,
-        cancel_null=False):
+):
 
     check_twist = True
     delete_tmp_curves = True
@@ -31,11 +34,11 @@ def create_riveted_controllers(
         rivet_item = rivet.create_rivet(
             edges=edges,
             transform_type=transform_type,
-            shape_type='locator',
+            shape_type=shape_type,
             shape_preset=shape_preset,
             shape_direction=shape_direction,
             item_ref_position=item_ref_position,
-            name=name,
+            name=core_name,
             check_twist=check_twist,
             delete_tmp_curves=delete_tmp_curves,
             rivet_suffix=rivet_suffix,
@@ -43,15 +46,15 @@ def create_riveted_controllers(
         logger.debug('Created rivet_item: {}'.format(rivet_item))
 
         rivet_anim_name = '{}_anim'.format(rivet_item)
-        rivet_anim = create.create_item(
+        rivet_anim = create.controller(
+            core_name=core_name,
             transform_type=transform_type,
-            shape_type=shape_type,
             shape_preset=shape_preset,
             shape_direction=shape_direction,
             # scale=scale,
             # ref_transform='',
             # matrix=matrix,
-            name=rivet_anim_name,
+            naming_convention=naming_convention
         )
         # rivet_anim = curve_tools.build_curve(
         #     {'{}_anim'.format(name): shapes_dicts},
