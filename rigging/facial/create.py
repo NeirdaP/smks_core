@@ -1,5 +1,6 @@
 import pprint
 import pymel.core as pm
+from maya import cmds
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import create
@@ -45,24 +46,30 @@ Dans l'idee jimagine qu'on peut prevoir:
     - jaw_left_right (-10:10)
 """
 
+UPDOWN = 'upDown'
 
-FACIAL_PARTS = (
-    'nose',
-    'mouth',
-    'lipHigh',
-    'lipLow',
-    'jaw',
-)
-FACIAL_SIDED_PARTS = (
-    'eyebrow',
-    'eyebrowIn',
-    'eyebrowMid',
-    'eyebrowOut',
-    'eye',
-    'cheekbone',
-    'lipHigh',
-    'corner',
-)
+UPDOWN_PATTERN = (UPDOWN, )
+CENTER_PATTERN = (UPDOWN, 'leftRight')
+SIDE_PATTERN = (UPDOWN, 'inOut')
+
+FACIAL_PARTS = {
+    'nose': CENTER_PATTERN,
+    'mouth': CENTER_PATTERN,
+    'lipHigh': UPDOWN_PATTERN,
+    'lipLow': UPDOWN_PATTERN,
+    'jaw': CENTER_PATTERN,
+}
+FACIAL_SIDED_PARTS = {
+    'eyebrow': UPDOWN_PATTERN,
+    'eyebrowIn': (UPDOWN, 'inOut'),
+    'eyebrowMid': UPDOWN_PATTERN,
+    'eyebrowOut': UPDOWN_PATTERN,
+    'eye': UPDOWN_PATTERN,
+    'cheekbone': UPDOWN_PATTERN,
+    'lipHigh': UPDOWN_PATTERN,
+    'lipLow': UPDOWN_PATTERN,
+    'corner': SIDE_PATTERN,
+}
 
 DEFAULT_FACIAL_DIRECTION = (0, 0, 1)
 
@@ -76,31 +83,35 @@ def create_facial_set(
     return facial_anim_set
 
 
-@decorators.undoable
 def create_items(
         core_name, side=None, naming_convention=DEFAULT_NAMING_CONVENTION):
-    rig_node_types = ('locator', 'joint', 'controller')
+    rig_node_types = ('locator', 'controller', 'joint')
 
     nodes = {}
-    for rig_node_type in rig_node_types:
+    for i, rig_node_type in enumerate(rig_node_types):
+        last_rig_node_type = rig_node_types[i - 1]
+        LOGGER.info('last_rig_node_type: {}'.format(last_rig_node_type))
+
+        pprint.pprint(nodes)
+        parent = nodes.get(last_rig_node_type, None)
+        LOGGER.info('parent: {}'.format(parent))
+
         new_node = create.rig_node(
             rig_node_type=rig_node_type,
             core_name=core_name,
             # matrix=list(IDENTITY),
             naming_convention=naming_convention,
-            # parent=None,
+            parent=parent,
             # ref_transform=None,
             side=side,
             # scale=DEFAULT_SCALE,
         )
         LOGGER.info('new_node: {}'.format(new_node))
-        key = '{}s'.format(rig_node_type)
-        nodes[key] = new_node
-
-    pprint.pprint(nodes)
+        nodes[rig_node_type] = new_node
 
 
-def create_base_rig(
+@decorators.undoable
+def base_rig(
         naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     """
     Create a group of facial controllers based on given naming_convention
@@ -115,3 +126,66 @@ def create_base_rig(
     for core_name in FACIAL_SIDED_PARTS:
         for side in ('left', 'right'):
             create_items(core_name, side=side)
+
+
+def bs_duplicate(
+        geometry, core_name, side=None,
+        naming_convention=DEFAULT_NAMING_CONVENTION, parent=None):
+    bs_name = naming_convention.get_name(core_name, 'blendShape', side=side)
+    bs = pm.duplicate(geometry, rr=True, n=bs_name)[0]
+    if parent:
+        pm.parent(bs, parent)
+    return bs
+
+
+@decorators.undoable
+def shape_network(
+        geometry, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+    """
+    Create a group of facial blendshapes based on given naming_convention
+    """
+    ind = Indent(indent)
+
+    core_name = geometry.nodeName()
+
+    bs_grp = create.rig_node(
+        rig_node_type='group',
+        core_name=core_name,
+        # matrix=list(IDENTITY),
+        naming_convention=naming_convention,
+        # parent=None,
+        # ref_transform=None,
+        # side=side,
+        # scale=DEFAULT_SCALE,
+    )
+    LOGGER.info('bs_grp: {}'.format(bs_grp))
+
+    LOGGER.info('{}Creating base rig items...'.format(ind.nt()))
+    blendshapes = []
+    for core_name, pattern in FACIAL_PARTS.iteritems():
+        for variation in pattern:
+            variation_name = '{}_{}'.format(core_name, variation)
+            LOGGER.info('{}- {}'.format(ind.nt(1), variation_name))
+            blendshapes.append(bs_duplicate(
+                geometry, variation_name, side='middle', parent=bs_grp))
+
+    for core_name, pattern in FACIAL_SIDED_PARTS.iteritems():
+        for variation in pattern:
+            variation_name = '{}_{}'.format(core_name, variation)
+            LOGGER.info('{}- {}'.format(ind.nt(1), variation_name))
+            blendshapes.append(bs_duplicate(
+                geometry, variation_name, parent=bs_grp))
+
+    # bcs_node = cmds.DPK_bcs(
+    #     geometry, en=1, frontOfChain=True, sep=["%sL", "%sR"], fa="X",
+    #     name='{}_bcsNode'.format(core_name))
+    # LOGGER.info('bcsnode: {}'.format(bcs_node))
+
+    # LOGGER.info('Selecting {} blendshapes...'.format(len(blendshapes)))
+    # pm.select(blendshapes, r=True)
+
+    # LOGGER.info('Selecting blendshapes to {}...'.format(bs_grp))
+    # pm.parent(blendshapes, bs_grp)
+
+    # LOGGER.info('Adding selected blendshapes to bcs node...')
+    # cmds.DPK_bcsUI_call({"addObjs"})
