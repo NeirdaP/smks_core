@@ -25,6 +25,11 @@ class HierarchyError(Exception):
         super(HierarchyError, self).__init__(message)
 
 
+class ResetAttrTypeError(Exception):
+    def __init__(self, message):
+        super(ResetAttrTypeError, self).__init__(message)
+
+
 #  __        __   __             __   __             ___
 # / _` |    /  \ |__)  /\  |    /__` /  `  /\  |    |__
 # \__> |___ \__/ |__) /~~\ |___ .__/ \__, /~~\ |___ |___

@@ -57,8 +57,12 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
     missing_items = []
     LOGGER.debug('{}Setting rotate_orders...'.format(ind.nt()))
     for item_name, ro_value in rotate_order_table.iteritems():
-        item = pymel_tools.get_pymel_item(item_name)
-        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
+        try:
+            item = pymel_tools.get_pymel_item(item_name)
+            LOGGER.info('{}- {} ({})'.format(ind.nt(1), item, type(item)))
+        except Exception:
+            missing_items.append(item)
+            continue
         try:
             LOGGER.debug('{}Getting ro_attribute from item \'{}\'...'.format(
                 ind.nt(2), item))
@@ -69,6 +73,8 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
         except pm.MayaAttributeError as e:
             LOGGER.warning(e)
             missing_items.append(item)
+            continue
+
         LOGGER.debug('{}ro_attribute: {}'.format(ind.nt(2), ro_attribute))
         try:
             pre_wmtx = pm.xform(item, q=True, ws=True, matrix=True)

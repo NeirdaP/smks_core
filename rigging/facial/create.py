@@ -46,11 +46,12 @@ Dans l'idee jimagine qu'on peut prevoir:
     - jaw_left_right (-10:10)
 """
 
-UPDOWN = 'upDown'
+UPDOWN = ['up', 'down']
 
-UPDOWN_PATTERN = (UPDOWN, )
-CENTER_PATTERN = (UPDOWN, 'leftRight')
-SIDE_PATTERN = (UPDOWN, 'inOut')
+UPDOWN_PATTERN = UPDOWN
+CENTER_PATTERN = UPDOWN + ['left', 'right']
+SIDE_PATTERN = UPDOWN + ['in', 'out']
+EYEBROW_IN_PATTERN = UPDOWN + ['inOut', ]
 
 FACIAL_PARTS = {
     'nose': CENTER_PATTERN,
@@ -61,7 +62,7 @@ FACIAL_PARTS = {
 }
 FACIAL_SIDED_PARTS = {
     'eyebrow': UPDOWN_PATTERN,
-    'eyebrowIn': (UPDOWN, 'inOut'),
+    'eyebrowIn': EYEBROW_IN_PATTERN,
     'eyebrowMid': UPDOWN_PATTERN,
     'eyebrowOut': UPDOWN_PATTERN,
     'eye': UPDOWN_PATTERN,

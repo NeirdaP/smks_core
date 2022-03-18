@@ -93,15 +93,23 @@ def duplicate_template_joints(
         jnt_root_grp, last_part='jnt', duplicate_last_part='skin', indent=0):
     """
     Duplicate hierarchy of the given joint
+    Need to force jointsDisplay on and then refresh if jointsDisplay if off at
+    the begining.
     """
     ind = Indent(indent)
+
+    pm.setAttr('size_frame.jointsDisplay', 0)
+    pm.refresh()
+
     jnt_root_grp = pymel_tools.get_pymel_item(jnt_root_grp)
+    LOGGER.info('jnt_root_grp: {}'.format(jnt_root_grp))
 
     # original_matrix = pm.xform(jnt_root_grp, q=True, ws=True, matrix=True)
 
     global_scale = pm.xform(jnt_root_grp, q=True, ws=True, s=True)
 
     duplicates = pm.duplicate(jnt_root_grp, rc=True)
+
     duplicate_jnt_root_grp = duplicates[0]
     pm.makeIdentity(
         duplicate_jnt_root_grp, apply=True, t=False, r=True, s=True)
@@ -109,7 +117,10 @@ def duplicate_template_joints(
     duplicate_root_jnt = get_joint_single_child(duplicate_jnt_root_grp)
     root_jnt = get_joint_single_child(jnt_root_grp)
 
-    pm.parent(duplicate_root_jnt, w=True)
+    LOGGER.info('root_jnt: {}'.format(root_jnt))
+    LOGGER.info('duplicate_root_jnt: {}'.format(duplicate_root_jnt))
+
+    pm.parent(duplicate_root_jnt, w=True, a=True)
     pm.delete(duplicate_jnt_root_grp)
 
     jnts = get_joint_hierarchy(root_jnt)
@@ -122,6 +133,7 @@ def duplicate_template_joints(
         LOGGER.info('{}{} (duplicate_jnt)'.format(ind.nt(2), duplicate_jnt))
         if duplicate_jnt.nodeName()[:-1] != jnt.nodeName():
             raise NameError('Name mismatch between jnt and duplicateJnt!')
+
         constraints = pm.listRelatives(duplicate_jnt, type='constraint')
         if constraints:
             pm.delete(constraints)

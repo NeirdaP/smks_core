@@ -70,8 +70,9 @@ def get_pymel_item(item):
     try:
         return pm.PyNode(item)
     except Exception as e:
-        LOGGER.warning(e)
-        return item
+        # LOGGER.warning(e)
+        raise e
+        # return item
 
 
 def check_pymel_types():

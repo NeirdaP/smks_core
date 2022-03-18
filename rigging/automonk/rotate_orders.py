@@ -6,6 +6,8 @@ ROTATE_ORDERS_TABLE = {
     # 'c_belt_anim': 5,
     'c_head_anim': 5,
     'c_neck_anim': 5,
+    'c_neck_1_anim': 5,
+    'c_neck_2_anim': 5,
     'c_pelvis_anim': 5,
     'c_root_anim': 3,
     'c_spine_1_anim': 5,

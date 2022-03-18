@@ -198,6 +198,8 @@ def get_reset_attr_data(
     :rtype: dict
     """
     ind = Indent(indent)
+    import logging
+    LOGGER.setLevel(logging.DEBUG)
     LOGGER.debug('{}Getting reset_attr_data...'.format(ind.nt()))
     LOGGER.debug('{}item: {}'.format(ind.nt(1), item))
 
@@ -243,9 +245,10 @@ def get_reset_attr_data(
                 LOGGER.debug('{}is user_defined.'.format(ind.nt(5)))
 
                 if full_attr.type() in type_exceptions:
-                    raise TypeError(
-                        'Attribute {} is of exception type: {}.'.format(
-                            full_attr, full_attr.type()))
+                    LOGGER.info(
+                        'Attribute {} is of exception type: {} and will be '
+                        'skipped.'.format(full_attr, full_attr.type()))
+                    continue
                 default_value = pm.addAttr(full_attr, q=True, dv=True)
                 LOGGER.debug('{}default_value: {}'.format(
                     ind.nt(6), default_value))
@@ -285,8 +288,12 @@ def get_reset_attr_data(
                         ' ({})'.format(
                             ind.nt(6), current_value, default_value))
                     reset_attr_data[attr] = full_attr.get()
+                    LOGGER.debug('full_attr.get(): {}'.format(full_attr.get()))
+                    LOGGER.debug('reset_attr_data[{}]: {}'.format(
+                        attr, reset_attr_data[attr]))
 
     LOGGER.debug('{}reset_attr_data: {}'.format(ind.nt(), reset_attr_data))
+    LOGGER.setLevel(logging.INFO)
     return reset_attr_data
 
 
@@ -309,6 +316,20 @@ def relock_reset_data_attr(reset_data_attr):
     reset_data_attr.set(lock=True)
 
 
+def get_reset_data_attr(item, naming_convention=DEFAULT_NAMING_CONVENTION):
+    reset_attr_name = naming.get_reset_attr_name(naming_convention)
+    reset_data_attr_name = '{}.{}'.format(item.name(), reset_attr_name)
+    if not mc.objExists(reset_data_attr_name):
+        LOGGER.debug(
+            "Item '{}' has no {} attribute yet. Creating it..."
+            .format(item, reset_data_attr_name))
+        reset_data_attr = add_reset_data_attr(item, reset_attr_name)
+    else:
+        reset_data_attr = pm.Attribute(reset_data_attr_name)
+    LOGGER.debug('reset_data_attr: {}'.format(reset_data_attr))
+    return reset_data_attr
+
+
 def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Store Reset Attribute Data."""
     LOGGER.debug('Setting reset_attr_data...')
@@ -325,22 +346,16 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
-    reset_attr_name = naming.get_reset_attr_name(naming_convention)
-    reset_data_attr_name = str(item) + '.' + reset_attr_name
-    if not mc.objExists(reset_data_attr_name):
-        LOGGER.debug(
-            "Item '{}' has no {} attribute yet. Creating it..."
-            .format(item, reset_data_attr_name))
-        reset_data_attr = add_reset_data_attr(item, reset_attr_name)
-    else:
-        reset_data_attr = pm.Attribute(reset_data_attr_name)
+    LOGGER.info('str_reset_attr_data: {}'.format(str_reset_attr_data))
+
+    reset_data_attr = get_reset_data_attr(
+        item, naming_convention=naming_convention)
 
     locked = reset_data_attr.get(lock=True)
     if locked:
         unlock_reset_data_attr(reset_data_attr)
 
     reset_data_attr.set(str_reset_attr_data)
-
     if locked:
         relock_reset_data_attr(reset_data_attr)
 
