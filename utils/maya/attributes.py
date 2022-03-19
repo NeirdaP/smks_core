@@ -60,7 +60,7 @@ def get_attr_names(item, attrs_args):
     """
     attr_names = []
     for args in attrs_args:
-        LOGGER.info("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
+        LOGGER.debug("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
         mc.addAttr(item.name(), **args)
         attr_name = '{}.{}'.format(item, args.get('ln'))
         LOGGER.debug('{}Added attr: {} ({})'.format(
@@ -103,7 +103,7 @@ def add_attr(
     LOGGER.debug('max_value: {}'.format(max_value))
     LOGGER.debug('dv: {}'.format(dv))
     LOGGER.debug('parent: {}'.format(parent))
-    LOGGER.info('children: {}'.format(children))
+    LOGGER.debug('children: {}'.format(children))
 
     ind = Indent(indent)
     if pm.objExists('{}.{}'.format(item, ln)):
@@ -126,27 +126,27 @@ def add_attr(
     # Multi Attributes --------------------------------------------------------
     if attr_type in MULTI_ATTRIBUTE_TYPES:
         # attr_type needs to change for children
-        LOGGER.info('attr_type {} is in MULTI_ATTRIBUTE_TYPES {}'.format(
+        LOGGER.debug('attr_type {} is in MULTI_ATTRIBUTE_TYPES {}'.format(
             attr_type, MULTI_ATTRIBUTE_TYPES))
         simple_type = 'double'
         if simple_type in attr_type:
             for i in range(3):
                 smart_types.append(simple_type)
-                LOGGER.info('{}- Adding {} to smart_types...'.format(
+                LOGGER.debug('{}- Adding {} to smart_types...'.format(
                     ind.nt(1), simple_type))
         else:
             default_type = 'bool'
-            LOGGER.info('children:')
+            LOGGER.debug('children:')
             for child in children:
-                LOGGER.info('{}- {}'.format(ind.nt(1), child))
+                LOGGER.debug('{}- {}'.format(ind.nt(1), child))
             for child in children:
-                LOGGER.info('{}- Adding {} to smart_types...'.format(
+                LOGGER.debug('{}- Adding {} to smart_types...'.format(
                     ind.nt(1), default_type))
                 smart_types.append(default_type)
 
-        LOGGER.info('smart_types:')
+        LOGGER.debug('smart_types:')
         for smart_type in smart_types:
-            LOGGER.info('{}- {}'.format(ind.nt(1), smart_type))
+            LOGGER.debug('{}- {}'.format(ind.nt(1), smart_type))
 
         # ln needs to change for children -------------------------------------
         if not children:
@@ -175,6 +175,7 @@ def add_attr(
 
         smart_dvs = get_multi_smart_dv(dv) if dv else []
     else:
+        # string attributes
         if dv is not None:
             smart_dvs.append(format_dv(attr_type, dv))
 
@@ -285,28 +286,28 @@ def add_attr(
                 else:
                     LOGGER.debug('{}(non-string types))'.format(SPACE * 3))
 
-                minValue = pm.addAttr(new_attr, q=True, minValue=True)
-                LOGGER.debug('minValue: {}'.format(minValue))
+                    minValue = pm.addAttr(new_attr, q=True, minValue=True)
+                    LOGGER.debug('minValue: {}'.format(minValue))
 
-                maxValue = pm.addAttr(new_attr, q=True, maxValue=True)
-                LOGGER.debug('maxValue: {}'.format(maxValue))
+                    maxValue = pm.addAttr(new_attr, q=True, maxValue=True)
+                    LOGGER.debug('maxValue: {}'.format(maxValue))
 
-                LOGGER.debug('minValue: {}'.format(pm.addAttr(
-                    new_attr, q=True, minValue=True)))
-                LOGGER.debug('maxValue: {}'.format(pm.addAttr(
-                    new_attr, q=True, maxValue=True)))
+                    LOGGER.debug('minValue: {}'.format(pm.addAttr(
+                        new_attr, q=True, minValue=True)))
+                    LOGGER.debug('maxValue: {}'.format(pm.addAttr(
+                        new_attr, q=True, maxValue=True)))
 
-                hasMin = pm.addAttr(new_attr, q=True, hasMinValue=True)
-                LOGGER.debug('hasMinValue: {}'.format(hasMin))
+                    hasMin = pm.addAttr(new_attr, q=True, hasMinValue=True)
+                    LOGGER.debug('hasMinValue: {}'.format(hasMin))
 
-                hasMax = pm.addAttr(new_attr, q=True, hasMaxValue=True)
-                LOGGER.debug('hasMaxValue: {}'.format(hasMax))
+                    hasMax = pm.addAttr(new_attr, q=True, hasMaxValue=True)
+                    LOGGER.debug('hasMaxValue: {}'.format(hasMax))
 
-                if hasMin and hasMax:
-                    if minValue > maxValue:
-                        raise ValueError(
-                            'minValue {} is greater than maxValue {}'.format(
-                                minValue, maxValue))
+                    if hasMin and hasMax:
+                        if minValue > maxValue:
+                            raise ValueError(
+                                'minValue {} is greater than maxValue {}'
+                                .format(minValue, maxValue))
 
                 new_attr.set(smart_dv, **kwargs)
 
@@ -545,16 +546,17 @@ def get_attr_kwargs(attr, indeot=0):
             'minValue', 'hnv', 'maxValue', 'hxv', 'dv', 'parent'):
         query_args = dict()
         query_args[_] = True
-        LOGGER.info('{}- {}'.format(ind.nt(1), _))
-        LOGGER.info('{}query_args: {}'.format(ind.nt(2), query_args))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), _))
+        LOGGER.debug('{}query_args: {}'.format(ind.nt(2), query_args))
         try:
-            LOGGER.info('{}pm.attributeQuery(\'{}\', n=\'{}\', , **{})'.format(
-                ind.nt(3), attr.attrName(), attr.node(), query_args))
+            LOGGER.debug(
+                '{}pm.attributeQuery(\'{}\', n=\'{}\', , **{})'.format(
+                    ind.nt(3), attr.attrName(), attr.node(), query_args))
 
             value = pm.attributeQuery(
                 attr.attrName(), n=attr.node(), **query_args)
 
-            LOGGER.info('{}value: {}'.format(ind.nt(4), value))
+            LOGGER.debug('{}value: {}'.format(ind.nt(4), value))
 
             if _ == 'parent' and \
                     value.attrName(includeNode=True) == \
@@ -569,12 +571,12 @@ def get_attr_kwargs(attr, indeot=0):
                 " instead".format(_))
             # value = ' '
             value = None
-        LOGGER.info(
+        LOGGER.debug(
             '{}{}: {} ({})'.format(SPACE * 3, _, value, type(value)))
         if value is not None:
             kwargs[_] = value
 
-    LOGGER.info('{} kwargs:'.format(attr))
+    LOGGER.debug('{} kwargs:'.format(attr))
     pprint.pprint(kwargs)
     return kwargs
 
@@ -588,13 +590,13 @@ def update_kwargs_for_explicit_long_name(kwargs, explicit_label, indent=0):
     """
     ind = Indent(indent)
     current_ln = kwargs.get('ln')
-    LOGGER.info('{}current_ln: {}'.format(ind.nt(2), current_ln))
+    LOGGER.debug('{}current_ln: {}'.format(ind.nt(2), current_ln))
 
     kwargs['ln'] = '{}_{}'.format(
         explicit_label,
         current_ln)
 
-    LOGGER.info('{}kwargs.get(\'ln\'): {}'.format(
+    LOGGER.debug('{}kwargs.get(\'ln\'): {}'.format(
         ind.nt(3), kwargs.get('ln')))
     return kwargs
 
@@ -610,10 +612,10 @@ def add_kwarg_attribute(dest_item, **kwargs):
     if pm.objExists(new_full_attr_name):
         raise NameError('An attribute name {} already exists.'.format(
             new_full_attr_name))
-    LOGGER.info('pm.addAttr(\'{}\', **{})'.format(dest_item, kwargs))
+    LOGGER.debug('pm.addAttr(\'{}\', **{})'.format(dest_item, kwargs))
     pm.addAttr(dest_item, **kwargs)
     new_attr = pm.Attribute(new_full_attr_name)
-    LOGGER.info('Returning new_attr \'{}\' ({}))'.format(
+    LOGGER.debug('Returning new_attr \'{}\' ({}))'.format(
         new_attr, type(new_attr)))
     return new_attr
 
@@ -643,7 +645,7 @@ def report_attributes(
             kwargs = get_attr_kwargs(source_attr)
 
             if explicit_long_name:
-                LOGGER.info(
+                LOGGER.debug(
                     '{}explicit_long_name is {}, using source_item name in the'
                     ' new attribute name...'.format(
                         ind.nt(1), explicit_long_name))
@@ -658,10 +660,10 @@ def report_attributes(
                 source_attr_value = source_attr.get()
                 src_min_value = pm.addAttr(source_attr, q=True, minValue=True)
                 min_value = pm.addAttr(new_leader_attr, q=True, minValue=True)
-                LOGGER.info('source_attr_value: {}'.format(source_attr_value))
-                LOGGER.info('source_attr.get(minValue=True): {}'.format(
+                LOGGER.debug('source_attr_value: {}'.format(source_attr_value))
+                LOGGER.debug('source_attr.get(minValue=True): {}'.format(
                     min_value))
-                LOGGER.info('new_leader_attr.get(minValue=True): {}'.format(
+                LOGGER.debug('new_leader_attr.get(minValue=True): {}'.format(
                     min_value))
                 new_leader_attr.set(source_attr_value)
             pm.connectAttr(new_leader_attr, source_attr)
@@ -736,11 +738,11 @@ def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
 
 def set_attr_value(attr, value):
     settings = {}
-    LOGGER.info('Getting attr \'{}\' type...'.format(attr))
+    LOGGER.debug('Getting attr \'{}\' type...'.format(attr))
     attr_type = pm.getAttr(attr, type=True)
-    LOGGER.info('{}attr_type: \'{}\''.format(SPACE, attr_type))
+    LOGGER.debug('{}attr_type: \'{}\''.format(SPACE, attr_type))
     if attr_type == 'string':
-        LOGGER.info('{}Type string detected!'.format(SPACE * 2))
+        LOGGER.debug('{}Type string detected!'.format(SPACE * 2))
         settings['type'] = 'string'
     LOGGER.debug('Setting value: {}...'.format(value))
     pm.setAttr(attr, value, **settings)
@@ -777,8 +779,8 @@ def update_attr(full_attr, value, replace=True):
         # attr = full_attr
         attr = full_attr
     attr = pm.Attribute(full_attr)
-    LOGGER.info('attr: {}'.format(attr))
-    LOGGER.info('attr_type: {}'.format(attr.type()))
+    LOGGER.debug('attr: {}'.format(attr))
+    LOGGER.debug('attr_type: {}'.format(attr.type()))
 
     # Update
     LOGGER.debug("{}Setting value '{}'...".format(SPACE, value))

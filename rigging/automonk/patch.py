@@ -114,7 +114,7 @@ def patch_limits(controller):
     Enable limits on given controller and set Min and Max limit attributes
     keyable
     """
-    LOGGER.info('Patching {} limits...'.format(controller))
+    LOGGER.debug('Patching {} limits...'.format(controller))
     # pm.transformLimits(controller, rx=(0, 0), erx=(1, 1))
     for axis in 'XY':
         for limit in ('min', 'max'):
@@ -131,5 +131,5 @@ def patch_all_limits():
     for side in 'lr':
         for limb in ('arm', 'leg'):
             controller = pm.PyNode('{}_{}_2_fk_anim'.format(side, limb))
-            LOGGER.info('Patching {} limits...'.format(controller))
+            LOGGER.debug('Patching {} limits...'.format(controller))
             patch_limits(controller)

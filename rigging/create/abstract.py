@@ -30,7 +30,7 @@ def dag_node(
     LOGGER.debug('matrix: {}'.format(matrix))
     LOGGER.debug('scale: {}'.format(scale))
     LOGGER.debug('name: {}'.format(name))
-    LOGGER.info('parent: {}'.format(parent))
+    LOGGER.debug('parent: {}'.format(parent))
     LOGGER.debug('-' * 80)
     ###########################################################################
 

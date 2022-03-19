@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from ..utils.maya import attributes
 from ..utils.maya import connections
-from ..utils.maya import create_items
+# from ..utils.maya import create_items
 from ..utils.maya import decorators
 from ..utils.maya import display
 from ..utils.maya import lib as maya_lib
@@ -164,12 +164,13 @@ class CamRigger(object):
         for name, preset, color, scale_factor in settings:
             LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
-            anim = create.preset_curve(
-                shape_preset=preset,
-                transform_type=self.transform_type,
-                shape_direction=(0, 0, 1),
+            anim = create.controller(
+                core_name=name,
+                naming_convention=DEFAULT_NAMING_CONVENTION,
                 scale=anim_scale,
-                name='_'.join([name, 'anim']))
+                shape_direction=(0, 0, 1),
+                shape_preset=preset,
+                transform_type=self.transform_type)
             display.set_color(anim, color)
             anims.append(anim)
         self.aim_anim = anims[0]
@@ -260,8 +261,12 @@ class CamRigger(object):
 
         locators = []
         for point in ('center', 'focus'):
-            locator = create_items.create_locator(name=point + '_loc')
-            pm.parent(locator, self.cam)
+            # locator = create_items.create_locator(name=point + '_loc')
+            locator = create.locator(
+                core_name=point,
+                naming_convention=self.naming_convention,
+                parent=self.cam,)
+            # pm.parent(locator, self.cam)
             locators.append(locator)
         self.center_loc, self.focus_loc = locators
         # pm.setAttr('{}.visibility'.format(self.focus_loc), False)
@@ -365,12 +370,14 @@ class CamRigger(object):
         for name, preset, color, scale_factor in settings:
             LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
-            anim = create.preset_curve(
-                shape_preset=preset,
-                transform_type=self.transform_type,
-                shape_direction=(0, 0, 1),
+            anim = create.controller(
+                core_name=name,
+                naming_convention=DEFAULT_NAMING_CONVENTION,
                 scale=anim_scale,
-                name='_'.join([name, 'anim']))
+                shape_direction=(0, 0, 1),
+                shape_preset=preset,
+                transform_type=self.transform_type)
+
             display.set_color(anim, color)
             if anims:
                 LOGGER.debug('{}Parenting {} to {}...'.format(
@@ -436,6 +443,7 @@ def rig_cam(asset, cam=None, aim_system=False):
     aim function
     """
     CamRigger(asset, cam=cam, aim_system=aim_system)
+    LOGGER.info('Rig Cam Done.')
 
 
 @decorators.undoable

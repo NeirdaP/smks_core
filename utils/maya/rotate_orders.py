@@ -41,6 +41,80 @@ def get_rotate_orders_table():
     return rotate_orders
 
 
+def set_item_rotate_order(item_name, ro_value, namespace, indent=0):
+    ind = Indent(indent)
+
+    item = pymel_tools.get_pymel_item(item_name)
+    LOGGER.debug('{}- {} ({})'.format(ind.nt(1), item, type(item)))
+
+    LOGGER.debug('{}Getting ro_attribute from item \'{}\'...'.format(
+        ind.nt(2), item))
+    ro_attribute = pm.Attribute(
+        '{}{}.{}'.format(namespace, item.name(), RO_ATTR))
+
+    set_rotate_orders_display([item, ])
+
+    LOGGER.debug('{}ro_attribute: {}'.format(ind.nt(2), ro_attribute))
+    try:
+        pre_wmtx = pm.xform(item, q=True, ws=True, matrix=True)
+        # pm.setAttr(ro_attribute, ro_value)
+        ro_attribute.set(ro_value)
+    except Exception as e:
+        LOGGER.error(e)
+        # raise
+
+    post_wmtx = pm.xform(item, q=True, ws=True, matrix=True)
+
+    i = 0
+
+    # Store a boolean True if post value is different from pre matrix
+    # value and False otherwise
+    matrix_mismatch = []
+
+    # Store a boolean True for each connectable xform attribute
+    connectable_xforms = []
+
+    for pre, post in zip(pre_wmtx, post_wmtx):
+
+        for attr in lib.XFORM_ATTRIBUTES:
+            LOGGER.debug('{}attr: {}'.format(ind.nt(1), attr))
+            xform_attr = pm.Attribute('{}.{}'.format(item.name(), attr))
+            LOGGER.debug('{}xform_attr: {}'.format(ind.nt(2), xform_attr))
+            connectable_xforms.append(
+                connections.check_connectable_attribute(xform_attr))
+
+        LOGGER.debug('{}connectable_xforms: {}'.format(
+            ind.nt(2), connectable_xforms))
+
+        if pre != post:
+            LOGGER.debug('{}- {}'.format(ind.nt(1), item))
+            LOGGER.debug('{}i: {}'.format(ind.nt(2), i))
+            LOGGER.debug('{}pre: {}'.format(ind.nt(3), pre))
+            LOGGER.debug('{}post: {}'.format(ind.nt(3), post))
+            LOGGER.debug(
+                '{}Values are different!'.format(ind.nt(4)))
+            matrix_mismatch.append(pre != post)
+        i += 1
+
+    # If any value mismatch between pre and post matrix occured
+    if any(matrix_mismatch):
+        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
+        LOGGER.debug('{}i: {}'.format(ind.nt(2), i))
+        LOGGER.debug('{}pre: {}'.format(ind.nt(3), pre))
+        LOGGER.debug('{}post: {}'.format(ind.nt(3), post))
+
+        # If all xform attribures are connectable
+        if all(connectable_xforms):
+            LOGGER.debug('{}Xforms are connectable.'.format(ind.nt(3)))
+            LOGGER.debug('{}Re-Applying pre world matrix...'.format(
+                ind.nt(4)))
+            pm.xform(item, ws=True, matrix=pre_wmtx)
+        else:
+            raise ValueError(
+                '{}Values are different and xforms are not connectable!'
+                .format(ind.nt(4)))
+
+
 @decorators.undoable
 def set_rotate_orders(rotate_order_table, namespace='', indent=0):
     """
@@ -54,92 +128,19 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
             'Expected a namespace including \':\', got \'{}\''.format(
                 namespace))
 
-    missing_items = []
     LOGGER.debug('{}Setting rotate_orders...'.format(ind.nt()))
+    missing_items = []
     for item_name, ro_value in rotate_order_table.iteritems():
         try:
-            item = pymel_tools.get_pymel_item(item_name)
-            LOGGER.info('{}- {} ({})'.format(ind.nt(1), item, type(item)))
-        except Exception:
-            missing_items.append(item)
-            continue
-        try:
-            LOGGER.debug('{}Getting ro_attribute from item \'{}\'...'.format(
-                ind.nt(2), item))
-            ro_attribute = pm.Attribute(
-                '{}{}.{}'.format(namespace, item.name(), RO_ATTR))
-
-            set_rotate_orders_display([item, ])
-        except pm.MayaAttributeError as e:
-            LOGGER.warning(e)
-            missing_items.append(item)
-            continue
-
-        LOGGER.debug('{}ro_attribute: {}'.format(ind.nt(2), ro_attribute))
-        try:
-            pre_wmtx = pm.xform(item, q=True, ws=True, matrix=True)
-            # pm.setAttr(ro_attribute, ro_value)
-            ro_attribute.set(ro_value)
+            set_item_rotate_order(item_name, ro_value, namespace)
         except Exception as e:
-            LOGGER.error(e)
-            # raise
-
-        post_wmtx = pm.xform(item, q=True, ws=True, matrix=True)
-
-        i = 0
-
-        # Store a boolean True if post value is different from pre matrix
-        # value and False otherwise
-        matrix_mismatch = []
-
-        # Store a boolean True for each connectable xform attribute
-        connectable_xforms = []
-
-        for pre, post in zip(pre_wmtx, post_wmtx):
-
-            for attr in lib.XFORM_ATTRIBUTES:
-                LOGGER.debug('{}attr: {}'.format(ind.nt(1), attr))
-                xform_attr = pm.Attribute('{}.{}'.format(item.name(), attr))
-                LOGGER.debug('{}xform_attr: {}'.format(ind.nt(2), xform_attr))
-                connectable_xforms.append(
-                    connections.check_connectable_attribute(xform_attr))
-
-            LOGGER.debug('{}connectable_xforms: {}'.format(
-                ind.nt(2), connectable_xforms))
-
-            if pre != post:
-                LOGGER.debug('{}- {}'.format(ind.nt(1), item))
-                LOGGER.debug('{}i: {}'.format(ind.nt(2), i))
-                LOGGER.debug('{}pre: {}'.format(ind.nt(3), pre))
-                LOGGER.debug('{}post: {}'.format(ind.nt(3), post))
-                LOGGER.debug(
-                    '{}Values are different!'.format(ind.nt(4)))
-                matrix_mismatch.append(pre != post)
-            i += 1
-
-        # If any value mismatch between pre and post matrix occured
-        if any(matrix_mismatch):
-            LOGGER.debug('{}- {}'.format(ind.nt(1), item))
-            LOGGER.debug('{}i: {}'.format(ind.nt(2), i))
-            LOGGER.debug('{}pre: {}'.format(ind.nt(3), pre))
-            LOGGER.debug('{}post: {}'.format(ind.nt(3), post))
-
-            # If all xform attribures are connectable
-            if all(connectable_xforms):
-                LOGGER.debug('{}Xforms are connectable.'.format(ind.nt(3)))
-                LOGGER.debug('{}Re-Applying pre world matrix...'.format(
-                    ind.nt(4)))
-                pm.xform(item, ws=True, matrix=pre_wmtx)
-            else:
-                raise ValueError(
-                    '{}Values are different and xforms are not connectable!'
-                    .format(ind.nt(4)))
+            missing_items.append([item_name, str(e)])
 
     if missing_items:
         LOGGER.info('{}/{} items were missing:'.format(
             len(missing_items), len(rotate_order_table.keys())))
-        for item in missing_items:
-            LOGGER.info('{}- {}'.format(SPACE, item))
+        for item, message in missing_items:
+            LOGGER.info('{}- {} ({})'.format(SPACE, item, message))
 
 
 def set_rotate_orders_display(items):

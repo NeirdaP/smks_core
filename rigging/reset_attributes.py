@@ -187,6 +187,84 @@ def get_stored_reset_attr_data(
     return result
 
 
+def get_single_attr_data(item, attr, type_exceptions=('string',), indent=0):
+    ind = Indent(indent)
+    LOGGER.debug('{}- attr: {}'.format(ind.nt(2), attr))
+
+    full_attr_name = str(item) + '.' + attr
+    LOGGER.debug('{}full_attr_name: {}'.format(ind.nt(3), full_attr_name))
+
+    full_attr = pm.Attribute(full_attr_name)
+    LOGGER.debug('{}full_attr: {}'.format(ind.nt(3), full_attr))
+
+    attr_type = full_attr.get(type=True)
+    LOGGER.debug('{}attr_type: {}'.format(ind.nt(3), attr_type))
+
+    tolerance = 0.00001
+
+    if attr_type not in PM_NON_RESETABLE_ATTRIBUTE_TYPES:
+        LOGGER.debug('{}item: {} ({})'.format(ind.nt(4), item, type(item)))
+        LOGGER.debug('{}full_attr: {} ({})'.format(
+            ind.nt(4), full_attr, type(full_attr)))
+        current_value = full_attr.get()
+
+        user_defined = pm.listAttr(
+            full_attr, m=False, v=True, k=True, shortNames=True, ud=True)
+        if user_defined:
+            LOGGER.debug('{}is user_defined.'.format(ind.nt(5)))
+
+            if full_attr.type() in type_exceptions:
+                LOGGER.debug(
+                    'Attribute {} is of exception type: {} and will be '
+                    'skipped.'.format(full_attr, full_attr.type()))
+                raise TypeError(
+                    'User Defined attribute {} is of type {} and will be '
+                    'ignored.'.format(full_attr, full_attr.type()))
+            default_value = pm.addAttr(full_attr, q=True, dv=True)
+            LOGGER.debug('{}default_value: {}'.format(
+                ind.nt(6), default_value))
+            if default_value is None:
+                raise ValueError(
+                    'User Defined attribute\'s Default value is None.')
+
+            low_default = default_value - tolerance
+            high_default = default_value + tolerance
+            if not low_default < current_value < high_default:
+                LOGGER.debug(
+                    '{}Updating default value ({}) with current value: {}'
+                    '...'.format(ind.nt(7), default_value, current_value))
+                pm.addAttr(full_attr, e=True, dv=current_value)
+                default_value = pm.addAttr(full_attr, q=True, dv=True)
+                LOGGER.debug('{}new default_value: {}'.format(
+                    ind.nt(8), default_value))
+            else:
+                LOGGER.debug(
+                    '{}default value ({}) is already the same as current '
+                    'value: {}...'.format(
+                        ind.nt(7), default_value, current_value))
+        else:
+            default_value = DV_TABLE.get(attr, None)
+            LOGGER.debug('{}default_value: {}'.format(
+                ind.nt(5), default_value))
+            if default_value is None:
+                raise ValueError(
+                    'Unable to get a proper default_Value for attr {}'
+                    .format(attr))
+
+            low_default = default_value - tolerance
+            high_default = default_value + tolerance
+            if not low_default < current_value < high_default:
+                LOGGER.debug(
+                    '{}current_value ({}) is different from default_value'
+                    ' ({})'.format(
+                        ind.nt(6), current_value, default_value))
+                value = full_attr.get()
+                LOGGER.debug('value: {}'.format(value))
+                return value
+    raise RuntimeError('Unable to define reset_attr_data for {}'.format(
+        full_attr))
+
+
 def get_reset_attr_data(
         item, type_exceptions=('string',),
         naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
@@ -198,8 +276,6 @@ def get_reset_attr_data(
     :rtype: dict
     """
     ind = Indent(indent)
-    import logging
-    LOGGER.setLevel(logging.DEBUG)
     LOGGER.debug('{}Getting reset_attr_data...'.format(ind.nt()))
     LOGGER.debug('{}item: {}'.format(ind.nt(1), item))
 
@@ -220,80 +296,15 @@ def get_reset_attr_data(
     # Fill reset_attr dict
     LOGGER.debug('{}Getting reset attr values...'.format(ind.nt(1)))
     for attr in attrs:
-        LOGGER.debug('{}- attr: {}'.format(ind.nt(2), attr))
-
-        full_attr_name = str(item) + '.' + attr
-        LOGGER.debug('{}full_attr_name: {}'.format(ind.nt(3), full_attr_name))
-
-        full_attr = pm.Attribute(full_attr_name)
-        LOGGER.debug('{}full_attr: {}'.format(ind.nt(3), full_attr))
-
-        attr_type = full_attr.get(type=True)
-        LOGGER.debug('{}attr_type: {}'.format(ind.nt(3), attr_type))
-
-        tolerance = 0.00001
-
-        if attr_type not in PM_NON_RESETABLE_ATTRIBUTE_TYPES:
-            LOGGER.debug('{}item: {} ({})'.format(ind.nt(4), item, type(item)))
-            LOGGER.debug('{}full_attr: {} ({})'.format(
-                ind.nt(4), full_attr, type(full_attr)))
-            current_value = full_attr.get()
-
-            user_defined = pm.listAttr(
-                full_attr, m=False, v=True, k=True, shortNames=True, ud=True)
-            if user_defined:
-                LOGGER.debug('{}is user_defined.'.format(ind.nt(5)))
-
-                if full_attr.type() in type_exceptions:
-                    LOGGER.info(
-                        'Attribute {} is of exception type: {} and will be '
-                        'skipped.'.format(full_attr, full_attr.type()))
-                    continue
-                default_value = pm.addAttr(full_attr, q=True, dv=True)
-                LOGGER.debug('{}default_value: {}'.format(
-                    ind.nt(6), default_value))
-                if default_value is None:
-                    raise ValueError(
-                        'User Defined attribute\'s Default value is None.')
-
-                low_default = default_value - tolerance
-                high_default = default_value + tolerance
-                if not low_default < current_value < high_default:
-                    LOGGER.warning(
-                        '{}Updating default value ({}) with current value: {}'
-                        '...'.format(ind.nt(7), default_value, current_value))
-                    pm.addAttr(full_attr, e=True, dv=current_value)
-                    default_value = pm.addAttr(full_attr, q=True, dv=True)
-                    LOGGER.debug('{}new default_value: {}'.format(
-                        ind.nt(8), default_value))
-                else:
-                    LOGGER.debug(
-                        '{}default value ({}) is already the same as current '
-                        'value: {}...'.format(
-                            ind.nt(7), default_value, current_value))
-            else:
-                default_value = DV_TABLE.get(attr, None)
-                LOGGER.debug('{}default_value: {}'.format(
-                    ind.nt(5), default_value))
-                if default_value is None:
-                    raise ValueError(
-                        'Unable to get a proper default_Value for attr {}'
-                        .format(attr))
-
-                low_default = default_value - tolerance
-                high_default = default_value + tolerance
-                if not low_default < current_value < high_default:
-                    LOGGER.debug(
-                        '{}current_value ({}) is different from default_value'
-                        ' ({})'.format(
-                            ind.nt(6), current_value, default_value))
-                    reset_attr_data[attr] = full_attr.get()
-                    LOGGER.debug('full_attr.get(): {}'.format(full_attr.get()))
-                    LOGGER.debug('reset_attr_data[{}]: {}'.format(
-                        attr, reset_attr_data[attr]))
+        try:
+            value = get_single_attr_data(
+                item, attr, type_exceptions=type_exceptions)
+            LOGGER.debug('value: {}'.format(value))
+            reset_attr_data[attr] = value
+        except Exception as e:
+            LOGGER.debug(e)
 
     LOGGER.debug('{}reset_attr_data: {}'.format(ind.nt(), reset_attr_data))
-    LOGGER.setLevel(logging.INFO)
     return reset_attr_data
 
 
@@ -346,7 +357,7 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
-    LOGGER.info('str_reset_attr_data: {}'.format(str_reset_attr_data))
+    LOGGER.debug('str_reset_attr_data: {}'.format(str_reset_attr_data))
 
     reset_data_attr = get_reset_data_attr(
         item, naming_convention=naming_convention)
@@ -360,7 +371,7 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
         relock_reset_data_attr(reset_data_attr)
 
     LOGGER.debug('reset_attr_data: {}'.format(reset_data_attr.get()))
-    LOGGER.info("Successfully stored reset data.")
+    LOGGER.debug("Successfully stored reset data.")
     return True
 
 

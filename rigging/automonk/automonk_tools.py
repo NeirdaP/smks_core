@@ -47,12 +47,12 @@ def reorient_template_joints(input_items):
     duplicate = duplicates[0]
 
     old_value = joint.jointOrient.get()
-    LOGGER.info('old_value {}'.format(old_value))
+    LOGGER.debug('old_value {}'.format(old_value))
     value = duplicate.jointOrient.get()
-    LOGGER.info('value {}'.format(value))
-    LOGGER.info('Applying value {} to joint {}'.format(value, joint))
+    LOGGER.debug('value {}'.format(value))
+    LOGGER.debug('Applying value {} to joint {}'.format(value, joint))
     joint.jointOrient.set(value)
-    LOGGER.info('joint.jointOrient.get() {}'.format(joint.jointOrient.get()))
+    LOGGER.debug('joint.jointOrient.get() {}'.format(joint.jointOrient.get()))
 
     # for axis in ('X', 'Y', 'Z'):
     #     old_value = pm.getAttr('{}.jointOrient{}'.format(joint, axis))
@@ -62,11 +62,11 @@ def reorient_template_joints(input_items):
     #     LOGGER.info('Applying value {} to joint {}'.format(value, joint))
     #     pm.setAttr('{}.jointOrient{}'.format(joint, axis), value)
 
-    LOGGER.info('Deleting duplicates {}...'.format(duplicates))
+    LOGGER.debug('Deleting duplicates {}...'.format(duplicates))
     pm.delete(duplicates)
 
     message = 'Reoriented {}'.format(joint)
-    LOGGER.info(message)
+    LOGGER.debug(message)
     display.message(message)
     return True
 
@@ -102,7 +102,7 @@ def duplicate_template_joints(
     pm.refresh()
 
     jnt_root_grp = pymel_tools.get_pymel_item(jnt_root_grp)
-    LOGGER.info('jnt_root_grp: {}'.format(jnt_root_grp))
+    LOGGER.debug('jnt_root_grp: {}'.format(jnt_root_grp))
 
     # original_matrix = pm.xform(jnt_root_grp, q=True, ws=True, matrix=True)
 
@@ -117,8 +117,8 @@ def duplicate_template_joints(
     duplicate_root_jnt = get_joint_single_child(duplicate_jnt_root_grp)
     root_jnt = get_joint_single_child(jnt_root_grp)
 
-    LOGGER.info('root_jnt: {}'.format(root_jnt))
-    LOGGER.info('duplicate_root_jnt: {}'.format(duplicate_root_jnt))
+    LOGGER.debug('root_jnt: {}'.format(root_jnt))
+    LOGGER.debug('duplicate_root_jnt: {}'.format(duplicate_root_jnt))
 
     pm.parent(duplicate_root_jnt, w=True, a=True)
     pm.delete(duplicate_jnt_root_grp)
@@ -128,9 +128,9 @@ def duplicate_template_joints(
 
     for i, duplicate_jnt in enumerate(duplicate_jnts):
         jnt = jnts[i]
-        LOGGER.info('{}- {}'.format(ind.nt(1), i))
-        LOGGER.info('{}{} (jnt)'.format(ind.nt(2), jnt))
-        LOGGER.info('{}{} (duplicate_jnt)'.format(ind.nt(2), duplicate_jnt))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), i))
+        LOGGER.debug('{}{} (jnt)'.format(ind.nt(2), jnt))
+        LOGGER.debug('{}{} (duplicate_jnt)'.format(ind.nt(2), duplicate_jnt))
         if duplicate_jnt.nodeName()[:-1] != jnt.nodeName():
             raise NameError('Name mismatch between jnt and duplicateJnt!')
 
@@ -142,11 +142,11 @@ def duplicate_template_joints(
         if shapes:
             pm.delete(shapes)
 
-        LOGGER.info('Getting {} relatives...'.format(duplicate_jnt))
+        LOGGER.debug('Getting {} relatives...'.format(duplicate_jnt))
         children = pm.listRelatives(duplicate_jnt)
         if children:
             for child in children:
-                LOGGER.info('- child: {}'.format(child))
+                LOGGER.debug('- child: {}'.format(child))
                 if child.type() != 'joint':
                     raise TypeError(
                         'Expected only joint typed children, got {}'.format(
@@ -162,7 +162,7 @@ def duplicate_template_joints(
                 'Cannot duplicate bodyTemplate joint: An item nammed {} '
                 'already exist.'.format(new_name))
         pm.rename(duplicate_jnt, new_name)
-        LOGGER.info('{}{} (duplicate_jnt renamed)'.format(
+        LOGGER.debug('{}{} (duplicate_jnt renamed)'.format(
             ind.nt(2), duplicate_jnt))
 
         if not duplicate_jnt.nodeName().endswith(duplicate_last_part):
@@ -171,14 +171,14 @@ def duplicate_template_joints(
                     duplicate_last_part, duplicate_jnt.nodeName()))
 
         pm.makeIdentity(duplicate_jnt, apply=True, t=False, r=True, s=True)
-        LOGGER.info('{}jnt radius: {}'.format(ind.nt(2), jnt.radius.get()))
-        LOGGER.info('{}current radius: {}'.format(
+        LOGGER.debug('{}jnt radius: {}'.format(ind.nt(2), jnt.radius.get()))
+        LOGGER.debug('{}current radius: {}'.format(
             ind.nt(2), duplicate_jnt.radius.get()))
         new_radius_value = max(global_scale) * jnt.radius.get()
-        LOGGER.info('{}new_radius_value: {}'.format(
+        LOGGER.debug('{}new_radius_value: {}'.format(
             ind.nt(2), new_radius_value))
         duplicate_jnt.radius.set(new_radius_value)
-        LOGGER.info('{}current radius: {}'.format(
+        LOGGER.debug('{}current radius: {}'.format(
             ind.nt(2), duplicate_jnt.radius.get()))
 
     # root_matrix = pm.xform(hierarchy[0], q=True, ws=True, matrix=True)
@@ -201,7 +201,7 @@ def get_am_src():
 
 def run_am_src():
     am_scr_path = get_am_src()
-    print('Sourcing {}'.format(am_scr_path))
+    LOGGER.info('Sourcing {}...'.format(am_scr_path))
     mel.eval('source \"{}\";'.format(am_scr_path))
 
 
@@ -248,26 +248,24 @@ def build_rig(
         shoulder_twist_patch,
         auto_color_controllers
     )
-    LOGGER.info('options: {}'.format(options))
+    LOGGER.debug('options: {}'.format(options))
 
     options_str = ', '.join([str(_) for _ in options])
-    LOGGER.info('options_str: {}'.format(options_str))
+    LOGGER.debug('options_str: {}'.format(options_str))
 
-    # source_cmd = 'amSrc(amPath()+\"autoMonk2.mel\");'
-    # mel.eval(source_cmd)
     source_autoMonk2()
 
     cmd = ('autoMonk2(\"%s\", { %s, %s }, %d, { %s });' % (
         root_jnt, teethHigh, teethLow, foot_pivot, options_str))
 
-    LOGGER.info('cmd: {}'.format(cmd))
+    LOGGER.debug('cmd: {}'.format(cmd))
     mel.eval(cmd)
 
 
 def delete_built_rig():
     source_autoMonk2()
     cmd = ('deleteAutoMonkBuild();')
-    LOGGER.info('cmd: {}'.format(cmd))
+    LOGGER.debug('cmd: {}'.format(cmd))
     mel.eval(cmd)
 
 
@@ -312,10 +310,10 @@ def set_snap_target(holder, snap_target, snap_target_attr=SNAP_TARGET_ATTR):
 
     snap_target_attr = attributes.add_attr(
         py_holder, 'string', ln=snap_target_attr, dv=snap_target)
-    LOGGER.info('snap_target_attr: {}'.format(snap_target_attr))
+    LOGGER.debug('snap_target_attr: {}'.format(snap_target_attr))
 
     value = snap_target_attr.get()
-    LOGGER.info('value: {}'.format(value))
+    LOGGER.debug('value: {}'.format(value))
 
 
 def get_snap_target(item, snap_target_attr=SNAP_TARGET_ATTR):
@@ -338,16 +336,16 @@ def create_prop_anim():
     display.set_color(prop_anim, 'green')
     pm.parent(prop_offset_anim, prop_anim)
     controller_null = rig_tools.add_null(prop_anim)
-    LOGGER.info('Added controller_null: {}'.format(controller_null))
+    LOGGER.debug('Added controller_null: {}'.format(controller_null))
 
 
 def patch_prop_offset():
-    LOGGER.info('Patching propOffset...')
+    LOGGER.debug('Patching propOffset...')
     ref_matrix = pm.xform(PROP_OFFSET_ANIM, q=True, ws=True, matrix=True)
     prop_parents = pm.ls('*propOffset*parent')
     for prop_parent in prop_parents:
         pm.xform(prop_parent, ws=True, matrix=ref_matrix)
-    LOGGER.info('Patch propOffset Done.')
+    LOGGER.debug('Patch propOffset Done.')
 
 
 def get_all_controllers():
@@ -371,7 +369,7 @@ def patch_limb_3_fk():
                 '{}_{}_anim_set'.format(side, limb), type='objectSet')[0]
             controllers = pm.ls(
                 '{}_{}_3_skin'.format(side, limb), type='joint')
-            print('anim_set: {}'.format(anim_set))
+            LOGGER.info('anim_set: {}'.format(anim_set))
             for controller in controllers:
                 keyable_attrs = pm.listAttr(controllers, k=True)
                 for attr in keyable_attrs:
