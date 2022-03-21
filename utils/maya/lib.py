@@ -57,20 +57,25 @@ PYMEL_TYPE_DICT = {
     'attribute': pm.Attribute,
 }
 
-PM_TRANSFORM_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in TRANSFORM_TYPES]
-PM_BLENDSHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in BLENDSHAPE_TYPES]
-PM_DEFORMABLE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in DEFORMABLE_TYPES]
-PM_COMPONENT_TYPES = [
+
+def get_pm_types(types_constant):
+    return tuple([PYMEL_TYPE_DICT.get(_) for _ in types_constant])
+
+
+PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
+PM_BLENDSHAPE_TYPES = get_pm_types(BLENDSHAPE_TYPES)
+PM_DEFORMABLE_TYPES = get_pm_types(DEFORMABLE_TYPES)
+PM_COMPONENT_TYPES = tuple([
     pm.MeshFace,
     pm.MeshVertex,
     pm.MeshEdge,
     pm.NurbsCurveCV,
     pm.NurbsSurfaceCV,
     pm.LatticePoint,
-]
-PM_SKIN_SOURCE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SKIN_SOURCE_TYPES]
-PM_SHAPE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHAPE_TYPES]
-PM_SHADER_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in SHADER_TYPES]
+])
+PM_SKIN_SOURCE_TYPES = get_pm_types(SKIN_SOURCE_TYPES)
+PM_SHAPE_TYPES = get_pm_types(SHAPE_TYPES)
+PM_SHADER_TYPES = get_pm_types(SHADER_TYPES)
 
 DEFORMER_TYPES = ('nonLinear')
 

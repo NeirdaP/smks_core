@@ -143,6 +143,19 @@ def get_items_ghost_shapes(items=[], indent=0):
     return items_ghost_shapes
 
 
+def delete_item_shapes(item):
+    if isinstance(item, (list, tuple)):
+        raise TypeError('Expected a single item, got {}'.format(type(item)))
+    shapes = item.getShapes()
+    LOGGER.info('Deleting {} shapes...'.format(len(shapes)))
+    pm.delete(shapes)
+
+
+def delete_items_shapes(items):
+    for item in items:
+        delete_item_shapes(item)
+
+
 def delete_items_ghost_shapes(items=[], force_unlock=True, indent=0):
     """Delete Item Ghost Shapes."""
     ghost_shapes = get_items_ghost_shapes(items=items, indent=indent + 1)

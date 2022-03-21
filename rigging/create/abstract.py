@@ -1,18 +1,19 @@
-from six import string_types
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya.lib import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
+from smks_core.utils.maya.lib import PM_TRANSFORM_TYPES
 from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
 from smks_core.rigging.exceptions import TransformError
 from smks_core.rigging.create.transform import create_transform
 from smks_core.rigging.create.shape import create_shape
+from smks_core.utils.maya import pymel_tools
 
 
 def dag_node(
         name='new_item#',
         parent=None,
-        ref_transform=None,
+        # ref_transform=None,
         shape_type=None,
         matrix=list(IDENTITY),
         scale=DEFAULT_SCALE,
@@ -26,7 +27,7 @@ def dag_node(
     LOGGER.debug('shape_type: {}'.format(shape_type))
     LOGGER.debug('shape_preset: {}'.format(shape_preset))
     LOGGER.debug('shape_direction: {}'.format(shape_direction))
-    LOGGER.debug('ref_transform: {}'.format(ref_transform))
+    # LOGGER.debug('ref_transform: {}'.format(ref_transform))
     LOGGER.debug('matrix: {}'.format(matrix))
     LOGGER.debug('scale: {}'.format(scale))
     LOGGER.debug('name: {}'.format(name))
@@ -35,10 +36,10 @@ def dag_node(
     ###########################################################################
 
     # Check inputs ############################################################
-    if not transform_type and not ref_transform:
+    if not transform_type and not parent:
         raise TransformError(
-            "Expected a transform_type or a ref_transform, got: {}, {}."
-            .format(transform_type, ref_transform))
+            "Expected either a transform_type or a parent, got: {}, {}."
+            .format(transform_type, parent))
 
     if transform_type and transform_type not in TRANSFORM_TYPES:
         raise TypeError(
@@ -51,8 +52,6 @@ def dag_node(
                 SHAPE_TYPES, shape_type))
     ###########################################################################
 
-    # Log inputs ##############################################################
-    transform = ''
     # Create transform ####################################################
     if transform_type and matrix:
         transform = create_transform(
@@ -63,14 +62,12 @@ def dag_node(
                 'matrix had invalid size {}'.format(length))
         pm.xform(transform, ws=True, matrix=matrix)
         LOGGER.debug('succesfully created transform: {}'.format(transform))
-    elif ref_transform:
-        if type(ref_transform) in string_types:
-            transform = pm.PyNode(ref_transform)
-        else:
-            if ref_transform.type() not in ('transform', 'joint'):
-                raise TypeError(
-                    'ref_transform was espected to be of type transform or '
-                    'joint, got {})'.format(ref_transform.type()))
+    elif parent:
+        transform = pymel_tools.get_pymel_item(parent)
+        if not isinstance(transform, PM_TRANSFORM_TYPES):
+            raise TypeError(
+                'Expected a ref_transform of type {}, got {})'.format(
+                    TRANSFORM_TYPES, transform.type()))
 
     LOGGER.debug('transform: {}'.format(transform))
     #######################################################################
