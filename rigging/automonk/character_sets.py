@@ -1,8 +1,13 @@
 # import pprint
 from maya import cmds as mc
+import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import naming
 from smks_core.rigging import selection_sets
+from smks_core.rigging.automonk.lib import EXCEPTIONS
+from smks_core.rigging.automonk.lib import ALL_ANIM_SET_NAME
+from smks_core.rigging.automonk.lib import ADDITIONNAL_SET_NAME
+from smks_core.rigging.automonk import tools
 
 
 def create_character_sets(type_suffix, indent=0):
@@ -114,3 +119,18 @@ def create_character_sets(type_suffix, indent=0):
 
     LOGGER.info('full_body_set: {}'.format(full_body_set))
     return full_body_set
+
+
+def additionnal_set():
+    pm.select('*_anim')
+    pm.select("all_anim_set", d=True)
+
+    additionnals = []
+    for item in pm.ls(sl=True):
+        if item.nodeName() in EXCEPTIONS:
+            tools.rename_exception(item)
+        else:
+            additionnals.append(item)
+    if additionnals:
+        pm.sets(additionnals, n=ADDITIONNAL_SET_NAME)
+        pm.sets(ALL_ANIM_SET_NAME, addElement=ADDITIONNAL_SET_NAME)

@@ -172,3 +172,17 @@ def hide_items(facial_namespace=FACIAL_NS, set_name=HIDE_SET_NAME):
 
     for item in items_to_hide:
         pm.setAttr('{}.v'.format(item), 0)
+
+
+def connect_bs_controller(controller, blendshape_weight):
+    """
+    Connect given controller with given bcs_node weight attribute
+    """
+    raise NotImplementedError('Not yet implemented')
+
+
+def connect_bs_controllers(controllers, bcs_node):
+    """
+    Connect existing bs_controllers with existing bcs_weight attributes
+    """
+    raise NotImplementedError('Not yet implemented')

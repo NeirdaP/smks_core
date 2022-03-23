@@ -140,7 +140,7 @@ def test():
                 raise ValueError(
                     'output_value does not match input value: {}'.format(
                         detail))
-            if type(output_value) != type(value):
+            if not isinstance(output_value, type(value)):
                 raise TypeError(
                     'output type does not match input type: {}'.format(
                         detail))

@@ -1,7 +1,10 @@
 import maya.cmds as mc
 import pymel.core as pm
+from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import constraint, decorators
 from smks_core.logging import LOGGER
+from smks_core.rigging.automonk import tools
+from smks_core.rigging.automonk.lib import PROP_OFFSET_ANIM
 
 
 def shoulder(side):
@@ -28,23 +31,61 @@ def shoulder(side):
     mc.pointConstraint(arm1_jnt, first_ribbon_null)
 
 
-def hand(side):
-    LOGGER.info('Running hand({}) patch...'.format(side))
-    # Reparent Arm3 underneath Hand
-    hand_null = '{}_hand_fk_anim_null'.format(side)
-    arm2_anim = '{}_arm_2_fk_anim'.format(side)
-    arm3_null = '{}_arm_3_fk_anim_null'.format(side)
-    arm3_anim = '{}_arm_3_fk_anim'.format(side)
-    hand_anim = '{}_hand_fk_anim'.format(side)
+# def hand(side):
+#     LOGGER.info('Running hand({}) patch...'.format(side))
+#     # Reparent Arm3 underneath Hand
+#     hand_null = '{}_hand_fk_anim_null'.format(side)
+#     arm2_anim = '{}_arm_2_fk_anim'.format(side)
+#     arm3_null = '{}_arm_3_fk_anim_null'.format(side)
+#     arm3_anim = '{}_arm_3_fk_anim'.format(side)
+#     hand_anim = '{}_hand_fk_anim'.format(side)
 
-    mc.parent(hand_null, arm2_anim)
-    mc.parent(arm3_null, hand_anim)
-    for item in (arm3_null, arm3_anim):
-        for channel in ('t', 'r', 's'):
-            for axis in ('x', 'y', 'z'):
-                mc.setAttr(
-                    '{}.{}{}'.format(item, channel, axis), lock=True)
-        mc.setAttr('{}.v'.format(item), 0, lock=True)
+#     mc.parent(hand_null, arm2_anim)
+#     mc.parent(arm3_null, hand_anim)
+#     for item in (arm3_null, arm3_anim):
+#         for channel in ('t', 'r', 's'):
+#             for axis in ('x', 'y', 'z'):
+#                 mc.setAttr(
+#                     '{}.{}{}'.format(item, channel, axis), lock=True)
+#         mc.setAttr('{}.v'.format(item), 0, lock=True)
+
+
+def hand():
+    """
+    Lock every keyable attr on a list of specific controllers and hide them
+    """
+    for side in 'lr':
+        for limb in 'arm', 'leg':
+            controllers = pm.ls(
+                '{}_{}_3_fk_anim'.format(side, limb), type='transform')
+            anim_set = pm.ls(
+                '{}_{}_anim_set'.format(side, limb), type='objectSet')[0]
+            joints = pm.ls(
+                '{}_{}_3_skin'.format(side, limb), type='joint')
+
+            if limb == 'arm':
+                child_limb = 'hand'
+                mc.parent(
+                    '{}_{}_fk_anim_null'.format(side, child_limb),
+                    '{}_{}_2_fk_anim'.format(side, limb))
+                mc.parent(
+                    '{}_{}_3_fk_anim_null'.format(side, limb),
+                    '{}_{}_fk_anim'.format(side, child_limb))
+
+            LOGGER.info('anim_set: {}'.format(anim_set))
+            for item in controllers + joints:
+                keyable_attrs = pm.listAttr(controllers, k=True)
+                for attr in keyable_attrs:
+                    pymel_attr = pm.Attribute('{}.{}'.format(item, attr))
+                    pymel_attr.set(lock=True)
+                for shape in item.getShapes():
+                    shape.v.set(False)
+                pm.sets(anim_set, rm=item)
+                if '_anim' in item.nodeName():
+                    pm.rename(item, item.nodeName().replace(
+                        '_anim', '_ctrl_crv'))
+                elif '_skin' in item.nodeName():
+                    pm.rename(item, item.nodeName().replace('_skin', '_jnt'))
 
 
 def neck():
@@ -109,27 +150,26 @@ def patch_eye(
 
 
 @decorators.undoable
-def patch_limits(controller):
-    """
-    Enable limits on given controller and set Min and Max limit attributes
-    keyable
-    """
-    LOGGER.debug('Patching {} limits...'.format(controller))
-    # pm.transformLimits(controller, rx=(0, 0), erx=(1, 1))
-    for axis in 'XY':
-        for limit in ('min', 'max'):
-            # pm.connectAttr(limit_attr, controller.minRotXLimit)
-            limit_attr = pm.Attribute('{}.{}Rot{}Limit'.format(
-                controller, limit, axis))
-            limit_enable_attr = pm.Attribute('{}Enable'.format(limit_attr))
-            limit_enable_attr.set(1)
-            limit_attr.set(0, keyable=True)
-
-
-@decorators.undoable
-def patch_all_limits():
+def all_limits():
     for side in 'lr':
         for limb in ('arm', 'leg'):
             controller = pm.PyNode('{}_{}_2_fk_anim'.format(side, limb))
             LOGGER.debug('Patching {} limits...'.format(controller))
-            patch_limits(controller)
+            tools.set_limits(controller)
+
+
+def prop_offset():
+    LOGGER.debug('Patching propOffset...')
+    ref_matrix = pm.xform(PROP_OFFSET_ANIM, q=True, ws=True, matrix=True)
+    prop_parents = pm.ls('*propOffset*parent')
+    for prop_parent in prop_parents:
+        pm.xform(prop_parent, ws=True, matrix=ref_matrix)
+    LOGGER.debug('Patch propOffset Done.')
+
+
+def hand_jnt_shape(hand_jnt='l_hand_jnt'):
+    """
+    function that creates a shiftedCube as shape of the body Template hand
+    joint
+    """
+    hand_jnt = pymel_tools.get_pymel_item(hand_jnt)

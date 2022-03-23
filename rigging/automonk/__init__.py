@@ -1,20 +1,23 @@
 """
 API used by AutoMonk MEL system to run python patches and tools
 """
-from . import rotate_orders
-from . import character_sets
-from . import pickers
-from . import patch
-from . import reset_attribute_values
-from . import automonk_tools
+from smks_core.rigging.automonk import rotate_orders_tools
+from smks_core.rigging.automonk import character_sets
+from smks_core.rigging.automonk import pickers
+from smks_core.rigging.automonk import patch
+from smks_core.rigging.automonk import tools
+
+
+def duplicate_template_joints(*args, **kwargs):
+    return tools.duplicate_template_joints(*args, **kwargs)
 
 
 def set_rotate_orders():
-    rotate_orders.set_rotate_orders()
+    rotate_orders_tools.set_rotate_orders()
 
 
 def blend_rotate_orders():
-    rotate_orders.blend_rotate_orders()
+    rotate_orders_tools.blend_rotate_orders()
 
 
 def create_character_sets(type_suffix):
@@ -29,39 +32,35 @@ def import_facial_picker():
     return pickers.import_facial_picker()
 
 
-def shoulder_twist_patch():
-    for side in ('lr'):
-        patch.shoulder(side)
-
-
-def patch_all_limits():
-    patch.patch_all_limits()
-
-
 def store_reset_attr():
-    reset_attribute_values.store_items_reset_attr_data()
+    tools.store_items_reset_attr_data()
 
 
 def set_snap_target(*args, **kwargs):
     """Set string attribute value to hold snap_target item name"""
-    automonk_tools.set_snap_target(*args, **kwargs)
+    tools.set_snap_target(*args, **kwargs)
 
 
 def create_prop_anim():
-    automonk_tools.create_prop_anim()
+    tools.create_prop_anim()
 
 
 def patch_prop_offset():
-    automonk_tools.patch_prop_offset()
+    patch.prop_offset()
 
 
 def set_auto_color():
-    automonk_tools.set_auto_color()
+    tools.set_auto_color()
 
 
-def patch_limb_3_fk():
-    automonk_tools.patch_limb_3_fk()
+def patch_all_limits():
+    patch.all_limits()
 
 
-def duplicate_template_joints(*args, **kwargs):
-    return automonk_tools.duplicate_template_joints(*args, **kwargs)
+def patch_hand():
+    patch.hand()
+
+
+def shoulder_twist_patch():
+    for side in ('lr'):
+        patch.shoulder(side)

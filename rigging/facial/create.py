@@ -1,10 +1,17 @@
 import pprint
 import pymel.core as pm
-from maya import cmds
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import create
 from smks_core.utils.maya import decorators
+from smks_core.rigging.facial.parts import HeadRoot
+from smks_core.rigging.facial.parts import Brow, BrowIn, BrowMid, BrowOut
+from smks_core.rigging.facial.parts import LidHigh, LidLow
+from smks_core.rigging.facial.parts import Nostril
+from smks_core.rigging.facial.parts import Jaw
+from smks_core.rigging.facial.parts import Cheekbone
+from smks_core.rigging.facial.parts import Cheek
+from smks_core.rigging.facial.parts import LipHigh, LipLow
 
 """
 Dans l'idee jimagine qu'on peut prevoir:
@@ -53,7 +60,8 @@ LEFTRIGHT = 'leftRight'
 UPDOWN_PATTERN = [UPDOWN, ]
 CENTER_PATTERN = [UPDOWN, LEFTRIGHT]
 SIDE_PATTERN = [UPDOWN, INOUT]
-EYEBROW_IN_PATTERN = [UPDOWN, INOUT]
+EYEBROW_IN_PATTERN = [UPDOWN, 'in']
+INOUT_PATTERN = [INOUT, ]
 
 FACIAL_PARTS = {
     'nose': CENTER_PATTERN,
@@ -63,18 +71,88 @@ FACIAL_PARTS = {
     'jaw': CENTER_PATTERN,
 }
 FACIAL_SIDED_PARTS = {
-    'eyebrow': UPDOWN_PATTERN,
-    'eyebrowIn': EYEBROW_IN_PATTERN,
-    'eyebrowMid': UPDOWN_PATTERN,
-    'eyebrowOut': UPDOWN_PATTERN,
+    'brow': UPDOWN_PATTERN,
+    'browIn': EYEBROW_IN_PATTERN,
+    'browMid': UPDOWN_PATTERN,
+    'browOut': UPDOWN_PATTERN,
     'eye': UPDOWN_PATTERN,
     'cheekbone': UPDOWN_PATTERN,
+    'cheek': INOUT_PATTERN,
     'lipHigh': UPDOWN_PATTERN,
     'lipLow': UPDOWN_PATTERN,
     'corner': SIDE_PATTERN,
 }
 
 DEFAULT_FACIAL_DIRECTION = (0, 0, 1)
+
+
+HIERARCHY = (
+    'headRoot',
+    (
+        ('brow', ()),
+        ('browIn', ()),
+        ('browMid', ()),
+        ('browOut', ()),
+        ('lidHigh', ()),
+        ('lidLow', ()),
+        ('cheekbone', ()),
+        ('cheek', ()),
+        ('nostril', ()),
+        ('lipHigh', ()),
+        ('lipLow', ()),
+        ('jaw', ()),
+    )
+)
+SIDED = {
+    'headRoot': None,
+    'brow': None,
+    'browIn': None,
+    'browMid': None,
+    'browOut': None,
+    'lidHigh': None,
+    'lidLow': None,
+    'cheekbone': None,
+    'cheek': None,
+    'nostril': None,
+    'lipHigh': None,
+    'lipLow': None,
+    'jaw': None,
+}
+
+
+def model_locs(
+        hierarchy_list, parent=None,
+        naming_convention=DEFAULT_NAMING_CONVENTION):
+    for part, children in hierarchy_list:
+        side = SIDED.get(part)
+        LOGGER.info('side: {}'.format(side))
+        part_name = naming_convention.get_name(
+            core_name=part, side=side, item_type='model_loc')
+        LOGGER.info('part_name: {}'.format(part_name))
+        new_part = create_new_model_loc(part_name)
+        if children:
+            base_joints(children, parent=new_part)
+    if parent is None:
+        return new_part
+
+
+# @decorators.undoable
+# def base_joints(naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+#     """
+#     Create a group of facial joints based on given naming_convention
+#     """
+#     ind = Indent(indent)
+
+#     centered_joints = []
+#     LOGGER.info('{}Creating base rig items...'.format(ind.nt()))
+#     for core_name in FACIAL_PARTS:
+#         LOGGER.info('{}- {}'.format(ind.nt(1), core_name))
+#         centered_joints.append(joint(core_name))
+
+#     sided_joints = []
+#     for core_name in FACIAL_SIDED_PARTS:
+#         for side in ('left', 'right'):
+#             sided_joints.append(joint(core_name, side=side))
 
 
 def create_facial_set(
@@ -86,36 +164,47 @@ def create_facial_set(
     return facial_anim_set
 
 
+def create_rig_node(rig_node_type, core_name, naming_convention, parent, side):
+    new_node = create.rig_node(
+        rig_node_type=rig_node_type,
+        core_name=core_name,
+        # matrix=list(IDENTITY),
+        naming_convention=naming_convention,
+        parent=parent,
+        # ref_transform=None,
+        side=side,
+        # scale=DEFAULT_SCALE,
+    )
+    LOGGER.info('new_node: {}'.format(new_node))
+    return new_node
+
+
+def get_parent():
+    last_rig_node_type = rig_node_types[i - 1]
+    LOGGER.info('last_rig_node_type: {}'.format(last_rig_node_type))
+    parent = nodes.get(last_rig_node_type, None)
+    LOGGER.info('parent: {}'.format(parent))
+    return parent
+
+
 def create_items(
         core_name, side=None, naming_convention=DEFAULT_NAMING_CONVENTION):
     rig_node_types = ('locator', 'controller', 'joint')
 
     nodes = {}
     for i, rig_node_type in enumerate(rig_node_types):
-        last_rig_node_type = rig_node_types[i - 1]
-        LOGGER.info('last_rig_node_type: {}'.format(last_rig_node_type))
-
-        pprint.pprint(nodes)
-        parent = nodes.get(last_rig_node_type, None)
-        LOGGER.info('parent: {}'.format(parent))
-
-        new_node = create.rig_node(
+        new_node = create_rig_node(
             rig_node_type=rig_node_type,
             core_name=core_name,
-            # matrix=list(IDENTITY),
             naming_convention=naming_convention,
-            parent=parent,
-            # ref_transform=None,
-            side=side,
-            # scale=DEFAULT_SCALE,
-        )
-        LOGGER.info('new_node: {}'.format(new_node))
+            parent=get_parent(),
+            side=side)
         nodes[rig_node_type] = new_node
+    pprint.pprint(nodes)
 
 
 @decorators.undoable
-def base_rig(
-        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+def base_rig(naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     """
     Create a group of facial controllers based on given naming_convention
     """

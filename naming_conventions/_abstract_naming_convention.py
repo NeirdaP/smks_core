@@ -99,6 +99,9 @@ class NamingConvention(object):
             'loft': 'loft',
             'lattice': 'ffd',
             'reverse': 'rvs',
+            'model_loc': 'mloc',
+            'selection_set': 'set',
+            'object_set': 'set',
         }
 
     @property

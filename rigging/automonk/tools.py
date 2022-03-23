@@ -1,25 +1,19 @@
-import os
-# import maya.cmds
-from maya import mel
 import pymel.core as pm
-from smks_core.pipe import path_tools
-from smks_core.rigging import orient
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging import rig_tools
+from smks_core.utils.maya import attributes
 from smks_core.utils.maya import display
 from smks_core.utils.maya import pymel_tools
-from smks_core.utils.maya import attributes
+from smks_core.utils.maya import sets
 from smks_core.rigging import display as rig_display
-from .lib import SNAP_TARGET_ATTR, PROP_CORE_NAME, PROP_OFFSET_CORE_NAME
-from .lib import PROP_OFFSET_ANIM
-
-
-def patch_hand_jnt_shape(hand_jnt='l_hand_jnt'):
-    """
-    function that creates a shiftedCube as shape of the body Template hand
-    joint
-    """
-    hand_jnt = pymel_tools.get_pymel_item(hand_jnt)
+from smks_core.rigging import orient
+from smks_core.rigging import reset_attributes
+from smks_core.rigging import rig_tools
+from smks_core.rigging.automonk.lib import SNAP_TARGET_ATTR
+from smks_core.rigging.automonk.lib import PROP_CORE_NAME
+from smks_core.rigging.automonk.lib import PROP_OFFSET_CORE_NAME
+# from smks_core.rigging.automonk.lib import PROP_OFFSET_ANIM
+from smks_core.rigging.automonk.lib import ALL_ANIM_SET_NAME
+from smks_core.rigging.automonk import mel_tools
 
 
 def reorient_template_joints(input_items):
@@ -85,7 +79,7 @@ def get_joint_single_child(group):
 
 def get_joint_hierarchy(jnt):
     pm.select(jnt, r=True, hi=True)
-    hierarchy = pm.ls(sl=True)
+    # hierarchy = pm.ls(sl=True)
     return pm.ls(sl=True, type='joint')
 
 
@@ -99,6 +93,7 @@ def duplicate_template_joints(
     ind = Indent(indent)
 
     pm.setAttr('size_frame.jointsDisplay', 0)
+    pm.setAttr('bodyTemplate_root_grp.v', True)
     pm.refresh()
 
     jnt_root_grp = pymel_tools.get_pymel_item(jnt_root_grp)
@@ -189,86 +184,6 @@ def duplicate_template_joints(
     return duplicate_jnts
 
 
-def get_am_src():
-    import supa
-    supa_file_path = os.path.dirname(supa.__file__)
-    am_src_path = os.path.join(
-        supa_file_path, 'lib', 'mel_tools', 'am', 'amSrc.mel')
-
-    maya_am_src_path = path_tools.get_maya_path(am_src_path)
-    return maya_am_src_path
-
-
-def run_am_src():
-    am_scr_path = get_am_src()
-    LOGGER.info('Sourcing {}...'.format(am_scr_path))
-    mel.eval('source \"{}\";'.format(am_scr_path))
-
-
-def source_mel(file, ):
-    try:
-        mel.eval('amSrc(amPath()+\"{}\");'.format(file))
-    except Exception as e:
-        import traceback
-        traceback.print_exc(e)
-        run_am_src()
-        mel.eval('amSrc(amPath()+\"{}\");'.format(file))
-
-
-def source_autoMonk2():
-    source_mel('autoMonk2.mel')
-
-
-def build_rig(
-        root_jnt='c_root_jnt',
-        teethHigh=None,
-        teethLow=None,
-        foot_pivot=0,
-        mocap=0,
-        global_scale_minus=0,
-        deleteTemplateGrps=0,
-        rotate_orders_patch=1,
-        import_body_picker=1,
-        import_facial_picker=1,
-        shoulder_twist_patch=1,
-        auto_color_controllers=1):
-
-    if teethHigh is None:
-        teethHigh = '\"\"'
-    if teethLow is None:
-        teethLow = '\"\"'
-
-    options = (
-        mocap,
-        global_scale_minus,
-        deleteTemplateGrps,
-        rotate_orders_patch,
-        import_body_picker,
-        import_facial_picker,
-        shoulder_twist_patch,
-        auto_color_controllers
-    )
-    LOGGER.debug('options: {}'.format(options))
-
-    options_str = ', '.join([str(_) for _ in options])
-    LOGGER.debug('options_str: {}'.format(options_str))
-
-    source_autoMonk2()
-
-    cmd = ('autoMonk2(\"%s\", { %s, %s }, %d, { %s });' % (
-        root_jnt, teethHigh, teethLow, foot_pivot, options_str))
-
-    LOGGER.debug('cmd: {}'.format(cmd))
-    mel.eval(cmd)
-
-
-def delete_built_rig():
-    source_autoMonk2()
-    cmd = ('deleteAutoMonkBuild();')
-    LOGGER.debug('cmd: {}'.format(cmd))
-    mel.eval(cmd)
-
-
 def list_nodes():
     nodes = pm.ls('*', r=True)
     return set(nodes)
@@ -277,9 +192,9 @@ def list_nodes():
 def get_remaining_nodes(indent=0):
     ind = Indent(indent)
     before_nodes = list_nodes()
-    build_rig()
+    mel_tools.build_rig()
     built_nodes = list_nodes()
-    delete_built_rig()
+    mel_tools.delete_built_rig()
     after_nodes = list_nodes()
 
     LOGGER.info('')
@@ -329,23 +244,16 @@ def create_prop_anim():
     from smks_core.rigging import create
     prop_offset_anim = create.controller(
         core_name=PROP_OFFSET_CORE_NAME,
-        shape_preset='Sphere')
+        shape_preset='Sphere',
+        side='middle')
     prop_anim = create.controller(
         core_name=PROP_CORE_NAME,
-        shape_preset='Cube')
+        shape_preset='Cube',
+        side='middle')
     display.set_color(prop_anim, 'green')
     pm.parent(prop_offset_anim, prop_anim)
     controller_null = rig_tools.add_null(prop_anim)
     LOGGER.debug('Added controller_null: {}'.format(controller_null))
-
-
-def patch_prop_offset():
-    LOGGER.debug('Patching propOffset...')
-    ref_matrix = pm.xform(PROP_OFFSET_ANIM, q=True, ws=True, matrix=True)
-    prop_parents = pm.ls('*propOffset*parent')
-    for prop_parent in prop_parents:
-        pm.xform(prop_parent, ws=True, matrix=ref_matrix)
-    LOGGER.debug('Patch propOffset Done.')
 
 
 def get_all_controllers():
@@ -360,21 +268,30 @@ def set_auto_color():
     rig_display.set_auto_color(get_all_controllers())
 
 
-def patch_limb_3_fk():
-    for side in 'lr':
-        for limb in 'arm', 'leg':
-            controllers = pm.ls(
-                '{}_{}_3_fk_anim'.format(side, limb), type='transform')
-            anim_set = pm.ls(
-                '{}_{}_anim_set'.format(side, limb), type='objectSet')[0]
-            controllers = pm.ls(
-                '{}_{}_3_skin'.format(side, limb), type='joint')
-            LOGGER.info('anim_set: {}'.format(anim_set))
-            for controller in controllers:
-                keyable_attrs = pm.listAttr(controllers, k=True)
-                for attr in keyable_attrs:
-                    pymel_attr = pm.Attribute('{}.{}'.format(controller, attr))
-                    pymel_attr.set(lock=True)
-                for shape in controller.getShapes():
-                    shape.v.set(False)
-                pm.sets(anim_set, rm=controller)
+def rename_exception(item):
+    print('Renaming {}...'.format(item.nodeName()))
+    pm.rename(item, item.nodeName().replace('_anim', '_ctrl_crv'))
+
+
+def store_items_reset_attr_data():
+    all_controllers = sets.get_set_members(ALL_ANIM_SET_NAME)
+    LOGGER.info('Storing {} controllers reset attribute values...'.format(
+        len(all_controllers)))
+    reset_attributes.store_items_reset_attr_data(all_controllers)
+
+
+def set_limits(controller):
+    """
+    Enable limits on given controller and set Min and Max limit attributes
+    keyable
+    """
+    LOGGER.debug('Patching {} limits...'.format(controller))
+    # pm.transformLimits(controller, rx=(0, 0), erx=(1, 1))
+    for axis in 'XY':
+        for limit in ('min', 'max'):
+            # pm.connectAttr(limit_attr, controller.minRotXLimit)
+            limit_attr = pm.Attribute('{}.{}Rot{}Limit'.format(
+                controller, limit, axis))
+            limit_enable_attr = pm.Attribute('{}Enable'.format(limit_attr))
+            limit_enable_attr.set(1)
+            limit_attr.set(0, keyable=True)
