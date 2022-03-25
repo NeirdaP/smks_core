@@ -4,14 +4,14 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import create
 from smks_core.utils.maya import decorators
-from smks_core.rigging.facial.parts import HeadRoot
-from smks_core.rigging.facial.parts import Brow, BrowIn, BrowMid, BrowOut
-from smks_core.rigging.facial.parts import LidHigh, LidLow
-from smks_core.rigging.facial.parts import Nostril
-from smks_core.rigging.facial.parts import Jaw
-from smks_core.rigging.facial.parts import Cheekbone
-from smks_core.rigging.facial.parts import Cheek
-from smks_core.rigging.facial.parts import LipHigh, LipLow
+# from smks_core.rigging.facial.parts import HeadRoot
+# from smks_core.rigging.facial.parts import Brow, BrowIn, BrowMid, BrowOut
+# from smks_core.rigging.facial.parts import LidHigh, LidLow
+# from smks_core.rigging.facial.parts import Nostril
+# from smks_core.rigging.facial.parts import Jaw
+# from smks_core.rigging.facial.parts import Cheekbone
+# from smks_core.rigging.facial.parts import Cheek
+# from smks_core.rigging.facial.parts import LipHigh, LipLow
 
 """
 Dans l'idee jimagine qu'on peut prevoir:
