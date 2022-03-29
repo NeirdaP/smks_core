@@ -137,13 +137,14 @@ def actorize(
         ctrl_dict = CONTROLLERS_DICT.get(core_name)
         shape_preset = ctrl_dict.get('shape', DEFAULT_SHAPE)
 
-        anim = create.create_controller(
-            name=core_name,
-            shape_preset=shape_preset,
-            shape_direction=tuple(ACTOR_DIRECTION),
+        anim = create.controller(
+            core_name=core_name,
+            naming_convention=naming_convention,
             side='middle',
             scale=(size, ) * 3,
-            naming_convention=naming_convention)
+            shape_direction=tuple(ACTOR_DIRECTION),
+            shape_preset=shape_preset
+        )
 
         # Set controller color
         color = ctrl_dict.get('color', DEFAULT_COLOR)
