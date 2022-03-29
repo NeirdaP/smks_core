@@ -10,13 +10,40 @@ from . import organ_tools
 from . import burrow_tools
 
 
-try:
-    from smks_studio.flow.common.dcc_scripts.maya.process.startup \
-        import _SESSION
-except Exception:
-    LOGGER.warning(
-        'Unable to import smks_studio.flow.common.dcc_scripts.maya.process.'
-        'startup._SESSION')
+class PipeTaskTypeError(Exception):
+    def __init__(self, instance):
+        super(PipeTaskTypeError, self).__init__(
+            'Expected an Organ or Burrow task type, got: {}.'.format(
+                type(instance)))
+
+
+def is_organ_task(task):
+    from smks_studio.flow.organ.project.bank.asset_task import AssetTask
+    if isinstance(task, AssetTask):
+        return True
+    return False
+
+
+def is_burrow_task(task):
+    from smks_studio.flow.common.task import Task
+    if isinstance(task, Task):
+        return True
+    return False
+
+
+def is_organ_asset(asset):
+    from smks_studio.flow.organ.project.bank.asset_task import AssetTask
+    if isinstance(asset, AssetTask):
+        return True
+    return False
+
+
+def is_burrow_asset(asset):
+    # from smks_studio.flow.common.task import Task
+    from smks_studio.flow.burrow.project.asset import Asset
+    if isinstance(asset, Asset):
+        return True
+    return False
 
 
 #  _____         _
@@ -28,11 +55,19 @@ def get_current_task():
     """
     Return the current_task instance when in a maya scene open with Kabaret.
     """
-    try:
-        current_task = _SESSION.kabaret_context._mng.parent
-        return current_task
-    except Exception:
-        raise
+    from smks_studio.flow.common.dcc_scripts.maya.process.startup \
+        import _SESSION
+    kabaret_parent = _SESSION.kabaret_context._mng.parent
+    if is_organ_task(kabaret_parent):
+        LOGGER.info('Returning Organ Task...')
+        return kabaret_parent
+    else:
+        LOGGER.info('kabaret_parent')
+        task = kabaret_parent.get_task()
+        if is_burrow_task(task):
+            LOGGER.info('Returning Burrow Task...')
+            return task
+    raise PipeTaskTypeError(kabaret_parent)
 
 
 def get_project_from_task(task):
@@ -51,15 +86,12 @@ def get_maya_task_name(task, degree=0):
     """
     Return a string of given Kabaret task's name.
     """
-    # return task._mng.parent.name()
-    from smks_studio.flow.organ.project.bank.asset_task import AssetTask
-    from smks_studio.flow.burrow.work_files.maya import MayaWork
-
-    if isinstance(task, AssetTask):
+    if is_organ_task(task):
         return organ_tools.get_maya_task_name(task)
-    elif isinstance(task, MayaWork):
+    elif is_burrow_task(task):
         return burrow_tools.get_maya_task_name(task)
-    raise RuntimeError("What the fork is this object {} ??".format(task))
+    else:
+        raise PipeTaskTypeError(task)
 
 
 def get_maya_task_path(task):
@@ -67,19 +99,21 @@ def get_maya_task_path(task):
     Return a string with filename
     """
     # return task._mng.__dict__.get('children').get('scene').path()
-    return task.scene.path()
+    if is_organ_task(task):
+        return organ_tools.get_maya_task_path(task)
+    elif is_burrow_task(task):
+        return burrow_tools.get_maya_task_path(task)
+    else:
+        raise PipeTaskTypeError(task)
 
 
 def get_path_basename_from_task(task):
-    # return task.scene.path_basename()
-    from smks_studio.flow.organ.project.bank.asset_task import AssetTask
-    from smks_studio.flow.burrow.work_files.maya import MayaWork
-
-    if isinstance(task, AssetTask):
+    if is_organ_task(task):
         return organ_tools.get_path_basename_from_task(task)
-    elif isinstance(task, MayaWork):
+    elif is_burrow_task(task):
         return burrow_tools.get_path_basename_from_task(task)
-    raise RuntimeError("What the fork is this object {} ??".format(task))
+    else:
+        raise PipeTaskTypeError(task)
 
 
 def find_attr_in_flow(kabaret_object, attribute_name):
@@ -90,7 +124,6 @@ def find_attr_in_flow(kabaret_object, attribute_name):
     :param attribute_name: the name of attribute to find
     :return: the corresponding attribute if it exists, None otherwise
     """
-
     while kabaret_object:
         try:
             return getattr(kabaret_object, attribute_name)
@@ -105,6 +138,13 @@ def find_attr_in_flow(kabaret_object, attribute_name):
 #   / _ \ / __/ __|/ _ \ __|
 #  / ___ \\__ \__ \  __/ |_
 # /_/   \_\___/___/\___|\__|
+'''
+Burrow
+asset.get_task_of_type(task_type)
+asset.get_task(task_name)
+'''
+
+
 def get_asset_from_task(task):
     """
     Return current asset from Maya Kabaret current_task.
@@ -151,15 +191,21 @@ def get_asset(flow_shad_anim=None):
 
 
 def get_project_from_asset(asset):
-    return asset._mng.parent._mng.parent._mng.parent._mng.parent
+    if is_organ_asset(asset):
+        return organ_tools.get_project_from_asset(asset)
+    elif is_burrow_asset(asset):
+        return burrow_tools.get_project_from_asset(asset)
 
 
-def get_project_mame_from_asset(asset):
+def get_project_name_from_asset(asset):
     """
     :return: string of parent project related to given asset instance
     :rtype: str
     """
-    return get_project_from_asset(asset).name()
+    if is_organ_asset(asset):
+        return organ_tools.get_project_name_from_asset(asset)
+    elif is_burrow_asset(asset):
+        return burrow_tools.get_project_name_from_asset(asset)
 
 
 def get_asset_name(asset):
@@ -187,9 +233,14 @@ def get_asset_type_name(asset):
     """
     Return a string of the givent asset's type
     """
-    asset_type_name = asset.asset_type_name()
-    LOGGER.debug('asset_type_name: {}'.format(asset_type_name))
-    return '{}S'.format(asset_type_name)
+    from smks_studio.flow.organ.project.bank.asset_task import AssetTask
+    from smks_studio.flow.burrow.project.asset import Asset
+
+    if isinstance(asset, AssetTask):
+        return organ_tools.get_asset_type_name(asset)
+    if isinstance(asset, Asset):
+        return burrow_tools.get_asset_type_name(asset)
+    raise RuntimeError("What the fork is this object {} ??".format(asset))
 
 
 # __     __               _   _                _   _   _
@@ -203,14 +254,10 @@ def compute_vray_attr_value(asset):
     :return: asset's vrayUserAttribute value
     :rtype: str
     """
-    # values = [
-    #     'ASSETNAME={}'.format(asset_name),
-    #     'TYPENAME={}'.format(asset_type),
-    #     '{}=sel'.format(asset_name),
-    # ]
-    # LOGGER.debug('values: {}'.format(values))
-    # return ';'.join(values)
-    return asset.get_vray_user_attributes_str()
+    if is_organ_asset(asset):
+        return asset.get_vray_user_attributes_str()
+    elif is_burrow_asset(asset):
+        return None
 
 
 def update_vray_attr(item, asset):
@@ -307,17 +354,12 @@ def get_facial_path_from_asset(asset):
     :return: given asset's facial file path
     :rtype: str
     """
-    # return asset.fx_setup.facial.path()
-
-    from smks_studio.flow.organ.project.bank.asset import Asset as OrganAsset
-    from smks_studio.flow.burrow.project.asset import Asset as BurrowAsset
-
-    if isinstance(asset, OrganAsset):
+    if is_organ_asset(asset):
         return organ_tools.get_facial_path_from_asset(asset)
-    elif isinstance(asset, BurrowAsset):
+    elif is_burrow_asset(asset):
         return burrow_tools.get_facial_path_from_asset(asset)
-
-    raise RuntimeError("What the fork is this object {} ??".format(asset))
+    else:
+        raise PipeTaskTypeError(asset)
 
 
 def get_asset_sources_path_from_asset(asset):

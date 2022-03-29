@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes
+from smks_core.pipe import VRAY_ATTR
 
 
 def get_item_vray_user_attr_name(item):

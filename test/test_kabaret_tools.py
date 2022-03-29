@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.pipe import kabaret_tools as kbt
 
 
-def kabaret_tools_tests(indent=0):
+def run(indent=0):
 
     ind = Indent(indent)
 
@@ -20,7 +20,7 @@ def kabaret_tools_tests(indent=0):
         (kbt.get_asset_from_task, kbt.get_current_task()),
         (kbt.get_asset, None),
         (kbt.get_project_from_asset, kbt.get_asset()),
-        (kbt.get_project_mame_from_asset, kbt.get_asset()),
+        (kbt.get_project_name_from_asset, kbt.get_asset()),
         (kbt.get_asset_name, kbt.get_asset()),
         (kbt.get_asset_type, kbt.get_asset()),
         (kbt.get_asset_type_name, kbt.get_asset()),
