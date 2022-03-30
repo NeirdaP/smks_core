@@ -17,6 +17,11 @@ class PipeTaskTypeError(Exception):
                 type(instance)))
 
 
+class KabaretFlowError(Exception):
+    def __init__(self, message):
+        super(KabaretFlowError, self).__init__(message)
+
+
 def is_organ_task(task):
     from smks_studio.flow.organ.project.bank.asset_task import AssetTask
     if isinstance(task, AssetTask):
@@ -257,7 +262,8 @@ def compute_vray_attr_value(asset):
     if is_organ_asset(asset):
         return asset.get_vray_user_attributes_str()
     elif is_burrow_asset(asset):
-        return None
+        raise NotImplementedError(
+            'Cannot get vray_attr_value from burrow asset')
 
 
 def update_vray_attr(item, asset):

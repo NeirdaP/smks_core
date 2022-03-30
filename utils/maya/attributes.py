@@ -768,7 +768,6 @@ def update_attr(full_attr, value, replace=True):
             attr = add_attr(item, 'string', attr_name)
             if not replace:
                 value = ';'.join([full_attr.get(), value])
-
         elif value_type is float:
             attr = add_attr(item, 'double', attr_name)
         else:

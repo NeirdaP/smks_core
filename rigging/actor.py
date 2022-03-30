@@ -87,7 +87,8 @@ def get_grp(
 
 @decorators.undoable
 def actorize(
-        items, size=-1,
+        items,
+        size=-1,
         asset=None,
         add_fly=False,
         add_msh_grp=True,
@@ -98,6 +99,17 @@ def actorize(
         raise_error=False,
         naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create a position and traj anim controllers from selected items."""
+    LOGGER.info('items: {}'.format(items))
+    LOGGER.info('size: {}'.format(size))
+    LOGGER.info('asset: {}'.format(asset))
+    LOGGER.info('add_fly: {}'.format(add_fly))
+    LOGGER.info('add_msh_grp: {}'.format(add_msh_grp))
+    LOGGER.info('add_root_grp: {}'.format(add_root_grp))
+    LOGGER.info('add_bksn: {}'.format(add_bksn))
+    LOGGER.info('add_vray_attr: {}'.format(add_vray_attr))
+    LOGGER.info('add_anim_grp: {}'.format(add_anim_grp))
+    LOGGER.info('raise_error: {}'.format(raise_error))
+    LOGGER.info('naming_convention: {}'.format(naming_convention))
 
     # if size is set to -1 (Auto) or 0, define appropriate size
     if size <= 0:
@@ -205,10 +217,19 @@ def actorize(
 
         if add_vray_attr:
             LOGGER.debug('{}Adding vray_attrs...'.format(SPACE))
-            asset_type_name = kbt.get_asset_type_name(asset)
-            LOGGER.debug('{}asset_type_name: {}'.format(
-                SPACE * 2, asset_type_name))
-            kbt.update_vray_attr(msh_grp, asset)
+            try:
+                asset_type_name = kbt.get_asset_type_name(asset)
+                LOGGER.debug('{}asset_type_name: {}'.format(
+                    SPACE * 2, asset_type_name))
+                kbt.update_vray_attr(msh_grp, asset)
+            except Exception as e:
+                message = 'Unable to update vray_attr because: {}'.format(
+                    str(e))
+                if raise_error:
+                    raise e
+                    raise kbt.KabaretFlowError(message)
+                else:
+                    LOGGER.warning(message)
 
         if add_bksn:
             pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
