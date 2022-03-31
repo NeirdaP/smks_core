@@ -23,9 +23,20 @@ def get_maya_task_name(task):
     return task.name()
 
 
-def get_maya_task_path(task):
+def get_maya_task_path(task, product=True):
+    """
+    Return either the defaut product path or the work path from given task
+    :param task: Burrow Task
+    :param product: Set to True to return default Product path, Work otherwise
+    :return: file path
+    :rtype: path
+    """
     LOGGER.info('Getting maya task path from task{}'.format(SUFFIX))
-    raise NotImplementedError(ERROR_MESSAGE)
+    if product:
+        return task.default_product().file_path()
+    else:
+        return task.get_default_work().file_path()
+    # return task.scene.path()
 
 
 def get_facial_path_from_asset(asset):
