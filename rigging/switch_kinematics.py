@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import pymel_tools
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.rigging.automonk import automonk_tools
+from smks_core.rigging.automonk import tools
 import pymel.core as pm
 
 
@@ -76,6 +76,7 @@ def get_limb(
     LOGGER.debug('{}limb: {}'.format(ind.nt(), limb))
     return limb
 
+
 def get_basename(namespace, side, limb, limb_increment, indent=0):
     ind = Indent(indent)
     LOGGER.debug('{}namespace: {}'.format(ind.nt(1), namespace))
@@ -83,6 +84,7 @@ def get_basename(namespace, side, limb, limb_increment, indent=0):
     LOGGER.debug('{}limb: {}'.format(ind.nt(1), limb))
     LOGGER.debug('{}limb_increment: {}'.format(ind.nt(1), limb_increment))
     return '{}{}_{}{}'.format(namespace, side, limb, limb_increment)
+
 
 def get_pattern_items(pattern, label='items', indent=0):
     ind = Indent(indent)
@@ -106,27 +108,27 @@ def display_message(side, limb, limb_increment, kinematics_mode, indent=0):
 
 
 def snap_item(item_to_snap, snap_target):
-    pm.xform(item_to_snap, ws=True,
-        matrix=pm.xform(snap_target, q=True, ws=True, matrix=True))
+    pm.xform(item_to_snap, ws=True, matrix=pm.xform(
+        snap_target, q=True, ws=True, matrix=True))
 
 
 def set_value(switch_attr, indent=0):
     ind = Indent(indent)
-    LOGGER.debug('Setting Value on {}'.format(switch_attr))
+    LOGGER.info('Setting Value on {}'.format(switch_attr))
     current_state = switch_attr.get()
-    LOGGER.debug('{}current_state: {}'.format(ind.nt(1), current_state))
+    LOGGER.info('{}current_state: {}'.format(ind.nt(1), current_state))
 
     # Revert ik state (0 -> 1 or 1 -> 0)
     new_state = (1 - current_state)
-    LOGGER.debug('{}new_state: {}'.format(ind.nt(1), new_state))
+    LOGGER.info('{}new_state: {}'.format(ind.nt(1), new_state))
 
-    LOGGER.debug(
+    LOGGER.info(
         "{}Switching from current_state '{}' to new_state '{}'..."
         .format(ind.nt(3), current_state, new_state))
     # pm.setAttr(ik_attr, new_state)
     switch_attr.set(new_state)
 
-    LOGGER.debug(
+    LOGGER.info(
         '{}Setting Animation Keyframe on Switch Attribute...'.format(
             ind.nt(3)))
     pm.setKeyframe(
@@ -134,6 +136,7 @@ def set_value(switch_attr, indent=0):
     if not switch_attr.get() == new_state:
         raise ValueError('Unable to set {} to new value: {}'.format(
             switch_attr, new_state))
+
 
 def snap_fk_to_ik(namespace, side, limb, limb_increment, indent=0):
     ind = Indent(indent)
@@ -164,6 +167,7 @@ def snap_fk_to_ik(namespace, side, limb, limb_increment, indent=0):
             'Expected a limb nammed "Arm" or "Leg", got "{}"'.format(limb))
     return items_to_snap
 
+
 def snap_ik_to_fk(namespace, side, limb, limb_increment, indent=0):
     ind = Indent(indent)
 
@@ -192,6 +196,7 @@ def snap_ik_to_fk(namespace, side, limb, limb_increment, indent=0):
     items_to_snap.extend(pv_items_to_snap)
 
     return items_to_snap
+
 
 def switch_kinematics(
         switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
@@ -289,7 +294,7 @@ def switch_kinematics(
             '\n\nYou should reset them before performing ik/fk snap to avoid'
             ' unpredictible results.\nDo you want to reset them now?')
 
-        print message
+        print(message)
 
         reset = 'Reset Values'
         abort = 'Abort Snap'
@@ -299,23 +304,23 @@ def switch_kinematics(
             defaultButton=abort, cancelButton=abort, dismissString=abort)
 
         if user_choice == reset:
-            print 'Reseting values...'
+            print('Reseting values...')
             for ik_foot_attribute in ik_foot_attributes:
                 pm.setAttr(ik_foot_attribute, 0.0)
         elif user_choice == abort:
             raise RuntimeError('Snap Aborted by user')
 
     # Snapping items
-    for item_to_snap in items_to_snap:
-        snap_target = automonk_tools.get_snap_target(item_to_snap)
-        set_values = 1
-        if set_values:
-            LOGGER.debug(
-                "{}Snapping item '{}' from snap_target '{}'...".format(
-                    ind.nt(2), item_to_snap, snap_target))
-            snap_item(item_to_snap, snap_target)
-            set_value(switch_attr)
-
+    set_values = 1
+    if items_to_snap:
+        for item_to_snap in items_to_snap:
+            snap_target = tools.get_snap_target(item_to_snap)
+            if set_values:
+                LOGGER.debug(
+                    "{}Snapping item '{}' from snap_target '{}'...".format(
+                        ind.nt(2), item_to_snap, snap_target))
+                snap_item(item_to_snap, snap_target)
+        set_value(switch_attr)
 
     LOGGER.info('{}switch_attr.get(): {}'.format(ind.nt(1), switch_attr.get()))
     display_message(side, limb, limb_increment, kinematics_mode)
@@ -360,6 +365,7 @@ def get_switch_anim(item, indent=0):
         else:
             LOGGER.debug(
                 "{}Error: No alt_limb could be found...".format(ind.nt(4)))
+        LOGGER.info('alt_limb: {}'.format(alt_limb))
 
         alt_switch_anim_name_template = '{}_switch_anim'.format(basename)
         alt_switch_attr = '{}.ik'.format(alt_switch_anim_name_template)
