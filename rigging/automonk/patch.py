@@ -173,3 +173,24 @@ def hand_jnt_shape(hand_jnt='l_hand_jnt'):
     joint
     """
     hand_jnt = pymel_tools.get_pymel_item(hand_jnt)
+
+
+def snap_targets(update_snaps=True):
+
+    for side in 'lr':
+        if update_snaps:
+            pm.xform(
+                '{}_foot_ik_snap'.format(side),
+                ws=True,
+                matrix=pm.xform(
+                    '{}_foot_ik_anim'.format(side),
+                    q=True, ws=True, matrix=True))
+            pm.xform(
+                '{}_foot_fk_snap'.format(side),
+                ws=True,
+                matrix=pm.xform(
+                    '{}_foot_fk_anim'.format(side),
+                    q=True, ws=True, matrix=True))
+        holder = '{}_foot_ik_anim'.format(side)
+        snap_target = '{}_foot_ik_snap'.format(side)
+        tools.set_snap_target(holder, snap_target)
