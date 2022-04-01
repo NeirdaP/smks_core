@@ -41,3 +41,11 @@ class GlobalScaleError(Exception):
 class MissingResetAttributeError(Exception):
     def __init__(self, message):
         super(MissingResetAttributeError, self).__init__(message)
+
+
+class SnapTargetError(Exception):
+    def __init__(self, snap_targets):
+        message = 'Some snap targets are missing:\n'
+        for item, snap_target in snap_targets:
+            message += '{} -> {}\n'.format(item, snap_target)
+        super(SnapTargetError, self).__init__(message)

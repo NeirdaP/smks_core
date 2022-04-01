@@ -1,5 +1,6 @@
 from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import pymel_tools
+from smks_core.utils.python import math_tools
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging.automonk import tools
 import pymel.core as pm
@@ -138,7 +139,18 @@ def set_value(switch_attr, indent=0):
             switch_attr, new_state))
 
 
-def snap_fk_to_ik(namespace, side, limb, limb_increment, indent=0):
+def get_fk_items_to_snap(namespace, side, limb, limb_increment, indent=0):
+    """
+    Get items to snap from namespace, side, limb and lim_increment base on name
+    pattern
+    :param namespace: character_namespace (str)
+    :param side: limb side (str)
+    :param limb: limb name (str)
+    :limb_increment: limb increment if several occurences exist (int)
+    :param indent: for logging only
+    :return:
+    :rtype:
+    """
     ind = Indent(indent)
 
     basename = get_basename(namespace, side, limb, limb_increment)
@@ -151,8 +163,7 @@ def snap_fk_to_ik(namespace, side, limb, limb_increment, indent=0):
         LOGGER.debug(
             "{}limb '{}' seems to be a leg!\n".format(ind.nt(3), limb))
 
-        foot_basename = '{}{}_foot{}'.format(
-            namespace, side, limb_increment)
+        foot_basename = '{}{}_foot{}'.format(namespace, side, limb_increment)
 
         items_to_snap.extend(
             get_pattern_items(
@@ -162,13 +173,19 @@ def snap_fk_to_ik(namespace, side, limb, limb_increment, indent=0):
     elif 'arm' in limb:
         LOGGER.debug(
             "{}limb '{}' seems to be an arm!\n".format(ind.nt(3), limb))
+        hand_basename = '{}{}_hand{}'.format(namespace, side, limb_increment)
+
+        items_to_snap.extend(
+            get_pattern_items(
+                '{}*fk*anim'.format(hand_basename),
+                label='hand_items_to_snap', indent=5))
     else:
         raise NameError(
             'Expected a limb nammed "Arm" or "Leg", got "{}"'.format(limb))
     return items_to_snap
 
 
-def snap_ik_to_fk(namespace, side, limb, limb_increment, indent=0):
+def get_ik_items_to_snap(namespace, side, limb, limb_increment, indent=0):
     ind = Indent(indent)
 
     basename = get_basename(namespace, side, limb, limb_increment)
@@ -198,6 +215,145 @@ def snap_ik_to_fk(namespace, side, limb, limb_increment, indent=0):
     return items_to_snap
 
 
+def get_limb_parts(switch_anim, indent=0):
+    ind = Indent(indent)
+    switch_attr = get_switch_attr(switch_anim, indent=indent)
+    namespace = get_namespace(switch_anim, indent=indent)
+    side = get_side(switch_anim, indent=indent)
+    limb = get_limb(switch_anim, indent=indent)
+
+    limb_increment = ''.join(_ for _ in limb if _.isdigit())
+    LOGGER.debug('limb_increment: {}\n'.format(ind.nt(), limb_increment))
+    return switch_attr, namespace, side, limb, limb_increment
+
+
+def get_items_to_snap(
+        switch_attr, namespace, side, limb, limb_increment, indent=0):
+    ind = Indent(indent)
+
+    current_state = switch_attr.get()
+    LOGGER.debug('current_state: {}'.format(ind.nt(1), current_state))
+
+    LOGGER.debug("{}Listing items to snap...".format(ind.nt(1)))
+    if current_state == 1:
+        # Limb is currently in IK Mode, Snapping FK to IK before Switch
+        kinematics_mode = 'Fk'
+        items_to_snap = get_fk_items_to_snap(
+            namespace, side, limb, limb_increment)
+    else:
+        # Limb is currently in FK Mode, Snapping IK to FK before Switch
+        kinematics_mode = 'Ik'
+        items_to_snap = get_ik_items_to_snap(
+            namespace, side, limb, limb_increment)
+    LOGGER.debug('{}items_to_snap ({}): {}'.format(
+        ind.nt(1), len(items_to_snap), items_to_snap))
+    LOGGER.debug('{}kinematics_mode: {}'.format(ind.nt(1), kinematics_mode))
+
+    try:
+        tools.check_snap_targets(items_to_snap)
+    except Exception as e:
+        ok = 'Ok'
+        pm.confirmDialog(
+            title='Error',
+            message='{}\nPlease refer to the Rigging Department.'.format(
+                str(e)),
+            button=[ok, ],
+            defaultButton=ok)
+        raise e
+
+    return items_to_snap, kinematics_mode
+
+
+def check_foot_attributes(
+        namespace, side, limb_increment, limb='foot',
+        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+    ind = Indent(indent)
+    foot_ik_anim = ('{}{}_{}{}_ik_anim'.format(
+        namespace, side, limb, limb_increment))
+
+    LOGGER.debug(
+        "{}Looking for foot_ik_anim '{}' controller..."
+        .format(ind.nt(2), foot_ik_anim))
+
+    # Checking if IK Foot has custom values that could damage the snap
+    LOGGER.debug(
+        '{}Checking if IK {} has custom values that could damage the '
+        'snap...'.format(ind.nt(1), limb))
+    ik_foot_attributes = []
+    if pm.objExists(foot_ik_anim):
+        LOGGER.debug(
+            "{}Looking for {} custom values that could damage the snap"
+            "...".format(ind.nt(3), limb))
+        user_attributes = pm.listAttr(
+            foot_ik_anim, ud=True, k=True, u=True, s=True)
+        for user_attribute in user_attributes:
+            LOGGER.debug(
+                "{}Getting user_attribute '{}' value..."
+                .format(ind.nt(4), user_attribute))
+
+            full_name_attribute = (
+                '{}.{}'.format(foot_ik_anim, user_attribute))
+
+            value = pm.getAttr(full_name_attribute)
+            LOGGER.debug("{}value: '{}'".format(ind.nt(4), value))
+
+            if math_tools.is_close(value, 0, abs_tol=0.0001):
+                LOGGER.debug("{}Value '{}' is considered null.".format(
+                    ind.nt(5), value))
+            else:
+                if user_attribute in naming_convention.get_rf_attributes():
+                    ik_foot_attributes.append(full_name_attribute)
+
+    if ik_foot_attributes:
+        message = "Some values have been detected on following attributes:"
+
+        for ik_foot_attr in ik_foot_attributes:
+            message += '\n    - {}'.format(ik_foot_attr)
+
+        message += (
+            '\n\nYou should reset them before performing ik/fk snap to '
+            'avoid unpredictible results.\nDo you want to reset them now?')
+
+        print(message)
+
+        reset = 'Reset Values'
+        abort = 'Abort Snap'
+        ignore = 'Ignore and Snap'
+        user_choice = pm.confirmDialog(
+            title='Warning', message=message,
+            button=[reset, abort, ignore],
+            defaultButton=abort, cancelButton=abort, dismissString=abort)
+
+        if user_choice == reset:
+            print('Reseting values...')
+            for ik_foot_attribute in ik_foot_attributes:
+                pm.setAttr(ik_foot_attribute, 0.0)
+        elif user_choice == abort:
+            raise RuntimeError('Snap Aborted by user')
+
+
+def snap_items(
+        items_to_snap,
+        switch_attr,
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        set_values=1,
+        indent=0):
+    """
+    Snap each item in the items_to_snap list with their declared snap_target
+    """
+    ind = Indent(indent)
+    LOGGER.debug("{}Snapping {} items...".format(ind.nt(), len(items_to_snap)))
+    for item_to_snap in items_to_snap:
+        snap_target = tools.get_snap_target(item_to_snap)
+        LOGGER.debug('{}- {} -> {}'.format(
+            ind.nt(1), item_to_snap, snap_target))
+        if set_values:
+            snap_item(item_to_snap, snap_target)
+    set_value(switch_attr)
+    LOGGER.debug(
+        '{}switch_attr.get(): {}'.format(ind.nt(1), switch_attr.get()))
+
+
 def switch_kinematics(
         switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     """
@@ -210,122 +366,32 @@ def switch_kinematics(
 
     ind = Indent(indent)
 
+    # Get Switch item
+    switch_anim = pymel_tools.get_pymel_item(switch_anim)
     LOGGER.debug("{}switching kinematics on: '{}'...".format(
         ind.nt(), switch_anim))
 
-    switch_anim = pymel_tools.get_pymel_item(switch_anim)
+    # Get Switch attribute, namespace, side, limb and limb_increment
+    switch_attr, namespace, side, limb, limb_increment = get_limb_parts(
+        switch_anim, indent=2)
 
-    switch_attr = get_switch_attr(switch_anim, indent=2)
-    namespace = get_namespace(switch_anim, indent=2)
-    side = get_side(switch_anim, indent=2)
-    limb = get_limb(switch_anim, indent=2)
+    # Get items to snap and kinematics_mode
+    items_to_snap, kinematics_mode = get_items_to_snap(
+        switch_attr, namespace, side, limb, limb_increment, indent=2)
 
-    limb_increment = ''.join(_ for _ in limb if _.isdigit())
-    LOGGER.debug('limb_increment: {}\n'.format(ind.nt(1), limb_increment))
-
-    current_state = switch_attr.get()
-    LOGGER.debug('current_state: {}'.format(ind.nt(1), current_state))
-
-    LOGGER.debug("{}Listing items to snap...".format(ind.nt(1)))
-
-    if current_state == 1:
-        # Limb is currently in IK Mode, Snapping FK to IK before Switch
-        kinematics_mode = 'Fk'
-        items_to_snap = snap_fk_to_ik(namespace, side, limb, limb_increment)
-    else:
-        # Limb is currently in FK Mode, Snapping IK to FK before Switch
-        kinematics_mode = 'Ik'
-        items_to_snap = snap_ik_to_fk(namespace, side, limb, limb_increment)
-    LOGGER.debug('{}items_to_snap ({}): {}'.format(
-        ind.nt(1), len(items_to_snap), items_to_snap))
-
-    # Checking if IK Foot has custom values that could damage the snap
-    LOGGER.debug(
-        '{}Checking if IK Foot has custom values that could damage the snap...'
-        .format(ind.nt(1)))
-    ik_foot_attributes = []
-    ik_foot_has_values = 0
-    sensitive_attributes = [
-        'footRoll', 'upDown', 'curl', 'tipToe', 'toesFlex', 'toesBend',
-        'toesTwist', 'sides', 'bank', 'leftRight']
-
+    # if limb is a leg, check reverse foot attributes
     if 'leg' in limb:
-        foot_ik_anim = (
-            '{}{}_foot{}_ik_anim'
-            .format(namespace, side, limb_increment))
+        check_foot_attributes(
+            namespace, side, limb_increment,
+            naming_convention=naming_convention, indent=indent + 1)
 
-        LOGGER.debug(
-            "{}Looking for foot_ik_anim '{}' controller..."
-            .format(ind.nt(2), foot_ik_anim))
-        if pm.objExists(foot_ik_anim):
-            LOGGER.debug(
-                "{}Looking for foot custom values that could damage the snap"
-                "...".format(ind.nt(3)))
-            user_attributes = pm.listAttr(
-                foot_ik_anim, ud=True, k=True, u=True, s=True)
-            for user_attribute in user_attributes:
-                LOGGER.debug(
-                    "{}Getting user_attribute '{}' value..."
-                    .format(ind.nt(4), user_attribute))
+    # snap each item in items_to_snap to their snap_target
+    snap_items(
+        items_to_snap, switch_attr,
+        naming_convention=naming_convention, indent=indent + 1)
 
-                full_name_attribute = (
-                    '{}.{}'.format(foot_ik_anim, user_attribute))
-
-                value = pm.getAttr(full_name_attribute)
-                LOGGER.debug("{}value: '{}'".format(ind.nt(4), value))
-
-                tolerance = 0.0001
-                if value < tolerance and value > tolerance * -1:
-                    LOGGER.debug(
-                        "{}Value '{}' is considered null."
-                        .format(ind.nt(5), value))
-                else:
-                    if user_attribute in sensitive_attributes:
-                        ik_foot_attributes.append(full_name_attribute)
-                        ik_foot_has_values = 1
-
-    if ik_foot_has_values == 1:
-        message = "Some values have been detected on following attributes:"
-
-        for ik_foot_attr in ik_foot_attributes:
-            message += '\n    - {}'.format(ik_foot_attr)
-
-        message += (
-            '\n\nYou should reset them before performing ik/fk snap to avoid'
-            ' unpredictible results.\nDo you want to reset them now?')
-
-        print(message)
-
-        reset = 'Reset Values'
-        abort = 'Abort Snap'
-        ignore = 'Ignore and Snap'
-        user_choice = pm.confirmDialog(
-            title='Warning', message=message, button=[reset, abort, ignore],
-            defaultButton=abort, cancelButton=abort, dismissString=abort)
-
-        if user_choice == reset:
-            print('Reseting values...')
-            for ik_foot_attribute in ik_foot_attributes:
-                pm.setAttr(ik_foot_attribute, 0.0)
-        elif user_choice == abort:
-            raise RuntimeError('Snap Aborted by user')
-
-    # Snapping items
-    set_values = 1
-    if items_to_snap:
-        for item_to_snap in items_to_snap:
-            snap_target = tools.get_snap_target(item_to_snap)
-            if set_values:
-                LOGGER.debug(
-                    "{}Snapping item '{}' from snap_target '{}'...".format(
-                        ind.nt(2), item_to_snap, snap_target))
-                snap_item(item_to_snap, snap_target)
-        set_value(switch_attr)
-
-    LOGGER.info('{}switch_attr.get(): {}'.format(ind.nt(1), switch_attr.get()))
+    # display message at the end
     display_message(side, limb, limb_increment, kinematics_mode)
-
-    LOGGER.setLevel(logging.INFO)
 
 
 def get_switch_anim(item, indent=0):

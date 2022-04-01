@@ -14,6 +14,7 @@ from smks_core.rigging.automonk.lib import PROP_OFFSET_CORE_NAME
 # from smks_core.rigging.automonk.lib import PROP_OFFSET_ANIM
 from smks_core.rigging.automonk.lib import ALL_ANIM_SET_NAME
 from smks_core.rigging.automonk import mel_tools
+from smks_core.rigging.exceptions import SnapTargetError
 
 
 def reorient_template_joints(input_items):
@@ -231,13 +232,49 @@ def set_snap_target(holder, snap_target, snap_target_attr=SNAP_TARGET_ATTR):
     LOGGER.debug('value: {}'.format(value))
 
 
-def get_snap_target(item, snap_target_attr=SNAP_TARGET_ATTR):
-    snap_target = pm.Attribute('{}.{}'.format(item, snap_target_attr))
+def get_snap_target(item, snap_target_attr_name=SNAP_TARGET_ATTR, indent=0):
+    ind = Indent(indent)
+
+    LOGGER.debug('Checking if item exists...')
+    if not pm.objExists(item):
+        raise NameError('Given item \'{}\' does not exist'.format(item))
+    LOGGER.debug('{}Yes.'.format(ind.nt(1)))
+
+    LOGGER.debug('Checking if attribute exists...')
+    full_attr_name = '{}.{}'.format(item, snap_target_attr_name)
+    LOGGER.debug('full_attr_name: {}'.format(full_attr_name))
+    if not pm.objExists(full_attr_name):
+        LOGGER.debug('{}No.'.format(ind.nt(1)))
+        raise AttributeError(
+            'Item \'{}\' does not have any \'{}\' attribute'.format(
+                item, snap_target_attr_name))
+    LOGGER.debug('{}Yes.'.format(ind.nt(1)))
+
+    snap_target_attr = pm.Attribute(full_attr_name)
+
+    LOGGER.debug('Checking if snap_target exists...')
+    snap_target = snap_target_attr.get()
     if not pm.objExists(snap_target):
         raise NameError(
-            'No snap_target named {} exist in the scene'.format(
+            'No snap_target item named \'{}\' exists in the scene'.format(
                 snap_target))
-    return snap_target.get()
+    LOGGER.debug('{}Yes.'.format(ind.nt(1)))
+
+    return snap_target
+
+
+def check_snap_targets(items_to_snap):
+    snap_targets = []
+    exception_occured = False
+    for item in items_to_snap:
+        try:
+            snap_target = get_snap_target(item)
+            snap_targets.append([item, snap_target])
+        except Exception as e:
+            exception_occured = True
+            snap_targets.append([item, str(e)])
+    if exception_occured:
+        raise SnapTargetError(snap_targets)
 
 
 def create_prop_anim():

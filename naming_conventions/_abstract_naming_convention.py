@@ -117,6 +117,16 @@ class NamingConvention(object):
             'multiply': 'mult',
             'roll': 'auto_roll',
             'ik_switch': 'ik',
+            'rf_footRoll': 'footRoll',
+            'rf_upDown': 'upDown',
+            'rf_curl': 'curl',
+            'rf_tipToe': 'tipToe',
+            'rf_toesFlex': 'toesFlex',
+            'rf_toesBend': 'toesBend',
+            'rf_toesTwist': 'toesTwist',
+            'rf_sides': 'sides',
+            'rf_bank': 'bank',
+            'rf_leftRight': 'leftRight',
         }
 
     @property
@@ -346,3 +356,8 @@ class NamingConvention(object):
             type_parts = type_parts[-1:]
 
         return '_'.join(type_parts)
+
+    def get_rf_attributes(self):
+        return [
+            self.attributes.get(_) for _ in self.attributes
+            if _.startswith('rf_')]
