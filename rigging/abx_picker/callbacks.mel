@@ -1,0 +1,27 @@
+// -----------------------------------------------------------------------------
+// Source
+global string $pickrPrefix;
+python("from smks_core.rigging import abx_picker");
+
+// Selection Callbacks
+python("abx_picker.select_all(\""+$pickrPrefix+"\")");
+python("abx_picker.select_body(\""+$pickrPrefix+"\")");
+python("abx_picker.select_facial(\""+$pickrPrefix+"\")");
+python("abx_picker.select_mouth_all(\""+$pickrPrefix+"\")");
+python("abx_picker.select_nose_all(\""+$pickrPrefix+"\")");
+python("abx_picker.select_eyes_all(\""+$pickrPrefix+"\")");
+python("abx_picker.select_brows_all(\""+$pickrPrefix+"\")");
+python("abx_picker.select_r_eye(\""+$pickrPrefix+"\")");
+python("abx_picker.select_l_eye(\""+$pickrPrefix+"\")");
+python("abx_picker.select_r_brow(\""+$pickrPrefix+"\")");
+python("abx_picker.select_r_brow(\""+$pickrPrefix+"\")");
+
+// Switch Kinematics Callbacks
+python("abx_picker.switch_r_arm_kinematics(\""+$pickrPrefix+"\")");
+python("abx_picker.switch_l_arm_kinematics(\""+$pickrPrefix+"\")");
+python("abx_picker.switch_r_leg_kinematics(\""+$pickrPrefix+"\")");
+python("abx_picker.switch_l_leg_kinematics(\""+$pickrPrefix+"\")");
+
+// Reset Attributes
+python("abx_picker.reset_attributes()");
+// -----------------------------------------------------------------------------
