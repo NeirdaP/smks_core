@@ -51,32 +51,49 @@ Dans l'idee jimagine qu'on peut prevoir:
     - corner_up_down (-10:10)
     - jaw_up_down (-10:10)
     - jaw_left_right (-10:10)
+
+
+Retirer:
+    Nose upDown OK
+    Eye UpDown OK
+    Cheekbone Down (inutile) OK
+
+Ajouter:
+    Snear (up only)
+    jawRetain (upDown leftRight)
+
+    Optionnal Eyelids
 """
 
+UP = 'up'
 UPDOWN = 'upDown'
 INOUT = 'inOut'
 LEFTRIGHT = 'leftRight'
 
+UP_PATTERN = [UP, ]
 UPDOWN_PATTERN = [UPDOWN, ]
 CENTER_PATTERN = [UPDOWN, LEFTRIGHT]
 SIDE_PATTERN = [UPDOWN, INOUT]
-EYEBROW_IN_PATTERN = [UPDOWN, 'in']
+BROW_IN_PATTERN = [UPDOWN, 'in']
+NOSTRIL_PATTERN = [UP, INOUT]
 INOUT_PATTERN = [INOUT, ]
 
 FACIAL_PARTS = {
-    'nose': CENTER_PATTERN,
     'mouth': CENTER_PATTERN,
     'lipHigh': UPDOWN_PATTERN,
     'lipLow': UPDOWN_PATTERN,
     'jaw': CENTER_PATTERN,
+    'jawRetain': CENTER_PATTERN,
 }
 FACIAL_SIDED_PARTS = {
     'brow': UPDOWN_PATTERN,
-    'browIn': EYEBROW_IN_PATTERN,
+    'browIn': BROW_IN_PATTERN,
     'browMid': UPDOWN_PATTERN,
     'browOut': UPDOWN_PATTERN,
-    'eye': UPDOWN_PATTERN,
-    'cheekbone': UPDOWN_PATTERN,
+    'lidHigh': UPDOWN_PATTERN,
+    'lidLow': UPDOWN_PATTERN,
+    'cheekbone': UP_PATTERN,
+    'nostril': NOSTRIL_PATTERN,
     'cheek': INOUT_PATTERN,
     'lipHigh': UPDOWN_PATTERN,
     'lipLow': UPDOWN_PATTERN,
