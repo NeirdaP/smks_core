@@ -1,6 +1,11 @@
 from maya import cmds
 import os
 
+PICKERS = {
+    'body': 'Body_PIKR',
+    'facial': 'Face_PIKR'
+}
+
 
 def import_picker(tab):
     path = os.path.join(
@@ -30,6 +35,17 @@ def import_facial_picker():
 
 def import_pickers():
     imported_nodes = []
-    for tab in ('body', 'facial'):
+    for tab in PICKERS.keys():
         imported_nodes.extend(import_picker(tab))
     return imported_nodes
+
+
+def delete_pickers():
+    """Delete pickers"""
+    cmds.delete(PICKERS.values())
+
+
+def update_pickers():
+    """Delete and Reimport pickers"""
+    delete_pickers()
+    import_pickers()
