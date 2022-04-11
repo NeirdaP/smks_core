@@ -22,7 +22,6 @@ def get_item_side(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     return naming_convention.get_side_particle(normalized_side)
 
 
-
 def rename_particle(old, new, relative_to='|'):
     items_to_rename = mc.ls(
         '*{}*'.format(relative_to, old), type='transform', long=True)
@@ -56,33 +55,24 @@ def rename_particle(old, new, relative_to='|'):
         amount, len(items_renamed)))
 
 
-def get_reset_attr_name(naming_convention=None):
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
+def get_reset_attr_name(naming_convention=DEFAULT_NAMING_CONVENTION):
     return naming_convention.get_attr_name('reset')
 
 
-def get_skin_attr_name(naming_convention=None):
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
+def get_skin_attr_name(naming_convention=DEFAULT_NAMING_CONVENTION):
     return naming_convention.get_attr_name('skin')
 
 
-def get_mult_attr_name(naming_convention=None):
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
+def get_mult_attr_name(naming_convention=DEFAULT_NAMING_CONVENTION):
     return naming_convention.get_attr_name('multiply')
 
 
-def get_roll_attr_name(naming_convention=None):
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
+def get_roll_attr_name(naming_convention=DEFAULT_NAMING_CONVENTION):
     return naming_convention.get_attr_name('roll')
 
 
-def get_global_anim_selection_set_name(naming_convention=None):
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
+def get_global_anim_selection_set_name(
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     return naming_convention.get_set_name('all_controllers')
 
 

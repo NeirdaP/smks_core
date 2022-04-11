@@ -9,12 +9,14 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya.lib import XFORM_ATTRIBUTES, ANIM_CURVE_TYPES
 from smks_core.rigging import NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.rigging import PM_NON_RESETABLE_ATTRIBUTE_TYPES
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import naming
 from smks_core.rigging import exceptions as rig_exceptions
 from smks_core.rigging import connections as rig_connections
+from smks_core.utils.maya import pymel_tools
 
 
-DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
+# DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 RESET_ATTR_NAME = naming.get_reset_attr_name()
 
 
@@ -347,6 +349,7 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     LOGGER.debug('item: {} ({})'.format(item, type(item)))
     if not pm.objExists(item):
         raise RuntimeError("item: {} doesn't exist.".format(str(item)))
+    item = pymel_tools.get_pymel_item(item)
 
     try:
         # Get reset data dictionnary
