@@ -240,6 +240,8 @@ def get_snap_target(item, snap_target_attr_name=SNAP_TARGET_ATTR, indent=0):
         raise NameError('Given item \'{}\' does not exist'.format(item))
     LOGGER.debug('{}Yes.'.format(ind.nt(1)))
 
+    item = pymel_tools.get_pymel_item(item)
+
     LOGGER.debug('Checking if attribute exists...')
     full_attr_name = '{}.{}'.format(item, snap_target_attr_name)
     LOGGER.debug('full_attr_name: {}'.format(full_attr_name))
@@ -254,6 +256,11 @@ def get_snap_target(item, snap_target_attr_name=SNAP_TARGET_ATTR, indent=0):
 
     LOGGER.debug('Checking if snap_target exists...')
     snap_target = snap_target_attr.get()
+    namespace = item.namespace()
+    if namespace:
+        LOGGER.info('item {} has a namespace. Adding it to snap_target...')
+        snap_target = '{}{}'.format(namespace, snap_target)
+    LOGGER.info('snap_target: {}'.format(snap_target))
     if not pm.objExists(snap_target):
         raise NameError(
             'No snap_target item named \'{}\' exists in the scene'.format(
