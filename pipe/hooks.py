@@ -12,7 +12,7 @@ def get_hook_logger():
     handler.setFormatter(formatter)
     logger.addHandler(handler)
     logger.setLevel(logging.INFO)
-    return logger
+    return logger, handler
 
 
 def log_balise(text, logger, balise='#' * 35):
