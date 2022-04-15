@@ -24,7 +24,7 @@ def log_start(logger):
 
 
 def log_end(logger):
-    log_balise('End')
+    log_balise('End', logger)
 
 
 def remove_all_anim_curves(logger):

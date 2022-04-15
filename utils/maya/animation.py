@@ -5,6 +5,13 @@ import maya.cmds as mc
 from smks_core.utils.maya import display
 from smks_core.logging import LOGGER, SPACE
 
+ANIM_CURVE_TYPES = (
+    'animCurveTA',
+    'animCurveTL',
+    'animCurveTT',
+    'animCurveTU',
+)
+
 
 def remove_items_anim_curves(items):
     """Remove Every anim curve affecting given items.
@@ -25,9 +32,8 @@ def remove_items_anim_curves(items):
                         SPACE * 2, full_name_attr))
 
                     if mc.objExists(full_name_attr):
-                        LOGGER.debug(
-                            "{}object: '{}' exists"
-                            .format(SPACE * 2, full_name_attr))
+                        LOGGER.debug("{}object: '{}' exists".format(
+                            SPACE * 2, full_name_attr))
                         connections = mc.listConnections(
                             full_name_attr, d=False, s=True)
                         if connections:
@@ -36,17 +42,11 @@ def remove_items_anim_curves(items):
                                     '{}Found connection: {}'
                                     .format(SPACE * 11, connection))
 
-                                connection_type = mc.nodeType(
-                                    connection)
+                                connection_type = mc.nodeType(connection)
                                 LOGGER.debug('{}connection_type: {}'.format(
                                     SPACE * 11, connection_type))
 
-                                if mc.nodeType(connection) in \
-                                        [
-                                            'animCurveTA',
-                                            'animCurveTL',
-                                            'animCurveTT',
-                                            'animCurveTU']:
+                                if mc.nodeType(connection) in ANIM_CURVE_TYPES:
                                     LOGGER.debug(
                                         '{}Deleting connection: {}...'
                                         .format(
@@ -60,26 +60,31 @@ def remove_all_anim_curves():
     LOGGER.debug('{}Removing Anim Curves...'.format(SPACE * 2))
     mc.currentTime(0)
     mc.select(clear=True)
-    anim_curves = mc.ls(
-        typ=("animCurveTL", "animCurveTU", "animCurveTA", "animCurveTT"))
+
+    # for curve_type in ANIM_CURVE_TYPES:
+    #     mc.sets(mc.ls(typ=curve_type), n='{}_set'.format(curve_type))
+
+    anim_curves = mc.ls(typ=ANIM_CURVE_TYPES)
 
     count = 0
+    non_deleted_curves = []
     if anim_curves:
         LOGGER.debug('Found {} anim_curves'.format(len(anim_curves)))
         for anim_curve in anim_curves:
-            LOGGER.debug(
-                "{}deleting anim_curve '{}'...".format(SPACE * 3, anim_curve))
+            LOGGER.debug("{}deleting anim_curve '{}'...".format(
+                SPACE * 3, anim_curve))
             mc.delete(anim_curve)
             if mc.objExists(anim_curve):
+                non_deleted_curves.append(anim_curve)
                 LOGGER.error(
                     "anim_curve '{}' could not be deleted.".format(anim_curve))
             else:
                 LOGGER.debug(
-                    "anim_curve '{}' has been succesfully deleted."
-                    .format(anim_curve))
+                    "anim_curve '{}' has been succesfully deleted.".format(
+                        anim_curve))
                 count += 1
-    LOGGER.debug(
-        '{}/{} Anim Curves Removed.\n'.format(count, len(anim_curves)))
+    LOGGER.debug('{}/{} Anim Curves Removed.\n'.format(
+        count, len(anim_curves)))
 
 
 def remove_anim_curves(anim_set_name='anim_set', items=[]):

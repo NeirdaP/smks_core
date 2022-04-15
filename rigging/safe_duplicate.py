@@ -4,10 +4,12 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import shapes
 from smks_core.rigging import deformers
+from smks_core.utils.maya.lib import XFORM_ATTS_EXTENDED
 
 
 @decorators.undoable
-def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True):
+def safe_duplicate(
+        item, suffix='safe_duplicate', disable_deformers=True, unlock=True):
     """
     :rtype: pm.Transform
     """
@@ -36,6 +38,10 @@ def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True):
 
     for envelope in disabled_envelopes:
         pm.setAttr(envelope, 1)
+
+    if unlock:
+        for attr in XFORM_ATTS_EXTENDED:
+            pm.setAttr('{}.{}'.format(duplicate_item, attr), lock=False)
 
     return duplicate_item
 
