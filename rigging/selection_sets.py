@@ -1,26 +1,42 @@
 import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import naming, get_type_objects
+from smks_core.utils.python import list_tools
 from . import lib
 
 
-def plural(input_list):
-    return ('s' * len(input_list) > 1)
-
-
 def create_set(
-        set_limbs, set_name='new_auto_set#', fill_existing=False,
+        pattern, set_name='new_auto_set#', fill_existing=False,
         delete_old=False):
     LOGGER.debug("Creating set named '{}'...".format(set_name))
+    set_members = mc.ls(pattern)
+    if not set_members:
+        raise NameError('No item matches pattern {}'.format(pattern))
     if mc.objExists(set_name):
         if delete_old:
             mc.delete(set_name)
         else:
+            existing_members = mc.sets(set_name, q=True)
+
+            if len(existing_members) != len(set_members):
+                LOGGER.warning(
+                    'existing_members ({}) and set_members ({}) have different'
+                    ' lengths'.format(len(existing_members), len(set_members)))
             if fill_existing:
-                mc.sets(set_limbs, addElement=set_name)
+                LOGGER.info('set_members ({}): {}'.format(
+                    len(set_members), set_members))
+                difference = set(set_members).difference(set(existing_members))
+                if not difference:
+                    LOGGER.warning('No difference item were found.')
+
+                if len(difference) != len(set_members):
+                    LOGGER.info(
+                        'Adding {} difference items from {} set_members'
+                        .format(len(difference), len(set_members)))
+                mc.sets(difference, addElement=set_name)
                 return set_name
 
-    new_set = mc.sets(set_limbs, name=set_name)
+    new_set = mc.sets(set_members, name=set_name)
     if new_set:
         if new_set != set_name:
             LOGGER.warning(
@@ -28,7 +44,7 @@ def create_set(
                 "'{}' instead.".format(set_name, new_set))
         LOGGER.debug(
             "Successfully created set  '{}'  with  {}  limbs."
-            .format(new_set, len(set_limbs)))
+            .format(new_set, len(set_members)))
     return new_set
 
 
@@ -98,7 +114,7 @@ def create_suffix_sets(suffixes=[], global_set=False, indent=0):
                 "deleted.".format(SPACE * indent, new_set))
             mc.delete(new_set)
     LOGGER.debug('{}Created {} new set{}'.format(
-        SPACE * indent, len(suffix_sets), plural(suffix_sets)))
+        SPACE * indent, len(suffix_sets), list_tools.plural(suffix_sets)))
 
     # if global_set:
     #     all_anim_set = mc.sets(new_sets, name=lib.GLOBAL_ANIM_SELECTION_SET)
