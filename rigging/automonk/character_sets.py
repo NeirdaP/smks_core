@@ -121,9 +121,23 @@ def create_character_sets(type_suffix, indent=0):
     return full_body_set
 
 
-def additionnal_set():
-    pm.select('*_anim')
-    pm.select("all_anim_set", d=True)
+def additionnal_set(pattern='*_anim', parent_set='all_anim_set'):
+    if not pm.objExists(parent_set):
+        raise RuntimeError('Given parent set {} does not exist'.format(
+            parent_set))
+
+    valid_type = 'objectSet'
+    parent_set_type = mc.objectType(parent_set)
+    if parent_set_type != valid_type:
+        raise RuntimeError('Expected a parent set of type {}, got: {}'.format(
+            valid_type, parent_set_type))
+
+    items = pm.ls(pattern)
+    if not items:
+        RuntimeError('Pattern {} does not return anything'.format(items))
+
+    pm.select(items)
+    pm.select(parent_set, d=True)
 
     additionnals = []
     for item in pm.ls(sl=True):
@@ -134,3 +148,8 @@ def additionnal_set():
     if additionnals:
         pm.sets(additionnals, n=ADDITIONNAL_SET_NAME)
         pm.sets(ALL_ANIM_SET_NAME, addElement=ADDITIONNAL_SET_NAME)
+
+
+def facial_additionnal_set(
+        pattern='facial:*_anim', parent_set='facial:facial_all_anim_set'):
+    additionnal_set(pattern=pattern, parent_set=parent_set)
