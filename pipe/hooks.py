@@ -43,29 +43,41 @@ def get_asset_name(flow_object, logger):
     return asset_name
 
 
-def remove_eyes_msh(logger):
-    from smks_core.logging import SPACE
-    logger.info('{}Need to remove duplicate_eyes on this asset...'.format(
-        SPACE))
-    msh_grps = cmds.ls('msh_?_eye_grp', long=True)
-    logger.info('{}msh_grps: {}'.format(SPACE * 2, msh_grps))
-    for msh_grp in msh_grps:
-        logger.info('{}- {}'.format(SPACE * 3, msh_grp))
-        logger.warning('{}Deleting unwanted duplicate: {}'.format(
-            SPACE * 4, msh_grp))
-        result = cmds.delete(msh_grp)
-        logger.info('{}result: {}'.format(SPACE * 5, result))
-        if cmds.ls(msh_grp):
-            logger.error('{}msh_grp could not be deleted.'.format(
-                SPACE * 6))
-        else:
-            logger.info('{}Sucessfully deleted.'.format(SPACE * 5))
+def remove_eyes_msh(logger, pattern='msh_?_eye_grp', indent=0):
+    from smks_core.logging import Indent
+    ind = Indent(indent)
+    logger.info('{}Checking eye msh_grps from pattern \'{}\' ...'.format(
+        ind.nt(), pattern))
+    msh_grps = cmds.ls(pattern, long=True)
+    logger.info('{}msh_grps: {}'.format(ind.nt(1), msh_grps))
+    if msh_grps:
+        logger.info('{}Eyes msh_grps duplicates to remove detected.'.format(
+            ind.nt(2)))
+        for msh_grp in msh_grps:
+            logger.info('{}- {}'.format(ind.nt(3), msh_grp))
+            logger.warning('{}Deleting unwanted duplicate: {}'.format(
+                ind.nt(4), msh_grp))
+            result = cmds.delete(msh_grp)
+            logger.info('{}result: {}'.format(ind.nt(5), result))
+            if cmds.ls(msh_grp):
+                logger.error('{}msh_grp could not be deleted.'.format(
+                    ind.nt(6)))
+            else:
+                logger.info('{}Sucessfully deleted.'.format(ind.nt(5)))
 
 
 def remove_unkown_plugins(logger):
     # Remove Plugins
-    for p in cmds.unknownPlugin(q=True, l=True):
-        logger.info("Cleaning unknown plugin {}".format(p))
+    for node in cmds.ls(type="unknown"):
+        print("Removing unknown node {}".format(node))
+        cmds.lockNode(node, l=False)
+        cmds.delete(node)
+    for p in (cmds.unknownPlugin(q=True, l=True) or []):
+        print("Cleaning unknown plugin {}".format(p))
+        for node_type in cmds.unknownPlugin(p, q=True, nodeTypes=True):
+            cmds.delete(cmds.ls(type=node_type))
+        for data_type in cmds.unknownPlugin(p, q=True, dataTypes=True):
+            cmds.delete(cmds.ls(type=data_type))
         cmds.unknownPlugin(p, remove=True)
 
 
