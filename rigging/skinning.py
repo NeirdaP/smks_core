@@ -57,10 +57,10 @@ def copy_skin(
 
     # Getting source skinCluster ------------------------------------------
     LOGGER.debug(BALISE)
-    LOGGER.debug("{}Getting source_skinCluster from source_geo...".format(
+    LOGGER.info("{}Getting source_skinCluster from source_geo...".format(
         SPACE))
     source_skinCluster = skinning.get_skin_cluster(source_geo)
-    LOGGER.debug("{}source_skinCluster: '{}'...".format(
+    LOGGER.info("{}source_skinCluster: '{}'...".format(
         SPACE * 2, source_skinCluster))
 
     if source_skinCluster is None:
