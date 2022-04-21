@@ -4,6 +4,8 @@ from smks_core.logging import LOGGER
 from smks_core.rigging import switch_kinematics as sk
 from smks_core.rigging import reset_attributes
 
+FACIAL_NS = 'facial:'
+
 
 def display_selection():
     cmds.headsUpMessage(
@@ -42,15 +44,17 @@ def display_selection_afterwards(func):
 # /_/   \_\_.__/|___/\__|_|  \__,_|\___|\__|
 @display_selection_afterwards
 def select_patterns(
-        picker_prefix, patterns, side='*', suffix='anim', *args, **kwargs):
+        picker_prefix, patterns, side='*', suffix='anim', extra_prefix=None,
+        *args, **kwargs):
 
     LOGGER.info('patterns: {}'.format(patterns))
     if side != '*':
         side = '{}_'.format(side)
     if suffix:
         suffix = '_{}'.format(suffix)
+    namespace = ''.join(filter(None, [picker_prefix, extra_prefix]))
     name_patterns = [
-        '{}{}{}*{}'.format(picker_prefix, side, _, suffix) for _ in patterns]
+        '{}{}{}*{}'.format(namespace, side, _, suffix) for _ in patterns]
     LOGGER.info('name_patterns: {}'.format(name_patterns))
     controllers = cmds.ls(name_patterns, r=True, type='transform')
     LOGGER.info('controllers: {}'.format(controllers))
@@ -109,6 +113,7 @@ def select_brow(picker_prefix, side, *args, **kwargs):
         picker_prefix=picker_prefix,
         side=side,
         patterns=('brow', ),
+        extra_prefix=FACIAL_NS,
         *args, **kwargs)
 
 
@@ -117,6 +122,7 @@ def select_eye(picker_prefix, side, *args, **kwargs):
         picker_prefix=picker_prefix,
         side=side,
         patterns=('eye', 'lid'),
+        extra_prefix=FACIAL_NS,
         *args, **kwargs)
 
 
@@ -172,6 +178,7 @@ def select_nose_all(picker_prefix, side='*', *args, **kwargs):
         picker_prefix=picker_prefix,
         side=side,
         patterns=('nose', 'nostril'),
+        extra_prefix=FACIAL_NS,
         *args, **kwargs)
 
 
@@ -180,6 +187,15 @@ def select_mouth_all(picker_prefix, side='*', *args, **kwargs):
         picker_prefix=picker_prefix,
         side=side,
         patterns=('mouth', 'lip', 'teeth', 'tongue', 'corner', 'jaw'),
+        extra_prefix=FACIAL_NS,
+        *args, **kwargs)
+    # Add teeth which is outside of facial namespace
+    kwargs['add'] = True
+    select_patterns(
+        picker_prefix=picker_prefix,
+        side=side,
+        patterns=('teeth', ),
+        extra_prefix=None,
         *args, **kwargs)
 
 
@@ -189,6 +205,7 @@ def select_body(picker_prefix, side='*', *args, **kwargs):
         picker_prefix=picker_prefix,
         side=side,
         patterns=('*', ),
+        extra_prefix=None,
         *args, **kwargs)
     kwargs['deselect'] = True
     select_facial(picker_prefix, side=side, *args, **kwargs)
@@ -199,7 +216,8 @@ def select_facial(picker_prefix, side='*', *args, **kwargs):
     select_patterns(
         picker_prefix=picker_prefix,
         side=side,
-        patterns=('facial:*', ),
+        patterns=('*', ),
+        extra_prefix=FACIAL_NS,
         *args, **kwargs)
     kwargs['add'] = True
     select_brows_all(picker_prefix, *args, **kwargs)
