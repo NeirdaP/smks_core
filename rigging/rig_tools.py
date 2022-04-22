@@ -276,23 +276,27 @@ def connect_items(item, item_short, controller, tolerance=0.0001):
 def get_parent(item, last_item, items, last_controller, indent=0):
     ind = Indent(indent)
 
-    LOGGER.debug('{}item: {}'.format(ind.nt(), item))
-    LOGGER.debug('{}last_item: {}'.format(ind.nt(), last_item))
-    LOGGER.debug('{}last_controller: {}'.format(ind.nt(), last_controller))
+    LOGGER.info('{}item: {}'.format(ind.nt(), item))
+    LOGGER.info('{}last_item: {}'.format(ind.nt(), last_item))
+    LOGGER.info('{}last_controller: {}'.format(ind.nt(), last_controller))
 
     item_parent = item.getParent()
-    LOGGER.debug("{}item_parent: '{}'".format(ind.nt(), item_parent))
+    LOGGER.info("{}item_parent: '{}'".format(ind.nt(), item_parent))
 
-    if last_controller and item_parent is last_item:
+    if last_controller and item_parent == last_item:
+        LOGGER.info('last_controller: {}'.format(last_controller))
         parent = last_controller
         log = 'last_controller'
     elif item_parent not in items:
-        log = 'item_parent'
         parent = item_parent
+        log = 'item_parent'
+    elif item_parent is None:
+        parent = None
+        log = 'None'
     else:
         raise NameError('Unable to define proper parent for {}'.format(item))
 
-    LOGGER.debug("{}Using {} '{}' as parent...".format(ind.nt(), log, parent))
+    LOGGER.info("{}Using {} '{}' as parent...".format(ind.nt(), log, parent))
     return parent
 
 
@@ -336,17 +340,23 @@ def rig_items(
         # -----------------------------------------------------------------
 
         # Get Controller shape scale size ---------------------------------
-        LOGGER.debug('scale: {}'.format(scale))
+        LOGGER.info('scale: {}'.format(scale))
         if scale is None:
+            LOGGER.info('scale is None. Using default_scale {}'.format(
+                DEFAULT_SCALE))
             scale = tuple(DEFAULT_SCALE)
 
         # scale = get_scale(item)
         if hasattr(item, 'radius'):
-            scale = (item.radius, ) * 3
+            LOGGER.info(
+                'item \'{}\' has a radius attr that will be used as a scale.')
+            radius_value = item.radius.get()
+            LOGGER.info('radius_value: {}'.format(radius_value))
+            scale = (radius_value, ) * 3
         else:
             LOGGER.warning('Given item \'{}\' has no radius attribute'.format(
                 item))
-        LOGGER.debug('scale: {}'.format(scale))
+        LOGGER.info('scale: {}'.format(scale))
 
         # Define core_name
         item_name = item.nodeName()
@@ -368,7 +378,7 @@ def rig_items(
         LOGGER.debug('side: {}'.format(side))
 
         # Create controller ---------------------------------------------------
-        controller = create.preset_curve(
+        controller = create.controller(
             core_name=core_name,
             matrix=matrix,
             naming_convention=naming_convention,

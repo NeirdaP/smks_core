@@ -98,3 +98,16 @@ def reset_attributes(logger):
             logger.info('{}Storing {} default values'.format(
                 SPACE, switch_controller))
             reset_attributes.store_reset_attr_data(switch_controller)
+
+
+def lock_eyelids(logger):
+    from smks_core.logging import SPACE
+    logger.info('Locking eyelid controllers...')
+    lid_anims = cmds.ls('facial:*lid*anim')
+    for lid_anim in lid_anims:
+        logger.info('{}- \'{}\''.format(SPACE, lid_anim))
+        for channel in ('ts'):
+            for axis in ('xyz'):
+                attr = '{}.{}{}'.format(lid_anim, channel, axis)
+                logger.info('{}- Locking \'{}\''.format(SPACE * 2, attr))
+                cmds.setAttr(attr, lock=True)
