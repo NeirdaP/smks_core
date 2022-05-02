@@ -100,10 +100,15 @@ def reset_attributes(logger):
             reset_attributes.store_reset_attr_data(switch_controller)
 
 
-def lock_eyelids(logger):
+def lock_eyelids(
+        logger, patterns=(
+            'facial:*lidLow_skin_anim', 'facial:*lidHigh_skin_anim')):
     from smks_core.logging import SPACE
     logger.info('Locking eyelid controllers...')
-    lid_anims = cmds.ls('facial:*lid*skin_anim')
+    lid_anims = cmds.ls(patterns)
+    if len(lid_anims) != 4:
+        raise IndexError('Expected 4 lid controllers, found {}'.format(
+            len(lid_anims)))
     for lid_anim in lid_anims:
         logger.info('{}- \'{}\''.format(SPACE, lid_anim))
         for channel in ('ts'):
