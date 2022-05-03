@@ -152,7 +152,7 @@ def smart_create_items(
         for matrix in matrices:
             transforms.append(
                 abstract.dag_node(
-                    ref_transform='',
+                    # ref_transform='',
                     shape_type=shape_type,
                     matrix=matrix,
                     shape_direction=shape_direction,
