@@ -27,7 +27,11 @@ CONTROLLERS_DICT = {
 
 
 def get_size_from_items(items):
-    # print 'bordel'
+    """
+    :param items: list of maya items
+    :return: size (float)
+    """
+
     if not items:
         raise exceptions.InputError(
             'Expected an items list with at least one item to get size from, '
