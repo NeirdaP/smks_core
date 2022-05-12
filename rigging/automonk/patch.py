@@ -1,7 +1,9 @@
 import maya.cmds as mc
 import pymel.core as pm
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import constraint
+from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
-from smks_core.utils.maya import constraint, decorators
 from smks_core.logging import LOGGER
 from smks_core.rigging.automonk import tools
 from smks_core.rigging.automonk.lib import PROP_OFFSET_ANIM
@@ -194,3 +196,15 @@ def snap_targets(update_snaps=True):
         holder = '{}_foot_ik_anim'.format(side)
         snap_target = '{}_foot_ik_snap'.format(side)
         tools.set_snap_target(holder, snap_target)
+
+
+def eyeball_fade_limit(dv=0.001):
+    for side in 'lr':
+        anim = pm.PyNode('{}_eye_anim'.format(side))
+        crv = pm.PyNode('{}_eye_eyeballFadeLimit_crv'.format(side))
+
+        attr_name = 'eyeballFadeLimitOffset'
+        ctrl_attr = attributes.add_attr(
+            anim, 'double', attr_name, min_value=0.0, max_value=1.0, dv=dv)
+
+        pm.connectAttr(ctrl_attr, crv.tz)
