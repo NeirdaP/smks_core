@@ -29,8 +29,10 @@ def add_scale_attributes(item, naming_convention=DEFAULT_NAMING_CONVENTION):
         item, attr_type='double', ln='lineupSize', min_value=0.001, dv=1.0)
 
     global_lineup_mdl = pm.createNode(
-        'multDoubleLinear', n=naming_convention.get_name(
-            core_name='global_lineup', item_type='multDoubleLinear',
+        'multDoubleLinear',
+        n=naming_convention.get_name(
+            core_name='global_lineup',
+            item_type='multDoubleLinear',
             side=None))
 
     pm.connectAttr(global_scale_attr, global_lineup_mdl.input1)
