@@ -198,13 +198,19 @@ def snap_targets(update_snaps=True):
         tools.set_snap_target(holder, snap_target)
 
 
-def eyeball_fade_limit(dv=0.001):
-    for side in 'lr':
-        anim = pm.PyNode('{}_eye_anim'.format(side))
-        crv = pm.PyNode('{}_eye_eyeballFadeLimit_crv'.format(side))
+def eyeball_fade_limit(side, dv=0.01):
+    anim_name = '{}_eye_anim'.format(side)
+    crv_name = '{}_eye_eyeballFadeLimit_crv'.format(side)
+    if pm.ls(anim_name) and pm.ls(crv_name):
+        anim = pm.PyNode(anim_name)
+        crv = pm.PyNode(crv_name)
 
         attr_name = 'eyeballFadeLimitOffset'
         ctrl_attr = attributes.add_attr(
             anim, 'double', attr_name, min_value=0.0, max_value=1.0, dv=dv)
 
         pm.connectAttr(ctrl_attr, crv.tz)
+    else:
+        print('Found {} anim_name'.format(pm.ls(anim_name)))
+        print('Found {} crv_name'.format(pm.ls(crv_name)))
+        print('Aborted.')

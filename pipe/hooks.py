@@ -116,3 +116,9 @@ def lock_eyelids(
                 attr = '{}.{}{}'.format(lid_anim, channel, axis)
                 logger.info('{}- Locking \'{}\''.format(SPACE * 2, attr))
                 cmds.setAttr(attr, lock=True)
+
+
+def patch_eyes(default_value=0.01):
+    from smks_core.rigging.automonk import patch
+    for side in 'lr':
+        patch.eyeball_fade_limit(side, default_value)
