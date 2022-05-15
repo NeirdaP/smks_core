@@ -13,7 +13,6 @@ from smks_core.utils.maya import pymel_tools
 def dag_node(
         name='new_item#',
         parent=None,
-        # ref_transform=None,
         shape_type=None,
         matrix=list(IDENTITY),
         scale=DEFAULT_SCALE,
@@ -27,7 +26,6 @@ def dag_node(
     LOGGER.debug('shape_type: {}'.format(shape_type))
     LOGGER.debug('shape_preset: {}'.format(shape_preset))
     LOGGER.debug('shape_direction: {}'.format(shape_direction))
-    # LOGGER.debug('ref_transform: {}'.format(ref_transform))
     LOGGER.debug('matrix: {}'.format(matrix))
     LOGGER.debug('scale: {}'.format(scale))
     LOGGER.debug('name: {}'.format(name))
