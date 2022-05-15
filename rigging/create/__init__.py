@@ -26,7 +26,6 @@ def transform(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE):
     """
@@ -48,7 +47,6 @@ def group(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE):
     """
@@ -70,7 +68,6 @@ def joint(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         shape_type=None,
         side=None,
         scale=DEFAULT_SCALE,
@@ -98,7 +95,6 @@ def base_joint(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         shape_type=None,
         side=None,
         scale=DEFAULT_SCALE,
@@ -126,7 +122,6 @@ def preset_curve(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_DIRECTION,
@@ -154,7 +149,6 @@ def controller(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_DIRECTION,
@@ -183,7 +177,6 @@ def locator(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         scale=DEFAULT_SCALE,
         side=None,
         transform_type=DEFAULT_TRANSFORM_TYPE):
@@ -195,11 +188,51 @@ def locator(
     return abstract.dag_node(
         name=name,
         parent=parent,
-        # ref_transform=ref_transform,
         shape_type='locator',
         matrix=matrix,
         scale=scale,
-        transform_type=DEFAULT_TRANSFORM_TYPE)
+        transform_type=transform_type)
+
+
+def tri_locator(
+        core_name='new_tri_locator#',
+        matrix=list(IDENTITY),
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        parent=None,
+        scale=DEFAULT_SCALE,
+        side=None,
+        transform_type=DEFAULT_TRANSFORM_TYPE):
+    from smks_core.rigging.create import shape
+    from smks_core.utils.maya import display
+    import pymel.core as pm
+
+    new_tri_loc = locator(
+        core_name=core_name,
+        matrix=matrix,
+        naming_convention=naming_convention,
+        parent=parent,
+        scale=scale,
+        side=side,
+        transform_type=transform_type)
+    pm.delete(new_tri_loc.getShapes())
+
+    settings = {
+        'x': 'red',
+        'y': 'green',
+        'z': 'blue',
+    }
+
+    for axis in 'xyz':
+        new_shapes = shape.create_shape(
+            shape_type='locator',
+            transform=new_tri_loc,
+            name='{}_{}'.format(new_tri_loc.shortName(), axis))
+        new_shape = new_shapes[0]
+        new_shape.localScale.set(0, 0, 0)
+        pm.setAttr('{}.localScale{}'.format(new_shape, axis.upper()), 1)
+        color_name = settings.get(axis)
+        display.set_color(new_shape, color_name)
+    return new_tri_loc
 
 
 def pole_vector(
@@ -207,7 +240,6 @@ def pole_vector(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         scale=DEFAULT_SCALE,
         side=None,
         transform_type=DEFAULT_TRANSFORM_TYPE):
@@ -232,7 +264,6 @@ def rig_node(
         matrix=list(IDENTITY),
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE,
         # shape_type=None,
