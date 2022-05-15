@@ -1,94 +1,36 @@
 # -*- coding: utf-8 -*-
-import traceback
+# import traceback
 import pymel.core as pm
 from ._main import ModelLoc
 from smks_core.logging import LOGGER, BALISE, Indent
-from pymel.internal.factories import virtualClasses
-from smks_core.utils.maya import naming as maya_naming
 from smks_core.rigging import naming
+from smks_core.utils.maya import pymel_tools
 
 
-# -----------------------------------------------------------------------------
 #  __        __          __      ___            __  ___    __        __
 # |__) |  | |__) |    | /  `    |__  |  | |\ | /  `  |  | /  \ |\ | /__`
 # |    \__/ |__) |___ | \__,    |    \__/ | \| \__,  |  | \__/ | \| .__/
-def list_virtual_instances(class_type, attribute_id, indent=0):
-
-    try:
-        LOGGER.debug("registering virtual class")
-        virtualClasses.register(class_type, nameRequired=False)
-        ind = Indent(indent)
-        namespaces = maya_naming.list_namespaces()
-        namespaces.insert(0, '')
-        instances = []
-
-        LOGGER.debug('Listing {} namespaces...'.format(len(namespaces)))
-        for namespace in namespaces:
-            LOGGER.debug('{}- {}'.format(ind.nt(1), namespace))
-
-            # List item with attribute_id
-            pattern = '{}:*.{}'.format(namespace, attribute_id)
-            LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
-            attribute_id_items = pm.ls(pattern)
-            LOGGER.debug('{}Found {} attribute_id_items'.format(
-                ind.nt(3), len(attribute_id_items)))
-
-            for attribute_id_item in attribute_id_items:
-                LOGGER.debug('{}- {}'.format(ind.nt(4), attribute_id_item))
-                transform = attribute_id_item.node()
-                LOGGER.debug('{}- transform: {} ({})'.format(
-                    ind.nt(5), transform, type(transform)))
-                if isinstance(transform, class_type):
-                    instances.append(transform)
-
-        LOGGER.info(
-            'Found {} instances: {}'.format(len(instances), instances))
-        return instances
-    except Exception:
-        traceback.print_exc()
-        raise
-    finally:
-        LOGGER.debug("unregistering virtual class")
-        virtualClasses.unregister(class_type)
-
-
-def create_new_model_loc(model_loc_name, class_type=ModelLoc):
+@pymel_tools.registrer_virtual_class(ModelLoc)
+def list_model_locs():
     """
-    Create a new ModelLoc Pymel instance using Pymel's virtualClasses
-    registration methods.
+    List all existing instances of ModelLoc in the scene.
+    This function needs to be decorated with registrer_virtual_class decorator.
+    :return: All instances of ModelLoc in the scene.
+    :rtype: list
     """
-    # existing_model_locs = list_model_locs()
-    existing_model_locs = list_virtual_instances(
-        class_type=class_type, attribute_id='model_loc')
-    for model_loc in existing_model_locs:
-        LOGGER.debug('nodeName: {}'.format(model_loc.nodeName()))
-        LOGGER.debug('model_loc_name: {}'.format(model_loc_name))
-        if model_loc.nodeName() == model_loc_name:
-            raise NameError(
-                'A Model loc named {} already exists. Creation Cancelled.'
-                .format(model_loc_name))
+    return pymel_tools.list_virtual_instances(ModelLoc)
 
-    try:
-        LOGGER.debug("registering virtual class")
-        virtualClasses.register(class_type, nameRequired=False)
-        # transform = mc.createNode('transform', name=model_loc_name)
 
-        pymel_transform = class_type(name=model_loc_name)
-        LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
-
-        LOGGER.debug('Adding Locator shape to model_loc transform...')
-        locator_shape = pm.createNode(
-            'locator', p=pymel_transform, n='{}Shape'.format(
-                pymel_transform.nodeName()))
-        LOGGER.debug('locator_shape: {}'.format(locator_shape))
-        return pymel_transform
-
-    except Exception:
-        traceback.print_exc()
-        raise
-    finally:
-        LOGGER.debug("unregistering virtual class")
-        virtualClasses.unregister(ModelLoc)
+@pymel_tools.registrer_virtual_class(ModelLoc)
+def create_new_model_loc(name):
+    """
+    Create a new ModelLoc Pymel instance using
+    create_new_unique_virtual_instance() function.
+    This function needs to be decorated with registrer_virtual_class decorator.
+    :return: new ModelLoc instance
+    :rtype: ModelLoc
+    """
+    return pymel_tools.create_new_unique_virtual_instance(name, ModelLoc)
 
 
 def test():

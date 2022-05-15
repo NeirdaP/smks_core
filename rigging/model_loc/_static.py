@@ -3,6 +3,7 @@ import ast
 import json
 import traceback
 import pymel.core as pm
+from six import string_types
 from smks_core import serialization
 from smks_core import naming_conventions
 from smks_core.logging import LOGGER, Indent
@@ -26,7 +27,7 @@ class Static(object):
         if val is None:
             return None
 
-        if isinstance(val, basestring):
+        if isinstance(val, string_types):
             LOGGER.debug(
                 '{}val is a subtype of basestring hence already safe'
                 .format(ind.nt(2)))
