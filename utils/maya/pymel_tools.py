@@ -94,8 +94,7 @@ def list_virtual_instances(class_type, indent=0):
         if isinstance(transform, class_type):
             instances.append(transform)
 
-    LOGGER.info(
-        'Found {} instances: {}'.format(len(instances), instances))
+    LOGGER.info('Found {} instances: {}'.format(len(instances), instances))
     return instances
 
 
