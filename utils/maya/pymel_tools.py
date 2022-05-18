@@ -69,6 +69,32 @@ def registrer_virtual_class(class_type):
     return decorate
 
 
+def get_virtual_instance_from_name(name, class_type):
+    """
+        Return a Pymel instance of given class_type
+        Important: Only registered virtualClasses can be managed,
+        therefore, this function requires to to either manually register
+        class_type before running it, or to be decorated by the
+        pymel_tools.registrer_virtual_class(class_type) decorator factory and
+        given the exact same class_type.
+
+        :param name: Name of either an existing item or desired new one
+        :type name: str, unicode
+        :param class_type: A type of pymel_tools.CustomPymelTransform subClass
+        :type class_type: subClass of pymel_tools.CustomPymelTransform
+        :return: Pymel Instance of given class_type
+        :rtype: class_type
+    """
+    try:
+        # try to get a Pymel instance of an existing node first
+        return class_type(name)
+    except pm.general.MayaNodeError:
+        # if Pymel cannot find an existing node, create a new one
+        return class_type(name=name)
+    except BaseException as e:
+        raise e
+
+
 def list_virtual_instances(class_type, indent=0):
     """
     List virtual instances, needs to be used with registrer_virtual_class
@@ -115,6 +141,25 @@ def create_new_virtual_instance(instance_name, class_type):
     return pymel_transform
 
 
+def get_virtual_instance(instance_name, class_type):
+    """
+    Return a Pymel instance of given class_type
+    Note: This function requires to be decorated with the
+    pymel_tools.registrer_virtual_class(class_type) decorator given the exact
+    same class_type.
+
+    :param instance_name: Name of either an existing item or desired new one
+    :type instance_name: str, unicode
+    :param class_type: A type of pymel_tools.CustomPymelTransform subClass
+    :type class_type: subClass of pymel_tools.CustomPymelTransform
+    :return: Pymel Instance of given class_type
+    :rtype: class_type
+    """
+    pymel_transform = class_type(instance_name)
+    LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
+    return pymel_transform
+
+
 def create_new_unique_virtual_instance(instance_name, class_type):
 
     # List already existing virtual_instances of the same class_type
@@ -132,6 +177,9 @@ def create_new_unique_virtual_instance(instance_name, class_type):
 
     # If no Exception has been risen, create a new virtual instance
     return create_new_virtual_instance(instance_name, class_type)
+
+
+
 
 
 #  __        __          __      ___            __  ___    __        __
