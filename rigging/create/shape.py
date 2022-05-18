@@ -119,3 +119,31 @@ def create_shape(
             shape=new_shape,
             shape_preset=shape_preset)
     return new_shapes
+
+
+def create_axes_locator_shape(
+        transform,
+        scale=DEFAULT_SCALE,
+        name='new_shape#'):
+    color_dict = {
+        'x': 'red',
+        'y': 'green',
+        'z': 'blue',
+    }
+    new_shapes = []
+    for axis in 'xyz':
+        new_axis_shapes = create_shape(
+            shape_type='locator',
+            transform=transform,
+            scale=scale,
+            name='{}_{}'.format(transform.shortName(), axis))
+        if len(new_axis_shapes) > 1:
+            raise IndexError(
+                'Expected only one new_axis_shape, got {}'.format(
+                    len(new_axis_shapes)))
+        new_shape = new_axis_shapes[0]
+        new_shape.localScale.set(0, 0, 0)
+        pm.setAttr('{}.localScale{}'.format(new_shape, axis.upper()), 1)
+        display.set_color(new_shape, color_dict.get(axis))
+        new_shapes.append(new_shape)
+    return new_shapes
