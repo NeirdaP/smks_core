@@ -124,7 +124,15 @@ def create_shape(
 def create_axes_locator_shape(
         transform,
         scale=DEFAULT_SCALE,
-        name='new_shape#'):
+        # name='new_shape#'
+):
+    """
+     Create and parent a triple coloured locator shape to given transform
+     :param transform: transform that will be parent of the new shapes
+     :type transform: pymel.core.nt.Transform
+     :return: new shapes
+     :rtype: list
+     """
     color_dict = {
         'x': 'red',
         'y': 'green',
