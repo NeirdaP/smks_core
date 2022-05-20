@@ -3902,5 +3902,70 @@
                 ]
             ]
         }
+    ],
+    "axes_ctr": [
+        {
+            "degree": 1,
+            "knot": [
+                0,
+                1
+            ],
+            "overrideColor": 13,
+            "periodic": false,
+            "point": [
+                [
+                    -2.0,
+                    0.0,
+                    0.0
+                ],
+                [
+                    2.0,
+                    0.0,
+                    0.0
+                ]
+            ]
+        },
+        {
+            "degree": 1,
+            "knot": [
+                0,
+                1
+            ],
+            "overrideColor": 14,
+            "periodic": false,
+            "point": [
+                [
+                    0.0,
+                    -2.0,
+                    0.0
+                ],
+                [
+                    0.0,
+                    2.0,
+                    0.0
+                ]
+            ]
+        },
+        {
+            "degree": 1,
+            "knot": [
+                0,
+                1
+            ],
+            "overrideColor": 6,
+            "periodic": false,
+            "point": [
+                [
+                    0.0,
+                    0.0,
+                    -2.0
+                ],
+                [
+                    0.0,
+                    0.0,
+                    2.0
+                ]
+            ]
+        }
     ]
 }
