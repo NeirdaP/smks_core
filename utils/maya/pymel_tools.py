@@ -48,7 +48,7 @@ def registrer_virtual_class(class_type):
 
         @wraps(func)
         def inner(*args, **kwargs):
-            LOGGER.info('Registering virtual class {}...'.format(class_type))
+            LOGGER.debug('Registering virtual class {}...'.format(class_type))
             virtualClasses.register(class_type, nameRequired=False)
             result = None
             try:
@@ -56,15 +56,14 @@ def registrer_virtual_class(class_type):
             except Exception as e:
                 raise e
             finally:
-                LOGGER.info('Unregistering virtual class {}...'.format(
+                LOGGER.debug('Unregistering virtual class {}...'.format(
                     class_type))
                 virtualClasses.unregister(class_type)
             LOGGER.debug('result {}'.format(result))
             return result
-
+            inner.__name__ = func.__name__
+            inner.__doc__ = func.__doc__
         return inner
-        inner.__name__ = func.__name__
-        inner.__doc__ = func.__doc__
 
     return decorate
 
@@ -179,7 +178,27 @@ def create_new_unique_virtual_instance(instance_name, class_type):
     return create_new_virtual_instance(instance_name, class_type)
 
 
+def get_existing_virtual_instance(name, class_type):
+    """
 
+    :param name:
+    :type name: str, unicode
+    :param class_type: registered pymel virtual instance class type
+    :type class_type: class_type
+    :return: existing pymel virtual instance of given class_type
+    :rtype: class_type
+    """
+    if not name:
+        raise NameError('Expected a name, got: \'\''.format(name))
+    if not list_virtual_instances(class_type):
+        raise TypeError('No Instance in the scene.')
+    if not pm.objExists(name):
+        raise NameError(
+            'No Item named {} could be found in the scene'.format(name))
+    listed_instances = pm.ls(name, type=class_type)
+    if len(listed_instances) > 1:
+        raise RuntimeError('More than one instance named {} could be found.')
+    return listed_instances[0]
 
 
 #  __        __          __      ___            __  ___    __        __
