@@ -1,9 +1,10 @@
-from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.utils.maya.lib import IDENTITY
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
-from smks_core.rigging.create import abstract
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from . import abstract
+from . import shape
 
 #  ____  _             _
 # / ___|(_)_ __   __ _| | ___
@@ -16,17 +17,12 @@ DEFAULT_GROUP_NAME = 'new_group#'
 DEFAULT_JOINT_NAME = 'new_joint#'
 DEFAULT_BASE_JOINT_NAME = 'new_joint#'
 
-DEFAULT_GROUP_NAME = 'new_group#'
-DEFAULT_GROUP_NAME = 'new_group#'
-DEFAULT_GROUP_NAME = 'new_group#'
-
 
 def transform(
         core_name=DEFAULT_TRANSFORM_NAME,
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE):
     """
@@ -38,17 +34,15 @@ def transform(
         name=name,
         matrix=matrix,
         parent=parent,
-        # ref_transform=ref_transform,
         scale=scale,
         transform_type='transform')
 
 
 def group(
         core_name=DEFAULT_GROUP_NAME,
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE):
     """
@@ -60,17 +54,15 @@ def group(
         name=name,
         matrix=matrix,
         parent=parent,
-        # ref_transform=ref_transform,
         scale=scale,
         transform_type='transform')
 
 
 def joint(
         core_name=DEFAULT_JOINT_NAME,
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         shape_type=None,
         side=None,
         scale=DEFAULT_SCALE,
@@ -84,7 +76,6 @@ def joint(
     return abstract.dag_node(
         name=name,
         parent=parent,
-        # ref_transform=ref_transform,
         shape_type=shape_type,
         matrix=matrix,
         scale=scale,
@@ -95,10 +86,9 @@ def joint(
 
 def base_joint(
         core_name=DEFAULT_BASE_JOINT_NAME,
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         shape_type=None,
         side=None,
         scale=DEFAULT_SCALE,
@@ -112,7 +102,6 @@ def base_joint(
     return abstract.dag_node(
         name=name,
         parent=parent,
-        # ref_transform=ref_transform,
         shape_type=shape_type,
         matrix=matrix,
         scale=scale,
@@ -123,10 +112,9 @@ def base_joint(
 
 def preset_curve(
         core_name='new_preset_curve#',
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_DIRECTION,
@@ -140,7 +128,6 @@ def preset_curve(
     return abstract.dag_node(
         name=name,
         parent=parent,
-        # ref_transform=ref_transform,
         shape_type='nurbsCurve',
         matrix=matrix,
         scale=scale,
@@ -151,10 +138,9 @@ def preset_curve(
 
 def controller(
         core_name='new_controller#',
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_DIRECTION,
@@ -168,7 +154,6 @@ def controller(
     new_controller = abstract.dag_node(
         name=name,
         parent=parent,
-        # ref_transform=ref_transform,
         shape_type='nurbsCurve',
         matrix=matrix,
         scale=scale,
@@ -180,10 +165,9 @@ def controller(
 
 def locator(
         core_name='new_locator#',
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         scale=DEFAULT_SCALE,
         side=None,
         transform_type=DEFAULT_TRANSFORM_TYPE):
@@ -195,19 +179,38 @@ def locator(
     return abstract.dag_node(
         name=name,
         parent=parent,
-        # ref_transform=ref_transform,
         shape_type='locator',
         matrix=matrix,
         scale=scale,
-        transform_type=DEFAULT_TRANSFORM_TYPE)
+        transform_type=transform_type)
+
+
+def axes_locator(
+        core_name='new_tri_locator#',
+        matrix=IDENTITY,
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        parent=None,
+        scale=DEFAULT_SCALE,
+        side=None,
+        transform_type=DEFAULT_TRANSFORM_TYPE):
+
+    name = naming_convention.get_name(
+        core_name=core_name, item_type='transform', side=side)
+    transform = abstract.dag_node(
+        name=name,
+        matrix=matrix,
+        parent=parent,
+        scale=scale,
+        transform_type=transform_type)
+    shape.create_axes_locator_shape(transform)
+    return transform
 
 
 def pole_vector(
         core_name='new_pole_vector#',
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         scale=DEFAULT_SCALE,
         side=None,
         transform_type=DEFAULT_TRANSFORM_TYPE):
@@ -229,10 +232,9 @@ def pole_vector(
 def rig_node(
         rig_node_type,
         core_name='new_rig_node#',
-        matrix=list(IDENTITY),
+        matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
-        # ref_transform=None,
         side=None,
         scale=DEFAULT_SCALE,
         # shape_type=None,
