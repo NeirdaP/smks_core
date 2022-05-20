@@ -1,6 +1,7 @@
 from smks_core.utils.maya.lib import IDENTITY
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import DEFAULT_CONTROLLER
+from smks_core.rigging import DEFAULT_FRAME
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
 from . import abstract
@@ -161,6 +162,35 @@ def controller(
         shape_preset=shape_preset)
 
     return new_controller
+
+
+
+def frame(
+        core_name='new_controller#',
+        matrix=IDENTITY,
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        parent=None,
+        side=None,
+        scale=DEFAULT_SCALE,
+        shape_direction=DEFAULT_DIRECTION,
+        shape_preset=DEFAULT_FRAME,
+        transform_type=DEFAULT_TRANSFORM_TYPE):
+    """
+    Return a new controller item
+    """
+    name = naming_convention.get_name(
+        core_name=core_name, item_type='frame', side=side)
+    new_controller = abstract.dag_node(
+        name=name,
+        parent=parent,
+        shape_type='nurbsCurve',
+        matrix=matrix,
+        scale=scale,
+        shape_direction=shape_direction,
+        shape_preset=shape_preset)
+
+    return new_controller
+
 
 
 def locator(

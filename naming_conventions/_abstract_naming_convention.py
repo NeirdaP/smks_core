@@ -80,6 +80,7 @@ class NamingConvention(object):
             'guide': 'guide',
             'transform': 'null',
             'controller': 'anim',
+            'frame': 'frame',
             'setRange': 'sr',
             'reverseSurface': 'rs',
             'multiplyDivide': 'md',
