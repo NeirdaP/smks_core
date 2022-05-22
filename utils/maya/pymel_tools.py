@@ -34,6 +34,36 @@ class CustomPymelTransform(pm.nt.Transform):
             pass
         return False
 
+
+class CustomPymelJoint(pm.nt.Joint):
+    """
+    Custom Subclass of a Pymel Joint node.
+    """
+
+    @classmethod
+    def _isVirtual(cls, obj, name):
+        """
+        This is the callback for determining if a Joint should become a
+        "virtual" LegJoint or JawJoint, etc.
+        Notice that this method is a classmethod, which means it gets passed
+        the class as "cls" instead of an instance as "self".
+        PyMEL code should not be used inside the callback, only API and
+        maya.cmds.
+        """
+        # obj is either an MObject or an MDagPath, depending on whether this
+        # class is a subclass of DependNode or DagNode, respectively.
+        # we use MFnDependencyNode below because it works with either and we
+        # only need to test attribute existence.
+        fn = pm.api.MFnDependencyNode(obj)
+        try:
+            # NOTE: MFnDependencyNode.hasAttribute fails if the attribute does
+            # not exist, so we have to try/except it.
+            # the _transformClassID is stored on subclass of CustomJointBase
+            return fn.hasAttribute(cls._jointClassID)
+        except Exception:
+            pass
+        return False
+
 # virtualClasses.register(CustomPymelTransform, nameRequired=False)
 
 #  __   ___  __   __   __       ___  __   __   __
@@ -94,7 +124,7 @@ def get_virtual_instance_from_name(name, class_type):
         raise e
 
 
-def list_virtual_instances(class_type, indent=0):
+def list_virtual_instances(class_type, type='transform', indent=0):
     """
     List virtual instances, needs to be used with register_virtual_class
     decorator
@@ -102,25 +132,31 @@ def list_virtual_instances(class_type, indent=0):
     :type class_type: pymel.core.nt.Transform
     """
     ind = Indent(indent)
-    instances = []
+    # instances = []
+    #
+    # # List item with appropriate _transformClassID
+    # pattern = '*.{}'.format(class_type._transformClassID)
+    # LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
+    # attribute_id_items = pm.ls(pattern, recursive=True)
+    # LOGGER.debug('{}Found {} attribute_id_items'.format(
+    #     ind.nt(3), len(attribute_id_items)))
+    #
+    # for attribute_id_item in attribute_id_items:
+    #     LOGGER.debug('{}- {}'.format(ind.nt(4), attribute_id_item))
+    #     transform = attribute_id_item.node()
+    #     LOGGER.debug('{}- transform: {} ({})'.format(
+    #         ind.nt(5), transform, type(transform)))
+    #     if isinstance(transform, class_type):
+    #         instances.append(transform)
 
-    # List item with appropriate _transformClassID
-    pattern = '*.{}'.format(class_type._transformClassID)
-    LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
-    attribute_id_items = pm.ls(pattern, recursive=True)
-    LOGGER.debug('{}Found {} attribute_id_items'.format(
-        ind.nt(3), len(attribute_id_items)))
+    virtual_instances = []
+    for item in pm.ls(type=type):
+        if isinstance(item, class_type):
+            virtual_instances.append(item)
 
-    for attribute_id_item in attribute_id_items:
-        LOGGER.debug('{}- {}'.format(ind.nt(4), attribute_id_item))
-        transform = attribute_id_item.node()
-        LOGGER.debug('{}- transform: {} ({})'.format(
-            ind.nt(5), transform, type(transform)))
-        if isinstance(transform, class_type):
-            instances.append(transform)
-
-    LOGGER.info('Found {} instances: {}'.format(len(instances), instances))
-    return instances
+    LOGGER.info('Found {} instances: {}'.format(len(virtual_instances),
+                                                virtual_instances))
+    return virtual_instances
 
 
 def create_new_virtual_instance(instance_name, class_type):
