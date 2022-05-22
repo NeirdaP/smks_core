@@ -5,7 +5,6 @@ from pymel.internal.factories import virtualClasses
 from functools import wraps
 
 
-# -----------------------------------------------------------------------------
 class CustomPymelTransform(pm.nt.Transform):
     """
     Custom Subclass of a Pymel Transform node.
@@ -35,11 +34,12 @@ class CustomPymelTransform(pm.nt.Transform):
             pass
         return False
 
+# virtualClasses.register(CustomPymelTransform, nameRequired=False)
 
 #  __   ___  __   __   __       ___  __   __   __
 # |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
 # |__/ |___ \__, \__/ |  \ /~~\  |  \__/ |  \ .__/
-def registrer_virtual_class(class_type):
+def register_virtual_class(class_type):
     """
     Decorator function that helps register and unregister new Pymel Virtual
     Class
@@ -74,7 +74,7 @@ def get_virtual_instance_from_name(name, class_type):
         Important: Only registered virtualClasses can be managed,
         therefore, this function requires to to either manually register
         class_type before running it, or to be decorated by the
-        pymel_tools.registrer_virtual_class(class_type) decorator factory and
+        pymel_tools.register_virtual_class(class_type) decorator factory and
         given the exact same class_type.
 
         :param name: Name of either an existing item or desired new one
@@ -96,7 +96,7 @@ def get_virtual_instance_from_name(name, class_type):
 
 def list_virtual_instances(class_type, indent=0):
     """
-    List virtual instances, needs to be used with registrer_virtual_class
+    List virtual instances, needs to be used with register_virtual_class
     decorator
     :param class_type: class type inheriting from Pymel Transform
     :type class_type: pymel.core.nt.Transform
@@ -144,7 +144,7 @@ def get_virtual_instance(instance_name, class_type):
     """
     Return a Pymel instance of given class_type
     Note: This function requires to be decorated with the
-    pymel_tools.registrer_virtual_class(class_type) decorator given the exact
+    pymel_tools.register_virtual_class(class_type) decorator given the exact
     same class_type.
 
     :param instance_name: Name of either an existing item or desired new one
@@ -215,14 +215,14 @@ def cast_node(name):
     return pm.PyNode(name)
 
 
-def get_namespace(pynode):
+def get_namespace(py_node):
     """
     Return item's namespace using builtin pymel method namespace()
 
     :return: namespace or '' if none
     :rtype: unicode
     """
-    return pynode.namespace()
+    return py_node.namespace()
 
 
 def get_pymel_item(item):
@@ -243,18 +243,18 @@ def get_pymel_item(item):
 
 def check_pymel_types():
     """
-    Count occurences of eache type present in the scene and then try to
-    instanciate one of each found type.
+    Count occurrences of each type present in the scene and then try to
+    instantiate one of each found type.
     """
     # SNIPPET: GET COUNT FOR ALL TYPES
-    allColl = pm.ls('*')
-    typeColl = list(set([x.type() for x in allColl]))
+    all_coll = pm.ls('*')
+    type_coll = list(set([x.type() for x in all_coll]))
     # counter = 0
 
-    typeCollCount = [[len(pm.ls(type=x)), x] for x in typeColl]
-    typeCollCount.sort(key=lambda x: x[0])
+    type_coll_count = [[len(pm.ls(type=x)), x] for x in type_coll]
+    type_coll_count.sort(key=lambda x: x[0])
 
-    for typeCount, eachType in typeCollCount:
+    for typeCount, eachType in type_coll_count:
         if typeCount > 0:
             print('{:<5} {}'.format(typeCount, str(eachType)))
 
