@@ -112,6 +112,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         """
         :param key: dict key that will allow to get corresponding type and
         value
+        :type key: str
         :return: typed value, similar to the value that has been stored into
         model loc through set_value() method
         :rtype: various types depending on stored value and type

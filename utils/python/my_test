@@ -1,0 +1,7 @@
+def my_function(my_argument):
+    if my_argument < 0:
+        raise ValueError('Value cannot be inferior to 0')
+    return my_argument + 10
+
+
+print(my_function(-10))
