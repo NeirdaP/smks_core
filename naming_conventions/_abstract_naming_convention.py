@@ -54,6 +54,7 @@ class NamingConvention(object):
                 ('left', 'l'),
                 ('right', 'r'),
                 ('middle', 'c'),
+                ('center', 'c'),
                 ('front', 'f'),
                 ('back', 'b'),
             ]
