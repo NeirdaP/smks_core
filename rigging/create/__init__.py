@@ -198,6 +198,7 @@ def locator(
         matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
+        extra_part='',
         scale=DEFAULT_SCALE,
         side=None,
         transform_type=DEFAULT_TRANSFORM_TYPE):
@@ -205,7 +206,8 @@ def locator(
     Return a new locator item
     """
     name = naming_convention.get_name(
-        core_name=core_name, item_type='locator', side=side)
+        core_name=core_name, item_type='locator', side=side,
+        extra_part=extra_part)
     return abstract.dag_node(
         name=name,
         parent=parent,
@@ -308,3 +310,6 @@ def rig_node(
         transform_type=rig_node_transform_type)
 
     return new_controller
+
+# def guide():
+#     cmds.sphere(n=new_item_name, radius=radius)
