@@ -225,7 +225,7 @@ def axes_locator(
         transform_type=DEFAULT_TRANSFORM_TYPE):
 
     name = naming_convention.get_name(
-        core_name=core_name, item_type='transform', side=side)
+        core_name=core_name, item_type='locator', side=side)
     transform = abstract.dag_node(
         name=name,
         matrix=matrix,

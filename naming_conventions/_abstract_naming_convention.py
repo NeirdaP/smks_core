@@ -69,6 +69,7 @@ class NamingConvention(object):
         """
         return {
             'locator': 'loc',
+            'loc_up' : 'loc_up',
             'pole_vector': 'pv',
             'joint': 'skin',
             'camera': 'cam',
