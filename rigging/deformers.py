@@ -5,44 +5,109 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, history
 
 
+def get_handle_shape_attributes(handle_shape, indent=0):
+    """
+    Get a list of connectable attributes from handle shape that are connected
+    to the deformer by Maya during any deformer creation
+    :param handle_shape:
+    :type handle_shape:
+    :return:
+    :rtype:
+    """
+    if not isinstance(handle_shape, (pm.nt.DeformSquash, pm.nt.DeformBend)):
+        raise TypeError(
+            'Expected a deformer handle shape, got item of type: {}'.format(
+                type(handle_shape)))
+
+    ind = Indent(indent)
+    non_linear_attrs = []
+    LOGGER.debug(handle_shape)
+    attrs = pm.listAttr(handle_shape, m=True, c=True)
+    if attrs:
+        # print('Found {} attrs'.format(len(attrs)))
+
+        for attr in attrs:
+            # print('{}- {}'.format(' ' * 4, attr))
+            connections = pm.listConnections('{}.{}'.format(handle_shape, attr),
+                                             type='nonLinear', c=True, p=True,
+                                             s=False, d=True)
+            for connection in connections:
+
+                src_attr, dest_attr = connection
+                LOGGER.info('dest_attr: {}'.format(dest_attr.get(cb=True)))
+                if dest_attr.get(k=True):
+                    non_linear_attrs.append(src_attr)
+
+    if not non_linear_attrs:
+        raise AttributeError(
+            'Unable to find any nonLinear attribute from handle_shape {}.'
+                .format(handle_shape))
+    non_linear_attrs.reverse()
+    for non_linear_attr in non_linear_attrs:
+        LOGGER.info('{}- {} ({})'.format(ind.nt(1), non_linear_attr,
+                                   pm.getAttr(non_linear_attr, type=True)))
+
+    return non_linear_attrs
+
+
 @decorators.undoable
 def report_deformer_attributes(
-        deformer, dest_item, custom_name='', explicit_long_name=True,
+        handle_transform, dest_transform, custom_name='',
+        explicit_long_name=True,
         indent=0):
+    """
+    Report Deformer Attributes onto dest item.
+    :param handle_shape:
+    :type handle_shape: deformerHandleShape
+    :param dest_transform: destination transform that will recieved new
+    leader attributes
+    :type dest_transform: transform
+    :param custom_name:
+    :type custom_name: str, unicode
+    :param explicit_long_name: if true, a long name for the attribute
+    including the deformer name will be used
+    :type explicit_long_name: bool
+    :param indent: logger indent value
+    :type indent: int
+    :return: True if success
+    :rtype: bool
+    """
     ind = Indent(indent)
-    """Report Deformer Attributes onto dest item."""
-    if not pm.objExists(deformer):
-        raise RuntimeError('Given deformer {} does not exist.'.format(
-            deformer))
 
-    if not pm.objExists(dest_item):
-        raise RuntimeError('Given dest_item {} does not exist.'.format(
-            dest_item))
+    LOGGER.info('handle_transform: {}'.format(handle_transform))
+    if not pm.objExists(handle_transform):
+        raise RuntimeError('Given handle_transform {} does not exist.'.format(
+            dest_transform))
 
-    LOGGER.debug('deformer: {}'.format(deformer))
-    LOGGER.debug('dest_item: {}'.format(dest_item))
-    LOGGER.debug('explicit_long_name: {}'.format(explicit_long_name))
+    LOGGER.info('dest_transform: {}'.format(dest_transform))
+    if not pm.objExists(dest_transform):
+        raise RuntimeError('Given dest_transform {} does not exist.'.format(
+            dest_transform))
 
+    LOGGER.info('explicit_long_name: {}'.format(explicit_long_name))
+    if not isinstance(explicit_long_name, bool):
+        raise TypeError('Expected an explicit_long_name value of type bool, '
+                        'got {}'.format(type(explicit_long_name)))
+
+    handle_shape = handle_transform.getShape()
+    LOGGER.info('handle_shape: {}'.format(handle_shape))
     # get attr list
-    deformer_attributes = pm.listAttr(deformer, k=True, v=True, m=True)
-    if not deformer_attributes:
-        raise AttributeError(
-            'Unable to find any deformer attribute from deformer {}.'.format(
-                deformer))
-
-    # Adding Separator attribute
-    attributes.add_attr(dest_item, 'separator', deformer.upper())
+    deformer_attributes = get_handle_shape_attributes(handle_shape)
 
     # Reporting Deformer Attributes
     LOGGER.info('Reporting {} deformer attributes:'.format(
         len(deformer_attributes)))
+
+    # Adding Separator attribute
+    attributes.add_attr(dest_transform, 'separator', handle_shape.upper())
+
     for deformer_attribute in deformer_attributes:
         LOGGER.info('{}- {}'.format(ind.nt(1), deformer_attribute))
 
     attributes.report_attributes(
-        deformer,
+        handle_shape,
         deformer_attributes,
-        dest_item,
+        dest_transform,
         custom_name=custom_name,
         explicit_long_name=explicit_long_name)
     return True
@@ -80,12 +145,12 @@ def add_nonLinear(
         remove_cmd = '{'
         if remove_list:
             for idx, item in enumerate(remove_list):
-                print 'idx: {}, item: {}'.format(idx, item)
+                LOGGER.info('idx: {}, item: {}'.format(idx, item))
                 if idx > 0:
                     remove_cmd += ', '
-                    print 'remove_cmd: {}'.format(remove_cmd)
+                    LOGGER.info('remove_cmd: {}'.format(remove_cmd))
                 remove_cmd += '"{}"'.format(item)
-                print 'remove_cmd: {}'.format(remove_cmd)
+                LOGGER.info('remove_cmd: {}'.format(remove_cmd))
 
         remove_cmd += '}'
         LOGGER.debug('remove_cmd: {}'.format(remove_cmd))
@@ -96,7 +161,7 @@ def add_nonLinear(
         # maya.mel.eval(mel_command)
 
         report_deformer_attributes(
-            deformer, dest_item=controller, custom_name=custom_name,
+            deformer, dest_transform=controller, custom_name=custom_name,
             explicit_long_name=True)
         # attributes.report_attributes(
         #     src_item=deformer,
