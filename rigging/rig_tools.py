@@ -225,7 +225,7 @@ def parent_items(item, controller):
             # pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
 
 
-def connect_items(item, item_short, controller, tolerance=0.0001):
+def connect_items(item, controller, tolerance=0.0001):
     # Check if resetting item with a null is necessary-------------
     reset_item = False
     for channel in 'trs':
@@ -248,29 +248,9 @@ def connect_items(item, item_short, controller, tolerance=0.0001):
         # translate, rotate, scale
         for axis in 'xyz':
             pm.connectAttr(
-                '{}.{}{}'.format(controller.shortName(), attr, axis),
-                '{}.{}{}'.format(item.shortName(), attr, axis))
+                '{}.{}{}'.format(controller.nodeName(), attr, axis),
+                '{}.{}{}'.format(item.nodeName(), attr, axis))
     # -------------------------------------------------------------
-
-
-# def rig_items_undoable(
-#         items,
-#         shape_preset=DEFAULT_CONTROLLER,
-#         add_nulls=True,
-#         base_name='',
-#         direction=DEFAULT_DIRECTION,
-#         scale=None,
-#         rig_mode=RIG_MODES[0],
-#         force_parent=None):
-#     rig_items(
-#         items,
-#         shape_preset=shape_preset,
-#         add_nulls=add_nulls,
-#         base_name=base_name,
-#         direction=direction,
-#         scale=scale,
-#         rig_mode=rig_mode,
-#         force_parent=force_parent)
 
 
 def get_parent(item, last_item, items, last_controller, indent=0):
