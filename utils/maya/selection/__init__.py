@@ -160,7 +160,7 @@ def select_items(items=[], replace=True):
     pm.select(items, replace=replace)
 
 
-def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
+def get_selected_items(os=False, fl=False, ordered_selection=False, typ=None):
     """Return selected Items."""
     ls_arguments = {
         'fl': fl,
@@ -168,16 +168,16 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
         # 'sn': True,
         'long': True,
     }
-    if os or orderedSelection:
+    if os or ordered_selection:
         ls_arguments['sl'] = False
         ls_arguments['os'] = True
 
     if typ:
         ls_arguments['typ'] = typ
-    LOGGER.debug('ls_arguments: {}'.format(ls_arguments))
+    LOGGER.info('ls_arguments: {}'.format(ls_arguments))
 
     selected_items = pm.ls(**ls_arguments)
-    LOGGER.debug('selected_items: {}'.format(selected_items))
+    LOGGER.info('selected_items: {}'.format(selected_items))
     if not selected_items:
         LOGGER.warning('No item selected')
     return selected_items
@@ -203,7 +203,7 @@ def get_selected_cvs(ex=True):
     return pm.filterExpand(ex=ex, sm=28)
 
 
-def get_selected_transforms(orderedSelection=False):
+def get_selected_transforms(ordered_selection=False):
     """
     Get Selected Transforms.
 
@@ -229,10 +229,10 @@ def get_related_transforms():
     return transforms
 
 
-def get_selected_items_of_shape_type(typ, orderedSelection=False, indent=0):
+def get_selected_items_of_shape_type(typ, ordered_selection=False, indent=0):
     """Return Selected Items of Shape Type."""
     ind = Indent(indent)
-    selected_items = get_selected_items(orderedSelection=orderedSelection)
+    selected_items = get_selected_items(ordered_selection=ordered_selection)
     LOGGER.debug('{}selected_items: {}'.format(ind.nt(), selected_items))
     transforms = []
     for item in selected_items:
@@ -252,9 +252,9 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False, indent=0):
 
 
 def get_selected_components_of_shape_type(
-        typ, orderedSelection=False, indent=0):
+        typ, ordered_selection=False, indent=0):
     ind = Indent(indent)
-    selected_items = get_selected_items(orderedSelection=orderedSelection)
+    selected_items = get_selected_items(ordered_selection=ordered_selection)
     LOGGER.debug('selected_items: {}'.format(selected_items))
     components = []
     for item in selected_items:
@@ -265,7 +265,7 @@ def get_selected_components_of_shape_type(
     return list(components)
 
 
-def get_selected_deformables(orderedSelection=False, indent=0):
+def get_selected_deformables(ordered_selection=False, indent=0):
     """Return Selected Deformables."""
     deformables = []
     ind = Indent(indent)
@@ -275,7 +275,7 @@ def get_selected_deformables(orderedSelection=False, indent=0):
     for typ in lib.PM_DEFORMABLE_TYPES:
         LOGGER.debug('{}typ: {}'.format(ind.nt(1), typ))
         items = get_selected_items_of_shape_type(
-            typ=typ, orderedSelection=orderedSelection)
+            typ=typ, ordered_selection=ordered_selection)
         LOGGER.debug('{}items ({}): {}'.format(ind.nt(2), len(items), items))
         deformables.extend(items)
     LOGGER.debug('{}Returning {} deformables: {}'.format(
@@ -283,22 +283,22 @@ def get_selected_deformables(orderedSelection=False, indent=0):
     return deformables
 
 
-def get_selected_components(orderedSelection=False, indent=0):
+def get_selected_components(ordered_selection=False, indent=0):
     ind = Indent(indent)
     components = []
     LOGGER.debug('Getting selected components...')
     for typ in lib.PM_COMPONENT_TYPES:
         LOGGER.debug('{}typ: {}'.format(ind.nt(1), typ))
         items = get_selected_components_of_shape_type(
-            typ=typ, orderedSelection=orderedSelection)
+            typ=typ, ordered_selection=ordered_selection)
         components.extend(items)
     return components
 
 
-def get_selected_locators(orderedSelection=False):
+def get_selected_locators(ordered_selection=False):
     """Return Selected Locators."""
     return get_selected_items_of_shape_type(
-        typ='locator', orderedSelection=orderedSelection)
+        typ='locator', ordered_selection=ordered_selection)
 
 
 def get_selected_sets():
@@ -311,24 +311,40 @@ def get_selected_reference():
     return pm.ls(ls=True, type='reference')
 
 
-def get_selected_meshes(orderedSelection=False):
+def get_selected_meshes(ordered_selection=False):
     """Return every selected item that is or has a mesh shape."""
     return get_selected_items_of_shape_type(
-        typ='mesh', orderedSelection=orderedSelection)
+        typ='mesh', ordered_selection=ordered_selection)
 
 
-def get_selected_curves(orderedSelection=False):
+def get_selected_curves(ordered_selection=False):
     """Return every selected item that is or has a nurbsCurve shape."""
     return get_selected_items_of_shape_type(
-        typ='nurbsCurve', orderedSelection=orderedSelection)
+        typ='nurbsCurve', ordered_selection=ordered_selection)
 
 
-def get_selected_nonlinears(orderedSelection=False):
+def get_selected_non_linears(ordered_selection=False):
     """Return Selected NonLinear deformers."""
+    LOGGER.info('Returning selected nonLinears')
     return get_selected_items(
-        orderedSelection=orderedSelection, typ='nonLinear')
+        ordered_selection=ordered_selection, typ='nonLinear')
     # return get_selected_items_of_shape_type(
-    #     typ='nonLinear', orderedSelection=orderedSelection)
+    #     typ='nonLinear', ordered_selection=ordered_selection)
+
+
+def get_selected_squash_handle(ordered_selection=False):
+    return get_selected_items_of_shape_type(
+        ordered_selection=ordered_selection, typ='deformSquash')
+
+
+def get_selected_bend_handle(ordered_selection=False):
+    return get_selected_items_of_shape_type(
+        ordered_selection=ordered_selection, typ='deformBend')
+
+
+def get_selected_non_linear_handles(ordered_selection=False):
+    return get_selected_items_of_shape_type(
+        ordered_selection=ordered_selection, typ=['deformSquash', 'deformBend'])
 
 
 def get_selected_deformers():
@@ -364,9 +380,9 @@ def get_selected_joints():
     return selected_joints
 
 
-def get_selected_items_of_type(item_type, orderedSelection=False):
+def get_selected_items_of_type(item_type, ordered_selection=False):
     """Return a list."""
-    return pm.ls(sl=True, type=item_type, orderedSelection=orderedSelection)
+    return pm.ls(sl=True, type=item_type, ordered_selection=ordered_selection)
     # callback_dict = {
     #     'transform': get_selected_transforms,
     #     'joint': get_selected_joints,
@@ -389,7 +405,7 @@ def get_selected_items_of_type(item_type, orderedSelection=False):
     #     'reference': pm.nt.Reference,
     # }
     # callback = callback_dict.get(item_type, get_selected_items)
-    # return callback(orderedSelection=orderedSelection)
+    # return callback(ordered_selection=ordered_selection)
 
 
 def get_selected_attributes(main=True, shape=True, history=True, output=True):
