@@ -66,6 +66,7 @@ def joint(
         parent=None,
         shape_type=None,
         side=None,
+        extra_part='',
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_DIRECTION,
         shape_preset=DEFAULT_CONTROLLER):
@@ -73,7 +74,7 @@ def joint(
     Return a new joint item with a suffix _skin
     """
     name = naming_convention.get_name(
-        core_name=core_name, item_type='joint', side=side)
+        core_name=core_name, item_type='joint', extra_part=extra_part, side=side)
     return abstract.dag_node(
         name=name,
         parent=parent,
@@ -143,6 +144,7 @@ def controller(
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
+        extra_part='',
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_DIRECTION,
         shape_preset=DEFAULT_CONTROLLER,
@@ -151,7 +153,7 @@ def controller(
     Return a new controller item
     """
     name = naming_convention.get_name(
-        core_name=core_name, item_type='controller', side=side)
+        core_name=core_name, item_type='controller', side=side, extra_part= extra_part)
     new_controller = abstract.dag_node(
         name=name,
         parent=parent,

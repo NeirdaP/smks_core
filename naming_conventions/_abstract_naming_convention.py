@@ -53,7 +53,7 @@ class NamingConvention(object):
                 (None, ''),
                 ('left', 'l'),
                 ('right', 'r'),
-                ('middle', 'c'),
+                # ('middle', 'c'),
                 ('center', 'c'),
                 ('front', 'f'),
                 ('back', 'b'),
@@ -309,12 +309,10 @@ class NamingConvention(object):
         for n in names:
             sides.extend(
                 key for key, value in self.sides.items() if n == value)
-
         if len(sides) > 1:
             raise RuntimeError(
                 'More than one side has been found from name "{}"'.format(name)
             )
-
         return sides[0] if sides else None
 
     def get_core_name(self, name):
