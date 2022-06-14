@@ -10,7 +10,7 @@ from smks_core.utils.maya import pymel_tools
 #  __        __          __      ___            __  ___    __        __
 # |__) |  | |__) |    | /  `    |__  |  | |\ | /  `  |  | /  \ |\ | /__`
 # |    \__/ |__) |___ | \__,    |    \__/ | \| \__,  |  | \__/ | \| .__/
-@pymel_tools.registrer_virtual_class(ModelLoc)
+@pymel_tools.register_virtual_class(ModelLoc)
 def list_model_locs():
     """
     List all existing instances of ModelLoc in the scene.
@@ -21,7 +21,7 @@ def list_model_locs():
     return pymel_tools.list_virtual_instances(ModelLoc)
 
 
-@pymel_tools.registrer_virtual_class(ModelLoc)
+@pymel_tools.register_virtual_class(ModelLoc)
 def create_new_model_loc(name):
     """
     Create a new ModelLoc Pymel instance using

@@ -53,7 +53,8 @@ class NamingConvention(object):
                 (None, ''),
                 ('left', 'l'),
                 ('right', 'r'),
-                ('middle', 'c'),
+                # ('middle', 'c'),
+                ('center', 'c'),
                 ('front', 'f'),
                 ('back', 'b'),
             ]
@@ -68,6 +69,7 @@ class NamingConvention(object):
         """
         return {
             'locator': 'loc',
+            'loc_up' : 'loc_up',
             'pole_vector': 'pv',
             'joint': 'skin',
             'camera': 'cam',
@@ -80,6 +82,7 @@ class NamingConvention(object):
             'guide': 'guide',
             'transform': 'null',
             'controller': 'anim',
+            'frame': 'frame',
             'setRange': 'sr',
             'reverseSurface': 'rs',
             'multiplyDivide': 'md',
@@ -102,6 +105,7 @@ class NamingConvention(object):
             'model_loc': 'mloc',
             'selection_set': 'set',
             'object_set': 'set',
+            'limb': '',
         }
 
     @property
@@ -215,7 +219,7 @@ class NamingConvention(object):
         controllers = OrderedDict()
         for key, value in self.special_core_names.items():
             controllers[key] = '_'.join([
-                self.sides.get('middle'), value, self.types.get('controller')
+                self.sides.get('center'), value, self.types.get('controller')
             ])
         return controllers
 
@@ -305,12 +309,10 @@ class NamingConvention(object):
         for n in names:
             sides.extend(
                 key for key, value in self.sides.items() if n == value)
-
         if len(sides) > 1:
             raise RuntimeError(
                 'More than one side has been found from name "{}"'.format(name)
             )
-
         return sides[0] if sides else None
 
     def get_core_name(self, name):

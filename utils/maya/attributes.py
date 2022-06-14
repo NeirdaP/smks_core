@@ -631,12 +631,14 @@ def report_attributes(
     - re-connecting it from the new dest attribute
     """
     ind = Indent(indent)
-    LOGGER.debug('{}src_item: {}'.format(ind.nt(), src_item))
     LOGGER.debug('{}attrs: {}'.format(ind.nt(), attrs))
+    # pymel_attrs = [pm.Attribute(attr) for attr in attrs]
+    # LOGGER.debug('{}pymel_attrs: {}'.format(ind.nt(), pymel_attrs))
+    LOGGER.debug('{}src_item: {}'.format(ind.nt(), src_item))
     LOGGER.debug('{}dest_item: {}'.format(ind.nt(), dest_item))
     for source_attr in attrs:
         LOGGER.debug('{}- {}'.format(ind.nt(1), source_attr))
-        if isinstance(source_attr, pm.Attribute):
+        if not isinstance(source_attr, pm.Attribute):
             source_attr = pm.Attribute(str(src_item) + '.' + str(source_attr))
 
         LOGGER.debug('{}source_attr: {} ({})'.format(
@@ -667,6 +669,8 @@ def report_attributes(
                     min_value))
                 new_leader_attr.set(source_attr_value)
             pm.connectAttr(new_leader_attr, source_attr)
+            new_leader_attr.set(lock=False, channelBox=True)
+            new_leader_attr.set(keyable=True)
 
 
 def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):

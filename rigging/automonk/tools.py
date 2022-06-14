@@ -284,16 +284,16 @@ def check_snap_targets(items_to_snap):
         raise SnapTargetError(snap_targets)
 
 
-def create_prop_anim():
+def create_prop_anim(side='center'):
     from smks_core.rigging import create
     prop_offset_anim = create.controller(
         core_name=PROP_OFFSET_CORE_NAME,
         shape_preset='Sphere',
-        side='middle')
+        side=side)
     prop_anim = create.controller(
         core_name=PROP_CORE_NAME,
         shape_preset='Cube',
-        side='middle')
+        side=side)
     display.set_color(prop_anim, 'green')
     pm.parent(prop_offset_anim, prop_anim)
     controller_null = rig_tools.add_null(prop_anim)

@@ -135,6 +135,7 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
             set_item_rotate_order(item_name, ro_value, namespace)
         except Exception as e:
             missing_items.append([item_name, str(e)])
+            raise e
 
     if missing_items:
         LOGGER.info('{}/{} items were missing:'.format(

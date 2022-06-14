@@ -10,9 +10,9 @@ PROP_CORE_NAME = 'prop'
 PROP_OFFSET_CORE_NAME = '{}Offset'.format(PROP_CORE_NAME)
 
 PROP_ANIM = DEFAULT_NAMING_CONVENTION.get_name(
-    PROP_CORE_NAME, 'controller', side='middle')
+    PROP_CORE_NAME, 'controller', side='center')
 PROP_OFFSET_ANIM = DEFAULT_NAMING_CONVENTION.get_name(
-    'propOffset', 'controller', side='middle')
+    'propOffset', 'controller', side='center')
 
 EXCEPTIONS = (
     'l_arm_3_fk_anim', 'r_arm_3_fk_anim', 'l_leg_3_fk_anim', 'r_leg_3_fk_anim')

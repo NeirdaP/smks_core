@@ -5,7 +5,6 @@ from pymel.internal.factories import virtualClasses
 from functools import wraps
 
 
-# -----------------------------------------------------------------------------
 class CustomPymelTransform(pm.nt.Transform):
     """
     Custom Subclass of a Pymel Transform node.
@@ -36,10 +35,41 @@ class CustomPymelTransform(pm.nt.Transform):
         return False
 
 
+class CustomPymelJoint(pm.nt.Joint):
+    """
+    Custom Subclass of a Pymel Joint node.
+    """
+
+    @classmethod
+    def _isVirtual(cls, obj, name):
+        """
+        This is the callback for determining if a Joint should become a
+        "virtual" LegJoint or JawJoint, etc.
+        Notice that this method is a classmethod, which means it gets passed
+        the class as "cls" instead of an instance as "self".
+        PyMEL code should not be used inside the callback, only API and
+        maya.cmds.
+        """
+        # obj is either an MObject or an MDagPath, depending on whether this
+        # class is a subclass of DependNode or DagNode, respectively.
+        # we use MFnDependencyNode below because it works with either and we
+        # only need to test attribute existence.
+        fn = pm.api.MFnDependencyNode(obj)
+        try:
+            # NOTE: MFnDependencyNode.hasAttribute fails if the attribute does
+            # not exist, so we have to try/except it.
+            # the _transformClassID is stored on subclass of CustomJointBase
+            return fn.hasAttribute(cls._jointClassID)
+        except Exception:
+            pass
+        return False
+
+# virtualClasses.register(CustomPymelTransform, nameRequired=False)
+
 #  __   ___  __   __   __       ___  __   __   __
 # |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
 # |__/ |___ \__, \__/ |  \ /~~\  |  \__/ |  \ .__/
-def registrer_virtual_class(class_type):
+def register_virtual_class(class_type):
     """
     Decorator function that helps register and unregister new Pymel Virtual
     Class
@@ -48,7 +78,7 @@ def registrer_virtual_class(class_type):
 
         @wraps(func)
         def inner(*args, **kwargs):
-            LOGGER.info('Registering virtual class {}...'.format(class_type))
+            LOGGER.debug('Registering virtual class {}...'.format(class_type))
             virtualClasses.register(class_type, nameRequired=False)
             result = None
             try:
@@ -56,47 +86,77 @@ def registrer_virtual_class(class_type):
             except Exception as e:
                 raise e
             finally:
-                LOGGER.info('Unregistering virtual class {}...'.format(
+                LOGGER.debug('Unregistering virtual class {}...'.format(
                     class_type))
                 virtualClasses.unregister(class_type)
             LOGGER.debug('result {}'.format(result))
             return result
-
+            inner.__name__ = func.__name__
+            inner.__doc__ = func.__doc__
         return inner
-        inner.__name__ = func.__name__
-        inner.__doc__ = func.__doc__
 
     return decorate
 
 
-def list_virtual_instances(class_type, indent=0):
+def get_virtual_instance_from_name(name, class_type):
     """
-    List virtual instances, needs to be used with registrer_virtual_class
+        Return a Pymel instance of given class_type
+        Important: Only registered virtualClasses can be managed,
+        therefore, this function requires to to either manually register
+        class_type before running it, or to be decorated by the
+        pymel_tools.register_virtual_class(class_type) decorator factory and
+        given the exact same class_type.
+
+        :param name: Name of either an existing item or desired new one
+        :type name: str, unicode
+        :param class_type: A type of pymel_tools.CustomPymelTransform subClass
+        :type class_type: subClass of pymel_tools.CustomPymelTransform
+        :return: Pymel Instance of given class_type
+        :rtype: class_type
+    """
+    try:
+        # try to get a Pymel instance of an existing node first
+        return class_type(name)
+    except pm.general.MayaNodeError:
+        # if Pymel cannot find an existing node, create a new one
+        return class_type(name=name)
+    except BaseException as e:
+        raise e
+
+
+def list_virtual_instances(class_type, type='transform', indent=0):
+    """
+    List virtual instances, needs to be used with register_virtual_class
     decorator
     :param class_type: class type inheriting from Pymel Transform
     :type class_type: pymel.core.nt.Transform
     """
     ind = Indent(indent)
-    instances = []
+    # instances = []
+    #
+    # # List item with appropriate _transformClassID
+    # pattern = '*.{}'.format(class_type._transformClassID)
+    # LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
+    # attribute_id_items = pm.ls(pattern, recursive=True)
+    # LOGGER.debug('{}Found {} attribute_id_items'.format(
+    #     ind.nt(3), len(attribute_id_items)))
+    #
+    # for attribute_id_item in attribute_id_items:
+    #     LOGGER.debug('{}- {}'.format(ind.nt(4), attribute_id_item))
+    #     transform = attribute_id_item.node()
+    #     LOGGER.debug('{}- transform: {} ({})'.format(
+    #         ind.nt(5), transform, type(transform)))
+    #     if isinstance(transform, class_type):
+    #         instances.append(transform)
 
-    # List item with appropriate _transformClassID
-    pattern = '*.{}'.format(class_type._transformClassID)
-    LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
-    attribute_id_items = pm.ls(pattern, recursive=True)
-    LOGGER.debug('{}Found {} attribute_id_items'.format(
-        ind.nt(3), len(attribute_id_items)))
+    virtual_instances = []
+    for item in pm.ls(type=type):
+        if isinstance(item, class_type):
+            virtual_instances.append(item)
 
-    for attribute_id_item in attribute_id_items:
-        LOGGER.debug('{}- {}'.format(ind.nt(4), attribute_id_item))
-        transform = attribute_id_item.node()
-        LOGGER.debug('{}- transform: {} ({})'.format(
-            ind.nt(5), transform, type(transform)))
-        if isinstance(transform, class_type):
-            instances.append(transform)
-
-    LOGGER.info(
-        'Found {} instances: {}'.format(len(instances), instances))
-    return instances
+    LOGGER.info('Found {} instances: {}'.format(len(virtual_instances),
+                                                virtual_instances))
+    return virtual_instances
 
 
 def create_new_virtual_instance(instance_name, class_type):
@@ -113,6 +173,25 @@ def create_new_virtual_instance(instance_name, class_type):
         'locator', p=pymel_transform, n='{}Shape'.format(
             pymel_transform.nodeName()))
     LOGGER.debug('locator_shape: {}'.format(locator_shape))
+    return pymel_transform
+
+
+def get_virtual_instance(instance_name, class_type):
+    """
+    Return a Pymel instance of given class_type
+    Note: This function requires to be decorated with the
+    pymel_tools.register_virtual_class(class_type) decorator given the exact
+    same class_type.
+
+    :param instance_name: Name of either an existing item or desired new one
+    :type instance_name: str, unicode
+    :param class_type: A type of pymel_tools.CustomPymelTransform subClass
+    :type class_type: subClass of pymel_tools.CustomPymelTransform
+    :return: Pymel Instance of given class_type
+    :rtype: class_type
+    """
+    pymel_transform = class_type(instance_name)
+    LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
     return pymel_transform
 
 
@@ -135,6 +214,29 @@ def create_new_unique_virtual_instance(instance_name, class_type):
     return create_new_virtual_instance(instance_name, class_type)
 
 
+def get_existing_virtual_instance(name, class_type):
+    """
+
+    :param name:
+    :type name: str, unicode
+    :param class_type: registered pymel virtual instance class type
+    :type class_type: class_type
+    :return: existing pymel virtual instance of given class_type
+    :rtype: class_type
+    """
+    if not name:
+        raise NameError('Expected a name, got: \'\''.format(name))
+    if not list_virtual_instances(class_type):
+        raise TypeError('No Instance in the scene.')
+    if not pm.objExists(name):
+        raise NameError(
+            'No Item named {} could be found in the scene'.format(name))
+    listed_instances = pm.ls(name, type=class_type)
+    if len(listed_instances) > 1:
+        raise RuntimeError('More than one instance named {} could be found.')
+    return listed_instances[0]
+
+
 #  __        __          __      ___            __  ___    __        __
 # |__) |  | |__) |    | /  `    |__  |  | |\ | /  `  |  | /  \ |\ | /__`
 # |    \__/ |__) |___ | \__,    |    \__/ | \| \__,  |  | \__/ | \| .__/
@@ -149,14 +251,14 @@ def cast_node(name):
     return pm.PyNode(name)
 
 
-def get_namespace(pynode):
+def get_namespace(py_node):
     """
     Return item's namespace using builtin pymel method namespace()
 
     :return: namespace or '' if none
     :rtype: unicode
     """
-    return pynode.namespace()
+    return py_node.namespace()
 
 
 def get_pymel_item(item):
@@ -177,18 +279,18 @@ def get_pymel_item(item):
 
 def check_pymel_types():
     """
-    Count occurences of eache type present in the scene and then try to
-    instanciate one of each found type.
+    Count occurrences of each type present in the scene and then try to
+    instantiate one of each found type.
     """
     # SNIPPET: GET COUNT FOR ALL TYPES
-    allColl = pm.ls('*')
-    typeColl = list(set([x.type() for x in allColl]))
+    all_coll = pm.ls('*')
+    type_coll = list(set([x.type() for x in all_coll]))
     # counter = 0
 
-    typeCollCount = [[len(pm.ls(type=x)), x] for x in typeColl]
-    typeCollCount.sort(key=lambda x: x[0])
+    type_coll_count = [[len(pm.ls(type=x)), x] for x in type_coll]
+    type_coll_count.sort(key=lambda x: x[0])
 
-    for typeCount, eachType in typeCollCount:
+    for typeCount, eachType in type_coll_count:
         if typeCount > 0:
             print('{:<5} {}'.format(typeCount, str(eachType)))
 

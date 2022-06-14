@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import rotate_orders
 
 ROTATE_ORDERS_TABLE = {
@@ -82,7 +82,10 @@ ROTATE_ORDERS_TABLE = {
 
 def set_rotate_orders():
     LOGGER.info('Setting Automonk\'s rotate orders..')
-    rotate_orders.set_rotate_orders(ROTATE_ORDERS_TABLE)
+    try:
+        rotate_orders.set_rotate_orders(ROTATE_ORDERS_TABLE)
+    except Exception as e:
+        LOGGER.error('set_rotate_orders() function failed ({})'.format(str(e)))
 
 
 def check_table():
@@ -123,8 +126,8 @@ def blend_ro(ik, fk, skin, anim):
         pm.connectAttr(src, dest)
 
 
-def blend_rotate_orders():
-
+def blend_rotate_orders(indent=0):
+    ind = Indent(indent)
     for side in 'lr':
         item_sets = [
             ('arm_1_ik', 'arm_1_fk', 'arm_1_ribbonJnt', 'arm_switch_anim'),
@@ -140,5 +143,23 @@ def blend_rotate_orders():
         ]
         for item_set in item_sets:
             sided_items = ['_'.join([side, part]) for part in item_set]
-            LOGGER.debug(sided_items)
-            blend_ro(*[pm.PyNode(item) for item in sided_items])
+            LOGGER.debug('sided_items: {}'.format(sided_items))
+
+            errors = []
+            for item in sided_items:
+                try:
+                    pymel_instance = pm.PyNode(item)
+                    blend_ro(*pymel_instance)
+                except Exception as e:
+                    LOGGER.info('Skipping item_set: {}'.format(item_set))
+                    errors.append(item_set)
+            if errors:
+                raise RuntimeError(str(errors))
+
+
+def blend_rotate_orders_safe():
+    try:
+        blend_rotate_orders()
+    except Exception as e:
+        LOGGER.error('blend_rotate_orders() function failed ({})'.format(
+            str(e)))

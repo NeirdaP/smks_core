@@ -78,6 +78,7 @@ NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
 # |__/ | .__/ |    |___ /~~\  |
 #
 DEFAULT_CONTROLLER = 'Circle'
+DEFAULT_FRAME = 'ShiftedSquare'
 DEFAULT_FFD_CONTROLLER = 'Sphere'
 DEFAULT_SIZE = 1.0
 DEFAULT_AUTO_COLOR_STATE = True

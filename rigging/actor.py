@@ -156,7 +156,7 @@ def actorize(
         anim = create.controller(
             core_name=core_name,
             naming_convention=naming_convention,
-            side='middle',
+            side='center',
             scale=(size, ) * 3,
             shape_direction=tuple(ACTOR_DIRECTION),
             shape_preset=shape_preset
