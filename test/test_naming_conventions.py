@@ -13,11 +13,11 @@ def test_default_naming_convention(
     fails = []
 
     tests = [
-        ('position', 'controller', 'middle', '', 'c_position_anim'),
-        ('traj', 'controller', 'middle', '', 'c_traj_anim'),
-        ('fly', 'controller', 'middle', '', 'c_fly_anim'),
-        ('root', 'controller', 'middle', '', 'c_root_anim'),
-        ('spine', 'controller', 'middle', '1', 'c_spine_1_anim'),
+        ('position', 'controller', 'center', '', 'c_position_anim'),
+        ('traj', 'controller', 'center', '', 'c_traj_anim'),
+        ('fly', 'controller', 'center', '', 'c_fly_anim'),
+        ('root', 'controller', 'center', '', 'c_root_anim'),
+        ('spine', 'controller', 'center', '1', 'c_spine_1_anim'),
 
     ]
     for runned, (core_name, item_type, side, extra_part, expected) in \

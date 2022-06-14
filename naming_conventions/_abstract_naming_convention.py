@@ -219,7 +219,7 @@ class NamingConvention(object):
         controllers = OrderedDict()
         for key, value in self.special_core_names.items():
             controllers[key] = '_'.join([
-                self.sides.get('middle'), value, self.types.get('controller')
+                self.sides.get('center'), value, self.types.get('controller')
             ])
         return controllers
 
