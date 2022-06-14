@@ -145,15 +145,16 @@ def blend_rotate_orders(indent=0):
             sided_items = ['_'.join([side, part]) for part in item_set]
             LOGGER.debug('sided_items: {}'.format(sided_items))
 
-            sided_pymel_instances = []
+            errors = []
             for item in sided_items:
                 try:
                     pymel_instance = pm.PyNode(item)
-                    sided_pymel_instances.append(pymel_instance)
-                    blend_ro(*sided_pymel_instances)
+                    blend_ro(*pymel_instance)
                 except Exception as e:
-                    sided_pymel_instances.append(False)
                     LOGGER.info('Skipping item_set: {}'.format(item_set))
+                    errors.append(item_set)
+            if errors:
+                raise RuntimeError(str(errors))
 
 
 def blend_rotate_orders_safe():
