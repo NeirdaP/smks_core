@@ -17,7 +17,8 @@ def set_rotate_orders():
 
 
 def blend_rotate_orders():
-    rotate_orders_tools.blend_rotate_orders()
+    # rotate_orders_tools.blend_rotate_orders()
+    rotate_orders_tools.blend_rotate_orders_safe()
 
 
 def create_character_sets(type_suffix):
@@ -58,7 +59,8 @@ def patch_all_limits():
 
 
 def patch_hand():
-    patch.hand()
+    # patch.hand()
+    patch.hand_safe()
 
 
 def shoulder_twist_patch():

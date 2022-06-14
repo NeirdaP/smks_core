@@ -90,6 +90,13 @@ def hand():
                     pm.rename(item, item.nodeName().replace('_skin', '_jnt'))
 
 
+def hand_safe():
+    try:
+        hand()
+    except Exception as e:
+        LOGGER.error('patch.hand() failed ({})'.format(str(e)))
+
+
 def neck():
     LOGGER.info('Running neck() patch...')
     # Reparent Arm3 underneath Hand
@@ -155,9 +162,13 @@ def patch_eye(
 def all_limits():
     for side in 'lr':
         for limb in ('arm', 'leg'):
-            controller = pm.PyNode('{}_{}_2_fk_anim'.format(side, limb))
-            LOGGER.debug('Patching {} limits...'.format(controller))
-            tools.set_limits(controller)
+            try:
+                controller = pm.PyNode('{}_{}_2_fk_anim'.format(side, limb))
+                LOGGER.debug('Patching {} limits...'.format(controller))
+                tools.set_limits(controller)
+            except Exception as e:
+                LOGGER.error('An exception occurred during '
+                             'patch.all_limits() function ({})'.format(str(e)))
 
 
 def prop_offset():

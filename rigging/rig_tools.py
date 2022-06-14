@@ -630,7 +630,11 @@ def set_rotate_orders(items=None):
     """
     if items is None:
         items = get_controllers()
-    rotate_orders.set_rotate_orders(items)
+    try:
+        rotate_orders.set_rotate_orders(items)
+    except Exception as e:
+        LOGGER.warning('The following exception occured: {}'.format(str(e)))
+        pass
 
 
 def create_node(
