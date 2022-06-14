@@ -150,11 +150,10 @@ def blend_rotate_orders(indent=0):
                 try:
                     pymel_instance = pm.PyNode(item)
                     sided_pymel_instances.append(pymel_instance)
+                    blend_ro(*sided_pymel_instances)
                 except Exception as e:
                     sided_pymel_instances.append(False)
                     LOGGER.info('Skipping item_set: {}'.format(item_set))
-
-                blend_ro(*sided_pymel_instances)
 
 
 def blend_rotate_orders_safe():
