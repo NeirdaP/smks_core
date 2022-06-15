@@ -8,9 +8,12 @@ PICKERS = {
 
 
 def import_picker(tab):
-    path = os.path.join(
-        'L:', os.path.sep, 'RIGBANK', 'automonk', 'abx_picker',
-        '{}_picker.ma'.format(tab))
+    # path = os.path.join(
+    #     'L:', os.path.sep, 'RIGBANK', 'automonk', 'abx_picker',
+    #     '{}_picker.ma'.format(tab))
+    module_path = os.path.abspath(__file__)
+    dir_path = os.path.dirname(module_path)
+    path = os.path.join(dir_path, '{}_picker.ma'.format(tab))
     print('path: {}'.format(path))
     imported_nodes = cmds.file(
         path,
