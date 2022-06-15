@@ -155,11 +155,3 @@ def blend_rotate_orders(indent=0):
                     errors.append(item_set)
             if errors:
                 raise RuntimeError(str(errors))
-
-
-def blend_rotate_orders_safe():
-    try:
-        blend_rotate_orders()
-    except Exception as e:
-        LOGGER.error('blend_rotate_orders() function failed ({})'.format(
-            str(e)))

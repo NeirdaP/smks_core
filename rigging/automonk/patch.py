@@ -90,13 +90,6 @@ def hand():
                     pm.rename(item, item.nodeName().replace('_skin', '_jnt'))
 
 
-def hand_safe():
-    try:
-        hand()
-    except Exception as e:
-        LOGGER.error('patch.hand() failed ({})'.format(str(e)))
-
-
 def neck():
     LOGGER.info('Running neck() patch...')
     # Reparent Arm3 underneath Hand
