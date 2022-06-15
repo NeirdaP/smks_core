@@ -86,6 +86,7 @@ def patch_all_limits():
     patch.all_limits()
 
 
+@pass_exceptions
 def patch_hand():
     patch.hand()
 
