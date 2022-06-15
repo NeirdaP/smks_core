@@ -41,8 +41,7 @@ def set_rotate_orders():
 
 @pass_exceptions
 def blend_rotate_orders():
-    # rotate_orders_tools.blend_rotate_orders()
-    rotate_orders_tools.blend_rotate_orders_safe()
+    rotate_orders_tools.blend_rotate_orders()
 
 
 @pass_exceptions
