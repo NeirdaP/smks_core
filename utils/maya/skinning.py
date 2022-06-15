@@ -136,6 +136,7 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
 
 
 def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
+    item = pymel_tools.get_pymel_item(item)
     LOGGER.info("{}Creating skinCluster...".format(SPACE * (0 + indent)))
     LOGGER.info('{}source_influences: {}'.format(
         SPACE * (1 + indent), joints))
