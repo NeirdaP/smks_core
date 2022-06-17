@@ -1,22 +1,17 @@
 from smks_core.logging import LOGGER, SPACE
-import maya.cmds as mc
+# import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, joints
 from smks_core.rigging import create, rig_tools
 from smks_core.rigging import skin_proxy
-
-
-def _get_split_name(base_name, split):
-    name_parts = base_name.split('_')
-    skin_index = name_parts.index('skin')
-    name_parts.insert(skin_index, unicode(split))
-    return '_'.join(name_parts)
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 def _get_chain_length(chain_items, indent=0):
     length = 0
     for i, item in enumerate(chain_items):
         if i:
-            translate = mc.xform(item, q=True, r=True, t=True)
+            translate = pm.xform(item, q=True, r=True, t=True)
             LOGGER.info(
                 '{}translate: {}'.format(SPACE * (indent + 1), translate))
             length += translate[0]
@@ -24,7 +19,8 @@ def _get_chain_length(chain_items, indent=0):
     return length
 
 
-def _add_splits(chain_items, splits, chain_length, base_name, indent=0):
+def _add_splits(chain_items, splits, chain_length, core_name, side,
+                naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     # Get max dist from chain length
 
     LOGGER.info('splits: {}'.format(splits))
@@ -32,109 +28,161 @@ def _add_splits(chain_items, splits, chain_length, base_name, indent=0):
     LOGGER.info('{}segment_length: {}'.format(SPACE * indent, segment_length))
     chain_root = chain_items[0]
     chain_end = chain_items[-1]
-    split_joints = []
-    split_joints.append(chain_root)
+    if not chain_root:
+        raise RuntimeError('Expected a chain_root, got {}'.format(chain_root))
+    if not chain_end:
+        raise RuntimeError('Expected a chain_end, got {}'.format(chain_end))
+    split_joints = [chain_root, ]
     for split in range(splits):
-        split_name = _get_split_name(base_name, split + 1)
-        split_joint = mc.duplicate(chain_items[0], po=True, n=split_name)[0]
-        if split:
-            split_joint = mc.parent(split_joint, split_joints[-1])[0]
-        else:
-            split_joint = mc.parent(split_joint, chain_root)[0]
-        mc.setAttr('.'.join([split_joint, 'tx']), segment_length)
+        split_name = naming_convention.get_name(
+            core_name=core_name,
+            item_type='skin_joint',
+            side=side,
+            extra_part=str(split + 1))
+        split_joint = pm.duplicate(chain_root, po=True, n=split_name)[0]
+        # if split:
+        #     split_joint = mc.parent(split_joint, split_joints[-1])[0]
+        # else:
+        #     split_joint = mc.parent(split_joint, chain_root)[0]
+        split_joint.setParent(split_joints[-1] if split else chain_root)
+
+        # mc.setAttr('.'.join([split_joint, 'tx']), segment_length)
+        split_joint.tx.set(segment_length)
         split_joints.append(split_joint)
-    split_joints.append(mc.parent(chain_end, split_joints[-1])[0])
+    chain_end.setParent(split_joints[-1])
+    split_joints.append(chain_end)
     return split_joints
 
 
-def _create_squash_set_range(squash_leader_attr, chain_length, base_name):
-    set_range = mc.createNode(
+def _create_squash_set_range(squash_leader_attr, chain_length, core_name,
+                             side, naming_convention=DEFAULT_NAMING_CONVENTION):
+    set_range = pm.createNode(
         'setRange',
-        name='_'.join((base_name, 'squash', 'and', 'stretch', 'setRange')))
+        # name='_'.join((base_name, 'squash', 'and', 'stretch', 'setRange'))
+        name=naming_convention.get_name(
+            core_name, 'setRange', side=side, extra_part='squash_and_stretch')
+    )
 
     # Setting the range from - length (oldMinX) to + length (oldMaxX)
     # which makes a total of 2 lengths (maxX)
-    #  Squash will be inefective passed 2 length
-    settings = (
-        ('oldMinX', -chain_length),
-        ('oldMaxX', chain_length),
-        ('minX', 0),
-        ('maxX', 2),
-    )
-    for attr, value in settings:
-        LOGGER.debug(
-            'Setting {}.{} to value {}...'
-            .format(set_range, attr, value))
-        mc.setAttr('.'.join((set_range, attr)), value)
-    connections = (
-        (
-            squash_leader_attr,
-            '.'.join((set_range, 'valueX'))
-        ),
-    )
-    for source, dest in connections:
-        LOGGER.debug('Connecting {} --> {}...'.format(source, dest))
-        mc.connectAttr(source, dest)
+    #  Squash will be ineffective passed 2 length
+    # settings = (
+    #     ('oldMinX', -chain_length),
+    #     ('oldMaxX', chain_length),
+    #     ('minX', 0),
+    #     ('maxX', 2),
+    # )
+    # for attr, value in settings:
+    #     LOGGER.debug(
+    #         'Setting {}.{} to value {}...'
+    #         .format(set_range, attr, value))
+    #     pm.setAttr('.'.join((set_range, attr)), value)
+
+    set_range.oldMinX.set(-chain_length)
+    set_range.oldMaxX.set(chain_length)
+    set_range.minX.set(0)
+    set_range.maxX.set(2)
+
+    # connections = (
+    #     (
+    #         squash_leader_attr,
+    #         '.'.join((set_range, 'valueX'))
+    #     ),
+    # )
+    # for source, dest in connections:
+    #     LOGGER.debug('Connecting {} --> {}...'.format(source, dest))
+    #     pm.connectAttr(source, dest)
+
+    pm.connectAttr(squash_leader_attr, set_range.valueX)
     return set_range
 
 
-def _get_mult_name(channel, base_name):
+def _get_mult_name(channel, core_name, side,
+                   naming_convention=DEFAULT_NAMING_CONVENTION):
     particle = 'bend_{}'.format(channel)
     if channel == 'x':
         particle = 'twist'
-    return '_'.join([base_name, particle, 'ratio', 'mult'])
+    # return '_'.join([base_name, particle, 'ratio', 'mult'])
+    return naming_convention.get_name(
+        core_name,
+        'multDoubleLinear',
+        side=side,
+        extra_part='{}_{}'.format(particle, 'ratio')
+    )
 
 
-def _create_ratio_nodes(controller, null, base_name):
+def _create_ratio_nodes(
+        controller, null, core_name, side,
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     ratio_nodes = {}
     bend_ratio_attr = attributes.add_attr(null, 'double', 'bendRatio', dv=1)
     twist_ratio_attr = attributes.add_attr(null, 'double', 'twistRatio', dv=1)
     for channel in 'xyz':
-        ratio_mult = mc.createNode('multDoubleLinear', name=_get_mult_name(
-            channel, base_name))
+        ratio_mult = pm.createNode(
+            'multDoubleLinear',
+            name=_get_mult_name(channel, core_name, side, naming_convention))
         trans = 't{}'.format(channel)
         twist = 'r{}'.format(channel)
         if channel in 'yz':
-            connections = ('.'.join((controller, trans)), bend_ratio_attr)
+            connections = ('.'.join((controller.name(), trans)),
+                           bend_ratio_attr)
             ratio_nodes[trans] = ratio_mult
         else:
-            connections = ('.'.join((controller, twist)), twist_ratio_attr)
+            connections = ('.'.join((controller.name(), twist)),
+                           twist_ratio_attr)
             ratio_nodes[twist] = ratio_mult
         for i, source in enumerate(connections):
             dest = '{}.input{}'.format(ratio_mult, (i + 1))
             LOGGER.info('Connecting {} --> {}...'.format(source, dest))
-            mc.connectAttr(source, dest)
+            pm.connectAttr(source, dest)
     return ratio_nodes
 
 
-def _create_controller(chain_length, chain_main_axis, base_name, indent=0):
+def _create_controller(chain_length, chain_main_axis, core_name, side=None,
+                       naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     scale_value = chain_length ** 0.5
     LOGGER.info('{}scale_value: {}'.format(SPACE * indent, scale_value))
 
-    controller_name = '{}_bend_and_stretch_anim'.format(base_name)
-    LOGGER.info(
-        '{}controller_name: {}'.format(SPACE * indent, controller_name))
+    # controller_name = '{}_bend_and_stretch_anim'.format(base_name)
+    # LOGGER.info(
+    #     '{}controller_name: {}'.format(SPACE * indent, controller_name))
 
-    controller = create.preset_curve(
-        shape_preset='Arrow4',
-        # transform_type=DEFAULT_TRANSFORM_TYPE,
-        shape_direction=chain_main_axis,
+    # controller = create.preset_curve(
+    #     shape_preset='Arrow4',
+    #     # transform_type=DEFAULT_TRANSFORM_TYPE,
+    #     shape_direction=chain_main_axis,
+    #     scale=(scale_value,) * 3,
+    #     name=controller_name)
+    controller = create.controller(
+        core_name=core_name,
+        # matrix=IDENTITY,
+        naming_convention=naming_convention,
+        # parent=None,
+        side=side,
+        extra_part='bend_and_stretch',
         scale=(scale_value,) * 3,
-        name=controller_name)
+        shape_direction=chain_main_axis,
+        shape_preset='Arrow4'
+    )
     return controller
 
 
 def _connect_chain_items(
-        chain_items, chain_length, controller, null, base_name, indent=0):
+        chain_items, chain_length, controller, null, core_name, side,
+        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     # Squash Set Range
     set_range = _create_squash_set_range(
-        squash_leader_attr='.'.join((controller, 'tx')),
+        squash_leader_attr='.'.join((controller.nodeName(), 'tx')),
         chain_length=chain_length,
-        base_name=base_name)
+        core_name=core_name,
+        side=side,
+        naming_convention=naming_convention
+    )
     LOGGER.info('set_range: {}'.format(set_range))
 
     # Translate to Rotate Ratio Nodes
-    ratio_nodes = _create_ratio_nodes(controller, null, base_name)
+    ratio_nodes = _create_ratio_nodes(
+        controller, null, core_name, side, naming_convention)
 
     for item in chain_items:
         LOGGER.info('{}- {}'.format(SPACE, item))
@@ -146,32 +194,43 @@ def _connect_chain_items(
         lead_settings = (('ty', 'rz', 1), ('tz', 'ry', -1), ('rx', 'rx', 1))
         for leader_channel, follower_channel, sign in lead_settings:
             ratio_mult = ratio_nodes.get(leader_channel)
-            leader_attr = '.'.join((ratio_mult, 'output'))
-            mult_name = '_'.join(
-                [item_short, follower_channel, 'reverse', 'mult'])
-            LOGGER.info('mult_name: {}'.format(mult_name))
+            leader_attr = ratio_mult.output
+            # mult_name = '_'.join(
+            #     [item_short, follower_channel, 'reverse', 'mult'])
+
             if sign < 0:
                 # Reverse leader_attr value if necessary
-                reverse_mult = mc.createNode(
+                core_name = '_'.join([item_short, follower_channel])
+                mult_name = naming_convention.get_name(core_name,
+                                                       'multiplyDivide',
+                                                       side=side,
+                                                       extra_part='reverse')
+                LOGGER.info('mult_name: {}'.format(mult_name))
+                reverse_mult = pm.createNode(
                     'multDoubleLinear', name=mult_name)
                 LOGGER.info('{}reverse_mult: {}'.format(
                     SPACE * (indent + 1), reverse_mult))
-                mc.connectAttr(leader_attr, '.'.join([reverse_mult, 'input1']))
-                mc.setAttr('.'.join([reverse_mult, 'input2']), sign)
-                leader_attr = '.'.join([reverse_mult, 'output'])
-            mc.connectAttr(leader_attr, '.'.join([item, follower_channel]))
+                pm.connectAttr(leader_attr, reverse_mult.input1)
+                pm.setAttr(reverse_mult.input2, sign)
+                leader_attr = reverse_mult.output
+            pm.connectAttr(leader_attr, '{}.{}'.format(item.name(),
+                                                       follower_channel))
 
         # Connections
         LOGGER.info('set_range: {}'.format(set_range))
-        source = '.'.join((set_range, 'outValueX'))
-        dest = '.'.join((item, 'sx'))
-        LOGGER.info('Connecting {} --> {}...'.format(source, dest))
-        mc.connectAttr(source, dest)
+        # source = '.'.join((set_range, 'outValueX'))
+        # dest = '.'.join((item, 'sx'))
+        # LOGGER.info('Connecting {} --> {}...'.format(source, dest))
+        # pm.connectAttr(source, dest)
+        LOGGER.info('Connecting {} --> {}...'.format(
+            set_range.outValueX, item.sx))
+        pm.connectAttr(set_range.outValueX, item.sx)
 
 
 @decorators.undoable
 def add_bend_and_stretch(
-        chain_items, splits=5, base_name='', create_proxy=True):
+        chain_items, splits=5, base_name='', create_proxy=True,
+        naming_convention=DEFAULT_NAMING_CONVENTION):
 
     # Checks
     if not chain_items:
@@ -199,29 +258,31 @@ def add_bend_and_stretch(
     chain_main_axis = joints.get_main_axis(*chain_items)
     LOGGER.info('{}chain_main_axis: {}\n'.format(SPACE, chain_main_axis))
 
+    core_name = naming_convention.get_core_name(base_name)
+    side = naming_convention.get_side(base_name)
     # Perform splits if required
     if splits and len(chain_items) == 2:
         LOGGER.info('Splitting chain into {} splits...'.format(splits))
         chain_items = _add_splits(
-            chain_items, splits, chain_length, base_name, indent=2)
+            chain_items, splits, chain_length, core_name, side, indent=2)
         LOGGER.info('chain_items: {}\n'.format(chain_items))
 
     # Create controller
     LOGGER.info('Creating controller...')
     controller = _create_controller(
-        chain_length, chain_main_axis, base_name, indent=2)
+        chain_length, chain_main_axis, core_name=core_name, side=side, indent=2)
     LOGGER.info('{}controller: {}\n'.format(SPACE, controller))
 
     # Create null
     LOGGER.info("Creating controller's null...")
     null = rig_tools.add_null(controller)
-    matrix = mc.xform(chain_items[-1], q=True, ws=True, matrix=True)
-    mc.xform(null, ws=True, matrix=matrix)
+    matrix = pm.xform(chain_items[-1], q=True, ws=True, matrix=True)
+    pm.xform(null, ws=True, matrix=matrix)
 
     # Connect chain items
     LOGGER.info('Connecting chain_items...')
     _connect_chain_items(
-        chain_items, chain_length, controller, null, base_name, indent=2)
+        chain_items, chain_length, controller, null, core_name, side, indent=2)
 
     if create_proxy:
         LOGGER.info('Creating Skin Proxy...')
@@ -231,4 +292,4 @@ def add_bend_and_stretch(
             post_inter=0,
             name=base_name,
             main_axis=chain_main_axis)
-    mc.select(controller, r=True)
+    pm.select(controller, r=True)

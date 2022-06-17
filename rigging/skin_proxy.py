@@ -4,20 +4,32 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import naming as maya_name
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from . import create
 
 
-def create_proxy_curve_item(item, base_shape, main_axis, name):
-    matrix = pm.xform(item, q=True, ws=True, matrix=True)
-    radius = pm.getAttr('{}.radius'.format(item))
+def create_proxy_curve_item(item, base_shape, main_axis, core_name,
+                            naming_convention=DEFAULT_NAMING_CONVENTION):
+    # matrix = pm.xform(item, q=True, ws=True, matrix=True)
+    # radius = pm.getAttr('{}.radius'.format(item))
+
     curve_item = create.preset_curve(
-        shape_preset=base_shape,
+        core_name=core_name,
+        matrix=pm.xform(item, q=True, ws=True, matrix=True),
+        naming_convention=naming_convention,
+        # parent=None,
+        # side=None,
+        scale=[item.radius.get() * .5] * 3,
         shape_direction=main_axis,
-        scale=[radius * .5] * 3,
-        name=name,
+        shape_preset=base_shape,
+        # transform_type=DEFAULT_TRANSFORM_TYPE
+        # shape_preset=base_shape,
+        # shape_direction=main_axis,
+        # scale=[radius * .5] * 3,
+        # name=name,
     )
     LOGGER.info('curve_item: {}'.format(curve_item))
-    pm.xform(curve_item, ws=True, matrix=matrix)
+    # pm.xform(curve_item, ws=True, matrix=matrix)
 
     # check shapes
     shapes = pm.listRelatives(curve_item, c=True, shapes=True)
