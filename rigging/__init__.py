@@ -53,30 +53,33 @@ DEFAULT_FFD_RIG_MODE = str(RIG_MODES[1])
 # /  \ |__) | |__  |\ |  |   /\   |  | /  \ |\ |
 # \__/ |  \ | |___ | \|  |  /~~\  |  | \__/ | \|
 #
-DEFAULT_DIRECTION = lib.ALL_AXES_VEC[0]
-ACTOR_DIRECTION = lib.ALL_AXES_VEC[1]
+DEFAULT_MAIN_AXIS_INDEX = 0
+DEFAULT_UP_AXIS_INDEX = 1
 
+DEFAULT_DIRECTION = lib.ALL_AXES_VEC[DEFAULT_MAIN_AXIS_INDEX]
+ACTOR_DIRECTION = lib.ALL_AXES_VEC[DEFAULT_UP_AXIS_INDEX]
 UP_DICT = {
-    (1, 0, 0): (0, 0, 1),
-    (0, 1, 0): (1, 0, 0),
-    (0, 0, 1): (0, 1, 0),
-    (-1, 0, 0): (0, 0, -1),
-    (0, -1, 0): (-1, 0, 0),
-    (0, 0, -1): (0, -1, 0),
+    lib.ALL_AXES_VEC[0]: lib.ALL_AXES_VEC[1],
+    lib.ALL_AXES_VEC[1]: lib.ALL_AXES_VEC[2],
+    lib.ALL_AXES_VEC[2]: lib.ALL_AXES_VEC[0],
+    lib.ALL_AXES_VEC[3]: lib.ALL_AXES_VEC[4],
+    lib.ALL_AXES_VEC[4]: lib.ALL_AXES_VEC[5],
+    lib.ALL_AXES_VEC[5]: lib.ALL_AXES_VEC[3],
 }
+DEFAULT_UP_DIRECTION = UP_DICT.get(DEFAULT_DIRECTION)
+
 
 # ___      __   ___  __
 #  |  \ / |__) |__  /__`
 #  |   |  |    |___ .__/
-#
 DEFAULT_TRANSFORM_TYPE = lib.TRANSFORM_TYPES[0]
 NON_RESETABLE_ATTRIBUTE_TYPES = list(lib.MULTI_ATTRIBUTE_TYPES)
 NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
+DEFAULT_SHAPE_TYPE_INDEX = 0
 
 #  __     __   __
 # |  \ | /__` |__) |     /\  \ /
 # |__/ | .__/ |    |___ /~~\  |
-#
 DEFAULT_CONTROLLER = 'Circle'
 DEFAULT_FRAME = 'ShiftedSquare'
 DEFAULT_FFD_CONTROLLER = 'Sphere'
