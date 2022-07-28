@@ -4,15 +4,12 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
-from smks_core.rigging import naming
-
-
-DEFAULT_BLEND_ATTR = naming.get_roll_attr_name()
+from smks_core.naming_conventions import DEFAULT_WHEEL_BLEND_ATTR_NAME
 
 
 def _rig_wheel(
         radius_value, translate_input, rotation_attr, blend_controller,
-        rotation_sign=1, blend_attr_name=DEFAULT_BLEND_ATTR):
+        rotation_sign=1, blend_attr_name=DEFAULT_WHEEL_BLEND_ATTR_NAME):
     """Rig Wheel."""
     # 2Pi * radius
     # Calculate the wheel Perimeter with a multDoubleLinear

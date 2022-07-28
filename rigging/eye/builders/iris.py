@@ -1,7 +1,7 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
-from smks_core.rigging.eye import tools as eye_tools
+from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 
@@ -11,48 +11,48 @@ class Iris(_abstract.Builder):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    primary_axis_name = eye_tools.ctrl_property('primary_axis_name')
-    default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius')
-    default_iris_radius = eye_tools.ctrl_property('default_iris_radius')
-    default_iris_fade = eye_tools.ctrl_property('default_iris_fade')
-    default_iris_radius_offset = eye_tools.ctrl_property(
+    primary_axis_name = ctrl_property('primary_axis_name')
+    default_pupil_radius = ctrl_property('default_pupil_radius')
+    default_iris_radius = ctrl_property('default_iris_radius')
+    default_iris_fade = ctrl_property('default_iris_fade')
+    default_iris_radius_offset = ctrl_property(
         'default_iris_radius_offset')
-    default_iris_inner_depth = eye_tools.ctrl_property(
+    default_iris_inner_depth = ctrl_property(
         'default_iris_inner_depth')
-    default_iris_outer_depth = eye_tools.ctrl_property(
+    default_iris_outer_depth = ctrl_property(
         'default_iris_outer_depth')
-    default_iris_width = eye_tools.ctrl_property('default_iris_width')
-    default_iris_height = eye_tools.ctrl_property('default_iris_height')
-    naming_convention = eye_tools.ctrl_property('naming_convention')
-    eyeball_aperture_attr = eye_tools.ctrl_property(
+    default_iris_width = ctrl_property('default_iris_width')
+    default_iris_height = ctrl_property('default_iris_height')
+    naming_convention = ctrl_property('naming_convention')
+    eyeball_aperture_attr = ctrl_property(
         'eyeball_aperture_attr')
-    pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf')
-    eyeball_revolve_surf = eye_tools.ctrl_property('eyeball_revolve_surf')
-    iris_color = eye_tools.ctrl_property('iris_color')
-    # ffd = eye_tools.ctrl_property('ffd')
+    pupil_revolve_surf = ctrl_property('pupil_revolve_surf')
+    eyeball_revolve_surf = ctrl_property('eyeball_revolve_surf')
+    iris_color = ctrl_property('iris_color')
+    # ffd = ctrl_property('ffd')
 
     # Local properties
-    eyeball_revolve_crv_node = eye_tools.ctrl_property(
+    eyeball_revolve_crv_node = ctrl_property(
         'eyeball_revolve_crv_node', '')
-    eyeball_tip_attr = eye_tools.ctrl_property('eyeball_tip_attr', '')
-    eyeball_radius_attr = eye_tools.ctrl_property('eyeball_radius_attr', '')
-    iris_inner_loft_build_crv = eye_tools.ctrl_property(
+    eyeball_tip_attr = ctrl_property('eyeball_tip_attr', '')
+    eyeball_radius_attr = ctrl_property('eyeball_radius_attr', '')
+    iris_inner_loft_build_crv = ctrl_property(
         'iris_inner_loft_build_crv', '')
 
-    iris_fade_crv = eye_tools.ctrl_property('iris_fade_crv', '')
-    eyeball_loft_build_crvs = eye_tools.ctrl_property(
+    iris_fade_crv = ctrl_property('iris_fade_crv', '')
+    eyeball_loft_build_crvs = ctrl_property(
         'eyeball_loft_build_crvs', '')
-    iris_outer_loft_build_crv = eye_tools.ctrl_property(
+    iris_outer_loft_build_crv = ctrl_property(
         'iris_outer_loft_build_crv', '')
-    iris_system_outer_loft_build_crv = eye_tools.ctrl_property(
+    iris_system_outer_loft_build_crv = ctrl_property(
         'iris_system_outer_loft_build_crv', '')
-    iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr', '')
-    iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr', '')
-    iris_inner_depth_attr = eye_tools.ctrl_property(
+    iris_depth_min_attr = ctrl_property('iris_depth_min_attr', '')
+    iris_depth_max_attr = ctrl_property('iris_depth_max_attr', '')
+    iris_inner_depth_attr = ctrl_property(
         'iris_inner_depth_attr', '')
-    msh = eye_tools.ctrl_property('{}_msh'.format(_name), '')
-    system_msh = eye_tools.ctrl_property('{}_system_msh'.format(_name), '')
-    uv_msh = eye_tools.ctrl_property('{}_uv_msh'.format(_name), '')
+    msh = ctrl_property('{}_msh'.format(_name), '')
+    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):

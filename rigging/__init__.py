@@ -94,8 +94,3 @@ DEFAULT_AUTO_COLOR_STATE = True
 #        |___/                      |___/|_|
 PM_NON_RESETABLE_ATTRIBUTE_TYPES = [
     lib.PYMEL_TYPE_DICT.get(_) for _ in NON_RESETABLE_ATTRIBUTE_TYPES]
-
-#                         __
-# |\ |  /\   |\/| | |\ | / _`
-# | \| /~~\  |  | | | \| \__>
-#

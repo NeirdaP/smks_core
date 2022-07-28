@@ -9,7 +9,7 @@ from smks_core.rigging import model_loc
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import lib
-from smks_core.rigging.eye.tools import ctrl_property
+from smks_core.utils.python.properties import ctrl_property
 
 
 class Core(object):

@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
-from smks_core.rigging.eye.tools import ctrl_property
+from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 

@@ -22,7 +22,9 @@ def _get_chain_length(chain_items, indent=0):
 def _add_splits(chain_items, splits, chain_length, core_name, side,
                 naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     # Get max dist from chain length
-
+    if len(chain_items) != 2:
+        raise IndexError('Expected a chain_items list of 2 elements, '
+                         'got {}'.format(len(chain_items)))
     LOGGER.info('splits: {}'.format(splits))
     segment_length = float(chain_length) / float(splits)
     LOGGER.info('{}segment_length: {}'.format(SPACE * indent, segment_length))
@@ -245,7 +247,8 @@ def add_bend_and_stretch(
 
     # Get Base Name
     if not base_name:
-        base_name = chain_items[0].split('|')[-1]
+        # base_name = chain_items[0].split('|')[-1]
+        base_name = chain_items[0].nodeName()
     LOGGER.info('base_name: {}'.format(base_name))
 
     # Get Chain Length
@@ -260,8 +263,9 @@ def add_bend_and_stretch(
 
     core_name = naming_convention.get_core_name(base_name)
     side = naming_convention.get_side(base_name)
+
     # Perform splits if required
-    if splits and len(chain_items) == 2:
+    if splits:
         LOGGER.info('Splitting chain into {} splits...'.format(splits))
         chain_items = _add_splits(
             chain_items, splits, chain_length, core_name, side, indent=2)

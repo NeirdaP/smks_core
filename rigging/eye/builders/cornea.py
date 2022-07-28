@@ -1,6 +1,6 @@
 import pymel.core as pm
 from smks_core.utils.maya import convert_geometries
-from smks_core.rigging.eye.tools import ctrl_property
+from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 

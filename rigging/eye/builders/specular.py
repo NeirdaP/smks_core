@@ -1,7 +1,7 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
-from smks_core.rigging.eye import tools as eye_tools
+from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 
@@ -11,20 +11,20 @@ class Specular(_abstract.Builder):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # Distant properties
-    default_specular_radius = eye_tools.ctrl_property(
+    default_specular_radius = ctrl_property(
         'default_specular_radius')
-    default_specular_depth_ratio = eye_tools.ctrl_property(
+    default_specular_depth_ratio = ctrl_property(
         'default_specular_depth_ratio')
-    default_specular_voffset = eye_tools.ctrl_property(
+    default_specular_voffset = ctrl_property(
         'default_specular_voffset')
-    default_specular_hoffset = eye_tools.ctrl_property(
+    default_specular_hoffset = ctrl_property(
         'default_specular_hoffset')
-    naming_convention = eye_tools.ctrl_property('naming_convention', '')
-    default_eyeball_sections = eye_tools.ctrl_property(
+    naming_convention = ctrl_property('naming_convention', '')
+    default_eyeball_sections = ctrl_property(
         'default_eyeball_sections')
-    msh = eye_tools.ctrl_property('{}_msh'.format(_name), '')
-    system_msh = eye_tools.ctrl_property('{}_system_msh'.format(_name), '')
-    uv_msh = eye_tools.ctrl_property('{}_uv_msh'.format(_name), '')
+    msh = ctrl_property('{}_msh'.format(_name), '')
+    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):
