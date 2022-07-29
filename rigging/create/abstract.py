@@ -2,7 +2,9 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya.lib import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
 from smks_core.utils.maya.lib import PM_TRANSFORM_TYPES
-from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
+# from smks_core.rigging import DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
 from smks_core.rigging.exceptions import TransformError
 from smks_core.rigging.create.transform import create_transform
@@ -16,7 +18,7 @@ def dag_node(
         shape_type=None,
         matrix=list(IDENTITY),
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE):
 
@@ -104,7 +106,7 @@ def create_multi(
         shape_type=None,
         matrices=[list(IDENTITY), ],
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE):
     """

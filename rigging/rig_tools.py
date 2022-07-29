@@ -16,7 +16,8 @@ from smks_core.rigging import attributes as rig_attributes
 from smks_core.rigging import create
 from smks_core.rigging import display as rig_display
 from smks_core.rigging import DEFAULT_SIZE, RIG_MODES, DEFAULT_TRANSFORM_TYPE
-from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_CONTROLLER
+from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import curve_tools
 from smks_core.rigging import shapes_lib
 
@@ -286,7 +287,7 @@ def rig_items(
         shape_preset=DEFAULT_CONTROLLER,
         add_nulls=True,
         base_name='',
-        direction=DEFAULT_DIRECTION,
+        direction=DEFAULT_AIM_AXIS,
         scale=None,
         rig_mode=RIG_MODES[0],
         force_parent=None,
@@ -454,7 +455,7 @@ def rig_curve(
         shape_preset=DEFAULT_CONTROLLER,
         add_nulls=True,
         base_name='',
-        direction=DEFAULT_DIRECTION,
+        direction=DEFAULT_AIM_AXIS,
         scale=None,
         rig_mode=RIG_MODES[0],
         force_parent=None,

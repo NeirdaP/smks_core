@@ -1,5 +1,4 @@
 from smks_core.logging import LOGGER, SPACE
-# import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
@@ -7,8 +6,11 @@ from smks_core.utils.maya.lib import TRANSFORM_TYPES
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import xforms
 from smks_core.rigging.create import abstract
-from smks_core.rigging import naming
-from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
+from smks_core.rigging import DEFAULT_CONTROLLER
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_UP_AXIS
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 @decorators.undoable
@@ -36,8 +38,10 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
 
 def create_item_at_center(
         center=(0, 0, 0),
-        aim=(),
-        up=(),
+        aim_target_position=(),
+        up_target_position=(),
+        aim_axis=DEFAULT_AIM_AXIS,
+        up_axis=DEFAULT_UP_AXIS,
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
         shape_preset=DEFAULT_CONTROLLER,
@@ -45,10 +49,11 @@ def create_item_at_center(
 
     matrix = xforms.get_lookat_matrix(
         center,
-        aim,
-        up,
-        aimVector=(1, 0, 0),
-        upVector=(0, 1, 0))
+        aim_target_position,
+        up_target_position,
+        aim_axis=aim_axis,
+        up_axis=up_axis,
+    )
     new_node = abstract.dag_node(
         transform_type=transform_type,
         shape_type=shape_type,
@@ -72,10 +77,9 @@ def create_item_at_center(
 
     LOGGER.debug('Placing item {} at center {}...'.format(item, center))
     pm.xform(item, ws=True, translation=center)
-    LOGGER.debug(
-        pm.xform(item, query=True, ws=True, translation=True))
-    if aim and up:
-        LOGGER.warning('Aim and Up Functionnality not yet implemented')
+    LOGGER.debug(pm.xform(item, query=True, ws=True, translation=True))
+    # if aim and up:
+    #     LOGGER.warning('Aim and Up Functionnality not yet implemented')
     return item
 
 
@@ -85,11 +89,11 @@ def create_placed_item(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
         shape_preset=DEFAULT_TRANSFORM_TYPE,
-        aim=[],
-        up=[],
+        aim_target_position=(),
+        up_target_position=(),
         local_axis=True,
         name='placed_item#',
-        naming_convention=naming.DEFAULT_NAMING_CONVENTION,
+        naming_convention=DEFAULT_NAMING_CONVENTION,
         item_type=DEFAULT_TRANSFORM_TYPE,
         # suffix='',
 ):
@@ -124,8 +128,8 @@ def create_placed_item(
         transform_type=transform_type,
         shape_type=shape_type,
         shape_preset=shape_preset,
-        aim=aim,
-        up=up,
+        aim_target_position=aim_target_position,
+        up_target_position=up_target_position,
         name=item_name,
     )
 
@@ -162,12 +166,12 @@ def create_placed_items(
         auto_parent=2,
         local_axis=True,
         name='',
-        aimVector=(1, 0, 0),
-        upVector=(0, 1, 0),
+        aim_axis=(1, 0, 0),
+        up_axis=(0, 1, 0),
         # suffix='',
         mirror_plane=(0, 0, 0),
         min_size=0.1,
-        naming_convention=naming.DEFAULT_NAMING_CONVENTION,
+        naming_convention=DEFAULT_NAMING_CONVENTION,
         item_type=DEFAULT_TRANSFORM_TYPE,
 ):
     LOGGER.info('item_type: {}'.format(item_type))
@@ -178,8 +182,7 @@ def create_placed_items(
     default_base_name = 'placed_item#'
     if items:
         for i, item in enumerate(items):
-            constraint_config = {
-                'aimVector': aimVector, 'upVector': upVector}
+            constraint_config = {'aimVector': aim_axis, 'upVector': up_axis}
 
             center_components = shapes.get_atomic_components(item)
             LOGGER.debug(
@@ -195,9 +198,9 @@ def create_placed_items(
             LOGGER.debug('size: {}'.format(size))
 
             up_objects = []
-
-            if 'up' not in locals():
-                up = ''
+            up_target_position = ''
+            # if 'up_target_position' not in locals():
+            #     up_target_position = ''
             if ups:
                 n = i - 1
                 if n in range(len(ups)):
@@ -210,8 +213,9 @@ def create_placed_items(
                     for vertex in up_components:
                         LOGGER.debug('{}- {}'.format(SPACE, vertex))
 
-                    up = xforms.get_pivots_center(up_components)
-                    LOGGER.debug('up: {}'.format(up))
+                    up_target_position = xforms.get_pivots_center(up_components)
+                    LOGGER.debug('up_target_position: {}'.format(
+                        up_target_position))
 
                     create_up_object = 1
                     if create_up_object:
@@ -220,7 +224,7 @@ def create_placed_items(
                             transform_type=transform_type,
                             shape_type=shape_type,
                             shape_preset=shape_preset,
-                            up=[],
+                            up_target_position=(),
                             local_axis=True,
                             name='tmp_up_{}_loc'.format(n),
                             naming_convention=naming_convention,
@@ -231,7 +235,7 @@ def create_placed_items(
                         up_objects.append(up_object)
                     else:
                         constraint_config['worldUpType'] = "vector"
-                        constraint_config['worldUpVector'] = up
+                        constraint_config['worldUpVector'] = up_target_position
 
             if not name:
                 name = str(default_base_name)
@@ -240,7 +244,8 @@ def create_placed_items(
                 transform_type=transform_type,
                 shape_type=shape_type,
                 shape_preset=shape_preset,
-                up=up,
+                aim_target_position=(),
+                up_target_position=up_target_position,
                 local_axis=local_axis,
                 name='{}_{}'.format(name, i + 1),
                 naming_convention=naming_convention,
@@ -272,7 +277,7 @@ def create_placed_items(
                     pm.parent(placed_item, placed_items[-1])
 
             center_positions.append(center)
-            up_positions.append(up)
+            up_positions.append(up_target_position)
             placed_items.append(placed_item)
 
         if transform_type == 'joint':

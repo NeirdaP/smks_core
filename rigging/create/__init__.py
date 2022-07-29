@@ -3,7 +3,9 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_FRAME
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
-from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
+# from smks_core.rigging import DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_SCALE
 from . import abstract
 from . import shape
 
@@ -68,7 +70,7 @@ def joint(
         side=None,
         extra_part='',
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER):
     """
     Return a new joint item with a suffix _skin
@@ -94,7 +96,7 @@ def base_joint(
         shape_type=None,
         side=None,
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER):
     """
     Return a new joint item with a suffix _jnt
@@ -119,7 +121,7 @@ def preset_curve(
         parent=None,
         side=None,
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE):
     """
@@ -146,7 +148,7 @@ def controller(
         side=None,
         extra_part='',
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE):
     """
@@ -174,7 +176,7 @@ def frame(
         parent=None,
         side=None,
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_FRAME,
         transform_type=DEFAULT_TRANSFORM_TYPE):
     """
@@ -272,7 +274,7 @@ def rig_node(
         side=None,
         scale=DEFAULT_SCALE,
         # shape_type=None,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE
 ):

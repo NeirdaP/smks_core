@@ -30,10 +30,10 @@ def model_property(name, val=None):
     """
     @property
     def pro(self):
-        LOGGER.debug('Getting {} ({}) val...'.format(name, type(name)))
         if not self.model:
             raise RuntimeError('No self.model: {}'.format(self.model))
-        # return self.model.get_value(name)
+        if not hasattr(self.model, name):
+            self.model.__dict__[name] = val
         return getattr(self.model, name)
 
     if val is None:
@@ -42,25 +42,28 @@ def model_property(name, val=None):
             LOGGER.warning('Setting {} ({}) to None.'.format(name, type(name)))
             if not self.model:
                 raise RuntimeError('No self.model: {}'.format(self.model))
-            # self.model.set_value(name, val)
             setattr(self.model, name, val)
     else:
         @pro.setter
         def pro(self, val):
-            LOGGER.debug('Setting {} ({}) to val: {} ({}).'.format(
-                name, type(name), val, type(val)))
-            LOGGER.debug('self.model: {} ({})'.format(
-                self.model, type(self.model)))
             if not self.model:
                 raise RuntimeError('No self.model: {}'.format(self.model))
-            # self.model.set_value(name, val)
-            LOGGER.info('setattr({}, {})'.format(self.model, val))
             setattr(self.model, name, val)
+    return pro
 
-            LOGGER.debug('Getting output_val back...')
-            # output_val = self.model.get_value(name)
-            output_val = getattr(self.model, name)
-            LOGGER.debug('output_val: {}'.format(output_val, type(output_val)))
+
+def view_property(name):
+    """
+    Add a read-only property on view
+
+    :return: class property
+    :rtype: property
+    """
+    @property
+    def pro(self):
+        if not self.view:
+            raise RuntimeError('No self.view: {}'.format(self.view))
+        return getattr(self.view, name)
     return pro
 
 
