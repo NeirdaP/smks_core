@@ -217,8 +217,7 @@ def create_placed_items(
                     LOGGER.debug('up_target_position: {}'.format(
                         up_target_position))
 
-                    create_up_object = 1
-                    if create_up_object:
+                    if orient:
                         up_object = create_placed_item(
                             items=up_components,
                             transform_type=transform_type,
@@ -239,6 +238,8 @@ def create_placed_items(
 
             if not name:
                 name = str(default_base_name)
+
+            pm.select(clear=True)
             placed_item = create_placed_item(
                 items=item,
                 transform_type=transform_type,
@@ -259,21 +260,27 @@ def create_placed_items(
             if i:
                 radii.append(radius)
 
-                if orient > 0:
-                    LOGGER.debug('Creating aimConstraint...')
-                    LOGGER.debug(
+                if orient:
+                    LOGGER.info('Creating aimConstraint...')
+                    LOGGER.info(
                         'placed_item ({}):'.format(placed_item))
-                    LOGGER.debug(
+                    LOGGER.info(
                         'placed_items[-1] ({}):'.format(placed_items[-1]))
-                    LOGGER.debug(
+                    LOGGER.info(
                         'constraint_config ({}):'.format(
                             constraint_config))
                     constraint = pm.aimConstraint(
                         placed_item, placed_items[-1], **constraint_config)
                     pm.delete(constraint)
-                    if up_objects:
-                        pm.delete(up_objects)
+
+                LOGGER.info('up_objects: {}'.format(up_objects))
+                if up_objects:
+                    LOGGER.info('Deleting {} up_objects...'.format(
+                        len(up_objects)))
+                    pm.delete(up_objects)
                 if auto_parent:
+                    LOGGER.info('Auto Parenting {} placed items...'.format(
+                        len(placed_items)))
                     pm.parent(placed_item, placed_items[-1])
 
             center_positions.append(center)
