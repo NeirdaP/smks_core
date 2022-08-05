@@ -46,8 +46,11 @@
 from ._abstract_naming_convention import NamingConvention
 from .supamonks import Supamonks
 from .rabbids import Rabbids
+from .karlab import Karlab
+
 SUPAMONKS_NAMING_CONVENTION = Supamonks()
 RABBIDS_NAMING_CONVENTION = Rabbids()
+KARLAB_NAMING_CONVENTION = Karlab()
 
 SPACE = ' ' * 4
 
@@ -72,6 +75,7 @@ def get_conventions():
     return (
         SUPAMONKS_NAMING_CONVENTION,
         RABBIDS_NAMING_CONVENTION,
+        KARLAB_NAMING_CONVENTION,
     )
     # return NAMING_CONVENTION_MANAGER.get_conventions()
 
@@ -82,9 +86,10 @@ def get_convention(convention_name):
     :rtype:
     """
     naming_conventions = {
+        'Default': SUPAMONKS_NAMING_CONVENTION,
         'Supamonks': SUPAMONKS_NAMING_CONVENTION,
         'Rabbids': RABBIDS_NAMING_CONVENTION,
-        'Default': SUPAMONKS_NAMING_CONVENTION,
+        'Karlab': KARLAB_NAMING_CONVENTION,
     }
     naming_convention = naming_conventions.get(convention_name)
     if naming_convention is None:
@@ -136,6 +141,14 @@ def get_convention_name_dict():
     for conv_name, conv_type in get_convention_names_types():
         convention_name_dict[conv_type] = conv_name
     return convention_name_dict
+
+
+def get_convention_name(naming_convention):
+    return naming_convention.name
+
+
+def get_convention_index(naming_convention):
+    return get_conventions().index(naming_convention)
 
 
 def get_convention_type_dict():
