@@ -4,7 +4,7 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.utils.maya.lib import DEFAULT_SCALE
-from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS
 
 
 @decorators.undoable
@@ -12,7 +12,7 @@ def update_with_nurbs(
         items, replace=False,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER):
     if not isinstance(items, (list, tuple)):
         raise TypeError('Expected an items argument of type {}, got {}'.format(
