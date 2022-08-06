@@ -11,7 +11,7 @@ def get_s(input_list):
         raise TypeError(
             'input_list should either be of type {} or {}, got {}'.format(
                 list, tuple, type(input_list)))
-    return 's' * len(input_list) > 2
+    return 's' * len(input_list) > 1
 
 
 def compare_attribute_lists(attr_list1, attr_list2):

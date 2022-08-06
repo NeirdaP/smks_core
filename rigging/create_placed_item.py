@@ -180,6 +180,7 @@ def create_placed_items(
     up_positions = []
     radii = []
     default_base_name = 'placed_item#'
+    renamed_placed_items = []
     if items:
         for i, item in enumerate(items):
             constraint_config = {'aimVector': aim_axis, 'upVector': up_axis}
@@ -306,8 +307,9 @@ def create_placed_items(
             # maya.cmds.setAttr('{}.r'.format(placed_items[-1]), 0, 0, 0)
             placed_items[-1].r.set(0, 0, 0)
         LOGGER.debug('placed_items: {}'.format(placed_items))
+        if not mirror_plane:
+            return placed_items
 
-        renamed_placed_items = []
         # if suffix:
         #     for placed_item in placed_items:
         #         renamed_placed_item = pm.rename(
@@ -315,11 +317,11 @@ def create_placed_items(
         #         renamed_placed_items.append(renamed_placed_item)
         # else:
         #     renamed_placed_items = list(placed_items)
-        LOGGER.debug(
-            'renamed_placed_items: {}'.format(renamed_placed_items))
+        LOGGER.debug('renamed_placed_items: {}'.format(renamed_placed_items))
 
         if mirror_plane:
-            LOGGER.debug('{}auto_mirror is ON.'.format(SPACE))
+            LOGGER.debug('{}mirror_plane is set to: {}.'.format(
+                SPACE, mirror_plane))
 
             # Get items_to_mirror list
             LOGGER.debug('{}Getting items_to_mirror...'.format(SPACE * 2))
@@ -327,13 +329,11 @@ def create_placed_items(
             if auto_parent:
                 LOGGER.debug('{}auto_parent is ON.'.format(SPACE * 2))
                 # Only mirror the root item
-                LOGGER.debug(
-                    '{}renamed_placed_items[0]: {}'.format(
-                        SPACE * 3, renamed_placed_items[0]))
+                LOGGER.debug('{}renamed_placed_items[0]: {}'.format(
+                    SPACE * 3, renamed_placed_items[0]))
                 items_to_mirror.append(renamed_placed_items[0])
-                LOGGER.debug(
-                    '{}items_to_mirror[0]: {}'.format(
-                        SPACE * 3, items_to_mirror[0]))
+                LOGGER.debug('{}items_to_mirror[0]: {}'.format(
+                    SPACE * 3, items_to_mirror[0]))
             else:
                 # Mirror every item created
                 items_to_mirror = list(renamed_placed_items)
@@ -342,16 +342,14 @@ def create_placed_items(
                 LOGGER.debug('{}- {}'.format(SPACE * 3, item))
 
             # Mirror items_to_mirror
-            LOGGER.debug(
-                '{}Mirroring items_to_mirror...'.format(SPACE * 2))
+            LOGGER.debug('{}Mirroring items_to_mirror...'.format(SPACE * 2))
             for item in items_to_mirror:
                 renamed_placed_items.extend(
                     joints.mirror_joint(
                         items_to_mirror, mirror_plane=(mirror_plane)))
 
-        LOGGER.debug(
-            'renamed_placed_items: {}'.format(renamed_placed_items))
-    return renamed_placed_items
+        LOGGER.debug('renamed_placed_items: {}'.format(renamed_placed_items))
+        return renamed_placed_items
 
 
 def create_replace_locators(source_items):

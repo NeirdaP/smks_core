@@ -20,6 +20,7 @@ from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import curve_tools
 from smks_core.rigging import shapes_lib
+from smks_core.utils.python.list_tools import get_s
 
 
 def create_controller(
@@ -298,9 +299,11 @@ def rig_items(
     if rig_mode not in RIG_MODES:
         raise RuntimeError("'{}' is not a valid rig_mode.".format(rig_mode))
     if not items:
-        raise RuntimeError("You need to provide at least one item to rig.")
+        raise RuntimeError('Expected a list of items to rig, got {}'.format(
+            items))
 
-    LOGGER.debug('rigging {} items...'.format(len(items)))
+    items_amount = len(items)
+    LOGGER.debug('rigging {} item{}...'.format(items_amount, get_s(items)))
 
     controllers = []
     followers = []
