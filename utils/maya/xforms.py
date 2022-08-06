@@ -36,8 +36,7 @@ def get_facing_ratios(item, world_axis):
 def get_pivots_center(items, create_loc=False):
     """Returns given item pivots average position."""
     if not items:
-        LOGGER.info('items: {}'.format(items))
-        raise RuntimeError('Please provide items')
+        raise RuntimeError('Expected a list of items, got: {}'.format(items))
 
     LOGGER.debug('items:')
     for item in items:
@@ -65,7 +64,7 @@ def get_pivots_center(items, create_loc=False):
             LOGGER.debug('{}position: {}'.format(SPACE * 4, position))
             positions.append(position)
     LOGGER.debug('positions:')
-    for position in position:
+    for position in positions:
         LOGGER.debug('{}- {}'.format(SPACE, position))
 
     average_position = math_tools.get_coordinates_average(positions)
@@ -114,18 +113,18 @@ def get_lookat_matrix(
     :return:
     :rtype:
     """
-    LOGGER.info('center: {}'.format(center))
-    LOGGER.info('aim_target_position: {}'.format(aim_target_position))
-    LOGGER.info('up_target_position: {}'.format(up_target_position))
+    LOGGER.debug('center: {}'.format(center))
+    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
+    LOGGER.debug('up_target_position: {}'.format(up_target_position))
     # matrix = list(lib.IDENTITY)
     nodes = []
     if not aim_target_position:
         aim_target_position = [c + aim_axis[i] for i, c in enumerate(center)]
-    LOGGER.info('aim_target_position: {}'.format(aim_target_position))
+    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
 
     if not up_target_position:
         up_target_position = [c + up_axis[i] for i, c in enumerate(center)]
-    LOGGER.info('up_target_position: {}'.format(up_target_position))
+    LOGGER.debug('up_target_position: {}'.format(up_target_position))
 
     settings = (
         ('center', center),
@@ -138,8 +137,8 @@ def get_lookat_matrix(
         shape = mc.createNode(
             'locator', parent=node,
             name='_'.join(['lookat', name, 'tmp', 'Shape']))
-        LOGGER.info('{}name: {}'.format(SPACE, name))
-        LOGGER.info('{}position: {}'.format(SPACE, position))
+        LOGGER.debug('{}name: {}'.format(SPACE, name))
+        LOGGER.debug('{}position: {}'.format(SPACE, position))
         mc.xform(node, ws=True, t=position)
         nodes.append(node)
     center_object, aim_object, up_object = nodes
@@ -166,11 +165,11 @@ def get_chain_length(items):
     length = 0
     for i, item in enumerate(items):
         if i:
-            LOGGER.info(
+            LOGGER.debug(
                 'getting length between {} and {}'.format(items[i - 1], item))
             segment_length = get_distance_between_items(
                 items[i - 1], item)
-            LOGGER.info(
+            LOGGER.debug(
                 '{}segment_length: {}'.format(SPACE, segment_length))
             length += segment_length
     return length
