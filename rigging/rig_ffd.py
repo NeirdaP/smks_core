@@ -7,7 +7,8 @@ from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.rigging import create_placed_item
 from smks_core.rigging import display
 from smks_core.rigging import rig_tools
-from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_FFD_CONTROLLER
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_FFD_CONTROLLER
 from smks_core.rigging import DEFAULT_FFD_RIG_MODE
 
 
@@ -150,7 +151,7 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
 
 @decorators.undoable
 def create_sided_joints_from_ffd(
-        lattice_transform, axis=DEFAULT_DIRECTION, base_name=''):
+        lattice_transform, axis=DEFAULT_AIM_AXIS, base_name=''):
     """Create joints with side prefixe from given lattice and axis."""
     lattice_points = get_sided_points_from_ffd(
         lattice_transform, axis=axis)
@@ -222,7 +223,7 @@ def create_sided_joints_from_ffd(
 @decorators.undoable
 def joints_from_ffd(
         lattice_transform,
-        axis=DEFAULT_DIRECTION,
+        axis=DEFAULT_AIM_AXIS,
         add_nulls=True,
         auto_skin=True,
         base_name=''):
@@ -301,9 +302,9 @@ def joints_from_ffd(
 @decorators.undoable
 def rig_ffd(
         lattice_transform,
-        axis=DEFAULT_DIRECTION,
+        axis=DEFAULT_AIM_AXIS,
         shape_aspect=DEFAULT_FFD_CONTROLLER,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         add_nulls=True,
         auto_skin=True,
         auto_rig=False,
