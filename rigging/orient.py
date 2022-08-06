@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators
-from . import DEFAULT_DIRECTION, DEFAULT_UP_DIRECTION
+from . import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from . import create
 
@@ -28,9 +28,9 @@ def create_auto_up(
 
 @decorators.undoable
 def reorient_items(items,
-                   aim_axis=DEFAULT_DIRECTION,
-                   up_axis=DEFAULT_UP_DIRECTION,
-                   auto_up_axis=DEFAULT_UP_DIRECTION):
+                   aim_axis=DEFAULT_AIM_AXIS,
+                   up_axis=DEFAULT_UP_AXIS,
+                   auto_up_axis=DEFAULT_UP_AXIS):
     """item, target, up_item"""
     item = None
     target = None
@@ -117,7 +117,7 @@ def reorient_items(items,
         pm.parent(target, target_parent)
 
     LOGGER.info(
-        "Succesfully re-oriented '{}' toward '{}' on {} aim axis".format(
+        "Successfully re-oriented '{}' toward '{}' on {} aim axis".format(
             item, target, aim_axis))
     return item
 
