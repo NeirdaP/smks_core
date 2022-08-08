@@ -90,6 +90,7 @@ class NamingConvention(object):
             'rivet': 'rvt',
             'addDoubleLinear': 'adl',
             'multDoubleLinear': 'mdl',
+            'blendColors': 'bc',
             'plusMinusAverage': 'pma',
             'pointOnCurveInfo': 'poci',
             'curveInfo': 'ci',

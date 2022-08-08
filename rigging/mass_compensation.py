@@ -37,16 +37,30 @@ def get_stretch_ratio_attr(
 
 
 def add_mass_compensation(
-        stretch_ratio_attr, base_name,
+        stretch_ratio_attr, core_name, side,
         naming_convention=naming.DEFAULT_NAMING_CONVENTION):
-    '''
+    """
     Return an attribute that allows mass conservation when used in combination
     with input tretch_ratio_attr
     output = 1/input^0.5
-    '''
+    :param stretch_ratio_attr:
+    :type stretch_ratio_attr:
+    :param base_name:
+    :type base_name:
+    :param naming_convention:
+    :type naming_convention:
+    :return:
+    :rtype:
+    """
     inv_sqrt_md = pm.createNode(
-        'multiplyDivide', name=naming_convention.get_name(
-            '{}_inv_sqrt'.format(base_name), 'multiplyDivide'))
+        'multiplyDivide',
+        name=naming_convention.get_name(
+            core_name=core_name,
+            side=side,
+            item_type='multiplyDivide',
+            extra_part='inv_sqrt'
+        )
+    )
     inv_sqrt_md.operation.set(3)
     inv_sqrt_md.input2X.set(-0.5)
     pm.connectAttr(stretch_ratio_attr, inv_sqrt_md.input1X)
