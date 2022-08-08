@@ -4,7 +4,7 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, joints
 from smks_core.rigging import create, rig_tools
 from smks_core.rigging import skin_proxy
-from smks_core.rigging.mass_compensation import add_mass_compensation
+from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
@@ -191,7 +191,7 @@ def _connect_chain_items(
     mass_comp_blend = None
     if mass_compensation:
         # base_name = naming_convention.get_name(core_name, side=side)
-        mass_comp_output = add_mass_compensation(
+        mass_comp_output = add_mass_conservation(
             stretch_ratio_attr=set_range.outValueX,
             core_name=core_name,
             side=side,
@@ -200,7 +200,8 @@ def _connect_chain_items(
         LOGGER.info('mass_comp_output: {}'.format(mass_comp_output))
 
         mass_comb_blend_attr = attributes.add_attr(
-            controller, 'double', 'bendRatio', dv=1, min_value=0, max_value=1)
+            controller, 'double', 'mass_conservation', dv=1, min_value=0,
+            max_value=1)
         mass_comp_blend = pm.createNode(
             'blendColors', name=naming_convention.get_name(
                 core_name, side=side, item_type='blendColors'))

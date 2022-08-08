@@ -36,7 +36,7 @@ def get_stretch_ratio_attr(
     return mass_comp_ratio_md.outputX
 
 
-def add_mass_compensation(
+def add_mass_conservation(
         stretch_ratio_attr, core_name, side,
         naming_convention=naming.DEFAULT_NAMING_CONVENTION):
     """
