@@ -3,7 +3,7 @@ from . import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
-from smks_core.rigging.eye.tools import ctrl_property
+from smks_core.utils.python.properties import ctrl_property
 
 
 class Builder(core.Core):

@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import attributes, decorators
 from smks_core.utils.maya import xforms, shapes as maya_shapes
 from smks_core.rigging.create import abstract
-from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_AIM_AXIS
 
 
 @decorators.undoable
@@ -15,7 +15,7 @@ def create_rivet(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
         shape_preset='LocatorThick',
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         item_ref_position='',
         check_twist=True,
         name='new',

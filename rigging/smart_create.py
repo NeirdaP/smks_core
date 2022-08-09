@@ -3,7 +3,9 @@ import maya.cmds
 from ..utils.maya import xforms
 from ..utils.maya.lib import IDENTITY
 from smks_core.rigging.create import abstract
-from . import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER, DEFAULT_DIRECTION
+from . import DEFAULT_TRANSFORM_TYPE
+from . import DEFAULT_CONTROLLER
+from . import DEFAULT_AIM_AXIS
 
 
 DEFAULT_MATRICES = [list(IDENTITY), ]
@@ -95,7 +97,7 @@ def smart_create_items(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=DEFAULT_CONTROLLER,
         shape_preset=DEFAULT_CONTROLLER,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         ref_transforms=[],
         selected_items=[],
         mode=DEFAULT_CREATION_MODE):

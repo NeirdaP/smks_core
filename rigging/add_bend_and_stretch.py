@@ -4,6 +4,7 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, joints
 from smks_core.rigging import create, rig_tools
 from smks_core.rigging import skin_proxy
+from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
@@ -22,7 +23,9 @@ def _get_chain_length(chain_items, indent=0):
 def _add_splits(chain_items, splits, chain_length, core_name, side,
                 naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     # Get max dist from chain length
-
+    if len(chain_items) != 2:
+        raise IndexError('Expected a chain_items list of 2 elements, '
+                         'got {}'.format(len(chain_items)))
     LOGGER.info('splits: {}'.format(splits))
     segment_length = float(chain_length) / float(splits)
     LOGGER.info('{}segment_length: {}'.format(SPACE * indent, segment_length))
@@ -169,6 +172,7 @@ def _create_controller(chain_length, chain_main_axis, core_name, side=None,
 
 def _connect_chain_items(
         chain_items, chain_length, controller, null, core_name, side,
+        mass_compensation,
         naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     # Squash Set Range
     set_range = _create_squash_set_range(
@@ -183,6 +187,27 @@ def _connect_chain_items(
     # Translate to Rotate Ratio Nodes
     ratio_nodes = _create_ratio_nodes(
         controller, null, core_name, side, naming_convention)
+
+    mass_comp_blend = None
+    if mass_compensation:
+        # base_name = naming_convention.get_name(core_name, side=side)
+        mass_comp_output = add_mass_conservation(
+            stretch_ratio_attr=set_range.outValueX,
+            core_name=core_name,
+            side=side,
+            naming_convention=naming_convention
+        )
+        LOGGER.info('mass_comp_output: {}'.format(mass_comp_output))
+
+        mass_comb_blend_attr = attributes.add_attr(
+            controller, 'double', 'mass_conservation', dv=1, min_value=0,
+            max_value=1)
+        mass_comp_blend = pm.createNode(
+            'blendColors', name=naming_convention.get_name(
+                core_name, side=side, item_type='blendColors'))
+        pm.connectAttr(mass_comb_blend_attr, mass_comp_blend.blender)
+        pm.connectAttr(mass_comp_output, mass_comp_blend.color1R)
+        mass_comp_blend.color2R.set(1)
 
     for item in chain_items:
         LOGGER.info('{}- {}'.format(SPACE, item))
@@ -225,11 +250,17 @@ def _connect_chain_items(
         LOGGER.info('Connecting {} --> {}...'.format(
             set_range.outValueX, item.sx))
         pm.connectAttr(set_range.outValueX, item.sx)
+        if mass_comp_blend:
+            pm.connectAttr(mass_comp_blend.output.outputR, item.sy)
+            pm.connectAttr(mass_comp_blend.output.outputR, item.sz)
+
+
 
 
 @decorators.undoable
 def add_bend_and_stretch(
         chain_items, splits=5, base_name='', create_proxy=True,
+        mass_compensation=True,
         naming_convention=DEFAULT_NAMING_CONVENTION):
 
     # Checks
@@ -245,7 +276,8 @@ def add_bend_and_stretch(
 
     # Get Base Name
     if not base_name:
-        base_name = chain_items[0].split('|')[-1]
+        # base_name = chain_items[0].split('|')[-1]
+        base_name = chain_items[0].nodeName()
     LOGGER.info('base_name: {}'.format(base_name))
 
     # Get Chain Length
@@ -260,8 +292,9 @@ def add_bend_and_stretch(
 
     core_name = naming_convention.get_core_name(base_name)
     side = naming_convention.get_side(base_name)
+
     # Perform splits if required
-    if splits and len(chain_items) == 2:
+    if splits:
         LOGGER.info('Splitting chain into {} splits...'.format(splits))
         chain_items = _add_splits(
             chain_items, splits, chain_length, core_name, side, indent=2)
@@ -282,7 +315,8 @@ def add_bend_and_stretch(
     # Connect chain items
     LOGGER.info('Connecting chain_items...')
     _connect_chain_items(
-        chain_items, chain_length, controller, null, core_name, side, indent=2)
+        chain_items, chain_length, controller, null, core_name, side,
+        mass_compensation, naming_convention, indent=2)
 
     if create_proxy:
         LOGGER.info('Creating Skin Proxy...')

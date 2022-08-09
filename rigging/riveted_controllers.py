@@ -3,7 +3,7 @@ import maya.cmds
 from smks_core.rigging import create
 from smks_core.rigging import rig_tools
 from smks_core.rigging import rivet
-from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_AIM_AXIS
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
@@ -15,7 +15,7 @@ def create_riveted_controllers(
         shape_preset='LocatorThick',
         item_ref_position='',
         naming_convention=DEFAULT_NAMING_CONVENTION,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         transform_type=DEFAULT_TRANSFORM_TYPE,
         # shapes_dicts=self.model.shapes_dicts,
 ):

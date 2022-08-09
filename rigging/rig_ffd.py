@@ -7,8 +7,10 @@ from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.rigging import create_placed_item
 from smks_core.rigging import display
 from smks_core.rigging import rig_tools
-from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_FFD_CONTROLLER
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_FFD_CONTROLLER
 from smks_core.rigging import DEFAULT_FFD_RIG_MODE
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 @decorators.undoable
@@ -150,7 +152,8 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
 
 @decorators.undoable
 def create_sided_joints_from_ffd(
-        lattice_transform, axis=DEFAULT_DIRECTION, base_name=''):
+        lattice_transform, axis=DEFAULT_AIM_AXIS, base_name='',
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create joints with side prefixe from given lattice and axis."""
     lattice_points = get_sided_points_from_ffd(
         lattice_transform, axis=axis)
@@ -172,8 +175,17 @@ def create_sided_joints_from_ffd(
 
     orientation = pm.xform(lattice_transform, q=True, ws=True, ro=True)
     root_joint = create_placed_item.create_placed_item(
-        center_points, transform_type='joint', aim=[], up=[],
-        local_axis=True, name='c_{}_root_jnt'.format(core_name))
+        center_points,
+        transform_type='joint',
+        shape_type='locator',
+        # shape_preset=DEFAULT_TRANSFORM_TYPE,
+        aim_target_position=(),
+        up_target_position=(),
+        local_axis=True,
+        name='c_{}_root_jnt'.format(core_name),
+        naming_convention=naming_convention,
+        item_type='skin_joint',
+    )
     pm.xform(root_joint, ws=True, ro=orientation)
     sided_joints['root'] = root_joint
     # ---------------------------------------------------------------------
@@ -222,7 +234,7 @@ def create_sided_joints_from_ffd(
 @decorators.undoable
 def joints_from_ffd(
         lattice_transform,
-        axis=DEFAULT_DIRECTION,
+        axis=DEFAULT_AIM_AXIS,
         add_nulls=True,
         auto_skin=True,
         base_name=''):
@@ -301,9 +313,9 @@ def joints_from_ffd(
 @decorators.undoable
 def rig_ffd(
         lattice_transform,
-        axis=DEFAULT_DIRECTION,
+        axis=DEFAULT_AIM_AXIS,
         shape_aspect=DEFAULT_FFD_CONTROLLER,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         add_nulls=True,
         auto_skin=True,
         auto_rig=False,

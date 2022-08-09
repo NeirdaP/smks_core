@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 import pymel.core as pm
 from smks_core.utils.maya import attributes, axes, maya_qt
-from smks_core.rigging import rig_tools, mass_compensation
+from smks_core.rigging import rig_tools, mass_conservation
 from smks_core.rigging import skin_proxy as skin_proxy_tools
 
 
@@ -231,7 +231,7 @@ class Ribbon(object):
         maya.cmds.connectAttr(
             '{}.outputX'.format(stretch_ratio_md), stretch_ratio_attr)
 
-        mass_comp_output = mass_compensation.add_mass_compensation(
+        mass_comp_output = mass_conservation.add_mass_conservation(
             input_attr=stretch_ratio_attr, base_name=self.base_name)
         maya.cmds.connectAttr(mass_comp_output, mass_comp_attr)
 

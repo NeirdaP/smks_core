@@ -1,6 +1,6 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
-from smks_core.rigging.eye import tools as eye_tools
+from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 
@@ -10,23 +10,23 @@ class Pupil(_abstract.Builder):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  Distant properties
-    primary_axis_name = eye_tools.ctrl_property('primary_axis_name')
-    default_eyeball_sections = eye_tools.ctrl_property(
+    primary_axis_name = ctrl_property('primary_axis_name')
+    default_eyeball_sections = ctrl_property(
         'default_eyeball_sections')
-    default_pupil_radius = eye_tools.ctrl_property('default_pupil_radius')
-    default_pupil_depth = eye_tools.ctrl_property('default_pupil_depth')
-    default_pupil_width = eye_tools.ctrl_property('default_pupil_width')
-    default_pupil_height = eye_tools.ctrl_property('default_pupil_height')
-    iris_inner_depth_attr = eye_tools.ctrl_property('iris_inner_depth_attr')
-    iris_depth_min_attr = eye_tools.ctrl_property('iris_depth_min_attr')
-    iris_depth_max_attr = eye_tools.ctrl_property('iris_depth_max_attr')
-    eyeball_aperture_attr = eye_tools.ctrl_property('eyeball_aperture_attr')
+    default_pupil_radius = ctrl_property('default_pupil_radius')
+    default_pupil_depth = ctrl_property('default_pupil_depth')
+    default_pupil_width = ctrl_property('default_pupil_width')
+    default_pupil_height = ctrl_property('default_pupil_height')
+    iris_inner_depth_attr = ctrl_property('iris_inner_depth_attr')
+    iris_depth_min_attr = ctrl_property('iris_depth_min_attr')
+    iris_depth_max_attr = ctrl_property('iris_depth_max_attr')
+    eyeball_aperture_attr = ctrl_property('eyeball_aperture_attr')
 
     # Local properties
-    pupil_revolve_surf = eye_tools.ctrl_property('pupil_revolve_surf', '')
-    msh = eye_tools.ctrl_property('{}_msh'.format(_name), '')
-    system_msh = eye_tools.ctrl_property('{}_system_msh'.format(_name), '')
-    uv_msh = eye_tools.ctrl_property('{}_uv_msh'.format(_name), '')
+    pupil_revolve_surf = ctrl_property('pupil_revolve_surf', '')
+    msh = ctrl_property('{}_msh'.format(_name), '')
+    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
+    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):

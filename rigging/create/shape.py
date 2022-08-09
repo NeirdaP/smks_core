@@ -3,7 +3,8 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya.lib import SHAPE_TYPES
 from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
-from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import curve_tools
 from smks_core.rigging import shapes_lib
 from smks_core.utils.maya import display
@@ -12,7 +13,7 @@ from smks_core.utils.maya import display
 def create_curve_shape(
         shape_dict={},
         transform=DEFAULT_TRANSFORM_TYPE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         scale=DEFAULT_SCALE,
         name='new_curve_shape#'):
     """Create a curve shape."""
@@ -69,7 +70,7 @@ def create_shape(
         shape_type,
         transform,
         shape_preset=DEFAULT_CONTROLLER,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         scale=DEFAULT_SCALE,
         name='new_shape#'):
 

@@ -20,6 +20,7 @@ class NamingConvention(object):
             RuntimeError('NamingConvention ({}) is None'.format(
                 NamingConvention))
         super(NamingConvention, self).__init__()
+        self.verbose = False
         # self.name = 'abstract'
         self.default_type_particle = 'item'
         self.type = 'naming_convention'
@@ -89,6 +90,7 @@ class NamingConvention(object):
             'rivet': 'rvt',
             'addDoubleLinear': 'adl',
             'multDoubleLinear': 'mdl',
+            'blendColors': 'bc',
             'plusMinusAverage': 'pma',
             'pointOnCurveInfo': 'poci',
             'curveInfo': 'ci',
@@ -349,7 +351,8 @@ class NamingConvention(object):
             # self.print_valid_type_parts()
             raise NameError(
                 'No valid type part could be found from name \'{}\'.\n{}'
-                .format(name, self.get_printable_valid_type_parts()))
+                .format(
+                    name, self.verbose * self.get_printable_valid_type_parts()))
 
         if len(type_parts) > 1:
             print(

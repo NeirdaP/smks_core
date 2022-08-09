@@ -4,6 +4,8 @@ import pymel.core as pm
 import maya.api.OpenMaya as om
 from smks_core.utils.python import math_tools, list_tools
 from . import scene
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_UP_AXIS
 
 
 def get_distance_between_items(item_a, item_b):
@@ -34,8 +36,7 @@ def get_facing_ratios(item, world_axis):
 def get_pivots_center(items, create_loc=False):
     """Returns given item pivots average position."""
     if not items:
-        LOGGER.info('items: {}'.format(items))
-        raise RuntimeError('Please provide items')
+        raise RuntimeError('Expected a list of items, got: {}'.format(items))
 
     LOGGER.debug('items:')
     for item in items:
@@ -63,7 +64,7 @@ def get_pivots_center(items, create_loc=False):
             LOGGER.debug('{}position: {}'.format(SPACE * 4, position))
             positions.append(position)
     LOGGER.debug('positions:')
-    for position in position:
+    for position in positions:
         LOGGER.debug('{}- {}'.format(SPACE, position))
 
     average_position = math_tools.get_coordinates_average(positions)
@@ -93,21 +94,43 @@ def get_pivots_size(items):
 
 def get_lookat_matrix(
         center,
-        aim,
-        up,
-        aimVector=(1, 0, 0),
-        upVector=(0, 1, 0)):
+        aim_target_position,
+        up_target_position,
+        aim_axis=DEFAULT_AIM_AXIS,
+        up_axis=DEFAULT_UP_AXIS):
+    """
+    Return a matrix from given center with a look at orientation
+    :param center:
+    :type center:
+    :param aim_target_position: aim targets's world position
+    :type aim_target_position: tuple, list
+    :param up_target_position: up target's world position
+    :type up_target_position: tuple, list
+    :param aim_axis: default_aim_axis
+    :type aim_axis: tuple
+    :param up_axis: default_up_axis
+    :type up_axis: tuple
+    :return:
+    :rtype:
+    """
+    LOGGER.debug('center: {}'.format(center))
+    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
+    LOGGER.debug('up_target_position: {}'.format(up_target_position))
     # matrix = list(lib.IDENTITY)
     nodes = []
-    if not aim:
-        aim = [c + aimVector[i] for i, c in enumerate(center)]
-    LOGGER.debug('aim: {}'.format(aim))
+    if not aim_target_position:
+        aim_target_position = [c + aim_axis[i] for i, c in enumerate(center)]
+    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
 
-    if not up:
-        up = [c + upVector[i] for i, c in enumerate(center)]
-    LOGGER.debug('up: {}'.format(up))
+    if not up_target_position:
+        up_target_position = [c + up_axis[i] for i, c in enumerate(center)]
+    LOGGER.debug('up_target_position: {}'.format(up_target_position))
 
-    settings = (('center', center), ('aim', aim), ('up', up))
+    settings = (
+        ('center', center),
+        ('aim', aim_target_position),
+        ('up', up_target_position),
+    )
     for name, position in settings:
         node = mc.createNode(
             'transform', name='_'.join(['lookat', name, 'tmp']))
@@ -123,8 +146,8 @@ def get_lookat_matrix(
     mc.aimConstraint(
         aim_object,
         center_object,
-        aimVector=aimVector,
-        upVector=upVector,
+        aimVector=aim_axis,
+        upVector=up_axis,
         worldUpType='object',
         worldUpObject=up_object)
     matrix = mc.xform(center_object, q=True, ws=True, matrix=True)
@@ -142,11 +165,11 @@ def get_chain_length(items):
     length = 0
     for i, item in enumerate(items):
         if i:
-            LOGGER.info(
+            LOGGER.debug(
                 'getting length between {} and {}'.format(items[i - 1], item))
             segment_length = get_distance_between_items(
                 items[i - 1], item)
-            LOGGER.info(
+            LOGGER.debug(
                 '{}segment_length: {}'.format(SPACE, segment_length))
             length += segment_length
     return length

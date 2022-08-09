@@ -2,7 +2,7 @@ import traceback
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging import create
-from smks_core.rigging import DEFAULT_SCALE, DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_SCALE, DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_TRANSFORM_TYPE
 from smks_core.utils.maya.lib import IDENTITY
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
@@ -95,7 +95,7 @@ def preset_curves(
         parents=[],
         side=None,
         scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE):
     """

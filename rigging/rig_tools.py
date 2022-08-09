@@ -16,9 +16,11 @@ from smks_core.rigging import attributes as rig_attributes
 from smks_core.rigging import create
 from smks_core.rigging import display as rig_display
 from smks_core.rigging import DEFAULT_SIZE, RIG_MODES, DEFAULT_TRANSFORM_TYPE
-from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_CONTROLLER
+from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import curve_tools
 from smks_core.rigging import shapes_lib
+from smks_core.utils.python.list_tools import get_s
 
 
 def create_controller(
@@ -227,14 +229,21 @@ def parent_items(item, controller):
 
 def connect_items(item, controller, tolerance=0.0001):
     # Check if resetting item with a null is necessary-------------
+    if not isinstance(tolerance, float):
+        raise TypeError('Expected a tolerance of type float, got: {}'.format(
+            type(tolerance)))
     reset_item = False
     for channel in 'trs':
         for axis in 'xyz':
             attr = pm.Attribute('{}.{}{}'.format(item, channel, axis))
-            if not -1 * tolerance <= attr.get() <= tolerance:
+            LOGGER.info('attr ({}): {}'.format(type(attr), attr))
+            value = attr.get()
+            LOGGER.info('value ({}): {}'.format(type(value), value))
+            LOGGER.info('tolerance ({}): {}'.format(type(tolerance), tolerance))
+            if not -tolerance <= value <= tolerance:
                 LOGGER.debug(
                     "{}attr '{}' is not null ({}) and will be reset.".format(
-                        SPACE * 4, attr, attr.get()))
+                        SPACE * 4, attr, value))
                 reset_item = True
     if reset_item:
         LOGGER.debug("Adding null to item '{}'...".format(item))
@@ -286,7 +295,7 @@ def rig_items(
         shape_preset=DEFAULT_CONTROLLER,
         add_nulls=True,
         base_name='',
-        direction=DEFAULT_DIRECTION,
+        direction=DEFAULT_AIM_AXIS,
         scale=None,
         rig_mode=RIG_MODES[0],
         force_parent=None,
@@ -297,9 +306,11 @@ def rig_items(
     if rig_mode not in RIG_MODES:
         raise RuntimeError("'{}' is not a valid rig_mode.".format(rig_mode))
     if not items:
-        raise RuntimeError("You need to provide at least one item to rig.")
+        raise RuntimeError('Expected a list of items to rig, got {}'.format(
+            items))
 
-    LOGGER.debug('rigging {} items...'.format(len(items)))
+    items_amount = len(items)
+    LOGGER.debug('rigging {} item{}...'.format(items_amount, get_s(items)))
 
     controllers = []
     followers = []
@@ -340,13 +351,16 @@ def rig_items(
 
         # Define core_name
         item_name = item.nodeName()
-        if base_name:
-            core_name = base_name
-        else:
-            # from item's name
-            core_name = naming_convention.get_core_name(item_name)
+        # if base_name:
+        #     core_name = base_name
+        # else:
+        #     # from item's name
+        #     core_name = naming_convention.get_core_name(item_name)
+        core_name = naming_convention.get_core_name(item_name)
+        LOGGER.debug('core_name: {}'.format(core_name))
 
         # Get controller's parent (usually Last controller) -------------------
+        parent = None
         if reparent:
             parent = get_parent(
                 item, items[i - 1], items,
@@ -395,7 +409,7 @@ def rig_items(
         if 'hierarchy' in rig_mode:
             parent_items(item, controller)
         if 'connection' in rig_mode:
-            connect_items(item, item.shortName(), controller)
+            connect_items(item, controller)
         if 'point' in rig_mode:
             pm.pointConstraint(controller, item)
         if 'orient' in rig_mode:
@@ -454,7 +468,7 @@ def rig_curve(
         shape_preset=DEFAULT_CONTROLLER,
         add_nulls=True,
         base_name='',
-        direction=DEFAULT_DIRECTION,
+        direction=DEFAULT_AIM_AXIS,
         scale=None,
         rig_mode=RIG_MODES[0],
         force_parent=None,

@@ -1,5 +1,5 @@
 import os
-from smks_core.rigging.eye.tools import model_property
+from smks_core.utils.python.properties import eye_loc_property
 from smks_core.rigging.eye import exceptions
 from smks_core.pipe import path_tools
 from smks_core.pipe import versioning
@@ -20,73 +20,73 @@ class ModelController(object):
     # |  | \__/ |__/ |___ |___    |    |  \ \__/ |    |___ |  \  |  | |___ .__/
 
     # Local properties
-    naming_convention = model_property('naming_convention', '')
-    side = model_property('side', '')
+    naming_convention = eye_loc_property('naming_convention', '')
+    side = eye_loc_property('side', '')
 
-    center_item = model_property('center_item', '')
-    tip_item = model_property('tip_item', '')
+    center_item = eye_loc_property('center_item', '')
+    tip_item = eye_loc_property('tip_item', '')
 
-    radius = model_property('radius', '')
-    primary_axis = model_property('primary_axis', '')
-    abs_primary_axis = model_property('abs_primary_axis', '')
-    secondary_axis = model_property('secondary_axis', '')
+    radius = eye_loc_property('radius', '')
+    primary_axis = eye_loc_property('primary_axis', '')
+    abs_primary_axis = eye_loc_property('abs_primary_axis', '')
+    secondary_axis = eye_loc_property('secondary_axis', '')
 
     # Groups
-    root = model_property('root', '')
+    root = eye_loc_property('root', '')
 
-    global_setup_grp = model_property('global_setup_grp', '')
-    msh_grp = model_property('msh_grp', '')
-    system_grp = model_property('system_grp', '')
-    anim_grp = model_property('anim_grp', '')
-    uv_msh_grp = model_property('uv_msh_grp', '')
-    build_surf_grp = model_property('build_surf_grp', '')
-    revolve_build_crv_grp = model_property('revolve_build_crv_grp', '')
-    revolved_surf_grp = model_property('revolved_surf_grp', '')
-    loft_build_crv_grp = model_property('loft_build_crv_grp', '')
-    system_msh_grp = model_property('system_msh_grp', '')
-    lofted_surf_grp = model_property('lofted_surf_grp', '')
+    global_setup_grp = eye_loc_property('global_setup_grp', '')
+    msh_grp = eye_loc_property('msh_grp', '')
+    system_grp = eye_loc_property('system_grp', '')
+    anim_grp = eye_loc_property('anim_grp', '')
+    uv_msh_grp = eye_loc_property('uv_msh_grp', '')
+    build_surf_grp = eye_loc_property('build_surf_grp', '')
+    revolve_build_crv_grp = eye_loc_property('revolve_build_crv_grp', '')
+    revolved_surf_grp = eye_loc_property('revolved_surf_grp', '')
+    loft_build_crv_grp = eye_loc_property('loft_build_crv_grp', '')
+    system_msh_grp = eye_loc_property('system_msh_grp', '')
+    lofted_surf_grp = eye_loc_property('lofted_surf_grp', '')
 
     # Rigging nodes
-    eye_skin = model_property('eye_skin', '')
-    ffd = model_property('ffd', '')
-    pupil_revolve_surf = model_property('pupil_revolve_surf', '')
-    iris_system_outer_loft_build_crv = model_property(
+    eye_skin = eye_loc_property('eye_skin', '')
+    ffd = eye_loc_property('ffd', '')
+    pupil_revolve_surf = eye_loc_property('pupil_revolve_surf', '')
+    iris_system_outer_loft_build_crv = eye_loc_property(
         'iris_system_outer_loft_build_crv', '')
-    eyeball_revolve_surf = model_property(
+    eyeball_revolve_surf = eye_loc_property(
         'eyeball_revolve_surf', '')
 
     # Attributes
-    eyeball_tip_attr = model_property('eyeball_tip_attr', '')
-    eye_radius_attr = model_property('eye_radius_attr', '')
-    iris_inner_depth_attr = model_property(
+    eyeball_tip_attr = eye_loc_property('eyeball_tip_attr', '')
+    eye_radius_attr = eye_loc_property('eye_radius_attr', '')
+    iris_inner_depth_attr = eye_loc_property(
         'iris_inner_depth_attr', '')
 
     # Build Curves
-    iris_outer_loft_build_crv = model_property(
+    iris_outer_loft_build_crv = eye_loc_property(
         'iris_outer_loft_build_crv', '')
-    iris_inner_loft_build_crv = model_property(
+    iris_inner_loft_build_crv = eye_loc_property(
         'iris_inner_loft_build_crv', '')
 
     # Part specific meshes
-    cornea_system_msh = model_property('cornea_system_msh', '')
-    eyeball_system_msh = model_property('eyeball_system_msh', '')
-    iris_system_msh = model_property('iris_system_msh', '')
-    pupil_system_msh = model_property('pupil_system_msh', '')
-    specular_system_msh = model_property('specular_system_msh', '')
+    cornea_system_msh = eye_loc_property('cornea_system_msh', '')
+    eyeball_system_msh = eye_loc_property('eyeball_system_msh', '')
+    iris_system_msh = eye_loc_property('iris_system_msh', '')
+    pupil_system_msh = eye_loc_property('pupil_system_msh', '')
+    specular_system_msh = eye_loc_property('specular_system_msh', '')
 
-    cornea_msh = model_property('cornea_msh', '')
-    eyeball_msh = model_property('eyeball_msh', '')
-    iris_msh = model_property('iris_msh', '')
-    pupil_msh = model_property('pupil_msh', '')
-    specular_msh = model_property('specular_msh', '')
+    cornea_msh = eye_loc_property('cornea_msh', '')
+    eyeball_msh = eye_loc_property('eyeball_msh', '')
+    iris_msh = eye_loc_property('iris_msh', '')
+    pupil_msh = eye_loc_property('pupil_msh', '')
+    specular_msh = eye_loc_property('specular_msh', '')
 
-    cornea_uv_msh = model_property('cornea_uv_msh', '')
-    eyeball_uv_msh = model_property('eyeball_uv_msh', '')
-    iris_uv_msh = model_property('iris_uv_msh', '')
-    pupil_uv_msh = model_property('pupil_uv_msh', '')
-    specular_uv_msh = model_property('specular_uv_msh', '')
+    cornea_uv_msh = eye_loc_property('cornea_uv_msh', '')
+    eyeball_uv_msh = eye_loc_property('eyeball_uv_msh', '')
+    iris_uv_msh = eye_loc_property('iris_uv_msh', '')
+    pupil_uv_msh = eye_loc_property('pupil_uv_msh', '')
+    specular_uv_msh = eye_loc_property('specular_uv_msh', '')
 
-    delete_history = model_property('delete_history', '')
+    delete_history = eye_loc_property('delete_history', '')
 
     @property
     def current_model(self):

@@ -2,20 +2,48 @@ from smks_core.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators
+from . import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from . import create
+
+
+def create_auto_up(
+        item, auto_up_axis=(0, 1, 0),
+        naming_convention=DEFAULT_NAMING_CONVENTION):
+    # up_item = pm.createNode('locator', n='tmp_auto_up_loc')
+    up_item = create.locator(
+        core_name='auto_up',
+        matrix=pm.xform(item, q=True, ws=True, matrix=True),
+        naming_convention=naming_convention,
+        parent=item,
+        extra_part='tmp',
+        # scale=DEFAULT_SCALE,
+        side=None,
+        # transform_type=DEFAULT_TRANSFORM_TYPE
+    )
+    up_item.translate.set([_ * 10 for _ in auto_up_axis])
+    pm.parent(up_item, world=True)
+    return up_item
 
 
 @decorators.undoable
-def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
+def reorient_items(items,
+                   aim_axis=DEFAULT_AIM_AXIS,
+                   up_axis=DEFAULT_UP_AXIS,
+                   auto_up_axis=DEFAULT_UP_AXIS):
     """item, target, up_item"""
     item = None
     target = None
     up_item = None
+    auto_up_item = None
     if not items:
         raise RuntimeError('Expected at least one item got {}.'.format(items))
     if len(items) == 1:
         item = items[0]
     elif len(items) == 2:
         item, target = items
+        if auto_up_axis:
+            auto_up_item = create_auto_up(item, auto_up_axis)
     elif len(items) == 3:
         item, target, up_item = items
     else:
@@ -23,7 +51,7 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
             len(items)))
 
     if not item:
-        raise RuntimeError('item cannot be {}.'.format(item))
+        raise RuntimeError('Expected an item, got: {}.'.format(item))
 
     item_is_joint = pm.objectType(item) == 'joint'
     if not target:
@@ -53,10 +81,18 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
 
     # If 3 items were provided for the reorient, the third item is considered
     # as an up object and settings dict is updated accordingly
+    if up_item and auto_up_item:
+        raise RuntimeError('Expected either an up_item or an auto_up_item, '
+                           'got both: {}'.format([up_item, auto_up_item]))
+
     if up_item:
         LOGGER.info('up_item: {}'.format(up_item))
         settings['worldUpType'] = 'object'
         settings['worldUpObject'] = up_item
+    elif auto_up_item:
+        LOGGER.info('auto_up_item: {}'.format(auto_up_item))
+        settings['worldUpType'] = 'object'
+        settings['worldUpObject'] = auto_up_item
 
     # Create constraint
     LOGGER.info("pm.aimConstraint('{}', '{}', **{})".format(
@@ -67,19 +103,21 @@ def reorient_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
     LOGGER.info('aim_constraint: {}'.format(aim_constraint))
     # raise RuntimeError('TMP')
     pm.delete(aim_constraint)
+    if auto_up_item:
+        pm.delete(auto_up_item)
 
     if item_is_joint:
         LOGGER.info("Freezing joint ({})'s rotates...".format(item))
         pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
 
     if item_children:
-        item_children = pm.parent(item_children, item)
+        pm.parent(item_children, item)
 
     if target_parent:
         pm.parent(target, target_parent)
 
     LOGGER.info(
-        "Succesfully re-oriented '{}' toward '{}' on {} aim axis".format(
+        "Successfully re-oriented '{}' toward '{}' on {} aim axis".format(
             item, target, aim_axis))
     return item
 
