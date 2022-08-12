@@ -186,7 +186,11 @@ def get_color_targets(item, indent=0):
 
     # shapes = pm.listRelatives(item, shapes=True, fullPath=True)
     # shapes = item.getShapes(fullPath=True)
-    if item.type() in (pm.nt.Transform, pm.nt.Joint):
+
+    if isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
+        LOGGER.info(
+            '{} is either a transform or a joint. Getting it\'s shapes...'
+            .format(item))
         shapes = item.getShapes()
         LOGGER.debug('{}shapes {}): '.format(ind.nt(1), len(shapes)))
         for shape in shapes:
@@ -207,8 +211,9 @@ def set_color_index(item, color_index):
 
 
 def set_color(item, color):
+    LOGGER.info('Setting {} color to {}'.format(item, color))
     color_targets = get_color_targets(item)
-
+    LOGGER.info('color_targets: {}'.format(color_targets))
     for target in color_targets:
         color_index = get_color_index(color)
         set_color_index(target, color_index)
