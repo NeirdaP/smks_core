@@ -14,14 +14,14 @@ ROTATE_ORDERS_TABLE = {
     'c_spine_1_anim': 5,
     'c_spine_2_anim': 5,
     'c_spine_3_anim': 5,
-
     'l_arm_1_fk_anim': 3,
     'r_arm_1_fk_anim': 3,
     'l_arm_1_fk': 3,
     'r_arm_1_fk': 3,
-    'l_arm_1_ribbonJnt': 0,
-    'r_arm_1_ribbonJnt': 0,
-
+    'l_arm_1_ribbonJnt': 3,
+    'r_arm_1_ribbonJnt': 3,
+    'l_arm_1_ik': 3,
+    'r_arm_1_ik': 3,
     'l_arm_3_fk_anim': 1,
     'r_arm_3_fk_anim': 1,
     'l_arm_3_fk': 1,
