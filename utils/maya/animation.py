@@ -222,7 +222,7 @@ def get_item_anim_data(
 
     if not item:
         raise RuntimeError('No item given.')
-    if not isinstance(item, basestring):
+    if not isinstance(item, str):
         raise RuntimeError('item is not of expected type basestring.')
     if not min_time:
         raise RuntimeError('No min_time given.')
@@ -447,7 +447,7 @@ def get_items_anim_data(
     anim_keys = {}
 
     for item in items:
-        item_ln_list = mc.ls(item, long=True)
+        item_ln_list = mc.ls(item, int=True)
         if len(item_ln_list) != 1:
             raise RuntimeError(
                 "More than 1 item has short name '{}'".format(item))
@@ -502,11 +502,11 @@ def apply_anim_data_on_item(
     if not item:
         raise RuntimeError('Empty item.')
 
-    for attr, attr_data in data.iteritems():
+    for attr, attr_data in data.items():
         LOGGER.debug('    attr: {}'.format(attr))
 
         LOGGER.debug('        attr_data:')
-        for data, value in attr_data.iteritems():
+        for data, value in attr_data.items():
             LOGGER.debug('            [{}]: {}'.format(data, value))
 
         frames = attr_data['keyframe_data'].get(
@@ -518,13 +518,13 @@ def apply_anim_data_on_item(
         keytangent_data = attr_data.get(
             'keytangent_data', {})
         LOGGER.debug('        keytangent_data:')
-        for data, value in keytangent_data.iteritems():
+        for data, value in keytangent_data.items():
             LOGGER.debug('            [{}]: {}'.format(data, value))
 
         # Get Stored infinity_data
         infinity_data = attr_data.get('infinity_data', {})
         LOGGER.debug('        infinity_data:')
-        for data, value in infinity_data.iteritems():
+        for data, value in infinity_data.items():
             LOGGER.debug('            [{}]: {}'.format(data, value))
 
         preInfinite = infinity_data.get(
@@ -573,7 +573,7 @@ def apply_anim_data_on_item(
 
             keytangent_datum = {}
 
-            for key, value in keytangent_data.iteritems():
+            for key, value in keytangent_data.items():
                 smart_value = ''
                 if isinstance(value, list):
                     value_length = len(value)

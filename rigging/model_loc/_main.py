@@ -60,25 +60,25 @@ class ModelLoc(AbstractModelLoc, Static, Private):
             'safe': serialized_value,
             'type': serialized_value_type
         }
-        for key, value in settings.iteritems():
+        for key, value in settings.items():
             model_name = '_{}_model'.format(key)
             unserialized_dict = self._get_unserialized_dict(model_name)
 
             # Check serialized key
-            if not isinstance(serialized_key, basestring):
+            if not isinstance(serialized_key, str):
                 raise TypeError(
                     'Expected a serialized_key of type {}, got {}'.format(
-                        basestring, type(serialized_key)))
+                        str, type(serialized_key)))
 
             if key == 'safe':
                 # check serialized value
-                if not isinstance(value, basestring):
+                if not isinstance(value, str):
                     if value is None:
                         value = 'None'
                     else:
                         raise TypeError(
                             'Expected a serialized_value of type {}, got {}'
-                            .format(basestring, type(value)))
+                            .format(str, type(value)))
 
             unserialized_dict[serialized_key] = value
             self._set_unserialized_dict(
@@ -157,7 +157,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         LOGGER.debug(BALISE)
         LOGGER.debug('Printing model...')
         safe_val_data, type_data = self.get_model()
-        for key, value in safe_val_data.iteritems():
+        for key, value in safe_val_data.items():
             LOGGER.debug('{}\'{}\': {} ({})'.format(
                 ind.nt(1), key, value, type_data.get(key)))
         LOGGER.debug(BALISE)

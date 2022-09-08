@@ -233,7 +233,7 @@ def get_skin_data(raw_item):
 
     # get vertices
     LOGGER.debug('Listing flatten vertices...')
-    print type(False)
+    print(type(False))
     vertices = mc.ls('{}.vtx[*]'.format(item), flatten=1)
     LOGGER.debug('vertices: {}'.format(vertices))
 
@@ -379,7 +379,7 @@ def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):
         LOGGER.debug('{}- vertex: {}'.format(SPACE * 2, vertex))
         weights_list = []
         LOGGER.debug('{}Getting vertex weights_list...'.format(SPACE * 3))
-        for inf_index, weight_value in vertex_weights.iteritems():
+        for inf_index, weight_value in vertex_weights.items():
             influence = influences[inf_index]
             if influence in existing_influences:
                 weights_list.append((influence, weight_value))
@@ -522,7 +522,7 @@ def reset_skin(deform=None, color_mode='seq_idx', fromsel=True):
             if mc.getAttr('{}.gm'.format(item), se=1):
                 mc.setAttr(item + '.gm', *gm, type='matrix')
 
-        print(item + ' reset done.')
+        print((item + ' reset done.'))
 
     mc.select(allinfs, r=1)
     mc.dagPose(sl=True, s=1, bp=True, n='bindPose1')

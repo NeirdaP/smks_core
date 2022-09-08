@@ -74,7 +74,7 @@ def clean_item(
     pm.makeIdentity(item, apply=True, t=True, r=True, s=True, n=False, pn=True)
     pm.delete(item, ch=True)
 
-    items = pm.ls(item.name(), long=False)
+    items = pm.ls(item.name(), int=False)
     if not items:
         raise RuntimeError(
             'No item nammed "{}" exists in the scene.'.format(item))
@@ -141,4 +141,4 @@ def clean_shape_names(shape_suffix=DEFAULT_MAYA_SHAPE_SUFFIX):
             try:
                 pm.rename(shape, new_shape_name)
             except Exception as e:
-                print e
+                print(e)

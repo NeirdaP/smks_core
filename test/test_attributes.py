@@ -12,7 +12,7 @@ def test_add_attr():
     settings = {
         'double3': (1, 1, 1),
     }
-    for attr_type, default_value in settings.iteritems():
+    for attr_type, default_value in settings.items():
         test_item = pm.createNode('transform', n='{}_test'.format(attr_type))
         attr_name = 'my_{}_test'.format(attr_type)
         new_attr = attributes.add_attr(

@@ -31,7 +31,7 @@ def get_latest_version(directory_path, ext):
 
 
 def get_incremented_version(version):
-    if isinstance(version, basestring) and not version.isdigit():
+    if isinstance(version, str) and not version.isdigit():
         raise ValueError('Expected digits version, got: {} ({}).'.format(
             version, type(version)))
     return '{:0>3}'.format(int(version) + 1)

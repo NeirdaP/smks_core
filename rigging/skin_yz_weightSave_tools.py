@@ -7,7 +7,7 @@ def store_skin_yz_weightSave(geometry):
     maya.mel.eval('amSrc(amPath()+"external/yzWeightSaveUI.mel");')
     maya.cmds.select(geometry, replace=True)
     skin_backup = maya.mel.eval('yzwsStore(0);')
-    print skin_backup
+    print(skin_backup)
     return skin_backup
 
 

@@ -37,13 +37,13 @@ def run(indent=0):
     ]
     for runned, (test, arg) in enumerate(tests):
         try:
-            LOGGER.info('Testing {}() ...'.format(test.func_name))
+            LOGGER.info('Testing {}() ...'.format(test.__name__))
 
             result = test() if arg is None else test(arg)
             LOGGER.info('{}returned: {}'.format(ind.nt(1), result))
-            successes.append([test.func_name, result])
+            successes.append([test.__name__, result])
         except Exception as e:
-            fails.append([test.func_name, str(e)])
+            fails.append([test.__name__, str(e)])
             LOGGER.error('{}!! {} !!'.format(ind.nt(1), e))
 
     LOGGER.info('')

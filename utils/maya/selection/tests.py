@@ -12,7 +12,7 @@ def test_get_selected_components():
     )
     for _type in test_types:
         pm.createNode(_type, n='test_{}'.format(_type))
-        print(type(pm.PyNode(cmds.ls(sl=True)[0])))
+        print((type(pm.PyNode(cmds.ls(sl=True)[0]))))
 
     get_selected_components()
 

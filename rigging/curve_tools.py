@@ -141,7 +141,7 @@ def build_curve(
         '{}curve_script: {} ({})'
         .format(SPACE, curve_script, type(curve_script)))
 
-    for item_name, shape_dicts in curve_script.iteritems():
+    for item_name, shape_dicts in curve_script.items():
         LOGGER.debug('{}item_name: {}'.format(SPACE * 2, item_name))
         LOGGER.debug(
             '{}shape_dicts: {} (type: {})'

@@ -49,12 +49,12 @@ class AbstractTest(object):
         for runned, test in enumerate(self.tests):
             try:
                 self.runned += 1
-                LOGGER.info('Testing {}() ...'.format(test.func_name))
+                LOGGER.info('Testing {}() ...'.format(test.__name__))
                 result = test()
                 LOGGER.info('{}returned: {}'.format(SPACE, result))
-                self.successes.append([test.func_name, result])
+                self.successes.append([test.__name__, result])
             except Exception as e:
                 traceback.print_exc()
-                self.fails.append([test.func_name, str(e)])
+                self.fails.append([test.__name__, str(e)])
                 LOGGER.error('{}!! {} !!'.format(SPACE, e))
         self.get_report()

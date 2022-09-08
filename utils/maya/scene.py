@@ -79,7 +79,7 @@ def wipe_plugins():
 # .__/ |___ |___ |___ \__,  |  | \__/ | \|
 #
 def get_selection(long_name=True):
-    selected_items = mc.ls(selection=True, long=long_name)
+    selected_items = mc.ls(selection=True, int=long_name)
     return selected_items
 
 
@@ -151,7 +151,7 @@ def delete_empty_layers():
         try:
             mc.delete(layer)
         except Exception as e:
-            print('Exception: {}'.format(e))
+            print(('Exception: {}'.format(e)))
 
 
 #            __   __

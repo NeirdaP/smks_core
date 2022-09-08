@@ -303,7 +303,7 @@ def filter_name(name, show_namespace=True, search_replace={}):
         filtered_name = name.split(':')[-1]
 
     if search_replace:
-        for search, replace in search_replace.iteritems():
+        for search, replace in search_replace.items():
             filtered_name = filtered_name.replace(search, replace)
 
     return filtered_name

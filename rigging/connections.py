@@ -184,4 +184,4 @@ def transfert_node_connections(old_node, new_node, suffix='_bs'):
             pm.connectAttr(new_start, end, f=True)
 
         except Exception as e:
-            print e
+            print(e)

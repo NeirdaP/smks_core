@@ -69,7 +69,7 @@ def get_deformable_items(indent=0):
     """Get Deformable Items."""
     LOGGER.debug('{}Getting deformable_items...'.format(SPACE * indent))
     deformable_items = []
-    items = pm.ls(type=lib.DEFORMABLE_TYPES, long=True)
+    items = pm.ls(type=lib.DEFORMABLE_TYPES, int=True)
     for item in items:
         LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), item))
         transforms = pm.listRelatives(item, parent=True, fullPath=True)
@@ -214,7 +214,7 @@ def get_ring_centers(c=True, j=True):
             LOGGER.debug('points: {}'.format(points))
             out.append(maya.mel.eval(points))
         if j:
-            for i in reversed(range(1, len(edges))):
+            for i in reversed(list(range(1, len(edges)))):
                 pm.parent(joints[i], joints[i - 1])
             pm.joint(
                 joints[0], e=True, oj='xyz', sao='zup', ch=True, zso=True)

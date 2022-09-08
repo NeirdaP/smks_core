@@ -76,7 +76,7 @@ def make_switchable(switchable, source_a, source_b, attr, switch_attr):
     :param switch_attr: leader attribute that switched between source_a and
     source_b
     """
-    if not isinstance(attr, basestring):
+    if not isinstance(attr, str):
         raise TypeError('Expected an attr of type basestring, got {}'.format(
             type(attr)))
     switchable = pymel_tools.get_pymel_item(switchable)

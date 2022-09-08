@@ -34,7 +34,7 @@ def get_main_axis_old(item, tolerance=0.001):
 
 def set_draw_style(items, state_index):
     """Set items' draw style."""
-    if state_index not in range(3):
+    if state_index not in list(range(3)):
         LOGGER.error(
             'Invalid state_index {} to set draw style'.format(state_index))
         return False
@@ -67,7 +67,7 @@ def get_main_axis(item, child):
     LOGGER.debug('child_parent: {}'.format(child_parent))
 
     LOGGER.debug('item: {}'.format(item))
-    listed_homonyms = pm.ls(item, long=True)
+    listed_homonyms = pm.ls(item, int=True)
 
     chain_main_axis = [0, 0, 0]
     if listed_homonyms:
@@ -231,5 +231,5 @@ def set_joints_orient(root_joint, skel_dict):
 
         jnt_dict = skel_dict.get(jnt)
         LOGGER.info('{}- {}'.format(SPACE * 2, jnt_dict))
-        for channel, value in jnt_dict.iteritems():
+        for channel, value in jnt_dict.items():
             pm.setAttr('.'.join([jnt, channel]), value)

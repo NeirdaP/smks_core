@@ -313,7 +313,7 @@ def set_auto_color():
 
 
 def rename_exception(item):
-    print('Renaming {}...'.format(item.nodeName()))
+    print(('Renaming {}...'.format(item.nodeName())))
     pm.rename(item, item.nodeName().replace('_anim', '_ctrl_crv'))
 
 

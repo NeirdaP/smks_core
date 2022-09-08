@@ -90,7 +90,7 @@ class Static(object):
 
         entry_types = {
             str: 'str',
-            unicode: 'str',
+            str: 'str',
             float: 'float',
             tuple: 'tuple',
             list: 'list',
@@ -98,16 +98,16 @@ class Static(object):
         }
         LOGGER.debug('{}entry_types:'.format(ind.nt(1)))
         cls._print_dict(entry_types)
-        for key, value in entry_types.iteritems():
+        for key, value in entry_types.items():
             LOGGER.debug('{}- {}: {}'.format(ind.nt(2), key, value))
 
         # Catch naming convention instance
         convention_name_dict = naming_conventions.get_convention_name_dict()
         LOGGER.debug('{}convention_name_dict:'.format(ind.nt(1)))
-        for key, value in convention_name_dict.iteritems():
+        for key, value in convention_name_dict.items():
             LOGGER.debug('{}{}: {}'.format(ind.nt(2), key, value))
 
-        if input_value in convention_name_dict.keys():
+        if input_value in list(convention_name_dict.keys()):
             LOGGER.info(
                 'Identified naming_convention from input_value: {}'.format(
                     ind.nt(1), input_value))
@@ -122,10 +122,10 @@ class Static(object):
         if input_value is None:
             LOGGER.debug('{}value is {}'.format(ind.nt(2), input_value))
             type_as_string = 'None'
-        elif vtype in convention_name_dict.keys():
+        elif vtype in list(convention_name_dict.keys()):
             LOGGER.debug('{}vtype is convention_name_dict'.format(ind.nt(2)))
             type_as_string = convention_name_dict.get(vtype)
-        elif vtype in entry_types.keys():
+        elif vtype in list(entry_types.keys()):
             LOGGER.debug('{}vtype is in entry_types'.format(
                 ind.nt(2), entry_types))
             type_as_string = entry_types.get(vtype)
@@ -139,7 +139,7 @@ class Static(object):
         LOGGER.debug('{}type_as_string: {} ({})'.format(
             ind.nt(3), type_as_string, type(type_as_string)))
 
-        if not isinstance(type_as_string, basestring):
+        if not isinstance(type_as_string, str):
             raise TypeError(
                 'Function should always return a sublass of basestring, got: '
                 '{}'.format(type(type_as_string)))
@@ -147,7 +147,7 @@ class Static(object):
 
     @staticmethod
     def _get_serialized_key(input_string):
-        if not isinstance(input_string, basestring):
+        if not isinstance(input_string, str):
             raise TypeError(
                 'input_string {} is of type {} and is not serialized.'.format(
                     input_string, type(input_string)))
@@ -226,7 +226,7 @@ class Static(object):
             'Supamonks': supamonks.Supamonks,
         }
         LOGGER.debug('{}naming_convention_types:'.format(ind.nt(1)))
-        for key, value in naming_convention_types.iteritems():
+        for key, value in naming_convention_types.items():
             LOGGER.debug('{}- key: {}'.format(ind.nt(2), key))
             LOGGER.debug('{} value: {}'.format(ind.nt(3), value))
 
@@ -254,7 +254,7 @@ class Static(object):
                         type(serialized_type_value)))
             LOGGER.debug('{}Returning None.'.format(ind.nt(4)))
             return None
-        elif real_type in iterable_types.values():
+        elif real_type in list(iterable_types.values()):
             evaluated_value = ast.literal_eval(serialized_value)
             LOGGER.debug(
                 '{}Returning evaluated_value of iterable type {} ({}).'.format(
@@ -262,12 +262,12 @@ class Static(object):
             LOGGER.debug('{}evaluated_value: {}'.format(
                 ind.nt(5), evaluated_value))
             return evaluated_value
-        elif real_type in naming_convention_types.values():
+        elif real_type in list(naming_convention_types.values()):
             LOGGER.debug(
                 '{}real_type is in naming_convention_types.values()'.format(
                     ind.nt(4)))
             return real_type()
-        elif real_type in pymel_types.values():
+        elif real_type in list(pymel_types.values()):
             LOGGER.debug(
                 '{}real_type is in pymel_instances.values()!'.format(
                     ind.nt(4), real_type))
@@ -298,7 +298,7 @@ class Static(object):
             raise TypeError(
                 'Expected a buffer_dict of type dict, got {}'.format(
                     type(buffer_dict)))
-        if attr_name not in buffer_dict.keys():
+        if attr_name not in list(buffer_dict.keys()):
             raise KeyError('attr_name {} is not in buffer_dict.keys().'.format(
                 attr_name))
         model_attr_value = buffer_dict.get(attr_name)
@@ -323,14 +323,14 @@ class Static(object):
         :return: dict interpretation of given input_string
         :rtype: dict
         """
-        if not isinstance(input_string, basestring):
+        if not isinstance(input_string, str):
             raise TypeError(
                 'Expected an input_string of type {}, got {}'.format(
-                    basestring, type(input_string)))
+                    str, type(input_string)))
         return serialization.unserialize_dict(input_string)
 
     @staticmethod
     def _print_dict(input_dict, indent=0):
         ind = Indent(indent)
-        for key, value in input_dict.iteritems():
+        for key, value in input_dict.items():
             LOGGER.debug('{}{}: {}'.format(ind.nt(1), key, value))

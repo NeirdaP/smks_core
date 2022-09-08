@@ -120,7 +120,7 @@ def eyes():
     for jnt in aim_jnts:
         src = 'c_head_anim.scale'
         dest = '{}.inverseScale'.format(jnt)
-        print('Diconnecting {} from {}...'.format(src, dest))
+        print(('Diconnecting {} from {}...'.format(src, dest)))
         mc.disconnectAttr(src, dest)
 
 
@@ -215,6 +215,6 @@ def eyeball_fade_limit(side, dv=0.01):
 
         pm.connectAttr(ctrl_attr, crv.tz)
     else:
-        print('Found {} anim_name'.format(pm.ls(anim_name)))
-        print('Found {} crv_name'.format(pm.ls(crv_name)))
+        print(('Found {} anim_name'.format(pm.ls(anim_name))))
+        print(('Found {} crv_name'.format(pm.ls(crv_name))))
         print('Aborted.')

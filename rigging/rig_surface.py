@@ -55,8 +55,8 @@ def distribute_joints(items):
 
 
 def split_surface(item, param, val):
-    print '- item: {}'.format(item)
-    print '{}param: {}'.format(SPACE, param)
-    print '{}val: {}'.format(SPACE, val)
+    print('- item: {}'.format(item))
+    print('{}param: {}'.format(SPACE, param))
+    print('{}val: {}'.format(SPACE, val))
     mc.insertKnotSurface(
         '{}.{}[{}]'.format(item, param, val), ch=1, nk=1, add=1, ib=0, rpo=1)

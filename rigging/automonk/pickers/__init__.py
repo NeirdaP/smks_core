@@ -14,7 +14,7 @@ def import_picker(tab):
     module_path = os.path.abspath(__file__)
     dir_path = os.path.dirname(module_path)
     path = os.path.join(dir_path, '{}_picker.ma'.format(tab))
-    print('path: {}'.format(path))
+    print(('path: {}'.format(path)))
     imported_nodes = cmds.file(
         path,
         i=True,
@@ -38,14 +38,14 @@ def import_facial_picker():
 
 def import_pickers():
     imported_nodes = []
-    for tab in PICKERS.keys():
+    for tab in list(PICKERS.keys()):
         imported_nodes.extend(import_picker(tab))
     return imported_nodes
 
 
 def delete_pickers():
     """Delete pickers"""
-    cmds.delete(PICKERS.values())
+    cmds.delete(list(PICKERS.values()))
 
 
 def update_pickers():

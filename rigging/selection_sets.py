@@ -187,7 +187,7 @@ class SelectionSets(object):
     @property
     def created_sets(self):
         created_sets = []
-        created_sets += self.suffix_sets.values()
+        created_sets += list(self.suffix_sets.values())
         created_sets += self.limb_sets
         return created_sets
 
@@ -242,7 +242,7 @@ class SelectionSets(object):
         self.create_suffix_sets()
 
         self.limb_sets = []
-        for limb in self.sub_limbs.keys():
+        for limb in list(self.sub_limbs.keys()):
             LOGGER.debug('{}- limb: {}'.format(SPACE * (indent + 1), limb))
             for side in self.sides.get(limb, ['', ]):
                 LOGGER.debug('{}- side: {}'.format(
@@ -258,7 +258,7 @@ class SelectionSets(object):
                     if side:
                         set_name_parts.insert(0, side)
                     new_set = mc.sets(set_members, n='_'.join(set_name_parts))
-                    for suffix_set in self.suffix_sets.values():
+                    for suffix_set in list(self.suffix_sets.values()):
                         mc.sets(set_members, remove=suffix_set)
                     self.limb_sets.append(new_set)
 

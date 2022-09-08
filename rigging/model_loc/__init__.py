@@ -57,7 +57,7 @@ def test():
     }
 
     LOGGER.info('{}Starting test values...'.format(ind.nt(2)))
-    for key, value in test_values.iteritems():
+    for key, value in test_values.items():
         try:
 
             LOGGER.info('{}Setting test value: {}: {})'.format(

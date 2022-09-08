@@ -149,10 +149,10 @@ def get_valid_source_shape(source_msh, indent=0):
     source_shapes = get_source_shapes_dict(source_msh)
     LOGGER.info('source_shapes: {}'.format(source_shapes))
     if sys.version.startswith('2'):
-        for key, value in source_shapes.iteritems():
+        for key, value in source_shapes.items():
             LOGGER.info('{}{}: {}'.format(ind.nt(1), key, value))
     elif sys.version.startswith('3'):
-        for key, value in source_shapes.iteritems():
+        for key, value in source_shapes.items():
             LOGGER.info('{}{}: {}'.format(ind.nt(1), key, value))
     shapes_deformed = source_shapes.get('deformed')
     if not shapes_deformed:
@@ -264,7 +264,7 @@ def transfert_shape_uvs(
     source_item = pm.listRelatives(source_shape, p=True, fullPath=True)[0]
     dest_item = pm.listRelatives(dest_shape, p=True, fullPath=True)[0]
     shape_states = get_intermediate_states(dest_item)
-    for shape, state in shape_states.iteritems():
+    for shape, state in shape_states.items():
         # shape = pm.PyNode(shape)
         LOGGER.info('{}shape {}'.format(SPACE, shape))
         # shape_full = '|'.join([dest_item.name(), shape])
@@ -308,7 +308,7 @@ def transfert_shape_uvs(
         pm.delete(dest_item, ch=True)
 
     # re-set shape states back to normal
-    for shape, state in shape_states.iteritems():
+    for shape, state in shape_states.items():
         set_intermediate_state(shape, state)
 
     # re-lock

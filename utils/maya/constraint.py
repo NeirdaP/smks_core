@@ -22,7 +22,7 @@ def get_constraints_leaders(constraints=[]):
     lead_amnt = len(leaders)
     const_amnt = len(constraints)
     LOGGER.info('returning {} leader{} from {} constraint{}'.format(
-        lead_amnt, 's' * lead_amnt > 1, const_amnt, 's' * const_amnt > 1))
+        lead_amnt, 's' * (lead_amnt > 1), const_amnt, 's' * (const_amnt > 1)))
     return leaders
 
 
@@ -52,7 +52,7 @@ def mass_constraint(
         master = selected_items[-1]
 
         for slave in slaves:
-            print("constraining slave {}".format(slave))
+            print(("constraining slave {}".format(slave)))
             if parentConstraint:
                 mc.parentConstraint(master, slave, mo=maintainOffset)
 

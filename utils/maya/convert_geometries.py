@@ -9,20 +9,20 @@ def convert_poly_to_subdiv(poly_transform):
     if not shapes:
         raise RuntimeError("Given poly_transform has no shape.")
 
-    print (
+    print((
         "Converting poly_transform '{}' to subdiv(s)..."
         .format(poly_transform)
-    )
+    ))
     subdivs = []
     for shape in shapes:
         subdiv = pm.polyToSubdiv(
             shape, ap=0, ch=False, aut=True, maxPolyCount=15,
             maxEdgesPerVert=12
         )
-        print subdiv
+        print(subdiv)
         subdivs.extend(subdiv)
 
-    print "subdivs: '{}'".format(subdivs)
+    print("subdivs: '{}'".format(subdivs))
     return subdivs
 
 
@@ -31,7 +31,7 @@ def convert_subdiv_to_nurbs(subdiv):
         raise NameError("Given subdiv doesn't exist.")
 
     nurbs = pm.subdToNurbs(subdiv, ch=False, aut=True, ot=0)
-    print nurbs
+    print(nurbs)
     return nurbs
 
 
@@ -42,9 +42,9 @@ def convert_poly_to_nurbs(poly_transform):
     for subdiv in subdivs:
         nurbs_surface = convert_subdiv_to_nurbs(subdiv)
         nurbs_surfaces.extend(nurbs_surface)
-        print "nurbs_surface: {}".format(nurbs_surface)
+        print("nurbs_surface: {}".format(nurbs_surface))
 
-    print "nurbs_surfaces: {}".format(nurbs_surfaces)
+    print("nurbs_surfaces: {}".format(nurbs_surfaces))
     return nurbs_surfaces
 
 
@@ -57,12 +57,12 @@ def get_poly_intersect_curve(poly1, poly2):
     nurbs_surfaces1 = convert_poly_to_nurbs(poly1)
     nurbs_surfaces2 = convert_poly_to_nurbs(poly2)
 
-    print "nurbs_surfaces1: {}".format(nurbs_surfaces1)
-    print "nurbs_surfaces2: {}".format(nurbs_surfaces2)
+    print("nurbs_surfaces1: {}".format(nurbs_surfaces1))
+    print("nurbs_surfaces2: {}".format(nurbs_surfaces2))
 
     for nurbs_surf1, nurbs_surf2 in zip(nurbs_surfaces1, nurbs_surfaces2):
-        print "nurbs_surf1: {}".format(nurbs_surf1)
-        print "nurbs_surf2: {}".format(nurbs_surf2)
+        print("nurbs_surf1: {}".format(nurbs_surf1))
+        print("nurbs_surf2: {}".format(nurbs_surf2))
         intersect_surface_node = pm.createNode('intersectSurface')
 
         # subdToNurbsShape1_Shape10.worldSpace[0] intersectSurface1.inputSurface1
@@ -73,7 +73,7 @@ def get_poly_intersect_curve(poly1, poly2):
         pm.connectAttr(intersect_surface_node.input_surface1)
 
     intersect_curve = ''
-    print "intersect_curve: {}".format(intersect_curve)
+    print("intersect_curve: {}".format(intersect_curve))
 
 
 def convert_nurbs_to_poly(nurbs, name=None):

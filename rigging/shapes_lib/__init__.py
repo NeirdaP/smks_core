@@ -75,7 +75,7 @@ def update_shapes_lib(shape_name, curve_script):
     LOGGER.debug('curve_script: {}'.format(curve_script))
 
     shapes_dicts = []
-    for item_name, shapes_dicts in curve_script.iteritems():
+    for item_name, shapes_dicts in curve_script.items():
         LOGGER.debug('shapes_dicts: {}'.format(shapes_dicts))
 
     LOGGER.debug('shapes_dicts: {}'.format(shapes_dicts))
@@ -163,4 +163,4 @@ def get_shape_dicts(shape_name):
 
 
 def get_shapes_name():
-    return get_shapes_lib.keys()
+    return list(get_shapes_lib.keys())

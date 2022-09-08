@@ -19,7 +19,7 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
         Create a placed locator on each item from the selection
         Inspired from cometScripts
     '''
-    selected_items = pm.ls(sl=True, long=True)
+    selected_items = pm.ls(sl=True, int=True)
     for item in selected_items:
         LOGGER.debug('item: {}'.format(item))
         short_name = item.split('|')[-1]

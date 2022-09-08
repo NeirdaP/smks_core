@@ -48,7 +48,7 @@ def remove_eyes_msh(logger, pattern='msh_?_eye_grp', indent=0):
     ind = Indent(indent)
     logger.info('{}Checking eye msh_grps from pattern \'{}\' ...'.format(
         ind.nt(), pattern))
-    msh_grps = cmds.ls(pattern, long=True)
+    msh_grps = cmds.ls(pattern, int=True)
     logger.info('{}msh_grps: {}'.format(ind.nt(1), msh_grps))
     if msh_grps:
         logger.info('{}Eyes msh_grps duplicates to remove detected.'.format(
@@ -69,11 +69,11 @@ def remove_eyes_msh(logger, pattern='msh_?_eye_grp', indent=0):
 def remove_unkown_plugins(logger):
     # Remove Plugins
     for node in cmds.ls(type="unknown"):
-        print("Removing unknown node {}".format(node))
+        print(("Removing unknown node {}".format(node)))
         cmds.lockNode(node, l=False)
         cmds.delete(node)
     for p in (cmds.unknownPlugin(q=True, l=True) or []):
-        print("Cleaning unknown plugin {}".format(p))
+        print(("Cleaning unknown plugin {}".format(p)))
         for node_type in cmds.unknownPlugin(p, q=True, nodeTypes=True):
             cmds.delete(cmds.ls(type=node_type))
         for data_type in cmds.unknownPlugin(p, q=True, dataTypes=True):

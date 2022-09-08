@@ -130,7 +130,7 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
 
     LOGGER.debug('{}Setting rotate_orders...'.format(ind.nt()))
     missing_items = []
-    for item_name, ro_value in rotate_order_table.iteritems():
+    for item_name, ro_value in rotate_order_table.items():
         try:
             set_item_rotate_order(item_name, ro_value, namespace)
         except Exception as e:
@@ -139,7 +139,7 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
 
     if missing_items:
         LOGGER.info('{}/{} items were missing:'.format(
-            len(missing_items), len(rotate_order_table.keys())))
+            len(missing_items), len(list(rotate_order_table.keys()))))
         for item, message in missing_items:
             LOGGER.info('{}- {} ({})'.format(SPACE, item, message))
 

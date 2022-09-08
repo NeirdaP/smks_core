@@ -17,10 +17,10 @@ def mass_skin_action(items, action):
         'export': skinning.export_skin,
         'restore': skinning.restore_skin,
     }
-    if action not in callbacks.keys():
+    if action not in list(callbacks.keys()):
         raise RuntimeError(
             'Expected a valid action {}. Got: {}.'.format(
-                callbacks.keys(), action))
+                list(callbacks.keys()), action))
 
     scene_type = 'skin'
     LOGGER.info('items:')

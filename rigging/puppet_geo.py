@@ -45,7 +45,7 @@ def get_influence_dict(skinned_geo):
                 stronger_influence = influence
                 LOGGER.debug('{}stronger_influence: {}'.format(
                     SPACE * 6, stronger_influence))
-        if stronger_influence not in influence_dict.keys():
+        if stronger_influence not in list(influence_dict.keys()):
             influence_dict[stronger_influence] = []
         influence_dict[stronger_influence].append(vertex)
 
@@ -86,7 +86,7 @@ def create_puppet_from_skin(
     progress = 0
     LOGGER.info('influences:')
     mc.progressWindow(edit=True, maxValue=len(influence_dict))
-    for influence, vertices in influence_dict.iteritems():
+    for influence, vertices in influence_dict.items():
         mc.progressWindow(
             edit=True,
             progress=progress,

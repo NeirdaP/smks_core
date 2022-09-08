@@ -197,7 +197,7 @@ def create_sided_joints_from_ffd(
     sided_joints['l'] = []
     sided_joints['c'] = []
     sided_joints['r'] = []
-    for side_prefix, points in lattice_points.iteritems():
+    for side_prefix, points in lattice_points.items():
         count = ''
         for point in points:
             LOGGER.debug('{}point: {}'.format(SPACE, point))
@@ -257,7 +257,7 @@ def joints_from_ffd(
     del sided_joints['root']
 
     # Create Null and parent Groups for the Joints ------------------------
-    for side_prefix, joints in sided_joints.iteritems():
+    for side_prefix, joints in sided_joints.items():
         nulls = []
         if add_nulls:
             nulls = [rig_tools.add_null(joint) for joint in joints]
@@ -293,7 +293,7 @@ def joints_from_ffd(
 
     # Get joints list -----------------------------------------------------
     joints = []
-    for side_joints in sided_joints.values():
+    for side_joints in list(sided_joints.values()):
         joints.extend(side_joints)
 
     LOGGER.debug('joints:')

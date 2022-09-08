@@ -9,7 +9,7 @@ def get_float_iterable(input_string):
         '()': tuple,
         '[]': list,
     }
-    for couple in iterables.keys():
+    for couple in list(iterables.keys()):
         _type = iterables.get(couple)
         start, end = couple
         if input_string.startswith(start) and not input_string.endswith(end):

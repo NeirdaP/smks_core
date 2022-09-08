@@ -11,16 +11,16 @@ def toggle_shapes_from_set_visibility(selected_set=None, state=False):
         if not selected_set:
             selected_sets = mc.ls(sl=True, type='objectSet')
             if not selected_sets:
-                print "Please provide a set to hide members shapes"
+                print("Please provide a set to hide members shapes")
                 return False
 
         success = True
         for selected_set in selected_sets:
             items = mc.sets(selected_set, query=True)
-            if type(items) in (list, unicode, str):
+            if type(items) in (list, str, str):
                 success = display.display_shapes(items=items, state=state)
             else:
-                print "Unrecognized items {}".format(items)
+                print("Unrecognized items {}".format(items))
         return success
     except Exception:
         traceback.print_exc()

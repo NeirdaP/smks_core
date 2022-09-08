@@ -21,8 +21,8 @@ def create_item(
     if parent:
         if pm.objExists(parent):
             pm.parent(item, parent)
-            print(
-                "Parented item '{}' to parent '{}'".format(item, parent))
+            print((
+                "Parented item '{}' to parent '{}'".format(item, parent)))
     LOGGER.debug('item: {}'.format(item))
     return item
 

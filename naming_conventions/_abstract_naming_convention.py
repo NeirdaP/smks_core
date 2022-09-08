@@ -167,7 +167,7 @@ class NamingConvention(object):
         # print('key: {}'.format(key))
         # print('input_dict: {}'.format(input_dict))
         # print('valid: {}'.format(valid))
-        if key not in input_dict.keys():
+        if key not in list(input_dict.keys()):
             raise KeyError(
                 'No definition of {} \'{}\' in {} naming convention.\n{}'
                 .format(label, key, self.name, valid))
@@ -182,24 +182,24 @@ class NamingConvention(object):
         return return_value
 
     def get_printable_valid_types(self):
-        return self.get_printable_elements('Types', self.types.keys())
+        return self.get_printable_elements('Types', list(self.types.keys()))
 
     def get_printable_valid_type_parts(self):
-        return self.get_printable_elements('Type Parts', self.types.values())
+        return self.get_printable_elements('Type Parts', list(self.types.values()))
 
     def get_printable_valid_sides(self):
-        return self.get_printable_elements('Sides', self.sides.keys())
+        return self.get_printable_elements('Sides', list(self.sides.keys()))
 
     def get_printable_valid_side_parts(self):
-        return self.get_printable_elements('Side Parts', self.sides.values())
+        return self.get_printable_elements('Side Parts', list(self.sides.values()))
 
     def get_printable_valid_attributes(self):
         return self.get_printable_elements(
-            'Valid Types', self.attributes.values())
+            'Valid Types', list(self.attributes.values()))
 
     def get_printable_valid_attribute_parts(self):
         return self.get_printable_elements(
-            'Valid Types', self.attributes.values())
+            'Valid Types', list(self.attributes.values()))
 
     def get_rules(self):
         rules = (
@@ -219,7 +219,7 @@ class NamingConvention(object):
         """
         from collections import OrderedDict
         controllers = OrderedDict()
-        for key, value in self.special_core_names.items():
+        for key, value in list(self.special_core_names.items()):
             controllers[key] = '_'.join([
                 self.sides.get('center'), value, self.types.get('controller')
             ])
@@ -274,8 +274,8 @@ class NamingConvention(object):
         # print('side: {}'.format(side))
         # print('side_prefix: {}'.format(side_prefix))
 
-        result_name = '_'.join(filter(None, [
-            side_particle, core_name, extra_part, type_particle]))
+        result_name = '_'.join([_f for _f in [
+            side_particle, core_name, extra_part, type_particle] if _f])
         return result_name
 
     def get_attr_name(self, att_type):
@@ -310,7 +310,7 @@ class NamingConvention(object):
         names = name.split('_')
         for n in names:
             sides.extend(
-                key for key, value in self.sides.items() if n == value)
+                key for key, value in list(self.sides.items()) if n == value)
         if len(sides) > 1:
             raise RuntimeError(
                 'More than one side has been found from name "{}"'.format(name)
@@ -325,7 +325,7 @@ class NamingConvention(object):
         """
         core_parts = []
         for _ in name.split('_'):
-            if _ not in self.sides.values() and _ not in self.types.values():
+            if _ not in list(self.sides.values()) and _ not in list(self.types.values()):
                 core_parts.append(_)
 
         if not core_parts:
@@ -344,7 +344,7 @@ class NamingConvention(object):
         """
         type_parts = []
         for part in name.split('_'):
-            if part not in self.sides.values() and part in self.types.values():
+            if part not in list(self.sides.values()) and part in list(self.types.values()):
                 type_parts.append(part)
 
         if not type_parts:
@@ -355,9 +355,9 @@ class NamingConvention(object):
                     name, self.verbose * self.get_printable_valid_type_parts()))
 
         if len(type_parts) > 1:
-            print(
+            print((
                 'Expected a single Type Part, got: {}. Using the last one only'
-                .format(type_parts))
+                .format(type_parts)))
             type_parts = type_parts[-1:]
 
         return '_'.join(type_parts)

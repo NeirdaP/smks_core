@@ -37,8 +37,8 @@ def url_to_path(url):
     try:
         import urllib.request as urllib
     except ImportError:
-        import urllib
-    return urllib.url2pathname(url.replace('file:', ''))
+        import urllib.request, urllib.parse, urllib.error
+    return urllib.request.url2pathname(url.replace('file:', ''))
 
 
 def file_creation_date(path):
@@ -259,12 +259,12 @@ def targeted_search_n_replace(
         progress_visitor = _void_progress_visitor
 
     replacements_regex = dict()
-    for position, replacements_set in replacements.items():
+    for position, replacements_set in list(replacements.items()):
         replacements_regex[position] = [
             (re.compile(r'(?<!\w)%s(?!\w)' % re.escape(paths[0])), paths[1])
             for paths in replacements_set]
 
-    replacements = sorted(replacements_regex.items(), key=lambda item: item[0])
+    replacements = sorted(list(replacements_regex.items()), key=lambda item: item[0])
     replace_iterator = iter(zip(replacements, replacements[1:] + [None]))
     current_replacement, next_replacement = next(replace_iterator)
 
@@ -475,7 +475,7 @@ def make_smart_path(path, environ=None, path_key_suffix="_PATH"):
         environ = os.environ
     path = path.replace('\\', '/')
     env_paths = []
-    for key, value in environ.items():
+    for key, value in list(environ.items()):
         if key.endswith(path_key_suffix) and os.path.isdir(value):
             env_paths.append((key, value))
 
