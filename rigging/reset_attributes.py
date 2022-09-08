@@ -421,7 +421,7 @@ def apply_resetAttribut(listObj=[], indent=0):
             d_attr = eval(toto)
 
             for i, e in enumerate(d_attr.keys()):
-                attr = [d_attr.keys()[i]]
+                attr = [list(d_attr.keys())[i]]
                 ctrl_attr = anim + '.' + ''.join(attr)
                 value = d_attr[e]
 
@@ -445,9 +445,9 @@ def apply_resetAttribut(listObj=[], indent=0):
                     typeAt = mc.getAttr(animAt, type=True)
 
                     if typeAt in NON_RESETABLE_ATTRIBUTE_TYPES:
-                        print(
+                        print((
                             "ignoring at '{}' because of type '{}'..."
-                            .format(at, typeAt))
+                            .format(at, typeAt)))
                         pass
                     else:
                         if not listCo and not lockVal:
@@ -549,7 +549,7 @@ def reset_item_attrs(
 
     if reset_attr_data:
         LOGGER.debug("{}Found {} reset_attr data".format(
-            ind.nt(1), len(reset_attr_data.items())))
+            ind.nt(1), len(list(reset_attr_data.items()))))
     else:
         LOGGER.warning("{}Item has no reset_attr data".format(ind.nt(1)))
 

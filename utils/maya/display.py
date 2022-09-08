@@ -22,11 +22,11 @@ def sorted_colors():
         'h': 3,
     }
 
-    items_list = my_dict.items()
+    items_list = list(my_dict.items())
     items_list.sort(reverse=True)
     LOGGER.debug(items_list)
 
-    sorted_x = sorted(my_dict.items(), key=operator.itemgetter(1))
+    sorted_x = sorted(list(my_dict.items()), key=operator.itemgetter(1))
     LOGGER.debug(sorted_x)
     for color in MAYA_COLORS:
         LOGGER.debug('{}- {}'.format(SPACE, color))
@@ -74,7 +74,7 @@ def get_viewport_visiblity(items, mode=0):
 
     for item in items:
         LOGGER.debug('looking for item({}) long name...'.format(item))
-        long_name = mc.ls(item, long=True)[0]
+        long_name = mc.ls(item, int=True)[0]
         LOGGER.debug('long_name: {}'.format(long_name))
         visible = mc.getAttr('{}.v'.format(long_name))
         if mc.objectType(item) == 'joint':

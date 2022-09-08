@@ -288,7 +288,7 @@ def copy_skin_vertices(source_geo, destination_items):
 
     # pprint.pprint(destination_geos)
 
-    for geo, components in destination_geos.iteritems():
+    for geo, components in destination_geos.items():
         copy_skin(source_geo, geo, component_selection=components)
 
 
@@ -451,7 +451,7 @@ def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
         maxValue=max_value + len(adict))
     LOGGER.debug('{}max_value: {}'.format(SPACE * degree, max_value))
 
-    for key in adict.keys():
+    for key in list(adict.keys()):
         LOGGER.debug('')
         LOGGER.debug('{}- key: {}'.format(SPACE * degree, key))
         value = adict.get(key)
@@ -644,7 +644,7 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
             'length!'.format(len(updated_influences), len(influences)))
 
     updated_skin_dict = {}
-    for key, value in skin_data.iteritems():
+    for key, value in skin_data.items():
         if key == 'influences':
             updated_skin_dict[key] = updated_influences
         else:

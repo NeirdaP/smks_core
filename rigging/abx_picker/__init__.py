@@ -52,7 +52,7 @@ def select_patterns(
         side = '{}_'.format(side)
     if suffix:
         suffix = '_{}'.format(suffix)
-    namespace = ''.join(filter(None, [picker_prefix, extra_prefix]))
+    namespace = ''.join([_f for _f in [picker_prefix, extra_prefix] if _f])
     name_patterns = [
         '{}{}{}*{}'.format(namespace, side, _, suffix) for _ in patterns]
     LOGGER.info('name_patterns: {}'.format(name_patterns))

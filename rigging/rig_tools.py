@@ -80,7 +80,7 @@ def add_null(
     type_part = naming_convention.get_type_part(item.nodeName())
     LOGGER.debug('type_part: {}'.format(type_part))
 
-    smart_extra_part = '_'.join(filter(None, [extra_part, type_part]))
+    smart_extra_part = '_'.join([_f for _f in [extra_part, type_part] if _f])
 
     null_name = naming_convention.get_name(
         core_name=core_name,
@@ -416,7 +416,7 @@ def rig_items(
             pm.orientConstraint(controller, item)
         if 'parent' in rig_mode:
             pm.parentConstraint(controller, item)
-        long_list = pm.ls(item.shortName(), long=True)
+        long_list = pm.ls(item.shortName(), int=True)
         if len(long_list) != 1:
             raise RuntimeError(
                 'More than one item long name found for name: {}'.format(
@@ -501,7 +501,7 @@ def rig_curve(
 def create_snapped_controller():
     """Create Snapped Controller."""
     locators = create_items.create_snapped_locators()
-    print('locators: {}'.format(locators))
+    print(('locators: {}'.format(locators)))
     if locators:
         for locator in locators:
             controller = create_controller(
@@ -533,7 +533,7 @@ def clean_rig():
 
 
 def get_shapeless_transforms(types=(TRANSFORM_TYPES[0])):
-    transforms = pm.ls(typ=types, sn=True, long=True)
+    transforms = pm.ls(typ=types, sn=True, int=True)
     shapeless_transforms = []
     for transform in transforms:
         if all([

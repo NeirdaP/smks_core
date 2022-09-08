@@ -54,23 +54,23 @@ def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
 def get_refEdits(file_path=''):
     """Return Reference Edits."""
     edit_nodes = mc.referenceQuery(file_path, en=True)
-    print "\n\nEdit Nodes: %d" % len(edit_nodes)
+    print("\n\nEdit Nodes: %d" % len(edit_nodes))
     for edit_node in edit_nodes:
-        print edit_node
+        print(edit_node)
 
     edit_attrs = mc.referenceQuery(file_path, ea=True)
-    print "\nEdit Attrs: %d" % len(edit_attrs)
+    print("\nEdit Attrs: %d" % len(edit_attrs))
     for edit_attr in edit_attrs:
-        print edit_attr
+        print(edit_attr)
 
     edit_commands = mc.referenceQuery(
         file_path, ec='disconnectAttr', en=True)
-    print "\nEdit Commands: %d" % len(edit_commands)
+    print("\nEdit Commands: %d" % len(edit_commands))
     for edit_command in edit_commands:
-        print edit_command
+        print(edit_command)
 
     load_state = mc.referenceQuery(file_path, il=True)
-    print "\nLoad State of the Reference: %d" % load_state
+    print("\nLoad State of the Reference: %d" % load_state)
 
     for edit_command in edit_commands:
         mc.referenceEdit(
@@ -81,7 +81,7 @@ def remove_reference_editCommands(file_path='', editCommand=''):
     """Remove Reference Edit."""
     LOGGER.debug("Make sure that reference is unloaded")
     load_state = mc.referenceQuery(file_path, il=True)
-    print "\nLoad State of the Reference: %d" % load_state
+    print("\nLoad State of the Reference: %d" % load_state)
 
     mc.referenceEdit(
         file_path, editCommand=editCommand, removeEdits=True, fld=True,

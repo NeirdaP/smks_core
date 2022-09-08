@@ -52,13 +52,13 @@ def profiling(profile_file=None):
     try:
         from pstats import SortKey
     except ImportError:
-        print("END Profiling, saving into %s" % profile_file)
+        print(("END Profiling, saving into %s" % profile_file))
         try:
             ps = pstats.Stats(pr, stream=s).sort_stats('cumulative', 'cumtime')
         except KeyError:
             ps = pstats.Stats(pr, stream=s).sort_stats('cumulative')
     else:
-        print("END Profiling, saving into %s" % profile_file)
+        print(("END Profiling, saving into %s" % profile_file))
         sortby = SortKey.CUMULATIVE
         ps = pstats.Stats(pr, stream=s).sort_stats(sortby)
 

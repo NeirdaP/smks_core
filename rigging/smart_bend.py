@@ -76,7 +76,7 @@ class RigBend(object):
             'down': 'Low'
         }
         for mesh in self.geometries:
-            for particle in position_dict.keys():
+            for particle in list(position_dict.keys()):
                 for part in (particle, particle.capitalize()):
                     if part in mesh:
                         LOGGER.debug(

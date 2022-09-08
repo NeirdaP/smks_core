@@ -17,7 +17,7 @@ def get_interesting_states():
     non_interesting_types = []
     clashing_types = {}
     for _typ in types:
-        print _typ
+        print(_typ)
         items = pm.ls(type=_typ)
         info = None
         for item in items:
@@ -67,9 +67,9 @@ def make_interesting(state=True):
                 item.isHistoricallyInteresting.set(state)
                 succeeded += 1
             except Exception as e:
-                print e
+                print(e)
 
-    print "Set {}/{} items as {}".format(tried, succeeded, state)
+    print("Set {}/{} items as {}".format(tried, succeeded, state))
 
 
 def get_history(item):

@@ -24,7 +24,7 @@ def get_item_side(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 
 def rename_particle(old, new, relative_to='|'):
     items_to_rename = mc.ls(
-        '*{}*'.format(relative_to, old), type='transform', long=True)
+        '*{}*'.format(relative_to, old), type='transform', int=True)
     amount = len(items_to_rename)
     LOGGER.debug('Renamming {} items...'.format(amount))
     items_renamed = []

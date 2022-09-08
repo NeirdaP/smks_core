@@ -17,7 +17,7 @@ def create_aligned_duplicates(number, model, length_ref_attr, instance=True):
             transform = maya.cmds.instance(model)[0]
         else:
             transform = maya.cmds.duplicate(model, rr=True)[0]
-        print('{}transform: {}').format(SPACE, transform)
+        print(('{}transform: {}').format(SPACE, transform))
 
         blendshapes.add_input_blendshape([transform, model], frontOfChain=True)
 
@@ -38,8 +38,8 @@ def create_aligned_duplicates(number, model, length_ref_attr, instance=True):
 
         transforms.append(transform)
 
-    print('Created {} items'.format(len(transforms)))
-    print('transforms: {}').format(transforms)
+    print(('Created {} items'.format(len(transforms))))
+    print(('transforms: {}').format(transforms))
 
     maya.cmds.parent(transforms, grp)
     return transforms
@@ -73,7 +73,7 @@ def bind_rotations(perimeter_items=[], global_curve, turn_to_angle_mult):
             'multiplyDivide', name='{}_distance_md'.format(item))
         maya.cmds.setAttr('{}.operation'.format(turns_md), 2)
         global_curve_info = maya.cmds.arclen(global_curve, ch=True)
-        print 'global_curve_info: {}'.format(global_curve_info)
+        print('global_curve_info: {}'.format(global_curve_info))
         maya.cmds.connectAttr(
             '{}.arcLength'.format(global_curve_info),
             '{}.input1X'.format(turns_md))

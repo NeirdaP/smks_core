@@ -131,7 +131,7 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
     if not use_existing:
         for item_type, name in {
                 'shader': shader_name,
-                'shading_engine': shading_engine_name}.iteritems():
+                'shading_engine': shading_engine_name}.items():
             if pm.objExists(name):
                 raise NameError(
                     "An object nammed '{}' already exists. Aborting {} "
@@ -496,7 +496,7 @@ def restore_shaders(items):
 
         LOGGER.info(
             '{}found {} shading plugs'.format(SPACE, len(connection_dict)))
-        for shape, connection in connection_dict.iteritems():
+        for shape, connection in connection_dict.items():
             LOGGER.info('{}- {}'.format(SPACE * 2, shape))
             LOGGER.info('{}{}'.format(SPACE * 3, connection))
 
@@ -506,7 +506,7 @@ def restore_shaders(items):
 
             LOGGER.info('{}Connecting shader...'.format(SPACE * 3))
             # lost_shading_engine = None
-            for interm_shape, connections in connection_dict.iteritems():
+            for interm_shape, connections in connection_dict.items():
                 LOGGER.info('{}interm_shape: {}'.format(
                     SPACE * 4, interm_shape))
                 LOGGER.info('{}connections:'.format(SPACE * 4))

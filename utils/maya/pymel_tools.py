@@ -292,7 +292,7 @@ def check_pymel_types():
 
     for typeCount, eachType in type_coll_count:
         if typeCount > 0:
-            print('{:<5} {}'.format(typeCount, str(eachType)))
+            print(('{:<5} {}'.format(typeCount, str(eachType))))
 
             # Try to instantiate one as a PyNode, and see if it causes a
             # warning.

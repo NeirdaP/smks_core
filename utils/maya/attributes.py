@@ -49,7 +49,7 @@ def format_dv(attr_type, dv):
     }
     if attr_type not in mapped_types:
         raise RuntimeError("attr_type '{}' is not in mapped_types {}".format(
-            attr_type, mapped_types.keys()))
+            attr_type, list(mapped_types.keys())))
     python_type = mapped_types.get(attr_type)
     return python_type if python_type is None else python_type(dv)
 
@@ -242,7 +242,7 @@ def add_attr(
                 smart_type))
 
         # Print args ----------------------------------------------------------
-        for key, value in args.iteritems():
+        for key, value in args.items():
             LOGGER.debug('{}{}: {}'.format(SPACE, key, value))
 
         attrs_args.append(args)
@@ -733,9 +733,9 @@ def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
     min_value = min(attr_values)
     variation_delta = max_value - min_value
 
-    print(
+    print((
         "within the time range {} - {}, attribute {} hax a max variation of {}"
-        .format(min_time, max_time, attribute, variation_delta))
+        .format(min_time, max_time, attribute, variation_delta)))
 
     return variation_delta
 
@@ -846,9 +846,9 @@ def randomize_selection(
         if sz:
             scales[0] = random.randrange(sz)
 
-        print("Applying translates {} to item {}").format(translates, item)
-        print("Applying rotates {} to item {}").format(rotates, item)
-        print("Applying scales {} to item {}").format(scales, item)
+        print(("Applying translates {} to item {}").format(translates, item))
+        print(("Applying rotates {} to item {}").format(rotates, item))
+        print(("Applying scales {} to item {}").format(scales, item))
 
         pm.xform(item, ws=True, t=translates)
         pm.xform(item, ws=True, ro=rotates)

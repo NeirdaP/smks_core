@@ -177,13 +177,13 @@ def create_unswitch_attribute(
 
     cnds = []
     index = 0
-    print('COLORS: {}'.format(COLORS))
-    print('labels: {}'.format(labels))
+    print(('COLORS: {}'.format(COLORS)))
+    print(('labels: {}'.format(labels)))
 
     for label, color in zip(labels, COLORS):
 
-        print('index: {}'.format(index))
-        print('label: {}'.format(label))
+        print(('index: {}'.format(index)))
+        print(('label: {}'.format(label)))
 
         # Define condition node name
         cnd_name = '_'.join(
@@ -191,7 +191,7 @@ def create_unswitch_attribute(
 
         # Create condition node
         cnd = pm.createNode('condition', n=cnd_name)
-        print('cnd: {}'.format(cnd))
+        print(('cnd: {}'.format(cnd)))
 
         # Condition settings
         pm.connectAttr(switch_attr, '.'.join((cnd, 'firstTerm')))

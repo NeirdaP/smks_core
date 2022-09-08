@@ -74,7 +74,7 @@ class Rabbids(NamingConvention):
         :rtype: dict
         """
         controllers = OrderedDict()
-        for key, value in self.special_core_names.items():
+        for key, value in list(self.special_core_names.items()):
             controllers[key] = value
         return controllers
 
@@ -96,4 +96,4 @@ class Rabbids(NamingConvention):
                 ''
             )
         return '_'.join(
-            filter(None, [type_particle, core_name, side_particle]))
+            [_f for _f in [type_particle, core_name, side_particle] if _f])

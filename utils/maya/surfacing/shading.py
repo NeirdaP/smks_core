@@ -63,7 +63,7 @@ def get_shading_engines_assignations(maya_objects=None):
 
 
 def reassign_shading_engines(assignations):
-    for shading_group, meshs in assignations.items():
+    for shading_group, meshs in list(assignations.items()):
         all_namespace_msh = []
         for msh in meshs:
             all_namespace_msh.append('|'.join('::' + part for part in msh.split('|')[1:]))
@@ -72,7 +72,7 @@ def reassign_shading_engines(assignations):
 
 def get_assigned_to_shader(shader):
     cmds.hyperShade(objects=shader)
-    objects = cmds.ls(selection=True, long=True)
+    objects = cmds.ls(selection=True, int=True)
     return objects or []
 
 

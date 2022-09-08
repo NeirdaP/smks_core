@@ -32,7 +32,7 @@ class MayaAbstract(object):
     def _get_long_name(cls, item):
         """Return given item's long name."""
         item_short = cls._get_short_name(item)
-        listed_items = maya.cmds.ls(item_short, long=True)
+        listed_items = maya.cmds.ls(item_short, int=True)
         if not listed_items:
             raise RuntimeError('No object matches name {}'.format(item))
         if len(listed_items) > 1:

@@ -75,7 +75,7 @@ def get_blendshapes_nodes_from_item(item):
             try:
                 bcs_nodes = pm.ls(set_connections, type='DPK_bcs')
             except Exception as e:
-                print e
+                print(e)
 
         if bs_nodes:
             LOGGER.info('Found {} bs_nodes'.format(len(bs_nodes)))

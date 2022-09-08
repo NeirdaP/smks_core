@@ -42,7 +42,7 @@ class Private(object):
         LOGGER.debug(BALISE)
         LOGGER.debug('Getting model attr dict...')
         LOGGER.debug('{}key: {}'.format(ind.nt(), key))
-        if key not in self.safe_model.keys():
+        if key not in list(self.safe_model.keys()):
             LOGGER.debug('self.safe_model:')
             self._print_dict(self.safe_model)
             message = 'key {} does not exist in self.safe_model.'.format(

@@ -187,7 +187,7 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
         follower = pm.PyNode(follower)
     # master_wim = mc.getAttr(leader + '.wim')
 
-    basename = '_'.join(filter(None, [follower.name(), leader.name(), suffix]))
+    basename = '_'.join([_f for _f in [follower.name(), leader.name(), suffix] if _f])
     mm = pm.createNode('multMatrix', n='{}_mm'.format(basename))
 
     if mo:

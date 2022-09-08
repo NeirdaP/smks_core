@@ -49,11 +49,11 @@ def update_vray_attr_sub_value(item, searched_key, new_sub_value):
             value_dict[key] = new_sub_value
         else:
             value_dict[key] = value
-    if searched_key not in value_dict.keys():
+    if searched_key not in list(value_dict.keys()):
         value_dict[searched_key] = new_sub_value
 
     new_parts = []
-    for key, value in value_dict.iteritems():
+    for key, value in value_dict.items():
         new_parts.append('{}={}'.format(key, value))
     LOGGER.info('new_parts: {}'.format(new_parts))
 

@@ -130,7 +130,7 @@ def get_convention_names_types():
         raise IndexError(
             'Amounts of convention_names ({}) and convention_types ({}) do not'
             ' match.'.format(len(convention_names), len(convention_types)))
-    return zip(convention_names, convention_types)
+    return list(zip(convention_names, convention_types))
 
 
 def get_convention_name_dict():

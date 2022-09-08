@@ -121,7 +121,7 @@ class ModelController(object):
         LOGGER.info(BALISE)
         LOGGER.debug('Printing model...')
         safe_val_data, type_data = model
-        for key, value in safe_val_data.iteritems():
+        for key, value in safe_val_data.items():
             LOGGER.info('{}\'{}\': {} ({})'.format(
                 SPACE, key, value, type_data.get(key)))
         LOGGER.info(BALISE)

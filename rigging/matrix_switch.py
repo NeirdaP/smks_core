@@ -55,7 +55,7 @@ def get_enum(leaders):
 def add_control_attr(controller, leaders, default_leader_index, prefix=''):
     LOGGER.info('prefix: {}'.format(prefix))
 
-    basename = '_'.join(filter(None, [prefix, 'matrix']))
+    basename = '_'.join([_f for _f in [prefix, 'matrix'] if _f])
 
     attributes.add_attr(
         controller, attr_type='separator', ln='{}_switch'.format(basename))

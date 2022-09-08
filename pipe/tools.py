@@ -297,7 +297,7 @@ def sort_homonyms():
     types_amount = len(typed_homonyms)
     sets = []
     homonyms = 0
-    for item_type, items in typed_homonyms.iteritems():
+    for item_type, items in typed_homonyms.items():
         homonyms += len(items)
         set_name = '{}_homonyms_set'.format(item_type)
         if mc.objExists(set_name):

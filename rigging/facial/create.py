@@ -271,14 +271,14 @@ def shape_network(
 
     LOGGER.info('{}Creating base rig items...'.format(ind.nt()))
     blendshapes = []
-    for core_name, pattern in FACIAL_PARTS.iteritems():
+    for core_name, pattern in FACIAL_PARTS.items():
         for variation in pattern:
             variation_name = '{}_{}'.format(core_name, variation)
             LOGGER.info('{}- {}'.format(ind.nt(1), variation_name))
             blendshapes.append(bs_duplicate(
                 geometry, variation_name, side='middle', parent=bs_grp))
 
-    for core_name, pattern in FACIAL_SIDED_PARTS.iteritems():
+    for core_name, pattern in FACIAL_SIDED_PARTS.items():
         for variation in pattern:
             variation_name = '{}_{}'.format(core_name, variation)
             LOGGER.info('{}- {}'.format(ind.nt(1), variation_name))

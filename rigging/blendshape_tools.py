@@ -76,10 +76,10 @@ def add_grouped_attrs(base_item, attrs_hierarchy_dict, search_replace={}):
     """Add Grouped Attrs."""
     attrs = []
     separators = []
-    for attr_name, children_dict in attrs_hierarchy_dict.iteritems():
+    for attr_name, children_dict in attrs_hierarchy_dict.items():
         if children_dict:
             nice_name = str(attr_name)
-            for search, replace in search_replace.iteritems():
+            for search, replace in search_replace.items():
                 nice_name = attr_name.replace(search, replace)
             separators.append(
                 attributes.add_attr(

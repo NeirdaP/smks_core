@@ -49,7 +49,7 @@ class CamRigger(object):
 
     @staticmethod
     def parent_dict(input_dict):
-        for parent, children in input_dict.iteritems():
+        for parent, children in input_dict.items():
             pm.parent(children, parent)
 
     def __init__(
@@ -336,7 +336,7 @@ class CamRigger(object):
             self.focus_loc: '',
         }
 
-        for item, exception_attr in exceptions.iteritems():
+        for item, exception_attr in exceptions.items():
             xform_attrs = list(maya_lib.XFORM_ATTRIBUTES)
             xform_attrs.append('v')
             if exception_attr:

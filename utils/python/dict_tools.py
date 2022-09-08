@@ -6,7 +6,7 @@ import ast
 def string_as_dict(string_input):
     LOGGER.debug('string_input: {} ({})'.format(
         string_input, type(string_input)))
-    if not isinstance(string_input, basestring):
+    if not isinstance(string_input, str):
         raise TypeError(
             'Expected an inputstring os type basestring, got {}'.format(
                 type(string_input)))
@@ -27,12 +27,12 @@ def string_as_dict(string_input):
 
 
 def dict_as_string(dict_input):
-    return unicode(dict_input)
+    return str(dict_input)
 
 
 def get_missing_keys(dict_a, dict_b):
     missing_keys = []
-    for key, a_value in dict_a.iteritems():
+    for key, a_value in dict_a.items():
         if key not in dict_b:
             missing_keys.append(key)
     return missing_keys
@@ -40,7 +40,7 @@ def get_missing_keys(dict_a, dict_b):
 
 def get_different_values(dict_a, dict_b):
     different_values = {}
-    for key, a_value in dict_a.iteritems():
+    for key, a_value in dict_a.items():
         b_value = dict_b.get(key)
         if a_value != b_value:
 
@@ -75,14 +75,14 @@ def compare_dicts(dict_a, dict_b):
     a_differences = get_different_values(dict_a, dict_b)
 
     if a_differences:
-        for key, (a_value, b_value) in a_differences.iteritems():
+        for key, (a_value, b_value) in a_differences.items():
             differences.append('{}: {} (a) != (b) {}'.format(
                 key, a_value, b_value))
 
     b_differences = get_different_values(dict_b, dict_a)
     if b_differences:
-        for key, (b_value, a_value) in b_differences.iteritems():
-            if key not in a_differences.keys():
+        for key, (b_value, a_value) in b_differences.items():
+            if key not in list(a_differences.keys()):
                 differences.append('{}: {} (b) != (a) {}'.format(
                     key, b_value, a_value))
 

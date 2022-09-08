@@ -219,7 +219,7 @@ def create_rivet(
         }
     LOGGER.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
 
-    for key, value in settings_dict.iteritems():
+    for key, value in settings_dict.items():
         new_attr = attributes.add_attr(
             rivet_item, 'double', key,
             min_value=0,

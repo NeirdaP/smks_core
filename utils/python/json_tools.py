@@ -16,7 +16,7 @@ def _byteify(data, ignore_dicts=False):
     """
     if sys.version.startswith('2'):
         # if this is a unicode string, return its string representation
-        if isinstance(data, unicode):
+        if isinstance(data, str):
             LOGGER.debug('repr data:' + repr(data))
             output = data.encode('utf-8')
             LOGGER.debug('output:' + output)
@@ -31,7 +31,7 @@ def _byteify(data, ignore_dicts=False):
         return {
             _byteify(
                 key, ignore_dicts=True): _byteify(value, ignore_dicts=True)
-            for key, value in iter(data.items())}
+            for key, value in iter(list(data.items()))}
     # if it's anything else, return it in its original form
     return data
 
@@ -98,7 +98,7 @@ def write_file(data_dict, json_file_path, progress_callback=None):
             type(data_dict)))
 
     LOGGER.debug('data_dict:')
-    for key, value in data_dict.items():
+    for key, value in list(data_dict.items()):
         LOGGER.debug("\t%s=%s" % (key, value))
 
     LOGGER.debug('json_file_path: {}'.format(json_file_path))

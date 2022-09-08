@@ -83,7 +83,7 @@ def get_recievers(facial_results, replace=(RESULT_PART, '')):
             LOGGER.debug('{}Found reciever {}.'.format(SPACE * 3, reciever))
             recievers[result] = reciever
 
-        if result not in recievers.keys():
+        if result not in list(recievers.keys()):
             LOGGER.debug('{}Does not exist.'.format(SPACE * 3, reciever))
             reciever = ''
             missing_recievers[result] = reciever
@@ -111,7 +111,7 @@ def connect_facial(
         message = ('Found {}/{} recievers:'.format(
             len(recievers), len(facial_results)))
         LOGGER.info(message)
-        for result, reciever in recievers.iteritems():
+        for result, reciever in recievers.items():
             LOGGER.info("{}{}   -->   {}".format(SPACE, result, reciever))
             connect_facial_result(result, reciever, facial_namespace)
 
@@ -123,7 +123,7 @@ def connect_facial(
         warning_message = (
             '{}/{} reciever{} missing:'
             .format(amount, len(facial_results), plural))
-        for key, value in missing_recievers.iteritems():
+        for key, value in missing_recievers.items():
             warning_message += ("\n{}{}   -->   {}".format(SPACE, key, value))
         LOGGER.warning(warning_message)
         raise RuntimeError(warning_message)

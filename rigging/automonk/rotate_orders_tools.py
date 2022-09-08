@@ -85,13 +85,13 @@ def set_rotate_orders():
 
 def check_table():
     non_mirrorables = []
-    for key, value in ROTATE_ORDERS_TABLE.iteritems():
+    for key, value in ROTATE_ORDERS_TABLE.items():
         LOGGER.debug('- {}'.format(key))
         for side, mside in ('lr', 'rl'):
             if key.startswith(side):
                 mirror = key.replace(side, mside, 1)
                 LOGGER.debug('{}mirror: {}'.format(' ' * 4, mirror))
-                if mirror not in ROTATE_ORDERS_TABLE.keys():
+                if mirror not in list(ROTATE_ORDERS_TABLE.keys()):
                     LOGGER.debug('{}does not exist!'.format(' ' * 4))
                     non_mirrorables.append(key)
 

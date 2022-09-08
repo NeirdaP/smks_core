@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from __future__ import print_function, absolute_import, division
+
 
 import pymel.core as pm
 from pymel.internal.factories import virtualClasses
@@ -53,7 +53,7 @@ class TypedGrp(pm.nt.Transform):
 
     @classmethod
     def _gen_typeid(cls, name):
-        return u"__vtypeid__{0}".format(name)
+        return "__vtypeid__{0}".format(name)
 
 
 class A_GRP(TypedGrp):

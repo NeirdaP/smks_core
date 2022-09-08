@@ -12,7 +12,7 @@ try:
     for item in selected_items:
         print(item)
         tip = pm.duplicate(item, po=True)[0]
-        print('duplicate: {}'.format(tip))
+        print(('duplicate: {}'.format(tip)))
         pm.rename(item, '{}'.format(item.replace('_skin', '_center_jnt')))
         pm.parent(tip, item)
         t = [0, 0, .5]

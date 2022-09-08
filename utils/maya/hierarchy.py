@@ -59,7 +59,7 @@ class MayaItem(object):
 
     def print_children(self):
         if self.children:
-            print('{}{}'.format(self.indent, self.short_name))
+            print(('{}{}'.format(self.indent, self.short_name)))
             for child in self.children:
                 child.print_children()
 

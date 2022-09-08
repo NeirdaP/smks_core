@@ -35,14 +35,14 @@ class AbstractAutorig(object):
     # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
     @classmethod
     def _print_children(cls, children_dict, offset=0):
-        for item, children_data in children_dict.iteritems():
-            print '{}{}'.format('  ' * offset, item)
+        for item, children_data in children_dict.items():
+            print('{}{}'.format('  ' * offset, item))
             if children_data:
                 cls._print_children(children_data, offset + 1)
 
     def _break_connections(self, jnt_dict):
         LOGGER.debug('Breaking connections...')
-        for jnt, children_dict in jnt_dict.iteritems():
+        for jnt, children_dict in jnt_dict.items():
             self.progress += 1
             pm.progressWindow(
                 edit=True,
@@ -262,7 +262,7 @@ class AutoRig(AbstractAutorig):
         return base_jnts_with_ik
 
     def _rig_fk(self, jnt_dict):
-        for jnt, children_dict in jnt_dict.iteritems():
+        for jnt, children_dict in jnt_dict.items():
             if jnt.name() in self.roll_jnts:
                 LOGGER.debug('{}Skipping roll_jnt {}'.format(SPACE, jnt))
                 continue
@@ -556,7 +556,7 @@ class AutoRig(AbstractAutorig):
                 self.ik_anims.append(anim)
 
     def _patch_fingers(self):
-        for jnt, ik_fingers_jnt in self.ik_fingers_jnts.iteritems():
+        for jnt, ik_fingers_jnt in self.ik_fingers_jnts.items():
             jnt = pm.PyNode(jnt)
             LOGGER.debug('{}jnt: {}'.format(SPACE, jnt))
             LOGGER.debug('{}ik_fingers_jnt: {}'.format(SPACE, ik_fingers_jnt))
@@ -587,7 +587,7 @@ class AutoRig(AbstractAutorig):
 
     def _set_display(self):
         for anims in (
-                self.anims.values(), self.ik_anims, self.ik_pvs.values()):
+                list(self.anims.values()), self.ik_anims, list(self.ik_pvs.values())):
             LOGGER.debug('{}anims: {}'.format(SPACE, anims))
             if not anims:
                 continue
@@ -598,7 +598,7 @@ class AutoRig(AbstractAutorig):
         rig_layer = hps_display.add_to_display_layer(
             [self.anim_grp], 'Rig', 17)
         mocap_layer = hps_display.add_to_display_layer(
-            self.inputs.values(), 'Mocap', 13)
+            list(self.inputs.values()), 'Mocap', 13)
         # mc.setAttr('{}.displayType'.format('Geo'), 2)
         geo_layer = pm.PyNode('Geo')
         geo_layer.displayType.set(2)
@@ -609,7 +609,7 @@ class AutoRig(AbstractAutorig):
             layer.v.set(v)
 
     def _clean_outliner(self):
-        for grp, items in self.items_to_clean.iteritems():
+        for grp, items in self.items_to_clean.items():
             self.progress += 1
             pm.progressWindow(
                 edit=True,
@@ -627,7 +627,7 @@ class AutoRig(AbstractAutorig):
 
         # Set Joint Draw Style to None
         joints.set_draw_style(
-            self.anim_input_nulls.values() + self.anim_nulls.values(),
+            list(self.anim_input_nulls.values()) + list(self.anim_nulls.values()),
             lib.JOINT_DISPLAY_NONE)
         pm.select(clear=True)
 

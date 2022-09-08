@@ -109,7 +109,7 @@ class AverageSystem(object):
                 (self.negative_max_loc, self.negative_max_translate),
             )
         }
-        for attr, data in settings.iteritems():
+        for attr, data in settings.items():
             logger.debug('attr: {}'.format(attr))
             for item, value in data:
                 logger.debug('    item: {}'.format(item))

@@ -7,7 +7,7 @@ import os
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
     '__init__.py')
-execfile(file_path)
+exec(compile(open(file_path).read(), file_path, 'exec'))
 
 try:
     from smks_core.utils.maya import animation
