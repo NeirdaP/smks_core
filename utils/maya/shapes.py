@@ -416,7 +416,7 @@ def get_atomic_components(items):
             if item_type in lib.TRANSFORM_TYPES:
                 LOGGER.debug(
                     '{}item is of a transform type! Listing its shapes...'
-                    .format(SPACE * 4))
+                        .format(SPACE * 4))
                 shapes = pm.listRelatives(
                     item, shapes=True, fullPath=True, noIntermediate=True)
                 if not shapes:
@@ -434,7 +434,7 @@ def get_atomic_components(items):
             else:
                 LOGGER.debug(
                     '{}item is of a deformable type! getting its components...'
-                    .format(SPACE * 4))
+                        .format(SPACE * 4))
                 atomic_components.extend(get_shape_atomic_components(item))
 
     LOGGER.debug('{}atomic_components ({}):'.format(
@@ -443,8 +443,14 @@ def get_atomic_components(items):
         LOGGER.debug('{}- {}'.format(SPACE * 2, component))
 
     # Remove duplicates
-    atomic_components_set = set(atomic_components)
-    atomic_components_list = list(atomic_components_set)
+    # atomic_components_set = set(atomic_components)
+    # atomic_components_set = frozenset(atomic_components)
+    # atomic_components_list = list(atomic_components_set)
+
+    atomic_components_list = []
+    for component in atomic_components:
+        if component not in atomic_components_list:
+            atomic_components_list.append(component)
 
     pm.select(stored_selection, replace=True)
 
