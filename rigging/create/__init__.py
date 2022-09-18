@@ -302,7 +302,7 @@ def guide(
     scale=DEFAULT_SCALE,
     # shape_type=None,
     shape_direction=DEFAULT_AIM_AXIS,
-    shape_preset=DEFAULT_CONTROLLER,
+    # shape_preset=DEFAULT_CONTROLLER,
     transform_type=DEFAULT_TRANSFORM_TYPE
 ):
     item_function = 'guide'
@@ -315,7 +315,9 @@ def guide(
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
-        shape_preset='sphere')
+        shape_preset='sphere',
+        transform_type=transform_type
+    )
     return new_guide
 
 

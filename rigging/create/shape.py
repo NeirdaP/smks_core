@@ -52,7 +52,7 @@ def create_curve_shape(
     return shapes
 
 
-def create_surface_shape(shape, shape_preset):
+def create_surface_shape(shape, shape_preset, scale=DEFAULT_SCALE):
     nodes_dict = {
         'Sphere': 'makeNurbSphere',
         'sphere': 'makeNurbSphere',
@@ -63,6 +63,8 @@ def create_surface_shape(shape, shape_preset):
     node_name = nodes_dict.get(shape_preset)
     make_node = pm.createNode(node_name, name='_'.join([shape.nodeName(),
                                                         node_name]))
+    if hasattr(make_node, 'radius'):
+        make_node.radius = max(scale)
     pm.connectAttr(make_node.outputSurface, shape.create)
     return make_node
 
@@ -119,7 +121,9 @@ def create_shape(
     if shape_type == 'nurbsSurface':
         create_surface_shape(
             shape=new_shape,
-            shape_preset=shape_preset)
+            shape_preset=shape_preset,
+            scale=scale
+        )
     return new_shapes
 
 
