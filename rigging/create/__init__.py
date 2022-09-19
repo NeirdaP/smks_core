@@ -299,6 +299,7 @@ def guide(
     naming_convention=DEFAULT_NAMING_CONVENTION,
     parent=None,
     side=None,
+    extra_part='',
     scale=DEFAULT_SCALE,
     # shape_type=None,
     shape_direction=DEFAULT_AIM_AXIS,
@@ -307,7 +308,8 @@ def guide(
 ):
     item_function = 'guide'
     name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side)
+        core_name=core_name, item_type=item_function, side=side,
+        extra_part=extra_part)
     new_guide = abstract.dag_node(
         name=name,
         parent=parent,

@@ -1,0 +1,433 @@
+import maya.cmds as cmds
+import pymel.core as pm
+from pymel.internal.factories import virtualClasses
+from smks_core.utils.maya import pymel_tools
+from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.create import shape
+from smks_core.rigging import rig_tools
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from .maya_tools import get_joint_type_index
+from smks_core.rigging.pymonk.limbs import LIMB_INSTANCES
+
+
+class LimbLoc(pymel_tools.CustomPymelJoint):
+    """
+    Pymel Virtual Instance that hold every important information concerning
+    the building functions of a limb. Also stores the Graph 2d direction and
+    position of the Limb
+    """
+
+    # LimbLoc specific
+    _jointClassID = 'limb_loc'
+
+    # Duplicated from AbstractModelLoc
+    _registered_models = ['_{}_model'.format(_) for _ in ('safe', 'type')]
+
+    _elements = [
+        'guides',
+        'guide_system_nodes',
+        'controllers',
+        'skin_joints',
+        'system_nodes'
+    ]
+    # _graph_offsets = {
+    #     # 'root': [0, 0],
+    #     'cog': [0, -80],
+    #     # 'spine': [0, -80],
+    #     # 'neck': [0, -60],
+    #     'head': [0, -40],
+    #     'clavicle': [60, -40],
+    #     'arm': [60, 0],
+    #     'hand': [60, 0],
+    #     'finger': [60, 0],
+    #     'leg': [40, 40],
+    #     'foot': [0, 40],
+    # }
+
+    naming_convention = DEFAULT_NAMING_CONVENTION
+
+    @staticmethod
+    def is_valid_type(type):
+        """
+        Check if the type exist in the list of possible types
+        :param type: string
+        :return: boolean
+        """
+        if type not in LimbLoc._elements:
+            LOGGER.info('type : {}, is not a valid type'.format(type))
+            return False
+        else:
+            return True
+
+    @staticmethod
+    def mirror_element(l_name, r_name, tmp_grp_name):
+        """
+        Mirror an element by duplicating it and putting it in a group with
+        scale X
+        -1
+        :param l_name: string
+        :param r_name: string
+        :param tmp_grp_name: string
+        :return:
+        """
+        cmds.duplicate(l_name, n=r_name)
+        if cmds.listRelatives(r_name, f=True, typ='transform') is not None:
+            for i in range(0, len(cmds.listRelatives(r_name))):
+                if r_name not in cmds.listRelatives(r_name)[i]:
+                    cmds.delete(cmds.listRelatives(r_name, f=True)[i])
+        cmds.transformLimits(
+            r_name, etx=(False, False), ety=(False, False), etz=(False, False))
+        cmds.group(n=tmp_grp_name, em=True)
+        cmds.parent(r_name, tmp_grp_name)
+        cmds.setAttr(tmp_grp_name + '.scaleX', -1)
+
+    #  __             __   __            ___ ___       __   __   __
+    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
+    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
+    @classmethod
+    def _postCreateVirtual(cls, new_node, **kwargs):
+        """
+        Mimics ModelLoc's _postCreateVirtual and add more attributes
+        :param new_node: New Virtual Instance node
+        :type new_node: LimbLoc
+        :param kwargs: keyword arguments to be passed on to the Pymel creation
+        :type kwargs: dict
+        """
+        # CustomPymelJoint ID attribute creation
+        new_node.addAttr(cls._jointClassID, at='bool', dv=True)
+        new_node.setAttr(cls._jointClassID, lock=True)
+
+        # Global index to identify and rename limb_locs if name clashes
+        new_node.addAttr('global_index', attributeType='long')
+
+        # Core Limb Loc Attributes
+        new_node.addAttr('limb_type', dataType="string")
+        new_node.addAttr('increment', attributeType='long')
+        new_node.addAttr('segments', attributeType='long',
+                         hasMinValue=True, minValue=1)
+
+        # 2D Graph Attributes
+        go = 'graph_offset'
+        new_node.addAttr(go, attributeType='double2')
+        new_node.addAttr('{}_x'.format(go), attributeType='double', parent=go)
+        new_node.addAttr('{}_y'.format(go), attributeType='double', parent=go)
+
+        gp = 'graph_position'
+        new_node.addAttr(gp, attributeType='double2')
+        new_node.addAttr('{}_x'.format(gp), attributeType='double', parent=gp)
+        new_node.addAttr('{}_y'.format(gp), attributeType='double', parent=gp)
+
+        gd = 'graph_direction'
+        new_node.addAttr(gd, attributeType='double2')
+        new_node.addAttr('{}_x'.format(gd), attributeType='double', parent=gd)
+        new_node.addAttr('{}_y'.format(gd), attributeType='double', parent=gd)
+
+        new_node.addAttr('color', dataType="string")
+        # new_node.attr('color').set('green')
+
+        # Create attribute to connect created items like Guides, Controllers
+        # et Skin Joints later on
+        for element in cls._elements:
+            new_node.addAttr(element, multi=True)
+
+        # Model Loc-like data dict attributes to store any value that
+        # would not belong in the previous attributes
+        for attr_name in cls._registered_models:
+            new_node.addAttr(attr_name, dataType="string")
+            new_node.attr(attr_name).set('{}')
+
+        # Set joint shape to None to clear display
+        # new_node.drawStyle.set(2)
+
+    # @property
+    # def naming_convention(self):
+    #     return self._naming_convention
+    #
+    # @naming_convention.setter
+    # def naming_convention(self, new_naming_convention):
+    #     self._naming_convention = new_naming_convention
+
+    @property
+    def root(self):
+        """
+        Return the root element of the chain (Bottom-up method)
+        :return:
+        :rtype:
+        """
+        parent = self.getParent()
+        if isinstance(parent, LimbLoc):
+            LOGGER.info('parent {} is a LimbLoc...'.format(parent))
+            return parent.root
+        elif not isinstance(parent, LimbLoc):
+            LOGGER.info('parent {} is not a LimbLoc.'.format(self))
+
+        LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
+        return self
+
+    def add_axes_locator_shape(self):
+        """
+        Create and parent a triple coloured locator shape to given transform
+        :return: new shapes
+        :rtype: list
+        """
+        return shape.create_axes_locator_shape(self)
+
+    def add_and_link_limb_loc_attribute(self, maya_node_name, node_type):
+        """
+        Create an attribute 'limb_loc_boolean' to the maya node and link it to
+        the right parameter of the limb loc
+        depending on the type.
+        :type maya_node_name: string
+        :type type: string
+        """
+        maya_node_name = str(maya_node_name)
+        LOGGER.info(
+            'maya_node_name: {} (type: {})'.format(maya_node_name,
+                                                   type(maya_node_name)))
+        if self.is_valid_type(node_type):
+            index = len(cmds.getAttr(self.name() + '.' + node_type)[0])
+            if not cmds.objExists('{}.limb_loc_boolean'.format(maya_node_name)):
+                cmds.addAttr(maya_node_name, longName='limb_loc_boolean',
+                             attributeType='bool')
+            if cmds.listConnections(
+                    maya_node_name + '.limb_loc_boolean',
+                    d=False, s=True) is None:
+                cmds.connectAttr(
+                    self.name() + '.' + node_type + '[' + str(index) + ']',
+                    maya_node_name + '.limb_loc_boolean')
+
+    def link_null_nodes(self, base_name):
+        """
+        link all new null nodes to the limb loc
+        :param base_name: string
+        """
+        for null_node in pm.ls(base_name + '*_null'):
+            self.add_and_link_limb_loc_attribute(str(null_node), 'system_nodes')
+
+    def set_maya_joint_type_label(self, new_type):
+        """
+        Synchronize maya joint type label built in attribute's value with
+        given new limb_type and update otherType attribute if given new_type
+        does not exist in the built in enum list and get_joint_type_index
+        function returns index 18
+        :param new_type: Pymonk limb type (in lower snake case)
+        :type new_type: str
+        """
+        index = get_joint_type_index(new_type)
+        LOGGER.info('Setting index {} for new_type {}'.format(index, new_type))
+        self.setAttr('type', index)
+        if index == 18:
+            self.otherType.set(new_type)
+        self.drawLabel.set(True)
+
+    def set_limb_type(self, type_name, character_name=None):
+        self.limb_type.set(type_name)
+        LOGGER.info('Getting limb_model from type_name {}'.format(type_name))
+        limb_model_type = LIMB_INSTANCES.get(type_name)
+        limb_model = limb_model_type()
+        LOGGER.info('limb_model: {}'.format(limb_model))
+        if not limb_model:
+            raise TypeError('Expected a limb_model, got {}'.format(limb_model))
+
+        self.set_side(limb_model.side)
+        self.graph_offset.set(limb_model.graph_offset)
+        self.color.set(limb_model.color)
+        self.set_maya_joint_type_label(type_name)
+
+        if type_name == 'root':
+            if not character_name:
+                raise NameError('LimbLoc of type root requires a '
+                                'character_name')
+            self.set_character_name(character_name)
+
+    def set_side(self, side_name):
+        if side_name is None:
+            side_name = 'None'
+        side_index = self.side.getEnums().get(side_name)
+        self.attr('side').set(side_index)
+
+    def set_character_name(self, character_name,
+                           char_name_attr='character_name', indent=0):
+        ind = Indent(indent)
+        LOGGER.info('{}Setting character_name on limb_loc {}...'.format(
+            ind.nt(), self))
+        if self.limb_type.get() != 'root':
+            raise TypeError(
+                'Expected a \'root\', got {}. Character name can only be set on'
+                'LimbLocs of type \'root\''.format(self.limb_type.get()))
+        self.addAttr(char_name_attr, dataType="string")
+        self.attr(char_name_attr).set(character_name)
+        LOGGER.info('{}character_name: {}'.format(
+            ind.nt(1), self.character_name.get()))
+
+    def initialize(self, limb_type, character_name=None):
+        """
+        Set limb_type and optional side and character_name (in case of a root)
+        :param limb_type: type name
+        :type limb_type: str, unicode
+        :param character_name: name of the character, is type is 'root',
+            optional
+        :type character_name: str, unicode
+        """
+        self.add_axes_locator_shape()
+        self.set_limb_type(limb_type, character_name=character_name)
+        LOGGER.info('Initialized {}'.format(self))
+
+    def get_side_name(self):
+        """
+        Return Enum label associated with current side enum index
+        :return: Side Name (Left, Right, Center, None)
+        :rtype: str, unicode or None
+        """
+        enum_dict = self.side.getEnums()
+        current_index = self.side.get()
+        side_name = enum_dict.get(current_index)
+        return side_name.lower() if side_name != 'None' else None
+
+    # def get_type_name(self):
+    #     """
+    #     Return Enum label associated with current type enum index
+    #     :return: Type Name (Root, Hip, Knee, Foot, etc...)
+    #     :rtype: str, unicode or None
+    #     """
+    #     type_name = self.type.getEnums().get(self.type.get())
+    #     if type_name == 'Other':
+    #         return self.otherType.get()
+    #     else:
+    #         return type_name if type_name != 'None' else None
+
+    def get_children(self):
+        return pm.listRelatives(self, type=LimbLoc)
+
+    def add_guide(self, guide_attribute):
+        """
+        Connecting given guide_attribute to an empty index of limb_loc.guides
+        :param guide_attribute: user defined bool attribute
+        :type guide_attribute: pymel.core.general.Attribute
+        """
+        pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
+
+    def get_guides(self):
+        return pm.listConnections(self.guides, d=True, s=False)
+
+    def get_guide_system_nodes(self):
+        return pm.listConnections(self.guide_system_nodes, d=True, s=False)
+
+    def get_controllers(self):
+        return pm.listConnections(self.controllers, d=True, s=False)
+
+    def get_skin_joints(self):
+        return pm.listConnections(self.skin_joints, d=True, s=False)
+
+    def get_system_nodes(self):
+        return pm.listConnections(self.system_nodes, d=True, s=False)
+
+    def get_graph_dict(self):
+        """
+        Get a hierarchy dict including data that the graph requires to draw
+        any character limbs
+        :return: a recursive dict including limb data and children data dict
+        :rtype: dict
+        """
+        graph_dict = {}
+
+        # graph_dict['safe_model'] = str(self._safe_model.get())
+        graph_dict['limb_loc'] = self
+        graph_dict['label'] = self.nodeName().capitalize()
+        graph_dict['offset'] = self.graph_offset.get()
+        graph_dict['position'] = self.graph_position.get()
+        graph_dict['direction'] = self.graph_direction.get()
+        graph_dict['color'] = self.color.get()
+
+        limb_loc_children = self.get_children()
+        children_list = []
+        if limb_loc_children:
+            for child_loc in limb_loc_children:
+                children_list.append(child_loc.get_graph_dict())
+            graph_dict['children'] = children_list
+        LOGGER.info('self.limb_type.get(): {}'.format(self.limb_type.get()))
+        return {self.limb_type.get(): graph_dict}
+
+    def get_graph_info(self):
+        color = self.color.get()
+        label = self.nodeName().capitalize()
+        return color, label
+
+    def get_limb_loc_connections(self, node_type):
+        """
+        Get all the nodes connected to the limb loc on a certain attribute
+        defined by type
+        :return: list of maya nodes
+        """
+        if self.is_valid_type(node_type):
+            return cmds.listConnections(
+                self.name() + '.' + node_type, d=True, s=False)
+
+    def get_all_connections(self):
+        """
+        Get all the nodes connected to the limb loc
+        :return: list of maya nodes
+        """
+        list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes']
+        connections_dict = {}
+        for type in list_type:
+            connections_dict[type] = self.get_limb_loc_connections(type)
+        return connections_dict
+
+    def get_r_name(self, name):
+        """
+        function that return the corresponding name for the right side
+        :param name: string
+        :return: string
+        """
+        # checks if the name starts with l_ (usually the case) and if it is,
+        # just changes the first character into r
+        if name.startswith('l_'):
+            r_name = name[1:]
+            return 'r' + r_name
+        else:
+            return 'r_' + name
+
+    def connect_new_limbs(self, jnt, ctrl):
+        """
+        Is used when a new limb is created : apply cancel null and link the new
+        nodes to the limb loc
+        :param jnt: pymel instance
+        :param ctrl: pymel instance
+        """
+        rig_tools.add_cancel_null(ctrl)
+        rig_tools.connect_items(jnt, ctrl)
+
+        self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
+        self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
+
+        base_name = ctrl.replace('_anim', '')
+        self.link_null_nodes(base_name)
+
+    def reset_multiattr(self, node_type):
+        """
+        reset an attribute from a limb loc. Deletes all the connections and
+        reset the list
+        :param node_type: string
+        """
+        attribute_name = node_type
+        self.limb_loc.deleteAttr(attribute_name)
+        self.limb_loc.addAttr(attribute_name, multi=True)
+
+    def delete_nodes(self, node_type):
+        """
+        delete all the nodes of a certain category linked to this limb_loc
+        :param node_type: string
+        """
+        nodes = self.limb_loc.get_limb_loc_connections(node_type)
+        if not nodes:
+            raise AttributeError('No node seem to be connected to {}.{}'.format(
+                self.limb_loc, node_type))
+        for node in nodes:
+            try:
+                cmds.delete(node)
+            except Exception as e:
+                raise e
+
+
+virtualClasses.register(LimbLoc, nameRequired=False)
