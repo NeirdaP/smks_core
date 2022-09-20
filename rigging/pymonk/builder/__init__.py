@@ -4,6 +4,7 @@ from smks_core.utils.maya import pymel_tools
 from .limb_loc import LimbLoc
 from .guide import GuideBuilder
 from .rig import RigBuilder
+from .guide import ExistingGuidesError
 
 
 # LimbLoc functions

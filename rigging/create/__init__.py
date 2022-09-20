@@ -202,6 +202,7 @@ def frame(
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
+        extra_part='',
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_FRAME,
@@ -211,7 +212,9 @@ def frame(
     """
     item_function = 'frame'
     name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side)
+        core_name=core_name, item_type=item_function, side=side,
+        extra_part=extra_part
+    )
     new_controller = abstract.dag_node(
         name=name,
         parent=parent,

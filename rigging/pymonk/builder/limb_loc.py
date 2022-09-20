@@ -30,19 +30,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'skin_joints',
         'system_nodes'
     ]
-    # _graph_offsets = {
-    #     # 'root': [0, 0],
-    #     'cog': [0, -80],
-    #     # 'spine': [0, -80],
-    #     # 'neck': [0, -60],
-    #     'head': [0, -40],
-    #     'clavicle': [60, -40],
-    #     'arm': [60, 0],
-    #     'hand': [60, 0],
-    #     'finger': [60, 0],
-    #     'leg': [40, 40],
-    #     'foot': [0, 40],
-    # }
 
     naming_convention = DEFAULT_NAMING_CONVENTION
 
@@ -239,6 +226,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 raise NameError('LimbLoc of type root requires a '
                                 'character_name')
             self.set_character_name(character_name)
+            self.addAttr('guides_grp', at='bool')
 
     def set_side(self, side_name):
         if side_name is None:
@@ -299,10 +287,34 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     def get_children(self):
         return pm.listRelatives(self, type=LimbLoc)
 
+    def add_guides_grp(self, guides_grp_attribute):
+        """
+        Connect given guides_grp_attribute to guides_grp attribute
+        :param guides_grp_attribute: user defined boolean attribute
+        :type guides_grp_attribute: pymel.core.general.Attribute
+        :raise TypeError: if self.limb_type is not 'root'
+        """
+        limb_type = self.limb_type.get()
+        if not limb_type == 'root':
+            raise TypeError(
+                'add_guides_grp() method is only available for limb '
+                'locators of type \'root\', got \'{}\'.'.format(limb_type))
+        pm.connectAttr(self.guides_grp, guides_grp_attribute)
+
+    def get_guides_grp(self):
+        connections = pm.listConnections(self.guides_grp, d=True, s=False)
+        if not connections:
+            raise IndexError('Expected a connected guides_grp, '
+                             'got {}'.format(connections))
+        if len(connections) > 1:
+            raise IndexError('Expected a single connection in guides_grp '
+                             'attribute, got {}'.format(len(connections)))
+        return connections[0]
+
     def add_guide(self, guide_attribute):
         """
-        Connecting given guide_attribute to an empty index of limb_loc.guides
-        :param guide_attribute: user defined bool attribute
+        Connect given guide_attribute to an empty index of limb_loc.guides
+        :param guide_attribute: user defined boolean attribute
         :type guide_attribute: pymel.core.general.Attribute
         """
         pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
