@@ -26,7 +26,7 @@ def dag_node(
     LOGGER.debug('-' * 80)
     LOGGER.debug('transform_type: {}'.format(transform_type))
     LOGGER.debug('shape_type: {}'.format(shape_type))
-    LOGGER.debug('shape_preset: {}'.format(shape_preset))
+    LOGGER.info('shape_preset: {}'.format(shape_preset))
     LOGGER.debug('shape_direction: {}'.format(shape_direction))
     LOGGER.debug('matrix: {}'.format(matrix))
     LOGGER.debug('scale: {}'.format(scale))

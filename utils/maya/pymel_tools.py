@@ -102,7 +102,7 @@ def get_virtual_instance_from_name(name, class_type):
     """
         Return a Pymel instance of given class_type
         Important: Only registered virtualClasses can be managed,
-        therefore, this function requires to to either manually register
+        therefore, this function requires to either manually register
         class_type before running it, or to be decorated by the
         pymel_tools.register_virtual_class(class_type) decorator factory and
         given the exact same class_type.

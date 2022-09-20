@@ -1,7 +1,20 @@
 from smks_core.logging import LOGGER, SPACE
-import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators, display
 from smks_core.utils.maya import lib, xforms
+from smks_core.utils.maya.shaders import assign_lambert
+from . import create
+from .create.shape import create_shape
+
+
+def create_guide(name, increment, segments, size=1.0):
+    scale = [size, ] * 3
+    guide = create.guide(
+        scale=scale
+    )
+    shader = assign_lambert(guide, 'root_guide_lambert')
+    locator_shape = create_shape('locator', transform=guide, scale=scale)
+    return guide
 
 
 def get_aim_null(
@@ -12,14 +25,14 @@ def get_aim_null(
     guide according to aim and up axes.
     """
     aim_null_name = root_guide.replace('_guide', '_aim_null')
-    aim_null = mc.createNode('transform', n=aim_null_name)
-    mc.aimConstraint(
+    aim_null = pm.createNode('transform', n=aim_null_name)
+    pm.aimConstraint(
         tip_guide, aim_null, w=1, aimVector=aim_axis,
         upVector=up_axis, worldUpType='object',
         worldUpObject=guide_up, mo=False)
-    # matrix = mc.xform(root_guide, q=True, ws=True, matrix=True)
-    # mc.xform(aim_null, ws=True, matrix=matrix)
-    mc.parent(aim_null, root_guide, r=True)
+    # matrix = pm.xform(root_guide, q=True, ws=True, matrix=True)
+    # pm.xform(aim_null, ws=True, matrix=matrix)
+    pm.parent(aim_null, root_guide, r=True)
     return aim_null
 
 
@@ -30,10 +43,10 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     tip_guide = guides[items[-1]]
     segments_amount = len(items) - 1
     display.set_color(guide, 'light blue')
-    pt_const = mc.pointConstraint(root_guide, tip_guide, guide, mo=False)[0]
+    pt_const = pm.pointConstraint(root_guide, tip_guide, guide, mo=False)[0]
     LOGGER.info('{}pt_const: {}'.format(SPACE * 3, pt_const))
 
-    guide = mc.parent(guide, aim_null)[0]
+    guide = pm.parent(guide, aim_null)[0]
 
     # Rig Slide
     if smart_offset:
@@ -59,28 +72,28 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
         attr_type='double', ln='slide', min_value=0,
         max_value=10, dv=root_ratio * 10)
 
-    slide_pma = mc.createNode(
+    slide_pma = pm.createNode(
         'plusMinusAverage', n='{}_slide_pma'.format(guide))
-    mc.setAttr('{}.operation'.format(slide_pma), 2)
-    mc.setAttr('{}.input1D[0]'.format(slide_pma), 10)
-    mc.connectAttr(slide_attr, '{}.input1D[1]'.format(slide_pma))
+    pm.setAttr('{}.operation'.format(slide_pma), 2)
+    pm.setAttr('{}.input1D[0]'.format(slide_pma), 10)
+    pm.connectAttr(slide_attr, '{}.input1D[1]'.format(slide_pma))
     slide_out_attr = '{}.output1D'.format(slide_pma)
 
-    weight_aliases = mc.pointConstraint(pt_const, q=True, wal=True)
+    weight_aliases = pm.pointConstraint(pt_const, q=True, wal=True)
     LOGGER.info('{}weight_aliases:'.format(SPACE * 4))
     for alias, attr in zip(weight_aliases, [slide_out_attr, slide_attr]):
         LOGGER.info('{}- {}: {}'.format(SPACE * 5, alias, attr))
-        mc.connectAttr(attr, '{}.{}'.format(pt_const, alias))
+        pm.connectAttr(attr, '{}.{}'.format(pt_const, alias))
 
     # Rig Offsets
-    # mc.connectAttr(slide_out_attr, '{}.tx'.format(guide))
+    # pm.connectAttr(slide_out_attr, '{}.tx'.format(guide))
 
     for attr_name, axis in (['offset', 'Y'], ['break_offset', 'Z']):
         offset_attr = attributes.add_attr(
             guide, attr_type='double', ln=attr_name)
         attr = '{}.offset{}'.format(pt_const, axis)
-        mc.connectAttr(offset_attr, attr)
-        mc.setAttr(attr, lock=True)
+        pm.connectAttr(offset_attr, attr)
+        pm.setAttr(attr, lock=True)
 
 
 # @decorators.undoable
@@ -106,29 +119,29 @@ def guide_items(
     guide_ups = {}
     for i, item in enumerate(items):
         radius_attr = '{}.radius'.format(item)
-        if mc.objExists(radius_attr):
-            radius = mc.getAttr(radius_attr) * .5
-        null = mc.createNode('transform', n='{}_guide_null'.format(item))
-        guide, guide_sphere_node = mc.sphere(
+        if pm.objExists(radius_attr):
+            radius = pm.getAttr(radius_attr) * .5
+        null = pm.createNode('transform', n='{}_guide_null'.format(item))
+        guide, guide_sphere_node = pm.sphere(
             r=radius, n='{}_guide'.format(item))
-        guide = mc.parent(guide, null)[0]
+        guide = pm.parent(guide, null)[0]
         display.set_color(guide, 'green')
         if i == 0:
-            guide_up, guide_up_sphere_node = mc.sphere(
+            guide_up, guide_up_sphere_node = pm.sphere(
                 r=radius * 0.25, n='{}_guide_up'.format(item))
-            guide_up = mc.parent(guide_up, guide)[0]
+            guide_up = pm.parent(guide_up, guide)[0]
             display.set_color(guide_up, 'orange')
             up_offset = [_ * length for _ in up_axis]
-            mc.setAttr('{}.t'.format(guide_up), *up_offset)
+            pm.setAttr('{}.t'.format(guide_up), *up_offset)
             # Share the same up for entire limb
             for sub_item in items:
                 guide_ups[sub_item] = guide_up
         # if nulls:
-        #     null = mc.parent(null, nulls[-1])[0]
+        #     null = pm.parent(null, nulls[-1])[0]
 
-        matrix = mc.xform(item, q=True, ws=True, matrix=True)
-        mc.xform(null, ws=True, matrix=matrix)
-        mc.pointConstraint(guide, item, mo=False)[0]
+        matrix = pm.xform(item, q=True, ws=True, matrix=True)
+        pm.xform(null, ws=True, matrix=matrix)
+        pm.pointConstraint(guide, item, mo=False)[0]
         nulls[item] = null
         guides[item] = guide
 
@@ -136,18 +149,18 @@ def guide_items(
     LOGGER.info('Parenting guides...')
     for item in items:
         LOGGER.info('{}- {}'.format(SPACE, item))
-        relatives = mc.listRelatives(item, p=True)
+        relatives = pm.listRelatives(item, p=True)
         parent = relatives[0] if relatives else None
         LOGGER.info('{}parent: {}'.format(SPACE * 2, parent))
-        relatives = mc.listRelatives(item, c=True, type='transform')
+        relatives = pm.listRelatives(item, c=True, type='transform')
         LOGGER.info('{}relatives: {}'.format(SPACE * 2, relatives))
         if relatives:
             children = [
                 _ for _ in relatives
-                if mc.objectType(_) in lib.TRANSFORM_TYPES]
+                if pm.objectType(_) in lib.TRANSFORM_TYPES]
             LOGGER.info('{}children: {}'.format(SPACE * 2, children))
         if parent in items:
-            guide_parent = mc.parent(nulls.get(item), nulls.get(parent))
+            guide_parent = pm.parent(nulls.get(item), nulls.get(parent))
             LOGGER.info('{}guide_parent: {}'.format(
                 SPACE * 2, guide_parent))
         if children:
@@ -167,11 +180,11 @@ def guide_items(
                         raise RuntimeError(
                             'Need either a single child or an aim target'
                             ' to perform aimConstraint and guide item {} '
-                            'approprietly'.format(item))
+                            'appropriately'.format(item))
                 LOGGER.info('Getting guide up for {}'.format(child))
                 guide_up = guide_ups.get(item)
                 LOGGER.info('{}guide_up: {}'.format(SPACE, guide_up))
-                mc.aimConstraint(
+                pm.aimConstraint(
                     item_aim_target, item, w=1, aimVector=aim_axis,
                     upVector=up_axis, worldUpType='object',
                     worldUpObject=guide_up, mo=False)
@@ -181,7 +194,7 @@ def guide_items(
                     'aim_target')
         else:
             if aim_target:
-                mc.aimConstraint(
+                pm.aimConstraint(
                     aim_target, item, w=1, aimVector=aim_axis,
                     upVector=up_axis, worldUpType='object',
                     worldUpObject=guide_up, mo=False)
@@ -225,4 +238,4 @@ def unguide_items(items):
         constraint.remove_constraints(item)
 
     for item in items:
-        mc.makeIdentity(item, apply=True, t=False, r=True, s=False)
+        pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
