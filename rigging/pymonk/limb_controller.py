@@ -175,10 +175,8 @@ class LimbController(object):
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
 
-    def set_preset(self):
-        self.add_child_limb(self.get_root_loc())
-
-    def create_limb_guides(self, limb_loc, rebuild=False):
+    @staticmethod
+    def create_limb_guides(limb_loc, rebuild=False):
         """
         Create given limb's guide
         :param limb_loc: limb loc
@@ -191,3 +189,6 @@ class LimbController(object):
 
         # Ask the guide_builder to create the guides
         guide_builder.create(rebuild=rebuild)
+
+    def set_preset(self):
+        self.add_child_limb(self.get_root_loc())
