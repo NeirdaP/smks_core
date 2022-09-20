@@ -175,12 +175,10 @@ class LimbController(object):
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
 
-    def set_preset(self):
-        self.add_child_limb(self.get_root_loc())
-
-    def create_limb_guides(self, limb_loc, rebuild=False):
+    @staticmethod
+    def create_limb_guides(limb_loc, rebuild=False):
         """
-        Create given limb's guide
+        Create given limb's guides
         :param limb_loc: limb loc
         :type limb_loc: LimbLoc
         :param rebuild: rebuild state (True/False)
@@ -191,3 +189,21 @@ class LimbController(object):
 
         # Ask the guide_builder to create the guides
         guide_builder.create(rebuild=rebuild)
+
+    def create_character_guides(self, limb_loc, rebuild=False):
+        """
+        Create entire character's guides
+        :param limb_loc: root loc instance
+        :type limb_loc: LimbLoc
+        :param rebuild: rebuild state (True/False)
+        :type rebuild: boolean
+        """
+        self.create_limb_guides(limb_loc, rebuild=rebuild)
+        children = limb_loc.get_children()
+        if children:
+            for child in children:
+                LOGGER.info('Building {} guides...'.format(child))
+                self.create_character_guides(child, rebuild=rebuild)
+
+    def set_preset(self):
+        self.add_child_limb(self.get_root_loc())

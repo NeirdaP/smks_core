@@ -16,6 +16,7 @@ class AbstractBuilder(object):
 
         # Get every necessary information from given limb_loc
         self.root = self.limb_loc.root
+        self.parent_limb_loc = self.limb_loc.get_parent()
         self.limb_name = self.limb_loc.name()
         self.limb_type = self.limb_loc.limb_type.get()
         self.limb_segments = self.limb_loc.segments.get()
@@ -26,6 +27,7 @@ class AbstractBuilder(object):
             raise LimbHierarchyError('Missing root (self.root: {})'.format(
                 self.root))
 
+        LOGGER.info('self.parent_limb_loc: {}'.format(self.parent_limb_loc))
         LOGGER.info('self.limb_name: {}'.format(self.limb_name))
         LOGGER.info('self.limb_type: {}'.format(self.limb_type))
         LOGGER.info('self.limb_segments: {}'.format(self.limb_segments))
