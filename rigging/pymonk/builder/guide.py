@@ -38,8 +38,6 @@ class ExistingGuidesError(Exception):
 class GuideBuilder(AbstractBuilder):
     def __init__(self, limb_loc):
         super(GuideBuilder, self).__init__(limb_loc)
-
-        self.guides = self.limb_loc.guides.get()
         self._frame_size = 180
 
     @property
@@ -68,7 +66,7 @@ class GuideBuilder(AbstractBuilder):
 
     @property
     def root_guides(self):
-        return self.root.guides.get()
+        return self.root.get_guides()
 
     @property
     def root_guide(self):
@@ -77,6 +75,14 @@ class GuideBuilder(AbstractBuilder):
             raise IndexError('Expected a single root_guide, got {}'.format(
                 len(root_guides)))
         return root_guides[0]
+
+    @property
+    def guides(self):
+        return self.limb_loc.get_guides()
+
+    @property
+    def parent_guides(self):
+        return self.parent_limb_loc.get_guides()
 
     def delete(self):
         """
@@ -125,7 +131,7 @@ class GuideBuilder(AbstractBuilder):
                 **guide_kwargs)
         else:
             guide = create.guide(
-                parent=self.root_guide, scale=[1, ] * 3, **guide_kwargs)
+                parent=self.parent_guides[-1], scale=[1, ] * 3, **guide_kwargs)
         guide.addAttr('limb_loc', attributeType='bool')
         # Connect new guide to limb_loc specific attribute
         # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')

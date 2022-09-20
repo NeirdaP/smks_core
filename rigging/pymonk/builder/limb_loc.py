@@ -287,6 +287,15 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     def get_children(self):
         return pm.listRelatives(self, type=LimbLoc)
 
+    def get_parent(self):
+        parent_relatives = pm.listRelatives(self, type=LimbLoc, p=True)
+        if not parent_relatives:
+            return None
+        if len(parent_relatives) > 1:
+            raise IndexError('Expected only one parent relative for {}, '
+                             'got {}'.format(self, parent_relatives))
+        return parent_relatives[0]
+
     def add_guides_grp(self, guides_grp_attribute):
         """
         Connect given guides_grp_attribute to guides_grp attribute
