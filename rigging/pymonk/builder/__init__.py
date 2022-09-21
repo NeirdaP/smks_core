@@ -18,7 +18,7 @@ def get_limb_loc(name):
     :return: new or already existing LimbLoc Pymel instance
     :rtype: LimbLoc
     """
-    LOGGER.info('Getting LimbLoc instance fron name {} ...'.format(name))
+    LOGGER.info('Getting LimbLoc instance from name {} ...'.format(name))
     limb_loc_instance = pymel_tools.get_virtual_instance_from_name(name,
                                                                    LimbLoc)
     LOGGER.info('limb_loc: {}'.format(limb_loc_instance))
@@ -87,3 +87,44 @@ def limb_loc_hierarchy_to_dict(limb_loc):
                 str(child_loc))
         hierarchy_dict['children'] = children_dict
     return hierarchy_dict
+
+
+def limb_loc_property(node_type, node=None):
+    """
+    Add a settable property on model
+
+    :return: class property
+    :rtype: property
+    """
+    @property
+    def pro(self):
+        LOGGER.debug('Getting {} ({}) val...'.format(node_type, type(node_type)))
+        if not self.eye_loc:
+            raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
+        # return self.eye_loc.get_value(node_type)
+        return self.eye_loc.get_limb_loc_attribute_single_connection(node_type)
+
+    if node is None:
+        @pro.setter
+        def pro(self, node):
+            LOGGER.warning('Setting {} ({}) to None.'.format(node_type, type(node_type)))
+            if not self.eye_loc:
+                raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
+            # self.eye_loc.set_value(node_type, node)
+            self.eye_loc.connect_node(node, node_type)
+    else:
+        @pro.setter
+        def pro(self, node):
+            LOGGER.debug('Setting {} ({}) to val: {} ({}).'.format(
+                node_type, type(node_type), node, type(node)))
+            LOGGER.debug('self.eye_loc: {} ({})'.format(
+                self.eye_loc, type(self.eye_loc)))
+            if not self.eye_loc:
+                raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
+            # self.eye_loc.set_value(node_type, node)
+            self.eye_loc.connect_node(node, node_type)
+
+            LOGGER.debug('Getting output_val back...')
+            output_val = self.eye_loc.get_value(node_type)
+            LOGGER.debug('output_val: {}'.format(output_val, type(output_val)))
+    return pro
