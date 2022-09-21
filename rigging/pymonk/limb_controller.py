@@ -171,9 +171,29 @@ class LimbController(object):
 
     @staticmethod
     def set_limb_graph_position(limb_loc, graph_position):
+        """
+        Set the limb_loc.graph_position attribute to given x,y coordinates
+        :param limb_loc:
+        :type limb_loc:
+        :param graph_position:
+        :type graph_position:
+        :return:
+        :rtype:
+        """
         LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
+
+    @staticmethod
+    def set_limb_side(limb_loc, side_name):
+        """
+        Ask given limb_loc instance to set its side to side_name
+        :param limb_loc: limb loc instance
+        :type limb_loc: LimbLoc
+        :param side_name: side name ('Left', 'Right', 'Center', None)
+        :type side_name: str or None
+        """
+        limb_loc.set_side(side_name)
 
     @staticmethod
     def create_limb_guides(limb_loc, rebuild=False):
