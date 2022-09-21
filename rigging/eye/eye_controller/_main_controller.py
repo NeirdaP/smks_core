@@ -8,7 +8,6 @@ from smks_core.utils.maya import selection
 from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
-from smks_core.rigging import naming
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core import naming_conventions
@@ -18,7 +17,7 @@ from smks_core.rigging.eye.exceptions import ReferencedGeometryError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 from smks_core.rigging.eye.exceptions import NoEyeMeshesError
 from smks_core.rigging.eye.tools import get_selected_eye_locs
-from ._view_controller import ViewController
+from supa.lib.py_tools.features.rig_eye.controller._view_controller import ViewController
 from ._model_controller import ModelController
 from smks_core.rigging.eye.settings import DefaultSettings
 from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball

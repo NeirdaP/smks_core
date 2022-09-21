@@ -29,7 +29,7 @@ class Core(object):
     safe_val_data = ctrl_property('safe_val_data')
     type_data = ctrl_property('type_data')
     selected_side = ctrl_property('selected_side')
-    selected_naming_convention = ctrl_property('selected_naming_convention')
+    naming_convention = ctrl_property('naming_convention')
 
     @property
     def name(self):

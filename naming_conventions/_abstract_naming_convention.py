@@ -230,6 +230,13 @@ class NamingConvention(object):
         :return: side text particle
         :rtype: str
         """
+        if side == 'None':
+            side = None
+        if isinstance(side, string_types):
+            side = side.lower()
+        else:
+            side = None
+
         return self.get_dict_value(
             'side', side, self.sides, self.get_printable_valid_sides())
 
