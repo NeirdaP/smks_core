@@ -5,7 +5,8 @@ from smks_core.utils.maya import attributes
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
-from smks_core.rigging import model_loc
+# from smks_core.rigging import model_loc
+from smks_core.rigging.pymonk import get_limb_loc
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import lib
@@ -468,7 +469,8 @@ class Core(object):
         eye_loc_name = self.controller.get_eye_loc_name()
         LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
 
-        self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
+        # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
+        self.eye_loc = get_limb_loc(eye_loc_name)
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
             SPACE, self.eye_loc))
 

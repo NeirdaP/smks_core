@@ -47,6 +47,7 @@ from ._abstract_naming_convention import NamingConvention
 from .supamonks import Supamonks
 from .rabbids import Rabbids
 from .karlab import Karlab
+from six import string_types
 
 SUPAMONKS_NAMING_CONVENTION = Supamonks()
 RABBIDS_NAMING_CONVENTION = Rabbids()
@@ -86,6 +87,9 @@ def get_convention(convention_name):
     :return: naming_convention instance
     :rtype:
     """
+    if not isinstance(convention_name, string_types):
+        raise TypeError('Expected convention_name of type str, '
+                        'got {}'.format(type(convention_name)))
     naming_conventions = {
         'Default': SUPAMONKS_NAMING_CONVENTION,
         'Supamonks': SUPAMONKS_NAMING_CONVENTION,

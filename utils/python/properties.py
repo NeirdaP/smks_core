@@ -67,7 +67,7 @@ def view_property(name):
     return pro
 
 
-def eye_loc_property(name, val=None):
+def limb_loc_property(name, val=None):
     """
     Add a settable property on model
 

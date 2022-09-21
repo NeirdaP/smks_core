@@ -320,13 +320,48 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                              'attribute, got {}'.format(len(connections)))
         return connections[0]
 
+    @staticmethod
+    def add_slot_attribute(node):
+        """
+        Add a special slot attribute for connection to the limb_loc
+        :return:
+        :rtype:
+        """
+        slot_attribute = 'limb_loc'
+        if node.hasattr(slot_attribute):
+            raise AttributeError('node {} already has a {} '
+                                 'attribute.'.format(node, slot_attribute))
+        return node.addAttr(slot_attribute, attributeType='bool')
+
+    def connect_node(self, node, node_type, multi=False):
+        """
+        Connect given node to associated attribute
+        :param node: Pymel Maya Node instance
+        :type node: any type of Pymel Maya Node
+        :param node_type: Name of the attribute to connect to
+        :type node_type: str
+        :param multi: state of the multi behavior (default is False)
+        :type multi: boolean
+        """
+        source_attr = '{}.{}'.format(self.name(), node_type)
+        self.add_slot_attribute(node)
+        if multi:
+            # Define the length of the multi attribute and use it to append
+            # new item to it at the proper index.
+            attr_length = len(pm.getAttr(source_attr))
+            source_attr = '{}[{}]'.format(source_attr, attr_length)
+            pm.connectAttr(source_attr, node.limb_loc)
+        else:
+            pm.connectAttr(source_attr, node.limb_loc)
+
     def add_guide(self, guide_attribute):
         """
         Connect given guide_attribute to an empty index of limb_loc.guides
         :param guide_attribute: user defined boolean attribute
         :type guide_attribute: pymel.core.general.Attribute
         """
-        pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
+        # pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
+        self.connect_node(guide, 'guides', multi=True)
 
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)
@@ -374,15 +409,26 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         label = self.nodeName().capitalize()
         return color, label
 
-    def get_limb_loc_connections(self, node_type):
+    def get_limb_loc_attribute_connections(self, attribute_name):
         """
-        Get all the nodes connected to the limb loc on a certain attribute
-        defined by type
+        Get a list of all nodes connected to limb_loc.attribute_name
+        :return: list of connected maya nodes
+        :rtype: list
+        """
+        # if self.is_valid_type(attribute_name):
+        return pm.listConnections(
+            '{}.{}'.format(self.name(), attribute_name), d=True, s=False)
+
+    def get_limb_loc_attribute_single_connection(self, attribute_name):
+        """
+        Get the single node connected to limb_loc.attribute_name
         :return: list of maya nodes
         """
-        if self.is_valid_type(node_type):
-            return cmds.listConnections(
-                self.name() + '.' + node_type, d=True, s=False)
+        connections = self.get_limb_loc_attribute_connections(attribute_name)
+        if len(connections) > 1:
+            raise IndexError('Expected a single connection, got {}'.format(
+                len(connections)))
+        return connections[0]
 
     def get_all_connections(self):
         """
