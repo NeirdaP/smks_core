@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import json
 import pymel.core as pm
-from smks_core.utils.maya import attributes
+from smks_core.utils.maya.attributes import add_attr, report_attributes
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
@@ -194,7 +194,7 @@ class Core(object):
     #         val_data_attr_name))
     #     if not pm.objExists(val_data_attr_name):
     #         LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
-    #         self.val_data_attr = attributes.add_attr(
+    #         self.val_data_attr = add_attr(
     #             item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
     #     else:
     #         if not self.val_data_attr:
@@ -219,7 +219,7 @@ class Core(object):
             type_data_attr_name))
         if not pm.objExists(type_data_attr_name):
             LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
-            self.type_data_attr = attributes.add_attr(
+            self.type_data_attr = add_attr(
                 item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
         else:
             if not self.type_data_attr:
@@ -233,13 +233,13 @@ class Core(object):
         """
         Create eye radius and locator size control attributes on eye_loc
         """
-        attributes.add_attr(self.eye_loc, 'separator', 'eye_controls')
+        add_attr(self.eye_loc, 'separator', 'eye_controls')
         LOGGER.debug('self.radius: {}'.format(self.radius))
-        self.eye_radius_attr = attributes.add_attr(
+        self.eye_radius_attr = add_attr(
             self.eye_loc, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
 
-        self.loc_size_attr = attributes.add_attr(
+        self.loc_size_attr = add_attr(
             self.eye_loc, 'double', 'loc_size',
             min_value=0.01, max_value=None, dv=2)
 
@@ -290,7 +290,7 @@ class Core(object):
         for attr in attrs:
             LOGGER.debug('{}- {}'.format(SPACE, attr))
 
-        attributes.report_attributes(self.eye_loc, attrs, self.aim_anim)
+        report_attributes(self.eye_loc, attrs, self.aim_anim)
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(
@@ -471,6 +471,11 @@ class Core(object):
 
         # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
         self.eye_loc = get_limb_loc(eye_loc_name)
+
+        add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
+        add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
+        add_attr(self.eye_loc, 'short3', ln='secondary_axis', dv=(0, 0, 1))
+
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
             SPACE, self.eye_loc))
 

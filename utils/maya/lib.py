@@ -83,8 +83,15 @@ ANIM_CURVE_TYPES = tuple(
     ['animCurve{}'.format(c) for c in ('TL', 'TU', 'TA', 'TT')])
 # PM_ANIM_CURVE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in ANIM_CURVE_TYPES]
 
-MULTI_ATTRIBUTE_TYPES = ('double3', 'float3', 'compound')
+MULTI_ATTRIBUTE_TYPES = ('short3', 'long3', 'float3', 'double3', 'compound')
 ATTR_TYPES = ('double', 'float', 'double3')
+MULTI_TO_SIMPLE_TYPES = {
+    'short3': 'short',
+    'long3': 'long',
+    'float3': 'float',
+    'double3': 'double',
+    'compound': 'double',
+}
 
 IN_TAN_TYPES = ['linear', 'spline', 'clamped', 'flat', 'plateau', 'auto']
 

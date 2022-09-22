@@ -27,9 +27,9 @@ class ModelController(object):
     tip_item = limb_loc_property('tip_item', '')
 
     radius = limb_loc_property('radius', '')
-    primary_axis = limb_loc_property('primary_axis', '')
-    abs_primary_axis = limb_loc_property('abs_primary_axis', '')
-    secondary_axis = limb_loc_property('secondary_axis', '')
+    # primary_axis = limb_loc_property('primary_axis', '')
+    # abs_primary_axis = limb_loc_property('abs_primary_axis', '')
+    # secondary_axis = limb_loc_property('secondary_axis', '')
 
     # Groups
     root = limb_loc_property('root', '')
