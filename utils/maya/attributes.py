@@ -7,6 +7,7 @@ import pprint
 from six import string_types
 import random
 from .lib import MULTI_ATTRIBUTE_TYPES, AXES
+from .lib import MULTI_TO_SIMPLE_TYPES
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
@@ -82,12 +83,24 @@ def add_attr(
     :param item: maya item
     :param attr_type: maya attribute type
     :param ln: long name of the new attribute
-    :param nn: nice name of the new attribute (optionnal)
-    :param dt: data type (optionnal)
-    :param at: attribute type (optionnal)
+    :param nn: nice name of the new attribute (optional)
+    :param dt: data type (optional)
+    :param at: attribute type (optional)
     :param en: enum sequence string (using ':' separators)
-    :param min_value: minimum value (optionnal)
-    :param max_value: maximum value (optionnal)
+    :param min_value: minimum value (optional)
+    :param max_value: maximum value (optional)
+    :param dv: default value (optional)
+    :type dv: attr_type
+    :param parent: parent attribute
+    :type parent: Maya attribute
+    :param children: list of children attributes
+    :type children: list
+    :param indent: amount of 4 spaces block to add to logging
+    :type indent: int
+    :raise NameError: if item already has an attribute named ln
+    argument is empty
+    :raise NameError: if given ln argument is empty
+    :raise TypeError: if given ln argument is not of string_types
 
     :return: new custom attribute
     :rtype: pm.nt.Attribute
@@ -107,19 +120,21 @@ def add_attr(
 
     ind = Indent(indent)
     if pm.objExists('{}.{}'.format(item, ln)):
-        raise RuntimeError('An attribute nammed {}.{} already exists'.format(
+        raise NameError('An attribute named {}.{} already exists'.format(
             item, ln))
-
     if not ln:
-        raise NameError('Please specify an attribute long name.')
+        raise NameError('Expected an attribute long name, got {}.'.format(ln))
+    if not isinstance(ln, string_types):
+        raise TypeError('Expected a string long name, got {}'.format(type(ln)))
 
-    if '.' in ln:
-        raise NameError(
-            "Attribute long name '{}' contains forbidden character '.'"
-            .format(ln))
+    for forbidden_character in '.|':
+        if forbidden_character in ln:
+            raise NameError(
+                "Attribute long name '{}' contains forbidden character '{}'"
+                .format(ln, forbidden_character))
 
     smart_types = [attr_type]
-    smart_lns = [ln.split('|')[-1]]
+    smart_lns = [ln]
     smart_nns = [nn] if nn else []
     smart_dvs = []
 
@@ -128,7 +143,9 @@ def add_attr(
         # attr_type needs to change for children
         LOGGER.debug('attr_type {} is in MULTI_ATTRIBUTE_TYPES {}'.format(
             attr_type, MULTI_ATTRIBUTE_TYPES))
-        simple_type = 'double'
+        # simple_type = 'double'
+        simple_type = MULTI_TO_SIMPLE_TYPES.get(attr_type)
+        LOGGER.info('Simple type for {} is: {}'.format(attr_type, simple_type))
         if simple_type in attr_type:
             for i in range(3):
                 smart_types.append(simple_type)
@@ -180,17 +197,17 @@ def add_attr(
             smart_dvs.append(format_dv(attr_type, dv))
 
     # Print smart_dvs ---------------------------------------------------------
-    LOGGER.debug('smart_dvs:')
+    LOGGER.info('smart_dvs:')
     for dv in smart_dvs:
-        LOGGER.debug("{}- '{}' ({})".format(SPACE, dv, type(dv)))
+        LOGGER.info("{}- '{}' ({})".format(SPACE, dv, type(dv)))
 
     # Define new attributes arguments list ------------------------------------
     attrs_args = []
     smart_parent = parent
-    n = 0
     lock = False
-    for smart_type, smart_ln in zip(smart_types, smart_lns):
-        # LOGGER.info('{}smart_type: {}'.format(SPACE, smart_type))
+    for n, (smart_type, smart_ln) in enumerate(zip(smart_types, smart_lns)):
+        LOGGER.info('{}smart_type: {}'.format(ind.nt(1), smart_type))
+        LOGGER.info('{}n: {}'.format(ind.nt(1), n))
         args = {
             'ln': smart_ln,
             'keyable': True,
@@ -200,8 +217,16 @@ def add_attr(
             args['nn'] = smart_nns[n]
 
         if smart_type in (
-                'bool', 'long', 'float', 'enum', 'double',
-                'double3', 'float3'
+                'bool',
+                'short',
+                'short3',
+                'long',
+                'long3',
+                'float',
+                'float3',
+                'double',
+                'double3',
+                'enum',
         ):
             args['at'] = smart_type
             if smart_parent:
@@ -246,7 +271,6 @@ def add_attr(
             LOGGER.debug('{}{}: {}'.format(SPACE, key, value))
 
         attrs_args.append(args)
-        n += 1
 
     # Create all Attributes in a row (because of maya API) and list them all --
     LOGGER.debug('Creating {} attribute{}...'.format(
@@ -280,7 +304,7 @@ def add_attr(
                 SPACE, len(smart_dvs), 's' * len(smart_dvs)))
             for smart_dv in smart_dvs:
                 LOGGER.debug('{}- {}'.format(SPACE * 2, smart_dv))
-                if smart_type in ('string', ):
+                if new_attr.type() in ('string', ):
                     LOGGER.debug('{}(type {})'.format(SPACE * 3, smart_type))
                     kwargs['type'] = smart_type
                 else:

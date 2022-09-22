@@ -5,6 +5,7 @@ from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from .maya_tools import get_joint_type_index
 from smks_core.rigging.pymonk.limbs import LIMB_INSTANCES
@@ -320,18 +321,18 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                              'attribute, got {}'.format(len(connections)))
         return connections[0]
 
-    @staticmethod
-    def add_slot_attribute(node):
+    def add_slot_attribute(self, node):
         """
         Add a special slot attribute for connection to the limb_loc
         :return:
         :rtype:
         """
         slot_attribute = 'limb_loc'
-        if node.hasattr(slot_attribute):
-            raise AttributeError('node {} already has a {} '
-                                 'attribute.'.format(node, slot_attribute))
-        return node.addAttr(slot_attribute, attributeType='bool')
+        # if self.hasattr(slot_attribute):
+        #     raise AttributeError('node {} already has a {} '
+        #                          'attribute.'.format(node, slot_attribute))
+        # return node.addAttr(slot_attribute, attributeType='bool')
+        return add_attr(node, 'bool', ln=slot_attribute)
 
     def connect_node(self, node, node_type, multi=False):
         """
@@ -344,7 +345,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :type multi: boolean
         """
         source_attr = '{}.{}'.format(self.name(), node_type)
-        self.add_slot_attribute(node)
+        dest_attr = self.add_slot_attribute(node)
+        LOGGER.info('source_attr: {}'.format(source_attr))
+        LOGGER.info('dest_attr: {}'.format(dest_attr))
         if multi:
             # Define the length of the multi attribute and use it to append
             # new item to it at the proper index.
@@ -354,7 +357,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         else:
             pm.connectAttr(source_attr, node.limb_loc)
 
-    def add_guide(self, guide_attribute):
+    def add_guide(self, guide):
         """
         Connect given guide_attribute to an empty index of limb_loc.guides
         :param guide_attribute: user defined boolean attribute
