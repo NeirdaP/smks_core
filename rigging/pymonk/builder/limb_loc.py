@@ -327,11 +327,15 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :return:
         :rtype:
         """
+        if not isinstance(node, pm.PyNode):
+            raise TypeError('Expected a node of type PyNode, got: {}'.format(
+                type(node)))
         slot_attribute = 'limb_loc'
         # if self.hasattr(slot_attribute):
         #     raise AttributeError('node {} already has a {} '
         #                          'attribute.'.format(node, slot_attribute))
         # return node.addAttr(slot_attribute, attributeType='bool')
+        LOGGER.info('node: {}'.format(node))
         return add_attr(node, 'bool', ln=slot_attribute)
 
     def connect_node(self, node, node_type, multi=False):
@@ -344,6 +348,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :param multi: state of the multi behavior (default is False)
         :type multi: boolean
         """
+        if not isinstance(node, pm.PyNode):
+            raise TypeError('Expected a node of type PyNode, got: {}'.format(
+                type(node)))
+
         source_attr = '{}.{}'.format(self.name(), node_type)
         dest_attr = self.add_slot_attribute(node)
         LOGGER.info('source_attr: {}'.format(source_attr))

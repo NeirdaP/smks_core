@@ -475,6 +475,7 @@ class Core(object):
         add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
         add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
         add_attr(self.eye_loc, 'short3', ln='secondary_axis', dv=(0, 0, 1))
+        # add_attr(self.eye_loc, 'short3', ln='radius', dv=(0, 0, 1))
 
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
             SPACE, self.eye_loc))
