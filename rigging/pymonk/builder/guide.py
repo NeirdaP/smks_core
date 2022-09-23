@@ -134,6 +134,7 @@ class GuideBuilder(AbstractBuilder):
                 parent=self.parent_guides[-1], scale=[1, ] * 3, **guide_kwargs)
         # Connect new guide to limb_loc specific attribute
         # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
+        LOGGER.info('guide: {}'.format(guide))
         self.limb_loc.add_guide(guide)
         display.set_color(guide, color)
 

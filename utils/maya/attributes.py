@@ -20,14 +20,15 @@ def get_multi_smart_dv(dv):
     :rtype: list
     """
     smart_dvs = []
-    if type(dv) in (list, tuple):
+    if isinstance(dv, (list, tuple)):
         if len(dv) not in (1, 3):
             raise ValueError(
                 'Length of default values list should be either 1 or 3. Got {}'
-                .format(len(dv)))
+                    .format(len(dv)))
+        # smart_dvs.append(list(dv))
         for value in dv:
             smart_dvs.append(value)
-    elif isinstance(dv, float):
+    elif isinstance(dv, (float, int)):
         smart_dvs = [dv] * 3
     return smart_dvs
 
@@ -119,6 +120,11 @@ def add_attr(
     LOGGER.debug('children: {}'.format(children))
 
     ind = Indent(indent)
+    if not item:
+        raise ValueError('Expected an item, got: {}'.format(item))
+    if not isinstance(item, pm.PyNode):
+        raise TypeError('Expected an item of type PyNode, got: {}'.format(
+            type(item)))
     if pm.objExists('{}.{}'.format(item, ln)):
         raise NameError('An attribute named {}.{} already exists'.format(
             item, ln))
@@ -242,15 +248,15 @@ def add_attr(
             if smart_type in MULTI_ATTRIBUTE_TYPES:
                 smart_parent = smart_ln
             else:
-                if smart_dvs:
-                    args['dv'] = smart_dvs[n]
+                if len(smart_dvs):
+                    # Need to ignore first smart_type which is multi
+                    args['dv'] = smart_dvs[n - 1]
                 if smart_type == 'enum':
                     args['en'] = en
                     args['minValue'] = 0
                     args['maxValue'] = len(en.split(':'))
                     args['hasMinValue'] = False
                     args['hasMaxValue'] = False
-
         elif smart_type in ('string', ):
             args['dt'] = smart_type
         elif smart_type == 'separator':
@@ -259,11 +265,10 @@ def add_attr(
             args['nn'] = '[{}]{}'.format(
                 ' '.join([_.capitalize() for _ in ln.split('_')]), ' ' * 10)
             lock = True
-        elif smart_type in ('compound'):
+        elif smart_type in ('compound', ):
             args['at'] = 'bool'
-
         else:
-            raise RuntimeError("Unrecognized smart_type '{}'.".format(
+            raise TypeError("Unrecognized smart_type '{}'.".format(
                 smart_type))
 
         # Print args ----------------------------------------------------------
@@ -297,49 +302,81 @@ def add_attr(
             raise RuntimeError('Could not create attribute {}'.format(
                 new_attr))
 
-        # Default Value and Lock ----------------------------------------------
-        kwargs = {'lock': lock}
-        if smart_dvs:
-            LOGGER.debug('{}Setting {} default value{}...'.format(
-                SPACE, len(smart_dvs), 's' * len(smart_dvs)))
-            for smart_dv in smart_dvs:
-                LOGGER.debug('{}- {}'.format(SPACE * 2, smart_dv))
-                if new_attr.type() in ('string', ):
-                    LOGGER.debug('{}(type {})'.format(SPACE * 3, smart_type))
-                    kwargs['type'] = smart_type
-                else:
-                    LOGGER.debug('{}(non-string types))'.format(SPACE * 3))
+    # Default Value -------------------------------------------------
+    if smart_dvs:
+        LOGGER.info('smart_dvs: {}'.format(smart_dvs))
 
-                    minValue = pm.addAttr(new_attr, q=True, minValue=True)
-                    LOGGER.debug('minValue: {}'.format(minValue))
+        # if len(new_attrs) > 1:
+        #     new_parent_attr = new_attrs[0]
+        #     attr_type = pm.getAttr(new_parent_attr, typ=True)
+        #     LOGGER.info('attr_type: {}'.format(attr_type))
+        #     # if attr_type in MULTI_ATTRIBUTE_TYPES:
+        #     if not isinstance(smart_dvs, (list, tuple)):
+        #         raise TypeError(
+        #             'Expected a list or tuple smart_dvs, since new_attrs is a '
+        #             'multi attribute of type ({}), got {}'.format(
+        #                 attr_type, type(smart_dvs)))
+        #     # mc.setAttr(new_attr.name(), *smart_dvs, **kwargs)
+        new_attrs[0].set(*smart_dvs)
 
-                    maxValue = pm.addAttr(new_attr, q=True, maxValue=True)
-                    LOGGER.debug('maxValue: {}'.format(maxValue))
+    # Lock state ----------------------------------------------
+    kwargs = {'lock': lock}
+    for new_attr in new_attrs:
+        if not pm.objExists(new_attr):
+            raise RuntimeError('Could not create attribute {}'.format(
+                new_attr))
+        LOGGER.info('Setting kwargs: {} on {}'.format(kwargs, new_attr))
+        new_attr.set(**kwargs)
 
-                    LOGGER.debug('minValue: {}'.format(pm.addAttr(
-                        new_attr, q=True, minValue=True)))
-                    LOGGER.debug('maxValue: {}'.format(pm.addAttr(
-                        new_attr, q=True, maxValue=True)))
-
-                    hasMin = pm.addAttr(new_attr, q=True, hasMinValue=True)
-                    LOGGER.debug('hasMinValue: {}'.format(hasMin))
-
-                    hasMax = pm.addAttr(new_attr, q=True, hasMaxValue=True)
-                    LOGGER.debug('hasMaxValue: {}'.format(hasMax))
-
-                    if hasMin and hasMax:
-                        if minValue > maxValue:
-                            raise ValueError(
-                                'minValue {} is greater than maxValue {}'
-                                .format(minValue, maxValue))
-
-                new_attr.set(smart_dv, **kwargs)
+        # if len(smart_dvs):
+        #     LOGGER.info('{}Setting {} default value{}...'.format(
+        #         SPACE, len(smart_dvs), 's' * (len(smart_dvs) > 1)))
+        #     if len(smart_dvs) != len(smart_types) - 1:
+        #         raise IndexError(
+        #             'smarts_dvs and smart_types should have n - 1 lengths, '
+        #             'got: {} {} lengths'.format(
+        #                 len(smart_dvs), len(smart_types)))
+        #     for sd, smart_dv in enumerate(smart_dvs):
+        #         LOGGER.info('{}- {}: {}'.format(SPACE * 2, sd, smart_dv))
+        #         smart_type = smart_types[sd + 1]
+        #         if new_attr.type() in ('string', ):
+        #             LOGGER.info('{}(type {})'.format(SPACE * 3, smart_type))
+        #             kwargs['type'] = smart_type
+        #         else:
+        #             LOGGER.debug('{}(non-string types))'.format(SPACE * 3))
+        #
+        #             min_value_check = pm.addAttr(new_attr, q=True,
+        #                                          minValue=True)
+        #             LOGGER.debug('min_value_check: {}'.format(min_value_check))
+        #
+        #             max_value_check = pm.addAttr(new_attr, q=True,
+        #                                          maxValue=True)
+        #             LOGGER.debug('max_value_check: {}'.format(max_value_check))
+        #
+        #             has_min = pm.addAttr(new_attr, q=True, hasMinValue=True)
+        #             LOGGER.debug('has_min: {}'.format(has_min))
+        #
+        #             has_max = pm.addAttr(new_attr, q=True, hasMaxValue=True)
+        #             LOGGER.debug('has_max: {}'.format(has_max))
+        #
+        #             if has_min and has_max:
+        #                 if min_value_check > max_value_check:
+        #                     raise ValueError(
+        #                         'minValue {} is greater than maxValue {}'
+        #                         .format(min_value_check, max_value_check))
+        #
+        #         LOGGER.info('smart_dv: {}'.format(smart_dv))
+        #         LOGGER.info('kwargs: {}'.format(kwargs))
+        #         new_attr.set(smart_dv, **kwargs)
+        # else:
+        #     LOGGER.info('kwargs: {}'.format(kwargs))
+        #     new_attr.set(**kwargs)
 
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
     new_attr = new_attrs[0]
 
-    LOGGER.debug('Succesfully Added {} attribute{}:'.format(
+    LOGGER.debug('Successfully Added {} attribute{}:'.format(
         len(new_attrs), 's' * len(new_attrs)))
     LOGGER.debug('{}- {}'.format(SPACE, new_attr))
     return new_attr
@@ -817,7 +854,7 @@ def update_attr(full_attr, value, replace=True):
 
 
 def set_default_value(attribute, new_value):
-    """Set DEfault Value."""
+    """Set Default Value."""
     if not pm.objExists(attribute):
         raise NameError("attribute '{}' doesn't exist.")
     pm.addAttr(attribute, e=True, dv=new_value)
