@@ -5,7 +5,7 @@ from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 
-class Iris(_abstract.Builder):
+class Iris(_abstract.EyeBuilder):
     _name = 'iris'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

@@ -6,7 +6,7 @@ from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 
-class Eyeball(_abstract.Builder):
+class Eyeball(_abstract.EyeBuilder):
     _name = 'eyeball'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

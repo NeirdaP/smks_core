@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
-from ..builder.limb_loc import LimbLoc
+from smks_core.rigging.pymonk.limbs.limb_loc import LimbLoc
 from smks_core.rigging.create import FUNCTIONAL_TRANSFORMS
 
 

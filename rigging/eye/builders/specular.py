@@ -5,7 +5,7 @@ from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 
-class Specular(_abstract.Builder):
+class Specular(_abstract.EyeBuilder):
     _name = 'specular'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

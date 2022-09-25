@@ -16,15 +16,17 @@ from smks_core.naming_conventions._abstract_naming_convention import \
 from smks_core.rigging.eye.exceptions import ReferencedGeometryError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 from smks_core.rigging.eye.exceptions import NoEyeMeshesError
-from smks_core.rigging.eye.tools import get_selected_eye_locs
 from supa.lib.py_tools.features.rig_eye.controller._view_controller import ViewController
-from ._model_controller import ModelController
-from smks_core.rigging.eye.settings import DefaultSettings
-from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
+# from ._model_controller import ModelController
+from smks_core.rigging.pymonk.limbs.body_limbs.eye.settings import DefaultSettings
+from smks_core.rigging.eye.builders import EyeBuilder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 
 
-class EyeController(ViewController, ModelController, DefaultSettings):
+class EyeController(
+    ViewController, DefaultSettings
+    # ModelController,
+):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -77,7 +79,7 @@ class EyeController(ViewController, ModelController, DefaultSettings):
         :rtype: list
         """
         return [part for part in self.buildable_parts if isinstance(
-            part, Builder)]
+            part, EyeBuilder)]
 
     @property
     def system_mshs(self):
@@ -114,7 +116,8 @@ class EyeController(ViewController, ModelController, DefaultSettings):
 
     @property
     def selected_eye_locs(self):
-        selected_eye_locs = get_selected_eye_locs()
+        # selected_eye_locs = get_selected_eye_locs()
+        selected_eye_locs = selected_eye_locs()
         if not selected_eye_locs:
             raise EyeLocSelectionError(
                 'Select at least one Eye Locator first.')

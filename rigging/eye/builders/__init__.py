@@ -1,4 +1,4 @@
-from ._abstract import Builder
+from ._abstract import EyeBuilder
 from .core import Core
 from .cornea import Cornea
 from .eyeball import Eyeball
