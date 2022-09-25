@@ -4,7 +4,7 @@ from smks_core.utils.python.properties import ctrl_property
 from . import _abstract
 
 
-class Pupil(_abstract.Builder):
+class Pupil(_abstract.EyeBuilder):
     _name = 'pupil'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

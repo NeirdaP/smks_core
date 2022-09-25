@@ -1,41 +1,9 @@
 """
-Package that holds the generic settings for each registered limb type such as:
-    - graph position
-    - default colors
-    - sides
+
 """
-from .body_limbs.root import Root
-from .body_limbs.spine import Spine
-from .body_limbs.neck import Neck
-from .body_limbs.head import Head
-from .body_limbs.eye import Eye
-from .facial_limbs.mouth import Mouth
+from .body_limbs import BODY_LIMB_TYPES
+from .facial_limbs import FACIAL_LIMB_TYPES
 
-# Limbs involved in Body Rigging
-BODY_LIMB_TYPES = (
-    Root,
-    Spine,
-    Neck,
-    Head,
-    Eye,
-    # Arm,
-    # Leg,
-    # Hand,
-    # Foot,
-)
-
-# Limbs involved in Facial Rigging
-FACIAL_LIMB_TYPES = (
-    Mouth,
-    # MouthCorner,
-    # Brow,
-    # LidHigh,
-    # LidLow,
-    # LipHigh,
-    # LipLow,
-    # EyeCornerIn,
-    # EyeCornerOut,
-)
 
 # Limbs involved in every type of Rigging
 LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES

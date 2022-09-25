@@ -6,31 +6,54 @@ from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
 # from smks_core.rigging import model_loc
-from smks_core.rigging.pymonk import get_limb_loc
+from smks_core.rigging.pymonk.limbs.limb_loc_controller import LimbLocController
 from smks_core.rigging import blendshape_tools
-from smks_core.rigging.eye import exceptions
+from smks_core.rigging.eye.exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.eye import lib
 from smks_core.utils.python.properties import ctrl_property
 
 
 class Core(object):
+
+    #  __   __        __  ___  __        __  ___  __   __
+    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
+    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
+    def __init__(self, controller):
+        super(Core, self).__init__()
+        self.controller = controller
+        self._system_msh = None
+        self.val_data_attr = None
+        self.type_data_attr = None
+
+        self.radius = controller.get_radius()
+        self.side = controller.get_side()
+        self.primary_axis = controller.get_primary_axis()
+        self.secondary_axis = controller.secondary_axis()
+        self.definition = controller.definition()
+        self.center_item = controller.center_item()
+        # self.val_data = controller.val_data()
+        # self.safe_val_data = controller.safe_val_data()
+        # self.type_data = controller.type_data()
+        self.selected_side = controller.selected_side()
+        self.naming_convention = controller.naming_convention()
+
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
-    radius = ctrl_property('radius')
-    side = ctrl_property('side')
-    primary_axis = ctrl_property('primary_axis')
-    secondary_axis = ctrl_property('secondary_axis')
-    definition = ctrl_property('definition')
-    center_item = ctrl_property('center_item')
-    val_data = ctrl_property('val_data')
-    safe_val_data = ctrl_property('safe_val_data')
-    type_data = ctrl_property('type_data')
-    selected_side = ctrl_property('selected_side')
-    naming_convention = ctrl_property('naming_convention')
+    # radius = ctrl_property('radius')
+    # side = ctrl_property('side')
+    # primary_axis = ctrl_property('primary_axis')
+    # secondary_axis = ctrl_property('secondary_axis')
+    # definition = ctrl_property('definition')
+    # center_item = ctrl_property('center_item')
+    # val_data = ctrl_property('val_data')
+    # safe_val_data = ctrl_property('safe_val_data')
+    # type_data = ctrl_property('type_data')
+    # selected_side = ctrl_property('selected_side')
+    # naming_convention = ctrl_property('naming_convention')
 
     @property
     def name(self):
@@ -78,16 +101,6 @@ class Core(object):
     @system_msh.setter
     def system_msh(self, system_msh):
         self._system_msh = system_msh
-
-    #  __   __        __  ___  __        __  ___  __   __
-    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
-    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, controller):
-        super(Core, self).__init__()
-        self.controller = controller
-        self._system_msh = None
-        self.val_data_attr = None
-        self.type_data_attr = None
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -318,7 +331,7 @@ class Core(object):
         try:
             self.uv_msh_grp = self._create_group('uv_msh')
         except NameError:
-            raise exceptions.EditUvAlreadyActiveError(
+            raise EditUvAlreadyActiveError(
                 'uv_msh_grp already exists')
         pm.parent(self.uv_msh_grp, self.global_setup_grp)
 
@@ -466,19 +479,20 @@ class Core(object):
         locator's transform
         :return: None
         """
-        eye_loc_name = self.controller.get_eye_loc_name()
-        LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
-
-        # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
-        self.eye_loc = get_limb_loc(eye_loc_name)
-
-        add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
-        add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
-        add_attr(self.eye_loc, 'short3', ln='secondary_axis', dv=(0, 0, 1))
-        # add_attr(self.eye_loc, 'short3', ln='radius', dv=(0, 0, 1))
-
-        LOGGER.debug('{}Created new self.eye_loc: {}'.format(
-            SPACE, self.eye_loc))
+        raise RuntimeError('Please initiate Eye instance instead.')
+        # eye_loc_name = self.controller.get_eye_loc_name()
+        # LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
+        #
+        # # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
+        self.eye_loc = LimbLocController.get_limb_loc(eye_loc_name)
+        #
+        # add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
+        # add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
+        # add_attr(self.eye_loc, 'short3', ln='secondary_axis', dv=(0, 0, 1))
+        # # add_attr(self.eye_loc, 'short3', ln='radius', dv=(0, 0, 1))
+        #
+        # LOGGER.debug('{}Created new self.eye_loc: {}'.format(
+        #     SPACE, self.eye_loc))
 
     def initialize_eye_loc_hierarchy(self):
         LOGGER.info('self.side: {}'.format(self.side))
@@ -537,7 +551,7 @@ class Core(object):
         try:
             self._create_uv_msh_grp()
             self._set_edit_uvs_visibility()
-        except exceptions.EditUvAlreadyActiveError:
+        except EditUvAlreadyActiveError:
             self._set_edit_uvs_visibility()
 
     def update_uvs(self):

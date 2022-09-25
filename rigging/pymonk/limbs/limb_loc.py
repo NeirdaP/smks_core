@@ -7,22 +7,23 @@ from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from .maya_tools import get_joint_type_index
-from smks_core.rigging.pymonk.limbs import LIMB_INSTANCES
+from smks_core.rigging.pymonk.builder.maya_tools import get_joint_type_index
+from . import LIMB_INSTANCES
 
 
 class LimbLoc(pymel_tools.CustomPymelJoint):
     """
-    Pymel Virtual Instance that hold every important information concerning
-    the building functions of a limb. Also stores the Graph 2d direction and
-    position of the Limb
+    Pymel Virtual Instance that stores every important data necessary during
+    the guiding and building process of any limb.
+    Also stores the Graph 2d direction and position of the Limb for picker
+    representation.
     """
 
     # LimbLoc specific
     _jointClassID = 'limb_loc'
 
     # Duplicated from AbstractModelLoc
-    _registered_models = ['_{}_model'.format(_) for _ in ('safe', 'type')]
+    # _registered_models = ['_{}_model'.format(_) for _ in ('safe', 'type')]
 
     _elements = [
         'guides',
@@ -118,11 +119,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         for element in cls._elements:
             new_node.addAttr(element, multi=True)
 
-        # Model Loc-like data dict attributes to store any value that
-        # would not belong in the previous attributes
-        for attr_name in cls._registered_models:
-            new_node.addAttr(attr_name, dataType="string")
-            new_node.attr(attr_name).set('{}')
+        # # Model Loc-like data dict attributes to store any value that
+        # # would not belong in the previous attributes
+        # for attr_name in cls._registered_models:
+        #     new_node.addAttr(attr_name, dataType="string")
+        #     new_node.attr(attr_name).set('{}')
 
         # Set joint shape to None to clear display
         # new_node.drawStyle.set(2)

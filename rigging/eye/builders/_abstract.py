@@ -6,14 +6,14 @@ from smks_core.rigging import safe_duplicate
 from smks_core.utils.python.properties import ctrl_property
 
 
-class Builder(core.Core):
+class EyeBuilder(core.Core):
     delete_history = ctrl_property('delete_history', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, controller):
-        super(Builder, self).__init__(controller)
+        super(EyeBuilder, self).__init__(controller)
 
     def _check_uv_geometies(self):
         source_msh = self.uv_msh
