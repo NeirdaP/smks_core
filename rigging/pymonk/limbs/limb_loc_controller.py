@@ -289,6 +289,16 @@ class LimbLocController(object):
         return pm.ls(limb_locs, sl=True)
 
     @classmethod
+    def get_selected_limb_locs_of_type(cls, limb_type):
+        """
+        Return a list of selected limb_locs
+        :return: selected limb_locs
+        :rtype: list
+        """
+        limb_type_locs = cls.get_limb_locs_of_type(limb_type)
+        return pm.ls(limb_type_locs, sl=True)
+
+    @classmethod
     def get_limb_name(cls, limb_loc):
         cls.check_limb_loc(limb_loc)
         return limb_loc.nodeName().capitalize()
