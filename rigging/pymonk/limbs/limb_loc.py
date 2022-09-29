@@ -8,7 +8,7 @@ from smks_core.rigging import rig_tools
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging.pymonk.builder.maya_tools import get_joint_type_index
-from . import LIMB_INSTANCES
+# from . import LIMB_CLASSES
 
 
 class LimbLoc(pymel_tools.CustomPymelJoint):
@@ -209,31 +209,22 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.otherType.set(new_type)
         self.drawLabel.set(True)
 
-    def set_limb_type(self, type_name, character_name=None):
-        self.limb_type.set(type_name)
-        LOGGER.info('Getting limb_model from type_name {}'.format(type_name))
-        limb_model_type = LIMB_INSTANCES.get(type_name)
-        limb_model = limb_model_type()
+    def set_limb_type(self, limb_model, side=None):
+        # self.limb_type.set(type_name)
+        # LOGGER.info('Getting limb_model from type_name {}'.format(type_name))
+        # limb_model_type = LIMB_CLASSES.get(type_name)
+        # limb_model = limb_model_type()
         LOGGER.info('limb_model: {}'.format(limb_model))
         if not limb_model:
             raise TypeError('Expected a limb_model, got {}'.format(limb_model))
-
-        self.set_side(limb_model.side)
-        self.graph_offset.set(limb_model.graph_offset)
-        self.color.set(limb_model.color)
-        self.set_maya_joint_type_label(type_name)
-
-        if type_name == 'root':
-            if not character_name:
-                raise NameError('LimbLoc of type root requires a '
-                                'character_name')
-            self.set_character_name(character_name)
-            self.addAttr('guides_grp', at='bool')
+        self.addAttr('guides_grp', at='bool')
 
     def set_side(self, side_name):
         if side_name is None:
             side_name = 'None'
+        LOGGER.info('Setting side_name {} for self {}'.format(side_name, self))
         side_index = self.side.getEnums().get(side_name)
+
         self.attr('side').set(side_index)
 
     def set_character_name(self, character_name,
@@ -250,7 +241,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         LOGGER.info('{}character_name: {}'.format(
             ind.nt(1), self.character_name.get()))
 
-    def initialize(self, limb_type, character_name=None):
+    def initialize(self, limb_type, side=None, character_name=None):
         """
         Set limb_type and optional side and character_name (in case of a root)
         :param limb_type: type name
@@ -260,7 +251,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :type character_name: str, unicode
         """
         self.add_axes_locator_shape()
-        self.set_limb_type(limb_type, character_name=character_name)
+        self.set_limb_type(limb_type, side=None, character_name=character_name)
         LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):

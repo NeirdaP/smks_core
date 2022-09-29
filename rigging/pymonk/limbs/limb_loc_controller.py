@@ -1,7 +1,7 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
-from smks_core.rigging.pymonk.limbs import LIMB_TYPE_NAMES
+# from smks_core.rigging.pymonk.limbs import LIMB_TYPE_NAMES
 from smks_core.rigging.pymonk.limbs.limb_loc import LimbLoc
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 # from .guide import GuideBuilder
@@ -54,9 +54,9 @@ class LimbLocController(object):
     def root_loc(self):
         return self.get_existing_root_loc()
 
-    @property
-    def limb_types(self):
-        return LIMB_TYPE_NAMES
+    # @property
+    # def limb_types(self):
+    #     return LIMB_TYPE_NAMES
 
     # LimbLoc functions
     @staticmethod
@@ -69,18 +69,27 @@ class LimbLocController(object):
         one and return it.
         :param core_name: Core Name of the desired LimbLoc
         :type core_name: str
+        :param side: Side Name of the desired LimbLoc
+        :type side: str
+        :param naming_convention: Naming Convention of the desired LimbLoc
+        :type naming_convention: NamingConvention
         :return: new or already existing LimbLoc Pymel instance
         :rtype: LimbLoc
         """
+        LOGGER.info('Getting limb_loc...')
+        LOGGER.info('core_name: {}'.format(core_name))
+        LOGGER.info('side: {}'.format(side))
+        LOGGER.info('naming_convention: {}'.format(naming_convention))
+
         # Build limb_loc name
         limb_loc_name = naming_convention.get_name(
-            core_name, 'locator', side=side, extra_part='')
+            core_name, 'limb', side=side, extra_part='')
 
         LOGGER.info('Getting LimbLoc instance from name {} ...'.format(
             limb_loc_name))
         limb_loc_instance = pymel_tools.get_virtual_instance_from_name(
             limb_loc_name, LimbLoc)
-        LOGGER.info('limb_loc: {}'.format(limb_loc_instance))
+        LOGGER.info('limb_loc_instance: {}'.format(limb_loc_instance))
         return limb_loc_instance
 
     @staticmethod
@@ -318,16 +327,16 @@ class LimbLocController(object):
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
 
-    @staticmethod
-    def set_limb_side(limb_loc, side_name):
-        """
-        Ask given limb_loc instance to set its side to side_name
-        :param limb_loc: limb loc instance
-        :type limb_loc: LimbLoc
-        :param side_name: side name ('Left', 'Right', 'Center', None)
-        :type side_name: str or None
-        """
-        limb_loc.set_side(side_name)
+    # @staticmethod
+    # def set_limb_side(limb_loc, side_name):
+    #     """
+    #     Ask given limb_loc instance to set its side to side_name
+    #     :param limb_loc: limb loc instance
+    #     :type limb_loc: LimbLoc
+    #     :param side_name: side name ('Left', 'Right', 'Center', None)
+    #     :type side_name: str or None
+    #     """
+    #     limb_loc.set_side(side_name)
 
 
 # def limb_loc_property(node_type, node=None):

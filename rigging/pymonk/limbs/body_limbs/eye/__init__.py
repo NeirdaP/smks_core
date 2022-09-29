@@ -10,6 +10,7 @@ class Eye(SideLimb):
     """Wrapper Class that offers an easier interface api to control an eye limb
     loc
     """
+
     def __init__(self, indent=0):
         super(Eye, self).__init__()
         self._eye_loc = None
