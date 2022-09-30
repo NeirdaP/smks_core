@@ -78,12 +78,20 @@ class AbstractLimb(object):
 class CenterLimb(AbstractLimb):
     def __init__(self):
         super(CenterLimb, self).__init__()
-        self.side = 'Center'
+        # self.side = 'Center'
         self.color = 'yellow'
+
+    @property
+    def side(self):
+        return self.limb_loc.get_side_name() if self.limb_loc else 'Center'
 
 
 class SideLimb(AbstractLimb):
     def __init__(self):
         super(SideLimb, self).__init__()
-        self.side = 'Left'
+        # self.side = 'Left'
         self.color = DEFAULT_SIDE_COLOR
+
+    @property
+    def side(self):
+        return self.limb_loc.get_side_name() if self.limb_loc else 'Left'
