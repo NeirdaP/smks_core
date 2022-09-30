@@ -1,3 +1,4 @@
+from six import string_types
 import maya.cmds as cmds
 import pymel.core as pm
 from pymel.internal.factories import virtualClasses
@@ -94,6 +95,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         new_node.addAttr('increment', attributeType='long')
         new_node.addAttr('segments', attributeType='long',
                          hasMinValue=True, minValue=1)
+        new_node.addAttr('naming_convention_name', dataType="string")
 
         # 2D Graph Attributes
         go = 'graph_offset'
@@ -226,6 +228,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         side_index = self.side.getEnums().get(side_name)
 
         self.attr('side').set(side_index)
+
+    def set_naming_convention_name(self, naming_convention_name):
+        if not isinstance(naming_convention_name, string_types):
+            raise TypeError(
+                'Expected a naming_convention_name of type {}, got {}'.format(
+                    string_types, type(naming_convention_name)))
+        self.naming_convention_name.set(naming_convention_name)
 
     def set_character_name(self, character_name,
                            char_name_attr='character_name', indent=0):

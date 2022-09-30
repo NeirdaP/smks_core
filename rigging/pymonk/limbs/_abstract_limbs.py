@@ -1,3 +1,5 @@
+from smks_core.naming_conventions import get_convention
+
 
 DEFAULT_SIDE_COLOR = 'blue'
 
@@ -45,6 +47,19 @@ class AbstractLimb(object):
     @side.setter
     def side(self, side_name):
         self.limb_loc.set_side(side_name)
+
+    @property
+    def naming_convention(self):
+        """
+        Return a naming convention instance based on the current
+        value set in
+        self.naming_convention_name
+        :return: naming convention instance
+        :rtype: NamingConvention
+        """
+        print('self.limb_loc.naming_convention_name: {}'.format(
+            self.limb_loc.naming_convention_name))
+        return get_convention(self.limb_loc.naming_convention_name.get())
 
     def set_limb_loc(self, limb_loc, character_name=None):
         self._limb_loc = limb_loc

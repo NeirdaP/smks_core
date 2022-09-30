@@ -1,6 +1,7 @@
 """
 
 """
+from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from .body_limbs import BODY_LIMB_TYPES
 from .facial_limbs import FACIAL_LIMB_TYPES
@@ -44,4 +45,11 @@ class LimbController(LimbLocController):
             limb_instance.set_limb_loc(limb_loc)
         else:
             limb_instance.set_limb_from_limb_loc(limb_loc)
+
+        LOGGER.info('limb_instance.side: {}'.format(limb_instance.side))
+        LOGGER.info('limb_instance.naming_convention: {}'.format(
+            limb_instance.naming_convention))
+        LOGGER.info('limb_instance.name: {}'.format(limb_instance.side))
+        # LOGGER.info('limb_instance.side: {}'.format(limb_instance.side))
+
         return limb_instance

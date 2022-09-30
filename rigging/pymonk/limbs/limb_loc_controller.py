@@ -90,6 +90,11 @@ class LimbLocController(object):
         limb_loc_instance = pymel_tools.get_virtual_instance_from_name(
             limb_loc_name, LimbLoc)
         LOGGER.info('limb_loc_instance: {}'.format(limb_loc_instance))
+
+        # Init limb_loc mandatory settings
+        limb_loc_instance.set_side(side)
+        limb_loc_instance.set_naming_convention_name(naming_convention_name)
+
         return limb_loc_instance
 
     @staticmethod
@@ -240,11 +245,11 @@ class LimbLocController(object):
         return character_name
 
     @classmethod
-    def create_new_limb_loc(cls, limb_type):
+    def create_new_limb_loc(cls, limb_type, side=None):
         if limb_type == 'root':
             raise TypeError('Please use create_char function to create root '
                             'LimbLoc.')
-        new_limb_loc = cls.get_limb_loc(limb_type)
+        new_limb_loc = cls.get_limb_loc(limb_type, side=side)
         LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
         new_limb_loc.initialize(limb_type=limb_type)
         return new_limb_loc
