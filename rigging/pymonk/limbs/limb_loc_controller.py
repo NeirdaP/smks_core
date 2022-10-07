@@ -3,7 +3,8 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
 # from smks_core.rigging.pymonk.limbs import LIMB_TYPE_NAMES
 from smks_core.rigging.pymonk.limbs.limb_loc import LimbLoc
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.naming_conventions import get_convention
 # from .guide import GuideBuilder
 # from .rig import RigBuilder
 # from .guide import ExistingGuidesError
@@ -62,7 +63,7 @@ class LimbLocController(object):
     @staticmethod
     def get_limb_loc(
             core_name, side=None,
-            naming_convention=DEFAULT_NAMING_CONVENTION):
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
         exists, return an instance of the LimbLoc PymelNode, and if not, create
@@ -71,14 +72,16 @@ class LimbLocController(object):
         :type core_name: str
         :param side: Side Name of the desired LimbLoc
         :type side: str
-        :param naming_convention: Naming Convention of the desired LimbLoc
-        :type naming_convention: NamingConvention
+        :param naming_convention_name: Name of the desired Naming Convention
+        :type naming_convention_name: str
         :return: new or already existing LimbLoc Pymel instance
         :rtype: LimbLoc
         """
         LOGGER.info('Getting limb_loc...')
         LOGGER.info('core_name: {}'.format(core_name))
         LOGGER.info('side: {}'.format(side))
+
+        naming_convention = get_convention(naming_convention_name)
         LOGGER.info('naming_convention: {}'.format(naming_convention))
 
         # Build limb_loc name
@@ -200,16 +203,17 @@ class LimbLocController(object):
         return limbs_dict
 
     @classmethod
-    def get_root_loc(cls, side=None,
-                     naming_convention=DEFAULT_NAMING_CONVENTION):
+    def get_root_loc(
+            cls, side=None,
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return an already existing or a new RootLoc instance
         :return: Pymel VirtualClass RootLoc instance
         :rtype: RootLoc
         """
         LOGGER.info('Getting root_loc...')
-        return cls.get_limb_loc('root', side=side,
-                                naming_convention=naming_convention)
+        return cls.get_limb_loc(
+            'root', side=side, naming_convention_name=naming_convention_name)
 
     @classmethod
     def get_existing_root_loc(cls):

@@ -2,7 +2,7 @@
 
 """
 from smks_core.logging import LOGGER
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from .body_limbs import BODY_LIMB_TYPES
 from .facial_limbs import FACIAL_LIMB_TYPES
 from .limb_loc_controller import LimbLocController
@@ -32,7 +32,7 @@ class LimbController(LimbLocController):
 
     @classmethod
     def get_limb(cls, limb_type, limb_side=None, limb_loc=None,
-                 naming_convention=DEFAULT_NAMING_CONVENTION):
+                 naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         limb_class = LIMB_CLASSES.get(limb_type)
         limb_instance = limb_class()
         if limb_loc is None:
@@ -40,7 +40,7 @@ class LimbController(LimbLocController):
             limb_loc = cls.get_limb_loc(
                 limb_type,
                 side=limb_side,
-                naming_convention=naming_convention)
+                naming_convention_name=naming_convention_name)
             # Initialize limb_loc from limb's default
             limb_instance.set_limb_loc(limb_loc)
         else:

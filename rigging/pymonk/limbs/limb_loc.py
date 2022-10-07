@@ -222,6 +222,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         self.addAttr('guides_grp', at='bool')
 
     def set_side(self, side_name):
+        self.limb_side.set(side_name)
+
         if side_name is None:
             side_name = 'None'
         LOGGER.info('Setting side_name {} for self {}'.format(side_name, self))
