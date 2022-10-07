@@ -10,6 +10,7 @@ class Eye(SideLimb):
     """Wrapper Class that offers an easier interface api to control an eye limb
     loc
     """
+
     def __init__(self, indent=0):
         super(Eye, self).__init__()
         self._eye_loc = None
@@ -24,10 +25,10 @@ class Eye(SideLimb):
         self._controller = controller
         # Use the values set in the controller to initialize the Eye Limb
         self.radius = controller.radius
-        self.side = controller.side
+        self.side = controller.ui_side
         self.primary_axis = controller.primary_axis
         self.secondary_axis = controller.secondary_axis
-        self.naming_convention = controller.naming_convention
+        self.naming_convention = controller.ui_naming_convention
         self.center_item = controller.center_item
         self.definition = controller.definition
 
@@ -67,10 +68,10 @@ class Eye(SideLimb):
         LOGGER.debug('{}Created new self.eye_loc: {}'.format(
             SPACE, self.eye_loc))
         self.radius = self.controller.radius
-        self.side = self.controller.side
+        self.side = self.controller.ui_side
         self.primary_axis = self.controller.primary_axis
         self.secondary_axis = self.controller.secondary_axis
-        self.naming_convention = self.controller.naming_convention
+        self.naming_convention = self.controller.ui_naming_convention
         self.center_item = self.controller.center_item
         self.definition = self.controller.definition
 

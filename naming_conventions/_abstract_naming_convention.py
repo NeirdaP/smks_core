@@ -107,7 +107,7 @@ class NamingConvention(object):
             'model_loc': 'mloc',
             'selection_set': 'set',
             'object_set': 'set',
-            'limb': '',
+            'limb': 'limb',
         }
 
     @property

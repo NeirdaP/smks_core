@@ -20,7 +20,7 @@ class AbstractBuilder(object):
         self.limb_name = self.limb_loc.name()
         self.limb_type = self.limb_loc.limb_type.get()
         self.limb_segments = self.limb_loc.segments.get()
-        self.naming_convention = self.limb_loc.naming_convention
+        self.naming_convention = self.limb_loc.ui_naming_convention
         self.side_name = self.limb_loc.get_side_name()
 
         if not self.root:

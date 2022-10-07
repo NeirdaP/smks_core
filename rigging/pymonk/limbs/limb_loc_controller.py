@@ -1,9 +1,10 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
-from smks_core.rigging.pymonk.limbs import LIMB_TYPE_NAMES
+# from smks_core.rigging.pymonk.limbs import LIMB_TYPE_NAMES
 from smks_core.rigging.pymonk.limbs.limb_loc import LimbLoc
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.naming_conventions import get_convention
 # from .guide import GuideBuilder
 # from .rig import RigBuilder
 # from .guide import ExistingGuidesError
@@ -54,33 +55,49 @@ class LimbLocController(object):
     def root_loc(self):
         return self.get_existing_root_loc()
 
-    @property
-    def limb_types(self):
-        return LIMB_TYPE_NAMES
+    # @property
+    # def limb_types(self):
+    #     return LIMB_TYPE_NAMES
 
     # LimbLoc functions
     @staticmethod
     def get_limb_loc(
             core_name, side=None,
-            naming_convention=DEFAULT_NAMING_CONVENTION):
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
         exists, return an instance of the LimbLoc PymelNode, and if not, create
         one and return it.
         :param core_name: Core Name of the desired LimbLoc
         :type core_name: str
+        :param side: Side Name of the desired LimbLoc
+        :type side: str
+        :param naming_convention_name: Name of the desired Naming Convention
+        :type naming_convention_name: str
         :return: new or already existing LimbLoc Pymel instance
         :rtype: LimbLoc
         """
+        LOGGER.info('Getting limb_loc...')
+        LOGGER.info('core_name: {}'.format(core_name))
+        LOGGER.info('side: {}'.format(side))
+
+        naming_convention = get_convention(naming_convention_name)
+        LOGGER.info('naming_convention: {}'.format(naming_convention))
+
         # Build limb_loc name
         limb_loc_name = naming_convention.get_name(
-            core_name, 'locator', side=side, extra_part='')
+            core_name, 'limb', side=side, extra_part='')
 
         LOGGER.info('Getting LimbLoc instance from name {} ...'.format(
             limb_loc_name))
         limb_loc_instance = pymel_tools.get_virtual_instance_from_name(
             limb_loc_name, LimbLoc)
-        LOGGER.info('limb_loc: {}'.format(limb_loc_instance))
+        LOGGER.info('limb_loc_instance: {}'.format(limb_loc_instance))
+
+        # Init limb_loc mandatory settings
+        limb_loc_instance.set_side(side)
+        limb_loc_instance.set_naming_convention_name(naming_convention_name)
+
         return limb_loc_instance
 
     @staticmethod
@@ -186,16 +203,17 @@ class LimbLocController(object):
         return limbs_dict
 
     @classmethod
-    def get_root_loc(cls, side=None,
-                     naming_convention=DEFAULT_NAMING_CONVENTION):
+    def get_root_loc(
+            cls, side=None,
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return an already existing or a new RootLoc instance
         :return: Pymel VirtualClass RootLoc instance
         :rtype: RootLoc
         """
         LOGGER.info('Getting root_loc...')
-        return cls.get_limb_loc('root', side=side,
-                                naming_convention=naming_convention)
+        return cls.get_limb_loc(
+            'root', side=side, naming_convention_name=naming_convention_name)
 
     @classmethod
     def get_existing_root_loc(cls):
@@ -231,11 +249,11 @@ class LimbLocController(object):
         return character_name
 
     @classmethod
-    def create_new_limb_loc(cls, limb_type):
+    def create_new_limb_loc(cls, limb_type, side=None):
         if limb_type == 'root':
             raise TypeError('Please use create_char function to create root '
                             'LimbLoc.')
-        new_limb_loc = cls.get_limb_loc(limb_type)
+        new_limb_loc = cls.get_limb_loc(limb_type, side=side)
         LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
         new_limb_loc.initialize(limb_type=limb_type)
         return new_limb_loc
@@ -318,16 +336,16 @@ class LimbLocController(object):
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
 
-    @staticmethod
-    def set_limb_side(limb_loc, side_name):
-        """
-        Ask given limb_loc instance to set its side to side_name
-        :param limb_loc: limb loc instance
-        :type limb_loc: LimbLoc
-        :param side_name: side name ('Left', 'Right', 'Center', None)
-        :type side_name: str or None
-        """
-        limb_loc.set_side(side_name)
+    # @staticmethod
+    # def set_limb_side(limb_loc, side_name):
+    #     """
+    #     Ask given limb_loc instance to set its side to side_name
+    #     :param limb_loc: limb loc instance
+    #     :type limb_loc: LimbLoc
+    #     :param side_name: side name ('Left', 'Right', 'Center', None)
+    #     :type side_name: str or None
+    #     """
+    #     limb_loc.set_side(side_name)
 
 
 # def limb_loc_property(node_type, node=None):

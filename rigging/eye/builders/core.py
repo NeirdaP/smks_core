@@ -35,7 +35,7 @@ class Core(object):
         # self.safe_val_data = controller.safe_val_data()
         # self.type_data = controller.type_data()
         self.selected_side = controller.selected_side()
-        self.naming_convention = controller.naming_convention()
+        self.naming_convention = controller.ui_naming_convention()
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
