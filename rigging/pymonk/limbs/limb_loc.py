@@ -92,6 +92,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # Core Limb Loc Attributes
         new_node.addAttr('limb_type', dataType="string")
+        new_node.addAttr('limb_side', dataType="string")
         new_node.addAttr('increment', attributeType='long')
         new_node.addAttr('segments', attributeType='long',
                          hasMinValue=True, minValue=1)
@@ -222,7 +223,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         self.addAttr('guides_grp', at='bool')
 
     def set_side(self, side_name):
-        self.limb_side.set(side_name)
+        LOGGER.info('side_name: {} ({})'.format(side_name, type(side_name)))
+        side_value = '' if side_name is None else side_name
+        LOGGER.info('side_value: {}'.format(side_value, type(side_value)))
+        self.limb_side.set(side_value)
 
         if side_name is None:
             side_name = 'None'
