@@ -79,7 +79,7 @@ class LimbLocController(object):
         """
         LOGGER.info('Getting limb_loc...')
         LOGGER.info('core_name: {}'.format(core_name))
-        LOGGER.info('side: {}'.format(side))
+        LOGGER.info('side: {} ({})'.format(side, type(side)))
 
         naming_convention = get_convention(naming_convention_name)
         LOGGER.info('naming_convention: {}'.format(naming_convention))
@@ -95,6 +95,7 @@ class LimbLocController(object):
         LOGGER.info('limb_loc_instance: {}'.format(limb_loc_instance))
 
         # Init limb_loc mandatory settings
+        limb_loc_instance.set_maya_joint_type_label(core_name)
         limb_loc_instance.set_side(side)
         limb_loc_instance.set_naming_convention_name(naming_convention_name)
 
@@ -122,7 +123,8 @@ class LimbLocController(object):
         """
         limb_locs_of_type = []
         for _limb_loc in cls.list_limb_locs():
-            if _limb_loc.limb_type.get() == limb_type:
+            # if _limb_loc.limb_type.get() == limb_type:
+            if _limb_loc.otherType.get() == limb_type:
                 limb_locs_of_type.append(_limb_loc)
         return limb_locs_of_type
 
@@ -255,7 +257,7 @@ class LimbLocController(object):
                             'LimbLoc.')
         new_limb_loc = cls.get_limb_loc(limb_type, side=side)
         LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
-        new_limb_loc.initialize(limb_type=limb_type)
+        # new_limb_loc.initialize(limb_type=limb_type)
         return new_limb_loc
 
     @classmethod

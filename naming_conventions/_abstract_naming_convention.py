@@ -52,12 +52,12 @@ class NamingConvention(object):
         return OrderedDict(
             [
                 (None, ''),
+                ('center', 'c'),
                 ('left', 'l'),
                 ('right', 'r'),
                 # ('middle', 'c'),
-                ('center', 'c'),
-                ('front', 'f'),
-                ('back', 'b'),
+                # ('front', 'f'),
+                # ('back', 'b'),
             ]
         )
 

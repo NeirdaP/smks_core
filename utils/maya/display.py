@@ -211,9 +211,9 @@ def set_color_index(item, color_index):
 
 
 def set_color(item, color):
-    LOGGER.info('Setting {} color to {}'.format(item, color))
+    LOGGER.debug('Setting {} color to {}'.format(item, color))
     color_targets = get_color_targets(item)
-    LOGGER.info('color_targets: {}'.format(color_targets))
+    LOGGER.debug('color_targets: {}'.format(color_targets))
     for target in color_targets:
         color_index = get_color_index(color)
         set_color_index(target, color_index)
