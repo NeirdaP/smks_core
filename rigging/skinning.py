@@ -59,11 +59,11 @@ def copy_skin(
     LOGGER.debug(BALISE)
     LOGGER.info("{}Getting source_skinCluster from source_geo...".format(
         SPACE))
-    source_skinCluster = skinning.get_skin_cluster(source_geo)
-    LOGGER.info("{}source_skinCluster: '{}'...".format(
-        SPACE * 2, source_skinCluster))
+    source_skin_cluster = skinning.get_skin_cluster(source_geo)
+    LOGGER.info("{}source_skin_cluster: {} ({})...".format(
+        SPACE * 2, source_skin_cluster, type(source_skin_cluster)))
 
-    if source_skinCluster is None:
+    if source_skin_cluster is None:
         raise RuntimeError(
             "No skinCluster could be found from source_geo {}.".format(
                 source_geo))
@@ -90,7 +90,7 @@ def copy_skin(
             "{}Getting the {} parameter from source_skinCluster...".format(
                 SPACE * 3, key))
         source_dict[key] = pm.skinCluster(
-            source_skinCluster, **{'query': True, key: True})
+            source_skin_cluster, **{'query': True, key: True})
 
     # Extract (and remove) influences from source_dict
     source_influences = source_dict.get('influence')
@@ -211,7 +211,7 @@ def copy_skin(
         "{}Updating destination_skinCluster ({}) weights from "
         "source_skinCluster ({})..."
         .format(
-            SPACE * 3, destination_skinCluster, source_skinCluster))
+            SPACE * 3, destination_skinCluster, source_skin_cluster))
     if mirror:
         if mirror == ('l', 'r'):
             mirrorInverse = True
@@ -222,7 +222,7 @@ def copy_skin(
                 'Unrecognized mirror tuple {}'.format(mirror))
         LOGGER.info('Copying skinWeights in mirror mode...')
         pm.copySkinWeights(
-            ss=source_skinCluster,
+            ss=source_skin_cluster,
             ds=destination_skinCluster,
             mirrorMode='YZ',
             mirrorInverse=mirrorInverse,
@@ -241,7 +241,7 @@ def copy_skin(
                 "{}Copying skin weights from selection..."
                 .format(
                     SPACE * 3,
-                    source_skinCluster, destination_skinCluster))
+                    source_skin_cluster, destination_skinCluster))
             LOGGER.info('Copying skinWeights...')
             pm.copySkinWeights(
                 noMirror=True,
@@ -256,12 +256,12 @@ def copy_skin(
                 "{}Copying skin weights from source_skinCluster ({}) "
                 "to destination_skinCluster ({})".format(
                     SPACE * 3,
-                    source_skinCluster, destination_skinCluster))
+                    source_skin_cluster, destination_skinCluster))
             pm.copySkinWeights(
                 noMirror=True,
                 surfaceAssociation='closestPoint',
                 influenceAssociation=("oneToOne", "name"),
-                sourceSkin=source_skinCluster,
+                sourceSkin=source_skin_cluster,
                 destinationSkin=destination_skinCluster)
     # -----------------------------------------------------------------
 

@@ -43,27 +43,27 @@ def get_shapes(item):
     return shapes
 
 
-def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
+def get_skin_cluster(item, sought_deformer_type=pm.nodetypes.SkinCluster):
     """
     :param item: skinned geometry
-    :param seeked_deformer_type: string of deformer type (Optionnal)
-    :return: skinCluster that deforms given item.
+    :param sought_deformer_type: string of deformer type (Optional)
+    :return: skinCluster node that deforms given item.
     """
-    LOGGER.debug('item: {}'.format(item))
+    LOGGER.info('item: {}'.format(item))
     if not pm.objExists(item):
         raise RuntimeError("{}item '{}' doesn't exist".format(SPACE, item))
 
     item = pymel_tools.get_pymel_item(item)
 
     valid = TRANSFORM_TYPES + SKIN_SOURCE_TYPES
-    LOGGER.debug('valid: {}'.format(valid))
+    LOGGER.info('valid: {}'.format(valid))
     if type(item) not in valid:
         LOGGER.info('Valid types are: {}'.format(valid))
         raise TypeError(
             'Expected a single type item, got type: {} (see script editor for '
             'more information about valid types)'.format(type(item)))
 
-    LOGGER.debug('item: {} (type: {})'.format(item, type(item)))
+    LOGGER.info('item: {} (type: {})'.format(item, type(item)))
 
     # Get Shapes --------------------------------------------------------------
     shapes = get_shapes(item)
@@ -71,58 +71,84 @@ def get_skin_cluster(item, seeked_deformer_type='skinCluster'):
     # -------------------------------------------------------------------------
 
     # Searching for related skin Cluster --------------------------------------
-    LOGGER.debug(
+    LOGGER.info(
         "{}Getting related skinCluster from each shape...".format(SPACE))
 
     skin_clusters = []
     for shape in shapes:
-        LOGGER.debug("{}- shape: {}".format(SPACE * 2, shape))
+        LOGGER.info("{}- shape: {}".format(SPACE * 2, shape))
 
-        LOGGER.debug("{}listing shape's connections...".format(SPACE * 3))
+        LOGGER.info("{}listing shape's connections...".format(SPACE * 3))
 
         connections = pm.listConnections(shape)
         if not connections:
-            LOGGER.debug("{}No connections.".format(SPACE * 4))
+            LOGGER.info("{}No connections.".format(SPACE * 4))
             continue
 
-        LOGGER.debug("{}connections:".format(SPACE * 4))
+        LOGGER.info("{}connections:".format(SPACE * 4))
         for connection in connections:
-            connectedObjectType = pm.objectType(connection)
+            connected_object_type = pm.objectType(connection)
 
-            LOGGER.debug("{}- {} (type: {})".format(
-                SPACE * 5, connection, connectedObjectType))
+            LOGGER.info("{}- {} (type: {})".format(
+                SPACE * 5, connection, connected_object_type))
 
-            if connectedObjectType == 'objectSet':
-                LOGGER.debug(
+            if isinstance(connection, sought_deformer_type):
+                LOGGER.info(
+                    "{}connection of sought_deformer_type ({}) detected!"
+                    .format(SPACE * 6, sought_deformer_type))
+                if connection not in skin_clusters:
+                    LOGGER.info(
+                        "{}Adding '{}' to the skin_clusters list..."
+                        .format(SPACE * 7, connection))
+                    skin_clusters.append(connection)
+
+            if isinstance(connection, pm.nodetypes.ObjectSet):
+                LOGGER.info(
                     "{}objectSet type detected! Listing sub_connections..."
                     .format(SPACE * 6))
 
                 sub_connections = pm.listConnections(connection)
                 if not sub_connections:
-                    LOGGER.debug("{}No sub_connections.".format(SPACE * 7))
+                    LOGGER.info("{}No sub_connections.".format(SPACE * 7))
                     continue
 
-                LOGGER.debug("{}sub_connections:".format(SPACE * 7))
+                if isinstance(connection, pm.nodetypes.ShadingEngine):
+                    LOGGER.info("{}connection is a ShadingEngine.".format(
+                        SPACE * 7))
+                    continue
+                LOGGER.info("{}sub_connections:".format(SPACE * 7))
                 for sub_connection in sub_connections:
-                    connectedSubObjectType = pm.objectType(
-                        sub_connection)
-                    LOGGER.debug("{}- {} (type: {})".format(
-                        SPACE * 8, sub_connection, connectedSubObjectType))
-                    if connectedSubObjectType == seeked_deformer_type:
-                        LOGGER.debug(
-                            "{}connectedSubObject of seeked_deformer_type ({})"
+                    # connected_sub_object_type = pm.objectType(
+                    #     sub_connection)
+                    # connected_sub_object_type = sub_connection.type()
+                    # LOGGER.info("{}- {} (type: {})".format(
+                    #     SPACE * 8, sub_connection, connected_sub_object_type))
+                    LOGGER.info('sub_connection: {}'.format(sub_connection))
+                    LOGGER.info('type(sub_connection): {}'.format(
+                        type(sub_connection)))
+                    LOGGER.info('sought_deformer_type: {}'.format(
+                        sought_deformer_type))
+                    if isinstance(sub_connection, sought_deformer_type):
+                        LOGGER.info(
+                            "{}sub_connection of sought_deformer_type ({})"
                             " detected!"
-                            .format(SPACE * 8, seeked_deformer_type))
+                            .format(SPACE * 8, sought_deformer_type))
                         if sub_connection not in skin_clusters:
-                            LOGGER.debug(
+                            LOGGER.info(
                                 "{}Adding '{}' to the skin_clusters list..."
                                 .format(SPACE * 9, sub_connection))
                             skin_clusters.append(sub_connection)
                         else:
-                            LOGGER.debug(
+                            LOGGER.info(
                                 "{}connectedSubObjectType has already "
                                 "been added to the skin_clusters list."
                                 .format(SPACE * 9, SPACE))
+                    else:
+                        LOGGER.info(
+                            "{}connected_sub_object_type is not an instance "
+                            "of sought_deformer_type ({})"
+                            " detected!"
+                            .format(SPACE * 8, sought_deformer_type))
     if not skin_clusters:
         LOGGER.warning(
             'No skin cluster could be found from given item \'{}\''.format(
