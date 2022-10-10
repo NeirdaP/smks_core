@@ -91,7 +91,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         new_node.addAttr('global_index', attributeType='long')
 
         # Core Limb Loc Attributes
-        new_node.addAttr('limb_type', dataType="string")
+        # new_node.addAttr('limb_type', dataType="string")
+        # new_node.addAttr('limb_side', dataType="string")
         new_node.addAttr('increment', attributeType='long')
         new_node.addAttr('segments', attributeType='long',
                          hasMinValue=True, minValue=1)
@@ -211,25 +212,55 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.otherType.set(new_type)
         self.drawLabel.set(True)
 
-    def set_limb_type(self, limb_model, side=None):
-        # self.limb_type.set(type_name)
-        # LOGGER.info('Getting limb_model from type_name {}'.format(type_name))
-        # limb_model_type = LIMB_CLASSES.get(type_name)
-        # limb_model = limb_model_type()
-        LOGGER.info('limb_model: {}'.format(limb_model))
-        if not limb_model:
-            raise TypeError('Expected a limb_model, got {}'.format(limb_model))
-        self.addAttr('guides_grp', at='bool')
+    # def set_limb_type(self, limb_type):
+    #     # self.limb_type.set(type_name)
+    #     # LOGGER.info('Getting limb_model from type_name {}'.format(type_name))
+    #     # limb_model_type = LIMB_CLASSES.get(type_name)
+    #     # limb_model = limb_model_type()
+    #     if not limb_type:
+    #         raise TypeError('Expected a limb_model, got {}'.format(limb_model))
+    #     LOGGER.info('limb_model: {}'.format(limb_type))
+    #     self.limb_type.set(limb_type)
+    #     # self.addAttr('guides_grp', at='bool')
 
     def set_side(self, side_name):
-        self.limb_side.set(side_name)
-
+        """
+        Set limb_loc's side value
+        :param side_name:
+        :type side_name:
+        :return:
+        :rtype:
+        """
+        # Replace side None with Center
         if side_name is None:
-            side_name = 'None'
-        LOGGER.info('Setting side_name {} for self {}'.format(side_name, self))
-        side_index = self.side.getEnums().get(side_name)
+            side_name = 'Center'
 
-        self.attr('side').set(side_index)
+        if not isinstance(side_name, string_types):
+            raise TypeError('Expected a side_name of type str, '
+                            'got {}'.format(type(string_types)))
+
+        LOGGER.info('side_name: {} ({})'.format(side_name, type(side_name)))
+
+        # Check if given side is a valid naming_convention side
+        valid_sides = self.naming_convention.valid_sides
+        if side_name.lower() not in valid_sides:
+            raise NameError(
+                'Expected a side named.lower() in {}, got {}'.format(
+                    valid_sides, side_name.lower()))
+
+        LOGGER.info('Setting side_name {} for self {}'.format(side_name, self))
+        # self.limb_side.set(side_name)
+
+        side_index = self.side.getEnums().get(side_name.capitalize())
+        LOGGER.info('side_index {} ({})'.format(side_index, type(side_index)))
+
+        if side_index is None:
+            raise ValueError(
+                'expected a side_index of type int from {}, got {} ({}).'
+                    .format(side_name, side_index, type(side_index)))
+        self.side.set(side_index)
+        LOGGER.info('self.side: {}'.format(self.side.get()))
+        LOGGER.info('side_name: {}'.format(self.get_side_name()))
 
     def set_naming_convention_name(self, naming_convention_name):
         if not isinstance(naming_convention_name, string_types):
@@ -252,17 +283,17 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         LOGGER.info('{}character_name: {}'.format(
             ind.nt(1), self.character_name.get()))
 
-    def initialize(self, limb_type, side=None, character_name=None):
+    def initialize(self, limb_type, side=None):
         """
         Set limb_type and optional side and character_name (in case of a root)
         :param limb_type: type name
         :type limb_type: str, unicode
-        :param character_name: name of the character, is type is 'root',
-            optional
-        :type character_name: str, unicode
+        :param side: side name
+        :type side: str, unicode, None
         """
         self.add_axes_locator_shape()
-        self.set_limb_type(limb_type, side=None, character_name=character_name)
+        # self.set_limb_type(limb_type)
+        self.set_side(side)
         LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):

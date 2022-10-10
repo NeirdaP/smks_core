@@ -16,10 +16,10 @@ LIMB_TYPE_NAMES = []
 
 # Dict of Singletons for every limb type name
 LIMB_CLASSES = {}
-for limb_type in LIMB_TYPES:
-    limb_type_name = limb_type().name.lower()
+for _limb_type in LIMB_TYPES:
+    limb_type_name = _limb_type().name.lower()
     LIMB_TYPE_NAMES.append(limb_type_name)
-    LIMB_CLASSES[limb_type_name] = limb_type
+    LIMB_CLASSES[limb_type_name] = _limb_type
 
 
 class LimbController(LimbLocController):
@@ -38,7 +38,7 @@ class LimbController(LimbLocController):
         if limb_loc is None:
             # Get a new limb_loc
             limb_loc = cls.get_limb_loc(
-                limb_type,
+                core_name=limb_type,
                 side=limb_side,
                 naming_convention_name=naming_convention_name)
             # Initialize limb_loc from limb's default
