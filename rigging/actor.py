@@ -20,9 +20,9 @@ except Exception:
 DEFAULT_SHAPE = 'Square'
 DEFAULT_COLOR = 'yellow'
 CONTROLLERS_DICT = {
-    'root_controller': {'color': 'green'},
-    'root_sub_controller': {'shape': 'Arrow4'},
-    'fly': {'shape': 'Fly'},
+    DEFAULT_NAMING_CONVENTION.first_ctrl: {'color': 'green'},
+    DEFAULT_NAMING_CONVENTION.second_ctrl: {'shape': 'Arrow4'},
+    DEFAULT_NAMING_CONVENTION.third_ctrl: {'shape': 'Fly'},
 }
 
 
@@ -96,7 +96,7 @@ def actorize(
         asset=None,
         add_fly=False,
         add_msh_grp=True,
-        add_root_grp=False,
+        add_setup_root_grp=False,
         add_bksn=True,
         add_vray_attr=True,
         add_anim_grp=True,
@@ -108,7 +108,7 @@ def actorize(
     LOGGER.info('asset: {}'.format(asset))
     LOGGER.info('add_fly: {}'.format(add_fly))
     LOGGER.info('add_msh_grp: {}'.format(add_msh_grp))
-    LOGGER.info('add_root_grp: {}'.format(add_root_grp))
+    LOGGER.info('add_setup_root_grp: {}'.format(add_setup_root_grp))
     LOGGER.info('add_bksn: {}'.format(add_bksn))
     LOGGER.info('add_vray_attr: {}'.format(add_vray_attr))
     LOGGER.info('add_anim_grp: {}'.format(add_anim_grp))
@@ -124,15 +124,19 @@ def actorize(
             # from default size
             size = DEFAULT_SIZE
 
-    settings = ['root_controller', 'root_sub_controller']
+    settings = [
+        DEFAULT_NAMING_CONVENTION.first_ctrl,
+        DEFAULT_NAMING_CONVENTION.second_ctrl
+    ]
     if add_fly:
-        settings.append('fly')
+        settings.append(DEFAULT_NAMING_CONVENTION.third_ctrl)
 
     # Define root_grp ---------------------------------------------------------
-    root_grp = None
-    if add_root_grp:
-        root_grp = get_grp('root', naming_convention=naming_convention)
-        LOGGER.info('root_grp: {}'.format(root_grp))
+    setup_root_grp = None
+    if add_setup_root_grp:
+        setup_root_grp = get_grp(
+            'setup_root', naming_convention=naming_convention)
+        LOGGER.info('setup_root_grp: {}'.format(setup_root_grp))
     # -------------------------------------------------------------------------
 
     # Define anim_grp ---------------------------------------------------------
@@ -141,10 +145,10 @@ def actorize(
         anim_grp = get_grp('anim', naming_convention=naming_convention)
         LOGGER.info('anim_grp: {}'.format(anim_grp))
 
-        if root_grp:
-            LOGGER.info('parenting anim_grp ({}) to root_grp ({})'.format(
-                anim_grp, root_grp))
-            pm.parent(anim_grp, root_grp)
+        if setup_root_grp:
+            LOGGER.info('parenting anim_grp ({}) to setup_root_grp ({})'.format(
+                anim_grp, setup_root_grp))
+            pm.parent(anim_grp, setup_root_grp)
     # -------------------------------------------------------------------------
 
     anims = []
@@ -176,8 +180,8 @@ def actorize(
             if anim_grp:
                 pm.parent(anim, anim_grp)
             else:
-                if root_grp:
-                    pm.parent(anim, root_grp)
+                if setup_root_grp:
+                    pm.parent(anim, setup_root_grp)
 
         # Set anims color
         anims.append(anim)

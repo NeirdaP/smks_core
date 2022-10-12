@@ -7,9 +7,13 @@ class NamingConvention(object):
         """
         Enum listing core elements (especially for special_core_names property)
         """
-        ROOT, SUB_ROOT = 'root_controller', 'root_sub_controller'
-        FLY, ROOT_GROUP = 'fly', 'root_grp'
-        WALK = SUB_ROOT
+        ROOT = 'root'
+        FIRST_CTRL = 'first_controller'
+        SECOND_CTRL = 'second_controller'
+        THIRD_CTRL = 'third_controller'
+
+    def __repr__(self):
+        return repr(self.__class__.__name__)
 
     def __init__(self):
         # print('self: {}'.format(self))
@@ -24,9 +28,6 @@ class NamingConvention(object):
         # self.name = 'abstract'
         self.default_type_particle = 'item'
         self.type = 'naming_convention'
-
-    def __repr__(self):
-        return repr(self.__class__.__name__)
 
     @property
     def valid_sides(self):
@@ -147,6 +148,22 @@ class NamingConvention(object):
         }
 
     @property
+    def root(self):
+        return self.CoreElement.ROOT
+
+    @property
+    def first_ctrl(self):
+        return self.CoreElement.FIRST_CTRL
+
+    @property
+    def second_ctrl(self):
+        return self.CoreElement.SECOND_CTRL
+
+    @property
+    def third_ctrl(self):
+        return self.CoreElement.THIRD_CTRL
+
+    @property
     def special_core_names(self):
         """
         :return: OrderedDict of defined special core names,
@@ -155,10 +172,10 @@ class NamingConvention(object):
         """
         from collections import OrderedDict
         return OrderedDict([
-            (self.CoreElement.ROOT_GROUP, 'root'),
-            (self.CoreElement.ROOT, 'position'),
-            (self.CoreElement.WALK, 'traj'),
-            (self.CoreElement.FLY, 'fly'),
+            (self.root, 'setup_root'),
+            (self.first_ctrl, 'position'),
+            (self.second_ctrl, 'traj'),
+            (self.third_ctrl, 'fly'),
         ])
 
     def get_dict_value(self, label, key, input_dict, valid):
@@ -212,6 +229,30 @@ class NamingConvention(object):
         )
         return '\n    - '.join(rules)
 
+    def get_root_name(self):
+        core_name = self.special_core_names.get(self.CoreElement.ROOT)
+        return self.get_name(
+            core_name=core_name, item_type='controller', side=None,
+            extra_part='')
+
+    def get_first_controller_name(self):
+        core_name = self.special_core_names.get(self.CoreElement.FIRST_CTRL)
+        return self.get_name(
+            core_name=core_name, item_type='controller', side=None,
+            extra_part='')
+
+    def get_second_controller_name(self):
+        core_name = self.special_core_names.get(self.CoreElement.SECOND_CTRL)
+        return self.get_name(
+            core_name=core_name, item_type='controller', side=None,
+            extra_part='')
+
+    def get_third_controller_name(self):
+        core_name = self.special_core_names.get(self.CoreElement.THIRD_CTRL)
+        return self.get_name(
+            core_name=core_name, item_type='controller', side=None,
+            extra_part='')
+
     def get_core_controllers(self):
         """
         :return: dict of main controllers, use CoreElement enum as keys
@@ -220,9 +261,13 @@ class NamingConvention(object):
         from collections import OrderedDict
         controllers = OrderedDict()
         for key, value in list(self.special_core_names.items()):
-            controllers[key] = '_'.join([
-                self.sides.get('center'), value, self.types.get('controller')
-            ])
+            # controllers[key] = '_'.join([
+            #     self.sides.get('center'), value, self.types.get('controller')
+            # ])
+            controllers[key] = self.get_name(
+                core_name=value, item_type='controller',
+                side=None,
+                extra_part='')
         return controllers
 
     def get_side_particle(self, side):
