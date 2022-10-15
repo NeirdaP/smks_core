@@ -11,18 +11,18 @@ from smks_core.rigging import exceptions
 from smks_core.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import rig_tools
-try:
-    from smks_core.pipe import kabaret_tools as kbt
-except Exception:
-    LOGGER.warning('kabaret_tools could not be imported.')
+# try:
+#     from smks_core.pipe import kabaret_tools as kbt
+# except Exception:
+#     LOGGER.warning('kabaret_tools could not be imported.')
 
 
 DEFAULT_SHAPE = 'Square'
 DEFAULT_COLOR = 'yellow'
 CONTROLLERS_DICT = {
-    'root_controller': {'color': 'green'},
-    'root_sub_controller': {'shape': 'Arrow4'},
-    'fly': {'shape': 'Fly'},
+    DEFAULT_NAMING_CONVENTION.first_ctrl: {'color': 'green'},
+    DEFAULT_NAMING_CONVENTION.second_ctrl: {'shape': 'Arrow4'},
+    DEFAULT_NAMING_CONVENTION.third_ctrl: {'shape': 'Fly'},
 }
 
 
@@ -96,7 +96,7 @@ def actorize(
         asset=None,
         add_fly=False,
         add_msh_grp=True,
-        add_root_grp=False,
+        add_setup_root_grp=False,
         add_bksn=True,
         add_vray_attr=True,
         add_anim_grp=True,
@@ -108,7 +108,7 @@ def actorize(
     LOGGER.info('asset: {}'.format(asset))
     LOGGER.info('add_fly: {}'.format(add_fly))
     LOGGER.info('add_msh_grp: {}'.format(add_msh_grp))
-    LOGGER.info('add_root_grp: {}'.format(add_root_grp))
+    LOGGER.info('add_setup_root_grp: {}'.format(add_setup_root_grp))
     LOGGER.info('add_bksn: {}'.format(add_bksn))
     LOGGER.info('add_vray_attr: {}'.format(add_vray_attr))
     LOGGER.info('add_anim_grp: {}'.format(add_anim_grp))
@@ -124,15 +124,19 @@ def actorize(
             # from default size
             size = DEFAULT_SIZE
 
-    settings = ['root_controller', 'root_sub_controller']
+    settings = [
+        DEFAULT_NAMING_CONVENTION.first_ctrl,
+        DEFAULT_NAMING_CONVENTION.second_ctrl
+    ]
     if add_fly:
-        settings.append('fly')
+        settings.append(DEFAULT_NAMING_CONVENTION.third_ctrl)
 
     # Define root_grp ---------------------------------------------------------
-    root_grp = None
-    if add_root_grp:
-        root_grp = get_grp('root', naming_convention=naming_convention)
-        LOGGER.info('root_grp: {}'.format(root_grp))
+    setup_root_grp = None
+    if add_setup_root_grp:
+        setup_root_grp = get_grp(
+            'setup_root', naming_convention=naming_convention)
+        LOGGER.info('setup_root_grp: {}'.format(setup_root_grp))
     # -------------------------------------------------------------------------
 
     # Define anim_grp ---------------------------------------------------------
@@ -141,10 +145,10 @@ def actorize(
         anim_grp = get_grp('anim', naming_convention=naming_convention)
         LOGGER.info('anim_grp: {}'.format(anim_grp))
 
-        if root_grp:
-            LOGGER.info('parenting anim_grp ({}) to root_grp ({})'.format(
-                anim_grp, root_grp))
-            pm.parent(anim_grp, root_grp)
+        if setup_root_grp:
+            LOGGER.info('parenting anim_grp ({}) to setup_root_grp ({})'.format(
+                anim_grp, setup_root_grp))
+            pm.parent(anim_grp, setup_root_grp)
     # -------------------------------------------------------------------------
 
     anims = []
@@ -176,8 +180,8 @@ def actorize(
             if anim_grp:
                 pm.parent(anim, anim_grp)
             else:
-                if root_grp:
-                    pm.parent(anim, root_grp)
+                if setup_root_grp:
+                    pm.parent(anim, setup_root_grp)
 
         # Set anims color
         anims.append(anim)
@@ -198,10 +202,12 @@ def actorize(
 
     asset_name = None
     if add_bksn or add_vray_attr:
+        from smks_core.pipe.kabaret_tools import get_asset_name
         LOGGER.debug('{}Detecting asset from scene...'.format(SPACE))
         if asset is None:
-            asset = kbt.get_asset()
-        asset_name = kbt.get_asset_name(asset)
+            from smks_core.pipe.kabaret_tools import get_asset
+            asset = get_asset()
+        asset_name = get_asset_name(asset)
         LOGGER.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
         if not asset_name and raise_error:
             raise NameError('Unable to get asset name from scene.')
@@ -222,21 +228,30 @@ def actorize(
         if add_vray_attr:
             LOGGER.debug('{}Adding vray_attrs...'.format(SPACE))
             try:
-                asset_type_name = kbt.get_asset_type_name(asset)
+                from smks_core.pipe.kabaret_tools import update_vray_attr
+                from smks_core.pipe.kabaret_tools import get_asset_type_name
+                asset_type_name = get_asset_type_name(asset)
                 LOGGER.debug('{}asset_type_name: {}'.format(
                     SPACE * 2, asset_type_name))
-                kbt.update_vray_attr(msh_grp, asset)
+                update_vray_attr(msh_grp, asset)
             except Exception as e:
+                from smks_core.pipe.kabaret_tools import KabaretFlowError
                 message = 'Unable to update vray_attr because: {}'.format(
                     str(e))
                 if raise_error:
-                    raise e
-                    raise kbt.KabaretFlowError(message)
+                    # raise e
+                    raise KabaretFlowError(str(e))
                 else:
                     LOGGER.warning(message)
 
         if add_bksn:
-            pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
+            from smks_core.pipe.kabaret_tools import get_bksn_name
+            from smks_core.pipe.kabaret_tools import get_asset
+            bksn_name = get_bksn_name(get_asset)
+            kwargs = {'name': bksn_name}
+            if pm.objExists(bksn_name):
+                kwargs = {'edit': True, 'addElement': True}
+            pm.sets(msh_grp, **kwargs)
     else:
         pm.parent(items, anims[-1])
         pm.sets(items, name='{}_BKSN'.format(asset_name))
