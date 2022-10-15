@@ -11,10 +11,10 @@ from smks_core.rigging import exceptions
 from smks_core.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import rig_tools
-try:
-    from smks_core.pipe import kabaret_tools as kbt
-except Exception:
-    LOGGER.warning('kabaret_tools could not be imported.')
+# try:
+#     from smks_core.pipe import kabaret_tools as kbt
+# except Exception:
+#     LOGGER.warning('kabaret_tools could not be imported.')
 
 
 DEFAULT_SHAPE = 'Square'
@@ -202,10 +202,12 @@ def actorize(
 
     asset_name = None
     if add_bksn or add_vray_attr:
+        from smks_core.pipe.kabaret_tools import get_asset_name
         LOGGER.debug('{}Detecting asset from scene...'.format(SPACE))
         if asset is None:
-            asset = kbt.get_asset()
-        asset_name = kbt.get_asset_name(asset)
+            from smks_core.pipe.kabaret_tools import get_asset
+            asset = get_asset()
+        asset_name = get_asset_name(asset)
         LOGGER.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
         if not asset_name and raise_error:
             raise NameError('Unable to get asset name from scene.')
@@ -226,21 +228,30 @@ def actorize(
         if add_vray_attr:
             LOGGER.debug('{}Adding vray_attrs...'.format(SPACE))
             try:
-                asset_type_name = kbt.get_asset_type_name(asset)
+                from smks_core.pipe.kabaret_tools import update_vray_attr
+                from smks_core.pipe.kabaret_tools import get_asset_type_name
+                asset_type_name = get_asset_type_name(asset)
                 LOGGER.debug('{}asset_type_name: {}'.format(
                     SPACE * 2, asset_type_name))
-                kbt.update_vray_attr(msh_grp, asset)
+                update_vray_attr(msh_grp, asset)
             except Exception as e:
+                from smks_core.pipe.kabaret_tools import KabaretFlowError
                 message = 'Unable to update vray_attr because: {}'.format(
                     str(e))
                 if raise_error:
-                    raise e
-                    raise kbt.KabaretFlowError(message)
+                    # raise e
+                    raise KabaretFlowError(str(e))
                 else:
                     LOGGER.warning(message)
 
         if add_bksn:
-            pm.sets(msh_grp, name='{}_BKSN'.format(asset_name))
+            from smks_core.pipe.kabaret_tools import get_bksn_name
+            from smks_core.pipe.kabaret_tools import get_asset
+            bksn_name = get_bksn_name(get_asset)
+            kwargs = {'name': bksn_name}
+            if pm.objExists(bksn_name):
+                kwargs = {'edit': True, 'addElement': True}
+            pm.sets(msh_grp, **kwargs)
     else:
         pm.parent(items, anims[-1])
         pm.sets(items, name='{}_BKSN'.format(asset_name))
