@@ -8,8 +8,8 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import rotate_orders
 from smks_core.utils.maya import joints
-from smks_core.utils.maya.lib import DEFAULT_SCALE, TRANSFORM_TYPES
-from smks_core.utils.maya.lib import JOINT_DISPLAY_NONE
+from smks_core.utils.maya import DEFAULT_SCALE, TRANSFORM_TYPES
+from smks_core.utils.maya import JOINT_DISPLAY_NONE
 from smks_core.utils.maya import naming
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import attributes as rig_attributes

@@ -2,7 +2,21 @@
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds
 import pymel.core as pm
-from . import lib
+# from . import lib
+
+AXES = tuple('xyz')
+NEG_AXES = ['-' + a for a in AXES]
+ALL_AXES = tuple(list(AXES) + list(NEG_AXES))
+AXES_VEC = []
+NEG_AXES_VEC = []
+for i, a in enumerate(AXES):
+    str_repr = '{0:03b}'.format(4 >> i)
+    axis = tuple([int(x) for x in list(str_repr)])
+    neg_axis = tuple([x * -1 for x in axis])
+    AXES_VEC.append(axis)
+    NEG_AXES_VEC.append(neg_axis)
+ALL_AXES_VEC = AXES_VEC + NEG_AXES_VEC
+MIRROR_PLANES = tuple(['xy', 'xz', 'yz'])
 
 
 def get_local_axes_state(item):
@@ -53,7 +67,7 @@ def get_axis_from_vector(vector_axis):
     #     raise ValueError(
     #         '{} is not a valid vector axis value'.format(vector_axis))
     matching_indexes = []
-    for i, ref_axis in enumerate(lib.ALL_AXES_VEC):
+    for i, ref_axis in enumerate(ALL_AXES_VEC):
         matching = True
         for test_value, ref_value in zip(vector_axis, ref_axis):
             if not test_value == ref_value:
@@ -66,11 +80,11 @@ def get_axis_from_vector(vector_axis):
         raise ValueError(
             'More than one ({}) reference axis matches input axis {}'.format(
                 len(matching_indexes), vector_axis))
-    return lib.ALL_AXES[matching_indexes[0]]
+    return ALL_AXES[matching_indexes[0]]
 
 
 def get_axis_from_name(axis_name):
     try:
-        return lib.ALL_AXES_VEC[lib.ALL_AXES.index(axis_name)]
+        return ALL_AXES_VEC[ALL_AXES.index(axis_name)]
     except Exception:
         raise ValueError('{} is not a valid axis name'.format(axis_name))

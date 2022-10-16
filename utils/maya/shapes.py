@@ -3,13 +3,39 @@ import re
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
-import maya.mel
+from maya import mel
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import lib
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import exceptions as err
 # from smks_core.utils.maya import cmds_compatibility
-from smks_core.utils.maya import pymel_tools
+from smks_core.utils.maya.pymel_tools import get_pm_types
+from smks_core.utils.maya.pymel_tools import get_pymel_item
+from .xforms import TRANSFORM_TYPES
+
+
+DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
+COMPONENT_NAMES = {
+    'mesh': 'vtx[*]',
+    'lattice': 'pt[*][*][*]',
+    'nurbsCurve': 'cv[*]',
+    'nurbsSurface': 'cv[*][*]',
+    'bezierCurve': 'cv[*]',
+}
+COMPONENT_TYPES = ('', '')
+PM_COMPONENT_TYPES = tuple([
+    pm.MeshFace,
+    pm.MeshVertex,
+    pm.MeshEdge,
+    pm.NurbsCurveCV,
+    pm.NurbsSurfaceCV,
+    pm.LatticePoint,
+])
+DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
+PM_DEFORMABLE_TYPES = get_pm_types(DEFORMABLE_TYPES)
+SHAPE_TYPES = list(DEFORMABLE_TYPES)
+SHAPE_TYPES.extend(['locator', 'camera'])
+
+PM_SHAPE_TYPES = get_pm_types(SHAPE_TYPES)
 
 
 # @cmds_compatibility
@@ -21,14 +47,14 @@ def get_shapes(item, noIntermediate=True):
     """
     # shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
     # shapes = pm.listRelatives(item, c=True, s=True, fullPath=False)
-    item = pymel_tools.get_pymel_item(item)
+    item = get_pymel_item(item)
     shapes = item.getShapes(noIntermediate=noIntermediate)
     return shapes
 
 
 # @cmds_compatibility
 def get_shape(item):
-    item = pymel_tools.get_pymel_item(item)
+    item = get_pymel_item(item)
     try:
         shape = item.getShape()
         if not shape:
@@ -69,7 +95,7 @@ def get_deformable_items(indent=0):
     """Get Deformable Items."""
     LOGGER.debug('{}Getting deformable_items...'.format(SPACE * indent))
     deformable_items = []
-    items = pm.ls(type=lib.DEFORMABLE_TYPES, int=True)
+    items = pm.ls(type=DEFORMABLE_TYPES, int=True)
     for item in items:
         LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), item))
         transforms = pm.listRelatives(item, parent=True, fullPath=True)
@@ -88,7 +114,7 @@ def get_ghost_shapes(item):
     """Get Ghost Shapes."""
     item = pm.PyNode(item)
     shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
-    if pm.objectType(item) in lib.DEFORMABLE_TYPES:
+    if pm.objectType(item) in DEFORMABLE_TYPES:
         shapes = [item]
     LOGGER.debug('shapes: {}'.format(shapes))
 
@@ -188,7 +214,7 @@ def get_ring_centers(c=True, j=True):
         strip = re.search(r"\[([0-9]+)\]", str(one))
         num.append(strip.group(1))
     size = len(num)
-    if (size):
+    if size:
         if size == 1:
             edges = pm.polySelect(edgeRing=(int(num[0])), ns=True)
         if size == 2:
@@ -212,7 +238,7 @@ def get_ring_centers(c=True, j=True):
             # pm.delete(clust[0])
         if c:
             LOGGER.debug('points: {}'.format(points))
-            out.append(maya.mel.eval(points))
+            out.append(mel.eval(points))
         if j:
             for i in reversed(list(range(1, len(edges)))):
                 pm.parent(joints[i], joints[i - 1])
@@ -355,7 +381,7 @@ def get_shape_atomic_components(shape):
     if not naming.check_homonyms(shape):
         return []
 
-    component_name = lib.COMPONENT_NAMES.get(pm.objectType(shape))
+    component_name = COMPONENT_NAMES.get(pm.objectType(shape))
     LOGGER.debug('component_name: {}'.format(component_name))
     if not component_name:
         raise TypeError(
@@ -406,14 +432,14 @@ def get_atomic_components(items):
             LOGGER.debug('{}Looking for edges and faces in items...'.format(
                 SPACE * 3))
             if '.e' in item or '.f' in item:
-                maya.mel.eval('ConvertSelectionToVertices;')
+                mel.eval('ConvertSelectionToVertices;')
             atomic_components.extend(pm.ls(sl=True, fl=True))
             pm.select(clear=True)
         else:
             LOGGER.debug('{}Getting item type...'.format(SPACE * 2))
             item_type = pm.objectType(item)
             LOGGER.debug('{}item_type: {}'.format(SPACE * 3, item_type))
-            if item_type in lib.TRANSFORM_TYPES:
+            if item_type in TRANSFORM_TYPES:
                 LOGGER.debug(
                     '{}item is of a transform type! Listing its shapes...'
                         .format(SPACE * 4))
@@ -490,7 +516,7 @@ def get_children_shapes(items=None):
     if items is None:
         items = pm.ls(selection=True)
     else:
-        items = [pymel_tools.get_pymel_item(item) for item in items]
+        items = [get_pymel_item(item) for item in items]
     items += pm.listRelatives(
         items, allDescendents=True, path=True, fullPath=True)
     items = pm.ls(items, shapes=True, transforms=True)

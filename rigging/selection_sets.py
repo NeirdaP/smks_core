@@ -2,7 +2,9 @@ import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import naming, get_type_objects
 from smks_core.utils.python import list_tools
-from . import lib
+
+
+GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'
 
 
 def create_set(
@@ -167,6 +169,8 @@ class SelectionSets(object):
             'head': ('lowerNeck', 'midNeck', 'upperNeck', 'head')
         }
         self._set_name_suffix = 'anim_set'
+        self.all_anim_set = None
+        self.suffix_sets = None
 
     @property
     def suffixes(self):
@@ -210,7 +214,7 @@ class SelectionSets(object):
 
     def create_all_anim_set(self):
         self.all_anim_set = mc.sets(
-            self.created_sets, name=lib.GLOBAL_ANIM_SELECTION_SET)
+            self.created_sets, name=GLOBAL_ANIM_SELECTION_SET)
 
     def create_suffix_sets(self):
         self.suffix_sets = create_suffix_sets(self.suffixes)

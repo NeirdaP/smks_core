@@ -5,7 +5,11 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from . import exceptions, lib, scene
+from smks_core.utils.maya.pymel_tools import get_pm_types
 
+
+SHADER_TYPES = ('lambert', 'blinn', 'phong')
+PM_SHADER_TYPES = get_pm_types(SHADER_TYPES)
 
 """
 >>> shdr, sg = createSurfaceShader( 'blinn' )

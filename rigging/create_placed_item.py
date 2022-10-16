@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
-from smks_core.utils.maya.lib import TRANSFORM_TYPES
+from smks_core.utils.maya import TRANSFORM_TYPES
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import xforms
 from smks_core.rigging.create import abstract

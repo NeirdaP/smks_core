@@ -4,8 +4,28 @@ import pymel.core as pm
 import maya.api.OpenMaya as om
 from smks_core.utils.python import math_tools, list_tools
 from . import scene
-from smks_core.rigging import DEFAULT_AIM_AXIS
-from smks_core.rigging import DEFAULT_UP_AXIS
+from .pymel_tools import get_pm_types
+
+TRANSFORM_TYPES = ('transform', 'joint')
+PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
+
+
+# IDENTITY MATRIX
+IDENTITY = [
+    1.0, 0.0, 0.0, 0.0,
+    0.0, 1.0, 0.0, 0.0,
+    0.0, 0.0, 1.0, 0.0,
+    0.0, 0.0, 0.0, 1.0
+]
+DEFAULT_SCALE = (1,) * 3
+ROTATE_ORDERS = [
+    'xyz',
+    'yzx',
+    'zxy',
+    'xzy',
+    'yxz',
+    'zyx',
+]
 
 
 def get_distance_between_items(item_a, item_b):
@@ -90,71 +110,6 @@ def get_pivots_size(items):
 
     LOGGER.debug('{}higher_distance: {}'.format(SPACE, higher_distance))
     return higher_distance
-
-
-def get_lookat_matrix(
-        center,
-        aim_target_position,
-        up_target_position,
-        aim_axis=DEFAULT_AIM_AXIS,
-        up_axis=DEFAULT_UP_AXIS):
-    """
-    Return a matrix from given center with a look at orientation
-    :param center:
-    :type center:
-    :param aim_target_position: aim targets's world position
-    :type aim_target_position: tuple, list
-    :param up_target_position: up target's world position
-    :type up_target_position: tuple, list
-    :param aim_axis: default_aim_axis
-    :type aim_axis: tuple
-    :param up_axis: default_up_axis
-    :type up_axis: tuple
-    :return:
-    :rtype:
-    """
-    LOGGER.debug('center: {}'.format(center))
-    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
-    LOGGER.debug('up_target_position: {}'.format(up_target_position))
-    # matrix = list(lib.IDENTITY)
-    nodes = []
-    if not aim_target_position:
-        aim_target_position = [c + aim_axis[i] for i, c in enumerate(center)]
-    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
-
-    if not up_target_position:
-        up_target_position = [c + up_axis[i] for i, c in enumerate(center)]
-    LOGGER.debug('up_target_position: {}'.format(up_target_position))
-
-    settings = (
-        ('center', center),
-        ('aim', aim_target_position),
-        ('up', up_target_position),
-    )
-    for name, position in settings:
-        node = mc.createNode(
-            'transform', name='_'.join(['lookat', name, 'tmp']))
-        shape = mc.createNode(
-            'locator', parent=node,
-            name='_'.join(['lookat', name, 'tmp', 'Shape']))
-        LOGGER.debug('{}name: {}'.format(SPACE, name))
-        LOGGER.debug('{}position: {}'.format(SPACE, position))
-        mc.xform(node, ws=True, t=position)
-        nodes.append(node)
-    center_object, aim_object, up_object = nodes
-
-    mc.aimConstraint(
-        aim_object,
-        center_object,
-        aimVector=aim_axis,
-        upVector=up_axis,
-        worldUpType='object',
-        worldUpObject=up_object)
-    matrix = mc.xform(center_object, q=True, ws=True, matrix=True)
-
-    mc.delete(nodes)
-
-    return matrix
 
 
 def get_chain_length(items):

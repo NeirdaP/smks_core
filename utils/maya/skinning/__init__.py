@@ -6,11 +6,17 @@ from maya import mel
 import pymel.core as pm
 from smks_core.utils.maya import decorators, lib
 from smks_core.utils.maya import pymel_tools
+from smks_core.utils.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
+from smks_core.utils.maya.shapes import DEFORMABLE_TYPES
+from smks_core.utils.maya.pymel_tools import
 
+SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)
+SKIN_SOURCE_TYPES.append('fosterParent')
+PM_SKIN_SOURCE_TYPES = get_pm_types(SKIN_SOURCE_TYPES)
 
-TRANSFORM_TYPES = list(lib.TRANSFORM_TYPES) + list(lib.PM_TRANSFORM_TYPES)
-SKIN_SOURCE_TYPES = list(lib.SKIN_SOURCE_TYPES) + \
-    list(lib.PM_SKIN_SOURCE_TYPES)
+TRANSFORM_TYPES = list(TRANSFORM_TYPES) + list(PM_TRANSFORM_TYPES)
+SKIN_SOURCE_TYPES = list(SKIN_SOURCE_TYPES) + \
+    list(PM_SKIN_SOURCE_TYPES)
 
 
 def get_skin_influences(item):

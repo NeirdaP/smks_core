@@ -1,13 +1,13 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
-from smks_core.utils.maya.lib import SHAPE_TYPES
+from smks_core.utils.maya import SHAPE_TYPES
 from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import curve_tools
 from smks_core.rigging import shapes_lib
-from smks_core.utils.maya import display
+from smks_core.utils.maya.display import set_color
 
 
 def create_curve_shape(
@@ -44,7 +44,7 @@ def create_curve_shape(
     pm.parent(tmp_transform.getShapes(), transform, relative=True, s=True)
     for s, shape in enumerate(shapes):
         if override_color:
-            display.set_color(shape, override_color)
+            set_color(shape, override_color)
         shapes[s] = pm.rename(shape, shape_name)
     pm.select(clear=True)
     pm.delete(tmp_transform)
@@ -160,6 +160,6 @@ def create_axes_locator_shape(
         new_shape = new_axis_shapes[0]
         new_shape.localScale.set(0, 0, 0)
         pm.setAttr('{}.localScale{}'.format(new_shape, axis.upper()), 1)
-        display.set_color(new_shape, color_dict.get(axis))
+        set_color(new_shape, color_dict.get(axis))
         new_shapes.append(new_shape)
     return new_shapes

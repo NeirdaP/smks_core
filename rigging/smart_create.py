@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from ..utils.maya import xforms
-from ..utils.maya.lib import IDENTITY
+from ..utils.maya import IDENTITY
 from smks_core.rigging.create import abstract
 from . import DEFAULT_TRANSFORM_TYPE
 from . import DEFAULT_CONTROLLER

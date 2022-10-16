@@ -1,10 +1,14 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 import pprint
 import pymel.core as pm
+import maya.cmds as mc
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import decorators
-from ..utils.maya import lib
+from smks_core.utils.maya import TRANSFORM_TYPES
+from smks_core.utils.maya import XFORM_ATTRIBUTES
+from . import DEFAULT_AIM_AXIS
+from . import DEFAULT_UP_AXIS
 
 
 @decorators.undoable
@@ -27,7 +31,7 @@ def snap_items(items_to_snap=[], target_items=[], indent=0):
     # Get target settings
     settings = {'ws': True}
     targets = []
-    transform_item_types = list(lib.TRANSFORM_TYPES)
+    transform_item_types = list(TRANSFORM_TYPES)
     transform_item_types.append('locator')
     object_type = pm.objectType(target_items[0])
     if len(target_items) == 1 and object_type in transform_item_types:
@@ -127,7 +131,7 @@ def snap_by_name_pattern(
             LOGGER.warning("target_item '{}'' does not exist.")
 
         locked = False
-        for attr in lib.XFORM_ATTRIBUTES:
+        for attr in XFORM_ATTRIBUTES:
             attribute = '.'.join([item_to_snap, attr])
             if pm.getAttr(attribute, lock=True):
                 LOGGER.debug('attribute {} is locked'.format(attribute))
@@ -170,3 +174,68 @@ def snap_by_name_pattern(
     for attr in attrs_to_relock:
         pm.setAttr(attr, lock=True)
     LOGGER.debug('Snap done.')
+
+
+def get_lookat_matrix(
+        center,
+        aim_target_position,
+        up_target_position,
+        aim_axis=DEFAULT_AIM_AXIS,
+        up_axis=DEFAULT_UP_AXIS):
+    """
+    Return a matrix from given center with a look at orientation
+    :param center:
+    :type center:
+    :param aim_target_position: aim targets's world position
+    :type aim_target_position: tuple, list
+    :param up_target_position: up target's world position
+    :type up_target_position: tuple, list
+    :param aim_axis: default_aim_axis
+    :type aim_axis: tuple
+    :param up_axis: default_up_axis
+    :type up_axis: tuple
+    :return:
+    :rtype:
+    """
+    LOGGER.debug('center: {}'.format(center))
+    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
+    LOGGER.debug('up_target_position: {}'.format(up_target_position))
+    # matrix = list(IDENTITY)
+    nodes = []
+    if not aim_target_position:
+        aim_target_position = [c + aim_axis[i] for i, c in enumerate(center)]
+    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
+
+    if not up_target_position:
+        up_target_position = [c + up_axis[i] for i, c in enumerate(center)]
+    LOGGER.debug('up_target_position: {}'.format(up_target_position))
+
+    settings = (
+        ('center', center),
+        ('aim', aim_target_position),
+        ('up', up_target_position),
+    )
+    for name, position in settings:
+        node = mc.createNode(
+            'transform', name='_'.join(['lookat', name, 'tmp']))
+        shape = mc.createNode(
+            'locator', parent=node,
+            name='_'.join(['lookat', name, 'tmp', 'Shape']))
+        LOGGER.debug('{}name: {}'.format(SPACE, name))
+        LOGGER.debug('{}position: {}'.format(SPACE, position))
+        mc.xform(node, ws=True, t=position)
+        nodes.append(node)
+    center_object, aim_object, up_object = nodes
+
+    mc.aimConstraint(
+        aim_object,
+        center_object,
+        aimVector=aim_axis,
+        upVector=up_axis,
+        worldUpType='object',
+        worldUpObject=up_object)
+    matrix = mc.xform(center_object, q=True, ws=True, matrix=True)
+
+    mc.delete(nodes)
+
+    return matrix
