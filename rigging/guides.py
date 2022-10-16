@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators, display
-from smks_core.utils.maya import lib, xforms
+from smks_core.utils.maya.xforms import get_chain_length
+from smks_core.utils.maya import TRANSFORM_TYPES
 from smks_core.utils.maya.shaders import assign_lambert
 from . import create
 from .create.shape import create_shape
@@ -38,7 +39,7 @@ def get_aim_null(
 
 def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     """Turn given guide into an in-between guide."""
-    length = xforms.get_chain_length(items)
+    length = get_chain_length(items)
     root_guide = guides[items[0]]
     tip_guide = guides[items[-1]]
     segments_amount = len(items) - 1
@@ -51,10 +52,10 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     # Rig Slide
     if smart_offset:
         # Try to find to best offset to fit item's original position
-        root_dist = xforms.get_chain_length(items[:i + 1])
+        root_dist = get_chain_length(items[:i + 1])
         LOGGER.info('{}root_dist: {}'.format(SPACE * 4, root_dist))
 
-        tip_dist = xforms.get_chain_length(items[i:])
+        tip_dist = get_chain_length(items[i:])
         LOGGER.info('{}tip_dist: {}'.format(SPACE * 4, tip_dist))
 
         if (root_dist + tip_dist) > length:
@@ -111,7 +112,7 @@ def guide_items(
     if len(items) == 1:
         length = radius = 10
     else:
-        length = xforms.get_chain_length(items)
+        length = get_chain_length(items)
     LOGGER.info('length: {}'.format(length))
 
     nulls = {}
@@ -157,7 +158,7 @@ def guide_items(
         if relatives:
             children = [
                 _ for _ in relatives
-                if pm.objectType(_) in lib.TRANSFORM_TYPES]
+                if pm.objectType(_) in TRANSFORM_TYPES]
             LOGGER.info('{}children: {}'.format(SPACE * 2, children))
         if parent in items:
             guide_parent = pm.parent(nulls.get(item), nulls.get(parent))

@@ -1,0 +1,312 @@
+import pymel.core as pm
+from maya import cmds as mc
+from smks_core.logging import LOGGER, SPACE
+from ..xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
+from ..pymel_tools import get_pymel_item
+import time
+from ..shapes import DEFORMABLE_TYPES
+from ..pymel_tools import get_pm_types
+
+TRANSFORM_TYPES = list(TRANSFORM_TYPES) + list(PM_TRANSFORM_TYPES)
+SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)
+SKIN_SOURCE_TYPES.append('fosterParent')
+PM_SKIN_SOURCE_TYPES = get_pm_types(SKIN_SOURCE_TYPES)
+SKIN_SOURCE_TYPES = list(SKIN_SOURCE_TYPES) + list(PM_SKIN_SOURCE_TYPES)
+
+
+def get_skin_influences(item):
+    """
+    :param item: Maya item
+    :return: influences that deform given item through a skinCluster node
+    :rtype: list
+    """
+    return pm.skinCluster(item, q=True, inf=True)
+
+
+def get_shapes(item):
+    """
+    :param item: Pymel Maya item (pm.PyNode)
+    :return: list of shapes
+    :rtype: list
+    """
+    LOGGER.info("{}Identifying shapes from item...".format(
+        SPACE))
+    shapes = []
+    if type(item) in TRANSFORM_TYPES:
+        shapes = item.getShapes()
+    elif type(item) in SKIN_SOURCE_TYPES:
+        shapes.append(item)
+
+    LOGGER.info("{}shapes:".format(SPACE))
+    for shape in shapes:
+        LOGGER.info("{}- {} ({})".format(SPACE * 2, shape, type(shape)))
+
+    return shapes
+
+
+def get_skin_cluster(item, sought_deformer_type=pm.nodetypes.SkinCluster):
+    """
+    :param item: skinned geometry
+    :param sought_deformer_type: string of deformer type (Optional)
+    :return: skinCluster node that deforms given item.
+    """
+    LOGGER.info('item: {}'.format(item))
+    if not pm.objExists(item):
+        raise RuntimeError("{}item '{}' doesn't exist".format(SPACE, item))
+
+    item = get_pymel_item(item)
+
+    valid = TRANSFORM_TYPES + SKIN_SOURCE_TYPES
+    LOGGER.info('valid: {}'.format(valid))
+    if type(item) not in valid:
+        LOGGER.info('Valid types are: {}'.format(valid))
+        raise TypeError(
+            'Expected a single type item, got type: {} (see script editor for '
+            'more information about valid types)'.format(type(item)))
+
+    LOGGER.info('item: {} (type: {})'.format(item, type(item)))
+
+    # Get Shapes --------------------------------------------------------------
+    shapes = get_shapes(item)
+
+    # -------------------------------------------------------------------------
+
+    # Searching for related skin Cluster --------------------------------------
+    LOGGER.info(
+        "{}Getting related skinCluster from each shape...".format(SPACE))
+
+    skin_clusters = []
+    for shape in shapes:
+        LOGGER.info("{}- shape: {}".format(SPACE * 2, shape))
+
+        LOGGER.info("{}listing shape's connections...".format(SPACE * 3))
+
+        connections = pm.listConnections(shape)
+        if not connections:
+            LOGGER.info("{}No connections.".format(SPACE * 4))
+            continue
+
+        LOGGER.info("{}connections:".format(SPACE * 4))
+        for connection in connections:
+            connected_object_type = pm.objectType(connection)
+
+            LOGGER.info("{}- {} (type: {})".format(
+                SPACE * 5, connection, connected_object_type))
+
+            if isinstance(connection, sought_deformer_type):
+                LOGGER.info(
+                    "{}connection of sought_deformer_type ({}) detected!"
+                    .format(SPACE * 6, sought_deformer_type))
+                if connection not in skin_clusters:
+                    LOGGER.info(
+                        "{}Adding '{}' to the skin_clusters list..."
+                        .format(SPACE * 7, connection))
+                    skin_clusters.append(connection)
+
+            if isinstance(connection, pm.nodetypes.ObjectSet):
+                LOGGER.info(
+                    "{}objectSet type detected! Listing sub_connections..."
+                    .format(SPACE * 6))
+
+                sub_connections = pm.listConnections(connection)
+                if not sub_connections:
+                    LOGGER.info("{}No sub_connections.".format(SPACE * 7))
+                    continue
+
+                if isinstance(connection, pm.nodetypes.ShadingEngine):
+                    LOGGER.info("{}connection is a ShadingEngine.".format(
+                        SPACE * 7))
+                    continue
+                LOGGER.info("{}sub_connections:".format(SPACE * 7))
+                for sub_connection in sub_connections:
+                    # connected_sub_object_type = pm.objectType(
+                    #     sub_connection)
+                    # connected_sub_object_type = sub_connection.type()
+                    # LOGGER.info("{}- {} (type: {})".format(
+                    #     SPACE * 8, sub_connection, connected_sub_object_type))
+                    LOGGER.info('sub_connection: {}'.format(sub_connection))
+                    LOGGER.info('type(sub_connection): {}'.format(
+                        type(sub_connection)))
+                    LOGGER.info('sought_deformer_type: {}'.format(
+                        sought_deformer_type))
+                    if isinstance(sub_connection, sought_deformer_type):
+                        LOGGER.info(
+                            "{}sub_connection of sought_deformer_type ({})"
+                            " detected!"
+                            .format(SPACE * 8, sought_deformer_type))
+                        if sub_connection not in skin_clusters:
+                            LOGGER.info(
+                                "{}Adding '{}' to the skin_clusters list..."
+                                .format(SPACE * 9, sub_connection))
+                            skin_clusters.append(sub_connection)
+                        else:
+                            LOGGER.info(
+                                "{}connectedSubObjectType has already "
+                                "been added to the skin_clusters list."
+                                .format(SPACE * 9, SPACE))
+                    else:
+                        LOGGER.info(
+                            "{}connected_sub_object_type is not an instance "
+                            "of sought_deformer_type ({})"
+                            " detected!"
+                            .format(SPACE * 8, sought_deformer_type))
+    if not skin_clusters:
+        LOGGER.warning(
+            'No skin cluster could be found from given item \'{}\''.format(
+                item))
+        return None
+    if len(skin_clusters) > 1:
+        raise IndexError(
+            'More than one skinCluster has been found on item \'{}\''.format(
+                item))
+    return skin_clusters[0]
+
+
+def get_single_influenced_items(items):
+    """
+    :param items: List of maya items
+    :return: items that have only one active influence Usefull to switch for a
+    constraint to reduce evaluation time.
+    :rtype: list
+    """
+    if not items:
+        raise RuntimeError('No items given.')
+
+    LOGGER.debug('items:')
+    not_skinned_items = []
+    single_influenced_items = []
+    for item in items:
+        LOGGER.debug('{}- {}'.format(SPACE, item))
+
+        # listHistory
+        history_inputs = pm.listHistory(item)
+        item_skinned = False
+        for history_input in history_inputs:
+            if pm.objectType(history_input) == 'skinCluster':
+                item_skinned = True
+
+        if item_skinned:
+            # get item skinCluster influences
+            influences = pm.skinCluster(item, q=True, inf=True)
+
+            if len(influences) == 1:
+                LOGGER.debug(
+                    "{}item '{}' has only one influence".format(
+                        SPACE * 2, item))
+                single_influenced_items.append((item, influences[0]))
+        else:
+            not_skinned_items.append(item)
+
+    # Print result
+    LOGGER.info('Found {} items with single influence:'.format(
+        len(single_influenced_items)))
+    for item, influence in single_influenced_items:
+        LOGGER.info('{}- {}'.format(SPACE, item))
+
+    if not_skinned_items:
+        LOGGER.info('Found {} items without any skinCluster:'.format(
+            len(not_skinned_items)))
+        for item in not_skinned_items:
+            LOGGER.info('{}- {}'.format(SPACE, item))
+
+    return single_influenced_items
+
+
+def get_skin_data(raw_item):
+    """
+    :param raw_item: maya item name (can be a long name)
+    :return: Get Skin Data from a skinned object.
+    :rtype: dict
+    """
+    start = time.time()
+    LOGGER.info('start: {}'.format(start))
+
+    # ProgressWindow
+    mc.progressWindow(
+        title='Getting Skin Data...', progress=0,
+        status='Gathering informations from item...', maxValue=100,
+        isInterruptable=True)
+
+    LOGGER.debug('raw_item: {}'.format(raw_item))
+    item = raw_item.split('|')[-1]
+    # item = raw_item.split(':')[-1]
+
+    LOGGER.debug('item: {}'.format(item))
+
+    # get vertices
+    LOGGER.debug('Listing flatten vertices...')
+    print(type(False))
+    vertices = mc.ls('{}.vtx[*]'.format(item), flatten=1)
+    LOGGER.debug('vertices: {}'.format(vertices))
+
+    # ProgressWindow
+    maximum = len(vertices)
+    mc.progressWindow(edit=True, maxValue=maximum)
+
+    # get skinCluster
+    skin_clusters = get_skin_cluster(item)
+    if len(skin_clusters) > 1:
+        raise RuntimeError('More than one skinCluster found.')
+    skin_cluster = skin_clusters[0]
+    LOGGER.debug('skin_cluster: {}'.format(skin_cluster))
+
+    # get_influences
+    influences = mc.skinCluster(skin_cluster, query=True, inf=True)
+    LOGGER.debug('influences: {}'.format(influences))
+
+    max_influences = mc.skinCluster(skin_cluster, query=True, mi=True)
+    LOGGER.debug('max_influences: {}'.format(max_influences))
+
+    skin_dict = {}
+    weights = []
+
+    for v_index, vertex in enumerate(vertices):
+        if mc.progressWindow(query=True, isCancelled=True):
+            raise RuntimeError('Cancelled')
+        LOGGER.debug('{}vertex [{}]: {}'.format(SPACE, vertex, v_index))
+
+        predicted_vertex = '{}.vtx[{}]'.format(item, v_index)
+        LOGGER.debug('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
+        if vertex != predicted_vertex:
+            raise RuntimeError('Unable to predict vertex name')
+
+        vertex_dict = {}
+        # query influences
+        for i, influence in enumerate(influences):
+            weight = mc.skinPercent(
+                skin_cluster, vertex, transform=influence, query=True)
+            if weight:
+                LOGGER.debug('{}influence: {}'.format(SPACE * 2, influence))
+                LOGGER.debug('{}weight: {}'.format(SPACE * 3, weight))
+                vertex_dict[i] = weight
+        weights.append(vertex_dict)
+        LOGGER.debug('setting vertex {}'.format(i))
+        mc.progressWindow(
+            edit=True, progress=v_index, status='Vertex {}/{}'
+            .format(v_index, maximum))
+
+    skin_dict['weights'] = weights
+    skin_dict['influences'] = influences
+    skin_dict['max_influences'] = max_influences
+
+    end = time.time()
+    LOGGER.info('end: {}'.format(end))
+    delta = end - start
+    LOGGER.info(
+        "Executed function 'set_skin_data' in {} second{}.".format(
+            delta, 's' * (delta >= 2)))
+    mc.progressWindow(endProgress=1)
+
+    return skin_dict
+
+
+def get_skin_influences_from_skin_dict(skin_dict):
+    return skin_dict.get('influences')
+
+
+def get_skin_weights_from_skin_dict(skin_dict):
+    return skin_dict.get('weights')
+
+
+def get_max_influences_weights_from_skin_dict(skin_dict):
+    return skin_dict.get('max_influences', 5)

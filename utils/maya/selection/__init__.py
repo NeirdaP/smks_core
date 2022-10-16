@@ -2,7 +2,9 @@
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import PM_COMPNENT_TYPES
+from smks_core.utils.maya import PM_DEFORMABLE_TYPES
+from smks_core.utils.maya import TRANSFORM_TYPES
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import scene
 
@@ -259,7 +261,7 @@ def get_selected_components_of_shape_type(
     components = []
     for item in selected_items:
         LOGGER.debug('{}- {}'.format(SPACE, item))
-        if type(item) in lib.PM_COMPONENT_TYPES:
+        if type(item) in PM_COMPONENT_TYPES:
             LOGGER.debug('{}shapes:'.format(ind.nt(2)))
             components.append(item)
     return list(components)
@@ -271,8 +273,8 @@ def get_selected_deformables(ordered_selection=False, indent=0):
     ind = Indent(indent)
     LOGGER.debug('{}Getting selected deformables...'.format(ind.nt()))
     LOGGER.debug('{}lib.PM_DEFORMABLE_TYPES: '.format(
-        ind.nt(1), lib.PM_DEFORMABLE_TYPES))
-    for typ in lib.PM_DEFORMABLE_TYPES:
+        ind.nt(1), PM_DEFORMABLE_TYPES))
+    for typ in PM_DEFORMABLE_TYPES:
         LOGGER.debug('{}typ: {}'.format(ind.nt(1), typ))
         items = get_selected_items_of_shape_type(
             typ=typ, ordered_selection=ordered_selection)
@@ -287,7 +289,7 @@ def get_selected_components(ordered_selection=False, indent=0):
     ind = Indent(indent)
     components = []
     LOGGER.debug('Getting selected components...')
-    for typ in lib.PM_COMPONENT_TYPES:
+    for typ in PM_COMPONENT_TYPES:
         LOGGER.debug('{}typ: {}'.format(ind.nt(1), typ))
         items = get_selected_components_of_shape_type(
             typ=typ, ordered_selection=ordered_selection)
@@ -354,7 +356,7 @@ def get_selected_deformers():
     for item in selected_items:
         if type(item) is pm.nt.NonLinear:
             selected_deformers.append(item)
-        elif type(item) in lib.TRANSFORM_TYPES:
+        elif type(item) in TRANSFORM_TYPES:
             raw_connections = pm.listConnections(item, s=True)
             if raw_connections:
                 connections = list(set(raw_connections))

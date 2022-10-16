@@ -1,7 +1,7 @@
 import traceback
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import TRANSFORM_TYPES
 
 
 def create_connected_clone(original_root_object, search, replace):
@@ -70,7 +70,7 @@ def create_connected_clone(original_root_object, search, replace):
                     SPACE * 2, original_object, cloned_object))
 
             object_type = mc.objectType(cloned_object)
-            if object_type not in lib.TRANSFORM_TYPES:
+            if object_type not in TRANSFORM_TYPES:
                 logger.warning(
                     "{}{} is of type '{}' which is not an allowed type. "
                     "Skipped".format(SPACE * 3, cloned_object, object_type))

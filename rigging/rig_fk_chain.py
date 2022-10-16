@@ -6,13 +6,11 @@ import maya.cmds as mc
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import connections
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import lib as maya_lib
+from smks_core.utils.maya import AXES
 from smks_core.utils.maya import naming as maya_name
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import naming
 from . import display, lib, rig_tools, maya_abstract
-
-
-DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 
 class RigFkChain(maya_abstract.MayaAbstract):
@@ -40,8 +38,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         return '_'.join([attr, cls.MULT_ATTR, 'ratio'])
 
     def __init__(
-            self, naming_convention=DEFAULT_NAMING_CONVENTION,
-            *args, **kwargs):
+            self, naming_convention=DEFAULT_NAMING_CONVENTION, *args, **kwargs):
         """Constructor."""
         super(RigFkChain, self).__init__()
 
@@ -213,6 +210,8 @@ class RigFkChain(maya_abstract.MayaAbstract):
         master_attrs = []
         LOGGER.info('{}Getting prev next attrs from ({}, {})...'.format(
             SPACE, prev_master, next_master))
+
+        master_attr = None
         for master in (prev_master, next_master):
             LOGGER.info('{}- {}'.format(SPACE * 2, master))
             if master is not None:
@@ -371,7 +370,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         """Create mult attrs on given item."""
         LOGGER.info('{}multiplying attr {} on item {}...'.format(
             SPACE * (0 + indent), attr, item))
-        caps_axes = [a.capitalize() for a in maya_lib.AXES]
+        caps_axes = [a.capitalize() for a in AXES]
         item_short = maya_name.get_item_short_name(item)
 
         # Create Custom Attributes
@@ -532,4 +531,4 @@ class RigFkChain(maya_abstract.MayaAbstract):
         mc.progressWindow(endProgress=1)
 
         pm.select(selected_items, replace=True)
-        LOGGER.info('rig_fk_chain has been completed succesfully.')
+        LOGGER.info('rig_fk_chain has been completed successfully.')

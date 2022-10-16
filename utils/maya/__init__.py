@@ -5,6 +5,7 @@ from .attributes import MULTI_TO_SIMPLE_TYPES
 from .attributes import XFORM_ATTRIBUTES
 from .attributes import DISPLAY_TYPES
 from .attributes import XFORM_ATTS_EXTENDED
+from .attributes import JOINTS_XFORM_ATTS_EXTENDED
 from .axes import AXES
 from .axes import NEG_AXES
 from .axes import ALL_AXES
@@ -15,6 +16,7 @@ from .axes import MIRROR_PLANES
 from .blendshapes import BLENDSHAPE_TYPES, PM_BLENDSHAPE_TYPES
 from .display import MAYA_COLORS
 from .shapes import COMPONENT_NAMES
+from .shapes import PM_COMPONENT_TYPES
 from .shapes import DEFAULT_MAYA_SHAPE_SUFFIX
 from .xforms import DEFAULT_SCALE
 from .xforms import IDENTITY

@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds
 import pymel.core as pm
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import SHAPE_TYPES
 
 
 def get_items_of_type(object_type, items=[]):
@@ -18,7 +18,7 @@ def get_items_of_type(object_type, items=[]):
         LOGGER.debug('{}- {} ({})'.format(SPACE, item, item.type()))
         if item.type() == object_type:
             transform = item.getParent()
-            if item.type() in lib.SHAPE_TYPES:
+            if item.type() in SHAPE_TYPES:
                 LOGGER.debug(
                     '{}Adding transform {} to items_of_type...'.format(
                         SPACE * 2, transform))
