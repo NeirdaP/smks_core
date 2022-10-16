@@ -1,16 +1,17 @@
-"""Skin Module."""
-from smks_core.logging import LOGGER, SPACE
-import time
-from maya import cmds as mc
-from maya import mel
 import pymel.core as pm
-from smks_core.utils.maya import decorators, lib
-from smks_core.utils.maya import pymel_tools
+from maya import cmds as mc
+from smks_core.logging import LOGGER, SPACE
+from ..xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
+from ..pymel_tools import get_pymel_item
+import time
+from ..shapes import DEFORMABLE_TYPES
+from ..pymel_tools import get_pm_types
 
-
-TRANSFORM_TYPES = list(lib.TRANSFORM_TYPES) + list(lib.PM_TRANSFORM_TYPES)
-SKIN_SOURCE_TYPES = list(lib.SKIN_SOURCE_TYPES) + \
-    list(lib.PM_SKIN_SOURCE_TYPES)
+TRANSFORM_TYPES = list(TRANSFORM_TYPES) + list(PM_TRANSFORM_TYPES)
+SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)
+SKIN_SOURCE_TYPES.append('fosterParent')
+PM_SKIN_SOURCE_TYPES = get_pm_types(SKIN_SOURCE_TYPES)
+SKIN_SOURCE_TYPES = list(SKIN_SOURCE_TYPES) + list(PM_SKIN_SOURCE_TYPES)
 
 
 def get_skin_influences(item):
@@ -53,7 +54,7 @@ def get_skin_cluster(item, sought_deformer_type=pm.nodetypes.SkinCluster):
     if not pm.objExists(item):
         raise RuntimeError("{}item '{}' doesn't exist".format(SPACE, item))
 
-    item = pymel_tools.get_pymel_item(item)
+    item = get_pymel_item(item)
 
     valid = TRANSFORM_TYPES + SKIN_SOURCE_TYPES
     LOGGER.info('valid: {}'.format(valid))
@@ -159,31 +160,6 @@ def get_skin_cluster(item, sought_deformer_type=pm.nodetypes.SkinCluster):
             'More than one skinCluster has been found on item \'{}\''.format(
                 item))
     return skin_clusters[0]
-
-
-def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
-    item = pymel_tools.get_pymel_item(item)
-    LOGGER.info("{}Creating skinCluster...".format(SPACE * (0 + indent)))
-    LOGGER.info('{}source_influences: {}'.format(
-        SPACE * (1 + indent), joints))
-    LOGGER.info('{}destination_geo: {}'.format(SPACE * (1 + indent), item))
-
-    joints = [pymel_tools.get_pymel_item(jnt) for jnt in joints]
-
-    if not name:
-        name = '{}_skinCluster'.format(item.nodeName())
-
-    pm.select(clear=True)
-
-    LOGGER.info(
-        "pm.skinCluster({}, '{}', tsb=True, name='{}', **{})".format(
-            [j.name() for j in joints], item, name, kwargs))
-
-    skin_cluster = pm.skinCluster(
-        joints, item, tsb=True, name=name, **kwargs)
-
-    LOGGER.info('Created sinCluster node: {}'.format(skin_cluster))
-    return skin_cluster
 
 
 def get_single_influenced_items(items):
@@ -334,223 +310,3 @@ def get_skin_weights_from_skin_dict(skin_dict):
 
 def get_max_influences_weights_from_skin_dict(skin_dict):
     return skin_dict.get('max_influences', 5)
-
-
-@decorators.undoable
-def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):
-    """
-    Apply Dict.
-    :param
-    """
-    if not mc.objExists(item):
-        raise NameError('item {} does not exist'.format(item))
-
-    start = time.time()
-    LOGGER.info('start: {}'.format(start))
-
-    LOGGER.debug('item: {}'.format(item))
-
-    # LOGGER.debug('{0}skin_dict{0}'.format(' ' * 80))
-    # pprint.pprint(skin_dict)
-
-    influences = get_skin_influences_from_skin_dict(skin_dict)
-    weights = get_skin_weights_from_skin_dict(skin_dict)
-    max_influences = get_max_influences_weights_from_skin_dict(skin_dict)
-    omi = True if max_influences else False
-
-    LOGGER.debug('influences: {}'.format(influences))
-    LOGGER.debug('weights: {}'.format(weights))
-    LOGGER.debug('max_influences: {}'.format(max_influences))
-    LOGGER.debug('omi: {}'.format(omi))
-
-    if ignore_missing:
-        existing_influences = []
-        LOGGER.debug('{}Looking for missing influences...'.format(SPACE))
-        for inf in influences:
-            if mc.objExists(inf):
-                existing_influences.append(inf)
-        if not existing_influences:
-            raise RuntimeError(
-                'All {} influences from skin data seem to be missing'.format(
-                    len(influences)))
-    else:
-        existing_influences = list(influences)
-
-    # create skinCluster
-    LOGGER.debug('{}Setting newSkinCluster node...'.format(SPACE))
-    skin_cluster = mc.skinCluster(
-        item, existing_influences,
-        tsb=True, maximumInfluences=max_influences, obeyMaxInfluences=omi)[0]
-    LOGGER.debug('{}skin_cluster: {}'.format(SPACE * 2, skin_cluster))
-
-    LOGGER.debug('{}Setting vertices weights...'.format(SPACE))
-    maximum = len(weights)
-
-    progress = 0
-    mc.progressWindow(
-        title='Setting Skin...',
-        progress=progress,
-        status='Vertex {}/{}'.format(0, maximum),
-        isInterruptable=True,
-        maxValue=maximum)
-
-    for i, vertex_weights in enumerate(weights):
-        # Check if the dialog has been cancelled
-        if mc.progressWindow(query=True, isCancelled=True):
-            raise RuntimeError('Cancelled')
-
-        mc.progressWindow(
-            edit=True, progress=i, status='Vertex: {}/{}'.format(i, maximum))
-        vertex = '{}.vtx[{}]'.format(item, i)
-        LOGGER.debug('{}- vertex: {}'.format(SPACE * 2, vertex))
-        weights_list = []
-        LOGGER.debug('{}Getting vertex weights_list...'.format(SPACE * 3))
-        for inf_index, weight_value in vertex_weights.items():
-            influence = influences[inf_index]
-            if influence in existing_influences:
-                weights_list.append((influence, weight_value))
-        LOGGER.debug('{}weights_list: {}'.format(SPACE * 4, weights_list))
-
-        LOGGER.debug('{}Setting skinPercent...'.format(SPACE * 3))
-        mc.skinPercent(
-            skin_cluster, vertex, transformValue=weights_list,
-            zeroRemainingInfluences=True, normalize=True)
-
-    end = time.time()
-    LOGGER.info('end: {}'.format(end))
-    delta = end - start
-    LOGGER.info(
-        "Executed function 'set_skin_data' in {} second{}.".format(
-            delta, 's' * (delta >= 2)))
-
-    mc.progressWindow(endProgress=1)
-
-
-def smooth_skin_weights(geo):
-    """
-    smooth weights on  given geometry
-    """
-    mc.select(geo, replace=True)
-    LOGGER.info('current selection: {}'.format(mc.ls(sl=True)))
-    mel.eval('doSmoothSkinWeightsArgList 3 { "0", "5", "0", "1"   }')
-
-
-def normalize_weights(geo, skin_cluster):
-    """
-    Normalize skin weights on given geometry and skinCluster
-    """
-    current_selection = pm.ls(sl=True)
-    pm.select(geo, replace=True)
-    LOGGER.info(
-        'normalizing weights on geo: \'{}\' (skinCluster: \'{}\')'.format(
-            geo, skin_cluster))
-    result = pm.skinPercent(skin_cluster, normalize=True)
-    pm.select(current_selection, r=True)
-    return result
-
-
-def remove_unused_influences(item, target_influences=[]):
-    """
-    removeUnusedInfluences from given skin_cluster.
-    The MEL version runs slowly, over every influence one at a time.
-
-    :param skin_cluster: maya skinCluster node name (str, pm.nt.SkinCluster)
-    :param: target_influences (optionnal) allows to look for unused influences
-     only in this list instead of all the skin cluster's influences
-    :return: list of removed influences
-    :rtype: list
-    """
-    skin_cluster = get_skin_cluster(item)
-    all_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
-    weighted_influences = pm.skinCluster(skin_cluster, q=True, wi=True)
-    unused_influences = [
-        inf for inf in all_influences if inf not in weighted_influences]
-    if target_influences:
-        unused_influences = [
-            inf for inf in all_influences
-            if inf in target_influences
-            if inf not in weighted_influences
-        ]
-    LOGGER.info('{}/{} influences appear to be unused.'.format(
-        len(unused_influences), len(all_influences)))
-    LOGGER.info('unused_influences')
-    for influence in unused_influences:
-        LOGGER.info('{}- {}'.format(SPACE, influence))
-    pm.skinCluster(skin_cluster, e=True, removeInfluence=unused_influences)
-    LOGGER.info('Removed {} unused influences.'.format(
-        len(unused_influences)))
-    return unused_influences
-
-
-def reset_skin(deform=None, color_mode='seq_idx', fromsel=True):
-    """
-    Refresh bind pre-matrices of given skinClusters.
-    :param str or None color_mode:
-    :param list deform: List of skinClusters
-    :param bool fromsel: Get skinClusters to process from current selection
-    :return:
-    """
-    sel = mc.ls(sl=1)
-    mayaversion = mc.about(v=1)
-    allinfs = []
-
-    if fromsel:
-        cplist = mc.polyListComponentConversion(sel, tv=1)
-        obj = list(set([a.split('.')[0] for a in cplist]))
-        deform = [
-            i for j in
-            tuple(mc.ls(mc.listHistory(a), typ='skinCluster') for a in obj)
-            for i in j]
-
-    for item in deform:
-        infs = mc.skinCluster(item, q=1, inf=1)
-        allinfs += infs
-
-        dagpose = mc.listConnections(infs, t='dagPose')
-        if dagpose:
-            mc.delete(dagpose)
-
-        # Get number of used influence from last matrix attribute index
-        macount = int(
-            mc.listAttr(item + '.ma', m=1)[-1].split('[')[1][:-1]) + 1
-
-        # Get ordered list of influences including disconnected matrix input
-        ma = [a[0] for a in (
-            mc.listConnections(item + '.ma[{0}]'.format(i), s=1, d=0) or ['']
-            for i in range(macount))]
-        infidx = [ma.index(i) for i in infs]
-
-        for i, inf in enumerate(infs):
-            wim = mc.getAttr(inf + '.wim')
-            if mc.getAttr('{}.pm[{}]'.format(item, infidx[i]), se=1):
-                mc.setAttr(
-                    '{}.pm[{}]'.format(item, infidx[i]), typ='matrix', *wim)
-            if not mc.objExists(inf + '.liw'):
-                mc.addAttr(
-                    inf, ln='lockInfluenceWeights', sn='liw', at='bool',
-                    ci=True, min=0, max=1)
-            try:
-                mc.connectAttr(inf + '.liw', '{}.lw[{}]'.format(
-                    item, infidx[i]), f=True)
-                mc.connectAttr(inf + '.obcc', '{}.ifcl[{}]'.format(
-                    item, infidx[i]), f=True)
-            except Exception:
-                pass
-
-        # New oddity in Maya 2016 ...
-        if mayaversion >= 2016:
-            mc.skinCluster(item, e=1, rbm=True)
-
-        # Refresh geometry matrix
-        geo = mc.skinCluster(item, q=1, g=1)
-        if geo:
-            gm = mc.getAttr(geo[0] + '.wm')
-            if mc.getAttr('{}.gm'.format(item), se=1):
-                mc.setAttr(item + '.gm', *gm, type='matrix')
-
-        print((item + ' reset done.'))
-
-    mc.select(allinfs, r=1)
-    mc.dagPose(sl=True, s=1, bp=True, n='bindPose1')
-
-    mc.select(sel, r=1)

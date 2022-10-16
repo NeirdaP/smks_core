@@ -1,11 +1,14 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya.lib import PM_BLENDSHAPE_TYPES, BLENDSHAPE_TYPES
-from . import decorators
-from .exceptions import *
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.exceptions import InvalidBlendshapeNodeError
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core import naming_conventions
+from smks_core.utils.maya.pymel_tools import get_pm_types
+
+BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
+PM_BLENDSHAPE_TYPES = get_pm_types(BLENDSHAPE_TYPES)
 
 
 def is_valid_bs_node(bs_node):
@@ -89,7 +92,7 @@ def get_blendshapes_nodes_from_item(item):
         return bs_nodes + bcs_nodes
 
 
-@decorators.undoable
+@undoable
 def create_corrective_blendshape(geometry, driver_attribute):
     """Create Corrective blendshape."""
     LOGGER.debug('geometry: {}'.format(geometry))

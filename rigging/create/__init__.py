@@ -1,4 +1,4 @@
-from smks_core.utils.maya.lib import IDENTITY
+from smks_core.utils.maya import IDENTITY
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_FRAME

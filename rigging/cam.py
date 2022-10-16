@@ -1,14 +1,11 @@
 from smks_core.logging import LOGGER, SPACE
-# import maya.cmds as mc
 import pymel.core as pm
-from ..utils.maya import attributes
-from ..utils.maya import connections
-# from ..utils.maya import create_items
-from ..utils.maya import decorators
-from ..utils.maya import display
-from ..utils.maya import lib as maya_lib
+from ..utils.maya.attributes import add_attr, lock_attributes
+from ..utils.maya.connections import break_connections
+from ..utils.maya.decorators import undoable
+from ..utils.maya import TRANSFORM_TYPES, XFORM_ATTRIBUTES
+from ..utils.maya.display import set_color
 from ..pipe import tools
-# from ..pipe import kabaret_tools as kbt
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import create
 from smks_core.rigging.create import abstract
@@ -20,7 +17,7 @@ from smks_core import naming_conventions as nc
 
 class CamRigger(object):
     """
-    Rig a given camera (or create a new one) with controlers and optionnal
+    Rig a given camera (or create a new one) with controllers and optional
     aim function
     """
 
@@ -73,6 +70,26 @@ class CamRigger(object):
 
         self._cam = cam
         LOGGER.debug('self.cam: {}'.format(self.cam))
+
+        self.position_anim = None
+        self.offset_anim = None
+        self.pan_anim = None
+        self.tilt_anim = None
+        self.swing_anim = None
+        self.focus_anim = None
+        self.aim_anim = None
+        self.up_anim = None
+        self.position_null = None
+        self.distance_tool = None
+        self.distance_tool_shape = None
+        self.center_loc = None
+        self.focus_loc = None
+        self.focus_null = None
+        self.aim_null = None
+        self.up_null = None
+        self.aim_display_null = None
+        self.constraint_null = None
+
         self.rig_cam()
 
     @property
@@ -120,7 +137,7 @@ class CamRigger(object):
             else:
                 cam_type = pm.objectType(self._cam)
                 LOGGER.debug('cam_type: {}'.format(cam_type))
-                if cam_type in maya_lib.TRANSFORM_TYPES:
+                if cam_type in TRANSFORM_TYPES:
                     LOGGER.debug(
                         '{}cam_type is one of the TRANSFORM_TYPES'.format(
                             SPACE))
@@ -144,8 +161,8 @@ class CamRigger(object):
         LOGGER.debug("{}Given cam '{}' is valid.".format(SPACE, self._cam))
 
     def clear_cam_inputs(self):
-        for attr in [self.cam + '.' + at for at in maya_lib.XFORM_ATTRIBUTES]:
-            connections.break_connections(attr)
+        for attr in [self.cam + '.' + at for at in XFORM_ATTRIBUTES]:
+            break_connections(attr)
 
     def create_cam(self):
         LOGGER.debug('{}Creating new cam...'.format(SPACE))
@@ -171,7 +188,7 @@ class CamRigger(object):
                 shape_direction=(0, 0, 1),
                 shape_preset=preset,
                 transform_type=self.transform_type)
-            display.set_color(anim, color)
+            set_color(anim, color)
             anims.append(anim)
         self.aim_anim = anims[0]
         self.up_anim = anims[1]
@@ -195,7 +212,7 @@ class CamRigger(object):
         # self.up_null = pm.parent(self.up_null, self.offset_anim)[0]
         # pm.setAttr('.'.join([self.up_null, 'ty']), 5)
         pm.xform(self.up_null, ws=True, t=self.up_point)
-        self.up_point
+        # self.up_point
 
         self.aim_display_null = rig_tools.add_null(
             self.aim_null, extra_part='display')
@@ -203,9 +220,9 @@ class CamRigger(object):
         # self.up_null = pm.parent(self.up_null, self.aim_display_null)[0]
 
         # Display
-        # attributes.add_attr(
+        # add_attr(
         #     self.position_anim, attr_type='separator', ln='aim_feature')
-        # aim_display_attr = attributes.add_attr(
+        # aim_display_attr = add_attr(
         #     self.position_anim, 'bool', 'aim', dv=0)
         # pm.connectAttr(
         #     aim_display_attr, '.'.join([self.aim_display_null, 'v']))
@@ -292,7 +309,7 @@ class CamRigger(object):
 
         for attr in ('focalLength', 'fStop'):
             cam_attr = pm.Attribute(self.cam_shape + '.' + attr)
-            new_attr = attributes.add_attr(
+            new_attr = add_attr(
                 self.offset_anim, 'double', attr, dv=cam_attr.get())
             pm.connectAttr(new_attr, cam_attr)
 
@@ -305,7 +322,7 @@ class CamRigger(object):
         self.parent_dict(hierarchy)
 
     def add_display_attrs(self):
-        attributes.add_attr(self.position_anim, 'separator', 'display_ctrls')
+        add_attr(self.position_anim, 'separator', 'display_ctrls')
         settings = [
             ('camera', self.cam),
             ('focus', self.focus_anim)]
@@ -313,7 +330,7 @@ class CamRigger(object):
             settings.append(['aim', self.aim_display_null])
 
         for n, target in settings:
-            new_attr = attributes.add_attr(self.position_anim, 'bool', n, dv=1)
+            new_attr = add_attr(self.position_anim, 'bool', n, dv=1)
             pm.connectAttr(new_attr, target.visibility)
 
     def lock_attrs(self):
@@ -337,11 +354,11 @@ class CamRigger(object):
         }
 
         for item, exception_attr in exceptions.items():
-            xform_attrs = list(maya_lib.XFORM_ATTRIBUTES)
+            xform_attrs = list(XFORM_ATTRIBUTES)
             xform_attrs.append('v')
             if exception_attr:
                 xform_attrs.remove(exception_attr)
-            attributes.lock_attributes(
+            lock_attributes(
                 ['{}.{}'.format(item, a) for a in xform_attrs])
 
     def add_bksn(self):
@@ -378,7 +395,7 @@ class CamRigger(object):
                 shape_preset=preset,
                 transform_type=self.transform_type)
 
-            display.set_color(anim, color)
+            set_color(anim, color)
             if anims:
                 LOGGER.debug('{}Parenting {} to {}...'.format(
                     SPACE * 2, anim, anims[-1]))
@@ -439,14 +456,14 @@ class CamRigger(object):
 
 def rig_cam(asset, cam=None, aim_system=False):
     """
-    Rig a given camera (or create a new one) with controlers and optionnal
+    Rig a given camera (or create a new one) with controllers and optional
     aim function
     """
     CamRigger(asset, cam=cam, aim_system=aim_system)
     LOGGER.info('Rig Cam Done.')
 
 
-@decorators.undoable
+@undoable
 def rig_cams(asset, cams=None, aim_system=False):
     pm.select(clear=True)
     if cams:

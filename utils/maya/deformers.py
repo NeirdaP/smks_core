@@ -6,6 +6,9 @@ import maya.mel
 from smks_core.utils.python import list_tools
 
 
+DEFORMER_TYPES = ('nonLinear')
+
+
 def get_deformer_from_handle(handle):
     """Return nonLinear deformer node connected to given handle."""
     connections = pm.listConnections(handle)

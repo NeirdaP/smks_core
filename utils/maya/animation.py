@@ -1,16 +1,24 @@
 """Animation Module."""
-import maya.cmds
-from . import lib, decorators
 import maya.cmds as mc
+from .decorators import undoable
 from smks_core.utils.maya import display
 from smks_core.logging import LOGGER, SPACE
 
-ANIM_CURVE_TYPES = (
-    'animCurveTA',
-    'animCurveTL',
-    'animCurveTT',
-    'animCurveTU',
-)
+
+# ANIM_CURVE_TYPES = (
+#     'animCurveTA',
+#     'animCurveTL',
+#     'animCurveTT',
+#     'animCurveTU',
+# )
+ANIM_CURVE_TYPES = tuple(
+    ['animCurve{}'.format(c) for c in ('TL', 'TU', 'TA', 'TT')])
+# PM_ANIM_CURVE_TYPES = [PYMEL_TYPE_DICT.get(_) for _ in ANIM_CURVE_TYPES]
+
+IN_TAN_TYPES = ['linear', 'spline', 'clamped', 'flat', 'plateau', 'auto']
+
+OUT_TAN_TYPES = list(IN_TAN_TYPES)
+OUT_TAN_TYPES.append('step')
 
 
 def remove_items_anim_curves(items):
@@ -634,13 +642,13 @@ def set_default_tangent(tangent_mode, tangent_type):
 
     settings = {'g': True}
     if tangent_mode == 'in':
-        if tangent_type not in lib.IN_TAN_TYPES:
+        if tangent_type not in IN_TAN_TYPES:
             LOGGER.warning(
                 'Unrecognized tangent_type "{}"'.format(tangent_type))
             return False
         settings['itt'] = tangent_type
     elif tangent_mode == 'out':
-        if tangent_type not in lib.OUT_TAN_TYPES:
+        if tangent_type not in OUT_TAN_TYPES:
             LOGGER.warning(
                 'Unrecognized tangent_type "{}"'.format(tangent_type))
             return False
@@ -659,7 +667,7 @@ def get_anim_curves():
     :return: a list containing of all animation curves
     :rtype: list
     """
-    return mc.ls(typ=lib.ANIM_CURVE_TYPES)
+    return mc.ls(typ=ANIM_CURVE_TYPES)
 
 
 def select_anim_curves():
@@ -689,7 +697,7 @@ def offset_anim_curve(anim_curve, offset):
     mc.keyframe(anim_curve, e=True, iub=True, r=True, o='move', tc=offset)
 
 
-@decorators.undoable
+@undoable
 def offset_anim_curves(anim_curves, offset):
     """Offset given Animation Curves.
 
@@ -724,7 +732,7 @@ def get_item_anim_connections(item, attrs=[]):
         LOGGER.debug('{}connections: {}'.format(SPACE * 2, connections))
         if connections:
             for connection in connections:
-                if mc.objectType(connection) in lib.ANIM_CURVE_TYPES:
+                if mc.objectType(connection) in ANIM_CURVE_TYPES:
                     LOGGER.debug(
                         '{}Appending {} to animated_attributes...'.format(
                             SPACE * 3, full_name_attr))

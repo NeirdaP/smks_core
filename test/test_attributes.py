@@ -3,6 +3,9 @@ import pymel.core as pm
 
 
 def run():
+
+
+def test_add_attr_default_value():
     from smks_core.utils.maya import attributes, lib
     attr_types = lib.ATTR_TYPES
     LOGGER.info('attr_types: ')

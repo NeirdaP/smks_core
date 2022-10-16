@@ -1,7 +1,7 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
-from smks_core.utils.maya.lib import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
-from smks_core.utils.maya.lib import PM_TRANSFORM_TYPES
+from smks_core.utils.maya import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
+from smks_core.utils.maya import PM_TRANSFORM_TYPES
 # from smks_core.rigging import DEFAULT_DIRECTION
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_SCALE

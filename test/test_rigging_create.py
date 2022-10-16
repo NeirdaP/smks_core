@@ -2,7 +2,7 @@ import pymel.core as pm
 import traceback
 from smks_core.logging import LOGGER, SPACE
 from smks_core.test import AbstractTest
-from smks_core.utils.maya.lib import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
+from smks_core.utils.maya import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
 from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging.create import abstract

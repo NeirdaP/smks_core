@@ -3,10 +3,43 @@ from smks_core.logging import LOGGER, SPACE, Indent
 import operator
 import maya.cmds as mc
 import pymel.core as pm
-from . import decorators, lib
+from . import decorators
 
 
-MAYA_COLORS = list(lib.MAYA_COLORS)
+MAYA_COLORS = [
+    ("grey", (0.50, 0.50, 0.50)),
+    ("black", (0.00, 0.00, 0.00)),
+    ("dark grey", (0.25, 0.25, 0.25)),
+    ("light grey", (0.50, 0.50, 0.50)),
+    ("dark red", (0.61, 0.00, 0.16)),
+    ("dark blue", (0.00, 0.02, 0.38)),
+    ("blue", (0.00, 0.00, 1.00)),
+    ("dark green", (0.00, 0.27, 0.10)),
+    ("dark purple", (0.15, 0.00, 0.26)),
+    ("fuchsia", (0.78, 0.00, 0.78)),
+    ("brown", (0.54, 0.28, 0.20)),
+    ("dark brown", (0.25, 0.14, 0.12)),
+    ("brown red", (0.60, 0.15, 0.00)),
+    ("red", (1.00, 0.00, 0.00)),
+    ("green", (0.00, 1.00, 0.00)),
+    ("fade blue", (0.00, 0.25, 0.60)),
+    ("white", (1.00, 1.00, 1.00)),
+    ("yellow", (1.00, 1.00, 0.00)),
+    ("light blue", (0.39, 0.86, 1.00)),
+    ("light green", (0.26, 1.00, 0.64)),
+    ("pink", (1.00, 0.69, 0.69)),
+    ("orange", (0.89, 0.67, 0.47)),
+    ("light yellow", (1.00, 1.00, 0.39)),
+    ("fade green", (0.00, 0.60, 0.33)),
+    ("light brown", (0.63, 0.42, 0.19)),
+    ("kaki", (0.62, 0.63, 0.19)),
+    ("grass green", (0.41, 0.63, 0.19)),
+    ("blue green", (0.19, 0.63, 0.36)),
+    ("turquoise", (0.19, 0.63, 0.63)),
+    ("light fade blue", (0.19, 0.40, 0.63)),
+    ("purple", (0.43, 0.19, 0.63)),
+    ("mauve", (0.63, 0.19, 0.42))
+]
 
 
 def sorted_colors():

@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from . import create_items, decorators, files, shaders as shader_tools, scene
 from smks_core.utils.python import time_tools
-from smks_core.utils.maya.lib import DEFAULT_MAYA_SHAPE_SUFFIX
+from smks_core.utils.maya import DEFAULT_MAYA_SHAPE_SUFFIX
 from smks_core.pipe import CLEAN_BACKUP_GRP, OBJ_EXPORT_PATH
 
 

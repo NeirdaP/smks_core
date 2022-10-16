@@ -1,6 +1,9 @@
 """Rigging Lib."""
 # import copy
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import ALL_AXES_VEC
+from smks_core.utils.maya import MULTI_ATTRIBUTE_TYPES
+from smks_core.utils.maya import TRANSFORM_TYPES
+from smks_core.utils.maya import PYMEL_TYPE_DICT
 
 
 #  __  __                     _____
@@ -57,16 +60,16 @@ DEFAULT_MAIN_AXIS_INDEX = 1
 DEFAULT_UP_AXIS_INDEX = 2
 
 # DEFAULT_DIRECTION = lib.ALL_AXES_VEC[DEFAULT_MAIN_AXIS_INDEX]
-DEFAULT_AIM_AXIS = lib.ALL_AXES_VEC[DEFAULT_MAIN_AXIS_INDEX]
-DEFAULT_UP_AXIS = lib.ALL_AXES_VEC[DEFAULT_UP_AXIS_INDEX]
+DEFAULT_AIM_AXIS = ALL_AXES_VEC[DEFAULT_MAIN_AXIS_INDEX]
+DEFAULT_UP_AXIS = ALL_AXES_VEC[DEFAULT_UP_AXIS_INDEX]
 ACTOR_DIRECTION = DEFAULT_AIM_AXIS
 UP_DICT = {
-    lib.ALL_AXES_VEC[0]: lib.ALL_AXES_VEC[1],
-    lib.ALL_AXES_VEC[1]: lib.ALL_AXES_VEC[2],
-    lib.ALL_AXES_VEC[2]: lib.ALL_AXES_VEC[0],
-    lib.ALL_AXES_VEC[3]: lib.ALL_AXES_VEC[4],
-    lib.ALL_AXES_VEC[4]: lib.ALL_AXES_VEC[5],
-    lib.ALL_AXES_VEC[5]: lib.ALL_AXES_VEC[3],
+    ALL_AXES_VEC[0]: ALL_AXES_VEC[1],
+    ALL_AXES_VEC[1]: ALL_AXES_VEC[2],
+    ALL_AXES_VEC[2]: ALL_AXES_VEC[0],
+    ALL_AXES_VEC[3]: ALL_AXES_VEC[4],
+    ALL_AXES_VEC[4]: ALL_AXES_VEC[5],
+    ALL_AXES_VEC[5]: ALL_AXES_VEC[3],
 }
 # DEFAULT_UP_DIRECTION = UP_DICT.get(DEFAULT_DIRECTION)
 
@@ -74,8 +77,8 @@ UP_DICT = {
 # ___      __   ___  __
 #  |  \ / |__) |__  /__`
 #  |   |  |    |___ .__/
-DEFAULT_TRANSFORM_TYPE = lib.TRANSFORM_TYPES[0]
-NON_RESETABLE_ATTRIBUTE_TYPES = list(lib.MULTI_ATTRIBUTE_TYPES)
+DEFAULT_TRANSFORM_TYPE = TRANSFORM_TYPES[0]
+NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES)
 NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
 DEFAULT_SHAPE_TYPE_INDEX = 0
 
@@ -95,4 +98,4 @@ DEFAULT_AUTO_COLOR_STATE = True
 # |_|    \__, |_|  |_|\___|_|   |_| \__, | .__/ \___||___/
 #        |___/                      |___/|_|
 PM_NON_RESETABLE_ATTRIBUTE_TYPES = [
-    lib.PYMEL_TYPE_DICT.get(_) for _ in NON_RESETABLE_ATTRIBUTE_TYPES]
+    PYMEL_TYPE_DICT.get(_) for _ in NON_RESETABLE_ATTRIBUTE_TYPES]

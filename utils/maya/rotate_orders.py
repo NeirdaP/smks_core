@@ -5,7 +5,7 @@ from smks_core.utils.python import json_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import connections
 from smks_core.utils.maya import pymel_tools
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import XFORM_ATTRIBUTES
 
 
 RO_ATTR = 'rotateOrder'
@@ -76,7 +76,7 @@ def set_item_rotate_order(item_name, ro_value, namespace, indent=0):
 
     for pre, post in zip(pre_wmtx, post_wmtx):
 
-        for attr in lib.XFORM_ATTRIBUTES:
+        for attr in XFORM_ATTRIBUTES:
             LOGGER.debug('{}attr: {}'.format(ind.nt(1), attr))
             xform_attr = pm.Attribute('{}.{}'.format(item.name(), attr))
             LOGGER.debug('{}xform_attr: {}'.format(ind.nt(2), xform_attr))

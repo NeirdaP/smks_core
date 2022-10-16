@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging import create
 from smks_core.rigging import DEFAULT_SCALE, DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_TRANSFORM_TYPE
-from smks_core.utils.maya.lib import IDENTITY
+from smks_core.utils.maya import IDENTITY
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.utils.maya import decorators
 

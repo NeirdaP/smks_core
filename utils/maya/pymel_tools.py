@@ -5,6 +5,39 @@ from pymel.internal.factories import virtualClasses
 from functools import wraps
 
 
+#  ____        __  __      _   _____
+# |  _ \ _   _|  \/  | ___| | |_   _|   _ _ __   ___  ___
+# | |_) | | | | |\/| |/ _ \ |   | || | | | '_ \ / _ \/ __|
+# |  __/| |_| | |  | |  __/ |   | || |_| | |_) |  __/\__ \
+# |_|    \__, |_|  |_|\___|_|   |_| \__, | .__/ \___||___/
+#        |___/                      |___/|_|
+
+PYMEL_TYPE_DICT = {
+    'transform': pm.nt.Transform,
+    'joint': pm.nt.Joint,
+    'objectSet': pm.nt.ObjectSet,
+    'mesh': pm.nt.Mesh,
+    'nurbsCurve': pm.nt.NurbsCurve,
+    'nurbsSurface': pm.nt.NurbsSurface,
+    'reference': pm.nt.Reference,
+    'lattice': pm.nt.Lattice,
+    'fosterParent': pm.nt.FosterParent,
+    'blendShape': pm.nt.BlendShape,
+    # 'DPK_bcs': pm.nt.DPK_bcs,
+    'camera': pm.nt.Camera,
+    'locator': pm.nt.Locator,
+    'lambert': pm.nt.Lambert,
+    'blinn': pm.nt.Blinn,
+    'phong': pm.nt.Phong,
+    # 'lambert': pm.nt.Lambert,
+    'attribute': pm.Attribute,
+}
+
+
+def get_pm_types(types_constant):
+    return tuple([PYMEL_TYPE_DICT.get(_) for _ in types_constant])
+
+
 class CustomPymelTransform(pm.nt.Transform):
     """
     Custom Subclass of a Pymel Transform node.
