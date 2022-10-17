@@ -310,6 +310,19 @@ def get_pymel_item(item):
         # return item
 
 
+def get_pymel_attribute(item, attribute_name):
+    """
+    Return Pymel Attribute instance
+    :param item: item name
+    :type item: str
+    :param attribute_name: attribute name
+    :type attribute_name: str
+    :return: Pymel Attribute instance
+    :rtype: pm.Attribute
+    """
+    return pm.Attribute('{}.{}'.format(str(item), str(attribute_name)))
+
+
 def check_pymel_types():
     """
     Count occurrences of each type present in the scene and then try to

@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 from maya import cmds as mc
 # from smks_core.utils.maya import attributes
-from smks_core.utils.maya import connections
+from smks_core.utils.maya.attributes import connections
 from smks_core.utils.maya import decorators
 
 

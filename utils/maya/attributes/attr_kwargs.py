@@ -4,12 +4,14 @@ import maya.cmds as mc
 import pprint
 
 
-def get_attr_kwargs(attr):
+def get_attr_kwargs(attr, prefix=''):
     """
     Return keyword arguments (kwargs) that allow to replicate given
     Maya attribute
     :param attr: original attribute
     :type attr: pm.Attribute
+    :param prefix: prefix to add before the attribute name
+    :type prefix: str
     :return: keyword arguments dict to be used as **kwargs with Maya addAttr
     :rtype: dict
     """
@@ -28,14 +30,12 @@ def get_attr_kwargs(attr):
         query_args = {_: True}
         LOGGER.debug('{}query_args: {}'.format(ind.nt(2), query_args))
 
-        value = None
         if _ == 'dt':
             kwargs_at_value = kwargs.get('at')
             LOGGER.debug('kwargs_at_value: {}'.format(kwargs_at_value))
             if kwargs_at_value:
                 LOGGER.info('attribute type has already been queried!')
             # and value == ['TdataNumeric']
-            value = None
             continue
 
         try:
@@ -63,16 +63,17 @@ def get_attr_kwargs(attr):
             except TypeError as e2:
                 value = mc.addAttr(str(attr), **query_args)
 
+        # value overrides
         if _ == 'parent':
             LOGGER.info('value: {} ({})'.format(value, type(value)))
             LOGGER.info('attr: {} ({})'.format(attr, type(attr)))
-
             value_name = value.attrName(includeNode=True)
             attr_name = attr.attrName(includeNode=True)
             LOGGER.info('value_name: {}'.format(value_name))
             LOGGER.info('attr_name: {}'.format(attr_name))
-
             value = None
+        elif _ in ('ln', 'longName') and prefix:
+            value = '{}_{}'.format(prefix, value)
 
         LOGGER.debug(
             '{}{}: {} ({})'.format(SPACE * 3, _, value, type(value)))
@@ -81,26 +82,6 @@ def get_attr_kwargs(attr):
 
     LOGGER.debug('{} kwargs:'.format(attr))
     pprint.pprint(kwargs)
-    return kwargs
-
-
-def update_kwargs_for_explicit_long_name(kwargs, explicit_label, indent=0):
-    """
-    Return an addAttr kwargs dict's ln value, using given explicit_label to
-    avoid redundant attribute name
-    :return: updated kwargs dict
-    :rtype: dict
-    """
-    ind = Indent(indent)
-    current_ln = kwargs.get('ln')
-    LOGGER.debug('{}current_ln: {}'.format(ind.nt(2), current_ln))
-
-    kwargs['ln'] = '{}_{}'.format(
-        explicit_label,
-        current_ln)
-
-    LOGGER.debug('{}kwargs.get(\'ln\'): {}'.format(
-        ind.nt(3), kwargs.get('ln')))
     return kwargs
 
 

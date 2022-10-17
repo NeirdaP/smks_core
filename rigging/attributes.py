@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import attributes
-from smks_core.utils.maya import connections
+from smks_core.utils.maya.attributes import connections
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
 # from smks_core.utils.maya import pymel_tools

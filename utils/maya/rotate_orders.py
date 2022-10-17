@@ -3,7 +3,7 @@ import pymel.core as pm
 from maya import cmds as mc
 from smks_core.utils.python import json_tools
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import connections
+from smks_core.utils.maya.attributes import connections
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import XFORM_ATTRIBUTES
 
