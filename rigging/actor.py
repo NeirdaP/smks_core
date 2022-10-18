@@ -247,7 +247,7 @@ def actorize(
         if add_bksn:
             from smks_core.pipe.kabaret_tools import get_bksn_name
             from smks_core.pipe.kabaret_tools import get_asset
-            bksn_name = get_bksn_name(get_asset)
+            bksn_name = get_bksn_name(get_asset())
             kwargs = {'name': bksn_name}
             if pm.objExists(bksn_name):
                 kwargs = {'edit': True, 'addElement': True}
