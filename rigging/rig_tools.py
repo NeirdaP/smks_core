@@ -416,7 +416,7 @@ def rig_items(
             pm.orientConstraint(controller, item)
         if 'parent' in rig_mode:
             pm.parentConstraint(controller, item)
-        long_list = pm.ls(item.shortName(), int=True)
+        long_list = pm.ls(item.shortName(), long=True)
         if len(long_list) != 1:
             raise RuntimeError(
                 'More than one item long name found for name: {}'.format(
