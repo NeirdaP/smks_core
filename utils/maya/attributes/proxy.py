@@ -13,7 +13,7 @@ REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 
 def add_proxy_attribute(
         source_item, destination_item, attribute_name, prefix='',
-        force_locked=-1, input=False, output=True, indent=0):
+        force_locked=1, input=False, output=True, indent=0):
     """
     Add Proxy attribute named attribute_name from source_item into
     destination_item
