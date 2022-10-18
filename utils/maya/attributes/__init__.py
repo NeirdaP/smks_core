@@ -1,5 +1,5 @@
 """Attributes Module."""
-from .report_attributes import report_attributes
+from .report import report_attributes
 
 from smks_core.logging import LOGGER, SPACE, Indent
 import maya.cmds as mc

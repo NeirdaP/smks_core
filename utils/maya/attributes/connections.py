@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 import maya.cmds as mc
-from smks_core.utils.maya import decorators
+from smks_core.utils.maya.decorators import undoable
 
 
 def disconnect_attr(source_attr, dest_attr):
@@ -52,7 +52,29 @@ def get_available_attr_from_multi(attr):
     return "{}.{}[{}]".format(node, multi_attr, index)
 
 
-@decorators.undoable
+def get_input_connections(attribute):
+    """
+    Return a list of input_connections
+    :param attribute: attribute to get intputs from
+    :type attribute: Maya Attribute
+    :return: list of input connections
+    :rtype: list
+    """
+    return pm.listConnections(attribute, p=True, s=True, d=False)
+
+
+def get_output_connections(attribute):
+    """
+    Return a list of output_connections
+    :param attribute: attribute to get outputs from
+    :type attribute: Maya Attribute
+    :return: list of output connections
+    :rtype: list
+    """
+    return pm.listConnections(attribute, p=True, s=False, d=True)
+
+
+@undoable
 def break_connections(attr, source=True, destination=False, silent=False):
     """Break connections for specified attribute."""
     LOGGER.debug('breaking connections on attr: {}...'.format(attr))

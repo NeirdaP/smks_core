@@ -2,11 +2,13 @@
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.utils.maya import PM_COMPNENT_TYPES
-from smks_core.utils.maya import PM_DEFORMABLE_TYPES
-from smks_core.utils.maya import TRANSFORM_TYPES
-from smks_core.utils.maya import naming
-from smks_core.utils.maya import scene
+from ..shapes import PM_COMPONENT_TYPES
+from ..shapes import PM_DEFORMABLE_TYPES
+from ..xforms import TRANSFORM_TYPES
+from ..naming import get_pattern_from_name_parts
+from ..naming import get_namespaces_from_items
+from ..naming import get_replaced_items
+from ..scene import mPrint
 
 
 def clear_selection():
@@ -24,7 +26,7 @@ def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
     """Return controllers from namespace sequence."""
     LOGGER.debug('ns_seq: {}'.format(ns_seq))
 
-    body_controllers_pattern = naming.get_pattern_from_name_parts(
+    body_controllers_pattern = get_pattern_from_name_parts(
         ns_seq, anim_suffix)
     controllers = mc.ls(body_controllers_pattern)
 
@@ -46,7 +48,7 @@ def select_controllers(
     """
     # Get namespace_seqs
     LOGGER.debug('Getting namespace_seqs from selection...')
-    namespace_seqs = naming.get_namespaces_from_items(get_selected_items())
+    namespace_seqs = get_namespaces_from_items(get_selected_items())
     LOGGER.debug('namespace_seqs: {}'.format(namespace_seqs))
     for ns_seq in namespace_seqs:
         LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
@@ -140,22 +142,30 @@ def select_controllers(
                 assets))
 
 
-def select_replaced_items(items=[], search='', replace=''):
+def select_replaced_items(items, search='', replace=''):
     """Select Replaced Items."""
+    valid_items_types = list, tuple
+    if not isinstance(items, valid_items_types):
+        raise TypeError('Expected items of type {}, got {}'.format(
+            valid_items_types, type(items)))
     if not items:
-        scene.mPrint("items argument can not be empty!")
+        mPrint("items argument can not be empty!")
 
-    if search == '' and replace == '':
-        scene.mPrint(
+    if not search and not replace:
+        mPrint(
             "Both search and replace are empty!"
             " select_replaced_items() aborted.")
 
-    replaced_items = naming.get_replaced_items(items, search, replace)
+    replaced_items = get_replaced_items(items, search, replace)
     mc.select(replaced_items, r=True)
 
 
-def select_items(items=[], replace=True):
+def select_items(items, replace=True):
     """Select Specified items in a replace fashion (by default)."""
+    valid_items_types = list, tuple
+    if not isinstance(items, valid_items_types):
+        raise TypeError('Expected items of type {}, got {}'.format(
+            valid_items_types, type(items)))
     LOGGER.debug('Items ({}):'.format(len(items)))
     for item in items:
         LOGGER.debug('{}- {}'.format(SPACE, item))
