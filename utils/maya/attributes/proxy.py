@@ -12,8 +12,9 @@ REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 
 
 def add_proxy_attribute(
-        source_item, destination_item, attribute_name, prefix='',
-        force_locked=1, input=False, output=True, indent=0):
+        source_item, destination_item, attribute_name,
+        prefix='', force=True, lock=False, input=False, output=True, indent=0
+):
     """
     Add Proxy attribute named attribute_name from source_item into
     destination_item
@@ -25,8 +26,13 @@ def add_proxy_attribute(
     :type attribute_name: str
     :param prefix:
     :type prefix: str
-    :param force_locked:
-    :type force_locked: int
+    :param force: Forces the connection. If the destination is already
+    connected, the old connection is broken and the new one made.
+    :type force: bool
+    :param lock: If the argument is true, the destination attribute is locked
+    after making the connection. If the argument is false, the connection is
+    unlocked before making the connection.
+    :type lock: bool
     :param input:
     :type input:
     :param output:
@@ -50,49 +56,49 @@ def add_proxy_attribute(
     ind = Indent(indent)
     LOGGER.debug('{}- {}'.format(ind.nt(1), attribute_name))
 
-    source_attribute = get_pymel_attribute(source_item, attribute_name)
+    original_attribute = get_pymel_attribute(source_item, attribute_name)
 
-    if source_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
+    if original_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
         LOGGER.warning(
             'source_attr {} will be ignored because it\'s type is in {}.'
-            .format(source_attribute, REPORT_ATTRIBUTE_IGNORE_TYPES))
+            .format(original_attribute, REPORT_ATTRIBUTE_IGNORE_TYPES))
         pass
 
-    duplicated_attribute = duplicate_attribute(
-        source_attribute, destination_item, prefix=prefix)
+    proxy_attribute = duplicate_attribute(
+        original_attribute, destination_item, prefix=prefix)
 
     if input and output:
         raise RuntimeError('Expected either input or output, got both.')
 
+    kwargs = {'force': force, 'lock': lock}
     if input:
         LOGGER.info('input mode')
         # get input_connections
-        input_connections = get_input_connections(source_attribute)
+        input_connections = get_input_connections(original_attribute)
+        LOGGER.info(
+            'Found {} input_connections from original_attribute {}'.format(
+                len(input_connections), original_attribute))
         for connection in input_connections:
-            connect_attributes(
-                connection, duplicated_attribute, force_locked=force_locked)
-            connect_attributes(
-                duplicated_attribute, source_attribute,
-                force_locked=force_locked)
+            connect_attributes(connection, proxy_attribute, **kwargs)
+            connect_attributes(proxy_attribute, original_attribute, **kwargs)
     elif output:
         LOGGER.info('output mode')
         # get output_connections
-        output_connections = get_output_connections(source_attribute)
+        output_connections = get_output_connections(original_attribute)
+        LOGGER.info(
+            'Found {} output_connections from original_attribute {}'.format(
+                len(output_connections), original_attribute))
         for connection in output_connections:
-            LOGGER.info('Connecting {} -> {} (force_locked={})'.format(
-                duplicated_attribute, connection, force_locked))
-            connect_attributes(
-                duplicated_attribute, connection, force_locked=force_locked)
+            connect_attributes(proxy_attribute, connection, **kwargs)
         # Connect attributes
-        LOGGER.info('Connecting {} -> {} (force_locked={})'.format(
-            source_attribute, duplicated_attribute, force_locked))
-        connect_attributes(
-            source_attribute, duplicated_attribute, force_locked=force_locked)
+        connect_attributes(original_attribute, proxy_attribute, **kwargs)
 
     # Make new duplicated attribute appear on the channel box as keyable
     # and unlocked
-    duplicated_attribute.set(lock=False, channelBox=True)
-    duplicated_attribute.set(keyable=True)
+    proxy_attribute.set(lock=False, channelBox=True)
+    proxy_attribute.set(keyable=True)
+
+    return proxy_attribute
 
 
 def add_proxy_attributes(
@@ -100,7 +106,8 @@ def add_proxy_attributes(
         destination_item,
         attrs,
         prefix='',
-        force_locked=-1,
+        lock=False,
+        force=1,
         input=False,
         output=True,
         indent=0
@@ -119,18 +126,24 @@ def add_proxy_attributes(
     :type attrs: list
     :param prefix: prefix name to add before the duplicated attribute name
     :type prefix: str
-    :param force_locked: specify the locked attribute behavior (-1 for
-    ignore, 0 for raising errors when attributes are locked and 1 to force
-    unlock and connection)
-    :type force_locked: int
+    :param force: Forces the connection. If the destination is already
+    connected, the old connection is broken and the new one made.
+    :type force: bool
+    :param lock: If the argument is true, the destination attribute is locked
+    after making the connection. If the argument is false, the connection is
+    unlocked before making the connection.
+    OLD ->
+    specify the locked attribute behavior (-1 for ignore, 0 for raising
+    errors when attributes are locked and 1 to force unlock and connection)
+    :type lock: bool
     :param input:
     :type input:
     :param output:
     :type output:
     :param indent:
     :type indent:
-    :return:
-    :rtype:
+    :return: new proxy attributes
+    :rtype: list
     """
     if not isinstance(source_item, PM_TRANSFORM_TYPES):
         raise TypeError('Expected a source_item of type {}, got {}'.format(
@@ -143,22 +156,26 @@ def add_proxy_attributes(
             string_types, type(attrs)))
 
     ind = Indent(indent)
-
-    import logging
-    LOGGER.setLevel(logging.DEBUG)
-
     LOGGER.debug('{}attrs ({}): {}'.format(ind.nt(), attrs, len(attrs)))
     LOGGER.debug('{}source_item: {}'.format(ind.nt(), source_item))
     LOGGER.debug('{}destination_item: {}'.format(ind.nt(), destination_item))
+    proxy_attributes = []
     for attribute_name in attrs:
-        add_proxy_attribute(
+        proxy_attribute = add_proxy_attribute(
             source_item,
             destination_item,
             attribute_name,
             prefix=prefix,
-            force_locked=force_locked,
+            force=force,
+            lock=lock,
             input=input,
             output=output,
             indent=1
         )
-    LOGGER.setLevel(logging.INFO)
+        proxy_attributes.append(proxy_attribute)
+    LOGGER.info(
+        'Successfully added {} proxy_attribute{}.'.format(
+            len(proxy_attributes), 's' * (len(proxy_attributes) > 1)
+        )
+    )
+    return proxy_attributes

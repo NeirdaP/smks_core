@@ -18,6 +18,15 @@ def check_duplicate_attribute(source_attribute, duplicated_attribute):
             'source_attr and new_leader_attr have different min_values ({}, {})'
             .format(src_min_value, min_value))
 
+    source_attribute_type = source_attribute.type()
+    duplicated_attribute_type = duplicated_attribute.type()
+
+    if duplicated_attribute_type != source_attribute_type:
+        raise TypeError(
+            'Expected type {} for duplicated_attribute {}, got {}'.format(
+                source_attribute_type, duplicated_attribute,
+                duplicated_attribute_type))
+
 
 def duplicate_attribute(source_attribute, destination_item, prefix=''):
     """
@@ -39,16 +48,18 @@ def duplicate_attribute(source_attribute, destination_item, prefix=''):
     # Get info from source_attribute
     kwargs = get_attr_kwargs(source_attribute, prefix=prefix)
     source_attr_value = source_attribute.get()
-    LOGGER.debug('source_attr_value: {}'.format(source_attr_value))
+    if source_attr_value is None and source_attribute.type() == 'string':
+        source_attr_value = ''
+    LOGGER.info('source_attr_value: {}'.format(source_attr_value))
 
     # Create identical duplicated_attribute from kwargs and set it's value
     duplicated_attribute = add_kwarg_attribute(destination_item, **kwargs)
+    check_duplicate_attribute(source_attribute, duplicated_attribute)
+
     duplicated_attribute.set(source_attr_value)
 
     # set duplicated_Attribute's lock state according to source_attributes's
     if source_attribute.get(lock=True):
         duplicated_attribute.set(lock=True)
-
-    check_duplicate_attribute(source_attribute, duplicated_attribute)
 
     return duplicated_attribute
