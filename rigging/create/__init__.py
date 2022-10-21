@@ -361,3 +361,24 @@ def rig_node(
         transform_type=rig_node_transform_type)
 
     return new_controller
+
+
+def add_double_linear(
+        core_name, side=None, naming_convention=DEFAULT_NAMING_CONVENTION):
+    """
+    Create and return a new addDoubleLinear dg node
+    :param core_name: core name used with the naming convention
+    :type core_name: str
+    :param side: side used with the naming convention
+    :type side: str
+    :param naming_convention: naming convention used to build the name
+    :type naming_convention: NamingConvention
+    :return: new addDoubleLinear node pymel instance
+    :rtype: pm.AddDoubleLinear
+    """
+    item_type = 'addDoubleLinear'
+    name = naming_convention.get_name(
+        core_name=core_name, item_type=item_type, side=side)
+    new_node = abstract.dg_node(item_type, name=name)
+
+    return new_node

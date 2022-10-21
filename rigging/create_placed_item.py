@@ -4,7 +4,9 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import TRANSFORM_TYPES
 from smks_core.utils.maya import shapes
-from smks_core.utils.maya import xforms
+from smks_core.utils.maya.xforms import get_pivots_center
+from smks_core.utils.maya.xforms import get_pivots_size
+from smks_core.rigging.xforms import get_lookat_matrix
 from smks_core.rigging.create import abstract
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import DEFAULT_CONTROLLER
@@ -15,10 +17,15 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 @decorators.undoable
 def create_placed_clones(suffix='_old_loc', constraint=False):
-    '''
-        Create a placed locator on each item from the selection
+    """
+    Create a placed locator on each item from the selection
         Inspired from cometScripts
-    '''
+    :param suffix:
+    :type suffix: str
+    :param constraint:
+    :type constraint: bool
+    """
+
     selected_items = pm.ls(sl=True, int=True)
     for item in selected_items:
         LOGGER.debug('item: {}'.format(item))
@@ -46,8 +53,31 @@ def create_item_at_center(
         shape_type='locator',
         shape_preset=DEFAULT_CONTROLLER,
         name='centered_item#'):
+    """
 
-    matrix = xforms.get_lookat_matrix(
+    :param center:
+    :type center:
+    :param aim_target_position:
+    :type aim_target_position:
+    :param up_target_position:
+    :type up_target_position:
+    :param aim_axis:
+    :type aim_axis:
+    :param up_axis:
+    :type up_axis:
+    :param transform_type:
+    :type transform_type:
+    :param shape_type:
+    :type shape_type:
+    :param shape_preset:
+    :type shape_preset:
+    :param name:
+    :type name:
+    :return:
+    :rtype:
+    """
+
+    matrix = get_lookat_matrix(
         center,
         aim_target_position,
         up_target_position,
@@ -97,6 +127,31 @@ def create_placed_item(
         item_type=DEFAULT_TRANSFORM_TYPE,
         # suffix='',
 ):
+    """
+
+    :param items:
+    :type items:
+    :param transform_type:
+    :type transform_type:
+    :param shape_type:
+    :type shape_type:
+    :param shape_preset:
+    :type shape_preset:
+    :param aim_target_position:
+    :type aim_target_position:
+    :param up_target_position:
+    :type up_target_position:
+    :param local_axis:
+    :type local_axis:
+    :param name:
+    :type name:
+    :param naming_convention:
+    :type naming_convention:
+    :param item_type:
+    :type item_type:
+    :return:
+    :rtype:
+    """
     LOGGER.debug('items ({}):'.format(len(items)))
     LOGGER.info('item_type: {}'.format(item_type))
     for item in items:
@@ -116,7 +171,7 @@ def create_placed_item(
         LOGGER.debug('{}- {}'.format(SPACE, vertex))
 
     # Get Center from atomic_components
-    center = xforms.get_pivots_center(atomic_components)
+    center = get_pivots_center(atomic_components)
     LOGGER.debug('center: {}'.format(center))
 
     item_name = naming_convention.get_name(name, item_type)
@@ -174,7 +229,43 @@ def create_placed_items(
         naming_convention=DEFAULT_NAMING_CONVENTION,
         item_type=DEFAULT_TRANSFORM_TYPE,
 ):
+    """
+
+    :param items:
+    :type items:
+    :param transform_type:
+    :type transform_type:
+    :param shape_type:
+    :type shape_type:
+    :param shape_preset:
+    :type shape_preset:
+    :param ups:
+    :type ups:
+    :param orient:
+    :type orient:
+    :param auto_parent:
+    :type auto_parent:
+    :param local_axis:
+    :type local_axis:
+    :param name:
+    :type name:
+    :param aim_axis:
+    :type aim_axis:
+    :param up_axis:
+    :type up_axis:
+    :param mirror_plane:
+    :type mirror_plane:
+    :param min_size:
+    :type min_size:
+    :param naming_convention:
+    :type naming_convention:
+    :param item_type:
+    :type item_type:
+    :return:
+    :rtype:
+    """
     LOGGER.info('item_type: {}'.format(item_type))
+    LOGGER.info('mirror_plane: {}'.format(mirror_plane))
     placed_items = []
     center_positions = []
     up_positions = []
@@ -192,10 +283,10 @@ def create_placed_items(
             for component in center_components:
                 LOGGER.debug('{}- {}'.format(SPACE, component))
 
-            center = xforms.get_pivots_center(center_components)
+            center = get_pivots_center(center_components)
             LOGGER.debug('center: {}'.format(center))
 
-            size = xforms.get_pivots_size(center_components)
+            size = get_pivots_size(center_components)
             LOGGER.debug('size: {}'.format(size))
 
             up_objects = []
@@ -214,7 +305,7 @@ def create_placed_items(
                     for vertex in up_components:
                         LOGGER.debug('{}- {}'.format(SPACE, vertex))
 
-                    up_target_position = xforms.get_pivots_center(up_components)
+                    up_target_position = get_pivots_center(up_components)
                     LOGGER.debug('up_target_position: {}'.format(
                         up_target_position))
 
@@ -353,6 +444,13 @@ def create_placed_items(
 
 
 def create_replace_locators(source_items):
+    """
+
+    :param source_items:
+    :type source_items:
+    :return:
+    :rtype:
+    """
     for item in source_items:
         if not pm.objExists(item):
             LOGGER.debug('item {} does not exist'.format(item))

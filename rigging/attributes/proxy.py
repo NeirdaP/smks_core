@@ -1,30 +1,33 @@
 from smks_core.logging import LOGGER, Indent
 from six import string_types
-from ..pymel_tools import get_pymel_attribute
-from .duplicate import duplicate_attribute
-from .connect import connect_attributes
-from ..xforms import PM_TRANSFORM_TYPES
-from .connections import get_input_connections
-from .connections import get_output_connections
+from smks_core.utils.maya.pymel_tools import get_pymel_attribute
+from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
+from smks_core.utils.maya.attributes.connect import connect_attributes
+from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.utils.maya.attributes.connections import get_input_connections
+from smks_core.utils.maya.attributes.connections import get_output_connections
+from .. import create
 
 
 REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 
 
 def add_proxy_attribute(
-        source_item, destination_item, attribute_name,
-        prefix='', force=True, lock=False, input=False, output=True, indent=0
+        original_item, proxy_item, attribute_name,
+        prefix='', force=True, lock=False, input=False, output=True, add=False,
+        indent=0
 ):
     """
     Add Proxy attribute named attribute_name from source_item into
     destination_item
-    :param source_item: item carrying an attribute named attribute_name
-    :type source_item: pm.nt.Transform, pm.nt.Joint
-    :param destination_item: item on which new attribute should be added
-    :type destination_item: pm.nt.Transform, pm.nt.Joint
-    :param attribute_name:
+    :param original_item: item carrying an attribute named attribute_name
+    :type original_item: pm.nt.Transform, pm.nt.Joint
+    :param proxy_item: item on which new proxy attribute should be added
+    :type proxy_item: pm.nt.Transform, pm.nt.Joint
+    :param attribute_name: name of the attribute to make a proxy for
     :type attribute_name: str
-    :param prefix:
+    :param prefix: text added before the proxy attribute name (to avoid
+    attribute name clashes)
     :type prefix: str
     :param force: Forces the connection. If the destination is already
     connected, the old connection is broken and the new one made.
@@ -33,22 +36,29 @@ def add_proxy_attribute(
     after making the connection. If the argument is false, the connection is
     unlocked before making the connection.
     :type lock: bool
-    :param input:
-    :type input:
-    :param output:
-    :type output:
+    :param input: Connects all original_item's incoming connections into the
+    proxy instead and then outputs it back from proxy to original
+    :type input: bool
+    :param output: Connects all original_item's outgoing connections into the
+    proxy first and then outputs it back into the original connection
+    destinations
+    :type output: bool
+    :param add: If the argument is True, an addDoubleLinear node will be
+    created and connected before input/output connection (depending on the
+    input/output arguments states)
+    :type add: bool
     :param indent: logging indentation depth
     :type indent: int
-    :return:
-    :rtype:
+    :return: New proxy attribute
+    :rtype: pm.Attribute
     """
 
-    if not isinstance(source_item, PM_TRANSFORM_TYPES):
+    if not isinstance(original_item, PM_TRANSFORM_TYPES):
         raise TypeError('Expected a source_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(source_item)))
-    if not isinstance(destination_item, PM_TRANSFORM_TYPES):
+            PM_TRANSFORM_TYPES, type(original_item)))
+    if not isinstance(proxy_item, PM_TRANSFORM_TYPES):
         raise TypeError('Expected a destination_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(destination_item)))
+            PM_TRANSFORM_TYPES, type(proxy_item)))
     if not isinstance(attribute_name, string_types):
         raise TypeError('Expected an attribute_name of type {}, '
                         'got {}'.format(string_types, type(attribute_name)))
@@ -56,7 +66,7 @@ def add_proxy_attribute(
     ind = Indent(indent)
     LOGGER.debug('{}- {}'.format(ind.nt(1), attribute_name))
 
-    original_attribute = get_pymel_attribute(source_item, attribute_name)
+    original_attribute = get_pymel_attribute(original_item, attribute_name)
 
     if original_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
         LOGGER.warning(
@@ -65,7 +75,7 @@ def add_proxy_attribute(
         pass
 
     proxy_attribute = duplicate_attribute(
-        original_attribute, destination_item, prefix=prefix)
+        original_attribute, proxy_item, prefix=prefix)
 
     if input and output:
         raise RuntimeError('Expected either input or output, got both.')
@@ -78,8 +88,27 @@ def add_proxy_attribute(
         LOGGER.info(
             'Found {} input_connections from original_attribute {}'.format(
                 len(input_connections), original_attribute))
-        for connection in input_connections:
-            connect_attributes(connection, proxy_attribute, **kwargs)
+        if len(input_connections) > 1:
+            raise IndexError(
+                'Expected a single input connection for attribute {}, got {}'
+                .format(original_attribute, len(input_connections)))
+        input_connection = input_connections[0]
+
+        if add:
+            # if add mode is active, create an addDoubleLinear node and plug
+            # existing input connection as input1 and new proxy attribute as
+            # input 2, then plug output attribute (the sum result) back into
+            # original_attribute (input + proxy > original)
+            proxy_adl = create.add_double_linear('{}_proxy'.format(
+                attribute_name))
+            connect_attributes(input_connection, proxy_adl.input1, **kwargs)
+            connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
+            connect_attributes(proxy_adl.output, original_attribute)
+        else:
+            # by default, connect the input connection into the new
+            # proxy_attribute, then connect the proxy_attribute back into the
+            # original_attribute (input > proxy > original)
+            connect_attributes(input_connection, proxy_attribute, **kwargs)
             connect_attributes(proxy_attribute, original_attribute, **kwargs)
     elif output:
         LOGGER.info('output mode')
@@ -88,10 +117,18 @@ def add_proxy_attribute(
         LOGGER.info(
             'Found {} output_connections from original_attribute {}'.format(
                 len(output_connections), original_attribute))
+
+        if add:
+            proxy_adl = create.add_double_linear('{}_proxy'.format(
+                attribute_name))
+            connect_attributes(original_attribute, proxy_adl.input1, **kwargs)
+            connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
+            final_proxy_attribute = proxy_adl.output
+        else:
+            final_proxy_attribute = proxy_attribute
+            connect_attributes(original_attribute, proxy_attribute, **kwargs)
         for connection in output_connections:
-            connect_attributes(proxy_attribute, connection, **kwargs)
-        # Connect attributes
-        connect_attributes(original_attribute, proxy_attribute, **kwargs)
+            connect_attributes(final_proxy_attribute, connection, **kwargs)
 
     # Make new duplicated attribute appear on the channel box as keyable
     # and unlocked
@@ -110,6 +147,7 @@ def add_proxy_attributes(
         force=1,
         input=False,
         output=True,
+        add=False,
         indent=0
 ):
     """
@@ -170,6 +208,7 @@ def add_proxy_attributes(
             lock=lock,
             input=input,
             output=output,
+            add=add,
             indent=1
         )
         proxy_attributes.append(proxy_attribute)
