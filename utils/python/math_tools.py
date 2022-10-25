@@ -1,4 +1,5 @@
 import math
+import copy
 from smks_core.logging import LOGGER, SPACE
 
 
@@ -84,8 +85,32 @@ def compare_float_lists(list_a, list_b, tolerance=0.0001):
     return similar_lists
 
 
+def get_max_distance(points_list):
+    """
+    Return the max distance found between two points in the given points_list
+    using brute force O(n^2)
+    :param points_list: list of 3 dimensional point coordinates
+    :type points_list: list((float, float, float), ...)
+    :return: maximum distance value between the furthest away points
+    :rtype: float
+    """
+    LOGGER.info('Getting max distance from {} points_list'.format(
+        len(points_list)))
+    max_val = float(0)
+    max_range = len(points_list)
+    for i in range(max_range):
+        for j in range(i + 1, max_range):
+            distance = get_distance_between_positions(
+                points_list[i], points_list[j])
+            max_val = distance if distance > max_val else max_val
+            LOGGER.debug('max_val is now {}'.format(max_val))
+
+    LOGGER.info('Final max_val: {}'.format(max_val))
+    return max_val
+
+
 def get_coordinates_average(coordinates3d_list):
-    """Return an average 3 dimentional position from all given coordinates."""
+    """Return an average 3 dimensional position from all given coordinates."""
     LOGGER.debug('coordinates3d_list: {}'.format(coordinates3d_list))
     if not coordinates3d_list:
         LOGGER.error('Please provide a list of 3D coordinates (x, y, z).')

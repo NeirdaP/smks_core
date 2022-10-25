@@ -2,9 +2,12 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
-from smks_core.utils.python import math_tools, list_tools
+from smks_core.utils.python.list_tools import as_list
 from . import scene
 from .pymel_tools import get_pm_types
+from ..python.math_tools import get_distance_between_positions
+from ..python.math_tools import get_coordinates_average
+from ..python.math_tools import get_max_distance
 
 TRANSFORM_TYPES = ('transform', 'joint')
 PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
@@ -31,7 +34,7 @@ ROTATE_ORDERS = [
 def get_distance_between_items(item_a, item_b):
     position_a = pm.xform(item_a, q=True, t=True, ws=True)
     position_b = pm.xform(item_b, q=True, t=True, ws=True)
-    return math_tools.get_distance_between_positions(position_a, position_b)
+    return get_distance_between_positions(position_a, position_b)
 
 
 def get_item_position(item):
@@ -87,7 +90,7 @@ def get_pivots_center(items, create_loc=False):
     for position in positions:
         LOGGER.debug('{}- {}'.format(SPACE, position))
 
-    average_position = math_tools.get_coordinates_average(positions)
+    average_position = get_coordinates_average(positions)
     LOGGER.debug('average_position: {}'.format(average_position))
     if create_loc:
         locator = pm.spaceLocator(n='average_position_loc#')[0]
@@ -95,21 +98,41 @@ def get_pivots_center(items, create_loc=False):
     return average_position
 
 
+# def get_pivots_size(items):
+#     """Return higher distance"""
+#     higher_distance = 0.0
+#     for item_a, item_b in zip(items, reversed(items)):
+#         if item_a != item_b:
+#             LOGGER.info(
+#                 "{}- item_a: '{}', item_b: '{}'".format(SPACE, item_a, item_b))
+#             distance = get_distance_between_items(item_a, item_b)
+#             LOGGER.info('{}distance: {}'.format(SPACE * 2, distance))
+#
+#             if distance > higher_distance:
+#                 higher_distance = distance
+#
+#     LOGGER.info('{}higher_distance: {}'.format(SPACE, higher_distance))
+#     return higher_distance
+
+
 def get_pivots_size(items):
-    """Return higher distance"""
-    higher_distance = 0.0
-    for item_a, item_b in zip(items, reversed(items)):
-        if item_a != item_b:
-            LOGGER.debug(
-                "{}- item_a: '{}', item_b: '{}'".format(SPACE, item_a, item_b))
-            distance = get_distance_between_items(item_a, item_b)
-            LOGGER.debug('{}distance: {}'.format(SPACE * 2, distance))
+    """
+    Get the position of each given item in the items list, and passes it to
+    get_max_distance function to return the maximum existing distance between
+    any set of two points from the list.
+    :param items: list of maya items
+    :type items: list
+    :return: maximum distance between any set of two items from the list
+    :rtype: float
+    """
+    if not items:
+        raise IndexError('Expected a non-empty list, got: {}'.format(items))
+    if not isinstance(items, (list, tuple)):
+        raise TypeError('Expected an items list, got {}'.format(type(items)))
 
-            if distance > higher_distance:
-                higher_distance = distance
-
-    LOGGER.debug('{}higher_distance: {}'.format(SPACE, higher_distance))
-    return higher_distance
+    position_kwargs = {'q': True, 't': True, 'ws': True}
+    point_coordinates = [pm.xform(item, **position_kwargs) for item in items]
+    return get_max_distance(point_coordinates)
 
 
 def get_chain_length(items):
@@ -193,7 +216,7 @@ def matrix_constraint(
         leader = pm.PyNode(leader)
 
     rv = []
-    for follower in list_tools.as_list(followers):
+    for follower in as_list(followers):
         if type(follower) is not pm.nodetypes.Transform:
             follower = pm.PyNode(follower)
 

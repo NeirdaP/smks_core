@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import TRANSFORM_TYPES
-from smks_core.utils.maya import shapes
+from smks_core.utils.maya.shapes import get_atomic_components
 from smks_core.utils.maya.xforms import get_pivots_center
 from smks_core.utils.maya.xforms import get_pivots_size
 from smks_core.rigging.xforms import get_lookat_matrix
@@ -162,7 +162,7 @@ def create_placed_item(
     LOGGER.debug('transform_type: {}'.format(transform_type))
 
     # Convert Items into atomic_components
-    atomic_components = shapes.get_atomic_components(items)
+    atomic_components = get_atomic_components(items)
     if not atomic_components:
         raise RuntimeError(
             'No atomic components could be found from items {}'.format(items))
@@ -272,175 +272,178 @@ def create_placed_items(
     radii = []
     default_base_name = 'placed_item#'
     renamed_placed_items = []
-    if items:
-        for i, item in enumerate(items):
-            constraint_config = {'aimVector': aim_axis, 'upVector': up_axis}
+    if not items:
+        raise IndexError('Expected items, got {}'.format(items))
+    valid_items_types = (list, tuple)
+    if not isinstance(items, valid_items_types):
+        raise TypeError('Expected items argument of type {}, '
+                        'got {}'.format(valid_items_types, type(items)))
+    for i, item in enumerate(items):
+        constraint_config = {'aimVector': aim_axis, 'upVector': up_axis}
 
-            center_components = shapes.get_atomic_components(item)
-            LOGGER.debug(
-                'center_components ({}):'.format(len(center_components)))
+        center_components = get_atomic_components(item)
+        LOGGER.debug('center_components ({}):'.format(len(center_components)))
 
-            for component in center_components:
-                LOGGER.debug('{}- {}'.format(SPACE, component))
+        for component in center_components:
+            LOGGER.debug('{}- {}'.format(SPACE, component))
 
-            center = get_pivots_center(center_components)
-            LOGGER.debug('center: {}'.format(center))
+        center = get_pivots_center(center_components)
+        LOGGER.debug('center: {}'.format(center))
 
-            size = get_pivots_size(center_components)
-            LOGGER.debug('size: {}'.format(size))
+        size = get_pivots_size(center_components)
+        if size <= min_size and len(center_components) > 1:
+            raise ValueError(
+                'Expected a size > {}, got {} (from {} components)'.format(
+                    min_size, size, len(center_components)))
+        LOGGER.info('size: {}'.format(size))
 
-            up_objects = []
-            up_target_position = ''
-            # if 'up_target_position' not in locals():
-            #     up_target_position = ''
-            if ups:
-                n = i - 1
-                if n in range(len(ups)):
-                    LOGGER.debug('ups[n]: {}'.format(ups[n]))
+        up_objects = []
+        up_target_position = ''
+        # if 'up_target_position' not in locals():
+        #     up_target_position = ''
+        if ups:
+            n = i - 1
+            if n in range(len(ups)):
+                LOGGER.debug('ups[n]: {}'.format(ups[n]))
 
-                    up_components = shapes.get_atomic_components(ups[n])
-                    LOGGER.debug(
-                        'up_components ({}):'.format(len(up_components)))
+                up_components = get_atomic_components(ups[n])
+                LOGGER.debug(
+                    'up_components ({}):'.format(len(up_components)))
 
-                    for vertex in up_components:
-                        LOGGER.debug('{}- {}'.format(SPACE, vertex))
+                for vertex in up_components:
+                    LOGGER.debug('{}- {}'.format(SPACE, vertex))
 
-                    up_target_position = get_pivots_center(up_components)
-                    LOGGER.debug('up_target_position: {}'.format(
-                        up_target_position))
-
-                    if orient:
-                        up_object = create_placed_item(
-                            items=up_components,
-                            transform_type=transform_type,
-                            shape_type=shape_type,
-                            shape_preset=shape_preset,
-                            up_target_position=(),
-                            local_axis=True,
-                            name='tmp_up_{}_loc'.format(n),
-                            naming_convention=naming_convention,
-                            item_type=item_type,
-                        )
-                        constraint_config['worldUpType'] = "object"
-                        constraint_config['worldUpObject'] = up_object
-                        up_objects.append(up_object)
-                    else:
-                        constraint_config['worldUpType'] = "vector"
-                        constraint_config['worldUpVector'] = up_target_position
-
-            if not name:
-                name = str(default_base_name)
-
-            pm.select(clear=True)
-            placed_item = create_placed_item(
-                items=item,
-                transform_type=transform_type,
-                shape_type=shape_type,
-                shape_preset=shape_preset,
-                aim_target_position=(),
-                up_target_position=up_target_position,
-                local_axis=local_axis,
-                name='{}_{}'.format(name, i + 1),
-                naming_convention=naming_convention,
-                item_type=item_type,
-            )
-            # radius = sys.float_info.max
-            if size:
-                radius = size
-            else:
-                radius = min_size
-            if i:
-                radii.append(radius)
+                up_target_position = get_pivots_center(up_components)
+                LOGGER.debug('up_target_position: {}'.format(
+                    up_target_position))
 
                 if orient:
-                    LOGGER.info('Creating aimConstraint...')
-                    LOGGER.info(
-                        'placed_item ({}):'.format(placed_item))
-                    LOGGER.info(
-                        'placed_items[-1] ({}):'.format(placed_items[-1]))
-                    LOGGER.info(
-                        'constraint_config ({}):'.format(
-                            constraint_config))
-                    constraint = pm.aimConstraint(
-                        placed_item, placed_items[-1], **constraint_config)
-                    pm.delete(constraint)
+                    up_object = create_placed_item(
+                        items=up_components,
+                        transform_type=transform_type,
+                        shape_type=shape_type,
+                        shape_preset=shape_preset,
+                        up_target_position=(),
+                        local_axis=True,
+                        name='tmp_up_{}_loc'.format(n),
+                        naming_convention=naming_convention,
+                        item_type=item_type,
+                    )
+                    constraint_config['worldUpType'] = "object"
+                    constraint_config['worldUpObject'] = up_object
+                    up_objects.append(up_object)
+                else:
+                    constraint_config['worldUpType'] = "vector"
+                    constraint_config['worldUpVector'] = up_target_position
 
-                LOGGER.info('up_objects: {}'.format(up_objects))
-                if up_objects:
-                    LOGGER.info('Deleting {} up_objects...'.format(
-                        len(up_objects)))
-                    pm.delete(up_objects)
-                if auto_parent:
-                    LOGGER.info('Auto Parenting {} placed items...'.format(
-                        len(placed_items)))
-                    pm.parent(placed_item, placed_items[-1])
+        if not name:
+            name = str(default_base_name)
 
-            center_positions.append(center)
-            up_positions.append(up_target_position)
-            placed_items.append(placed_item)
+        pm.select(clear=True)
+        placed_item = create_placed_item(
+            items=item,
+            transform_type=transform_type,
+            shape_type=shape_type,
+            shape_preset=shape_preset,
+            aim_target_position=(),
+            up_target_position=up_target_position,
+            local_axis=local_axis,
+            name='{}_{}'.format(name, i + 1),
+            naming_convention=naming_convention,
+            item_type=item_type,
+        )
+        # radius = sys.float_info.max
+        radius = size if size else min_size
+        radii.append(radius)
+        if i:
+            # radii.append(radius)
 
-        if transform_type == 'joint':
-            pm.makeIdentity(placed_items[0], apply=True)
-            # maya.cmds.setAttr('{}.jo'.format(placed_items[-1]), 0, 0, 0)
-            placed_items[-1].jo.set(0, 0, 0)
+            if orient:
+                LOGGER.info('Creating aimConstraint...')
+                LOGGER.info(
+                    'placed_item ({}):'.format(placed_item))
+                LOGGER.info(
+                    'placed_items[-1] ({}):'.format(placed_items[-1]))
+                LOGGER.info(
+                    'constraint_config ({}):'.format(
+                        constraint_config))
+                constraint = pm.aimConstraint(
+                    placed_item, placed_items[-1], **constraint_config)
+                pm.delete(constraint)
 
-            # Resize joints radius
-            for i, item in enumerate(placed_items):
-                radius = 1.0
-                if radii:
-                    radius = radii[-1]
-                if i in range(len(radii)):
-                    radius = radii[i]
-                LOGGER.debug('item: {} (radius: {})'.format(item, radius))
-                # maya.cmds.setAttr('{}.radius'.format(item), radius)
-                item.radius.set(radius)
-        else:
-            # maya.cmds.setAttr('{}.r'.format(placed_items[-1]), 0, 0, 0)
-            placed_items[-1].r.set(0, 0, 0)
-        LOGGER.debug('placed_items: {}'.format(placed_items))
-        if not mirror_plane:
-            return placed_items
-
-        # if suffix:
-        #     for placed_item in placed_items:
-        #         renamed_placed_item = pm.rename(
-        #             placed_item, '_'.join((placed_item, suffix)))
-        #         renamed_placed_items.append(renamed_placed_item)
-        # else:
-        #     renamed_placed_items = list(placed_items)
-        LOGGER.debug('renamed_placed_items: {}'.format(renamed_placed_items))
-
-        if mirror_plane:
-            LOGGER.debug('{}mirror_plane is set to: {}.'.format(
-                SPACE, mirror_plane))
-
-            # Get items_to_mirror list
-            LOGGER.debug('{}Getting items_to_mirror...'.format(SPACE * 2))
-            items_to_mirror = []
+            LOGGER.info('up_objects: {}'.format(up_objects))
+            if up_objects:
+                LOGGER.info('Deleting {} up_objects...'.format(
+                    len(up_objects)))
+                pm.delete(up_objects)
             if auto_parent:
-                LOGGER.debug('{}auto_parent is ON.'.format(SPACE * 2))
-                # Only mirror the root item
-                LOGGER.debug('{}renamed_placed_items[0]: {}'.format(
-                    SPACE * 3, renamed_placed_items[0]))
-                items_to_mirror.append(renamed_placed_items[0])
-                LOGGER.debug('{}items_to_mirror[0]: {}'.format(
-                    SPACE * 3, items_to_mirror[0]))
-            else:
-                # Mirror every item created
-                items_to_mirror = list(renamed_placed_items)
-            LOGGER.debug('{}items_to_mirror:'.format(SPACE * 2))
-            for item in items_to_mirror:
-                LOGGER.debug('{}- {}'.format(SPACE * 3, item))
+                LOGGER.info('Auto Parenting {} placed items...'.format(
+                    len(placed_items)))
+                pm.parent(placed_item, placed_items[-1])
 
-            # Mirror items_to_mirror
-            LOGGER.debug('{}Mirroring items_to_mirror...'.format(SPACE * 2))
-            for item in items_to_mirror:
-                renamed_placed_items.extend(
-                    joints.mirror_joint(
-                        items_to_mirror, mirror_plane=(mirror_plane)))
+        center_positions.append(center)
+        up_positions.append(up_target_position)
+        placed_items.append(placed_item)
 
-        LOGGER.debug('renamed_placed_items: {}'.format(renamed_placed_items))
-        return renamed_placed_items
+    if transform_type == 'joint':
+        pm.makeIdentity(placed_items[0], apply=True)
+        # maya.cmds.setAttr('{}.jo'.format(placed_items[-1]), 0, 0, 0)
+        placed_items[-1].jo.set(0, 0, 0)
+
+        # Resize joints radius
+        for i, item in enumerate(placed_items):
+            radius = 1.0
+            if radii:
+                radius = radii[-1]
+            if i in range(len(radii)):
+                radius = radii[i]
+            LOGGER.info('item: {} (radius: {})'.format(item, radius))
+            # maya.cmds.setAttr('{}.radius'.format(item), radius)
+            item.radius.set(radius)
+    else:
+        # maya.cmds.setAttr('{}.r'.format(placed_items[-1]), 0, 0, 0)
+        placed_items[-1].r.set(0, 0, 0)
+
+    # if suffix:
+    #     for placed_item in placed_items:
+    #         renamed_placed_item = pm.rename(
+    #             placed_item, '_'.join((placed_item, suffix)))
+    #         renamed_placed_items.append(renamed_placed_item)
+    # else:
+    #     renamed_placed_items = list(placed_items)
+    # LOGGER.debug('renamed_placed_items: {}'.format(renamed_placed_items))
+
+    if mirror_plane:
+        LOGGER.info('{}mirror_plane is set to: {}.'.format(
+            SPACE, mirror_plane))
+
+        # Get items_to_mirror list
+        LOGGER.info('{}Getting items_to_mirror...'.format(SPACE * 2))
+        items_to_mirror = []
+        if auto_parent:
+            LOGGER.info('{}auto_parent is ON.'.format(SPACE * 2))
+            # Only mirror the root item
+            LOGGER.info('{}placed_items[0]: {}'.format(
+                SPACE * 3, placed_items[0]))
+            items_to_mirror.append(placed_items[0])
+            LOGGER.info('{}items_to_mirror[0]: {}'.format(
+                SPACE * 3, items_to_mirror[0]))
+        else:
+            # Mirror every item created
+            items_to_mirror = list(placed_items)
+        LOGGER.info('{}items_to_mirror:'.format(SPACE * 2))
+        for item in items_to_mirror:
+            LOGGER.info('{}- {}'.format(SPACE * 3, item))
+
+        # Mirror items_to_mirror
+        LOGGER.info('{}Mirroring items_to_mirror...'.format(SPACE * 2))
+        for item in items_to_mirror:
+            placed_items.extend(
+                joints.mirror_joint(
+                    items_to_mirror, mirror_plane=mirror_plane))
+
+    LOGGER.info('placed_items: {}'.format(placed_items))
+    return placed_items
 
 
 def create_replace_locators(source_items):

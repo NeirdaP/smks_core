@@ -12,6 +12,11 @@ from smks_core.utils.maya import files
 from smks_core.utils.maya import scene
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import skinning
+from smks_core.utils.maya.skinning.create import create_skin_cluster
+from smks_core.utils.maya.skinning.get import get_skin_data
+from smks_core.utils.maya.skinning.get import get_skin_cluster
+from smks_core.utils.maya.skinning.skin_weights import normalize_weights
+from smks_core.utils.maya.skinning.skin_weights import set_skin_data_from_dict
 from smks_core.rigging import exceptions
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.pipe import kabaret_tools as kbt
@@ -134,7 +139,7 @@ def copy_skin(
 
         # destination_geo_short_name = destination_geo.split('|')[-1]
         LOGGER.info('{}Creating new skin_cluster...'.format(SPACE * 3))
-        destination_skinCluster = skinning.create_skin_cluster(
+        destination_skinCluster = create_skin_cluster(
             destination_geo, source_influences)
         LOGGER.info('{}destination_skinCluster: {}'.format(
             SPACE * 4, destination_skinCluster))
@@ -315,7 +320,7 @@ def store_skin(geometry):
     """Store geometry's skin data."""
     LOGGER.debug('geometry: {}'.format(geometry))
 
-    skin_data = skinning.get_skin_data(geometry)
+    skin_data = get_skin_data(geometry)
     LOGGER.debug('skin_data: {}'.format(skin_data))
 
     nice_name = geometry
@@ -337,7 +342,7 @@ def restore_skin_old(geometry, skin_backup, new_influences=[]):
     skin_data = get_skin_dict(skin_backup)
     updated_skin_dict = update_skin_dict_missing_influences(
         skin_data, new_influences)
-    skinning.set_skin_data(geometry, updated_skin_dict)
+    set_skin_data_from_dict(geometry, updated_skin_dict)
     # return True
 
 
@@ -414,7 +419,7 @@ def restore_skin(item, file_path):
     Function that imports skin data from a json file onti given item
     """
 
-    skin_cluster = skinning.get_skin_cluster(item)
+    skin_cluster = get_skin_cluster(item)
 
     basename = os.path.basename(file_path)
     LOGGER.debug('{}basename: {}'.format(SPACE, basename))
@@ -430,12 +435,12 @@ def restore_skin(item, file_path):
         len(skin_influences), skin_influences))
 
     if not skin_cluster:
-        skin_cluster = skinning.create_skin_cluster(item, skin_influences)
+        skin_cluster = create_skin_cluster(item, skin_influences)
     LOGGER.debug('skin_cluster: {}'.format(skin_cluster))
 
     result = import_skin(item, file_path)
 
-    skinning.normalize_weights(item, skin_cluster)
+    normalize_weights(item, skin_cluster)
 
     return result
 
@@ -488,7 +493,7 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     Import skin weight on selected item
     :param item: maya deformable item
     """
-    skin_cluster = skinning.get_skin_cluster(item)
+    skin_cluster = get_skin_cluster(item)
     if not skin_cluster:
         raise exceptions.HistoryError('Given item has no skinCluster input.')
 
@@ -551,14 +556,14 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
         # remap=remap,
         path=dirname)
 
-    skinning.normalize_weights(item, skin_cluster)
+    normalize_weights(item, skin_cluster)
     return result
 
 
 def export_skin(item, file_path, ext=SKIN_DATA_EXT):
     if not item:
         raise RuntimeError('Cannot export skin from \'{}\'.'.format(item))
-    deformers = skinning.get_skin_cluster(item)
+    deformers = get_skin_cluster(item)
     LOGGER.info('Exporting deformers: {}'.format(deformers))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
     # LOGGER.info('file_name: {}'.format(file_name))
@@ -655,7 +660,7 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
 
 
 # def get_mirror_influences(src_item, dest_item, replace=('l', 'r')):
-#     skinCluser = skinning.get_skin_cluster(src_item)
+#     skinCluser = get_skin_cluster(src_item)
 #     influences = mc.skinCluer(skinCluser, q=True, inf=True)
 
 #     return [inf.replace() for inf in influences]
@@ -667,11 +672,17 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
 #         name='_'.join([dest_item, 'skinCluster']), **source_dict)[0]
 
 
-def transfert_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
+def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     """
-    transfert skin weights from soucre_geometry to dest_geometry
-    :param source_geometry: maya geometry deformed by a skinCluster
-    :param dest _geometry: maya geometry that already has a skinCluster on it
+    transfer skin weights from source_geometry to dest_geometry
+    :param source_geometry:maya geometry deformed by a skinCluster
+    :type source_geometry:
+    :param dest_geometry:maya geometry that already has a skinCluster on it
+    :type dest_geometry:
+    :param remap:
+    :type remap:
+    :return:
+    :rtype:
     """
     LOGGER.info('Transferring skin {} -> {}'.format(
         source_geometry, dest_geometry))

@@ -221,7 +221,7 @@ def get_color_targets(item, indent=0):
     # shapes = item.getShapes(fullPath=True)
 
     if isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
-        LOGGER.info(
+        LOGGER.debug(
             '{} is either a transform or a joint. Getting it\'s shapes...'
             .format(item))
         shapes = item.getShapes()
