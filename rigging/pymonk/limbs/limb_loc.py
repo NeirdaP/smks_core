@@ -205,6 +205,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :param new_type: Pymonk limb type (in lower snake case)
         :type new_type: str
         """
+        if new_type[0].isupper():
+            raise NameError('Expected lower case new_type, got {}.'.format(
+                new_type))
         index = get_joint_type_index(new_type)
         LOGGER.info('Setting index {} for new_type {}'.format(index, new_type))
         self.setAttr('type', index)
@@ -269,32 +272,31 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     string_types, type(naming_convention_name)))
         self.naming_convention_name.set(naming_convention_name)
 
-    def set_character_name(self, character_name,
-                           char_name_attr='character_name', indent=0):
+    def set_asset_name(self, asset_name, asset_name_attr='asset_name',
+                       indent=0):
         ind = Indent(indent)
-        LOGGER.info('{}Setting character_name on limb_loc {}...'.format(
+        LOGGER.info('{}Setting asset_name on limb_loc {}...'.format(
             ind.nt(), self))
-        if self.limb_type.get() != 'root':
+        if self.otherType.get() != 'root':
             raise TypeError(
-                'Expected a \'root\', got {}. Character name can only be set on'
-                'LimbLocs of type \'root\''.format(self.limb_type.get()))
-        self.addAttr(char_name_attr, dataType="string")
-        self.attr(char_name_attr).set(character_name)
-        LOGGER.info('{}character_name: {}'.format(
-            ind.nt(1), self.character_name.get()))
+                'Expected a \'root\', got {}. Asset name can only be set on'
+                'LimbLocs of type \'root\''.format(self.otherType.get()))
+        self.addAttr(asset_name_attr, dataType="string")
+        self.attr(asset_name_attr).set(asset_name)
+        LOGGER.info('{}asset_name: {}'.format(ind.nt(1), self.asset_name.get()))
 
-    def initialize(self, limb_type, side=None):
-        """
-        Set limb_type and optional side and character_name (in case of a root)
-        :param limb_type: type name
-        :type limb_type: str, unicode
-        :param side: side name
-        :type side: str, unicode, None
-        """
-        self.add_axes_locator_shape()
-        # self.set_limb_type(limb_type)
-        self.set_side(side)
-        LOGGER.info('Initialized {}'.format(self))
+    # def initialize(self, limb_type, side=None):
+    #     """
+    #     Set limb_type and optional side and character_name (in case of a root)
+    #     :param limb_type: type name
+    #     :type limb_type: str, unicode
+    #     :param side: side name
+    #     :type side: str, unicode, None
+    #     """
+    #     self.add_axes_locator_shape()
+    #     # self.set_limb_type(limb_type)
+    #     self.set_side(side)
+    #     LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):
         """
@@ -338,7 +340,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :type guides_grp_attribute: pymel.core.general.Attribute
         :raise TypeError: if self.limb_type is not 'root'
         """
-        limb_type = self.limb_type.get()
+        limb_type = self.otherType.get()
         if not limb_type == 'root':
             raise TypeError(
                 'add_guides_grp() method is only available for limb '
@@ -434,7 +436,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # graph_dict['safe_model'] = str(self._safe_model.get())
         graph_dict['limb_loc'] = self
-        graph_dict['label'] = self.nodeName().capitalize()
+        graph_dict['label'] = self.nodeName()
         graph_dict['offset'] = self.graph_offset.get()
         graph_dict['position'] = self.graph_position.get()
         graph_dict['direction'] = self.graph_direction.get()
@@ -446,12 +448,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             for child_loc in limb_loc_children:
                 children_list.append(child_loc.get_graph_dict())
             graph_dict['children'] = children_list
-        LOGGER.info('self.limb_type.get(): {}'.format(self.limb_type.get()))
-        return {self.limb_type.get(): graph_dict}
+        LOGGER.info('self.otherType.get(): {}'.format(self.otherType.get()))
+        return {self.otherType.get(): graph_dict}
 
     def get_graph_info(self):
         color = self.color.get()
-        label = self.nodeName().capitalize()
+        label = self.nodeName()
         return color, label
 
     def get_limb_loc_attribute_connections(self, attribute_name):

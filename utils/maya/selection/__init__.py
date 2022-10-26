@@ -169,6 +169,8 @@ def select_items(items, replace=True):
     LOGGER.debug('Items ({}):'.format(len(items)))
     for item in items:
         LOGGER.debug('{}- {}'.format(SPACE, item))
+    LOGGER.info('pm.select({}, replace={})'.format(
+        [_.name() for _ in items], replace))
     pm.select(items, replace=replace)
 
 

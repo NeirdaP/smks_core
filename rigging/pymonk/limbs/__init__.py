@@ -32,6 +32,7 @@ class LimbController(LimbLocController):
 
     @classmethod
     def get_limb(cls, limb_type, limb_side=None, limb_loc=None,
+                 asset_name=None,
                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         limb_class = LIMB_CLASSES.get(limb_type)
         limb_instance = limb_class()
@@ -42,7 +43,7 @@ class LimbController(LimbLocController):
                 side=limb_side,
                 naming_convention_name=naming_convention_name)
             # Initialize limb_loc from limb's default
-            limb_instance.set_limb_loc(limb_loc)
+            limb_instance.set_limb_loc(limb_loc, asset_name=asset_name)
         else:
             limb_instance.set_limb_from_limb_loc(limb_loc)
 

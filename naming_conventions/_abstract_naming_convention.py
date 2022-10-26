@@ -7,7 +7,8 @@ class NamingConvention(object):
         """
         Enum listing core elements (especially for special_core_names property)
         """
-        ROOT = 'root'
+        RIG_ROOT = 'rig_root'
+        ASSET = 'asset'
         FIRST_CTRL = 'first_controller'
         SECOND_CTRL = 'second_controller'
         THIRD_CTRL = 'third_controller'
@@ -53,7 +54,8 @@ class NamingConvention(object):
         return OrderedDict(
             [
                 (None, ''),
-                ('center', 'c'),
+                ('center', ''),
+                ('explicit_center', 'c'),
                 ('left', 'l'),
                 ('right', 'r'),
                 # ('middle', 'c'),
@@ -66,7 +68,7 @@ class NamingConvention(object):
     def types(self):
         """
         Returns a dict of name particle associated with each item type
-        :return: mapping idct of item type based name particle
+        :return: mapping dict of item type based name particle
         :rtype: dict
         """
         return {
@@ -109,6 +111,7 @@ class NamingConvention(object):
             'selection_set': 'set',
             'object_set': 'set',
             'limb': 'limb',
+            'root': 'root',
         }
 
     @property
@@ -148,22 +151,6 @@ class NamingConvention(object):
         }
 
     @property
-    def root(self):
-        return self.CoreElement.ROOT
-
-    @property
-    def first_ctrl(self):
-        return self.CoreElement.FIRST_CTRL
-
-    @property
-    def second_ctrl(self):
-        return self.CoreElement.SECOND_CTRL
-
-    @property
-    def third_ctrl(self):
-        return self.CoreElement.THIRD_CTRL
-
-    @property
     def special_core_names(self):
         """
         :return: OrderedDict of defined special core names,
@@ -172,10 +159,11 @@ class NamingConvention(object):
         """
         from collections import OrderedDict
         return OrderedDict([
-            (self.root, 'setup_root'),
-            (self.first_ctrl, 'position'),
-            (self.second_ctrl, 'traj'),
-            (self.third_ctrl, 'fly'),
+            (self.CoreElement.RIG_ROOT, 'setup_root'),
+            (self.CoreElement.ASSET, 'asset'),
+            (self.CoreElement.FIRST_CTRL, 'position'),
+            (self.CoreElement.SECOND_CTRL, 'traj'),
+            (self.CoreElement.THIRD_CTRL, 'fly'),
         ])
 
     def get_dict_value(self, label, key, input_dict, valid):
@@ -190,7 +178,8 @@ class NamingConvention(object):
                 .format(label, key, self.name, valid))
         return input_dict.get(key)
 
-    def get_printable_elements(self, elements_label, elements):
+    @staticmethod
+    def get_printable_elements(elements_label, elements):
         valid_parts = ['Valid {}:'.format(elements_label), ]
         # print('valid {} parts: {}'.format(elements_label, valid_parts))
         valid_parts.extend(elements)
@@ -218,11 +207,12 @@ class NamingConvention(object):
         return self.get_printable_elements(
             'Valid Types', list(self.attributes.values()))
 
-    def get_rules(self):
+    @staticmethod
+    def get_rules():
         rules = (
             'Naming Convention Rules:'
             'object function should always come last as a suffix (msh_grp)',
-            'optionnal object side should always come first as a prefix '
+            'optional object side should always come first as a prefix '
             '(l_arm_skin)',
             'try to have only 3 name parts whenever possible using '
             'lowerCamelCase for the central part (r_foreArmArmor_anim)',
@@ -266,7 +256,7 @@ class NamingConvention(object):
             # ])
             controllers[key] = self.get_name(
                 core_name=value, item_type='controller',
-                side=None,
+                side='center',
                 extra_part='')
         return controllers
 
