@@ -127,3 +127,17 @@ def create_multi(
     LOGGER.debug('name: {}'.format(name))
     LOGGER.debug('-' * 80)
     ###########################################################################
+
+
+def dg_node(node_type, name):
+    """
+    Create and return a new Dependency Graph node
+    :param node_type:
+    :type node_type: str
+    :param name:
+    :type name: str
+    :return: new dg node
+    :rtype:
+    """
+    new_node = pm.createNode(node_type, name=name)
+    return new_node

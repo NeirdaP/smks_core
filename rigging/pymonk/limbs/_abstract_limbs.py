@@ -4,6 +4,11 @@ from smks_core.naming_conventions import get_convention
 DEFAULT_SIDE_COLOR = 'blue'
 
 
+class AssetNameError(Exception):
+    def __init__(self, message):
+        super(AssetNameError, self).__init__(message)
+
+
 class AbstractLimb(object):
     """
     Class that defines the simplest possible Limb interface for the Pymonk
@@ -61,7 +66,11 @@ class AbstractLimb(object):
             self.limb_loc.naming_convention_name))
         return get_convention(self.limb_loc.naming_convention_name.get())
 
-    def set_limb_loc(self, limb_loc, character_name=None):
+    def set_limb_loc(self, limb_loc, asset_name=None):
+        if asset_name is not None:
+            raise AssetNameError(
+                'Only Root Limbs should be given an asset_name. Expected '
+                'None, got {}.'.format(asset_name))
         self._limb_loc = limb_loc
         limb_loc.graph_offset.set(self.graph_offset)
         limb_loc.color.set(self.color)
@@ -75,7 +84,7 @@ class AbstractLimb(object):
 
     @property
     def name(self):
-        return self.__class__.__name__
+        return self.__class__.__name__.lower()
 
     def create_limb_guides(self, rebuild=False):
         """

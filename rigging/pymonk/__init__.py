@@ -12,6 +12,6 @@ from .limbs import LIMB_CLASSES
 # from .builder import GuideBuilder
 # from .builder import ExistingGuidesError
 # from .limbs.limb_loc_controller import LimbLocController
-
+from .limbs import LimbController
 
 

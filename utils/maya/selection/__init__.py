@@ -169,11 +169,25 @@ def select_items(items, replace=True):
     LOGGER.debug('Items ({}):'.format(len(items)))
     for item in items:
         LOGGER.debug('{}- {}'.format(SPACE, item))
+    LOGGER.info('pm.select({}, replace={})'.format(
+        [_.name() for _ in items], replace))
     pm.select(items, replace=replace)
 
 
 def get_selected_items(os=False, fl=False, ordered_selection=False, typ=None):
-    """Return selected Items."""
+    """
+    Return a list of selected Items.
+    :param os:
+    :type os:
+    :param fl:
+    :type fl:
+    :param ordered_selection:
+    :type ordered_selection:
+    :param typ:
+    :type typ:
+    :return:
+    :rtype:
+    """
     ls_arguments = {
         'fl': fl,
         'sl': True,
@@ -186,10 +200,10 @@ def get_selected_items(os=False, fl=False, ordered_selection=False, typ=None):
 
     if typ:
         ls_arguments['typ'] = typ
-    LOGGER.info('ls_arguments: {}'.format(ls_arguments))
+    LOGGER.debug('ls_arguments: {}'.format(ls_arguments))
 
     selected_items = pm.ls(**ls_arguments)
-    LOGGER.info('selected_items: {}'.format(selected_items))
+    LOGGER.debug('selected_items: {}'.format(selected_items))
     if not selected_items:
         LOGGER.warning('No item selected')
     return selected_items

@@ -4,6 +4,10 @@ import maya.cmds as mc
 import pprint
 
 
+FORBIDDEN_ATTRIBUTE_TYPES = ('Tdata', 'typed', )
+FORBIDDEN_DATA_TYPES = ('TdataNumeric', )
+
+
 def get_attr_kwargs(attr, prefix=''):
     """
     Return keyword arguments (kwargs) that allow to replicate given
@@ -18,6 +22,7 @@ def get_attr_kwargs(attr, prefix=''):
     if not isinstance(attr, pm.Attribute):
         raise TypeError('Expected a Pymel attribute ({}), got: {}'.format(
             pm.Attribute, type(attr)))
+
     ind = Indent(0)
     kwargs = {}
     for _ in (
@@ -30,13 +35,18 @@ def get_attr_kwargs(attr, prefix=''):
         query_args = {_: True}
         LOGGER.debug('{}query_args: {}'.format(ind.nt(2), query_args))
 
-        if _ == 'dt':
-            kwargs_at_value = kwargs.get('at')
-            LOGGER.debug('kwargs_at_value: {}'.format(kwargs_at_value))
-            if kwargs_at_value:
-                LOGGER.info('attribute type has already been queried!')
-            # and value == ['TdataNumeric']
-            continue
+        # if _ == 'dt':
+        #     kwargs_at_value = kwargs.get('at')
+        #     LOGGER.info('kwargs_at_value: {}'.format(kwargs_at_value))
+        #     if kwargs_at_value:
+        #         LOGGER.info('attribute type has already been queried!')
+        #         if kwargs_at_value in FORBIDDEN_ATTRIBUTE_TYPES:
+        #             raise ValueError('FORBIDDEN_ATTRIBUTE_TYPES {} '
+        #                              'detected'.format(kwargs_at_value))
+        #         else:
+        #             raise RuntimeError(
+        #                 'Unexpected kwargs_at_value: {}'.format(
+        #                     kwargs_at_value))
 
         try:
             LOGGER.debug(
@@ -74,6 +84,16 @@ def get_attr_kwargs(attr, prefix=''):
             value = None
         elif _ in ('ln', 'longName') and prefix:
             value = '{}_{}'.format(prefix, value)
+        elif _ in ('at', 'attributeType'):
+            if value in FORBIDDEN_ATTRIBUTE_TYPES:
+                LOGGER.warning('Ignoring forbidden attributeType {}.'.format(
+                    value))
+                value = None
+        elif _ in ('dt', 'dataType'):
+            if value in FORBIDDEN_DATA_TYPES:
+                LOGGER.warning('Ignoring forbidden attributeType {}.'.format(
+                    value))
+                value = None
 
         LOGGER.debug(
             '{}{}: {} ({})'.format(SPACE * 3, _, value, type(value)))

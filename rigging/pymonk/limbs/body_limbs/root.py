@@ -17,12 +17,11 @@ class Root(CenterLimb):
         """
         return self._graph_offset
 
-    def set_limb_loc(self, limb_loc, character_name):
+    def set_limb_loc(self, limb_loc, asset_name=None):
         super(Root, self).set_limb_loc(limb_loc)
-        if not character_name:
-            raise NameError('LimbLoc of type root requires a '
-                            'character_name')
-        limb_loc.set_character_name(character_name)
+        if not asset_name:
+            raise NameError('Expected an asset_name, got {}'.format(asset_name))
+        limb_loc.set_asset_name(asset_name)
 
     def create_character_guides(self, limb_loc, rebuild=False):
         """

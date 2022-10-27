@@ -137,7 +137,8 @@ class LimbLocController(object):
         """
         root_locs = []
         for _limb_loc in cls.list_limb_locs():
-            if _limb_loc.limb_type.get() == 'root':
+            # if _limb_loc.limb_type.get() == 'root':
+            if _limb_loc.otherType.get() == 'root':
                 root_locs.append(_limb_loc)
         return root_locs
 
@@ -234,7 +235,7 @@ class LimbLocController(object):
         return root_locs[0]
 
     @property
-    def character_name(self):
+    def asset_name(self):
         """
         Return character_name of the root LimbLoc in the scene if any.
         :return: character_name or None if no root in the scene
@@ -244,7 +245,7 @@ class LimbLocController(object):
         if root_loc is None:
             return None
         LOGGER.info('root_loc: {}'.format(root_loc))
-        character_name = root_loc.character_name.get()
+        character_name = root_loc.asset_name.get()
         LOGGER.info('existing_char_name: {}'.format(character_name))
         LOGGER.info('Returning character_name {} from root_loc {}.'.format(
             character_name, root_loc))
@@ -282,7 +283,7 @@ class LimbLocController(object):
         # Initialize Root Limb
         new_root_loc = cls.get_root_loc()
         LOGGER.info('new_root_loc: {}'.format(new_root_loc))
-        new_root_loc.initialize(limb_type='root', character_name=character_name)
+        # new_root_loc.initialize(limb_type='root', character_name=character_name)
 
     @classmethod
     def get_limb_loc_from_name(cls, name):

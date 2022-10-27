@@ -417,10 +417,12 @@ def get_atomic_components(items):
         raise RuntimeError('No items provided to get atomic components from.')
     LOGGER.debug('items: {} ({})'.format(items, type(items)))
 
-    atomic_components = []
     plural = 's' if len(items) > 1 else ''
+    import logging
+    LOGGER.setLevel(logging.DEBUG)
     LOGGER.debug('Getting atomic_components on {} item{}...'.format(
         len(items), plural))
+    atomic_components = []
     for item in items:
         item = str(item)
         LOGGER.debug('{}item: {}'.format(SPACE, item))
@@ -476,11 +478,30 @@ def get_atomic_components(items):
     atomic_components_list = []
     for component in atomic_components:
         if component not in atomic_components_list:
+            LOGGER.info(
+                'component {} is not in atomic_components_list ({}) '
+                'yet.'.format(component, atomic_components_list))
             atomic_components_list.append(component)
+        else:
+            LOGGER.info(
+                'component {} already is in atomic_components_list ({})'
+                .format(component, atomic_components_list))
+
+    # LOGGER.debug('{}atomic_components_list ({}):'.format(
+    #     SPACE, len(atomic_components_list)))
+    # for component in atomic_components_list:
+    #     LOGGER.debug('{}- {}'.format(SPACE * 2, component))
+    #
+    # atomic_components_list = list(set(atomic_components))
+    #
+    # LOGGER.debug('{}atomic_components_list ({}):'.format(
+    #     SPACE, len(atomic_components_list)))
+    # for component in atomic_components_list:
+    #     LOGGER.debug('{}- {}'.format(SPACE * 2, component))
 
     pm.select(stored_selection, replace=True)
-
-    return atomic_components_list
+    LOGGER.setLevel(logging.INFO)
+    return atomic_components
 
 
 def rotate_shapes(item, rotation=(0, 0, 0)):

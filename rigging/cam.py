@@ -50,11 +50,11 @@ class CamRigger(object):
             pm.parent(children, parent)
 
     def __init__(
-            self, asset, cam=None, scale=15, aim_system=False,
+            self, asset=None, cam=None, scale=15, aim_system=False,
             naming_convention=DEFAULT_NAMING_CONVENTION, *args, **kwargs):
         super(CamRigger, self).__init__(*args, **kwargs)
 
-        self.asset = asset
+        self._asset = asset
         nc.check_convention(naming_convention)
         self.naming_convention = DEFAULT_NAMING_CONVENTION
 
@@ -91,6 +91,10 @@ class CamRigger(object):
         self.constraint_null = None
 
         self.rig_cam()
+
+    @property
+    def asset(self):
+        return self._asset
 
     @property
     def cam(self):
@@ -449,18 +453,11 @@ class CamRigger(object):
             self.add_aim()
         self.add_display_attrs()
         self.lock_attrs()
-        self.add_bksn()
+        if self.asset:
+            self.add_bksn()
+        LOGGER.info('Rig Cam Done.')
 
         return self.position_anim
-
-
-def rig_cam(asset, cam=None, aim_system=False):
-    """
-    Rig a given camera (or create a new one) with controllers and optional
-    aim function
-    """
-    CamRigger(asset, cam=cam, aim_system=aim_system)
-    LOGGER.info('Rig Cam Done.')
 
 
 @undoable
@@ -468,6 +465,6 @@ def rig_cams(asset, cams=None, aim_system=False):
     pm.select(clear=True)
     if cams:
         for cam in cams:
-            rig_cam(asset, cam, aim_system=aim_system)
+            CamRigger(asset, cam, aim_system=aim_system)
     else:
-        rig_cam(asset, aim_system=aim_system)
+        CamRigger(asset, aim_system=aim_system)

@@ -182,30 +182,38 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
 #     return item.getParent()
 
 
-def get_radius(item, radius=None, decrease_ratio=0.6):
-    #   Get join radius
-    LOGGER.debug('{}'.format(item))
-    LOGGER.debug('{}Looking for a radius attribute...'.format(SPACE))
-    radius_attr = pm.Attribute('{}.radius'.format(item))
-    LOGGER.debug('{}radius_attr: '.format(SPACE * 2, radius_attr))
+def get_item_scale(item, scale=None, min_scale_value=0.1):
+    """
+    Return a scale base on given item's radius attribute. If item has no such
+    attribute, then returns any given optional scale value, and if None, then
+    returns the DEFAULT_SCALE constant value.
+    :param item: item to get scale from
+    :type item: pm.Transform, pm.Joint
+    :param scale: optional scale value returned if item has no radius
+    attribute. If None, then the DEFAULT_SCALE constant value will be returned.
+    :type scale: float
+    :param min_scale_value: minimum scale value, returned if scale is inferior
+    :type min_scale_value: float
+    :return: strictly positive and uniform three axes scale value
+    :rtype: (float, float, float)
+    """
+    LOGGER.info('Getting scale from {}...'.format(item))
+    try:
+        scale = item.radius.get() * pm.jointDisplayScale(q=True)
+    except AttributeError as e:
+        LOGGER.warning(str(e))
+        if scale is None:
+            LOGGER.warning('Using DEFAULT_SCALE: {}'.format(DEFAULT_SCALE))
+            scale = DEFAULT_SCALE
+        else:
+            LOGGER.warning('Using given optional scale value: {}'.format(scale))
 
-    if pm.objExists(radius_attr):
-        LOGGER.debug('{}radius_attr exists!'.format(SPACE * 3, radius_attr))
-        radius = radius_attr.get() * pm.jointDisplayScale(q=True)
-        LOGGER.debug('{}value: {}'.format(SPACE * 4, radius))
-    else:
-        LOGGER.debug('{}radius_attr does not exist.'.format(
-            SPACE * 3, radius_attr))
-    # if radius:
-    #     LOGGER.debug('{}Multiplying radius by decrease_ratio ({})...'.format(
-    #         SPACE * 2, decrease_ratio))
-    #     radius = radius * .6
-    LOGGER.debug('{}radius: {}'.format(SPACE * 4, radius))
-    return radius if radius else DEFAULT_SIZE
-
-
-def get_scale(item):
-    return (get_radius(item), ) * 3
+    if scale <= min_scale_value:
+        LOGGER.warning(
+            'Expected a scale value superior to {}, got {}.'.format(
+                min_scale_value, scale))
+        scale = min_scale_value
+    return (scale, ) * 3
 
 
 def parent_items(item, controller):
@@ -294,11 +302,11 @@ def rig_items(
         items,
         shape_preset=DEFAULT_CONTROLLER,
         add_nulls=True,
-        base_name='',
+        # base_name='',
         direction=DEFAULT_AIM_AXIS,
         scale=None,
         rig_mode=RIG_MODES[0],
-        force_parent=None,
+        # force_parent=None,
         auto_color=True,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         reparent=True):
@@ -331,22 +339,7 @@ def rig_items(
         # -----------------------------------------------------------------
 
         # Get Controller shape scale size ---------------------------------
-        LOGGER.info('scale: {}'.format(scale))
-        if scale is None:
-            LOGGER.info('scale is None. Using default_scale {}'.format(
-                DEFAULT_SCALE))
-            scale = tuple(DEFAULT_SCALE)
-
-        # scale = get_scale(item)
-        if hasattr(item, 'radius'):
-            LOGGER.info(
-                'item \'{}\' has a radius attr that will be used as a scale.')
-            radius_value = item.radius.get()
-            LOGGER.info('radius_value: {}'.format(radius_value))
-            scale = (radius_value, ) * 3
-        else:
-            LOGGER.warning('Given item \'{}\' has no radius attribute'.format(
-                item))
+        scale = get_item_scale(item, scale=scale)
         LOGGER.info('scale: {}'.format(scale))
 
         # Define core_name
