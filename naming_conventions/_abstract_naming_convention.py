@@ -1,4 +1,6 @@
 from six import string_types
+from .exceptions import EmptyNameError
+from .exceptions import MultipleSidesError
 
 
 class NamingConvention(object):
@@ -73,7 +75,7 @@ class NamingConvention(object):
         """
         return {
             'locator': 'loc',
-            'loc_up' : 'loc_up',
+            'loc_up': 'loc_up',
             'pole_vector': 'pv',
             'joint': 'skin',
             'camera': 'cam',
@@ -167,6 +169,19 @@ class NamingConvention(object):
         ])
 
     def get_dict_value(self, label, key, input_dict, valid):
+        """
+        Return the value associated to the given key from the given input_dict
+        :param label: label associated with the given input_dict
+        :type label: str
+        :param key: dict key that should exist in given input_dict
+        :type key: str
+        :param input_dict: dict to get value from
+        :type input_dict: dict
+        :param valid: expected valid keys as a multi line string
+        :type valid: str
+        :return: value associated to the given key from the given input_dict
+        :rtype: str
+        """
         # print('Getting dict value...')
         # print('label: {}'.format(label))
         # print('key: {}'.format(key))
@@ -180,6 +195,15 @@ class NamingConvention(object):
 
     @staticmethod
     def get_printable_elements(elements_label, elements):
+        """
+
+        :param elements_label:
+        :type elements_label:
+        :param elements:
+        :type elements:
+        :return: multi line printable elements
+        :rtype: str
+        """
         valid_parts = ['Valid {}:'.format(elements_label), ]
         # print('valid {} parts: {}'.format(elements_label, valid_parts))
         valid_parts.extend(elements)
@@ -191,21 +215,27 @@ class NamingConvention(object):
         return self.get_printable_elements('Types', list(self.types.keys()))
 
     def get_printable_valid_type_parts(self):
-        return self.get_printable_elements('Type Parts', list(self.types.values()))
+        return self.get_printable_elements(
+            'Type Parts', list(self.types.values()))
 
     def get_printable_valid_sides(self):
         return self.get_printable_elements('Sides', list(self.sides.keys()))
 
     def get_printable_valid_side_parts(self):
-        return self.get_printable_elements('Side Parts', list(self.sides.values()))
+        return self.get_printable_elements(
+            'Side Parts', list(self.sides.values()))
 
     def get_printable_valid_attributes(self):
         return self.get_printable_elements(
-            'Valid Types', list(self.attributes.values()))
+            'Valid Attributes', list(self.attributes.values()))
 
     def get_printable_valid_attribute_parts(self):
         return self.get_printable_elements(
-            'Valid Types', list(self.attributes.values()))
+            'Valid Attribute parts', list(self.attributes.values()))
+
+    def get_printable_valid_sets(self):
+        return self.get_printable_elements(
+            'Valid Sets', list(self.sets.values()))
 
     @staticmethod
     def get_rules():
@@ -307,7 +337,7 @@ class NamingConvention(object):
         type_particle = self.get_item_type_particle(item_type)
         try:
             side = self.get_side(core_name)
-        except NameError:
+        except EmptyNameError:
             side = 'center'
         side_prefix = '{}_'.format(side)
         if core_name.startswith(side_prefix):
@@ -347,11 +377,12 @@ class NamingConvention(object):
         :rtype: string
         """
         if not isinstance(name, string_types):
-            raise NameError(
+            raise TypeError(
                 'Expected a name argument of type string, got: {}'.format(
                     type(name)))
         if not name:
-            raise NameError('Expected a name argument, got: {}'.format(name))
+            raise EmptyNameError('Expected a name argument, got: {}'.format(
+                name))
         # print('name: {} ({})'.format(name, type(name)))
         names = name.split('_')
         sides = []
@@ -363,7 +394,7 @@ class NamingConvention(object):
 
         print('sides: {}'.format(sides))
         if len(sides) > 1:
-            raise RuntimeError(
+            raise MultipleSidesError(
                 'More than one side has been found from name "{}"'.format(name)
             )
         return sides[0] if sides else None
