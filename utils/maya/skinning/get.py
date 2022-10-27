@@ -169,7 +169,7 @@ def get_skin_cluster(item):
     if len(skin_clusters) > 1:
         raise IndexError('Expected one skinCluster, got {}.'.format(
             len(skin_clusters)))
-    return skin_clusters[0]
+    return skin_clusters[0] if skin_clusters else []
 
 
 def get_single_influenced_items(items):

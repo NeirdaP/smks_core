@@ -90,7 +90,7 @@ def add_shape_to_item(
     sizes = []
     if shapes:
         LOGGER.info("{}Found {} shape{}".format(
-            SPACE * 2, len(shapes), 's' * len(shapes) > 1))
+            SPACE * 2, len(shapes), 's' * (len(shapes) > 1)))
         for shape in shapes:
             LOGGER.debug('{}- {}'.format(SPACE * 3, shape))
 
@@ -113,7 +113,7 @@ def add_shape_to_item(
 
     if color_indexes:
         LOGGER.info('{}Found {} color_index{}:'.format(
-            SPACE, len(color_indexes), 'es' * len(color_indexes) > 1))
+            SPACE, len(color_indexes), 'es' * (len(color_indexes) > 1)))
         for _ in color_indexes:
             LOGGER.info('{}- {}'.format(SPACE * 2, _))
     else:

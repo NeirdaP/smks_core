@@ -60,7 +60,7 @@ class CamRigger(object):
 
         self.transform_type = DEFAULT_TRANSFORM_TYPE
         self.default_cam_name = self.naming_convention.get_name(
-            '', 'camera', side=None)
+            core_name='', item_type='camera', side=None)
         self.scale_ratio = scale
         self.scale = (self.scale_ratio,) * 3
 

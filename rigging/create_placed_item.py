@@ -436,11 +436,11 @@ def create_placed_items(
             LOGGER.info('{}- {}'.format(SPACE * 3, item))
 
         # Mirror items_to_mirror
-        LOGGER.info('{}Mirroring items_to_mirror...'.format(SPACE * 2))
-        for item in items_to_mirror:
+        if items_to_mirror:
+            LOGGER.info('{}Mirroring {} items_to_mirror...'.format(
+                SPACE * 2, format(len(items_to_mirror))))
             placed_items.extend(
-                joints.mirror_joint(
-                    items_to_mirror, mirror_plane=mirror_plane))
+                joints.mirror_joint(items_to_mirror, mirror_plane=mirror_plane))
 
     LOGGER.info('placed_items: {}'.format(placed_items))
     return placed_items

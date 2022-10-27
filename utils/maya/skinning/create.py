@@ -21,8 +21,7 @@ def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
         "pm.skinCluster({}, '{}', tsb=True, name='{}', **{})".format(
             [j.name() for j in joints], item, name, kwargs))
 
-    skin_cluster = pm.skinCluster(
-        joints, item, tsb=True, name=name, **kwargs)
+    skin_cluster = pm.skinCluster(joints, item, tsb=True, name=name, **kwargs)
 
     LOGGER.info('Created sinCluster node: {}'.format(skin_cluster))
     return skin_cluster

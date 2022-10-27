@@ -132,7 +132,7 @@ def copy_skin(
         "{}Getting destination_skinClusters from destination_geo...".format(
             SPACE))
     destination_skinCluster = skinning.get_skin_cluster(destination_geo)
-    if destination_skinCluster is None:
+    if not destination_skinCluster:
         # Create a destination_skinCluster if none exists yet -------------
         LOGGER.info(
             "{}No skinCluster found on destination_geo.".format(SPACE * 2))

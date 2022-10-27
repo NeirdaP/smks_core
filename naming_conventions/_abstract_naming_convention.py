@@ -305,7 +305,10 @@ class NamingConvention(object):
         core_name = self.get_special_core_name(str(core_name))
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
-        side = self.get_side(core_name)
+        try:
+            side = self.get_side(core_name)
+        except NameError:
+            side = 'center'
         side_prefix = '{}_'.format(side)
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
@@ -344,15 +347,21 @@ class NamingConvention(object):
         :rtype: string
         """
         if not isinstance(name, string_types):
-            raise TypeError(
+            raise NameError(
                 'Expected a name argument of type string, got: {}'.format(
                     type(name)))
-        sides = []
+        if not name:
+            raise NameError('Expected a name argument, got: {}'.format(name))
         # print('name: {} ({})'.format(name, type(name)))
         names = name.split('_')
+        sides = []
         for n in names:
             sides.extend(
-                key for key, value in list(self.sides.items()) if n == value)
+                [key for key, value in list(self.sides.items()) if n == value]
+            )
+        # if sides:
+
+        print('sides: {}'.format(sides))
         if len(sides) > 1:
             raise RuntimeError(
                 'More than one side has been found from name "{}"'.format(name)
