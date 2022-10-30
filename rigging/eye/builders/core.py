@@ -6,7 +6,7 @@ from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
 # from smks_core.rigging import model_loc
-from smks_core.rigging.pymonk.limbs.limb_loc_controller import LimbLocController
+from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimbController
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.eye.exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.eye import lib
@@ -484,7 +484,7 @@ class Core(object):
         # LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
         #
         # # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
-        self.eye_loc = LimbLocController.get_limb_loc(eye_loc_name)
+        self.eye_loc = PymelLimbController.get_limb_loc(eye_loc_name)
         #
         # add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
         # add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))

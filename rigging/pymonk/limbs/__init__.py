@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from .body_limbs import BODY_LIMB_TYPES
 from .facial_limbs import FACIAL_LIMB_TYPES
-from .limb_loc_controller import LimbLocController
+from .maya_limb import PymelLimbController
 
 
 # Limbs involved in every type of Rigging
@@ -22,7 +22,7 @@ for _limb_type in LIMB_TYPES:
     LIMB_CLASSES[limb_type_name] = _limb_type
 
 
-class LimbController(LimbLocController):
+class LimbController(PymelLimbController):
     """
     Class that couple a Limb instance with an already existing or new Limb Loc
     instance.

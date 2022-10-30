@@ -2,7 +2,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
 # from smks_core.rigging.pymonk.limbs import LIMB_TYPE_NAMES
-from smks_core.rigging.pymonk.limbs.limb_loc import LimbLoc
+from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb import PymelLimb
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
 # from .guide import GuideBuilder
@@ -10,13 +10,13 @@ from smks_core.naming_conventions import get_convention
 # from .guide import ExistingGuidesError
 
 
-class LimbLocController(object):
+class PymelLimbController(object):
     """
     Holds every attribute, method and property relative to the Char
     """
 
     def __init__(self):
-        super(LimbLocController, self).__init__()
+        super(PymelLimbController, self).__init__()
 
     # @property
     # def selected_char_instance(self):
@@ -47,7 +47,7 @@ class LimbLocController(object):
 
     @staticmethod
     def check_limb_loc(item):
-        if not isinstance(item, LimbLoc):
+        if not isinstance(item, PymelLimb):
             raise TypeError('Expected instance of LimbLoc, got {}'.format(
                 type(item)))
 
@@ -75,7 +75,7 @@ class LimbLocController(object):
         :param naming_convention_name: Name of the desired Naming Convention
         :type naming_convention_name: str
         :return: new or already existing LimbLoc Pymel instance
-        :rtype: LimbLoc
+        :rtype: PymelLimb
         """
         LOGGER.info('Getting limb_loc...')
         LOGGER.info('core_name: {}'.format(core_name))
@@ -91,7 +91,7 @@ class LimbLocController(object):
         LOGGER.info('Getting LimbLoc instance from name {} ...'.format(
             limb_loc_name))
         limb_loc_instance = pymel_tools.get_virtual_instance_from_name(
-            limb_loc_name, LimbLoc)
+            limb_loc_name, PymelLimb)
         LOGGER.info('limb_loc_instance: {}'.format(limb_loc_instance))
 
         # Init limb_loc mandatory settings
@@ -110,7 +110,7 @@ class LimbLocController(object):
         :return: All instances of CharLoc in the scene.
         :rtype: list
         """
-        return pymel_tools.list_virtual_instances(LimbLoc)
+        return pymel_tools.list_virtual_instances(PymelLimb)
 
     @classmethod
     def get_limb_locs_of_type(cls, limb_type):
@@ -149,10 +149,10 @@ class LimbLocController(object):
         include the
         values in the safe model (obsolete ?) and it's children
         :param limb_loc: LimbLoc instance
-        :type limb_loc: LimbLoc
+        :type limb_loc: PymelLimb
         :return: dict
         """
-        if not isinstance(limb_loc, LimbLoc):
+        if not isinstance(limb_loc, PymelLimb):
             raise TypeError('Expected a LimbLoc, got {}'.format(type(limb_loc)))
 
         hierarchy_dict = {
@@ -271,7 +271,7 @@ class LimbLocController(object):
         :type character_name: str, unicode
         :raises RuntimeError: if a root_loc already exists.
         :return: limb_loc of limb_type 'root'
-        :rtype: LimbLoc
+        :rtype: PymelLimb
         """
         root_locs = cls.get_existing_root_loc()
         if root_locs:

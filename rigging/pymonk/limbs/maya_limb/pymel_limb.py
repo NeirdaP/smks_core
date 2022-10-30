@@ -12,7 +12,7 @@ from smks_core.rigging.pymonk.builder.maya_tools import get_joint_type_index
 # from . import LIMB_CLASSES
 
 
-class LimbLoc(pymel_tools.CustomPymelJoint):
+class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     Pymel Virtual Instance that stores every important data necessary during
     the guiding and building process of any limb.
@@ -21,7 +21,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     """
 
     # LimbLoc specific
-    _jointClassID = 'limb_loc'
+    _jointClassID = 'pymel_limb'
 
     # Duplicated from AbstractModelLoc
     # _registered_models = ['_{}_model'.format(_) for _ in ('safe', 'type')]
@@ -43,7 +43,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :param type: string
         :return: boolean
         """
-        if type not in LimbLoc._elements:
+        if type not in PymelLimb._elements:
             LOGGER.info('type : {}, is not a valid type'.format(type))
             return False
         else:
@@ -79,7 +79,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         """
         Mimics ModelLoc's _postCreateVirtual and add more attributes
         :param new_node: New Virtual Instance node
-        :type new_node: LimbLoc
+        :type new_node: PymelLimb
         :param kwargs: keyword arguments to be passed on to the Pymel creation
         :type kwargs: dict
         """
@@ -147,10 +147,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :rtype:
         """
         parent = self.getParent()
-        if isinstance(parent, LimbLoc):
+        if isinstance(parent, PymelLimb):
             LOGGER.info('parent {} is a LimbLoc...'.format(parent))
             return parent.root
-        elif not isinstance(parent, LimbLoc):
+        elif not isinstance(parent, PymelLimb):
             LOGGER.info('parent {} is not a LimbLoc.'.format(self))
 
         LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
@@ -322,10 +322,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     #         return type_name if type_name != 'None' else None
 
     def get_children(self):
-        return pm.listRelatives(self, type=LimbLoc)
+        return pm.listRelatives(self, type=PymelLimb)
 
     def get_parent(self):
-        parent_relatives = pm.listRelatives(self, type=LimbLoc, p=True)
+        parent_relatives = pm.listRelatives(self, type=PymelLimb, p=True)
         if not parent_relatives:
             return None
         if len(parent_relatives) > 1:
@@ -544,4 +544,4 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 raise e
 
 
-virtualClasses.register(LimbLoc, nameRequired=False)
+virtualClasses.register(PymelLimb, nameRequired=False)

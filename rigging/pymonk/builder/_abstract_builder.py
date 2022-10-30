@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
-from smks_core.rigging.pymonk.limbs.limb_loc import LimbLoc
+from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.create import FUNCTIONAL_TRANSFORMS
 
 
@@ -40,7 +40,7 @@ class AbstractBuilder(object):
 
     @limb_loc.setter
     def limb_loc(self, limb_loc_instance):
-        if not isinstance(limb_loc_instance, LimbLoc):
+        if not isinstance(limb_loc_instance, PymelLimb):
             raise TypeError('Expected a limb_loc of type LimbLoc, '
                             'got {}'.format(type(limb_loc_instance)))
         self._limb_loc = limb_loc_instance
