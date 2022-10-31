@@ -5,6 +5,9 @@ from smks_core.utils.maya import pymel_tools
 from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb import PymelLimb
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from .pymel_limb_exceptions import ExistingRootError
+from .pymel_limb_exceptions import MultipleRootsError
 # from .guide import GuideBuilder
 # from .rig import RigBuilder
 # from .guide import ExistingGuidesError
@@ -12,7 +15,8 @@ from smks_core.naming_conventions import get_convention
 
 class PymelLimbController(object):
     """
-    Holds every attribute, method and property relative to the Char
+    Holds every attribute, method and property relative to dealing with
+    PymelLimbs
     """
 
     def __init__(self):
@@ -45,24 +49,43 @@ class PymelLimbController(object):
     #     LOGGER.debug('side: {}'.format(side))
     #     return naming_convention.get_name(core_name, item_type, side)
 
-    @staticmethod
-    def check_limb_loc(item):
-        if not isinstance(item, PymelLimb):
-            raise TypeError('Expected instance of LimbLoc, got {}'.format(
-                type(item)))
+    @property
+    def root_pymel_limb(self):
+        return self.get_existing_root_pymel_limb()
 
     @property
-    def root_loc(self):
-        return self.get_existing_root_loc()
+    def asset_name(self):
+        """
+        Return character_name of the root LimbLoc in the scene if any.
+        :return: character_name or None if no root in the scene
+        :rtype: str, unicode, None
+        """
+        root_pymel_limb = self.get_existing_root_pymel_limb()
+        if root_pymel_limb is None:
+            return None
+        LOGGER.info('root_loc: {}'.format(root_pymel_limb))
+        asset_name = root_pymel_limb.asset_name.get()
+        LOGGER.info('existing_char_name: {}'.format(asset_name))
+        LOGGER.info('Returning asset_name {} from pymel_limb: {}.'.format(
+            asset_name, root_pymel_limb))
+        return asset_name
 
-    # @property
-    # def limb_types(self):
-    #     return LIMB_TYPE_NAMES
-
-    # LimbLoc functions
     @staticmethod
-    def get_limb_loc(
-            core_name, side=None,
+    def check_pymel_limb(item):
+        """
+        Raise a TypeError if given item is not a PymelLimb instance
+        :param item: any item
+        :type item: any type
+        :raise TypeError: if given item is not a PymelLimb instance
+        """
+        if not isinstance(item, PymelLimb):
+            raise TypeError('Expected PymelLimb instance, got {}'.format(
+                type(item)))
+    # LimbLoc functions
+
+    @classmethod
+    def get_pymel_limb(
+            cls, core_name, side=None,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
@@ -77,7 +100,7 @@ class PymelLimbController(object):
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
-        LOGGER.info('Getting limb_loc...')
+        LOGGER.info('Getting pymel_limb...')
         LOGGER.info('core_name: {}'.format(core_name))
         LOGGER.info('side: {} ({})'.format(side, type(side)))
 
@@ -85,243 +108,217 @@ class PymelLimbController(object):
         LOGGER.info('naming_convention: {}'.format(naming_convention))
 
         # Build limb_loc name
-        limb_loc_name = naming_convention.get_name(
+        pymel_limb_name = naming_convention.get_name(
             core_name, 'limb', side=side, extra_part='')
 
         LOGGER.info('Getting LimbLoc instance from name {} ...'.format(
-            limb_loc_name))
-        limb_loc_instance = pymel_tools.get_virtual_instance_from_name(
-            limb_loc_name, PymelLimb)
-        LOGGER.info('limb_loc_instance: {}'.format(limb_loc_instance))
+            pymel_limb_name))
+        if core_name == PymonkEnum.ROOT and cls.get_existing_root_pymel_limb():
+            raise ExistingRootError('Only one single Asset Root can exist '
+                                    'in a scene.')
+        pymel_limb = pymel_tools.get_virtual_instance_from_name(
+            pymel_limb_name, PymelLimb)
+        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
 
         # Init limb_loc mandatory settings
-        limb_loc_instance.set_maya_joint_type_label(core_name)
-        limb_loc_instance.set_side(side)
-        limb_loc_instance.set_naming_convention_name(naming_convention_name)
+        pymel_limb.set_maya_joint_type_label(core_name)
+        pymel_limb.set_side(side)
+        pymel_limb.set_naming_convention_name(naming_convention_name)
 
-        return limb_loc_instance
+        return pymel_limb
 
     @staticmethod
-    def list_limb_locs():
+    def get_pymel_limbs():
         """
-        List all existing instances of CharLoc in the scene.
-        This function needs to be decorated with registrer_virtual_class
-        decorator.
-        :return: All instances of CharLoc in the scene.
+        List all existing instances of PymelLimb in the scene.
+        :return: All instances of PymelLimb in the scene.
         :rtype: list
         """
         return pymel_tools.list_virtual_instances(PymelLimb)
 
     @classmethod
-    def get_limb_locs_of_type(cls, limb_type):
+    def get_pymel_limbs_of_type(cls, limb_type):
         """
-        Return a list of limb_loc instances of the given limb_type
+        Return a list of PymelLimb instances with the given limb_type
         :param limb_type: limb_type
         :type limb_type: str, unicode
-        :return: list of limb_loc instances
+        :return: list of PymelLimb instances
         :rtype: list
         """
-        limb_locs_of_type = []
-        for _limb_loc in cls.list_limb_locs():
-            # if _limb_loc.limb_type.get() == limb_type:
-            if _limb_loc.otherType.get() == limb_type:
-                limb_locs_of_type.append(_limb_loc)
-        return limb_locs_of_type
+        pymel_limbs_of_type = []
+        for pymel_limb in cls.get_pymel_limbs():
+            if pymel_limb.otherType.get() == limb_type:
+                pymel_limbs_of_type.append(pymel_limb)
+        return pymel_limbs_of_type
 
     @classmethod
-    def list_root_locs(cls):
+    def get_root_pymel_limbs(cls):
         """
-        Return a list of root_locs
+        Return a list of root_pymel_limbs
         :return:
         :rtype:
         """
-        root_locs = []
-        for _limb_loc in cls.list_limb_locs():
-            # if _limb_loc.limb_type.get() == 'root':
-            if _limb_loc.otherType.get() == 'root':
-                root_locs.append(_limb_loc)
-        return root_locs
-
-    @staticmethod
-    def limb_loc_hierarchy_to_dict(limb_loc):
-        """
-        turn the maya hierarchy from the limb_loc into a dict that will
-        include the
-        values in the safe model (obsolete ?) and it's children
-        :param limb_loc: LimbLoc instance
-        :type limb_loc: PymelLimb
-        :return: dict
-        """
-        if not isinstance(limb_loc, PymelLimb):
-            raise TypeError('Expected a LimbLoc, got {}'.format(type(limb_loc)))
-
-        hierarchy_dict = {
-            'safe_model': str(limb_loc._safe_model.get())
-        }
-        if not pm.listRelatives(limb_loc_name, type=pm.nt.Transform):
-            hierarchy_dict['children'] = []
-        else:
-            children_dict = {}
-            for child_loc in pm.listRelatives(limb_loc_name,
-                                              type=pm.nt.Transform):
-                # recursive function to get all the informations from the
-                # children
-                children_dict[str(child_loc)] = limb_loc_hierarchy_to_dict(
-                    str(child_loc))
-            hierarchy_dict['children'] = children_dict
-        return hierarchy_dict
+        return cls.get_pymel_limbs_of_type(PymonkEnum.ROOT)
 
     # character_name = model_property('character_name', None)
 
     @classmethod
-    def get_limb_dict(cls, limb_loc_instance):
-        cls.check_limb_loc(limb_loc_instance)
-        limb_dict = {}
-        limb_dict['side'] = limb_loc_instance.get_side_name()
-        limb_dict['increment'] = limb_loc_instance.increment
-        limb_dict['segments'] = limb_loc_instance.segments
-        limb_dict['children'] = len(limb_loc_instance.get_children())
-        limb_dict['global_index'] = limb_loc_instance.global_index
+    def get_existing_root_pymel_limb(cls):
+        """
+        List all existing PymelLimb instances of type PymonkEnum.ROOT in the
+        Maya scene.
+        :return: PymelLimb instance is a root_limb exists or None
+        :rtype: PymelLimb or None
+        """
+        root_pymel_limbs = cls.get_root_pymel_limbs()
+        if not root_pymel_limbs:
+            return None
+        if len(root_pymel_limbs) > 1:
+            raise MultipleRootsError(
+                'Expected only one LimbLoc of type \'{}\', found: {}.'
+                .format(PymonkEnum.ROOT, len(root_pymel_limbs)))
+        return root_pymel_limbs[0]
+
+    @classmethod
+    def get_pymel_limb_dict(cls, pymel_limb):
+        """
+        Get a representation dict from given pymel_limb
+        :param pymel_limb: PymelLimb
+        :type pymel_limb: PymelLimb
+        :return: representation dict with useful information to draw the limb
+        such as: side, increment, segments, children and global_index, etc...
+        :rtype: dict
+        """
+        cls.check_pymel_limb(pymel_limb)
+        limb_dict = {'side': pymel_limb.get_side_name(),
+                     'increment': pymel_limb.increment,
+                     'segments': pymel_limb.segments,
+                     'children': len(pymel_limb.get_children()),
+                     'global_index': pymel_limb.global_index}
         return limb_dict
 
-    @staticmethod
-    def get_limb_color(limb_instance):
-        # return self.model.get_limb_color(limb_instance)
-        LOGGER.info('limb_instance: {}'.format(limb_instance))
-        return limb_instance.color.get()
-        # raise NotImplementedError('Please implement first.')
-
     @classmethod
-    def get_current_limbs_dict(cls, limb_locs):
+    def get_pymel_limbs_dict(cls, pymel_limbs):
         """
-        Get a list of limb_dicts from given limb_locs list
-        :param limb_locs: list of limb_loc instances
-        :type limb_locs: list
-        :return:
-        :rtype:
+        Get a dict of limb_dicts from given PymelLimb instance as value,
+        associated with the PymelLimb name as dict key.
+        :param pymel_limbs: list of PymelLimb instances
+        :type pymel_limbs: list
+        :return: dict of limbs dicts associated with given PymelLimb names
+        :rtype: dict
         """
         limbs_dict = {}
-        for limb_loc in limb_locs:
-            limbs_dict[limb_loc] = cls.get_limb_dict(limb_loc)
+        for limb_loc in pymel_limbs:
+            limbs_dict[limb_loc] = cls.get_pymel_limb_dict(limb_loc)
         return limbs_dict
 
+    # @classmethod
+    # def get_hierarchy_dict(cls, pymel_limb):
+    #     """
+    #     turn the maya hierarchy from the limb_loc into a dict that will
+    #     include the
+    #     values in the safe model (obsolete ?) and it's children
+    #     :param pymel_limb: LimbLoc instance
+    #     :type pymel_limb: PymelLimb
+    #     :return: dict
+    #     """
+    #     if not isinstance(pymel_limb, PymelLimb):
+    #         raise TypeError('Expected a LimbLoc, got {}'.format(type(
+    #             pymel_limb)))
+    #
+    #     hierarchy_dict = {'safe_model': str(pymel_limb._safe_model.get())}
+    #     if not pm.listRelatives(pymel_limb, type=pm.nt.Transform):
+    #         hierarchy_dict['children'] = []
+    #     else:
+    #         children_dict = {}
+    #         for child_loc in pm.listRelatives(pymel_limb, type=pm.nt.Transform):
+    #             # recursive function to get all the information from the
+    #             # children
+    #             children_dict[str(child_loc)] = \
+    #                 cls.get_hierarchy_dict(child_loc)
+    #         hierarchy_dict['children'] = children_dict
+    #     return hierarchy_dict
+
+    @staticmethod
+    def get_limb_color(pymel_limb):
+        """
+        Get the color attribute stored in given PymelLimb
+        :param pymel_limb: pymel_limb instance
+        :type pymel_limb: PymelLimb
+        :return: color name
+        :rtype: str
+        """
+        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
+        return pymel_limb.color.get()
+
     @classmethod
-    def get_root_loc(
+    def get_root_pymel_limb(
             cls, side=None,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
-        Return an already existing or a new RootLoc instance
-        :return: Pymel VirtualClass RootLoc instance
-        :rtype: RootLoc
+        Return an already existing or a new PymelLimb instance with 'root' type
+        :return: PymelLimb instance with 'root' type
+        :rtype: PymelLimb
         """
-        LOGGER.info('Getting root_loc...')
-        return cls.get_limb_loc(
-            'root', side=side, naming_convention_name=naming_convention_name)
-
-    @classmethod
-    def get_existing_root_loc(cls):
-        """
-        List all existing instances of LimbLoc with 'root' limb_type in the
-        scene.
-        :return: LimbLoc instance or None
-        :rtype: LimbLoc, None
-        """
-        root_locs = cls.list_root_locs()
-        if not root_locs:
-            return None
-        if len(root_locs) > 1:
-            raise RuntimeError('Expected only one LimbLoc of type \'root\', '
-                               'found: {}.'.format(len(root_locs)))
-        return root_locs[0]
-
-    @property
-    def asset_name(self):
-        """
-        Return character_name of the root LimbLoc in the scene if any.
-        :return: character_name or None if no root in the scene
-        :rtype: str, unicode, None
-        """
-        root_loc = self.get_existing_root_loc()
-        if root_loc is None:
-            return None
-        LOGGER.info('root_loc: {}'.format(root_loc))
-        character_name = root_loc.asset_name.get()
-        LOGGER.info('existing_char_name: {}'.format(character_name))
-        LOGGER.info('Returning character_name {} from root_loc {}.'.format(
-            character_name, root_loc))
-        return character_name
+        LOGGER.info('Getting root_pymel_limb...')
+        return cls.get_pymel_limb(
+            PymonkEnum.ROOT, side=side,
+            naming_convention_name=naming_convention_name)
 
     @classmethod
     def create_new_limb_loc(cls, limb_type, side=None):
-        if limb_type == 'root':
+        if limb_type == PymonkEnum.ROOT:
             raise TypeError('Please use create_char function to create root '
                             'LimbLoc.')
-        new_limb_loc = cls.get_limb_loc(limb_type, side=side)
+        new_limb_loc = cls.get_pymel_limb(limb_type, side=side)
         LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
         # new_limb_loc.initialize(limb_type=limb_type)
         return new_limb_loc
 
     @classmethod
-    def _create_character(cls, character_name):
+    def create_new_asset(cls):
+        new_limb_loc = cls.get_pymel_limb(PymonkEnum.ROOT, side='center')
+        LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
+        # new_limb_loc.initialize(limb_type=limb_type)
+        return new_limb_loc
+
+    @classmethod
+    def get_pymel_limb_from_name(cls, name):
         """
-        Create a new limb_loc and initializes it with limb_type 'root' and given
-        name as character_name. Only one limb_loc of limb_type 'root' can exist
-        in a Scene
-        :param character_name: the name of the new character
-        :type character_name: str, unicode
-        :raises RuntimeError: if a root_loc already exists.
-        :return: limb_loc of limb_type 'root'
+        Return a pymel_limb instance that has the given name
+        :param name: name that the sought pymel_limb should have
+        :type name: str
+        :return: PymelLimb instance with given name
         :rtype: PymelLimb
         """
-        root_locs = cls.get_existing_root_loc()
-        if root_locs:
-            raise RuntimeError('Only one character can be created per Scene. '
-                               'Please rename existing character \'{}\' or '
-                               'delete it before creating a new one.'.format(
-                                root_locs))
-        LOGGER.debug('Creating new char named: {}...'.format(character_name))
-        # Initialize Root Limb
-        new_root_loc = cls.get_root_loc()
-        LOGGER.info('new_root_loc: {}'.format(new_root_loc))
-        # new_root_loc.initialize(limb_type='root', character_name=character_name)
+        pymel_limbs = cls.get_pymel_limbs()
+        for pymel_limb in pymel_limbs:
+            if pymel_limb.name() == name:
+                return pymel_limb
 
     @classmethod
-    def get_limb_loc_from_name(cls, name):
+    def get_selected_pymel_limbs(cls):
         """
-        Return a root_loc instance if it holds the required name
-        :param name: limb name awaited to be stored in root_loc attribute
-        :type name: str, unicode
-        :return: RootLoc instance associated with character_name
-        :rtype: RootLoc
-        """
-        limb_locs = cls.list_limb_locs()
-        for limb_loc in limb_locs:
-            if limb_loc.name() == name:
-                return limb_loc
-
-    @classmethod
-    def get_selected_limb_locs(cls):
-        """
-        Return a list of selected limb_locs
-        :return: selected limb_locs
+        Return a list of selected pymel_limbs
+        :return: selected pymel_limbs
         :rtype: list
         """
-        limb_locs = cls.list_limb_locs()
-        return pm.ls(limb_locs, sl=True)
+        pymel_limbs = cls.get_pymel_limbs()
+        return pm.ls(pymel_limbs, sl=True)
 
     @classmethod
-    def get_selected_limb_locs_of_type(cls, limb_type):
+    def get_selected_pymel_limbs_of_type(cls, limb_type):
         """
-        Return a list of selected limb_locs
-        :return: selected limb_locs
+        Return a list of selected pymel_limbs
+        :return: selected pymel_limbs
         :rtype: list
         """
-        limb_type_locs = cls.get_limb_locs_of_type(limb_type)
-        return pm.ls(limb_type_locs, sl=True)
+        type_specific_pymel_limbs = cls.get_pymel_limbs_of_type(limb_type)
+        return pm.ls(type_specific_pymel_limbs, sl=True)
 
     @classmethod
     def get_limb_name(cls, limb_loc):
-        cls.check_limb_loc(limb_loc)
+        cls.check_pymel_limb(limb_loc)
         return limb_loc.nodeName().capitalize()
 
     @staticmethod

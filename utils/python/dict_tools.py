@@ -117,3 +117,7 @@ def print_differences(differences, indent=0):
             SPACE * indent, len(differences), 's' * (len(differences) > 1)))
         for difference in differences:
             LOGGER.info('{}- {}'.format(SPACE * (indent + 1), difference))
+
+
+def get_dict_key_from_value(input_dict, value):
+    return list(input_dict.keys())[list(input_dict.values()).index(value)]

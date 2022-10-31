@@ -17,11 +17,11 @@ def test_limb_loc_types():
                 raise RuntimeError('Expected side \'{}\', got {}'.format(
                     side, limb_side))
 
-            limb_locs = test_controller.list_limb_locs()
+            limb_locs = test_controller.get_pymel_limbs()
             if not limb_locs:
                 RuntimeError('No limb locs were created')
 
-            limb_locs_of_type = test_controller.get_limb_locs_of_type(
+            limb_locs_of_type = test_controller.get_pymel_limbs_of_type(
                 test_limb_type)
             if not limb_locs_of_type:
                 RuntimeError('No limb locs of type {} were created'.format(

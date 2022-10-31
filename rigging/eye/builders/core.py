@@ -484,7 +484,7 @@ class Core(object):
         # LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
         #
         # # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
-        self.eye_loc = PymelLimbController.get_limb_loc(eye_loc_name)
+        self.eye_loc = PymelLimbController.get_pymel_limb(eye_loc_name)
         #
         # add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
         # add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))

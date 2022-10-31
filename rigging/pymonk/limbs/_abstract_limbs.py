@@ -17,14 +17,29 @@ class AbstractLimb(object):
 
     def __init__(self):
         super(AbstractLimb, self).__init__()
-        self.color = 'yellow'
-
         # Stores the data (usefull nodes, limb settings)
-        self._limb_loc = None
+        self._pymel_limb = None
+        self._color = 'yellow'
+        self._graph_offset = [0, 0]
 
     @property
-    def limb_loc(self):
-        return self._limb_loc
+    def pymel_limb(self):
+        return self._pymel_limb
+
+    @property
+    def color(self):
+        if self.pymel_limb:
+            return self.pymel_limb.color
+        return self._color
+
+    @color.setter
+    def color(self, color):
+        self.pymel_limb.color.set(color)
+
+    @property
+    def label(self):
+        return '{}{}'.format(
+            self.pymel_limb.nodeName(), self.pymel_limb.increment.get())
 
     @property
     def graph_offset(self):
@@ -33,7 +48,10 @@ class AbstractLimb(object):
         :return: default x, y position of a root 2d graph node
         :rtype: tuple of two zeros (0, 0)
         """
-        return self._graph_offset
+        if self.pymel_limb:
+            return self.pymel_limb.graph_offset.get()
+        else:
+            return self._graph_offset
 
     @graph_offset.setter
     def graph_offset(self, value):
@@ -47,40 +65,47 @@ class AbstractLimb(object):
 
     @property
     def side(self):
-        return self.limb_loc.get_side_name()
+        return self.pymel_limb.get_side_name()
 
     @side.setter
     def side(self, side_name):
-        self.limb_loc.set_side(side_name)
+        self.pymel_limb.set_side(side_name)
+
+    @property
+    def naming_convention_name(self):
+        """
+        Return a naming convention name based on the current
+        value set in self.pymel_limb.naming_convention_name
+        :return: naming convention name
+        :rtype: str
+        """
+        return self.pymel_limb.naming_convention_name.get()
 
     @property
     def naming_convention(self):
         """
         Return a naming convention instance based on the current
-        value set in
-        self.naming_convention_name
+        value set in self.naming_convention_name
         :return: naming convention instance
         :rtype: NamingConvention
         """
-        print('self.limb_loc.naming_convention_name: {}'.format(
-            self.limb_loc.naming_convention_name))
-        return get_convention(self.limb_loc.naming_convention_name.get())
+        return get_convention(self.naming_convention_name)
 
-    def set_limb_loc(self, limb_loc, asset_name=None):
+    def set_pymel_limb(self, pymel_limb, asset_name=None):
         if asset_name is not None:
             raise AssetNameError(
                 'Only Root Limbs should be given an asset_name. Expected '
                 'None, got {}.'.format(asset_name))
-        self._limb_loc = limb_loc
-        limb_loc.graph_offset.set(self.graph_offset)
-        limb_loc.color.set(self.color)
-        limb_loc.set_maya_joint_type_label(self.name)
+        self._pymel_limb = pymel_limb
+        pymel_limb.graph_offset.set(self.graph_offset)
+        pymel_limb.color.set(self.color)
+        pymel_limb.set_maya_joint_type_label(self.name)
 
-    def set_limb_from_limb_loc(self, limb_loc):
+    def set_limb_from_pymel_limb(self, pymel_limb):
         # self.side = limb_loc.
-        limb_loc.set_side(self.side)
-        self.color = limb_loc.color.get()
-        self._graph_offset = limb_loc.graph_offset.get()
+        pymel_limb.set_side(self.side)
+        self._color = pymel_limb.color.get()
+        self._graph_offset = pymel_limb.graph_offset.get()
 
     @property
     def name(self):
@@ -93,7 +118,7 @@ class AbstractLimb(object):
         :type rebuild: boolean
         """
         # Create an instance of GuideBuilder
-        guide_builder = GuideBuilder(self.limb_loc)
+        guide_builder = GuideBuilder(self.pymel_limb)
 
         # Ask the guide_builder to create the guides
         guide_builder.create(rebuild=rebuild)
@@ -103,19 +128,19 @@ class CenterLimb(AbstractLimb):
     def __init__(self):
         super(CenterLimb, self).__init__()
         # self.side = 'Center'
-        self.color = 'yellow'
+        self._color = 'yellow'
 
     @property
     def side(self):
-        return self.limb_loc.get_side_name() if self.limb_loc else 'Center'
+        return self.pymel_limb.get_side_name() if self.pymel_limb else 'Center'
 
 
 class SideLimb(AbstractLimb):
     def __init__(self):
         super(SideLimb, self).__init__()
         # self.side = 'Left'
-        self.color = DEFAULT_SIDE_COLOR
+        self._color = DEFAULT_SIDE_COLOR
 
     @property
     def side(self):
-        return self.limb_loc.get_side_name() if self.limb_loc else 'Left'
+        return self.pymel_limb.get_side_name() if self.pymel_limb else 'Left'

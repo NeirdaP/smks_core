@@ -437,8 +437,8 @@ def unbuild_guides(self):
         pm.parent(grp, limb_grp)
 
     pm.delete(system_nodes)
-    self.reset_multiattr('guides')
-    self.reset_multiattr('guide_system_nodes')
+    self.reset_multi_attr('guides')
+    self.reset_multi_attr('guide_system_nodes')
 
     self.build_guides()
 
@@ -449,5 +449,5 @@ def delete_limb_guide(self):
     guides = pm.listConnections('{}.guides'.format(limb))
     tmp = cmds.ls(limb + '*_tmp')
     pm.delete(system_nodes, guides, tmp)
-    self.reset_multiattr('guides')
-    self.reset_multiattr('guide_system_nodes')
+    self.reset_multi_attr('guides')
+    self.reset_multi_attr('guide_system_nodes')

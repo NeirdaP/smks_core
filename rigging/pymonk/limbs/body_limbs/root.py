@@ -6,7 +6,7 @@ class Root(CenterLimb):
     def __init__(self):
         super(Root, self).__init__()
         self._graph_offset = (0, 0)
-        self.color = 'green'
+        self._color = 'green'
 
     @property
     def graph_offset(self):
@@ -17,8 +17,8 @@ class Root(CenterLimb):
         """
         return self._graph_offset
 
-    def set_limb_loc(self, limb_loc, asset_name=None):
-        super(Root, self).set_limb_loc(limb_loc)
+    def set_pymel_limb(self, limb_loc, asset_name=None):
+        super(Root, self).set_pymel_limb(limb_loc)
         if not asset_name:
             raise NameError('Expected an asset_name, got {}'.format(asset_name))
         limb_loc.set_asset_name(asset_name)
@@ -42,4 +42,4 @@ class Root(CenterLimb):
         """
         Apply a preset (biped, quadruped, etc...) to character through its root
         """
-        self.add_child_limb(self.limb_loc)
+        self.add_child_limb(self.pymel_limb)

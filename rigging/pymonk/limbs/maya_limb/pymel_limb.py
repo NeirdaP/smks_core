@@ -9,6 +9,7 @@ from smks_core.rigging import rig_tools
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging.pymonk.builder.maya_tools import get_joint_type_index
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 # from . import LIMB_CLASSES
 
 
@@ -19,6 +20,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     Also stores the Graph 2d direction and position of the Limb for picker
     representation.
     """
+    class CustomAttributes():
+        GLOBAL_INDEX = 'global_index'
+        GRAPH_OFFSET = 'graph_offset'
+        GRAPH_POSITION = 'graph_position'
+        GRAPH_DIRECTION = 'graph_direction'
+        COLOR = 'color'
+        GRAPH_ATTRIBUTES = (GRAPH_OFFSET, GRAPH_POSITION, GRAPH_DIRECTION)
+        NAMING_CONVENTION_NAME = 'naming_convention_name'
 
     # LimbLoc specific
     _jointClassID = 'pymel_limb'
@@ -37,14 +46,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     naming_convention = DEFAULT_NAMING_CONVENTION
 
     @staticmethod
-    def is_valid_type(type):
+    def is_valid_type(_type):
         """
-        Check if the type exist in the list of possible types
-        :param type: string
+        Check if the _type exists in the list of possible types
+        :param _type: string
         :return: boolean
         """
-        if type not in PymelLimb._elements:
-            LOGGER.info('type : {}, is not a valid type'.format(type))
+        if _type not in PymelLimb._elements:
+            LOGGER.info('_type : {}, is not a valid type'.format(_type))
             return False
         else:
             return True
@@ -87,8 +96,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         new_node.addAttr(cls._jointClassID, at='bool', dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
 
-        # Global index to identify and rename limb_locs if name clashes
-        new_node.addAttr('global_index', attributeType='long')
+        # Global index to identify and rename pymel_limbs if name clashes
+        new_node.addAttr(
+            cls.CustomAttributes.GLOBAL_INDEX, attributeType='long')
 
         # Core Limb Loc Attributes
         # new_node.addAttr('limb_type', dataType="string")
@@ -96,25 +106,26 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         new_node.addAttr('increment', attributeType='long')
         new_node.addAttr('segments', attributeType='long',
                          hasMinValue=True, minValue=1)
-        new_node.addAttr('naming_convention_name', dataType="string")
+        new_node.addAttr(cls.CustomAttributes.NAMING_CONVENTION_NAME,
+                         dataType="string")
 
         # 2D Graph Attributes
-        go = 'graph_offset'
-        new_node.addAttr(go, attributeType='double2')
-        new_node.addAttr('{}_x'.format(go), attributeType='double', parent=go)
-        new_node.addAttr('{}_y'.format(go), attributeType='double', parent=go)
+        for _ in cls.CustomAttributes.GRAPH_ATTRIBUTES:
+            new_node.addAttr(_, attributeType='double2')
+            new_node.addAttr('{}_x'.format(_), attributeType='double', parent=_)
+            new_node.addAttr('{}_y'.format(_), attributeType='double', parent=_)
 
-        gp = 'graph_position'
-        new_node.addAttr(gp, attributeType='double2')
-        new_node.addAttr('{}_x'.format(gp), attributeType='double', parent=gp)
-        new_node.addAttr('{}_y'.format(gp), attributeType='double', parent=gp)
+        # gp = cls.CustomAttributes.GRAPH_POSITION
+        # new_node.addAttr(gp, attributeType='double2')
+        # new_node.addAttr('{}_x'.format(gp), attributeType='double', parent=gp)
+        # new_node.addAttr('{}_y'.format(gp), attributeType='double', parent=gp)
+        #
+        # gd = cls.CustomAttributes.GRAPH_DIRECTION
+        # new_node.addAttr(gd, attributeType='double2')
+        # new_node.addAttr('{}_x'.format(gd), attributeType='double', parent=gd)
+        # new_node.addAttr('{}_y'.format(gd), attributeType='double', parent=gd)
 
-        gd = 'graph_direction'
-        new_node.addAttr(gd, attributeType='double2')
-        new_node.addAttr('{}_x'.format(gd), attributeType='double', parent=gd)
-        new_node.addAttr('{}_y'.format(gd), attributeType='double', parent=gd)
-
-        new_node.addAttr('color', dataType="string")
+        new_node.addAttr(cls.CustomAttributes.COLOR, dataType="string")
         # new_node.attr('color').set('green')
 
         # Create attribute to connect created items like Guides, Controllers
@@ -143,8 +154,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def root(self):
         """
         Return the root element of the chain (Bottom-up method)
-        :return:
-        :rtype:
+        :return: root PymelLimb
+        :rtype: PymelLimb
         """
         parent = self.getParent()
         if isinstance(parent, PymelLimb):
@@ -164,29 +175,36 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         return shape.create_axes_locator_shape(self)
 
-    def add_and_link_limb_loc_attribute(self, maya_node_name, node_type):
+    def add_and_link_pymel_limb_attribute(self, maya_node_name, node_type):
         """
-        Create an attribute 'limb_loc_boolean' to the maya node and link it to
+        Create an attribute 'pymel_limb_boolean' to the maya node and link it to
         the right parameter of the limb loc
         depending on the type.
         :type maya_node_name: string
-        :type type: string
+        :type maya_node_name: string
+        :param node_type:
+        :type node_type:
         """
         maya_node_name = str(maya_node_name)
-        LOGGER.info(
-            'maya_node_name: {} (type: {})'.format(maya_node_name,
-                                                   type(maya_node_name)))
-        if self.is_valid_type(node_type):
-            index = len(cmds.getAttr(self.name() + '.' + node_type)[0])
-            if not cmds.objExists('{}.limb_loc_boolean'.format(maya_node_name)):
-                cmds.addAttr(maya_node_name, longName='limb_loc_boolean',
-                             attributeType='bool')
-            if cmds.listConnections(
-                    maya_node_name + '.limb_loc_boolean',
-                    d=False, s=True) is None:
-                cmds.connectAttr(
-                    self.name() + '.' + node_type + '[' + str(index) + ']',
-                    maya_node_name + '.limb_loc_boolean')
+        LOGGER.info('maya_node_name: {} (type: {})'.format(
+            maya_node_name, type(maya_node_name)))
+
+        if not self.is_valid_type(node_type):
+            raise TypeError('Expected a valid node_type, got {}'.format(
+                node_type))
+
+        index = len(cmds.getAttr(self.name() + '.' + node_type)[0])
+        if not cmds.objExists('{}.{}'.format(maya_node_name,
+                                             PymonkEnum.MEMBERS_ATTRIBUTE)):
+            self.addAttr(
+                longName=PymonkEnum.MEMBERS_ATTRIBUTE, attributeType='bool')
+
+        connections = cmds.listConnections('{}.{}'.format(
+            self, PymonkEnum.MEMBERS_ATTRIBUTE), d=False, s=True)
+        if not connections:
+            cmds.connectAttr(
+                self.name() + '.' + node_type + '[' + str(index) + ']',
+                '{}.{}'.format(self, PymonkEnum.MEMBERS_ATTRIBUTE))
 
     def link_null_nodes(self, base_name):
         """
@@ -194,7 +212,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :param base_name: string
         """
         for null_node in pm.ls(base_name + '*_null'):
-            self.add_and_link_limb_loc_attribute(str(null_node), 'system_nodes')
+            self.add_and_link_pymel_limb_attribute(str(null_node),
+                                                  'system_nodes')
 
     def set_maya_joint_type_label(self, new_type):
         """
@@ -228,7 +247,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def set_side(self, side_name):
         """
-        Set limb_loc's side value
+        Set pymel_limb's side value
         :param side_name:
         :type side_name:
         :return:
@@ -275,7 +294,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def set_asset_name(self, asset_name, asset_name_attr='asset_name',
                        indent=0):
         ind = Indent(indent)
-        LOGGER.info('{}Setting asset_name on limb_loc {}...'.format(
+        LOGGER.info('{}Setting asset_name on pymel_limb {}...'.format(
             ind.nt(), self))
         if self.otherType.get() != 'root':
             raise TypeError(
@@ -359,14 +378,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def add_slot_attribute(self, node):
         """
-        Add a special slot attribute for connection to the limb_loc
+        Add a special slot attribute for connection to the pymel_limb
         :return:
         :rtype:
         """
         if not isinstance(node, pm.PyNode):
             raise TypeError('Expected a node of type PyNode, got: {}'.format(
                 type(node)))
-        slot_attribute = 'limb_loc'
+        slot_attribute = 'pymel_limb'
         # if self.hasattr(slot_attribute):
         #     raise AttributeError('node {} already has a {} '
         #                          'attribute.'.format(node, slot_attribute))
@@ -393,19 +412,20 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         LOGGER.info('source_attr: {}'.format(source_attr))
         LOGGER.info('dest_attr: {}'.format(dest_attr))
         if multi:
-            # Define the length of the multi attribute and use it to append
-            # new item to it at the proper index.
-            attr_length = len(pm.getAttr(source_attr))
-            source_attr = '{}[{}]'.format(source_attr, attr_length)
-            pm.connectAttr(source_attr, node.limb_loc)
+            # # Define the length of the multi attribute and use it to append
+            # # new item to it at the proper index.
+            # attr_length = len(pm.getAttr(source_attr))
+            # source_attr = '{}[{}]'.format(source_attr, attr_length)
+            # pm.connectAttr(source_attr, node.pymel_limb)
+            pm.connectAttr(source_attr, dest_attr, nextAvailable=True)
         else:
-            pm.connectAttr(source_attr, node.limb_loc)
+            pm.connectAttr(source_attr, dest_attr)
 
     def add_guide(self, guide):
         """
-        Connect given guide_attribute to an empty index of limb_loc.guides
-        :param guide_attribute: user defined boolean attribute
-        :type guide_attribute: pymel.core.general.Attribute
+        Connect given guide_attribute to an empty index of pymel_limb.guides
+        :param guide: user defined boolean attribute
+        :type guide: pymel.core.general.Attribute
         """
         # pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
         self.connect_node(guide, 'guides', multi=True)
@@ -425,40 +445,39 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_system_nodes(self):
         return pm.listConnections(self.system_nodes, d=True, s=False)
 
-    def get_graph_dict(self):
+    # def get_graph_dict(self):
+    #     """
+    #     Get a hierarchy dict including data that the graph requires to draw
+    #     any character limbs
+    #     :return: a recursive dict including limb data and children data dict
+    #     :rtype: dict
+    #     """
+    #     graph_dict = {
+    #         'pymel_limb': self,
+    #         'label': self.nodeName(),
+    #         'offset': self.graph_offset.get(),
+    #         'position': self.graph_position.get(),
+    #         'direction': self.graph_direction.get(),
+    #         'color': self.color.get()
+    #     }
+    #
+    #     pymel_limb_children = self.get_children()
+    #     children_list = []
+    #     if pymel_limb_children:
+    #         for child_loc in pymel_limb_children:
+    #             children_list.append(child_loc.get_graph_dict())
+    #         graph_dict['children'] = children_list
+    #     LOGGER.info('self.otherType.get(): {}'.format(self.otherType.get()))
+    #     return {self.otherType.get(): graph_dict}
+    #
+    # def get_graph_info(self):
+    #     color = self.color.get()
+    #     label = self.nodeName()
+    #     return color, label
+
+    def get_pymel_limb_attribute_connections(self, attribute_name):
         """
-        Get a hierarchy dict including data that the graph requires to draw
-        any character limbs
-        :return: a recursive dict including limb data and children data dict
-        :rtype: dict
-        """
-        graph_dict = {}
-
-        # graph_dict['safe_model'] = str(self._safe_model.get())
-        graph_dict['limb_loc'] = self
-        graph_dict['label'] = self.nodeName()
-        graph_dict['offset'] = self.graph_offset.get()
-        graph_dict['position'] = self.graph_position.get()
-        graph_dict['direction'] = self.graph_direction.get()
-        graph_dict['color'] = self.color.get()
-
-        limb_loc_children = self.get_children()
-        children_list = []
-        if limb_loc_children:
-            for child_loc in limb_loc_children:
-                children_list.append(child_loc.get_graph_dict())
-            graph_dict['children'] = children_list
-        LOGGER.info('self.otherType.get(): {}'.format(self.otherType.get()))
-        return {self.otherType.get(): graph_dict}
-
-    def get_graph_info(self):
-        color = self.color.get()
-        label = self.nodeName()
-        return color, label
-
-    def get_limb_loc_attribute_connections(self, attribute_name):
-        """
-        Get a list of all nodes connected to limb_loc.attribute_name
+        Get a list of all nodes connected to pymel_limb.attribute_name
         :return: list of connected maya nodes
         :rtype: list
         """
@@ -466,12 +485,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return pm.listConnections(
             '{}.{}'.format(self.name(), attribute_name), d=True, s=False)
 
-    def get_limb_loc_attribute_single_connection(self, attribute_name):
+    def get_pymel_limb_attribute_single_connection(self, attribute_name):
         """
-        Get the single node connected to limb_loc.attribute_name
+        Get the single node connected to pymel_limb.attribute_name
         :return: list of maya nodes
         """
-        connections = self.get_limb_loc_attribute_connections(attribute_name)
+        connections = self.get_pymel_limb_attribute_connections(attribute_name)
         if len(connections) > 1:
             raise IndexError('Expected a single connection, got {}'.format(
                 len(connections)))
@@ -485,7 +504,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes']
         connections_dict = {}
         for type in list_type:
-            connections_dict[type] = self.get_limb_loc_connections(type)
+            connections_dict[type] = self.get_pymel_limb_connections(type)
         return connections_dict
 
     def get_r_name(self, name):
@@ -512,31 +531,31 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         rig_tools.add_cancel_null(ctrl)
         rig_tools.connect_items(jnt, ctrl)
 
-        self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
-        self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
+        self.add_and_link_pymel_limb_attribute(jnt.name(), 'skin_joints')
+        self.add_and_link_pymel_limb_attribute(ctrl.name(), 'controllers')
 
         base_name = ctrl.replace('_anim', '')
         self.link_null_nodes(base_name)
 
-    def reset_multiattr(self, node_type):
+    def reset_multi_attr(self, node_type):
         """
         reset an attribute from a limb loc. Deletes all the connections and
         reset the list
         :param node_type: string
         """
         attribute_name = node_type
-        self.limb_loc.deleteAttr(attribute_name)
-        self.limb_loc.addAttr(attribute_name, multi=True)
+        self.deleteAttr(attribute_name)
+        self.addAttr(attribute_name, multi=True)
 
     def delete_nodes(self, node_type):
         """
-        delete all the nodes of a certain category linked to this limb_loc
+        delete all the nodes of a certain category linked to this pymel_limb
         :param node_type: string
         """
-        nodes = self.limb_loc.get_limb_loc_connections(node_type)
+        nodes = self.get_pymel_limb_connections(node_type)
         if not nodes:
             raise AttributeError('No node seem to be connected to {}.{}'.format(
-                self.limb_loc, node_type))
+                self, node_type))
         for node in nodes:
             try:
                 cmds.delete(node)

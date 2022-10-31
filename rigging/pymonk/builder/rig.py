@@ -61,9 +61,9 @@ def body_build(self):
 
     # reset attributes or else they will keep they length even if they're
     # not connected to nodes anymore
-    self.reset_multiattr('skin_joints')
-    self.reset_multiattr('controllers')
-    self.reset_multiattr('system_nodes')
+    self.reset_multi_attr('skin_joints')
+    self.reset_multi_attr('controllers')
+    self.reset_multi_attr('system_nodes')
 
     # get the guide nodes
     guide_list = self.get_limb_loc_connections('guides')
@@ -225,7 +225,7 @@ def unbuild(self):
     to_reset = ['controllers', 'skin_joints', 'system_nodes']
     for element in to_reset:
         self.delete_nodes(element)
-        self.reset_multiattr(element)
+        self.reset_multi_attr(element)
 
 def rebuild(self):
     """
