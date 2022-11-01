@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, Indent, SPACE
 # from smks_core.rigging.pymonk.builder import get_limb_loc
 # from smks_core.rigging.pymonk.builder.limb_loc import LimbLoc
-from smks_core.rigging.pymonk.limbs._abstract_limbs import SideLimb
+from smks_core.rigging.pymonk.limbs.base_limb import SideLimb
 from smks_core.utils.maya.attributes import add_attr
 from .settings import DefaultSettings
 

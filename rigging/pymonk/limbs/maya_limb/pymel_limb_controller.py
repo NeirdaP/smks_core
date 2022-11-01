@@ -107,11 +107,11 @@ class PymelLimbController(object):
         naming_convention = get_convention(naming_convention_name)
         LOGGER.info('naming_convention: {}'.format(naming_convention))
 
-        # Build limb_loc name
+        # Build pymel_limb name
         pymel_limb_name = naming_convention.get_name(
             core_name, 'limb', side=side, extra_part='')
 
-        LOGGER.info('Getting LimbLoc instance from name {} ...'.format(
+        LOGGER.info('Getting PymelLimb instance from name {} ...'.format(
             pymel_limb_name))
         if core_name == PymonkEnum.ROOT and cls.get_existing_root_pymel_limb():
             raise ExistingRootError('Only one single Asset Root can exist '
@@ -120,7 +120,7 @@ class PymelLimbController(object):
             pymel_limb_name, PymelLimb)
         LOGGER.info('pymel_limb: {}'.format(pymel_limb))
 
-        # Init limb_loc mandatory settings
+        # Init pymel_limb mandatory settings
         pymel_limb.set_maya_joint_type_label(core_name)
         pymel_limb.set_side(side)
         pymel_limb.set_naming_convention_name(naming_convention_name)

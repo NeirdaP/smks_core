@@ -1,24 +1,18 @@
 from smks_core.naming_conventions import get_convention
+from .limb_exceptions import AssetNameError
 
 
-DEFAULT_SIDE_COLOR = 'blue'
-
-
-class AssetNameError(Exception):
-    def __init__(self, message):
-        super(AssetNameError, self).__init__(message)
-
-
-class AbstractLimb(object):
+class BaseLimb(object):
     """
     Class that defines the simplest possible Limb interface for the Pymonk
     Controller, or User to interact with
     """
 
     def __init__(self):
-        super(AbstractLimb, self).__init__()
+        super(BaseLimb, self).__init__()
         # Stores the data (usefull nodes, limb settings)
         self._pymel_limb = None
+        self._side = 'center'
         self._color = 'yellow'
         self._graph_offset = [0, 0]
 
@@ -27,9 +21,19 @@ class AbstractLimb(object):
         return self._pymel_limb
 
     @property
+    def side(self):
+        if self.pymel_limb:
+            return self.pymel_limb.get_side_name()
+        return self._side
+
+    @side.setter
+    def side(self, side_name):
+        self.pymel_limb.set_side(side_name)
+
+    @property
     def color(self):
         if self.pymel_limb:
-            return self.pymel_limb.color
+            return self.pymel_limb.color.get()
         return self._color
 
     @color.setter
@@ -64,14 +68,6 @@ class AbstractLimb(object):
         self._graph_offset = value
 
     @property
-    def side(self):
-        return self.pymel_limb.get_side_name()
-
-    @side.setter
-    def side(self, side_name):
-        self.pymel_limb.set_side(side_name)
-
-    @property
     def naming_convention_name(self):
         """
         Return a naming convention name based on the current
@@ -79,6 +75,9 @@ class AbstractLimb(object):
         :return: naming convention name
         :rtype: str
         """
+        print('self.pymel_limb: {}'.format(self.pymel_limb))
+        print('self.pymel_limb.naming_convention_name: {}'.format(
+            self.pymel_limb.naming_convention_name))
         return self.pymel_limb.naming_convention_name.get()
 
     @property
@@ -97,15 +96,17 @@ class AbstractLimb(object):
                 'Only Root Limbs should be given an asset_name. Expected '
                 'None, got {}.'.format(asset_name))
         self._pymel_limb = pymel_limb
-        pymel_limb.graph_offset.set(self.graph_offset)
-        pymel_limb.color.set(self.color)
+        pymel_limb.graph_offset.set(self._graph_offset)
+        pymel_limb.side.set(self._side.capitalize())
+        pymel_limb.color.set(self._color)
         pymel_limb.set_maya_joint_type_label(self.name)
 
     def set_limb_from_pymel_limb(self, pymel_limb):
+        raise DeprecationWarning('Deprecated method.Please stop using it.')
         # self.side = limb_loc.
-        pymel_limb.set_side(self.side)
-        self._color = pymel_limb.color.get()
-        self._graph_offset = pymel_limb.graph_offset.get()
+        # pymel_limb.set_side(self.side)
+        # self._color = pymel_limb.color.get()
+        # self._graph_offset = pymel_limb.graph_offset.get()
 
     @property
     def name(self):
@@ -122,25 +123,3 @@ class AbstractLimb(object):
 
         # Ask the guide_builder to create the guides
         guide_builder.create(rebuild=rebuild)
-
-
-class CenterLimb(AbstractLimb):
-    def __init__(self):
-        super(CenterLimb, self).__init__()
-        # self.side = 'Center'
-        self._color = 'yellow'
-
-    @property
-    def side(self):
-        return self.pymel_limb.get_side_name() if self.pymel_limb else 'Center'
-
-
-class SideLimb(AbstractLimb):
-    def __init__(self):
-        super(SideLimb, self).__init__()
-        # self.side = 'Left'
-        self._color = DEFAULT_SIDE_COLOR
-
-    @property
-    def side(self):
-        return self.pymel_limb.get_side_name() if self.pymel_limb else 'Left'

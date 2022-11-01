@@ -1,4 +1,5 @@
-from smks_core.rigging.pymonk.limbs._abstract_limbs import CenterLimb
+from ..base_limb.limb_exceptions import AssetNameError
+from ..base_limb import CenterLimb
 from smks_core.logging import LOGGER
 
 
@@ -20,7 +21,8 @@ class Root(CenterLimb):
     def set_pymel_limb(self, limb_loc, asset_name=None):
         super(Root, self).set_pymel_limb(limb_loc)
         if not asset_name:
-            raise NameError('Expected an asset_name, got {}'.format(asset_name))
+            raise AssetNameError('Expected an asset_name, got {}'.format(
+                asset_name))
         limb_loc.set_asset_name(asset_name)
 
     def create_character_guides(self, limb_loc, rebuild=False):

@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs._abstract_limbs import CenterLimb
+from smks_core.rigging.pymonk.limbs.base_limb import CenterLimb
 
 
 class Head(CenterLimb):
