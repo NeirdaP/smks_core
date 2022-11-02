@@ -18,12 +18,19 @@ class Root(CenterLimb):
         """
         return self._graph_offset
 
-    def set_pymel_limb(self, limb_loc, asset_name=None):
-        super(Root, self).set_pymel_limb(limb_loc)
+    @property
+    def asset_name(self):
+        return self.pymel_limb.asset_name.get()
+
+    def set_pymel_limb(self, pymel_limb):
+        super(Root, self).set_pymel_limb(pymel_limb)
+
+    def initialize_pymel_limb(self, pymel_limb, asset_name=None):
+        super(Root, self).initialize_pymel_limb(pymel_limb, asset_name=None)
         if not asset_name:
             raise AssetNameError('Expected an asset_name, got {}'.format(
                 asset_name))
-        limb_loc.set_asset_name(asset_name)
+        pymel_limb.set_asset_name(asset_name)
 
     def create_character_guides(self, limb_loc, rebuild=False):
         """

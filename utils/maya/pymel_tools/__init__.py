@@ -157,12 +157,18 @@ def get_virtual_instance_from_name(name, class_type):
         raise e
 
 
-def list_virtual_instances(class_type, type='transform', indent=0):
+def list_virtual_instances(class_type, node_type='transform', indent=0):
     """
     List virtual instances, needs to be used with register_virtual_class
     decorator
-    :param class_type: class type inheriting from Pymel Transform
-    :type class_type: pymel.core.nt.Transform
+    :param class_type:
+    :type class_type:
+    :param node_type: class type inheriting from Pymel Transform
+    :type node_type: pymel.core.nt.Transform
+    :param indent:
+    :type indent:
+    :return:
+    :rtype:
     """
     ind = Indent(indent)
     # instances = []
@@ -183,7 +189,7 @@ def list_virtual_instances(class_type, type='transform', indent=0):
     #         instances.append(transform)
 
     virtual_instances = []
-    for item in pm.ls(type=type):
+    for item in pm.ls(type=node_type):
         if isinstance(item, class_type):
             virtual_instances.append(item)
 

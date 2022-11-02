@@ -22,11 +22,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     class CustomAttributes():
         GLOBAL_INDEX = 'global_index'
-        GRAPH_OFFSET = 'graph_offset'
+        # GRAPH_OFFSET = 'graph_offset'
         GRAPH_POSITION = 'graph_position'
         GRAPH_DIRECTION = 'graph_direction'
         COLOR = 'color'
-        GRAPH_ATTRIBUTES = (GRAPH_OFFSET, GRAPH_POSITION, GRAPH_DIRECTION)
+        GRAPH_ATTRIBUTES = (
+            # GRAPH_OFFSET,
+            GRAPH_POSITION,
+            GRAPH_DIRECTION)
         NAMING_CONVENTION_NAME = 'naming_convention_name'
 
     # LimbLoc specific
@@ -291,17 +294,23 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     string_types, type(naming_convention_name)))
         self.naming_convention_name.set(naming_convention_name)
 
-    def set_asset_name(self, asset_name, asset_name_attr='asset_name',
-                       indent=0):
+    def set_asset_name(self, asset_name, indent=0):
         ind = Indent(indent)
-        LOGGER.info('{}Setting asset_name on pymel_limb {}...'.format(
-            ind.nt(), self))
-        if self.otherType.get() != 'root':
+        LOGGER.info('{}Setting asset_name {} ({}) on pymel_limb {}...'.format(
+            ind.nt(), asset_name, type(asset_name), self))
+
+        if not isinstance(asset_name, string_types):
             raise TypeError(
-                'Expected a \'root\', got {}. Asset name can only be set on'
-                'LimbLocs of type \'root\''.format(self.otherType.get()))
-        self.addAttr(asset_name_attr, dataType="string")
-        self.attr(asset_name_attr).set(asset_name)
+                'Expected an asset_name of type {}, got {}'.format(
+                    string_types, type(asset_name)))
+
+        if self.otherType.get() != PymonkEnum.ROOT:
+            raise TypeError(
+                'Expected a \'{0}\', got {1}. Asset name can only be set on'
+                'PymelLimbs of type \'{0}\''.format(
+                    PymonkEnum.ROOT, self.otherType.get()))
+        self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
+        self.asset_name.set(asset_name)
         LOGGER.info('{}asset_name: {}'.format(ind.nt(1), self.asset_name.get()))
 
     # def initialize(self, limb_type, side=None):

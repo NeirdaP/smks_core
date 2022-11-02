@@ -5,6 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimbController
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs.base_limb import BaseLimb
 from smks_core.rigging.pymonk.limbs.body_limbs import BODY_LIMB_TYPES
 from smks_core.rigging.pymonk.limbs.facial_limbs import FACIAL_LIMB_TYPES
 
@@ -36,8 +37,12 @@ class LimbController(object):
         root_pymel_limb = PymelLimbController.get_existing_root_pymel_limb()
         LOGGER.info('root_pymel_limb: {}'.format(root_pymel_limb))
         if root_pymel_limb:
+            asset_name = root_pymel_limb.asset_name.get()
+            LOGGER.info('asset_name: {}'.format(asset_name))
             return self.get_limb(
-                PymonkEnum.ROOT, limb_side='center', pymel_limb=root_pymel_limb)
+                PymonkEnum.ROOT, limb_side='center',
+                pymel_limb=root_pymel_limb,
+                asset_name=asset_name)
         else:
             return None
 
@@ -47,7 +52,24 @@ class LimbController(object):
 
     @property
     def asset_name(self):
-        return self.root_limb.asset_name.get()
+        return self.root_limb.asset_name
+
+    # @classmethod
+    # def get_limb_from_pymel_limb(cls, pymel_limb):
+    #     limb_type = pymel_limb.otherType.get()
+    #     limb_side = pymel_limb.get_side_name()
+    #
+    #     return limb
+
+    @staticmethod
+    def check_pymel_limb(pymel_limb):
+        return PymelLimbController.check_pymel_limb(pymel_limb)
+
+    @staticmethod
+    def check_limb(limb):
+        if not isinstance(limb, BaseLimb):
+            raise TypeError('Expected a limb of type {}, got {}'.format(
+                BaseLimb, type(limb)))
 
     @staticmethod
     def get_limb(limb_type, limb_side=None, pymel_limb=None,
@@ -62,9 +84,14 @@ class LimbController(object):
                 side=limb_side,
                 naming_convention_name=naming_convention_name)
             # Initialize limb_loc from limb's default
-            limb.set_pymel_limb(pymel_limb, asset_name=asset_name)
-        # else:
-        #     limb_instance.set_limb_from_pymel_limb(pymel_limb)
+            limb.initialize_pymel_limb(pymel_limb, asset_name=asset_name)
+
+            limb.set_pymel_limb(pymel_limb)
+            LOGGER.info('limb.pymel_limb 1: {}'.format(limb.pymel_limb))
+
+        else:
+            limb.set_pymel_limb(pymel_limb)
+        LOGGER.info('limb.pymel_limb 2: {}'.format(limb.pymel_limb))
 
         LOGGER.info('limb.side: {}'.format(limb.side))
         LOGGER.info('limb.naming_convention_name: {}'.format(
@@ -73,7 +100,6 @@ class LimbController(object):
             limb.naming_convention))
         LOGGER.info('limb.name: {}'.format(limb.name))
         # LOGGER.info('limb_instance.side: {}'.format(limb_instance.side))
-
         return limb
 
     @staticmethod

@@ -64,13 +64,13 @@ def get_current_task():
         import _SESSION
     kabaret_parent = _SESSION.kabaret_context._mng.parent
     if is_organ_task(kabaret_parent):
-        LOGGER.info('Returning Organ Task...')
+        LOGGER.debug('Returning Organ Task...')
         return kabaret_parent
     else:
-        LOGGER.info('kabaret_parent')
+        LOGGER.debug('kabaret_parent')
         task = kabaret_parent.get_task()
         if is_burrow_task(task):
-            LOGGER.info('Returning Burrow Task...')
+            LOGGER.debug('Returning Burrow Task...')
             return task
     raise PipeTaskTypeError(kabaret_parent)
 

@@ -1,5 +1,6 @@
 from smks_core.naming_conventions import get_convention
 from .limb_exceptions import AssetNameError
+from .limb_exceptions import MissingPymelLimbError
 
 
 class BaseLimb(object):
@@ -10,7 +11,7 @@ class BaseLimb(object):
 
     def __init__(self):
         super(BaseLimb, self).__init__()
-        # Stores the data (usefull nodes, limb settings)
+        # Stores the data (useful nodes, limb settings)
         self._pymel_limb = None
         self._side = 'center'
         self._color = 'yellow'
@@ -90,13 +91,22 @@ class BaseLimb(object):
         """
         return get_convention(self.naming_convention_name)
 
-    def set_pymel_limb(self, pymel_limb, asset_name=None):
+    @property
+    def segments(self):
+        return self.pymel_limb.segments.get()
+
+    def set_pymel_limb(self, pymel_limb):
+        self._pymel_limb = pymel_limb
+
+    def initialize_pymel_limb(self, pymel_limb, asset_name=None):
+        if not pymel_limb:
+            raise MissingPymelLimbError('Please use set_pymel_limb method '
+                                        'first')
         if asset_name is not None:
             raise AssetNameError(
                 'Only Root Limbs should be given an asset_name. Expected '
                 'None, got {}.'.format(asset_name))
-        self._pymel_limb = pymel_limb
-        pymel_limb.graph_offset.set(self._graph_offset)
+        # pymel_limb.graph_offset.set(self._graph_offset)
         pymel_limb.side.set(self._side.capitalize())
         pymel_limb.color.set(self._color)
         pymel_limb.set_maya_joint_type_label(self.name)

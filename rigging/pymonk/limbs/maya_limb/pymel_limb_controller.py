@@ -81,7 +81,6 @@ class PymelLimbController(object):
         if not isinstance(item, PymelLimb):
             raise TypeError('Expected PymelLimb instance, got {}'.format(
                 type(item)))
-    # LimbLoc functions
 
     @classmethod
     def get_pymel_limb(
