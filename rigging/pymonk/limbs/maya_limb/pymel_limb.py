@@ -7,10 +7,12 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
 from smks_core.utils.maya.attributes import add_attr
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+# from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.builder.maya_tools import get_joint_type_index
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 # from . import LIMB_CLASSES
+from collections import OrderedDict
 
 
 class PymelLimb(pymel_tools.CustomPymelJoint):
@@ -20,33 +22,113 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     Also stores the Graph 2d direction and position of the Limb for picker
     representation.
     """
-    class CustomAttributes():
+    class AttributesEnum():
+        # Short integer  attributes
         GLOBAL_INDEX = 'global_index'
+        INCREMENT = 'increment'
+        SEGMENTS = 'segments'
+        # Graph Attributes (2D)
         # GRAPH_OFFSET = 'graph_offset'
         GRAPH_POSITION = 'graph_position'
         GRAPH_DIRECTION = 'graph_direction'
+        # String attributes
         COLOR = 'color'
-        GRAPH_ATTRIBUTES = (
-            # GRAPH_OFFSET,
-            GRAPH_POSITION,
-            GRAPH_DIRECTION)
         NAMING_CONVENTION_NAME = 'naming_convention_name'
 
-    # LimbLoc specific
+        GUIDES = 'guides'
+        GUIDE_SYSTEM_NODES = 'guide_system_nodes'
+        CONTROLLERS = 'controllers'
+        SKIN_JOINTS = 'skin_joints'
+        SYSTEM_NODES = 'system_nodes'
+
+    # PymelLim specific
     _jointClassID = 'pymel_limb'
 
-    # Duplicated from AbstractModelLoc
-    # _registered_models = ['_{}_model'.format(_) for _ in ('safe', 'type')]
+    @classmethod
+    def _postCreateVirtual(cls, new_node, **kwargs):
+        """
+        Mimics ModelLoc's _postCreateVirtual and add more attributes
+        :param new_node: New Virtual Instance node
+        :type new_node: PymelLimb
+        :param kwargs: keyword arguments to be passed on to the Pymel creation
+        :type kwargs: dict
+        """
+        # CustomPymelJoint ID attribute creation
+        new_node.addAttr(cls._jointClassID, at='bool', dv=True)
+        new_node.setAttr(cls._jointClassID, lock=True)
 
-    _elements = [
-        'guides',
-        'guide_system_nodes',
-        'controllers',
-        'skin_joints',
-        'system_nodes'
-    ]
+        # Global index to identify and rename pymel_limbs if name clashes
 
-    naming_convention = DEFAULT_NAMING_CONVENTION
+        # short attributes
+        for _ in (
+            cls.AttributesEnum.GLOBAL_INDEX,
+            cls.AttributesEnum.INCREMENT,
+            cls.AttributesEnum.SEGMENTS
+        ):
+            if _ == cls.AttributesEnum.SEGMENTS:
+                # Set Min Value
+                new_node.addAttr(_, attributeType='short',
+                                 hasMinValue=True, minValue=1)
+            else:
+                new_node.addAttr(_, attributeType='short')
+
+        # string attributes
+        for _ in (
+            cls.AttributesEnum.COLOR,
+            cls.AttributesEnum.NAMING_CONVENTION_NAME
+        ):
+            new_node.addAttr(_, dataType="string")
+
+        # double2 attributes
+        for _ in (
+            cls.AttributesEnum.GRAPH_POSITION,
+            cls.AttributesEnum.GRAPH_DIRECTION
+        ):
+            attribute_type = 'double2'
+            new_node.addAttr(_, attributeType=attribute_type)
+            new_node.addAttr(
+                '{}_x'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+            new_node.addAttr(
+                '{}_y'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+
+        for _ in (
+            cls.AttributesEnum.GUIDES,
+            cls.AttributesEnum.GUIDE_SYSTEM_NODES,
+            cls.AttributesEnum.CONTROLLERS,
+            cls.AttributesEnum.SKIN_JOINTS,
+            cls.AttributesEnum.SYSTEM_NODES
+        ):
+            new_node.addAttr(_, multi=True)
+
+    #  __             __   __            ___ ___       __   __   __
+    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
+    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
+    @property
+    def root(self):
+        """
+        Return the root element of the chain (Bottom-up method)
+        :return: root PymelLimb
+        :rtype: PymelLimb
+        """
+        parent = self.getParent()
+        if isinstance(parent, PymelLimb):
+            LOGGER.info('parent {} is a LimbLoc...'.format(parent))
+            return parent.root
+        elif not isinstance(parent, PymelLimb):
+            LOGGER.info('parent {} is not a LimbLoc.'.format(self))
+
+        LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
+        return self
+
+    @property
+    def children(self):
+        return pm.listRelatives(self, type=PymelLimb)
+
+    @property
+    def naming_convention(self):
+        return get_convention(self.naming_convention_name.get())
 
     @staticmethod
     def is_valid_type(_type):
@@ -55,7 +137,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :param _type: string
         :return: boolean
         """
-        if _type not in PymelLimb._elements:
+        if _type not in PymelLimb.AttributesEnum.MULTI_ATTRIBUTES:
             LOGGER.info('_type : {}, is not a valid type'.format(_type))
             return False
         else:
@@ -82,93 +164,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         cmds.group(n=tmp_grp_name, em=True)
         cmds.parent(r_name, tmp_grp_name)
         cmds.setAttr(tmp_grp_name + '.scaleX', -1)
-
-    #  __             __   __            ___ ___       __   __   __
-    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
-    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
-    @classmethod
-    def _postCreateVirtual(cls, new_node, **kwargs):
-        """
-        Mimics ModelLoc's _postCreateVirtual and add more attributes
-        :param new_node: New Virtual Instance node
-        :type new_node: PymelLimb
-        :param kwargs: keyword arguments to be passed on to the Pymel creation
-        :type kwargs: dict
-        """
-        # CustomPymelJoint ID attribute creation
-        new_node.addAttr(cls._jointClassID, at='bool', dv=True)
-        new_node.setAttr(cls._jointClassID, lock=True)
-
-        # Global index to identify and rename pymel_limbs if name clashes
-        new_node.addAttr(
-            cls.CustomAttributes.GLOBAL_INDEX, attributeType='long')
-
-        # Core Limb Loc Attributes
-        # new_node.addAttr('limb_type', dataType="string")
-        # new_node.addAttr('limb_side', dataType="string")
-        new_node.addAttr('increment', attributeType='long')
-        new_node.addAttr('segments', attributeType='long',
-                         hasMinValue=True, minValue=1)
-        new_node.addAttr(cls.CustomAttributes.NAMING_CONVENTION_NAME,
-                         dataType="string")
-
-        # 2D Graph Attributes
-        for _ in cls.CustomAttributes.GRAPH_ATTRIBUTES:
-            new_node.addAttr(_, attributeType='double2')
-            new_node.addAttr('{}_x'.format(_), attributeType='double', parent=_)
-            new_node.addAttr('{}_y'.format(_), attributeType='double', parent=_)
-
-        # gp = cls.CustomAttributes.GRAPH_POSITION
-        # new_node.addAttr(gp, attributeType='double2')
-        # new_node.addAttr('{}_x'.format(gp), attributeType='double', parent=gp)
-        # new_node.addAttr('{}_y'.format(gp), attributeType='double', parent=gp)
-        #
-        # gd = cls.CustomAttributes.GRAPH_DIRECTION
-        # new_node.addAttr(gd, attributeType='double2')
-        # new_node.addAttr('{}_x'.format(gd), attributeType='double', parent=gd)
-        # new_node.addAttr('{}_y'.format(gd), attributeType='double', parent=gd)
-
-        new_node.addAttr(cls.CustomAttributes.COLOR, dataType="string")
-        # new_node.attr('color').set('green')
-
-        # Create attribute to connect created items like Guides, Controllers
-        # et Skin Joints later on
-        for element in cls._elements:
-            new_node.addAttr(element, multi=True)
-
-        # # Model Loc-like data dict attributes to store any value that
-        # # would not belong in the previous attributes
-        # for attr_name in cls._registered_models:
-        #     new_node.addAttr(attr_name, dataType="string")
-        #     new_node.attr(attr_name).set('{}')
-
-        # Set joint shape to None to clear display
-        # new_node.drawStyle.set(2)
-
-    # @property
-    # def naming_convention(self):
-    #     return self._naming_convention
-    #
-    # @naming_convention.setter
-    # def naming_convention(self, new_naming_convention):
-    #     self._naming_convention = new_naming_convention
-
-    @property
-    def root(self):
-        """
-        Return the root element of the chain (Bottom-up method)
-        :return: root PymelLimb
-        :rtype: PymelLimb
-        """
-        parent = self.getParent()
-        if isinstance(parent, PymelLimb):
-            LOGGER.info('parent {} is a LimbLoc...'.format(parent))
-            return parent.root
-        elif not isinstance(parent, PymelLimb):
-            LOGGER.info('parent {} is not a LimbLoc.'.format(self))
-
-        LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
-        return self
 
     def add_axes_locator_shape(self):
         """
@@ -215,8 +210,19 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :param base_name: string
         """
         for null_node in pm.ls(base_name + '*_null'):
-            self.add_and_link_pymel_limb_attribute(str(null_node),
-                                                  'system_nodes')
+            self.add_and_link_pymel_limb_attribute(
+                str(null_node), 'system_nodes')
+
+    # def set_limb_type(self, limb_type):
+    #     # self.limb_type.set(type_name)
+    #     # LOGGER.info('Getting limb_model from type_name {}'.format(type_name))
+    #     # limb_model_type = LIMB_CLASSES.get(type_name)
+    #     # limb_model = limb_model_type()
+    #     if not limb_type:
+    #         raise TypeError('Expected a limb_model, got {}'.format(limb_model))
+    #     LOGGER.info('limb_model: {}'.format(limb_type))
+    #     self.limb_type.set(limb_type)
+    #     # self.addAttr('guides_grp', at='bool')
 
     def set_maya_joint_type_label(self, new_type):
         """
@@ -236,17 +242,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if index == 18:
             self.otherType.set(new_type)
         self.drawLabel.set(True)
-
-    # def set_limb_type(self, limb_type):
-    #     # self.limb_type.set(type_name)
-    #     # LOGGER.info('Getting limb_model from type_name {}'.format(type_name))
-    #     # limb_model_type = LIMB_CLASSES.get(type_name)
-    #     # limb_model = limb_model_type()
-    #     if not limb_type:
-    #         raise TypeError('Expected a limb_model, got {}'.format(limb_model))
-    #     LOGGER.info('limb_model: {}'.format(limb_type))
-    #     self.limb_type.set(limb_type)
-    #     # self.addAttr('guides_grp', at='bool')
 
     def set_side(self, side_name):
         """
@@ -294,6 +289,19 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     string_types, type(naming_convention_name)))
         self.naming_convention_name.set(naming_convention_name)
 
+    # def initialize(self, limb_type, side=None):
+    #     """
+    #     Set limb_type and optional side and character_name (in case of a root)
+    #     :param limb_type: type name
+    #     :type limb_type: str, unicode
+    #     :param side: side name
+    #     :type side: str, unicode, None
+    #     """
+    #     self.add_axes_locator_shape()
+    #     # self.set_limb_type(limb_type)
+    #     self.set_side(side)
+    #     LOGGER.info('Initialized {}'.format(self))
+
     def set_asset_name(self, asset_name, indent=0):
         ind = Indent(indent)
         LOGGER.info('{}Setting asset_name {} ({}) on pymel_limb {}...'.format(
@@ -313,30 +321,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.asset_name.set(asset_name)
         LOGGER.info('{}asset_name: {}'.format(ind.nt(1), self.asset_name.get()))
 
-    # def initialize(self, limb_type, side=None):
-    #     """
-    #     Set limb_type and optional side and character_name (in case of a root)
-    #     :param limb_type: type name
-    #     :type limb_type: str, unicode
-    #     :param side: side name
-    #     :type side: str, unicode, None
-    #     """
-    #     self.add_axes_locator_shape()
-    #     # self.set_limb_type(limb_type)
-    #     self.set_side(side)
-    #     LOGGER.info('Initialized {}'.format(self))
-
-    def get_side_name(self):
-        """
-        Return Enum label associated with current side enum index
-        :return: Side Name (Left, Right, Center, None)
-        :rtype: str, unicode or None
-        """
-        enum_dict = self.side.getEnums()
-        current_index = self.side.get()
-        side_name = enum_dict.get(current_index)
-        return side_name.lower() if side_name != 'None' else None
-
     # def get_type_name(self):
     #     """
     #     Return Enum label associated with current type enum index
@@ -349,8 +333,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     #     else:
     #         return type_name if type_name != 'None' else None
 
-    def get_children(self):
-        return pm.listRelatives(self, type=PymelLimb)
+    def get_side_name(self):
+        """
+        Return Enum label associated with current side enum index
+        :return: Side Name (Left, Right, Center, None)
+        :rtype: str, unicode or None
+        """
+        enum_dict = self.side.getEnums()
+        current_index = self.side.get()
+        side_name = enum_dict.get(current_index)
+        return side_name.lower() if side_name != 'None' else None
 
     def get_parent(self):
         parent_relatives = pm.listRelatives(self, type=PymelLimb, p=True)

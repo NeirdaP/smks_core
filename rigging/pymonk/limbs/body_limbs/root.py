@@ -41,7 +41,7 @@ class Root(CenterLimb):
         :type rebuild: boolean
         """
         self.create_limb_guides(limb_loc, rebuild=rebuild)
-        children = limb_loc.get_children()
+        children = limb_loc.children()
         if children:
             for child in children:
                 LOGGER.info('Building {} guides...'.format(child))

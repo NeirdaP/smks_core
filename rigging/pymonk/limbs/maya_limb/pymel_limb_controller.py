@@ -192,7 +192,7 @@ class PymelLimbController(object):
         limb_dict = {'side': pymel_limb.get_side_name(),
                      'increment': pymel_limb.increment,
                      'segments': pymel_limb.segments,
-                     'children': len(pymel_limb.get_children()),
+                     'children': len(pymel_limb.children()),
                      'global_index': pymel_limb.global_index}
         return limb_dict
 

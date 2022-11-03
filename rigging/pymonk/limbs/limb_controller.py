@@ -8,6 +8,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.base_limb import BaseLimb
 from smks_core.rigging.pymonk.limbs.body_limbs import BODY_LIMB_TYPES
 from smks_core.rigging.pymonk.limbs.facial_limbs import FACIAL_LIMB_TYPES
+from .base_limb.limb_exceptions import MissingPymelLimbError
 
 
 # Limbs involved in every type of Rigging
@@ -23,6 +24,8 @@ for _limb_type in LIMB_TYPES:
     LIMB_TYPE_NAMES.append(limb_type_name)
     LIMB_CLASSES[limb_type_name] = _limb_type
 
+PYMEL_LIMB_CONTROLLER = PymelLimbController()
+
 
 class LimbController(object):
     """
@@ -33,20 +36,6 @@ class LimbController(object):
         super(LimbController, self).__init__()
 
     @property
-    def root_limb(self):
-        root_pymel_limb = PymelLimbController.get_existing_root_pymel_limb()
-        LOGGER.info('root_pymel_limb: {}'.format(root_pymel_limb))
-        if root_pymel_limb:
-            asset_name = root_pymel_limb.asset_name.get()
-            LOGGER.info('asset_name: {}'.format(asset_name))
-            return self.get_limb(
-                PymonkEnum.ROOT, limb_side='center',
-                pymel_limb=root_pymel_limb,
-                asset_name=asset_name)
-        else:
-            return None
-
-    @property
     def limb_types(self):
         return LIMB_TYPE_NAMES
 
@@ -54,16 +43,25 @@ class LimbController(object):
     def asset_name(self):
         return self.root_limb.asset_name
 
-    # @classmethod
-    # def get_limb_from_pymel_limb(cls, pymel_limb):
-    #     limb_type = pymel_limb.otherType.get()
-    #     limb_side = pymel_limb.get_side_name()
-    #
-    #     return limb
+    @property
+    def root_pymel_limb(self):
+        return PYMEL_LIMB_CONTROLLER.root_pymel_limb
+
+    @property
+    def root_limb(self):
+        """
+        Return an instance of class Root, from BaseLimb
+        :return: Root Limb
+        :rtype: Root
+        """
+        try:
+            return LimbController.get_limb_from_pymel_limb(self.root_pymel_limb)
+        except MissingPymelLimbError:
+            return None
 
     @staticmethod
     def check_pymel_limb(pymel_limb):
-        return PymelLimbController.check_pymel_limb(pymel_limb)
+        return PYMEL_LIMB_CONTROLLER.check_pymel_limb(pymel_limb)
 
     @staticmethod
     def check_limb(limb):
@@ -75,11 +73,14 @@ class LimbController(object):
     def get_limb(limb_type, limb_side=None, pymel_limb=None,
                  asset_name=None,
                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+
+        LOGGER.info(
+            'naming_convention_name: {}'.format(naming_convention_name))
         limb_class = LIMB_CLASSES.get(limb_type)
         limb = limb_class()
         if pymel_limb is None:
             # Get a new limb_loc
-            pymel_limb = PymelLimbController.get_pymel_limb(
+            pymel_limb = PYMEL_LIMB_CONTROLLER.get_pymel_limb(
                 core_name=limb_type,
                 side=limb_side,
                 naming_convention_name=naming_convention_name)
@@ -102,9 +103,43 @@ class LimbController(object):
         # LOGGER.info('limb_instance.side: {}'.format(limb_instance.side))
         return limb
 
-    @staticmethod
-    def get_root_limb():
-        return []
+    @classmethod
+    def get_limb_from_pymel_limb(cls, pymel_limb):
+        """
+        Return a Limb from given pymel_limb instance
+        :param pymel_limb: PymelLimb instance
+        :type pymel_limb: PymelLimb
+        :return: Limb instance
+        :rtype: any Limb type
+        """
+        if pymel_limb is None:
+            raise MissingPymelLimbError('Please set a pymel_limb first.')
+        PYMEL_LIMB_CONTROLLER.check_pymel_limb(pymel_limb)
+        try:
+            asset_name = pymel_limb.asset_name.get()
+        except AttributeError as e:
+            asset_name = None
+        LOGGER.info('asset_name: {}'.format(asset_name))
+        return cls.get_limb(
+            pymel_limb.otherType.get(),
+            limb_side=pymel_limb.get_side_name(),
+            pymel_limb=pymel_limb,
+            asset_name=asset_name)
+
+    @classmethod
+    def get_children_limbs(cls, limb):
+        """
+        Return a list of Limbs that are children of given limb instance based
+        on their respective pymel_limbs
+        :param limb: Limb instance
+        :type limb: Limb
+        :return: list of Limbs that are children of given limb instance
+        :rtype: list
+        """
+        return [
+            cls.get_limb_from_pymel_limb(child_pymel_limb)
+            for child_pymel_limb in limb.pymel_limb.children
+        ]
 
     @staticmethod
     def add_child_limb_of_type(limb, child_limb_type):
@@ -117,14 +152,14 @@ class LimbController(object):
         """
 
         # Check that given limb is a PymelLimb instance
-        PymelLimbController.check_pymel_limb(limb)
+        PYMEL_LIMB_CONTROLLER.check_pymel_limb(limb)
 
-        new_child_limb = PymelLimbController.create_new_limb_loc(
+        new_child_limb = PYMEL_LIMB_CONTROLLER.create_new_limb_loc(
             child_limb_type)
         LOGGER.info('new_child_limb: {}'.format(new_child_limb))
 
         # Check that given new_child_limb is a PymelLimb instance
-        PymelLimbController.check_pymel_limb(new_child_limb)
+        PYMEL_LIMB_CONTROLLER.check_pymel_limb(new_child_limb)
 
         # Make new_child_limb an actual child of limb
         new_child_limb.setParent(limb)

@@ -5,7 +5,8 @@ from .limb_exceptions import MissingPymelLimbError
 
 class BaseLimb(object):
     """
-    Class that defines the simplest possible Limb interface for the Pymonk
+    Wrapper Class that defines the simplest possible Limb interface for the
+    Pymonk
     Controller, or User to interact with
     """
 
@@ -90,6 +91,10 @@ class BaseLimb(object):
         :rtype: NamingConvention
         """
         return get_convention(self.naming_convention_name)
+
+    @property
+    def children(self):
+        return self.pymel_limb.children
 
     @property
     def segments(self):
