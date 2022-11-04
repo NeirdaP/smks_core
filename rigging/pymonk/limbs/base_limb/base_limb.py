@@ -1,6 +1,8 @@
 from smks_core.naming_conventions import get_convention
 from .limb_exceptions import AssetNameError
 from .limb_exceptions import MissingPymelLimbError
+from ...pymonk_enum import PymonkEnum
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
 
 class BaseLimb(object):
@@ -14,26 +16,57 @@ class BaseLimb(object):
         super(BaseLimb, self).__init__()
         # Stores the data (useful nodes, limb settings)
         self._pymel_limb = None
-        self._side = 'center'
-        self._color = 'yellow'
+        self._side = PymonkEnum.CENTER
+        self._color = PymonkEnum.YELLOW
         self._graph_offset = [0, 0]
+        self._naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+
+    @property
+    def name(self):
+        """
+        Return the class name, being the type of the limb
+        :return: class name, being also the type of the limb represented
+        :rtype: str
+        """
+        return self.__class__.__name__.lower()
 
     @property
     def pymel_limb(self):
+        """
+        Return the set pymel_limb if set, else None (default)
+        :return: PymelLimb instance or None
+        :rtype: PymelLimb
+        """
         return self._pymel_limb
 
     @property
     def side(self):
+        """
+        Return the limb's side
+        :return:
+        :rtype:
+        """
         if self.pymel_limb:
             return self.pymel_limb.get_side_name()
         return self._side
 
     @side.setter
     def side(self, side_name):
+        """
+        Set the stored pymel_limb's enum side attribute from given side_name
+        :param side_name: desired side name of the limb
+        :type side_name: str
+        :raise Error: if no pymel_limb has been set yet.
+        """
         self.pymel_limb.set_side(side_name)
 
     @property
     def color(self):
+        """
+        Get the stored pymel_limb's color name
+        :return:
+        :rtype:
+        """
         if self.pymel_limb:
             return self.pymel_limb.color.get()
         return self._color
@@ -77,10 +110,10 @@ class BaseLimb(object):
         :return: naming convention name
         :rtype: str
         """
-        print('self.pymel_limb: {}'.format(self.pymel_limb))
-        print('self.pymel_limb.naming_convention_name: {}'.format(
-            self.pymel_limb.naming_convention_name))
-        return self.pymel_limb.naming_convention_name.get()
+        if self.pymel_limb:
+            return self.pymel_limb.naming_convention_name.get()
+        else:
+            return self._naming_convention_name
 
     @property
     def naming_convention(self):
@@ -112,9 +145,13 @@ class BaseLimb(object):
                 'Only Root Limbs should be given an asset_name. Expected '
                 'None, got {}.'.format(asset_name))
         # pymel_limb.graph_offset.set(self._graph_offset)
-        pymel_limb.side.set(self._side.capitalize())
-        pymel_limb.color.set(self._color)
-        pymel_limb.set_maya_joint_type_label(self.name)
+
+        pymel_limb.initialize(
+            limb_type=self.name,
+            side=self._side.capitalize(),
+            color=self._color,
+            naming_convention_name=self.naming_convention_name
+        )
 
     def set_limb_from_pymel_limb(self, pymel_limb):
         raise DeprecationWarning('Deprecated method.Please stop using it.')
@@ -122,10 +159,6 @@ class BaseLimb(object):
         # pymel_limb.set_side(self.side)
         # self._color = pymel_limb.color.get()
         # self._graph_offset = pymel_limb.graph_offset.get()
-
-    @property
-    def name(self):
-        return self.__class__.__name__.lower()
 
     def create_limb_guides(self, rebuild=False):
         """

@@ -282,25 +282,32 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         LOGGER.info('self.side: {}'.format(self.side.get()))
         LOGGER.info('side_name: {}'.format(self.get_side_name()))
 
-    def set_naming_convention_name(self, naming_convention_name):
-        if not isinstance(naming_convention_name, string_types):
-            raise TypeError(
-                'Expected a naming_convention_name of type {}, got {}'.format(
-                    string_types, type(naming_convention_name)))
-        self.naming_convention_name.set(naming_convention_name)
+    # def set_naming_convention_name(self, naming_convention_name):
+    #     if not isinstance(naming_convention_name, string_types):
+    #         raise TypeError(
+    #             'Expected a naming_convention_name of type {}, got {}'.format(
+    #                 string_types, type(naming_convention_name)))
+    #     self.naming_convention_name.set(naming_convention_name)
 
-    # def initialize(self, limb_type, side=None):
-    #     """
-    #     Set limb_type and optional side and character_name (in case of a root)
-    #     :param limb_type: type name
-    #     :type limb_type: str, unicode
-    #     :param side: side name
-    #     :type side: str, unicode, None
-    #     """
-    #     self.add_axes_locator_shape()
-    #     # self.set_limb_type(limb_type)
-    #     self.set_side(side)
-    #     LOGGER.info('Initialized {}'.format(self))
+    def initialize(self, limb_type, side, color, naming_convention_name):
+        """
+        Initialize pymel_limb with every mandatory settings
+        :param limb_type:
+        :type limb_type:
+        :param side:
+        :type side:
+        :param color:
+        :type color:
+        :param naming_convention_name:
+        :type naming_convention_name:
+        :return:
+        :rtype:
+        """
+        self.naming_convention_name.set(naming_convention_name)
+        self.side.set(side.capitalize())
+        self.color.set(color)
+        self.set_maya_joint_type_label(limb_type)
+        LOGGER.info('Initialized {}'.format(self))
 
     def set_asset_name(self, asset_name, indent=0):
         ind = Indent(indent)

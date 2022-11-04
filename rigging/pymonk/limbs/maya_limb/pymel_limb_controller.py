@@ -84,7 +84,7 @@ class PymelLimbController(object):
 
     @classmethod
     def get_pymel_limb(
-            cls, core_name, side=None,
+            cls, core_name, side=None, color=PymonkEnum.YELLOW,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
@@ -94,6 +94,8 @@ class PymelLimbController(object):
         :type core_name: str
         :param side: Side Name of the desired LimbLoc
         :type side: str
+        :param color: Name of the desired color
+        :type color: str
         :param naming_convention_name: Name of the desired Naming Convention
         :type naming_convention_name: str
         :return: new or already existing LimbLoc Pymel instance
@@ -120,9 +122,7 @@ class PymelLimbController(object):
         LOGGER.info('pymel_limb: {}'.format(pymel_limb))
 
         # Init pymel_limb mandatory settings
-        pymel_limb.set_maya_joint_type_label(core_name)
-        pymel_limb.set_side(side)
-        pymel_limb.set_naming_convention_name(naming_convention_name)
+        pymel_limb.initialize(core_name, side, color, naming_convention_name)
 
         return pymel_limb
 
@@ -177,66 +177,6 @@ class PymelLimbController(object):
                 'Expected only one LimbLoc of type \'{}\', found: {}.'
                 .format(PymonkEnum.ROOT, len(root_pymel_limbs)))
         return root_pymel_limbs[0]
-
-    @classmethod
-    def get_pymel_limb_dict(cls, pymel_limb):
-        """
-        Get a representation dict from given pymel_limb
-        :param pymel_limb: PymelLimb
-        :type pymel_limb: PymelLimb
-        :return: representation dict with useful information to draw the limb
-        such as: side, increment, segments, children and global_index, etc...
-        :rtype: dict
-        """
-        cls.check_pymel_limb(pymel_limb)
-        limb_dict = {'side': pymel_limb.get_side_name(),
-                     'increment': pymel_limb.increment,
-                     'segments': pymel_limb.segments,
-                     'children': len(pymel_limb.children()),
-                     'global_index': pymel_limb.global_index}
-        return limb_dict
-
-    @classmethod
-    def get_pymel_limbs_dict(cls, pymel_limbs):
-        """
-        Get a dict of limb_dicts from given PymelLimb instance as value,
-        associated with the PymelLimb name as dict key.
-        :param pymel_limbs: list of PymelLimb instances
-        :type pymel_limbs: list
-        :return: dict of limbs dicts associated with given PymelLimb names
-        :rtype: dict
-        """
-        limbs_dict = {}
-        for limb_loc in pymel_limbs:
-            limbs_dict[limb_loc] = cls.get_pymel_limb_dict(limb_loc)
-        return limbs_dict
-
-    # @classmethod
-    # def get_hierarchy_dict(cls, pymel_limb):
-    #     """
-    #     turn the maya hierarchy from the limb_loc into a dict that will
-    #     include the
-    #     values in the safe model (obsolete ?) and it's children
-    #     :param pymel_limb: LimbLoc instance
-    #     :type pymel_limb: PymelLimb
-    #     :return: dict
-    #     """
-    #     if not isinstance(pymel_limb, PymelLimb):
-    #         raise TypeError('Expected a LimbLoc, got {}'.format(type(
-    #             pymel_limb)))
-    #
-    #     hierarchy_dict = {'safe_model': str(pymel_limb._safe_model.get())}
-    #     if not pm.listRelatives(pymel_limb, type=pm.nt.Transform):
-    #         hierarchy_dict['children'] = []
-    #     else:
-    #         children_dict = {}
-    #         for child_loc in pm.listRelatives(pymel_limb, type=pm.nt.Transform):
-    #             # recursive function to get all the information from the
-    #             # children
-    #             children_dict[str(child_loc)] = \
-    #                 cls.get_hierarchy_dict(child_loc)
-    #         hierarchy_dict['children'] = children_dict
-    #     return hierarchy_dict
 
     @staticmethod
     def get_limb_color(pymel_limb):
