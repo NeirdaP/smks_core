@@ -1,13 +1,14 @@
 """Holds the interface for the Pymonk and Rig_Eye maya_tools features to
 interact with the limb system shared functionalities"""
+from six import string_types
 
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimbController
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.base_limb import BaseLimb
-from smks_core.rigging.pymonk.limbs.body_limbs import BODY_LIMB_TYPES
-from smks_core.rigging.pymonk.limbs.facial_limbs import FACIAL_LIMB_TYPES
+
+from .maya_limb import PymelLimbController
+from .base_limb import BaseLimb
+from .body_limbs import BODY_LIMB_TYPES
+from .facial_limbs import FACIAL_LIMB_TYPES
 from .base_limb.limb_exceptions import MissingPymelLimbError
 
 
@@ -40,10 +41,6 @@ class LimbController(object):
         return LIMB_TYPE_NAMES
 
     @property
-    def asset_name(self):
-        return self.root_limb.asset_name
-
-    @property
     def root_pymel_limb(self):
         return PYMEL_LIMB_CONTROLLER.root_pymel_limb
 
@@ -58,6 +55,24 @@ class LimbController(object):
             return LimbController.get_limb_from_pymel_limb(self.root_pymel_limb)
         except MissingPymelLimbError:
             return None
+
+    @property
+    def asset_name(self):
+        if not self.root_limb:
+            return None
+        else:
+            LOGGER.info(
+                'Getting asset_name from self.root_limb {}...'.format(
+                    self.root_limb))
+            asset_name = self.root_limb.asset_name
+            if not isinstance(asset_name, string_types):
+                raise TypeError('Expected an asset_name, got {}'.format(type(
+                    asset_name)))
+            return asset_name
+
+    @property
+    def limb_graph_info_attributes(self):
+        return PYMEL_LIMB_CONTROLLER.limb_graph_info_attributes
 
     @staticmethod
     def check_pymel_limb(pymel_limb):
@@ -163,3 +178,9 @@ class LimbController(object):
 
         # Make new_child_limb an actual child of limb
         new_child_limb.setParent(limb)
+
+    @staticmethod
+    def set_limb_segments(limb, value):
+        # if value < 1:
+        #     raise ValueError('Segments value cannot be inferior to 1.')
+        limb.segments = value

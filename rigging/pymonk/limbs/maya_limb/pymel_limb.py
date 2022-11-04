@@ -43,6 +43,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     # PymelLim specific
     _jointClassID = 'pymel_limb'
+    GRAPH_INFO = (
+        AttributesEnum.GLOBAL_INDEX,
+        AttributesEnum.INCREMENT,
+        AttributesEnum.SEGMENTS,
+        AttributesEnum.COLOR,
+        AttributesEnum.NAMING_CONVENTION_NAME
+    )
 
     @classmethod
     def _postCreateVirtual(cls, new_node, **kwargs):

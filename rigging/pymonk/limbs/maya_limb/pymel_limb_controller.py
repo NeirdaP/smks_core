@@ -70,6 +70,16 @@ class PymelLimbController(object):
             asset_name, root_pymel_limb))
         return asset_name
 
+    @property
+    def limb_graph_info_attributes(self):
+        """
+        Return a list of attributes that should be displayed aside from the
+        graph view
+        :return: list of attribute names
+        :rtype: list
+        """
+        return PymelLimb.GRAPH_INFO
+
     @staticmethod
     def check_pymel_limb(item):
         """
