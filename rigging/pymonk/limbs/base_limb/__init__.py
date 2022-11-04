@@ -1,5 +1,5 @@
-from .base_limb import BaseLimb
 from ...pymonk_enum import PymonkEnum
+from .base_limb import BaseLimb
 
 
 class CenterLimb(BaseLimb):

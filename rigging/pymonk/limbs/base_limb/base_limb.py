@@ -1,8 +1,9 @@
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
+
+from ...pymonk_enum import PymonkEnum
 from .limb_exceptions import AssetNameError
 from .limb_exceptions import MissingPymelLimbError
-from ...pymonk_enum import PymonkEnum
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
 
 class BaseLimb(object):

@@ -1,14 +1,14 @@
 from smks_core.logging import LOGGER, Indent, SPACE
-# from smks_core.rigging.pymonk.builder import get_limb_loc
-# from smks_core.rigging.pymonk.builder.limb_loc import LimbLoc
-from smks_core.rigging.pymonk.limbs.base_limb import SideLimb
 from smks_core.utils.maya.attributes import add_attr
+
+from ...base_limb import SideLimb
 from .settings import DefaultSettings
 
 
 class Eye(SideLimb):
-    """Wrapper Class that offers an easier interface api to control an eye limb
-    loc
+    """
+    Wrapper Class that offers an easier interface api to control an eye
+    PymelLimb
     """
 
     def __init__(self, indent=0):
