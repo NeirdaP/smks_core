@@ -92,6 +92,9 @@ class LimbController(object):
         LOGGER.info(
             'naming_convention_name: {}'.format(naming_convention_name))
         limb_class = LIMB_CLASSES.get(limb_type)
+        if limb_class is None:
+            raise TypeError('Expected a valid limb_type string ({}), '
+                            'got {}'.format(LIMB_CLASSES.keys(), limb_type))
         limb = limb_class()
         if pymel_limb is None:
             # Get a new limb_loc
