@@ -30,6 +30,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # Graph Attributes (2D)
         # GRAPH_OFFSET = 'graph_offset'
         GRAPH_POSITION = 'graph_position'
+        GRAPH_SIZE = 'graph_size'
         GRAPH_DIRECTION = 'graph_direction'
         # String attributes
         COLOR = 'color'
@@ -89,6 +90,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # double2 attributes
         for _ in (
             cls.AttributesEnum.GRAPH_POSITION,
+            cls.AttributesEnum.GRAPH_SIZE,
             cls.AttributesEnum.GRAPH_DIRECTION
         ):
             attribute_type = 'double2'
