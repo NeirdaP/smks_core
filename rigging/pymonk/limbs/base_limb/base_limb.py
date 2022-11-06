@@ -20,6 +20,7 @@ class BaseLimb(object):
         self._side = PymonkEnum.CENTER
         self._color = PymonkEnum.YELLOW
         self._graph_offset = [0, 0]
+        self._graph_position = [0, 0]
         self._naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 
     @property
@@ -102,6 +103,18 @@ class BaseLimb(object):
             raise IndexError('Expected an X, Y value, got {}'.format(len(
                 value)))
         self._graph_offset = value
+
+    @property
+    def graph_position(self):
+        """
+        Root graph position os protected and read-only
+        :return: default x, y position of a root 2d graph node
+        :rtype: tuple of two zeros (0, 0)
+        """
+        if self.pymel_limb:
+            return self.pymel_limb.graph_position.get()
+        else:
+            return self._graph_position
 
     @property
     def naming_convention_name(self):
