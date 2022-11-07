@@ -8,9 +8,31 @@ from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from .pymel_limb_exceptions import ExistingRootError
 from .pymel_limb_exceptions import MultipleRootsError
+from smks_core.rigging.pymonk.limbs.base_limb.limb_exceptions import \
+    AssetNameError
 # from .guide import GuideBuilder
 # from .rig import RigBuilder
 # from .guide import ExistingGuidesError
+
+from ..body_limbs import BODY_LIMB_TYPES
+from ..facial_limbs import FACIAL_LIMB_TYPES
+
+
+# Limbs involved in every type of Rigging
+LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
+
+# String representation of every limb types
+LIMB_TYPE_NAMES = []
+
+# Dict of Singletons for every limb type name
+LIMB_CLASSES = {}
+for _limb_type in LIMB_TYPES:
+    try:
+        limb_type_name = _limb_type().limb_type
+    except AssetNameError:
+        limb_type_name = _limb_type(asset_name='_').limb_type
+    LIMB_TYPE_NAMES.append(limb_type_name)
+    LIMB_CLASSES[limb_type_name] = _limb_type
 
 
 class PymelLimbController(object):
@@ -18,36 +40,10 @@ class PymelLimbController(object):
     Holds every attribute, method and property relative to dealing with
     PymelLimbs
     """
+    limb_types = tuple(LIMB_TYPE_NAMES)
 
     def __init__(self):
         super(PymelLimbController, self).__init__()
-
-    # @property
-    # def selected_char_instance(self):
-    #     return self.model.get_char_instance(self.selected_char_name)
-
-    # @property
-    # def selected_root_loc(self):
-    #     return self.model.selected_root_loc(self.selected_char_name)
-
-    # @property
-    # def model(self):
-    #     return self._model
-
-    # @staticmethod
-    # def _get_name_from_convention(
-    #         naming_convention, core_name, item_type, side=None):
-    #     LOGGER.debug('naming_convention: {} ({})'.format(
-    #         naming_convention, type(naming_convention)))
-    #     if not naming_convention:
-    #         raise NameError('Expected a naming convention, got: {}'.format(
-    #             naming_convention))
-    #     LOGGER.debug('naming_convention.get_name: {}'.format(
-    #         naming_convention.get_name))
-    #     LOGGER.debug('core_name: {}'.format(core_name))
-    #     LOGGER.debug('item_type: {}'.format(item_type))
-    #     LOGGER.debug('side: {}'.format(side))
-    #     return naming_convention.get_name(core_name, item_type, side)
 
     @property
     def root_pymel_limb(self):
@@ -95,6 +91,7 @@ class PymelLimbController(object):
     @classmethod
     def get_pymel_limb(
             cls, core_name, side=None, color=PymonkEnum.YELLOW,
+            limb_settings=None,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
@@ -131,8 +128,7 @@ class PymelLimbController(object):
             pymel_limb_name, PymelLimb)
         LOGGER.info('pymel_limb: {}'.format(pymel_limb))
 
-        # Init pymel_limb mandatory settings
-        pymel_limb.initialize(core_name, side, color, naming_convention_name)
+        pymel_limb.initialize(limb_settings)
 
         return pymel_limb
 
@@ -285,54 +281,69 @@ class PymelLimbController(object):
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
 
-    # @staticmethod
-    # def set_limb_side(limb_loc, side_name):
-    #     """
-    #     Ask given limb_loc instance to set its side to side_name
-    #     :param limb_loc: limb loc instance
-    #     :type limb_loc: LimbLoc
-    #     :param side_name: side name ('Left', 'Right', 'Center', None)
-    #     :type side_name: str or None
-    #     """
-    #     limb_loc.set_side(side_name)
+    def get_limb(self, limb_type, limb_side=None, pymel_limb=None,
+                 asset_name=None,
+                 naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+        """
+        Get a limb instance of the required limb_type
+        :param limb_type: required limb type
+        :type limb_type: str
+        :param limb_side: required limb side
+        :type limb_side: str
+        :param pymel_limb: pymel_limb instance (optional)
+        :type pymel_limb: PymelLimb
+        :param asset_name: asset_name, for Root limb only (optional)
+        :type asset_name: str
+        :param naming_convention_name: NamingConvention name
+        :type naming_convention_name: str
+        :raise TypeError: if limb_type argument is not a string
+        :return: Limb instance
+        :rtype: Limb
+        """
 
+        LOGGER.info('naming_convention_name: {}'.format(naming_convention_name))
 
-# def limb_loc_property(node_type, node=None):
-#     """
-#     Add a settable property on model
-#
-#     :return: class property
-#     :rtype: property
-#     """
-#     @property
-#     def pro(self):
-#         LOGGER.debug('Getting {} ({}) val...'.format(node_type, type(node_type)))
-#         if not self.eye_loc:
-#             raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
-#         # return self.eye_loc.get_value(node_type)
-#         return self.eye_loc.get_limb_loc_attribute_single_connection(node_type)
-#
-#     if node is None:
-#         @pro.setter
-#         def pro(self, node):
-#             LOGGER.warning('Setting {} ({}) to None.'.format(node_type, type(node_type)))
-#             if not self.eye_loc:
-#                 raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
-#             # self.eye_loc.set_value(node_type, node)
-#             self.eye_loc.connect_node(node, node_type)
-#     else:
-#         @pro.setter
-#         def pro(self, node):
-#             LOGGER.debug('Setting {} ({}) to val: {} ({}).'.format(
-#                 node_type, type(node_type), node, type(node)))
-#             LOGGER.debug('self.eye_loc: {} ({})'.format(
-#                 self.eye_loc, type(self.eye_loc)))
-#             if not self.eye_loc:
-#                 raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
-#             # self.eye_loc.set_value(node_type, node)
-#             self.eye_loc.connect_node(node, node_type)
-#
-#             LOGGER.debug('Getting output_val back...')
-#             output_val = self.eye_loc.get_value(node_type)
-#             LOGGER.debug('output_val: {}'.format(output_val, type(output_val)))
-#     return pro
+        limb_class = LIMB_CLASSES.get(limb_type)
+        LOGGER.info('limb_class: {}'.format(limb_class))
+        if limb_class is None:
+            raise TypeError('Expected a valid limb_type string ({}), '
+                            'got {}'.format(LIMB_CLASSES.keys(), limb_type))
+
+        if pymel_limb is None:
+            limb_settings = limb_class(asset_name)
+            # Get a new limb_loc
+            pymel_limb = self.get_pymel_limb(
+                core_name=limb_type,
+                side=limb_side,
+                limb_settings=limb_settings,
+                naming_convention_name=naming_convention_name)
+
+        LOGGER.info(
+            'pymel_limb.get_side_name(): {}'.format(pymel_limb.get_side_name()))
+        LOGGER.info(
+            'pymel_limb.naming_convention_name.get(): {}'.format(
+                pymel_limb.naming_convention_name.get()))
+        LOGGER.info(
+            'limb.naming_convention: {}'.format(pymel_limb.naming_convention))
+        LOGGER.info('limb.name: {}'.format(pymel_limb.name))
+
+        self.check_pymel_limb(pymel_limb)
+        return pymel_limb
+
+    def add_child_limb_of_type(self, limb, child_limb_type):
+        """
+        Create a new limb and add it as a child of given limb
+        :param limb: PymelLimb instance to be parent of the new child_limb
+        :type limb: PymelLimb
+        :param child_limb_type: limb type name
+        :type child_limb_type: str
+        """
+
+        # Check that given limb is a PymelLimb instance
+        self.check_pymel_limb(limb)
+
+        new_child_limb = self.get_limb(child_limb_type)
+        LOGGER.info('new_child_limb: {}'.format(new_child_limb))
+
+        # Make new_child_limb an actual child of limb
+        new_child_limb.setParent(limb)

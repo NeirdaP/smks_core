@@ -5,12 +5,12 @@ from .base_limb import BaseLimb
 class CenterLimb(BaseLimb):
     def __init__(self):
         super(CenterLimb, self).__init__()
-        self._side = PymonkEnum.CENTER
-        self._color = PymonkEnum.YELLOW
+        self.side = PymonkEnum.CENTER
+        self.color = PymonkEnum.YELLOW
 
 
 class SideLimb(BaseLimb):
     def __init__(self):
         super(SideLimb, self).__init__()
-        self._side = PymonkEnum.LEFT
-        self._color = PymonkEnum.BLUE
+        self.side = PymonkEnum.LEFT
+        self.color = PymonkEnum.BLUE

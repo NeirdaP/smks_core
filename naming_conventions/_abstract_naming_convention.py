@@ -60,9 +60,6 @@ class NamingConvention(object):
                 ('explicit_center', 'c'),
                 ('left', 'l'),
                 ('right', 'r'),
-                # ('middle', 'c'),
-                # ('front', 'f'),
-                # ('back', 'b'),
             ]
         )
 
@@ -250,7 +247,7 @@ class NamingConvention(object):
         return '\n    - '.join(rules)
 
     def get_root_name(self):
-        core_name = self.special_core_names.get(self.CoreElement.ROOT)
+        core_name = self.special_core_names.get(self.CoreElement.RIG_ROOT)
         return self.get_name(
             core_name=core_name, item_type='controller', side=None,
             extra_part='')

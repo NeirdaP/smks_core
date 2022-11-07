@@ -1,18 +1,19 @@
 from six import string_types
+
 import maya.cmds as cmds
 import pymel.core as pm
 from pymel.internal.factories import virtualClasses
+
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
 from smks_core.utils.maya.attributes import add_attr
-# from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.builder.maya_tools import get_joint_type_index
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-# from . import LIMB_CLASSES
-from collections import OrderedDict
+from smks_core.rigging.pymonk.limbs.base_limb.limb_exceptions import \
+    AssetNameError
 
 
 class PymelLimb(pymel_tools.CustomPymelJoint):
@@ -30,6 +31,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # Graph Attributes (2D)
         # GRAPH_OFFSET = 'graph_offset'
         GRAPH_POSITION = 'graph_position'
+        GRAPH_OFFSET = 'graph_offset'
         GRAPH_SIZE = 'graph_size'
         GRAPH_DIRECTION = 'graph_direction'
         # String attributes
@@ -90,6 +92,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # double2 attributes
         for _ in (
             cls.AttributesEnum.GRAPH_POSITION,
+            cls.AttributesEnum.GRAPH_OFFSET,
             cls.AttributesEnum.GRAPH_SIZE,
             cls.AttributesEnum.GRAPH_DIRECTION
         ):
@@ -134,6 +137,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     @property
     def children(self):
         return pm.listRelatives(self, type=PymelLimb)
+
+    @property
+    def label(self):
+        return ''.join(
+            [_ for _ in (self.nodeName(), self.increment.get()) if _])
 
     @property
     def naming_convention(self):
@@ -298,27 +306,32 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     #                 string_types, type(naming_convention_name)))
     #     self.naming_convention_name.set(naming_convention_name)
 
-    def initialize(self, limb_type, side, color, naming_convention_name):
+    def initialize(self, limb_settings):
         """
         Initialize pymel_limb with every mandatory settings
-        :param limb_type:
-        :type limb_type:
-        :param side:
-        :type side:
-        :param color:
-        :type color:
-        :param naming_convention_name:
-        :type naming_convention_name:
-        :return:
-        :rtype:
+        :param limb_settings: Limb settings instance
+        :type limb_settings: Limb
         """
+        naming_convention_name = limb_settings.naming_convention_name
+        side = limb_settings.side
+        color = limb_settings.color
+        graph_position = limb_settings.graph_position
+        graph_offset = limb_settings.graph_offset
+        asset_name = limb_settings.asset_name
+        limb_type = limb_settings.limb_type
         self.naming_convention_name.set(naming_convention_name)
-        if side is None:
-            pass
-        else:
-            self.side.set(side.capitalize())
+        # if side is None:
+        #     self.side.set_side(side)
+        # else:
+        self.side.set(str(side).capitalize())
         self.color.set(color)
         self.set_maya_joint_type_label(limb_type)
+        if limb_type == PymonkEnum.ROOT and not asset_name:
+            raise AssetNameError('Expected an asset_name, got {}'.format(
+                asset_name))
+        self.set_asset_name(asset_name)
+        self.graph_position.set(graph_position)
+        self.graph_offset.set(graph_offset)
         LOGGER.info('Initialized {}'.format(self))
 
     def set_asset_name(self, asset_name, indent=0):
@@ -582,5 +595,25 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             except Exception as e:
                 raise e
 
+    def create_asset_guides(self, limb_loc, rebuild=False):
+        """
+        Create entire character's guides
+        :param limb_loc: root loc instance
+        :type limb_loc: LimbLoc
+        :param rebuild: rebuild state (True/False)
+        :type rebuild: boolean
+        """
+        self.create_limb_guides(limb_loc, rebuild=rebuild)
+        children = limb_loc.children()
+        if children:
+            for child in children:
+                LOGGER.info('Building {} guides...'.format(child))
+                self.create_asset_guides(child, rebuild=rebuild)
+
+    def set_preset(self):
+        """
+        Apply a preset (biped, quadruped, etc...) to character through its root
+        """
+        self.add_child_limb(self.pymel_limb)
 
 virtualClasses.register(PymelLimb, nameRequired=False)
