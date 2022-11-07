@@ -22,7 +22,7 @@ def delete_pymel_limb(limb):
 
 
 def get_root_limb_return():
-    root_limb = get_limb(
+    root_limb = LimbController.get_limb(
         PymonkEnum.ROOT,
         limb_side=PymonkEnum.CENTER,
         pymel_limb=None,
@@ -41,7 +41,7 @@ def get_root_limb_return():
 
 def root_limb_side():
     expected_side = PymonkEnum.CENTER
-    root_limb = get_limb(
+    root_limb = LimbController.get_limb(
         PymonkEnum.ROOT, limb_side=expected_side, pymel_limb=None,
         asset_name=TEST_ROOT)
     print('limb_instance.side: {}'.format(root_limb.side))
@@ -57,7 +57,7 @@ def root_limb_side():
 
 def root_limb_naming_convention():
     expected_convention = DEFAULT_NAMING_CONVENTION_NAME
-    root_limb = get_limb(
+    root_limb = LimbController.get_limb(
         limb_type=PymonkEnum.ROOT,
         limb_side=PymonkEnum.CENTER,
         pymel_limb=None,

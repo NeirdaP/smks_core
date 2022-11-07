@@ -30,15 +30,13 @@ PYMEL_LIMB_CONTROLLER = PymelLimbController()
 
 class LimbController(object):
     """
-    Class that couple a Limb instance with an already existing or new Limb Loc
-    instance.
+    Class that couples a Limb instance with an already existing or new
+    PymelLimb instance.
     """
+    limb_types = tuple(LIMB_TYPE_NAMES)
+
     def __init__(self):
         super(LimbController, self).__init__()
-
-    @property
-    def limb_types(self):
-        return LIMB_TYPE_NAMES
 
     @property
     def root_pymel_limb(self):
@@ -52,12 +50,17 @@ class LimbController(object):
         :rtype: Root
         """
         try:
-            return LimbController.get_limb_from_pymel_limb(self.root_pymel_limb)
+            return self.get_limb_from_pymel_limb(self.root_pymel_limb)
         except MissingPymelLimbError:
             return None
 
     @property
     def asset_name(self):
+        """
+        Return the asset_name stored in the self.root_limb.asset_name attribute
+        :return: asset_name or None if no root_limb is found
+        :rtype: str, None
+        """
         if not self.root_limb:
             return None
         else:
@@ -84,10 +87,25 @@ class LimbController(object):
             raise TypeError('Expected a limb of type {}, got {}'.format(
                 BaseLimb, type(limb)))
 
-    @staticmethod
-    def get_limb(limb_type, limb_side=None, pymel_limb=None,
+    def get_limb(self, limb_type, limb_side=None, pymel_limb=None,
                  asset_name=None,
                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+        """
+        Get a limb instance of the required limb_type
+        :param limb_type: required limb type
+        :type limb_type: str
+        :param limb_side: required limb side
+        :type limb_side: str
+        :param pymel_limb: pymel_limb instance (optional)
+        :type pymel_limb: PymelLimb
+        :param asset_name: asset_name, for Root limb only (optional)
+        :type asset_name: str
+        :param naming_convention_name: NamingConvention name
+        :type naming_convention_name: str
+        :raise TypeError: if limb_type argument is not a string
+        :return: Limb instance
+        :rtype: Limb
+        """
 
         LOGGER.info(
             'naming_convention_name: {}'.format(naming_convention_name))
@@ -106,11 +124,9 @@ class LimbController(object):
             limb.initialize_pymel_limb(pymel_limb, asset_name=asset_name)
 
             limb.set_pymel_limb(pymel_limb)
-            LOGGER.info('limb.pymel_limb 1: {}'.format(limb.pymel_limb))
 
         else:
             limb.set_pymel_limb(pymel_limb)
-        LOGGER.info('limb.pymel_limb 2: {}'.format(limb.pymel_limb))
 
         LOGGER.info('limb.side: {}'.format(limb.side))
         LOGGER.info('limb.naming_convention_name: {}'.format(
@@ -121,8 +137,7 @@ class LimbController(object):
         # LOGGER.info('limb_instance.side: {}'.format(limb_instance.side))
         return limb
 
-    @classmethod
-    def get_limb_from_pymel_limb(cls, pymel_limb):
+    def get_limb_from_pymel_limb(self, pymel_limb):
         """
         Return a Limb from given pymel_limb instance
         :param pymel_limb: PymelLimb instance
@@ -138,8 +153,8 @@ class LimbController(object):
         except AttributeError as e:
             asset_name = None
         LOGGER.info('asset_name: {}'.format(asset_name))
-        return cls.get_limb(
-            pymel_limb.otherType.get(),
+        return self.get_limb(
+            limb_type=pymel_limb.otherType.get(),
             limb_side=pymel_limb.get_side_name(),
             pymel_limb=pymel_limb,
             asset_name=asset_name)

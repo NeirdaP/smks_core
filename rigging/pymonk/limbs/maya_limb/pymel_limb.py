@@ -313,7 +313,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :rtype:
         """
         self.naming_convention_name.set(naming_convention_name)
-        self.side.set(side.capitalize())
+        if side is None:
+            pass
+        else:
+            self.side.set(side.capitalize())
         self.color.set(color)
         self.set_maya_joint_type_label(limb_type)
         LOGGER.info('Initialized {}'.format(self))

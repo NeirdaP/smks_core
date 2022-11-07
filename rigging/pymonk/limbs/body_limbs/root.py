@@ -32,7 +32,7 @@ class Root(CenterLimb):
                 asset_name))
         pymel_limb.set_asset_name(asset_name)
 
-    def create_character_guides(self, limb_loc, rebuild=False):
+    def create_asset_guides(self, limb_loc, rebuild=False):
         """
         Create entire character's guides
         :param limb_loc: root loc instance
@@ -45,7 +45,7 @@ class Root(CenterLimb):
         if children:
             for child in children:
                 LOGGER.info('Building {} guides...'.format(child))
-                self.create_character_guides(child, rebuild=rebuild)
+                self.create_asset_guides(child, rebuild=rebuild)
 
     def set_preset(self):
         """
