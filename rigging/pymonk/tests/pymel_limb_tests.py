@@ -1,7 +1,14 @@
-from ..limbs.maya_limb import PymelLimbController
+import pymel.core as pm
+
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs import PymelLimbController
+from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimb
 from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb_exceptions \
     import ExistingRootError
-import pymel.core as pm
+
+TEST_ASSET_NAME = 'Test_asset_name'
 
 
 def get_asset_root_return():
@@ -10,8 +17,9 @@ def get_asset_root_return():
     :return:
     :rtype:
     """
-
-    root_pymel_limb = PymelLimbController.get_pymel_limb('root')
+    pymel_limb_controller = PymelLimbController()
+    root_pymel_limb = pymel_limb_controller.get_limb(PymonkEnum.ROOT,
+                                                     asset_name=TEST_ASSET_NAME)
     if not root_pymel_limb:
         raise RuntimeError(
             'Nothing was returned from LimbController.get_limb_loc')
@@ -33,7 +41,9 @@ def root_is_unique():
     root_pymel_limbs = []
     try:
         for i in range(2):
-            root_pymel_limbs.append(PymelLimbController.get_pymel_limb('root'))
+            pymel_limb_controller = PymelLimbController()
+            root_pymel_limbs.append(pymel_limb_controller.get_limb(
+                PymonkEnum.ROOT, asset_name=TEST_ASSET_NAME))
     except ExistingRootError as e:
         print(e)
         message = 'The proper exception has been raised'
@@ -44,7 +54,9 @@ def root_is_unique():
 
 
 def root_has_increment():
-    root_pymel_limb = PymelLimbController.get_pymel_limb('root')
+    pymel_limb_controller = PymelLimbController()
+    root_pymel_limb = pymel_limb_controller.get_limb(
+        PymonkEnum.ROOT, asset_name=TEST_ASSET_NAME)
     value = root_pymel_limb.increment.get()
     if not value > -1:
         raise ValueError('Expected increment value, got {}'.format(value))
@@ -52,3 +64,81 @@ def root_has_increment():
         raise TypeError('Expected increment of type int, got {}'.format(type(
             value)))
     pm.delete(root_pymel_limb)
+
+
+
+
+TEST_ROOT = 'test_root'
+
+
+def delete_pymel_limb(pymel_limb):
+    """
+    cleanup function to run in the finally block
+    :param pymel_limb: PymelLimb instance
+    :type pymel_limb: PymelLimb
+    :return:
+    :rtype:
+    """
+    print('Deleting pymel_limb {}...'.format(pymel_limb))
+    pm.delete(pymel_limb)
+
+
+def get_root_limb_return():
+    pymel_limb_controller = PymelLimbController()
+    root_pymel_limb = pymel_limb_controller.get_limb(
+        PymonkEnum.ROOT,
+        limb_side=PymonkEnum.CENTER,
+        pymel_limb=None,
+        asset_name=TEST_ROOT
+    )
+    try:
+        if not isinstance(root_pymel_limb, PymelLimb):
+            raise TypeError(
+                'Expected a root_limb of type {}, got {}'.format(
+                    PymelLimb, type(root_pymel_limb)))
+    except Exception as e:
+        raise e
+    finally:
+        delete_pymel_limb(root_pymel_limb)
+
+
+def root_limb_side():
+    expected_side = PymonkEnum.CENTER
+    pymel_limb_controller = PymelLimbController()
+    root_pymel_limb = pymel_limb_controller.get_limb(
+        PymonkEnum.ROOT, limb_side=expected_side, pymel_limb=None,
+        asset_name=TEST_ROOT)
+    side = root_pymel_limb.get_side_name()
+    print('side: {}'.format(side))
+    try:
+        if side != expected_side:
+            raise ValueError('Expected side {}, got {}'.format(
+                expected_side, side))
+    except Exception as e:
+        raise e
+    finally:
+        delete_pymel_limb(root_pymel_limb)
+
+
+def root_limb_naming_convention():
+    expected_convention = DEFAULT_NAMING_CONVENTION_NAME
+    pymel_limb_controller = PymelLimbController()
+    root_pymel_limb = pymel_limb_controller.get_limb(
+        limb_type=PymonkEnum.ROOT,
+        limb_side=PymonkEnum.CENTER,
+        pymel_limb=None,
+        asset_name=TEST_ROOT)
+    naming_convention_name = root_pymel_limb.naming_convention_name.get()
+    print('naming_convention_name: {}'.format(naming_convention_name))
+
+    try:
+        if naming_convention_name != expected_convention:
+            raise ValueError(
+                'Expected naming_convention_name {}, got: {}.'.format(
+                    expected_convention, naming_convention_name))
+    except Exception as e:
+        raise e
+    finally:
+        delete_pymel_limb(root_pymel_limb)
+
+    # print('limb_instance.name: {}'.format(limb_instance.name))

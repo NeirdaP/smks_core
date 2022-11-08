@@ -1,6 +1,5 @@
 import traceback
 from . import pymel_limb_tests
-from . import limb_tests
 
 SPACE = ' ' * 4
 
@@ -10,9 +9,9 @@ def run_tests():
         pymel_limb_tests.get_asset_root_return,
         pymel_limb_tests.root_is_unique,
         pymel_limb_tests.root_has_increment,
-        limb_tests.get_root_limb_return,
-        limb_tests.root_limb_side,
-        limb_tests.root_limb_naming_convention,
+        pymel_limb_tests.get_root_limb_return,
+        pymel_limb_tests.root_limb_side,
+        pymel_limb_tests.root_limb_naming_convention,
     )
     print('Running {} tests:'.format(len(tests_list)))
     test_reports = []

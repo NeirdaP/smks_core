@@ -310,7 +310,12 @@ class PymelLimbController(object):
                             'got {}'.format(LIMB_CLASSES.keys(), limb_type))
 
         if pymel_limb is None:
-            limb_settings = limb_class(asset_name)
+            if limb_type == PymonkEnum.ROOT:
+                limb_settings = limb_class(asset_name)
+            else:
+                limb_settings = limb_class()
+            LOGGER.info('limb_settings: {}'.format(limb_settings))
+
             # Get a new limb_loc
             pymel_limb = self.get_pymel_limb(
                 core_name=limb_type,
@@ -330,20 +335,20 @@ class PymelLimbController(object):
         self.check_pymel_limb(pymel_limb)
         return pymel_limb
 
-    def add_child_limb_of_type(self, limb, child_limb_type):
+    def add_child_limb_of_type(self, pymel_limb, child_limb_type):
         """
         Create a new limb and add it as a child of given limb
-        :param limb: PymelLimb instance to be parent of the new child_limb
-        :type limb: PymelLimb
+        :param pymel_limb: PymelLimb instance to be parent of the new child_limb
+        :type pymel_limb: PymelLimb
         :param child_limb_type: limb type name
         :type child_limb_type: str
         """
 
         # Check that given limb is a PymelLimb instance
-        self.check_pymel_limb(limb)
+        self.check_pymel_limb(pymel_limb)
 
         new_child_limb = self.get_limb(child_limb_type)
         LOGGER.info('new_child_limb: {}'.format(new_child_limb))
 
         # Make new_child_limb an actual child of limb
-        new_child_limb.setParent(limb)
+        new_child_limb.setParent(pymel_limb)

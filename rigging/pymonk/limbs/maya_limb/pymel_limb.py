@@ -317,8 +317,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         color = limb_settings.color
         graph_position = limb_settings.graph_position
         graph_offset = limb_settings.graph_offset
-        asset_name = limb_settings.asset_name
         limb_type = limb_settings.limb_type
+        try:
+            asset_name = limb_settings.asset_name
+        except AttributeError:
+            asset_name = None
         self.naming_convention_name.set(naming_convention_name)
         # if side is None:
         #     self.side.set_side(side)
@@ -326,10 +329,18 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.side.set(str(side).capitalize())
         self.color.set(color)
         self.set_maya_joint_type_label(limb_type)
-        if limb_type == PymonkEnum.ROOT and not asset_name:
-            raise AssetNameError('Expected an asset_name, got {}'.format(
-                asset_name))
-        self.set_asset_name(asset_name)
+
+        if limb_type == PymonkEnum.ROOT:
+            if not asset_name:
+                raise AssetNameError('Expected an asset_name, got {}'.format(
+                    asset_name))
+            self.set_asset_name(asset_name)
+        else:
+            if asset_name:
+                raise AssetNameError(
+                    'Expected asset_name None for any other limb than {}, got: '
+                    '{}.'.format(PymonkEnum.ROOT, asset_name))
+
         self.graph_position.set(graph_position)
         self.graph_offset.set(graph_offset)
         LOGGER.info('Initialized {}'.format(self))
