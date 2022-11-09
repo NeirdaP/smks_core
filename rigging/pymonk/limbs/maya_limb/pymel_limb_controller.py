@@ -52,8 +52,8 @@ class PymelLimbController(object):
     @property
     def asset_name(self):
         """
-        Return character_name of the root LimbLoc in the scene if any.
-        :return: character_name or None if no root in the scene
+        Return asset_name of the root LimbLoc in the scene if any.
+        :return: asset_name or None if no root in the scene
         :rtype: str, unicode, None
         """
         root_pymel_limb = self.get_existing_root_pymel_limb()
@@ -61,7 +61,7 @@ class PymelLimbController(object):
             return None
         LOGGER.info('root_loc: {}'.format(root_pymel_limb))
         asset_name = root_pymel_limb.asset_name.get()
-        LOGGER.info('existing_char_name: {}'.format(asset_name))
+        LOGGER.info('existing_asset_name: {}'.format(asset_name))
         LOGGER.info('Returning asset_name {} from pymel_limb: {}.'.format(
             asset_name, root_pymel_limb))
         return asset_name
@@ -157,7 +157,7 @@ class PymelLimbController(object):
         return pymel_limbs_of_type
 
     @classmethod
-    def get_root_pymel_limbs(cls):
+    def _get_root_pymel_limbs(cls):
         """
         Return a list of root_pymel_limbs
         :return:
@@ -175,7 +175,7 @@ class PymelLimbController(object):
         :return: PymelLimb instance is a root_limb exists or None
         :rtype: PymelLimb or None
         """
-        root_pymel_limbs = cls.get_root_pymel_limbs()
+        root_pymel_limbs = cls._get_root_pymel_limbs()
         if not root_pymel_limbs:
             return None
         if len(root_pymel_limbs) > 1:
@@ -184,48 +184,17 @@ class PymelLimbController(object):
                 .format(PymonkEnum.ROOT, len(root_pymel_limbs)))
         return root_pymel_limbs[0]
 
-    @staticmethod
-    def get_limb_color(pymel_limb):
-        """
-        Get the color attribute stored in given PymelLimb
-        :param pymel_limb: pymel_limb instance
-        :type pymel_limb: PymelLimb
-        :return: color name
-        :rtype: str
-        """
-        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
-        return pymel_limb.color.get()
-
-    @classmethod
-    def get_root_pymel_limb(
-            cls, side=None,
-            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
-        """
-        Return an already existing or a new PymelLimb instance with 'root' type
-        :return: PymelLimb instance with 'root' type
-        :rtype: PymelLimb
-        """
-        LOGGER.info('Getting root_pymel_limb...')
-        return cls.get_pymel_limb(
-            PymonkEnum.ROOT, side=side,
-            naming_convention_name=naming_convention_name)
-
-    @classmethod
-    def create_new_limb_loc(cls, limb_type, side=None):
-        if limb_type == PymonkEnum.ROOT:
-            raise TypeError('Please use create_char function to create root '
-                            'LimbLoc.')
-        new_limb_loc = cls.get_pymel_limb(limb_type, side=side)
-        LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
-        # new_limb_loc.initialize(limb_type=limb_type)
-        return new_limb_loc
-
-    @classmethod
-    def create_new_asset(cls):
-        new_limb_loc = cls.get_pymel_limb(PymonkEnum.ROOT, side='center')
-        LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
-        # new_limb_loc.initialize(limb_type=limb_type)
-        return new_limb_loc
+    # @staticmethod
+    # def get_limb_color(pymel_limb):
+    #     """
+    #     Get the color attribute stored in given PymelLimb
+    #     :param pymel_limb: pymel_limb instance
+    #     :type pymel_limb: PymelLimb
+    #     :return: color name
+    #     :rtype: str
+    #     """
+    #     LOGGER.info('pymel_limb: {}'.format(pymel_limb))
+    #     return pymel_limb.color.get()
 
     @classmethod
     def get_pymel_limb_from_name(cls, name):

@@ -6,24 +6,24 @@ def test_limb_loc_types():
     for side in ('left', 'right', 'center'):
         for test_limb_type in ('eye', ):
             # Create a new limb loc of test_limb_type
-            limb_loc = test_controller.create_new_limb_loc(test_limb_type,
-                                                           side=side)
-            limb_type = limb_loc.otherType.get()
+            pymel_limb = test_controller.get_limb(
+                limb_type=test_limb_type, side=side)
+            limb_type = pymel_limb.otherType.get()
             if not limb_type == test_limb_type:
                 raise TypeError('Expected a limb_type \'{}\' on new limb_loc, '
                                 'got {}'.format(test_limb_type, limb_type))
-            limb_side = limb_loc.get_side_name()
+            limb_side = pymel_limb.get_side_name()
             if limb_side != side:
                 raise RuntimeError('Expected side \'{}\', got {}'.format(
                     side, limb_side))
 
-            limb_locs = test_controller.get_pymel_limbs()
-            if not limb_locs:
+            pymel_limbs = test_controller.get_pymel_limbs()
+            if not pymel_limbs:
                 RuntimeError('No limb locs were created')
 
-            limb_locs_of_type = test_controller.get_pymel_limbs_of_type(
+            pymel_limbs_of_type = test_controller.get_pymel_limbs_of_type(
                 test_limb_type)
-            if not limb_locs_of_type:
+            if not pymel_limbs_of_type:
                 RuntimeError('No limb locs of type {} were created'.format(
                     test_limb_type))
     print('Success!')
