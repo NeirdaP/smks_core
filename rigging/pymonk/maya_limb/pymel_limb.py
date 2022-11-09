@@ -229,7 +229,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         for null_node in pm.ls(base_name + '*_null'):
             self.add_and_link_pymel_limb_attribute(
-                str(null_node), 'system_nodes')
+                str(null_node), self.AttributesEnum.SYSTEM_NODES)
 
     # def set_limb_type(self, limb_type):
     #     # self.limb_type.set(type_name)
@@ -473,7 +473,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :type guide: pymel.core.general.Attribute
         """
         # pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
-        self.connect_node(guide, 'guides', multi=True)
+        self.connect_node(guide, self.AttributesEnum.GUIDES, multi=True)
 
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)
@@ -546,7 +546,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         Get all the nodes connected to the limb loc
         :return: list of maya nodes
         """
-        list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes']
+        list_type = [self.AttributesEnum.GUIDES,
+                     self.AttributesEnum.CONTROLLERS,
+                     self.AttributesEnum.SKIN_JOINTS,
+                     self.AttributesEnum.SKIN_JOINTS]
         connections_dict = {}
         for type in list_type:
             connections_dict[type] = self.get_pymel_limb_connections(type)
@@ -576,8 +579,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         rig_tools.add_cancel_null(ctrl)
         rig_tools.connect_items(jnt, ctrl)
 
-        self.add_and_link_pymel_limb_attribute(jnt.name(), 'skin_joints')
-        self.add_and_link_pymel_limb_attribute(ctrl.name(), 'controllers')
+        self.add_and_link_pymel_limb_attribute(jnt.name(),
+                                               self.AttributesEnum.SKIN_JOINTS)
+        self.add_and_link_pymel_limb_attribute(ctrl.name(),
+                                               self.AttributesEnum.CONTROLLERS)
 
         base_name = ctrl.replace('_anim', '')
         self.link_null_nodes(base_name)
