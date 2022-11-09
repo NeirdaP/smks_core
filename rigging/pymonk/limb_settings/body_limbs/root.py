@@ -1,5 +1,5 @@
-from smks_core.rigging.pymonk.limbs.base_limb import CenterLimb
-from smks_core.rigging.pymonk.limbs.base_limb.limb_exceptions import \
+from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
+from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
     AssetNameError
 
 

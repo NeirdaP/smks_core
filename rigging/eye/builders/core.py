@@ -6,7 +6,7 @@ from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
 # from smks_core.rigging import model_loc
-from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimbController
+from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.eye.exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.eye import lib

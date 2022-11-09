@@ -3,9 +3,9 @@ import pymel.core as pm
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs import PymelLimbController
-from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimb
-from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb_exceptions \
+from smks_core.rigging.pymonk.limb_settings import PymelLimbController
+from smks_core.rigging.pymonk.maya_limb import PymelLimb
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import ExistingRootError
 
 TEST_ASSET_NAME = 'Test_asset_name'

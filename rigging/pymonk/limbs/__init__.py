@@ -1,6 +1,0 @@
-from .maya_limb.pymel_limb_controller import LIMB_TYPES
-from .maya_limb.pymel_limb_controller import LIMB_TYPE_NAMES
-from .maya_limb.pymel_limb_controller import LIMB_CLASSES
-from .maya_limb.pymel_limb_controller import BODY_LIMB_TYPES
-from .maya_limb.pymel_limb_controller import FACIAL_LIMB_TYPES
-from .maya_limb.pymel_limb_controller import PymelLimbController

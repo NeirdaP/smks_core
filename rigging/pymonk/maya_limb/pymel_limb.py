@@ -10,9 +10,9 @@ from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.naming_conventions import get_convention
-from smks_core.rigging.pymonk.builder.maya_tools import get_joint_type_index
+from smks_core.rigging.pymonk.maya_limb.builder.maya_tools import get_joint_type_index
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.base_limb.limb_exceptions import \
+from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
     AssetNameError
 
 
@@ -134,9 +134,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
         return self
 
-    @property
-    def children(self):
-        return pm.listRelatives(self, type=PymelLimb)
+    def get_children(self):
+        relatives = pm.listRelatives(self, type=PymelLimb)
+        LOGGER.info('relatives: {} ({})'.format(relatives, type(relatives)))
+        return relatives
 
     @property
     def label(self):

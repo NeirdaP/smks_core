@@ -5,7 +5,7 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya import xforms
 from smks_core.rigging import create
 from smks_core.rigging import DEFAULT_AIM_AXIS
-from ._abstract_builder import AbstractBuilder
+from .base_builder import BaseBuilder
 
 
 ROOT_GRP = 'bodyTemplate_root_grp'
@@ -35,9 +35,9 @@ class ExistingGuidesError(Exception):
         super(ExistingGuidesError, self).__init__(message)
 
 
-class GuideBuilder(AbstractBuilder):
-    def __init__(self, limb_loc):
-        super(GuideBuilder, self).__init__(limb_loc)
+class GuideBuilder(BaseBuilder):
+    def __init__(self, pymel_limb):
+        super(GuideBuilder, self).__init__(pymel_limb)
         self._frame_size = 180
 
     @property
@@ -62,7 +62,7 @@ class GuideBuilder(AbstractBuilder):
 
     @property
     def guides_grp(self):
-        return self.limb_loc.get_guides_grp()
+        return self.pymel_limb.get_guides_grp()
 
     @property
     def root_guides(self):
@@ -78,7 +78,7 @@ class GuideBuilder(AbstractBuilder):
 
     @property
     def guides(self):
-        return self.limb_loc.get_guides()
+        return self.pymel_limb.get_guides()
 
     @property
     def parent_guides(self):
@@ -99,7 +99,7 @@ class GuideBuilder(AbstractBuilder):
         guides_grp = create.group(
             'guides', naming_convention=self.naming_convention)
         guides_grp.addAttr('limb_loc', attributeType='bool')
-        self.limb_loc.add_guides_grp(guides_grp.limb_loc)
+        self.pymel_limb.add_guides_grp(guides_grp.pymel_limb)
 
     def _create_guide_node(self, i):
         """
@@ -135,7 +135,7 @@ class GuideBuilder(AbstractBuilder):
         # Connect new guide to limb_loc specific attribute
         # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         LOGGER.info('guide: {}'.format(guide))
-        self.limb_loc.add_guide(guide)
+        self.pymel_limb.add_guide(guide)
         display.set_color(guide, color)
 
     def _create_guides(self):

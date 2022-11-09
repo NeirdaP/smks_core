@@ -1,6 +1,5 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
-from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.create import FUNCTIONAL_TRANSFORMS
 
 
@@ -9,19 +8,19 @@ class LimbHierarchyError(Exception):
         super(LimbHierarchyError, self).__init__(message)
 
 
-class AbstractBuilder(object):
-    def __init__(self, limb_loc):
-        super(AbstractBuilder, self).__init__()
-        self._limb_loc = limb_loc
+class BaseBuilder(object):
+    def __init__(self, pymel_limb):
+        super(BaseBuilder, self).__init__()
+        self._pymel_limb = pymel_limb
 
         # Get every necessary information from given limb_loc
-        self.root = self.limb_loc.root
-        self.parent_limb_loc = self.limb_loc.get_parent()
-        self.limb_name = self.limb_loc.name()
-        self.limb_type = self.limb_loc.limb_type.get()
-        self.limb_segments = self.limb_loc.segments.get()
-        self.naming_convention = self.limb_loc.ui_naming_convention
-        self.side_name = self.limb_loc.get_side_name()
+        self.root = self.pymel_limb.root
+        self.parent_limb_loc = self.pymel_limb.get_parent()
+        self.limb_name = self.pymel_limb.name()
+        self.limb_type = self.pymel_limb.limb_type.get()
+        self.limb_segments = self.pymel_limb.segments.get()
+        self.naming_convention = self.pymel_limb.ui_naming_convention
+        self.side_name = self.pymel_limb.get_side_name()
 
         if not self.root:
             raise LimbHierarchyError('Missing root (self.root: {})'.format(
@@ -35,15 +34,15 @@ class AbstractBuilder(object):
         LOGGER.info('self.side_name: {}'.format(self.side_name))
 
     @property
-    def limb_loc(self):
-        return self._limb_loc
-
-    @limb_loc.setter
-    def limb_loc(self, limb_loc_instance):
-        if not isinstance(limb_loc_instance, PymelLimb):
-            raise TypeError('Expected a limb_loc of type LimbLoc, '
-                            'got {}'.format(type(limb_loc_instance)))
-        self._limb_loc = limb_loc_instance
+    def pymel_limb(self):
+        return self._pymel_limb
+    #
+    # @pymel_limb.setter
+    # def pymel_limb(self, limb_loc_instance):
+    #     if not isinstance(limb_loc_instance, PymelLimb):
+    #         raise TypeError('Expected a limb_loc of type LimbLoc, '
+    #                         'got {}'.format(type(limb_loc_instance)))
+    #     self._pymel_limb = limb_loc_instance
 
     def create_node(self, item_type, core_name, side=None, extra_part=''):
         node_name = self.naming_convention.get_name(core_name, item_type,

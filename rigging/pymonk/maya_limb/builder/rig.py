@@ -1,4 +1,4 @@
-from ._abstract_builder import AbstractBuilder
+from .base_builder import BaseBuilder
 from smks_core.utils.maya import display
 from smks_core.rigging import create
 from smks_core.rigging import rig_tools
@@ -6,9 +6,9 @@ import maya.cmds as cmds
 import pymel.core as pm
 
 
-class RigBuilder(AbstractBuilder):
-    def __init__(self, limb_loc):
-        super(RigBuilder, self).__init__(limb_loc)
+class RigBuilder(BaseBuilder):
+    def __init__(self, pymel_limb):
+        super(RigBuilder, self).__init__(pymel_limb)
 
 
 def build_limb(self):
@@ -18,16 +18,16 @@ def build_limb(self):
     name = self.limb_name
     LOGGER.info('name: {}'.format(name))
 
-    limb_type = self.limb_loc.get_value('limb_type')
+    limb_type = self.pymel_limb.get_value('limb_type')
     LOGGER.info('limb_type: {}'.format(limb_type))
 
-    segments = self.limb_loc.get_value('segments')
+    segments = self.pymel_limb.get_value('segments')
     LOGGER.info('segments: {}'.format(segments))
 
-    build_fk = self.limb_loc.get_value('build_fk')
+    build_fk = self.pymel_limb.get_value('build_fk')
     LOGGER.info('build_fk: {}'.format(build_fk))
 
-    build_ik = self.limb_loc.get_value('build_ik')
+    build_ik = self.pymel_limb.get_value('build_ik')
     LOGGER.info('build_ik: {}'.format(build_ik))
 
     self.create_joints(positions_list)
@@ -41,13 +41,13 @@ def unbuild_limb(self):
     """
     Delete joints and controllers associated to limb_loc
     """
-    joints = self.limb_loc.get_value('joints')
+    joints = self.pymel_limb.get_value('joints')
     LOGGER.info('joints: {}'.format(joints))
 
-    controllers = self.limb_loc.get_value('controllers')
+    controllers = self.pymel_limb.get_value('controllers')
     LOGGER.info('controllers: {}'.format(controllers))
 
-    system_nodes = self.limb_loc.get_value('system_nodes')
+    system_nodes = self.pymel_limb.get_value('system_nodes')
     LOGGER.info('system_nodes: {}'.format(system_nodes))
 
     raise NotImplementedError('Not implemented yet.')

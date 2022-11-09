@@ -1,38 +1,20 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER
+
 from smks_core.utils.maya import pymel_tools
-# from smks_core.rigging.pymonk.limbs import LIMB_TYPE_NAMES
-from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb import PymelLimb
+from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
+
+from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limb_settings import LIMB_TYPE_NAMES
+from smks_core.rigging.pymonk.limb_settings import LIMB_CLASSES
+
 from .pymel_limb_exceptions import ExistingRootError
 from .pymel_limb_exceptions import MultipleRootsError
-from smks_core.rigging.pymonk.limbs.base_limb.limb_exceptions import \
-    AssetNameError
 # from .guide import GuideBuilder
 # from .rig import RigBuilder
 # from .guide import ExistingGuidesError
-
-from ..body_limbs import BODY_LIMB_TYPES
-from ..facial_limbs import FACIAL_LIMB_TYPES
-
-
-# Limbs involved in every type of Rigging
-LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
-
-# String representation of every limb types
-LIMB_TYPE_NAMES = []
-
-# Dict of Singletons for every limb type name
-LIMB_CLASSES = {}
-for _limb_type in LIMB_TYPES:
-    try:
-        limb_type_name = _limb_type().limb_type
-    except AssetNameError:
-        limb_type_name = _limb_type(asset_name='_').limb_type
-    LIMB_TYPE_NAMES.append(limb_type_name)
-    LIMB_CLASSES[limb_type_name] = _limb_type
 
 
 class PymelLimbController(object):

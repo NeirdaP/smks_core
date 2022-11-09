@@ -389,7 +389,7 @@ class NamingConvention(object):
             )
         # if sides:
 
-        print('sides: {}'.format(sides))
+        # print('sides: {}'.format(sides))
         if len(sides) > 1:
             raise MultipleSidesError(
                 'More than one side has been found from name "{}"'.format(name)

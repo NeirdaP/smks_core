@@ -18,7 +18,7 @@ from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 from smks_core.rigging.eye.exceptions import NoEyeMeshesError
 from supa.lib.py_tools.features.rig_eye.controller._view_controller import ViewController
 # from ._model_controller import ModelController
-from smks_core.rigging.pymonk.limbs.body_limbs.eye.settings import DefaultSettings
+from smks_core.rigging.pymonk.limb_settings.body_limbs.eye.settings import DefaultSettings
 from smks_core.rigging.eye.builders import EyeBuilder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 

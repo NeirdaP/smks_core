@@ -1,7 +1,7 @@
 
 
 def test_limb_loc_types():
-    from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimbController
+    from smks_core.rigging.pymonk.maya_limb import PymelLimbController
     test_controller = PymelLimbController()
     for side in ('left', 'right', 'center'):
         for test_limb_type in ('eye', ):

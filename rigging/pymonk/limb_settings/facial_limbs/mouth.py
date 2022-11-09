@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs.base_limb import CenterLimb
+from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
 
 
 class Mouth(CenterLimb):
