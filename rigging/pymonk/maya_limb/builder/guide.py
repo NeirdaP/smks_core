@@ -42,6 +42,7 @@ class GuideBuilder(BaseBuilder):
     def __init__(self, pymel_limb):
         super(GuideBuilder, self).__init__(pymel_limb)
         self._frame_size = 180
+        self._guides = []
 
     @property
     def frame_size(self):
@@ -87,6 +88,15 @@ class GuideBuilder(BaseBuilder):
     def parent_guides(self):
         return self.parent_pymel_limb.get_guides()
 
+    def _create_curve(self, core_name, curve_points, side=None, extra_part=''):
+        curve_name = self.naming_convention.get_name(core_name,
+                                        'nurbsCurve',
+                                        side=side,
+                                        extra_part=extra_part)
+        nurbs_curve = pm.curve(n=curve_name, d=1, p=curve_points)
+        return nurbs_curve
+
+
     def _create_guides_grp(self):
         # for name in BASE_GROUPS:
         #     self.create_group(name)
@@ -94,18 +104,28 @@ class GuideBuilder(BaseBuilder):
             'guides', naming_convention=self.naming_convention)
         self.pymel_limb.connect_guides_grp(guides_grp)
 
+    def _get_segment_color_from_index(self, i):
+        """
+        Return a color name base on both given index and limb_segments attribute
+        :param i: current segment index
+        :type i: int
+        :return: color name
+        :rtype: str
+        """
+        if i == 0:
+            return 'green'
+        elif i == self.limb_segments - 1:
+            return 'yellow'
+        else:
+            return 'light blue'
+
     def _create_guide_node(self, i):
         """
         Create a single guide node
         Return an appropriate name for specific guide_node, base on the
         current segment value (i) and the total amount of segments the limb has.
         """
-        if i == 0:
-            color = 'green'
-        elif i == self.limb_segments - 1:
-            color = 'yellow'
-        else:
-            color = 'light blue'
+        color = self._get_segment_color_from_index(i)
 
         # Create Guide node
         guide_kwargs = {
@@ -125,6 +145,7 @@ class GuideBuilder(BaseBuilder):
         else:
             guide = create.guide(
                 parent=self.parent_guides[-1], scale=[1, ] * 3, **guide_kwargs)
+        self._guides.append(guide)
         # Connect new guide to limb_loc specific attribute
         # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         LOGGER.info('guide: {}'.format(guide))
@@ -159,251 +180,253 @@ class GuideBuilder(BaseBuilder):
         self._create_guides()
         return
 
-        # segments_names = []
-        # # self.limb_segments = int(cmds.getAttr(self.name() + '.segments'))
-        #
-        # if not segments_names:
-        #     segments_names = []
-        #
-        # if self.limb_segments == 1:
-        #     segment = limb
-        #     segments_names.append(segment)
-        #
-        # else:
-        #     for i in range(0, self.limb_segments):
-        #         segment = limb + '_0{}'.format(str(i))
-        #         segments_names.append(segment)
-        #
-        # if len(segments_names) != self.limb_segments:
-        #     raise ValueError('Segments names and number of segments do not '
-        #                      'match')
-        #
-        # first_segment = segments_names[0]
-        # last_segment = segments_names[-1]
-        #
-        # mid_guides = []
-        #
-        # # set colors for the guides
-        # for i, segment in enumerate(segments_names):
-        #
-        #
-        #     if i == 0:
-        #         xforms.matrix_constraint(guide, self.limb_loc)
-        #
-        #     if i > 0:
-        #         cmds.parent(segment + SUFFIX_GUIDE, segments_names[0] +
-        #                     SUFFIX_GUIDE)
-        #         if segment != last_segment:
-        #             guide = segment + SUFFIX_GUIDE
-        #             cmds.group(n=guide + SUFFIX_GRP)
-        #             mid_guides.append(guide)
-        #         else:
-        #             if limb == 'arm':
-        #                 pm.xform(last_segment + SUFFIX_GUIDE, t=(20, 0, -80))
-        #             elif limb == 'spine':
-        #                 pm.xform(last_segment + SUFFIX_GUIDE, t=(0, 80, 0))
-        #             elif limb == 'leg':
-        #                 pm.xform(last_segment + SUFFIX_GUIDE, t=(0, -80, 0))
-        #             else:
-        #                 pm.xform(last_segment + SUFFIX_GUIDE, t=(1, 0, 0))
-        #
-        # # put a constraint aim so that every guide points to its child
-        # for i, segment in enumerate(segments_names):
-        #     if segment != segments_names[-1]:
-        #         cmds.aimConstraint(segments_names[i + 1] + '_loc', segment +
-        #                            SUFFIX_LOC)
-        #
-        # # set the different point constraint values for the segments
-        # number_of_mid = float(len(mid_guides) + 1)
-        # percentage = (1 / number_of_mid)
-        #
-        # for i, segment in enumerate(segments_names):
-        #     if segment != last_segment and segment != first_segment:
-        #         value1 = i * percentage
-        #         value2 = 1 - value1
-        #
-        #         constrain = pm.pointConstraint(first_segment + SUFFIX_GUIDE,
-        #                                        last_segment + SUFFIX_GUIDE,
-        #                                        segment + '_guide_grp')
-        #         self.add_and_link_limb_loc_attribute(constrain,
-        #                                              'guide_system_nodes')
-        #
-        #         # set the slide attribute
-        #         cmds.addAttr(segment + '_guide', ln='slide', k=True, h=False)
-        #         cmds.addAttr(segment + '_loc', ln='slide', k=True, h=False)
-        #         cmds.connectAttr(segment + '_guide.slide',
-        #                          segment + '_loc.slide')
-        #         multiply = cmds.shadingNode('multiplyDivide', asUtility=True,
-        #                                     name=segment + '_multiply')
-        #         cmds.connectAttr(segment + '_loc.slide',
-        #                          segment + '_multiply.input1X')
-        #         cmds.setAttr(segment + '_multiply.input2X', 0.01)
-        #         add = cmds.shadingNode('plusMinusAverage', asUtility=True,
-        #                                name=segment + '_add')
-        #         substract = cmds.shadingNode('plusMinusAverage', asUtility=True,
-        #                                      name=segment + '_substract')
-        #         cmds.setAttr(segment + '_substract.operation', 2)
-        #         cmds.connectAttr(segment + '_multiply.output.outputX',
-        #                          segment + '_add.input3D[1].input3Dx')
-        #         cmds.setAttr(segment + '_add.input3D[0].input3Dx', value1)
-        #         cmds.connectAttr(segment + '_add.output3D.output3Dx', segment +
-        #                          '_guide_grp_pointConstraint1.{}_guideW1'
-        #                          .format(last_segment))
-        #         cmds.connectAttr(segment + '_add.output3D.output3Dx',
-        #                          segment + '_substract.input3D[1].input3Dx')
-        #         cmds.setAttr(segment + '_substract.input3D[0].input3Dx', 1)
-        #         cmds.connectAttr(segment + '_substract.output3D.output3Dx',
-        #                          segment + '_guide_grp_pointConstraint1.{}_guideW0'
-        #                          .format(first_segment))
-        #
-        #         self.add_and_link_limb_loc_attribute(add, 'guide_system_nodes')
-        #         self.add_and_link_limb_loc_attribute(substract,
-        #                                              'guide_system_nodes')
-        #         self.add_and_link_limb_loc_attribute(multiply,
-        #                                              'guide_system_nodes')
-        #
-        #         if limb in self.BODY_LIMB_TYPES:
-        #             # set the offset attribute
-        #             pm.addAttr(segment + '_guide', ln='offset', k=True,
-        #                        h=False, dv=0)
-        #             pm.addAttr(segment + '_loc', ln='offset', k=True, h=False)
-        #             cmds.connectAttr(segment + '_guide.offset', segment +
-        #                              '_loc.offset')
-        #             cmds.connectAttr(segment + '_loc.offset', segment +
-        #                              '_guide.translateX')
-        #
-        #             # lock and hide transforms
-        #             if limb in self.BODY_LIMB_TYPES:
-        #                 for axe in 'xyz':
-        #                     cmds.setAttr(
-        #                         segment + '_guide.t{}'.format(axe), keyable=0,
-        #                         channelBox=0,
-        #                         lock=1)
-        #                 for axe in 'xy':
-        #                     cmds.setAttr(
-        #                         segment + '_guide.r{}'.format(axe), keyable=0,
-        #                         channelBox=0,
-        #                         lock=0)
-        #
-        # if self.limb_segments > 2:
-        #     loc_up = self.create_item('loc_up', core_name=limb, color=18)
-        #     #self.add_and_link_limb_loc_attribute(loc_up, 'guides')
-        #     loc_up = limb + '_up_loc'
-        #     if limb == 'arm':
-        #         pm.xform(loc_up, t=(0, 0, -20))
-        #     else:
-        #         pm.xform(loc_up, t=(0, 0, 20))
-        #
-        #     mid_guide = mid_guides[int(len(mid_guides) / 2)]
-        #
-        #     for i, guide in enumerate(mid_guides):
-        #         constrain = pm.aimConstraint(loc_up, guide + SUFFIX_GRP)
-        #         self.add_and_link_limb_loc_attribute(constrain,
-        #                                              'guide_system_nodes')
-        #
-        #     # make distance tool between first and last
-        #     first_loc = first_segment + SUFFIX_LOC
-        #     last_loc = last_segment + SUFFIX_LOC
-        #     first_pos = pm.xform(first_loc, ws=True, t=True, query=True)
-        #     last_pos = pm.xform(last_loc, ws=True, t=True, query=True)
-        #     distance = pm.distanceDimension(sp=(first_pos), ep=(last_pos))
-        #     pm.parent(distance, SYSTEM_GRP)
-        #     self.add_and_link_limb_loc_attribute(distance,
-        #                                          'guide_system_nodes')
-        #
-        #     # make list of as many vertexes as there is guides
-        #     vertexes = []
-        #     for i in range(self.limb_segments):
-        #         vertex = (0, 0, 0)
-        #         vertexes.append(vertex)
-        #
-        #     # make lines in between guides
-        #     curve = cmds.curve(n=limb + '_crv', d=1, p=vertexes)
-        #     curve_bs = cmds.curve(n=limb + '_crv_bs', d=1, p=vertexes)
-        #     cmds.blendShape(curve_bs, curve, n=limb + '_crv_bsNode', at=True, )
-        #     cmds.setAttr('{}_crv_bsNode.{}_crv_bs'.format(limb, limb), 1)
-        #     self.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
-        #     self.add_and_link_limb_loc_attribute(curve_bs, 'guide_system_nodes')
-        #
-        #     color = 1
-        #     shapes = cmds.listRelatives(curve, allDescendents=True)
-        #     curve_shape = shapes[0]
-        #     self.override_color(curve_shape, color)
-        #     cmds.setAttr('{}.overrideDisplayType'.format(curve_shape), 2)
-        #     cmds.rename(curve_shape, [limb + '_crvShape'])
-        #
-        #     bs_shapes = cmds.listRelatives(curve_bs, allDescendents=True)
-        #     bs_curve_shape = bs_shapes[0]
-        #     self.override_color(bs_curve_shape, color)
-        #     cmds.setAttr('{}.overrideDisplayType'.format(bs_curve_shape), 2)
-        #     cmds.rename(bs_curve_shape, [limb + '_crv_bsShape'])
-        #
-        #     cmds.parent(curve, curve_bs, SYSTEM_GRP)
-        #     cmds.parent(loc_up, first_segment + SUFFIX_GUIDE)
-        #
-        #     # connect lines to locs
-        #     control_guides = segments_names
-        #
-        #     for axe in 'XYZ':
-        #         for n, guide in enumerate(control_guides):
-        #             cmds.connectAttr(
-        #                 '{}_loc_xShape.worldPosition[0].worldPosition{}'.format(
-        #                     guide, axe),
-        #                 '{}_crv_bsShape.controlPoints[{}].{}Value'.format(
-        #                     limb, n, axe.lower()))
-        #
-        #     # make lines in between middle guide and loc_up
-        #     curve = cmds.curve(
-        #         n=mid_guide + '_poleVector', d=1, p=[(0, 0, 0), (0, 1, 0)])
-        #     # limb_loc.add_and_link_limb_loc_attribute(
-        #     #     curve, 'guide_system_nodes')
-        #     shapes = cmds.listRelatives(curve, allDescendents=True)
-        #     cmds.setAttr('{}.overrideDisplayType'.format(shapes[0]), 2)
-        #     cmds.rename(shapes[0], [mid_guide + '_poleVectorShape'])
-        #     self.override_color(shape=mid_guide + '_poleVectorShape', color=1)
-        #     self.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
-        #     cmds.parent(curve, SYSTEM_GRP)
-        #
-        #     # list of locators which should act on the elbow/knee curve
-        #     control_locs = (
-        #         mid_guide.replace('_guide', '_loc_x'),
-        #         limb + '_up_loc'
-        #     )
-        #     for axe in 'XYZ':
-        #         for n, loc in enumerate(control_locs):
-        #             cmds.connectAttr(
-        #                 '{}Shape.worldPosition[0].worldPosition{}'.format(
-        #                     loc, axe),
-        #                 '{}_poleVectorShape.controlPoints[{}].{}Value'.format(
-        #                     mid_guide, n, axe.lower()))
-        #
-        # # rebuild
-        # if cmds.objExists(limb + '*_tmp'):
-        #     old_locs = cmds.ls(limb + '*_loc_tmp')
-        #     LOGGER.info('old locs are{}'.format(old_locs))
-        #     new_guides = cmds.ls(limb + '*_guide')
-        #     LOGGER.info('guides are{}'.format(new_guides))
-        #
-        #     for i, old_loc in enumerate(old_locs):
-        #         new_guide = new_guides[i]
-        #         if old_loc != old_locs[0] and old_loc != old_locs[-1] :
-        #             slide = pm.getAttr(old_loc + '.slide')
-        #             pm.setAttr(new_guide + '.slide', slide)
-        #             offset = pm.getAttr(old_loc + '.offset')
-        #             pm.setAttr(new_guide + '.offset', offset)
-        #         else:
-        #             old_loc_pos = pm.xform(old_loc, t=True, ws= True, query=True)
-        #             LOGGER.info('old loc is{}'.format(old_loc))
-        #             LOGGER.info('old pos is{}'.format(old_loc_pos))
-        #             pm.xform(new_guide, t=old_loc_pos)
-        #
-        #     #old_locup = cmds.ls(limb + '*up_loc_tmp')
-        #     #new_locup = cmds.ls(limb + '*up_loc')
-        #     #old_locup_pos = cmds.xform(old_locup, t=True, query=True)
-        #     #cmds.xform(new_locup, t=old_locup_pos)
-        #
-        #     # delete tmp objects
-        #     cmds.delete(limb + '*_tmp')
+
+def rox_guide_creation(self, limb, guide):
+    from maya import cmds
+    segments_names = []
+    # self.limb_segments = int(cmds.getAttr(self.name() + '.segments'))
+
+    if not segments_names:
+        segments_names = []
+
+    if self.limb_segments == 1:
+        segment = limb
+        segments_names.append(segment)
+
+    else:
+        for i in range(0, self.limb_segments):
+            segment = limb + '_0{}'.format(str(i))
+            segments_names.append(segment)
+
+    if len(segments_names) != self.limb_segments:
+        raise ValueError('Segments names and number of segments do not '
+                         'match')
+
+    first_segment = segments_names[0]
+    last_segment = segments_names[-1]
+
+    mid_guides = []
+
+    # set colors for the guides
+    for i, segment in enumerate(segments_names):
+
+        if i == 0:
+            xforms.matrix_constraint(guide, self.limb_loc)
+
+        if i > 0:
+            cmds.parent(segment + SUFFIX_GUIDE, segments_names[0] +
+                        SUFFIX_GUIDE)
+            if segment != last_segment:
+                guide = segment + SUFFIX_GUIDE
+                cmds.group(n=guide + SUFFIX_GRP)
+                mid_guides.append(guide)
+            else:
+                if limb == 'arm':
+                    pm.xform(last_segment + SUFFIX_GUIDE, t=(20, 0, -80))
+                elif limb == 'spine':
+                    pm.xform(last_segment + SUFFIX_GUIDE, t=(0, 80, 0))
+                elif limb == 'leg':
+                    pm.xform(last_segment + SUFFIX_GUIDE, t=(0, -80, 0))
+                else:
+                    pm.xform(last_segment + SUFFIX_GUIDE, t=(1, 0, 0))
+
+    # put a constraint aim so that every guide points to its child
+    for i, segment in enumerate(segments_names):
+        if segment != segments_names[-1]:
+            cmds.aimConstraint(segments_names[i + 1] + '_loc', segment +
+                               SUFFIX_LOC)
+
+    # set the different point constraint values for the segments
+    number_of_mid = float(len(mid_guides) + 1)
+    percentage = (1 / number_of_mid)
+
+    for i, segment in enumerate(segments_names):
+        if segment != last_segment and segment != first_segment:
+            value1 = i * percentage
+            value2 = 1 - value1
+
+            constrain = pm.pointConstraint(first_segment + SUFFIX_GUIDE,
+                                           last_segment + SUFFIX_GUIDE,
+                                           segment + '_guide_grp')
+            self.add_and_link_limb_loc_attribute(constrain,
+                                                 'guide_system_nodes')
+
+            # set the slide attribute
+            cmds.addAttr(segment + '_guide', ln='slide', k=True, h=False)
+            cmds.addAttr(segment + '_loc', ln='slide', k=True, h=False)
+            cmds.connectAttr(segment + '_guide.slide',
+                             segment + '_loc.slide')
+            multiply = cmds.shadingNode('multiplyDivide', asUtility=True,
+                                        name=segment + '_multiply')
+            cmds.connectAttr(segment + '_loc.slide',
+                             segment + '_multiply.input1X')
+            cmds.setAttr(segment + '_multiply.input2X', 0.01)
+            add = cmds.shadingNode('plusMinusAverage', asUtility=True,
+                                   name=segment + '_add')
+            substract = cmds.shadingNode('plusMinusAverage', asUtility=True,
+                                         name=segment + '_substract')
+            cmds.setAttr(segment + '_substract.operation', 2)
+            cmds.connectAttr(segment + '_multiply.output.outputX',
+                             segment + '_add.input3D[1].input3Dx')
+            cmds.setAttr(segment + '_add.input3D[0].input3Dx', value1)
+            cmds.connectAttr(segment + '_add.output3D.output3Dx', segment +
+                             '_guide_grp_pointConstraint1.{}_guideW1'
+                             .format(last_segment))
+            cmds.connectAttr(segment + '_add.output3D.output3Dx',
+                             segment + '_substract.input3D[1].input3Dx')
+            cmds.setAttr(segment + '_substract.input3D[0].input3Dx', 1)
+            cmds.connectAttr(segment + '_substract.output3D.output3Dx',
+                             segment + '_guide_grp_pointConstraint1.{}_guideW0'
+                             .format(first_segment))
+
+            self.add_and_link_limb_loc_attribute(add, 'guide_system_nodes')
+            self.add_and_link_limb_loc_attribute(substract,
+                                                 'guide_system_nodes')
+            self.add_and_link_limb_loc_attribute(multiply,
+                                                 'guide_system_nodes')
+
+            if limb in self.BODY_LIMB_TYPES:
+                # set the offset attribute
+                pm.addAttr(segment + '_guide', ln='offset', k=True,
+                           h=False, dv=0)
+                pm.addAttr(segment + '_loc', ln='offset', k=True, h=False)
+                cmds.connectAttr(segment + '_guide.offset', segment +
+                                 '_loc.offset')
+                cmds.connectAttr(segment + '_loc.offset', segment +
+                                 '_guide.translateX')
+
+                # lock and hide transforms
+                if limb in self.BODY_LIMB_TYPES:
+                    for axe in 'xyz':
+                        cmds.setAttr(
+                            segment + '_guide.t{}'.format(axe), keyable=0,
+                            channelBox=0,
+                            lock=1)
+                    for axe in 'xy':
+                        cmds.setAttr(
+                            segment + '_guide.r{}'.format(axe), keyable=0,
+                            channelBox=0,
+                            lock=0)
+
+    if self.limb_segments > 2:
+        loc_up = self.create_item('loc_up', core_name=limb, color=18)
+        #self.add_and_link_limb_loc_attribute(loc_up, 'guides')
+        loc_up = limb + '_up_loc'
+        if limb == 'arm':
+            pm.xform(loc_up, t=(0, 0, -20))
+        else:
+            pm.xform(loc_up, t=(0, 0, 20))
+
+        mid_guide = mid_guides[int(len(mid_guides) / 2)]
+
+        for i, guide in enumerate(mid_guides):
+            constrain = pm.aimConstraint(loc_up, guide + SUFFIX_GRP)
+            self.add_and_link_limb_loc_attribute(constrain,
+                                                 'guide_system_nodes')
+
+        # make distance tool between first and last
+        first_loc = first_segment + SUFFIX_LOC
+        last_loc = last_segment + SUFFIX_LOC
+        first_pos = pm.xform(first_loc, ws=True, t=True, query=True)
+        last_pos = pm.xform(last_loc, ws=True, t=True, query=True)
+        distance = pm.distanceDimension(sp=(first_pos), ep=(last_pos))
+        pm.parent(distance, SYSTEM_GRP)
+        self.add_and_link_limb_loc_attribute(distance,
+                                             'guide_system_nodes')
+
+        # make list of as many vertexes as there is guides
+        vertexes = []
+        for i in range(self.limb_segments):
+            vertex = (0, 0, 0)
+            vertexes.append(vertex)
+
+        # make lines in between guides
+        curve = cmds.curve(n=limb + '_crv', d=1, p=vertexes)
+        curve_bs = cmds.curve(n=limb + '_crv_bs', d=1, p=vertexes)
+        cmds.blendShape(curve_bs, curve, n=limb + '_crv_bsNode', at=True, )
+        cmds.setAttr('{}_crv_bsNode.{}_crv_bs'.format(limb, limb), 1)
+        self.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
+        self.add_and_link_limb_loc_attribute(curve_bs, 'guide_system_nodes')
+
+        color = 1
+        shapes = cmds.listRelatives(curve, allDescendents=True)
+        curve_shape = shapes[0]
+        self.override_color(curve_shape, color)
+        cmds.setAttr('{}.overrideDisplayType'.format(curve_shape), 2)
+        cmds.rename(curve_shape, [limb + '_crvShape'])
+
+        bs_shapes = cmds.listRelatives(curve_bs, allDescendents=True)
+        bs_curve_shape = bs_shapes[0]
+        self.override_color(bs_curve_shape, color)
+        cmds.setAttr('{}.overrideDisplayType'.format(bs_curve_shape), 2)
+        cmds.rename(bs_curve_shape, [limb + '_crv_bsShape'])
+
+        cmds.parent(curve, curve_bs, SYSTEM_GRP)
+        cmds.parent(loc_up, first_segment + SUFFIX_GUIDE)
+
+        # connect lines to locs
+        control_guides = segments_names
+
+        for axe in 'XYZ':
+            for n, guide in enumerate(control_guides):
+                cmds.connectAttr(
+                    '{}_loc_xShape.worldPosition[0].worldPosition{}'.format(
+                        guide, axe),
+                    '{}_crv_bsShape.controlPoints[{}].{}Value'.format(
+                        limb, n, axe.lower()))
+
+        # make lines in between middle guide and loc_up
+        curve = cmds.curve(
+            n=mid_guide + '_poleVector', d=1, p=[(0, 0, 0), (0, 1, 0)])
+        # limb_loc.add_and_link_limb_loc_attribute(
+        #     curve, 'guide_system_nodes')
+        shapes = cmds.listRelatives(curve, allDescendents=True)
+        cmds.setAttr('{}.overrideDisplayType'.format(shapes[0]), 2)
+        cmds.rename(shapes[0], [mid_guide + '_poleVectorShape'])
+        self.override_color(shape=mid_guide + '_poleVectorShape', color=1)
+        self.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
+        cmds.parent(curve, SYSTEM_GRP)
+
+        # list of locators which should act on the elbow/knee curve
+        control_locs = (
+            mid_guide.replace('_guide', '_loc_x'),
+            limb + '_up_loc'
+        )
+        for axe in 'XYZ':
+            for n, loc in enumerate(control_locs):
+                cmds.connectAttr(
+                    '{}Shape.worldPosition[0].worldPosition{}'.format(
+                        loc, axe),
+                    '{}_poleVectorShape.controlPoints[{}].{}Value'.format(
+                        mid_guide, n, axe.lower()))
+
+    # rebuild
+    if cmds.objExists(limb + '*_tmp'):
+        old_locs = cmds.ls(limb + '*_loc_tmp')
+        LOGGER.info('old locs are{}'.format(old_locs))
+        new_guides = cmds.ls(limb + '*_guide')
+        LOGGER.info('guides are{}'.format(new_guides))
+
+        for i, old_loc in enumerate(old_locs):
+            new_guide = new_guides[i]
+            if old_loc != old_locs[0] and old_loc != old_locs[-1] :
+                slide = pm.getAttr(old_loc + '.slide')
+                pm.setAttr(new_guide + '.slide', slide)
+                offset = pm.getAttr(old_loc + '.offset')
+                pm.setAttr(new_guide + '.offset', offset)
+            else:
+                old_loc_pos = pm.xform(old_loc, t=True, ws= True, query=True)
+                LOGGER.info('old loc is{}'.format(old_loc))
+                LOGGER.info('old pos is{}'.format(old_loc_pos))
+                pm.xform(new_guide, t=old_loc_pos)
+
+        #old_locup = cmds.ls(limb + '*up_loc_tmp')
+        #new_locup = cmds.ls(limb + '*up_loc')
+        #old_locup_pos = cmds.xform(old_locup, t=True, query=True)
+        #cmds.xform(new_locup, t=old_locup_pos)
+
+        # delete tmp objects
+        cmds.delete(limb + '*_tmp')
 
 
 def unbuild_guides(self):

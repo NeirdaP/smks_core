@@ -51,6 +51,7 @@ class BaseBuilder(object):
         node_type = FUNCTIONAL_TRANSFORMS.get(item_type)
         return pm.createNode(node_type, n=node_name)
 
+
     def create_group(self, core_name):
         new_group = self.create_node('transform', core_name)
         return new_group

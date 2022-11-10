@@ -323,6 +323,7 @@ def guide(
         shape_preset='sphere',
         transform_type=transform_type
     )
+    shape.create_axes_locator_shape(new_guide)
     return new_guide
 
 

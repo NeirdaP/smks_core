@@ -14,7 +14,11 @@ def create_guide(name, increment, segments, size=1.0):
         scale=scale
     )
     shader = assign_lambert(guide, 'root_guide_lambert')
+    LOGGER.info('shader: {}'.format(shader))
+
     locator_shape = create_shape('locator', transform=guide, scale=scale)
+    LOGGER.info('locator_shape: {}'.format(locator_shape))
+
     return guide
 
 
