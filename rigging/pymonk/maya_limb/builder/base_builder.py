@@ -17,9 +17,9 @@ class BaseBuilder(object):
         self.root = self.pymel_limb.root
         self.parent_limb_loc = self.pymel_limb.get_parent()
         self.limb_name = self.pymel_limb.name()
-        self.limb_type = self.pymel_limb.limb_type.get()
+        self.limb_type = self.pymel_limb.otherType.get()
         self.limb_segments = self.pymel_limb.segments.get()
-        self.naming_convention = self.pymel_limb.ui_naming_convention
+        self.naming_convention = self.pymel_limb.naming_convention
         self.side_name = self.pymel_limb.get_side_name()
 
         if not self.root:

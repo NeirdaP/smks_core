@@ -6,6 +6,9 @@ from smks_core.utils.maya import xforms
 from smks_core.rigging import create
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from .base_builder import BaseBuilder
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
+    import AttributesEnum
 
 
 ROOT_GRP = 'bodyTemplate_root_grp'
@@ -98,8 +101,7 @@ class GuideBuilder(BaseBuilder):
         #     self.create_group(name)
         guides_grp = create.group(
             'guides', naming_convention=self.naming_convention)
-        guides_grp.addAttr('limb_loc', attributeType='bool')
-        self.pymel_limb.add_guides_grp(guides_grp.pymel_limb)
+        self.pymel_limb.connect_guides_grp(guides_grp)
 
     def _create_guide_node(self, i):
         """
@@ -121,7 +123,7 @@ class GuideBuilder(BaseBuilder):
             'side': self.side_name,
             'extra_part': str(i + 1) if self.limb_segments > 1 else '',
         }
-        if self.limb_type == 'root':
+        if self.limb_type == PymonkEnum.ROOT:
             # Create base groups
             # self._create_base_groups()
             self._create_guides_grp()
@@ -135,7 +137,7 @@ class GuideBuilder(BaseBuilder):
         # Connect new guide to limb_loc specific attribute
         # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         LOGGER.info('guide: {}'.format(guide))
-        self.pymel_limb.connect_guide(guide)
+        self.pymel_limb.connect_element(guide, AttributesEnum.GUIDE_GRP)
         display.set_color(guide, color)
 
     def _create_guides(self):

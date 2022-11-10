@@ -317,6 +317,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 raise AssetNameError('Expected an asset_name, got {}'.format(
                     asset_name))
             self.set_asset_name(asset_name)
+            self.addAttr(AttributesEnum.GUIDE_GRP, multi=True)
         else:
             if asset_name:
                 raise AssetNameError(
@@ -378,7 +379,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                              'got {}'.format(self, parent_relatives))
         return parent_relatives[0]
 
-    def add_guides_grp(self, guides_grp_attribute):
+    def connect_guides_grp(self, guides_grp):
         """
         Connect given guides_grp_attribute to guides_grp attribute
         :param guides_grp_attribute: user defined boolean attribute
@@ -386,14 +387,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :raise TypeError: if self.limb_type is not 'root'
         """
         limb_type = self.otherType.get()
-        if not limb_type == 'root':
+        if not limb_type == PymonkEnum.ROOT:
             raise TypeError(
                 'add_guides_grp() method is only available for limb '
                 'locators of type \'root\', got \'{}\'.'.format(limb_type))
-        pm.connectAttr(self.guides_grp, guides_grp_attribute)
+        self.connect_element(guides_grp, AttributesEnum.GUIDE_GRP)
 
     def get_guides_grp(self):
-        connections = pm.listConnections(self.guides_grp, d=True, s=False)
+        guidegrp_attr = pm.Attribute('{}.{}'.format(self,
+                                                    AttributesEnum.GUIDE_GRP))
+        connections = pm.listConnections(guidegrp_attr, d=True, s=False)
         if not connections:
             raise IndexError('Expected a connected guides_grp, '
                              'got {}'.format(connections))
@@ -401,15 +404,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise IndexError('Expected a single connection in guides_grp '
                              'attribute, got {}'.format(len(connections)))
         return connections[0]
-
-    def connect_guide(self, guide):
-        """
-        Connect given guide_attribute to an empty index of pymel_limb.guides
-        :param guide: user defined boolean attribute
-        :type guide: pymel.core.general.Attribute
-        """
-        # pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
-        self.connect_node(guide, self.AttributesEnum.GUIDES, multi=True)
 
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)
@@ -599,5 +593,18 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         Apply a preset (biped, quadruped, etc...) to character through its root
         """
         self.add_child_limb(self.pymel_limb)
+
+    def connect_element(self, element, attribute_name):
+        pymel_attr = pm.Attribute('{}.{}'.format(self, attribute_name))
+        LOGGER.info('pymel_attr: {}'.format(pymel_attr))
+        element_attr = '{}.{}'.format(element, AttributesEnum.PYMEL_LIMB_PLUG)
+        LOGGER.info('element_attr: {}'.format(element_attr))
+        index = len(pymel_attr.get())
+        LOGGER.info('index: {}'.format(index))
+        #pm.connectAttr(pymel_attr[index], 'transform1.v')
+        if not hasattr(element, AttributesEnum.PYMEL_LIMB_PLUG):
+            element.addAttr(AttributesEnum.PYMEL_LIMB_PLUG,
+                            attributeType='bool')
+        pm.connectAttr(pymel_attr[index], element_attr)
 
 virtualClasses.register(PymelLimb, nameRequired=False)

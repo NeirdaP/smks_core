@@ -16,6 +16,8 @@ from .pymel_limb_exceptions import MultipleRootsError
 # from .rig import RigBuilder
 # from .guide import ExistingGuidesError
 
+from .builder.guide import GuideBuilder
+
 
 class PymelLimbController(object):
     """
@@ -331,3 +333,20 @@ class PymelLimbController(object):
             for child in children:
                 LOGGER.info('Building {} guides...'.format(child))
                 self.create_asset_guides(child, rebuild=rebuild)
+
+    @staticmethod
+    def create_limb_guides(pymel_limb, rebuild=False):
+        """
+        Create given pymel_limb's guides
+        :param pymel_limb: PymelLimb instance
+        :type pymel_limb: PymelLimb
+        :param rebuild: rebuild state (True/False)
+        :type rebuild: boolean
+        :return:
+        :rtype:
+        """
+        # Create an instance of GuideBuilder
+        guide_builder = GuideBuilder(pymel_limb)
+
+        # Ask the guide_builder to create the guides
+        guide_builder.create(rebuild=rebuild)

@@ -15,6 +15,9 @@ class AttributesEnum():
 
     GUIDES = 'guides'
     GUIDE_SYSTEM_NODES = 'guide_system_nodes'
+    GUIDE_GRP = 'guide_grp'
     CONTROLLERS = 'controllers'
     SKIN_JOINTS = 'skin_joints'
     SYSTEM_NODES = 'system_nodes'
+
+    PYMEL_LIMB_PLUG = 'pymel_limb_plug'
