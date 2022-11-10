@@ -135,7 +135,7 @@ class GuideBuilder(BaseBuilder):
         # Connect new guide to limb_loc specific attribute
         # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         LOGGER.info('guide: {}'.format(guide))
-        self.pymel_limb.add_guide(guide)
+        self.pymel_limb.connect_guide(guide)
         display.set_color(guide, color)
 
     def _create_guides(self):

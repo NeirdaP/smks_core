@@ -316,3 +316,18 @@ class PymelLimbController(object):
         LOGGER.info('pymel_limb: {}'.format(pymel_limb))
         pm.select(clear=True)
         pm.delete(pymel_limb)
+
+    def create_asset_guides(self, limb_loc, rebuild=False):
+        """
+        Create entire character's guides
+        :param limb_loc: root loc instance
+        :type limb_loc: LimbLoc
+        :param rebuild: rebuild state (True/False)
+        :type rebuild: boolean
+        """
+        self.create_limb_guides(limb_loc, rebuild=rebuild)
+        children = limb_loc.children()
+        if children:
+            for child in children:
+                LOGGER.info('Building {} guides...'.format(child))
+                self.create_asset_guides(child, rebuild=rebuild)

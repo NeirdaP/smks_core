@@ -15,6 +15,8 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
     AssetNameError
 
+from .pymel_limb_attributes import AttributesEnum
+
 
 class PymelLimb(pymel_tools.CustomPymelJoint):
     """
@@ -23,27 +25,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     Also stores the Graph 2d direction and position of the Limb for picker
     representation.
     """
-    class AttributesEnum():
-        # Short integer  attributes
-        GLOBAL_INDEX = 'global_index'
-        INCREMENT = 'increment'
-        SEGMENTS = 'segments'
-        # Graph Attributes (2D)
-        # GRAPH_OFFSET = 'graph_offset'
-        GRAPH_POSITION = 'graph_position'
-        GRAPH_OFFSET = 'graph_offset'
-        GRAPH_SIZE = 'graph_size'
-        GRAPH_DIRECTION = 'graph_direction'
-        # String attributes
-        COLOR = 'color'
-        NAMING_CONVENTION_NAME = 'naming_convention_name'
-
-        GUIDES = 'guides'
-        GUIDE_SYSTEM_NODES = 'guide_system_nodes'
-        CONTROLLERS = 'controllers'
-        SKIN_JOINTS = 'skin_joints'
-        SYSTEM_NODES = 'system_nodes'
-
     # PymelLim specific
     _jointClassID = 'pymel_limb'
     GRAPH_INFO = (
@@ -71,11 +52,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
         # short attributes
         for _ in (
-            cls.AttributesEnum.GLOBAL_INDEX,
-            cls.AttributesEnum.INCREMENT,
-            cls.AttributesEnum.SEGMENTS
+                AttributesEnum.GLOBAL_INDEX,
+                AttributesEnum.INCREMENT,
+                AttributesEnum.SEGMENTS
         ):
-            if _ == cls.AttributesEnum.SEGMENTS:
+            if _ == AttributesEnum.SEGMENTS:
                 # Set Min Value
                 new_node.addAttr(_, attributeType='short',
                                  hasMinValue=True, minValue=1)
@@ -84,17 +65,17 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
         # string attributes
         for _ in (
-            cls.AttributesEnum.COLOR,
-            cls.AttributesEnum.NAMING_CONVENTION_NAME
+                AttributesEnum.COLOR,
+                AttributesEnum.NAMING_CONVENTION_NAME
         ):
             new_node.addAttr(_, dataType="string")
 
         # double2 attributes
         for _ in (
-            cls.AttributesEnum.GRAPH_POSITION,
-            cls.AttributesEnum.GRAPH_OFFSET,
-            cls.AttributesEnum.GRAPH_SIZE,
-            cls.AttributesEnum.GRAPH_DIRECTION
+                AttributesEnum.GRAPH_POSITION,
+                AttributesEnum.GRAPH_OFFSET,
+                AttributesEnum.GRAPH_SIZE,
+                AttributesEnum.GRAPH_DIRECTION
         ):
             attribute_type = 'double2'
             new_node.addAttr(_, attributeType=attribute_type)
@@ -106,11 +87,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 parent=_)
 
         for _ in (
-            cls.AttributesEnum.GUIDES,
-            cls.AttributesEnum.GUIDE_SYSTEM_NODES,
-            cls.AttributesEnum.CONTROLLERS,
-            cls.AttributesEnum.SKIN_JOINTS,
-            cls.AttributesEnum.SYSTEM_NODES
+                AttributesEnum.GUIDES,
+                AttributesEnum.GUIDE_SYSTEM_NODES,
+                AttributesEnum.CONTROLLERS,
+                AttributesEnum.SKIN_JOINTS,
+                AttributesEnum.SYSTEM_NODES
         ):
             new_node.addAttr(_, multi=True)
 
@@ -295,7 +276,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if side_index is None:
             raise ValueError(
                 'expected a side_index of type int from {}, got {} ({}).'
-                    .format(side_name, side_index, type(side_index)))
+                .format(side_name, side_index, type(side_index)))
         self.side.set(side_index)
         LOGGER.info('self.side: {}'.format(self.side.get()))
         LOGGER.info('side_name: {}'.format(self.get_side_name()))
@@ -421,7 +402,23 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                              'attribute, got {}'.format(len(connections)))
         return connections[0]
 
-    def add_slot_attribute(self, node):
+    def connect_guide(self, guide):
+        """
+        Connect given guide_attribute to an empty index of pymel_limb.guides
+        :param guide: user defined boolean attribute
+        :type guide: pymel.core.general.Attribute
+        """
+        # pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
+        self.connect_node(guide, self.AttributesEnum.GUIDES, multi=True)
+
+    def get_guides(self):
+        return pm.listConnections(self.guides, d=True, s=False)
+
+    def get_guide_system_nodes(self):
+        return pm.listConnections(self.guide_system_nodes, d=True, s=False)
+
+    @staticmethod
+    def add_slot_attribute(node):
         """
         Add a special slot attribute for connection to the pymel_limb
         :return:
@@ -466,29 +463,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         else:
             pm.connectAttr(source_attr, dest_attr)
 
-    def add_guide(self, guide):
-        """
-        Connect given guide_attribute to an empty index of pymel_limb.guides
-        :param guide: user defined boolean attribute
-        :type guide: pymel.core.general.Attribute
-        """
-        # pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
-        self.connect_node(guide, self.AttributesEnum.GUIDES, multi=True)
-
-    def get_guides(self):
-        return pm.listConnections(self.guides, d=True, s=False)
-
-    def get_guide_system_nodes(self):
-        return pm.listConnections(self.guide_system_nodes, d=True, s=False)
-
     def get_controllers(self):
         return pm.listConnections(self.controllers, d=True, s=False)
 
     def get_skin_joints(self):
         return pm.listConnections(self.skin_joints, d=True, s=False)
-
-    def get_system_nodes(self):
-        return pm.listConnections(self.system_nodes, d=True, s=False)
 
     # def get_graph_dict(self):
     #     """
@@ -519,6 +498,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     #     color = self.color.get()
     #     label = self.nodeName()
     #     return color, label
+
+    def get_system_nodes(self):
+        return pm.listConnections(self.system_nodes, d=True, s=False)
 
     def get_pymel_limb_attribute_connections(self, attribute_name):
         """
@@ -611,21 +593,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 cmds.delete(node)
             except Exception as e:
                 raise e
-
-    def create_asset_guides(self, limb_loc, rebuild=False):
-        """
-        Create entire character's guides
-        :param limb_loc: root loc instance
-        :type limb_loc: LimbLoc
-        :param rebuild: rebuild state (True/False)
-        :type rebuild: boolean
-        """
-        self.create_limb_guides(limb_loc, rebuild=rebuild)
-        children = limb_loc.children()
-        if children:
-            for child in children:
-                LOGGER.info('Building {} guides...'.format(child))
-                self.create_asset_guides(child, rebuild=rebuild)
 
     def set_preset(self):
         """
