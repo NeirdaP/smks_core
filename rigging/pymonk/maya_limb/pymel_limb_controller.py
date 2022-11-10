@@ -17,7 +17,7 @@ from .pymel_limb_exceptions import MultipleRootsError
 # from .guide import ExistingGuidesError
 
 from .builder.guide import GuideBuilder
-
+from .pymel_limb_attributes import AttributesEnum
 
 class PymelLimbController(object):
     """
@@ -350,3 +350,18 @@ class PymelLimbController(object):
 
         # Ask the guide_builder to create the guides
         guide_builder.create(rebuild=rebuild)
+
+    @staticmethod
+    def delete_limb_guides(pymel_limb):
+        for guide in pymel_limb.get_guides():
+            pm.delete(guide)
+        pymel_limb.reset_multi_attr(AttributesEnum.GUIDES)
+
+        for guide_sys_node in pymel_limb.get_guide_system_nodes():
+            pm.delete(guide_sys_node)
+        pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_SYSTEM_NODES)
+
+        if hasattr(pymel_limb, AttributesEnum.GUIDE_GRP):
+            for guide_grp in pymel_limb.get_guides_grp():
+                pm.delete(guide_grp)
+            pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_GRP)
