@@ -85,7 +85,7 @@ class GuideBuilder(BaseBuilder):
 
     @property
     def parent_guides(self):
-        return self.parent_limb_loc.get_guides()
+        return self.parent_pymel_limb.get_guides()
 
     def delete(self):
         """
@@ -137,7 +137,7 @@ class GuideBuilder(BaseBuilder):
         # Connect new guide to limb_loc specific attribute
         # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         LOGGER.info('guide: {}'.format(guide))
-        self.pymel_limb.connect_element(guide, AttributesEnum.GUIDE_GRP)
+        self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
         display.set_color(guide, color)
 
     def _create_guides(self):
@@ -169,10 +169,10 @@ class GuideBuilder(BaseBuilder):
                 'Some guides already exist for Limb {}'.format(self.limb_name))
 
         # If limb_loc is not a root and no root_guides were created
-        if self.limb_type != 'root' and not self.root_guides:
+    #    if self.limb_type != 'root' and not self.root_guides:
             # Raise an error concerning missing Root Guides
-            raise MissingRootGuidesError(
-                'Root guide does not exist yet, please build it first.')
+    #        raise MissingRootGuidesError(
+    #            'Root guide does not exist yet, please build it first.')
         self._create_guides()
         return
 
