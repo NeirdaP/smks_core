@@ -303,3 +303,16 @@ class PymelLimbController(object):
 
         # Make new_child_limb an actual child of limb
         new_child_limb.setParent(pymel_limb)
+
+    @staticmethod
+    def delete_limb(pymel_limb):
+        """
+        Delete given pymel limb
+        :param pymel_limb:
+        :type pymel_limb:
+        :return:
+        :rtype:
+        """
+        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
+        pm.select(clear=True)
+        pm.delete(pymel_limb)
