@@ -270,7 +270,7 @@ class GuideBuilder(BaseBuilder):
         Create one or more guides from limb_loc stored data
         """
         # Check if some guides connected to limb_loc already exist
-        if self.guides:
+        if self.pymel_limb.get_guides():
             # raise an error to avoid the creation of guides on top of previous
             # guides
             raise ExistingGuidesError(
