@@ -109,6 +109,7 @@ class GuideBuilder(BaseBuilder):
             core_name, 'nurbsCurve', side=side, extra_part=extra_part)
         nurbs_curve = pm.curve(n=curve_name, d=1, p=curve_points)
         pm.parent(nurbs_curve, self.guides_grp)
+
         return nurbs_curve
 
     def _create_guides_grp(self):
@@ -116,7 +117,7 @@ class GuideBuilder(BaseBuilder):
         #     self.create_group(name)
         guides_grp = create.group(
             'guides', naming_convention=self.naming_convention)
-        self.pymel_limb.connect_guides_grp(guides_grp)
+        self.pymel_limb.connect_element(guides_grp, AttributesEnum.GUIDE_GRP)
 
     def _get_segment_color_from_index(self, i):
         """
@@ -242,7 +243,8 @@ class GuideBuilder(BaseBuilder):
         curve_points = [(0, 0, 0) for _ in self.guides]
         guide_curve = self._create_curve(core_name=self.pymel_limb.label,
                                          curve_points=curve_points)
-
+        self.pymel_limb.connect_element(
+            guide_curve, AttributesEnum.GUIDE_SYSTEM_NODES)
         curve_shape = guide_curve.getShape(type=MayaShapes.NURBS_CURVE)
 
         # connect nurbs point with guide world space position
