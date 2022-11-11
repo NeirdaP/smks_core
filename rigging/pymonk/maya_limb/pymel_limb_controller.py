@@ -386,6 +386,9 @@ class PymelLimbController(object):
 
     @staticmethod
     def select_limb_in_outliner(pymel_limbs):
-        pm.select(clear=True)
-        for pymel_limb in pymel_limbs:
-            pm.select(pymel_limb)
+        """
+        Select given pymel_limb in Maya Scene
+        :param pymel_limbs: list of pymel_limbs
+        :type pymel_limbs: list
+        """
+        pm.select(pymel_limbs, replace=True)
