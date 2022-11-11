@@ -87,15 +87,6 @@ class GuideBuilder(BaseBuilder):
     def parent_guides(self):
         return self.parent_pymel_limb.get_guides()
 
-    def delete(self):
-        """
-        Delete every guide connected to limb_loc.guides attribute
-        :return:
-        :rtype:
-        """
-        guide_nodes = self.guides
-        pm.delete(guide_nodes)
-
     def _create_guides_grp(self):
         # for name in BASE_GROUPS:
         #     self.create_group(name)
@@ -149,18 +140,10 @@ class GuideBuilder(BaseBuilder):
         for i in range(self.limb_segments):
             self._create_guide_node(i)
 
-    def create(self, rebuild=False):
+    def create(self):
         """
         Create one or more guides from limb_loc stored data
         """
-
-        # Check if some guides connected to limb_loc already exist
-        if self.guides:
-            # if rebuild mode is True
-            if rebuild:
-                # delete guides
-                self.delete()
-
         # Check if some guides connected to limb_loc already exist
         if self.guides:
             # raise an error to avoid the creation of guides on top of previous

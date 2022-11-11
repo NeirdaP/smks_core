@@ -573,21 +573,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.deleteAttr(attribute_name)
         self.addAttr(attribute_name, multi=True)
 
-    def delete_nodes(self, node_type):
-        """
-        delete all the nodes of a certain category linked to this pymel_limb
-        :param node_type: string
-        """
-        nodes = self.get_pymel_limb_connections(node_type)
-        if not nodes:
-            raise AttributeError('No node seem to be connected to {}.{}'.format(
-                self, node_type))
-        for node in nodes:
-            try:
-                cmds.delete(node)
-            except Exception as e:
-                raise e
-
     def set_preset(self):
         """
         Apply a preset (biped, quadruped, etc...) to character through its root

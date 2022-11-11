@@ -319,7 +319,7 @@ class PymelLimbController(object):
         pm.select(clear=True)
         pm.delete(pymel_limb)
 
-    def create_asset_guides(self, limb_loc, rebuild=False):
+    def create_asset_guides(self, limb_loc):
         """
         Create entire character's guides
         :param limb_loc: root loc instance
@@ -327,15 +327,15 @@ class PymelLimbController(object):
         :param rebuild: rebuild state (True/False)
         :type rebuild: boolean
         """
-        self.create_limb_guides(limb_loc, rebuild=rebuild)
+        self.create_limb_guides(limb_loc)
         children = limb_loc.children()
         if children:
             for child in children:
                 LOGGER.info('Building {} guides...'.format(child))
-                self.create_asset_guides(child, rebuild=rebuild)
+                self.create_asset_guides(child)
 
     @staticmethod
-    def create_limb_guides(pymel_limb, rebuild=False):
+    def create_limb_guides(pymel_limb):
         """
         Create given pymel_limb's guides
         :param pymel_limb: PymelLimb instance
@@ -349,7 +349,7 @@ class PymelLimbController(object):
         guide_builder = GuideBuilder(pymel_limb)
 
         # Ask the guide_builder to create the guides
-        guide_builder.create(rebuild=rebuild)
+        guide_builder.create()
 
     @staticmethod
     def delete_limb_guides(pymel_limb):
@@ -365,3 +365,19 @@ class PymelLimbController(object):
             for guide_grp in pymel_limb.get_guides_grp():
                 pm.delete(guide_grp)
             pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_GRP)
+
+    @staticmethod
+    def delete_nodes(pymel_limb, node_type):
+        """
+        delete all the nodes of a certain category linked to this pymel_limb
+        :param node_type: string
+        """
+        nodes = pymel_limb.get_pymel_limb_connections(node_type)
+        if not nodes:
+            raise AttributeError('No node seem to be connected to {}.{}'.format(
+                pymel_limb, node_type))
+        for node in nodes:
+            try:
+                pm.delete(node)
+            except Exception as e:
+                raise e
