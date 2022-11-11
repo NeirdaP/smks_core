@@ -135,7 +135,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_children(self):
         relatives = pm.listRelatives(self, type=PymelLimb)
-        LOGGER.info('relatives: {} ({})'.format(relatives, type(relatives)))
+        LOGGER.debug('relatives: {} ({})'.format(relatives, type(relatives)))
         return relatives
 
     @property
