@@ -3,16 +3,18 @@ from .spine import Spine
 from .neck import Neck
 from .head import Head
 from .eye import Eye
+from .arm import Arm
+from .leg import Leg
 
 # Limbs involved in Body Rigging
 BODY_LIMB_TYPES = (
-    Root,
-    Spine,
-    Neck,
-    Head,
     Eye,
-    # Arm,
-    # Leg,
+    Head,
+    Neck,
+    Arm,
+    Spine,
+    Root,
+    Leg,
     # Hand,
     # Foot,
 )
