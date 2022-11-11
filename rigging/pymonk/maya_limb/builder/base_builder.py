@@ -9,6 +9,7 @@ class LimbHierarchyError(Exception):
 
 
 class BaseBuilder(object):
+
     def __init__(self, pymel_limb):
         super(BaseBuilder, self).__init__()
         self._pymel_limb = pymel_limb

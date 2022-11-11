@@ -110,7 +110,7 @@ class NamingConvention(object):
             'selection_set': 'set',
             'object_set': 'set',
             'limb': 'limb',
-            'root': 'root',
+            # 'root': 'root',
         }
 
     @property
@@ -404,7 +404,8 @@ class NamingConvention(object):
         """
         core_parts = []
         for _ in name.split('_'):
-            if _ not in list(self.sides.values()) and _ not in list(self.types.values()):
+            if _ not in list(self.sides.values()) and _ not in list(
+                    self.types.values()):
                 core_parts.append(_)
 
         if not core_parts:
@@ -412,7 +413,6 @@ class NamingConvention(object):
                 "Unable to get anything else than side or type parts from name"
                 ": '{}'".format(name)
             )
-
         return '_'.join(core_parts)
 
     def get_type_part(self, name):

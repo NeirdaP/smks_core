@@ -9,6 +9,8 @@ from .base_builder import BaseBuilder
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
+# from smks_core.utils.maya.xforms import MayaXforms
+from smks_core.utils.maya.shapes import MayaShapes
 
 
 ROOT_GRP = 'bodyTemplate_root_grp'
@@ -28,17 +30,27 @@ BASE_GROUPS = [
 ]
 
 
-class MissingRootGuidesError(Exception):
+class MissingRootGuidesError(BaseException):
     def __init__(self, message):
         super(MissingRootGuidesError, self).__init__(message)
 
 
-class ExistingGuidesError(Exception):
+class ExistingGuidesError(BaseException):
     def __init__(self, message):
         super(ExistingGuidesError, self).__init__(message)
 
 
+class LimbLengthError(BaseException):
+    def __init__(self, message):
+        super(LimbLengthError, self).__init__(message)
+
+
 class GuideBuilder(BaseBuilder):
+    class GuideColors():
+        GREEN = 'green'
+        YELLOW = 'yellow'
+        BLUE = 'light blue'
+
     def __init__(self, pymel_limb):
         super(GuideBuilder, self).__init__(pymel_limb)
         self._frame_size = 180
@@ -66,7 +78,7 @@ class GuideBuilder(BaseBuilder):
 
     @property
     def guides_grp(self):
-        return self.pymel_limb.get_guides_grp()
+        return self.pymel_limb.get_guide_grp()
 
     @property
     def root_guides(self):
@@ -80,22 +92,24 @@ class GuideBuilder(BaseBuilder):
                 len(root_guides)))
         return root_guides[0]
 
+    # @property
+    # def guides(self):
+    #     return self.pymel_limb.get_guides()
+
     @property
     def guides(self):
-        return self.pymel_limb.get_guides()
+        return self._guides
 
     @property
     def parent_guides(self):
         return self.parent_pymel_limb.get_guides()
 
     def _create_curve(self, core_name, curve_points, side=None, extra_part=''):
-        curve_name = self.naming_convention.get_name(core_name,
-                                        'nurbsCurve',
-                                        side=side,
-                                        extra_part=extra_part)
+        curve_name = self.naming_convention.get_name(
+            core_name, 'nurbsCurve', side=side, extra_part=extra_part)
         nurbs_curve = pm.curve(n=curve_name, d=1, p=curve_points)
+        pm.parent(nurbs_curve, self.guides_grp)
         return nurbs_curve
-
 
     def _create_guides_grp(self):
         # for name in BASE_GROUPS:
@@ -112,12 +126,14 @@ class GuideBuilder(BaseBuilder):
         :return: color name
         :rtype: str
         """
+        LOGGER.debug('Returning color for segment {}/{}'.format(
+            i, self.limb_segments))
         if i == 0:
-            return 'green'
+            return self.GuideColors.GREEN
         elif i == self.limb_segments - 1:
-            return 'yellow'
+            return self.GuideColors.YELLOW
         else:
-            return 'light blue'
+            return self.GuideColors.BLUE
 
     def _create_guide_node(self, i):
         """
@@ -152,6 +168,89 @@ class GuideBuilder(BaseBuilder):
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
         display.set_color(guide, color)
 
+    def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
+        """Turn given guide into an in-between guide."""
+        length = get_chain_length(items)
+        root_guide = guides[items[0]]
+        tip_guide = guides[items[-1]]
+        segments_amount = len(items) - 1
+        display.set_color(guide, 'light blue')
+        pt_const = pm.pointConstraint(root_guide, tip_guide, guide, mo=False)[0]
+        LOGGER.info('{}pt_const: {}'.format(SPACE * 3, pt_const))
+
+        guide = pm.parent(guide, aim_null)[0]
+
+        # Rig Slide
+        if smart_offset:
+            # Try to find to best offset to fit item's original position
+            root_dist = get_chain_length(items[:i + 1])
+            LOGGER.info('{}root_dist: {}'.format(SPACE * 4, root_dist))
+
+            tip_dist = get_chain_length(items[i:])
+            LOGGER.info('{}tip_dist: {}'.format(SPACE * 4, tip_dist))
+
+            if (root_dist + tip_dist) > length:
+                raise RuntimeError(
+                    'segment distances sum is longer than total length')
+            root_ratio = root_dist / length
+            # tip_ratio = tip_dist / length
+        else:
+            # default even offset
+            root_ratio = i * (1.0 / segments_amount)
+            # tip_ratio = (segments_amount - i) * (1.0 / segments_amount)
+
+        slide_attr = attributes.add_attr(
+            guide,
+            attr_type='double', ln='slide', min_value=0,
+            max_value=10, dv=root_ratio * 10)
+
+        slide_pma = pm.createNode(
+            'plusMinusAverage', n='{}_slide_pma'.format(guide))
+        pm.setAttr('{}.operation'.format(slide_pma), 2)
+        pm.setAttr('{}.input1D[0]'.format(slide_pma), 10)
+        pm.connectAttr(slide_attr, '{}.input1D[1]'.format(slide_pma))
+        slide_out_attr = '{}.output1D'.format(slide_pma)
+
+        weight_aliases = pm.pointConstraint(pt_const, q=True, wal=True)
+        LOGGER.info('{}weight_aliases:'.format(SPACE * 4))
+        for alias, attr in zip(weight_aliases, [slide_out_attr, slide_attr]):
+            LOGGER.info('{}- {}: {}'.format(SPACE * 5, alias, attr))
+            pm.connectAttr(attr, '{}.{}'.format(pt_const, alias))
+
+        # Rig Offsets
+        # pm.connectAttr(slide_out_attr, '{}.tx'.format(guide))
+
+        for attr_name, axis in (['offset', 'Y'], ['break_offset', 'Z']):
+            offset_attr = attributes.add_attr(
+                guide, attr_type='double', ln=attr_name)
+            attr = '{}.offset{}'.format(pt_const, axis)
+            pm.connectAttr(offset_attr, attr)
+            pm.setAttr(attr, lock=True)
+
+    def create_guide_curve(self):
+        """
+        Create a nurbs curve with as many points as there are guides in
+        self.guides
+        :return: NurbsCurve transform
+        :rtype: pn.nt.Transform
+        :raise LimbLengthError: if self.limb_segments is not at least equals 2
+        """
+        if self.limb_segments <= 1:
+            raise LimbLengthError('Guide curve shall always be created on '
+                                  'more than 2 segment limbs.')
+        # create nurbs curve with n points
+        curve_points = [(0, 0, 0) for _ in self.guides]
+        guide_curve = self._create_curve(core_name=self.pymel_limb.label,
+                                         curve_points=curve_points)
+
+        curve_shape = guide_curve.getShape(type=MayaShapes.NURBS_CURVE)
+
+        # connect nurbs point with guide world space position
+        for i, guide in enumerate(self.guides):
+            locator_shapes = guide.getShapes(type=MayaShapes.LOCATOR)
+            pm.connectAttr(locator_shapes[0].worldPosition[0],
+                           curve_shape.controlPoints[i])
+
     def _create_guides(self):
         """
         Create guides for as many segments as limb has
@@ -161,7 +260,10 @@ class GuideBuilder(BaseBuilder):
         for i in range(self.limb_segments):
             self._create_guide_node(i)
 
-    def create(self):
+        if self.limb_segments > 1:
+            self.create_guide_curve()
+
+    def create(self, rebuild=False):
         """
         Create one or more guides from limb_loc stored data
         """

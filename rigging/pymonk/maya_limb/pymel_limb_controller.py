@@ -362,7 +362,7 @@ class PymelLimbController(object):
         pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_SYSTEM_NODES)
 
         if hasattr(pymel_limb, AttributesEnum.GUIDE_GRP):
-            for guide_grp in pymel_limb.get_guides_grp():
+            for guide_grp in pymel_limb.get_guide_grp():
                 pm.delete(guide_grp)
             pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_GRP)
 

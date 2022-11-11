@@ -9,9 +9,15 @@ from ..python.math_tools import get_distance_between_positions
 from ..python.math_tools import get_coordinates_average
 from ..python.math_tools import get_max_distance
 
-TRANSFORM_TYPES = ('transform', 'joint')
-PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
 
+class MayaXforms():
+    TRANSFORM = 'transform'
+    JOINT = 'joint'
+
+
+TRANSFORM_TYPES = (MayaXforms.TRANSFORM, MayaXforms.JOINT)
+
+PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
 
 # IDENTITY MATRIX
 IDENTITY = [

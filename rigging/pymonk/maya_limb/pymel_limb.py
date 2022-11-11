@@ -122,12 +122,20 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     @property
     def label(self):
+        core_name = self.naming_convention.get_core_name(self.nodeName())
         return ''.join(
-            [_ for _ in (self.nodeName(), self.increment.get()) if _])
+            [_ for _ in (core_name, self.increment.get()) if _])
 
     @property
     def naming_convention(self):
         return get_convention(self.naming_convention_name.get())
+
+    @property
+    def guide_grp_attr(self):
+        guide_grp_attr = pm.Attribute('{}.{}'.format(
+            self.root, AttributesEnum.GUIDE_GRP))
+        LOGGER.info('guide_grp_attr: {}'.format(guide_grp_attr))
+        return guide_grp_attr
 
     @staticmethod
     def is_valid_type(_type):
@@ -393,10 +401,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 'locators of type \'root\', got \'{}\'.'.format(limb_type))
         self.connect_element(guides_grp, AttributesEnum.GUIDE_GRP)
 
-    def get_guides_grp(self):
-        guidegrp_attr = pm.Attribute('{}.{}'.format(self,
-                                                    AttributesEnum.GUIDE_GRP))
-        connections = pm.listConnections(guidegrp_attr, d=True, s=False)
+    def get_guide_grp(self):
+
+        connections = pm.listConnections(self.guide_grp_attr, d=True, s=False)
         if not connections:
             raise IndexError('Expected a connected guides_grp, '
                              'got {}'.format(connections))

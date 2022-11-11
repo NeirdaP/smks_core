@@ -30,10 +30,22 @@ PM_COMPONENT_TYPES = tuple([
     pm.NurbsSurfaceCV,
     pm.LatticePoint,
 ])
-DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
+
+
+class MayaShapes():
+    NURBS_CURVE = 'nurbsCurve'
+    NURBS_SURFACE = 'nurbsSurface'
+    MESH = 'mesh'
+    LATTICE = 'lattice'
+    LOCATOR = 'locator'
+    CAMERA = 'camera'
+
+
+DEFORMABLE_TYPES = (MayaShapes.NURBS_CURVE, MayaShapes.NURBS_SURFACE,
+                    MayaShapes.MESH, MayaShapes.LATTICE)
 PM_DEFORMABLE_TYPES = get_pm_types(DEFORMABLE_TYPES)
 SHAPE_TYPES = list(DEFORMABLE_TYPES)
-SHAPE_TYPES.extend(['locator', 'camera'])
+SHAPE_TYPES.extend([MayaShapes.LOCATOR, MayaShapes.CAMERA])
 
 PM_SHAPE_TYPES = get_pm_types(SHAPE_TYPES)
 
