@@ -392,3 +392,9 @@ class PymelLimbController(object):
         :type pymel_limbs: list
         """
         pm.select(pymel_limbs, replace=True)
+
+    def create_character_guides(self, pymel_limb):
+        self.create_limb_guides(pymel_limb)
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.create_character_guides(child_limb)
