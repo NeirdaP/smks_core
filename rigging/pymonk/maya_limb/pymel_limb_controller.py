@@ -228,8 +228,6 @@ class PymelLimbController(object):
         :type limb_loc:
         :param graph_position:
         :type graph_position:
-        :return:
-        :rtype:
         """
         LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
             graph_position, limb_loc))
@@ -313,8 +311,6 @@ class PymelLimbController(object):
         Delete given pymel limb
         :param pymel_limb:
         :type pymel_limb:
-        :return:
-        :rtype:
         """
         LOGGER.info('pymel_limb: {}'.format(pymel_limb))
         pm.select(clear=True)
@@ -343,8 +339,6 @@ class PymelLimbController(object):
         :type pymel_limb: PymelLimb
         :param rebuild: rebuild state (True/False)
         :type rebuild: boolean
-        :return:
-        :rtype:
         """
         # Create an instance of GuideBuilder
         guide_builder = GuideBuilder(pymel_limb)
@@ -354,6 +348,10 @@ class PymelLimbController(object):
 
     @staticmethod
     def delete_limb_guides(pymel_limb):
+        """
+        Delete all the guide elements of the given pymel limb and reset all its
+        guides attributes
+        """
         for guide in pymel_limb.get_guides():
             pm.delete(guide)
         pymel_limb.reset_multi_attr(AttributesEnum.GUIDES)
@@ -393,7 +391,21 @@ class PymelLimbController(object):
         """
         pm.select(pymel_limbs, replace=True)
 
+    def delete_guide_hierachy(self, pymel_limb):
+        """
+        Delete the guides of the given pymel limb and the guides
+        of all its children
+        """
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.delete_limb_guides(child_limb)
+        self.delete_limb_guides(pymel_limb)
+
     def create_character_guides(self, pymel_limb):
+        """
+        Create the guides of the given pymel limb and the guides
+        of all its children
+        """
         self.create_limb_guides(pymel_limb)
         children_limbs = pm.listRelatives(pymel_limb)
         for child_limb in children_limbs:
