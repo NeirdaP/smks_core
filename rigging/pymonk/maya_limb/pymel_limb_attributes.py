@@ -9,6 +9,8 @@ class AttributesEnum():
     GRAPH_OFFSET = 'graph_offset'
     GRAPH_SIZE = 'graph_size'
     GRAPH_DIRECTION = 'graph_direction'
+    DIRECTION = 'direction'
+    LENGTH = 'length'
     # String attributes
     COLOR = 'color'
     NAMING_CONVENTION_NAME = 'naming_convention_name'

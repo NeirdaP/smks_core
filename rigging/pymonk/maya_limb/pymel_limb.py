@@ -86,6 +86,24 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 '{}_y'.format(_), attributeType=attribute_type[:-1],
                 parent=_)
 
+        # double3 attributes
+        for _ in (AttributesEnum.DIRECTION, ):
+            attribute_type = 'double3'
+            new_node.addAttr(_, attributeType=attribute_type)
+            new_node.addAttr(
+                '{}_x'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+            new_node.addAttr(
+                '{}_y'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+            new_node.addAttr(
+                '{}_z'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+
+        # float attributes
+        new_node.addAttr(AttributesEnum.LENGTH, attributeType='double',
+                         hasMinValue=True, minValue=0)
+
         for _ in (
                 AttributesEnum.GUIDES,
                 AttributesEnum.GUIDE_SYSTEM_NODES,
@@ -309,6 +327,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         graph_position = limb_settings.graph_position
         graph_offset = limb_settings.graph_offset
         limb_type = limb_settings.limb_type
+        direction = limb_settings.direction
+        length = limb_settings.length
         try:
             asset_name = limb_settings.asset_name
         except AttributeError:
@@ -336,6 +356,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.graph_position.set(graph_position)
         self.graph_offset.set(graph_offset)
         self.segments.set(segments)
+        self.direction.set(direction)
+        self.length.set(length)
         LOGGER.info('Initialized {}'.format(self))
 
     def set_asset_name(self, asset_name, indent=0):

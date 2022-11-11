@@ -7,6 +7,8 @@ class CenterLimb(BaseLimb):
         super(CenterLimb, self).__init__()
         self.side = PymonkEnum.CENTER
         self.color = PymonkEnum.YELLOW
+        self.direction = (0, 1, 0)
+        self.length = 10
 
 
 class SideLimb(BaseLimb):
@@ -14,3 +16,5 @@ class SideLimb(BaseLimb):
         super(SideLimb, self).__init__()
         self.side = PymonkEnum.LEFT
         self.color = PymonkEnum.BLUE
+        self.direction = (1, 0, 0)
+        self.length = 10
