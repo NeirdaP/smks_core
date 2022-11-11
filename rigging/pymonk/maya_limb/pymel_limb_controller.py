@@ -383,3 +383,9 @@ class PymelLimbController(object):
                 pm.delete(node)
             except Exception as e:
                 raise e
+
+    @staticmethod
+    def select_limb_in_outliner(pymel_limbs):
+        pm.select(clear=True)
+        for pymel_limb in pymel_limbs:
+            pm.select(pymel_limb)
