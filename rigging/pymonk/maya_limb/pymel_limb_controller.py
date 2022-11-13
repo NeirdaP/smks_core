@@ -1,7 +1,9 @@
+from six import string_types
+
 import pymel.core as pm
 
 from smks_core.utils.maya import pymel_tools
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
 
@@ -304,6 +306,7 @@ class PymelLimbController(object):
 
         # Make new_child_limb an actual child of limb
         new_child_limb.setParent(pymel_limb)
+        return new_child_limb
 
     @staticmethod
     def delete_limb(pymel_limb):
@@ -410,3 +413,64 @@ class PymelLimbController(object):
         children_limbs = pm.listRelatives(pymel_limb)
         for child_limb in children_limbs:
             self.create_character_guides(child_limb)
+
+    def add_structure_children_limbs(self, pymel_limb,
+                                     children_structure_list, indent=0):
+        """
+        Recursively add children based on given children_structure_dict of
+        child_limb_types.
+        :param pymel_limb: PymelLimb instance to add children to
+        :type pymel_limb: PymelLimb
+        :param children_structure_list: dict describing each children
+        limb_type as a key, and a list of dict for grand children
+        {'child_type': [{'grand_child_type': []}]}
+        :type children_structure_list: list
+        :raise TypeError: if given children_structure_dict is not a dict
+        :raise TypeError: if child_limb_type key of children_structure_dict is
+        not a string
+        :raise TypeError: if grand_children_dicts_list value of
+        children_structure_dict is not a list
+        """
+        ind = Indent(indent)
+        LOGGER.info('{}pymel_limb: {}'.format(ind.nt(),
+                                              children_structure_list))
+        LOGGER.info('{}children_structure_list: {}'.format(
+            ind.nt(1), children_structure_list))
+
+        if not isinstance(children_structure_list, list):
+            raise TypeError(
+                'Expected a children_structure_dict of type {}, got {}.'
+                .format(list, type(children_structure_list)))
+
+        for child_structure_dict in children_structure_list:
+            for child_limb_type, grand_children_dicts_list in \
+                    child_structure_dict.items():
+                if not isinstance(child_limb_type, string_types):
+                    raise TypeError(
+                        'Expected a child_limb_type of type {}, got {}.'.format(
+                            string_types, type(child_limb_type)))
+
+                if not isinstance(grand_children_dicts_list, list):
+                    raise TypeError(
+                        'Expected a grand_children_dicts_list of type {}, got '
+                        '{}.'.format(list, type(grand_children_dicts_list)))
+
+                LOGGER.info('{}Adding child_limb of type {} ...'.format(
+                    ind.nt(2), child_limb_type))
+                child_pymel_limb = self.add_child_limb_of_type(
+                    pymel_limb, child_limb_type)
+                LOGGER.info('{}child_pymel_limb: {}'.format(ind.nt(3),
+                                                            child_pymel_limb))
+                self.add_structure_children_limbs(
+                    child_pymel_limb, grand_children_dicts_list)
+
+    def apply_preset(self, asset_structure):
+        """
+        Apply an asset preset on self.root_pymel_limb
+        :param asset_structure: instance of AssetStructure class
+        :type asset_structure: AssetStructure
+        """
+        asset_structure_dict = asset_structure.dict
+        root_asset_structure = asset_structure_dict.get('root')
+        self.add_structure_children_limbs(self.root_pymel_limb,
+                                          root_asset_structure)

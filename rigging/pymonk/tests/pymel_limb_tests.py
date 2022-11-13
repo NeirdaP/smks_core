@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limb_settings import PymelLimbController
+from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 from smks_core.rigging.pymonk.maya_limb import PymelLimb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import ExistingRootError
@@ -66,11 +66,6 @@ def root_has_increment():
     pm.delete(root_pymel_limb)
 
 
-
-
-TEST_ROOT = 'test_root'
-
-
 def delete_pymel_limb(pymel_limb):
     """
     cleanup function to run in the finally block
@@ -89,7 +84,7 @@ def get_root_limb_return():
         PymonkEnum.ROOT,
         limb_side=PymonkEnum.CENTER,
         pymel_limb=None,
-        asset_name=TEST_ROOT
+        asset_name=TEST_ASSET_NAME
     )
     try:
         if not isinstance(root_pymel_limb, PymelLimb):
@@ -107,7 +102,7 @@ def root_limb_side():
     pymel_limb_controller = PymelLimbController()
     root_pymel_limb = pymel_limb_controller.get_limb(
         PymonkEnum.ROOT, limb_side=expected_side, pymel_limb=None,
-        asset_name=TEST_ROOT)
+        asset_name=TEST_ASSET_NAME)
     side = root_pymel_limb.get_side_name()
     print('side: {}'.format(side))
     try:
@@ -127,7 +122,7 @@ def root_limb_naming_convention():
         limb_type=PymonkEnum.ROOT,
         limb_side=PymonkEnum.CENTER,
         pymel_limb=None,
-        asset_name=TEST_ROOT)
+        asset_name=TEST_ASSET_NAME)
     naming_convention_name = root_pymel_limb.naming_convention_name.get()
     print('naming_convention_name: {}'.format(naming_convention_name))
 
