@@ -7,6 +7,7 @@ class Root(CenterLimb):
     def __init__(self, asset_name=None):
         super(Root, self).__init__()
         self.graph_offset = (0, 0)
+        self.offset = (0, 0, 0)
         self.color = 'green'
         if not asset_name:
             raise AssetNameError('Please specify an asset_name')

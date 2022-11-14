@@ -85,7 +85,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 parent=_)
 
         # double3 attributes
-        for _ in (AttributesEnum.DIRECTION, ):
+        for _ in (AttributesEnum.DIRECTION, AttributesEnum.OFFSET):
             attribute_type = 'double3'
             new_node.addAttr(_, attributeType=attribute_type)
             new_node.addAttr(
@@ -251,6 +251,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         graph_position = limb_settings.graph_position
         graph_offset = limb_settings.graph_offset
         limb_type = limb_settings.limb_type
+        offset = limb_settings.offset
         direction = limb_settings.direction
         length = limb_settings.length
         try:
@@ -280,8 +281,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.graph_position.set(graph_position)
         self.graph_offset.set(graph_offset)
         self.segments.set(segments)
+        self.offset.set(offset)
         self.direction.set(direction)
         self.length.set(length)
+
+        pm.xform(self, ws=False, t=self.offset.get())
         LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):
