@@ -98,7 +98,7 @@ class GuideBuilder(BaseBuilder):
 
     @property
     def guides(self):
-        return self._guides
+        return self.pymel_limb.get_guides()
 
     @property
     def parent_guides(self):
@@ -228,7 +228,7 @@ class GuideBuilder(BaseBuilder):
             pm.connectAttr(offset_attr, attr)
             pm.setAttr(attr, lock=True)
 
-    def create_guide_curve(self):
+    def _create_guide_curve(self):
         """
         Create a nurbs curve with as many points as there are guides in
         self.guides
@@ -263,7 +263,7 @@ class GuideBuilder(BaseBuilder):
             self._create_guide_node(i)
 
         if self.limb_segments > 1:
-            self.create_guide_curve()
+            self._create_guide_curve()
 
     def create(self, rebuild=False):
         """

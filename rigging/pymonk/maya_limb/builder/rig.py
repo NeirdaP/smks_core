@@ -155,6 +155,7 @@ def other_facial_build(self):
         jnt = pm.ls(joint)[0]
         self.connect_new_limbs(jnt, ctrl)
 
+
 def facial_build(self):
     """
     Create a default facial limb (joint, skin ctrl, bs ctrl) depending
@@ -204,6 +205,7 @@ def facial_build(self):
     self.connect_new_limbs(jnt, ctrl)
     self.add_and_link_limb_loc_attribute(ctrl_bs_name, 'controllers')
 
+
 def build(self):
     """
     calls the right build function depending on the limb_type
@@ -218,6 +220,7 @@ def build(self):
         raise TypeError('Unrecognized limb_type {}'.format(
             self.limb_type.get()))
 
+
 def unbuild(self):
     """
     unbuild the limb
@@ -227,12 +230,126 @@ def unbuild(self):
         self.delete_nodes(element)
         self.reset_multi_attr(element)
 
+
 def rebuild(self):
     """
     rebuild the limb
     """
     self.unbuild()
     self.build()
+
+
+def add_and_link_pymel_limb_attribute(self, maya_node_name, node_type):
+    """
+    Create an attribute 'pymel_limb_boolean' to the maya node and link it to
+    the right parameter of the limb loc
+    depending on the type.
+    :type maya_node_name: string
+    :type maya_node_name: string
+    :param node_type:
+    :type node_type:
+    """
+    maya_node_name = str(maya_node_name)
+    LOGGER.info('maya_node_name: {} (type: {})'.format(
+        maya_node_name, type(maya_node_name)))
+
+    if not self.is_valid_type(node_type):
+        raise TypeError('Expected a valid node_type, got {}'.format(
+            node_type))
+
+    index = len(cmds.getAttr(self.name() + '.' + node_type)[0])
+    if not cmds.objExists('{}.{}'.format(maya_node_name,
+                                         PymonkEnum.MEMBERS_ATTRIBUTE)):
+        self.addAttr(
+            longName=PymonkEnum.MEMBERS_ATTRIBUTE, attributeType='bool')
+
+    connections = cmds.listConnections('{}.{}'.format(
+        self, PymonkEnum.MEMBERS_ATTRIBUTE), d=False, s=True)
+    if not connections:
+        cmds.connectAttr(
+            self.name() + '.' + node_type + '[' + str(index) + ']',
+            '{}.{}'.format(self, PymonkEnum.MEMBERS_ATTRIBUTE))
+
+
+def link_null_nodes(self, base_name):
+    """
+    link all new null nodes to the limb loc
+    :param base_name: string
+    """
+    for null_node in pm.ls(base_name + '*_null'):
+        self.add_and_link_pymel_limb_attribute(
+            str(null_node), self.AttributesEnum.SYSTEM_NODES)
+
+
+def get_all_connections(self):
+    """
+    Get all the nodes connected to the limb loc
+    :return: list of maya nodes
+    """
+    list_type = [self.AttributesEnum.GUIDES,
+                 self.AttributesEnum.CONTROLLERS,
+                 self.AttributesEnum.SKIN_JOINTS,
+                 self.AttributesEnum.SKIN_JOINTS]
+    connections_dict = {}
+    for type in list_type:
+        connections_dict[type] = self.get_pymel_limb_connections(type)
+    return connections_dict
+
+
+def get_r_name(name):
+    """
+    function that return the corresponding name for the right side
+    :param name: string
+    :return: string
+    """
+    # checks if the name starts with l_ (usually the case) and if it is,
+    # just changes the first character into r
+    if name.startswith('l_'):
+        r_name = name[1:]
+        return 'r' + r_name
+    else:
+        return 'r_' + name
+
+
+def mirror_element(l_name, r_name, tmp_grp_name):
+    """
+    Mirror an element by duplicating it and putting it in a group with
+    scale X
+    -1
+    :param l_name: string
+    :param r_name: string
+    :param tmp_grp_name: string
+    :return:
+    """
+    cmds.duplicate(l_name, n=r_name)
+    if cmds.listRelatives(r_name, f=True, typ='transform') is not None:
+        for i in range(0, len(cmds.listRelatives(r_name))):
+            if r_name not in cmds.listRelatives(r_name)[i]:
+                cmds.delete(cmds.listRelatives(r_name, f=True)[i])
+    cmds.transformLimits(
+        r_name, etx=(False, False), ety=(False, False), etz=(False, False))
+    cmds.group(n=tmp_grp_name, em=True)
+    cmds.parent(r_name, tmp_grp_name)
+    cmds.setAttr(tmp_grp_name + '.scaleX', -1)
+
+def connect_new_limbs(self, jnt, ctrl):
+    """
+    Is used when a new limb is created : apply cancel null and link the new
+    nodes to the limb loc
+    :param jnt: pymel instance
+    :param ctrl: pymel instance
+    """
+    rig_tools.add_cancel_null(ctrl)
+    rig_tools.connect_items(jnt, ctrl)
+
+    self.add_and_link_pymel_limb_attribute(jnt.name(),
+                                           self.AttributesEnum.SKIN_JOINTS)
+    self.add_and_link_pymel_limb_attribute(ctrl.name(),
+                                           self.AttributesEnum.CONTROLLERS)
+
+    base_name = ctrl.replace('_anim', '')
+    self.link_null_nodes(base_name)
+
 
 def mirror_facial_limb(self):
     """

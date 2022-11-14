@@ -17,6 +17,7 @@ class BaseLimb(object):
         self.graph_position = [0, 0]
         self.segments = 1
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+        self.length = 10
 
     @property
     def limb_type(self):
