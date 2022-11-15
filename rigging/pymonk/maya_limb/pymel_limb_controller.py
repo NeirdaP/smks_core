@@ -372,6 +372,13 @@ class PymelLimbController(object):
         for child_limb in children_limbs:
             self.create_asset_guides(child_limb)
 
+    def create_asset_rig(self, pymel_limb):
+        if not pymel_limb.root == pymel_limb:
+            self.create_limb_rig(pymel_limb)
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.create_asset_rig(child_limb)
+
     @staticmethod
     def select_limb_in_outliner(pymel_limbs):
         """
@@ -380,31 +387,6 @@ class PymelLimbController(object):
         :type pymel_limbs: list
         """
         pm.select(pymel_limbs, replace=True)
-
-    @staticmethod
-    def delete_limb_rig(pymel_limb):
-        for skin_joint in pymel_limb.get_skin_joints():
-            pm.delete(skin_joint)
-        pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
-
-        for controller in pymel_limb.get_controllers():
-            pm.delete(controller)
-        pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
-
-        for system_node in pymel_limb.get_system_nodes():
-            pm.delete(system_node)
-        pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
-
-    @staticmethod
-    def delete_limb_guides(pymel_limb):
-        """
-        Create the guides of the given pymel limb and the guides
-        of all its children
-        """
-        self.create_limb_guides(pymel_limb)
-        children_limbs = pm.listRelatives(pymel_limb)
-        for child_limb in children_limbs:
-            self.create_asset_guides(child_limb)
 
     @staticmethod
     def delete_nodes(pymel_limb, node_type):
@@ -421,27 +403,6 @@ class PymelLimbController(object):
                 pm.delete(node)
             except Exception as e:
                 raise e
-
-    def delete_guide_hierachy(self, pymel_limb):
-        """
-        Delete the guides of the given pymel limb and the guides
-        of all its children
-        """
-        children_limbs = pm.listRelatives(pymel_limb)
-        for child_limb in children_limbs:
-            self.delete_limb_guides(child_limb)
-        self.delete_limb_guides(pymel_limb)
-
-    @staticmethod
-    def delete_limb(pymel_limb):
-        """
-        Delete given pymel limb
-        :param pymel_limb:
-        :type pymel_limb:
-        """
-        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
-        pm.select(clear=True)
-        pm.delete(pymel_limb)
 
     @staticmethod
     def delete_limb_guides(pymel_limb):
@@ -462,3 +423,48 @@ class PymelLimbController(object):
             LOGGER.info('Deleting guide_grp: {}'.format(guide_grp))
             pm.delete(guide_grp)
             pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_GRP)
+
+    @staticmethod
+    def delete_limb_rig(pymel_limb):
+        if pymel_limb.get_skin_joints():
+            pm.delete(pymel_limb.get_skin_joints()[0])
+        pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
+
+        if pymel_limb.get_controllers():
+            pm.delete(pymel_limb.get_controllers()[0])
+        pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
+
+        for system_node in pymel_limb.get_system_nodes():
+            pm.delete(system_node)
+        pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
+
+    def delete_guide_hierachy(self, pymel_limb):
+        """
+        Delete the guides of the given pymel limb and the guides
+        of all its children
+        """
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.delete_limb_guides(child_limb)
+        self.delete_limb_guides(pymel_limb)
+
+    def delete_rig_hierachy(self, pymel_limb):
+        """
+        Delete the guides of the given pymel limb and the guides
+        of all its children
+        """
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.delete_rig_hierachy(child_limb)
+        self.delete_limb_rig(pymel_limb)
+
+    @staticmethod
+    def delete_limb(pymel_limb):
+        """
+        Delete given pymel limb
+        :param pymel_limb:
+        :type pymel_limb:
+        """
+        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
+        pm.select(clear=True)
+        pm.delete(pymel_limb)
