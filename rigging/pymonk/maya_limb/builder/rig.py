@@ -6,6 +6,8 @@ from smks_core.rigging import rig_tools
 import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
+    import AttributesEnum
 
 
 class ExistingRigError(BaseException):
@@ -21,6 +23,54 @@ class MissingGuidesError(BaseException):
 class RigBuilder(BaseBuilder):
     def __init__(self, pymel_limb):
         super(RigBuilder, self).__init__(pymel_limb)
+
+    def _create_joints(self):
+        # create and place the joints on the guides positions and parent them
+        # depending on the guide order
+        prev_jnt = None
+        guides = self.pymel_limb.get_guides()
+        for guide in guides:
+            jnt_name = guide.replace('_guide', '_skin')
+            pm.select(clear=True)
+            jnt = pm.joint(n=jnt_name)
+            pm.matchTransform(jnt_name, guide)
+            self.pymel_limb.connect_element(jnt, AttributesEnum.SKIN_JOINTS)
+
+            if prev_jnt is not None:
+                pm.parent(jnt, prev_jnt)
+
+            prev_jnt = jnt
+
+        # reorient the joints
+        first_jnt = self.pymel_limb.get_skin_joints()[0]
+        pm.joint(first_jnt, edit=True, oj='xzy', sao='zup', ch=True,
+                 zso=True)
+        length = len(self.pymel_limb.get_skin_joints()) - 1
+        last_jnt_attr = '{}.jo'.format(
+            self.pymel_limb.get_skin_joints()[length])
+        pm.setAttr(last_jnt_attr, 0, 0, 0, type="double3")
+
+    def _create_controllers(self):
+        # create the controllers on the joints positions, parent them the
+        # same way and constraint the joints to them
+        prev_ctrl = None
+        joints = self.pymel_limb.get_skin_joints()
+        for joint in joints:
+            ctrl_name = joint.replace('_skin', '_anim')
+            ctrl = pm.circle(n=ctrl_name)[0]
+            pm.matchTransform(ctrl_name, joint)
+            self.pymel_limb.connect_element(ctrl, AttributesEnum.CONTROLLERS)
+
+            if prev_ctrl is not None:
+                pm.parent(ctrl, prev_ctrl)
+
+            prev_ctrl = ctrl
+            pm.parentConstraint(ctrl, joint)
+
+    def _create_rig(self):
+        self._create_joints()
+
+        self._create_controllers()
 
     def create(self):
         if not self.pymel_limb.get_guides():
@@ -42,26 +92,6 @@ class RigBuilder(BaseBuilder):
     #            'Root guide does not exist yet, please build it first.')
         self._create_rig()
         return
-
-    def _create_rig(self):
-        name = self.limb_name
-        LOGGER.info('name: {}'.format(name))
-
-        self.create_joints()
-
-        self.create_controllers()
-
-    def create_joints(self):
-        for guide in self.pymel_limb.get_guides():
-            LOGGER.info('guide : {}'.format(guide))
-            jnt_name = guide.replace('_guide', '_skin')
-            LOGGER.info('jnt_name : {}'.format(jnt_name))
-            pm.select(clear=True)
-            pm.joint(n=jnt_name)
-            pm.matchTransform(jnt_name, guide)
-
-    def create_controllers(self):
-        raise NotImplementedError('Not implemented yet.')
 
 # def build_limb(self):
 #     """
