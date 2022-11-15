@@ -2,14 +2,38 @@ from .base_builder import BaseBuilder
 from smks_core.utils.maya import display
 from smks_core.rigging import create
 from smks_core.rigging import rig_tools
-import maya.cmds as cmds
+# import maya.cmds as cmds
 import pymel.core as pm
+from smks_core.logging import LOGGER
+
+
+class ExistingRigError(BaseException):
+    def __init__(self, message):
+        super(ExistingRigError, self).__init__(message)
 
 
 class RigBuilder(BaseBuilder):
     def __init__(self, pymel_limb):
         super(RigBuilder, self).__init__(pymel_limb)
 
+    def create(self):
+        """
+        Create one or more guides from limb_loc stored data
+        """
+        # Check if some guides connected to limb_loc already exist
+        if self.pymel_limb.get_joints():
+            # raise an error to avoid the creation of guides on top of previous
+            # guides
+            raise ExistingRigError(
+                'Some joints already exist for Limb {}'.format(self.limb_name))
+
+        # If limb_loc is not a root and no root_guides were created
+    #    if self.limb_type != 'root' and not self.root_guides:
+            # Raise an error concerning missing Root Guides
+    #        raise MissingRootGuidesError(
+    #            'Root guide does not exist yet, please build it first.')
+        self._create_rig()
+        return
 
 def build_limb(self):
     """

@@ -265,7 +265,7 @@ class GuideBuilder(BaseBuilder):
         if self.limb_segments > 1:
             self._create_guide_curve()
 
-    def create(self, rebuild=False):
+    def create(self):
         """
         Create one or more guides from limb_loc stored data
         """
@@ -532,34 +532,3 @@ def rox_guide_creation(self, limb, guide):
         # delete tmp objects
         cmds.delete(limb + '*_tmp')
 
-
-def unbuild_guides(self):
-    limb = self
-    system_nodes = pm.listConnections('{}.guide_system_nodes'.format(limb))
-    LOGGER.info('system nodes are : {}'.format(system_nodes))
-    guides = cmds.listConnections('{}.guides'.format(limb))
-    LOGGER.info('guides are : {}'.format(guides))
-
-    limb_grp = pm.group(n=limb + '_grp_tmp')
-    pm.parent(limb_grp, GUIDES_GRP)
-
-    for i, guide in enumerate(guides):
-        pm.rename(guide, guide + '_tmp')
-        grp = pm.group(guide + '_tmp', n=guide + '_grp_tmp', em=False)
-        pm.parent(grp, limb_grp)
-
-    pm.delete(system_nodes)
-    self.reset_multi_attr('guides')
-    self.reset_multi_attr('guide_system_nodes')
-
-    self.build_guides()
-
-
-def delete_limb_guide(self):
-    limb = self
-    system_nodes = pm.listConnections('{}.guide_system_nodes'.format(limb))
-    guides = pm.listConnections('{}.guides'.format(limb))
-    tmp = cmds.ls(limb + '*_tmp')
-    pm.delete(system_nodes, guides, tmp)
-    self.reset_multi_attr('guides')
-    self.reset_multi_attr('guide_system_nodes')

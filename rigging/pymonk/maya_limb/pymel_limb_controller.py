@@ -19,6 +19,7 @@ from .pymel_limb_exceptions import MultipleRootsError
 # from .guide import ExistingGuidesError
 
 from .builder.guide import GuideBuilder
+from .builder.rig import RigBuilder
 from .pymel_limb_attributes import AttributesEnum
 
 
@@ -348,6 +349,14 @@ class PymelLimbController(object):
 
         # Ask the guide_builder to create the guides
         guide_builder.create()
+
+    @staticmethod
+    def create_limb_rig(pymel_limb):
+        # Create an instance of GuideBuilder
+        rig_builder = RigBuilder(pymel_limb)
+
+        # Ask the guide_builder to create the guides
+        rig_builder.create()
 
     @staticmethod
     def delete_limb_guides(pymel_limb):
