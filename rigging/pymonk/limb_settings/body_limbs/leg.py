@@ -6,3 +6,4 @@ class Leg(SideLimb):
         super(Leg, self).__init__()
         self.graph_offset = [40, 40]
         self.segments = 3
+        self.direction = (0, -1, 0)

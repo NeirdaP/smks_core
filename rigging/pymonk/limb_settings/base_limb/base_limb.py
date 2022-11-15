@@ -15,8 +15,10 @@ class BaseLimb(object):
         self.color = PymonkEnum.YELLOW
         self.graph_offset = [0, 0]
         self.graph_position = [0, 0]
+
         self.segments = 1
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+
         self.length = 10
 
     @property

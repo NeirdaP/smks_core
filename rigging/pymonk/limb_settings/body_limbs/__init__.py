@@ -5,6 +5,7 @@ from .head import Head
 from .eye import Eye
 from .arm import Arm
 from .leg import Leg
+from .cog import Cog
 
 # Limbs involved in Body Rigging
 BODY_LIMB_TYPES = (
@@ -13,6 +14,7 @@ BODY_LIMB_TYPES = (
     Neck,
     Arm,
     Spine,
+    Cog,
     Root,
     Leg,
     # Hand,

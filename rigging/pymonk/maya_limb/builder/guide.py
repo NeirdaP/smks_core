@@ -162,7 +162,6 @@ class GuideBuilder(BaseBuilder):
         else:
             guide = create.guide(
                 parent=self.parent_guides[-1], scale=[1, ] * 3, **guide_kwargs)
-        self._guides.append(guide)
         # Connect new guide to limb_loc specific attribute
         # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         LOGGER.info('guide: {}'.format(guide))
@@ -261,11 +260,51 @@ class GuideBuilder(BaseBuilder):
         """
         for i in range(self.limb_segments):
             self._create_guide_node(i)
+        guides = self.guides
+        LOGGER.info('Created {} guides: {}'.format(len(guides), guides))
 
         if self.limb_segments > 1:
             self._create_guide_curve()
 
     def create(self):
+        root_guide = guides[0]
+        in_betweens = []
+        last_guide = None
+        if len(guides) > 1:
+            in_betweens = guides[1:-1]
+            last_guide = guides[-1]
+
+        # place root guide
+        root_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
+        LOGGER.info('root_position: {}'.format(root_position))
+        pm.xform(root_guide, ws=True, t=root_position)
+
+        # get parent_position
+        parent = self.pymel_limb.getParent()
+        if parent:
+            parent_position = pm.xform(parent, q=True, ws=True, t=True)
+            LOGGER.info('parent_position: {}'.format(parent_position))
+        else:
+            parent_position = (0, 0, 0)
+
+        # place last guide
+        if last_guide:
+            direction = self.pymel_limb.direction.get()
+            length = self.pymel_limb.length.get()
+
+            LOGGER.info('direction: {}'.format(direction))
+            LOGGER.info('length: {}'.format(length))
+            tip_position = [
+                dir_ * length + r_pos for dir_, r_pos in zip(direction,
+                                                             root_position)]
+            LOGGER.info('tip_position: {}'.format(tip_position))
+            pm.xform(last_guide, ws=True, t=tip_position)
+
+            # place in betweens
+            for in_between in in_betweens:
+                pm.pointConstraint(root_guide, last_guide, in_between)
+
+    def create(self, rebuild=False):
         """
         Create one or more guides from limb_loc stored data
         """

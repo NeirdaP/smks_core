@@ -10,6 +10,7 @@ class AttributesEnum():
     GRAPH_SIZE = 'graph_size'
     GRAPH_DIRECTION = 'graph_direction'
     DIRECTION = 'direction'
+    OFFSET = 'offset'
     LENGTH = 'length'
     # String attributes
     COLOR = 'color'
