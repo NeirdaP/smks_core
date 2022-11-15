@@ -360,7 +360,17 @@ class PymelLimbController(object):
 
     @staticmethod
     def delete_limb_rig(pymel_limb):
-        LOGGER.info('delete_limb_rig not written yet')
+        for skin_joint in pymel_limb.get_skin_joints():
+            pm.delete(skin_joint)
+        pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
+
+        for controller in pymel_limb.get_controllers():
+            pm.delete(controller)
+        pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
+
+        for system_node in pymel_limb.get_system_nodes():
+            pm.delete(system_node)
+        pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
 
     @staticmethod
     def delete_limb_guides(pymel_limb):

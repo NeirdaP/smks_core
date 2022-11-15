@@ -5,6 +5,7 @@ from smks_core.rigging import rig_tools
 # import maya.cmds as cmds
 import pymel.core as pm
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 
 class ExistingRigError(BaseException):
@@ -12,16 +13,23 @@ class ExistingRigError(BaseException):
         super(ExistingRigError, self).__init__(message)
 
 
+class MissingGuidesError(BaseException):
+    def __init__(self, message):
+        super(MissingGuidesError, self).__init__(message)
+
+
 class RigBuilder(BaseBuilder):
     def __init__(self, pymel_limb):
         super(RigBuilder, self).__init__(pymel_limb)
 
     def create(self):
-        """
-        Create one or more guides from limb_loc stored data
-        """
-        # Check if some guides connected to limb_loc already exist
-        if self.pymel_limb.get_joints():
+        if not self.pymel_limb.get_guides():
+            # raise an error to avoid the creation of guides on top of previous
+            # guides
+            raise MissingGuidesError(
+                'No guides exist for this limb, please create them first.')
+        # Check if some skin_joints connected to pymel_limb already exist
+        if self.pymel_limb.get_skin_joints():
             # raise an error to avoid the creation of guides on top of previous
             # guides
             raise ExistingRigError(
@@ -36,32 +44,49 @@ class RigBuilder(BaseBuilder):
         return
 
     def _create_rig(self):
-        LOGGER.info('_create_rig not written yet')
+        name = self.limb_name
+        LOGGER.info('name: {}'.format(name))
 
-def build_limb(self):
-    """
-    Create joints and controllers from limb_loc stored data
-    """
-    name = self.limb_name
-    LOGGER.info('name: {}'.format(name))
+        self.create_joints()
 
-    limb_type = self.pymel_limb.get_value('limb_type')
-    LOGGER.info('limb_type: {}'.format(limb_type))
+        self.create_controllers()
 
-    segments = self.pymel_limb.get_value('segments')
-    LOGGER.info('segments: {}'.format(segments))
+    def create_joints(self):
+        for guide in self.pymel_limb.get_guides():
+            LOGGER.info('guide : {}'.format(guide))
+            jnt_name = guide.replace('_guide', '_skin')
+            LOGGER.info('jnt_name : {}'.format(jnt_name))
+            pm.select(clear=True)
+            pm.joint(n=jnt_name)
+            pm.matchTransform(jnt_name, guide)
 
-    build_fk = self.pymel_limb.get_value('build_fk')
-    LOGGER.info('build_fk: {}'.format(build_fk))
+    def create_controllers(self):
+        raise NotImplementedError('Not implemented yet.')
 
-    build_ik = self.pymel_limb.get_value('build_ik')
-    LOGGER.info('build_ik: {}'.format(build_ik))
-
-    self.create_joints(positions_list)
-
-    self.create_controllers(positions_list, colors_list)
-
-    raise NotImplementedError('Not implemented yet.')
+# def build_limb(self):
+#     """
+#     Create joints and controllers from limb_loc stored data
+#     """
+#     name = self.limb_name
+#     LOGGER.info('name: {}'.format(name))
+#
+#     limb_type = self.pymel_limb.get_value('limb_type')
+#     LOGGER.info('limb_type: {}'.format(limb_type))
+#
+#     segments = self.pymel_limb.get_value('segments')
+#     LOGGER.info('segments: {}'.format(segments))
+#
+#     build_fk = self.pymel_limb.get_value('build_fk')
+#     LOGGER.info('build_fk: {}'.format(build_fk))
+#
+#     build_ik = self.pymel_limb.get_value('build_ik')
+#     LOGGER.info('build_ik: {}'.format(build_ik))
+#
+#     self.create_joints(positions_list)
+#
+#     self.create_controllers(positions_list, colors_list)
+#
+#     raise NotImplementedError('Not implemented yet.')
 
 
 def unbuild_limb(self):
