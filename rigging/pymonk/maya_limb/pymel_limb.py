@@ -84,23 +84,23 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 '{}_y'.format(_), attributeType=attribute_type[:-1],
                 parent=_)
 
-        # double3 attributes
-        for _ in (AttributesEnum.DIRECTION, AttributesEnum.OFFSET):
-            attribute_type = 'double3'
-            new_node.addAttr(_, attributeType=attribute_type)
-            new_node.addAttr(
-                '{}_x'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-            new_node.addAttr(
-                '{}_y'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-            new_node.addAttr(
-                '{}_z'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-
-        # float attributes
-        new_node.addAttr(AttributesEnum.LENGTH, attributeType='double',
-                         hasMinValue=True, minValue=0)
+        # # double3 attributes
+        # for _ in (AttributesEnum.DIRECTION, AttributesEnum.OFFSET):
+        #     attribute_type = 'double3'
+        #     new_node.addAttr(_, attributeType=attribute_type)
+        #     new_node.addAttr(
+        #         '{}_x'.format(_), attributeType=attribute_type[:-1],
+        #         parent=_)
+        #     new_node.addAttr(
+        #         '{}_y'.format(_), attributeType=attribute_type[:-1],
+        #         parent=_)
+        #     new_node.addAttr(
+        #         '{}_z'.format(_), attributeType=attribute_type[:-1],
+        #         parent=_)
+        #
+        # # float attributes
+        # new_node.addAttr(AttributesEnum.LENGTH, attributeType='double',
+        #                  hasMinValue=True, minValue=0)
 
         for _ in (
                 AttributesEnum.GUIDES,
@@ -251,9 +251,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         graph_position = limb_settings.graph_position
         graph_offset = limb_settings.graph_offset
         limb_type = limb_settings.limb_type
-        offset = limb_settings.offset
-        direction = limb_settings.direction
-        length = limb_settings.length
         try:
             asset_name = limb_settings.asset_name
         except AttributeError:
@@ -281,11 +278,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.graph_position.set(graph_position)
         self.graph_offset.set(graph_offset)
         self.segments.set(segments)
-        self.offset.set(offset)
-        self.direction.set(direction)
-        self.length.set(length)
-
-        pm.xform(self, ws=False, t=self.offset.get())
         LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):
