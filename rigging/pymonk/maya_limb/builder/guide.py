@@ -266,7 +266,6 @@ class GuideBuilder(BaseBuilder):
         if self.limb_segments > 1:
             self._create_guide_curve()
 
-    def create(self):
         root_guide = guides[0]
         in_betweens = []
         last_guide = None

@@ -41,6 +41,7 @@ class PymelLimbController(object):
         :rtype: PymelLimb, None
         """
         root_pymel_limbs = self.get_pymel_limbs_of_type(PymonkEnum.ROOT)
+        LOGGER.info('root_pymel_limbs: {}'.format(root_pymel_limbs))
         if not root_pymel_limbs:
             return None
         if len(root_pymel_limbs) > 1:
@@ -88,9 +89,8 @@ class PymelLimbController(object):
             raise TypeError('Expected PymelLimb instance, got {}'.format(
                 type(item)))
 
-    @classmethod
     def get_pymel_limb(
-            cls, core_name, side=None, limb_settings=None,
+            self, core_name, side=None, limb_settings=None,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
@@ -120,7 +120,7 @@ class PymelLimbController(object):
 
         LOGGER.info('Getting PymelLimb instance from name {} ...'.format(
             pymel_limb_name))
-        if core_name == PymonkEnum.ROOT and cls.get_existing_root_pymel_limb():
+        if core_name == PymonkEnum.ROOT and self.root_pymel_limb:
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')
         pymel_limb = pymel_tools.get_virtual_instance_from_name(
@@ -300,6 +300,16 @@ class PymelLimbController(object):
 
         # Ask the guide_builder to create the guides
         rig_builder.create()
+
+    def create_asset_guides(self, pymel_limb):
+        """
+        Create the guides of the given pymel limb and the guides
+        of all its children
+        """
+        self.create_limb_guides(pymel_limb)
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.create_asset_guides(child_limb)
 
     @staticmethod
     def delete_limb_rig(pymel_limb):
