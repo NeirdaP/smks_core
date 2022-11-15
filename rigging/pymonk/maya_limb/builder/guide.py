@@ -9,6 +9,7 @@ from .base_builder import BaseBuilder
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
 # from smks_core.utils.maya.xforms import MayaXforms
 from smks_core.utils.maya.shapes import MayaShapes
 
@@ -288,8 +289,12 @@ class GuideBuilder(BaseBuilder):
 
         # place last guide
         if last_guide:
-            direction = self.pymel_limb.direction.get()
-            length = self.pymel_limb.length.get()
+            limb_type = self.pymel_limb.otherType.get()
+            limb_settings = LimbSettings.get_from_name(limb_type)()
+            LOGGER.info('limb_settings: {}'.format(limb_settings))
+
+            direction = limb_settings.direction
+            length = limb_settings.length
 
             LOGGER.info('direction: {}'.format(direction))
             LOGGER.info('length: {}'.format(length))

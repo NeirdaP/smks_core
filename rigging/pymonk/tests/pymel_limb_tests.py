@@ -18,8 +18,8 @@ def get_asset_root_return():
     :rtype:
     """
     pymel_limb_controller = PymelLimbController()
-    root_pymel_limb = pymel_limb_controller.get_limb(PymonkEnum.ROOT,
-                                                     asset_name=TEST_ASSET_NAME)
+    root_pymel_limb = pymel_limb_controller.get_initialized_pymel_limb(PymonkEnum.ROOT,
+                                                                       asset_name=TEST_ASSET_NAME)
     if not root_pymel_limb:
         raise RuntimeError(
             'Nothing was returned from LimbController.get_limb_loc')
@@ -42,7 +42,7 @@ def root_is_unique():
     try:
         for i in range(2):
             pymel_limb_controller = PymelLimbController()
-            root_pymel_limbs.append(pymel_limb_controller.get_limb(
+            root_pymel_limbs.append(pymel_limb_controller.get_initialized_pymel_limb(
                 PymonkEnum.ROOT, asset_name=TEST_ASSET_NAME))
     except ExistingRootError as e:
         print(e)
@@ -55,7 +55,7 @@ def root_is_unique():
 
 def root_has_increment():
     pymel_limb_controller = PymelLimbController()
-    root_pymel_limb = pymel_limb_controller.get_limb(
+    root_pymel_limb = pymel_limb_controller.get_initialized_pymel_limb(
         PymonkEnum.ROOT, asset_name=TEST_ASSET_NAME)
     value = root_pymel_limb.increment.get()
     if not value > -1:
@@ -80,7 +80,7 @@ def delete_pymel_limb(pymel_limb):
 
 def get_root_limb_return():
     pymel_limb_controller = PymelLimbController()
-    root_pymel_limb = pymel_limb_controller.get_limb(
+    root_pymel_limb = pymel_limb_controller.get_initialized_pymel_limb(
         PymonkEnum.ROOT,
         limb_side=PymonkEnum.CENTER,
         pymel_limb=None,
@@ -100,7 +100,7 @@ def get_root_limb_return():
 def root_limb_side():
     expected_side = PymonkEnum.CENTER
     pymel_limb_controller = PymelLimbController()
-    root_pymel_limb = pymel_limb_controller.get_limb(
+    root_pymel_limb = pymel_limb_controller.get_initialized_pymel_limb(
         PymonkEnum.ROOT, limb_side=expected_side, pymel_limb=None,
         asset_name=TEST_ASSET_NAME)
     side = root_pymel_limb.get_side_name()
@@ -118,7 +118,7 @@ def root_limb_side():
 def root_limb_naming_convention():
     expected_convention = DEFAULT_NAMING_CONVENTION_NAME
     pymel_limb_controller = PymelLimbController()
-    root_pymel_limb = pymel_limb_controller.get_limb(
+    root_pymel_limb = pymel_limb_controller.get_initialized_pymel_limb(
         limb_type=PymonkEnum.ROOT,
         limb_side=PymonkEnum.CENTER,
         pymel_limb=None,

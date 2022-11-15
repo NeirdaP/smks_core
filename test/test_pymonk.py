@@ -6,7 +6,7 @@ def test_limb_loc_types():
     for side in ('left', 'right', 'center'):
         for test_limb_type in ('eye', ):
             # Create a new limb loc of test_limb_type
-            pymel_limb = test_controller.get_limb(
+            pymel_limb = test_controller.get_initialized_pymel_limb(
                 limb_type=test_limb_type, side=side)
             limb_type = pymel_limb.otherType.get()
             if not limb_type == test_limb_type:
