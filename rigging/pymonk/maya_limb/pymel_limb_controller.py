@@ -359,6 +359,10 @@ class PymelLimbController(object):
         rig_builder.create()
 
     @staticmethod
+    def delete_limb_rig(pymel_limb):
+        LOGGER.info('delete_limb_rig not written yet')
+
+    @staticmethod
     def delete_limb_guides(pymel_limb):
         """
         Delete all the guide elements of the given pymel limb and reset all its

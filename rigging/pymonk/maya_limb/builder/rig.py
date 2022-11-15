@@ -35,6 +35,9 @@ class RigBuilder(BaseBuilder):
         self._create_rig()
         return
 
+    def _create_rig(self):
+        LOGGER.info('_create_rig not written yet')
+
 def build_limb(self):
     """
     Create joints and controllers from limb_loc stored data
