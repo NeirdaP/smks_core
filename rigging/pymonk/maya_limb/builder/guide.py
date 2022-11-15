@@ -320,7 +320,6 @@ class GuideBuilder(BaseBuilder):
     #        raise MissingRootGuidesError(
     #            'Root guide does not exist yet, please build it first.')
         self._create_guides()
-        return
 
 
 def rox_guide_creation(self, limb, guide):

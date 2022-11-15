@@ -280,97 +280,6 @@ class PymelLimbController(object):
         new_child_limb.setParent(pymel_limb)
         return new_child_limb
 
-    @staticmethod
-    def create_limb_guides(pymel_limb):
-        """
-        Create given pymel_limb's guides
-        :param pymel_limb: PymelLimb instance
-        :type pymel_limb: PymelLimb
-        """
-        # Create an instance of GuideBuilder
-        guide_builder = GuideBuilder(pymel_limb)
-
-        # Ask the guide_builder to create the guides
-        guide_builder.create()
-
-    @staticmethod
-    def create_limb_rig(pymel_limb):
-        # Create an instance of GuideBuilder
-        rig_builder = RigBuilder(pymel_limb)
-
-        # Ask the guide_builder to create the guides
-        rig_builder.create()
-
-    def create_asset_guides(self, pymel_limb):
-        """
-        Create the guides of the given pymel limb and the guides
-        of all its children
-        """
-        self.create_limb_guides(pymel_limb)
-        children_limbs = pm.listRelatives(pymel_limb)
-        for child_limb in children_limbs:
-            self.create_asset_guides(child_limb)
-
-    @staticmethod
-    def delete_limb_rig(pymel_limb):
-        for skin_joint in pymel_limb.get_skin_joints():
-            pm.delete(skin_joint)
-        pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
-
-        for controller in pymel_limb.get_controllers():
-            pm.delete(controller)
-        pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
-
-        for system_node in pymel_limb.get_system_nodes():
-            pm.delete(system_node)
-        pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
-
-    @staticmethod
-    def delete_limb_guides(pymel_limb):
-        """
-        Create the guides of the given pymel limb and the guides
-        of all its children
-        """
-        self.create_limb_guides(pymel_limb)
-        children_limbs = pm.listRelatives(pymel_limb)
-        for child_limb in children_limbs:
-            self.create_asset_guides(child_limb)
-
-    @staticmethod
-    def delete_nodes(pymel_limb, node_type):
-        """
-        delete all the nodes of a certain category linked to this pymel_limb
-        :param node_type: string
-        """
-        nodes = pymel_limb.get_pymel_limb_connections(node_type)
-        if not nodes:
-            raise AttributeError('No node seem to be connected to {}.{}'.format(
-                pymel_limb, node_type))
-        for node in nodes:
-            try:
-                pm.delete(node)
-            except Exception as e:
-                raise e
-
-    @staticmethod
-    def select_limb_in_outliner(pymel_limbs):
-        """
-        Select given pymel_limb in Maya Scene
-        :param pymel_limbs: list of pymel_limbs
-        :type pymel_limbs: list
-        """
-        pm.select(pymel_limbs, replace=True)
-
-    def delete_guide_hierachy(self, pymel_limb):
-        """
-        Delete the guides of the given pymel limb and the guides
-        of all its children
-        """
-        children_limbs = pm.listRelatives(pymel_limb)
-        for child_limb in children_limbs:
-            self.delete_limb_guides(child_limb)
-        self.delete_limb_guides(pymel_limb)
-
     def add_structure_children_limbs(self, pymel_limb,
                                      children_structure_list, indent=0):
         """
@@ -431,6 +340,97 @@ class PymelLimbController(object):
         root_asset_structure = asset_structure_dict.get('root')
         self.add_structure_children_limbs(self.root_pymel_limb,
                                           root_asset_structure)
+
+    @staticmethod
+    def create_limb_guides(pymel_limb):
+        """
+        Create given pymel_limb's guides
+        :param pymel_limb: PymelLimb instance
+        :type pymel_limb: PymelLimb
+        """
+        # Create an instance of GuideBuilder
+        guide_builder = GuideBuilder(pymel_limb)
+
+        # Ask the guide_builder to create the guides
+        guide_builder.create()
+
+    @staticmethod
+    def create_limb_rig(pymel_limb):
+        # Create an instance of GuideBuilder
+        rig_builder = RigBuilder(pymel_limb)
+
+        # Ask the guide_builder to create the guides
+        rig_builder.create()
+
+    def create_asset_guides(self, pymel_limb):
+        """
+        Create the guides of the given pymel limb and the guides
+        of all its children
+        """
+        self.create_limb_guides(pymel_limb)
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.create_asset_guides(child_limb)
+
+    @staticmethod
+    def select_limb_in_outliner(pymel_limbs):
+        """
+        Select given pymel_limb in Maya Scene
+        :param pymel_limbs: list of pymel_limbs
+        :type pymel_limbs: list
+        """
+        pm.select(pymel_limbs, replace=True)
+
+    @staticmethod
+    def delete_limb_rig(pymel_limb):
+        for skin_joint in pymel_limb.get_skin_joints():
+            pm.delete(skin_joint)
+        pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
+
+        for controller in pymel_limb.get_controllers():
+            pm.delete(controller)
+        pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
+
+        for system_node in pymel_limb.get_system_nodes():
+            pm.delete(system_node)
+        pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
+
+    @staticmethod
+    def delete_limb_guides(pymel_limb):
+        """
+        Create the guides of the given pymel limb and the guides
+        of all its children
+        """
+        self.create_limb_guides(pymel_limb)
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.create_asset_guides(child_limb)
+
+    @staticmethod
+    def delete_nodes(pymel_limb, node_type):
+        """
+        delete all the nodes of a certain category linked to this pymel_limb
+        :param node_type: string
+        """
+        nodes = pymel_limb.get_pymel_limb_connections(node_type)
+        if not nodes:
+            raise AttributeError('No node seem to be connected to {}.{}'.format(
+                pymel_limb, node_type))
+        for node in nodes:
+            try:
+                pm.delete(node)
+            except Exception as e:
+                raise e
+
+    def delete_guide_hierachy(self, pymel_limb):
+        """
+        Delete the guides of the given pymel limb and the guides
+        of all its children
+        """
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.delete_limb_guides(child_limb)
+        self.delete_limb_guides(pymel_limb)
 
     @staticmethod
     def delete_limb(pymel_limb):
