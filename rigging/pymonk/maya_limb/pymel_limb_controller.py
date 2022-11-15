@@ -14,7 +14,6 @@ from smks_core.rigging.pymonk.limb_settings import LIMB_CLASSES
 
 from .pymel_limb_exceptions import ExistingRootError
 from .pymel_limb_exceptions import MultipleRootsError
-# from .guide import GuideBuilder
 # from .rig import RigBuilder
 # from .guide import ExistingGuidesError
 
@@ -35,7 +34,20 @@ class PymelLimbController(object):
 
     @property
     def root_pymel_limb(self):
-        return self.get_existing_root_pymel_limb()
+        """
+        List all existing PymelLimb instances of type PymonkEnum.ROOT
+        in the Maya scene and return the first one.
+        :return: PymelLimb instance if a root_limb exists or None
+        :rtype: PymelLimb, None
+        """
+        root_pymel_limbs = self.get_pymel_limbs_of_type(PymonkEnum.ROOT)
+        if not root_pymel_limbs:
+            return None
+        if len(root_pymel_limbs) > 1:
+            raise MultipleRootsError(
+                'Expected only one PymelLimb of type \'{}\', found: {}.'
+                .format(PymonkEnum.ROOT, len(root_pymel_limbs)))
+        return root_pymel_limbs[0]
 
     @property
     def asset_name(self):
@@ -44,7 +56,7 @@ class PymelLimbController(object):
         :return: asset_name or None if no root in the scene
         :rtype: str, unicode, None
         """
-        root_pymel_limb = self.get_existing_root_pymel_limb()
+        root_pymel_limb = self.root_pymel_limb
         if root_pymel_limb is None:
             return None
         LOGGER.info('root_loc: {}'.format(root_pymel_limb))
@@ -78,8 +90,7 @@ class PymelLimbController(object):
 
     @classmethod
     def get_pymel_limb(
-            cls, core_name, side=None, color=PymonkEnum.YELLOW,
-            limb_settings=None,
+            cls, core_name, side=None, limb_settings=None,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
@@ -89,8 +100,8 @@ class PymelLimbController(object):
         :type core_name: str
         :param side: Side Name of the desired LimbLoc
         :type side: str
-        :param color: Name of the desired color
-        :type color: str
+        :param limb_settings: Limb settings instance
+        :type limb_settings: BaseLimb
         :param naming_convention_name: Name of the desired Naming Convention
         :type naming_convention_name: str
         :return: new or already existing LimbLoc Pymel instance
@@ -145,46 +156,6 @@ class PymelLimbController(object):
         return pymel_limbs_of_type
 
     @classmethod
-    def _get_root_pymel_limbs(cls):
-        """
-        Return a list of root_pymel_limbs
-        :return:
-        :rtype:
-        """
-        return cls.get_pymel_limbs_of_type(PymonkEnum.ROOT)
-
-    # character_name = model_property('character_name', None)
-
-    @classmethod
-    def get_existing_root_pymel_limb(cls):
-        """
-        List all existing PymelLimb instances of type PymonkEnum.ROOT in the
-        Maya scene.
-        :return: PymelLimb instance is a root_limb exists or None
-        :rtype: PymelLimb or None
-        """
-        root_pymel_limbs = cls._get_root_pymel_limbs()
-        if not root_pymel_limbs:
-            return None
-        if len(root_pymel_limbs) > 1:
-            raise MultipleRootsError(
-                'Expected only one LimbLoc of type \'{}\', found: {}.'
-                .format(PymonkEnum.ROOT, len(root_pymel_limbs)))
-        return root_pymel_limbs[0]
-
-    # @staticmethod
-    # def get_limb_color(pymel_limb):
-    #     """
-    #     Get the color attribute stored in given PymelLimb
-    #     :param pymel_limb: pymel_limb instance
-    #     :type pymel_limb: PymelLimb
-    #     :return: color name
-    #     :rtype: str
-    #     """
-    #     LOGGER.info('pymel_limb: {}'.format(pymel_limb))
-    #     return pymel_limb.color.get()
-
-    @classmethod
     def get_pymel_limb_from_name(cls, name):
         """
         Return a pymel_limb instance that has the given name
@@ -222,19 +193,6 @@ class PymelLimbController(object):
     def get_limb_name(cls, limb_loc):
         cls.check_pymel_limb(limb_loc)
         return limb_loc.nodeName().capitalize()
-
-    @staticmethod
-    def set_limb_graph_position(limb_loc, graph_position):
-        """
-        Set the limb_loc.graph_position attribute to given x,y coordinates
-        :param limb_loc:
-        :type limb_loc:
-        :param graph_position:
-        :type graph_position:
-        """
-        LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
-            graph_position, limb_loc))
-        limb_loc.graph_position.set(graph_position)
 
     def get_limb(self, limb_type, limb_side=None, pymel_limb=None,
                  asset_name=None,
@@ -290,6 +248,19 @@ class PymelLimbController(object):
         self.check_pymel_limb(pymel_limb)
         return pymel_limb
 
+    @staticmethod
+    def set_limb_graph_position(limb_loc, graph_position):
+        """
+        Set the limb_loc.graph_position attribute to given x,y coordinates
+        :param limb_loc:
+        :type limb_loc:
+        :param graph_position:
+        :type graph_position:
+        """
+        LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
+            graph_position, limb_loc))
+        limb_loc.graph_position.set(graph_position)
+
     def add_child_limb_of_type(self, pymel_limb, child_limb_type):
         """
         Create a new limb and add it as a child of given limb
@@ -310,39 +281,11 @@ class PymelLimbController(object):
         return new_child_limb
 
     @staticmethod
-    def delete_limb(pymel_limb):
-        """
-        Delete given pymel limb
-        :param pymel_limb:
-        :type pymel_limb:
-        """
-        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
-        pm.select(clear=True)
-        pm.delete(pymel_limb)
-
-    def create_asset_guides(self, limb_loc):
-        """
-        Create entire character's guides
-        :param limb_loc: root loc instance
-        :type limb_loc: LimbLoc
-        :param rebuild: rebuild state (True/False)
-        :type rebuild: boolean
-        """
-        self.create_limb_guides(limb_loc)
-        children = limb_loc.children()
-        if children:
-            for child in children:
-                LOGGER.info('Building {} guides...'.format(child))
-                self.create_asset_guides(child)
-
-    @staticmethod
     def create_limb_guides(pymel_limb):
         """
         Create given pymel_limb's guides
         :param pymel_limb: PymelLimb instance
         :type pymel_limb: PymelLimb
-        :param rebuild: rebuild state (True/False)
-        :type rebuild: boolean
         """
         # Create an instance of GuideBuilder
         guide_builder = GuideBuilder(pymel_limb)
@@ -375,22 +318,13 @@ class PymelLimbController(object):
     @staticmethod
     def delete_limb_guides(pymel_limb):
         """
-        Delete all the guide elements of the given pymel limb and reset all its
-        guides attributes
+        Create the guides of the given pymel limb and the guides
+        of all its children
         """
-        for guide in pymel_limb.get_guides():
-            pm.delete(guide)
-        pymel_limb.reset_multi_attr(AttributesEnum.GUIDES)
-
-        for guide_sys_node in pymel_limb.get_guide_system_nodes():
-            pm.delete(guide_sys_node)
-        pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_SYSTEM_NODES)
-
-        if hasattr(pymel_limb, AttributesEnum.GUIDE_GRP):
-            guide_grp = pymel_limb.get_guide_grp()
-            LOGGER.info('Deleting guide_grp: {}'.format(guide_grp))
-            pm.delete(guide_grp)
-            pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_GRP)
+        self.create_limb_guides(pymel_limb)
+        children_limbs = pm.listRelatives(pymel_limb)
+        for child_limb in children_limbs:
+            self.create_asset_guides(child_limb)
 
     @staticmethod
     def delete_nodes(pymel_limb, node_type):
@@ -426,16 +360,6 @@ class PymelLimbController(object):
         for child_limb in children_limbs:
             self.delete_limb_guides(child_limb)
         self.delete_limb_guides(pymel_limb)
-
-    def create_character_guides(self, pymel_limb):
-        """
-        Create the guides of the given pymel limb and the guides
-        of all its children
-        """
-        self.create_limb_guides(pymel_limb)
-        children_limbs = pm.listRelatives(pymel_limb)
-        for child_limb in children_limbs:
-            self.create_character_guides(child_limb)
 
     def add_structure_children_limbs(self, pymel_limb,
                                      children_structure_list, indent=0):
@@ -497,3 +421,34 @@ class PymelLimbController(object):
         root_asset_structure = asset_structure_dict.get('root')
         self.add_structure_children_limbs(self.root_pymel_limb,
                                           root_asset_structure)
+
+    @staticmethod
+    def delete_limb(pymel_limb):
+        """
+        Delete given pymel limb
+        :param pymel_limb:
+        :type pymel_limb:
+        """
+        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
+        pm.select(clear=True)
+        pm.delete(pymel_limb)
+
+    @staticmethod
+    def delete_limb_guides(pymel_limb):
+        """
+        Delete all the guide elements of the given pymel limb and reset all its
+        guides attributes
+        """
+        for guide in pymel_limb.get_guides():
+            pm.delete(guide)
+        pymel_limb.reset_multi_attr(AttributesEnum.GUIDES)
+
+        for guide_sys_node in pymel_limb.get_guide_system_nodes():
+            pm.delete(guide_sys_node)
+        pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_SYSTEM_NODES)
+
+        if hasattr(pymel_limb, AttributesEnum.GUIDE_GRP):
+            guide_grp = pymel_limb.get_guide_grp()
+            LOGGER.info('Deleting guide_grp: {}'.format(guide_grp))
+            pm.delete(guide_grp)
+            pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_GRP)
