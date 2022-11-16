@@ -381,8 +381,8 @@ class PymelLimbController(object):
             self.create_asset_guides(child_limb)
 
     def create_asset_rig(self, pymel_limb):
-        if not pymel_limb.root == pymel_limb:
-            self.create_limb_rig(pymel_limb)
+        # if not pymel_limb.root == pymel_limb:
+        self.create_limb_rig(pymel_limb)
         children_limbs = pm.listRelatives(pymel_limb)
         for child_limb in children_limbs:
             self.create_asset_rig(child_limb)

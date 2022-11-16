@@ -2,6 +2,7 @@ from .base_builder import BaseBuilder
 from smks_core.utils.maya import display
 from smks_core.rigging import create
 from smks_core.rigging import rig_tools
+#from smks_core.rigging import actor
 # import maya.cmds as cmds
 import pymel.core as pm
 from smks_core.logging import LOGGER
@@ -68,9 +69,12 @@ class RigBuilder(BaseBuilder):
             pm.parentConstraint(ctrl, joint)
 
     def _create_rig(self):
-        self._create_joints()
-
-        self._create_controllers()
+        if self.pymel_limb.root == self.pymel_limb:
+            #actor.actorize()
+            LOGGER.info('should actor.actorize()')
+        else:
+            self._create_joints()
+            self._create_controllers()
 
     def create(self):
         if not self.pymel_limb.get_guides():
