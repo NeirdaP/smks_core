@@ -308,7 +308,7 @@ class GuideBuilder(BaseBuilder):
             for in_between in in_betweens:
                 pm.pointConstraint(root_guide, last_guide, in_between)
 
-    def create(self, rebuild=False):
+    def create(self):
         """
         Create one or more guides from limb_loc stored data
         """
