@@ -197,8 +197,14 @@ class PymelLimbController(object):
 
     @staticmethod
     def _get_limb_settings(limb_type, asset_name=None):
-        # limb_class = LIMB_CLASSES.get(limb_type)
-
+        """
+        :param limb_type: limb_type name string
+        :type limb_type: str
+        :param asset_name: asset_name string
+        :type asset_name: str
+        :return: BaseLimb instance, based on given limb_type name
+        :rtype: BaseLimb
+        """
         limb_class = LimbSettings.get_from_name(limb_type)
         LOGGER.info('limb_class: {}'.format(limb_class))
         if limb_class is None:
@@ -211,6 +217,20 @@ class PymelLimbController(object):
             limb_settings = limb_class()
         LOGGER.info('limb_settings: {}'.format(limb_settings))
         return limb_settings
+
+    def _get_limb_settings_from_pymel_limb(self, pymel_limb):
+        """
+        :param pymel_limb: instance of PymelLimb
+        :type pymel_limb: PymelLimb
+        :return: BaseLimb instance, based on given PymelLimb's limb type
+        :rtype: BaseLimb
+        """
+        limb_type = pymel_limb.otherType.get()
+        if hasattr(pymel_limb, PymonkEnum.ASSET_NAME):
+            asset_name = pymel_limb.asset_name.get()
+        else:
+            asset_name = None
+        return self._get_limb_settings(limb_type, asset_name)
 
     def get_initialized_pymel_limb(
             self, limb_type, limb_side=None, pymel_limb=None, asset_name=None,
@@ -231,7 +251,6 @@ class PymelLimbController(object):
         :return: Limb instance
         :rtype: Limb
         """
-
         LOGGER.info('naming_convention_name: {}'.format(naming_convention_name))
 
         if pymel_limb is None:
@@ -283,6 +302,11 @@ class PymelLimbController(object):
         offset = limb_settings.offset
         direction = limb_settings.offset
         length = limb_settings.offset
+
+        parent_limb_settings = self._get_limb_settings_from_pymel_limb(
+            pymel_limb)
+        parent_length = parent_limb_settings.length
+        parent_direction = parent_limb_settings.direction
 
         pm.xform(child_pymel_limb, ws=False, t=offset)
 
