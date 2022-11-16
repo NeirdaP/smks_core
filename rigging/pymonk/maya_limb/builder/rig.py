@@ -2,14 +2,15 @@ from .base_builder import BaseBuilder
 from smks_core.utils.maya import display
 from smks_core.rigging import create
 from smks_core.rigging import rig_tools
-#from smks_core.rigging import actor
 # import maya.cmds as cmds
 import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
-
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.rigging import ACTOR_DIRECTION
+from smks_core.rigging import actor
 
 class ExistingRigError(BaseException):
     def __init__(self, message):
@@ -61,6 +62,82 @@ class RigBuilder(BaseBuilder):
             self.pymel_limb.get_skin_joints()[length])
         pm.setAttr(last_jnt_attr, 0, 0, 0, type="double3")
 
+    def _create_root_elements(self):
+        # actor.actorize()
+        # """Create a position and traj anim controllers from selected items."""
+        DEFAULT_SHAPE = 'Square'
+        DEFAULT_COLOR = 'yellow'
+        size = -1,
+        add_fly = False,
+        add_setup_root_grp = False,
+        add_anim_grp = True,
+        naming_convention = DEFAULT_NAMING_CONVENTION
+        anims = []
+        nulls = []
+        setup_root_grp = None
+        if add_setup_root_grp:
+            setup_root_grp = actor.get_grp(
+                'setup_root', naming_convention=naming_convention)
+
+            LOGGER.info('setup_root_grp: {}'.format(setup_root_grp))
+        # -------------------------------------------------------------------------
+
+        # Define anim_grp ---------------------------------------------------------
+        anim_grp = None
+        if add_anim_grp:
+            anim_grp = actor.get_grp('anim', naming_convention=naming_convention)
+            LOGGER.info('anim_grp: {}'.format(anim_grp))
+            if setup_root_grp:
+                LOGGER.info(
+                    'parenting anim_grp ({}) to setup_root_grp ({})'.format(
+                        anim_grp, setup_root_grp))
+                pm.parent(anim_grp, setup_root_grp)
+        # -------------------------------------------------------------------------
+
+        CONTROLLERS_DICT = {
+            naming_convention.get_first_controller_name(): {
+                'color': 'green'},
+            naming_convention.get_second_controller_name(): {
+                'shape': 'Arrow4'},
+            naming_convention.get_third_controller_name(): {'shape': 'Fly'},
+        }
+        settings = [
+            naming_convention.get_first_controller_name(),
+            naming_convention.get_second_controller_name()
+        ]
+        if add_fly:
+            settings.append(naming_convention.get_third_controller_name())
+
+        for core_name in settings:
+            ctrl_dict = CONTROLLERS_DICT.get(core_name)
+            shape_preset = ctrl_dict.get('shape', DEFAULT_SHAPE)
+
+            anim = create.controller(
+                core_name=core_name,
+                naming_convention=naming_convention,
+                side='center',
+                scale=size * 3,
+                shape_direction=tuple(ACTOR_DIRECTION),
+                shape_preset=shape_preset
+            )
+            # Set controller color
+            color = ctrl_dict.get('color', DEFAULT_COLOR)
+            display.set_color(anim, color)
+
+            anim = pm.PyNode(anim)
+            if anims:
+                pm.parent(anim, anims[-1])
+                null = rig_tools.add_null(
+                    anim, naming_convention=naming_convention)
+                nulls.append(null)
+            else:
+                if anim_grp:
+                    pm.parent(anim, anim_grp)
+                else:
+                    if setup_root_grp:
+                        pm.parent(anim, setup_root_grp)
+            anims.append(anim)
+
     def _create_controllers(self):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
@@ -82,8 +159,7 @@ class RigBuilder(BaseBuilder):
 
     def _create_rig(self):
         if self.limb_type == PymonkEnum.ROOT:
-            #actor.actorize()
-            LOGGER.info('should actor.actorize()')
+            self._create_root_elements()
         else:
             self._create_joints()
             self._create_controllers()

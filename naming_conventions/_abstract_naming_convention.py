@@ -254,21 +254,24 @@ class NamingConvention(object):
 
     def get_first_controller_name(self):
         core_name = self.special_core_names.get(self.CoreElement.FIRST_CTRL)
-        return self.get_name(
-            core_name=core_name, item_type='controller', side=None,
-            extra_part='')
+        return core_name
+        # return self.get_name(
+        #     core_name=core_name, item_type='controller', side=None,
+        #     extra_part='')
 
     def get_second_controller_name(self):
         core_name = self.special_core_names.get(self.CoreElement.SECOND_CTRL)
-        return self.get_name(
-            core_name=core_name, item_type='controller', side=None,
-            extra_part='')
+        # return self.get_name(
+        #     core_name=core_name, item_type='controller', side=None,
+        #     extra_part='')
+        return core_name
 
     def get_third_controller_name(self):
         core_name = self.special_core_names.get(self.CoreElement.THIRD_CTRL)
-        return self.get_name(
-            core_name=core_name, item_type='controller', side=None,
-            extra_part='')
+        # return self.get_name(
+        #     core_name=core_name, item_type='controller', side=None,
+        #     extra_part='')
+        return core_name
 
     def get_core_controllers(self):
         """
