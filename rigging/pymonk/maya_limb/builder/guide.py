@@ -158,7 +158,7 @@ class GuideBuilder(BaseBuilder):
             self._create_guides_grp()
             # Create Size Frame
             guide = create.frame(
-                parent=self.guides_grp, scale= [self.frame_size, ] * 3,
+                parent=self.guides_grp, scale=[self.frame_size, ] * 3,
                 **guide_kwargs)
         else:
             guide = create.guide(

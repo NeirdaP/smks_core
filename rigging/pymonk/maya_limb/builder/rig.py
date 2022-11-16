@@ -25,10 +25,20 @@ class RigBuilder(BaseBuilder):
     def __init__(self, pymel_limb):
         super(RigBuilder, self).__init__(pymel_limb)
 
+    @property
+    def parent_skin_joints(self):
+        return self.parent_pymel_limb.get_skin_joints()
+
+    @property
+    def parent_controllers(self):
+        return self.parent_pymel_limb.get_controllers()
+
     def _create_joints(self):
         # create and place the joints on the guides positions and parent them
         # depending on the guide order
         prev_jnt = None
+        if self.parent_skin_joints:
+            prev_jnt = self.parent_skin_joints[-1]
         guides = self.pymel_limb.get_guides()
         for guide in guides:
             jnt_name = guide.replace('_guide', '_skin')
@@ -55,6 +65,8 @@ class RigBuilder(BaseBuilder):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = None
+        if self.parent_controllers:
+            prev_ctrl = self.parent_controllers[-1]
         joints = self.pymel_limb.get_skin_joints()
         for joint in joints:
             ctrl_name = joint.replace('_skin', '_anim')
@@ -69,7 +81,7 @@ class RigBuilder(BaseBuilder):
             pm.parentConstraint(ctrl, joint)
 
     def _create_rig(self):
-        if self.pymel_limb.root == self.pymel_limb:
+        if self.limb_type == PymonkEnum.ROOT:
             #actor.actorize()
             LOGGER.info('should actor.actorize()')
         else:
