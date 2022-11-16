@@ -20,9 +20,9 @@ from smks_core.rigging import rig_tools
 DEFAULT_SHAPE = 'Square'
 DEFAULT_COLOR = 'yellow'
 CONTROLLERS_DICT = {
-    DEFAULT_NAMING_CONVENTION.first_ctrl: {'color': 'green'},
-    DEFAULT_NAMING_CONVENTION.second_ctrl: {'shape': 'Arrow4'},
-    DEFAULT_NAMING_CONVENTION.third_ctrl: {'shape': 'Fly'},
+    DEFAULT_NAMING_CONVENTION.get_first_controller_name(): {'color': 'green'},
+    DEFAULT_NAMING_CONVENTION.get_second_controller_name(): {'shape': 'Arrow4'},
+    DEFAULT_NAMING_CONVENTION.get_third_controller_name(): {'shape': 'Fly'},
 }
 
 
@@ -125,11 +125,11 @@ def actorize(
             size = DEFAULT_SIZE
 
     settings = [
-        DEFAULT_NAMING_CONVENTION.first_ctrl,
-        DEFAULT_NAMING_CONVENTION.second_ctrl
+        naming_convention.get_first_controller_name(),
+        naming_convention.get_second_controller_name()
     ]
     if add_fly:
-        settings.append(DEFAULT_NAMING_CONVENTION.third_ctrl)
+        settings.append(naming_convention.get_third_controller_name())
 
     # Define root_grp ---------------------------------------------------------
     setup_root_grp = None
@@ -248,10 +248,10 @@ def actorize(
             from smks_core.pipe.kabaret_tools import get_bksn_name
             from smks_core.pipe.kabaret_tools import get_asset
             bksn_name = get_bksn_name(get_asset())
-            kwargs = {'name': bksn_name}
             if pm.objExists(bksn_name):
-                kwargs = {'edit': True, 'addElement': True}
-            pm.sets(msh_grp, **kwargs)
+                pm.sets(bksn_name, edit=True, addElement=msh_grp)
+            else:
+                pm.sets(msh_grp, name=bksn_name)
     else:
         pm.parent(items, anims[-1])
         pm.sets(items, name='{}_BKSN'.format(asset_name))
