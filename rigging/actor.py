@@ -198,7 +198,7 @@ def actorize(
     fly = None
     if len(anims) > 2:
         fly = anims[2]
-        LOGGER.info("Optionnal Fly controller '{}' created.".format(fly))
+        LOGGER.info("Optional Fly controller '{}' created.".format(fly))
 
     asset_name = None
     if add_bksn or add_vray_attr:
