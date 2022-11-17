@@ -67,10 +67,10 @@ class RigBuilder(BaseBuilder):
         # """Create a position and traj anim controllers from selected items."""
         DEFAULT_SHAPE = 'Square'
         DEFAULT_COLOR = 'yellow'
-        size = -1,
-        add_fly = False,
-        add_setup_root_grp = False,
-        add_anim_grp = True,
+        size = -1
+        add_fly = False
+        add_setup_root_grp = False
+        add_anim_grp = True
         naming_convention = DEFAULT_NAMING_CONVENTION
         anims = []
         nulls = []
@@ -116,7 +116,7 @@ class RigBuilder(BaseBuilder):
                 core_name=core_name,
                 naming_convention=naming_convention,
                 side='center',
-                scale=size * 3,
+                scale=(size, ) * 3,
                 shape_direction=tuple(ACTOR_DIRECTION),
                 shape_preset=shape_preset
             )
