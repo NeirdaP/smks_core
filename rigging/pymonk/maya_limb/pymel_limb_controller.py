@@ -9,8 +9,6 @@ from smks_core.naming_conventions import get_convention
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-# from smks_core.rigging.pymonk.limb_settings import LIMB_TYPE_NAMES
-# from smks_core.rigging.pymonk.limb_settings import LIMB_CLASSES
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 
 from .pymel_limb_exceptions import ExistingRootError
@@ -92,6 +90,7 @@ class PymelLimbController(object):
 
     def get_pymel_limb(
             self, core_name, side=None, limb_settings=None,
+            asset_name=asset_name,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
@@ -128,7 +127,7 @@ class PymelLimbController(object):
             pymel_limb_name, PymelLimb)
         LOGGER.info('pymel_limb: {}'.format(pymel_limb))
 
-        pymel_limb.initialize(limb_settings)
+        pymel_limb.initialize(limb_settings, asset_name=asset_name)
 
         return pymel_limb
 
@@ -196,41 +195,22 @@ class PymelLimbController(object):
         return limb_loc.nodeName().capitalize()
 
     @staticmethod
-    def _get_limb_settings(limb_type, asset_name=None):
+    def _get_limb_settings(limb_type):
         """
         :param limb_type: limb_type name string
         :type limb_type: str
-        :param asset_name: asset_name string
-        :type asset_name: str
         :return: BaseLimb instance, based on given limb_type name
         :rtype: BaseLimb
         """
-        limb_class = LimbSettings.get_from_name(limb_type)
-        LOGGER.info('limb_class: {}'.format(limb_class))
-        if limb_class is None:
-            raise TypeError('Expected a valid limb_type string ({}), '
-                            'got {}'.format(LimbSettings.get_names(), limb_type))
+        limb_settings = LimbSettings.get_from_name(limb_type)
+        LOGGER.info('limb_settings: {}'.format(limb_settings))
+        if limb_settings is None:
+            raise TypeError(
+                'Expected a valid limb_type string ({}), got {}'.format(
+                    LimbSettings.get_names(), limb_type))
 
-        if limb_type == PymonkEnum.ROOT:
-            limb_settings = limb_class(asset_name)
-        else:
-            limb_settings = limb_class()
         LOGGER.info('limb_settings: {}'.format(limb_settings))
         return limb_settings
-
-    def _get_limb_settings_from_pymel_limb(self, pymel_limb):
-        """
-        :param pymel_limb: instance of PymelLimb
-        :type pymel_limb: PymelLimb
-        :return: BaseLimb instance, based on given PymelLimb's limb type
-        :rtype: BaseLimb
-        """
-        limb_type = pymel_limb.otherType.get()
-        if hasattr(pymel_limb, PymonkEnum.ASSET_NAME):
-            asset_name = pymel_limb.asset_name.get()
-        else:
-            asset_name = None
-        return self._get_limb_settings(limb_type, asset_name)
 
     def get_initialized_pymel_limb(
             self, limb_type, limb_side=None, pymel_limb=None, asset_name=None,
@@ -254,14 +234,14 @@ class PymelLimbController(object):
         LOGGER.info('naming_convention_name: {}'.format(naming_convention_name))
 
         if pymel_limb is None:
-            limb_settings = self._get_limb_settings(
-                limb_type, asset_name=asset_name)
+            limb_settings = self._get_limb_settings(limb_type)
 
             # Get a new pymel_limb
             pymel_limb = self.get_pymel_limb(
                 core_name=limb_type,
                 side=limb_side,
                 limb_settings=limb_settings,
+                asset_name=asset_name,
                 naming_convention_name=naming_convention_name)
         else:
             raise ValueError('Returning None')
@@ -304,8 +284,7 @@ class PymelLimbController(object):
         length = limb_settings.offset
 
         # get parent limb_settings from pymel_limb
-        parent_limb_settings = self._get_limb_settings_from_pymel_limb(
-            pymel_limb)
+        parent_limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
         parent_length = parent_limb_settings.length
         parent_direction = parent_limb_settings.direction
 

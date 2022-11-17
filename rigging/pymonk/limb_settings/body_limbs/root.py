@@ -10,6 +10,3 @@ class Root(CenterLimb):
         self.offset = (0, 0, 0)
         self.color = 'green'
         self.asset_height = 100
-        if not asset_name:
-            raise AssetNameError('Please specify an asset_name')
-        self.asset_name = asset_name

@@ -238,7 +238,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.asset_name.set(asset_name)
         LOGGER.info('{}asset_name: {}'.format(ind.nt(1), self.asset_name.get()))
 
-    def initialize(self, limb_settings):
+    def initialize(self, limb_settings, asset_name=None):
         """
         Initialize pymel_limb with every mandatory settings
         :param limb_settings: Limb settings instance
@@ -251,10 +251,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         graph_position = limb_settings.graph_position
         graph_offset = limb_settings.graph_offset
         limb_type = limb_settings.limb_type
-        try:
-            asset_name = limb_settings.asset_name
-        except AttributeError:
-            asset_name = None
+
         self.naming_convention_name.set(naming_convention_name)
         # if side is None:
         #     self.side.set_side(side)

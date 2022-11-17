@@ -8,8 +8,8 @@ from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
 
 
 class LimbSettings():
-    BODY_LIMB_TYPES = tuple(_BODY_LIMB_TYPES)
-    FACIAL_LIMB_TYPES = tuple(_FACIAL_LIMB_TYPES)
+    BODY_LIMB_TYPES = tuple([_() for _ in _BODY_LIMB_TYPES])
+    FACIAL_LIMB_TYPES = tuple([_() for _ in _FACIAL_LIMB_TYPES])
 
     # Limbs involved in every type of Rigging
     LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
@@ -20,10 +20,7 @@ class LimbSettings():
     # Dict of Singletons for every limb type name
     LIMB_CLASSES = {}
     for _limb_type in LIMB_TYPES:
-        try:
-            limb_type_name = _limb_type().limb_type
-        except AssetNameError:
-            limb_type_name = _limb_type(asset_name='_').limb_type
+        limb_type_name = _limb_type.limb_type
         LIMB_TYPE_NAMES.append(limb_type_name)
         LIMB_CLASSES[limb_type_name] = _limb_type
 
@@ -48,9 +45,19 @@ class LimbSettings():
         return cls.LIMB_TYPES.index(index)
 
     @classmethod
+    def get_from_pymel_limb(cls, pymel_limb):
+        """
+        :param pymel_limb: instance of PymelLimb
+        :type pymel_limb: PymelLimb
+        :return: BaseLimb instance, based on given PymelLimb's limb type
+        :rtype: BaseLimb
+        """
+        return cls.get_from_name(pymel_limb.otherType.get())
+
+    @classmethod
     def is_centered(cls, limb_type):
         limb_class = cls.get_from_name(limb_type)
-        limb_instance = limb_class()
+        limb_instance = limb_class
 
         if isinstance(limb_instance, CenterLimb):
             print('limb type {} is centered by default.'.format(limb_type))

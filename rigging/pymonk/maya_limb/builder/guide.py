@@ -60,7 +60,7 @@ class GuideBuilder(BaseBuilder):
     @property
     def asset_height(self):
         if self._asset_height is None:
-            raise RuntimeError('Please specify a frame_height first.')
+            raise RuntimeError('Please specify an asset_height first.')
         else:
             return self._asset_height
 
@@ -74,7 +74,7 @@ class GuideBuilder(BaseBuilder):
         :raise ValueError: if given value is lower than min_value (0.01)
         """
         min_value = 0.01
-        if value > min_value:
+        if value < min_value:
             raise ValueError(
                 'asset_height can not be inferior to min_value {}'.format(
                     min_value))
@@ -160,11 +160,12 @@ class GuideBuilder(BaseBuilder):
             # Create base groups
             # self._create_base_groups()
             self._create_guides_grp()
+
             # Create Size Frame
-            
-            asset_name = self.pymel_limb.asset_name
-            limb_settings = LimbSettings.get_from_name(self.limb_type,)
-            # self.asset_height = limb_settings().asset_height
+            limb_settings = LimbSettings.get_from_pymel_limb(self.pymel_limb)
+            LOGGER.info('Setting self.asset_height to {}...'.format(
+                limb_settings.asset_height))
+            self.asset_height = limb_settings.asset_height
             guide = create.frame(
                 parent=self.guides_grp, scale=(self.asset_height, ) * 3,
                 **guide_kwargs)
@@ -298,7 +299,7 @@ class GuideBuilder(BaseBuilder):
         # place last guide
         if last_guide:
             limb_type = self.pymel_limb.otherType.get()
-            limb_settings = LimbSettings.get_from_name(limb_type)()
+            limb_settings = LimbSettings.get_from_name(limb_type)
             LOGGER.info('limb_settings: {}'.format(limb_settings))
 
             direction = limb_settings.direction
