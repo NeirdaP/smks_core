@@ -54,15 +54,18 @@ class GuideBuilder(BaseBuilder):
 
     def __init__(self, pymel_limb):
         super(GuideBuilder, self).__init__(pymel_limb)
-        self._frame_size = 100
+        self._asset_height = None
         self._guides = []
 
     @property
-    def frame_size(self):
-        return self._frame_size
+    def asset_height(self):
+        if self._asset_height is None:
+            raise RuntimeError('Please specify a frame_height first.')
+        else:
+            return self._asset_height
 
-    @frame_size.setter
-    def frame_size(self, value):
+    @asset_height.setter
+    def asset_height(self, value):
         """
         Property setter that prevents the frame size to be set lower than
         min_value of 0.01
@@ -73,9 +76,9 @@ class GuideBuilder(BaseBuilder):
         min_value = 0.01
         if value > min_value:
             raise ValueError(
-                'frame_size can not be inferior to min_value {}'.format(
+                'asset_height can not be inferior to min_value {}'.format(
                     min_value))
-        self._frame_size = value
+        self._asset_height = value
 
     @property
     def guides_grp(self):
@@ -152,13 +155,18 @@ class GuideBuilder(BaseBuilder):
             'side': self.side_name,
             'extra_part': str(i + 1) if self.limb_segments > 1 else '',
         }
+
         if self.limb_type == PymonkEnum.ROOT:
             # Create base groups
             # self._create_base_groups()
             self._create_guides_grp()
             # Create Size Frame
+            
+            asset_name = self.pymel_limb.asset_name
+            limb_settings = LimbSettings.get_from_name(self.limb_type,)
+            # self.asset_height = limb_settings().asset_height
             guide = create.frame(
-                parent=self.guides_grp, scale=[self.frame_size, ] * 3,
+                parent=self.guides_grp, scale=(self.asset_height, ) * 3,
                 **guide_kwargs)
         else:
             guide = create.guide(
