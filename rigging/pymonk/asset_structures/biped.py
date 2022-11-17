@@ -12,25 +12,25 @@ class Biped(BaseAssetStructure):
                                 'spine':
                                     [
                                         {
-                                            'neck':
+                                            'clavicle':
                                                 [
                                                     {
-                                                        'head':
-                                                            [
-
-                                                            ]
-                                                    }
+                                                        'arm': []
+                                                    },
                                                 ]
                                         },
                                         {
-                                            'arm':
-                                                []
+                                            'neck':
+                                                [
+                                                    {
+                                                        'head': []
+                                                    }
+                                                ]
                                         },
                                     ]
                             },
                             {
-                                'leg':
-                                    []
+                                'leg': []
                             },
                         ]
                 },

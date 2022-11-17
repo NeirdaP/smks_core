@@ -6,4 +6,4 @@ class Spine(CenterLimb):
         super(Spine, self).__init__()
         self.graph_offset = [0, -100]
         self.segments = 3
-        self.length = 30
+        self.length = 20
