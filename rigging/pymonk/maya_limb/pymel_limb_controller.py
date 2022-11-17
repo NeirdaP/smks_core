@@ -280,7 +280,7 @@ class PymelLimbController(object):
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
 
-    def add_child_limb_of_type(self, pymel_limb, child_limb_type):
+    def add_child_limb_of_type(self, pymel_limb, child_limb_type, indent=0):
         """
         Create a new child_pymel_limb and parent it as a child of given limb
         :param pymel_limb: PymelLimb instance to be parent of the new child_limb
@@ -288,7 +288,7 @@ class PymelLimbController(object):
         :param child_limb_type: limb type name
         :type child_limb_type: str
         """
-
+        ind = Indent(indent)
         # Check that given limb is a PymelLimb instance
         # self.check_pymel_limb(pymel_limb)
         limb_settings = self._get_limb_settings(child_limb_type)
@@ -303,12 +303,27 @@ class PymelLimbController(object):
         direction = limb_settings.offset
         length = limb_settings.offset
 
+        # get parent limb_settings from pymel_limb
         parent_limb_settings = self._get_limb_settings_from_pymel_limb(
             pymel_limb)
         parent_length = parent_limb_settings.length
         parent_direction = parent_limb_settings.direction
 
-        pm.xform(child_pymel_limb, ws=False, t=offset)
+        # get new child_pymel_limb position
+        LOGGER.info('computing {} position:'.format(child_pymel_limb))
+        LOGGER.info('{}offset: {}'.format(ind.nt(1), offset))
+        LOGGER.info('{}parent_direction: {}'.format(ind.nt(1),
+                                                    parent_direction))
+        LOGGER.info('{}parent_length: {}'.format(ind.nt(1), parent_length))
+        position = []
+        for o, pd in zip(offset, parent_direction):
+            position.append(o + parent_length * pd)
+        LOGGER.info('{}position: {}'.format(ind.nt(2), position))
+
+        # Place new child_pymel_limb as position
+        LOGGER.info('Placing new child_pymel_limb {} at {}'.format(
+            child_pymel_limb, position))
+        pm.xform(child_pymel_limb, ws=False, t=position)
 
         return child_pymel_limb
 

@@ -269,11 +269,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     asset_name))
             self.set_asset_name(asset_name)
             self.addAttr(AttributesEnum.GUIDE_GRP, multi=True)
+            self.drawStyle.set(1)
         else:
             if asset_name:
                 raise AssetNameError(
                     'Expected asset_name None for any other limb than {}, got: '
                     '{}.'.format(PymonkEnum.ROOT, asset_name))
+            self.drawStyle.set(1)
 
         self.graph_position.set(graph_position)
         self.graph_offset.set(graph_offset)

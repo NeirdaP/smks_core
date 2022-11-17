@@ -6,3 +6,4 @@ class Arm(SideLimb):
         super(Arm, self).__init__()
         self.graph_offset = [80, 0]
         self.segments = 3
+        self.length = 30

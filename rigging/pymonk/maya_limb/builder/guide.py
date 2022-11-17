@@ -54,7 +54,7 @@ class GuideBuilder(BaseBuilder):
 
     def __init__(self, pymel_limb):
         super(GuideBuilder, self).__init__(pymel_limb)
-        self._frame_size = 180
+        self._frame_size = 100
         self._guides = []
 
     @property
