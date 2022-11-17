@@ -467,22 +467,16 @@ class PymelLimbController(object):
 
         if hasattr(pymel_limb, AttributesEnum.GUIDE_GRP):
             guide_grp = pymel_limb.get_guide_grp()
-            LOGGER.info('Deleting guide_grp: {}'.format(guide_grp))
             pm.delete(guide_grp)
             pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_GRP)
 
     @staticmethod
     def delete_limb_rig(pymel_limb):
-        if pymel_limb.get_skin_joints():
-            pm.delete(pymel_limb.get_skin_joints()[0])
+        if pymel_limb.otherType.get() == PymonkEnum.ROOT:
+            rig_grp = pymel_limb.get_system_nodes()[0]
+            pm.delete(rig_grp)
         pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
-
-        if pymel_limb.get_controllers():
-            pm.delete(pymel_limb.get_controllers()[0])
         pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
-
-        for system_node in pymel_limb.get_system_nodes():
-            pm.delete(system_node)
         pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
 
     def delete_guide_hierachy(self, pymel_limb):

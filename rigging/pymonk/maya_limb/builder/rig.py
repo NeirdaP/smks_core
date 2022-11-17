@@ -150,7 +150,11 @@ class RigBuilder(BaseBuilder):
             anims.append(anim)
 
     def _mirror_limb_rig(self):
-        LOGGER.info('*** _mirror_limb_rig ***')
+        l_joints = self.pymel_limb.get_skin_joints()
+        r_joints = pm.mirrorJoint(l_joints[0], searchReplace=('l_', 'r_'))
+        for r_joint_name in r_joints:
+            r_joint = pm.PyNode(r_joint_name)
+            self.pymel_limb.connect_element(r_joint, AttributesEnum.SKIN_JOINTS)
 
     def _create_controllers(self):
         # create the controllers on the joints positions, parent them the
@@ -227,20 +231,20 @@ class RigBuilder(BaseBuilder):
 #     raise NotImplementedError('Not implemented yet.')
 
 
-def unbuild_limb(self):
-    """
-    Delete joints and controllers associated to limb_loc
-    """
-    joints = self.pymel_limb.get_value('joints')
-    LOGGER.info('joints: {}'.format(joints))
-
-    controllers = self.pymel_limb.get_value('controllers')
-    LOGGER.info('controllers: {}'.format(controllers))
-
-    system_nodes = self.pymel_limb.get_value('system_nodes')
-    LOGGER.info('system_nodes: {}'.format(system_nodes))
-
-    raise NotImplementedError('Not implemented yet.')
+# def unbuild_limb(self):
+#     """
+#     Delete joints and controllers associated to limb_loc
+#     """
+#     joints = self.pymel_limb.get_value('joints')
+#     LOGGER.info('joints: {}'.format(joints))
+#
+#     controllers = self.pymel_limb.get_value('controllers')
+#     LOGGER.info('controllers: {}'.format(controllers))
+#
+#     system_nodes = self.pymel_limb.get_value('system_nodes')
+#     LOGGER.info('system_nodes: {}'.format(system_nodes))
+#
+#     raise NotImplementedError('Not implemented yet.')
 
 
 def body_build(self):
