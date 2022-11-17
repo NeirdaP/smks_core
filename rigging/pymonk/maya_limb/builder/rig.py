@@ -69,8 +69,9 @@ class RigBuilder(BaseBuilder):
         DEFAULT_COLOR = 'yellow'
         size = -1
         add_fly = False
-        add_setup_root_grp = False
+        add_setup_root_grp = True
         add_anim_grp = True
+        add_skin_grp = True
         naming_convention = DEFAULT_NAMING_CONVENTION
         anims = []
         nulls = []
@@ -78,20 +79,26 @@ class RigBuilder(BaseBuilder):
         if add_setup_root_grp:
             setup_root_grp = actor.get_grp(
                 'setup_root', naming_convention=naming_convention)
-
-            LOGGER.info('setup_root_grp: {}'.format(setup_root_grp))
-        # -------------------------------------------------------------------------
+            self.pymel_limb.connect_element(setup_root_grp,
+                                            AttributesEnum.SYSTEM_NODES)
 
         # Define anim_grp ---------------------------------------------------------
         anim_grp = None
         if add_anim_grp:
             anim_grp = actor.get_grp('anim', naming_convention=naming_convention)
-            LOGGER.info('anim_grp: {}'.format(anim_grp))
+            self.pymel_limb.connect_element(anim_grp,
+                                            AttributesEnum.SYSTEM_NODES)
             if setup_root_grp:
-                LOGGER.info(
-                    'parenting anim_grp ({}) to setup_root_grp ({})'.format(
-                        anim_grp, setup_root_grp))
                 pm.parent(anim_grp, setup_root_grp)
+
+        # Define skin_grp ---------------------------------------------------------
+        if add_skin_grp:
+            skin_grp = actor.get_grp('skin',
+                                     naming_convention=naming_convention)
+            self.pymel_limb.connect_element(skin_grp,
+                                            AttributesEnum.SKIN_JOINTS)
+            if setup_root_grp:
+                pm.parent(skin_grp, setup_root_grp)
         # -------------------------------------------------------------------------
 
         CONTROLLERS_DICT = {
@@ -120,6 +127,8 @@ class RigBuilder(BaseBuilder):
                 shape_direction=tuple(ACTOR_DIRECTION),
                 shape_preset=shape_preset
             )
+            self.pymel_limb.connect_element(anim,
+                                            AttributesEnum.CONTROLLERS)
             # Set controller color
             color = ctrl_dict.get('color', DEFAULT_COLOR)
             display.set_color(anim, color)
@@ -130,6 +139,8 @@ class RigBuilder(BaseBuilder):
                 null = rig_tools.add_null(
                     anim, naming_convention=naming_convention)
                 nulls.append(null)
+                self.pymel_limb.connect_element(null,
+                                                AttributesEnum.SYSTEM_NODES)
             else:
                 if anim_grp:
                     pm.parent(anim, anim_grp)
@@ -137,6 +148,9 @@ class RigBuilder(BaseBuilder):
                     if setup_root_grp:
                         pm.parent(anim, setup_root_grp)
             anims.append(anim)
+
+    def _mirror_limb_rig(self):
+        LOGGER.info('*** _mirror_limb_rig ***')
 
     def _create_controllers(self):
         # create the controllers on the joints positions, parent them the
@@ -163,6 +177,8 @@ class RigBuilder(BaseBuilder):
         else:
             self._create_joints()
             self._create_controllers()
+            if self.side_name == 'left':
+                self._mirror_limb_rig()
 
     def create(self):
         if not self.pymel_limb.get_guides():
