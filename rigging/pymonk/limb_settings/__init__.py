@@ -42,7 +42,17 @@ class LimbSettings():
 
     @classmethod
     def get_from_index(cls, index):
-        return cls.LIMB_TYPES.index(index)
+        print('Returning Settings at index: {}...'.format(index))
+        for i, _type in enumerate(cls.LIMB_TYPES):
+            print('{} {}...'.format(i, _type))
+        return cls.LIMB_TYPES[index]
+
+    @classmethod
+    def get_name_from_index(cls, index):
+        print('Returning Setting name at index: {}...'.format(index))
+        for i, _type in enumerate(cls.LIMB_TYPES):
+            print('{} {}...'.format(i, _type))
+        return cls.LIMB_TYPE_NAMES[index]
 
     @classmethod
     def get_from_pymel_limb(cls, pymel_limb):

@@ -6,5 +6,5 @@ class Arm(SideLimb):
         super(Arm, self).__init__()
         self.graph_offset = [70, 0]
         self.offset = (5, 0, 0)
-        self.segments = 3
-        self.length = 30
+        self.segments = 2
+        self.length = 15

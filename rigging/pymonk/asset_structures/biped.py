@@ -15,7 +15,12 @@ class Biped(BaseAssetStructure):
                                             'clavicle':
                                                 [
                                                     {
-                                                        'arm': []
+                                                        'arm':
+                                                            [
+                                                                {
+                                                                    'hand': []
+                                                                }
+                                                            ]
                                                     },
                                                 ]
                                         },
@@ -30,7 +35,12 @@ class Biped(BaseAssetStructure):
                                     ]
                             },
                             {
-                                'leg': []
+                                'leg':
+                                    [
+                                        {
+                                            'foot': []
+                                        }
+                                    ]
                             },
                         ]
                 },
