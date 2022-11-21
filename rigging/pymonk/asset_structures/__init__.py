@@ -1,10 +1,12 @@
 from six import string_types
 from .biped import Biped
+from .quadruped import Quadruped
 
 
 class AssetStructures():
     _VALID_STRUCTURES = [
         Biped,
+        Quadruped,
     ]
     _STRUCTURES = {}
     for structure in _VALID_STRUCTURES:
