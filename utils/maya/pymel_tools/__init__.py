@@ -170,31 +170,13 @@ def list_virtual_instances(class_type, node_type='transform', indent=0):
     :return:
     :rtype:
     """
-    ind = Indent(indent)
-    # instances = []
-    #
-    # # List item with appropriate _transformClassID
-    # pattern = '*.{}'.format(class_type._transformClassID)
-    # LOGGER.debug('{}pattern: {}'.format(ind.nt(2), pattern))
-    # attribute_id_items = pm.ls(pattern, recursive=True)
-    # LOGGER.debug('{}Found {} attribute_id_items'.format(
-    #     ind.nt(3), len(attribute_id_items)))
-    #
-    # for attribute_id_item in attribute_id_items:
-    #     LOGGER.debug('{}- {}'.format(ind.nt(4), attribute_id_item))
-    #     transform = attribute_id_item.node()
-    #     LOGGER.debug('{}- transform: {} ({})'.format(
-    #         ind.nt(5), transform, type(transform)))
-    #     if isinstance(transform, class_type):
-    #         instances.append(transform)
-
     virtual_instances = []
     for item in pm.ls(type=node_type):
         if isinstance(item, class_type):
             virtual_instances.append(item)
 
-    LOGGER.info('Found {} instances: {}'.format(len(virtual_instances),
-                                                virtual_instances))
+    LOGGER.info('Found {} instances: {}'.format(
+        len(virtual_instances), virtual_instances))
     return virtual_instances
 
 

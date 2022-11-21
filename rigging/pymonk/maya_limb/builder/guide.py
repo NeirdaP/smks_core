@@ -335,6 +335,14 @@ class GuideBuilder(BaseBuilder):
     #            'Root guide does not exist yet, please build it first.')
         self._create_guides()
 
+    def connect(self):
+        """
+        Connect guides
+        :return:
+        :rtype:
+        """
+        self.child_pymel_limb
+
 
 def rox_guide_creation(self, limb, guide):
     from maya import cmds

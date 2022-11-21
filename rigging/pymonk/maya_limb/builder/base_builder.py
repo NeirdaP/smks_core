@@ -1,6 +1,8 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.rigging.create import FUNCTIONAL_TRANSFORMS
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    MultipleChildrenLimbsError
 
 
 class LimbHierarchyError(Exception):
@@ -17,7 +19,8 @@ class BaseBuilder(object):
         # Get every necessary information from given limb_loc
         self.root = self.pymel_limb.root
         self.parent_pymel_limb = self.pymel_limb.get_parent()
-        self.limb_name = self.pymel_limb.name()
+        self.children_pymel_limbs = self.pymel_limb.get_children()
+        self.limb_name = self.pymel_limb.label
         self.limb_type = self.pymel_limb.otherType.get()
         self.limb_segments = self.pymel_limb.segments.get()
         self.naming_convention = self.pymel_limb.naming_convention
@@ -37,6 +40,16 @@ class BaseBuilder(object):
     @property
     def pymel_limb(self):
         return self._pymel_limb
+
+    @property
+    def child_pymel_limb(self):
+        if not self.children_pymel_limbs:
+            return None
+        if len(self.children_pymel_limbs) > 1:
+            raise MultipleChildrenLimbsError(
+                '{} has more than one child.'.format(self.pymel_limb))
+
+        return self.children_pymel_limbs[0]
     #
     # @pymel_limb.setter
     # def pymel_limb(self, limb_loc_instance):
@@ -51,7 +64,6 @@ class BaseBuilder(object):
                                                     extra_part=extra_part)
         node_type = FUNCTIONAL_TRANSFORMS.get(item_type)
         return pm.createNode(node_type, n=node_name)
-
 
     def create_group(self, core_name):
         new_group = self.create_node('transform', core_name)
