@@ -12,12 +12,13 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import ACTOR_DIRECTION
 from smks_core.rigging import actor
 
-class ExistingRigError(BaseException):
+
+class ExistingRigError(Exception):
     def __init__(self, message):
         super(ExistingRigError, self).__init__(message)
 
 
-class MissingGuidesError(BaseException):
+class MissingGuidesError(Exception):
     def __init__(self, message):
         super(MissingGuidesError, self).__init__(message)
 
