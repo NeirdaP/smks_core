@@ -32,8 +32,16 @@ class RigBuilder(BaseBuilder):
         return self.parent_pymel_limb.get_skin_joints()
 
     @property
+    def parent_skin_joints_mirror(self):
+        return self.parent_pymel_limb.get_skin_joints_mirror()
+
+    @property
     def parent_controllers(self):
         return self.parent_pymel_limb.get_controllers()
+
+    @property
+    def parent_controllers_mirror(self):
+        return self.parent_pymel_limb.get_controllers_mirror()
 
     def _create_joints(self):
         # create and place the joints on the guides positions and parent them
@@ -152,27 +160,54 @@ class RigBuilder(BaseBuilder):
             anims.append(anim)
 
     def _mirror_joints(self):
+        pm.addAttr(self.pymel_limb, ln=AttributesEnum.SKIN_JOINTS_MIRROR,
+                   multi=True)
+
         # create right joints
         l_joints = self.pymel_limb.get_skin_joints()
-        r_joints = pm.mirrorJoint(l_joints[0], searchReplace=('l_', 'r_'))
+        r_joints = pm.duplicate(l_joints[0])
+        r_joints.extend(pm.listRelatives(r_joints[0], ad=True))
+        pm.parent(r_joints[0], w=True)
+        tmp_grp = pm.group(em=True)
+        pm.parent(r_joints[0], tmp_grp)
+        pm.setAttr('{}.scaleX'.format(tmp_grp), -1)
 
+        if self.parent_skin_joints_mirror:
+            pm.parent(r_joints[0], self.parent_skin_joints_mirror[-1])
+        else:
+            pm.parent(r_joints[0], self.parent_skin_joints[-1])
+        pm.delete(tmp_grp)
+
+        pm.rename(r_joints[0], r_joints[0].replace('_skin1', '_skin'))
         # connect every new joint to the pymel_limb
         for r_joint_name in r_joints:
             r_joint = pm.PyNode(r_joint_name)
-            self.pymel_limb.connect_element(r_joint, AttributesEnum.SKIN_JOINTS)
+            self.pymel_limb.connect_element(r_joint,
+                                            AttributesEnum.SKIN_JOINTS_MIRROR)
+            pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
 
-    def _create_controllers(self):
+    def _create_controllers(self, is_mirror=False):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = None
-        parent = None
-        is_right = False
+        attr_ctrl = AttributesEnum.CONTROLLERS
+        attr_sys_nodes = AttributesEnum.SYSTEM_NODES
         joints = self.pymel_limb.get_skin_joints()
 
         # store the parent ctrl
         if self.parent_controllers:
-            parent = self.parent_controllers[-1]
-            prev_ctrl = parent
+            prev_ctrl = self.parent_controllers[-1]
+
+        if is_mirror:
+            attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR
+            attr_sys_nodes = AttributesEnum.SYSTEM_NODES_MIRROR
+            joints = self.pymel_limb.get_skin_joints_mirror()
+            pm.addAttr(self.pymel_limb, ln=attr_ctrl,
+                       multi=True)
+            pm.addAttr(self.pymel_limb, ln=attr_sys_nodes,
+                       multi=True)
+            if self.parent_controllers_mirror:
+                prev_ctrl = self.parent_controllers_mirror[-1]
 
         # create a ctrl with their null for each joint of the pymel_limb
         for joint in joints:
@@ -182,20 +217,21 @@ class RigBuilder(BaseBuilder):
             null = rig_tools.add_null(ctrl)
 
             # connect them in the limb at the right place
-            self.pymel_limb.connect_element(ctrl, AttributesEnum.CONTROLLERS)
-            self.pymel_limb.connect_element(null, AttributesEnum.SYSTEM_NODES)
+            self.pymel_limb.connect_element(ctrl, attr_ctrl)
+            self.pymel_limb.connect_element(null, attr_sys_nodes)
 
             # if not the first ctrl parent them to the previous one
             if prev_ctrl is not None:
                 # if first right ctrl, parent them to the parent ctrl
-                if ctrl_name.startswith('r_') and not is_right:
-                    pm.parent(null, parent)
-                    is_right = True
-                else:
-                    pm.parent(null, prev_ctrl)
+                # if ctrl_name.startswith('r_') and not is_right:
+                #     pm.parent(null, parent)
+                #     is_right = True
+                # else:
+                #     pm.parent(null, prev_ctrl)
+                pm.parent(null, prev_ctrl)
             # then constrain the related joint to it
             prev_ctrl = ctrl
-            pm.parentConstraint(ctrl, joint)
+            pm.parentConstraint(ctrl, joint, mo=True)
 
     def _create_rig(self):
         # create the whole rig of this limb
@@ -204,6 +240,8 @@ class RigBuilder(BaseBuilder):
         else:
             self._create_joints()
             self._create_controllers()
+            if self.side_name == 'left':
+                self._create_controllers(True)
 
     def create(self):
         if not self.pymel_limb.get_guides():

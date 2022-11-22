@@ -22,5 +22,8 @@ class AttributesEnum():
     CONTROLLERS = 'controllers'
     SKIN_JOINTS = 'skin_joints'
     SYSTEM_NODES = 'system_nodes'
+    CONTROLLERS_MIRROR = 'controllers_mirror'
+    SKIN_JOINTS_MIRROR = 'skin_joints_mirror'
+    SYSTEM_NODES_MIRROR = 'system_nodes_mirror'
 
     PYMEL_LIMB_PLUG = 'pymel_limb_plug'

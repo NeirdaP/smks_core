@@ -329,11 +329,32 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_controllers(self):
         return pm.listConnections(self.controllers, d=True, s=False)
 
+    def get_controllers_mirror(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_MIRROR):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.CONTROLLERS_MIRROR), d=True, s=False)
+        return result
+
     def get_skin_joints(self):
         return pm.listConnections(self.skin_joints, d=True, s=False)
 
+    def get_skin_joints_mirror(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.SKIN_JOINTS_MIRROR):
+            result = pm.listConnections('{}.{}'.format(
+            self, AttributesEnum.SKIN_JOINTS_MIRROR), d=True, s=False)
+        return result
+
     def get_system_nodes(self):
         return pm.listConnections(self.system_nodes, d=True, s=False)
+
+    def get_system_nodes_mirror(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.SYSTEM_NODES_MIRROR):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.SYSTEM_NODES_MIRROR), d=True, s=False)
+        return result
 
     def reset_multi_attr(self, node_type):
         """
