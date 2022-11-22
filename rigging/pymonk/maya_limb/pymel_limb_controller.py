@@ -115,20 +115,6 @@ class PymelLimbController(object):
 
     # Selection methods
     @staticmethod
-    def select_maya_limb(pymel_limbs):
-        """
-        Select given pymel_limb in Maya Scene
-        :param pymel_limbs: list of pymel_limbs
-        :type pymel_limbs: list
-        """
-        pm.select(pymel_limbs, replace=True)
-
-    # @classmethod
-    # def get_limb_name(cls, limb_loc):
-    #     # cls.check_pymel_limb(limb_loc)
-    #     return limb_loc.nodeName().capitalize()
-
-    @staticmethod
     def set_limb_graph_position(limb_loc, graph_position):
         """
         Set the limb_loc.graph_position attribute to given x,y coordinates
@@ -140,6 +126,20 @@ class PymelLimbController(object):
         LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
+
+    # @classmethod
+    # def get_limb_name(cls, limb_loc):
+    #     # cls.check_pymel_limb(limb_loc)
+    #     return limb_loc.nodeName().capitalize()
+
+    @staticmethod
+    def select_maya_limb(pymel_limbs):
+        """
+        Select given pymel_limb in Maya Scene
+        :param pymel_limbs: list of pymel_limbs
+        :type pymel_limbs: list
+        """
+        pm.select(pymel_limbs, replace=True)
 
     # Guides methods
     @staticmethod
