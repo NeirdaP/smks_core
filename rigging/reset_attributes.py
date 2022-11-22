@@ -6,7 +6,8 @@ import pymel.core as pm
 import ast
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import XFORM_ATTRIBUTES, ANIM_CURVE_TYPES
+from smks_core.utils.maya import XFORM_ATTRIBUTES
+from smks_core.utils.maya.animation import ANIM_CURVE_TYPES
 from smks_core.rigging import NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.rigging import PM_NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
