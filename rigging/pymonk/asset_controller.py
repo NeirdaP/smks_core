@@ -55,6 +55,10 @@ class AssetController(PymelLimbController):
             asset_name, root_pymel_limb))
         return asset_name
 
+    @asset_name.setter
+    def asset_name(self, asset_name):
+        self.root_pymel_limb.asset_name.set(asset_name)
+
     @staticmethod
     def _get_limb_settings(limb_type):
         """
