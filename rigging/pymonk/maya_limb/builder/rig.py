@@ -166,7 +166,7 @@ class RigBuilder(BaseBuilder):
         # create right joints
         l_joints = self.pymel_limb.get_skin_joints()
         r_joints = pm.duplicate(l_joints[0])
-        r_joints.extend(pm.listRelatives(r_joints[0], ad=True))
+        r_joints.extend(pm.listRelatives(r_joints[0], ad=True, ))
         pm.parent(r_joints[0], w=True)
         tmp_grp = pm.group(em=True)
         pm.parent(r_joints[0], tmp_grp)
@@ -213,7 +213,9 @@ class RigBuilder(BaseBuilder):
         for joint in joints:
             ctrl_name = joint.replace('_skin', '_anim')
             ctrl = pm.circle(n=ctrl_name)[0]
-            pm.matchTransform(ctrl_name, joint)
+            pm.xform(ctrl_name, ws=True,
+                     matrix=pm.xform(joint, q=True, ws=True,
+                                     matrix=True))
             null = rig_tools.add_null(ctrl)
 
             # connect them in the limb at the right place
@@ -222,12 +224,6 @@ class RigBuilder(BaseBuilder):
 
             # if not the first ctrl parent them to the previous one
             if prev_ctrl is not None:
-                # if first right ctrl, parent them to the parent ctrl
-                # if ctrl_name.startswith('r_') and not is_right:
-                #     pm.parent(null, parent)
-                #     is_right = True
-                # else:
-                #     pm.parent(null, prev_ctrl)
                 pm.parent(null, prev_ctrl)
             # then constrain the related joint to it
             prev_ctrl = ctrl
