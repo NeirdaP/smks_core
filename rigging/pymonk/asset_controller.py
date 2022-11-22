@@ -272,14 +272,14 @@ class AssetController(PymelLimbController):
         of all its children
         """
         self.create_limb_guides(pymel_limb)
-        children_limbs = pm.listRelatives(pymel_limb)
+        children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.create_asset_guides(child_limb)
 
     def create_asset_rig(self, pymel_limb):
         # if not pymel_limb.root == pymel_limb:
         self.create_limb_rig(pymel_limb)
-        children_limbs = pm.listRelatives(pymel_limb)
+        children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.create_asset_rig(child_limb)
 
@@ -288,7 +288,7 @@ class AssetController(PymelLimbController):
         Delete the guides of the given pymel limb and the guides
         of all its children
         """
-        children_limbs = pm.listRelatives(pymel_limb)
+        children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.delete_limb_guides(child_limb)
         self.delete_limb_guides(pymel_limb)
@@ -298,7 +298,7 @@ class AssetController(PymelLimbController):
         Delete the guides of the given pymel limb and the guides
         of all its children
         """
-        children_limbs = pm.listRelatives(pymel_limb)
+        children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.delete_asset_rig(child_limb)
         self.delete_limb_rig(pymel_limb)
