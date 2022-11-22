@@ -178,64 +178,64 @@ class GuideBuilder(BaseBuilder):
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
         display.set_color(guide, color)
 
-    def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
-        """Turn given guide into an in-between guide."""
-        length = get_chain_length(items)
-        root_guide = guides[items[0]]
-        tip_guide = guides[items[-1]]
-        segments_amount = len(items) - 1
-        display.set_color(guide, 'light blue')
-        pt_const = pm.pointConstraint(root_guide, tip_guide, guide, mo=False)[0]
-        LOGGER.info('{}pt_const: {}'.format(SPACE * 3, pt_const))
-
-        guide = pm.parent(guide, aim_null)[0]
-
-        # Rig Slide
-        if smart_offset:
-            # Try to find to best offset to fit item's original position
-            root_dist = get_chain_length(items[:i + 1])
-            LOGGER.info('{}root_dist: {}'.format(SPACE * 4, root_dist))
-
-            tip_dist = get_chain_length(items[i:])
-            LOGGER.info('{}tip_dist: {}'.format(SPACE * 4, tip_dist))
-
-            if (root_dist + tip_dist) > length:
-                raise RuntimeError(
-                    'segment distances sum is longer than total length')
-            root_ratio = root_dist / length
-            # tip_ratio = tip_dist / length
-        else:
-            # default even offset
-            root_ratio = i * (1.0 / segments_amount)
-            # tip_ratio = (segments_amount - i) * (1.0 / segments_amount)
-
-        slide_attr = attributes.add_attr(
-            guide,
-            attr_type='double', ln='slide', min_value=0,
-            max_value=10, dv=root_ratio * 10)
-
-        slide_pma = pm.createNode(
-            'plusMinusAverage', n='{}_slide_pma'.format(guide))
-        pm.setAttr('{}.operation'.format(slide_pma), 2)
-        pm.setAttr('{}.input1D[0]'.format(slide_pma), 10)
-        pm.connectAttr(slide_attr, '{}.input1D[1]'.format(slide_pma))
-        slide_out_attr = '{}.output1D'.format(slide_pma)
-
-        weight_aliases = pm.pointConstraint(pt_const, q=True, wal=True)
-        LOGGER.info('{}weight_aliases:'.format(SPACE * 4))
-        for alias, attr in zip(weight_aliases, [slide_out_attr, slide_attr]):
-            LOGGER.info('{}- {}: {}'.format(SPACE * 5, alias, attr))
-            pm.connectAttr(attr, '{}.{}'.format(pt_const, alias))
-
-        # Rig Offsets
-        # pm.connectAttr(slide_out_attr, '{}.tx'.format(guide))
-
-        for attr_name, axis in (['offset', 'Y'], ['break_offset', 'Z']):
-            offset_attr = attributes.add_attr(
-                guide, attr_type='double', ln=attr_name)
-            attr = '{}.offset{}'.format(pt_const, axis)
-            pm.connectAttr(offset_attr, attr)
-            pm.setAttr(attr, lock=True)
+    # def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
+    #     """Turn given guide into an in-between guide."""
+    #     length = get_chain_length(items)
+    #     root_guide = guides[items[0]]
+    #     tip_guide = guides[items[-1]]
+    #     segments_amount = len(items) - 1
+    #     display.set_color(guide, 'light blue')
+    #     pt_const = pm.pointConstraint(root_guide, tip_guide, guide, mo=False)[0]
+    #     LOGGER.info('{}pt_const: {}'.format(SPACE * 3, pt_const))
+    #
+    #     guide = pm.parent(guide, aim_null)[0]
+    #
+    #     # Rig Slide
+    #     if smart_offset:
+    #         # Try to find to best offset to fit item's original position
+    #         root_dist = get_chain_length(items[:i + 1])
+    #         LOGGER.info('{}root_dist: {}'.format(SPACE * 4, root_dist))
+    #
+    #         tip_dist = get_chain_length(items[i:])
+    #         LOGGER.info('{}tip_dist: {}'.format(SPACE * 4, tip_dist))
+    #
+    #         if (root_dist + tip_dist) > length:
+    #             raise RuntimeError(
+    #                 'segment distances sum is longer than total length')
+    #         root_ratio = root_dist / length
+    #         # tip_ratio = tip_dist / length
+    #     else:
+    #         # default even offset
+    #         root_ratio = i * (1.0 / segments_amount)
+    #         # tip_ratio = (segments_amount - i) * (1.0 / segments_amount)
+    #
+    #     slide_attr = attributes.add_attr(
+    #         guide,
+    #         attr_type='double', ln='slide', min_value=0,
+    #         max_value=10, dv=root_ratio * 10)
+    #
+    #     slide_pma = pm.createNode(
+    #         'plusMinusAverage', n='{}_slide_pma'.format(guide))
+    #     pm.setAttr('{}.operation'.format(slide_pma), 2)
+    #     pm.setAttr('{}.input1D[0]'.format(slide_pma), 10)
+    #     pm.connectAttr(slide_attr, '{}.input1D[1]'.format(slide_pma))
+    #     slide_out_attr = '{}.output1D'.format(slide_pma)
+    #
+    #     weight_aliases = pm.pointConstraint(pt_const, q=True, wal=True)
+    #     LOGGER.info('{}weight_aliases:'.format(SPACE * 4))
+    #     for alias, attr in zip(weight_aliases, [slide_out_attr, slide_attr]):
+    #         LOGGER.info('{}- {}: {}'.format(SPACE * 5, alias, attr))
+    #         pm.connectAttr(attr, '{}.{}'.format(pt_const, alias))
+    #
+    #     # Rig Offsets
+    #     # pm.connectAttr(slide_out_attr, '{}.tx'.format(guide))
+    #
+    #     for attr_name, axis in (['offset', 'Y'], ['break_offset', 'Z']):
+    #         offset_attr = attributes.add_attr(
+    #             guide, attr_type='double', ln=attr_name)
+    #         attr = '{}.offset{}'.format(pt_const, axis)
+    #         pm.connectAttr(offset_attr, attr)
+    #         pm.setAttr(attr, lock=True)
 
     def _create_guide_curve(self):
         """
@@ -276,7 +276,7 @@ class GuideBuilder(BaseBuilder):
         if self.limb_segments > 1:
             self._create_guide_curve()
 
-        root_guide = guides[0]
+        first_guide = guides[0]
         in_betweens = []
         last_guide = None
         if len(guides) > 1:
@@ -284,9 +284,9 @@ class GuideBuilder(BaseBuilder):
             last_guide = guides[-1]
 
         # place root guide
-        root_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
-        LOGGER.info('root_position: {}'.format(root_position))
-        pm.xform(root_guide, ws=True, t=root_position)
+        first_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
+        LOGGER.info('first_position: {}'.format(first_position))
+        pm.xform(first_guide, ws=True, t=first_position)
 
         # get parent_position
         parent = self.pymel_limb.getParent()
@@ -309,13 +309,13 @@ class GuideBuilder(BaseBuilder):
             LOGGER.info('length: {}'.format(length))
             tip_position = [
                 dir_ * length + r_pos for dir_, r_pos in zip(direction,
-                                                             root_position)]
+                                                             first_position)]
             LOGGER.info('tip_position: {}'.format(tip_position))
             pm.xform(last_guide, ws=True, t=tip_position)
 
             # place in betweens
             for in_between in in_betweens:
-                pm.pointConstraint(root_guide, last_guide, in_between)
+                pm.pointConstraint(first_guide, last_guide, in_between)
 
     def create(self):
         """
@@ -328,11 +328,6 @@ class GuideBuilder(BaseBuilder):
             raise ExistingGuidesError(
                 'Some guides already exist for Limb {}'.format(self.limb_name))
 
-        # If limb_loc is not a root and no root_guides were created
-    #    if self.limb_type != 'root' and not self.root_guides:
-            # Raise an error concerning missing Root Guides
-    #        raise MissingRootGuidesError(
-    #            'Root guide does not exist yet, please build it first.')
         self._create_guides()
 
     def connect(self):
