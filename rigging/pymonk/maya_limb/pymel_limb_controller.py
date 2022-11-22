@@ -115,7 +115,7 @@ class PymelLimbController(object):
 
     # Selection methods
     @staticmethod
-    def select_limb_in_outliner(pymel_limbs):
+    def select_maya_limb(pymel_limbs):
         """
         Select given pymel_limb in Maya Scene
         :param pymel_limbs: list of pymel_limbs
