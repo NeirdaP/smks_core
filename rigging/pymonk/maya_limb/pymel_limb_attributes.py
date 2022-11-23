@@ -21,9 +21,13 @@ class AttributesEnum():
     GUIDE_SYSTEM_NODES = 'guide_system_nodes'
     GUIDE_GRP = 'guide_grp'
     CONTROLLERS = 'controllers'
+    CONTROLLERS_IK = 'controllers_ik'
+    CONTROLLERS_FK = 'controllers_fk'
     SKIN_JOINTS = 'skin_joints'
     SYSTEM_NODES = 'system_nodes'
     CONTROLLERS_MIRROR = 'controllers_mirror'
+    CONTROLLERS_MIRROR_IK = 'controllers_mirror_IK'
+    CONTROLLERS_MIRROR_FK = 'controllers_mirror_FK'
     SKIN_JOINTS_MIRROR = 'skin_joints_mirror'
     SYSTEM_NODES_MIRROR = 'system_nodes_mirror'
 

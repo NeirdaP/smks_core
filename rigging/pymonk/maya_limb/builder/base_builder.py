@@ -31,12 +31,12 @@ class BaseBuilder(object):
             raise LimbHierarchyError('Missing root (self.root: {})'.format(
                 self.root))
 
-        LOGGER.info('self.parent_pymel_limb: {}'.format(self.parent_pymel_limb))
-        LOGGER.info('self.limb_name: {}'.format(self.limb_name))
-        LOGGER.info('self.limb_type: {}'.format(self.limb_type))
-        LOGGER.info('self.limb_segments: {}'.format(self.limb_segments))
-        LOGGER.info('self.naming_convention: {}'.format(self.naming_convention))
-        LOGGER.info('self.side_name: {}'.format(self.side_name))
+        # LOGGER.info('self.parent_pymel_limb: {}'.format(self.parent_pymel_limb))
+        # LOGGER.info('self.limb_name: {}'.format(self.limb_name))
+        # LOGGER.info('self.limb_type: {}'.format(self.limb_type))
+        # LOGGER.info('self.limb_segments: {}'.format(self.limb_segments))
+        # LOGGER.info('self.naming_convention: {}'.format(self.naming_convention))
+        # LOGGER.info('self.side_name: {}'.format(self.side_name))
 
     @property
     def pymel_limb(self):

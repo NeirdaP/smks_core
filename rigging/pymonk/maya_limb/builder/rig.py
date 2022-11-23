@@ -186,51 +186,91 @@ class RigBuilder(BaseBuilder):
                                             AttributesEnum.SKIN_JOINTS_MIRROR)
             pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
 
-    def _create_ik_fk(self):
+    def _create_ik_fk(self, is_mirror=False):
         # create IK and FK joints
-        skin_joints = self.pymel_limb.get_skin_joints()
-        fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
-        ik_name = skin_joints[0].replace('_skin', '_ik_jnt')
+        if is_mirror:
+            skin_joints = self.pymel_limb.get_skin_joints_mirror()
+            side = 'r_'
+        else:
+            skin_joints = self.pymel_limb.get_skin_joints()
+            side = 'l_'
 
-        fk_joints = pm.duplicate(skin_joints[0], n=fk_name)
-        fk_joints.extend(pm.listRelatives(fk_joints[0], ad=True, ))
-        ik_joints = pm.duplicate(skin_joints[0], n=ik_name)
-        ik_joints.extend(pm.listRelatives(ik_joints[0], ad=True, ))
+        fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
+        first_fk_joint = pm.duplicate(skin_joints[0], n=fk_name)
+        fk_joints = pm.listRelatives(first_fk_joint[0], ad=True)
+        fk_joints.extend(first_fk_joint)
+        fk_joints.reverse()
 
         for fk_joint_name in fk_joints:
             pm.rename(fk_joint_name, fk_joint_name.replace('_skin', '_fk_jnt'))
+            fk_joint = pm.PyNode(fk_joint_name)
+            self.pymel_limb.connect_element(fk_joint,
+                                            AttributesEnum.SYSTEM_NODES)
+        self._create_controllers(is_mirror=is_mirror, ik_fk=True,
+                                 joints=fk_joints)
+
+        ik_name = skin_joints[0].replace('_skin', '_ik_jnt')
+        first_ik_joint = pm.duplicate(skin_joints[0], n=ik_name)
+        ik_joints = pm.listRelatives(first_ik_joint[0], ad=True)
+        ik_joints.extend(first_ik_joint)
+        ik_joints.reverse()
+
         for ik_joint_name in ik_joints:
+            ik_joint = pm.PyNode(ik_joint_name)
+            self.pymel_limb.connect_element(ik_joint,
+                                            AttributesEnum.SYSTEM_NODES)
             pm.rename(ik_joint_name, ik_joint_name.replace('_skin', '_ik_jnt'))
+
+        ik_handle = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],
+                                n='{}{}_ikHandle'.format(
+                                    side, self.pymel_limb.name()))
+
+        self.pymel_limb.connect_element(ik_handle[0],
+                                        AttributesEnum.SYSTEM_NODES)
 
         pm.parent(fk_joints[0], w=True)
         pm.parent(ik_joints[0], w=True)
 
-    def _create_controllers(self, is_mirror=False):
+    def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = None
         attr_ctrl = AttributesEnum.CONTROLLERS
         attr_sys_nodes = AttributesEnum.SYSTEM_NODES
-        joints = self.pymel_limb.get_skin_joints()
+        if joints is None:
+            joints = self.pymel_limb.get_skin_joints()
+        parent_jnt = self.parent_skin_joints[-1]
 
         # store the parent ctrl
         if self.parent_controllers:
             prev_ctrl = self.parent_controllers[-1]
 
+        if ik_fk and not is_mirror:
+            attr_ctrl = AttributesEnum.CONTROLLERS_FK
+            pm.addAttr(self.pymel_limb, ln=attr_ctrl,
+                       multi=True)
         if is_mirror:
             attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR
+            if ik_fk:
+                attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR_FK
+            else:
+                joints = self.pymel_limb.get_skin_joints_mirror()
             attr_sys_nodes = AttributesEnum.SYSTEM_NODES_MIRROR
-            joints = self.pymel_limb.get_skin_joints_mirror()
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
                        multi=True)
             pm.addAttr(self.pymel_limb, ln=attr_sys_nodes,
                        multi=True)
             if self.parent_controllers_mirror:
                 prev_ctrl = self.parent_controllers_mirror[-1]
+            if self.parent_skin_joints_mirror:
+                parent_jnt = self.parent_skin_joints_mirror[-1]
 
         # create a ctrl with their null for each joint of the pymel_limb
         for joint in joints:
-            ctrl_name = joint.replace('_skin', '_anim')
+            if ik_fk:
+                ctrl_name = joint.replace('_jnt', '_anim')
+            else:
+                ctrl_name = joint.replace('_skin', '_anim')
             ctrl = pm.circle(n=ctrl_name)[0]
             pm.xform(ctrl_name, ws=True,
                      matrix=pm.xform(joint, q=True, ws=True,
@@ -244,6 +284,9 @@ class RigBuilder(BaseBuilder):
             # if not the first ctrl parent them to the previous one
             if prev_ctrl is not None:
                 pm.parent(null, prev_ctrl)
+            else:
+                pm.parent(null, 'traj_anim')
+                pm.parentConstraint(parent_jnt, null, mo=True)
             # then constrain the related joint to it
             prev_ctrl = ctrl
             pm.parentConstraint(ctrl, joint, mo=True)
@@ -256,6 +299,8 @@ class RigBuilder(BaseBuilder):
             self._create_joints()
             if self.ik_fk == 1:
                 self._create_ik_fk()
+                if self.side_name == 'left':
+                    self._create_ik_fk(True)
             else:
                 self._create_controllers()
                 if self.side_name == 'left':

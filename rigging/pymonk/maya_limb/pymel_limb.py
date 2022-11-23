@@ -124,12 +124,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         parent = self.getParent()
         if isinstance(parent, PymelLimb):
-            LOGGER.info('parent {} is a LimbLoc...'.format(parent))
+            # LOGGER.info('parent {} is a LimbLoc...'.format(parent))
             return parent.root
         elif not isinstance(parent, PymelLimb):
-            LOGGER.info('parent {} is not a LimbLoc.'.format(self))
+            LOGGER.info('parent {} is not a PymelLimb.'.format(self))
 
-        LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
+        # LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
         return self
 
     @property
@@ -146,7 +146,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def guide_grp_attr(self):
         guide_grp_attr = pm.Attribute('{}.{}'.format(
             self.root, AttributesEnum.GUIDE_GRP))
-        LOGGER.info('guide_grp_attr: {}'.format(guide_grp_attr))
+        # LOGGER.info('guide_grp_attr: {}'.format(guide_grp_attr))
         return guide_grp_attr
 
     @staticmethod
@@ -157,7 +157,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return: boolean
         """
         if _type not in PymelLimb.AttributesEnum.MULTI_ATTRIBUTES:
-            LOGGER.info('_type : {}, is not a valid type'.format(_type))
+            # LOGGER.info('_type : {}, is not a valid type'.format(_type))
             return False
         else:
             return True
@@ -175,7 +175,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise NameError('Expected lower case new_type, got {}.'.format(
                 new_type))
         index = get_joint_type_index(new_type)
-        LOGGER.info('Setting index {} for new_type {}'.format(index, new_type))
+        # LOGGER.info('Setting index {} for new_type {}'.format(index, new_type))
         self.setAttr('type', index)
         if index == 18:
             self.otherType.set(new_type)
@@ -222,8 +222,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def set_asset_name(self, asset_name, indent=0):
         ind = Indent(indent)
-        LOGGER.info('{}Setting asset_name {} ({}) on pymel_limb {}...'.format(
-            ind.nt(), asset_name, type(asset_name), self))
+        # LOGGER.info('{}Setting asset_name {} ({}) on pymel_limb {}...'.format(
+        #     ind.nt(), asset_name, type(asset_name), self))
 
         if not isinstance(asset_name, string_types):
             raise TypeError(
@@ -237,7 +237,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     PymonkEnum.ROOT, self.otherType.get()))
         self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
-        LOGGER.info('{}asset_name: {}'.format(ind.nt(1), self.asset_name.get()))
+        # LOGGER.info('{}asset_name: {}'.format(ind.nt(1), self.asset_name.get()))
 
     def initialize(self, limb_settings, asset_name=None):
         """
@@ -280,7 +280,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.graph_offset.set(graph_offset)
         self.segments.set(segments)
         self.ik_fk.set(ik_fk)
-        LOGGER.info('Initialized {}'.format(self))
+        # LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):
         """
@@ -304,7 +304,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_children(self):
         relatives = pm.listRelatives(self, type=PymelLimb)
-        LOGGER.debug('relatives: {} ({})'.format(relatives, type(relatives)))
+        # LOGGER.debug('relatives: {} ({})'.format(relatives, type(relatives)))
         return relatives
 
     def get_guide_grp(self):
@@ -371,11 +371,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def connect_element(self, element, attribute_name):
         pymel_attr = pm.Attribute('{}.{}'.format(self, attribute_name))
-        LOGGER.info('pymel_attr: {}'.format(pymel_attr))
         element_attr = '{}.{}'.format(element, AttributesEnum.PYMEL_LIMB_PLUG)
-        LOGGER.info('element_attr: {}'.format(element_attr))
         index = len(pymel_attr.get())
-        LOGGER.info('index: {}'.format(index))
         #pm.connectAttr(pymel_attr[index], 'transform1.v')
         if not hasattr(element, AttributesEnum.PYMEL_LIMB_PLUG):
             element.addAttr(AttributesEnum.PYMEL_LIMB_PLUG,
