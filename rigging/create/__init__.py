@@ -1,4 +1,5 @@
 import pymel.core as pm
+from smks_core.logging import LOGGER, Indent
 
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.attributes import add_attr
@@ -316,6 +317,7 @@ def guide(
     # shape_preset=DEFAULT_CONTROLLER,
     transform_type=DEFAULT_TRANSFORM_TYPE
 ):
+    ind = Indent(0)
     item_function = 'guide'
     name = naming_convention.get_name(
         core_name=core_name, item_type=item_function, side=side,
@@ -336,21 +338,36 @@ def guide(
     radius_attr = add_attr(new_guide, 'double', 'radius', min_value=MIN_RADIUS)
 
     # Connect new leader radius attribute in the shapes size attributes
-    for _shape in new_guide.getShapes():
-        for axis in AXES:
-            attribute_name = 'localScale{}'.format(axis)
-            # check if shape has required attribute
-            if hasattr(_shape, attribute_name):
-                shape_attr = pm.Attribute('{}.{}'.format(
-                    _shape, attribute_name))
-                # check if the attribute hase a non negative value
-                if shape_attr.get() > 0:
-                    # if so, connect it
-                    pm.connectAttr(radius_attr, shape_attr)
-            else:
-                connections = _shape.listConnections(type='makeNurbsCircle')
-                for make_nurbs_circle_node in connections:
-                    pm.connectAttr(radius_attr, make_nurbs_circle_node.radius)
+    shapes = new_guide.getShapes()
+    LOGGER.info('{}shapes: {}'.format(ind.nt(), shapes))
+    for _shape in shapes:
+        LOGGER.info('{}_shape: {}'.format(ind.nt(1), _shape))
+        connections = list(set(_shape.listConnections(_shape,
+                                                  type='makeNurbSphere')))
+        if connections:
+            for make_nurbs_sphere_node in connections:
+                LOGGER.info('{}connectAttr: {} > {}'.format(
+                    ind.nt(4), radius_attr, make_nurbs_sphere_node.radius))
+                pm.connectAttr(radius_attr, make_nurbs_sphere_node.radius)
+        else:
+            for axis in [_.upper() for _ in AXES]:
+                attribute_name = 'localScale{}'.format(axis)
+                # check if shape has required attribute
+                attr_full_name = '{}.{}'.format(_shape, attribute_name)
+                LOGGER.info(
+                    '{}attr_full_name: {}'.format(ind.nt(2), attr_full_name))
+                attr_exists = pm.objExists(attr_full_name)
+                LOGGER.info('{}attr_exists: {}'.format(ind.nt(2), attr_exists))
+                if attr_exists:
+                    shape_attr = pm.Attribute(attr_full_name)
+                    LOGGER.info(
+                        '{}shape_attr: {}'.format(ind.nt(3), shape_attr))
+                    # check if the attribute hase a non negative value
+                    if shape_attr.get() > 0:
+                        # if so, connect it
+                        LOGGER.info('{}connectAttr: {} > {}'.format(
+                            ind.nt(4), radius_attr, shape_attr))
+                        pm.connectAttr(radius_attr, shape_attr)
 
     return new_guide
 
