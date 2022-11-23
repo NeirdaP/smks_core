@@ -9,8 +9,8 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 # from .rig import RigBuilder
 # from .guide import ExistingGuidesError
 
-from .builder.guide import GuideBuilder
-from .builder.rig import RigBuilder
+from .builders.guide_builder import GuideBuilder
+from .builders.rig import RigBuilder
 from .pymel_limb_attributes import AttributesEnum
 
 
@@ -206,10 +206,10 @@ class PymelLimbController(object):
             pm.delete(guide_sys_node)
         pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_SYSTEM_NODES)
 
-        if hasattr(pymel_limb, AttributesEnum.GUIDE_GRP):
-            guide_grp = pymel_limb.get_guide_grp()
-            pm.delete(guide_grp)
-            pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_GRP)
+        if hasattr(pymel_limb, AttributesEnum.GUIDES_GRP):
+            guides_grp = pymel_limb.get_guides_grp()
+            pm.delete(guides_grp)
+            pymel_limb.reset_multi_attr(AttributesEnum.GUIDES_GRP)
 
     @staticmethod
     def delete_limb_rig(pymel_limb):

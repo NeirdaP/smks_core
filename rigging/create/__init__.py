@@ -1,4 +1,9 @@
+import pymel.core as pm
+
 from smks_core.utils.maya import IDENTITY
+from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.attributes import AXES
+
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_FRAME
@@ -19,6 +24,8 @@ DEFAULT_TRANSFORM_NAME = 'new_null#'
 DEFAULT_GROUP_NAME = 'new_group#'
 DEFAULT_JOINT_NAME = 'new_joint#'
 DEFAULT_BASE_JOINT_NAME = 'new_joint#'
+
+MIN_RADIUS = 0.001
 
 # Return valid maya transform type for each specific functional type used in
 # rigging
@@ -324,6 +331,27 @@ def guide(
         transform_type=transform_type
     )
     shape.create_axes_locator_shape(new_guide)
+
+    # Create leader radius attribute
+    radius_attr = add_attr(new_guide, 'double', 'radius', min_value=MIN_RADIUS)
+
+    # Connect new leader radius attribute in the shapes size attributes
+    for _shape in new_guide.getShapes():
+        for axis in AXES:
+            attribute_name = 'localScale{}'.format(axis)
+            # check if shape has required attribute
+            if hasattr(_shape, attribute_name):
+                shape_attr = pm.Attribute('{}.{}'.format(
+                    _shape, attribute_name))
+                # check if the attribute hase a non negative value
+                if shape_attr.get() > 0:
+                    # if so, connect it
+                    pm.connectAttr(radius_attr, shape_attr)
+            else:
+                connections = _shape.listConnections(type='makeNurbsCircle')
+                for make_nurbs_circle_node in connections:
+                    pm.connectAttr(radius_attr, make_nurbs_circle_node.radius)
+
     return new_guide
 
 
