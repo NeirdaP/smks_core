@@ -186,6 +186,25 @@ class RigBuilder(BaseBuilder):
                                             AttributesEnum.SKIN_JOINTS_MIRROR)
             pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
 
+    def _create_ik_fk(self):
+        # create IK and FK joints
+        skin_joints = self.pymel_limb.get_skin_joints()
+        fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
+        ik_name = skin_joints[0].replace('_skin', '_ik_jnt')
+
+        fk_joints = pm.duplicate(skin_joints[0], n=fk_name)
+        fk_joints.extend(pm.listRelatives(fk_joints[0], ad=True, ))
+        ik_joints = pm.duplicate(skin_joints[0], n=ik_name)
+        ik_joints.extend(pm.listRelatives(ik_joints[0], ad=True, ))
+
+        for fk_joint_name in fk_joints:
+            pm.rename(fk_joint_name, fk_joint_name.replace('_skin', '_fk_jnt'))
+        for ik_joint_name in ik_joints:
+            pm.rename(ik_joint_name, ik_joint_name.replace('_skin', '_ik_jnt'))
+
+        pm.parent(fk_joints[0], w=True)
+        pm.parent(ik_joints[0], w=True)
+
     def _create_controllers(self, is_mirror=False):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
@@ -235,9 +254,12 @@ class RigBuilder(BaseBuilder):
             self._create_root_elements()
         else:
             self._create_joints()
-            self._create_controllers()
-            if self.side_name == 'left':
-                self._create_controllers(True)
+            if self.ik_fk == 1:
+                self._create_ik_fk()
+            else:
+                self._create_controllers()
+                if self.side_name == 'left':
+                    self._create_controllers(True)
 
     def create(self):
         if not self.pymel_limb.get_guides():

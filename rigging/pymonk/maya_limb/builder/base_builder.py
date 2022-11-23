@@ -25,6 +25,7 @@ class BaseBuilder(object):
         self.limb_segments = self.pymel_limb.segments.get()
         self.naming_convention = self.pymel_limb.naming_convention
         self.side_name = self.pymel_limb.get_side_name()
+        self.ik_fk = self.pymel_limb.ik_fk.get()
 
         if not self.root:
             raise LimbHierarchyError('Missing root (self.root: {})'.format(
