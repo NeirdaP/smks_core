@@ -18,7 +18,7 @@ class AttributesEnum():
 
     GUIDES = 'guides'
     GUIDE_SYSTEM_NODES = 'guide_system_nodes'
-    GUIDE_GRP = 'guide_grp'
+    GUIDES_GRP = 'guides_grp'
     CONTROLLERS = 'controllers'
     SKIN_JOINTS = 'skin_joints'
     SYSTEM_NODES = 'system_nodes'

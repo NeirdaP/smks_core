@@ -4,9 +4,9 @@ from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
 
 
 class Root(CenterLimb):
-    def __init__(self, asset_name=None):
+    def __init__(self):
         super(Root, self).__init__()
         self.graph_offset = (0, 0)
         self.offset = (0, 0, 0)
         self.color = 'green'
-        self.asset_height = 100
+        self.length = 100

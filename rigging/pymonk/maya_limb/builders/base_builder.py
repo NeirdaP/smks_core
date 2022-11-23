@@ -3,6 +3,7 @@ import pymel.core as pm
 from smks_core.rigging.create import FUNCTIONAL_TRANSFORMS
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
 
 
 class LimbHierarchyError(Exception):
@@ -25,6 +26,10 @@ class BaseBuilder(object):
         self.limb_segments = self.pymel_limb.segments.get()
         self.naming_convention = self.pymel_limb.naming_convention
         self.side_name = self.pymel_limb.get_side_name()
+
+        limb_settings = LimbSettings.get_from_pymel_limb(self.pymel_limb)
+        self.length = limb_settings.length
+        self.direction = limb_settings.direction
 
         if not self.root:
             raise LimbHierarchyError('Missing root (self.root: {})'.format(

@@ -1,14 +1,12 @@
 from six import string_types
 
-import maya.cmds as cmds
 import pymel.core as pm
 from pymel.internal.factories import virtualClasses
 
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
-from smks_core.utils.maya.attributes import add_attr
 from smks_core.naming_conventions import get_convention
-from smks_core.rigging.pymonk.maya_limb.builder.maya_tools import get_joint_type_index
+from smks_core.rigging.pymonk.maya_limb.builders.maya_tools import get_joint_type_index
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
     AssetNameError
@@ -142,11 +140,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return get_convention(self.naming_convention_name.get())
 
     @property
-    def guide_grp_attr(self):
-        guide_grp_attr = pm.Attribute('{}.{}'.format(
-            self.root, AttributesEnum.GUIDE_GRP))
-        LOGGER.info('guide_grp_attr: {}'.format(guide_grp_attr))
-        return guide_grp_attr
+    def guides_grp_attr(self):
+        guides_grp_attr = pm.Attribute('{}.{}'.format(
+            self.root, AttributesEnum.GUIDES_GRP))
+        LOGGER.info('guides_grp_attr: {}'.format(guides_grp_attr))
+        return guides_grp_attr
 
     @staticmethod
     def is_valid_type(_type):
@@ -265,7 +263,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 raise AssetNameError('Expected an asset_name, got {}'.format(
                     asset_name))
             self.set_asset_name(asset_name)
-            self.addAttr(AttributesEnum.GUIDE_GRP, multi=True)
+            self.addAttr(AttributesEnum.GUIDES_GRP, multi=True)
             self.drawStyle.set(1)
         else:
             if asset_name:
@@ -304,14 +302,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         LOGGER.debug('relatives: {} ({})'.format(relatives, type(relatives)))
         return relatives
 
-    def get_guide_grp(self):
+    def get_guides_grp(self):
         """
         Return
         :return: connected node to
         :rtype:
         """
 
-        connections = pm.listConnections(self.guide_grp_attr, d=True, s=False)
+        connections = pm.listConnections(self.guides_grp_attr, d=True, s=False)
         if not connections:
             raise IndexError('Expected a connected guides_grp, '
                              'got {}'.format(connections))
@@ -367,6 +365,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.addAttr(attribute_name, multi=True)
 
     def connect_element(self, element, attribute_name):
+        if not element:
+            raise ValueError('Expected a Maya node element, got {}'.format(
+                element))
+        if not attribute_name:
+            raise ValueError('Expected an attribute_name, got {}'.format(
+                attribute_name))
+        if not isinstance(attribute_name, string_types):
+            raise ValueError(
+                'Expected an attribute_name of type {}, got {}'.format(
+                    type(attribute_name), string_types))
         pymel_attr = pm.Attribute('{}.{}'.format(self, attribute_name))
         LOGGER.info('pymel_attr: {}'.format(pymel_attr))
         element_attr = '{}.{}'.format(element, AttributesEnum.PYMEL_LIMB_PLUG)
