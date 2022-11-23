@@ -3,6 +3,7 @@ class AttributesEnum():
     GLOBAL_INDEX = 'global_index'
     INCREMENT = 'increment'
     SEGMENTS = 'segments'
+    IK_FK = 'ik_fk'
     # Graph Attributes (2D)
     # GRAPH_OFFSET = 'graph_offset'
     GRAPH_POSITION = 'graph_position'

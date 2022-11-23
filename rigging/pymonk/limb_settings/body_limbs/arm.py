@@ -8,3 +8,4 @@ class Arm(SideLimb):
         self.offset = (5, 0, 0)
         self.segments = 2
         self.length = 15
+        self.ik_fk = 1
