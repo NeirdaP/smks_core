@@ -64,12 +64,20 @@ class BaseBuilder(object):
     #                         'got {}'.format(type(limb_loc_instance)))
     #     self._pymel_limb = limb_loc_instance
 
-    def create_node(self, item_type, core_name, side=None, extra_part=''):
-        node_name = self.naming_convention.get_name(core_name, item_type,
-                                                    side=side,
-                                                    extra_part=extra_part)
-        node_type = RigElements.transform_type(item_type)
-        return pm.createNode(node_type, n=node_name)
+    def create_node(self, item_type, extra_part=''):
+        # node_name = self.naming_convention.get_name(core_name, item_type,
+        #                                             side=side,
+        #                                             extra_part=extra_part)
+        node_name = self.naming_convention.get_name(
+            core_name=self.limb_name,
+            item_type=item_type,
+            side=self.side_name,
+            extra_part=extra_part)
+        transform_type = RigElements.transform_type(item_type)
+        if transform_type:
+            return pm.createNode(transform_type, n=node_name)
+        else:
+            return pm.createNode(item_type, n=node_name)
 
     def create_group(self, core_name):
         new_group = self.create_node('transform', core_name)

@@ -83,7 +83,7 @@ class NamingConvention(object):
             'nurbsCurve': 'crv',
             'group': 'grp',
             'guide': 'guide',
-            'transform': 'null',
+            'null': 'null',
             'controller': 'anim',
             'frame': 'frame',
             'setRange': 'sr',

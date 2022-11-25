@@ -1,18 +1,25 @@
 import pymel.core as pm
+
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
 from smks_core.utils.maya import xforms
+from smks_core.utils.maya.constraint import get_weight_alias_list
+
 from smks_core.rigging import create
 from smks_core.rigging import DEFAULT_AIM_AXIS
-from .base_builder import BaseBuilder
+from smks_core.rigging.elements import RigElements
+
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import \
     LimbLengthError
 from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import \
     ExistingGuidesError
+
+from .base_builder import BaseBuilder
 
 
 ROOT_GRP = 'bodyTemplate_root_grp'
@@ -33,7 +40,7 @@ BASE_GROUPS = [
 
 
 class GuideBuilder(BaseBuilder):
-    class GuideColors():
+    class GuideColors:
         BASE = 'green'
         SPLIT = 'light blue'
         TIP = 'yellow'
@@ -130,6 +137,11 @@ class GuideBuilder(BaseBuilder):
             return self.GuideColors.SPLIT
 
     def _create_base_or_split_node(self, i):
+        """
+        Create either a base or a split guide node
+        (to create tip node, use _create_tip_node method)
+        :param i: node index
+        """
         self._create_guide_node(
             extra_part=str(i + 1) if self.limb_segments > 1 else '')
 
@@ -140,6 +152,9 @@ class GuideBuilder(BaseBuilder):
         current segment value (i) and the total amount of segments the limb has.
         """
         self._create_guide_node(extra_part='tip')
+        tip_guide = self.guides[-1]
+        LOGGER.info('Created tip_guide: {}'.format(tip_guide))
+        tip_guide.addAttr('tip', at='bool')
 
     def _create_guide_node(self, extra_part):
         """
@@ -188,8 +203,6 @@ class GuideBuilder(BaseBuilder):
     def _set_guides_color(self):
         """
         Set color on each guide node and add a link curve between nodes
-        :param guides:
-        :type guides:
         :return:
         :rtype:
         """
@@ -251,8 +264,45 @@ class GuideBuilder(BaseBuilder):
             pm.xform(tip_guide, ws=True, t=tip_position)
 
             # place split guides
-            for split in splits:
-                pm.pointConstraint(base_guide, tip_guide, split)
+            guide_kwargs = dict(self.guide_kwargs)
+            for i, split in enumerate(splits):
+                split_number = i + 2
+                slide_attribute = add_attr(split, 'double', 'slide')
+                bend_attribute = add_attr(split, 'double', 'bend')
+                break_attribute = add_attr(split, 'double', 'break')
+                constrained_null = self.create_node(
+                    RigElements.NULL, extra_part='{}_constrained'.format(split_number))
+                offset_null = self.create_node(
+                    RigElements.NULL, extra_part='{}_offset'.format(split_number))
+                pm.parent(offset_null, constrained_null)
+
+                constraint = pm.pointConstraint(base_guide, tip_guide, constrained_null)
+                pm.connectAttr(bend_attribute, offset_null.tz)
+                pm.connectAttr(break_attribute, offset_null.ty)
+                pm.parentConstraint(offset_null, split)
+                slide_offset_adl = self.create_node(
+                    'addDoubleLinear', extra_part='{}_slide_offset'.format(
+                        split_number))
+                slide_normalize_mdl = self.create_node(
+                    'multDoubleLinear', extra_part='{}_slide_normalize'.format(
+                        split_number))
+                slide_reverse = self.create_node(
+                    'reverse', extra_part='{}_slide_reverse'.format(split_number))
+                constraint_weights = get_weight_alias_list(constraint)
+                LOGGER.info('constraint_weights: {}'.format(constraint_weights))
+
+                # offset value by 10
+                pm.connectAttr(slide_attribute, slide_offset_adl.input1)
+                slide_offset_adl.input2.set(10)
+
+                # multiply value for normalization
+                pm.connectAttr(slide_offset_adl.output, slide_normalize_mdl.input1)
+                slide_normalize_mdl.input2.set(0.05)
+                pm.connectAttr(slide_normalize_mdl.output, slide_reverse.inputX)
+
+                # connect into constraint weights
+                pm.connectAttr(slide_reverse.outputX, constraint_weights[0])
+                pm.connectAttr(slide_normalize_mdl.output, constraint_weights[1])
 
     def create(self):
         """
