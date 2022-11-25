@@ -337,6 +337,34 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 self, AttributesEnum.CONTROLLERS_MIRROR), d=True, s=False)
         return result
 
+    def get_ik_controllers(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_IK):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.CONTROLLERS_IK), d=True, s=False)
+        return result
+
+    def get_ik_controllers_mirror(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_MIRROR_IK):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.CONTROLLERS_MIRROR_IK), d=True, s=False)
+        return result
+
+    def get_fk_controllers(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_FK):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.CONTROLLERS_FK), d=True, s=False)
+        return result
+
+    def get_fk_controllers_mirror(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_MIRROR_FK):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.CONTROLLERS_MIRROR_FK), d=True, s=False)
+        return result
+
     def get_skin_joints(self):
         return pm.listConnections(self.skin_joints, d=True, s=False)
 
@@ -344,7 +372,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         result = None
         if pm.hasAttr(self, AttributesEnum.SKIN_JOINTS_MIRROR):
             result = pm.listConnections('{}.{}'.format(
-            self, AttributesEnum.SKIN_JOINTS_MIRROR), d=True, s=False)
+                self, AttributesEnum.SKIN_JOINTS_MIRROR), d=True, s=False)
         return result
 
     def get_system_nodes(self):
