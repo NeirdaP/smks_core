@@ -219,7 +219,14 @@ class PymelLimbController(object):
         pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
         pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
         pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
+        if pymel_limb.get_ik_controllers():
+            pymel_limb.deleteAttr(AttributesEnum.CONTROLLERS_IK)
+            pymel_limb.deleteAttr(AttributesEnum.CONTROLLERS_FK)
         if pymel_limb.get_skin_joints_mirror():
             pymel_limb.deleteAttr(AttributesEnum.SKIN_JOINTS_MIRROR)
-            pymel_limb.deleteAttr(AttributesEnum.CONTROLLERS_MIRROR)
             pymel_limb.deleteAttr(AttributesEnum.SYSTEM_NODES_MIRROR)
+            if pymel_limb.get_ik_controllers_mirror():
+                pymel_limb.deleteAttr(AttributesEnum.CONTROLLERS_MIRROR_IK)
+                pymel_limb.deleteAttr(AttributesEnum.CONTROLLERS_MIRROR_FK)
+            else:
+                pymel_limb.deleteAttr(AttributesEnum.CONTROLLERS_MIRROR)

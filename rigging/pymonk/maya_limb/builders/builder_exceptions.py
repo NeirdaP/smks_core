@@ -11,3 +11,11 @@ class ExistingGuidesError(Exception):
 class LimbLengthError(Exception):
     def __init__(self, message):
         super(LimbLengthError, self).__init__(message)
+class ExistingRigError(Exception):
+    def __init__(self, message):
+        super(ExistingRigError, self).__init__(message)
+
+
+class MissingGuidesError(Exception):
+    def __init__(self, message):
+        super(MissingGuidesError, self).__init__(message)

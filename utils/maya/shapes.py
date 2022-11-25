@@ -432,8 +432,8 @@ def get_atomic_components(items):
     plural = 's' if len(items) > 1 else ''
     import logging
     LOGGER.setLevel(logging.DEBUG)
-    LOGGER.debug('Getting atomic_components on {} item{}...'.format(
-        len(items), plural))
+    # LOGGER.debug('Getting atomic_components on {} item{}...'.format(
+    #     len(items), plural))
     atomic_components = []
     for item in items:
         item = str(item)
@@ -479,8 +479,8 @@ def get_atomic_components(items):
 
     LOGGER.debug('{}atomic_components ({}):'.format(
         SPACE, len(atomic_components)))
-    for component in atomic_components:
-        LOGGER.debug('{}- {}'.format(SPACE * 2, component))
+    # for component in atomic_components:
+    #     LOGGER.debug('{}- {}'.format(SPACE * 2, component))
 
     # Remove duplicates
     # atomic_components_set = set(atomic_components)
@@ -490,9 +490,9 @@ def get_atomic_components(items):
     atomic_components_list = []
     for component in atomic_components:
         if component not in atomic_components_list:
-            LOGGER.info(
-                'component {} is not in atomic_components_list ({}) '
-                'yet.'.format(component, atomic_components_list))
+            # LOGGER.info(
+            #     'component {} is not in atomic_components_list ({}) '
+            #     'yet.'.format(component, atomic_components_list))
             atomic_components_list.append(component)
         else:
             LOGGER.info(

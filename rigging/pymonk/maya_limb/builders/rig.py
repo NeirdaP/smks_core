@@ -11,16 +11,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import ACTOR_DIRECTION
 from smks_core.rigging import actor
-
-
-class ExistingRigError(Exception):
-    def __init__(self, message):
-        super(ExistingRigError, self).__init__(message)
-
-
-class MissingGuidesError(Exception):
-    def __init__(self, message):
-        super(MissingGuidesError, self).__init__(message)
+from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import *
 
 
 class RigBuilder(BaseBuilder):
@@ -92,6 +83,11 @@ class RigBuilder(BaseBuilder):
                 'setup_root', naming_convention=naming_convention)
             self.pymel_limb.connect_element(setup_root_grp,
                                             AttributesEnum.SYSTEM_NODES)
+            system_grp = actor.get_grp(
+                'system', naming_convention=naming_convention)
+            self.pymel_limb.connect_element(system_grp,
+                                            AttributesEnum.SYSTEM_NODES)
+            pm.parent(system_grp, setup_root_grp)
 
         # Define anim_grp ---------------------------------------------------------
         anim_grp = None
@@ -186,6 +182,46 @@ class RigBuilder(BaseBuilder):
                                             AttributesEnum.SKIN_JOINTS_MIRROR)
             pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
 
+    def _create_ik_controllers(self, ik_chain, ik_handle, is_mirror=False,
+                               pv_front=False):
+        if is_mirror:
+            ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
+        else:
+            ctrl_attr = AttributesEnum.CONTROLLERS_IK
+
+        pm.addAttr(self.pymel_limb, ln=ctrl_attr,
+                   multi=True)
+
+        ctrl_name = ik_chain[-1].replace('_jnt', '')
+        ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+        pm.xform(ctrl, ws=True,
+                 matrix=pm.xform(ik_chain[-1], q=True, ws=True,
+                                 matrix=True))
+        pm.parent(ik_handle, ctrl)
+        pm.orientConstraint(ctrl, ik_chain[-1])
+        null = rig_tools.add_null(ctrl)
+        self.pymel_limb.connect_element(ctrl,
+                                        ctrl_attr)
+        self.pymel_limb.connect_element(null,
+                                        AttributesEnum.SYSTEM_NODES)
+
+        pv_ctrl_name = ik_chain[-1].replace('_jnt', '_elbow')
+        pv_ctrl = create.controller(core_name=pv_ctrl_name,
+                                    shape_preset='Sphere')
+        pm.xform(pv_ctrl, ws=True,
+                 matrix=pm.xform(ik_chain[1], q=True, ws=True,
+                                 matrix=True))
+        if pv_front:
+            pm.setAttr('{}.translateZ'.format(pv_ctrl), 10)
+        else:
+            pm.setAttr('{}.translateZ'.format(pv_ctrl), -10)
+        pv_null = rig_tools.add_null(pv_ctrl)
+        pm.poleVectorConstraint(pv_ctrl, ik_handle)
+        self.pymel_limb.connect_element(pv_ctrl,
+                                        ctrl_attr)
+        self.pymel_limb.connect_element(pv_null,
+                                        AttributesEnum.SYSTEM_NODES)
+
     def _create_ik_fk(self, is_mirror=False):
         # create IK and FK joints
         if is_mirror:
@@ -228,8 +264,19 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(ik_handle[0],
                                         AttributesEnum.SYSTEM_NODES)
 
-        pm.parent(fk_joints[0], w=True)
-        pm.parent(ik_joints[0], w=True)
+        if 'leg' in self.pymel_limb.label:
+            self._create_ik_controllers(ik_joints, ik_handle[0],
+                                        is_mirror=is_mirror, pv_front=True)
+        else:
+            self._create_ik_controllers(ik_joints, ik_handle[0],
+                                        is_mirror=is_mirror)
+
+        for i in range(0, len(skin_joints)):
+            pm.parentConstraint(fk_joints[i], skin_joints[i], mo=True)
+            pm.parentConstraint(ik_joints[i], skin_joints[i], mo=True)
+
+        pm.parent(fk_joints[0], "system_grp")
+        pm.parent(ik_joints[0], "system_grp")
 
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
