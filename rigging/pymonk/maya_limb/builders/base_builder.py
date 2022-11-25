@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
-from smks_core.rigging.create import FUNCTIONAL_TRANSFORMS
+from smks_core.rigging.elements import RigElements
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
@@ -68,7 +68,7 @@ class BaseBuilder(object):
         node_name = self.naming_convention.get_name(core_name, item_type,
                                                     side=side,
                                                     extra_part=extra_part)
-        node_type = FUNCTIONAL_TRANSFORMS.get(item_type)
+        node_type = RigElements.transform_type(item_type)
         return pm.createNode(node_type, n=node_name)
 
     def create_group(self, core_name):

@@ -49,6 +49,7 @@ COLOR_SPECIALS = (
 # |__/ |___ |    /~~\ \__/ |___  |      \/  /~~\ |___ \__/ |___ .__/
 #
 DEFAULT_SCALE = (1,) * 3
+DEFAULT_GUIDE_RADIUS = 1.0
 DEFAULT_RIG_MODE = str(RIG_MODES[0])
 DEFAULT_FFD_RIG_MODE = str(RIG_MODES[1])
 

@@ -6,14 +6,16 @@ from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.attributes import AXES
 
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.rigging.elements import RigElements
 from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_FRAME
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
-# from smks_core.rigging import DEFAULT_DIRECTION
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_SCALE
+from smks_core.rigging import DEFAULT_GUIDE_RADIUS
 from . import abstract
 from . import shape
+
 
 #  ____  _             _
 # / ___|(_)_ __   __ _| | ___
@@ -21,38 +23,18 @@ from . import shape
 #  ___) | | | | | (_| | |  __/
 # |____/|_|_| |_|\__, |_|\___|
 #                |___/
-DEFAULT_TRANSFORM_NAME = 'new_null#'
-DEFAULT_GROUP_NAME = 'new_group#'
-DEFAULT_JOINT_NAME = 'new_joint#'
-DEFAULT_BASE_JOINT_NAME = 'new_joint#'
+class DefaultNames:
+    TRANSFORM = 'new_null#'
+    GROUP = 'new_group#'
+    JOINT = 'new_joint#'
+    BASE_JOINT = 'new_joint#'
+
 
 MIN_RADIUS = 0.001
 
-# Return valid maya transform type for each specific functional type used in
-# rigging
-FUNCTIONAL_TRANSFORMS = {
-    'transform': 'transform',
-    'group': 'transform',
-    'null': 'transform',
-    'joint': 'joint',
-    'base_joint': 'joint',
-    'skin_joint': 'joint',
-}
-# Return valid maya shape type for each specific functional type used in
-# rigging
-FUNCTIONAL_SHAPES = {
-    'nurbsCurve': 'nurbsCurve',
-    'controller': 'nurbsCurve',
-    'preset_curve': 'nurbsCurve',
-    'frame': 'nurbsCurve',
-    'locator': 'locator',
-    'pole_vector': 'locator',
-    'guide': 'nurbsSurface',
-}
-
 
 def transform(
-        core_name=DEFAULT_TRANSFORM_NAME,
+        core_name=DefaultNames.TRANSFORM,
         matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
@@ -61,19 +43,19 @@ def transform(
     """
     Return a new joint item with a suffix _skin
     """
-    item_function = 'transform'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side)
+    _rig_element = RigElements.TRANSFORM
     return abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side),
         matrix=matrix,
         parent=parent,
         scale=scale,
-        transform_type=FUNCTIONAL_TRANSFORMS.get(item_function))
+        transform_type=RigElements.transform_type(_rig_element)
+    )
 
 
 def group(
-        core_name=DEFAULT_GROUP_NAME,
+        core_name=DefaultNames.GROUP,
         matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
@@ -82,19 +64,19 @@ def group(
     """
     Return a new joint item with a suffix _skin
     """
-    item_function = 'group'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side)
+    _rig_element = RigElements.GROUP
     return abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side),
         matrix=matrix,
         parent=parent,
         scale=scale,
-        transform_type=FUNCTIONAL_TRANSFORMS.get(item_function))
+        transform_type=RigElements.transform_type(_rig_element)
+    )
 
 
 def joint(
-        core_name=DEFAULT_JOINT_NAME,
+        core_name=DefaultNames.JOINT,
         matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
@@ -107,22 +89,23 @@ def joint(
     """
     Return a new joint item with a suffix _skin
     """
-    item_function = 'joint'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, extra_part=extra_part, side=side)
+    _rig_element = RigElements.JOINT
     return abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, extra_part=extra_part,
+            side=side),
         parent=parent,
         shape_type=shape_type,
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
         shape_preset=shape_preset,
-        transform_type=FUNCTIONAL_TRANSFORMS.get(item_function))
+        transform_type=RigElements.transform_type(_rig_element)
+    )
 
 
 def base_joint(
-        core_name=DEFAULT_BASE_JOINT_NAME,
+        core_name=DefaultNames.BASE_JOINT,
         matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
@@ -134,18 +117,18 @@ def base_joint(
     """
     Return a new joint item with a suffix _jnt
     """
-    item_function = 'base_joint'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side)
+    _rig_element = RigElements.BASE_JOINT
     return abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side),
         parent=parent,
-        shape_type=shape_type,
+        shape_type=shape_type if shape_type else RigElements.shape_type(_rig_element),
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
         shape_preset=shape_preset,
-        transform_type=FUNCTIONAL_TRANSFORMS.get(item_function))
+        transform_type=RigElements.transform_type(_rig_element)
+    )
 
 
 def preset_curve(
@@ -161,18 +144,19 @@ def preset_curve(
     """
     Return a new nurbsCurve item
     """
-    item_function = 'nurbsCurve'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side)
+    _rig_element = RigElements.NURBS_CURVE
     return abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side),
         parent=parent,
-        shape_type=FUNCTIONAL_SHAPES.get(item_function),
+        # shape_type=shape_type if shape_type else default_shape_type,
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
         shape_preset=shape_preset,
-        transform_type=transform_type)
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            _rig_element)
+    )
 
 
 def controller(
@@ -189,18 +173,20 @@ def controller(
     """
     Return a new controller item
     """
-    item_function = 'controller'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side, extra_part= extra_part)
+    _rig_element = RigElements.CONTROLLER
     new_controller = abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
         parent=parent,
-        shape_type=FUNCTIONAL_SHAPES.get(item_function),
+        shape_type=RigElements.shape_type(_rig_element),
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
-        shape_preset=shape_preset)
-
+        shape_preset=shape_preset,
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            _rig_element)
+    )
     return new_controller
 
 
@@ -218,20 +204,20 @@ def frame(
     """
     Return a new controller item
     """
-    item_function = 'frame'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side,
-        extra_part=extra_part
-    )
+    _rig_element = RigElements.FRAME
     new_controller = abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
         parent=parent,
-        shape_type=FUNCTIONAL_SHAPES.get(item_function),
+        shape_type=RigElements.shape_type(_rig_element),
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
-        shape_preset=shape_preset)
-
+        shape_preset=shape_preset,
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            _rig_element)
+    )
     return new_controller
 
 
@@ -247,17 +233,18 @@ def locator(
     """
     Return a new locator item
     """
-    item_function = 'locator'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side,
-        extra_part=extra_part)
+    _rig_element = RigElements.LOCATOR
     return abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
         parent=parent,
-        shape_type=FUNCTIONAL_SHAPES.get(item_function),
+        shape_type=RigElements.shape_type(_rig_element),
         matrix=matrix,
         scale=scale,
-        transform_type=transform_type)
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            _rig_element)
+    )
 
 
 def axes_locator(
@@ -267,15 +254,18 @@ def axes_locator(
         parent=None,
         scale=DEFAULT_SCALE,
         side=None,
-        transform_type=DEFAULT_TRANSFORM_TYPE):
-    name = naming_convention.get_name(
-        core_name=core_name, item_type='locator', side=side)
+        transform_type=DEFAULT_TRANSFORM_TYPE
+):
+    _rig_element = RigElements.LOCATOR
     _transform = abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side),
         matrix=matrix,
         parent=parent,
         scale=scale,
-        transform_type=transform_type)
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            _rig_element)
+    )
     shape.create_axes_locator_shape(_transform)
     return _transform
 
@@ -287,21 +277,23 @@ def pole_vector(
         parent=None,
         scale=DEFAULT_SCALE,
         side=None,
-        transform_type=DEFAULT_TRANSFORM_TYPE):
+        transform_type=DEFAULT_TRANSFORM_TYPE
+):
     """
     Return a new locator item
     """
-    item_function = 'pole_vector'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side)
+    _rig_element = RigElements.POLE_VECTOR
     return abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side),
         parent=parent,
         # ref_transform=ref_transform,
-        shape_type=FUNCTIONAL_SHAPES.get(item_function),
+        shape_type=RigElements.shape_type(_rig_element),
         matrix=matrix,
         scale=scale,
-        transform_type=DEFAULT_TRANSFORM_TYPE)
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            _rig_element)
+    )
 
 
 def guide(
@@ -318,32 +310,31 @@ def guide(
     transform_type=DEFAULT_TRANSFORM_TYPE
 ):
     ind = Indent(0)
-    item_function = 'guide'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_function, side=side,
-        extra_part=extra_part)
+    _rig_element = RigElements.GUIDE
     new_guide = abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
         parent=parent,
-        shape_type=FUNCTIONAL_SHAPES.get(item_function),
+        shape_type=RigElements.shape_type(_rig_element),
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
         shape_preset='sphere',
-        transform_type=transform_type
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            _rig_element)
     )
     shape.create_axes_locator_shape(new_guide)
 
     # Create leader radius attribute
-    radius_attr = add_attr(new_guide, 'double', 'radius', min_value=MIN_RADIUS)
-
+    radius_attr = add_attr(
+        new_guide, 'double', 'radius', min_value=MIN_RADIUS, dv=DEFAULT_GUIDE_RADIUS)
     # Connect new leader radius attribute in the shapes size attributes
     shapes = new_guide.getShapes()
     LOGGER.info('{}shapes: {}'.format(ind.nt(), shapes))
     for _shape in shapes:
         LOGGER.info('{}_shape: {}'.format(ind.nt(1), _shape))
-        connections = list(set(_shape.listConnections(_shape,
-                                                  type='makeNurbSphere')))
+        connections = list(set(_shape.listConnections(_shape, type='makeNurbSphere')))
         if connections:
             for make_nurbs_sphere_node in connections:
                 LOGGER.info('{}connectAttr: {} > {}'.format(
@@ -362,7 +353,7 @@ def guide(
                     shape_attr = pm.Attribute(attr_full_name)
                     LOGGER.info(
                         '{}shape_attr: {}'.format(ind.nt(3), shape_attr))
-                    # check if the attribute hase a non negative value
+                    # check if the attribute hase a non-negative value
                     if shape_attr.get() > 0:
                         # if so, connect it
                         LOGGER.info('{}connectAttr: {} > {}'.format(
@@ -388,24 +379,22 @@ def rig_node(
     """
     Return a new controller item
     """
-
-    rig_node_shape_type = FUNCTIONAL_SHAPES.get(rig_node_type, None)
-    rig_node_transform_type = FUNCTIONAL_TRANSFORMS.get(
-        rig_node_type, transform_type)
-
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=rig_node_type, side=side)
+    # rig_node_shape_type = FUNCTIONAL_SHAPES.get(rig_node_type, None)
+    # rig_node_transform_type = FUNCTIONAL_TRANSFORMS.get(
+    #     rig_node_type, transform_type)
     new_controller = abstract.dag_node(
-        name=name,
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=rig_node_type, side=side),
         parent=parent,
         # ref_transform=ref_transform,
-        shape_type=rig_node_shape_type,
+        shape_type=RigElements.shape_type(rig_node_type),
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
         shape_preset=shape_preset,
-        transform_type=rig_node_transform_type)
-
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            rig_node_type)
+    )
     return new_controller
 
 
@@ -426,5 +415,4 @@ def add_double_linear(
     name = naming_convention.get_name(
         core_name=core_name, item_type=item_type, side=side)
     new_node = abstract.dg_node(item_type, name=name)
-
     return new_node
