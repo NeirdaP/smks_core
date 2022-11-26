@@ -44,6 +44,7 @@ class GuideBuilder(BaseBuilder):
         BASE = 'green'
         SPLIT = 'light blue'
         TIP = 'yellow'
+        UP = 'orange'
 
     def __init__(self, pymel_limb):
         super(GuideBuilder, self).__init__(pymel_limb)
@@ -147,14 +148,21 @@ class GuideBuilder(BaseBuilder):
 
     def _create_tip_node(self):
         """
-        Create a single guide node
-        Return an appropriate name for specific guide_node, based on the
-        current segment value (i) and the total amount of segments the limb has.
+        Create a tip guide node
         """
         self._create_guide_node(extra_part='tip')
         tip_guide = self.guides[-1]
         LOGGER.info('Created tip_guide: {}'.format(tip_guide))
         tip_guide.addAttr('tip', at='bool')
+
+    def _create_up_node(self):
+        """
+        Create an up guide node
+        """
+        self._create_guide_node(extra_part='up')
+        up = self.guides[-1]
+        LOGGER.info('Created up_guide: {}'.format(up))
+        up.addAttr('up', at='bool')
 
     def _create_guide_node(self, extra_part):
         """
@@ -225,6 +233,7 @@ class GuideBuilder(BaseBuilder):
 
         if self.limb_type != PymonkEnum.ROOT:
             self._create_tip_node()
+            self._create_up_node()
 
         self._set_guides_color()
         if len(self.guides) > 1:
