@@ -84,7 +84,7 @@ def add_null(
 
     null_name = naming_convention.get_name(
         core_name=core_name,
-        item_type='transform',
+        item_type='null',
         side=naming_convention.get_side(item.nodeName()),
         # side=None,
         extra_part=smart_extra_part,
