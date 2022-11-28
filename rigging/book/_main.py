@@ -1,8 +1,10 @@
+import os
+
+import pymel.core as pm
+
 from smks_core.utils.maya import files
 from smks_core.logging import LOGGER
 from smks_core.pipe import path_tools
-import pymel.core as pm
-import os
 
 
 def offset_bookmark(anim, i, pages):
@@ -89,3 +91,39 @@ def q97_rig(pages, asset='ComicBookJLA01'):
         '{}_page_{}.ma'.format(default_asset, version),
     )
     run(page_model=path, pages=pages, asset=asset)
+
+
+def get_map_digit(i, offset=0, first_page_number=3):
+    return '{:0>4}'.format(first_page_number + i + offset)
+
+
+def adapt_maps(asset='marsuBook01', file_nodes=[], props_folder=None,
+               first_page_number=3):
+
+    if not props_folder:
+        props_folder = os.path.join(
+            'M:', os.path.sep, 'KABARET_PROJECTS', 'QUIC', 'ASSETS', 'PROPS')
+
+    if not file_nodes:
+        file_nodes = pm.ls('page*_file?')
+
+    for i, file_node in enumerate(file_nodes):
+        print(file_node)
+        if 'file1' in file_node.name():
+            # verso
+            offset = 1
+        elif 'file2' in file_node.name():
+            # recto
+            offset = -1
+        else:
+            offset = 0
+        digit = get_map_digit(
+            i, offset=offset, first_page_number=first_page_number)
+        file_attr = pm.Attribute('{}.fileTextureName'.format(file_node))
+        map_folder = os.path.join(props_folder, asset, 'sources')
+        path = os.path.join(
+            map_folder, 'FLOPPY 03_QUICK_VF_page-{}.jpg'.format(digit))
+        maya_path = path_tools.get_maya_path(path)
+        LOGGER.info('Setting attribute: {} to maya_path {}'.format(file_attr,
+                                                                   maya_path))
+        file_attr.set(maya_path)
