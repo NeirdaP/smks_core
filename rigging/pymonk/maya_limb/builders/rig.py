@@ -189,6 +189,8 @@ class RigBuilder(BaseBuilder):
         else:
             ctrl_attr = AttributesEnum.CONTROLLERS_IK
 
+        traj_anim = self.pymel_limb.root.get_controllers()[-1]
+
         pm.addAttr(self.pymel_limb, ln=ctrl_attr,
                    multi=True)
 
@@ -215,12 +217,16 @@ class RigBuilder(BaseBuilder):
             pm.setAttr('{}.translateZ'.format(pv_ctrl), 10)
         else:
             pm.setAttr('{}.translateZ'.format(pv_ctrl), -10)
+
         pv_null = rig_tools.add_null(pv_ctrl)
         pm.poleVectorConstraint(pv_ctrl, ik_handle)
         self.pymel_limb.connect_element(pv_ctrl,
                                         ctrl_attr)
         self.pymel_limb.connect_element(pv_null,
                                         AttributesEnum.SYSTEM_NODES)
+
+        pm.parent(null, traj_anim)
+        pm.parent(pv_null, traj_anim)
 
     def _create_ik_fk(self, is_mirror=False):
         # create IK and FK joints
@@ -230,6 +236,10 @@ class RigBuilder(BaseBuilder):
         else:
             skin_joints = self.pymel_limb.get_skin_joints()
             side = 'l_'
+
+        grp_name = '{}{}_grp'.format(side, self.pymel_limb.label)
+        pm.group(em=True, n=grp_name,
+                 parent=self.pymel_limb.root.get_system_nodes()[1])
 
         fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
         first_fk_joint = pm.duplicate(skin_joints[0], n=fk_name)
@@ -275,8 +285,12 @@ class RigBuilder(BaseBuilder):
             pm.parentConstraint(fk_joints[i], skin_joints[i], mo=True)
             pm.parentConstraint(ik_joints[i], skin_joints[i], mo=True)
 
-        pm.parent(fk_joints[0], "system_grp")
-        pm.parent(ik_joints[0], "system_grp")
+        pm.parent(fk_joints[0], grp_name)
+        pm.parent(ik_joints[0], grp_name)
+
+        LOGGER.info('*** pymel.root : {}'.format(self.pymel_limb.root))
+        LOGGER.info('*** self.pymel_limb.root.get_system_nodes()[0] : {}'.format(
+            self.pymel_limb.root.get_system_nodes()[0]))
 
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
