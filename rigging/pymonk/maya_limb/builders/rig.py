@@ -237,10 +237,33 @@ class RigBuilder(BaseBuilder):
             skin_joints = self.pymel_limb.get_skin_joints()
             side = 'l_'
 
-        grp_name = '{}{}_grp'.format(side, self.pymel_limb.label)
+        grp_name = '{}{}_system_grp'.format(side, self.pymel_limb.label)
         pm.group(em=True, n=grp_name,
                  parent=self.pymel_limb.root.get_system_nodes()[1])
 
+        # setting the ik_fk_switch ctrl with its attributes
+        switch_ctrl_name = '{}{}_ikfK_switch'.format(side,
+                                                     self.pymel_limb.label)
+        switch_ctrl = create.controller(core_name=switch_ctrl_name,
+                                        shape_preset='Square')
+        pm.xform(switch_ctrl, ws=True, matrix=pm.xform(skin_joints[0], q=True,
+                                                       ws=True, matrix=True))
+        switch_null = rig_tools.add_null(switch_ctrl)
+        self.pymel_limb.connect_element(switch_ctrl, AttributesEnum.CONTROLLERS)
+        self.pymel_limb.connect_element(switch_null,
+                                        AttributesEnum.SYSTEM_NODES)
+        pm.addAttr(switch_ctrl, longName='ik', type='double', k=1, min=0, max=1)
+        pm.addAttr(switch_ctrl, longName='fk', type='double', k=1, min=0, max=1)
+        mult_div = pm.createNode('multiplyDivide')
+        pm.connectAttr('{}.ik'.format(switch_ctrl),
+                       '{}.input1X'.format(mult_div))
+        mult_div.input2X.set(-1)
+        add_node = pm.createNode('addDoubleLinear')
+        pm.setAttr('{}.input1'.format(add_node), 1)
+        pm.connectAttr('{}.outputX'.format(mult_div),
+                       '{}.input2'.format(add_node))
+        pm.connectAttr('{}.output'.format(add_node),
+                       '{}.fk'.format(switch_ctrl))
         fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
         first_fk_joint = pm.duplicate(skin_joints[0], n=fk_name)
         fk_joints = pm.listRelatives(first_fk_joint[0], ad=True)
@@ -288,10 +311,6 @@ class RigBuilder(BaseBuilder):
         pm.parent(fk_joints[0], grp_name)
         pm.parent(ik_joints[0], grp_name)
 
-        LOGGER.info('*** pymel.root : {}'.format(self.pymel_limb.root))
-        LOGGER.info('*** self.pymel_limb.root.get_system_nodes()[0] : {}'.format(
-            self.pymel_limb.root.get_system_nodes()[0]))
-
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
@@ -303,7 +322,7 @@ class RigBuilder(BaseBuilder):
         parent_jnt = self.parent_skin_joints[-1]
 
         # store the parent ctrl
-        if self.parent_controllers:
+        if self.parent_pymel_limb.ik_fk == 0:
             prev_ctrl = self.parent_controllers[-1]
 
         if ik_fk and not is_mirror:
