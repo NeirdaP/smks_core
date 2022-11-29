@@ -184,6 +184,7 @@ class GuideBuilder(BaseBuilder):
                 [self.base_guide, self.tip_guide, self.up_guide]):
             locator_shape = guide.getShape(type='locator')
             pm.connectAttr(locator_shape.worldPosition[0], poly_shape.pnts[i])
+        return poly_plane
 
     def _create_guides_grp(self):
         # for name in BASE_GROUPS:
@@ -343,55 +344,64 @@ class GuideBuilder(BaseBuilder):
         LOGGER.info('tip_position: {}'.format(tip_position))
         pm.xform(up_guide, ws=True, t=up_position)
 
-        # place split guides
-        guide_kwargs = dict(self.guide_kwargs)
-        for i, split in enumerate(splits):
-            split_number = i + 2
-            slide_attribute = add_attr(split, 'double', 'slide')
-            bend_attribute = add_attr(split, 'double', 'bend')
-            break_attribute = add_attr(split, 'double', 'break')
-            constrained_null = self.create_node(
-                RigElements.NULL, extra_part='{}_constrained'.format(split_number))
-            offset_null = self.create_node(
-                RigElements.NULL, extra_part='{}_offset'.format(split_number))
-            pm.parent(offset_null, constrained_null)
-
-            LOGGER.info('Applying constraint from {} & {} on {}'.format(base_guide, tip_guide, constrained_null))
-            constraint = pm.pointConstraint(base_guide, tip_guide, constrained_null)
-            pm.connectAttr(bend_attribute, offset_null.tz)
-            pm.connectAttr(break_attribute, offset_null.ty)
-            pm.parentConstraint(offset_null, split)
-            slide_offset_adl = self.create_node(
-                'addDoubleLinear', extra_part='{}_slide_offset'.format(
-                    split_number))
-            slide_normalize_mdl = self.create_node(
-                'multDoubleLinear', extra_part='{}_slide_normalize'.format(
-                    split_number))
-            slide_reverse = self.create_node(
-                'reverse', extra_part='{}_slide_reverse'.format(split_number))
-            constraint_weights = get_weight_alias_list(constraint)
-            LOGGER.info('constraint_weights: {}'.format(constraint_weights))
-            if len(constraint_weights) != 2:
-                raise RuntimeError('Expected a 2 weights constraint, '
-                                   'got {}'.format(len(constraint_weights)))
-
-            # offset value by 10
-            pm.connectAttr(slide_attribute, slide_offset_adl.input1)
-            slide_offset_adl.input2.set(10)
-
-            # multiply value for normalization
-            pm.connectAttr(slide_offset_adl.output, slide_normalize_mdl.input1)
-            slide_normalize_mdl.input2.set(0.05)
-            pm.connectAttr(slide_normalize_mdl.output, slide_reverse.inputX)
-
-            # connect into constraint weights
-            pm.connectAttr(slide_reverse.outputX, constraint_weights[0])
-            pm.connectAttr(slide_normalize_mdl.output, constraint_weights[1])
+        # # place split guides
+        # guide_kwargs = dict(self.guide_kwargs)
+        # for i, split in enumerate(splits):
+        #     split_number = i + 2
+        #     slide_attribute = add_attr(split, 'double', 'slide')
+        #     bend_attribute = add_attr(split, 'double', 'bend')
+        #     break_attribute = add_attr(split, 'double', 'break')
+        #     constrained_null = self.create_node(
+        #         RigElements.NULL, extra_part='{}_constrained'.format(split_number))
+        #     offset_null = self.create_node(
+        #         RigElements.NULL, extra_part='{}_offset'.format(split_number))
+        #     pm.parent(offset_null, constrained_null)
+        #
+        #     LOGGER.info('Applying constraint from {} & {} on {}'.format(base_guide, tip_guide, constrained_null))
+        #     constraint = pm.pointConstraint(base_guide, tip_guide, constrained_null)
+        #     pm.connectAttr(bend_attribute, offset_null.tz)
+        #     pm.connectAttr(break_attribute, offset_null.ty)
+        #     pm.parentConstraint(offset_null, split)
+        #     slide_offset_adl = self.create_node(
+        #         'addDoubleLinear', extra_part='{}_slide_offset'.format(
+        #             split_number))
+        #     slide_normalize_mdl = self.create_node(
+        #         'multDoubleLinear', extra_part='{}_slide_normalize'.format(
+        #             split_number))
+        #     slide_reverse = self.create_node(
+        #         'reverse', extra_part='{}_slide_reverse'.format(split_number))
+        #     constraint_weights = get_weight_alias_list(constraint)
+        #     LOGGER.info('constraint_weights: {}'.format(constraint_weights))
+        #     if len(constraint_weights) != 2:
+        #         raise RuntimeError('Expected a 2 weights constraint, '
+        #                            'got {}'.format(len(constraint_weights)))
+        #
+        #     # offset value by 10
+        #     pm.connectAttr(slide_attribute, slide_offset_adl.input1)
+        #     slide_offset_adl.input2.set(10)
+        #
+        #     # multiply value for normalization
+        #     pm.connectAttr(slide_offset_adl.output, slide_normalize_mdl.input1)
+        #     slide_normalize_mdl.input2.set(0.05)
+        #     pm.connectAttr(slide_normalize_mdl.output, slide_reverse.inputX)
+        #
+        #     # connect into constraint weights
+        #     pm.connectAttr(slide_reverse.outputX, constraint_weights[0])
+        #     pm.connectAttr(slide_normalize_mdl.output, constraint_weights[1])
 
         if len(self.guides) > 1:
             self._create_guide_curve()
 
-            self._create_plane()
+            poly_plane = self._create_plane()
+
+            splits_amount = len(self.split_guides) + 1
+            for i, split_guide in enumerate(self.split_guides):
+                pm.geometryConstraint(poly_plane, split_guide)
+                split_position = [
+                    (dir_ * self.length * (i + 1) / splits_amount) + r_pos
+                    for dir_, r_pos in zip(self.direction, base_position)]
+                LOGGER.info('split_position: {}'.format(split_position))
+                pm.xform(split_guide, ws=True, t=split_position)
 
     def create(self):
         """

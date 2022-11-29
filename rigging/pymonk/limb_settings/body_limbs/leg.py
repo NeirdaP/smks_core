@@ -8,5 +8,6 @@ class Leg(SideLimb):
         self.segments = 2
         self.offset = (5, -5, 0)
         self.direction = (0, -1, 0)
+        self.up_direction = (0, 0, 1)
         self.length = 45
         self.ik_fk = 1
