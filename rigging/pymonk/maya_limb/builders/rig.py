@@ -373,6 +373,8 @@ class RigBuilder(BaseBuilder):
         attr_sys_nodes = AttributesEnum.SYSTEM_NODES
         if joints is None:
             joints = self.pymel_limb.get_skin_joints()
+            if not ik_fk:
+                del joints[-1]
         parent_jnt = self.parent_skin_joints[-1]
 
         if ik_fk and not is_mirror:
@@ -385,6 +387,7 @@ class RigBuilder(BaseBuilder):
                 attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR_FK
             else:
                 joints = self.pymel_limb.get_skin_joints_mirror()
+                del joints[-1]
             attr_sys_nodes = AttributesEnum.SYSTEM_NODES_MIRROR
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
                        multi=True)
@@ -394,7 +397,8 @@ class RigBuilder(BaseBuilder):
                 prev_ctrl = self.parent_controllers_mirror[-1]
             if self.parent_skin_joints_mirror:
                 parent_jnt = self.parent_skin_joints_mirror[-1]
-
+        if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
+            del joints[0]
         i = 0
         # create a ctrl with their null for each joint of the pymel_limb
         for joint in joints:
