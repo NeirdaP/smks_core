@@ -350,8 +350,12 @@ class RigBuilder(BaseBuilder):
             joints = self.pymel_limb.get_skin_joints()
         parent_jnt = self.parent_skin_joints[-1]
 
+        LOGGER.info('**** self.parent_pymel_limb.ik_fk = {}'.format(self.parent_pymel_limb.ik_fk))
+        LOGGER.info('**** self.parent_pymel_limb.ik_fk = {}'.format(
+            pm.getAttr(self.parent_pymel_limb.ik_fk)))
+
         # store the parent ctrl
-        if self.parent_pymel_limb.ik_fk == 0:
+        if pm.getAttr(self.parent_pymel_limb.ik_fk) == 0:
             prev_ctrl = self.parent_controllers[-1]
 
         if ik_fk and not is_mirror:
