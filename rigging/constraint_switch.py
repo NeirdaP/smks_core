@@ -124,11 +124,11 @@ def constraint_switch(
         if leader_item == 'World':
             LOGGER.info(
                 "{}leader_item is 'World', looking for an existing "
-                "world_parent_grp nammed '{}'".format(
+                "world_parent_grp named '{}'".format(
                     SPACE * (indent + 5), world_parent_grp_name))
             if not pm.objExists(world_parent_grp_name):
                 LOGGER.info(
-                    "{}No world_parent_grp nammed '{}' could be found. "
+                    "{}No world_parent_grp named '{}' could be found. "
                     "Creating one".format(
                         SPACE * (indent + 6), world_parent_grp_name))
                 leader_items[i] = pm.createNode(
