@@ -1,13 +1,10 @@
 import pymel.core as pm
-from maya import cmds as mc
 
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
-from smks_core.utils.maya import xforms
 from smks_core.utils.maya.constraint import get_weight_alias_list
 
 from smks_core.rigging import create
-from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging.elements import RigElements
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -15,10 +12,14 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import \
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     LimbLengthError
-from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import \
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import  \
+    UpGuideError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    TipGuideError
 
 from .base_builder import BaseBuilder
 
@@ -164,21 +165,6 @@ class GuideBuilder(BaseBuilder):
             'guides', naming_convention=self.naming_convention)
         self.pymel_limb.connect_element(guides_grp, AttributesEnum.GUIDES_GRP)
 
-    def _get_segment_color_from_index(self, i):
-        """
-        Return a color name base on both given index and limb_segments attribute
-        :param i: current segment index
-        :type i: int
-        :return: color name
-        :rtype: str
-        """
-        LOGGER.debug('Returning color for segment {}/{}'.format(
-            i, self.limb_segments))
-        if i == 0:
-            return self.GuideColors.BASE
-        else:
-            return self.GuideColors.SPLIT
-
     def _create_base_or_split_node(self, i):
         """
         Create either a base or a split guide node
@@ -254,9 +240,22 @@ class GuideBuilder(BaseBuilder):
         :return:
         :rtype:
         """
-        for i, guide in enumerate(self.guides):
-            display.set_color(
-                guide, color=self._get_segment_color_from_index(i))
+        display.set_color(self.base_guide, color=self.GuideColors.BASE)
+
+        try:
+            display.set_color(self.tip_guide, color=self.GuideColors.TIP)
+        except TipGuideError as e:
+            LOGGER.info(str(e))
+
+        try:
+            display.set_color(self.up_guide, color=self.GuideColors.UP)
+        except UpGuideError as e:
+            LOGGER.info(str(e))
+
+        split_guides = self.split_guides
+        if split_guides:
+            for split_guide in split_guides:
+                display.set_color(split_guide, color=self.GuideColors.SPLIT)
 
     def _create_guides(self):
         """

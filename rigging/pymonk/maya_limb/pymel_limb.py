@@ -10,6 +10,10 @@ from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
     AssetNameError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    TipGuideError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    UpGuideError
 
 from .pymel_limb_attributes import AttributesEnum
 
@@ -331,16 +335,28 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return self.get_guides()[1:-2]
 
     def get_up_guide(self):
-        up_guide = self.get_guides()[-1]
+        guides = self.get_guides()
+        if len(guides) < 2:
+            raise UpGuideError('{} does not have enough guides.'.format(
+                self.name()))
+        try:
+            up_guide = guides[-1]
+        except IndexError:
+            raise UpGuideError('{} does not have enough guides.'.format(
+                self.name()))
         if not pm.objExists(up_guide.up):
-            raise AttributeError('Up guide {} has no up attribute'.format(
+            raise UpGuideError('Up guide {} has no up attribute'.format(
                 up_guide))
         return up_guide
 
     def get_tip_guide(self):
-        tip_guide = self.get_guides()[-2]
+        try:
+            tip_guide = self.get_guides()[-2]
+        except IndexError:
+            raise TipGuideError('{} does not have enough guides.'.format(
+                self.name()))
         if not pm.objExists(tip_guide.tip):
-            raise AttributeError('Tip guide {} has no tip attribute'.format(
+            raise TipGuideError('Tip guide {} has no tip attribute'.format(
                 tip_guide))
         return tip_guide
 

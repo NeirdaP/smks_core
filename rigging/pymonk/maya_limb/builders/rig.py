@@ -12,7 +12,7 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import ACTOR_DIRECTION
 from smks_core.rigging import actor
 from smks_core.rigging import constraint_switch
-from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import *
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import *
 
 
 class RigBuilder(BaseBuilder):
