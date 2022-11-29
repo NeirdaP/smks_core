@@ -163,8 +163,11 @@ class RigBuilder(BaseBuilder):
 
         # create right joints
         l_joints = self.pymel_limb.get_skin_joints()
-        r_joints = pm.duplicate(l_joints[0])
-        r_joints.extend(pm.listRelatives(r_joints[0], ad=True, ))
+        r_first_joint = pm.duplicate(l_joints[0])
+        r_joints = []
+        r_joints.extend(pm.listRelatives(r_first_joint[0], ad=True))
+        r_joints.extend(r_first_joint)
+        r_joints.reverse()
         pm.parent(r_joints[0], w=True)
         tmp_grp = pm.group(em=True)
         pm.parent(r_joints[0], tmp_grp)
@@ -207,8 +210,20 @@ class RigBuilder(BaseBuilder):
         else:
             ctrl_attr = AttributesEnum.CONTROLLERS_IK
 
-        pm.addAttr(self.pymel_limb, ln=ctrl_attr,
-                   multi=True)
+        pm.addAttr(self.pymel_limb, ln=ctrl_attr, multi=True)
+
+        pv_ctrl_name = ik_chain[-1].replace('_jnt', '_elbow')
+        pv_ctrl = create.controller(core_name=pv_ctrl_name,
+                                    shape_preset='Sphere')
+        pm.xform(pv_ctrl, ws=True,
+                 matrix=pm.xform(pv_loc, q=True, ws=True,
+                                 matrix=True))
+        pv_null = rig_tools.add_null(pv_ctrl)
+        pm.poleVectorConstraint(pv_ctrl, ik_handle)
+        self.pymel_limb.connect_element(pv_ctrl,
+                                        ctrl_attr)
+        self.pymel_limb.connect_element(pv_null,
+                                        AttributesEnum.SYSTEM_NODES)
 
         ctrl_name = ik_chain[-1].replace('_jnt', '')
         ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
@@ -223,19 +238,6 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(null,
                                         AttributesEnum.SYSTEM_NODES)
 
-        pv_ctrl_name = ik_chain[-1].replace('_jnt', '_elbow')
-        pv_ctrl = create.controller(core_name=pv_ctrl_name,
-                                    shape_preset='Sphere')
-        pm.xform(pv_ctrl, ws=True,
-                 matrix=pm.xform(pv_loc, q=True, ws=True,
-                                 matrix=True))
-
-        pv_null = rig_tools.add_null(pv_ctrl)
-        pm.poleVectorConstraint(pv_ctrl, ik_handle)
-        self.pymel_limb.connect_element(pv_ctrl,
-                                        ctrl_attr)
-        self.pymel_limb.connect_element(pv_null,
-                                        AttributesEnum.SYSTEM_NODES)
         pm.parent(null, 'anim_grp')
         pm.parent(pv_null, 'anim_grp')
 
@@ -356,8 +358,8 @@ class RigBuilder(BaseBuilder):
 
         # constraint the skin chan to the new chains
         for i in range(0, len(skin_joints)):
-            pm.parentConstraint(fk_joints[i], skin_joints[i], mo=True)
-            pm.parentConstraint(ik_joints[i], skin_joints[i], mo=True)
+            pm.parentConstraint(fk_joints[i], skin_joints[i])
+            pm.parentConstraint(ik_joints[i], skin_joints[i])
 
         pm.parent(fk_joints[0], switch_ctrl)
         pm.parent(ik_joints[0], switch_ctrl)
@@ -439,8 +441,8 @@ class RigBuilder(BaseBuilder):
             self._create_joints()
             if self.ik_fk == 1:
                 self._create_ik_fk()
-                # if self.side_name == 'left':
-                #     self._create_ik_fk(True)
+                if self.side_name == 'left':
+                    self._create_ik_fk(True)
             else:
                 self._create_controllers()
                 if self.side_name == 'left':
