@@ -41,8 +41,9 @@ class RigBuilder(BaseBuilder):
         prev_jnt = None
         if self.parent_skin_joints:
             prev_jnt = self.parent_skin_joints[-1]
-        guides = self.pymel_limb.get_guides()
-        for guide in guides:
+        list_length = len(self.pymel_limb.get_guides())
+        for i in range(0, list_length-1):
+            guide = self.pymel_limb.get_guides()[i]
             jnt_name = guide.replace('_guide', '_skin')
             pm.select(clear=True)
             jnt = pm.joint(n=jnt_name)
