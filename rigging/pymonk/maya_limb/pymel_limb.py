@@ -337,13 +337,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_up_guide(self):
         guides = self.get_guides()
         if len(guides) < 2:
-            raise UpGuideError('{} does not have enough guides.'.format(
-                self.name()))
-        try:
-            up_guide = guides[-1]
-        except IndexError:
-            raise UpGuideError('{} does not have enough guides.'.format(
-                self.name()))
+            return None
+        up_guide = guides[-1]
         if not pm.objExists(up_guide.up):
             raise UpGuideError('Up guide {} has no up attribute'.format(
                 up_guide))
@@ -353,8 +348,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         try:
             tip_guide = self.get_guides()[-2]
         except IndexError:
-            raise TipGuideError('{} does not have enough guides.'.format(
-                self.name()))
+            return None
         if not pm.objExists(tip_guide.tip):
             raise TipGuideError('Tip guide {} has no tip attribute'.format(
                 tip_guide))

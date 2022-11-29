@@ -253,7 +253,8 @@ def constraint_switch(
             # control_attr.set(default_leader_index)
 
             new_constraint = constraint.create_constraint(
-                leader_items, constrained_item, constraint_type)
+                leader_items, constrained_item, constraint_type,
+                maintainOffset=True)
             LOGGER.info("Added constraint: {}".format(new_constraint))
 
             weights_aliases = constraint.get_weight_alias_list(

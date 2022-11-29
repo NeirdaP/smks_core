@@ -125,6 +125,10 @@ class GuideBuilder(BaseBuilder):
     def parent_guides(self):
         return self.parent_pymel_limb.get_guides()
 
+    @property
+    def parent_tip_guide(self):
+        return self.parent_pymel_limb.get_tip_guide()
+
     def _create_curve(self, core_name, side=None, extra_part=''):
         LOGGER.info('getting curve_points from guides position...')
         # force xform output into a tuple to be able to run set in the entire
@@ -163,12 +167,23 @@ class GuideBuilder(BaseBuilder):
         core_name = self.pymel_limb.label
         # force xform output into a tuple to be able to run set in the entire
         # list afterwards
-        plane_points = [
-            tuple(pm.xform(guide, q=True, ws=True, t=True)) for guide in
-            (self.base_guide, self.tip_guide, self.up_guide)]
+
+        plane_points = [(0, 0, 0), ] * 3
         plane_name = self.naming_convention.get_name(
             core_name, 'system_mesh', side=side, extra_part=extra_part)
-        poly_plane = pm.polyCreateFacet(n=plane_name, p=plane_points)
+
+        poly_plane, poly_create_node = pm.polyCreateFacet(
+            n=plane_name, p=plane_points)
+        poly_plane = pm.PyNode(poly_plane)
+        poly_create_node = pm.PyNode(poly_create_node)
+        LOGGER.info('poly_plane: {} ({})'.format(poly_plane, type(poly_plane)))
+        LOGGER.info('poly_create_node: {} ({})'.format(
+            poly_create_node, type(poly_create_node)))
+        poly_shape = poly_plane.getShape(type='mesh')
+        for i, guide in enumerate(
+                [self.base_guide, self.tip_guide, self.up_guide]):
+            locator_shape = guide.getShape(type='locator')
+            pm.connectAttr(locator_shape.worldPosition[0], poly_shape.pnts[i])
 
     def _create_guides_grp(self):
         # for name in BASE_GROUPS:
@@ -219,7 +234,7 @@ class GuideBuilder(BaseBuilder):
         else:
             guide_kwargs['extra_part'] = extra_part
             guide = create.guide(
-                parent=self.parent_guides[-1], scale=[1, ] * 3, **guide_kwargs)
+                parent=self.parent_tip_guide, scale=[1, ] * 3, **guide_kwargs)
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
 
@@ -254,15 +269,11 @@ class GuideBuilder(BaseBuilder):
         """
         display.set_color(self.base_guide, color=self.GuideColors.BASE)
 
-        try:
+        if self.tip_guide:
             display.set_color(self.tip_guide, color=self.GuideColors.TIP)
-        except TipGuideError as e:
-            LOGGER.info(str(e))
 
-        try:
+        if self.up_guide:
             display.set_color(self.up_guide, color=self.GuideColors.UP)
-        except UpGuideError as e:
-            LOGGER.info(str(e))
 
         split_guides = self.split_guides
         if split_guides:
