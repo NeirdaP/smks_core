@@ -79,6 +79,7 @@ class NamingConvention(object):
             'skin_joint': 'skin',
             'base_joint': 'jnt',
             'mesh': 'msh',
+            'system_mesh': 'geo',
             'nurbsSurface': 'surf',
             'nurbsCurve': 'crv',
             'group': 'grp',

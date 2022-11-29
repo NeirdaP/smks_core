@@ -120,7 +120,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     @property
     def root(self):
         """
-        Return the root element of the chain (Bottom-up method)
+        Recursively return the root element of the chain (Bottom-up method)
         :return: root PymelLimb
         :rtype: PymelLimb
         """
@@ -129,7 +129,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             # LOGGER.info('parent {} is a LimbLoc...'.format(parent))
             return parent.root
         elif not isinstance(parent, PymelLimb):
-            LOGGER.info('parent {} is not a PymelLimb.'.format(self))
+            LOGGER.info('parent {} is not a PymelLimb.'.format(parent))
 
         # LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
         return self

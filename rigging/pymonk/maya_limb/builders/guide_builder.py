@@ -158,6 +158,18 @@ class GuideBuilder(BaseBuilder):
 
         return nurbs_curve
 
+    def _create_plane(self, side=None, extra_part=''):
+        LOGGER.info('getting curve_points from guides position...')
+        core_name = self.pymel_limb.label
+        # force xform output into a tuple to be able to run set in the entire
+        # list afterwards
+        plane_points = [
+            tuple(pm.xform(guide, q=True, ws=True, t=True)) for guide in
+            (self.base_guide, self.tip_guide, self.up_guide)]
+        plane_name = self.naming_convention.get_name(
+            core_name, 'system_mesh', side=side, extra_part=extra_part)
+        poly_plane = pm.polyCreateFacet(n=plane_name, p=plane_points)
+
     def _create_guides_grp(self):
         # for name in BASE_GROUPS:
         #     self.create_group(name)
@@ -367,6 +379,8 @@ class GuideBuilder(BaseBuilder):
 
         if len(self.guides) > 1:
             self._create_guide_curve()
+
+            self._create_plane()
 
     def create(self):
         """
