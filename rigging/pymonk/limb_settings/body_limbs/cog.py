@@ -7,4 +7,4 @@ class Cog(CenterLimb):
         self.graph_offset = [0, -100]
         self.offset = (0, -50, 0)
         self.color = 'green'
-        self.length = 0
+        self.length = 1
