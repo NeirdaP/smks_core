@@ -31,6 +31,7 @@ class BaseBuilder(object):
         limb_settings = LimbSettings.get_from_pymel_limb(self.pymel_limb)
         self.length = limb_settings.length
         self.direction = limb_settings.direction
+        self.up_direction = limb_settings.up_direction
 
         if not self.root:
             raise LimbHierarchyError('Missing root (self.root: {})'.format(

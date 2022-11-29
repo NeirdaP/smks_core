@@ -9,6 +9,7 @@ class CenterLimb(BaseLimb):
         self.color = PymonkEnum.YELLOW
 
         self.direction = (0, 1, 0)
+        self.up_direction = (0, 0, -1)
         self.offset = self.direction
 
 
@@ -19,4 +20,5 @@ class SideLimb(BaseLimb):
         self.color = PymonkEnum.BLUE
 
         self.direction = (1, 0, 0)
+        self.up_direction = (0, 0, -1)
         self.offset = self.direction

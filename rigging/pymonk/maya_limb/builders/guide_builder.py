@@ -2,11 +2,9 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
-from smks_core.utils.maya import xforms
 from smks_core.utils.maya.constraint import get_weight_alias_list
 
 from smks_core.rigging import create
-from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging.elements import RigElements
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -14,10 +12,14 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import \
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     LimbLengthError
-from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import \
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import  \
+    UpGuideError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    TipGuideError
 
 from .base_builder import BaseBuilder
 
@@ -123,13 +125,50 @@ class GuideBuilder(BaseBuilder):
     def parent_guides(self):
         return self.parent_pymel_limb.get_guides()
 
-    def _create_curve(self, core_name, curve_points, side=None, extra_part=''):
+    def _create_curve(self, core_name, side=None, extra_part=''):
+        LOGGER.info('getting curve_points from guides position...')
+        # force xform output into a tuple to be able to run set in the entire
+        # list afterwards
+        curve_points = [
+            tuple(pm.xform(guide, q=True, ws=True, t=True)) for guide in
+            self.guides]
+        LOGGER.info('curve_points: {}'.format(curve_points))
+        different_coordinates = set(curve_points)
+        LOGGER.info('different_coordinates: {}'.format(different_coordinates))
+        different_coordinates_amount = len(different_coordinates)
+        LOGGER.info('different_coordinates_amount: {}'.format(
+            different_coordinates_amount))
+        if different_coordinates_amount < 2:
+            raise ValueError(
+                'Expected at least two different point coordinates for '
+                'periodicity, got {}'.format(different_coordinates_amount))
+        # append first curve point again for periodicity
+        curve_points.append(curve_points[0])
+
+        curve_knots = [i for i in range(len(curve_points))]
+
         curve_name = self.naming_convention.get_name(
             core_name, 'nurbsCurve', side=side, extra_part=extra_part)
-        nurbs_curve = pm.curve(n=curve_name, d=1, p=curve_points)
+        LOGGER.info(
+            'pm.curve(n=\'{}\', d=1, periodic=True, p={}, k={})'.format(
+                curve_name, curve_points, curve_knots))
+        nurbs_curve = pm.curve(
+            n=curve_name, d=1, periodic=True, p=curve_points, k=curve_knots)
         pm.parent(nurbs_curve, self.guides_grp)
 
         return nurbs_curve
+
+    def _create_plane(self, side=None, extra_part=''):
+        LOGGER.info('getting curve_points from guides position...')
+        core_name = self.pymel_limb.label
+        # force xform output into a tuple to be able to run set in the entire
+        # list afterwards
+        plane_points = [
+            tuple(pm.xform(guide, q=True, ws=True, t=True)) for guide in
+            (self.base_guide, self.tip_guide, self.up_guide)]
+        plane_name = self.naming_convention.get_name(
+            core_name, 'system_mesh', side=side, extra_part=extra_part)
+        poly_plane = pm.polyCreateFacet(n=plane_name, p=plane_points)
 
     def _create_guides_grp(self):
         # for name in BASE_GROUPS:
@@ -137,21 +176,6 @@ class GuideBuilder(BaseBuilder):
         guides_grp = create.group(
             'guides', naming_convention=self.naming_convention)
         self.pymel_limb.connect_element(guides_grp, AttributesEnum.GUIDES_GRP)
-
-    def _get_segment_color_from_index(self, i):
-        """
-        Return a color name base on both given index and limb_segments attribute
-        :param i: current segment index
-        :type i: int
-        :return: color name
-        :rtype: str
-        """
-        LOGGER.debug('Returning color for segment {}/{}'.format(
-            i, self.limb_segments))
-        if i == 0:
-            return self.GuideColors.BASE
-        else:
-            return self.GuideColors.SPLIT
 
     def _create_base_or_split_node(self, i):
         """
@@ -211,9 +235,7 @@ class GuideBuilder(BaseBuilder):
             raise LimbLengthError('Guide curve can only be created on limb '
                                   'guide with 2 or more nodes.')
         # create nurbs curve with n points
-        curve_points = [(0, 0, 0) for _ in self.guides]
-        guide_curve = self._create_curve(core_name=self.pymel_limb.label,
-                                         curve_points=curve_points)
+        guide_curve = self._create_curve(core_name=self.pymel_limb.label)
         self.pymel_limb.connect_element(
             guide_curve, AttributesEnum.GUIDE_SYSTEM_NODES)
         curve_shape = guide_curve.getShape(type=MayaShapes.NURBS_CURVE)
@@ -230,9 +252,22 @@ class GuideBuilder(BaseBuilder):
         :return:
         :rtype:
         """
-        for i, guide in enumerate(self.guides):
-            display.set_color(
-                guide, color=self._get_segment_color_from_index(i))
+        display.set_color(self.base_guide, color=self.GuideColors.BASE)
+
+        try:
+            display.set_color(self.tip_guide, color=self.GuideColors.TIP)
+        except TipGuideError as e:
+            LOGGER.info(str(e))
+
+        try:
+            display.set_color(self.up_guide, color=self.GuideColors.UP)
+        except UpGuideError as e:
+            LOGGER.info(str(e))
+
+        split_guides = self.split_guides
+        if split_guides:
+            for split_guide in split_guides:
+                display.set_color(split_guide, color=self.GuideColors.SPLIT)
 
     def _create_guides(self):
         """
@@ -252,8 +287,6 @@ class GuideBuilder(BaseBuilder):
             self._create_up_node()
 
         self._set_guides_color()
-        if len(self.guides) > 1:
-            self._create_guide_curve()
 
         guides = self.guides
         LOGGER.info('Created {} guides: {}'.format(len(guides), guides))
@@ -281,18 +314,23 @@ class GuideBuilder(BaseBuilder):
         tip_guide = self.tip_guide
         up_guide = self.up_guide
 
-        # place up guide
-        up_position = base_position
-        pm.xform(up_guide, ws=True, t=up_position)
-
         # place tip guide
         LOGGER.info('self.direction: {}'.format(self.direction))
+        LOGGER.info('self.up_direction: {}'.format(self.up_direction))
         LOGGER.info('self.length: {}'.format(self.length))
+
         tip_position = [
             dir_ * self.length + r_pos
             for dir_, r_pos in zip(self.direction, base_position)]
         LOGGER.info('tip_position: {}'.format(tip_position))
         pm.xform(tip_guide, ws=True, t=tip_position)
+
+        # place up guide
+        up_position = [
+            dir_ * self.length + r_pos
+            for dir_, r_pos in zip(self.up_direction, base_position)]
+        LOGGER.info('tip_position: {}'.format(tip_position))
+        pm.xform(up_guide, ws=True, t=up_position)
 
         # place split guides
         guide_kwargs = dict(self.guide_kwargs)
@@ -338,6 +376,11 @@ class GuideBuilder(BaseBuilder):
             # connect into constraint weights
             pm.connectAttr(slide_reverse.outputX, constraint_weights[0])
             pm.connectAttr(slide_normalize_mdl.output, constraint_weights[1])
+
+        if len(self.guides) > 1:
+            self._create_guide_curve()
+
+            self._create_plane()
 
     def create(self):
         """
