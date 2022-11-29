@@ -11,6 +11,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import ACTOR_DIRECTION
 from smks_core.rigging import actor
+from smks_core.rigging import constraint_switch
 from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import *
 
 
@@ -182,14 +183,28 @@ class RigBuilder(BaseBuilder):
                                             AttributesEnum.SKIN_JOINTS_MIRROR)
             pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
 
+    def _get_leaders_for_constraint_switch(self, pymel_limb, is_mirror=False):
+        if pymel_limb.label == PymonkEnum.ROOT:
+            leaders_list=[]
+            leaders_list.append('World')
+            for ctrl in pymel_limb.get_controllers():
+                leaders_list.append(ctrl)
+            return leaders_list
+        else:
+            leaders_list = self._get_leaders_for_constraint_switch(
+                pymel_limb.get_parent(), is_mirror)
+            if is_mirror and pymel_limb.get_side_name() == 'left':
+                leaders_list.append(pymel_limb.get_controllers_mirror()[-1])
+            else:
+                leaders_list.append(pymel_limb.get_controllers()[-1])
+            return leaders_list
+
     def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc,
                                is_mirror=False):
         if is_mirror:
             ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
         else:
             ctrl_attr = AttributesEnum.CONTROLLERS_IK
-
-        traj_anim = self.pymel_limb.root.get_controllers()[-1]
 
         pm.addAttr(self.pymel_limb, ln=ctrl_attr,
                    multi=True)
@@ -220,9 +235,13 @@ class RigBuilder(BaseBuilder):
                                         ctrl_attr)
         self.pymel_limb.connect_element(pv_null,
                                         AttributesEnum.SYSTEM_NODES)
+        pm.parent(null, 'anim_grp')
+        pm.parent(pv_null, 'anim_grp')
 
-        pm.parent(null, traj_anim)
-        pm.parent(pv_null, traj_anim)
+        leaders_list = self._get_leaders_for_constraint_switch(
+            self.pymel_limb.get_parent(), is_mirror)
+        constraint_switch.constraint_switch(['parent'], leaders_list, [null],
+                                            ctrl)
 
     def _create_ik_fk(self, is_mirror=False):
         # create IK and FK joints
@@ -242,9 +261,13 @@ class RigBuilder(BaseBuilder):
                                                      self.pymel_limb.label)
         switch_ctrl = create.controller(core_name=switch_ctrl_name,
                                         shape_preset='Square')
+
         pm.xform(switch_ctrl, ws=True, matrix=pm.xform(skin_joints[0], q=True,
                                                        ws=True, matrix=True))
         switch_null = rig_tools.add_null(switch_ctrl)
+        for attr in pm.listAttr(switch_ctrl, k=True):
+            LOGGER.info('*** attr switch_ctrl : {}'.format(attr))
+            pm.setAttr('{}.{}'.format(switch_ctrl, attr), cb=False, l=True)
         self.pymel_limb.connect_element(switch_ctrl, AttributesEnum.CONTROLLERS)
         self.pymel_limb.connect_element(switch_null,
                                         AttributesEnum.SYSTEM_NODES)
@@ -260,15 +283,14 @@ class RigBuilder(BaseBuilder):
                        '{}.input2'.format(add_node))
         pm.connectAttr('{}.output'.format(add_node),
                        '{}.fk'.format(switch_ctrl))
-        traj_anim = self.pymel_limb.root.get_controllers()[-1]
-        pm.parent(switch_null, traj_anim)
+        pm.parent(switch_null,
+                  self.pymel_limb.get_parent().get_controllers()[-1])
         if is_mirror and self.parent_pymel_limb.get_side_name() == 'left':
-            parent_forswitch = self.parent_pymel_limb.get_skin_joints_mirror()[
-                -1]
+            pm.parent(switch_null,
+                      self.pymel_limb.get_parent().get_controllers_mirror()[-1])
         else:
-            parent_forswitch = self.parent_pymel_limb.get_skin_joints()[-1]
-        pm.parentConstraint(parent_forswitch, switch_ctrl)
-
+            pm.parent(switch_null,
+                      self.pymel_limb.get_parent().get_controllers()[-1])
 
         # create the FK chain
         fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
@@ -336,23 +358,19 @@ class RigBuilder(BaseBuilder):
             pm.parentConstraint(fk_joints[i], skin_joints[i], mo=True)
             pm.parentConstraint(ik_joints[i], skin_joints[i], mo=True)
 
-        pm.parent(fk_joints[0], grp_name)
-        pm.parent(ik_joints[0], grp_name)
+        pm.parent(fk_joints[0], switch_ctrl)
+        pm.parent(ik_joints[0], switch_ctrl)
         pm.parent(fk_loc, grp_name)
 
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
-        prev_ctrl = None
+        prev_ctrl = self.parent_controllers[-1]
         attr_ctrl = AttributesEnum.CONTROLLERS
         attr_sys_nodes = AttributesEnum.SYSTEM_NODES
         if joints is None:
             joints = self.pymel_limb.get_skin_joints()
         parent_jnt = self.parent_skin_joints[-1]
-
-        LOGGER.info('**** self.parent_pymel_limb.ik_fk = {}'.format(self.parent_pymel_limb.ik_fk))
-        LOGGER.info('**** self.parent_pymel_limb.ik_fk = {}'.format(
-            pm.getAttr(self.parent_pymel_limb.ik_fk)))
 
         # store the parent ctrl
         if pm.getAttr(self.parent_pymel_limb.ik_fk) == 0:
@@ -378,6 +396,7 @@ class RigBuilder(BaseBuilder):
             if self.parent_skin_joints_mirror:
                 parent_jnt = self.parent_skin_joints_mirror[-1]
 
+        i = 0
         # create a ctrl with their null for each joint of the pymel_limb
         for joint in joints:
             if ik_fk:
@@ -390,6 +409,13 @@ class RigBuilder(BaseBuilder):
                                      matrix=True))
             null = rig_tools.add_null(ctrl)
 
+            if i == 0 and ik_fk:
+                leaders_list = self._get_leaders_for_constraint_switch(
+                    self.pymel_limb.get_parent(), is_mirror)
+                constraint_switch.constraint_switch(['orient'], leaders_list,
+                                                    [null],
+                                                    ctrl)
+            i = i+1
             # connect them in the limb at the right place
             self.pymel_limb.connect_element(ctrl, attr_ctrl)
             self.pymel_limb.connect_element(null, attr_sys_nodes)
@@ -398,7 +424,7 @@ class RigBuilder(BaseBuilder):
             if prev_ctrl is not None:
                 pm.parent(null, prev_ctrl)
             else:
-                pm.parent(null, 'traj_anim')
+                pm.parent(null, 'anim_grp')
                 pm.parentConstraint(parent_jnt, null, mo=True)
             # then constrain the related joint to it
             prev_ctrl = ctrl
