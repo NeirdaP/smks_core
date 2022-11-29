@@ -269,7 +269,6 @@ class RigBuilder(BaseBuilder):
                                                        ws=True, matrix=True))
         switch_null = rig_tools.add_null(switch_ctrl)
         for attr in pm.listAttr(switch_ctrl, k=True):
-            LOGGER.info('*** attr switch_ctrl : {}'.format(attr))
             pm.setAttr('{}.{}'.format(switch_ctrl, attr), cb=False, l=True)
         self.pymel_limb.connect_element(switch_ctrl, AttributesEnum.CONTROLLERS)
         self.pymel_limb.connect_element(switch_null,

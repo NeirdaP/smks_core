@@ -133,9 +133,13 @@ def constraint_switch(
                         SPACE * (indent + 6), world_parent_grp_name))
                 leader_items[i] = pm.createNode(
                     'transform', name=world_parent_grp_name)
+                if pm.objExists('system_grp'):
+                    pm.parent(world_parent_grp_name, 'system_grp')
                 LOGGER.info(
                     "{}leader_items[{}]: '{}'".format(
                         SPACE * (indent + 7), i, leader_items[i]))
+            else:
+                leader_items[i] = pm.PyNode(world_parent_grp_name)
         else:
             if not pm.objExists(leader_item):
                 LOGGER.info(
