@@ -414,7 +414,8 @@ class RigBuilder(BaseBuilder):
                         self.pymel_limb.get_parent(), is_mirror)
                     constraint_switch.constraint_switch(['orient'],
                                                         leaders_list, [null],
-                                                        ctrl, len(leaders_list))
+                                                        ctrl,
+                                                        len(leaders_list)-1)
 
             # connect them in the limb at the right place
             self.pymel_limb.connect_element(ctrl, attr_ctrl)
