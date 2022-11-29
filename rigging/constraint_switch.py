@@ -57,6 +57,28 @@ def constraint_switch(
         maintain_offset=True,
         ignore_namespaces=True,
         indent=0):
+    """
+
+    :param constraint_types: list of item among ('point', 'parent', 'orient',
+    'scale')
+    :type constraint_types: list, tuple
+    :param leader_items: list of potential leader items
+    :type leader_items: list
+    :param constrained_items: list of elements to constrain
+    :type constrained_items: list
+    :param control_object: item that will hold the switch attribute
+    :type control_object: Maya item
+    :param default_leader_index:
+    :type default_leader_index:
+    :param maintain_offset:
+    :type maintain_offset:
+    :param ignore_namespaces:
+    :type ignore_namespaces:
+    :param indent:
+    :type indent:
+    :return:
+    :rtype:
+    """
     """Create a constraint switch system."""
     LOGGER.info('{}Applying constraint_switch...'.format(
         SPACE * (indent + 1)))

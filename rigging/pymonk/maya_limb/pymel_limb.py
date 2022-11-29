@@ -4,9 +4,9 @@ import pymel.core as pm
 from pymel.internal.factories import virtualClasses
 
 from smks_core.utils.maya import pymel_tools
+from smks_core.utils.maya.joints import get_joint_type_index
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import get_convention
-from smks_core.rigging.pymonk.maya_limb.builders.maya_tools import get_joint_type_index
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
     AssetNameError
@@ -323,6 +323,26 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)
+
+    def get_base_guide(self):
+        return self.get_guides()[0]
+
+    def get_split_guides(self):
+        return self.get_guides()[1:-2]
+
+    def get_up_guide(self):
+        up_guide = self.get_guides()[-1]
+        if not pm.objExists(up_guide.up):
+            raise AttributeError('Up guide {} has no up attribute'.format(
+                up_guide))
+        return up_guide
+
+    def get_tip_guide(self):
+        tip_guide = self.get_guides()[-2]
+        if not pm.objExists(tip_guide.tip):
+            raise AttributeError('Tip guide {} has no tip attribute'.format(
+                tip_guide))
+        return tip_guide
 
     def get_guide_system_nodes(self):
         return pm.listConnections(self.guide_system_nodes, d=True, s=False)

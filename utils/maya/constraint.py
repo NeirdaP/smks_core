@@ -150,6 +150,7 @@ def get_weight_alias_list(constraint):
             " are {}".format(constraint.type(), valid_types))
 
     maya_constraint_func = get_maya_constraint(constraint.type())
+    LOGGER.info('maya_constraint_func: {}'.format(maya_constraint_func))
     return maya_constraint_func(constraint, query=True, weightAliasList=True)
 
 
