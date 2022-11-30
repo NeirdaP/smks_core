@@ -264,7 +264,7 @@ class RigBuilder(BaseBuilder):
                  parent=self.pymel_limb.root.get_system_nodes()[1])
 
         # setting the ik_fk_switch ctrl with its attributes
-        switch_ctrl_name = '{}{}_ikfK_switch'.format(side,
+        switch_ctrl_name = '{}{}_ikfk_switch'.format(side,
                                                      self.pymel_limb.label)
         switch_ctrl = create.controller(core_name=switch_ctrl_name,
                                         shape_preset='Square')
@@ -274,7 +274,14 @@ class RigBuilder(BaseBuilder):
         switch_null = rig_tools.add_null(switch_ctrl)
         for attr in pm.listAttr(switch_ctrl, k=True):
             pm.setAttr('{}.{}'.format(switch_ctrl, attr), cb=False, l=True)
-        self.pymel_limb.connect_element(switch_ctrl, AttributesEnum.CONTROLLERS)
+        if is_mirror:
+            pm.addAttr(self.pymel_limb, ln=AttributesEnum.CONTROLLERS_MIRROR,
+                       multi=True)
+            self.pymel_limb.connect_element(switch_ctrl,
+                                            AttributesEnum.CONTROLLERS_MIRROR)
+        else:
+            self.pymel_limb.connect_element(switch_ctrl,
+                                            AttributesEnum.CONTROLLERS)
         self.pymel_limb.connect_element(switch_null,
                                         AttributesEnum.SYSTEM_NODES)
         pm.addAttr(switch_ctrl, longName='ik', type='double', k=1, min=0, max=1)
