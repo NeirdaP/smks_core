@@ -151,6 +151,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # LOGGER.info('guides_grp_attr: {}'.format(guides_grp_attr))
         return guides_grp_attr
 
+    @property
+    def guide_helpers_grp_attr(self):
+        guide_helpers_grp_attr = pm.Attribute('{}.{}'.format(
+            self.root, AttributesEnum.GUIDE_HELPERS_GRP))
+        # LOGGER.info('guides_grp_attr: {}'.format(guides_grp_attr))
+        return guide_helpers_grp_attr
+
     @staticmethod
     def is_valid_type(_type):
         """
@@ -270,6 +277,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     asset_name))
             self.set_asset_name(asset_name)
             self.addAttr(AttributesEnum.GUIDES_GRP, multi=True)
+            self.addAttr(AttributesEnum.GUIDE_HELPERS_GRP, multi=True)
             self.drawStyle.set(1)
         else:
             if asset_name:
@@ -309,21 +317,50 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # LOGGER.debug('relatives: {} ({})'.format(relatives, type(relatives)))
         return relatives
 
-    def get_guides_grp(self):
+    @staticmethod
+    def get_connected_elements(attribute):
         """
-        Return
-        :return: connected node to
-        :rtype:
+        :param attribute: attribute to search connections from
+        :type attribute: pm.Attribute
+        :return: all connections from given attribute
+        :rtype: list
+        :raise IndexError: if no connection is found from given attribute
         """
-
-        connections = pm.listConnections(self.guides_grp_attr, d=True, s=False)
+        connections = pm.listConnections(attribute, d=True, s=False)
         if not connections:
             raise IndexError('Expected a connected guides_grp, '
                              'got {}'.format(connections))
+        return connections
+
+    @classmethod
+    def get_connected_element(cls, attribute):
+        """
+        :param attribute: attribute to search a connection from
+        :type attribute: pm.Attribute
+        :return: first and unique connection found from given attribute
+        :rtype: Pymel Maya Node
+        :raise IndexError: if given attribute has more than one node connected
+        """
+        connections = cls.get_connected_elements(attribute)
         if len(connections) > 1:
-            raise IndexError('Expected a single connection in guides_grp '
-                             'attribute, got {}'.format(len(connections)))
+            raise IndexError(
+                'Expected a single connection in {} attribute, got {}'.format(
+                    attribute, len(connections)))
         return connections[0]
+
+    def get_guides_grp(self):
+        """
+        :return: list of maya nodes connected to the guides_grp attribute
+        :rtype: list
+        """
+        return self.get_connected_element(self.guides_grp_attr)
+
+    def get_guide_helpers_grp(self):
+        """
+        :return: single maya node connected to the guides_grp attribute
+        :rtype: Pymel Maya Node
+        """
+        return self.get_connected_element(self.guide_helpers_grp_attr)
 
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)

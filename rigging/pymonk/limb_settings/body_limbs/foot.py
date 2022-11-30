@@ -9,3 +9,4 @@ class Foot(SideLimb):
         self.segments = 3
         self.length = 10
         self.direction = (0, 0, 1)
+        self.up_direction = (0, 1, 0)

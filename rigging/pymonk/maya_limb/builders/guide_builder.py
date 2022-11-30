@@ -90,6 +90,10 @@ class GuideBuilder(BaseBuilder):
         return self.pymel_limb.get_guides_grp()
 
     @property
+    def guide_helpers_grp(self):
+        return self.pymel_limb.get_guide_helpers_grp()
+
+    @property
     def root_guides(self):
         return self.root.get_guides()
 
@@ -100,10 +104,6 @@ class GuideBuilder(BaseBuilder):
             raise IndexError('Expected a single root_guide, got {}'.format(
                 len(root_guides)))
         return root_guides[0]
-
-    # @property
-    # def guides(self):
-    #     return self.pymel_limb.get_guides()
 
     @property
     def guides(self):
@@ -178,7 +178,7 @@ class GuideBuilder(BaseBuilder):
             curve_name, periodic, curve_dict))
         nurbs_curve = pm.curve(
             n=curve_name, d=1, periodic=periodic, **curve_dict)
-        pm.parent(nurbs_curve, self.guides_grp)
+        pm.parent(nurbs_curve, self.guide_helpers_grp)
 
         return nurbs_curve
 
@@ -210,14 +210,34 @@ class GuideBuilder(BaseBuilder):
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
 
+        LOGGER.info('Parenting {} to {}'.format(poly_plane,
+                                                self.guide_helpers_grp))
+        pm.parent(poly_plane, self.guide_helpers_grp)
+
         return poly_plane
 
     def _create_guides_grp(self):
-        # for name in BASE_GROUPS:
-        #     self.create_group(name)
+        """
+        create a new group and connect it in the PymelLimb.guides_grp attribute
+        """
         guides_grp = create.group(
             'guides', naming_convention=self.naming_convention)
         self.pymel_limb.connect_element(guides_grp, AttributesEnum.GUIDES_GRP)
+
+    def _create_guide_helpers_grp(self):
+        """
+        create a new group and connect it in the PymelLimb.guide_helpers_grp
+        attribute
+        """
+        guide_helpers_grp = create.group(
+            'guide_helpers',
+            naming_convention=self.naming_convention,
+            parent=self.guides_grp
+        )
+        guide_helpers_grp.overrideEnabled.set(1)
+        guide_helpers_grp.overrideDisplayType.set(2)
+        self.pymel_limb.connect_element(guide_helpers_grp,
+                                        AttributesEnum.GUIDE_HELPERS_GRP)
 
     def _create_base_or_split_node(self, i):
         """
@@ -261,7 +281,7 @@ class GuideBuilder(BaseBuilder):
         else:
             guide_kwargs['extra_part'] = extra_part
             guide = create.guide(
-                parent=self.parent_tip_guide, scale=[1, ] * 3, **guide_kwargs)
+                parent=self.parent_guides[-1], scale=[1, ] * 3, **guide_kwargs)
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
 
@@ -318,6 +338,7 @@ class GuideBuilder(BaseBuilder):
         if self.limb_type == PymonkEnum.ROOT:
             # Create a group to be root parent of all guides
             self._create_guides_grp()
+            self._create_guide_helpers_grp()
 
         for i in range(self.limb_segments):
             self._create_base_or_split_node(i)
@@ -447,6 +468,7 @@ class GuideBuilder(BaseBuilder):
                 'Some guides already exist for Limb {}'.format(self.limb_name))
 
         self._create_guides()
+        self.root.v.set(0)
 
     def connect(self):
         """
