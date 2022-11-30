@@ -89,6 +89,7 @@ class RigBuilder(BaseBuilder):
                 'system', naming_convention=naming_convention)
             self.pymel_limb.connect_element(system_grp,
                                             AttributesEnum.SYSTEM_NODES)
+            pm.hide(system_grp)
             pm.parent(system_grp, setup_root_grp)
 
         # Define anim_grp ---------------------------------------------------------
@@ -315,6 +316,7 @@ class RigBuilder(BaseBuilder):
         # create the FK chain
         fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
         first_fk_joint = pm.duplicate(skin_joints[0], n=fk_name)
+        pm.hide(first_fk_joint)
         fk_joints = pm.listRelatives(first_fk_joint[0], ad=True)
         fk_joints.extend(first_fk_joint)
         fk_joints.reverse()
@@ -352,6 +354,7 @@ class RigBuilder(BaseBuilder):
         # create the IK chain
         ik_name = skin_joints[0].replace('_skin', '_ik_jnt')
         first_ik_joint = pm.duplicate(skin_joints[0], n=ik_name)
+        pm.hide(first_ik_joint)
         ik_joints = pm.listRelatives(first_ik_joint[0], ad=True)
         ik_joints.extend(first_ik_joint)
         ik_joints.reverse()
@@ -364,6 +367,7 @@ class RigBuilder(BaseBuilder):
         ik_handle = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],
                                 n='{}{}_ikHandle'.format(
                                     side, self.pymel_limb.name()))
+        pm.hide(ik_handle)
 
         self.pymel_limb.connect_element(ik_handle[0],
                                         AttributesEnum.SYSTEM_NODES)
