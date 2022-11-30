@@ -203,7 +203,7 @@ class RigBuilder(BaseBuilder):
                 leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
-    def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc,
+    def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc, switch_ctrl,
                                is_mirror=False):
         if is_mirror:
             ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
@@ -240,6 +240,10 @@ class RigBuilder(BaseBuilder):
 
         pm.parent(null, 'anim_grp')
         pm.parent(pv_null, 'anim_grp')
+        pm.connectAttr('{}.ik'.format(switch_ctrl),
+                       '{}.visibility'.format(null))
+        pm.connectAttr('{}.ik'.format(switch_ctrl),
+                       '{}.visibility'.format(pv_null))
 
         leaders_list = self._get_leaders_for_constraint_switch(
             self.pymel_limb.get_parent(), is_mirror)
@@ -307,7 +311,7 @@ class RigBuilder(BaseBuilder):
             self.pymel_limb.connect_element(fk_joint,
                                             AttributesEnum.SYSTEM_NODES)
         self._create_controllers(is_mirror=is_mirror, ik_fk=True,
-                                 joints=fk_joints)
+                                 joints=fk_joints, switch_ctrl=switch_ctrl)
 
         fk_loc = pm.spaceLocator(n='{}{}_loc'.format(side,
                                                      self.pymel_limb.label))
@@ -353,18 +357,25 @@ class RigBuilder(BaseBuilder):
                                         AttributesEnum.SYSTEM_NODES)
 
         self._create_ik_controllers(ik_joints, ik_handle[0], fk_pv_loc,
-                                    is_mirror=is_mirror)
+                                    switch_ctrl, is_mirror=is_mirror)
 
         # constraint the skin chan to the new chains
         for i in range(0, len(skin_joints)):
-            pm.parentConstraint(fk_joints[i], skin_joints[i])
+            constr = pm.parentConstraint(fk_joints[i], skin_joints[i])
+            last_attr = pm.listAttr(constr)[-1]
+            pm.connectAttr('{}.fk'.format(switch_ctrl),
+                           '{}.{}'.format(constr, last_attr))
             pm.parentConstraint(ik_joints[i], skin_joints[i])
+            last_attr = pm.listAttr(constr)[-1]
+            pm.connectAttr('{}.ik'.format(switch_ctrl),
+                           '{}.{}'.format(constr, last_attr))
 
         pm.parent(fk_joints[0], switch_ctrl)
         pm.parent(ik_joints[0], switch_ctrl)
         pm.parent(fk_loc, grp_name)
 
-    def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
+    def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None,
+                            switch_ctrl=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = self.parent_controllers[-1]
@@ -419,7 +430,8 @@ class RigBuilder(BaseBuilder):
                                                         leaders_list, [null],
                                                         ctrl,
                                                         len(leaders_list)-1)
-
+                    pm.connectAttr('{}.fk'.format(switch_ctrl),
+                                   '{}.visibility'.format(null))
             # connect them in the limb at the right place
             self.pymel_limb.connect_element(ctrl, attr_ctrl)
             self.pymel_limb.connect_element(null, attr_sys_nodes)
