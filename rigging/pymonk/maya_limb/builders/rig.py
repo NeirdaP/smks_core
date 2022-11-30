@@ -255,9 +255,16 @@ class RigBuilder(BaseBuilder):
         if is_mirror:
             skin_joints = self.pymel_limb.get_skin_joints_mirror()
             side = 'r_'
+            ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
+            fk_pv_attr = AttributesEnum.FK_PV_MIRROR
         else:
             skin_joints = self.pymel_limb.get_skin_joints()
             side = 'l_'
+            ik_jnt_attr = AttributesEnum.IK_JOINTS
+            fk_pv_attr = AttributesEnum.FK_PV
+
+        pm.addAttr(self.pymel_limb, ln=ik_jnt_attr, multi=True)
+        pm.addAttr(self.pymel_limb, ln=fk_pv_attr, multi=True)
 
         grp_name = '{}{}_system_grp'.format(side, self.pymel_limb.label)
         pm.group(em=True, n=grp_name,
@@ -340,8 +347,7 @@ class RigBuilder(BaseBuilder):
         pm.setAttr('{}.translateX'.format(fk_pv_loc), tx_sum)
         self.pymel_limb.connect_element(fk_loc,
                                         AttributesEnum.SYSTEM_NODES)
-        self.pymel_limb.connect_element(fk_pv_loc,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_element(fk_pv_loc, fk_pv_attr)
 
         # create the IK chain
         ik_name = skin_joints[0].replace('_skin', '_ik_jnt')
@@ -352,8 +358,7 @@ class RigBuilder(BaseBuilder):
 
         for ik_joint_name in ik_joints:
             ik_joint = pm.PyNode(ik_joint_name)
-            self.pymel_limb.connect_element(ik_joint,
-                                            AttributesEnum.SYSTEM_NODES)
+            self.pymel_limb.connect_element(ik_joint, ik_jnt_attr)
             pm.rename(ik_joint_name, ik_joint_name.replace('_skin', '_ik_jnt'))
 
         ik_handle = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],

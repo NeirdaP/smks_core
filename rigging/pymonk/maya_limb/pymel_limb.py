@@ -405,6 +405,20 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 self, AttributesEnum.SKIN_JOINTS_MIRROR), d=True, s=False)
         return result
 
+    def get_ik_joints(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.IK_JOINTS):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.IK_JOINTS), d=True, s=False)
+        return result
+
+    def get_ik_joints_mirror(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.IK_JOINTS_MIRROR):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.IK_JOINTS_MIRROR), d=True, s=False)
+        return result
+
     def get_system_nodes(self):
         return pm.listConnections(self.system_nodes, d=True, s=False)
 
@@ -413,6 +427,20 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if pm.hasAttr(self, AttributesEnum.SYSTEM_NODES_MIRROR):
             result = pm.listConnections('{}.{}'.format(
                 self, AttributesEnum.SYSTEM_NODES_MIRROR), d=True, s=False)
+        return result
+
+    def get_fk_pv(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.FK_PV):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.FK_PV), d=True, s=False)
+        return result
+
+    def get_fk_pv_mirror(self):
+        result = None
+        if pm.hasAttr(self, AttributesEnum.FK_PV_MIRROR):
+            result = pm.listConnections('{}.{}'.format(
+                self, AttributesEnum.FK_PV_MIRROR), d=True, s=False)
         return result
 
     def reset_multi_attr(self, node_type):
