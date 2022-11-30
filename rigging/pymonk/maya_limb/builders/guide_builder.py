@@ -129,35 +129,51 @@ class GuideBuilder(BaseBuilder):
     def parent_tip_guide(self):
         return self.parent_pymel_limb.get_tip_guide()
 
-    def _create_curve(self, core_name, side=None, extra_part=''):
+    def _get_curve_guides(self, periodic):
+        return self.guides if periodic else self.guides[:-1]
+
+    @staticmethod
+    def _get_curve_dict(guides, periodic):
         LOGGER.info('getting curve_points from guides position...')
         # force xform output into a tuple to be able to run set in the entire
         # list afterwards
-        curve_points = [
-            tuple(pm.xform(guide, q=True, ws=True, t=True)) for guide in
-            self.guides]
+        curve_points = [tuple(pm.xform(guide, q=True, ws=True, t=True))
+                        for guide in guides]
         LOGGER.info('curve_points: {}'.format(curve_points))
-        different_coordinates = set(curve_points)
-        LOGGER.info('different_coordinates: {}'.format(different_coordinates))
-        different_coordinates_amount = len(different_coordinates)
-        LOGGER.info('different_coordinates_amount: {}'.format(
-            different_coordinates_amount))
-        if different_coordinates_amount < 2:
-            raise ValueError(
-                'Expected at least two different point coordinates for '
-                'periodicity, got {}'.format(different_coordinates_amount))
-        # append first curve point again for periodicity
-        curve_points.append(curve_points[0])
 
-        curve_knots = [i for i in range(len(curve_points))]
+        curve_dict = {}
+        if periodic:
+            different_coordinates = set(curve_points)
+            LOGGER.info('different_coordinates: {}'.format(different_coordinates))
+            different_coordinates_amount = len(different_coordinates)
+            LOGGER.info('different_coordinates_amount: {}'.format(
+                different_coordinates_amount))
+            if different_coordinates_amount < 2:
+                raise ValueError(
+                    'Expected at least two different point coordinates for '
+                    'periodicity, got {}'.format(different_coordinates_amount))
+            # append first curve point again for periodicity
+            curve_points.append(curve_points[0])
+            curve_dict['k'] = [i for i in range(len(curve_points))]
+        curve_dict['p'] = curve_points
+
+        return curve_dict
+
+    def _create_curve_from_guides(self,
+                                  core_name,
+                                  guides,
+                                  side=None,
+                                  extra_part='',
+                                  periodic=False):
+
+        curve_dict = self._get_curve_dict(guides, periodic)
 
         curve_name = self.naming_convention.get_name(
             core_name, 'nurbsCurve', side=side, extra_part=extra_part)
-        LOGGER.info(
-            'pm.curve(n=\'{}\', d=1, periodic=True, p={}, k={})'.format(
-                curve_name, curve_points, curve_knots))
+        LOGGER.info('pm.curve(n=\'{}\', periodic={}, **{})'.format(
+            curve_name, periodic, curve_dict))
         nurbs_curve = pm.curve(
-            n=curve_name, d=1, periodic=True, p=curve_points, k=curve_knots)
+            n=curve_name, d=1, periodic=periodic, **curve_dict)
         pm.parent(nurbs_curve, self.guides_grp)
 
         return nurbs_curve
@@ -239,7 +255,7 @@ class GuideBuilder(BaseBuilder):
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
 
-    def _create_guide_curve(self):
+    def _create_guide_curve(self, periodic=False):
         """
         Create a nurbs curve with as many points as there are guides in
         self.guides
@@ -251,13 +267,15 @@ class GuideBuilder(BaseBuilder):
             raise LimbLengthError('Guide curve can only be created on limb '
                                   'guide with 2 or more nodes.')
         # create nurbs curve with n points
-        guide_curve = self._create_curve(core_name=self.pymel_limb.label)
+        guides = self._get_curve_guides(periodic)
+        guide_curve = self._create_curve_from_guides(
+            core_name=self.pymel_limb.label, guides=guides, periodic=periodic)
         self.pymel_limb.connect_element(
             guide_curve, AttributesEnum.GUIDE_SYSTEM_NODES)
         curve_shape = guide_curve.getShape(type=MayaShapes.NURBS_CURVE)
 
         # connect nurbs point with guide world space position
-        for i, guide in enumerate(self.guides):
+        for i, guide in enumerate(guides):
             locator_shapes = guide.getShapes(type=MayaShapes.LOCATOR)
             pm.connectAttr(locator_shapes[0].worldPosition[0],
                            curve_shape.controlPoints[i])
@@ -393,13 +411,17 @@ class GuideBuilder(BaseBuilder):
             self._create_guide_curve()
 
             poly_plane = self._create_plane()
+            up_guide.radius.set(0.25)
 
-            splits_amount = len(self.split_guides) + 1
-            for i, split_guide in enumerate(self.split_guides):
+            splits_amount = len(splits) + 1
+            for i, split_guide in enumerate(splits):
+                split_guide.radius.set(0.75)
                 pm.geometryConstraint(poly_plane, split_guide)
                 split_position = [
-                    (dir_ * self.length * (i + 1) / splits_amount) + r_pos
-                    for dir_, r_pos in zip(self.direction, base_position)]
+                    (dir_ * self.length * (i + 1) / splits_amount) + _base +
+                    (up_ * .02 * self.length)
+                    for dir_, up_, _base
+                    in zip(self.direction, self.up_direction, base_position)]
                 LOGGER.info('split_position: {}'.format(split_position))
                 pm.xform(split_guide, ws=True, t=split_position)
 
