@@ -155,7 +155,7 @@ def get_weight_alias_list(constraint):
 
 
 def remove_constraints(item):
-    """Delete all item's contraints."""
+    """Delete all item's constraints."""
     connections = mc.listConnections(item, type='constraint', s=True, d=False)
     if connections:
         mc.delete(list(set(connections)))

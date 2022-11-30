@@ -12,6 +12,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
+from smks_core.utils.maya.shaders import assign_lambert
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     LimbLengthError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -57,6 +58,9 @@ class GuideBuilder(BaseBuilder):
             'naming_convention': self.naming_convention,
             'side': self.side_name,
         }
+        self.GUIDE_SHADER_NAME = 'guides_lambert'
+        self.GUIDE_SHADER_ALPHA = (.922078, ) * 3
+        self.GUIDE_SHADER_INCANDESCENCE = (0.0324675, 0.0112143, 0)
 
     # @property
     # def asset_height(self):
@@ -200,6 +204,12 @@ class GuideBuilder(BaseBuilder):
                 [self.base_guide, self.tip_guide, self.up_guide]):
             locator_shape = guide.getShape(type='locator')
             pm.connectAttr(locator_shape.worldPosition[0], poly_shape.pnts[i])
+
+        lambert_shader = assign_lambert(
+            [poly_plane, ], self.GUIDE_SHADER_NAME, use_existing=True)
+        lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
+        lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
+
         return poly_plane
 
     def _create_guides_grp(self):

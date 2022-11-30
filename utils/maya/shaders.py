@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.python import list_tools
-from . import exceptions, lib, scene
+from . import exceptions, scene
 from smks_core.utils.maya.pymel_tools import get_pm_types
 
 
@@ -59,10 +59,10 @@ def assignObjectListToShader(objList=None, shader=None):
     # assign selection to the shader
     if not pm.objExists(shader):
         raise NameError("No item named '{}' exists.".format(shader))
-    if type(shader) not in lib.PM_SHADER_TYPES:
+    if type(shader) not in PM_SHADER_TYPES:
         raise TypeError(
             "Expected a an item of type shader ({}), got '{}'.".format(
-                lib.PM_SHADER_TYPES, type(shader)))
+                PM_SHADER_TYPES, type(shader)))
 
     shaderSG = get_shading_group(shader)
     LOGGER.debug('shaderSG: {}'.format(shaderSG))
@@ -399,20 +399,20 @@ def get_assigned_shaders(shape):
         connections = pm.listConnections(dest, p=False, c=True)
         LOGGER.debug('{}connections: {}'.format(SPACE * 2, connections))
         for sub_src, sub_dest in connections:
-            LOGGER.debug('{}lib.PM_SHADER_TYPES:'.format(SPACE * 3))
-            for t in lib.PM_SHADER_TYPES:
+            LOGGER.debug('{}PM_SHADER_TYPES:'.format(SPACE * 3))
+            for t in PM_SHADER_TYPES:
                 LOGGER.debug('{}- {}'.format(SPACE * 4, t))
             LOGGER.debug(
-                '{}Looking for type(sub_src) {} in lib.PM_SHADER_TYPES...'
+                '{}Looking for type(sub_src) {} in PM_SHADER_TYPES...'
                 .format(SPACE * 3, type(sub_src)))
-            if type(sub_src) in lib.PM_SHADER_TYPES:
+            if type(sub_src) in PM_SHADER_TYPES:
                 LOGGER.debug('{}sub_src is a shader: {}'.format(
                     SPACE * 4, sub_src))
                 shaders.append(sub_src)
             LOGGER.debug(
-                '{}Looking for type(sub_dest) {} in lib.PM_SHADER_TYPES...'
+                '{}Looking for type(sub_dest) {} in PM_SHADER_TYPES...'
                 .format(SPACE * 3, type(sub_dest)))
-            if type(sub_dest) in lib.PM_SHADER_TYPES:
+            if type(sub_dest) in PM_SHADER_TYPES:
                 LOGGER.debug('{}sub_dest is a shader: {}'.format(
                     SPACE * 4, sub_dest))
                 shaders.append(sub_dest)
