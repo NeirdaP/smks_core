@@ -90,6 +90,10 @@ class GuideBuilder(BaseBuilder):
     def parent_tip_guide(self):
         return self.parent_pymel_limb.get_tip_guide()
 
+    @property
+    def parent_last_guide(self):
+        return self.parent_guides[-1]
+
     def _get_curve_dict(self, guides):
         """
         :param guides: guides to build curve from (1 guide par curve point)
@@ -211,6 +215,17 @@ class GuideBuilder(BaseBuilder):
         self._create_guide_node(
             extra_part=str(i + 1) if self.limb_segments > 1 else '')
 
+    def _get_parent_guide(self):
+        """
+        :return: best parent's guide tip_guide if exists, else, last_guide
+        :rtype: Pymel instance of parent limb guide node
+        """
+        try:
+            return self.parent_tip_guide
+        except AttributeError as e:
+            LOGGER.warning(str(e))
+            return self.parent_last_guide
+
     def _create_guide_node(self, extra_part):
         """
         Create a single guide node and connect it ti the pymel_Limb
@@ -226,7 +241,9 @@ class GuideBuilder(BaseBuilder):
         else:
             guide_kwargs['extra_part'] = extra_part
             guide = create.guide(
-                parent=self.parent_guides[-1], scale=[1, ] * 3, **guide_kwargs)
+                parent=self._get_parent_guide(),
+                scale=[1, ] * 3,
+                **guide_kwargs)
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
         return guide
