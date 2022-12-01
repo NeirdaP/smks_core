@@ -471,18 +471,18 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 self, AttributesEnum.SYSTEM_NODES_MIRROR), d=True, s=False)
         return result
 
-    def get_fk_pv(self):
+    def get_ik_snap(self):
         result = None
-        if pm.hasAttr(self, AttributesEnum.FK_PV):
+        if pm.hasAttr(self, AttributesEnum.IK_SNAP):
             result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.FK_PV), d=True, s=False)
+                self, AttributesEnum.IK_SNAP), d=True, s=False)
         return result
 
-    def get_fk_pv_mirror(self):
+    def get_ik_snap_mirror(self):
         result = None
-        if pm.hasAttr(self, AttributesEnum.FK_PV_MIRROR):
+        if pm.hasAttr(self, AttributesEnum.IK_SNAP_MIRROR):
             result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.FK_PV_MIRROR), d=True, s=False)
+                self, AttributesEnum.IK_SNAP_MIRROR), d=True, s=False)
         return result
 
     def reset_multi_attr(self, node_type):

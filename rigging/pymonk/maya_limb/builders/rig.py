@@ -57,6 +57,7 @@ class RigBuilder(BaseBuilder):
 
         # reorient the joints
         first_jnt = self.pymel_limb.get_skin_joints()[0]
+        pm.makeIdentity(first_jnt, apply=True, rotate=True)
         pm.joint(first_jnt, edit=True, oj='xzy', sao='zup', ch=True,
                  zso=True)
         length = len(self.pymel_limb.get_skin_joints()) - 1
@@ -228,11 +229,9 @@ class RigBuilder(BaseBuilder):
 
         ctrl_name = ik_chain[-1].replace('_jnt', '')
         ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
-        pm.xform(ctrl, ws=True,
-                 matrix=pm.xform(ik_chain[-1], q=True, ws=True,
-                                 matrix=True))
+        pm.matchTransform(ctrl, ik_chain[-1], pos=True)
         pm.parent(ik_handle, ctrl)
-        pm.orientConstraint(ctrl, ik_chain[-1])
+        pm.orientConstraint(ctrl, ik_chain[-1], mo=True)
         null = rig_tools.add_null(ctrl)
         self.pymel_limb.connect_element(ctrl,
                                         ctrl_attr)
@@ -257,15 +256,15 @@ class RigBuilder(BaseBuilder):
             skin_joints = self.pymel_limb.get_skin_joints_mirror()
             side = 'r_'
             ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
-            fk_pv_attr = AttributesEnum.FK_PV_MIRROR
+            ik_snap_attr = AttributesEnum.IK_SNAP_MIRROR
         else:
             skin_joints = self.pymel_limb.get_skin_joints()
             side = 'l_'
             ik_jnt_attr = AttributesEnum.IK_JOINTS
-            fk_pv_attr = AttributesEnum.FK_PV
+            ik_snap_attr = AttributesEnum.IK_SNAP
 
         pm.addAttr(self.pymel_limb, ln=ik_jnt_attr, multi=True)
-        pm.addAttr(self.pymel_limb, ln=fk_pv_attr, multi=True)
+        pm.addAttr(self.pymel_limb, ln=ik_snap_attr, multi=True)
 
         grp_name = '{}{}_system_grp'.format(side, self.pymel_limb.label)
         pm.group(em=True, n=grp_name,
@@ -349,7 +348,20 @@ class RigBuilder(BaseBuilder):
         pm.setAttr('{}.translateX'.format(fk_pv_loc), tx_sum)
         self.pymel_limb.connect_element(fk_loc,
                                         AttributesEnum.SYSTEM_NODES)
-        self.pymel_limb.connect_element(fk_pv_loc, fk_pv_attr)
+        self.pymel_limb.connect_element(fk_pv_loc, ik_snap_attr)
+
+        if is_mirror:
+            last_fk_ctrl = self.pymel_limb.get_fk_controllers_mirror()[-1]
+        else:
+            last_fk_ctrl = self.pymel_limb.get_fk_controllers()[-1]
+
+        ik_snap_grp = pm.group(n='{}{}ik_snap_grp'.format(
+            side, self.pymel_limb.label), em=True)
+        pm.matchTransform(ik_snap_grp, last_fk_ctrl, pos=True)
+        pm.parent(ik_snap_grp, last_fk_ctrl)
+        self.pymel_limb.connect_element(ik_snap_grp, ik_snap_attr)
+
+
 
         # create the IK chain
         ik_name = skin_joints[0].replace('_skin', '_ik_jnt')

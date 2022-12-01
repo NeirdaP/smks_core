@@ -48,15 +48,15 @@ def match_ik_to_fk(limb, is_mirror=False):
     if is_mirror:
         ik_pv = limb.get_ik_controllers_mirror()[0]
         ik_ctrl = limb.get_ik_controllers_mirror()[-1]
-        fk_pv = limb.get_fk_pv_mirror()[0]
-        fk_ctrl = limb.get_fk_controllers_mirror()[-1]
+        fk_pv = limb.get_ik_snap_mirror()[0]
+        ik_snap = limb.get_ik_snap_mirror()[-1]
     else:
         ik_pv = limb.get_ik_controllers()[0]
         ik_ctrl = limb.get_ik_controllers()[-1]
-        fk_pv = limb.get_fk_pv()[0]
-        fk_ctrl = limb.get_fk_controllers()[-1]
+        fk_pv = limb.get_ik_snap()[0]
+        ik_snap = limb.get_ik_snap()[-1]
     snap_item(ik_pv, fk_pv)
-    snap_item(ik_ctrl, fk_ctrl)
+    snap_item(ik_ctrl, ik_snap)
 
 
 def switch_kinematics(switch_anim):
