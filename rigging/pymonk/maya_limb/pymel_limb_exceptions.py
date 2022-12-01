@@ -46,3 +46,8 @@ class TipGuideError(Exception):
 class UpGuideError(Exception):
     def __init__(self, message):
         super(UpGuideError, self).__init__(message)
+
+
+class MissingGuideParentError(Exception):
+    def __init__(self, message):
+        super(MissingGuideParentError, self).__init__(message)
