@@ -37,4 +37,7 @@ class AttributesEnum():
     SKIN_JOINTS_MIRROR = 'skin_joints_mirror'
     SYSTEM_NODES_MIRROR = 'system_nodes_mirror'
 
+    FOLLOWER_GUIDES = 'followers'
+
     PYMEL_LIMB_PLUG = 'pymel_limb_plug'
+    FOLLOWER_PLUG = 'follower_plug'
