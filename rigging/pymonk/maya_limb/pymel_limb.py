@@ -408,6 +408,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_guides(self):
         return self.get_connected_elements(AttributesEnum.GUIDES)
 
+    def get_followers(self):
+        return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
+
     def get_base_guide(self):
         return self.get_guides()[0]
 
@@ -438,10 +441,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
 
     def get_guide_system_nodes(self):
-        return pm.listConnections(self.guide_system_nodes, d=True, s=False)
+        return self.get_connected_elements(AttributesEnum.GUIDE_SYSTEM_NODES)
 
     def get_controllers(self):
-        return pm.listConnections(self.controllers, d=True, s=False)
+        return self.get_connected_elements(AttributesEnum.CONTROLLERS)
 
     def get_controllers_mirror(self):
         return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR)

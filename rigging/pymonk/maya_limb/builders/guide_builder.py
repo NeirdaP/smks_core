@@ -267,7 +267,6 @@ class GuideBuilder(BaseBuilder):
             extra_part=str(i + 1) if self.limb_segments > 1 else '',
             parent=parent
         )
-        # matrix_constraint(guide, parent)
 
     def _create_guide_node(self, extra_part, parent=None):
         """
@@ -440,4 +439,10 @@ class GuideBuilder(BaseBuilder):
                 'Some guides already exist for Limb {}'.format(self.limb_name))
 
         self._create_guides()
+        followers = self.pymel_limb.get_followers()
+        if followers:
+            for follower in followers:
+                LOGGER.info('Applying matrix_constraint({}, {})'.format(
+                    self.base_guide, follower))
+                matrix_constraint(self.base_guide, follower)
         self.root.v.set(0)
