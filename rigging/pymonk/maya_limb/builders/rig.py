@@ -439,15 +439,16 @@ class RigBuilder(BaseBuilder):
             null = rig_tools.add_null(ctrl)
 
             if i == 0:
-                if ik_fk:
+                if ik_fk or pm.getAttr(self.pymel_limb.orient_switch) == 1:
                     leaders_list = self._get_leaders_for_constraint_switch(
                         self.pymel_limb.get_parent(), is_mirror)
                     constraint_switch.constraint_switch(['orient'],
                                                         leaders_list, [null],
                                                         ctrl,
                                                         len(leaders_list)-1)
-                    pm.connectAttr('{}.fk'.format(switch_ctrl),
-                                   '{}.visibility'.format(null))
+                    if ik_fk:
+                        pm.connectAttr('{}.fk'.format(switch_ctrl),
+                                       '{}.visibility'.format(null))
             # connect them in the limb at the right place
             self.pymel_limb.connect_element(ctrl, attr_ctrl)
             self.pymel_limb.connect_element(null, attr_sys_nodes)

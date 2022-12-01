@@ -55,7 +55,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 AttributesEnum.GLOBAL_INDEX,
                 AttributesEnum.INCREMENT,
                 AttributesEnum.SEGMENTS,
-                AttributesEnum.IK_FK
+                AttributesEnum.IK_FK,
+                AttributesEnum.ORIENT_SWITCH
         ):
             if _ == AttributesEnum.SEGMENTS:
                 # Set Min Value
@@ -259,6 +260,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         color = limb_settings.color
         segments = limb_settings.segments
         ik_fk = limb_settings.ik_fk
+        orient_switch = limb_settings.orient_switch
         graph_position = limb_settings.graph_position
         graph_offset = limb_settings.graph_offset
         limb_type = limb_settings.limb_type
@@ -290,6 +292,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.graph_offset.set(graph_offset)
         self.segments.set(segments)
         self.ik_fk.set(ik_fk)
+        self.orient_switch.set(orient_switch)
         # LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):

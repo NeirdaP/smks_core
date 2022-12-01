@@ -4,6 +4,7 @@ class AttributesEnum():
     INCREMENT = 'increment'
     SEGMENTS = 'segments'
     IK_FK = 'ik_fk'
+    ORIENT_SWITCH = 'orient_switch'
     # Graph Attributes (2D)
     # GRAPH_OFFSET = 'graph_offset'
     GRAPH_POSITION = 'graph_position'

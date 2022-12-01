@@ -18,6 +18,7 @@ class BaseLimb(object):
 
         self.segments = 1
         self.ik_fk = 0
+        self.orient_switch = 0
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 
         self.length = 10
