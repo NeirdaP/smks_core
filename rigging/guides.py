@@ -101,6 +101,61 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
         pm.setAttr(attr, lock=True)
 
 
+def _place_and_constrain_split_guides(self):
+    """
+    Create slide, bend and break attributes for each split guide and
+    place them with pointConstraint, and orient them with aimConstraint.
+    (DEPRECATED)
+    """
+    raise DeprecationWarning('This function should not be used.')
+    guide_kwargs = dict(self.guide_kwargs)
+    for i, split in enumerate(splits):
+        split_number = i + 2
+        slide_attribute = add_attr(split, 'double', 'slide')
+        bend_attribute = add_attr(split, 'double', 'bend')
+        break_attribute = add_attr(split, 'double', 'break')
+        constrained_null = self.create_node(
+            RigElements.NULL,
+            extra_part='{}_constrained'.format(split_number))
+        offset_null = self.create_node(
+            RigElements.NULL, extra_part='{}_offset'.format(split_number))
+        pm.parent(offset_null, constrained_null)
+
+        LOGGER.info('Applying constraint from {} & {} on {}'.format(
+            base_guide, tip_guide, constrained_null))
+        constraint = pm.pointConstraint(
+            base_guide, tip_guide, constrained_null)
+        pm.connectAttr(bend_attribute, offset_null.tz)
+        pm.connectAttr(break_attribute, offset_null.ty)
+        pm.parentConstraint(offset_null, split)
+        slide_offset_adl = self.create_node(
+            'addDoubleLinear', extra_part='{}_slide_offset'.format(
+                split_number))
+        slide_normalize_mdl = self.create_node(
+            'multDoubleLinear', extra_part='{}_slide_normalize'.format(
+                split_number))
+        slide_reverse = self.create_node(
+            'reverse', extra_part='{}_slide_reverse'.format(split_number))
+        constraint_weights = get_weight_alias_list(constraint)
+        LOGGER.info('constraint_weights: {}'.format(constraint_weights))
+        if len(constraint_weights) != 2:
+            raise RuntimeError('Expected a 2 weights constraint, '
+                               'got {}'.format(len(constraint_weights)))
+
+        # offset value by 10
+        pm.connectAttr(slide_attribute, slide_offset_adl.input1)
+        slide_offset_adl.input2.set(10)
+
+        # multiply value for normalization
+        pm.connectAttr(slide_offset_adl.output, slide_normalize_mdl.input1)
+        slide_normalize_mdl.input2.set(0.05)
+        pm.connectAttr(slide_normalize_mdl.output, slide_reverse.inputX)
+
+        # connect into constraint weights
+        pm.connectAttr(slide_reverse.outputX, constraint_weights[0])
+        pm.connectAttr(slide_normalize_mdl.output, constraint_weights[1])
+
+
 # @decorators.undoable
 def guide_items(
         items,
