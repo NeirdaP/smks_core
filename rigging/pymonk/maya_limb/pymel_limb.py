@@ -349,11 +349,17 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :rtype: list
         :raise IndexError: if no connection is found from given attribute
         """
-        attribute = self.get_attribute(attribute_name)
-        if pm.hasAttr(self, attribute_name):
+        try:
+            attribute = self.get_attribute(attribute_name)
             return pm.listConnections(attribute, d=True, s=False)
-        else:
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
             return None
+
+        # if pm.hasAttr(self, attribute_name):
+        #     return pm.listConnections(attribute, d=True, s=False)
+        # else:
+        #     return None
         # connections = pm.listConnections(attribute, d=True, s=False)
         # if not connections:
         #     raise IndexError('Expected a connected guides_grp, '
