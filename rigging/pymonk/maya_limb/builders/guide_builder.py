@@ -14,6 +14,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     LimbLengthError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    MissingGuideParentError
 
 from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
 
@@ -27,6 +29,7 @@ class GuideBuilder(BaseBuilder):
 
     def __init__(self, pymel_limb):
         super(GuideBuilder, self).__init__(pymel_limb)
+        LOGGER.info('self.parent_pymel_limb: {}'.format(self.parent_pymel_limb))
         self._guides = []
         self.guide_kwargs = {
             'core_name': self.limb_name,
@@ -206,27 +209,40 @@ class GuideBuilder(BaseBuilder):
         self.pymel_limb.connect_element(guide_helpers_grp,
                                         AttributesEnum.GUIDE_HELPERS_GRP)
 
+    def _get_parent_limb_guide(self):
+        """
+        :return: best parent's guide tip_guide if exists, else, last_guide
+        :rtype: Pymel instance of parent limb guide node
+        """
+        if not self.parent_pymel_limb:
+            LOGGER.warning(
+                '{} has no parent PymelLimb. Returning None'.format(
+                    self.pymel_limb))
+            return None
+        LOGGER.info('Trying to get parent_tip_guide...')
+        parent = self.parent_tip_guide
+        LOGGER.info('parent: {}'.format(parent))
+        if parent is None:
+            LOGGER.info('parent is None, returning parent_last_guide...')
+            parent = self.parent_last_guide
+        LOGGER.info('parent: {}'.format(parent))
+        return parent
+
     def _create_base_or_split_node(self, i):
         """
         Create either a base or a split guide node
         (to create tip node, use _create_tip_node method)
         :param i: node index
         """
+        LOGGER.info('Getting best parent for new guide_node...')
+        parent = self.guides[-1] if i else self._get_parent_limb_guide()
+        LOGGER.info('parent: {}'.format(parent))
         self._create_guide_node(
-            extra_part=str(i + 1) if self.limb_segments > 1 else '')
+            extra_part=str(i + 1) if self.limb_segments > 1 else '',
+            parent=parent
+        )
 
-    def _get_parent_guide(self):
-        """
-        :return: best parent's guide tip_guide if exists, else, last_guide
-        :rtype: Pymel instance of parent limb guide node
-        """
-        try:
-            return self.parent_tip_guide
-        except AttributeError as e:
-            LOGGER.warning(str(e))
-            return self.parent_last_guide
-
-    def _create_guide_node(self, extra_part):
+    def _create_guide_node(self, extra_part, parent=None):
         """
         Create a single guide node and connect it ti the pymel_Limb
         Return an appropriate name for specific guide_node, based on the
@@ -236,14 +252,20 @@ class GuideBuilder(BaseBuilder):
         if self.limb_type == PymonkEnum.ROOT:
             guide_kwargs['extra_part'] = ''
             guide = create.frame(
-                parent=self.guides_grp, scale=(self.length,) * 3,
-                **guide_kwargs)
+                parent=self.guides_grp,
+                scale=(self.length,) * 3,
+                **guide_kwargs
+            )
         else:
+            if not parent:
+                raise MissingGuideParentError(
+                    'Expected a parent, got {}'.format(parent))
             guide_kwargs['extra_part'] = extra_part
             guide = create.guide(
-                parent=self._get_parent_guide(),
+                parent=parent,
                 scale=[1, ] * 3,
-                **guide_kwargs)
+                **guide_kwargs
+            )
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
         return guide
@@ -252,14 +274,14 @@ class GuideBuilder(BaseBuilder):
         """
         Create a tip guide node
         """
-        guide = self._create_guide_node(extra_part='tip')
+        guide = self._create_guide_node(extra_part='tip', parent=self.base_guide)
         guide.addAttr('tip', at='bool')
 
     def _create_up_guide(self):
         """
         Create an up guide node
         """
-        guide = self._create_guide_node(extra_part='up')
+        guide = self._create_guide_node(extra_part='up', parent=self.base_guide)
         guide.addAttr('up', at='bool')
 
     def _create_guide_curve(self):

@@ -304,7 +304,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return side_name.lower() if side_name != 'None' else None
 
     def get_parent(self):
+        LOGGER.info('Listing {} relatives...'.format(self))
         parent_relatives = pm.listRelatives(self, type=PymelLimb, p=True)
+        LOGGER.info('parent_relatives: {}'.format(parent_relatives))
         if not parent_relatives:
             return None
         if len(parent_relatives) > 1:

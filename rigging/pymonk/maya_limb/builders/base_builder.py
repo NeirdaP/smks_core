@@ -19,7 +19,10 @@ class BaseBuilder(object):
 
         # Get every necessary information from given limb_loc
         self.root = self.pymel_limb.root
+        LOGGER.info('Getting parent from self.pymel_limb: {}...'.format(
+            self.pymel_limb))
         self.parent_pymel_limb = self.pymel_limb.get_parent()
+        LOGGER.info('self.parent_pymel_limb: {}'.format(self.parent_pymel_limb))
         self.children_pymel_limbs = self.pymel_limb.get_children()
         self.limb_name = self.pymel_limb.label
         self.limb_type = self.pymel_limb.otherType.get()
@@ -36,13 +39,6 @@ class BaseBuilder(object):
         if not self.root:
             raise LimbHierarchyError('Missing root (self.root: {})'.format(
                 self.root))
-
-        # LOGGER.info('self.parent_pymel_limb: {}'.format(self.parent_pymel_limb))
-        # LOGGER.info('self.limb_name: {}'.format(self.limb_name))
-        # LOGGER.info('self.limb_type: {}'.format(self.limb_type))
-        # LOGGER.info('self.limb_segments: {}'.format(self.limb_segments))
-        # LOGGER.info('self.naming_convention: {}'.format(self.naming_convention))
-        # LOGGER.info('self.side_name: {}'.format(self.side_name))
 
     @property
     def pymel_limb(self):
