@@ -494,503 +494,236 @@ class RigBuilder(BaseBuilder):
             raise ExistingRigError(
                 'Some joints already exist for Limb {}'.format(self.limb_name))
 
-        # If limb_loc is not a root and no root_guides were created
-    #    if self.limb_type != 'root' and not self.root_guides:
-            # Raise an error concerning missing Root Guides
-    #        raise MissingRootGuidesError(
-    #            'Root guide does not exist yet, please build it first.')
         self._create_rig()
         return
 
-# def build_limb(self):
+#
+# def other_facial_build(self):
 #     """
-#     Create joints and controllers from limb_loc stored data
+#     create a facial limb with multiple segments and no blendshape ctrl
+#     it uses direct connections
 #     """
-#     name = self.limb_name
-#     LOGGER.info('name: {}'.format(name))
 #
-#     limb_type = self.pymel_limb.get_value('limb_type')
-#     LOGGER.info('limb_type: {}'.format(limb_type))
+#     # get the guide nodes
+#     guide_list = self.get_limb_loc_connections('guides')
 #
-#     segments = self.pymel_limb.get_value('segments')
-#     LOGGER.info('segments: {}'.format(segments))
+#     previous_jnt = None
+#     previous_ctrl = None
 #
-#     build_fk = self.pymel_limb.get_value('build_fk')
-#     LOGGER.info('build_fk: {}'.format(build_fk))
+#     # create and place the joints on the guides positions and parent them
+#     # depending on the guide order
+#     for guide in guide_list:
+#         cmds.select(None)
+#         jnt_name = guide.replace('_loc', '_skin')
+#         cmds.joint(n=jnt_name)
+#         cmds.matchTransform(jnt_name, guide)
+#         self.add_and_link_limb_loc_attribute(jnt_name, 'skin_joints')
+#         if (previous_jnt is not None):
+#             cmds.parent(jnt_name, previous_jnt)
+#         previous_jnt = jnt_name
 #
-#     build_ik = self.pymel_limb.get_value('build_ik')
-#     LOGGER.info('build_ik: {}'.format(build_ik))
+#     # reorient the joints
+#     cmds.joint(self.get_limb_loc_connections('skin_joints')[0],
+#                edit=True, oj='xzy', sao='zup', ch=True, zso=True)
+#     length = len(cmds.getAttr(self.name() + '.skin_joints')[0]) - 1
+#     cmds.setAttr(str(self.get_limb_loc_connections('skin_joints')[length])
+#                  + '.jo', 0, 0, 0,
+#                  type="double3")
 #
-#     self.create_joints(positions_list)
+#     joint_list = self.get_limb_loc_connections('skin_joints')
 #
-#     self.create_controllers(positions_list, colors_list)
+#     # create the controllers on the joints positions, parent them the
+#     # same way and connect the joints to them
+#     for joint in joint_list:
+#         ctrl_name = joint.replace('_skin', '')
+#         ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+#         display.set_color(ctrl, 'yellow')
+#         ctrl_name = str(ctrl_name) + '_anim'
+#         cmds.matchTransform(ctrl_name, joint)
+#         self.add_and_link_limb_loc_attribute(ctrl_name, 'controllers')
+#         if (previous_ctrl is not None):
+#             cmds.parent(ctrl_name, previous_ctrl)
+#         previous_ctrl = ctrl_name
+#         jnt = pm.ls(joint)[0]
+#         self.connect_new_limbs(jnt, ctrl)
 #
-#     raise NotImplementedError('Not implemented yet.')
-
-
-# def unbuild_limb(self):
+#
+# def facial_build(self):
 #     """
-#     Delete joints and controllers associated to limb_loc
+#     Create a default facial limb (joint, skin ctrl, bs ctrl) depending
+#     on the first guide of the limb loc
 #     """
-#     joints = self.pymel_limb.get_value('joints')
-#     LOGGER.info('joints: {}'.format(joints))
+#     limb_type = cmds.getAttr(self.name() + '.limb_type')
 #
-#     controllers = self.pymel_limb.get_value('controllers')
-#     LOGGER.info('controllers: {}'.format(controllers))
+#     if len(cmds.getAttr(self.name() + '.guides')[0]) > 1:
+#         LOGGER.warning('a facial limb should not have more than one guide '
+#                        'yet')
 #
-#     system_nodes = self.pymel_limb.get_value('system_nodes')
-#     LOGGER.info('system_nodes: {}'.format(system_nodes))
+#     # get the guide nodes
+#     guide = self.get_limb_loc_connections('guides')[0]
 #
-#     raise NotImplementedError('Not implemented yet.')
-
-
-def body_build(self):
-    """
-    create a basic limb from one or multiple guides linked to the limb_loc.
-    This uses parent constraints so it's more useful for body limbs.
-    """
-
-    # reset attributes or else they will keep they length even if they're
-    # not connected to nodes anymore
-    self.reset_multi_attr('skin_joints')
-    self.reset_multi_attr('controllers')
-    self.reset_multi_attr('system_nodes')
-
-    # get the guide nodes
-    guide_list = self.get_limb_loc_connections('guides')
-
-    previous_jnt = None
-    previous_ctrl = None
-
-    # create and place the joints on the guides positions and parent them
-    # depending on the guide order
-    for guide in guide_list:
-        cmds.select(None)
-        jnt_name = guide.replace('_loc', '_skin')
-        cmds.joint(n=jnt_name)
-        cmds.matchTransform(jnt_name, guide)
-        self.add_and_link_limb_loc_attribute(jnt_name, 'skin_joints')
-        if (previous_jnt is not None):
-            cmds.parent(jnt_name, previous_jnt)
-        previous_jnt = jnt_name
-
-    # reorient the joints
-    cmds.joint(self.get_limb_loc_connections('skin_joints')[0],
-               edit=True, oj='xzy', sao='zup', ch=True, zso=True)
-    length = len(cmds.getAttr(self.name() + '.skin_joints')[0]) - 1
-    cmds.setAttr(str(self.get_limb_loc_connections('skin_joints')[length])
-                 + '.jo', 0, 0, 0,
-                 type="double3")
-
-    joint_list = self.get_limb_loc_connections('skin_joints')
-
-    # create the controllers on the joints positions, parent them the
-    # same way and constraint the joints to them
-    for joint in joint_list:
-        ctrl_name = joint.replace('_skin', '_anim')
-        cmds.circle(n=ctrl_name)
-        cmds.matchTransform(ctrl_name, joint)
-        self.add_and_link_limb_loc_attribute(ctrl_name, 'controllers')
-        if (previous_ctrl is not None):
-            cmds.parent(ctrl_name, previous_ctrl)
-        previous_ctrl = ctrl_name
-        cmds.parentConstraint(ctrl_name, joint)
-
-
-def other_facial_build(self):
-    """
-    create a facial limb with multiple segments and no blendshape ctrl
-    it uses direct connections
-    """
-
-    # get the guide nodes
-    guide_list = self.get_limb_loc_connections('guides')
-
-    previous_jnt = None
-    previous_ctrl = None
-
-    # create and place the joints on the guides positions and parent them
-    # depending on the guide order
-    for guide in guide_list:
-        cmds.select(None)
-        jnt_name = guide.replace('_loc', '_skin')
-        cmds.joint(n=jnt_name)
-        cmds.matchTransform(jnt_name, guide)
-        self.add_and_link_limb_loc_attribute(jnt_name, 'skin_joints')
-        if (previous_jnt is not None):
-            cmds.parent(jnt_name, previous_jnt)
-        previous_jnt = jnt_name
-
-    # reorient the joints
-    cmds.joint(self.get_limb_loc_connections('skin_joints')[0],
-               edit=True, oj='xzy', sao='zup', ch=True, zso=True)
-    length = len(cmds.getAttr(self.name() + '.skin_joints')[0]) - 1
-    cmds.setAttr(str(self.get_limb_loc_connections('skin_joints')[length])
-                 + '.jo', 0, 0, 0,
-                 type="double3")
-
-    joint_list = self.get_limb_loc_connections('skin_joints')
-
-    # create the controllers on the joints positions, parent them the
-    # same way and connect the joints to them
-    for joint in joint_list:
-        ctrl_name = joint.replace('_skin', '')
-        ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
-        display.set_color(ctrl, 'yellow')
-        ctrl_name = str(ctrl_name) + '_anim'
-        cmds.matchTransform(ctrl_name, joint)
-        self.add_and_link_limb_loc_attribute(ctrl_name, 'controllers')
-        if (previous_ctrl is not None):
-            cmds.parent(ctrl_name, previous_ctrl)
-        previous_ctrl = ctrl_name
-        jnt = pm.ls(joint)[0]
-        self.connect_new_limbs(jnt, ctrl)
-
-
-def facial_build(self):
-    """
-    Create a default facial limb (joint, skin ctrl, bs ctrl) depending
-    on the first guide of the limb loc
-    """
-    limb_type = cmds.getAttr(self.name() + '.limb_type')
-
-    if len(cmds.getAttr(self.name() + '.guides')[0]) > 1:
-        LOGGER.warning('a facial limb should not have more than one guide '
-                       'yet')
-
-    # get the guide nodes
-    guide = self.get_limb_loc_connections('guides')[0]
-
-    # create and place the joints on the guide position
-    cmds.select(None)
-    jnt_name = guide.replace('_loc', '_skin')
-    cmds.joint(n=jnt_name)
-    cmds.matchTransform(jnt_name, guide)
-
-    # create the controller on the joint position
-    ctrl_name = jnt_name.replace('_skin', '')
-    if limb_type == 'cheek' or limb_type == 'nostril':
-        ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
-    else:
-        ctrl = create.controller(core_name=ctrl_name, shape_preset='Square',
-                                 shape_direction=(0, 0, 1))
-    display.set_color(ctrl, 'yellow')
-    ctrl_name = str(ctrl_name) + '_anim'
-    cmds.matchTransform(ctrl_name, guide)
-
-    # create the blendshape controller on the joint position and apply
-    # all the parameters and constraints we want
-    ctrl_bs_name = jnt_name.replace('_skin', 'bs')
-    self.create_bs_ctrl(ctrl_bs_name)
-    ctrl_bs_name = str(ctrl_bs_name) + '_anim'
-    cmds.matchTransform(ctrl_bs_name, guide)
-    ctrl_bs = pm.ls(ctrl_bs_name)[0]
-    display.set_color(ctrl_bs, 'yellow')
-    rig_tools.add_cancel_null(ctrl_bs)
-    cmds.transformLimits(
-        ctrl_bs_name, etx=(True, True), ety=(True, True), etz=(True, True))
-
-    ctrl = pm.ls(ctrl_name)[0]
-    jnt = pm.ls(jnt_name)[0]
-
-    self.connect_new_limbs(jnt, ctrl)
-    self.add_and_link_limb_loc_attribute(ctrl_bs_name, 'controllers')
-
-
-def build(self):
-    """
-    calls the right build function depending on the limb_type
-    """
-    if self.limb_type.get() in self.BODY_LIMB_TYPES:
-        self.body_build()
-    elif self.limb_type.get() == 'other_facial':
-        self.other_facial_build()
-    elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
-        self.facial_build()
-    else:
-        raise TypeError('Unrecognized limb_type {}'.format(
-            self.limb_type.get()))
-
-
-def unbuild(self):
-    """
-    unbuild the limb
-    """
-    to_reset = ['controllers', 'skin_joints', 'system_nodes']
-    for element in to_reset:
-        self.delete_nodes(element)
-        self.reset_multi_attr(element)
-
-
-def rebuild(self):
-    """
-    rebuild the limb
-    """
-    self.unbuild()
-    self.build()
-
-
-def add_and_link_pymel_limb_attribute(self, maya_node_name, node_type):
-    """
-    Create an attribute 'pymel_limb_boolean' to the maya node and link it to
-    the right parameter of the limb loc
-    depending on the type.
-    :type maya_node_name: string
-    :type maya_node_name: string
-    :param node_type:
-    :type node_type:
-    """
-    maya_node_name = str(maya_node_name)
-    LOGGER.info('maya_node_name: {} (type: {})'.format(
-        maya_node_name, type(maya_node_name)))
-
-    if not self.is_valid_type(node_type):
-        raise TypeError('Expected a valid node_type, got {}'.format(
-            node_type))
-
-    index = len(cmds.getAttr(self.name() + '.' + node_type)[0])
-    if not cmds.objExists('{}.{}'.format(maya_node_name,
-                                         PymonkEnum.MEMBERS_ATTRIBUTE)):
-        self.addAttr(
-            longName=PymonkEnum.MEMBERS_ATTRIBUTE, attributeType='bool')
-
-    connections = cmds.listConnections('{}.{}'.format(
-        self, PymonkEnum.MEMBERS_ATTRIBUTE), d=False, s=True)
-    if not connections:
-        cmds.connectAttr(
-            self.name() + '.' + node_type + '[' + str(index) + ']',
-            '{}.{}'.format(self, PymonkEnum.MEMBERS_ATTRIBUTE))
-
-
-def link_null_nodes(self, base_name):
-    """
-    link all new null nodes to the limb loc
-    :param base_name: string
-    """
-    for null_node in pm.ls(base_name + '*_null'):
-        self.add_and_link_pymel_limb_attribute(
-            str(null_node), self.AttributesEnum.SYSTEM_NODES)
-
-
-def get_all_connections(self):
-    """
-    Get all the nodes connected to the limb loc
-    :return: list of maya nodes
-    """
-    list_type = [self.AttributesEnum.GUIDES,
-                 self.AttributesEnum.CONTROLLERS,
-                 self.AttributesEnum.SKIN_JOINTS,
-                 self.AttributesEnum.SKIN_JOINTS]
-    connections_dict = {}
-    for type in list_type:
-        connections_dict[type] = self.get_pymel_limb_connections(type)
-    return connections_dict
-
-
-def get_r_name(name):
-    """
-    function that return the corresponding name for the right side
-    :param name: string
-    :return: string
-    """
-    # checks if the name starts with l_ (usually the case) and if it is,
-    # just changes the first character into r
-    if name.startswith('l_'):
-        r_name = name[1:]
-        return 'r' + r_name
-    else:
-        return 'r_' + name
-
-
-def mirror_element(l_name, r_name, tmp_grp_name):
-    """
-    Mirror an element by duplicating it and putting it in a group with
-    scale X
-    -1
-    :param l_name: string
-    :param r_name: string
-    :param tmp_grp_name: string
-    :return:
-    """
-    cmds.duplicate(l_name, n=r_name)
-    if cmds.listRelatives(r_name, f=True, typ='transform') is not None:
-        for i in range(0, len(cmds.listRelatives(r_name))):
-            if r_name not in cmds.listRelatives(r_name)[i]:
-                cmds.delete(cmds.listRelatives(r_name, f=True)[i])
-    cmds.transformLimits(
-        r_name, etx=(False, False), ety=(False, False), etz=(False, False))
-    cmds.group(n=tmp_grp_name, em=True)
-    cmds.parent(r_name, tmp_grp_name)
-    cmds.setAttr(tmp_grp_name + '.scaleX', -1)
-
-def connect_new_limbs(self, jnt, ctrl):
-    """
-    Is used when a new limb is created : apply cancel null and link the new
-    nodes to the limb loc
-    :param jnt: pymel instance
-    :param ctrl: pymel instance
-    """
-    rig_tools.add_cancel_null(ctrl)
-    rig_tools.connect_items(jnt, ctrl)
-
-    self.add_and_link_pymel_limb_attribute(jnt.name(),
-                                           self.AttributesEnum.SKIN_JOINTS)
-    self.add_and_link_pymel_limb_attribute(ctrl.name(),
-                                           self.AttributesEnum.CONTROLLERS)
-
-    base_name = ctrl.replace('_anim', '')
-    self.link_null_nodes(base_name)
-
-
-def mirror_facial_limb(self):
-    """
-    Mirror a facial limb by getting the left limb, duplicating it, mirroring
-    it on the right side, applying the right constraints and linking all the
-    new nodes to the limb loc.
-    """
-    # get all the element we need to mirror the limb
-    l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
-    l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
-    l_ctrl_bs_name = self.get_limb_loc_connections('controllers')[1]
-
-    r_joint_name = self.get_r_name(l_joint_name)
-    r_ctrl_name = self.get_r_name(l_ctrl_name)
-    r_ctrl_bs_name = self.get_r_name(l_ctrl_bs_name)
-    jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
-    ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
-    ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
-
-    l_ctrl = pm.ls(l_ctrl_name)[0]
-    l_ctrl_bs = pm.ls(l_ctrl_bs_name)[0]
-    ctrl = pm.ls(r_ctrl_name)[0]
-    jnt = pm.ls(r_joint_name)[0]
-    ctrl_bs = pm.ls(r_ctrl_bs_name)[0]
-
-    # mirror the elements without their group and constraints
-    self.mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
-    self.mirror_element(l_ctrl.name(), r_ctrl_name, ctrl_tmp_grp_name)
-    self.mirror_element(l_ctrl_bs.name(), r_ctrl_bs_name,
-                        ctrl_bs_tmp_grp_name)
-
-    # apply  the constraint between the joint and its controller
-    self.connect_new_limbs(jnt, ctrl)
-
-    # get rid of the groups that helped to mirror the elements
-    cmds.parent(cmds.listRelatives(jnt_tmp_grp_name)[0], w=True)
-    cmds.delete(jnt_tmp_grp_name)
-    cmds.parent(cmds.listRelatives(ctrl_tmp_grp_name)[0], w=True)
-    cmds.delete(ctrl_tmp_grp_name)
-
-    rig_tools.add_cancel_null(ctrl_bs)
-
-    # change the ctrl's color depending on its side
-    display.set_color(l_ctrl, 'blue')
-    display.set_color(l_ctrl_bs, 'blue')
-    display.set_color(ctrl, 'red')
-    display.set_color(ctrl_bs, 'red')
-
-    base_bs_name = ctrl_bs.replace('_anim', '')
-    self.link_null_nodes(base_bs_name)
-
-    cmds.parent(cmds.listRelatives(ctrl_bs_tmp_grp_name)[0], w=True)
-    cmds.delete(ctrl_bs_tmp_grp_name)
-
-    cmds.transformLimits(
-        r_ctrl_bs_name,
-        etx=(True, True), ety=(True, True), etz=(True, True))
-
-def mirror_other_facial_limb(self):
-    """
-    Mirror a facial limb with multiple segments by getting the left limb,
-    duplicating it, mirroring it on the right side, applying the right
-    constraints and linking all the new nodes to the limb loc.
-    """
-    nb_segments = self.segments.get()
-
-    previous_jnt = None
-    previous_ctrl = None
-
-    # get all the left joints and ctrls
-    for i in range(0, nb_segments):
-        l_jnt_name = self.get_limb_loc_connections('skin_joints')[i]
-        r_jnt_name = self.get_r_name(l_jnt_name)
-        jnt_tmp_grp_name = r_jnt_name.replace('_skin', '_skin_tmp_grp')
-        l_ctrl_name = self.get_limb_loc_connections('controllers')[i]
-        r_ctrl_name = self.get_r_name(l_ctrl_name)
-        ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
-
-        self.mirror_element(l_jnt_name, r_jnt_name, jnt_tmp_grp_name)
-        self.mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
-
-        l_ctrl = pm.ls(l_ctrl_name)[0]
-        r_ctrl = pm.ls(r_ctrl_name)[0]
-        r_jnt = pm.ls(r_jnt_name)[0]
-
-        # change the ctrl's color depending on its side
-        display.set_color(l_ctrl, 'blue')
-        display.set_color(r_ctrl, 'red')
-
-        # parent the right elements the same way as the left ones
-        if (previous_jnt is not None) and (previous_ctrl is not None):
-            cmds.parent(r_jnt_name, previous_jnt)
-            cmds.parent(r_ctrl_name, previous_ctrl)
-        else:
-            cmds.parent(r_jnt_name, w=True)
-            cmds.parent(r_ctrl_name, w=True)
-            trans_node = cmds.listRelatives(r_jnt_name, p=True)[0]
-            self.add_and_link_limb_loc_attribute(trans_node, 'system_nodes')
-
-        self.connect_new_limbs(r_jnt, r_ctrl)
-
-        # get rid of the groups that helped to mirror the elements
-        cmds.delete(jnt_tmp_grp_name)
-        cmds.delete(ctrl_tmp_grp_name)
-
-        basename = r_jnt_name.replace('_skin', '')
-        self.link_null_nodes(basename)
-
-        previous_jnt = r_jnt_name
-        previous_ctrl = r_ctrl_name
-
-def mirror_limb(self):
-    """
-    calls the right mirror method depending on the limb type
-    """
-    l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
-    if not l_joint_name.startswith('l_'):
-        types = ['controllers', 'skin_joints', 'system_nodes']
-        for type in types:
-            for element in self.get_limb_loc_connections(type):
-                cmds.rename(element, 'l_' + element)
-    if self.limb_type.get() in self.BODY_LIMB_TYPES:
-        raise TypeError('Not implemented yet, only facial')
-    elif self.limb_type.get() == 'other_facial':
-        self.mirror_other_facial_limb()
-    elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
-        self.mirror_facial_limb()
-    else:
-        raise TypeError('Unrecognized limb_type {}'.format(
-            self.limb_type.get()))
-
-
-def create_bs_ctrl(self, ctrl_name):
-    """
-    create a bs ctrl with the shape depending on the typy of limb
-    :param ctrl_name: string
-    """
-    type = self.limb_type
-
-    if type == 'mouth':
-        create.controller(core_name=ctrl_name, shape_preset='Arrow4',
-                          shape_direction=(0, 0, 1))
-    elif type == 'brow':
-        create.controller(core_name=ctrl_name, shape_preset='Brow',
-                          shape_direction=(0, 1, 0))
-    elif type == 'cheek':
-        create.controller(core_name=ctrl_name, shape_preset='Circle')
-    else:
-        create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
-
-
-def create_controllers(self):
-    raise NotImplementedError('Please implement first')
+#     # create and place the joints on the guide position
+#     cmds.select(None)
+#     jnt_name = guide.replace('_loc', '_skin')
+#     cmds.joint(n=jnt_name)
+#     cmds.matchTransform(jnt_name, guide)
+#
+#     # create the controller on the joint position
+#     ctrl_name = jnt_name.replace('_skin', '')
+#     if limb_type == 'cheek' or limb_type == 'nostril':
+#         ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+#     else:
+#         ctrl = create.controller(core_name=ctrl_name, shape_preset='Square',
+#                                  shape_direction=(0, 0, 1))
+#     display.set_color(ctrl, 'yellow')
+#     ctrl_name = str(ctrl_name) + '_anim'
+#     cmds.matchTransform(ctrl_name, guide)
+#
+#     # create the blendshape controller on the joint position and apply
+#     # all the parameters and constraints we want
+#     ctrl_bs_name = jnt_name.replace('_skin', 'bs')
+#     self.create_bs_ctrl(ctrl_bs_name)
+#     ctrl_bs_name = str(ctrl_bs_name) + '_anim'
+#     cmds.matchTransform(ctrl_bs_name, guide)
+#     ctrl_bs = pm.ls(ctrl_bs_name)[0]
+#     display.set_color(ctrl_bs, 'yellow')
+#     rig_tools.add_cancel_null(ctrl_bs)
+#     cmds.transformLimits(
+#         ctrl_bs_name, etx=(True, True), ety=(True, True), etz=(True, True))
+#
+#     ctrl = pm.ls(ctrl_name)[0]
+#     jnt = pm.ls(jnt_name)[0]
+#
+#     self.connect_new_limbs(jnt, ctrl)
+#     self.add_and_link_limb_loc_attribute(ctrl_bs_name, 'controllers')
+#
+#
+# def mirror_facial_limb(self):
+#     """
+#     Mirror a facial limb by getting the left limb, duplicating it, mirroring
+#     it on the right side, applying the right constraints and linking all the
+#     new nodes to the limb loc.
+#     """
+#     # get all the element we need to mirror the limb
+#     l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
+#     l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
+#     l_ctrl_bs_name = self.get_limb_loc_connections('controllers')[1]
+#
+#     r_joint_name = self.get_r_name(l_joint_name)
+#     r_ctrl_name = self.get_r_name(l_ctrl_name)
+#     r_ctrl_bs_name = self.get_r_name(l_ctrl_bs_name)
+#     jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
+#     ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
+#     ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
+#
+#     l_ctrl = pm.ls(l_ctrl_name)[0]
+#     l_ctrl_bs = pm.ls(l_ctrl_bs_name)[0]
+#     ctrl = pm.ls(r_ctrl_name)[0]
+#     jnt = pm.ls(r_joint_name)[0]
+#     ctrl_bs = pm.ls(r_ctrl_bs_name)[0]
+#
+#     # mirror the elements without their group and constraints
+#     self.mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
+#     self.mirror_element(l_ctrl.name(), r_ctrl_name, ctrl_tmp_grp_name)
+#     self.mirror_element(l_ctrl_bs.name(), r_ctrl_bs_name,
+#                         ctrl_bs_tmp_grp_name)
+#
+#     # apply  the constraint between the joint and its controller
+#     self.connect_new_limbs(jnt, ctrl)
+#
+#     # get rid of the groups that helped to mirror the elements
+#     cmds.parent(cmds.listRelatives(jnt_tmp_grp_name)[0], w=True)
+#     cmds.delete(jnt_tmp_grp_name)
+#     cmds.parent(cmds.listRelatives(ctrl_tmp_grp_name)[0], w=True)
+#     cmds.delete(ctrl_tmp_grp_name)
+#
+#     rig_tools.add_cancel_null(ctrl_bs)
+#
+#     # change the ctrl's color depending on its side
+#     display.set_color(l_ctrl, 'blue')
+#     display.set_color(l_ctrl_bs, 'blue')
+#     display.set_color(ctrl, 'red')
+#     display.set_color(ctrl_bs, 'red')
+#
+#     base_bs_name = ctrl_bs.replace('_anim', '')
+#     self.link_null_nodes(base_bs_name)
+#
+#     cmds.parent(cmds.listRelatives(ctrl_bs_tmp_grp_name)[0], w=True)
+#     cmds.delete(ctrl_bs_tmp_grp_name)
+#
+#     cmds.transformLimits(
+#         r_ctrl_bs_name,
+#         etx=(True, True), ety=(True, True), etz=(True, True))
+#
+#
+# def mirror_other_facial_limb(self):
+#     """
+#     Mirror a facial limb with multiple segments by getting the left limb,
+#     duplicating it, mirroring it on the right side, applying the right
+#     constraints and linking all the new nodes to the limb loc.
+#     """
+#     nb_segments = self.segments.get()
+#
+#     previous_jnt = None
+#     previous_ctrl = None
+#
+#     # get all the left joints and ctrls
+#     for i in range(0, nb_segments):
+#         l_jnt_name = self.get_limb_loc_connections('skin_joints')[i]
+#         r_jnt_name = self.get_r_name(l_jnt_name)
+#         jnt_tmp_grp_name = r_jnt_name.replace('_skin', '_skin_tmp_grp')
+#         l_ctrl_name = self.get_limb_loc_connections('controllers')[i]
+#         r_ctrl_name = self.get_r_name(l_ctrl_name)
+#         ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
+#
+#         self.mirror_element(l_jnt_name, r_jnt_name, jnt_tmp_grp_name)
+#         self.mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
+#
+#         l_ctrl = pm.ls(l_ctrl_name)[0]
+#         r_ctrl = pm.ls(r_ctrl_name)[0]
+#         r_jnt = pm.ls(r_jnt_name)[0]
+#
+#         # change the ctrl's color depending on its side
+#         display.set_color(l_ctrl, 'blue')
+#         display.set_color(r_ctrl, 'red')
+#
+#         # parent the right elements the same way as the left ones
+#         if (previous_jnt is not None) and (previous_ctrl is not None):
+#             cmds.parent(r_jnt_name, previous_jnt)
+#             cmds.parent(r_ctrl_name, previous_ctrl)
+#         else:
+#             cmds.parent(r_jnt_name, w=True)
+#             cmds.parent(r_ctrl_name, w=True)
+#             trans_node = cmds.listRelatives(r_jnt_name, p=True)[0]
+#             self.add_and_link_limb_loc_attribute(trans_node, 'system_nodes')
+#
+#         self.connect_new_limbs(r_jnt, r_ctrl)
+#
+#         # get rid of the groups that helped to mirror the elements
+#         cmds.delete(jnt_tmp_grp_name)
+#         cmds.delete(ctrl_tmp_grp_name)
+#
+#         basename = r_jnt_name.replace('_skin', '')
+#         self.link_null_nodes(basename)
+#
+#         previous_jnt = r_jnt_name
+#         previous_ctrl = r_ctrl_name
+#
+#
+# def create_bs_ctrl(self, ctrl_name):
+#     """
+#     create a bs ctrl with the shape depending on the typy of limb
+#     :param ctrl_name: string
+#     """
+#     type = self.limb_type
+#
+#     if type == 'mouth':
+#         create.controller(core_name=ctrl_name, shape_preset='Arrow4',
+#                           shape_direction=(0, 0, 1))
+#     elif type == 'brow':
+#         create.controller(core_name=ctrl_name, shape_preset='Brow',
+#                           shape_direction=(0, 1, 0))
+#     elif type == 'cheek':
+#         create.controller(core_name=ctrl_name, shape_preset='Circle')
+#     else:
+#         create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
