@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.shaders import assign_lambert
+from smks_core.utils.maya.xforms import matrix_constraint
 from smks_core.rigging import create
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -209,15 +210,30 @@ class GuideBuilder(BaseBuilder):
         self.pymel_limb.connect_element(guide_helpers_grp,
                                         AttributesEnum.GUIDE_HELPERS_GRP)
 
+    def _set_parent_tip_guide_as_follower(self, parent_tip_guide):
+        """
+        Define given parent_tip_guide as a follower, which means that user
+        won't able to directly interact with it.
+        :param parent_tip_guide:
+        :type parent_tip_guide:
+        """
+        LOGGER.info('Setting parent_tip_guide: {} as follower...'.format(
+            parent_tip_guide))
+        initial_value = parent_tip_guide.radius.get()
+        parent_tip_guide.radius.set(initial_value * .5)
+        for shape in parent_tip_guide.getShapes():
+            shape.overrideEnabled.set(1)
+            shape.overrideDisplayType.set(2)
+        self.pymel_limb.add_follower(parent_tip_guide)
+
     def _get_parent_limb_guide(self):
         """
         :return: best parent's guide tip_guide if exists, else, last_guide
         :rtype: Pymel instance of parent limb guide node
         """
         if not self.parent_pymel_limb:
-            LOGGER.warning(
-                '{} has no parent PymelLimb. Returning None'.format(
-                    self.pymel_limb))
+            LOGGER.warning('{} has no parent PymelLimb. Returning None'.format(
+                self.pymel_limb))
             return None
         LOGGER.info('Trying to get parent_tip_guide...')
         parent = self.parent_tip_guide
@@ -225,7 +241,17 @@ class GuideBuilder(BaseBuilder):
         if parent is None:
             LOGGER.info('parent is None, returning parent_last_guide...')
             parent = self.parent_last_guide
+        else:
+            # if parent has only one child, then set it to follow mode
+            if len(self.parent_pymel_limb.get_children()) == 1:
+                self._set_parent_tip_guide_as_follower(parent)
+                LOGGER.info('parent has been set as follower. Searching for '
+                            'grand-parent...')
+                grand_parent = parent.getParent()
+                LOGGER.info('grand_parent: {}'.format(grand_parent))
+                parent = parent.getParent()
         LOGGER.info('parent: {}'.format(parent))
+
         return parent
 
     def _create_base_or_split_node(self, i):
@@ -237,10 +263,11 @@ class GuideBuilder(BaseBuilder):
         LOGGER.info('Getting best parent for new guide_node...')
         parent = self.guides[-1] if i else self._get_parent_limb_guide()
         LOGGER.info('parent: {}'.format(parent))
-        self._create_guide_node(
+        guide = self._create_guide_node(
             extra_part=str(i + 1) if self.limb_segments > 1 else '',
             parent=parent
         )
+        # matrix_constraint(guide, parent)
 
     def _create_guide_node(self, extra_part, parent=None):
         """

@@ -858,3 +858,11 @@ def get_outMesh_attr(source_shape):
     # item_transform = pymel_tools.get_pymel_item(item_transform)
     # source_shape = shapes.get_shape(item_transform)
     return source_shape.outMesh
+
+
+# def get_or_add_attr(item, attr_type, attribute_name):
+#     try:
+#         self.get_attribute(attribute_name)
+#     except pm.MayaAttributeError as e:
+#         LOGGER.warning('{}, adding it.'.format(e))
+#         add_attr(item, attr_type='multi', ln=attribute_name)

@@ -4,6 +4,7 @@ import pymel.core as pm
 from pymel.internal.factories import virtualClasses
 
 from smks_core.utils.maya import pymel_tools
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.joints import get_joint_type_index
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import get_convention
@@ -145,19 +146,37 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def naming_convention(self):
         return get_convention(self.naming_convention_name.get())
 
-    @property
-    def guides_grp_attr(self):
-        guides_grp_attr = pm.Attribute('{}.{}'.format(
-            self.root, AttributesEnum.GUIDES_GRP))
-        # LOGGER.info('guides_grp_attr: {}'.format(guides_grp_attr))
-        return guides_grp_attr
+    @staticmethod
+    def get_any_attribute(node, attribute_name):
+        """
+        :param node: maya node
+        :type node:
+        :param attribute_name: attribute name
+        :type attribute_name: str
+        :return: Pymel Attribute
+        :rtype: pm.Attribute
+        """
+        full_attribute = '{}.{}'.format(node, attribute_name)
+        LOGGER.info('Getting attribute: {}...'.format(full_attribute))
+        return pm.Attribute(full_attribute)
 
-    @property
-    def guide_helpers_grp_attr(self):
-        guide_helpers_grp_attr = pm.Attribute('{}.{}'.format(
-            self.root, AttributesEnum.GUIDE_HELPERS_GRP))
-        # LOGGER.info('guides_grp_attr: {}'.format(guides_grp_attr))
-        return guide_helpers_grp_attr
+    def get_attribute(self, attribute_name):
+        """
+        :param attribute_name: attribute name
+        :type attribute_name: str
+        :return: a Pymel Attribute of self
+        :rtype: pm.Attribute
+        """
+        return self.get_any_attribute(self, attribute_name)
+
+    def get_root_attribute(self, attribute_name):
+        """
+        :param attribute_name: attribute name
+        :type attribute_name: str
+        :return: a Pymel Attribute of self.root
+        :rtype: pm.Attribute
+        """
+        return self.get_any_attribute(self.root, attribute_name)
 
     @staticmethod
     def is_valid_type(_type):
@@ -322,53 +341,66 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # LOGGER.debug('relatives: {} ({})'.format(relatives, type(relatives)))
         return relatives
 
-    @staticmethod
-    def get_connected_elements(attribute):
+    def get_connected_elements(self, attribute_name):
         """
-        :param attribute: attribute to search connections from
-        :type attribute: pm.Attribute
-        :return: all connections from given attribute
+        :param attribute_name: attribute name to search connections from
+        :type attribute_name: str
+        :return: all connections from given attribute or None
         :rtype: list
         :raise IndexError: if no connection is found from given attribute
         """
-        connections = pm.listConnections(attribute, d=True, s=False)
-        if not connections:
-            raise IndexError('Expected a connected guides_grp, '
-                             'got {}'.format(connections))
-        return connections
+        attribute = self.get_attribute(attribute_name)
+        if pm.hasAttr(self, attribute_name):
+            return pm.listConnections(attribute, d=True, s=False)
+        else:
+            return None
+        # connections = pm.listConnections(attribute, d=True, s=False)
+        # if not connections:
+        #     raise IndexError('Expected a connected guides_grp, '
+        #                      'got {}'.format(connections))
+        # return connections
 
-    @classmethod
-    def get_connected_element(cls, attribute):
+    # def get_connections(self, attribute_name):
+    #     if pm.hasAttr(self, attribute_name):
+    #         return pm.listConnections(
+    #             self.get_attribute(self, attribute_name), d=True, s=False)
+    #     else:
+    #         return None
+
+    def get_connected_element(self, attribute_name):
         """
-        :param attribute: attribute to search a connection from
-        :type attribute: pm.Attribute
+        :param attribute_name: attribute name to search a connection from
+        :type attribute_name: str
         :return: first and unique connection found from given attribute
         :rtype: Pymel Maya Node
         :raise IndexError: if given attribute has more than one node connected
         """
-        connections = cls.get_connected_elements(attribute)
+        connections = self.get_connected_elements(attribute_name)
         if len(connections) > 1:
             raise IndexError(
-                'Expected a single connection in {} attribute, got {}'.format(
-                    attribute, len(connections)))
+                'Expected a single connection in attribute named {}, '
+                'got {}'.format(
+                    attribute_name, len(connections)))
         return connections[0]
 
     def get_guides_grp(self):
         """
+        root only
         :return: list of maya nodes connected to the guides_grp attribute
         :rtype: list
         """
-        return self.get_connected_element(self.guides_grp_attr)
+        return self.root.get_connected_element(AttributesEnum.GUIDES_GRP)
 
     def get_guide_helpers_grp(self):
         """
+        root only
         :return: single maya node connected to the guides_grp attribute
         :rtype: Pymel Maya Node
         """
-        return self.get_connected_element(self.guide_helpers_grp_attr)
+        return self.root.get_connected_element(AttributesEnum.GUIDE_HELPERS_GRP)
 
     def get_guides(self):
-        return pm.listConnections(self.guides, d=True, s=False)
+        return self.get_connected_elements(AttributesEnum.GUIDES)
 
     def get_base_guide(self):
         return self.get_guides()[0]
@@ -396,6 +428,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 tip_guide))
         return tip_guide
 
+    def get_follower_guides(self):
+        return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
+
     def get_guide_system_nodes(self):
         return pm.listConnections(self.guide_system_nodes, d=True, s=False)
 
@@ -403,87 +438,43 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return pm.listConnections(self.controllers, d=True, s=False)
 
     def get_controllers_mirror(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_MIRROR):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.CONTROLLERS_MIRROR), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR)
 
     def get_ik_controllers(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_IK):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.CONTROLLERS_IK), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.CONTROLLERS_IK)
 
     def get_ik_controllers_mirror(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_MIRROR_IK):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.CONTROLLERS_MIRROR_IK), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR_IK)
 
     def get_fk_controllers(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_FK):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.CONTROLLERS_FK), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.CONTROLLERS_FK)
 
     def get_fk_controllers_mirror(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.CONTROLLERS_MIRROR_FK):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.CONTROLLERS_MIRROR_FK), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR_FK)
 
     def get_skin_joints(self):
-        return pm.listConnections(self.skin_joints, d=True, s=False)
+        return self.get_connected_elements(AttributesEnum.SKIN_JOINTS)
 
     def get_skin_joints_mirror(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.SKIN_JOINTS_MIRROR):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.SKIN_JOINTS_MIRROR), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.SKIN_JOINTS_MIRROR)
 
     def get_ik_joints(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.IK_JOINTS):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.IK_JOINTS), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.IK_JOINTS)
 
     def get_ik_joints_mirror(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.IK_JOINTS_MIRROR):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.IK_JOINTS_MIRROR), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.IK_JOINTS_MIRROR)
 
     def get_system_nodes(self):
-        return pm.listConnections(self.system_nodes, d=True, s=False)
+        return self.get_connected_elements(AttributesEnum.SYSTEM_NODES)
 
     def get_system_nodes_mirror(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.SYSTEM_NODES_MIRROR):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.SYSTEM_NODES_MIRROR), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.SYSTEM_NODES_MIRROR)
 
     def get_fk_pv(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.FK_PV):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.FK_PV), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.FK_PV)
 
     def get_fk_pv_mirror(self):
-        result = None
-        if pm.hasAttr(self, AttributesEnum.FK_PV_MIRROR):
-            result = pm.listConnections('{}.{}'.format(
-                self, AttributesEnum.FK_PV_MIRROR), d=True, s=False)
-        return result
+        return self.get_connected_elements(AttributesEnum.FK_PV_MIRROR)
 
     def reset_multi_attr(self, node_type):
         """
@@ -495,7 +486,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.deleteAttr(attribute_name)
         self.addAttr(attribute_name, multi=True)
 
-    def connect_element(self, element, attribute_name):
+    def connect_element(
+            self, element, attribute_name,
+            element_plug_attribute_name=AttributesEnum.PYMEL_LIMB_PLUG):
         if not element:
             raise ValueError('Expected a Maya node element, got {}'.format(
                 element))
@@ -506,14 +499,43 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise ValueError(
                 'Expected an attribute_name of type {}, got {}'.format(
                     type(attribute_name), string_types))
-        pymel_attr = pm.Attribute('{}.{}'.format(self, attribute_name))
-        element_attr = '{}.{}'.format(element, AttributesEnum.PYMEL_LIMB_PLUG)
+
+        LOGGER.info('Connecting element into attribute name...')
+        LOGGER.info('element: {}'.format(element))
+        LOGGER.info('attribute_name: {}'.format(attribute_name))
+        # source attribute (PymelLimb)
+        pymel_attr = self.get_attribute(attribute_name)
         index = len(pymel_attr.get())
-        #pm.connectAttr(pymel_attr[index], 'transform1.v')
-        if not hasattr(element, AttributesEnum.PYMEL_LIMB_PLUG):
-            element.addAttr(AttributesEnum.PYMEL_LIMB_PLUG,
-                            attributeType='bool')
-        pm.connectAttr(pymel_attr[index], element_attr)
+
+        # destination attribute (element)
+
+        try:
+            element_plug_attribute = self.get_any_attribute(
+                element, element_plug_attribute_name)
+        except pm.MayaAttributeError as e:
+            LOGGER.warning('{}, adding it.'.format(e))
+            element_plug_attribute = add_attr(element, attr_type='bool',
+                                              ln=element_plug_attribute_name)
+
+        LOGGER.info('pm.connectAttr({}[{}], {})'.format(
+            pymel_attr, index, element_plug_attribute))
+        pm.connectAttr(pymel_attr[index], element_plug_attribute)
+
+    def add_follower(self, follower):
+        follower_attribute_name = AttributesEnum.FOLLOWER_GUIDES
+        try:
+            self.get_attribute(follower_attribute_name)
+        except pm.MayaAttributeError as e:
+            LOGGER.warning('{}, adding it.'.format(e))
+            # add_attr(self, attr_type='multi', ln=attribute_name)
+            LOGGER.info('self.addAttr({}, multi=True)'.format(
+                follower_attribute_name))
+            self.addAttr(follower_attribute_name, multi=True)
+            follower_attribute = self.get_attribute(follower_attribute_name)
+            LOGGER.info('follower_attribute: {})'.format(follower_attribute))
+        self.connect_element(
+            follower, follower_attribute_name,
+            element_plug_attribute_name=AttributesEnum.FOLLOWER_PLUG)
 
 
 virtualClasses.register(PymelLimb, nameRequired=False)
