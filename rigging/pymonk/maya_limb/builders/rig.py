@@ -492,6 +492,23 @@ class RigBuilder(BaseBuilder):
             pm.parentConstraint(ctrl, joint, mo=True)
             i = i + 1
 
+    def _link_ikfk_from_parent(self, is_mirror=False):
+        if is_mirror:
+            parent_ik_attr = self.parent_pymel_limb.get_ik_mirror()
+            ik_attr = AttributesEnum.IK_MIRROR
+            fk_attr = AttributesEnum.FK_MIRROR
+        else:
+            parent_ik_attr = self.parent_pymel_limb.get_ik()
+            ik_attr = AttributesEnum.IK
+            fk_attr = AttributesEnum.FK
+        if parent_ik_attr is not None:
+            pm.addAttr(self.pymel_limb, ln=ik_attr)
+            pm.addAttr(self.pymel_limb, ln=fk_attr)
+            pm.connectAttr('{}.{}'.format(self.parent_pymel_limb, ik_attr),
+                           '{}.{}'.format(self.pymel_limb, ik_attr))
+            pm.connectAttr('{}.{}'.format(self.parent_pymel_limb, fk_attr),
+                           '{}.{}'.format(self.pymel_limb, fk_attr))
+
     def _create_rig(self):
         # create the whole rig of this limb
         if self.limb_type == PymonkEnum.ROOT:
@@ -504,8 +521,12 @@ class RigBuilder(BaseBuilder):
                     self._create_ik_fk(True)
             else:
                 self._create_controllers()
+                if self.pymel_limb.label == 'foot':
+                    self._link_ikfk_from_parent()
                 if self.side_name == 'left':
                     self._create_controllers(True)
+                    if self.pymel_limb.label == 'foot':
+                        self._link_ikfk_from_parent(True)
 
     def create(self):
         if not self.pymel_limb.get_guides():
