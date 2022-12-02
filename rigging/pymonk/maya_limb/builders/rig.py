@@ -205,12 +205,14 @@ class RigBuilder(BaseBuilder):
                 leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
-    def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc, switch_ctrl,
+    def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc,
                                is_mirror=False):
         if is_mirror:
             ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
+            ik_attr = AttributesEnum.IK_MIRROR
         else:
             ctrl_attr = AttributesEnum.CONTROLLERS_IK
+            ik_attr = AttributesEnum.IK
 
         pm.addAttr(self.pymel_limb, ln=ctrl_attr, multi=True)
 
@@ -240,9 +242,9 @@ class RigBuilder(BaseBuilder):
 
         pm.parent(null, 'anim_grp')
         pm.parent(pv_null, 'anim_grp')
-        pm.connectAttr('{}.ik'.format(switch_ctrl),
+        pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
                        '{}.visibility'.format(null))
-        pm.connectAttr('{}.ik'.format(switch_ctrl),
+        pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
                        '{}.visibility'.format(pv_null))
 
         leaders_list = self._get_leaders_for_constraint_switch(
@@ -257,14 +259,20 @@ class RigBuilder(BaseBuilder):
             side = 'r_'
             ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
             ik_snap_attr = AttributesEnum.IK_SNAP_MIRROR
+            ik_attr = AttributesEnum.IK_MIRROR
+            fk_attr = AttributesEnum.FK_MIRROR
         else:
             skin_joints = self.pymel_limb.get_skin_joints()
             side = 'l_'
             ik_jnt_attr = AttributesEnum.IK_JOINTS
             ik_snap_attr = AttributesEnum.IK_SNAP
+            ik_attr = AttributesEnum.IK
+            fk_attr = AttributesEnum.FK
 
         pm.addAttr(self.pymel_limb, ln=ik_jnt_attr, multi=True)
         pm.addAttr(self.pymel_limb, ln=ik_snap_attr, multi=True)
+        pm.addAttr(self.pymel_limb, ln=ik_attr)
+        pm.addAttr(self.pymel_limb, ln=fk_attr)
 
         grp_name = '{}{}_system_grp'.format(side, self.pymel_limb.label)
         pm.group(em=True, n=grp_name,
@@ -312,6 +320,11 @@ class RigBuilder(BaseBuilder):
             pm.parent(switch_null,
                       self.pymel_limb.get_parent().get_controllers()[-1])
 
+        pm.connectAttr('{}.ik'.format(switch_ctrl),
+                       '{}.{}'.format(self.pymel_limb, ik_attr))
+        pm.connectAttr('{}.fk'.format(switch_ctrl),
+                       '{}.{}'.format(self.pymel_limb, fk_attr))
+
         # create the FK chain
         fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
         first_fk_joint = pm.duplicate(skin_joints[0], n=fk_name)
@@ -326,7 +339,7 @@ class RigBuilder(BaseBuilder):
             self.pymel_limb.connect_element(fk_joint,
                                             AttributesEnum.SYSTEM_NODES)
         self._create_controllers(is_mirror=is_mirror, ik_fk=True,
-                                 joints=fk_joints, switch_ctrl=switch_ctrl)
+                                 joints=fk_joints)
 
         fk_loc = pm.spaceLocator(n='{}{}_loc'.format(side,
                                                      self.pymel_limb.label))
@@ -385,7 +398,7 @@ class RigBuilder(BaseBuilder):
                                         AttributesEnum.SYSTEM_NODES)
 
         self._create_ik_controllers(ik_joints, ik_handle[0], fk_pv_loc,
-                                    switch_ctrl, is_mirror=is_mirror)
+                                    is_mirror=is_mirror)
 
         # constraint the skin chan to the new chains
         for i in range(0, len(skin_joints)):
@@ -402,8 +415,7 @@ class RigBuilder(BaseBuilder):
         pm.parent(ik_joints[0], switch_ctrl)
         pm.parent(fk_loc, grp_name)
 
-    def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None,
-                            switch_ctrl=None):
+    def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = self.parent_controllers[-1]
@@ -419,10 +431,12 @@ class RigBuilder(BaseBuilder):
             attr_ctrl = AttributesEnum.CONTROLLERS_FK
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
                        multi=True)
+            fk_attr = AttributesEnum.FK
         if is_mirror:
             attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR
             if ik_fk:
                 attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR_FK
+                fk_attr = AttributesEnum.FK_MIRROR
             else:
                 joints = self.pymel_limb.get_skin_joints_mirror()
                 del joints[-1]
@@ -459,7 +473,7 @@ class RigBuilder(BaseBuilder):
                                                         ctrl,
                                                         len(leaders_list)-1)
                     if ik_fk:
-                        pm.connectAttr('{}.fk'.format(switch_ctrl),
+                        pm.connectAttr('{}.{}'.format(self.pymel_limb, fk_attr),
                                        '{}.visibility'.format(null))
             # connect them in the limb at the right place
             self.pymel_limb.connect_element(ctrl, attr_ctrl)

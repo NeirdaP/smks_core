@@ -485,6 +485,18 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_ik_snap_mirror(self):
         return self.get_connected_elements(AttributesEnum.IK_SNAP_MIRROR)
 
+    def get_ik(self):
+        return self.get_connected_elements(AttributesEnum.IK)
+
+    def get_fk(self):
+        return self.get_connected_elements(AttributesEnum.FK)
+
+    def get_fk_mirror(self):
+        return self.get_connected_elements(AttributesEnum.FK_MIRROR)
+
+    def get_ik_mirror(self):
+        return self.get_connected_elements(AttributesEnum.IK_MIRROR)
+
     def reset_multi_attr(self, node_type):
         """
         reset an attribute from a limb loc. Deletes all the connections and
