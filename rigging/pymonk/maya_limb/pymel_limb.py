@@ -497,6 +497,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_ik_mirror(self):
         return self.get_connected_elements(AttributesEnum.IK_MIRROR)
 
+    def delete_attr(self, attr):
+        if pm.hasAttr(self, attr):
+            LOGGER.info('self : {}'.format(self))
+            LOGGER.info('attr : {}'.format(attr))
+            LOGGER.info('pm.hasAttr(self, attr) : {}'.format(pm.hasAttr(self, attr)))
+            self.deleteAttr(attr)
+
     def reset_multi_attr(self, node_type):
         """
         reset an attribute from a limb loc. Deletes all the connections and
