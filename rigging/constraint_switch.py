@@ -3,6 +3,9 @@ from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators
+from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.utils.python.math_tools import compare_list_signs
+from smks_core.utils.python.math_tools import compare_list_values
 
 
 LINE = '-' * 80
@@ -45,6 +48,26 @@ def get_nice_names(leader_items, ignore_namespace=True):
     if ignore_namespace:
         nice_names = [_.split(':')[-1] for _ in nice_names]
     return nice_names
+
+
+def compare_lists_brute_force(list_of_lists):
+    n = len(list_of_lists)
+    total = 0
+    identical_signs = []
+    non_identical_signs = []
+    for i in range(n):
+        for j in range(i + 1, n):
+            LOGGER.info('Comparing: {} with {}'.format(i, j))
+            if compare_list_signs(list_of_lists[i], list_of_lists[j]):
+                identical_signs.append('{}, {}: True'.format(i, j))
+            else:
+                identical_signs.append('{}, {}: False'.format(i, j))
+                non_identical_signs.append([i, j])
+            total += 1
+    LOGGER.info('Compared a total of {} items'.format(total))
+    LOGGER.info('Found {} non identical signs'.format(len(non_identical_signs)))
+
+    return non_identical_signs
 
 
 @decorators.undoable
@@ -104,23 +127,58 @@ def constraint_switch(
     if not constrained_items:
         raise RuntimeError('Please provide at least one constrained_item')
 
-    valid_types = (pm.nt.Transform, pm.nt.Joint)
+    constrained_items_scales = []
     for item in constrained_items:
-        item_type = type(item)
-        if item_type not in valid_types:
-            raise RuntimeError("item '{}' is of type ({}), expected {}".format(
-                constrained_items, item_type, valid_types))
+        LOGGER.info('item: {}'.format(item))
+        LOGGER.info('PM_TRANSFORM_TYPES: {}'.format(PM_TRANSFORM_TYPES))
+        if not isinstance(item, PM_TRANSFORM_TYPES):
+            raise TypeError("Expected item of type {}, got {}".format(
+                PM_TRANSFORM_TYPES, type(item)))
+        constrained_items_scales.append(pm.xform(item, q=True, ws=True, s=True))
+
+    non_identical_signs = compare_lists_brute_force(constrained_items_scales)
+    if non_identical_signs:
+        for i, j in non_identical_signs:
+            LOGGER.warning('{}{} has different sign from {}{}'.format(
+                i, constrained_items_scales[i], j, constrained_items_scales[j]))
+        raise ValueError('Expected constrained_items of same sign scale, '
+                         'got {} anomalies'.format(len(non_identical_signs)))
 
     LOGGER.info('{}constraint_types checked.'.format(SPACE * (indent + 2)))
     # ---------------------------------------------------------------------
 
     # Check leader_items --------------------------------------------------
     LOGGER.info('{}Checking leader_items...'.format(SPACE * (indent + 2)))
+    leader_items_scales = []
     unrecognized_leader_items = []
+    differently_scaled_leader_items = []
     LOGGER.info('{}leader_items:'.format(SPACE * (indent + 3)))
     for i, leader_item in enumerate(leader_items):
         # LOGGER.info('{}- {}'.format(SPACE * (indent + 4)), leader_item)
         LOGGER.info('{}- {}'.format(SPACE * (indent + 4), leader_item))
+        leader_item_scale = pm.xform(leader_item, q=True, ws=True, s=True)
+        leader_items_scales.append(
+            pm.xform(leader_item, q=True, ws=True, s=True))
+        for constrained_item_scale in constrained_items_scales:
+            couple = (leader_item_scale, constrained_item_scale)
+            LOGGER.info('Comparing {} with {}...'.format(*couple))
+            signs = compare_list_signs(*couple)
+            LOGGER.info('signs: {}'.format(signs))
+            values = compare_list_values(*couple)
+            LOGGER.info('values: {}'.format(values))
+            if False in signs or False in values:
+                differently_scaled_leader_items.append(leader_item)
+                if False in signs:
+                    LOGGER.warning(
+                        'Scales {}, {} have different signs'.format(*couple))
+                if False in values:
+                    LOGGER.warning(
+                        'Scales {}, {} have different values'.format(*couple))
+        if i:
+            leader_item_scale = pm.xform(leader_item, q=True, ws=True, s=True)
+
+            # if not compare_scales():
+            #     different_scale_items = True
         if leader_item == 'World':
             LOGGER.info(
                 "{}leader_item is 'World', looking for an existing "
@@ -147,6 +205,10 @@ def constraint_switch(
                         SPACE * 2, leader_item))
                 unrecognized_leader_items.append(leader_item)
     LOGGER.info('{}leader_items checked.'.format(SPACE * (indent + 2)))
+
+    if differently_scaled_leader_items:
+        raise ValueError('{} differently_scaled_leader_items have been '
+                         'identified')
     # ---------------------------------------------------------------------
 
     # ask user if parent must be created under the world or ignored when
@@ -254,7 +316,7 @@ def constraint_switch(
 
             new_constraint = constraint.create_constraint(
                 leader_items, constrained_item, constraint_type,
-                maintainOffset=True)
+                maintainOffset=False)
             LOGGER.info("Added constraint: {}".format(new_constraint))
 
             weights_aliases = constraint.get_weight_alias_list(

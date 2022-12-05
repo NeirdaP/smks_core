@@ -10,3 +10,4 @@ class Foot(SideLimb):
         self.length = 10
         self.direction = (0, 0, 1)
         self.up_direction = (0, 1, 0)
+        self.width = self.length * .66

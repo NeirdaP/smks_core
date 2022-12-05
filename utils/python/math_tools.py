@@ -1,6 +1,7 @@
 import math
 import copy
 from smks_core.logging import LOGGER, SPACE
+from .exceptions import ListSizeError
 
 
 def get_higher_val(values):
@@ -65,6 +66,30 @@ def get_distance_between_positions(position_a, position_b):
 
 def is_close(a, b, rel_tol=1e-09, abs_tol=0.0):
     return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
+
+
+def check_lists(list_a, list_b):
+    if len(list_a) != len(list_b):
+        raise ListSizeError('Expected lists of same size, got {} and {}'
+                            .format(len(list_a), len(list_b)))
+
+
+def compare_list_values(list_a, list_b, tolerance=0.0001):
+    check_lists(list_a, list_b)
+    values_are_close = []
+    for a, b in zip(list_a, list_b):
+        values_are_close.append(compare_values(a, b, tolerance=tolerance))
+    return values_are_close
+
+
+def compare_list_signs(list_a, list_b, tolerance=0.0001):
+    check_lists(list_a, list_b)
+    signs_are_identical = []
+    sign_list_a = [math.copysign(1, a) for a in list_a]
+    sign_list_b = [math.copysign(1, b) for b in list_b]
+    for a, b in zip(sign_list_a, sign_list_b):
+        signs_are_identical.append(a == b)
+    return signs_are_identical
 
 
 def compare_values(value_a, value_b, tolerance=0.0001):

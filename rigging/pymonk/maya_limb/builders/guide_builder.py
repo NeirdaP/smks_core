@@ -98,6 +98,10 @@ class GuideBuilder(BaseBuilder):
     def parent_last_guide(self):
         return self.parent_guides[-1]
 
+    @property
+    def rf_guides(self):
+        return self.parent_pymel_limb.get_rf_guides()
+
     def _get_curve_dict(self, guides):
         """
         :param guides: guides to build curve from (1 guide par curve point)
@@ -366,6 +370,20 @@ class GuideBuilder(BaseBuilder):
     def _get_node_position(self, start_position, direction_vector):
         return self._get_position(start_position, direction_vector, self.length)
 
+    def _create_reverse_foot_guides(self):
+        bp = self.base_position
+        length = self.length
+        width = self.width
+        rf_elements = (
+            ['heel', (bp[0], 0, bp[2])],
+            ['in', (bp[0] - width * .5, 0, bp[2] + length * .5)],
+            ['swing', (bp[0], 0, bp[2] + length * .5)],
+            ['out', (bp[0] + width * .5, 0, bp[2] + length * .5)]
+        )
+        for i, (extra_part, position) in enumerate(rf_elements):
+            parent = self.rf_guides[-1] if i else None
+            self._create_guide_node(extra_part=extra_part, parent=parent)
+
     def _create_guides(self):
         """
         Create guides for as many segments as limb has + 1 for the tip guide
@@ -384,14 +402,16 @@ class GuideBuilder(BaseBuilder):
             self._create_tip_guide()
             self._create_up_guide()
 
+        if self.limb_type != PymonkEnum.FOOT:
+            self._create_reverse_foot_guides()
+
         self._set_guides_color()
 
         guides = self.guides
         base_guide = self.base_guide
 
         # place root guide
-        base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
-        pm.xform(base_guide, ws=True, t=base_position)
+        pm.xform(base_guide, ws=True, t=self.base_position)
 
         if not len(guides) > 1:
             LOGGER.info('Limb {} has only 1 guide.'.format(self.pymel_limb))
@@ -403,9 +423,9 @@ class GuideBuilder(BaseBuilder):
 
         # place tip and up guide
         pm.xform(tip_guide, ws=True, t=self._get_node_position(
-            base_position, self.direction))
+            self.base_position, self.direction))
         pm.xform(up_guide, ws=True, t=self._get_node_position(
-            base_position, self.up_direction))
+            self.base_position, self.up_direction))
 
         # # place split guides (constraint based)
         # self._place_and_constrain_split_guides()
@@ -424,7 +444,8 @@ class GuideBuilder(BaseBuilder):
                     (dir_ * self.length * (i + 1) / splits_amount) + _base +
                     (up_ * .02 * self.length)
                     for dir_, up_, _base
-                    in zip(self.direction, self.up_direction, base_position)]
+                    in zip(self.direction, self.up_direction,
+                           self.base_position)]
                 pm.xform(split_guide, ws=True, t=split_position)
 
     def create(self):

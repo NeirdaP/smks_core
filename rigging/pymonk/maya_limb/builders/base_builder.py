@@ -31,8 +31,11 @@ class BaseBuilder(object):
         self.side_name = self.pymel_limb.get_side_name()
         self.ik_fk = self.pymel_limb.ik_fk.get()
 
+        self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
+
         limb_settings = LimbSettings.get_from_pymel_limb(self.pymel_limb)
         self.length = limb_settings.length
+        self.width = limb_settings.width
         self.direction = limb_settings.direction
         self.up_direction = limb_settings.up_direction
 

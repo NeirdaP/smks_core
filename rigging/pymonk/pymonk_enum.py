@@ -1,5 +1,6 @@
 class PymonkEnum():
     ROOT = 'root'
+    FOOT = 'foot'
     CENTER = 'center'
     LEFT = 'left'
     RIGHT = 'right'
