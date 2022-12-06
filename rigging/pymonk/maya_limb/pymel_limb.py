@@ -268,11 +268,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.asset_name.set(asset_name)
         # LOGGER.info('{}asset_name: {}'.format(ind.nt(1), self.asset_name.get()))
 
-    def initialize(self, limb_settings, asset_name=None):
+    def initialize(self, limb_settings, global_index=None, asset_name=None):
         """
         Initialize pymel_limb with every mandatory settings
         :param limb_settings: Limb settings instance
         :type limb_settings: Limb
+        :param global_index:
+        :type global_index: int
+        :param asset_name:
+        :type asset_name: str
         """
         naming_convention_name = limb_settings.naming_convention_name
         side = limb_settings.side
@@ -307,6 +311,19 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     '{}.'.format(PymonkEnum.ROOT, asset_name))
             self.drawStyle.set(1)
 
+        LOGGER.info(
+            'Applying global_index: {} on {}'.format(global_index, self))
+        # self.get_attribute(AttributesEnum.GLOBAL_INDEX).set(global_index)
+        # self.get_attribute(AttributesEnum.GRAPH_POSITION).set(graph_position)
+        # self.get_attribute(AttributesEnum.GRAPH_OFFSET).set(graph_offset)
+        # self.get_attribute(AttributesEnum.SEGMENTS).set(segments)
+        # self.get_attribute(AttributesEnum.IK_FK).set(ik_fk)
+        # self.get_attribute(AttributesEnum.ORIENT_SWITCH).set(orient_switch)
+
+        if global_index is None:
+            raise ValueError('Expected a global_index of type int, '
+                             'got {}'.format(global_index))
+        self.global_index.set(global_index)
         self.graph_position.set(graph_position)
         self.graph_offset.set(graph_offset)
         self.segments.set(segments)
@@ -336,8 +353,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                              'got {}'.format(self, parent_relatives))
         return parent_relatives[0]
 
-    def get_children(self):
-        relatives = pm.listRelatives(self, type=PymelLimb)
+    def get_children(self, ad=False):
+        relatives = pm.listRelatives(self, type=PymelLimb, allDescendents=ad)
         # LOGGER.debug('relatives: {} ({})'.format(relatives, type(relatives)))
         return relatives
 

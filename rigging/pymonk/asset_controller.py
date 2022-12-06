@@ -78,7 +78,7 @@ class AssetController(PymelLimbController):
         return limb_settings
 
     def get_pymel_limb(
-            self, core_name, side=None, limb_settings=None,
+            self, core_name, side=None, global_index=None, limb_settings=None,
             asset_name=asset_name,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
@@ -89,8 +89,13 @@ class AssetController(PymelLimbController):
         :type core_name: str
         :param side: Side Name of the desired LimbLoc
         :type side: str
+        :param global_index: Global Index of pymel_limb
+        :type global_index: int
         :param limb_settings: Limb settings instance
         :type limb_settings: BaseLimb
+        :param asset_name: Asset Name of the desired PymelLimb (strictly for
+        root limbs)
+        :type asset_name: str
         :param naming_convention_name: Name of the desired Naming Convention
         :type naming_convention_name: str
         :return: new or already existing LimbLoc Pymel instance
@@ -120,8 +125,55 @@ class AssetController(PymelLimbController):
         pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
         LOGGER.info('pymel_limb: {}'.format(pymel_limb))
 
-        pymel_limb.initialize(limb_settings, asset_name=asset_name)
+        pymel_limb.initialize(limb_settings, global_index,
+                              asset_name=asset_name)
 
+        return pymel_limb
+
+    def _get_global_index(self):
+        if self.root_pymel_limb:
+            global_index = len(self.root_pymel_limb.get_children(ad=True))
+            return global_index
+        else:
+            return None
+
+    def get_initialized_pymel_limb(
+            self, limb_type, limb_side=None, pymel_limb=None, asset_name=None,
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+        """
+        Get a limb instance of the required limb_type
+        :param limb_type: required limb type
+        :type limb_type: str
+        :param limb_side: required limb side
+        :type limb_side: str
+        :param pymel_limb: pymel_limb instance (optional)
+        :type pymel_limb: PymelLimb
+        :param asset_name: asset_name, for Root limb only (optional)
+        :type asset_name: str
+        :param naming_convention_name: NamingConvention name
+        :type naming_convention_name: str
+        :raise TypeError: if limb_type argument is not a string
+        :return: Limb instance
+        :rtype: Limb
+        """
+        LOGGER.info('naming_convention_name: {}'.format(naming_convention_name))
+
+        if pymel_limb is None:
+            limb_settings = self._get_limb_settings(limb_type)
+
+            global_index = self._get_global_index()
+            # new_limb_increment = rename_limbs_of_type(limb_type)
+
+            # Get a new pymel_limb
+            pymel_limb = self.get_pymel_limb(
+                global_index=global_index,
+                core_name=limb_type,
+                side=limb_side,
+                limb_settings=limb_settings,
+                asset_name=asset_name,
+                naming_convention_name=naming_convention_name)
+        else:
+            raise ValueError('Returning None')
         return pymel_limb
 
     def add_child_limb_of_type(self, pymel_limb, child_limb_type, indent=0):
@@ -169,41 +221,6 @@ class AssetController(PymelLimbController):
         pm.xform(child_pymel_limb, ws=False, t=position)
 
         return child_pymel_limb
-
-    def get_initialized_pymel_limb(
-            self, limb_type, limb_side=None, pymel_limb=None, asset_name=None,
-            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
-        """
-        Get a limb instance of the required limb_type
-        :param limb_type: required limb type
-        :type limb_type: str
-        :param limb_side: required limb side
-        :type limb_side: str
-        :param pymel_limb: pymel_limb instance (optional)
-        :type pymel_limb: PymelLimb
-        :param asset_name: asset_name, for Root limb only (optional)
-        :type asset_name: str
-        :param naming_convention_name: NamingConvention name
-        :type naming_convention_name: str
-        :raise TypeError: if limb_type argument is not a string
-        :return: Limb instance
-        :rtype: Limb
-        """
-        LOGGER.info('naming_convention_name: {}'.format(naming_convention_name))
-
-        if pymel_limb is None:
-            limb_settings = self._get_limb_settings(limb_type)
-
-            # Get a new pymel_limb
-            pymel_limb = self.get_pymel_limb(
-                core_name=limb_type,
-                side=limb_side,
-                limb_settings=limb_settings,
-                asset_name=asset_name,
-                naming_convention_name=naming_convention_name)
-        else:
-            raise ValueError('Returning None')
-        return pymel_limb
 
     def add_structure_children_limbs(self, pymel_limb,
                                      children_structure_list, indent=0):
