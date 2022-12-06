@@ -125,19 +125,6 @@ def add_attr(
     :return: new custom attribute
     :rtype: pm.nt.Attribute
     """
-    LOGGER.info('item: {} ({})'.format(item, type(item)))
-    LOGGER.debug('attr_type: {}'.format(attr_type))
-    LOGGER.debug('ln: {}'.format(ln))
-    LOGGER.debug('nn: {}'.format(nn))
-    LOGGER.debug('dt: {}'.format(dt))
-    LOGGER.debug('at: {}'.format(at))
-    LOGGER.debug('en: {}'.format(en))
-    LOGGER.debug('min_value: {}'.format(min_value))
-    LOGGER.debug('max_value: {}'.format(max_value))
-    LOGGER.debug('dv: {}'.format(dv))
-    LOGGER.debug('parent: {}'.format(parent))
-    LOGGER.debug('children: {}'.format(children))
-
     ind = Indent(indent)
     if not item:
         raise ValueError('Expected an item, got: {}'.format(item))
@@ -166,29 +153,15 @@ def add_attr(
     # Multi Attributes --------------------------------------------------------
     if attr_type in MULTI_ATTRIBUTE_TYPES:
         # attr_type needs to change for children
-        LOGGER.debug('attr_type {} is in MULTI_ATTRIBUTE_TYPES {}'.format(
-            attr_type, MULTI_ATTRIBUTE_TYPES))
         # simple_type = 'double'
         simple_type = MULTI_TO_SIMPLE_TYPES.get(attr_type)
-        LOGGER.info('Simple type for {} is: {}'.format(attr_type, simple_type))
         if simple_type in attr_type:
             for i in range(3):
                 smart_types.append(simple_type)
-                LOGGER.debug('{}- Adding {} to smart_types...'.format(
-                    ind.nt(1), simple_type))
         else:
             default_type = 'bool'
-            LOGGER.debug('children:')
             for child in children:
-                LOGGER.debug('{}- {}'.format(ind.nt(1), child))
-            for child in children:
-                LOGGER.debug('{}- Adding {} to smart_types...'.format(
-                    ind.nt(1), default_type))
                 smart_types.append(default_type)
-
-        LOGGER.debug('smart_types:')
-        for smart_type in smart_types:
-            LOGGER.debug('{}- {}'.format(ind.nt(1), smart_type))
 
         # ln needs to change for children -------------------------------------
         if not children:
@@ -221,18 +194,11 @@ def add_attr(
         if dv is not None:
             smart_dvs.append(format_dv(attr_type, dv))
 
-    # Print smart_dvs ---------------------------------------------------------
-    LOGGER.info('smart_dvs:')
-    for dv in smart_dvs:
-        LOGGER.info("{}- '{}' ({})".format(SPACE, dv, type(dv)))
-
     # Define new attributes arguments list ------------------------------------
     attrs_args = []
     smart_parent = parent
     lock = False
     for n, (smart_type, smart_ln) in enumerate(zip(smart_types, smart_lns)):
-        LOGGER.info('{}smart_type: {}'.format(ind.nt(1), smart_type))
-        LOGGER.info('{}n: {}'.format(ind.nt(1), n))
         args = {
             'ln': smart_ln,
             'keyable': True,
@@ -289,31 +255,15 @@ def add_attr(
         else:
             raise TypeError("Unrecognized smart_type '{}'.".format(
                 smart_type))
-
-        # Print args ----------------------------------------------------------
-        for key, value in args.items():
-            LOGGER.debug('{}{}: {}'.format(SPACE, key, value))
-
         attrs_args.append(args)
 
     # Create all Attributes in a row (because of maya API) and list them all --
-    LOGGER.debug('Creating {} attribute{}...'.format(
-        len(attrs_args), 's' * (len(attrs_args) > 1)))
-    LOGGER.debug('{}attrs_args:'.format(SPACE))
-    # pprint.pprint(attrs_args)
-    # for attr_args in attrs_args:
-    #     for key, value in attr_args:
-    #         LOGGER.info('{}- {}: {}'.format(SPACE * 3, key, value))
-
     attr_names = get_attr_names(item, attrs_args)
 
     # Check attributes and set default value and lock state -------------------
     new_attrs = []
     for attr_name in attr_names:
-        LOGGER.debug('pm.objExists({}): {}'.format(
-            attr_name, pm.objExists(attr_name)))
         new_attr = pm.Attribute(attr_name)
-        LOGGER.debug('new_attr: {}'.format(new_attr))
         new_attrs.append(new_attr)
 
     for new_attr in new_attrs:
@@ -323,19 +273,6 @@ def add_attr(
 
     # Default Value -------------------------------------------------
     if smart_dvs:
-        LOGGER.info('smart_dvs: {}'.format(smart_dvs))
-
-        # if len(new_attrs) > 1:
-        #     new_parent_attr = new_attrs[0]
-        #     attr_type = pm.getAttr(new_parent_attr, typ=True)
-        #     LOGGER.info('attr_type: {}'.format(attr_type))
-        #     # if attr_type in MULTI_ATTRIBUTE_TYPES:
-        #     if not isinstance(smart_dvs, (list, tuple)):
-        #         raise TypeError(
-        #             'Expected a list or tuple smart_dvs, since new_attrs is a '
-        #             'multi attribute of type ({}), got {}'.format(
-        #                 attr_type, type(smart_dvs)))
-        #     # mc.setAttr(new_attr.name(), *smart_dvs, **kwargs)
         new_attrs[0].set(*smart_dvs)
 
     # Lock state ----------------------------------------------
@@ -344,60 +281,10 @@ def add_attr(
         if not pm.objExists(new_attr):
             raise RuntimeError('Could not create attribute {}'.format(
                 new_attr))
-        LOGGER.info('Setting kwargs: {} on {}'.format(kwargs, new_attr))
         new_attr.set(**kwargs)
-
-        # if len(smart_dvs):
-        #     LOGGER.info('{}Setting {} default value{}...'.format(
-        #         SPACE, len(smart_dvs), 's' * (len(smart_dvs) > 1)))
-        #     if len(smart_dvs) != len(smart_types) - 1:
-        #         raise IndexError(
-        #             'smarts_dvs and smart_types should have n - 1 lengths, '
-        #             'got: {} {} lengths'.format(
-        #                 len(smart_dvs), len(smart_types)))
-        #     for sd, smart_dv in enumerate(smart_dvs):
-        #         LOGGER.info('{}- {}: {}'.format(SPACE * 2, sd, smart_dv))
-        #         smart_type = smart_types[sd + 1]
-        #         if new_attr.type() in ('string', ):
-        #             LOGGER.info('{}(type {})'.format(SPACE * 3, smart_type))
-        #             kwargs['type'] = smart_type
-        #         else:
-        #             LOGGER.debug('{}(non-string types))'.format(SPACE * 3))
-        #
-        #             min_value_check = pm.addAttr(new_attr, q=True,
-        #                                          minValue=True)
-        #             LOGGER.debug('min_value_check: {}'.format(min_value_check))
-        #
-        #             max_value_check = pm.addAttr(new_attr, q=True,
-        #                                          maxValue=True)
-        #             LOGGER.debug('max_value_check: {}'.format(max_value_check))
-        #
-        #             has_min = pm.addAttr(new_attr, q=True, hasMinValue=True)
-        #             LOGGER.debug('has_min: {}'.format(has_min))
-        #
-        #             has_max = pm.addAttr(new_attr, q=True, hasMaxValue=True)
-        #             LOGGER.debug('has_max: {}'.format(has_max))
-        #
-        #             if has_min and has_max:
-        #                 if min_value_check > max_value_check:
-        #                     raise ValueError(
-        #                         'minValue {} is greater than maxValue {}'
-        #                         .format(min_value_check, max_value_check))
-        #
-        #         LOGGER.info('smart_dv: {}'.format(smart_dv))
-        #         LOGGER.info('kwargs: {}'.format(kwargs))
-        #         new_attr.set(smart_dv, **kwargs)
-        # else:
-        #     LOGGER.info('kwargs: {}'.format(kwargs))
-        #     new_attr.set(**kwargs)
-
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
     new_attr = new_attrs[0]
-
-    LOGGER.debug('Successfully Added {} attribute{}:'.format(
-        len(new_attrs), 's' * len(new_attrs)))
-    LOGGER.debug('{}- {}'.format(SPACE, new_attr))
     return new_attr
 
 
@@ -420,8 +307,6 @@ def get_item_attrs(
     the returned list will never contain the multi attributes parent name
     (only it's children).
     """
-    LOGGER.debug("item: {}".format(item))
-
     if pm.objExists(item) == 0:
         raise NameError("given item '{}' doesn't exist".format(item))
     raw_item_attrs = pm.listAttr(
@@ -444,12 +329,6 @@ def get_item_attrs(
                 item_attrs.append(raw_item_attr)
     else:
         item_attrs = list(raw_item_attrs)
-
-    if item_attrs:
-        LOGGER.debug("item_attrs ({}):".format(len(item_attrs)))
-        for item_attr in item_attrs:
-            LOGGER.debug(item_attr)
-
     return item_attrs
 
 
@@ -764,10 +643,8 @@ def randomize_selection(
     """
     items = pm.ls(sl=True, type='transform')
     pm.select(clear=True)
-    LOGGER.info('items:')
 
     for item in items:
-        LOGGER.info('- {}'.format(item))
         translates = pm.xform(item, ws=True, q=True, t=True)
         rotates = pm.xform(item, ws=True, q=True, ro=True)
         scales = pm.xform(item, ws=True, q=True, s=True)
@@ -844,9 +721,6 @@ def get_inMesh_attr(source_shape):
     :return: given shape's inMesh attribute
     :rtype: pm.nt.Attribute
     """
-    # source_shape = shapes.get_shape(item_transform)
-    LOGGER.info('source_shape: {} (type: {})'.format(
-        source_shape, type(source_shape)))
     return source_shape.inMesh
 
 

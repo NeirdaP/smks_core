@@ -128,12 +128,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         parent = self.getParent()
         if isinstance(parent, PymelLimb):
-            # LOGGER.info('parent {} is a LimbLoc...'.format(parent))
             return parent.root
         elif not isinstance(parent, PymelLimb):
             LOGGER.info('parent {} is not a PymelLimb.'.format(parent))
-
-        # LOGGER.info('Returning {} ({}) as root'.format(self, type(self)))
         return self
 
     @property
@@ -157,7 +154,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :rtype: pm.Attribute
         """
         full_attribute = '{}.{}'.format(node, attribute_name)
-        LOGGER.info('Getting attribute: {}...'.format(full_attribute))
         return pm.Attribute(full_attribute)
 
     def get_attribute(self, attribute_name):
@@ -186,7 +182,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return: boolean
         """
         if _type not in PymelLimb.AttributesEnum.MULTI_ATTRIBUTES:
-            # LOGGER.info('_type : {}, is not a valid type'.format(_type))
             return False
         else:
             return True
@@ -204,56 +199,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise NameError('Expected lower case new_type, got {}.'.format(
                 new_type))
         index = get_joint_type_index(new_type)
-        # LOGGER.info('Setting index {} for new_type {}'.format(index, new_type))
         self.setAttr('type', index)
         if index == 18:
             self.otherType.set(new_type)
         self.drawLabel.set(True)
 
-    # def set_side(self, side_name):
-    #     """
-    #     Set pymel_limb's side value
-    #     :param side_name:
-    #     :type side_name:
-    #     :return:
-    #     :rtype:
-    #     """
-    #     # Replace side None with Center
-    #     if side_name is None:
-    #         side_name = 'Center'
-    #
-    #     if not isinstance(side_name, string_types):
-    #         raise TypeError('Expected a side_name of type str, '
-    #                         'got {}'.format(type(string_types)))
-    #
-    #     LOGGER.info('side_name: {} ({})'.format(side_name, type(side_name)))
-    #
-    #     # Check if given side is a valid naming_convention side
-    #     valid_sides = self.naming_convention.valid_sides
-    #     if side_name.lower() not in valid_sides:
-    #         raise NameError(
-    #             'Expected a side named.lower() in {}, got {}'.format(
-    #                 valid_sides, side_name.lower()))
-    #
-    #     LOGGER.info('Setting side_name {} for self {}'.format(side_name, self))
-    #     # self.limb_side.set(side_name)
-    #
-    #     side_index = self.side.getEnums().get(side_name.capitalize())
-    #     LOGGER.info('side_index {} ({})'.format(side_index, type(side_index)))
-    #
-    #     if side_index is None:
-    #         raise ValueError(
-    #             'expected a side_index of type int from {}, got {} ({}).'
-    #             .format(side_name, side_index, type(side_index)))
-    #     self.side.set(side_index)
-    #     LOGGER.info('self.side: {}'.format(self.side.get()))
-    #     LOGGER.info('side_name: {}'.format(self.get_side_name()))
-
-    def set_asset_name(self, asset_name, indent=0):
-        ind = Indent(indent)
-        # LOGGER.info('{}Setting asset_name {} ({}) on pymel_limb {}...'.format(
-        #     ind.nt(), asset_name, type(asset_name), self))
-
+    def set_asset_name(self, asset_name):
         if not isinstance(asset_name, string_types):
             raise TypeError(
                 'Expected an asset_name of type {}, got {}'.format(
@@ -266,7 +217,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     PymonkEnum.ROOT, self.otherType.get()))
         self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
-        # LOGGER.info('{}asset_name: {}'.format(ind.nt(1), self.asset_name.get()))
 
     def initialize(self, limb_settings, global_index=None, asset_name=None):
         """
@@ -311,25 +261,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     '{}.'.format(PymonkEnum.ROOT, asset_name))
             self.drawStyle.set(1)
 
-        LOGGER.info(
-            'Applying global_index: {} on {}'.format(global_index, self))
-        # self.get_attribute(AttributesEnum.GLOBAL_INDEX).set(global_index)
-        # self.get_attribute(AttributesEnum.GRAPH_POSITION).set(graph_position)
-        # self.get_attribute(AttributesEnum.GRAPH_OFFSET).set(graph_offset)
-        # self.get_attribute(AttributesEnum.SEGMENTS).set(segments)
-        # self.get_attribute(AttributesEnum.IK_FK).set(ik_fk)
-        # self.get_attribute(AttributesEnum.ORIENT_SWITCH).set(orient_switch)
-
         if global_index is None:
             raise ValueError('Expected a global_index of type int, '
                              'got {}'.format(global_index))
-        self.global_index.set(global_index)
-        self.graph_position.set(graph_position)
-        self.graph_offset.set(graph_offset)
-        self.segments.set(segments)
-        self.ik_fk.set(ik_fk)
-        self.orient_switch.set(orient_switch)
-        # LOGGER.info('Initialized {}'.format(self))
+        self.get_attribute(AttributesEnum.GLOBAL_INDEX).set(global_index)
+        self.get_attribute(AttributesEnum.GRAPH_POSITION).set(graph_position)
+        self.get_attribute(AttributesEnum.GRAPH_OFFSET).set(graph_offset)
+        self.get_attribute(AttributesEnum.SEGMENTS).set(segments)
+        self.get_attribute(AttributesEnum.IK_FK).set(ik_fk)
+        self.get_attribute(AttributesEnum.ORIENT_SWITCH).set(orient_switch)
 
     def get_side_name(self):
         """
@@ -343,9 +283,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return side_name.lower() if side_name != 'None' else None
 
     def get_parent(self):
-        LOGGER.info('Listing {} relatives...'.format(self))
         parent_relatives = pm.listRelatives(self, type=PymelLimb, p=True)
-        LOGGER.info('parent_relatives: {}'.format(parent_relatives))
         if not parent_relatives:
             return None
         if len(parent_relatives) > 1:
@@ -516,9 +454,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def delete_attr(self, attr):
         if pm.hasAttr(self, attr):
-            LOGGER.info('self : {}'.format(self))
-            LOGGER.info('attr : {}'.format(attr))
-            LOGGER.info('pm.hasAttr(self, attr) : {}'.format(pm.hasAttr(self, attr)))
             self.deleteAttr(attr)
 
     def reset_multi_attr(self, node_type):
@@ -544,10 +479,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise ValueError(
                 'Expected an attribute_name of type {}, got {}'.format(
                     type(attribute_name), string_types))
-
-        LOGGER.info('Connecting element into attribute name...')
-        LOGGER.info('element: {}'.format(element))
-        LOGGER.info('attribute_name: {}'.format(attribute_name))
         # source attribute (PymelLimb)
         pymel_attr = self.get_attribute(attribute_name)
         index = len(pymel_attr.get())
@@ -561,9 +492,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             LOGGER.warning('{}, adding it.'.format(e))
             element_plug_attribute = add_attr(element, attr_type='bool',
                                               ln=element_plug_attribute_name)
-
-        LOGGER.info('pm.connectAttr({}[{}], {})'.format(
-            pymel_attr, index, element_plug_attribute))
         pm.connectAttr(pymel_attr[index], element_plug_attribute)
 
     def add_follower(self, follower):
@@ -572,12 +500,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.get_attribute(follower_attribute_name)
         except pm.MayaAttributeError as e:
             LOGGER.warning('{}, adding it.'.format(e))
-            # add_attr(self, attr_type='multi', ln=attribute_name)
-            LOGGER.info('self.addAttr({}, multi=True)'.format(
-                follower_attribute_name))
             self.addAttr(follower_attribute_name, multi=True)
-            follower_attribute = self.get_attribute(follower_attribute_name)
-            LOGGER.info('follower_attribute: {})'.format(follower_attribute))
         self.connect_element(
             follower, follower_attribute_name,
             element_plug_attribute_name=AttributesEnum.FOLLOWER_PLUG)

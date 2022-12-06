@@ -29,7 +29,6 @@ class AssetController(PymelLimbController):
         :rtype: PymelLimb, None
         """
         root_pymel_limbs = self.get_pymel_limbs_of_type(PymonkEnum.ROOT)
-        LOGGER.info('root_pymel_limbs: {}'.format(root_pymel_limbs))
         if not root_pymel_limbs:
             return None
         if len(root_pymel_limbs) > 1:
@@ -48,11 +47,7 @@ class AssetController(PymelLimbController):
         root_pymel_limb = self.root_pymel_limb
         if root_pymel_limb is None:
             return None
-        LOGGER.info('root_loc: {}'.format(root_pymel_limb))
         asset_name = root_pymel_limb.asset_name.get()
-        LOGGER.info('existing_asset_name: {}'.format(asset_name))
-        LOGGER.info('Returning asset_name {} from pymel_limb: {}.'.format(
-            asset_name, root_pymel_limb))
         return asset_name
 
     @asset_name.setter
@@ -68,13 +63,10 @@ class AssetController(PymelLimbController):
         :rtype: BaseLimb
         """
         limb_settings = LimbSettings.get_from_name(limb_type)
-        LOGGER.info('limb_settings: {}'.format(limb_settings))
         if limb_settings is None:
             raise TypeError(
                 'Expected a valid limb_type string ({}), got {}'.format(
                     LimbSettings.get_names(), limb_type))
-
-        LOGGER.info('limb_settings: {}'.format(limb_settings))
         return limb_settings
 
     def get_pymel_limb(
@@ -101,41 +93,24 @@ class AssetController(PymelLimbController):
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
-        LOGGER.info('Getting pymel_limb...')
-        LOGGER.info('core_name: {}'.format(core_name))
-        LOGGER.info('side: {} ({})'.format(side, type(side)))
-
         naming_convention = get_convention(naming_convention_name)
-        LOGGER.info('naming_convention: {}'.format(naming_convention))
-
         # Build pymel_limb name
         pymel_limb_name = naming_convention.get_name(
             core_name, 'limb', side=side, extra_part='')
-
-        LOGGER.info(
-            'Getting PymelLimb instance from pymel_limb_name {} ...'.format(
-                pymel_limb_name))
-
         # Check of required pymel_limb is of type root and if no other root
         # exists.
         if core_name == PymonkEnum.ROOT and self.root_pymel_limb:
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')
-
         pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
-        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
-
         pymel_limb.initialize(limb_settings, global_index,
                               asset_name=asset_name)
-
         return pymel_limb
 
     @classmethod
     def return_higher_index(cls, limb, higher_index, indent=0):
         ind = Indent(indent)
         global_index = limb.global_index.get()
-        LOGGER.info('{}limb: {} (index: {})'.format(
-            ind.nt(), limb, global_index))
         if global_index > higher_index:
             higher_index = global_index
         for child in limb.get_children():
@@ -147,8 +122,6 @@ class AssetController(PymelLimbController):
         root_limb = self.root_pymel_limb
         if root_limb:
             max_global_index = self.return_higher_index(root_limb, 0)
-            LOGGER.info('returning max_global_index {}'.format(
-                max_global_index))
             return max_global_index
         else:
             return 0
@@ -157,13 +130,11 @@ class AssetController(PymelLimbController):
         if self.root_pymel_limb:
             min_global_index = len(self.root_pymel_limb.get_children(ad=True))
             max_global_index = self._get_max_global_index()
-            LOGGER.info('max_global_index: {}'.format(max_global_index))
             if max_global_index < min_global_index:
                 raise IndexError(
                     'Expected a minimum global index of {}, got {}'.format(
                         min_global_index, max_global_index))
             next_global_index = max_global_index + 1
-            LOGGER.info('next_global_index: {}'.format(next_global_index))
             return next_global_index
         else:
             return 0
@@ -187,8 +158,6 @@ class AssetController(PymelLimbController):
         :return: Limb instance
         :rtype: Limb
         """
-        LOGGER.info('naming_convention_name: {}'.format(naming_convention_name))
-
         if pymel_limb is None:
             limb_settings = self._get_limb_settings(limb_type)
 
@@ -220,37 +189,20 @@ class AssetController(PymelLimbController):
         # self.check_pymel_limb(pymel_limb)
         limb_settings = self._get_limb_settings(child_limb_type)
         child_pymel_limb = self.get_initialized_pymel_limb(child_limb_type)
-        LOGGER.info('child_pymel_limb: {}'.format(child_pymel_limb))
-
         # Make new_child_limb an actual child of limb
         child_pymel_limb.setParent(pymel_limb)
-
         # Place new child_pymel_limb
         offset = limb_settings.offset
-        direction = limb_settings.offset
-        length = limb_settings.offset
-
         # get parent limb_settings from pymel_limb
         parent_limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
         parent_length = parent_limb_settings.length
         parent_direction = parent_limb_settings.direction
-
         # get new child_pymel_limb position
-        LOGGER.info('computing {} position:'.format(child_pymel_limb))
-        LOGGER.info('{}offset: {}'.format(ind.nt(1), offset))
-        LOGGER.info('{}parent_direction: {}'.format(ind.nt(1),
-                                                    parent_direction))
-        LOGGER.info('{}parent_length: {}'.format(ind.nt(1), parent_length))
         position = []
         for o, pd in zip(offset, parent_direction):
             position.append(o + parent_length * pd)
-        LOGGER.info('{}position: {}'.format(ind.nt(2), position))
-
         # Place new child_pymel_limb as position
-        LOGGER.info('Placing new child_pymel_limb {} at {}'.format(
-            child_pymel_limb, position))
         pm.xform(child_pymel_limb, ws=False, t=position)
-
         return child_pymel_limb
 
     def add_structure_children_limbs(self, pymel_limb,
