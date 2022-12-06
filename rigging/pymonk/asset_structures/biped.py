@@ -18,7 +18,11 @@ class Biped(BaseAssetStructure):
                                                         'arm':
                                                             [
                                                                 {
-                                                                    'hand': []
+                                                                    'hand': [
+                                                                        {
+                                                                            'fingers': []
+                                                                        }
+                                                                    ]
                                                                 }
                                                             ]
                                                     },
@@ -38,7 +42,16 @@ class Biped(BaseAssetStructure):
                                 'leg':
                                     [
                                         {
-                                            'foot': []
+                                            'foot': [
+                                                {
+                                                    'toes': [
+                                                        {
+                                                            'sole': []
+                                                        }
+                                                    ]
+                                                }
+
+                                            ]
                                         }
                                     ]
                             },

@@ -98,6 +98,10 @@ class GuideBuilder(BaseBuilder):
     def parent_last_guide(self):
         return self.parent_guides[-1]
 
+    @property
+    def rf_guides(self):
+        return self.parent_pymel_limb.get_rf_guides()
+
     def _get_curve_dict(self, guides):
         """
         :param guides: guides to build curve from (1 guide par curve point)
@@ -153,13 +157,13 @@ class GuideBuilder(BaseBuilder):
 
         return nurbs_curve
 
-    def _create_plane(self, side=None, extra_part=''):
+    def _create_plane(self, side=None, extra_part='', vertices=3):
         LOGGER.info('getting curve_points from guides position...')
         core_name = self.pymel_limb.label
         # force xform output into a tuple to be able to run set in the entire
         # list afterwards
 
-        plane_points = [(0, 0, 0), ] * 3
+        plane_points = [(0, 0, 0), ] * vertices
         plane_name = self.naming_convention.get_name(
             core_name, 'system_mesh', side=side, extra_part=extra_part)
 
@@ -171,10 +175,59 @@ class GuideBuilder(BaseBuilder):
         LOGGER.info('poly_create_node: {} ({})'.format(
             poly_create_node, type(poly_create_node)))
         poly_shape = poly_plane.getShape(type='mesh')
-        for i, guide in enumerate(
-                [self.base_guide, self.tip_guide, self.up_guide]):
-            locator_shape = guide.getShape(type='locator')
-            pm.connectAttr(locator_shape.worldPosition[0], poly_shape.pnts[i])
+        if vertices == 3:
+            for i, guide in enumerate(
+                    [self.base_guide, self.tip_guide, self.up_guide]):
+                locator_shape = guide.getShape(type='locator')
+                pm.connectAttr(locator_shape.worldPosition[0], poly_shape.pnts[i])
+        elif vertices == 4:
+            settings = (
+                (None, None, None),
+                (-1, -1, None),
+                (-1, -1, 1),
+                (1, 1, 1)
+            )
+            for i, factors in enumerate(settings):
+                if i == 0:
+                    locator_shape = self.up_guide.getShape(type='locator')
+                    pm.connectAttr(locator_shape.worldPosition[0],
+                                   poly_shape.pnts[i])
+                else:
+                    extra_part = '{}square_corner{}'.format(extra_part, i)
+                    square_locator = create.locator(
+                        core_name=self.limb_name,
+                        side=self.side_name,
+                        parent=self.base_guide,
+                        naming_convention=self.naming_convention,
+                        extra_part=extra_part
+                    )
+                    square_locator_shape = square_locator.getShape()
+                    pm.connectAttr(
+                        square_locator_shape.worldPosition[0],
+                        poly_shape.pnts[i])
+                    md_type = 'multiplyDivide'
+                    square_md = pm.createNode(
+                        md_type, n=self.naming_convention.get_name(
+                            core_name=self.limb_name,
+                            item_type=md_type,
+                            side=self.side_name,
+                            extra_part=extra_part)
+                    )
+                    pm.connectAttr(self.up_guide.tx, square_md.input1X)
+                    pm.connectAttr(self.up_guide.ty, square_md.input1Y)
+                    if factors[2] is None:
+                        pm.connectAttr(self.up_guide.tz, square_md.input1Z)
+                        square_md.input2.set(factors[0], factors[1], 1)
+                    else:
+                        pm.connectAttr(self.tip_guide.tz, square_md.input1Z)
+                        square_md.input2.set(*factors)
+                    pm.connectAttr(square_md.output, square_locator.t)
+                    self.pymel_limb.connect_element(
+                        square_locator, AttributesEnum.GUIDE_SYSTEM_NODES)
+
+        else:
+            raise ValueError('Expected 3 or 4 vertices, got {}'.format(
+                vertices))
 
         lambert_shader = assign_lambert(
             [poly_plane, ], self.GUIDE_SHADER_NAME, use_existing=True)
@@ -184,6 +237,8 @@ class GuideBuilder(BaseBuilder):
         LOGGER.info('Parenting {} to {}'.format(poly_plane,
                                                 self.guide_helpers_grp))
         pm.parent(poly_plane, self.guide_helpers_grp)
+        self.pymel_limb.connect_element(
+            poly_plane, AttributesEnum.GUIDE_SYSTEM_NODES)
 
         return poly_plane
 
@@ -366,6 +421,20 @@ class GuideBuilder(BaseBuilder):
     def _get_node_position(self, start_position, direction_vector):
         return self._get_position(start_position, direction_vector, self.length)
 
+    # def _create_reverse_foot_guides(self):
+    #     bp = self.base_position
+    #     length = self.length
+    #     width = self.width
+    #     rf_elements = (
+    #         ['heel', (bp[0], 0, bp[2])],
+    #         ['in', (bp[0] - width * .5, 0, bp[2] + length * .5)],
+    #         ['swing', (bp[0], 0, bp[2] + length * .5)],
+    #         ['out', (bp[0] + width * .5, 0, bp[2] + length * .5)]
+    #     )
+    #     for i, (extra_part, position) in enumerate(rf_elements):
+    #         parent = self.rf_guides[-1] if i else None
+    #         self._create_guide_node(extra_part=extra_part, parent=parent)
+
     def _create_guides(self):
         """
         Create guides for as many segments as limb has + 1 for the tip guide
@@ -384,14 +453,16 @@ class GuideBuilder(BaseBuilder):
             self._create_tip_guide()
             self._create_up_guide()
 
+        # if self.limb_type != PymonkEnum.FOOT:
+        #     self._create_reverse_foot_guides()
+
         self._set_guides_color()
 
         guides = self.guides
         base_guide = self.base_guide
 
         # place root guide
-        base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
-        pm.xform(base_guide, ws=True, t=base_position)
+        pm.xform(base_guide, ws=True, t=self.base_position)
 
         if not len(guides) > 1:
             LOGGER.info('Limb {} has only 1 guide.'.format(self.pymel_limb))
@@ -403,9 +474,9 @@ class GuideBuilder(BaseBuilder):
 
         # place tip and up guide
         pm.xform(tip_guide, ws=True, t=self._get_node_position(
-            base_position, self.direction))
+            self.base_position, self.direction))
         pm.xform(up_guide, ws=True, t=self._get_node_position(
-            base_position, self.up_direction))
+            self.base_position, self.up_direction))
 
         # # place split guides (constraint based)
         # self._place_and_constrain_split_guides()
@@ -413,7 +484,10 @@ class GuideBuilder(BaseBuilder):
         if len(self.guides) > 1:
             self._create_guide_curve()
 
-            poly_plane = self._create_plane()
+            if self.limb_type == PymonkEnum.SOLE:
+                poly_plane = self._create_plane(vertices=4)
+            else:
+                poly_plane = self._create_plane()
             up_guide.radius.set(0.25)
 
             splits_amount = len(splits) + 1
@@ -424,7 +498,8 @@ class GuideBuilder(BaseBuilder):
                     (dir_ * self.length * (i + 1) / splits_amount) + _base +
                     (up_ * .02 * self.length)
                     for dir_, up_, _base
-                    in zip(self.direction, self.up_direction, base_position)]
+                    in zip(self.direction, self.up_direction,
+                           self.base_position)]
                 pm.xform(split_guide, ws=True, t=split_position)
 
     def create(self):

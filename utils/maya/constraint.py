@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
+from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 
 
 def get_constraint_leaders(constraint):
@@ -100,10 +101,9 @@ def create_constraint(
     from given leader item onto given follower item.
     """
     for leader in leaders:
-        if type(leader) is not pm.nt.Transform:
-            raise TypeError(
-                'leader {} should be of type {}. Got type {}.'.format(
-                    leader, pm.nt.Transform, type(leader)))
+        if not isinstance(leader, PM_TRANSFORM_TYPES):
+            raise TypeError('Expected leader of type {}, got {}'.format(
+                PM_TRANSFORM_TYPES, type(leader)))
     maya_constraint_func = get_maya_constraint(
         '{}Constraint'.format(constraint_type))
     LOGGER.debug('maya_constraint_func: {}'.format(maya_constraint_func))

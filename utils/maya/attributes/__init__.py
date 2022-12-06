@@ -125,7 +125,7 @@ def add_attr(
     :return: new custom attribute
     :rtype: pm.nt.Attribute
     """
-    LOGGER.debug('item: {}'.format(item))
+    LOGGER.info('item: {} ({})'.format(item, type(item)))
     LOGGER.debug('attr_type: {}'.format(attr_type))
     LOGGER.debug('ln: {}'.format(ln))
     LOGGER.debug('nn: {}'.format(nn))
