@@ -418,7 +418,10 @@ class RigBuilder(BaseBuilder):
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
-        prev_ctrl = self.parent_controllers[-1]
+        prev_ctrl = None
+        if self.parent_controllers :
+            LOGGER.info('self.parent_controllers : {}'.format(self.parent_controllers))
+            prev_ctrl = self.parent_controllers[-1]
         attr_ctrl = AttributesEnum.CONTROLLERS
         attr_sys_nodes = AttributesEnum.SYSTEM_NODES
         if joints is None:
