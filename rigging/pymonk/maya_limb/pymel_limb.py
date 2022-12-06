@@ -499,9 +499,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def delete_attr(self, attr):
         if pm.hasAttr(self, attr):
-            LOGGER.info('self : {}'.format(self))
-            LOGGER.info('attr : {}'.format(attr))
-            LOGGER.info('pm.hasAttr(self, attr) : {}'.format(pm.hasAttr(self, attr)))
             self.deleteAttr(attr)
 
     def reset_multi_attr(self, node_type):
@@ -527,10 +524,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise ValueError(
                 'Expected an attribute_name of type {}, got {}'.format(
                     type(attribute_name), string_types))
-
-        LOGGER.info('Connecting element into attribute name...')
-        LOGGER.info('element: {}'.format(element))
-        LOGGER.info('attribute_name: {}'.format(attribute_name))
         # source attribute (PymelLimb)
         pymel_attr = self.get_attribute(attribute_name)
         index = len(pymel_attr.get())
@@ -544,9 +537,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             LOGGER.warning('{}, adding it.'.format(e))
             element_plug_attribute = add_attr(element, attr_type='bool',
                                               ln=element_plug_attribute_name)
-
-        LOGGER.info('pm.connectAttr({}[{}], {})'.format(
-            pymel_attr, index, element_plug_attribute))
         pm.connectAttr(pymel_attr[index], element_plug_attribute)
 
     def add_follower(self, follower):
