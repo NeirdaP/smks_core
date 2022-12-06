@@ -130,12 +130,43 @@ class AssetController(PymelLimbController):
 
         return pymel_limb
 
-    def _get_global_index(self):
-        if self.root_pymel_limb:
-            global_index = len(self.root_pymel_limb.get_children(ad=True))
-            return global_index
+    @classmethod
+    def return_higher_index(cls, limb, higher_index, indent=0):
+        ind = Indent(indent)
+        global_index = limb.global_index.get()
+        LOGGER.info('{}limb: {} (index: {})'.format(
+            ind.nt(), limb, global_index))
+        if global_index > higher_index:
+            higher_index = global_index
+        for child in limb.get_children():
+            higher_index = cls.return_higher_index(
+                child, higher_index, indent=indent+1)
+        return higher_index
+
+    def _get_max_global_index(self):
+        root_limb = self.root_pymel_limb
+        if root_limb:
+            max_global_index = self.return_higher_index(root_limb, 0)
+            LOGGER.info('returning max_global_index {}'.format(
+                max_global_index))
+            return max_global_index
         else:
-            return None
+            return 0
+
+    def _get_next_global_index(self):
+        if self.root_pymel_limb:
+            min_global_index = len(self.root_pymel_limb.get_children(ad=True))
+            max_global_index = self._get_max_global_index()
+            LOGGER.info('max_global_index: {}'.format(max_global_index))
+            if max_global_index < min_global_index:
+                raise IndexError(
+                    'Expected a minimum global index of {}, got {}'.format(
+                        min_global_index, max_global_index))
+            next_global_index = max_global_index + 1
+            LOGGER.info('next_global_index: {}'.format(next_global_index))
+            return next_global_index
+        else:
+            return 0
 
     def get_initialized_pymel_limb(
             self, limb_type, limb_side=None, pymel_limb=None, asset_name=None,
@@ -161,7 +192,7 @@ class AssetController(PymelLimbController):
         if pymel_limb is None:
             limb_settings = self._get_limb_settings(limb_type)
 
-            global_index = self._get_global_index()
+            global_index = self._get_next_global_index()
             # new_limb_increment = rename_limbs_of_type(limb_type)
 
             # Get a new pymel_limb
@@ -240,9 +271,9 @@ class AssetController(PymelLimbController):
         children_structure_dict is not a list
         """
         ind = Indent(indent)
-        LOGGER.info('{}pymel_limb: {}'.format(ind.nt(),
+        LOGGER.debug('{}pymel_limb: {}'.format(ind.nt(),
                                               children_structure_list))
-        LOGGER.info('{}children_structure_list: {}'.format(
+        LOGGER.debug('{}children_structure_list: {}'.format(
             ind.nt(1), children_structure_list))
 
         if not isinstance(children_structure_list, list):
@@ -263,11 +294,11 @@ class AssetController(PymelLimbController):
                         'Expected a grand_children_dicts_list of type {}, got '
                         '{}.'.format(list, type(grand_children_dicts_list)))
 
-                LOGGER.info('{}Adding child_limb of type {} ...'.format(
+                LOGGER.debug('{}Adding child_limb of type {} ...'.format(
                     ind.nt(2), child_limb_type))
                 child_pymel_limb = self.add_child_limb_of_type(
                     pymel_limb, child_limb_type)
-                LOGGER.info('{}child_pymel_limb: {}'.format(ind.nt(3),
+                LOGGER.debug('{}child_pymel_limb: {}'.format(ind.nt(3),
                                                             child_pymel_limb))
                 self.add_structure_children_limbs(
                     child_pymel_limb, grand_children_dicts_list)
