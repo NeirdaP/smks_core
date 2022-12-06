@@ -21,20 +21,6 @@ def dag_node(
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE):
-
-    # Log inputs ##############################################################
-    LOGGER.debug('-' * 80)
-    LOGGER.debug('transform_type: {}'.format(transform_type))
-    LOGGER.debug('shape_type: {}'.format(shape_type))
-    LOGGER.info('shape_preset: {}'.format(shape_preset))
-    LOGGER.debug('shape_direction: {}'.format(shape_direction))
-    LOGGER.debug('matrix: {}'.format(matrix))
-    LOGGER.debug('scale: {}'.format(scale))
-    LOGGER.debug('name: {}'.format(name))
-    LOGGER.debug('parent: {}'.format(parent))
-    LOGGER.debug('-' * 80)
-    ###########################################################################
-
     # Check inputs ############################################################
     if not transform_type and not parent:
         raise TransformError(
@@ -50,7 +36,6 @@ def dag_node(
         raise TypeError(
             "Expected a shape of type {}, got: {}.".format(
                 SHAPE_TYPES, shape_type))
-    ###########################################################################
 
     # Create transform ####################################################
     if transform_type and matrix:
@@ -61,29 +46,18 @@ def dag_node(
             raise ValueError(
                 'matrix had invalid size {}'.format(length))
         pm.xform(transform, ws=True, matrix=matrix)
-        LOGGER.debug('succesfully created transform: {}'.format(transform))
     elif parent:
         transform = pymel_tools.get_pymel_item(parent)
         if not isinstance(transform, PM_TRANSFORM_TYPES):
             raise TypeError(
                 'Expected a ref_transform of type {}, got {})'.format(
                     TRANSFORM_TYPES, transform.type()))
-
-    LOGGER.debug('transform: {}'.format(transform))
-    #######################################################################
+    else:
+        raise RuntimeError('Unable to define transform')
 
     # Create Shapes #######################################################
     shapes = []
     if shape_type and transform:
-        LOGGER.debug(
-            "{}Adding shape(s) of type '{}' to transform '{}'...".format(
-                SPACE * 3, shape_type, transform))
-        LOGGER.debug(
-            "{}shape_preset: '{}'".format(SPACE * 4, shape_preset))
-        LOGGER.debug(
-            "{}shape_direction: '{}'".format(SPACE * 4, shape_direction))
-        LOGGER.debug("{}scale: '{}'".format(SPACE * 4, scale))
-        LOGGER.debug("{}transform: '{}'".format(SPACE * 4, transform))
         shapes.append(
             create_shape(
                 shape_type,
@@ -92,9 +66,6 @@ def dag_node(
                 shape_direction=shape_direction,
                 scale=scale,
                 name=transform))
-    LOGGER.debug('shapes:')
-    [LOGGER.debug('{}- {}'.format(SPACE, s)) for s in shapes]
-    #######################################################################
 
     return transform
 
@@ -115,18 +86,7 @@ def create_multi(
     :return: a list of transform nodes
     :rtype: list
     """
-    # Log inputs ##############################################################
-    LOGGER.debug('-' * 80)
-    LOGGER.debug('transform_type: {}'.format(transform_type))
-    LOGGER.debug('shape_type: {}'.format(shape_type))
-    LOGGER.debug('shape_preset: {}'.format(shape_preset))
-    LOGGER.debug('shape_direction: {}'.format(shape_direction))
-    LOGGER.debug('ref_transforms: {}'.format(ref_transforms))
-    LOGGER.debug('matrices: {}'.format(matrices))
-    LOGGER.debug('scale: {}'.format(scale))
-    LOGGER.debug('name: {}'.format(name))
-    LOGGER.debug('-' * 80)
-    ###########################################################################
+    pass
 
 
 def dg_node(node_type, name):

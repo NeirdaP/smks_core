@@ -129,9 +129,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         parent = self.getParent()
         if isinstance(parent, PymelLimb):
             return parent.root
-        elif not isinstance(parent, PymelLimb):
-            LOGGER.info('parent {} is not a PymelLimb.'.format(parent))
-        return self
+        else:
+            return self
 
     @property
     def label(self):
@@ -293,7 +292,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_children(self, ad=False):
         relatives = pm.listRelatives(self, type=PymelLimb, allDescendents=ad)
-        # LOGGER.debug('relatives: {} ({})'.format(relatives, type(relatives)))
         return relatives
 
     def get_connected_elements(self, attribute_name):
@@ -307,8 +305,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         try:
             attribute = self.get_attribute(attribute_name)
             return pm.listConnections(attribute, d=True, s=False)
-        except pm.MayaAttributeError as e:
-            LOGGER.warning(str(e))
+        except pm.MayaAttributeError:
             return None
 
         # if pm.hasAttr(self, attribute_name):
@@ -488,8 +485,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         try:
             element_plug_attribute = self.get_any_attribute(
                 element, element_plug_attribute_name)
-        except pm.MayaAttributeError as e:
-            LOGGER.warning('{}, adding it.'.format(e))
+        except pm.MayaAttributeError:
             element_plug_attribute = add_attr(element, attr_type='bool',
                                               ln=element_plug_attribute_name)
         pm.connectAttr(pymel_attr[index], element_plug_attribute)
@@ -498,8 +494,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         follower_attribute_name = AttributesEnum.FOLLOWER_GUIDES
         try:
             self.get_attribute(follower_attribute_name)
-        except pm.MayaAttributeError as e:
-            LOGGER.warning('{}, adding it.'.format(e))
+        except pm.MayaAttributeError:
             self.addAttr(follower_attribute_name, multi=True)
         self.connect_element(
             follower, follower_attribute_name,

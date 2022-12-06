@@ -272,8 +272,6 @@ class GuideBuilder(BaseBuilder):
         :rtype: Pymel instance of parent limb guide node
         """
         if not self.parent_pymel_limb:
-            LOGGER.warning('{} has no parent PymelLimb. Returning None'.format(
-                self.pymel_limb))
             return None
         parent = self.parent_tip_guide
         if parent is None:

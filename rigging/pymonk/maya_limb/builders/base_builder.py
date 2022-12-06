@@ -19,10 +19,7 @@ class BaseBuilder(object):
 
         # Get every necessary information from given limb_loc
         self.root = self.pymel_limb.root
-        LOGGER.info('Getting parent from self.pymel_limb: {}...'.format(
-            self.pymel_limb))
         self.parent_pymel_limb = self.pymel_limb.get_parent()
-        LOGGER.info('self.parent_pymel_limb: {}'.format(self.parent_pymel_limb))
         self.children_pymel_limbs = self.pymel_limb.get_children()
         self.limb_name = self.pymel_limb.label
         self.limb_type = self.pymel_limb.otherType.get()
