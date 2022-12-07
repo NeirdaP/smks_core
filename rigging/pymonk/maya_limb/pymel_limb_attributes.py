@@ -32,8 +32,8 @@ class AttributesEnum():
     IK_SNAP = 'ik_snap'
     IK_SNAP_MIRROR = 'ik_snap_mirror'
     CONTROLLERS_MIRROR = 'controllers_mirror'
-    CONTROLLERS_MIRROR_IK = 'controllers_mirror_IK'
-    CONTROLLERS_MIRROR_FK = 'controllers_mirror_FK'
+    CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
+    CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'
     SKIN_JOINTS_MIRROR = 'skin_joints_mirror'
     SYSTEM_NODES_MIRROR = 'system_nodes_mirror'
 

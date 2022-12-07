@@ -35,38 +35,48 @@ class RigBuilder(BaseBuilder):
     def parent_controllers_mirror(self):
         return self.parent_pymel_limb.get_controllers_mirror()
 
-    def _create_joints(self):
+    def _create_joints(self, guides_list=None, suffix='skin',
+                       attr=AttributesEnum.SKIN_JOINTS, reorient=True):
+
+        if not pm.hasAttr(self.pymel_limb, attr):
+            pm.addAttr(self.pymel_limb, ln=attr, multi=True)
         # create and place the joints on the guides positions and parent them
         # depending on the guide order
         prev_jnt = None
+        if guides_list is None:
+            guides_list = self.pymel_limb.get_guides()
+            guides_list.pop()
         if self.parent_skin_joints:
             prev_jnt = self.parent_skin_joints[-1]
-        list_length = len(self.pymel_limb.get_guides())
-        for i in range(0, list_length-1):
-            guide = self.pymel_limb.get_guides()[i]
-            jnt_name = guide.replace('_guide', '_skin')
+        list_length = len(guides_list)
+        for i in range(0, list_length):
+            guide = guides_list[i]
+            LOGGER.info('guide name : {}'.format(guide))
+            jnt_name = guide.replace('_guide', '_{}'.format(suffix))
+            LOGGER.info('jnt name : {}'.format(jnt_name))
             pm.select(clear=True)
             jnt = pm.joint(n=jnt_name)
             pm.matchTransform(jnt_name, guide)
-            self.pymel_limb.connect_element(jnt, AttributesEnum.SKIN_JOINTS)
+            self.pymel_limb.connect_element(jnt, attr)
 
             if prev_jnt is not None:
                 pm.parent(jnt, prev_jnt)
 
             prev_jnt = jnt
 
-        # reorient the joints
-        first_jnt = self.pymel_limb.get_skin_joints()[0]
-        pm.makeIdentity(first_jnt, apply=True, rotate=True)
-        pm.joint(first_jnt, edit=True, oj='xzy', sao='zup', ch=True,
-                 zso=True)
-        length = len(self.pymel_limb.get_skin_joints()) - 1
-        last_jnt_attr = '{}.jo'.format(
-            self.pymel_limb.get_skin_joints()[length])
-        pm.setAttr(last_jnt_attr, 0, 0, 0, type="double3")
+        if reorient:
+            # reorient the joints
+            first_jnt = self.pymel_limb.get_connected_elements(attr)[0]
+            pm.makeIdentity(first_jnt, apply=True, rotate=True)
+            pm.joint(first_jnt, edit=True, oj='xzy', sao='zup', ch=True,
+                     zso=True)
+            length = len(self.pymel_limb.get_connected_elements(attr)) - 1
+            last_jnt_attr = '{}.jo'.format(
+                self.pymel_limb.get_connected_elements(attr)[length])
+            pm.setAttr(last_jnt_attr, 0, 0, 0, type="double3")
 
         if self.side_name == 'left':
-            self._mirror_joints()
+            self._mirror_joints(suffix=suffix, attr=attr)
 
     def _create_root_elements(self):
         # actor.actorize()
@@ -159,12 +169,14 @@ class RigBuilder(BaseBuilder):
                         pm.parent(anim, setup_root_grp)
             anims.append(anim)
 
-    def _mirror_joints(self):
-        pm.addAttr(self.pymel_limb, ln=AttributesEnum.SKIN_JOINTS_MIRROR,
-                   multi=True)
+    def _mirror_joints(self, suffix='skin', attr=AttributesEnum.SKIN_JOINTS):
+        mirror_attr = '{}_mirror'.format(attr)
+        LOGGER.info('self.pymel_limb : {}'.format(self.pymel_limb))
+        LOGGER.info('mirror_attr : {}'.format(mirror_attr))
+        pm.addAttr(self.pymel_limb, ln=mirror_attr, multi=True)
 
         # create right joints
-        l_joints = self.pymel_limb.get_skin_joints()
+        l_joints = self.pymel_limb.get_connected_elements(attr)
         r_first_joint = pm.duplicate(l_joints[0])
         r_joints = []
         r_joints.extend(pm.listRelatives(r_first_joint[0], ad=True))
@@ -175,18 +187,23 @@ class RigBuilder(BaseBuilder):
         pm.parent(r_joints[0], tmp_grp)
         pm.setAttr('{}.scaleX'.format(tmp_grp), -1)
 
-        if self.parent_skin_joints_mirror:
-            pm.parent(r_joints[0], self.parent_skin_joints_mirror[-1])
+        if self.parent_pymel_limb.get_connected_elements(
+                AttributesEnum.SKIN_JOINTS_MIRROR):
+            pm.parent(r_joints[0],
+                      self.parent_pymel_limb.get_connected_elements(
+                          AttributesEnum.SKIN_JOINTS_MIRROR)[-1])
         else:
-            pm.parent(r_joints[0], self.parent_skin_joints[-1])
+            pm.parent(r_joints[0],
+                      self.parent_pymel_limb.get_connected_elements(
+                          AttributesEnum.SKIN_JOINTS)[-1])
         pm.delete(tmp_grp)
 
-        pm.rename(r_joints[0], r_joints[0].replace('_skin1', '_skin'))
+        pm.rename(r_joints[0], r_joints[0].replace('_{}1'.format(suffix),
+                                                   '_{}'.format(suffix)))
         # connect every new joint to the pymel_limb
         for r_joint_name in r_joints:
             r_joint = pm.PyNode(r_joint_name)
-            self.pymel_limb.connect_element(r_joint,
-                                            AttributesEnum.SKIN_JOINTS_MIRROR)
+            self.pymel_limb.connect_element(r_joint, mirror_attr)
             pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
 
     def _get_leaders_for_constraint_switch(self, pymel_limb, is_mirror=False):
@@ -204,6 +221,60 @@ class RigBuilder(BaseBuilder):
             else:
                 leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
+
+    def _rev_foot_rig(self, is_mirror=False):
+        if not is_mirror:
+            guides_list = self.pymel_limb.get_guides()
+            guides_list.pop()
+            guides_list.reverse()
+            guides_list.append(self.parent_pymel_limb.get_guides()[0])
+            guides_list.append(
+                self.parent_pymel_limb.get_parent().get_guides()[0])
+            self._create_joints(guides_list=guides_list, suffix='rv_foot_jnt',
+                                reorient=False)
+
+            IK_guides_list = []
+            IK_guides_list.append(
+                self.parent_pymel_limb.get_parent().get_guides()[0])
+            IK_guides_list.append(self.parent_pymel_limb.get_guides()[0])
+            IK_guides_list.append(self.pymel_limb.get_guides()[0])
+            self._create_joints(guides_list=IK_guides_list, suffix='ik_jnt',
+                                attr=AttributesEnum.IK_JOINTS)
+
+            ik_jnt_attr = AttributesEnum.IK_JOINTS
+            jnt_attr = AttributesEnum.SKIN_JOINTS
+            sys_attr = AttributesEnum.SYSTEM_NODES
+            pm.parent(self.pymel_limb.get_connected_elements(jnt_attr)[0],
+                      w=True)
+            pm.parent(self.pymel_limb.get_connected_elements(ik_jnt_attr)[0],
+                      w=True)
+        else:
+            ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
+            jnt_attr = AttributesEnum.SKIN_JOINTS_MIRROR
+            sys_attr = AttributesEnum.SYSTEM_NODES_MIRROR
+            pm.addAttr(self.pymel_limb, ln=sys_attr, multi=True)
+            pm.parent(self.pymel_limb.get_connected_elements(jnt_attr)[0],
+                      w=True)
+            pm.parent(self.pymel_limb.get_connected_elements(ik_jnt_attr)[0],
+                      w=True)
+
+        ik_toe_name = self.pymel_limb.get_connected_elements(
+            ik_jnt_attr)[1].replace('_jnt', '')
+        ik_toe = pm.ikHandle(sj=self.pymel_limb.get_connected_elements(
+            ik_jnt_attr)[-2], ee=self.pymel_limb.get_connected_elements(
+                        ik_jnt_attr)[-1], sol='ikSCsolver', n=ik_toe_name)
+        self.pymel_limb.connect_element(ik_toe[0], sys_attr)
+        ik_foot_name = self.pymel_limb.get_connected_elements(
+            ik_jnt_attr)[0].replace('_jnt', '')
+        ik_foot = pm.ikHandle(sj=self.pymel_limb.get_connected_elements(
+            ik_jnt_attr)[-3], ee=self.pymel_limb.get_connected_elements(
+                        ik_jnt_attr)[-2], sol='ikSCsolver', n=ik_foot_name)
+        self.pymel_limb.connect_element(ik_foot[0], sys_attr)
+
+        pm.parent(ik_foot, self.pymel_limb.get_connected_elements(jnt_attr)[-2])
+
+
+        LOGGER.info('_rev_foot_rig')
 
     def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc,
                                is_mirror=False):
@@ -516,6 +587,10 @@ class RigBuilder(BaseBuilder):
         # create the whole rig of this limb
         if self.limb_type == PymonkEnum.ROOT:
             self._create_root_elements()
+        elif self.limb_type == PymonkEnum.SOLE:
+            self._rev_foot_rig()
+            if self.side_name == 'left':
+                self._rev_foot_rig(True)
         else:
             self._create_joints()
             if self.ik_fk == 1:
