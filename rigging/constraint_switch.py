@@ -174,7 +174,6 @@ def _get_leader_short_name(leader_item):
 
 def _create_leader_duplicate(constrained_item, leader_item, indent=0):
     ind = Indent(indent)
-
     leader_null_name = '_'.join(
         [
             constrained_item.shortName(),
@@ -190,6 +189,7 @@ def _create_leader_duplicate(constrained_item, leader_item, indent=0):
     # pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)
     leader_null = pm.duplicate(constrained_item, po=True, n=leader_null_name)[0]
     LOGGER.info('{}leader_null: {}'.format(ind.nt(), leader_null))
+    pm.parent(leader_null, leader_item)
     return leader_null
 
 
@@ -269,11 +269,12 @@ def _get_valid_leader_items(leader_items, constrained_item,
     LOGGER.info('{}indent: {}'.format(ind.nt(1), indent))
 
     valid_leader_items = []
-    for i, leader_item in enumerate(leader_items):
-        valid_leader_item = _get_valid_leader_item(leader_item,
-                                                   constrained_item,
-                                                   maintain_offset)
-        valid_leader_items.append(valid_leader_item)
+    for leader_item in leader_items:
+        valid_leader_items.append(
+            _get_valid_leader_item(
+                leader_item, constrained_item, maintain_offset
+            )
+        )
     return valid_leader_items
 
 
