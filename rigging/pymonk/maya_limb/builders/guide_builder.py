@@ -30,7 +30,6 @@ class GuideBuilder(BaseBuilder):
 
     def __init__(self, pymel_limb):
         super(GuideBuilder, self).__init__(pymel_limb)
-        LOGGER.info('self.parent_pymel_limb: {}'.format(self.parent_pymel_limb))
         self._guides = []
         self.guide_kwargs = {
             'core_name': self.limb_name,
@@ -110,20 +109,15 @@ class GuideBuilder(BaseBuilder):
         self.periodic state
         :rtype: dict
         """
-        LOGGER.info('getting curve_points from guides position...')
         # force xform output into a tuple to be able to run set in the entire
         # list afterwards
         curve_points = [tuple(pm.xform(guide, q=True, ws=True, t=True))
                         for guide in guides]
-        LOGGER.info('curve_points: {}'.format(curve_points))
 
         curve_dict = {}
         if self.periodic:
             different_coordinates = set(curve_points)
-            LOGGER.info('different_coordinates: {}'.format(different_coordinates))
             different_coordinates_amount = len(different_coordinates)
-            LOGGER.info('different_coordinates_amount: {}'.format(
-                different_coordinates_amount))
             if different_coordinates_amount < 2:
                 raise ValueError(
                     'Expected at least two different point coordinates for '
@@ -158,7 +152,6 @@ class GuideBuilder(BaseBuilder):
         return nurbs_curve
 
     def _create_plane(self, side=None, extra_part='', vertices=3):
-        LOGGER.info('getting curve_points from guides position...')
         core_name = self.pymel_limb.label
         # force xform output into a tuple to be able to run set in the entire
         # list afterwards
@@ -171,9 +164,6 @@ class GuideBuilder(BaseBuilder):
             n=plane_name, p=plane_points)
         poly_plane = pm.PyNode(poly_plane)
         poly_create_node = pm.PyNode(poly_create_node)
-        LOGGER.info('poly_plane: {} ({})'.format(poly_plane, type(poly_plane)))
-        LOGGER.info('poly_create_node: {} ({})'.format(
-            poly_create_node, type(poly_create_node)))
         poly_shape = poly_plane.getShape(type='mesh')
         if vertices == 3:
             for i, guide in enumerate(
@@ -233,9 +223,6 @@ class GuideBuilder(BaseBuilder):
             [poly_plane, ], self.GUIDE_SHADER_NAME, use_existing=True)
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
-
-        LOGGER.info('Parenting {} to {}'.format(poly_plane,
-                                                self.guide_helpers_grp))
         pm.parent(poly_plane, self.guide_helpers_grp)
         self.pymel_limb.connect_element(
             poly_plane, AttributesEnum.GUIDE_SYSTEM_NODES)
@@ -272,8 +259,6 @@ class GuideBuilder(BaseBuilder):
         :param parent_tip_guide:
         :type parent_tip_guide:
         """
-        LOGGER.info('Setting parent_tip_guide: {} as follower...'.format(
-            parent_tip_guide))
         initial_value = parent_tip_guide.radius.get()
         parent_tip_guide.radius.set(initial_value * .5)
         for shape in parent_tip_guide.getShapes():
@@ -287,26 +272,15 @@ class GuideBuilder(BaseBuilder):
         :rtype: Pymel instance of parent limb guide node
         """
         if not self.parent_pymel_limb:
-            LOGGER.warning('{} has no parent PymelLimb. Returning None'.format(
-                self.pymel_limb))
             return None
-        LOGGER.info('Trying to get parent_tip_guide...')
         parent = self.parent_tip_guide
-        LOGGER.info('parent: {}'.format(parent))
         if parent is None:
-            LOGGER.info('parent is None, returning parent_last_guide...')
             parent = self.parent_last_guide
         else:
             # if parent has only one child, then set it to follow mode
             if len(self.parent_pymel_limb.get_children()) == 1:
                 self._set_parent_tip_guide_as_follower(parent)
-                LOGGER.info('parent has been set as follower. Searching for '
-                            'grand-parent...')
-                grand_parent = parent.getParent()
-                LOGGER.info('grand_parent: {}'.format(grand_parent))
                 parent = parent.getParent()
-        LOGGER.info('parent: {}'.format(parent))
-
         return parent
 
     def _create_base_or_split_node(self, i):
@@ -315,9 +289,7 @@ class GuideBuilder(BaseBuilder):
         (to create tip node, use _create_tip_node method)
         :param i: node index
         """
-        LOGGER.info('Getting best parent for new guide_node...')
         parent = self.guides[-1] if i else self._get_parent_limb_guide()
-        LOGGER.info('parent: {}'.format(parent))
         guide = self._create_guide_node(
             extra_part=str(i + 1) if self.limb_segments > 1 else '',
             parent=parent
@@ -465,7 +437,6 @@ class GuideBuilder(BaseBuilder):
         pm.xform(base_guide, ws=True, t=self.base_position)
 
         if not len(guides) > 1:
-            LOGGER.info('Limb {} has only 1 guide.'.format(self.pymel_limb))
             return
 
         splits = self.split_guides
@@ -517,7 +488,5 @@ class GuideBuilder(BaseBuilder):
         followers = self.pymel_limb.get_followers()
         if followers:
             for follower in followers:
-                LOGGER.info('Applying matrix_constraint({}, {})'.format(
-                    self.base_guide, follower))
                 matrix_constraint(self.base_guide, follower)
         self.root.v.set(0)

@@ -3,6 +3,8 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 
+CONSTRAINT_TYPES = ('parent', 'orient', 'point', 'aim')
+
 
 def get_constraint_leaders(constraint):
     connections = mc.listConnections('{}.target'.format(constraint))
@@ -71,9 +73,8 @@ def mass_constraint(
 def get_all_constraints():
     """."""
     constraints = []
-    for c_type in ('parent', 'orient', 'point', 'aim'):
-        constraint_type = '{}Constraint'.format(c_type)
-        constraints.extend(mc.ls(type=constraint_type))
+    for c_type in CONSTRAINT_TYPES:
+        constraints.extend(mc.ls(type='{}Constraint'.format(c_type)))
     return constraints
 
 
@@ -159,3 +160,12 @@ def remove_constraints(item):
     connections = mc.listConnections(item, type='constraint', s=True, d=False)
     if connections:
         mc.delete(list(set(connections)))
+
+
+def check_constraint_types(constraint_types):
+    for constraint_type in constraint_types:
+        if constraint_type not in CONSTRAINT_TYPES:
+            raise TypeError(
+                "Expected constraint type '{}', got '{}'.".format(
+                    CONSTRAINT_TYPES, constraint_type))
+    return True

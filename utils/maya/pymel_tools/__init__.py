@@ -174,9 +174,6 @@ def list_virtual_instances(class_type, node_type='transform', indent=0):
     for item in pm.ls(type=node_type):
         if isinstance(item, class_type):
             virtual_instances.append(item)
-
-    LOGGER.info('Found {} instances: {}'.format(
-        len(virtual_instances), virtual_instances))
     return virtual_instances
 
 

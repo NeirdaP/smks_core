@@ -1,13 +1,15 @@
 """Shapes Module."""
 import re
-from smks_core.logging import LOGGER, SPACE
-# import maya.cmds as mc
+
 import pymel.core as pm
 from maya import mel
+
+from smks_core.logging import LOGGER, SPACE
+
 from smks_core.utils.maya import decorators
+from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import exceptions as err
-# from smks_core.utils.maya import cmds_compatibility
 from smks_core.utils.maya.pymel_tools import get_pm_types
 from smks_core.utils.maya.pymel_tools import get_pymel_item
 from .xforms import TRANSFORM_TYPES
@@ -427,44 +429,24 @@ def get_atomic_components(items):
 
     if not items:
         raise RuntimeError('No items provided to get atomic components from.')
-    LOGGER.debug('items: {} ({})'.format(items, type(items)))
 
     plural = 's' if len(items) > 1 else ''
     import logging
-    LOGGER.setLevel(logging.DEBUG)
-    # LOGGER.debug('Getting atomic_components on {} item{}...'.format(
-    #     len(items), plural))
     atomic_components = []
     for item in items:
         item = str(item)
-        LOGGER.debug('{}item: {}'.format(SPACE, item))
         if '.' in item:
-            LOGGER.debug(
-                '{}item is identified as a component of type {}.'.format(
-                    SPACE * 2, type(item)))
             pm.select(item, replace=True)
-            LOGGER.debug('{}Looking for edges and faces in items...'.format(
-                SPACE * 3))
             if '.e' in item or '.f' in item:
                 mel.eval('ConvertSelectionToVertices;')
             atomic_components.extend(pm.ls(sl=True, fl=True))
             pm.select(clear=True)
         else:
-            LOGGER.debug('{}Getting item type...'.format(SPACE * 2))
             item_type = pm.objectType(item)
-            LOGGER.debug('{}item_type: {}'.format(SPACE * 3, item_type))
             if item_type in TRANSFORM_TYPES:
-                LOGGER.debug(
-                    '{}item is of a transform type! Listing its shapes...'
-                        .format(SPACE * 4))
                 shapes = pm.listRelatives(
                     item, shapes=True, fullPath=True, noIntermediate=True)
-                if not shapes:
-                    LOGGER.debug(
-                        '{}No shape found.'.format(SPACE * 5))
-                else:
-                    LOGGER.debug('{}Found {} shape on item'.format(
-                        SPACE * 5, len(shapes)))
+                if shapes:
                     for shape in shapes:
                         if pm.objectType(shape) == 'locator':
                             atomic_components.append(item)
@@ -472,32 +454,12 @@ def get_atomic_components(items):
                             atomic_components.extend(
                                 get_shape_atomic_components(shape))
             else:
-                LOGGER.debug(
-                    '{}item is of a deformable type! getting its components...'
-                        .format(SPACE * 4))
                 atomic_components.extend(get_shape_atomic_components(item))
-
-    LOGGER.debug('{}atomic_components ({}):'.format(
-        SPACE, len(atomic_components)))
-    # for component in atomic_components:
-    #     LOGGER.debug('{}- {}'.format(SPACE * 2, component))
-
-    # Remove duplicates
-    # atomic_components_set = set(atomic_components)
-    # atomic_components_set = frozenset(atomic_components)
-    # atomic_components_list = list(atomic_components_set)
 
     atomic_components_list = []
     for component in atomic_components:
         if component not in atomic_components_list:
-            # LOGGER.info(
-            #     'component {} is not in atomic_components_list ({}) '
-            #     'yet.'.format(component, atomic_components_list))
             atomic_components_list.append(component)
-        else:
-            LOGGER.info(
-                'component {} already is in atomic_components_list ({})'
-                .format(component, atomic_components_list))
 
     # LOGGER.debug('{}atomic_components_list ({}):'.format(
     #     SPACE, len(atomic_components_list)))
@@ -533,14 +495,12 @@ def scale_shapes(item, scale=(1, 1, 1)):
     LOGGER.debug('sy: {}'.format(sy))
     LOGGER.debug('sz: {}'.format(sz))
     pm.scale(components, scale)
-    # mc.scale(components, scale)
 
 
 def get_intermediate_state(shape):
     return shape.intermediateObject.get()
 
 
-# @cmds_compatibility
 def get_children_shapes(items=None):
     """
     :return: given items' shapes and transforms
@@ -557,30 +517,14 @@ def get_children_shapes(items=None):
 
 
 def is_mesh(item, indent=0):
-    LOGGER.info('{}Checking if item \'{}\' is a Mesh...'.format(
-        SPACE * (0 + indent), item.type()))
-
-    if item is None:
-        LOGGER.warning(
-            '{}Given item is \'{}\'.'.format(SPACE * (1 + indent), item))
-        return False
-    elif isinstance(item, pm.nt.Mesh):
-        LOGGER.info('{}It is a {}!'.format(SPACE * (1 + indent), item.type()))
+    if not item:
+        raise ValueError('Expected item, got {}'.format(item))
+    if isinstance(item, pm.nt.Mesh):
         return True
-    elif isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
-        LOGGER.info('{}It is a {}: Looking for shapes...'.format(
-            SPACE * (1 + indent), item.type()))
+    elif isinstance(item, PM_TRANSFORM_TYPES):
         shapes = item.getShapes(noIntermediate=True)
-        LOGGER.info('{}shapes: {}'.format(
-            SPACE * (2 + indent), shapes if shapes else ''))
         for shape in shapes:
-            LOGGER.info('{}- {}'.format(SPACE * (3 + indent), shape))
             if isinstance(shape, pm.nt.Mesh):
-                LOGGER.info('{}item {} is a {}!'.format(
-                    SPACE * (4 + indent), shape.type(), item.type()))
                 return True
     else:
-        LOGGER.info('{}It is not a Mesh but a {} node.'.format(
-            SPACE * (1 * indent), item.type()))
-
         return False
