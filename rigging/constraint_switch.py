@@ -174,6 +174,8 @@ def _get_leader_short_name(leader_item):
 
 def _create_leader_duplicate(constrained_item, leader_item, indent=0):
     ind = Indent(indent)
+    constrained_item_matrix = pm.xform(constrained_item, q=True, ws=True,
+                                       matrix=True)
     leader_null_name = '_'.join(
         [
             constrained_item.shortName(),
@@ -190,6 +192,24 @@ def _create_leader_duplicate(constrained_item, leader_item, indent=0):
     leader_null = pm.duplicate(constrained_item, po=True, n=leader_null_name)[0]
     LOGGER.info('{}leader_null: {}'.format(ind.nt(), leader_null))
     pm.parent(leader_null, leader_item)
+    pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)
+
+    LOGGER.info('{}constrained_item: {}'.format(ind.nt(), constrained_item))
+    LOGGER.info('{}leader_null: {}'.format(ind.nt(), leader_null))
+    constrained_item_matrix = pm.xform(
+        constrained_item, q=True, ws=True, matrix=True)
+    leader_null_matrix = pm.xform(leader_null, q=True, ws=True, matrix=True)
+    LOGGER.info('{}constrained_item_matrix: {}'.format(ind.nt(),
+                                                       constrained_item_matrix))
+    LOGGER.info('{}leader_null_matrix: {}'.format(ind.nt(), leader_null_matrix))
+    if False in compare_list_values(
+            constrained_item_matrix, leader_null_matrix):
+        raise ValueError(
+            'Matrix value mismatch between constrained_item and leader_null')
+    if False in compare_list_signs(constrained_item_matrix, leader_null_matrix):
+        raise ValueError(
+            'Matrix sign mismatch between constrained_item \'{}\' and '
+            'leader_null \'{}\''.format(constrained_item, leader_null))
     return leader_null
 
 
@@ -206,8 +226,8 @@ def _consistent_scales(leader_item, constrained_item):
     """
     leader_item_scale = pm.xform(leader_item, q=True, ws=True, s=True)
     constrained_item_scale = pm.xform(constrained_item, q=True, ws=True, s=True)
-    LOGGER.info('Comparing:)'.format(leader_item, constrained_item))
-    LOGGER.info('{}leader_item: {} ({}))'.format(SPACE , leader_item,
+    LOGGER.info('Comparing:')
+    LOGGER.info('{}leader_item: {} ({}))'.format(SPACE, leader_item,
                                                  leader_item_scale))
     LOGGER.info('{}constrained_item: {} ({}))'.format(SPACE, constrained_item,
                                                       constrained_item_scale))
