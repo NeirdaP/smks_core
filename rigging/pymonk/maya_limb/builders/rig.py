@@ -318,10 +318,10 @@ class RigBuilder(BaseBuilder):
         pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
                        '{}.visibility'.format(pv_null))
 
-        # leaders_list = self._get_leaders_for_constraint_switch(
-        #     self.pymel_limb.get_parent(), is_mirror)
-        # constraint_switch.constraint_switch(['parent'], leaders_list, [null],
-        #                                     ctrl, 2)
+        leaders_list = self._get_leaders_for_constraint_switch(
+            self.pymel_limb.get_parent(), is_mirror)
+        constraint_switch.constraint_switch(['parent'], leaders_list, [null],
+                                            ctrl, 2)
 
     def _create_ik_fk(self, is_mirror=False):
         # create IK and FK joints
@@ -542,10 +542,10 @@ class RigBuilder(BaseBuilder):
                 if ik_fk or pm.getAttr(self.pymel_limb.orient_switch) == 1:
                     leaders_list = self._get_leaders_for_constraint_switch(
                         self.pymel_limb.get_parent(), is_mirror)
-                    # constraint_switch.constraint_switch(['orient'],
-                    #                                     leaders_list, [null],
-                    #                                     ctrl,
-                    #                                     len(leaders_list)-1)
+                    constraint_switch.constraint_switch(['orient'],
+                                                        leaders_list, [null],
+                                                        ctrl,
+                                                        len(leaders_list)-1)
                     if ik_fk:
                         pm.connectAttr('{}.{}'.format(self.pymel_limb, fk_attr),
                                        '{}.visibility'.format(null))
