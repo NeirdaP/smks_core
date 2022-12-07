@@ -284,6 +284,19 @@ class RigBuilder(BaseBuilder):
         pm.parentConstraint(self.pymel_limb.get_connected_elements(
             jnt_attr)[-1], ik_leg_ctrl, mo=True)
 
+        toe_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-2]
+        toe_jnt_name = toe_jnt_base.replace('_rv_foot_jnt', '_tip_rv_foot_jnt')
+        toe_jnt = pm.joint(n=toe_jnt_name)
+        pm.matchTransform(toe_jnt_name, toe_jnt_base)
+
+        toetip_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-3]
+        toetip_jnt_name = toetip_jnt_base.replace('_rv_foot_jnt',
+                                                  '_tip_rv_foot_jnt')
+        toetip_jnt = pm.joint(n=toetip_jnt_name)
+        pm.matchTransform(toetip_jnt_name, toetip_jnt_base)
+        pm.parent(toetip_jnt, toe_jnt)
+        pm.parent(toe_jnt, toetip_jnt_base)
+        pm.parent(ik_toe[0], toetip_jnt)
 
         LOGGER.info('_rev_foot_rig')
 
