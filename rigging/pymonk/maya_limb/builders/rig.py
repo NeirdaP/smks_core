@@ -222,6 +222,9 @@ class RigBuilder(BaseBuilder):
                 leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
+    def _create_foot_roll(self, ctrl):
+        LOGGER.info('_create_foot_roll')
+
     def _rev_foot_rig(self, is_mirror=False):
         if not is_mirror:
             guides_list = self.pymel_limb.get_guides()
@@ -245,21 +248,29 @@ class RigBuilder(BaseBuilder):
             jnt_attr = AttributesEnum.SKIN_JOINTS
             sys_attr = AttributesEnum.SYSTEM_NODES
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
-            pm.parent(self.pymel_limb.get_connected_elements(jnt_attr)[0],
-                      w=True)
-            pm.parent(self.pymel_limb.get_connected_elements(ik_jnt_attr)[0],
-                      w=True)
+            ctrl_attr = AttributesEnum.CONTROLLERS
+
+            side = ''
+            if self.side_name == 'left':
+                side = 'l_'
         else:
             ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
             jnt_attr = AttributesEnum.SKIN_JOINTS_MIRROR
             sys_attr = AttributesEnum.SYSTEM_NODES_MIRROR
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
+            ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR
             pm.addAttr(self.pymel_limb, ln=sys_attr, multi=True)
-            pm.parent(self.pymel_limb.get_connected_elements(jnt_attr)[0],
-                      w=True)
-            pm.parent(self.pymel_limb.get_connected_elements(ik_jnt_attr)[0],
-                      w=True)
+            side = 'r_'
 
+        grp_name = '{}{}_system_grp'.format(side, self.pymel_limb.label)
+        pm.group(em=True, n=grp_name,
+                 parent=self.pymel_limb.root.get_system_nodes()[1])
+        pm.parent(self.pymel_limb.get_connected_elements(jnt_attr)[0],
+                  grp_name)
+        pm.parent(self.pymel_limb.get_connected_elements(ik_jnt_attr)[0],
+                  grp_name)
+
+        pm.addAttr(self.pymel_limb, ln=ik_ctrl_attr, multi=True)
         ik_toe_name = self.pymel_limb.get_connected_elements(
             ik_jnt_attr)[1].replace('_jnt', '')
         ik_toe = pm.ikHandle(sj=self.pymel_limb.get_connected_elements(
@@ -273,7 +284,8 @@ class RigBuilder(BaseBuilder):
                         ik_jnt_attr)[-2], sol='ikSCsolver', n=ik_foot_name)
         self.pymel_limb.connect_element(ik_foot[0], sys_attr)
 
-        pm.parent(ik_foot[0], self.pymel_limb.get_connected_elements(jnt_attr)[-2])
+        pm.parent(ik_foot[0], self.pymel_limb.get_connected_elements(
+            jnt_attr)[-2])
         leg_limb = self.parent_pymel_limb.get_parent().get_parent()
 
         last_ik_leg_jnt = leg_limb.get_connected_elements(ik_jnt_attr)[-1]
@@ -297,6 +309,26 @@ class RigBuilder(BaseBuilder):
         pm.parent(toetip_jnt, toe_jnt)
         pm.parent(toe_jnt, toetip_jnt_base)
         pm.parent(ik_toe[0], toetip_jnt)
+        self.pymel_limb.connect_element(toe_jnt, jnt_attr)
+        self.pymel_limb.connect_element(toetip_jnt, jnt_attr)
+
+        tmp_loc = pm.spaceLocator(n='{}tmp_loc'.format(side))
+        pm.pointConstraint(self.pymel_limb.get_connected_elements(
+            jnt_attr)[0], tmp_loc)
+        pm.pointConstraint(self.pymel_limb.get_connected_elements(
+            jnt_attr)[3], tmp_loc)
+        ik_ctrl_name = '{}{}_ik'.format(side, self.pymel_limb.label)
+        ik_ctrl = create.controller(core_name=ik_ctrl_name,
+                                    shape_preset='Cube')
+        pm.xform(ik_ctrl, ws=True, matrix=pm.xform(tmp_loc, q=True, ws=True,
+                                                   matrix=True))
+        pm.parentConstraint(ik_ctrl, self.pymel_limb.get_connected_elements(
+            jnt_attr)[0], mo=True)
+        pm.delete(tmp_loc)
+        ik_ctrl_null = rig_tools.add_null(ik_ctrl)
+        pm.parent(ik_ctrl_null, self.pymel_limb.root.get_system_nodes()[2])
+        self.pymel_limb.connect_element(ik_ctrl, ik_ctrl_attr)
+        self.pymel_limb.connect_element(ik_ctrl_null, sys_attr)
 
         LOGGER.info('_rev_foot_rig')
 
