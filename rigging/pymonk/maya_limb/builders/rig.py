@@ -222,7 +222,60 @@ class RigBuilder(BaseBuilder):
                 leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
-    def _create_foot_roll(self, ctrl):
+    def _create_foot_attr(self, ctrl, jnt_attr):
+        rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
+        if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
+            bank_out_jnt = rv_jnts[1]
+            bank_in_jnt = rv_jnts[2]
+        else:
+            bank_out_jnt = rv_jnts[2]
+            bank_in_jnt = rv_jnts[1]
+        heel_jnt = rv_jnts[0]
+        tip_jnt = rv_jnts[3]
+        toe_jnt = rv_jnts[4]
+        swing_jnt = rv_jnts[6]
+        toetap_jnt = rv_jnts[7]
+
+        pm.addAttr(ctrl, ln='move_heel', k=True)
+        pm.connectAttr('{}.move_heel'.format(ctrl),
+                       '{}.rotateX'.format(toe_jnt))
+
+        pm.addAttr(ctrl, ln='tip_toe', k=True)
+        pm.connectAttr('{}.tip_toe'.format(ctrl),
+                       '{}.rotateX'.format(tip_jnt))
+
+        pm.addAttr(ctrl, ln='toe_flex', k=True)
+        pm.connectAttr('{}.toe_flex'.format(ctrl),
+                       '{}.rotateY'.format(toetap_jnt))
+
+        pm.addAttr(ctrl, ln='toe_bend', k=True)
+        pm.connectAttr('{}.toe_bend'.format(ctrl),
+                       '{}.rotateZ'.format(toetap_jnt))
+
+        pm.addAttr(ctrl, ln='toe_twist', k=True)
+        pm.connectAttr('{}.toe_twist'.format(ctrl),
+                       '{}.rotateX'.format(toetap_jnt))
+
+        pm.addAttr(ctrl, ln='swing', k=True)
+        pm.connectAttr('{}.swing'.format(ctrl),
+                       '{}.rotateZ'.format(swing_jnt))
+
+        # bank attr
+        pm.addAttr(ctrl, ln='bank', k=True)
+        bank_cnd = pm.createNode('condition')
+        pm.setAttr('{}.operation'.format(bank_cnd), 2)
+        pm.setAttr('{}.colorIfFalseR'.format(bank_cnd), 0)
+        pm.connectAttr('{}.bank'.format(ctrl), '{}.firstTerm'.format(bank_cnd))
+        pm.connectAttr('{}.bank'.format(ctrl),
+                       '{}.colorIfFalseG'.format(bank_cnd))
+        pm.connectAttr('{}.bank'.format(ctrl),
+                       '{}.colorIfTrueR'.format(bank_cnd))
+        pm.connectAttr('{}.outColorR'.format(bank_cnd),
+                       '{}.rotateZ'.format(bank_in_jnt))
+        pm.connectAttr('{}.outColorG'.format(bank_cnd),
+                       '{}.rotateZ'.format(bank_out_jnt))
+
+
         LOGGER.info('_create_foot_roll')
 
     def _rev_foot_rig(self, is_mirror=False):
@@ -248,8 +301,6 @@ class RigBuilder(BaseBuilder):
             jnt_attr = AttributesEnum.SKIN_JOINTS
             sys_attr = AttributesEnum.SYSTEM_NODES
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
-            ctrl_attr = AttributesEnum.CONTROLLERS
-
             side = ''
             if self.side_name == 'left':
                 side = 'l_'
@@ -258,7 +309,6 @@ class RigBuilder(BaseBuilder):
             jnt_attr = AttributesEnum.SKIN_JOINTS_MIRROR
             sys_attr = AttributesEnum.SYSTEM_NODES_MIRROR
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
-            ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR
             pm.addAttr(self.pymel_limb, ln=sys_attr, multi=True)
             side = 'r_'
 
@@ -297,18 +347,26 @@ class RigBuilder(BaseBuilder):
             jnt_attr)[-1], ik_leg_ctrl, mo=True)
 
         toe_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-2]
+        swing_jnt_name = toe_jnt_base.replace('_rv_foot_jnt',
+                                              '_swing_rv_foot_jnt')
+        swing_jnt = pm.joint(n=swing_jnt_name)
+        pm.matchTransform(swing_jnt_name, toe_jnt_base, pos=True)
+
         toe_jnt_name = toe_jnt_base.replace('_rv_foot_jnt', '_tip_rv_foot_jnt')
         toe_jnt = pm.joint(n=toe_jnt_name)
-        pm.matchTransform(toe_jnt_name, toe_jnt_base)
+        pm.matchTransform(toe_jnt_name, toe_jnt_base, pos=True)
 
         toetip_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-3]
         toetip_jnt_name = toetip_jnt_base.replace('_rv_foot_jnt',
                                                   '_tip_rv_foot_jnt')
         toetip_jnt = pm.joint(n=toetip_jnt_name)
-        pm.matchTransform(toetip_jnt_name, toetip_jnt_base)
+        pm.matchTransform(toetip_jnt_name, toetip_jnt_base, pos=True)
+        pm.parent(swing_jnt, toetip_jnt_base)
         pm.parent(toetip_jnt, toe_jnt)
-        pm.parent(toe_jnt, toetip_jnt_base)
+        pm.parent(toe_jnt, swing_jnt)
+        pm.parent(toe_jnt_base, swing_jnt)
         pm.parent(ik_toe[0], toetip_jnt)
+        self.pymel_limb.connect_element(swing_jnt, jnt_attr)
         self.pymel_limb.connect_element(toe_jnt, jnt_attr)
         self.pymel_limb.connect_element(toetip_jnt, jnt_attr)
 
@@ -322,13 +380,16 @@ class RigBuilder(BaseBuilder):
                                     shape_preset='Cube')
         pm.xform(ik_ctrl, ws=True, matrix=pm.xform(tmp_loc, q=True, ws=True,
                                                    matrix=True))
-        pm.parentConstraint(ik_ctrl, self.pymel_limb.get_connected_elements(
-            jnt_attr)[0], mo=True)
+        rv_foot_null = rig_tools.add_null(self.pymel_limb.get_connected_elements(
+            jnt_attr)[0])
+        pm.parentConstraint(ik_ctrl, rv_foot_null, mo=True)
         pm.delete(tmp_loc)
         ik_ctrl_null = rig_tools.add_null(ik_ctrl)
         pm.parent(ik_ctrl_null, self.pymel_limb.root.get_system_nodes()[2])
         self.pymel_limb.connect_element(ik_ctrl, ik_ctrl_attr)
         self.pymel_limb.connect_element(ik_ctrl_null, sys_attr)
+
+        self._create_foot_attr(ik_ctrl, jnt_attr)
 
         LOGGER.info('_rev_foot_rig')
 
