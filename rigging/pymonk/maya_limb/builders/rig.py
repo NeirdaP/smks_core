@@ -222,7 +222,7 @@ class RigBuilder(BaseBuilder):
                 leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
-    def _create_foot_attr(self, ctrl, jnt_attr):
+    def _create_foot_attr(self, ctrl, jnt_attr, sys_attr):
         rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
         if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
             bank_out_jnt = rv_jnts[1]
@@ -236,7 +236,7 @@ class RigBuilder(BaseBuilder):
         swing_jnt = rv_jnts[6]
         toetap_jnt = rv_jnts[7]
         toe_null = rig_tools.add_null(toe_jnt)
-        rig_tools.add_null(toe_null)
+        toe_null_null = rig_tools.add_null(toe_null)
         tip_null = rig_tools.add_null(tip_jnt)
 
         # foot roll
@@ -333,10 +333,16 @@ class RigBuilder(BaseBuilder):
         pm.connectAttr('{}.outColorG'.format(bank_cnd),
                        '{}.rotateZ'.format(bank_out_jnt))
 
-
-
-
-        LOGGER.info('_create_foot_roll')
+        # connections
+        self.pymel_limb.connect_element(toe_null, sys_attr)
+        self.pymel_limb.connect_element(toe_null_null, sys_attr)
+        self.pymel_limb.connect_element(tip_null, sys_attr)
+        self.pymel_limb.connect_element(fr_heel_cnd, sys_attr)
+        self.pymel_limb.connect_element(const_50, sys_attr)
+        self.pymel_limb.connect_element(fr_set_range, sys_attr)
+        self.pymel_limb.connect_element(fr_set_range2, sys_attr)
+        self.pymel_limb.connect_element(fr_tip_cnd, sys_attr)
+        self.pymel_limb.connect_element(fr_tip_minus, sys_attr)
 
     def _rev_foot_rig(self, is_mirror=False):
         if not is_mirror:
@@ -449,9 +455,7 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(ik_ctrl, ik_ctrl_attr)
         self.pymel_limb.connect_element(ik_ctrl_null, sys_attr)
 
-        self._create_foot_attr(ik_ctrl, jnt_attr)
-
-        LOGGER.info('_rev_foot_rig')
+        self._create_foot_attr(ik_ctrl, jnt_attr, sys_attr)
 
     def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc,
                                is_mirror=False):
