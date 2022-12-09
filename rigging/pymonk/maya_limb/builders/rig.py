@@ -767,17 +767,6 @@ class RigBuilder(BaseBuilder):
                                      matrix=True))
             null = rig_tools.add_null(ctrl)
 
-            if i == 0:
-                if ik_fk or pm.getAttr(self.pymel_limb.orient_switch) == 1:
-                    leaders_list = self._get_leaders_for_constraint_switch(
-                        self.pymel_limb.get_parent(), is_mirror)
-                    constraint_switch.constraint_switch(['orient'],
-                                                        leaders_list, [null],
-                                                        ctrl,
-                                                        len(leaders_list)-1)
-                    if ik_fk:
-                        pm.connectAttr('{}.{}'.format(self.pymel_limb, fk_attr),
-                                       '{}.visibility'.format(null))
             # connect them in the limb at the right place
             self.pymel_limb.connect_element(ctrl, attr_ctrl)
             self.pymel_limb.connect_element(null, attr_sys_nodes)
@@ -790,6 +779,19 @@ class RigBuilder(BaseBuilder):
             else:
                 pm.parent(null, 'anim_grp')
                 pm.parentConstraint(parent_jnt, null, mo=True)
+
+            if i == 0:
+                if ik_fk or pm.getAttr(self.pymel_limb.orient_switch) == 1:
+                    leaders_list = self._get_leaders_for_constraint_switch(
+                        self.pymel_limb.get_parent(), is_mirror)
+                    constraint_switch.constraint_switch(['orient'],
+                                                        leaders_list, [null],
+                                                        ctrl,
+                                                        len(leaders_list)-1)
+                    if ik_fk:
+                        pm.connectAttr('{}.{}'.format(self.pymel_limb, fk_attr),
+                                       '{}.visibility'.format(null))
+
             # then constrain the related joint to it
             prev_ctrl = ctrl
             pm.parentConstraint(ctrl, joint, mo=True)
