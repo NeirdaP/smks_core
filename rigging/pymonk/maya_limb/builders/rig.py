@@ -235,14 +235,72 @@ class RigBuilder(BaseBuilder):
         toe_jnt = rv_jnts[4]
         swing_jnt = rv_jnts[6]
         toetap_jnt = rv_jnts[7]
+        toe_null = rig_tools.add_null(toe_jnt)
+        rig_tools.add_null(toe_null)
+        tip_null = rig_tools.add_null(tip_jnt)
 
+        # foot roll
+        pm.addAttr(ctrl, ln='foot_roll', k=True)
+        pm.addAttr(ctrl, ln='foot_roll_angle', k=True, dv=45)
+
+        fr_heel_cnd = pm.createNode('condition')
+        pm.setAttr('{}.operation'.format(fr_heel_cnd), 4)
+        pm.setAttr('{}.colorIfFalseR'.format(fr_heel_cnd), 0)
+        pm.connectAttr('{}.foot_roll'.format(ctrl), '{}.firstTerm'.format(fr_heel_cnd))
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.colorIfTrueR'.format(fr_heel_cnd))
+        pm.connectAttr('{}.outColorR'.format(fr_heel_cnd),
+                       '{}.rotateX'.format(heel_jnt))
+
+        fr_set_range = pm.createNode('setRange')
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.valueX'.format(fr_set_range))
+        pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
+                       '{}.maxX'.format(fr_set_range))
+        pm.setAttr('{}.oldMaxX'.format(fr_set_range), 50)
+
+        const_50 = pm.createNode('floatConstant')
+        pm.setAttr('{}.inFloat'.format(const_50), 50)
+        fr_tip_minus = pm.createNode('plusMinusAverage')
+        pm.setAttr('{}.operation'.format(fr_tip_minus), 2)
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.input1D[0]'.format(fr_tip_minus))
+        pm.connectAttr('{}.outFloat'.format(const_50),
+                       '{}.input1D[1]'.format(fr_tip_minus))
+        fr_tip_cnd = pm.createNode('condition')
+        pm.setAttr('{}.operation'.format(fr_tip_cnd), 2)
+        pm.setAttr('{}.colorIfFalseR'.format(fr_tip_cnd), 0)
+        pm.setAttr('{}.secondTerm'.format(fr_tip_cnd), 50)
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.firstTerm'.format(fr_tip_cnd))
+        pm.connectAttr('{}.output1D'.format(fr_tip_minus),
+                       '{}.colorIfTrueR'.format(fr_tip_cnd))
+        pm.connectAttr('{}.outColorR'.format(fr_tip_cnd),
+                       '{}.rotateX'.format(tip_jnt))
+        pm.connectAttr('{}.outValueX'.format(fr_set_range),
+                       '{}.colorIfFalseG'.format(fr_tip_cnd))
+
+        fr_set_range2 = pm.createNode('setRange')
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.valueX'.format(fr_set_range2))
+        pm.setAttr('{}.oldMinX'.format(fr_set_range2), 50)
+        pm.setAttr('{}.oldMaxX'.format(fr_set_range2), 100)
+        pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
+                       '{}.minX'.format(fr_set_range2))
+        pm.setAttr('{}.maxX'.format(fr_set_range2), 0)
+        pm.connectAttr('{}.outValueX'.format(fr_set_range2),
+                       '{}.colorIfTrueG'.format(fr_tip_cnd))
+        pm.connectAttr('{}.outColorG'.format(fr_tip_cnd),
+                       '{}.rotateX'.format(toe_jnt))
+
+        # other attr
         pm.addAttr(ctrl, ln='move_heel', k=True)
         pm.connectAttr('{}.move_heel'.format(ctrl),
-                       '{}.rotateX'.format(toe_jnt))
+                       '{}.rotateX'.format(toe_null))
 
         pm.addAttr(ctrl, ln='tip_toe', k=True)
         pm.connectAttr('{}.tip_toe'.format(ctrl),
-                       '{}.rotateX'.format(tip_jnt))
+                       '{}.rotateX'.format(tip_null))
 
         pm.addAttr(ctrl, ln='toe_flex', k=True)
         pm.connectAttr('{}.toe_flex'.format(ctrl),
@@ -274,6 +332,8 @@ class RigBuilder(BaseBuilder):
                        '{}.rotateZ'.format(bank_in_jnt))
         pm.connectAttr('{}.outColorG'.format(bank_cnd),
                        '{}.rotateZ'.format(bank_out_jnt))
+
+
 
 
         LOGGER.info('_create_foot_roll')
