@@ -43,6 +43,11 @@ class MissingResetAttributeError(Exception):
         super(MissingResetAttributeError, self).__init__(message)
 
 
+class MatrixSpaceError(Exception):
+    def __init__(self, message):
+        super(MatrixSpaceError, self).__init__(message)
+
+
 class SnapTargetError(Exception):
     def __init__(self, snap_targets):
         message = 'Some snap targets are missing:\n'
