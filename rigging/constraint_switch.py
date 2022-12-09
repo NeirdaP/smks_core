@@ -6,6 +6,7 @@ from smks_core.utils.maya.constraint import check_constraint_types
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 from smks_core.utils.python.math_tools import compare_list_signs
 from smks_core.utils.python.math_tools import compare_list_values
+from smks_core.rigging.exceptions import MatrixSpaceError
 
 
 LINE = '-' * 80
@@ -172,8 +173,37 @@ def _get_leader_short_name(leader_item):
         return leader_item.shortName()
 
 
+def _check_xforms(constrained_item, leader_null, indent=0):
+    ind = Indent(indent)
+    LOGGER.info('{}constrained_item: {}'.format(ind.nt(), constrained_item))
+    LOGGER.info('{}leader_null: {}'.format(ind.nt(), leader_null))
+
+    for channel in ('t', 'ro', 's'):
+        kwargs = {'q': True, 'ws': True, channel: True}
+        constrained_item_xforms = pm.xform(constrained_item, **kwargs)
+        leader_null_xforms = pm.xform(leader_null, **kwargs)
+        LOGGER.info('{}constrained_item ({}): {}'.format(
+            ind.nt(), channel, constrained_item_xforms))
+        LOGGER.info('{}leader_null ({}): {}'.format(
+            ind.nt(), channel, leader_null_xforms))
+
+        pre_message = ('{}{}'.format(ind.nt(), channel))
+        message = (
+            'mismatch between constrained_item \'{}\' and leader_null \'{}\''
+            .format(constrained_item, leader_null)
+        )
+        if False in compare_list_values(
+                constrained_item_xforms, leader_null_xforms):
+            raise MatrixSpaceError('{} value {}'.format(pre_message, message))
+        # if False in compare_list_signs(
+        #         constrained_item_xforms, leader_null_xforms):
+        #     raise ValueError('{} sign {}'.format(pre_message, message))
+
+
 def _create_leader_duplicate(constrained_item, leader_item, indent=0):
     ind = Indent(indent)
+    constrained_item_matrix = pm.xform(constrained_item, q=True, ws=True,
+                                       matrix=True)
     leader_null_name = '_'.join(
         [
             constrained_item.shortName(),
@@ -189,7 +219,25 @@ def _create_leader_duplicate(constrained_item, leader_item, indent=0):
     # pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)
     leader_null = pm.duplicate(constrained_item, po=True, n=leader_null_name)[0]
     LOGGER.info('{}leader_null: {}'.format(ind.nt(), leader_null))
-    pm.parent(leader_null, leader_item)
+    constrained_item_parent = constrained_item.getParent()
+    pm.parent(leader_null, constrained_item_parent)
+    # pm.parent(leader_null, leader_item)
+    pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)
+    pm.parentConstraint(leader_item, leader_null, mo=True)
+    pm.scaleConstraint(leader_item, leader_null, mo=True)
+
+    # try:
+    #     _check_xforms(constrained_item, leader_null, indent=indent)
+    # except MatrixSpaceError as e:
+    #     LOGGER.warning('{}, Trying to solve it...'.format(str(e)))
+    #     mirror_scale_null = pm.createNode('transform',
+    #                                       n='tmp_mirror_scale_null')
+    #     pm.parent(leader_null, mirror_scale_null)
+    #     mirror_scale_null.scaleX.set(-1)
+    #     pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)
+    #     pm.parent(mirror_scale_null, leader_item)
+    #
+    # _check_xforms(constrained_item, leader_null, indent=indent)
     return leader_null
 
 
@@ -206,8 +254,8 @@ def _consistent_scales(leader_item, constrained_item):
     """
     leader_item_scale = pm.xform(leader_item, q=True, ws=True, s=True)
     constrained_item_scale = pm.xform(constrained_item, q=True, ws=True, s=True)
-    LOGGER.info('Comparing:)'.format(leader_item, constrained_item))
-    LOGGER.info('{}leader_item: {} ({}))'.format(SPACE , leader_item,
+    LOGGER.info('Comparing:')
+    LOGGER.info('{}leader_item: {} ({}))'.format(SPACE, leader_item,
                                                  leader_item_scale))
     LOGGER.info('{}constrained_item: {} ({}))'.format(SPACE, constrained_item,
                                                       constrained_item_scale))
