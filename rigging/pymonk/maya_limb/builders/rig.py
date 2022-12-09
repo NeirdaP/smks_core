@@ -346,6 +346,7 @@ class RigBuilder(BaseBuilder):
 
     def _rev_foot_rig(self, is_mirror=False):
         if not is_mirror:
+            # create the reverse foot chain
             guides_list = self.pymel_limb.get_guides()
             guides_list.pop()
             guides_list.reverse()
@@ -355,6 +356,7 @@ class RigBuilder(BaseBuilder):
             self._create_joints(guides_list=guides_list, suffix='rv_foot_jnt',
                                 reorient=False)
 
+            # create the IK chain
             IK_guides_list = []
             IK_guides_list.append(
                 self.parent_pymel_limb.get_parent().get_guides()[0])
@@ -363,10 +365,18 @@ class RigBuilder(BaseBuilder):
             self._create_joints(guides_list=IK_guides_list, suffix='ik_jnt',
                                 attr=AttributesEnum.IK_JOINTS)
 
+            # and the FK chain
+            self._create_joints(guides_list=IK_guides_list, suffix='fk_jnt',
+                                attr=AttributesEnum.IK_SNAP)
+
             ik_jnt_attr = AttributesEnum.IK_JOINTS
             jnt_attr = AttributesEnum.SKIN_JOINTS
             sys_attr = AttributesEnum.SYSTEM_NODES
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
+            fk_ctrl_attr = AttributesEnum.CONTROLLERS_FK
+            ik_snap_attr = AttributesEnum.IK_SNAP
+            ik_attr = AttributesEnum.IK
+            fk_attr = AttributesEnum.FK
             side = ''
             if self.side_name == 'left':
                 side = 'l_'
@@ -375,9 +385,14 @@ class RigBuilder(BaseBuilder):
             jnt_attr = AttributesEnum.SKIN_JOINTS_MIRROR
             sys_attr = AttributesEnum.SYSTEM_NODES_MIRROR
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
+            fk_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_FK
+            ik_snap_attr = AttributesEnum.IK_SNAP_MIRROR
+            ik_attr = AttributesEnum.IK_MIRROR
+            fk_attr = AttributesEnum.FK_MIRROR
             pm.addAttr(self.pymel_limb, ln=sys_attr, multi=True)
             side = 'r_'
 
+        # parent the chains to their system_grp
         grp_name = '{}{}_system_grp'.format(side, self.pymel_limb.label)
         pm.group(em=True, n=grp_name,
                  parent=self.pymel_limb.root.get_system_nodes()[1])
@@ -385,7 +400,10 @@ class RigBuilder(BaseBuilder):
                   grp_name)
         pm.parent(self.pymel_limb.get_connected_elements(ik_jnt_attr)[0],
                   grp_name)
+        pm.parent(self.pymel_limb.get_connected_elements(ik_snap_attr)[0],
+                  grp_name)
 
+        # create the 2 IK
         pm.addAttr(self.pymel_limb, ln=ik_ctrl_attr, multi=True)
         ik_toe_name = self.pymel_limb.get_connected_elements(
             ik_jnt_attr)[1].replace('_jnt', '')
@@ -400,10 +418,10 @@ class RigBuilder(BaseBuilder):
                         ik_jnt_attr)[-2], sol='ikSCsolver', n=ik_foot_name)
         self.pymel_limb.connect_element(ik_foot[0], sys_attr)
 
+        # create the constraints between the reverse foot and the other elements
         pm.parent(ik_foot[0], self.pymel_limb.get_connected_elements(
             jnt_attr)[-2])
         leg_limb = self.parent_pymel_limb.get_parent().get_parent()
-
         last_ik_leg_jnt = leg_limb.get_connected_elements(ik_jnt_attr)[-1]
         ik_leg_ctrl = leg_limb.get_connected_elements(ik_ctrl_attr)[-1]
         pm.parentConstraint(last_ik_leg_jnt,
@@ -412,16 +430,15 @@ class RigBuilder(BaseBuilder):
         pm.parentConstraint(self.pymel_limb.get_connected_elements(
             jnt_attr)[-1], ik_leg_ctrl, mo=True)
 
+        # creating other rev_foot jnts for specific movments
         toe_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-2]
         swing_jnt_name = toe_jnt_base.replace('_rv_foot_jnt',
                                               '_swing_rv_foot_jnt')
         swing_jnt = pm.joint(n=swing_jnt_name)
         pm.matchTransform(swing_jnt_name, toe_jnt_base, pos=True)
-
         toe_jnt_name = toe_jnt_base.replace('_rv_foot_jnt', '_tip_rv_foot_jnt')
         toe_jnt = pm.joint(n=toe_jnt_name)
         pm.matchTransform(toe_jnt_name, toe_jnt_base, pos=True)
-
         toetip_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-3]
         toetip_jnt_name = toetip_jnt_base.replace('_rv_foot_jnt',
                                                   '_tip_rv_foot_jnt')
@@ -436,6 +453,7 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(toe_jnt, jnt_attr)
         self.pymel_limb.connect_element(toetip_jnt, jnt_attr)
 
+        # create ik ctrl
         tmp_loc = pm.spaceLocator(n='{}tmp_loc'.format(side))
         pm.pointConstraint(self.pymel_limb.get_connected_elements(
             jnt_attr)[0], tmp_loc)
@@ -454,6 +472,36 @@ class RigBuilder(BaseBuilder):
         pm.parent(ik_ctrl_null, self.pymel_limb.root.get_system_nodes()[2])
         self.pymel_limb.connect_element(ik_ctrl, ik_ctrl_attr)
         self.pymel_limb.connect_element(ik_ctrl_null, sys_attr)
+        pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
+                       '{}.visibility'.format(ik_ctrl_null))
+
+        # fk ctrl and constraints
+        toe_fk_jnt = self.pymel_limb.get_connected_elements(ik_snap_attr)[1]
+        toe_fk_ctrl_name = self.pymel_limb.get_connected_elements(
+            ik_snap_attr)[1].replace('_jnt', '')
+        toe_fk_ctrl = create.controller(core_name=toe_fk_ctrl_name,
+                                        shape_preset='Circle')
+        pm.xform(toe_fk_ctrl, ws=True, matrix=pm.xform(toe_fk_jnt, q=True,
+                                                       ws=True, matrix=True))
+        pm.parent(toe_fk_ctrl, leg_limb.get_connected_elements(
+            fk_ctrl_attr)[-1])
+        toe_fk_null = rig_tools.add_null(toe_fk_ctrl)
+        pm.parentConstraint(toe_fk_ctrl, toe_fk_jnt, mo=True)
+        self.pymel_limb.connect_element(toe_fk_ctrl, ik_snap_attr)
+        self.pymel_limb.connect_element(toe_fk_null, sys_attr)
+
+        # constraints with skin chain and switch
+        toe_skin = self.parent_pymel_limb.get_connected_elements(
+            jnt_attr)[0]
+        toe_ik_jnt = self.pymel_limb.get_connected_elements(ik_jnt_attr)[1]
+        constr = pm.parentConstraint(toe_fk_jnt, toe_skin, mo=True)
+        last_attr = pm.listAttr(constr)[-1]
+        pm.connectAttr('{}.{}'.format(self.pymel_limb, fk_attr),
+                       '{}.{}'.format(constr, last_attr))
+        pm.parentConstraint(toe_ik_jnt, toe_skin, mo=True)
+        last_attr = pm.listAttr(constr)[-1]
+        pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
+                       '{}.{}'.format(constr, last_attr))
 
         self._create_foot_attr(ik_ctrl, jnt_attr, sys_attr)
 
@@ -769,8 +817,10 @@ class RigBuilder(BaseBuilder):
         if self.limb_type == PymonkEnum.ROOT:
             self._create_root_elements()
         elif self.limb_type == PymonkEnum.SOLE:
+            self._link_ikfk_from_parent()
             self._rev_foot_rig()
             if self.side_name == 'left':
+                self._link_ikfk_from_parent(True)
                 self._rev_foot_rig(True)
         else:
             self._create_joints()
@@ -779,12 +829,16 @@ class RigBuilder(BaseBuilder):
                 if self.side_name == 'left':
                     self._create_ik_fk(True)
             else:
-                self._create_controllers()
-                if self.pymel_limb.label == 'foot':
+                if not self.pymel_limb.label == 'toes':
+                    self._create_controllers()
+                if self.pymel_limb.label == 'foot' or \
+                        self.pymel_limb.label == 'toes':
                     self._link_ikfk_from_parent()
                 if self.side_name == 'left':
-                    self._create_controllers(True)
-                    if self.pymel_limb.label == 'foot':
+                    if not self.pymel_limb.label == 'toes':
+                        self._create_controllers(True)
+                    if self.pymel_limb.label == 'foot' or \
+                            self.pymel_limb.label == 'toes':
                         self._link_ikfk_from_parent(True)
 
     def create(self):
