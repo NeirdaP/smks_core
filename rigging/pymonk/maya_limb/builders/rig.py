@@ -177,6 +177,36 @@ class RigBuilder(BaseBuilder):
 
         # create right joints
         l_joints = self.pymel_limb.get_connected_elements(attr)
+        parent_l_joints = pm.listRelatives(l_joints[0], p=True)
+        pm.select(clear=True)
+        tmp_jnt = pm.joint()
+        pm.parent(l_joints[0], tmp_jnt)
+        r_joints = pm.mirrorJoint(l_joints[0], searchReplace=('l_', 'r_'))
+        pm.parent(l_joints[0], parent_l_joints)
+        LOGGER.info('r_joints : {}'.format(r_joints))
+
+        if self.parent_pymel_limb.get_connected_elements(
+                AttributesEnum.SKIN_JOINTS_MIRROR):
+            pm.parent(r_joints[0],
+                      self.parent_pymel_limb.get_connected_elements(
+                          AttributesEnum.SKIN_JOINTS_MIRROR)[-1])
+        else:
+            pm.parent(r_joints[0],
+                      self.parent_pymel_limb.get_connected_elements(
+                          AttributesEnum.SKIN_JOINTS)[-1])
+        pm.delete(tmp_jnt)
+        # connect every new joint to the pymel_limb
+        for r_joint in r_joints:
+            self.pymel_limb.connect_element(r_joint, mirror_attr)
+
+    def _mirror_joints_with_scale(self, suffix='skin', attr=AttributesEnum.SKIN_JOINTS):
+        mirror_attr = '{}_mirror'.format(attr)
+        LOGGER.info('self.pymel_limb : {}'.format(self.pymel_limb))
+        LOGGER.info('mirror_attr : {}'.format(mirror_attr))
+        pm.addAttr(self.pymel_limb, ln=mirror_attr, multi=True)
+
+        # create right joints
+        l_joints = self.pymel_limb.get_connected_elements(attr)
         r_first_joint = pm.duplicate(l_joints[0])
         r_joints = []
         r_joints.extend(pm.listRelatives(r_first_joint[0], ad=True))
