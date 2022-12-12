@@ -76,7 +76,10 @@ class RigBuilder(BaseBuilder):
             pm.setAttr(last_jnt_attr, 0, 0, 0, type="double3")
 
         if self.side_name == 'left':
-            self._mirror_joints(suffix=suffix, attr=attr)
+            if self.limb_type == PymonkEnum.SOLE:
+                self._mirror_joints_with_scale(suffix=suffix, attr=attr)
+            else:
+                self._mirror_joints(suffix=suffix, attr=attr)
 
     def _create_root_elements(self):
         # actor.actorize()
