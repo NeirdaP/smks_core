@@ -345,6 +345,7 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(fr_tip_minus, sys_attr)
 
     def _rev_foot_rig(self, is_mirror=False):
+        leg_limb = self.parent_pymel_limb.get_parent().get_parent()
         if not is_mirror:
             # create the reverse foot chain
             guides_list = self.pymel_limb.get_guides()
@@ -421,7 +422,6 @@ class RigBuilder(BaseBuilder):
         # create the constraints between the reverse foot and the other elements
         pm.parent(ik_foot[0], self.pymel_limb.get_connected_elements(
             jnt_attr)[-2])
-        leg_limb = self.parent_pymel_limb.get_parent().get_parent()
         last_ik_leg_jnt = leg_limb.get_connected_elements(ik_jnt_attr)[-1]
         ik_leg_ctrl = leg_limb.get_connected_elements(ik_ctrl_attr)[-1]
         pm.parentConstraint(last_ik_leg_jnt,
@@ -429,6 +429,7 @@ class RigBuilder(BaseBuilder):
                                 ik_jnt_attr)[0], mo=True)
         pm.parentConstraint(self.pymel_limb.get_connected_elements(
             jnt_attr)[-1], ik_leg_ctrl, mo=True)
+        pm.hide(ik_leg_ctrl)
 
         # creating other rev_foot jnts for specific movments
         toe_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-2]
@@ -454,20 +455,20 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(toetip_jnt, jnt_attr)
 
         # create ik ctrl
-        tmp_loc = pm.spaceLocator(n='{}tmp_loc'.format(side))
-        pm.pointConstraint(self.pymel_limb.get_connected_elements(
-            jnt_attr)[0], tmp_loc)
-        pm.pointConstraint(self.pymel_limb.get_connected_elements(
-            jnt_attr)[3], tmp_loc)
+        # tmp_loc = pm.spaceLocator(n='{}tmp_loc'.format(side))
+        # pm.pointConstraint(self.pymel_limb.get_connected_elements(
+        #     jnt_attr)[0], tmp_loc)
+        # pm.pointConstraint(self.pymel_limb.get_connected_elements(
+        #     jnt_attr)[3], tmp_loc)
         ik_ctrl_name = '{}{}_ik'.format(side, self.pymel_limb.label)
         ik_ctrl = create.controller(core_name=ik_ctrl_name,
                                     shape_preset='Cube')
-        pm.xform(ik_ctrl, ws=True, matrix=pm.xform(tmp_loc, q=True, ws=True,
+        pm.xform(ik_ctrl, ws=True, matrix=pm.xform(ik_leg_ctrl, q=True, ws=True,
                                                    matrix=True))
-        rv_foot_null = rig_tools.add_null(self.pymel_limb.get_connected_elements(
-            jnt_attr)[0])
+        rv_foot_null = rig_tools.add_null(
+            self.pymel_limb.get_connected_elements(jnt_attr)[0])
         pm.parentConstraint(ik_ctrl, rv_foot_null, mo=True)
-        pm.delete(tmp_loc)
+        # pm.delete(tmp_loc)
         ik_ctrl_null = rig_tools.add_null(ik_ctrl)
         pm.parent(ik_ctrl_null, self.pymel_limb.root.get_system_nodes()[2])
         self.pymel_limb.connect_element(ik_ctrl, ik_ctrl_attr)
@@ -476,6 +477,7 @@ class RigBuilder(BaseBuilder):
                        '{}.visibility'.format(ik_ctrl_null))
 
         # fk ctrl and constraints
+        pm.addAttr(self.pymel_limb, ln=fk_ctrl_attr, multi=True)
         toe_fk_jnt = self.pymel_limb.get_connected_elements(ik_snap_attr)[1]
         toe_fk_ctrl_name = self.pymel_limb.get_connected_elements(
             ik_snap_attr)[1].replace('_jnt', '')
@@ -487,7 +489,7 @@ class RigBuilder(BaseBuilder):
             fk_ctrl_attr)[-1])
         toe_fk_null = rig_tools.add_null(toe_fk_ctrl)
         pm.parentConstraint(toe_fk_ctrl, toe_fk_jnt, mo=True)
-        self.pymel_limb.connect_element(toe_fk_ctrl, ik_snap_attr)
+        self.pymel_limb.connect_element(toe_fk_ctrl, fk_ctrl_attr)
         self.pymel_limb.connect_element(toe_fk_null, sys_attr)
 
         # constraints with skin chain and switch
