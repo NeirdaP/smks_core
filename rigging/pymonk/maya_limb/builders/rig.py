@@ -13,6 +13,7 @@ from smks_core.rigging import ACTOR_DIRECTION
 from smks_core.rigging import actor
 from smks_core.rigging import constraint_switch
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import *
+from smks_core.utils.maya.xforms import get_distance_between_items
 
 
 class RigBuilder(BaseBuilder):
@@ -279,7 +280,8 @@ class RigBuilder(BaseBuilder):
         fr_heel_cnd = pm.createNode('condition')
         pm.setAttr('{}.operation'.format(fr_heel_cnd), 4)
         pm.setAttr('{}.colorIfFalseR'.format(fr_heel_cnd), 0)
-        pm.connectAttr('{}.foot_roll'.format(ctrl), '{}.firstTerm'.format(fr_heel_cnd))
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.firstTerm'.format(fr_heel_cnd))
         pm.connectAttr('{}.foot_roll'.format(ctrl),
                        '{}.colorIfTrueR'.format(fr_heel_cnd))
         pm.connectAttr('{}.outColorR'.format(fr_heel_cnd),
@@ -596,6 +598,7 @@ class RigBuilder(BaseBuilder):
             ik_snap_attr = AttributesEnum.IK_SNAP_MIRROR
             ik_attr = AttributesEnum.IK_MIRROR
             fk_attr = AttributesEnum.FK_MIRROR
+            ik_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
         else:
             skin_joints = self.pymel_limb.get_skin_joints()
             side = 'l_'
@@ -603,6 +606,7 @@ class RigBuilder(BaseBuilder):
             ik_snap_attr = AttributesEnum.IK_SNAP
             ik_attr = AttributesEnum.IK
             fk_attr = AttributesEnum.FK
+            ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
 
         pm.addAttr(self.pymel_limb, ln=ik_jnt_attr, multi=True)
         pm.addAttr(self.pymel_limb, ln=ik_snap_attr, multi=True)
@@ -751,12 +755,66 @@ class RigBuilder(BaseBuilder):
         pm.parentConstraint(switch_ctrl, ik_joints[0])
         pm.parent(fk_loc, grp_name)
 
+        # stretch IK
+
+        # has to be multiplied by global scale later
+        arm_length = (get_distance_between_items(
+            ik_joints[0], ik_joints[1]) + get_distance_between_items(
+            ik_joints[0], ik_joints[1]))
+        dist = pm.distanceDimension(sp=(0, 0, 0), ep=(0, 0, 1))
+        dist_loc1 = pm.listConnections('{}.startPoint'.format(dist),
+                                       d=False, s=True)[0]
+        dist_loc2 = pm.listConnections('{}.endPoint'.format(dist),
+                                       d=False, s=True)[0]
+        pm.parent(dist, grp_name)
+        pm.parent(dist_loc1, grp_name)
+        pm.parent(dist_loc2, grp_name)
+        pm.xform(dist_loc1, ws=True, matrix=pm.xform(ik_joints[0], q=True,
+                                                     ws=True, matrix=True))
+        pm.xform(dist_loc2, ws=True, matrix=pm.xform(ik_joints[-1], q=True,
+                                                     ws=True, matrix=True))
+        pm.parentConstraint(switch_ctrl, dist_loc1)
+        pm.parentConstraint(
+            self.pymel_limb.get_connected_elements(ik_ctrl_attr)[1], dist_loc2)
+
+        const_arm_length = pm.createNode('floatConstant')
+        pm.setAttr('{}.inFloat'.format(const_arm_length), arm_length)
+        stretch_cnd = pm.createNode('condition')
+        pm.setAttr('{}.operation'.format(stretch_cnd), 2)
+        pm.setAttr('{}.secondTerm'.format(stretch_cnd), 1)
+        ratio_div = pm.createNode('multiplyDivide')
+        pm.setAttr('{}.operation'.format(ratio_div), 2)
+        pm.connectAttr('{}.distance'.format(dist),
+                       '{}.input1X'.format(ratio_div))
+        pm.connectAttr('{}.outFloat'.format(const_arm_length),
+                       '{}.input2X'.format(ratio_div))
+        pm.connectAttr('{}.outputX'.format(ratio_div),
+                       '{}.firstTerm'.format(stretch_cnd))
+        pm.connectAttr('{}.outputX'.format(ratio_div),
+                       '{}.colorIfTrueR'.format(stretch_cnd))
+        pm.connectAttr('{}.outColorR'.format(stretch_cnd),
+                       '{}.scaleX'.format(ik_joints[0]))
+        pm.connectAttr('{}.outColorR'.format(stretch_cnd),
+                       '{}.scaleX'.format(ik_joints[1]))
+
+        self.pymel_limb.connect_element(dist,
+                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_element(dist_loc1,
+                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_element(dist_loc2,
+                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_element(const_arm_length,
+                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_element(stretch_cnd,
+                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_element(ratio_div,
+                                        AttributesEnum.SYSTEM_NODES)
+
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = None
-        if self.parent_controllers :
-            LOGGER.info('self.parent_controllers : {}'.format(self.parent_controllers))
+        if self.parent_controllers:
             prev_ctrl = self.parent_controllers[-1]
         attr_ctrl = AttributesEnum.CONTROLLERS
         attr_sys_nodes = AttributesEnum.SYSTEM_NODES
