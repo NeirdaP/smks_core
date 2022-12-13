@@ -746,8 +746,9 @@ class RigBuilder(BaseBuilder):
             pm.connectAttr('{}.ik'.format(switch_ctrl),
                            '{}.{}'.format(constr, last_attr))
 
-        pm.parent(fk_joints[0], switch_ctrl)
-        pm.parent(ik_joints[0], switch_ctrl)
+        pm.parent(fk_joints[0], grp_name)
+        pm.parent(ik_joints[0], grp_name)
+        pm.parentConstraint(switch_ctrl, ik_joints[0])
         pm.parent(fk_loc, grp_name)
 
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
