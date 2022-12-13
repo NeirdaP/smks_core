@@ -30,6 +30,9 @@ class BaseBuilder(object):
 
         self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
 
+        self.aim_vector = self.pymel_limb.aim_vector.get()
+        self.up_vector = self.pymel_limb.up_vector.get()
+
         limb_settings = LimbSettings.get_from_pymel_limb(self.pymel_limb)
         self.length = limb_settings.length
         if hasattr(limb_settings, 'width'):
@@ -64,6 +67,13 @@ class BaseBuilder(object):
     #         raise TypeError('Expected a limb_loc of type LimbLoc, '
     #                         'got {}'.format(type(limb_loc_instance)))
     #     self._pymel_limb = limb_loc_instance
+
+    def _get_name(self, item_type, extra_part=''):
+        return self.naming_convention.get_name(
+            core_name=self.limb_name,
+            item_type=item_type,
+            side=self.side_name,
+            extra_part=extra_part)
 
     def create_node(self, item_type, extra_part=''):
         # node_name = self.naming_convention.get_name(core_name, item_type,

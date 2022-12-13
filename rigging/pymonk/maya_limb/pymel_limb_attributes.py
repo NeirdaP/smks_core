@@ -14,6 +14,10 @@ class AttributesEnum():
     DIRECTION = 'direction'
     OFFSET = 'offset'
     LENGTH = 'length'
+    # 3d Attributes
+    AIM_VECTOR = 'aim_vector'
+    UP_VECTOR = 'up_vector'
+
     # String attributes
     COLOR = 'color'
     NAMING_CONVENTION_NAME = 'naming_convention_name'
@@ -21,10 +25,14 @@ class AttributesEnum():
     GUIDES = 'guides'
     GUIDE_SYSTEM_NODES = 'guide_system_nodes'
     GUIDES_GRP = 'guides_grp'
+    GUIDE_JOINTS_GRP = 'guide_joints_grp'
+    GUIDE_CONTROLLERS_GRP = 'guide_controllers_grp'
     GUIDE_HELPERS_GRP = 'guide_helpers_grp'
     CONTROLLERS = 'controllers'
     CONTROLLERS_IK = 'controllers_ik'
     CONTROLLERS_FK = 'controllers_fk'
+    GUIDE_JOINTS = 'guide_joints'
+    GUIDE_CONTROLLERS = 'guide_controllers'
     SKIN_JOINTS = 'skin_joints'
     IK_JOINTS = 'ik_joints'
     IK_JOINTS_MIRROR = 'ik_joints_mirror'
