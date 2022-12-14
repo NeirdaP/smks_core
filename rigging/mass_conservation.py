@@ -9,7 +9,7 @@ def get_stretch_ratio_attr(
     """
     Return an attribute that reflects the stretchiness or squashiness of the
     given input_attr, based on its original value (considered its rest value).
-    Optionnally, the rest value can be multiplied by a global_scale_attr.
+    Optionally, the rest value can be multiplied by a global_scale_attr.
     output = input_attr_dynamic_value / input_attr_rest_value (* global_scale_attr)
     """
     if not base_name:
@@ -41,7 +41,7 @@ def add_mass_conservation(
         naming_convention=naming.DEFAULT_NAMING_CONVENTION):
     """
     Return an attribute that allows mass conservation when used in combination
-    with input tretch_ratio_attr
+    with input stretch_ratio_attr
     output = 1/input^0.5
     :param stretch_ratio_attr:
     :type stretch_ratio_attr:

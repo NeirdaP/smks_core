@@ -54,6 +54,10 @@ class GuideBuilder(BaseBuilder):
         return self.pymel_limb.get_guide_helpers_grp()
 
     @property
+    def guide_joints_grp(self):
+        return self.pymel_limb.get_guide_joints_grp()
+
+    @property
     def root_guides(self):
         return self.root.get_guides()
 
@@ -98,8 +102,21 @@ class GuideBuilder(BaseBuilder):
         return self.parent_guides[-1]
 
     @property
-    def rf_guides(self):
-        return self.parent_pymel_limb.get_rf_guides()
+    def parent_guide_joints(self):
+        return self.parent_pymel_limb.get_guide_joints()
+
+    @property
+    def parent_last_guide_joint(self):
+        LOGGER.info('Returning self.parent_guide_joints: {}'.format(
+            self.parent_guide_joints))
+        parent_last_guide_joint = self.parent_guide_joints[-1]
+        LOGGER.info('Returning parent_last_guide_joint: {}'.format(
+            parent_last_guide_joint))
+        return parent_last_guide_joint
+
+    @property
+    def guide_joints(self):
+        return self.pymel_limb.get_guide_joints()
 
     def _get_curve_dict(self, guides):
         """
@@ -252,6 +269,21 @@ class GuideBuilder(BaseBuilder):
         self.pymel_limb.connect_element(guide_helpers_grp,
                                         AttributesEnum.GUIDE_HELPERS_GRP)
 
+    def _create_guide_joints_grp(self):
+        """
+        create a new group and connect it in the PymelLimb.guide_helpers_grp
+        attribute
+        """
+        guide_joints_grp = create.group(
+            'guide_joints',
+            naming_convention=self.naming_convention,
+            parent=self.guides_grp
+        )
+        # guide_helpers_grp.overrideEnabled.set(1)
+        # guide_helpers_grp.overrideDisplayType.set(2)
+        self.pymel_limb.connect_element(guide_joints_grp,
+                                        AttributesEnum.GUIDE_JOINTS_GRP)
+
     def _set_parent_tip_guide_as_follower(self, parent_tip_guide):
         """
         Define given parent_tip_guide as a follower, which means that user
@@ -282,6 +314,18 @@ class GuideBuilder(BaseBuilder):
                 self._set_parent_tip_guide_as_follower(parent)
                 parent = parent.getParent()
         return parent
+
+    def _get_parent_limb_guide_joint(self):
+        """
+        :return: best parent's guide_joint, usually, last_guide_joint
+        :rtype: Pymel instance of parent limb guide_joint node
+        """
+        if not self.parent_pymel_limb:
+            return None
+        if self.parent_pymel_limb.otherType.get() == PymonkEnum.ROOT:
+            return self.guide_joints_grp
+        else:
+            return self.parent_last_guide_joint
 
     def _create_base_or_split_node(self, i):
         """
@@ -407,6 +451,45 @@ class GuideBuilder(BaseBuilder):
     #         parent = self.rf_guides[-1] if i else None
     #         self._create_guide_node(extra_part=extra_part, parent=parent)
 
+    def _create_guide_joints(self):
+        if self.limb_type == PymonkEnum.ROOT:
+            self._create_guide_joints_grp()
+            return
+
+        guides = self.split_guides
+        up_guide = self.up_guide
+        aim_vector = self.aim_vector
+        up_vector = self.up_vector
+        LOGGER.info('up_guide: {}'.format(up_guide))
+        guides.insert(0, self.base_guide)
+        LOGGER.info('Creating joints for guides: {}'.format(guides))
+        for i, guide in enumerate(guides):
+            LOGGER.info('{}'.format(guide))
+            next_i = i + 1
+            if i:
+                parent = self.guide_joints[-1]
+            else:
+                parent = self._get_parent_limb_guide_joint()
+            pm.select(parent, replace=True)
+            joint_name = self._get_name('base_joint', extra_part=str(next_i))
+            # joint_name = self.naming_convention.get_name(
+            #     self.pymel_limb.label, 'base_joint', side=self.side_name,
+            #     extra_part=str(i + 1)
+            # )
+            joint = pm.joint(
+                n=joint_name, position=pm.xform(guide, q=True, ws=True, t=True))
+            self.pymel_limb.connect_element(joint, AttributesEnum.GUIDE_JOINTS)
+            next_guide = self.guides[next_i]
+            pm.pointConstraint(guide, joint)
+            pm.aimConstraint(next_guide, joint,
+                             aimVector=aim_vector,
+                             upVector=up_vector,
+                             worldUpType='object',
+                             worldUpObject=up_guide)
+
+    def _create_guide_controllers(self):
+        pass
+
     def _create_guides(self):
         """
         Create guides for as many segments as limb has + 1 for the tip guide
@@ -485,6 +568,9 @@ class GuideBuilder(BaseBuilder):
                 'Some guides already exist for Limb {}'.format(self.limb_name))
 
         self._create_guides()
+        self._create_guide_joints()
+        self._create_guide_controllers()
+
         followers = self.pymel_limb.get_followers()
         if followers:
             for follower in followers:

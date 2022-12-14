@@ -72,7 +72,8 @@ class AssetController(PymelLimbController):
     def get_pymel_limb(
             self, core_name, side=None, global_index=None, limb_settings=None,
             asset_name=asset_name,
-            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME,
+            force_create=False):
         """
         Return a LimbLoc from a given name, whether it exists or not. If it
         exists, return an instance of the LimbLoc PymelNode, and if not, create
@@ -90,6 +91,9 @@ class AssetController(PymelLimbController):
         :type asset_name: str
         :param naming_convention_name: Name of the desired Naming Convention
         :type naming_convention_name: str
+        :param force_create: Set to True if you want to force the creation of a
+        new PymelLimb
+        :type force_create: bool
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
@@ -102,9 +106,12 @@ class AssetController(PymelLimbController):
         if core_name == PymonkEnum.ROOT and self.root_pymel_limb:
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')
-        pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
-        pymel_limb.initialize(limb_settings, global_index,
-                              asset_name=asset_name)
+        if force_create:
+            pymel_limb = None
+        else:
+            pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
+            pymel_limb.initialize(limb_settings, global_index,
+                                  asset_name=asset_name)
         return pymel_limb
 
     @classmethod

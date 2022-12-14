@@ -89,6 +89,20 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 '{}_y'.format(_), attributeType=attribute_type[:-1],
                 parent=_)
 
+        # short3 attributes
+        for _ in (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR):
+            attribute_type = 'short3'
+            new_node.addAttr(_, attributeType=attribute_type)
+            new_node.addAttr(
+                '{}_x'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+            new_node.addAttr(
+                '{}_y'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+            new_node.addAttr(
+                '{}_z'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+
         # # double3 attributes
         # for _ in (AttributesEnum.DIRECTION, AttributesEnum.OFFSET):
         #     attribute_type = 'double3'
@@ -109,6 +123,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
         for _ in (
                 AttributesEnum.GUIDES,
+                AttributesEnum.GUIDE_JOINTS,
+                AttributesEnum.GUIDE_CONTROLLERS,
                 AttributesEnum.GUIDE_SYSTEM_NODES,
                 AttributesEnum.CONTROLLERS,
                 AttributesEnum.SKIN_JOINTS,
@@ -236,6 +252,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         graph_position = limb_settings.graph_position
         graph_offset = limb_settings.graph_offset
         limb_type = limb_settings.limb_type
+        aim_vector = limb_settings.aim_vector
+        up_vector = limb_settings.up_vector
 
         self.naming_convention_name.set(naming_convention_name)
         # if side is None:
@@ -251,6 +269,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     asset_name))
             self.set_asset_name(asset_name)
             self.addAttr(AttributesEnum.GUIDES_GRP, multi=True)
+            self.addAttr(AttributesEnum.GUIDE_JOINTS_GRP, multi=True)
+            self.addAttr(AttributesEnum.GUIDE_CONTROLLERS_GRP, multi=True)
             self.addAttr(AttributesEnum.GUIDE_HELPERS_GRP, multi=True)
             self.drawStyle.set(1)
         else:
@@ -269,6 +289,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.get_attribute(AttributesEnum.SEGMENTS).set(segments)
         self.get_attribute(AttributesEnum.IK_FK).set(ik_fk)
         self.get_attribute(AttributesEnum.ORIENT_SWITCH).set(orient_switch)
+        self.get_attribute(AttributesEnum.AIM_VECTOR).set(aim_vector)
+        self.get_attribute(AttributesEnum.UP_VECTOR).set(up_vector)
 
     def get_side_name(self):
         """
@@ -349,6 +371,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         return self.root.get_connected_element(AttributesEnum.GUIDES_GRP)
 
+    def get_guide_joints_grp(self):
+        """
+        root only
+        :return: single maya node connected to the guides_grp attribute
+        :rtype: Pymel Maya Node
+        """
+        return self.root.get_connected_element(AttributesEnum.GUIDE_JOINTS_GRP)
+
     def get_guide_helpers_grp(self):
         """
         root only
@@ -359,6 +389,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_guides(self):
         return self.get_connected_elements(AttributesEnum.GUIDES)
+
+    def get_guide_joints(self):
+        return self.get_connected_elements(AttributesEnum.GUIDE_JOINTS)
 
     def get_followers(self):
         return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
