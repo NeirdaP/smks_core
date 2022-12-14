@@ -795,6 +795,8 @@ class RigBuilder(BaseBuilder):
 
         ik_ctrl = self.pymel_limb.get_connected_elements(ik_ctrl_attr)[1]
         pm.addAttr(ik_ctrl, ln='ik_stretch_on', k=True, max=1, min=0, dv=1)
+        pm.addAttr(ik_ctrl, ln='length_1', k=True, max=10, min=0.05, dv=1)
+        pm.addAttr(ik_ctrl, ln='length_2', k=True, max=10, min=0.05, dv=1)
 
         const_arm_length = pm.createNode('floatConstant')
         pm.setAttr('{}.inFloat'.format(const_arm_length), arm_length)
@@ -824,9 +826,19 @@ class RigBuilder(BaseBuilder):
                        '{}.colorIfTrueR'.format(stretch_cnd))
         pm.connectAttr('{}.outColorR'.format(stretch_cnd),
                        '{}.colorIfTrueR'.format(stretch_attr_cnd))
+        length1_mult = pm.createNode('multiplyDivide')
+        pm.connectAttr('{}.length_1'.format(ik_ctrl),
+                       '{}.input1X'.format(length1_mult))
         pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
+                       '{}.input2X'.format(length1_mult))
+        pm.connectAttr('{}.outputX'.format(length1_mult),
                        '{}.scaleX'.format(ik_joints[0]))
+        length2_mult = pm.createNode('multiplyDivide')
+        pm.connectAttr('{}.length_2'.format(ik_ctrl),
+                       '{}.input1X'.format(length2_mult))
         pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
+                       '{}.input2X'.format(length2_mult))
+        pm.connectAttr('{}.outputX'.format(length2_mult),
                        '{}.scaleX'.format(ik_joints[1]))
 
         self.pymel_limb.connect_element(dist,
