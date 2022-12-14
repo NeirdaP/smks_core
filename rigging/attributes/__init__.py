@@ -306,3 +306,9 @@ def connect_similar_attributes(
         'connect',
         search=search,
         replace=replace)
+
+
+def create_global_scale_null(pos_anim='position_anim', sys_grp='system_grp'):
+    gs_null = pm.group(em=True, p=sys_grp, n='global_scale_null')
+    pm.scaleConstraint(pos_anim, gs_null)
+    return gs_null

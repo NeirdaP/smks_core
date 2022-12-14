@@ -14,6 +14,8 @@ from smks_core.rigging import actor
 from smks_core.rigging import constraint_switch
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import *
 from smks_core.utils.maya.xforms import get_distance_between_items
+from smks_core.rigging.attributes import add_scale_attributes
+from smks_core.rigging.attributes import create_global_scale_null
 
 
 class RigBuilder(BaseBuilder):
@@ -172,6 +174,10 @@ class RigBuilder(BaseBuilder):
                     if setup_root_grp:
                         pm.parent(anim, setup_root_grp)
             anims.append(anim)
+        add_scale_attributes(anims[0])
+        global_scale_null = create_global_scale_null(pos_anim=anims[-1])
+        self.pymel_limb.connect_element(global_scale_null,
+                                        AttributesEnum.SYSTEM_NODES)
 
     def _mirror_joints(self, suffix='skin', attr=AttributesEnum.SKIN_JOINTS):
         mirror_attr = '{}_mirror'.format(attr)
@@ -438,6 +444,8 @@ class RigBuilder(BaseBuilder):
                   grp_name)
         pm.parent(self.pymel_limb.get_connected_elements(ik_snap_attr)[0],
                   grp_name)
+        pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
+                           grp_name)
 
         # create the 2 IK
         pm.addAttr(self.pymel_limb, ln=ik_ctrl_attr, multi=True)
@@ -505,7 +513,12 @@ class RigBuilder(BaseBuilder):
         pm.parentConstraint(ik_ctrl, rv_foot_null, mo=True)
         # pm.delete(tmp_loc)
         ik_ctrl_null = rig_tools.add_null(ik_ctrl)
-        pm.parent(ik_ctrl_null, self.pymel_limb.root.get_system_nodes()[2])
+        ik_ctrl_grp = pm.group(em=True,
+                               p=self.pymel_limb.root.get_system_nodes()[2],
+                               n='{}_grp'.format(ik_ctrl))
+        pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
+                           ik_ctrl_grp)
+        pm.parent(ik_ctrl_null, ik_ctrl_grp)
         self.pymel_limb.connect_element(ik_ctrl, ik_ctrl_attr)
         self.pymel_limb.connect_element(ik_ctrl_null, sys_attr)
         pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
@@ -577,8 +590,12 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(null,
                                         AttributesEnum.SYSTEM_NODES)
 
-        pm.parent(null, 'anim_grp')
-        pm.parent(pv_null, 'anim_grp')
+        ik_anim_grp = pm.group(em=True, p='anim_grp', n='{}_grp'.format(ctrl))
+        pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
+                           ik_anim_grp)
+
+        pm.parent(null, ik_anim_grp)
+        pm.parent(pv_null, ik_anim_grp)
         pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
                        '{}.visibility'.format(null))
         pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
@@ -713,8 +730,6 @@ class RigBuilder(BaseBuilder):
         pm.parent(ik_snap_grp, last_fk_ctrl)
         self.pymel_limb.connect_element(ik_snap_grp, ik_snap_attr)
 
-
-
         # create the IK chain
         ik_name = skin_joints[0].replace('_skin', '_ik_jnt')
         first_ik_joint = pm.duplicate(skin_joints[0], n=ik_name)
@@ -752,12 +767,13 @@ class RigBuilder(BaseBuilder):
 
         pm.parent(fk_joints[0], grp_name)
         pm.parent(ik_joints[0], grp_name)
+        ik_jnts_null = rig_tools.add_null(ik_joints[0])
+        pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
+                           ik_jnts_null)
         pm.parentConstraint(switch_ctrl, ik_joints[0])
         pm.parent(fk_loc, grp_name)
 
         # stretch IK
-
-        # has to be multiplied by global scale later
         arm_length = (get_distance_between_items(
             ik_joints[0], ik_joints[1]) + get_distance_between_items(
             ik_joints[0], ik_joints[1]))
@@ -779,6 +795,13 @@ class RigBuilder(BaseBuilder):
 
         const_arm_length = pm.createNode('floatConstant')
         pm.setAttr('{}.inFloat'.format(const_arm_length), arm_length)
+        scale_mult = pm.createNode('multiplyDivide')
+        pm.connectAttr('{}.outFloat'.format(const_arm_length),
+                       '{}.input1X'.format(scale_mult))
+        pm.connectAttr('{}.scaleY'.format(
+            self.pymel_limb.root.get_connected_elements(
+                AttributesEnum.SYSTEM_NODES)[-1]),
+                       '{}.input2X'.format(scale_mult))
         stretch_cnd = pm.createNode('condition')
         pm.setAttr('{}.operation'.format(stretch_cnd), 2)
         pm.setAttr('{}.secondTerm'.format(stretch_cnd), 1)
@@ -786,7 +809,7 @@ class RigBuilder(BaseBuilder):
         pm.setAttr('{}.operation'.format(ratio_div), 2)
         pm.connectAttr('{}.distance'.format(dist),
                        '{}.input1X'.format(ratio_div))
-        pm.connectAttr('{}.outFloat'.format(const_arm_length),
+        pm.connectAttr('{}.outputX'.format(scale_mult),
                        '{}.input2X'.format(ratio_div))
         pm.connectAttr('{}.outputX'.format(ratio_div),
                        '{}.firstTerm'.format(stretch_cnd))
