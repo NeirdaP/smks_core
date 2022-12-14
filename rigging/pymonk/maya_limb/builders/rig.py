@@ -793,6 +793,9 @@ class RigBuilder(BaseBuilder):
         pm.parentConstraint(
             self.pymel_limb.get_connected_elements(ik_ctrl_attr)[1], dist_loc2)
 
+        ik_ctrl = self.pymel_limb.get_connected_elements(ik_ctrl_attr)[1]
+        pm.addAttr(ik_ctrl, ln='ik_stretch_on', k=True, max=1, min=0, dv=1)
+
         const_arm_length = pm.createNode('floatConstant')
         pm.setAttr('{}.inFloat'.format(const_arm_length), arm_length)
         scale_mult = pm.createNode('multiplyDivide')
@@ -805,6 +808,10 @@ class RigBuilder(BaseBuilder):
         stretch_cnd = pm.createNode('condition')
         pm.setAttr('{}.operation'.format(stretch_cnd), 2)
         pm.setAttr('{}.secondTerm'.format(stretch_cnd), 1)
+        stretch_attr_cnd = pm.createNode('condition')
+        pm.connectAttr('{}.ik_stretch_on'.format(ik_ctrl),
+                       '{}.firstTerm'.format(stretch_attr_cnd))
+        pm.setAttr('{}.secondTerm'.format(stretch_attr_cnd), 1)
         ratio_div = pm.createNode('multiplyDivide')
         pm.setAttr('{}.operation'.format(ratio_div), 2)
         pm.connectAttr('{}.distance'.format(dist),
@@ -816,8 +823,10 @@ class RigBuilder(BaseBuilder):
         pm.connectAttr('{}.outputX'.format(ratio_div),
                        '{}.colorIfTrueR'.format(stretch_cnd))
         pm.connectAttr('{}.outColorR'.format(stretch_cnd),
+                       '{}.colorIfTrueR'.format(stretch_attr_cnd))
+        pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
                        '{}.scaleX'.format(ik_joints[0]))
-        pm.connectAttr('{}.outColorR'.format(stretch_cnd),
+        pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
                        '{}.scaleX'.format(ik_joints[1]))
 
         self.pymel_limb.connect_element(dist,
