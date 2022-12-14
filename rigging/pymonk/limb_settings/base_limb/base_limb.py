@@ -17,7 +17,7 @@ class BaseLimb(object):
         self.graph_position = [0, 0]
 
         self.aim_vector = (0, 1, 0)
-        self.up_vector = (0, 0, 1)
+        self.up_vector = (0, 0, -1)
 
         self.segments = 1
         self.ik_fk = 0

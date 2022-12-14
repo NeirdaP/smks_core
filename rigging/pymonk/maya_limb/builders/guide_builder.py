@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import display
+from smks_core.utils.maya.axes import show_local_axes
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.shaders import assign_lambert
 from smks_core.utils.maya.xforms import matrix_constraint
@@ -296,7 +297,7 @@ class GuideBuilder(BaseBuilder):
         for shape in parent_tip_guide.getShapes():
             shape.overrideEnabled.set(1)
             shape.overrideDisplayType.set(2)
-        self.pymel_limb.add_follower(parent_tip_guide)
+        self.pymel_limb.add_follower(self.parent_pymel_limb)
 
     def _get_parent_limb_guide(self):
         """
@@ -478,6 +479,7 @@ class GuideBuilder(BaseBuilder):
             # )
             joint = pm.joint(
                 n=joint_name, position=pm.xform(guide, q=True, ws=True, t=True))
+            show_local_axes(joint)
             self.pymel_limb.connect_element(joint, AttributesEnum.GUIDE_JOINTS)
             next_guide = self.guides[next_i]
             pm.pointConstraint(guide, joint)
@@ -503,6 +505,9 @@ class GuideBuilder(BaseBuilder):
 
         for i in range(self.limb_segments):
             self._create_base_or_split_node(i)
+
+        # matrix_constraint(self.base_guide, self.pymel_limb)
+        pm.parentConstraint(self.base_guide, self.pymel_limb)
 
         if self.limb_type != PymonkEnum.ROOT:
             self._create_tip_guide()
@@ -571,8 +576,15 @@ class GuideBuilder(BaseBuilder):
         self._create_guide_joints()
         self._create_guide_controllers()
 
+    def post_create(self):
+        leader = self.pymel_limb.get_leader()
+        if leader and self.tip_guide:
+            pm.parentConstraint(leader, self.tip_guide)
+
         followers = self.pymel_limb.get_followers()
         if followers:
             for follower in followers:
-                matrix_constraint(self.base_guide, follower)
+                follower_tip_guide = follower.get_tip_guide()
+                pm.parentConstraint(self.pymel_limb, follower_tip_guide)
+                # matrix_constraint(self.pymel_limb, follower_tip_guide)
         self.root.v.set(0)

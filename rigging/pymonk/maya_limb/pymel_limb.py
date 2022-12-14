@@ -396,6 +396,19 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_followers(self):
         return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
 
+    def get_leader(self):
+        try:
+            attribute = self.get_attribute(AttributesEnum.FOLLOWER_PLUG)
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
+            return None
+        leaders = pm.listConnections(attribute, s=True, d=False)
+        if not leaders:
+            return None
+        if len(leaders) > 1:
+            raise IndexError('Expected a single leader, got {}'.format(leaders))
+        return leaders[0]
+
     def get_base_guide(self):
         return self.get_guides()[0]
 
@@ -518,6 +531,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         try:
             element_plug_attribute = self.get_any_attribute(
                 element, element_plug_attribute_name)
+            existing_connections = self.get_connected_elements(attribute_name)
+            LOGGER.info('element: {}'.format(element))
+            LOGGER.info('existing_connections: {}'.format(existing_connections))
+            if element in existing_connections:
+                LOGGER.warning(
+                    'element {} is already connected to {}. Skipping '
+                    'connection.'.format(
+                        element, pymel_attr))
+                return
         except pm.MayaAttributeError:
             element_plug_attribute = add_attr(element, attr_type='bool',
                                               ln=element_plug_attribute_name)

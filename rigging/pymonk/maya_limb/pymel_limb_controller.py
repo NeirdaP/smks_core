@@ -154,11 +154,12 @@ class PymelLimbController(object):
 
         # Ask the guide_builder to create the guides
         guide_builder.create()
+        guide_builder.post_create()
 
     # Rig methods
     @staticmethod
     def create_limb_rig(pymel_limb):
-        # Create an instance of GuideBuilder
+        # Create an instance of RigBuilder
         rig_builder = RigBuilder(pymel_limb)
 
         # Ask the guide_builder to create the guides
@@ -193,23 +194,45 @@ class PymelLimbController(object):
                 raise e
 
     @staticmethod
-    def delete_limb_guides(pymel_limb):
+    def delete_limb_elements(pymel_limb, attribute_name):
+        elements = pymel_limb.get_connected_elements(attribute_name)
+        pm.delete(elements)
+        pymel_limb.reset_multi_attr(attribute_name)
+
+    @classmethod
+    def delete_limb_guides(cls, pymel_limb):
         """
         Delete all the guide elements of the given pymel limb and reset all its
         guides attributes
         """
-        for guide in pymel_limb.get_guides():
-            pm.delete(guide)
-        pymel_limb.reset_multi_attr(AttributesEnum.GUIDES)
+        children_pymel_limbs = pymel_limb.get_children(ad=False)
+        guides_grp = pymel_limb.get_guides_grp()
 
-        for guide_sys_node in pymel_limb.get_guide_system_nodes():
-            pm.delete(guide_sys_node)
-        pymel_limb.reset_multi_attr(AttributesEnum.GUIDE_SYSTEM_NODES)
+        # un-parent every child to avoid them being deleted
+        for child in children_pymel_limbs:
+            child_base_guide = child.get_base_guide()
+            pm.parent(child_base_guide, guides_grp)
 
-        if hasattr(pymel_limb, AttributesEnum.GUIDES_GRP):
-            guides_grp = pymel_limb.get_guides_grp()
-            pm.delete(guides_grp)
-            pymel_limb.reset_multi_attr(AttributesEnum.GUIDES_GRP)
+        matrix = pm.xform(pymel_limb, q=True, ws=True, m=True)
+
+        # follower_limbs = pymel_limb.get_followers()
+        # for limb in follower_limbs:
+        #     tip_guide = limb.get_tip_guide()
+        #     matrix = pm.xform(tip_guide, q=True, ws=True, m=True)
+
+        for attribute_name in (
+                AttributesEnum.GUIDES_GRP,
+                AttributesEnum.GUIDES,
+                AttributesEnum.GUIDE_HELPERS_GRP,
+                AttributesEnum.GUIDE_JOINTS,
+                AttributesEnum.GUIDE_CONTROLLERS,
+                AttributesEnum.GUIDE_SYSTEM_NODES
+        ):
+            try:
+                cls.delete_limb_elements(pymel_limb, attribute_name)
+            except pm.MayaAttributeError as e:
+                LOGGER.warning(str(e))
+        pm.xform(pymel_limb, ws=True, m=matrix)
 
     @staticmethod
     def delete_limb_rig(pymel_limb):
