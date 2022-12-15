@@ -262,7 +262,7 @@ class RigBuilder(BaseBuilder):
                 leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
-    def _create_foot_attr(self, ctrl, jnt_attr, sys_attr):
+    def _create_foot_attr(self, ctrl, jnt_attr, sys_attr, side):
         rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
         if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
             bank_out_jnt = rv_jnts[1]
@@ -283,7 +283,8 @@ class RigBuilder(BaseBuilder):
         pm.addAttr(ctrl, ln='foot_roll', k=True)
         pm.addAttr(ctrl, ln='foot_roll_angle', k=True, dv=45)
 
-        fr_heel_cnd = pm.createNode('condition')
+        fr_heel_cnd = pm.createNode('condition', n='{}{}_fr_heel_cnd'.format(
+            side, self.pymel_limb))
         pm.setAttr('{}.operation'.format(fr_heel_cnd), 4)
         pm.setAttr('{}.colorIfFalseR'.format(fr_heel_cnd), 0)
         pm.connectAttr('{}.foot_roll'.format(ctrl),
@@ -293,22 +294,28 @@ class RigBuilder(BaseBuilder):
         pm.connectAttr('{}.outColorR'.format(fr_heel_cnd),
                        '{}.rotateX'.format(heel_jnt))
 
-        fr_set_range = pm.createNode('setRange')
+        fr_set_range = pm.createNode('setRange', n='{}{}_fr_set_range'.format(
+            side, self.pymel_limb))
         pm.connectAttr('{}.foot_roll'.format(ctrl),
                        '{}.valueX'.format(fr_set_range))
         pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
                        '{}.maxX'.format(fr_set_range))
         pm.setAttr('{}.oldMaxX'.format(fr_set_range), 50)
 
-        const_50 = pm.createNode('floatConstant')
+        const_50 = pm.createNode('floatConstant', n='{}{}_const_50'.format(
+            side, self.pymel_limb))
         pm.setAttr('{}.inFloat'.format(const_50), 50)
-        fr_tip_minus = pm.createNode('plusMinusAverage')
+        fr_tip_minus = pm.createNode('plusMinusAverage',
+                                     n='{}{}_fr_tip_minus'.format(
+                                         side, self.pymel_limb))
         pm.setAttr('{}.operation'.format(fr_tip_minus), 2)
         pm.connectAttr('{}.foot_roll'.format(ctrl),
                        '{}.input1D[0]'.format(fr_tip_minus))
         pm.connectAttr('{}.outFloat'.format(const_50),
                        '{}.input1D[1]'.format(fr_tip_minus))
-        fr_tip_cnd = pm.createNode('condition')
+        fr_tip_cnd = pm.createNode('condition',
+                                   n='{}{}_fr_tip_cnd'.format(
+                                       side, self.pymel_limb))
         pm.setAttr('{}.operation'.format(fr_tip_cnd), 2)
         pm.setAttr('{}.colorIfFalseR'.format(fr_tip_cnd), 0)
         pm.setAttr('{}.secondTerm'.format(fr_tip_cnd), 50)
@@ -321,7 +328,9 @@ class RigBuilder(BaseBuilder):
         pm.connectAttr('{}.outValueX'.format(fr_set_range),
                        '{}.colorIfFalseG'.format(fr_tip_cnd))
 
-        fr_set_range2 = pm.createNode('setRange')
+        fr_set_range2 = pm.createNode('setRange',
+                                      n='{}{}_fr_set_range2'.format(
+                                          side, self.pymel_limb))
         pm.connectAttr('{}.foot_roll'.format(ctrl),
                        '{}.valueX'.format(fr_set_range2))
         pm.setAttr('{}.oldMinX'.format(fr_set_range2), 50)
@@ -361,7 +370,9 @@ class RigBuilder(BaseBuilder):
 
         # bank attr
         pm.addAttr(ctrl, ln='bank', k=True)
-        bank_cnd = pm.createNode('condition')
+        bank_cnd = pm.createNode('condition',
+                                 n='{}{}_bank_cnd'.format(
+                                     side, self.pymel_limb))
         pm.setAttr('{}.operation'.format(bank_cnd), 2)
         pm.setAttr('{}.colorIfFalseR'.format(bank_cnd), 0)
         pm.connectAttr('{}.bank'.format(ctrl), '{}.firstTerm'.format(bank_cnd))
@@ -384,6 +395,7 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(fr_set_range2, sys_attr)
         self.pymel_limb.connect_element(fr_tip_cnd, sys_attr)
         self.pymel_limb.connect_element(fr_tip_minus, sys_attr)
+        self.pymel_limb.connect_element(bank_cnd, sys_attr)
 
     def _rev_foot_rig(self, is_mirror=False):
         leg_limb = self.parent_pymel_limb.get_parent().get_parent()
@@ -546,7 +558,7 @@ class RigBuilder(BaseBuilder):
         pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
                        '{}.{}'.format(constr, last_attr))
 
-        self._create_foot_attr(ik_ctrl, jnt_attr, sys_attr)
+        self._create_foot_attr(ik_ctrl, jnt_attr, sys_attr, side)
 
     def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc,
                                is_mirror=False):
@@ -600,7 +612,7 @@ class RigBuilder(BaseBuilder):
                                             ctrl, 2)
 
     def _create_ik_stretch(self, ik_joints, ik_ctrl_attr, switch_ctrl,
-                           grp_name):
+                           grp_name, side):
         ik_ctrl = self.pymel_limb.get_connected_elements(ik_ctrl_attr)[1]
         pm.addAttr(ik_ctrl, ln='ik_stretch_on', k=True, max=1, min=0, dv=1)
         pm.addAttr(ik_ctrl, ln='pin', k=True, max=1, min=0, dv=0)
@@ -610,11 +622,15 @@ class RigBuilder(BaseBuilder):
         # get default
         default_length1 = get_distance_between_items(
             ik_joints[0], ik_joints[1])
-        const_default_length1 = pm.createNode('floatConstant')
+        const_default_length1 = pm.createNode(
+            'floatConstant', n='{}{}_const_default_length1'.format(
+                side, self.pymel_limb))
         self.pymel_limb.connect_element(const_default_length1,
                                         AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.inFloat'.format(const_default_length1), default_length1)
-        scale_mult1 = pm.createNode('multiplyDivide')
+        scale_mult1 = pm.createNode(
+            'multiplyDivide', n='{}{}_scale_mult1'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(scale_mult1,
                                         AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.outFloat'.format(const_default_length1),
@@ -626,11 +642,15 @@ class RigBuilder(BaseBuilder):
 
         default_length2 = get_distance_between_items(
             ik_joints[1], ik_joints[2])
-        const_default_length2 = pm.createNode('floatConstant')
+        const_default_length2 = pm.createNode(
+            'floatConstant', n='{}{}_const_default_length2'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(const_default_length2,
                                         AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.inFloat'.format(const_default_length2), default_length2)
-        scale_mult2 = pm.createNode('multiplyDivide')
+        scale_mult2 = pm.createNode(
+            'multiplyDivide', n='{}{}_scale_mult2'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(scale_mult2,
                                         AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.outFloat'.format(const_default_length2),
@@ -640,7 +660,9 @@ class RigBuilder(BaseBuilder):
                 AttributesEnum.SYSTEM_NODES)[-1]),
             '{}.input2X'.format(scale_mult2))
 
-        default_total_length = pm.createNode('plusMinusAverage')
+        default_total_length = pm.createNode(
+            'plusMinusAverage', n='{}{}_default_total_length'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(default_total_length,
                                         AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.outputX'.format(scale_mult1),
@@ -695,7 +717,9 @@ class RigBuilder(BaseBuilder):
                                                          ws=True, matrix=True))
         pm.parent(pv_dist1_loc2, grp_name)
         pm.parentConstraint(pv_ctrl, pv_dist1_loc2)
-        ratio_pv1_div = pm.createNode('multiplyDivide')
+        ratio_pv1_div = pm.createNode(
+            'multiplyDivide', n='{}{}_ratio_pv1_div'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(ratio_pv1_div,
                                         AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.operation'.format(ratio_pv1_div), 2)
@@ -725,7 +749,9 @@ class RigBuilder(BaseBuilder):
                                                          ws=True, matrix=True))
         pm.parent(pv_dist2_loc2, grp_name)
         pm.parentConstraint(dist_loc2, pv_dist2_loc2)
-        ratio_pv2_div = pm.createNode('multiplyDivide')
+        ratio_pv2_div = pm.createNode(
+            'multiplyDivide', n='{}{}_ratio_pv2_div'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(ratio_pv2_div,
                                         AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.operation'.format(ratio_pv2_div), 2)
@@ -735,18 +761,24 @@ class RigBuilder(BaseBuilder):
                        '{}.input2X'.format(ratio_pv2_div))
 
         # math nodes for stretch
-        stretch_cnd = pm.createNode('condition')
+        stretch_cnd = pm.createNode(
+            'condition', n='{}{}_stretch_cnd'.format(side,
+                                                     self.pymel_limb.label))
         self.pymel_limb.connect_element(stretch_cnd,
                                         AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.operation'.format(stretch_cnd), 2)
         pm.setAttr('{}.secondTerm'.format(stretch_cnd), 1)
-        stretch_attr_cnd = pm.createNode('condition')
+        stretch_attr_cnd = pm.createNode(
+            'condition', n='{}{}_stretch_attr_cnd'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(stretch_attr_cnd,
                                         AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.ik_stretch_on'.format(ik_ctrl),
                        '{}.firstTerm'.format(stretch_attr_cnd))
         pm.setAttr('{}.secondTerm'.format(stretch_attr_cnd), 1)
-        ratio_div = pm.createNode('multiplyDivide')
+        ratio_div = pm.createNode(
+            'multiplyDivide', n='{}{}_ratio_div'.format(side,
+                                                        self.pymel_limb.label))
         self.pymel_limb.connect_element(ratio_div,
                                         AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.operation'.format(ratio_div), 2)
@@ -760,14 +792,18 @@ class RigBuilder(BaseBuilder):
                        '{}.colorIfTrueR'.format(stretch_cnd))
         pm.connectAttr('{}.outColorR'.format(stretch_cnd),
                        '{}.colorIfTrueR'.format(stretch_attr_cnd))
-        length1_mult = pm.createNode('multiplyDivide')
+        length1_mult = pm.createNode(
+            'multiplyDivide', n='{}{}_length1_mult'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(length1_mult,
                                         AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.length_1'.format(ik_ctrl),
                        '{}.input1X'.format(length1_mult))
         pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
                        '{}.input2X'.format(length1_mult))
-        length1_total_blend = pm.createNode('blendColors')
+        length1_total_blend = pm.createNode(
+            'blendColors', n='{}{}_length1_total_blend'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(length1_total_blend,
                                         AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.pin'.format(ik_ctrl),
@@ -779,14 +815,18 @@ class RigBuilder(BaseBuilder):
         pm.connectAttr('{}.outputR'.format(length1_total_blend),
                        '{}.scaleX'.format(ik_joints[0]))
 
-        length2_mult = pm.createNode('multiplyDivide')
+        length2_mult = pm.createNode(
+            'multiplyDivide', n='{}{}_length2_mult'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(length2_mult,
                                         AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.length_2'.format(ik_ctrl),
                        '{}.input1X'.format(length2_mult))
         pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
                        '{}.input2X'.format(length2_mult))
-        length2_total_blend = pm.createNode('blendColors')
+        length2_total_blend = pm.createNode(
+            'blendColors', n='{}{}_length2_total_blend'.format(
+                side, self.pymel_limb.label))
         self.pymel_limb.connect_element(length2_total_blend,
                                         AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.pin'.format(ik_ctrl),
@@ -801,6 +841,8 @@ class RigBuilder(BaseBuilder):
     def _create_ik_fk(self, is_mirror=False):
         # create IK and FK joints
         if is_mirror:
+            pm.addAttr(self.pymel_limb, ln=AttributesEnum.SYSTEM_NODES_MIRROR,
+                       multi=True)
             skin_joints = self.pymel_limb.get_skin_joints_mirror()
             side = 'r_'
             ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
@@ -808,6 +850,7 @@ class RigBuilder(BaseBuilder):
             ik_attr = AttributesEnum.IK_MIRROR
             fk_attr = AttributesEnum.FK_MIRROR
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
+            sys_attr = AttributesEnum.SYSTEM_NODES_MIRROR
         else:
             skin_joints = self.pymel_limb.get_skin_joints()
             side = 'l_'
@@ -816,6 +859,7 @@ class RigBuilder(BaseBuilder):
             ik_attr = AttributesEnum.IK
             fk_attr = AttributesEnum.FK
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
+            sys_attr = AttributesEnum.SYSTEM_NODES
 
         pm.addAttr(self.pymel_limb, ln=ik_jnt_attr, multi=True)
         pm.addAttr(self.pymel_limb, ln=ik_snap_attr, multi=True)
@@ -845,15 +889,20 @@ class RigBuilder(BaseBuilder):
         else:
             self.pymel_limb.connect_element(switch_ctrl,
                                             AttributesEnum.CONTROLLERS)
-        self.pymel_limb.connect_element(switch_null,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_element(switch_null, sys_attr)
         pm.addAttr(switch_ctrl, longName='ik', type='double', k=1, min=0, max=1)
         pm.addAttr(switch_ctrl, longName='fk', type='double', k=1, min=0, max=1)
-        mult_div = pm.createNode('multiplyDivide')
+        mult_div = pm.createNode('multiplyDivide',
+                                 n='{}{}_mult_div'.format(
+                                     side, self.pymel_limb.label))
+        self.pymel_limb.connect_element(mult_div, sys_attr)
         pm.connectAttr('{}.ik'.format(switch_ctrl),
                        '{}.input1X'.format(mult_div))
         mult_div.input2X.set(-1)
-        add_node = pm.createNode('addDoubleLinear')
+        add_node = pm.createNode('addDoubleLinear',
+                                 n='{}{}_add_node'.format(
+                                     side, self.pymel_limb.label))
+        self.pymel_limb.connect_element(add_node, sys_attr)
         pm.setAttr('{}.input1'.format(add_node), 1)
         pm.connectAttr('{}.outputX'.format(mult_div),
                        '{}.input2'.format(add_node))
@@ -965,7 +1014,8 @@ class RigBuilder(BaseBuilder):
         pm.parentConstraint(switch_ctrl, ik_joints[0])
         pm.parent(fk_loc, grp_name)
 
-        self._create_ik_stretch(ik_joints, ik_ctrl_attr, switch_ctrl, grp_name)
+        self._create_ik_stretch(ik_joints, ik_ctrl_attr, switch_ctrl, grp_name,
+                                side)
 
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
@@ -994,10 +1044,8 @@ class RigBuilder(BaseBuilder):
             else:
                 joints = self.pymel_limb.get_skin_joints_mirror()
                 del joints[-1]
-            attr_sys_nodes = AttributesEnum.SYSTEM_NODES_MIRROR
+            attr_sys_nodes = AttributesEnum.SYSTEM_NODES
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
-                       multi=True)
-            pm.addAttr(self.pymel_limb, ln=attr_sys_nodes,
                        multi=True)
             if self.parent_controllers_mirror:
                 prev_ctrl = self.parent_controllers_mirror[-1]
