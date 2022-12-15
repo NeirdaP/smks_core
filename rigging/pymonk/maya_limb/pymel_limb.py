@@ -497,6 +497,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def delete_attr(self, attr):
         if pm.hasAttr(self, attr):
+            if pm.getAttr('{}.{}'.format(self, attr), mi=True) is not None:
+                for i in range(0, len(pm.getAttr('{}.{}'.format(self, attr),
+                                                 mi=True))):
+                    if len(pm.listConnections('{}.{}[{}]'.format(self,
+                                                                 attr, i))):
+                        connected_node = pm.listConnections(
+                            '{}.{}[{}]'.format(self, attr, i))
+                        pm.delete(connected_node)
             self.deleteAttr(attr)
 
     def reset_multi_attr(self, node_type):
