@@ -534,8 +534,8 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(toe_fk_null, sys_attr)
 
         # constraints with skin chain and switch
-        toe_skin = self.parent_pymel_limb.get_connected_elements(
-            jnt_attr)[0]
+        toe_skin = self.parent_pymel_limb.get_parent().get_connected_elements(
+            jnt_attr)[-1]
         toe_ik_jnt = self.pymel_limb.get_connected_elements(ik_jnt_attr)[1]
         constr = pm.parentConstraint(toe_fk_jnt, toe_skin, mo=True)
         last_attr = pm.listAttr(constr)[-1]
