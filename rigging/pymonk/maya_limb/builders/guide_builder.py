@@ -285,7 +285,8 @@ class GuideBuilder(BaseBuilder):
         self.pymel_limb.connect_element(guide_joints_grp,
                                         AttributesEnum.GUIDE_JOINTS_GRP)
 
-    def _set_parent_tip_guide_as_follower(self, parent_tip_guide):
+    @staticmethod
+    def _set_follower_display(parent_tip_guide):
         """
         Define given parent_tip_guide as a follower, which means that user
         won't able to directly interact with it.
@@ -297,7 +298,6 @@ class GuideBuilder(BaseBuilder):
         for shape in parent_tip_guide.getShapes():
             shape.overrideEnabled.set(1)
             shape.overrideDisplayType.set(2)
-        self.pymel_limb.add_follower(self.parent_pymel_limb)
 
     def _get_parent_limb_guide(self):
         """
@@ -306,15 +306,17 @@ class GuideBuilder(BaseBuilder):
         """
         if not self.parent_pymel_limb:
             return None
-        parent = self.parent_tip_guide
-        if parent is None:
-            parent = self.parent_last_guide
+        parent_guide = self.parent_tip_guide
+        if parent_guide is None:
+            parent_guide = self.parent_last_guide
         else:
             # if parent has only one child, then set it to follow mode
             if len(self.parent_pymel_limb.get_children()) == 1:
-                self._set_parent_tip_guide_as_follower(parent)
-                parent = parent.getParent()
-        return parent
+                self._set_follower_display(parent_guide)
+                self.pymel_limb.add_follower(self.parent_pymel_limb)
+                # parent leader_base_guide to follower_base_guide
+                parent_guide = parent_guide.getParent()
+        return parent_guide
 
     def _get_parent_limb_guide_joint(self):
         """
@@ -577,14 +579,23 @@ class GuideBuilder(BaseBuilder):
         self._create_guide_controllers()
 
     def post_create(self):
-        leader = self.pymel_limb.get_leader()
-        if leader and self.tip_guide:
-            pm.parentConstraint(leader, self.tip_guide)
+        # restore leader connections
+        leader_pymel_limb = self.pymel_limb.get_leader()
+        if leader_pymel_limb and self.tip_guide:
+            new_best_parent = self.base_guide
+            pm.parent(self.tip_guide, new_best_parent)
+            pm.parentConstraint(leader_pymel_limb, self.tip_guide)
+            if leader_pymel_limb.get_guides():
+                self._set_follower_display(self.tip_guide)
+                # parent leader_base_guide to follower_base_guide
+                pm.parent(leader_pymel_limb.get_base_guide(), new_best_parent)
 
+        # restore follower connections
         followers = self.pymel_limb.get_followers()
         if followers:
             for follower in followers:
                 follower_tip_guide = follower.get_tip_guide()
                 pm.parentConstraint(self.pymel_limb, follower_tip_guide)
                 # matrix_constraint(self.pymel_limb, follower_tip_guide)
+
         self.root.v.set(0)
