@@ -496,6 +496,38 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return self.get_connected_elements(AttributesEnum.IK_MIRROR)
 
     def delete_attr(self, attr):
+        LOGGER.info('*** delete_attr ***')
+        check_attr = [AttributesEnum.SKIN_JOINTS,
+                      AttributesEnum.SKIN_JOINTS_MIRROR,
+                      AttributesEnum.CONTROLLERS,
+                      AttributesEnum.CONTROLLERS_MIRROR]
+
+        if attr in check_attr and \
+                self.get_connected_elements(attr)[-1] is not None:
+            connected_node = self.get_connected_elements(attr)[-1]
+            children = pm.listRelatives(connected_node)
+            LOGGER.info('children : {}'.format(children))
+            for child in children:
+                if pm.hasAttr(child,
+                              AttributesEnum.PYMEL_LIMB_PLUG):
+                    if len(pm.listConnections(
+                            '{}.{}'.format(
+                                child,
+                                AttributesEnum.PYMEL_LIMB_PLUG),
+                            s=True)):
+                        LOGGER.info(
+                            'child : {}'.format(child))
+                        child_limb = pm.listConnections(
+                            '{}.{}'.format(
+                                child,
+                                AttributesEnum.PYMEL_LIMB_PLUG),
+                            s=True)[0]
+                        LOGGER.info(
+                            'child_limb : {}'.format(
+                                child_limb))
+                        if not child_limb == self:
+                            pm.parent(child, w=True)
+
         if pm.hasAttr(self, attr):
             if pm.getAttr('{}.{}'.format(self, attr), mi=True) is not None:
                 for i in range(0, len(pm.getAttr('{}.{}'.format(self, attr),
@@ -514,7 +546,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :param node_type: string
         """
         attribute_name = node_type
-        self.deleteAttr(attribute_name)
+        self.delete_attr(attribute_name)
         self.addAttr(attribute_name, multi=True)
 
     def connect_element(
