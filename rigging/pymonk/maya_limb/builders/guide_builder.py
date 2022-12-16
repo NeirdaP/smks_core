@@ -1,12 +1,13 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import display
 from smks_core.utils.maya.axes import show_local_axes
+from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.shaders import assign_lambert
-from smks_core.utils.maya.xforms import matrix_constraint
 from smks_core.rigging import create
+from smks_core.rigging.create.shape import create_shape
+from smks_core.rigging.elements import RigElements
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
@@ -418,18 +419,18 @@ class GuideBuilder(BaseBuilder):
         """
         Set color for each guide node, based on their position in the limb
         """
-        display.set_color(self.base_guide, color=self.GuideColors.BASE)
+        set_color(self.base_guide, color=self.GuideColors.BASE)
 
         if self.tip_guide:
-            display.set_color(self.tip_guide, color=self.GuideColors.TIP)
+            set_color(self.tip_guide, color=self.GuideColors.TIP)
 
         if self.up_guide:
-            display.set_color(self.up_guide, color=self.GuideColors.UP)
+            set_color(self.up_guide, color=self.GuideColors.UP)
 
         split_guides = self.split_guides
         if split_guides:
             for split_guide in split_guides:
-                display.set_color(split_guide, color=self.GuideColors.SPLIT)
+                set_color(split_guide, color=self.GuideColors.SPLIT)
 
     @staticmethod
     def _get_position(start_position, direction_vector, length):
@@ -492,7 +493,18 @@ class GuideBuilder(BaseBuilder):
                              worldUpObject=up_guide)
 
     def _create_guide_controllers(self):
-        pass
+        for i, guide_joint in enumerate(self.guide_joints):
+            size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
+            shapes = create_shape(
+                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+                transform=guide_joint,
+                shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+                shape_direction=self.aim_vector,
+                scale=(size, ) * 3,
+                name=guide_joint)
+            for shape in shapes:
+                shape.lineWidth.set(PymonkEnum.CONTROLLER_WIDTH)
+                set_color(shape, self.color)
 
     def _create_guides(self):
         """

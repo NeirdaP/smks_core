@@ -12,3 +12,8 @@ class PymonkEnum():
     # PymelLimb relative
     MEMBERS_ATTRIBUTE = 'pymonk_component'
     ASSET_NAME = 'asset_name'
+    DEFAULT_FK_CONTROLLER = 'Circle'
+    DEFAULT_IK_CONTROLLER = 'Square'
+    DEFAULT_PV_CONTROLLER = 'Sphere'
+    CONTROLLER_SCALE_RATIO = 1.2
+    CONTROLLER_WIDTH = 2.5

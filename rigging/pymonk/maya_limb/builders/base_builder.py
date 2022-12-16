@@ -27,6 +27,7 @@ class BaseBuilder(object):
         self.naming_convention = self.pymel_limb.naming_convention
         self.side_name = self.pymel_limb.get_side_name()
         self.ik_fk = self.pymel_limb.ik_fk.get()
+        self.color = self.pymel_limb.color.get()
 
         self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
 
