@@ -1,12 +1,13 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import display
 from smks_core.utils.maya.axes import show_local_axes
+from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.shaders import assign_lambert
-from smks_core.utils.maya.xforms import matrix_constraint
 from smks_core.rigging import create
+from smks_core.rigging.create.shape import create_shape
+from smks_core.rigging.elements import RigElements
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
@@ -285,7 +286,8 @@ class GuideBuilder(BaseBuilder):
         self.pymel_limb.connect_element(guide_joints_grp,
                                         AttributesEnum.GUIDE_JOINTS_GRP)
 
-    def _set_parent_tip_guide_as_follower(self, parent_tip_guide):
+    @staticmethod
+    def _set_follower_display(parent_tip_guide):
         """
         Define given parent_tip_guide as a follower, which means that user
         won't able to directly interact with it.
@@ -297,7 +299,6 @@ class GuideBuilder(BaseBuilder):
         for shape in parent_tip_guide.getShapes():
             shape.overrideEnabled.set(1)
             shape.overrideDisplayType.set(2)
-        self.pymel_limb.add_follower(self.parent_pymel_limb)
 
     def _get_parent_limb_guide(self):
         """
@@ -306,15 +307,17 @@ class GuideBuilder(BaseBuilder):
         """
         if not self.parent_pymel_limb:
             return None
-        parent = self.parent_tip_guide
-        if parent is None:
-            parent = self.parent_last_guide
+        parent_guide = self.parent_tip_guide
+        if parent_guide is None:
+            parent_guide = self.parent_last_guide
         else:
             # if parent has only one child, then set it to follow mode
             if len(self.parent_pymel_limb.get_children()) == 1:
-                self._set_parent_tip_guide_as_follower(parent)
-                parent = parent.getParent()
-        return parent
+                self._set_follower_display(parent_guide)
+                self.pymel_limb.add_follower(self.parent_pymel_limb)
+                # parent leader_base_guide to follower_base_guide
+                parent_guide = parent_guide.getParent()
+        return parent_guide
 
     def _get_parent_limb_guide_joint(self):
         """
@@ -416,18 +419,18 @@ class GuideBuilder(BaseBuilder):
         """
         Set color for each guide node, based on their position in the limb
         """
-        display.set_color(self.base_guide, color=self.GuideColors.BASE)
+        set_color(self.base_guide, color=self.GuideColors.BASE)
 
         if self.tip_guide:
-            display.set_color(self.tip_guide, color=self.GuideColors.TIP)
+            set_color(self.tip_guide, color=self.GuideColors.TIP)
 
         if self.up_guide:
-            display.set_color(self.up_guide, color=self.GuideColors.UP)
+            set_color(self.up_guide, color=self.GuideColors.UP)
 
         split_guides = self.split_guides
         if split_guides:
             for split_guide in split_guides:
-                display.set_color(split_guide, color=self.GuideColors.SPLIT)
+                set_color(split_guide, color=self.GuideColors.SPLIT)
 
     @staticmethod
     def _get_position(start_position, direction_vector, length):
@@ -490,7 +493,18 @@ class GuideBuilder(BaseBuilder):
                              worldUpObject=up_guide)
 
     def _create_guide_controllers(self):
-        pass
+        for i, guide_joint in enumerate(self.guide_joints):
+            size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
+            shapes = create_shape(
+                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+                transform=guide_joint,
+                shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+                shape_direction=self.aim_vector,
+                scale=(size, ) * 3,
+                name=guide_joint)
+            for shape in shapes:
+                shape.lineWidth.set(PymonkEnum.CONTROLLER_WIDTH)
+                set_color(shape, self.color)
 
     def _create_guides(self):
         """
@@ -577,14 +591,23 @@ class GuideBuilder(BaseBuilder):
         self._create_guide_controllers()
 
     def post_create(self):
-        leader = self.pymel_limb.get_leader()
-        if leader and self.tip_guide:
-            pm.parentConstraint(leader, self.tip_guide)
+        # restore leader connections
+        leader_pymel_limb = self.pymel_limb.get_leader()
+        if leader_pymel_limb and self.tip_guide:
+            new_best_parent = self.base_guide
+            pm.parent(self.tip_guide, new_best_parent)
+            pm.parentConstraint(leader_pymel_limb, self.tip_guide)
+            if leader_pymel_limb.get_guides():
+                self._set_follower_display(self.tip_guide)
+                # parent leader_base_guide to follower_base_guide
+                pm.parent(leader_pymel_limb.get_base_guide(), new_best_parent)
 
+        # restore follower connections
         followers = self.pymel_limb.get_followers()
         if followers:
             for follower in followers:
                 follower_tip_guide = follower.get_tip_guide()
                 pm.parentConstraint(self.pymel_limb, follower_tip_guide)
                 # matrix_constraint(self.pymel_limb, follower_tip_guide)
+
         self.root.v.set(0)

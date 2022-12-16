@@ -124,7 +124,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         for _ in (
                 AttributesEnum.GUIDES,
                 AttributesEnum.GUIDE_JOINTS,
-                AttributesEnum.GUIDE_CONTROLLERS,
                 AttributesEnum.GUIDE_SYSTEM_NODES,
                 AttributesEnum.CONTROLLERS,
                 AttributesEnum.SKIN_JOINTS,
@@ -270,7 +269,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.set_asset_name(asset_name)
             self.addAttr(AttributesEnum.GUIDES_GRP, multi=True)
             self.addAttr(AttributesEnum.GUIDE_JOINTS_GRP, multi=True)
-            self.addAttr(AttributesEnum.GUIDE_CONTROLLERS_GRP, multi=True)
             self.addAttr(AttributesEnum.GUIDE_HELPERS_GRP, multi=True)
             self.drawStyle.set(1)
         else:
