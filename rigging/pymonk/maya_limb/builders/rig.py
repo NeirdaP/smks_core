@@ -504,6 +504,8 @@ class RigBuilder(BaseBuilder):
         pm.parent(toe_jnt, swing_jnt)
         pm.parent(toe_jnt_base, swing_jnt)
         pm.parent(ik_toe[0], toetip_jnt)
+        pm.joint(toe_jnt, edit=True, oj='xzy', sao='zup', ch=True,
+                 zso=True)
         self.pymel_limb.connect_element(swing_jnt, jnt_attr)
         self.pymel_limb.connect_element(toe_jnt, jnt_attr)
         self.pymel_limb.connect_element(toetip_jnt, jnt_attr)
