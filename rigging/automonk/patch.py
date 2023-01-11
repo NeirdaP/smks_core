@@ -1,12 +1,19 @@
 import maya.cmds as mc
+from six import string_types
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import constraint
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
+from smks_core.utils.python.list_tools import print_list
 from smks_core.logging import LOGGER
 from smks_core.rigging.automonk import tools
 from smks_core.rigging.automonk.lib import PROP_OFFSET_ANIM
+from smks_core.rigging.attributes.proxy import add_proxy_attributes
+from smks_core.rigging import create
+from smks_core.utils.maya.attributes.connect import connect_attributes
+from smks_core.utils.maya.attributes.connections import \
+    get_output_connections
 
 
 def shoulder(side):
@@ -135,9 +142,10 @@ def remove_attributes_by_type(attributes_list, attribute_type):
 
     for index in del_index:
         del(attributes_list[index])
+    return attributes_list
 
 
-def eye_attributes(side):
+def eye_attributes(item_name=None, side=None):
     # from smks_core.utils.maya.attributes.connections import \
     #     get_input_connections
     # from smks_core.rigging.attributes.proxy import add_proxy_attributes
@@ -155,6 +163,44 @@ def eye_attributes(side):
     #             attributes_to_add.append(connection.attrName())
     # for attribute in attributes_to_add:
     #     print(attribute)
+
+    if not isinstance(item_name, string_types):
+        raise TypeError('Expected {}, got {}'.format(string_types, type(item_name)))
+
+    if side is not None and item_name is not None:
+        raise RuntimeError(
+            'Expected either side or item_name, got {}, {}'.format(
+                side, item_name))
+
+    if side is not None:
+        source_item = pm.PyNode('{}_eye_anim'.format(side))
+    elif item_name is not None:
+        source_item = pm.PyNode(item_name)
+
+    attr_names = pm.listAttr(source_item, ud=True)
+
+    attrs = [
+        pm.Attribute('{}.{}'.format(source_item, attr_name)) for attr_name in
+        attr_names]
+
+    print_list(attrs, 'attrs')
+
+    attrs_after_remove = remove_attributes_by_type(attrs, 'string')
+
+    print_list(attrs_after_remove, 'attrs_after_remove')
+
+    parent_item = source_item.getParent()
+    proxy_attributes = add_proxy_attributes(
+        source_item,
+        parent_item,
+        attr_names,
+        input=False,
+        output=True,
+        force=True,
+        lock=False,
+        add=False)
+
+    print_list(proxy_attributes, 'proxy_attributes')
 
     attributes_to_add = [
         'eyeballFadeLength',
@@ -174,46 +220,21 @@ def eye_attributes(side):
         'specularVOffset',
         'specularVScale',
     ]
-
-    source_item = pm.PyNode('{}_eye_anim'.format(side))
-    attr_names = pm.listAttr(source_item , ud=True)
-
-    attrs = [
-        pm.Attribute('{}.{}'.format(source_item, attr_name)) for attr_name in
-        attr_names]
-
-    print('attrs ({}):'.format(len(attrs)))
-    for attr in attrs:
-        print(attr)
-
-    attrs = remove_string_attributes(attrs)
-
-
-    print('attrs ({}):'.format(len(attrs)))
-    for attr in attrs:
-        print(attr)
-    # add_proxy_attributes(source_item, pm.PyNode('r_eye_anim_null'),
-    # attr_names, input=False, output=True, force=True, lock=False, add=False)
-
-    # from smks_core.rigging import create
-    # from smks_core.utils.maya.attributes.connect import connect_attributes
-    # from smks_core.utils.maya.attributes.connections import \
-    #     get_output_connections
-    # kwargs = {'force': True, 'lock': False}
-    # for attribute_name in attributes:
-    #     original_attribute = pm.Attribute(
-    #         '{}.{}'.format(source_item.name(), attribute_name))
-    #     proxy_attribute = pm.Attribute(
-    #         '{}.{}'.format('r_eye_anim_null', attribute_name))
-    #     output_connections = get_output_connections(proxy_attribute)
-    #     proxy_adl = create.add_double_linear('{}_proxy'.format(attribute_name))
-    #     connect_attributes(original_attribute, proxy_adl.input1, **kwargs)
-    #     connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
-    #     final_proxy_attribute = proxy_adl.output
-    #     for connection in output_connections:
-    #         connect_attributes(final_proxy_attribute, connection, **kwargs)
-    #     pm.disconnectAttr(original_attribute, proxy_attribute)
-    #     original_attribute.set(0)
+    kwargs = {'force': True, 'lock': False}
+    for attribute_name in attributes_to_add:
+        original_attribute = pm.Attribute(
+            '{}.{}'.format(source_item.name(), attribute_name))
+        proxy_attribute = pm.Attribute(
+            '{}.{}'.format(parent_item, attribute_name))
+        output_connections = get_output_connections(proxy_attribute)
+        proxy_adl = create.add_double_linear('{}_proxy'.format(attribute_name))
+        connect_attributes(original_attribute, proxy_adl.input1, **kwargs)
+        connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
+        final_proxy_attribute = proxy_adl.output
+        for connection in output_connections:
+            connect_attributes(final_proxy_attribute, connection, **kwargs)
+        pm.disconnectAttr(original_attribute, proxy_attribute)
+        original_attribute.set(0)
 
 
 def create_super_master_from_offset_anim(offset_anim):

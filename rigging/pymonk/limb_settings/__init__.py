@@ -7,7 +7,10 @@ from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
 from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
 
 
-class LimbSettings():
+class LimbSettings(object):
+    def __init__(self):
+        super(LimbSettings, self).__init__()
+
     BODY_LIMB_TYPES = tuple([_() for _ in _BODY_LIMB_TYPES])
     FACIAL_LIMB_TYPES = tuple([_() for _ in _FACIAL_LIMB_TYPES])
 
