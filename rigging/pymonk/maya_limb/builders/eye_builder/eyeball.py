@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
 from smks_core.utils.python.properties import ctrl_property
-from . import _abstract
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
 
 
 class Eyeball(_abstract.EyeBuilder):

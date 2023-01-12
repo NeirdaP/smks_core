@@ -42,9 +42,6 @@ class BaseBuilder(object):
         self.direction = limb_settings.direction
         self.up_direction = limb_settings.up_direction
 
-        # Get appropriate instance of RigBuilder from LimbSettings
-        self.sub_builders = limb_settings.sub_builders
-
         if not self.root:
             raise LimbHierarchyError('Missing root (self.root: {})'.format(
                 self.root))
