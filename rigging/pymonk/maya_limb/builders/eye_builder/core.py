@@ -28,8 +28,8 @@ class Core(object):
 
         self.radius = controller.get_radius()
         self.side = controller.get_side()
-        self.primary_axis = controller.get_primary_axis()
-        self.secondary_axis = controller.secondary_axis()
+        self.primary_axis = controller.direction
+        self.secondary_axis = controller.up_direction
         self.definition = controller.definition()
         self.center_item = controller.center_item()
         # self.val_data = controller.val_data()
