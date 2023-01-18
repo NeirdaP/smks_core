@@ -1,3 +1,4 @@
+import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging import create_multi
 from smks_core.utils.maya import decorators
@@ -19,7 +20,7 @@ def update_with_nurbs(
             (list, tuple), type(items)))
     if replace:
         shapes.delete_items_shapes(items)
-    results = create_multi.preset_curves(
+    new_curve_transforms = create_multi.preset_curves(
         core_names=[],
         matrices=[],
         naming_convention=naming_convention,
@@ -30,7 +31,9 @@ def update_with_nurbs(
         shape_preset=shape_preset,
         transform_type=None
     )
+    for item, new_curve_transform in zip(items, new_curve_transforms):
+        pm.parent(new_curve_transform.getShapes(), item, s=True, r=True)
 
     LOGGER.debug('{}updated {} items.'.format(SPACE, len(items)))
-    LOGGER.debug('{}results: {}'.format(SPACE, results))
-    return results
+    LOGGER.debug('{}results: {}'.format(SPACE, items))
+    return items

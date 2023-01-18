@@ -6,11 +6,8 @@ from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
-# from .rig import RigBuilder
-# from .guide import ExistingGuidesError
-
+from ..limb_settings import LimbSettings
 from .builders.guide_builder import GuideBuilder
-from .builders.rig import RigBuilder
 from .pymel_limb_attributes import AttributesEnum
 
 
@@ -150,7 +147,8 @@ class PymelLimbController(object):
         :type pymel_limb: PymelLimb
         """
         # Create an instance of GuideBuilder
-        guide_builder = GuideBuilder(pymel_limb)
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
         # Ask the guide_builder to create the guides
         guide_builder.create()
@@ -159,10 +157,12 @@ class PymelLimbController(object):
     # Rig methods
     @staticmethod
     def create_limb_rig(pymel_limb):
-        # Create an instance of RigBuilder
-        rig_builder = RigBuilder(pymel_limb)
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
 
-        # Ask the guide_builder to create the guides
+        # Create an instance of RigBuilder
+        rig_builder = limb_settings.get_rig_builder(pymel_limb)
+
+        # Ask the guide_builder to create the rig
         rig_builder.create()
 
     # Delete methods

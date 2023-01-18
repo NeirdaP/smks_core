@@ -166,9 +166,9 @@ def get_skin_cluster(item):
         if isinstance(_input, pm.nodetypes.SkinCluster):
             LOGGER.debug('input: {} ({})'.format(_input, type(_input)))
             skin_clusters.append(_input)
-    if len(skin_clusters) > 1:
-        raise IndexError('Expected one skinCluster, got {}.'.format(
-            len(skin_clusters)))
+    # if len(skin_clusters) > 1:
+    #     raise IndexError('Expected one skinCluster, got {}.'.format(
+    #         len(skin_clusters)))
     return skin_clusters[0] if skin_clusters else []
 
 

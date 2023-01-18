@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.attributes import AXES
+from smks_core.utils.maya.xforms import MayaXforms
 
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging.elements import RigElements
@@ -149,13 +150,12 @@ def preset_curve(
         name=naming_convention.get_name(
             core_name=core_name, item_type=_rig_element, side=side),
         parent=parent,
-        # shape_type=shape_type if shape_type else default_shape_type,
+        shape_type=_rig_element,
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
         shape_preset=shape_preset,
-        transform_type=transform_type if transform_type else RigElements.transform_type(
-            _rig_element)
+        transform_type=transform_type if transform_type else MayaXforms.TRANSFORM
     )
 
 

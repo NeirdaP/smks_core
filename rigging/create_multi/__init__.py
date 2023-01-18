@@ -66,14 +66,14 @@ def transform(
             matrix = matrices[i]
         else:
             matrix = list(IDENTITY)
-        transform = create.transform(
+        new_transform = create.transform(
             core_name=core_name,
             matrix=matrix,
             naming_convention=naming_convention,
             parent=None,
             side=None,
             scale=scale)
-        transforms.append(transform)
+        transforms.append(new_transform)
     return transforms
 
 
@@ -118,7 +118,7 @@ def preset_curves(
 
         # Looping on matrices
         for i, matrix in enumerate(matrices):
-            transform = create.preset_curve(
+            new_transform = create.preset_curve(
                 core_name=get_core_name(i, core_names),
                 matrix=matrix,
                 naming_convention=naming_convention,
@@ -129,13 +129,15 @@ def preset_curves(
                 shape_direction=shape_direction,
                 shape_preset=shape_preset,
                 transform_type=DEFAULT_TRANSFORM_TYPE)
-            transforms.append(transform)
+            transforms.append(new_transform)
     else:
+        if transform_type is None:
+            transform_type = DEFAULT_TRANSFORM_TYPE
         if parents:
             # Creating new transforms and shapes
             # Looping on parents
             for i, parent in enumerate(parents):
-                transform = create.preset_curve(
+                new_transform = create.preset_curve(
                     core_name=get_core_name(i, core_names),
                     matrix=list(IDENTITY),
                     naming_convention=naming_convention,
@@ -145,11 +147,12 @@ def preset_curves(
                     shape_direction=shape_direction,
                     shape_preset=shape_preset,
                     transform_type=transform_type)
-                transforms.append(transform)
+                transforms.append(new_transform)
         else:
+            LOGGER.warning('parents: {}'.format(parents))
             if core_names:
                 for i, core_name in enumerate(core_names):
-                    transform = create.preset_curve(
+                    new_transform = create.preset_curve(
                         core_name=core_name,
                         matrix=list(IDENTITY),
                         naming_convention=naming_convention,
@@ -159,6 +162,9 @@ def preset_curves(
                         shape_direction=shape_direction,
                         shape_preset=shape_preset,
                         transform_type=transform_type)
-                    transforms.append(transform)
+                    transforms.append(new_transform)
+            else:
+                raise RuntimeError('Unexpected transform creation mode')
     if not transforms:
         raise RuntimeError('No transform created.')
+    return transforms

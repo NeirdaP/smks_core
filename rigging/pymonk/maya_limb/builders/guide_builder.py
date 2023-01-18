@@ -30,8 +30,8 @@ class GuideBuilder(BaseBuilder):
         TIP = 'yellow'
         UP = 'orange'
 
-    def __init__(self, pymel_limb):
-        super(GuideBuilder, self).__init__(pymel_limb)
+    def __init__(self, pymel_limb, limb_settings):
+        super(GuideBuilder, self).__init__(pymel_limb, limb_settings)
         self._guides = []
         self.guide_kwargs = {
             'core_name': self.limb_name,

@@ -1,0 +1,46 @@
+from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
+    import EyeBaseBuilder
+
+
+class EyeModBuilder(EyeBaseBuilder):
+    def __init__(self, pymel_limb, limb_settings):
+        super(EyeModBuilder, self).__init__(pymel_limb, limb_settings)
+
+    def create(self):
+        ind = Indent(0)
+        LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.eye_loc))
+
+        LOGGER.debug(
+            '{}Initializing eye_loc_hierarchy...'.format(ind.nt()))
+        self.core.initialize_eye_loc_hierarchy()
+
+        for part in self.buildable_parts:
+            part.create_msh()
+
+        # import logging
+        # LOGGER.setLevel(logging.DEBUG)
+
+        LOGGER.debug('{}Setting UVs...'.format(ind.nt(2)))
+        parts_to_map = [
+            part.system_msh.faces for part in self.buildable_parts
+            if part.system_msh]
+        LOGGER.info('{}parts_to_map:'.format(ind.nt(3)))
+        for part in parts_to_map:
+            LOGGER.info('{}- {}'.format(ind.nt(4), part))
+        uvs.layout_uvs(parts_to_map)
+        # LOGGER.setLevel(logging.INFO)
+
+        # self.update_core_model()
+
+        LOGGER.debug(
+            '{}center_item: {}'.format(ind.nt(2), self.center_item))
+        if self.center_item:
+            LOGGER.debug(
+                '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
+            self.core.place_eye_loc()
+
+        LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
+        self.core.select()
+        # pprint.pprint(self.model.__dict__)
+        LOGGER.info('Done creating msh.')

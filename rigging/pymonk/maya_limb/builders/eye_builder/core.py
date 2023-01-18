@@ -6,11 +6,12 @@ from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
 # from smks_core.rigging import model_loc
-from smks_core.rigging.pymonk.maya_limb import PymelLimbController
+# from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 from smks_core.rigging import blendshape_tools
-from smks_core.rigging.eye.exceptions import EditUvAlreadyActiveError
-from smks_core.rigging.eye import lib
+from .eye_builder_exceptions import EditUvAlreadyActiveError
+# from smks_core.rigging.eye import lib
 from smks_core.utils.python.properties import ctrl_property
+# from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 
 class Core(object):
@@ -27,8 +28,8 @@ class Core(object):
 
         self.radius = controller.get_radius()
         self.side = controller.get_side()
-        self.primary_axis = controller.get_primary_axis()
-        self.secondary_axis = controller.secondary_axis()
+        self.primary_axis = controller.direction
+        self.secondary_axis = controller.up_direction
         self.definition = controller.definition()
         self.center_item = controller.center_item()
         # self.val_data = controller.val_data()
@@ -83,7 +84,7 @@ class Core(object):
     lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
     uv_msh_grp = ctrl_property('uv_msh_grp', '')
     # locator
-    eye_loc = ctrl_property(lib.EYE_LOC_ATTR, '')
+    # eye_loc = ctrl_property(PymonkEnum.EYE_LOC_ATTR, '')
     # attributes
     eye_radius_attr = ctrl_property('eye_radius_attr', '')
     loc_size_attr = ctrl_property('loc_size_attr', '')
@@ -199,7 +200,7 @@ class Core(object):
         for _ in (self.global_setup_grp, ):
             _.visibility.set(False)
 
-    # def _get_val_data_attr(self, attr_name=lib.EYE_LOC_VAL_ATTR):
+    # def _get_val_data_attr(self, attr_name=PymonkEnum.EYE_LOC_VAL_ATTR):
     #     if not self.eye_loc:
     #         raise RuntimeError('No eye_loc could be found.')
     #     val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
@@ -224,23 +225,23 @@ class Core(object):
         """
         self.root = self._create_global_group('root_grp')
 
-    def _get_type_data_attr(self, attr_name=lib.EYE_LOC_TYPE_ATTR):
-        if not self.eye_loc:
-            raise RuntimeError('No eye_loc could be found.')
-        type_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
-        LOGGER.debug('Checking if type_data_attr_name ({}) exists...'.format(
-            type_data_attr_name))
-        if not pm.objExists(type_data_attr_name):
-            LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
-            self.type_data_attr = add_attr(
-                item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
-        else:
-            if not self.type_data_attr:
-                self.type_data_attr = pm.Attribute(type_data_attr_name)
-
-        LOGGER.debug('{}self.type_data_attr: {}'.format(
-            SPACE, self.type_data_attr))
-        return self.type_data_attr
+    # def _get_type_data_attr(self, attr_name=PymonkEnum.EYE_LOC_TYPE_ATTR):
+    #     if not self.eye_loc:
+    #         raise RuntimeError('No eye_loc could be found.')
+    #     type_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+    #     LOGGER.debug('Checking if type_data_attr_name ({}) exists...'.format(
+    #         type_data_attr_name))
+    #     if not pm.objExists(type_data_attr_name):
+    #         LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
+    #         self.type_data_attr = add_attr(
+    #             item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+    #     else:
+    #         if not self.type_data_attr:
+    #             self.type_data_attr = pm.Attribute(type_data_attr_name)
+    #
+    #     LOGGER.debug('{}self.type_data_attr: {}'.format(
+    #         SPACE, self.type_data_attr))
+    #     return self.type_data_attr
 
     def _create_control_attribute(self):
         """
@@ -471,28 +472,28 @@ class Core(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create_eye_loc(self):
-        """
-        Create a new model_loc instance being the eye_loc
-        eye_loc will hold every important node to remind in a couple of
-        serialized dicts stored as Maya custom string attributes on the
-        locator's transform
-        :return: None
-        """
-        raise RuntimeError('Please initiate Eye instance instead.')
-        # eye_loc_name = self.controller.get_eye_loc_name()
-        # LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
-        #
-        # # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
-        self.eye_loc = PymelLimbController.get_pymel_limb(eye_loc_name)
-        #
-        # add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
-        # add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
-        # add_attr(self.eye_loc, 'short3', ln='secondary_axis', dv=(0, 0, 1))
-        # # add_attr(self.eye_loc, 'short3', ln='radius', dv=(0, 0, 1))
-        #
-        # LOGGER.debug('{}Created new self.eye_loc: {}'.format(
-        #     SPACE, self.eye_loc))
+    # def create_eye_loc(self):
+    #     """
+    #     Create a new model_loc instance being the eye_loc
+    #     eye_loc will hold every important node to remind in a couple of
+    #     serialized dicts stored as Maya custom string attributes on the
+    #     locator's transform
+    #     :return: None
+    #     """
+    #     raise RuntimeError('Please initiate Eye instance instead.')
+    #     # eye_loc_name = self.controller.get_eye_loc_name()
+    #     # LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
+    #     #
+    #     # # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
+    #     self.eye_loc = PymelLimbController.get_pymel_limb(eye_loc_name)
+    #     #
+    #     # add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
+    #     # add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
+    #     # add_attr(self.eye_loc, 'short3', ln='secondary_axis', dv=(0, 0, 1))
+    #     # # add_attr(self.eye_loc, 'short3', ln='radius', dv=(0, 0, 1))
+    #     #
+    #     # LOGGER.debug('{}Created new self.eye_loc: {}'.format(
+    #     #     SPACE, self.eye_loc))
 
     def initialize_eye_loc_hierarchy(self):
         LOGGER.info('self.side: {}'.format(self.side))

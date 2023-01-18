@@ -19,8 +19,8 @@ from smks_core.rigging.attributes import create_global_scale_null
 
 
 class RigBuilder(BaseBuilder):
-    def __init__(self, pymel_limb):
-        super(RigBuilder, self).__init__(pymel_limb)
+    def __init__(self, pymel_limb, limb_settings):
+        super(RigBuilder, self).__init__(pymel_limb, limb_settings)
 
     @property
     def parent_skin_joints(self):

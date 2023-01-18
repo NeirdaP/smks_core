@@ -20,7 +20,7 @@ from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import curve_tools
 from smks_core.rigging import shapes_lib
-from smks_core.utils.python.list_tools import get_s
+from smks_core.utils.python.list_tools import plural
 
 
 def create_controller(
@@ -318,7 +318,7 @@ def rig_items(
             items))
 
     items_amount = len(items)
-    LOGGER.debug('rigging {} item{}...'.format(items_amount, get_s(items)))
+    LOGGER.debug('rigging {} item{}...'.format(items_amount, plural(items)))
 
     controllers = []
     followers = []

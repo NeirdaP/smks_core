@@ -2,18 +2,6 @@
 from smks_core.logging import LOGGER, SPACE
 
 
-def get_s(input_list):
-    """
-    :return: 's' only if input_list has a two or more length
-    :rtype: str
-    """
-    if type(input_list) not in (list, tuple):
-        raise TypeError(
-            'input_list should either be of type {} or {}, got {}'.format(
-                list, tuple, type(input_list)))
-    return 's' * (len(input_list) > 1)
-
-
 def compare_attribute_lists(attr_list1, attr_list2):
     """Compare attribute lists."""
     message = ''
@@ -208,4 +196,12 @@ def as_list(obj):
 
 
 def plural(input_list):
+    """
+        :return: 's' only if input_list has a two or more length
+        :rtype: str
+        """
+    if type(input_list) not in (list, tuple):
+        raise TypeError(
+            'input_list should either be of type {} or {}, got {}'.format(
+                list, tuple, type(input_list)))
     return 's' * (len(input_list) > 1)

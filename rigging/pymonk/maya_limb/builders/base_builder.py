@@ -1,9 +1,7 @@
-from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.rigging.elements import RigElements
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError
-from smks_core.rigging.pymonk.limb_settings import LimbSettings
 
 
 class LimbHierarchyError(Exception):
@@ -13,7 +11,7 @@ class LimbHierarchyError(Exception):
 
 class BaseBuilder(object):
 
-    def __init__(self, pymel_limb):
+    def __init__(self, pymel_limb, limb_settings):
         super(BaseBuilder, self).__init__()
         self._pymel_limb = pymel_limb
 
@@ -34,7 +32,7 @@ class BaseBuilder(object):
         self.aim_vector = self.pymel_limb.aim_vector.get()
         self.up_vector = self.pymel_limb.up_vector.get()
 
-        limb_settings = LimbSettings.get_from_pymel_limb(self.pymel_limb)
+        # from limb_settings
         self.length = limb_settings.length
         if hasattr(limb_settings, 'width'):
             self.width = limb_settings.width
