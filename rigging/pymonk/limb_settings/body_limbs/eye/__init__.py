@@ -1,5 +1,4 @@
 from ...base_limb import SideLimb
-from .settings import DefaultSettings
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_rig_builder import \
     EyeRigBuilder
 

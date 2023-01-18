@@ -12,8 +12,8 @@ class EyeBuilder(core.Core):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, controller):
-        super(EyeBuilder, self).__init__(controller)
+    def __init__(self, eye_builder):
+        super(EyeBuilder, self).__init__(eye_builder)
 
     def _check_uv_geometies(self):
         source_msh = self.uv_msh

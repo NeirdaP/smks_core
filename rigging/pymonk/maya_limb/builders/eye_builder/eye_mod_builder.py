@@ -9,7 +9,7 @@ class EyeModBuilder(EyeBaseBuilder):
 
     def create(self):
         ind = Indent(0)
-        LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.eye_loc))
+        LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.pymel_limb))
 
         LOGGER.debug(
             '{}Initializing eye_loc_hierarchy...'.format(ind.nt()))

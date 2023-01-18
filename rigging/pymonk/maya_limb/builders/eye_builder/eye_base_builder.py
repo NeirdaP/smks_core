@@ -13,9 +13,8 @@ class EyeBaseBuilder(BaseBuilder):
         super(EyeBaseBuilder, self).__init__(pymel_limb, limb_settings)
 
         LOGGER.info('Using {} as self.eye_loc...'.format(pymel_limb))
-        self.eye_loc = pymel_limb
 
-        self.radius =
+        self.radius = self.pymel_limb.radius.get()
 
         self.core = Core(self)
         self.cornea = Cornea(self)
