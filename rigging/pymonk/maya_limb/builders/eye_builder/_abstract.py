@@ -3,11 +3,11 @@ from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
-from smks_core.utils.python.properties import ctrl_property
+# from smks_core.utils.python.properties import ctrl_property
 
 
 class EyeBuilder(core.Core):
-    delete_history = ctrl_property('delete_history', '')
+    # delete_history = ctrl_property('delete_history', '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)

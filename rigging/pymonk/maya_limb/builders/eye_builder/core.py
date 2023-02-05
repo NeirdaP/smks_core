@@ -7,7 +7,6 @@ from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
 from .eye_builder_exceptions import EditUvAlreadyActiveError
-from smks_core.utils.python.properties import ctrl_property
 
 
 class Core(object):
@@ -20,7 +19,7 @@ class Core(object):
         self._eye_builder = eye_builder
 
         self.radius = eye_builder.radius
-        self.side_name = eye_builder.side
+        self.side_name = eye_builder.side_name
         self.primary_axis = eye_builder.direction
         self.secondary_axis = eye_builder.up_direction
         self.definition = eye_builder.definition
@@ -28,7 +27,7 @@ class Core(object):
         # self.val_data = controller.val_data()
         # self.safe_val_data = controller.safe_val_data()
         # self.type_data = controller.type_data()
-        self.selected_side = eye_builder.selected_side
+        # self.selected_side = eye_builder.selected_side
         self.naming_convention = eye_builder.naming_convention
 
         self._system_msh = None
@@ -57,36 +56,40 @@ class Core(object):
     def color(self):
         return self.eye_builder.get_color(self.name)
 
+    @property
+    def global_setup_grp(self):
+        return self.pymel_limb.get_connected_element('global_setup_grp')
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
-    root = ctrl_property('root', '')
+    # root = ctrl_property('root', '')
     # groups
-    global_setup_grp = ctrl_property('global_setup_grp', '')
-    msh_grp = ctrl_property('msh_grp', '')
-    system_msh_grp = ctrl_property('system_msh_grp', '')
-    aim_anim = ctrl_property('aim_anim', '')
-    system_grp = ctrl_property('system_grp', '')
-    anim_grp = ctrl_property('anim_grp', '')
-    build_grp = ctrl_property('build_grp', '')
-    build_crv_grp = ctrl_property('build_crv_grp', '')
-    build_surf_grp = ctrl_property('build_surf_grp', '')
-    revolve_build_crv_grp = ctrl_property('revolve_build_crv_grp', '')
-    loft_build_crv_grp = ctrl_property('loft_build_crv_grp', '')
-    revolved_surf_grp = ctrl_property('revolved_surf_grp', '')
-    lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
-    uv_msh_grp = ctrl_property('uv_msh_grp', '')
-    # locator
-    # eye_loc = ctrl_property(PymonkEnum.EYE_LOC_ATTR, '')
-    # attributes
-    eye_radius_attr = ctrl_property('eye_radius_attr', '')
-    loc_size_attr = ctrl_property('loc_size_attr', '')
-    eye_loc_attr = ctrl_property('eye_loc_attr', '')
-    # val_data_attr = ctrl_property('val_data_attr', '')
-    # type_data_attr = ctrl_property('type_data_attr', '')
-    # rigging nodes
-    eye_skin = ctrl_property('eye_skin', '')
-    ffd = ctrl_property('ffd', '')
+    # global_setup_grp = ctrl_property('global_setup_grp', '')
+    # msh_grp = ctrl_property('msh_grp', '')
+    # system_msh_grp = ctrl_property('system_msh_grp', '')
+    # aim_anim = ctrl_property('aim_anim', '')
+    # system_grp = ctrl_property('system_grp', '')
+    # anim_grp = ctrl_property('anim_grp', '')
+    # build_grp = ctrl_property('build_grp', '')
+    # build_crv_grp = ctrl_property('build_crv_grp', '')
+    # build_surf_grp = ctrl_property('build_surf_grp', '')
+    # revolve_build_crv_grp = ctrl_property('revolve_build_crv_grp', '')
+    # loft_build_crv_grp = ctrl_property('loft_build_crv_grp', '')
+    # revolved_surf_grp = ctrl_property('revolved_surf_grp', '')
+    # lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
+    # uv_msh_grp = ctrl_property('uv_msh_grp', '')
+    # # locator
+    # # eye_loc = ctrl_property(PymonkEnum.EYE_LOC_ATTR, '')
+    # # attributes
+    # eye_radius_attr = ctrl_property('eye_radius_attr', '')
+    # loc_size_attr = ctrl_property('loc_size_attr', '')
+    # eye_loc_attr = ctrl_property('eye_loc_attr', '')
+    # # val_data_attr = ctrl_property('val_data_attr', '')
+    # # type_data_attr = ctrl_property('type_data_attr', '')
+    # # rigging nodes
+    # eye_skin = ctrl_property('eye_skin', '')
+    # ffd = ctrl_property('ffd', '')
 
     @property
     def system_msh(self):
@@ -158,7 +161,8 @@ class Core(object):
         return node
 
     def _create_msh_system_grps(self):
-        self.global_setup_grp = self._create_global_group('setup')
+        global_setup_grp = self._create_global_group('setup')
+        self.pymel_limb.connect_element(global_setup_grp, 'global_setup_grp')
         self.global_msh_grp = self._create_global_group('msh')
 
         self.system_grp = self._create_group('system')
@@ -211,12 +215,18 @@ class Core(object):
     #         SPACE, self.val_data_attr))
     #     return self.val_data_attr
 
+    @property
+    def root(self):
+        return self.pymel_limb.get_connected_element('root_grp')
+
     def _create_rig_system_grps(self):
         """
         Create all groups required during create_rig procedure that are not
         necessary when creating limb or eye meshes
         """
-        self.root = self._create_global_group('root_grp')
+        root = self._create_global_group('root_grp')
+        self.pymel_limb.connect_element(root, 'root_grp')
+        LOGGER.info('self.root: {}'.format(self.root))
 
     # def _get_type_data_attr(self, attr_name=PymonkEnum.EYE_LOC_TYPE_ATTR):
     #     if not self.pymel_limb:

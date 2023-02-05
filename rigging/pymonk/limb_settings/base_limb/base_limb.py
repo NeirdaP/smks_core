@@ -32,8 +32,8 @@ class BaseLimb(object):
     def get_guide_builder(self, pymel_limb):
         return GuideBuilder(pymel_limb, self)
 
-    def get_rig_builder(self, pymel_limb):
-        return RigBuilder(pymel_limb, self)
+    def get_rig_builders(self, pymel_limb):
+        return (RigBuilder(pymel_limb, self), )
 
     @property
     def limb_type(self):

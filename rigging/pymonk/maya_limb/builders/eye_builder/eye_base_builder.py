@@ -16,6 +16,9 @@ class EyeBaseBuilder(BaseBuilder):
 
         self.radius = self.pymel_limb.radius.get()
 
+        self.definition = limb_settings.definition
+        self.center_item = pymel_limb
+
         self.core = Core(self)
         self.cornea = Cornea(self)
         self.eyeball = Eyeball(self)
@@ -67,6 +70,14 @@ class EyeBaseBuilder(BaseBuilder):
         """
         return [part for part in self.buildable_parts if isinstance(
             part, EyeBuilder)]
+
+    def get_name(self, core_name, item_type, side=None, extra_part=''):
+        """
+        Common method to get any new created item's name according to defined
+        naming convention.
+        """
+        return self.naming_convention.get_name(
+            core_name, item_type, side=side, extra_part=extra_part)
 
     def create(self):
         raise NotImplementedError('Please make sure to implement create method')

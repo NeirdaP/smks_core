@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
-from smks_core.utils.python.properties import ctrl_property
+# from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
 
 
@@ -11,27 +11,27 @@ class Eyeball(_abstract.EyeBuilder):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    # Distant properties
-    default_eyeball_ratio = ctrl_property('default_eyeball_ratio')
-    default_eyeball_sections = ctrl_property('default_eyeball_sections')
-    naming_convention = ctrl_property('naming_convention')
-    eyeball_color = ctrl_property('eyeball_color')
-    primary_axis = ctrl_property('primary_axis')
-    iris_fade_crv = ctrl_property('iris_fade_crv')
-    primary_axis_name = ctrl_property('primary_axis_name')
-    abs_primary_axis_name = ctrl_property('abs_primary_axis_name')
-
-    # Local properties
-    eyeball_revolve_crv = ctrl_property('eyeball_revolve_crv', '')
-    eyeball_revolve_crv_node = ctrl_property('eyeball_revolve_crv_node', '')
-    eyeball_tip_attr = ctrl_property('eyeball_tip_attr', '')
-    eyeball_radius_attr = ctrl_property('eyeball_radius_attr', '')
-    eyeball_aperture_attr = ctrl_property('eyeball_aperture_attr', '')
-    eyeball_loft_build_crvs = ctrl_property('eyeball_loft_build_crvs', '')
-    eyeball_revolve_surf = ctrl_property('eyeball_revolve_surf', '')
-    msh = ctrl_property('{}_msh'.format(_name), '')
-    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
-    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
+    # # Distant properties
+    # default_eyeball_ratio = ctrl_property('default_eyeball_ratio')
+    # default_eyeball_sections = ctrl_property('default_eyeball_sections')
+    # naming_convention = ctrl_property('naming_convention')
+    # eyeball_color = ctrl_property('eyeball_color')
+    # primary_axis = ctrl_property('primary_axis')
+    # iris_fade_crv = ctrl_property('iris_fade_crv')
+    # primary_axis_name = ctrl_property('primary_axis_name')
+    # abs_primary_axis_name = ctrl_property('abs_primary_axis_name')
+    #
+    # # Local properties
+    # eyeball_revolve_crv = ctrl_property('eyeball_revolve_crv', '')
+    # eyeball_revolve_crv_node = ctrl_property('eyeball_revolve_crv_node', '')
+    # eyeball_tip_attr = ctrl_property('eyeball_tip_attr', '')
+    # eyeball_radius_attr = ctrl_property('eyeball_radius_attr', '')
+    # eyeball_aperture_attr = ctrl_property('eyeball_aperture_attr', '')
+    # eyeball_loft_build_crvs = ctrl_property('eyeball_loft_build_crvs', '')
+    # eyeball_revolve_surf = ctrl_property('eyeball_revolve_surf', '')
+    # msh = ctrl_property('{}_msh'.format(_name), '')
+    # system_msh = ctrl_property('{}_system_msh'.format(_name), '')
+    # uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):

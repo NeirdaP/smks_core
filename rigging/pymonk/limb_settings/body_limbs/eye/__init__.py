@@ -1,6 +1,8 @@
 from ...base_limb import SideLimb
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_rig_builder import \
-    EyeRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_rig_builder \
+    import EyeRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_mod_builder \
+    import EyeModBuilder
 
 
 class Eye(SideLimb):
@@ -52,8 +54,11 @@ class Eye(SideLimb):
             'specular': [1, 1, 1],
         }
 
-    def get_rig_builder(self, pymel_limb):
-        return EyeRigBuilder(pymel_limb, self)
+    def get_rig_builders(self, pymel_limb):
+        return (
+            EyeModBuilder(pymel_limb, self),
+            EyeRigBuilder(pymel_limb, self)
+        )
 
     # @property
     # def controller(self):

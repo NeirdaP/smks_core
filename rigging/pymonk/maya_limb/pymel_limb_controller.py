@@ -160,10 +160,11 @@ class PymelLimbController(object):
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
 
         # Create an instance of RigBuilder
-        rig_builder = limb_settings.get_rig_builder(pymel_limb)
+        rig_builders = limb_settings.get_rig_builders(pymel_limb)
 
         # Ask the guide_builder to create the rig
-        rig_builder.create()
+        for builder in rig_builders:
+            builder.create()
 
     # Delete methods
     @staticmethod

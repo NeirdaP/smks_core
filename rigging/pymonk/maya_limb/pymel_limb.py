@@ -515,6 +515,24 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.deleteAttr(attribute_name)
         self.addAttr(attribute_name, multi=True)
 
+    # def add_label_attr(self, label):
+    #     self.addAttr(label, at='bool')
+    #
+    # def connect_label_element(self, element, label):
+    #     if not element:
+    #         raise ValueError('Expected a Maya node element, got {}'.format(
+    #             element))
+    #     if not label:
+    #         raise ValueError('Expected an attribute_name, got {}'.format(
+    #             label))
+    #     if not isinstance(label, string_types):
+    #         raise ValueError(
+    #             'Expected an attribute_name of type {}, got {}'.format(
+    #                 type(label), string_types))
+    #
+    #     try:
+    #         pymel_attr = self.get_attribute(attribute_name)
+
     def connect_element(
             self, element, attribute_name,
             element_plug_attribute_name=AttributesEnum.PYMEL_LIMB_PLUG):
@@ -529,11 +547,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 'Expected an attribute_name of type {}, got {}'.format(
                     type(attribute_name), string_types))
         # source attribute (PymelLimb)
-        pymel_attr = self.get_attribute(attribute_name)
-        index = len(pymel_attr.get())
+        try:
+            pymel_attr = self.get_attribute(attribute_name)
+            index = len(pymel_attr.get())
+        except pm.MayaAttributeError:
+            self.addAttr(attribute_name, multi=True)
+            pymel_attr = self.get_attribute(attribute_name)
+            index = 0
 
         # destination attribute (element)
-
         try:
             element_plug_attribute = self.get_any_attribute(
                 element, element_plug_attribute_name)
