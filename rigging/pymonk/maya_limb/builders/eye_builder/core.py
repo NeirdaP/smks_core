@@ -8,6 +8,9 @@ from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
 from .eye_builder_exceptions import EditUvAlreadyActiveError
 
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
+
 
 class Core(object):
 
@@ -56,16 +59,13 @@ class Core(object):
     def color(self):
         return self.eye_builder.get_color(self.name)
 
-    @property
-    def global_setup_grp(self):
-        return self.pymel_limb.get_connected_element('global_setup_grp')
-
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
+    root = item_limb_property('root', None)
     # root = ctrl_property('root', '')
     # groups
-    # global_setup_grp = ctrl_property('global_setup_grp', '')
+    global_setup_grp = item_limb_property('global_setup_grp', None)
     # msh_grp = ctrl_property('msh_grp', '')
     # system_msh_grp = ctrl_property('system_msh_grp', '')
     # aim_anim = ctrl_property('aim_anim', '')
@@ -161,9 +161,9 @@ class Core(object):
         return node
 
     def _create_msh_system_grps(self):
-        global_setup_grp = self._create_global_group('setup')
-        self.pymel_limb.connect_element(global_setup_grp, 'global_setup_grp')
-        self.global_msh_grp = self._create_global_group('msh')
+        self.global_setup_grp = self._create_global_group('setup')
+        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
+        global_msh_grp = self._create_global_group('msh')
 
         self.system_grp = self._create_group('system')
         self.build_grp = self._create_group('build')
@@ -176,7 +176,9 @@ class Core(object):
         self.msh_grp = self._create_group('msh')
         self.system_msh_grp = self._create_group('system_msh')
 
-        pm.parent(self.global_msh_grp, self.root)
+        self.root = self._create_global_group('root_grp')
+
+        pm.parent(global_msh_grp, self.root)
         pm.parent(self.global_setup_grp, self.root)
         pm.parent(self.system_grp, self.global_setup_grp)
 
@@ -187,7 +189,7 @@ class Core(object):
         pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
         pm.parent(self.revolved_surf_grp, self.build_surf_grp)
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
-        pm.parent(self.msh_grp, self.global_msh_grp)
+        pm.parent(self.msh_grp, global_msh_grp)
         pm.parent(self.system_msh_grp, self.system_grp)
 
         if not self.lofted_surf_grp:
@@ -215,18 +217,14 @@ class Core(object):
     #         SPACE, self.val_data_attr))
     #     return self.val_data_attr
 
-    @property
-    def root(self):
-        return self.pymel_limb.get_connected_element('root_grp')
-
-    def _create_rig_system_grps(self):
-        """
-        Create all groups required during create_rig procedure that are not
-        necessary when creating limb or eye meshes
-        """
-        root = self._create_global_group('root_grp')
-        self.pymel_limb.connect_element(root, 'root_grp')
-        LOGGER.info('self.root: {}'.format(self.root))
+    # def _create_rig_system_grps(self):
+    #     """
+    #     Create all groups required during create_rig procedure that are not
+    #     necessary when creating limb or eye meshes
+    #     """
+    #     self.root = self._create_global_group('root_grp')
+    #     LOGGER.info('self.root: {}'.format(self.root))
+    #     raise RuntimeError('root')
 
     # def _get_type_data_attr(self, attr_name=PymonkEnum.EYE_LOC_TYPE_ATTR):
     #     if not self.pymel_limb:
@@ -463,10 +461,11 @@ class Core(object):
         pm.connectAttr(self.eye_radius_attr, '{}.i1'.format(mdl))
         pm.connectAttr(self.loc_size_attr, '{}.i2'.format(mdl))
 
-        for axis in ('X', 'Y', 'Z'):
-            pm.connectAttr(
-                '{}.o'.format(mdl),
-                '{}.localScale{}'.format(self.pymel_limb.getShape(), axis))
+        for axis in 'XYZ':
+            for shape in self.pymel_limb.getShapes(type='locator'):
+                pm.connectAttr(
+                    '{}.o'.format(mdl),
+                    '{}.localScale{}'.format(shape, axis))
 
     def _initialize_eye_rig(self):
         LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
@@ -514,7 +513,7 @@ class Core(object):
     def create_rig(self):
         LOGGER.debug('Creating rig base on self.pymel_limb: {}'.format(
             self.pymel_limb))
-        self._create_rig_system_grps()
+        # self._create_rig_system_grps()
         self._initialize_eye_rig()
         self._add_skin_system()
         self._add_aim_system()

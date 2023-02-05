@@ -9,6 +9,7 @@ from smks_core.utils.maya.joints import get_joint_type_index
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.create.shape import create_axes_locator_shape
 from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
     AssetNameError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -271,6 +272,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.addAttr(AttributesEnum.GUIDE_JOINTS_GRP, multi=True)
             self.addAttr(AttributesEnum.GUIDE_HELPERS_GRP, multi=True)
             self.drawStyle.set(1)
+        elif limb_type == PymonkEnum.EYE:
+            create_axes_locator_shape(self)
         else:
             if asset_name:
                 raise AssetNameError(
@@ -322,11 +325,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :rtype: list
         :raise IndexError: if no connection is found from given attribute
         """
-        try:
-            attribute = self.get_attribute(attribute_name)
-            return pm.listConnections(attribute, d=True, s=False)
-        except pm.MayaAttributeError:
-            return None
+        # try:
+        attribute = self.get_attribute(attribute_name)
+        LOGGER.info('Getting connected elements from attribute: {}'.format(
+            attribute))
+        return pm.listConnections(attribute, d=True, s=False)
+        # except pm.MayaAttributeError as e:
+        #     LOGGER.error(str(e))
+        #     return None
 
         # if pm.hasAttr(self, attribute_name):
         #     return pm.listConnections(attribute, d=True, s=False)
@@ -354,9 +360,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :raise IndexError: if given attribute has more than one node connected
         """
         connections = self.get_connected_elements(attribute_name)
+        if not connections:
+            raise ConnectionError(
+                'No connection found from attribute named \'{}\''.format(
+                    attribute_name))
         if len(connections) > 1:
             raise IndexError(
-                'Expected a single connection in attribute named {}, '
+                'Expected a single connection in attribute named \'{}\', '
                 'got {}'.format(
                     attribute_name, len(connections)))
         return connections[0]
@@ -533,6 +543,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     #     try:
     #         pymel_attr = self.get_attribute(attribute_name)
 
+    def add_multi_attribute(self, attribute_name):
+        """
+        Add a new multi attribute for element connection to PymelLimb
+        :return: pymel instance of an attribute
+        :rtype: pm.Attribute
+        """
+        self.addAttr(attribute_name, multi=True)
+        return self.get_attribute(attribute_name)
+
     def connect_element(
             self, element, attribute_name,
             element_plug_attribute_name=AttributesEnum.PYMEL_LIMB_PLUG):
@@ -551,8 +570,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             pymel_attr = self.get_attribute(attribute_name)
             index = len(pymel_attr.get())
         except pm.MayaAttributeError:
-            self.addAttr(attribute_name, multi=True)
-            pymel_attr = self.get_attribute(attribute_name)
+            pymel_attr = self.add_multi_attribute(attribute_name)
             index = 0
 
         # destination attribute (element)

@@ -14,6 +14,19 @@ class EyeBuilder(core.Core):
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, eye_builder):
         super(EyeBuilder, self).__init__(eye_builder)
+        self._eye_builder = eye_builder
+
+        self.default_eyeball_ratio = eye_builder.default_eyeball_ratio
+        self.default_eyeball_sections = eye_builder.default_eyeball_sections
+        self.eyeball_color = eye_builder.eyeball_color
+
+    @property
+    def eye_builder(self):
+        return self._eye_builder
+
+    @property
+    def pymel_limb(self):
+        return self.eye_builder.pymel_limb
 
     def _check_uv_geometies(self):
         source_msh = self.uv_msh

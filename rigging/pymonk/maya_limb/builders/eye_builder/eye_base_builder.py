@@ -17,6 +17,36 @@ class EyeBaseBuilder(BaseBuilder):
         self.radius = self.pymel_limb.radius.get()
 
         self.definition = limb_settings.definition
+        self.default_eyeball_sections = limb_settings.default_eyeball_sections
+        self.default_eyeball_ratio = limb_settings.default_eyeball_ratio
+        self.default_radius = limb_settings.default_radius
+
+        self.default_iris_radius = limb_settings.default_iris_radius
+        self.default_iris_fade = limb_settings.default_iris_fade
+        self.default_iris_radius_offset = \
+            limb_settings.default_iris_radius_offset
+        self.default_iris_inner_depth = limb_settings.default_iris_inner_depth
+        self.default_iris_outer_depth = limb_settings.default_iris_outer_depth
+        self.default_iris_width = limb_settings.default_iris_width
+        self.default_iris_height = limb_settings.default_iris_height
+
+        self.default_pupil_radius = limb_settings.default_pupil_radius
+        self.default_pupil_depth = limb_settings.default_pupil_depth
+        self.default_pupil_width = limb_settings.default_pupil_width
+        self.default_pupil_height = limb_settings.default_pupil_height
+
+        self.default_specular_radius = limb_settings.default_specular_radius
+        self.default_specular_depth_ratio = \
+            limb_settings.default_specular_depth_ratio
+        self.default_specular_voffset = limb_settings.default_specular_voffset
+        self.default_specular_hoffset = limb_settings.default_specular_hoffset
+
+        # Default Colors
+        self.cornea_transparency = limb_settings.cornea_transparency
+
+        # Shader Colors
+        self.colors = limb_settings.colors
+
         self.center_item = pymel_limb
 
         self.core = Core(self)

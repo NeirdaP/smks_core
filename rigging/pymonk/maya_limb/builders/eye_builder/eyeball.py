@@ -4,6 +4,8 @@ from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class Eyeball(_abstract.EyeBuilder):
@@ -33,29 +35,31 @@ class Eyeball(_abstract.EyeBuilder):
     # system_msh = ctrl_property('{}_system_msh'.format(_name), '')
     # uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
-    @property
-    def system_msh(self):
-        return self.controller.eyeball_system_msh
-
-    @system_msh.setter
-    def system_msh(self, system_msh):
-        self.controller.eyeball_system_msh = system_msh
+    # @property
+    # def system_msh(self):
+    #     return self.eye_builder.eyeball_system_msh
+    #
+    # @system_msh.setter
+    # def system_msh(self, system_msh):
+    #     self.eye_builder.eyeball_system_msh = system_msh
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, eye_builder):
         super(Eyeball, self).__init__(eye_builder)
-        self.controller = eye_builder
+
+
+    system_msh = item_limb_property('system_msh', None)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_control_attributes(self):
         # create control attribute
-        attributes.add_attr(self.eye_loc, 'separator', 'eyeball_controls')
+        attributes.add_attr(self.pymel_limb, 'separator', 'eyeball_controls')
         self.eyeball_ratio_attr = attributes.add_attr(
-            self.eye_loc, 'double',
+            self.pymel_limb, 'double',
             'eyeball_ratio',
             min_value=0.01, max_value=1.0,
             dv=self.default_eyeball_ratio)
