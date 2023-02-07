@@ -56,7 +56,7 @@ class Specular(_abstract.EyeBuilder):
     def _create_control_attributes(self):
         """Create specular control attributes"""
         attributes.add_attr(self.eye_loc, 'separator', 'specular_controls')
-        self.specular_radius_attr = attributes.add_attr(
+        specular_radius_attr = attributes.add_attr(
             self.eye_loc, 'double', 'specular_radius',
             min_value=0.0, max_value=10.0, dv=self.default_specular_radius)
         self.specular_depth_ratio_attr = attributes.add_attr(

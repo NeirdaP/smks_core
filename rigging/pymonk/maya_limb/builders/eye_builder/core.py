@@ -6,6 +6,7 @@ from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
+from smks_core.utils.maya.axes import get_axis_from_vector
 from .eye_builder_exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.pymonk.limb_settings.body_limbs.eye.eye_enum import \
     EyeEnum
@@ -36,8 +37,8 @@ class Core(object):
         self.naming_convention = eye_builder.naming_convention
 
         self._system_msh = None
-        self.val_data_attr = None
-        self.type_data_attr = None
+        # self.val_data_attr = None
+        # self.type_data_attr = None
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -61,6 +62,18 @@ class Core(object):
     def color(self):
         return self.eye_builder.get_color(self.name)
 
+    @property
+    def loc_size_attr(self):
+        return self.pymel_limb.loc_size
+
+    @property
+    def primary_axis_name(self):
+        return get_axis_from_vector(self.primary_axis)
+
+    @property
+    def abs_primary_axis_name(self):
+        return get_axis_from_vector(self.abs_primary_axis)
+
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
@@ -72,8 +85,9 @@ class Core(object):
     revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
     loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
     system_grp = item_limb_property('system_grp', None)
+    system_msh_grp = item_limb_property('system_msh_grp', '')
+
     # msh_grp = ctrl_property('msh_grp', '')
-    # system_msh_grp = ctrl_property('system_msh_grp', '')
     # aim_anim = ctrl_property('aim_anim', '')
     # anim_grp = ctrl_property('anim_grp', '')
     # build_grp = ctrl_property('build_grp', '')
@@ -97,10 +111,6 @@ class Core(object):
     @property
     def system_msh(self):
         return self._system_msh
-
-    @property
-    def eye_radius_attr(self):
-        return self.pymel_limb.get_attribute(EyeEnum.RADIUS)
 
     @system_msh.setter
     def system_msh(self, system_msh):
@@ -260,12 +270,12 @@ class Core(object):
         eye_radius_attr = add_attr(
             self.pymel_limb, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
-        if eye_radius_attr != self.eye_radius_attr:
+        if eye_radius_attr != self.pymel_limb.eye_radius:
             raise AttributeError(
-                'Expected {} as eye_radius_attr, got {}'.format(
-                    self.eye_radius_attr, eye_radius_attr))
+                'Expected {} as self.pymel_limb.eye_radius, got {}'.format(
+                    eye_radius_attr, self.pymel_limb.eye_radius))
 
-        self.loc_size_attr = add_attr(
+        loc_size_attr = add_attr(
             self.pymel_limb, 'double', 'loc_size',
             min_value=0.01, max_value=None, dv=2)
 
@@ -469,7 +479,7 @@ class Core(object):
         Connect control attributes
         """
         mdl = pm.createNode("multDoubleLinear", n="eye_loc_size_mdl")
-        pm.connectAttr(self.eye_radius_attr, '{}.i1'.format(mdl))
+        pm.connectAttr(self.pymel_limb.eye_radius, '{}.i1'.format(mdl))
         pm.connectAttr(self.loc_size_attr, '{}.i2'.format(mdl))
 
         for axis in 'XYZ':
@@ -536,27 +546,27 @@ class Core(object):
         pm.xform(self.pymel_limb, ws=True, m=pm.xform(
             self.center_item, q=True, ws=True, m=True))
 
-    def store_model(self, model):
-        """
-        store model representation in self.pymel_limb_attr.
-        :param safe_val_data: model safe value data (dict)
-        :param type_data: model type data (dict)
-        """
-        LOGGER.debug('Storing model...')
-        safe_val_data, type_data = model
-        LOGGER.debug('{}safe_val_data:'.format(SPACE))
-        # pprint.pprint(safe_val_data)
-
-        LOGGER.debug('{}type_data:'.format(SPACE))
-        # pprint.pprint(type_data)
-
-        # self._get_val_data_attr()
-        # self._get_type_data_attr()
-
-        pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
-        pm.setAttr(self.type_data_attr, json.dumps(type_data))
-
-        return self.pymel_limb
+    # def store_model(self, model):
+    #     """
+    #     store model representation in self.pymel_limb_attr.
+    #     :param safe_val_data: model safe value data (dict)
+    #     :param type_data: model type data (dict)
+    #     """
+    #     LOGGER.debug('Storing model...')
+    #     safe_val_data, type_data = model
+    #     LOGGER.debug('{}safe_val_data:'.format(SPACE))
+    #     # pprint.pprint(safe_val_data)
+    #
+    #     LOGGER.debug('{}type_data:'.format(SPACE))
+    #     # pprint.pprint(type_data)
+    #
+    #     # self._get_val_data_attr()
+    #     # self._get_type_data_attr()
+    #
+    #     pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
+    #     pm.setAttr(self.type_data_attr, json.dumps(type_data))
+    #
+    #     return self.pymel_limb
 
     def select(self):
         pm.select(self.pymel_limb, replace=True)

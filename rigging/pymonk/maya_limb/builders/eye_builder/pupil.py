@@ -49,7 +49,7 @@ class Pupil(_abstract.EyeBuilder):
     def _create_build_curves(self):
         circle_nodes = pm.circle(
             sw=90, normal=self.secondary_axis,
-            n=self._get_name('pupil', 'nurbsCurve', self.side))
+            n=self._get_name('pupil', 'nurbsCurve', self.side_name))
         self.pupil_revolve_crv = circle_nodes[0]
         self.pupil_revolve_crv_node = circle_nodes[1]
         self.pupil_revolve_crv.rotate.set(180, -90, 0.0)
@@ -60,7 +60,7 @@ class Pupil(_abstract.EyeBuilder):
         revolve_nodes = pm.revolve(
             self.pupil_revolve_crv, axis=self.primary_axis,
             sections=self.default_eyeball_sections,
-            n=self._get_name(self.name, 'nurbsSurface', self.side))
+            n=self._get_name(self.name, 'nurbsSurface', self.side_name))
         self.pupil_revolve_surf = revolve_nodes[0]
         pupil_revolve_surf_node = revolve_nodes[1]
 
@@ -79,18 +79,18 @@ class Pupil(_abstract.EyeBuilder):
 
     def _create_control_attributes(self):
         """Create pupil control attributes"""
-        attributes.add_attr(self.eye_loc, 'separator', 'pupil_controls')
-        self.pupil_radius_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'pupil_radius',
+        attributes.add_attr(self.pymel_limb, 'separator', 'pupil_controls')
+        pupil_radius_attr = attributes.add_attr(
+            self.pymel_limb, 'double', 'pupil_radius',
             min_value=0.0, max_value=10.0, dv=self.default_pupil_radius)
-        self.pupil_depth_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'pupil_depth',
+        pupil_depth_attr = attributes.add_attr(
+            self.pymel_limb, 'double', 'pupil_depth',
             min_value=-10.0, max_value=10.0, dv=self.default_pupil_depth)
-        self.pupil_width_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'pupil_width',
+        pupil_width_attr = attributes.add_attr(
+            self.pymel_limb, 'double', 'pupil_width',
             min_value=0.0, max_value=10.0, dv=self.default_pupil_width)
-        self.pupil_height_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'pupil_height',
+        pupil_height_attr = attributes.add_attr(
+            self.pymel_limb, 'double', 'pupil_height',
             min_value=0.0, max_value=10.0, dv=self.default_pupil_height)
 
     def _create_system_attributes(self):
@@ -187,13 +187,13 @@ class Pupil(_abstract.EyeBuilder):
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.pupil_revolve_surf,
             name=self._get_name(
-                '{}_system'.format(self.name), 'mesh', self.side))
+                '{}_system'.format(self.name), 'mesh', self.side_name))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _create_anim(self):
         self.anim, self.anim_node = pm.circle(
             normal=self.primary_axis, n=self._get_name(
-                'pupil', 'controller', self.side))
+                'pupil', 'controller', self.side_name))
         pm.parent(self.anim, self.aim_anim, relative=True)
         pm.connectAttr(
             self.pupil_system_radius_attr, self.anim_node.radius)

@@ -4,6 +4,8 @@ import pymel.core as pm
 from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
 # from smks_core.utils.python.properties import ctrl_property
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class EyeBuilder(core.Core):
@@ -30,6 +32,12 @@ class EyeBuilder(core.Core):
         self.default_iris_width = eye_builder.default_iris_width
         self.default_iris_height = eye_builder.default_iris_height
 
+        # Pupil
+        self.default_pupil_radius = eye_builder.default_pupil_radius
+        self.default_pupil_depth = eye_builder.default_pupil_depth
+        self.default_pupil_width = eye_builder.default_pupil_width
+        self.default_pupil_height = eye_builder.default_pupil_height
+
     @property
     def eye_builder(self):
         return self._eye_builder
@@ -38,11 +46,108 @@ class EyeBuilder(core.Core):
     def pymel_limb(self):
         return self.eye_builder.pymel_limb
 
+    # Attributes
+    @property
+    def eye_radius_attr(self):
+        return self.pymel_limb.eye_radius
+
+    @property
+    def specular_depth_ratio_attr(self):
+        return self.pymel_limb.specular_depth_ratio
+
+    @property
+    def specular_depth_attr(self):
+        return self.pymel_limb.specular_depth
+
+    @property
+    def specular_radius_attr(self):
+        return self.pymel_limb.specular_radius
+
+    @property
+    def eyeball_ratio_attr(self):
+        return self.pymel_limb.eyeball_ratio
+
+    @property
+    def eyeball_radius_attr(self):
+        return self.system_grp.eyeball_radius
+
+    @property
+    def eyeball_tip_attr(self):
+        return self.system_grp.eyeball_tip
+
+    @property
+    def eyeball_aperture_attr(self):
+        return self.system_grp.eyeball_aperture
+
+    @property
+    def pupil_radius_attr(self):
+        return self.pymel_limb.pupil_radius
+
+    @property
+    def pupil_depth_attr(self):
+        return self.pymel_limb.pupil_depth
+
+    @property
+    def pupil_width_attr(self):
+        return self.pymel_limb.pupil_width
+
+    @property
+    def pupil_height_attr(self):
+        return self.pymel_limb.pupil_height
+
+    @property
+    def iris_radius_attr(self):
+        return self.pymel_limb.iris_radius
+
+    @property
+    def iris_fade_attr(self):
+        return self.pymel_limb.iris_fade
+
+    @property
+    def iris_radius_offset_attr(self):
+        return self.pymel_limb.iris_radius_offset
+
+    @property
+    def iris_inner_depth_attr(self):
+        return self.pymel_limb.iris_inner_depth
+
+    @property
+    def iris_outer_depth_attr(self):
+        return self.pymel_limb.iris_outer_depth
+
+    @property
+    def iris_width_attr(self):
+        return self.pymel_limb.iris_width
+
+    @property
+    def iris_height_attr(self):
+        return self.pymel_limb.iris_height
+
+    @property
+    def iris_system_radius_attr(self):
+        return self.system_grp.iris_system_radius
+
+    @property
+    def iris_depth_min_attr(self):
+        return self.system_grp.iris_depth_min
+
+    @property
+    def iris_depth_max_attr(self):
+        return self.system_grp.iris_depth_max
+
     # multiple items properties
     @property
     def eyeball_loft_build_crvs(self):
         return self.pymel_limb.get_connected_elements(
             'eyeball_loft_build_crvs')
+
+    eyeball_revolve_crv = item_limb_property('eyeball_revolve_crv', None)
+    eyeball_revolve_crv_node = item_limb_property(
+        'eyeball_revolve_crv_node', None)
+    eyeball_loft_build_crvs = item_limb_property(
+        'eyeball_loft_build_crvs', None)
+    eyeball_revolve_surf = item_limb_property('eyeball_revolve_surf', None)
+    system_msh = item_limb_property('system_msh', None)
 
     def _check_uv_geometies(self):
         source_msh = self.uv_msh
