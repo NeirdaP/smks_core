@@ -7,6 +7,8 @@ from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
 from .eye_builder_exceptions import EditUvAlreadyActiveError
+from smks_core.rigging.pymonk.limb_settings.body_limbs.eye.eye_enum import \
+    EyeEnum
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
@@ -66,17 +68,18 @@ class Core(object):
     # root = ctrl_property('root', '')
     # groups
     global_setup_grp = item_limb_property('global_setup_grp', None)
+    revolve_build_crv_grp = item_limb_property('revolve_build_crv_grp', None)
+    revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
+    loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
+    system_grp = item_limb_property('system_grp', None)
     # msh_grp = ctrl_property('msh_grp', '')
     # system_msh_grp = ctrl_property('system_msh_grp', '')
     # aim_anim = ctrl_property('aim_anim', '')
-    # system_grp = ctrl_property('system_grp', '')
     # anim_grp = ctrl_property('anim_grp', '')
     # build_grp = ctrl_property('build_grp', '')
     # build_crv_grp = ctrl_property('build_crv_grp', '')
     # build_surf_grp = ctrl_property('build_surf_grp', '')
-    # revolve_build_crv_grp = ctrl_property('revolve_build_crv_grp', '')
     # loft_build_crv_grp = ctrl_property('loft_build_crv_grp', '')
-    # revolved_surf_grp = ctrl_property('revolved_surf_grp', '')
     # lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
     # uv_msh_grp = ctrl_property('uv_msh_grp', '')
     # # locator
@@ -94,6 +97,10 @@ class Core(object):
     @property
     def system_msh(self):
         return self._system_msh
+
+    @property
+    def eye_radius_attr(self):
+        return self.pymel_limb.get_attribute(EyeEnum.RADIUS)
 
     @system_msh.setter
     def system_msh(self, system_msh):
@@ -250,9 +257,13 @@ class Core(object):
         """
         add_attr(self.pymel_limb, 'separator', 'eye_controls')
         LOGGER.debug('self.radius: {}'.format(self.radius))
-        self.eye_radius_attr = add_attr(
+        eye_radius_attr = add_attr(
             self.pymel_limb, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
+        if eye_radius_attr != self.eye_radius_attr:
+            raise AttributeError(
+                'Expected {} as eye_radius_attr, got {}'.format(
+                    self.eye_radius_attr, eye_radius_attr))
 
         self.loc_size_attr = add_attr(
             self.pymel_limb, 'double', 'loc_size',

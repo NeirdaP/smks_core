@@ -3,6 +3,8 @@ from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class Iris(_abstract.EyeBuilder):
@@ -32,27 +34,25 @@ class Iris(_abstract.EyeBuilder):
     # # ffd = ctrl_property('ffd')
     #
     # # Local properties
-    # eyeball_revolve_crv_node = ctrl_property(
-    #     'eyeball_revolve_crv_node', '')
+    # single item properties
+    eyeball_revolve_crv_node = item_limb_property(
+        'eyeball_revolve_crv_node', None)
+    iris_inner_loft_build_crv = item_limb_property(
+        'iris_inner_loft_build_crv', None)
+    iris_outer_loft_build_crv = item_limb_property(
+        'iris_outer_loft_build_crv', None)
+    iris_system_outer_loft_build_crv = item_limb_property(
+        'iris_system_outer_loft_build_crv', None)
+    msh = item_limb_property('{}_msh'.format(_name), None)
+    system_msh = item_limb_property('{}_system_msh'.format(_name), None)
+    uv_msh = item_limb_property('{}_uv_msh'.format(_name), None)
+
+    # attributes
     # eyeball_tip_attr = ctrl_property('eyeball_tip_attr', '')
     # eyeball_radius_attr = ctrl_property('eyeball_radius_attr', '')
-    # iris_inner_loft_build_crv = ctrl_property(
-    #     'iris_inner_loft_build_crv', '')
-    #
-    # iris_fade_crv = ctrl_property('iris_fade_crv', '')
-    # eyeball_loft_build_crvs = ctrl_property(
-    #     'eyeball_loft_build_crvs', '')
-    # iris_outer_loft_build_crv = ctrl_property(
-    #     'iris_outer_loft_build_crv', '')
-    # iris_system_outer_loft_build_crv = ctrl_property(
-    #     'iris_system_outer_loft_build_crv', '')
     # iris_depth_min_attr = ctrl_property('iris_depth_min_attr', '')
     # iris_depth_max_attr = ctrl_property('iris_depth_max_attr', '')
-    # iris_inner_depth_attr = ctrl_property(
-    #     'iris_inner_depth_attr', '')
-    # msh = ctrl_property('{}_msh'.format(_name), '')
-    # system_msh = ctrl_property('{}_system_msh'.format(_name), '')
-    # uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
+    # iris_inner_depth_attr = ctrl_property('iris_inner_depth_attr', '')
 
     @property
     def system_msh(self):
@@ -74,27 +74,27 @@ class Iris(_abstract.EyeBuilder):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_control_attributes(self):
         # create control attribute
-        attributes.add_attr(self.eye_loc, 'separator', 'iris_controls')
+        attributes.add_attr(self.pymel_limb, 'separator', 'iris_controls')
         self.iris_radius_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'iris_radius',
+            self.pymel_limb, 'double', 'iris_radius',
             min_value=0.0, max_value=10.0, dv=self.default_iris_radius)
         self.iris_fade_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'iris_fade',
+            self.pymel_limb, 'double', 'iris_fade',
             min_value=0.0, max_value=10.0, dv=self.default_iris_fade)
         self.iris_radius_offset_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'iris_radius_offset',
+            self.pymel_limb, 'double', 'iris_radius_offset',
             min_value=0.0, max_value=10.0, dv=self.default_iris_radius_offset)
         self.iris_inner_depth_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'iris_inner_depth',
+            self.pymel_limb, 'double', 'iris_inner_depth',
             min_value=-10.0, max_value=10.0, dv=self.default_iris_inner_depth)
         self.iris_outer_depth_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'iris_outer_depth',
+            self.pymel_limb, 'double', 'iris_outer_depth',
             min_value=-10.0, max_value=0.0, dv=self.default_iris_outer_depth)
         self.iris_width_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'iris_width',
+            self.pymel_limb, 'double', 'iris_width',
             min_value=0.0, max_value=10.0, dv=self.default_iris_width)
         self.iris_height_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'iris_height',
+            self.pymel_limb, 'double', 'iris_height',
             min_value=0.0, max_value=10.0, dv=self.default_iris_height)
 
     def _connect_control_attributes(self):
@@ -107,8 +107,7 @@ class Iris(_abstract.EyeBuilder):
         set_range.oldMaxX.set(10)
         set_range.minX.set(180)
         set_range.maxX.set(90)
-        pm.connectAttr(
-            set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
+        pm.connectAttr(set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
 
     def _create_system_attributes(self):
         self.iris_system_radius_attr = attributes.add_attr(
@@ -268,19 +267,20 @@ class Iris(_abstract.EyeBuilder):
             set_range.outValueZ, self.iris_outer_loft_build_crv.scaleZ)
 
     def _create_iris_fade_curve(self):
-        self.iris_fade_crv, self.iris_fade_crv_node = pm.duplicateCurve(
+        iris_fade_crv, self.iris_fade_crv_node = pm.duplicateCurve(
             self.iris_lofted_surf.u[0.0],
             ch=True,
             rn=0,
             local=0,
             n=self._get_name('iris_fade', 'nurbsCurve', self.side))
-        self.iris_fade_crv = pm.PyNode(self.iris_fade_crv)
+        iris_fade_crv = pm.PyNode(iris_fade_crv)
         self.iris_fade_crv_node = pm.PyNode(self.iris_fade_crv_node)
         self.iris_fade_crv_node.relativeValue.set(True)
         # self.iris_fade_crv_node.isoparmValue.set(0.5)
-        self.eyeball_loft_build_crvs.append(self.iris_fade_crv)
+        # self.eyeball_loft_build_crvs.append(iris_fade_crv)
+        self.pymel_limb.connect_element(iris_fade_crv, 'eyeball_loft_build_crvs')
 
-        pm.parent(self.iris_fade_crv, self.loft_build_crv_grp)
+        pm.parent(iris_fade_crv, self.loft_build_crv_grp)
 
     def _connect_iris_fade_attribute(self):
         rig_tools.connect_mult(

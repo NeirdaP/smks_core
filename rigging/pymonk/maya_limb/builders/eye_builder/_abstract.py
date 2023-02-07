@@ -16,9 +16,19 @@ class EyeBuilder(core.Core):
         super(EyeBuilder, self).__init__(eye_builder)
         self._eye_builder = eye_builder
 
+        # Eyeball
         self.default_eyeball_ratio = eye_builder.default_eyeball_ratio
         self.default_eyeball_sections = eye_builder.default_eyeball_sections
-        self.eyeball_color = eye_builder.eyeball_color
+        # self.eyeball_color = eye_builder.eyeball_color
+
+        # Iris
+        self.default_iris_radius = eye_builder.default_iris_radius
+        self.default_iris_fade = eye_builder.default_iris_fade
+        self.default_iris_radius_offset = eye_builder.default_iris_radius_offset
+        self.default_iris_inner_depth = eye_builder.default_iris_inner_depth
+        self.default_iris_outer_depth = eye_builder.default_iris_outer_depth
+        self.default_iris_width = eye_builder.default_iris_width
+        self.default_iris_height = eye_builder.default_iris_height
 
     @property
     def eye_builder(self):
@@ -27,6 +37,12 @@ class EyeBuilder(core.Core):
     @property
     def pymel_limb(self):
         return self.eye_builder.pymel_limb
+
+    # multiple items properties
+    @property
+    def eyeball_loft_build_crvs(self):
+        return self.pymel_limb.get_connected_elements(
+            'eyeball_loft_build_crvs')
 
     def _check_uv_geometies(self):
         source_msh = self.uv_msh
