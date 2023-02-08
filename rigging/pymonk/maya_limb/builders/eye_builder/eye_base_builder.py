@@ -109,5 +109,16 @@ class EyeBaseBuilder(BaseBuilder):
         return self.naming_convention.get_name(
             core_name, item_type, side=side, extra_part=extra_part)
 
+    def get_color(self, name):
+        return self.colors.get(name)
+
     def create(self):
         raise NotImplementedError('Please make sure to implement create method')
+
+    def finish_eyeball_creation(self):
+        """Callback that allows pupil class to trigger iris finish creation."""
+        self.eyeball.finish_creation()
+
+    def finish_iris_creation(self):
+        """Callback that allows pupil class to trigger iris finish creation."""
+        self.iris.finish_creation()
