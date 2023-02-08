@@ -23,6 +23,7 @@ class Core(object):
     def __init__(self, eye_builder):
         super(Core, self).__init__()
         self._eye_builder = eye_builder
+        self._limb_settings = eye_builder.limb_settings
 
         self.radius = eye_builder.radius
         self.side_name = eye_builder.side_name
@@ -46,9 +47,14 @@ class Core(object):
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
+
     @property
     def eye_builder(self):
         return self._eye_builder
+
+    @property
+    def limb_settings(self):
+        return self._limb_settings
 
     @property
     def pymel_limb(self):
@@ -63,16 +69,19 @@ class Core(object):
         return self.eye_builder.get_color(self.name)
 
     @property
-    def loc_size_attr(self):
-        return self.pymel_limb.loc_size
-
-    @property
     def primary_axis_name(self):
         return get_axis_from_vector(self.primary_axis)
 
     @property
     def abs_primary_axis_name(self):
         return get_axis_from_vector(self.abs_primary_axis)
+
+    # Attributes
+    @property
+    def loc_size_attr(self): return self.pymel_limb.loc_size
+
+    @property
+    def eye_radius_attr(self): return self.pymel_limb.eye_radius
 
     #       __   __
     # |    /  \ /  `  /\  |
@@ -85,28 +94,20 @@ class Core(object):
     revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
     loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
     system_grp = item_limb_property('system_grp', None)
-    system_msh_grp = item_limb_property('system_msh_grp', '')
+    system_msh_grp = item_limb_property('system_msh_grp', None)
+    msh_grp = item_limb_property('msh_grp', None)
 
-    # msh_grp = ctrl_property('msh_grp', '')
-    # aim_anim = ctrl_property('aim_anim', '')
-    # anim_grp = ctrl_property('anim_grp', '')
-    # build_grp = ctrl_property('build_grp', '')
-    # build_crv_grp = ctrl_property('build_crv_grp', '')
-    # build_surf_grp = ctrl_property('build_surf_grp', '')
-    # loft_build_crv_grp = ctrl_property('loft_build_crv_grp', '')
-    # lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
-    # uv_msh_grp = ctrl_property('uv_msh_grp', '')
-    # # locator
-    # # eye_loc = ctrl_property(PymonkEnum.EYE_LOC_ATTR, '')
-    # # attributes
-    # eye_radius_attr = ctrl_property('eye_radius_attr', '')
-    # loc_size_attr = ctrl_property('loc_size_attr', '')
-    # eye_loc_attr = ctrl_property('eye_loc_attr', '')
-    # # val_data_attr = ctrl_property('val_data_attr', '')
-    # # type_data_attr = ctrl_property('type_data_attr', '')
-    # # rigging nodes
-    # eye_skin = ctrl_property('eye_skin', '')
-    # ffd = ctrl_property('ffd', '')
+    aim_anim = item_limb_property('aim_anim', None)
+    anim_grp = item_limb_property('anim_grp', None)
+    build_grp = item_limb_property('build_grp', None)
+    build_crv_grp = item_limb_property('build_crv_grp', None)
+    build_surf_grp = item_limb_property('build_surf_grp', None)
+    lofted_surf_grp = item_limb_property('lofted_surf_grp', None)
+    uv_msh_grp = item_limb_property('uv_msh_grp', None)
+
+    # rigging nodes
+    eye_skin = item_limb_property('eye_skin', None)
+    ffd = item_limb_property('ffd', None)
 
     @property
     def system_msh(self):
@@ -142,7 +143,7 @@ class Core(object):
         if pm.objExists(node_name):
             py_node = pm.PyNode(node_name)
             raise NameError(
-                'A node nammed {} and of type {} already exists'.format(
+                'A node named {} and of type {} already exists'.format(
                     py_node, py_node.type()))
         node = pm.createNode(node_type, n=node_name)
 
@@ -354,8 +355,7 @@ class Core(object):
         try:
             self.uv_msh_grp = self._create_group('uv_msh')
         except NameError:
-            raise EditUvAlreadyActiveError(
-                'uv_msh_grp already exists')
+            raise EditUvAlreadyActiveError('uv_msh_grp already exists')
         pm.parent(self.uv_msh_grp, self.global_setup_grp)
 
     def _create_aim_loc(self):

@@ -38,19 +38,15 @@ class EyeBuilder(core.Core):
         self.default_pupil_width = eye_builder.default_pupil_width
         self.default_pupil_height = eye_builder.default_pupil_height
 
-    @property
-    def eye_builder(self):
-        return self._eye_builder
-
-    @property
-    def pymel_limb(self):
-        return self.eye_builder.pymel_limb
+    # @property
+    # def eye_builder(self):
+    #     return self._eye_builder
+    #
+    # @property
+    # def pymel_limb(self):
+    #     return self.eye_builder.pymel_limb
 
     # Attributes
-    @property
-    def eye_radius_attr(self):
-        return self.pymel_limb.eye_radius
-
     @property
     def specular_depth_ratio_attr(self):
         return self.pymel_limb.specular_depth_ratio
