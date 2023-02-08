@@ -163,8 +163,35 @@ def get_incoming_connections(node):
 
 
 @decorators.undoable
-def transfert_node_connections(old_node, new_node, suffix='_bs'):
+def transfer_node_in_connections(old_node, new_node, suffix='_bs'):
     incoming_connections = get_incoming_connections(old_node)
+
+    LOGGER.info('incoming_connections:')
+    for start, end in incoming_connections:
+        LOGGER.info('{}- {} ({}) -> {} ({})'.format(
+            SPACE, start, type(start), end, type(end)))
+
+        node = end.node()
+        LOGGER.info('node: {} (type: {})'.format(node, type(node)))
+        if node.name() != old_node.name():
+            raise NameError(
+                'node.name() {} != old_node.name() {}'.format(node, old_node))
+
+        attr_name = end.attrName()
+        new_end = pm.Attribute('{}.{}{}'.format(new_node, attr_name, suffix))
+
+        LOGGER.info('{}Connecting {} -> {} - ({})'.format(
+            SPACE * 2, start, new_end, end))
+        try:
+            pm.disconnectAttr(start, end)
+            pm.connectAttr(start, new_end, f=True)
+
+        except Exception as e:
+            print(e)
+
+
+@decorators.undoable
+def transfer_node_out_connections(old_node, new_node, suffix='_bs'):
     outcoming_connections = get_outcoming_connections(old_node)
 
     LOGGER.info('outcoming_connections:')
@@ -178,8 +205,8 @@ def transfert_node_connections(old_node, new_node, suffix='_bs'):
                 'node.name() {} != old_node.name() {}'.format(node, old_node))
         attr_name = start.attrName()
         new_start = pm.Attribute('{}.{}{}'.format(new_node, attr_name, suffix))
-        LOGGER.info('{}Connecting {}- {} -> {}'.format(
-            SPACE * 2, new_start, end))
+        LOGGER.info('{}Connecting ({}) - {} -> {}'.format(
+            SPACE * 2, start, new_start, end))
         try:
             pm.connectAttr(new_start, end, f=True)
 

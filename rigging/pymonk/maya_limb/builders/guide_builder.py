@@ -603,11 +603,14 @@ class GuideBuilder(BaseBuilder):
                 pm.parent(leader_pymel_limb.get_base_guide(), new_best_parent)
 
         # restore follower connections
-        followers = self.pymel_limb.get_followers()
-        if followers:
-            for follower in followers:
-                follower_tip_guide = follower.get_tip_guide()
-                pm.parentConstraint(self.pymel_limb, follower_tip_guide)
-                # matrix_constraint(self.pymel_limb, follower_tip_guide)
+        try:
+            followers = self.pymel_limb.get_followers()
+            if followers:
+                for follower in followers:
+                    follower_tip_guide = follower.get_tip_guide()
+                    pm.parentConstraint(self.pymel_limb, follower_tip_guide)
+                    # matrix_constraint(self.pymel_limb, follower_tip_guide)
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
 
         self.root.v.set(0)

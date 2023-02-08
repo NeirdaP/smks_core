@@ -14,6 +14,7 @@ class BaseBuilder(object):
     def __init__(self, pymel_limb, limb_settings):
         super(BaseBuilder, self).__init__()
         self._pymel_limb = pymel_limb
+        self._limb_settings = limb_settings
 
         # Get every necessary information from given limb_loc
         self.root = self.pymel_limb.root
@@ -49,6 +50,10 @@ class BaseBuilder(object):
     @property
     def pymel_limb(self):
         return self._pymel_limb
+
+    @property
+    def limb_settings(self):
+        return self._limb_settings
 
     @property
     def child_pymel_limb(self):

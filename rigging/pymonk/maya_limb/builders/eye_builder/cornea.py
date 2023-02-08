@@ -9,17 +9,17 @@ class Cornea(_abstract.EyeBuilder):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    eye_radius_attr = ctrl_property('eye_radius_attr')
-    msh = ctrl_property('{}_msh'.format(_name), '')
-    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
-    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
+    # eye_radius_attr = ctrl_property('eye_radius_attr')
+    # msh = ctrl_property('{}_msh'.format(_name), '')
+    # system_msh = ctrl_property('{}_system_msh'.format(_name), '')
+    # uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, controller):
-        super(Cornea, self).__init__(controller)
-        self.controller = controller
+    def __init__(self, eye_builder):
+        super(Cornea, self).__init__(eye_builder)
+        self.controller = eye_builder
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`

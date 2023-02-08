@@ -263,7 +263,7 @@ def copy_skin(
                     SPACE * 3,
                     source_skin_cluster, destination_skinCluster))
             pm.copySkinWeights(
-                noMirror=True,
+                # noMirror=True,
                 surfaceAssociation='closestPoint',
                 influenceAssociation=("oneToOne", "name"),
                 sourceSkin=source_skin_cluster,

@@ -1,7 +1,7 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
-from smks_core.utils.python.properties import ctrl_property
+# from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
 
 
@@ -10,21 +10,21 @@ class Specular(_abstract.EyeBuilder):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    # Distant properties
-    default_specular_radius = ctrl_property(
-        'default_specular_radius')
-    default_specular_depth_ratio = ctrl_property(
-        'default_specular_depth_ratio')
-    default_specular_voffset = ctrl_property(
-        'default_specular_voffset')
-    default_specular_hoffset = ctrl_property(
-        'default_specular_hoffset')
-    naming_convention = ctrl_property('naming_convention', '')
-    default_eyeball_sections = ctrl_property(
-        'default_eyeball_sections')
-    msh = ctrl_property('{}_msh'.format(_name), '')
-    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
-    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
+    # # Distant properties
+    # default_specular_radius = ctrl_property(
+    #     'default_specular_radius')
+    # default_specular_depth_ratio = ctrl_property(
+    #     'default_specular_depth_ratio')
+    # default_specular_voffset = ctrl_property(
+    #     'default_specular_voffset')
+    # default_specular_hoffset = ctrl_property(
+    #     'default_specular_hoffset')
+    # naming_convention = ctrl_property('naming_convention', '')
+    # default_eyeball_sections = ctrl_property(
+    #     'default_eyeball_sections')
+    # msh = ctrl_property('{}_msh'.format(_name), '')
+    # system_msh = ctrl_property('{}_system_msh'.format(_name), '')
+    # uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
 
     @property
     def system_msh(self):
@@ -37,9 +37,9 @@ class Specular(_abstract.EyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, controller):
-        super(Specular, self).__init__(controller)
-        self.controller = controller
+    def __init__(self, eye_builder):
+        super(Specular, self).__init__(eye_builder)
+        self.controller = eye_builder
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -56,7 +56,7 @@ class Specular(_abstract.EyeBuilder):
     def _create_control_attributes(self):
         """Create specular control attributes"""
         attributes.add_attr(self.eye_loc, 'separator', 'specular_controls')
-        self.specular_radius_attr = attributes.add_attr(
+        specular_radius_attr = attributes.add_attr(
             self.eye_loc, 'double', 'specular_radius',
             min_value=0.0, max_value=10.0, dv=self.default_specular_radius)
         self.specular_depth_ratio_attr = attributes.add_attr(

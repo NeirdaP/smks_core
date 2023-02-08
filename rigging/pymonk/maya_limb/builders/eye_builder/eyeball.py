@@ -2,8 +2,10 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
-from smks_core.utils.python.properties import ctrl_property
+# from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class Eyeball(_abstract.EyeBuilder):
@@ -11,61 +13,54 @@ class Eyeball(_abstract.EyeBuilder):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    # Distant properties
-    default_eyeball_ratio = ctrl_property('default_eyeball_ratio')
-    default_eyeball_sections = ctrl_property('default_eyeball_sections')
-    naming_convention = ctrl_property('naming_convention')
-    eyeball_color = ctrl_property('eyeball_color')
-    primary_axis = ctrl_property('primary_axis')
-    iris_fade_crv = ctrl_property('iris_fade_crv')
-    primary_axis_name = ctrl_property('primary_axis_name')
-    abs_primary_axis_name = ctrl_property('abs_primary_axis_name')
+    # # Distant properties
+    # default_eyeball_ratio = ctrl_property('default_eyeball_ratio')
+    # default_eyeball_sections = ctrl_property('default_eyeball_sections')
+    # naming_convention = ctrl_property('naming_convention')
+    # eyeball_color = ctrl_property('eyeball_color')
+    # primary_axis = ctrl_property('primary_axis')
+    # iris_fade_crv = ctrl_property('iris_fade_crv')
+    # primary_axis_name = ctrl_property('primary_axis_name')
+    # abs_primary_axis_name = ctrl_property('abs_primary_axis_name')
+    #
+    # # Local properties
 
-    # Local properties
-    eyeball_revolve_crv = ctrl_property('eyeball_revolve_crv', '')
-    eyeball_revolve_crv_node = ctrl_property('eyeball_revolve_crv_node', '')
-    eyeball_tip_attr = ctrl_property('eyeball_tip_attr', '')
-    eyeball_radius_attr = ctrl_property('eyeball_radius_attr', '')
-    eyeball_aperture_attr = ctrl_property('eyeball_aperture_attr', '')
-    eyeball_loft_build_crvs = ctrl_property('eyeball_loft_build_crvs', '')
-    eyeball_revolve_surf = ctrl_property('eyeball_revolve_surf', '')
-    msh = ctrl_property('{}_msh'.format(_name), '')
-    system_msh = ctrl_property('{}_system_msh'.format(_name), '')
-    uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
+    # @property
+    # def system_msh(self):
+    #     return self.eye_builder.eyeball_system_msh
+    #
+    # @system_msh.setter
+    # def system_msh(self, system_msh):
+    #     self.eye_builder.eyeball_system_msh = system_msh
 
-    @property
-    def system_msh(self):
-        return self.controller.eyeball_system_msh
-
-    @system_msh.setter
-    def system_msh(self, system_msh):
-        self.controller.eyeball_system_msh = system_msh
+    msh = item_limb_property('{}_msh'.format(_name), None)
+    system_msh = item_limb_property('{}_system_msh'.format(_name), None)
+    uv_msh = item_limb_property('{}_uv_msh'.format(_name), None)
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, controller):
-        super(Eyeball, self).__init__(controller)
-        self.controller = controller
+    def __init__(self, eye_builder):
+        super(Eyeball, self).__init__(eye_builder)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_control_attributes(self):
         # create control attribute
-        attributes.add_attr(self.eye_loc, 'separator', 'eyeball_controls')
-        self.eyeball_ratio_attr = attributes.add_attr(
-            self.eye_loc, 'double',
+        attributes.add_attr(self.pymel_limb, 'separator', 'eyeball_controls')
+        eyeball_ratio_attr = attributes.add_attr(
+            self.pymel_limb, 'double',
             'eyeball_ratio',
             min_value=0.01, max_value=1.0,
             dv=self.default_eyeball_ratio)
-        self.eyeball_ratio_attr = pm.Attribute(self.eyeball_ratio_attr)
+        # self.eyeball_ratio_attr = pm.Attribute(self.eyeball_ratio_attr)
 
     def _create_build_curves(self):
         # create circle arc curve
         circle_nodes = pm.circle(
             sw=180, normal=self.secondary_axis,
-            n=self._get_name('eyeball_revolve', 'nurbsCurve', self.side))
+            n=self._get_name('eyeball_revolve', 'nurbsCurve', self.side_name))
         self.eyeball_revolve_crv = circle_nodes[0]
         self.eyeball_revolve_crv_node = circle_nodes[1]
 
@@ -85,7 +80,7 @@ class Eyeball(_abstract.EyeBuilder):
         revolve_nodes = pm.revolve(
             self.eyeball_revolve_crv, axis=self.primary_axis,
             sections=self.default_eyeball_sections,
-            n=self._get_name(self.name, 'nurbsSurface', self.side))
+            n=self._get_name(self.name, 'nurbsSurface', self.side_name))
         self.eyeball_revolve_surf = revolve_nodes[0]
         self.eyeball_revolve_surf_node = revolve_nodes[1]
 
@@ -93,7 +88,7 @@ class Eyeball(_abstract.EyeBuilder):
 
     def _create_loft_build_curves(self):
         _eyeball_loft_build_crvs = []
-        _eyeball_nodes = []
+        # _eyeball_nodes = []
         for u in range(21):
             crv, node = pm.duplicateCurve(
                 self.eyeball_revolve_surf.u[float(u) / 20],
@@ -102,22 +97,23 @@ class Eyeball(_abstract.EyeBuilder):
                 local=0,
                 n=self._get_name(
                     'eyeball_loft{}'.format(u + 1),
-                    'nurbsCurve', self.side))
+                    'nurbsCurve', self.side_name))
             crv = pm.PyNode(crv)
             node = pm.PyNode(node)
             pm.parent(crv, self.loft_build_crv_grp)
             pm.setAttr('{}.relativeValue'.format(node), True)
-            _eyeball_loft_build_crvs.append(crv)
-            _eyeball_nodes.append(node)
-        self.eyeball_loft_build_crvs = _eyeball_loft_build_crvs
-        self.eyeball_nodes = _eyeball_nodes
+            # _eyeball_loft_build_crvs.append(crv)
+            self.pymel_limb.connect_element(crv, 'eyeball_loft_build_crvs')
+            # _eyeball_nodes.append(node)
+        # self.eyeball_loft_build_crvs = _eyeball_loft_build_crvs
+        # self.eyeball_nodes = _eyeball_nodes
 
     def _create_system_attributes(self):
-        self.eyeball_radius_attr = attributes.add_attr(
+        eyeball_radius_attr = attributes.add_attr(
             self.system_grp, 'double', 'eyeball_radius')
-        self.eyeball_aperture_attr = attributes.add_attr(
+        eyeball_aperture_attr = attributes.add_attr(
             self.system_grp, 'double', 'eyeball_aperture')
-        self.eyeball_tip_attr = attributes.add_attr(
+        eyeball_tip_attr = attributes.add_attr(
             self.system_grp, 'double', 'eyeball_tip')
 
     def _connect_system_attributes(self):
@@ -130,7 +126,8 @@ class Eyeball(_abstract.EyeBuilder):
             naming_convention=self.naming_convention)
         #   Output
         pm.connectAttr(
-            self.eyeball_radius_attr, self.eyeball_revolve_crv_node.radius)
+            self.eyeball_radius_attr,
+            self.eyeball_revolve_crv_node.radius)
         self.eyeball_revolve_crv_info = self._create_node(
             'eyeball_revolve_crv', 'curveInfo')
         pm.connectAttr(
@@ -147,7 +144,7 @@ class Eyeball(_abstract.EyeBuilder):
         loft_nodes = pm.loft(
             self.eyeball_loft_build_crvs,
             d=1, ch=True,
-            n=self._get_name('eyeball_lofted', 'nurbsSurface', self.side))
+            n=self._get_name('eyeball_lofted', 'nurbsSurface', self.side_name))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
 
@@ -160,7 +157,7 @@ class Eyeball(_abstract.EyeBuilder):
         # generate poly geometry
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.eyeball_lofted_surf, name=self._get_name(
-                '{}_system'.format(self.name), 'mesh', self.side))
+                '{}_system'.format(self.name), 'mesh', self.side_name))
         pm.parent(self.system_msh, self.system_msh_grp)
         LOGGER.debug('self.system_msh: {} ({})'.format(
             self.system_msh, repr(self.system_msh)))

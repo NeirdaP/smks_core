@@ -5,13 +5,14 @@ from smks_core.utils.maya.attributes import add_attr, report_attributes
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
-# from smks_core.rigging import model_loc
-# from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 from smks_core.rigging import blendshape_tools
+from smks_core.utils.maya.axes import get_axis_from_vector
 from .eye_builder_exceptions import EditUvAlreadyActiveError
-# from smks_core.rigging.eye import lib
-from smks_core.utils.python.properties import ctrl_property
-# from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limb_settings.body_limbs.eye.eye_enum import \
+    EyeEnum
+
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class Core(object):
@@ -19,24 +20,25 @@ class Core(object):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, controller):
+    def __init__(self, eye_builder):
         super(Core, self).__init__()
-        self.controller = controller
-        self._system_msh = None
-        self.val_data_attr = None
-        self.type_data_attr = None
+        self._eye_builder = eye_builder
 
-        self.radius = controller.get_radius()
-        self.side = controller.get_side()
-        self.primary_axis = controller.direction
-        self.secondary_axis = controller.up_direction
-        self.definition = controller.definition()
-        self.center_item = controller.center_item()
+        self.radius = eye_builder.radius
+        self.side_name = eye_builder.side_name
+        self.primary_axis = eye_builder.direction
+        self.secondary_axis = eye_builder.up_direction
+        self.definition = eye_builder.definition
+        self.center_item = eye_builder.center_item
         # self.val_data = controller.val_data()
         # self.safe_val_data = controller.safe_val_data()
         # self.type_data = controller.type_data()
-        self.selected_side = controller.selected_side()
-        self.naming_convention = controller.ui_naming_convention()
+        # self.selected_side = eye_builder.selected_side
+        self.naming_convention = eye_builder.naming_convention
+
+        self._system_msh = None
+        # self.val_data_attr = None
+        # self.type_data_attr = None
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -44,17 +46,13 @@ class Core(object):
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
-    # radius = ctrl_property('radius')
-    # side = ctrl_property('side')
-    # primary_axis = ctrl_property('primary_axis')
-    # secondary_axis = ctrl_property('secondary_axis')
-    # definition = ctrl_property('definition')
-    # center_item = ctrl_property('center_item')
-    # val_data = ctrl_property('val_data')
-    # safe_val_data = ctrl_property('safe_val_data')
-    # type_data = ctrl_property('type_data')
-    # selected_side = ctrl_property('selected_side')
-    # naming_convention = ctrl_property('naming_convention')
+    @property
+    def eye_builder(self):
+        return self._eye_builder
+
+    @property
+    def pymel_limb(self):
+        return self.eye_builder.pymel_limb
 
     @property
     def name(self):
@@ -62,38 +60,53 @@ class Core(object):
 
     @property
     def color(self):
-        return self.controller.get_color(self.name)
+        return self.eye_builder.get_color(self.name)
+
+    @property
+    def loc_size_attr(self):
+        return self.pymel_limb.loc_size
+
+    @property
+    def primary_axis_name(self):
+        return get_axis_from_vector(self.primary_axis)
+
+    @property
+    def abs_primary_axis_name(self):
+        return get_axis_from_vector(self.abs_primary_axis)
 
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
-    root = ctrl_property('root', '')
+    root = item_limb_property('root', None)
+    # root = ctrl_property('root', '')
     # groups
-    global_setup_grp = ctrl_property('global_setup_grp', '')
-    msh_grp = ctrl_property('msh_grp', '')
-    system_msh_grp = ctrl_property('system_msh_grp', '')
-    aim_anim = ctrl_property('aim_anim', '')
-    system_grp = ctrl_property('system_grp', '')
-    anim_grp = ctrl_property('anim_grp', '')
-    build_grp = ctrl_property('build_grp', '')
-    build_crv_grp = ctrl_property('build_crv_grp', '')
-    build_surf_grp = ctrl_property('build_surf_grp', '')
-    revolve_build_crv_grp = ctrl_property('revolve_build_crv_grp', '')
-    loft_build_crv_grp = ctrl_property('loft_build_crv_grp', '')
-    revolved_surf_grp = ctrl_property('revolved_surf_grp', '')
-    lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
-    uv_msh_grp = ctrl_property('uv_msh_grp', '')
-    # locator
-    # eye_loc = ctrl_property(PymonkEnum.EYE_LOC_ATTR, '')
-    # attributes
-    eye_radius_attr = ctrl_property('eye_radius_attr', '')
-    loc_size_attr = ctrl_property('loc_size_attr', '')
-    eye_loc_attr = ctrl_property('eye_loc_attr', '')
-    # val_data_attr = ctrl_property('val_data_attr', '')
-    # type_data_attr = ctrl_property('type_data_attr', '')
-    # rigging nodes
-    eye_skin = ctrl_property('eye_skin', '')
-    ffd = ctrl_property('ffd', '')
+    global_setup_grp = item_limb_property('global_setup_grp', None)
+    revolve_build_crv_grp = item_limb_property('revolve_build_crv_grp', None)
+    revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
+    loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
+    system_grp = item_limb_property('system_grp', None)
+    system_msh_grp = item_limb_property('system_msh_grp', '')
+
+    # msh_grp = ctrl_property('msh_grp', '')
+    # aim_anim = ctrl_property('aim_anim', '')
+    # anim_grp = ctrl_property('anim_grp', '')
+    # build_grp = ctrl_property('build_grp', '')
+    # build_crv_grp = ctrl_property('build_crv_grp', '')
+    # build_surf_grp = ctrl_property('build_surf_grp', '')
+    # loft_build_crv_grp = ctrl_property('loft_build_crv_grp', '')
+    # lofted_surf_grp = ctrl_property('lofted_surf_grp', '')
+    # uv_msh_grp = ctrl_property('uv_msh_grp', '')
+    # # locator
+    # # eye_loc = ctrl_property(PymonkEnum.EYE_LOC_ATTR, '')
+    # # attributes
+    # eye_radius_attr = ctrl_property('eye_radius_attr', '')
+    # loc_size_attr = ctrl_property('loc_size_attr', '')
+    # eye_loc_attr = ctrl_property('eye_loc_attr', '')
+    # # val_data_attr = ctrl_property('val_data_attr', '')
+    # # type_data_attr = ctrl_property('type_data_attr', '')
+    # # rigging nodes
+    # eye_skin = ctrl_property('eye_skin', '')
+    # ffd = ctrl_property('ffd', '')
 
     @property
     def system_msh(self):
@@ -121,11 +134,11 @@ class Core(object):
         return self.skin_grp
 
     def _get_name(self, *args, **kwargs):
-        LOGGER.debug('self.controller {}'.format(self.controller))
-        return self.controller.get_name(*args, **kwargs)
+        LOGGER.debug('self.eye_builder {}'.format(self.eye_builder))
+        return self.eye_builder.get_name(*args, **kwargs)
 
     def _create_node(self, name, node_type):
-        node_name = self._get_name(name, node_type, self.side)
+        node_name = self._get_name(name, node_type, self.side_name)
         if pm.objExists(node_name):
             py_node = pm.PyNode(node_name)
             raise NameError(
@@ -148,7 +161,7 @@ class Core(object):
         return group
 
     def _create_group(self, name):
-        node_name = self._get_name('eye_{}'.format(name), 'group', self.side)
+        node_name = self._get_name('eye_{}'.format(name), 'group', self.side_name)
         if pm.objExists(node_name):
             py_node = pm.PyNode(node_name)
             raise NameError(
@@ -160,13 +173,14 @@ class Core(object):
 
     def _create_null(self, name):
         node = pm.createNode('transform', n=self._get_name(
-            'eye_{}'.format(name), 'transform', self.side))
+            'eye_{}'.format(name), 'transform', self.side_name))
         LOGGER.debug('null: {}'.format(node))
         return node
 
     def _create_msh_system_grps(self):
         self.global_setup_grp = self._create_global_group('setup')
-        self.global_msh_grp = self._create_global_group('msh')
+        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
+        global_msh_grp = self._create_global_group('msh')
 
         self.system_grp = self._create_group('system')
         self.build_grp = self._create_group('build')
@@ -179,7 +193,9 @@ class Core(object):
         self.msh_grp = self._create_group('msh')
         self.system_msh_grp = self._create_group('system_msh')
 
-        pm.parent(self.global_msh_grp, self.root)
+        self.root = self._create_global_group('root_grp')
+
+        pm.parent(global_msh_grp, self.root)
         pm.parent(self.global_setup_grp, self.root)
         pm.parent(self.system_grp, self.global_setup_grp)
 
@@ -190,7 +206,7 @@ class Core(object):
         pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
         pm.parent(self.revolved_surf_grp, self.build_surf_grp)
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
-        pm.parent(self.msh_grp, self.global_msh_grp)
+        pm.parent(self.msh_grp, global_msh_grp)
         pm.parent(self.system_msh_grp, self.system_grp)
 
         if not self.lofted_surf_grp:
@@ -201,15 +217,15 @@ class Core(object):
             _.visibility.set(False)
 
     # def _get_val_data_attr(self, attr_name=PymonkEnum.EYE_LOC_VAL_ATTR):
-    #     if not self.eye_loc:
+    #     if not self.pymel_limb:
     #         raise RuntimeError('No eye_loc could be found.')
-    #     val_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+    #     val_data_attr_name = '{}.{}'.format(self.pymel_limb, attr_name)
     #     LOGGER.debug('Checking if val_data_attr_name ({}) exists...'.format(
     #         val_data_attr_name))
     #     if not pm.objExists(val_data_attr_name):
     #         LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
     #         self.val_data_attr = add_attr(
-    #             item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+    #             item=self.pymel_limb, attr_type='string', ln=attr_name, dv='')
     #     else:
     #         if not self.val_data_attr:
     #             self.val_data_attr = pm.Attribute(val_data_attr_name)
@@ -218,23 +234,25 @@ class Core(object):
     #         SPACE, self.val_data_attr))
     #     return self.val_data_attr
 
-    def _create_rig_system_grps(self):
-        """
-        Create all groups required during create_rig procedure that are not
-        necessary when creating limb or eye meshes
-        """
-        self.root = self._create_global_group('root_grp')
+    # def _create_rig_system_grps(self):
+    #     """
+    #     Create all groups required during create_rig procedure that are not
+    #     necessary when creating limb or eye meshes
+    #     """
+    #     self.root = self._create_global_group('root_grp')
+    #     LOGGER.info('self.root: {}'.format(self.root))
+    #     raise RuntimeError('root')
 
     # def _get_type_data_attr(self, attr_name=PymonkEnum.EYE_LOC_TYPE_ATTR):
-    #     if not self.eye_loc:
+    #     if not self.pymel_limb:
     #         raise RuntimeError('No eye_loc could be found.')
-    #     type_data_attr_name = '{}.{}'.format(self.eye_loc, attr_name)
+    #     type_data_attr_name = '{}.{}'.format(self.pymel_limb, attr_name)
     #     LOGGER.debug('Checking if type_data_attr_name ({}) exists...'.format(
     #         type_data_attr_name))
     #     if not pm.objExists(type_data_attr_name):
     #         LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
     #         self.type_data_attr = add_attr(
-    #             item=self.eye_loc, attr_type='string', ln=attr_name, dv='')
+    #             item=self.pymel_limb, attr_type='string', ln=attr_name, dv='')
     #     else:
     #         if not self.type_data_attr:
     #             self.type_data_attr = pm.Attribute(type_data_attr_name)
@@ -247,21 +265,25 @@ class Core(object):
         """
         Create eye radius and locator size control attributes on eye_loc
         """
-        add_attr(self.eye_loc, 'separator', 'eye_controls')
+        add_attr(self.pymel_limb, 'separator', 'eye_controls')
         LOGGER.debug('self.radius: {}'.format(self.radius))
-        self.eye_radius_attr = add_attr(
-            self.eye_loc, 'double', 'eye_radius',
+        eye_radius_attr = add_attr(
+            self.pymel_limb, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
+        if eye_radius_attr != self.pymel_limb.eye_radius:
+            raise AttributeError(
+                'Expected {} as self.pymel_limb.eye_radius, got {}'.format(
+                    eye_radius_attr, self.pymel_limb.eye_radius))
 
-        self.loc_size_attr = add_attr(
-            self.eye_loc, 'double', 'loc_size',
+        loc_size_attr = add_attr(
+            self.pymel_limb, 'double', 'loc_size',
             min_value=0.01, max_value=None, dv=2)
 
     def _create_render_msh(self):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(
             self.system_msh)
         self.msh = pm.rename(
-            self.msh, self._get_name(self.name, 'mesh', self.side))
+            self.msh, self._get_name(self.name, 'mesh', self.side_name))
         LOGGER.debug('self.msh: {}'.format(self.msh))
         pm.parent(self.msh, self.msh_grp, r=True)
 
@@ -283,7 +305,7 @@ class Core(object):
 
         self.aim_anim, self.aim_anim_node = pm.circle(
             normal=self.primary_axis, n=self._get_name(
-                'eye_aim', 'controller', self.side))
+                'eye_aim', 'controller', self.side_name))
 
         self.aim_anim_null = self._create_null('aim_anim')
         self.anim_null = self._create_null('anim')
@@ -292,19 +314,19 @@ class Core(object):
         pm.parent(self.anim_null, self.anim_grp)
 
         pm.xform(self.anim_null, ws=True, m=pm.xform(
-            self.eye_loc, ws=True, m=True, q=True))
+            self.pymel_limb, ws=True, m=True, q=True))
 
         # self._connect_control_attribute()
-        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
+        LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
         attrs = [
-            _.attrName() for _ in self.eye_loc.listAttr(ud=True)
+            _.attrName() for _ in self.pymel_limb.listAttr(ud=True)
             if _.type() != 'string' and _.attrName() != 'model_loc']
 
         LOGGER.debug('Copying attrs:')
         for attr in attrs:
             LOGGER.debug('{}- {}'.format(SPACE, attr))
 
-        report_attributes(self.eye_loc, attrs, self.aim_anim)
+        report_attributes(self.pymel_limb, attrs, self.aim_anim)
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(
@@ -316,7 +338,7 @@ class Core(object):
 
     def _create_skin_jnt(self):
         self.eye_skin = pm.createNode('joint', n=self._get_name(
-            'eye', 'skin_joint', self.side))
+            'eye', 'skin_joint', self.side_name))
         pm.parent(self.eye_skin, self.skin_system_grp)
 
     def _bind_skin(self):
@@ -338,11 +360,11 @@ class Core(object):
 
     def _create_aim_loc(self):
         self.aim_loc = pm.spaceLocator(
-            name=self._get_name('eye_aim', 'locator', self.side))
+            name=self._get_name('eye_aim', 'locator', self.side_name))
         LOGGER.debug('self.aim_loc: {}'.format(self.aim_loc))
 
         offset = (0, ) * 3
-        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
+        LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
 
         self.aim_loc_null = self._create_null('aim_loc')
 
@@ -360,15 +382,15 @@ class Core(object):
 
     def _create_up_loc(self):
         self.up_loc = pm.spaceLocator(
-            name=self._get_name('eye_up', 'locator', self.side))
+            name=self._get_name('eye_up', 'locator', self.side_name))
         LOGGER.debug('self.up_loc: {}'.format(self.up_loc))
 
         pm.parent(self.up_loc, self.aim_system_grp)
 
         offset = (0, ) * 3
-        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
+        LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
         up_axis = axes.get_closest_axis(
-            self.eye_loc, ignore_axis=self.primary_axis,
+            self.pymel_limb, ignore_axis=self.primary_axis,
             target_world_axis=self.secondary_axis)
         LOGGER.debug('up_axis: {}'.format(up_axis))
 
@@ -434,7 +456,7 @@ class Core(object):
         pm.parent(self.ffd_system_grp, self.global_setup_grp)
 
         pm.xform(self.ffd_null, matrix=pm.xform(
-            self.eye_loc, q=True, ws=True, matrix=True))
+            self.pymel_limb, q=True, ws=True, matrix=True))
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
     def _assign_ffd(self):
@@ -457,17 +479,18 @@ class Core(object):
         Connect control attributes
         """
         mdl = pm.createNode("multDoubleLinear", n="eye_loc_size_mdl")
-        pm.connectAttr(self.eye_radius_attr, '{}.i1'.format(mdl))
+        pm.connectAttr(self.pymel_limb.eye_radius, '{}.i1'.format(mdl))
         pm.connectAttr(self.loc_size_attr, '{}.i2'.format(mdl))
 
-        for axis in ('X', 'Y', 'Z'):
-            pm.connectAttr(
-                '{}.o'.format(mdl),
-                '{}.localScale{}'.format(self.eye_loc.getShape(), axis))
+        for axis in 'XYZ':
+            for shape in self.pymel_limb.getShapes(type='locator'):
+                pm.connectAttr(
+                    '{}.o'.format(mdl),
+                    '{}.localScale{}'.format(shape, axis))
 
     def _initialize_eye_rig(self):
-        LOGGER.debug('self.eye_loc: {}'.format(self.eye_loc))
-        pm.parent(self.eye_loc, self.root)
+        LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
+        pm.parent(self.pymel_limb, self.root)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -484,34 +507,34 @@ class Core(object):
     #     # eye_loc_name = self.controller.get_eye_loc_name()
     #     # LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
     #     #
-    #     # # self.eye_loc = model_loc.create_new_model_loc(eye_loc_name)
-    #     self.eye_loc = PymelLimbController.get_pymel_limb(eye_loc_name)
+    #     # # self.pymel_limb = model_loc.create_new_model_loc(eye_loc_name)
+    #     self.pymel_limb = PymelLimbController.get_pymel_limb(eye_loc_name)
     #     #
-    #     # add_attr(self.eye_loc, 'short3', ln='primary_axis', dv=(0, 1, 0))
-    #     # add_attr(self.eye_loc, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
-    #     # add_attr(self.eye_loc, 'short3', ln='secondary_axis', dv=(0, 0, 1))
-    #     # # add_attr(self.eye_loc, 'short3', ln='radius', dv=(0, 0, 1))
+    #     # add_attr(self.pymel_limb, 'short3', ln='primary_axis', dv=(0, 1, 0))
+    #     # add_attr(self.pymel_limb, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
+    #     # add_attr(self.pymel_limb, 'short3', ln='secondary_axis', dv=(0, 0, 1))
+    #     # # add_attr(self.pymel_limb, 'short3', ln='radius', dv=(0, 0, 1))
     #     #
-    #     # LOGGER.debug('{}Created new self.eye_loc: {}'.format(
-    #     #     SPACE, self.eye_loc))
+    #     # LOGGER.debug('{}Created new self.pymel_limb: {}'.format(
+    #     #     SPACE, self.pymel_limb))
 
     def initialize_eye_loc_hierarchy(self):
-        LOGGER.info('self.side: {}'.format(self.side))
+        LOGGER.info('self.side_name: {}'.format(self.side_name))
         self._create_msh_system_grps()
-        LOGGER.info('self.side: {}'.format(self.side))
-        xforms.matrix_constraint(self.eye_loc, self.msh_grp, mo=False)
+        LOGGER.info('self.side_name: {}'.format(self.side_name))
+        xforms.matrix_constraint(self.pymel_limb, self.msh_grp, mo=False)
 
     def create_msh(self):
-        if not self.eye_loc:
+        if not self.pymel_limb:
             raise RuntimeError('Expected an eye_loc, got: {}.'.format(
-                self.eye_loc))
+                self.pymel_limb))
         self._create_control_attribute()
         self._connect_attributes()
 
     def create_rig(self):
-        LOGGER.debug('Creating rig base on self.eye_loc: {}'.format(
-            self.eye_loc))
-        self._create_rig_system_grps()
+        LOGGER.debug('Creating rig base on self.pymel_limb: {}'.format(
+            self.pymel_limb))
+        # self._create_rig_system_grps()
         self._initialize_eye_rig()
         self._add_skin_system()
         self._add_aim_system()
@@ -520,33 +543,33 @@ class Core(object):
         self._create_ffd_system()
 
     def place_eye_loc(self):
-        pm.xform(self.eye_loc, ws=True, m=pm.xform(
+        pm.xform(self.pymel_limb, ws=True, m=pm.xform(
             self.center_item, q=True, ws=True, m=True))
 
-    def store_model(self, model):
-        """
-        store model representation in self.eye_loc_attr.
-        :param safe_val_data: model safe value data (dict)
-        :param type_data: model type data (dict)
-        """
-        LOGGER.debug('Storing model...')
-        safe_val_data, type_data = model
-        LOGGER.debug('{}safe_val_data:'.format(SPACE))
-        # pprint.pprint(safe_val_data)
-
-        LOGGER.debug('{}type_data:'.format(SPACE))
-        # pprint.pprint(type_data)
-
-        # self._get_val_data_attr()
-        # self._get_type_data_attr()
-
-        pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
-        pm.setAttr(self.type_data_attr, json.dumps(type_data))
-
-        return self.eye_loc
+    # def store_model(self, model):
+    #     """
+    #     store model representation in self.pymel_limb_attr.
+    #     :param safe_val_data: model safe value data (dict)
+    #     :param type_data: model type data (dict)
+    #     """
+    #     LOGGER.debug('Storing model...')
+    #     safe_val_data, type_data = model
+    #     LOGGER.debug('{}safe_val_data:'.format(SPACE))
+    #     # pprint.pprint(safe_val_data)
+    #
+    #     LOGGER.debug('{}type_data:'.format(SPACE))
+    #     # pprint.pprint(type_data)
+    #
+    #     # self._get_val_data_attr()
+    #     # self._get_type_data_attr()
+    #
+    #     pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
+    #     pm.setAttr(self.type_data_attr, json.dumps(type_data))
+    #
+    #     return self.pymel_limb
 
     def select(self):
-        pm.select(self.eye_loc, replace=True)
+        pm.select(self.pymel_limb, replace=True)
 
     def edit_uvs(self):
         try:

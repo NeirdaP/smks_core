@@ -234,6 +234,9 @@ def eye_attributes(item_name=None, side=None):
         for connection in output_connections:
             connect_attributes(final_proxy_attribute, connection, **kwargs)
         pm.disconnectAttr(original_attribute, proxy_attribute)
+        # Disable attributes' min/max
+        pm.addAttr(
+            original_attribute, e=True, hasMinValue=False, hasMaxValue=False)
         original_attribute.set(0)
 
 

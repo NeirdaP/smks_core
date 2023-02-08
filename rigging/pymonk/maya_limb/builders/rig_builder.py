@@ -195,15 +195,21 @@ class RigBuilder(BaseBuilder):
         pm.parent(l_joints[0], parent_l_joints)
         LOGGER.info('r_joints : {}'.format(r_joints))
 
-        if self.parent_pymel_limb.get_connected_elements(
-                AttributesEnum.SKIN_JOINTS_MIRROR):
-            pm.parent(r_joints[0],
-                      self.parent_pymel_limb.get_connected_elements(
-                          AttributesEnum.SKIN_JOINTS_MIRROR)[-1])
-        else:
-            pm.parent(r_joints[0],
-                      self.parent_pymel_limb.get_connected_elements(
-                          AttributesEnum.SKIN_JOINTS)[-1])
+        try:
+            last_skin_joint_mirror = \
+                self.parent_pymel_limb.get_connected_elements(
+                    AttributesEnum.SKIN_JOINTS_MIRROR)[-1]
+            LOGGER.warning(
+                'parenting first_joint {} to last_skin_joint_mirror {}...'
+                .format(r_joints[0], last_skin_joint_mirror))
+            pm.parent(r_joints[0], last_skin_joint_mirror)
+        except pm.MayaAttributeError as e:
+            last_skin_joint = self.parent_pymel_limb.get_connected_elements(
+                AttributesEnum.SKIN_JOINTS)[-1]
+            LOGGER.warning(
+                '{}, parenting first_joint {} to last_skin_joint {}...'
+                .format(str(e), r_joints[0], last_skin_joint))
+            pm.parent(r_joints[0], last_skin_joint)
         pm.delete(tmp_jnt)
         # connect every new joint to the pymel_limb
         for r_joint in r_joints:
@@ -1023,8 +1029,11 @@ class RigBuilder(BaseBuilder):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = None
-        if self.parent_controllers:
+        try:
             prev_ctrl = self.parent_controllers[-1]
+        except (pm.MayaAttributeError, IndexError) as e:
+            LOGGER.warning('Ignoring {}'.format(e))
+
         attr_ctrl = AttributesEnum.CONTROLLERS
         attr_sys_nodes = AttributesEnum.SYSTEM_NODES
         if joints is None:
@@ -1049,10 +1058,14 @@ class RigBuilder(BaseBuilder):
             attr_sys_nodes = AttributesEnum.SYSTEM_NODES
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
                        multi=True)
-            if self.parent_controllers_mirror:
+            try:
                 prev_ctrl = self.parent_controllers_mirror[-1]
-            if self.parent_skin_joints_mirror:
+            except (pm.MayaAttributeError, IndexError) as e:
+                LOGGER.warning('Ignoring: {}'.format(e))
+            try:
                 parent_jnt = self.parent_skin_joints_mirror[-1]
+            except pm.MayaAttributeError as e:
+                LOGGER.warning('Ignoring {}'.format(e))
         if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
             del joints[0]
         i = 0
@@ -1073,13 +1086,13 @@ class RigBuilder(BaseBuilder):
             self.pymel_limb.connect_element(null, attr_sys_nodes)
 
             # if not the first ctrl parent them to the previous one
-            if prev_ctrl is not None:
-                pm.parent(null, prev_ctrl)
-                if i == 0 and pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
-                    pm.parentConstraint(parent_jnt, null, mo=True)
-            else:
+            if prev_ctrl is None:
                 pm.parent(null, 'anim_grp')
                 pm.parentConstraint(parent_jnt, null, mo=True)
+            else:
+                pm.parent(null, prev_ctrl)
+                if i == 0 and self.parent_pymel_limb.ik_fk.get() == 1:
+                    pm.parentConstraint(parent_jnt, null, mo=True)
 
             if i == 0:
                 if ik_fk or pm.getAttr(self.pymel_limb.orient_switch) == 1:

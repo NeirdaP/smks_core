@@ -77,29 +77,29 @@ def limb_loc_property(name, val=None):
     @property
     def pro(self):
         LOGGER.debug('Getting {} ({}) val...'.format(name, type(name)))
-        if not self.eye_loc:
-            raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
-        return self.eye_loc.get_value(name)
+        if not self.pymel_limb:
+            raise RuntimeError('No self.eye_loc: {}'.format(self.pymel_limb))
+        return self.pymel_limb.get_value(name)
 
     if val is None:
         @pro.setter
         def pro(self, val):
             LOGGER.warning('Setting {} ({}) to None.'.format(name, type(name)))
-            if not self.eye_loc:
-                raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
-            self.eye_loc.set_value(name, val)
+            if not self.pymel_limb:
+                raise RuntimeError('No self.eye_loc: {}'.format(self.pymel_limb))
+            self.pymel_limb.set_value(name, val)
     else:
         @pro.setter
         def pro(self, val):
             LOGGER.debug('Setting {} ({}) to val: {} ({}).'.format(
                 name, type(name), val, type(val)))
             LOGGER.debug('self.eye_loc: {} ({})'.format(
-                self.eye_loc, type(self.eye_loc)))
-            if not self.eye_loc:
-                raise RuntimeError('No self.eye_loc: {}'.format(self.eye_loc))
-            self.eye_loc.set_value(name, val)
+                self.pymel_limb, type(self.pymel_limb)))
+            if not self.pymel_limb:
+                raise RuntimeError('No self.eye_loc: {}'.format(self.pymel_limb))
+            self.pymel_limb.set_value(name, val)
 
             LOGGER.debug('Getting output_val back...')
-            output_val = self.eye_loc.get_value(name)
+            output_val = self.pymel_limb.get_value(name)
             LOGGER.debug('output_val: {}'.format(output_val, type(output_val)))
     return pro

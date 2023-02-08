@@ -6,7 +6,7 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import shapes as maya_shapes
-from smks_core.utils.maya import xforms
+from smks_core.utils.maya.xforms import get_pivots_size
 from smks_core.rigging import DEFAULT_SIZE
 
 
@@ -107,7 +107,7 @@ def add_shape_to_item(
                 # Get shape size
                 shape_components = maya_shapes.get_shape_atomic_components(
                     shape)
-                sizes.append(xforms.get_pivots_size(shape_components))
+                sizes.append(get_pivots_size(shape_components))
         if replace_shape:
             pm.delete(shapes)
 
@@ -135,7 +135,7 @@ def add_shape_to_item(
     ref_sizes = []
     for shape in ref_shapes:
         shape_components = maya_shapes.get_shape_atomic_components(shape)
-        ref_sizes.append(xforms.get_pivots_size(shape_components))
+        ref_sizes.append(get_pivots_size(shape_components))
 
     ref_size = max(ref_sizes)
 
