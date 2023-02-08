@@ -504,17 +504,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return self.get_connected_elements(AttributesEnum.IK_MIRROR)
 
     def delete_attr(self, attr):
-        LOGGER.info('*** delete_attr ***')
-        check_attr = [AttributesEnum.SKIN_JOINTS,
-                      AttributesEnum.SKIN_JOINTS_MIRROR,
-                      AttributesEnum.CONTROLLERS,
-                      AttributesEnum.CONTROLLERS_MIRROR]
-
-        if attr in check_attr and \
-                self.get_connected_elements(attr)[-1] is not None:
+        if pm.hasAttr(self, attr) and self.get_connected_elements(attr):
             connected_node = self.get_connected_elements(attr)[-1]
             children = pm.listRelatives(connected_node)
-            LOGGER.info('children : {}'.format(children))
             for child in children:
                 if pm.hasAttr(child,
                               AttributesEnum.PYMEL_LIMB_PLUG):
@@ -523,16 +515,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                                 child,
                                 AttributesEnum.PYMEL_LIMB_PLUG),
                             s=True)):
-                        LOGGER.info(
-                            'child : {}'.format(child))
                         child_limb = pm.listConnections(
                             '{}.{}'.format(
                                 child,
                                 AttributesEnum.PYMEL_LIMB_PLUG),
                             s=True)[0]
-                        LOGGER.info(
-                            'child_limb : {}'.format(
-                                child_limb))
                         if not child_limb == self:
                             pm.parent(child, w=True)
 
