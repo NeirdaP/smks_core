@@ -1,11 +1,13 @@
 from smks_core.logging import LOGGER, SPACE
 import json
 import pymel.core as pm
+
 from smks_core.utils.maya.attributes import add_attr, report_attributes
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
+from smks_core.rigging.elements import RigElements
 from smks_core.utils.maya.axes import get_axis_from_vector
 from .eye_builder_exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.pymonk.limb_settings.body_limbs.eye.eye_enum import \
@@ -36,6 +38,8 @@ class Core(object):
         # self.type_data = controller.type_data()
         # self.selected_side = eye_builder.selected_side
         self.naming_convention = eye_builder.naming_convention
+
+        self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
 
         self._system_msh = None
         # self.val_data_attr = None
@@ -121,12 +125,15 @@ class Core(object):
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_anim_grp(self):
-        if not self.anim_grp:
+        try:
+            return self.anim_grp
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
+            LOGGER.info('Creating anim groups...')
             self.global_anim_grp = self._create_global_group('anim')
             self.anim_grp = self._create_group('anim')
             pm.parent(self.anim_grp, self.global_anim_grp)
             pm.parent(self.global_anim_grp, self.root)
-        return self.anim_grp
 
     def _create_skin_grp(self):
         if not self.skin_grp:
@@ -173,8 +180,10 @@ class Core(object):
         return node
 
     def _create_null(self, name):
-        node = pm.createNode('transform', n=self._get_name(
-            'eye_{}'.format(name), 'transform', self.side_name))
+        node = pm.createNode(
+            RigElements.transform_type(RigElements.NULL),
+            n=self._get_name(
+                'eye_{}'.format(name), RigElements.NULL, self.side_name))
         LOGGER.debug('null: {}'.format(node))
         return node
 
@@ -306,7 +315,7 @@ class Core(object):
 
         self.aim_anim, self.aim_anim_node = pm.circle(
             normal=self.primary_axis, n=self._get_name(
-                'eye_aim', 'controller', self.side_name))
+                'eye_aim', RigElements.CONTROLLER, self.side_name))
 
         self.aim_anim_null = self._create_null('aim_anim')
         self.anim_null = self._create_null('anim')
@@ -327,6 +336,7 @@ class Core(object):
         for attr in attrs:
             LOGGER.debug('{}- {}'.format(SPACE, attr))
 
+        LOGGER.info('self.aim_anim: {}'.format(self.aim_anim))
         report_attributes(self.pymel_limb, attrs, self.aim_anim)
 
         # Place aim_anim_null

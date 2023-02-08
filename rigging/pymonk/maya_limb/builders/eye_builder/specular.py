@@ -3,43 +3,25 @@ from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class Specular(_abstract.EyeBuilder):
     _name = 'specular'
+
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    # # Distant properties
-    # default_specular_radius = ctrl_property(
-    #     'default_specular_radius')
-    # default_specular_depth_ratio = ctrl_property(
-    #     'default_specular_depth_ratio')
-    # default_specular_voffset = ctrl_property(
-    #     'default_specular_voffset')
-    # default_specular_hoffset = ctrl_property(
-    #     'default_specular_hoffset')
-    # naming_convention = ctrl_property('naming_convention', '')
-    # default_eyeball_sections = ctrl_property(
-    #     'default_eyeball_sections')
-    # msh = ctrl_property('{}_msh'.format(_name), '')
-    # system_msh = ctrl_property('{}_system_msh'.format(_name), '')
-    # uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
-
-    @property
-    def system_msh(self):
-        return self.controller.specular_system_msh
-
-    @system_msh.setter
-    def system_msh(self, system_msh):
-        self.controller.specular_system_msh = system_msh
+    msh = item_limb_property('{}_msh'.format(_name), None)
+    system_msh = item_limb_property('{}_system_msh'.format(_name), None)
+    uv_msh = item_limb_property('{}_uv_msh'.format(_name), None)
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, eye_builder):
         super(Specular, self).__init__(eye_builder)
-        self.controller = eye_builder
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -47,7 +29,7 @@ class Specular(_abstract.EyeBuilder):
     def _create_build_curves(self):
         circle_nodes = pm.circle(
             sw=5, normal=self.secondary_axis,
-            n=self._get_name(self.name, 'nurbsCurve', self.side))
+            n=self._get_name(self.name, 'nurbsCurve', self.side_name))
         self.specular_revolve_crv = circle_nodes[0]
         self.specular_revolve_crv_node = circle_nodes[1]
         self.specular_revolve_crv.rotate.set(0, 90, 180)
@@ -55,23 +37,23 @@ class Specular(_abstract.EyeBuilder):
 
     def _create_control_attributes(self):
         """Create specular control attributes"""
-        attributes.add_attr(self.eye_loc, 'separator', 'specular_controls')
+        attributes.add_attr(self.pymel_limb, 'separator', 'specular_controls')
         specular_radius_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'specular_radius',
+            self.pymel_limb, 'double', 'specular_radius',
             min_value=0.0, max_value=10.0, dv=self.default_specular_radius)
-        self.specular_depth_ratio_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'specular_depth_ratio',
+        specular_depth_ratio_attr = attributes.add_attr(
+            self.pymel_limb, 'double', 'specular_depth_ratio',
             min_value=-10.0, max_value=11.0,
             dv=self.default_specular_depth_ratio)
         self.specular_voffset_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'specular_vertical_offset',
+            self.pymel_limb, 'double', 'specular_vertical_offset',
             min_value=-10.0, max_value=10.0, dv=self.default_specular_voffset)
         self.specular_hoffset_attr = attributes.add_attr(
-            self.eye_loc, 'double', 'specular_horizontal_offset',
+            self.pymel_limb, 'double', 'specular_horizontal_offset',
             min_value=-10.0, max_value=10.0, dv=self.default_specular_hoffset)
 
     def _create_system_attributes(self):
-        self.specular_depth_attr = attributes.add_attr(
+        specular_depth_attr = attributes.add_attr(
             self.system_grp, 'double', 'specular_depth')
 
     def _connect_system_attributes(self):
@@ -94,7 +76,7 @@ class Specular(_abstract.EyeBuilder):
         revolve_nodes = pm.revolve(
             self.specular_revolve_crv, axis=self.primary_axis,
             sections=self.default_eyeball_sections,
-            n=self._get_name(self.name, 'nurbsSurface', self.side))
+            n=self._get_name(self.name, 'nurbsSurface', self.side_name))
         self.specular_revolve_surf = revolve_nodes[0]
         self.specular_revolve_surf_node = revolve_nodes[1]
 
@@ -149,7 +131,7 @@ class Specular(_abstract.EyeBuilder):
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.specular_revolve_surf,
             name=self._get_name(
-                '{}_system'.format(self.name), 'mesh', self.side))
+                '{}_system'.format(self.name), 'mesh', self.side_name))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):

@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
     import EyeBaseBuilder
+from smks_core.utils.maya.uvs import layout_uvs
 
 
 class EyeModBuilder(EyeBaseBuilder):
@@ -28,7 +29,7 @@ class EyeModBuilder(EyeBaseBuilder):
         LOGGER.info('{}parts_to_map:'.format(ind.nt(3)))
         for part in parts_to_map:
             LOGGER.info('{}- {}'.format(ind.nt(4), part))
-        uvs.layout_uvs(parts_to_map)
+        layout_uvs(parts_to_map)
         # LOGGER.setLevel(logging.INFO)
 
         # self.update_core_model()

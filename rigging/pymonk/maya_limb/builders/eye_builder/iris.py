@@ -28,7 +28,7 @@ class Iris(_abstract.EyeBuilder):
     # naming_convention = ctrl_property('naming_convention')
     # eyeball_aperture_attr = ctrl_property(
     #     'eyeball_aperture_attr')
-    # pupil_revolve_surf = ctrl_property('pupil_revolve_surf')
+
     # eyeball_revolve_surf = ctrl_property('eyeball_revolve_surf')
     # iris_color = ctrl_property('iris_color')
     # # ffd = ctrl_property('ffd')

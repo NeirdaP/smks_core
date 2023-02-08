@@ -38,6 +38,13 @@ class EyeBuilder(core.Core):
         self.default_pupil_width = eye_builder.default_pupil_width
         self.default_pupil_height = eye_builder.default_pupil_height
 
+        # Specular
+        self.default_specular_radius = eye_builder.default_specular_radius
+        self.default_specular_depth_ratio = \
+            eye_builder.default_specular_depth_ratio
+        self.default_specular_voffset = eye_builder.default_specular_voffset
+        self.default_specular_hoffset = eye_builder.default_specular_hoffset
+
     # @property
     # def eye_builder(self):
     #     return self._eye_builder
@@ -47,18 +54,6 @@ class EyeBuilder(core.Core):
     #     return self.eye_builder.pymel_limb
 
     # Attributes
-    @property
-    def specular_depth_ratio_attr(self):
-        return self.pymel_limb.specular_depth_ratio
-
-    @property
-    def specular_depth_attr(self):
-        return self.pymel_limb.specular_depth
-
-    @property
-    def specular_radius_attr(self):
-        return self.pymel_limb.specular_radius
-
     @property
     def eyeball_ratio_attr(self):
         return self.pymel_limb.eyeball_ratio
@@ -131,19 +126,31 @@ class EyeBuilder(core.Core):
     def iris_depth_max_attr(self):
         return self.system_grp.iris_depth_max
 
+    @property
+    def specular_depth_ratio_attr(self):
+        return self.pymel_limb.specular_depth_ratio
+
     # multiple items properties
     @property
     def eyeball_loft_build_crvs(self):
         return self.pymel_limb.get_connected_elements(
             'eyeball_loft_build_crvs')
 
+    @property
+    def specular_depth_attr(self):
+        return self.system_grp.specular_depth
+
+    @property
+    def specular_radius_attr(self):
+        return self.pymel_limb.specular_radius
+
     eyeball_revolve_crv = item_limb_property('eyeball_revolve_crv', None)
     eyeball_revolve_crv_node = item_limb_property(
         'eyeball_revolve_crv_node', None)
-    eyeball_loft_build_crvs = item_limb_property(
-        'eyeball_loft_build_crvs', None)
     eyeball_revolve_surf = item_limb_property('eyeball_revolve_surf', None)
     system_msh = item_limb_property('system_msh', None)
+
+    pupil_revolve_surf = item_limb_property('pupil_revolve_surf')
 
     def _check_uv_geometies(self):
         source_msh = self.uv_msh
@@ -183,7 +190,7 @@ class EyeBuilder(core.Core):
         source_msh, dest_meshes = self._check_uv_geometies()
         self.delete_history = True
         uvs.transferUV(
-            source_shape=self.controller.get_source_shape(source_msh),
+            source_shape=self.get_source_shape(source_msh),
             dest_shapes=self.controller.get_destination_shapes(dest_meshes),
             transferUVs=transfer_uvs,
             sample_space=sample_space,
