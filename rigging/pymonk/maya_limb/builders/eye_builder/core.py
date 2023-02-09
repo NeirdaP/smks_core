@@ -329,7 +329,8 @@ class Core(object):
         # self._connect_control_attribute()
         LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
         attrs = [
-            _.attrName() for _ in self.pymel_limb.listAttr(ud=True)
+            _.attrName() for _ in self.pymel_limb.listAttr(ud=True,
+                                                           keyable=True)
             if _.type() != 'string' and _.attrName() != 'model_loc']
 
         LOGGER.debug('Copying attrs:')
@@ -337,7 +338,7 @@ class Core(object):
             LOGGER.debug('{}- {}'.format(SPACE, attr))
 
         LOGGER.info('self.aim_anim: {}'.format(self.aim_anim))
-        report_attributes(self.pymel_limb, attrs, self.aim_anim)
+        report_attributes(self.pymel_limb, self.aim_anim, attrs)
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(

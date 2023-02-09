@@ -23,9 +23,8 @@ def connect_attributes(
     try:
         LOGGER.info('Connecting {} -> {} (force={}, lock={})'.format(
             source_attribute, destination_attribute, force, lock))
-        if lock is False:
-            source_attribute.set(lock=lock)
-            destination_attribute.set(lock=lock)
+        source_attribute.set(lock=False)
+        destination_attribute.set(lock=False)
         pm.connectAttr(
             source_attribute, destination_attribute, force=force, lock=lock)
     except Exception as e:

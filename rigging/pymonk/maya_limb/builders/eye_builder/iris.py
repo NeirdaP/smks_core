@@ -1,7 +1,6 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.rigging import tools as rig_tools
-# from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
@@ -53,14 +52,6 @@ class Iris(_abstract.EyeBuilder):
     # iris_depth_min_attr = ctrl_property('iris_depth_min_attr', '')
     # iris_depth_max_attr = ctrl_property('iris_depth_max_attr', '')
     # iris_inner_depth_attr = ctrl_property('iris_inner_depth_attr', '')
-
-    @property
-    def system_msh(self):
-        return self.controller.iris_system_msh
-
-    @system_msh.setter
-    def system_msh(self, system_msh):
-        self.controller.iris_system_msh = system_msh
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
