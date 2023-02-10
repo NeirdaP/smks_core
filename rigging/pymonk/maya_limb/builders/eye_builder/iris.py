@@ -157,7 +157,7 @@ class Iris(_abstract.EyeBuilder):
         self.iris_inner_loft_build_crv = pm.PyNode(crv)
         duplicate_curve_node = pm.PyNode(node)
 
-        self.iris_inner_loft_build_crv.rotateX.set(180)
+        # self.iris_inner_loft_build_crv.rotateX.set(180)
         duplicate_curve_node.relativeValue.set(True)
         pm.parent(self.iris_inner_loft_build_crv, self.loft_build_crv_grp)
 
@@ -247,15 +247,15 @@ class Iris(_abstract.EyeBuilder):
             set_range.outValueY,
             self.iris_outer_loft_build_crv.scaleY)
 
-        # Iris Width (Z channel)
+        # Iris Width (X channel)
         pm.connectAttr(
-            self.iris_width_attr, set_range.valueZ)
-        set_range.oldMinZ.set(0)
-        set_range.oldMaxZ.set(10)
-        set_range.minZ.set(0.0)
-        set_range.maxZ.set(1.0)
+            self.iris_width_attr, set_range.valueX)
+        set_range.oldMinX.set(0)
+        set_range.oldMaxX.set(10)
+        set_range.minX.set(0.0)
+        set_range.maxX.set(1.0)
         pm.connectAttr(
-            set_range.outValueZ, self.iris_outer_loft_build_crv.scaleZ)
+            set_range.outValueX, self.iris_outer_loft_build_crv.scaleX)
 
     def _create_iris_fade_curve(self):
         iris_fade_crv, self.iris_fade_crv_node = pm.duplicateCurve(
