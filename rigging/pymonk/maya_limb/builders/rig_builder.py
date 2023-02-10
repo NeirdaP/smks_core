@@ -555,6 +555,8 @@ class RigBuilder(BaseBuilder):
             ik_snap_attr)[1].replace('_jnt', '')
         toe_fk_ctrl = create.controller(core_name=toe_fk_ctrl_name,
                                         shape_preset='Circle')
+        guide_jnt = self.parent_pymel_limb.get_guide_joints()[0]
+        update_item_shape.update_items_shape([toe_fk_ctrl], guide_jnt)
         set_auto_color([toe_fk_ctrl])
         pm.xform(toe_fk_ctrl, ws=True, matrix=pm.xform(toe_fk_jnt, q=True,
                                                        ws=True, matrix=True))
@@ -1057,8 +1059,6 @@ class RigBuilder(BaseBuilder):
         attr_sys_nodes = AttributesEnum.SYSTEM_NODES
         if joints is None:
             joints = self.pymel_limb.get_skin_joints()
-            # if not ik_fk:
-            #     del joints[-1]
         parent_jnt = self.parent_skin_joints[-1]
 
         if ik_fk and not is_mirror:
@@ -1073,7 +1073,6 @@ class RigBuilder(BaseBuilder):
                 fk_attr = AttributesEnum.FK_MIRROR
             else:
                 joints = self.pymel_limb.get_skin_joints_mirror()
-                # del joints[-1]
             attr_sys_nodes = AttributesEnum.SYSTEM_NODES
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
                        multi=True)
