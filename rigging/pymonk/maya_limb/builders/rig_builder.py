@@ -878,6 +878,7 @@ class RigBuilder(BaseBuilder):
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
             sys_attr = AttributesEnum.SYSTEM_NODES
 
+
         pm.addAttr(self.pymel_limb, ln=ik_jnt_attr, multi=True)
         pm.addAttr(self.pymel_limb, ln=ik_snap_attr, multi=True)
         pm.addAttr(self.pymel_limb, ln=ik_attr)
@@ -1033,6 +1034,9 @@ class RigBuilder(BaseBuilder):
 
         self._create_ik_stretch(ik_joints, ik_ctrl_attr, switch_ctrl, grp_name,
                                 side)
+
+        last_jnt_name = skin_joints[-1].replace('_skin', '_end_jnt')
+        pm.rename(skin_joints[-1], last_jnt_name)
 
     def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
