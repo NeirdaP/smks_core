@@ -55,7 +55,7 @@ def report_attribute(source_item, destination_item, attribute_name,
         source_attribute, destination_item, prefix=prefix)
 
     connect_attributes(
-        source_attribute, duplicated_attribute, force_locked=force_locked)
+        source_attribute, duplicated_attribute, force=True, lock=False)
 
     # Make new duplicated attribute appear on the channel box as keyable
     # and unlocked

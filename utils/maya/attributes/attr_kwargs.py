@@ -5,7 +5,7 @@ import pprint
 
 
 FORBIDDEN_ATTRIBUTE_TYPES = ('Tdata', 'typed', )
-FORBIDDEN_DATA_TYPES = ('TdataNumeric', )
+FORBIDDEN_DATA_TYPES = ('TdataNumeric', 'double2')
 
 
 def get_attr_kwargs(attr, prefix=''):
@@ -102,6 +102,11 @@ def get_attr_kwargs(attr, prefix=''):
 
     LOGGER.debug('{} kwargs:'.format(attr))
     pprint.pprint(kwargs)
+
+    at = kwargs.get('at')
+    dt = kwargs.get('dt')
+    if at and dt:
+        raise ValueError('Both at ({}) and dt ({}) detected: '.format(at, dt))
     return kwargs
 
 

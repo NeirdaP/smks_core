@@ -1,7 +1,8 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
-# from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class Pupil(_abstract.EyeBuilder):
@@ -24,17 +25,9 @@ class Pupil(_abstract.EyeBuilder):
     #
     # # Local properties
     # pupil_revolve_surf = ctrl_property('pupil_revolve_surf', '')
-    # msh = ctrl_property('{}_msh'.format(_name), '')
-    # system_msh = ctrl_property('{}_system_msh'.format(_name), '')
-    # uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
-
-    @property
-    def system_msh(self):
-        return self.controller.pupil_system_msh
-
-    @system_msh.setter
-    def system_msh(self, system_msh):
-        self.controller.pupil_system_msh = system_msh
+    msh = item_limb_property('{}_msh'.format(_name), None)
+    system_msh = item_limb_property('{}_system_msh'.format(_name), None)
+    uv_msh = item_limb_property('{}_uv_msh'.format(_name), None)
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)

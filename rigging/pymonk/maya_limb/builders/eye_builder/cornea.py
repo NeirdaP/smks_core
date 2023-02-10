@@ -1,7 +1,9 @@
 import pymel.core as pm
 from smks_core.utils.maya import convert_geometries
-from smks_core.utils.python.properties import ctrl_property
+# from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class Cornea(_abstract.EyeBuilder):
@@ -9,17 +11,15 @@ class Cornea(_abstract.EyeBuilder):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    # eye_radius_attr = ctrl_property('eye_radius_attr')
-    # msh = ctrl_property('{}_msh'.format(_name), '')
-    # system_msh = ctrl_property('{}_system_msh'.format(_name), '')
-    # uv_msh = ctrl_property('{}_uv_msh'.format(_name), '')
+    msh = item_limb_property('{}_msh'.format(_name), None)
+    system_msh = item_limb_property('{}_system_msh'.format(_name), None)
+    uv_msh = item_limb_property('{}_uv_msh'.format(_name), None)
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, eye_builder):
         super(Cornea, self).__init__(eye_builder)
-        self.controller = eye_builder
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
