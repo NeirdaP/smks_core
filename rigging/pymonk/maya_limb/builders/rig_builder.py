@@ -530,6 +530,7 @@ class RigBuilder(BaseBuilder):
         ik_ctrl_name = '{}{}_ik'.format(side, self.pymel_limb.label)
         ik_ctrl = create.controller(core_name=ik_ctrl_name,
                                     shape_preset='Cube')
+        set_auto_color([ik_ctrl])
         pm.xform(ik_ctrl, ws=True, matrix=pm.xform(ik_leg_ctrl, q=True, ws=True,
                                                    matrix=True))
         rv_foot_null = rig_tools.add_null(
@@ -554,6 +555,7 @@ class RigBuilder(BaseBuilder):
             ik_snap_attr)[1].replace('_jnt', '')
         toe_fk_ctrl = create.controller(core_name=toe_fk_ctrl_name,
                                         shape_preset='Circle')
+        set_auto_color([toe_fk_ctrl])
         pm.xform(toe_fk_ctrl, ws=True, matrix=pm.xform(toe_fk_jnt, q=True,
                                                        ws=True, matrix=True))
         pm.parent(toe_fk_ctrl, leg_limb.get_connected_elements(
@@ -592,6 +594,7 @@ class RigBuilder(BaseBuilder):
         pv_ctrl_name = ik_chain[-1].replace('_jnt', '_elbow')
         pv_ctrl = create.controller(core_name=pv_ctrl_name,
                                     shape_preset='Sphere')
+        set_auto_color([pv_ctrl])
         pm.xform(pv_ctrl, ws=True,
                  matrix=pm.xform(pv_loc, q=True, ws=True,
                                  matrix=True))
@@ -604,6 +607,7 @@ class RigBuilder(BaseBuilder):
 
         ctrl_name = ik_chain[-1].replace('_jnt', '')
         ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+        set_auto_color([ctrl])
         pm.matchTransform(ctrl, ik_chain[-1], pos=True)
         pm.parent(ik_handle, ctrl)
         pm.orientConstraint(ctrl, ik_chain[-1], mo=True)
@@ -894,6 +898,7 @@ class RigBuilder(BaseBuilder):
                                                      self.pymel_limb.label)
         switch_ctrl = create.controller(core_name=switch_ctrl_name,
                                         shape_preset='Square')
+        set_auto_color([switch_ctrl])
 
         pm.xform(switch_ctrl, ws=True, matrix=pm.xform(skin_joints[0], q=True,
                                                        ws=True, matrix=True))
