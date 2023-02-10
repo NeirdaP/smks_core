@@ -39,7 +39,8 @@ class RigBuilder(BaseBuilder):
         return self.parent_pymel_limb.get_controllers_mirror()
 
     def _create_joints(self, guides_list=None, suffix='skin', suffix_orig='jnt',
-                       attr=AttributesEnum.SKIN_JOINTS, reorient=True):
+                       attr=AttributesEnum.SKIN_JOINTS, reorient=True,
+                       match_orient=True):
 
         if not pm.hasAttr(self.pymel_limb, attr):
             pm.addAttr(self.pymel_limb, ln=attr, multi=True)
@@ -63,7 +64,7 @@ class RigBuilder(BaseBuilder):
             LOGGER.info('jnt name : {}'.format(jnt_name))
             pm.select(clear=True)
             jnt = pm.joint(n=jnt_name)
-            pm.matchTransform(jnt_name, guide)
+            pm.matchTransform(jnt_name, guide, pos=True, rot=match_orient)
             self.pymel_limb.connect_element(jnt, attr)
 
             if prev_jnt is not None:
@@ -291,13 +292,6 @@ class RigBuilder(BaseBuilder):
         toe_null = rig_tools.add_null(toe_jnt)
         toe_null_null = rig_tools.add_null(toe_null)
         tip_null = rig_tools.add_null(tip_jnt)
-        # [nt.Joint('l_sole_2_rv_foot_jnt'),
-        # nt.Joint('l_sole_1_rv_foot_jnt'),
-        # nt.Joint('l_toes_1_rv_foot_jnt'),
-        # nt.Joint('l_foot_1_rv_foot_jnt'),
-        # nt.Joint('l_toes_1_swing_rv_foot_jnt'),
-        # nt.Joint('l_toes_1_tip_rv_foot_jnt'),
-        # nt.Joint('l_sole_1_tip_rv_foot_jnt')]
 
         # foot roll
         pm.addAttr(ctrl, ln='foot_roll', k=True)
@@ -386,7 +380,7 @@ class RigBuilder(BaseBuilder):
 
         pm.addAttr(ctrl, ln='swing', k=True)
         pm.connectAttr('{}.swing'.format(ctrl),
-                       '{}.rotateZ'.format(swing_jnt))
+                       '{}.rotateY'.format(swing_jnt))
 
         # bank attr
         pm.addAttr(ctrl, ln='bank', k=True)
@@ -421,28 +415,27 @@ class RigBuilder(BaseBuilder):
         leg_limb = self.parent_pymel_limb.get_parent().get_parent()
         if not is_mirror:
             # create the reverse foot chain
-            guides_list = self.pymel_limb.get_guides()
-            guides_list.pop()
+            guides_list = self.pymel_limb.get_guide_joints()
+            # guides_list.pop()
             guides_list.reverse()
-            guides_list.append(self.parent_pymel_limb.get_guides()[0])
+            guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
             guides_list.append(
-                self.parent_pymel_limb.get_parent().get_guides()[0])
+                self.parent_pymel_limb.get_parent().get_guide_joints()[0])
             self._create_joints(guides_list=guides_list, suffix='rv_foot_jnt',
-                                suffix_orig='guide', reorient=False)
+                                reorient=False, match_orient=False)
 
             # create the IK chain
             IK_guides_list = []
             IK_guides_list.append(
-                self.parent_pymel_limb.get_parent().get_guides()[0])
-            IK_guides_list.append(self.parent_pymel_limb.get_guides()[0])
-            IK_guides_list.append(self.pymel_limb.get_guides()[0])
+                self.parent_pymel_limb.get_parent().get_guide_joints()[0])
+            IK_guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
+            IK_guides_list.append(self.pymel_limb.get_guide_joints()[0])
             self._create_joints(guides_list=IK_guides_list, suffix='ik_jnt',
-                                suffix_orig='guide',
-                                attr=AttributesEnum.IK_JOINTS)
+                                attr=AttributesEnum.IK_JOINTS,
+                                match_orient=False)
 
             # and the FK chain
             self._create_joints(guides_list=IK_guides_list, suffix='fk_jnt',
-                                suffix_orig='guide',
                                 attr=AttributesEnum.IK_SNAP)
 
             ik_jnt_attr = AttributesEnum.IK_JOINTS
@@ -570,7 +563,7 @@ class RigBuilder(BaseBuilder):
         self.pymel_limb.connect_element(toe_fk_null, sys_attr)
 
         # constraints with skin chain and switch
-        toe_skin = self.parent_pymel_limb.get_parent().get_connected_elements(
+        toe_skin = self.parent_pymel_limb.get_connected_elements(
             jnt_attr)[-1]
         toe_ik_jnt = self.pymel_limb.get_connected_elements(ik_jnt_attr)[1]
         constr = pm.parentConstraint(toe_fk_jnt, toe_skin, mo=True)

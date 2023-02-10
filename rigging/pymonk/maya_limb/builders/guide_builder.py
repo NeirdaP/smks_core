@@ -466,7 +466,7 @@ class GuideBuilder(BaseBuilder):
         up_vector = self.up_vector
         LOGGER.info('up_guide: {}'.format(up_guide))
         guides.insert(0, self.base_guide)
-        if self.ik_fk == 1:
+        if self.ik_fk == 1 or self.pymel_limb.label == 'sole':
             guides.append(self.tip_guide)
         LOGGER.info('Creating joints for guides: {}'.format(guides))
         for i, guide in enumerate(guides):
@@ -487,7 +487,8 @@ class GuideBuilder(BaseBuilder):
             show_local_axes(joint)
             self.pymel_limb.connect_element(joint, AttributesEnum.GUIDE_JOINTS)
             next_guide = self.guides[next_i]
-            if not (self.ik_fk == 1 and guide == self.tip_guide):
+            if not ((self.ik_fk == 1 or self.pymel_limb.label == 'sole')
+                    and guide == self.tip_guide):
                 pm.pointConstraint(guide, joint)
                 pm.aimConstraint(next_guide, joint,
                                  aimVector=aim_vector,
