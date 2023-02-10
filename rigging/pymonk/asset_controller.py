@@ -14,6 +14,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRootError
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.automonk.character_sets import create_character_sets
 
 
 class AssetController(PymelLimbController):
@@ -289,6 +290,11 @@ class AssetController(PymelLimbController):
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.create_asset_rig(child_limb)
+
+    def create_full_asset_rig(self, pymel_limb):
+        self.create_asset_rig(pymel_limb)
+        create_character_sets('skin')
+        create_character_sets('anim')
 
     def delete_asset_guides(self, pymel_limb):
         """
