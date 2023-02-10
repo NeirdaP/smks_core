@@ -17,6 +17,7 @@ from smks_core.utils.maya.xforms import get_distance_between_items
 from smks_core.rigging.attributes import add_scale_attributes
 from smks_core.rigging.attributes import create_global_scale_null
 from smks_core.rigging import update_item_shape
+from smks_core.rigging.display import set_auto_color
 
 class RigBuilder(BaseBuilder):
     def __init__(self, pymel_limb, limb_settings):
@@ -1126,6 +1127,8 @@ class RigBuilder(BaseBuilder):
             prev_ctrl = ctrl
             pm.parentConstraint(ctrl, joint, mo=True)
             i = i + 1
+            if is_mirror:
+                set_auto_color([ctrl])
 
     def _link_ikfk_from_parent(self, is_mirror=False):
         if is_mirror:
