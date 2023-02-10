@@ -66,7 +66,7 @@ class Eyeball(_abstract.EyeBuilder):
 
         # Apply 90 degrees rotation on Y to get the correct portion of the arc
         # for the eyeball revolve
-        self.eyeball_revolve_crv.rotate.set(0, 90, 0)
+        self.eyeball_revolve_crv.rotate.set(90, 90, 0)
 
         pm.parent(self.eyeball_revolve_crv, self.revolve_build_crv_grp)
         LOGGER.debug('self.eyeball_revolve_crv: {}'.format(

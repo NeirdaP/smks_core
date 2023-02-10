@@ -32,7 +32,7 @@ class Specular(_abstract.EyeBuilder):
             n=self._get_name(self.name, 'nurbsCurve', self.side_name))
         self.specular_revolve_crv = circle_nodes[0]
         self.specular_revolve_crv_node = circle_nodes[1]
-        self.specular_revolve_crv.rotate.set(0, 90, 180)
+        self.specular_revolve_crv.rotate.set(0, 180, 0)
         pm.parent(self.specular_revolve_crv, self.revolve_build_crv_grp)
 
     def _create_control_attributes(self):

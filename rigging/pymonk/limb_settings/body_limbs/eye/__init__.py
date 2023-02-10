@@ -17,6 +17,9 @@ class Eye(SideLimb):
         self.graph_offset = [60, -60]
         self._controller = None
 
+        self.direction = (0, 0, 1)
+        self.up_direction = (0, 1, 0)
+
         self.default_primary_axis = (1, 0, 0)
         self.default_secondary_axis = (0, 1, 0)
 
