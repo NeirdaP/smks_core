@@ -20,7 +20,8 @@ def dag_node(
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
-        transform_type=DEFAULT_TRANSFORM_TYPE):
+        transform_type=DEFAULT_TRANSFORM_TYPE,
+        line_width=-1):
     # Check inputs ############################################################
     if not transform_type and not parent:
         raise TransformError(
@@ -65,7 +66,8 @@ def dag_node(
                 shape_preset=shape_preset,
                 shape_direction=shape_direction,
                 scale=scale,
-                name=transform))
+                name=transform,
+                line_width=line_width))
 
     return transform
 

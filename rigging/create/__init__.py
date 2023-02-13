@@ -169,6 +169,7 @@ def controller(
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
+        line_width=-1,
         transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
@@ -184,8 +185,9 @@ def controller(
         scale=scale,
         shape_direction=shape_direction,
         shape_preset=shape_preset,
-        transform_type=transform_type if transform_type else RigElements.transform_type(
-            _rig_element)
+        transform_type=transform_type if transform_type else
+        RigElements.transform_type(_rig_element),
+        line_width=line_width
     )
     return new_controller
 

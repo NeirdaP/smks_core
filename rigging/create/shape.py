@@ -75,7 +75,8 @@ def create_shape(
         shape_preset=DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_AIM_AXIS,
         scale=DEFAULT_SCALE,
-        name='new_shape#'):
+        name='new_shape#',
+        line_width=-1):
 
     if shape_type not in SHAPE_TYPES:
         raise TypeError('Expected a shape_type {}, got: {}'.format(
@@ -108,6 +109,8 @@ def create_shape(
                 scale=scale,
                 name='{}_{}'.format(name, i + 1))
             new_shapes.extend(shapes)
+            for shape in shapes:
+                shape.lineWidth.set(line_width)
     else:
         LOGGER.debug(
             "{}pm.createNode('{}', p='{}', name='{}')".format(

@@ -63,15 +63,22 @@ def get_current_task():
     from smks_studio.flow.common.dcc_scripts.maya.process.startup \
         import _SESSION
     kabaret_parent = _SESSION.kabaret_context._mng.parent
-    if is_organ_task(kabaret_parent):
-        LOGGER.debug('Returning Organ Task...')
-        return kabaret_parent
-    else:
-        LOGGER.debug('kabaret_parent')
+    try:
         task = kabaret_parent.get_task()
+        LOGGER.debug('Trying to identify burrow task...')
         if is_burrow_task(task):
             LOGGER.debug('Returning Burrow Task...')
             return task
+        else:
+            LOGGER.debug('kabaret_parent')
+    except Exception:
+        LOGGER.debug('Trying to identify organ task...')
+        if is_organ_task(kabaret_parent):
+            LOGGER.debug('Returning Organ Task...')
+            return kabaret_parent
+        else:
+            LOGGER.debug('Not organ task')
+
     raise PipeTaskTypeError(kabaret_parent)
 
 
@@ -113,12 +120,13 @@ def get_maya_task_path(task):
 
 
 def get_path_basename_from_task(task):
-    if is_organ_task(task):
-        return organ_tools.get_path_basename_from_task(task)
-    elif is_burrow_task(task):
+    if is_burrow_task(task):
         return burrow_tools.get_path_basename_from_task(task)
+    elif is_organ_task(task):
+        return organ_tools.get_path_basename_from_task(task)
     else:
-        raise PipeTaskTypeError(task)
+        LOGGER.error('Unidentified pipe task: {}'.format(task))
+    raise PipeTaskTypeError(task)
 
 
 def find_attr_in_flow(kabaret_object, attribute_name):

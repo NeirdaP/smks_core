@@ -45,7 +45,7 @@ class Pupil(_abstract.EyeBuilder):
             n=self._get_name('pupil', 'nurbsCurve', self.side_name))
         self.pupil_revolve_crv = circle_nodes[0]
         self.pupil_revolve_crv_node = circle_nodes[1]
-        self.pupil_revolve_crv.rotate.set(180, -90, 0.0)
+        self.pupil_revolve_crv.rotate.set(0, 180, 0.0)
         pm.parent(self.pupil_revolve_crv, self.revolve_build_crv_grp)
 
     def _create_revolve_surface(self):
@@ -96,6 +96,10 @@ class Pupil(_abstract.EyeBuilder):
         self.pupil_revolve_crv_set_range = self._create_node(
             'pupil_revolve_crv', node_type='setRange')
 
+        # negate_mdl = self._create_node(
+        #     'pupil_revolve_crv_negate', node_type='multDoubleLinear')
+        # negate_mdl.input2.set(-1)
+
         # Iris Depth (X Channel)
         # new_min = 10 if self.reverse else -10
         pm.connectAttr(
@@ -111,9 +115,14 @@ class Pupil(_abstract.EyeBuilder):
         pm.connectAttr(
             self.iris_depth_min_attr if reverse else self.iris_depth_max_attr,
             self.pupil_revolve_crv_set_range.maxX)
-        pm.connectAttr(
-            self.pupil_revolve_crv_set_range.outValueX,
-            self.pupil_revolve_crv.translateX)
+
+        # pm.connectAttr(self.pupil_revolve_crv_set_range.outValueX,
+        #                negate_mdl.input1)
+        # pm.connectAttr(
+        #     negate_mdl.output,
+        #     self.pupil_revolve_crv.translateZ)
+        pm.connectAttr(self.pupil_revolve_crv_set_range.outValueX,
+                       self.pupil_revolve_crv.translateZ)
 
         # reverse_mdl = self._create_node(
         #     'pupil_crv_translate', node_type='multDoubleLinear')
@@ -121,7 +130,6 @@ class Pupil(_abstract.EyeBuilder):
         #     self.pupil_revolve_crv_set_range.outValueX, reverse_mdl.input1)
         # reverse_mdl.input2.set(1 if self.reverse else -1)
         # pm.connectAttr(reverse_mdl.output, self.pupil_revolve_crv.translateX)
-
 
         # Pupil Radius (Y channel)
         pm.connectAttr(
@@ -164,16 +172,16 @@ class Pupil(_abstract.EyeBuilder):
             self.pupil_revolve_surf_set_range.outValueY,
             self.pupil_revolve_surf.scaleY)
 
-        # Pupil Width (Z channel)
+        # Pupil Width (X channel)
         pm.connectAttr(
-            self.pupil_width_attr, self.pupil_revolve_surf_set_range.valueZ)
-        self.pupil_revolve_surf_set_range.oldMinZ.set(0)
-        self.pupil_revolve_surf_set_range.oldMaxZ.set(10)
-        self.pupil_revolve_surf_set_range.minZ.set(0.0)
-        self.pupil_revolve_surf_set_range.maxZ.set(1.0)
+            self.pupil_width_attr, self.pupil_revolve_surf_set_range.valueX)
+        self.pupil_revolve_surf_set_range.oldMinX.set(0)
+        self.pupil_revolve_surf_set_range.oldMaxX.set(10)
+        self.pupil_revolve_surf_set_range.minX.set(0.0)
+        self.pupil_revolve_surf_set_range.maxX.set(1.0)
         pm.connectAttr(
-            self.pupil_revolve_surf_set_range.outValueZ,
-            self.pupil_revolve_surf.scaleZ)
+            self.pupil_revolve_surf_set_range.outValueX,
+            self.pupil_revolve_surf.scaleX)
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
