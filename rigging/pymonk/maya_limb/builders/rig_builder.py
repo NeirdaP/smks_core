@@ -533,7 +533,7 @@ class RigBuilder(BaseBuilder):
         ik_ctrl_scale = bounding_boxes.get_dimensions_from_joints(
             self.pymel_limb.get_connected_elements(jnt_attr))
 
-        ik_ctrl = create.controller(core_name=ik_ctrl_name,
+        ik_ctrl = create.controller(core_name=ik_ctrl_name, line_width=2,
                                     shape_preset='Cube', scale=ik_ctrl_scale)
         set_auto_color([ik_ctrl])
         pm.xform(ik_ctrl, ws=True, matrix=pm.xform(ik_leg_ctrl, q=True, ws=True,
@@ -561,7 +561,8 @@ class RigBuilder(BaseBuilder):
         toe_fk_ctrl = create.controller(core_name=toe_fk_ctrl_name,
                                         shape_preset='Circle')
         guide_jnt = self.parent_pymel_limb.get_guide_joints()[0]
-        update_item_shape.update_items_shape([toe_fk_ctrl], guide_jnt)
+        update_item_shape.update_items_shape([toe_fk_ctrl], guide_jnt,
+                                             line_width=2)
         set_auto_color([toe_fk_ctrl])
         pm.xform(toe_fk_ctrl, ws=True, matrix=pm.xform(toe_fk_jnt, q=True,
                                                        ws=True, matrix=True))
@@ -599,7 +600,7 @@ class RigBuilder(BaseBuilder):
         pm.addAttr(self.pymel_limb, ln=ctrl_attr, multi=True)
 
         pv_ctrl_name = ik_chain[-1].replace('_jnt', '_elbow')
-        pv_ctrl = create.controller(core_name=pv_ctrl_name,
+        pv_ctrl = create.controller(core_name=pv_ctrl_name, line_width=2,
                                     shape_preset='Sphere')
         set_auto_color([pv_ctrl])
         pm.xform(pv_ctrl, ws=True,
@@ -613,7 +614,8 @@ class RigBuilder(BaseBuilder):
                                         AttributesEnum.SYSTEM_NODES)
 
         ctrl_name = ik_chain[-1].replace('_jnt', '')
-        ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+        ctrl = create.controller(core_name=ctrl_name, line_width=2,
+                                 shape_preset='Square')
         set_auto_color([ctrl])
         pm.matchTransform(ctrl, ik_chain[-1], pos=True)
         pm.parent(ik_handle, ctrl)
@@ -903,7 +905,7 @@ class RigBuilder(BaseBuilder):
         switch_ctrl_name = '{}{}_ikfk_switch'.format(side,
                                                      self.pymel_limb.label)
         switch_ctrl = create.controller(core_name=switch_ctrl_name,
-                                        shape_preset='Square')
+                                        shape_preset='Square', line_width=2)
         set_auto_color([switch_ctrl])
 
         pm.xform(switch_ctrl, ws=True, matrix=pm.xform(skin_joints[0], q=True,
@@ -1094,11 +1096,12 @@ class RigBuilder(BaseBuilder):
         # create a ctrl with their null for each joint of the pymel_limb
         for joint in joints:
             if ik_fk:
-                ctrl_name = joint.replace('_jnt', '_anim')
+                ctrl_name = joint.replace('_jnt', '')
             else:
-                ctrl_name = joint.replace('_skin', '_anim')
-            ctrl = pm.circle(n=ctrl_name)[0]
-            pm.xform(ctrl_name, ws=True,
+                ctrl_name = joint.replace('_skin', '')
+            ctrl = create.controller(core_name=ctrl_name,
+                                        shape_preset='Circle', line_width=2)
+            pm.xform(ctrl, ws=True,
                      matrix=pm.xform(joint, q=True, ws=True,
                                      matrix=True))
             null = rig_tools.add_null(ctrl)
@@ -1129,7 +1132,8 @@ class RigBuilder(BaseBuilder):
                                        '{}.visibility'.format(null))
             if i < len(self.pymel_limb.get_guide_joints()):
                 guide_jnt = self.pymel_limb.get_guide_joints()[i]
-                update_item_shape.update_items_shape([ctrl], guide_jnt)
+                update_item_shape.update_items_shape([ctrl], guide_jnt,
+                                                     line_width=2)
 
             # then constrain the related joint to it
             prev_ctrl = ctrl

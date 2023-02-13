@@ -76,7 +76,8 @@ def add_shape_to_item(
         item, ref_shape_item,
         replace_shape=False,
         scale=(1, 1, 1),
-        smart_resize=True):
+        smart_resize=True,
+        line_width=-1):
     """Add Shape To Item."""
 
     LOGGER.debug("Adding ref_shape_item's '{}' shapes to item '{}'...".format(
@@ -151,6 +152,7 @@ def add_shape_to_item(
 
         ref_shape = _parent_shape(ref_shape, item, indent=4)
         ref_shape = _set_shape_nice_name(ref_shape, item, indent=4)
+        ref_shape.lineWidth.set(line_width)
 
         if color_indexes:
             _set_shape_color(ref_shape, i, color_indexes, indent=5)
@@ -169,7 +171,7 @@ def add_shape_to_items(items, ref_shape_item, replace_shape=False):
 
 def update_items_shape(
         items, shape_ref_item, replace_shape=True, mirror_axis='None',
-        scale=(1, 1, 1)):
+        scale=(1, 1, 1), line_width=-1):
     """Update Items Shape."""
     LOGGER.debug('Start...')
     selected_items = selection.get_selected_items()
@@ -179,6 +181,7 @@ def update_items_shape(
         if scale != (1, 1, 1):
             maya_shapes.scale_shapes(shape_ref_duplicate, scale=scale)
         add_shape_to_item(
-            item, shape_ref_duplicate, replace_shape=replace_shape)
+            item, shape_ref_duplicate, replace_shape=replace_shape,
+            line_width=line_width)
         pm.delete(shape_ref_duplicate)
     selection.select_items(selected_items, replace=True)
