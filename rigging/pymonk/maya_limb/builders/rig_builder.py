@@ -18,6 +18,7 @@ from smks_core.rigging.attributes import add_scale_attributes
 from smks_core.rigging.attributes import create_global_scale_null
 from smks_core.rigging import update_item_shape
 from smks_core.rigging.display import set_auto_color
+from smks_core.utils.maya import bounding_boxes
 
 class RigBuilder(BaseBuilder):
     def __init__(self, pymel_limb, limb_settings):
@@ -278,7 +279,6 @@ class RigBuilder(BaseBuilder):
 
     def _create_foot_attr(self, ctrl, jnt_attr, sys_attr, side):
         rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
-        LOGGER.info('*** rv_jnts : {}'.format(rv_jnts))
         if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
             bank_out_jnt = rv_jnts[1]
             bank_in_jnt = rv_jnts[2]
@@ -528,8 +528,13 @@ class RigBuilder(BaseBuilder):
 
         # create ik ctrl
         ik_ctrl_name = '{}{}_ik'.format(side, self.pymel_limb.label)
+
+        # Get dimensions
+        ik_ctrl_scale = bounding_boxes.get_dimensions_from_joints(
+            self.pymel_limb.get_connected_elements(jnt_attr))
+
         ik_ctrl = create.controller(core_name=ik_ctrl_name,
-                                    shape_preset='Cube')
+                                    shape_preset='Cube', scale=ik_ctrl_scale)
         set_auto_color([ik_ctrl])
         pm.xform(ik_ctrl, ws=True, matrix=pm.xform(ik_leg_ctrl, q=True, ws=True,
                                                    matrix=True))
@@ -884,7 +889,6 @@ class RigBuilder(BaseBuilder):
             fk_attr = AttributesEnum.FK
             ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
             sys_attr = AttributesEnum.SYSTEM_NODES
-
 
         pm.addAttr(self.pymel_limb, ln=ik_jnt_attr, multi=True)
         pm.addAttr(self.pymel_limb, ln=ik_snap_attr, multi=True)

@@ -99,3 +99,19 @@ def get_bounding_box_center(item):
         center.append(bbox[i] + dimensions[i] * .5)
     LOGGER.info('center: {}'.format(center))
     return center
+
+
+def get_dimensions_from_joints(items):
+    x_values = []
+    y_values = []
+    z_values = []
+    dimensions = []
+    for item in items:
+        x_values.append(pm.xform(item, q=True, ws=True, t=True)[0])
+        y_values.append(pm.xform(item, q=True, ws=True, t=True)[1])
+        z_values.append(pm.xform(item, q=True, ws=True, t=True)[2])
+    dimensions.append(max(x_values) - min(x_values))
+    dimensions.append(max(y_values) - min(y_values))
+    dimensions.append(max(z_values) - min(z_values))
+    return dimensions
+
