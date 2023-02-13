@@ -505,9 +505,9 @@ class GuideBuilder(BaseBuilder):
                 shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
                 shape_direction=self.aim_vector,
                 scale=(size, ) * 3,
-                name=guide_joint)
+                name=guide_joint,
+                line_width=PymonkEnum.CONTROLLER_WIDTH)
             for shape in shapes:
-                shape.lineWidth.set(PymonkEnum.CONTROLLER_WIDTH)
                 set_color(shape, self.color)
 
     def _create_guides(self):
