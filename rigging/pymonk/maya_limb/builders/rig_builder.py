@@ -161,7 +161,8 @@ class RigBuilder(BaseBuilder):
                 side='center',
                 scale=(size, ) * 3,
                 shape_direction=tuple(ACTOR_DIRECTION),
-                shape_preset=shape_preset
+                shape_preset=shape_preset,
+                line_width=2
             )
             self.pymel_limb.connect_element(anim,
                                             AttributesEnum.CONTROLLERS)
@@ -417,7 +418,6 @@ class RigBuilder(BaseBuilder):
         if not is_mirror:
             # create the reverse foot chain
             guides_list = self.pymel_limb.get_guide_joints()
-            # guides_list.pop()
             guides_list.reverse()
             guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
             guides_list.append(
@@ -450,6 +450,16 @@ class RigBuilder(BaseBuilder):
             side = ''
             if self.side_name == 'left':
                 side = 'l_'
+
+            #resize the traj and pos ctrl
+            foot_x_value = pm.xform(guides_list[0],
+                                    q=True, ws=True, t=True)[0] * 2
+            root_ctrls = self.pymel_limb.root.get_connected_elements(
+                AttributesEnum.CONTROLLERS)
+            for root_ctrl in root_ctrls:
+                update_item_shape._set_shape_scale(root_ctrl.getShape(),
+                                                   (foot_x_value, 1,
+                                                    foot_x_value))
         else:
             ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
             jnt_attr = AttributesEnum.SKIN_JOINTS_MIRROR
