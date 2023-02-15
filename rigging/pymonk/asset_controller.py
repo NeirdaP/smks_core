@@ -35,7 +35,7 @@ class AssetController(PymelLimbController):
         if len(root_pymel_limbs) > 1:
             raise MultipleRootsError(
                 'Expected only one PymelLimb of type \'{}\', found: {}.'
-                    .format(PymonkEnum.ROOT, len(root_pymel_limbs)))
+                .format(PymonkEnum.ROOT, len(root_pymel_limbs)))
         return root_pymel_limbs[0]
 
     @property
@@ -71,7 +71,7 @@ class AssetController(PymelLimbController):
         return limb_settings
 
     def get_pymel_limb(
-            self, core_name, side=None, global_index=None, limb_settings=None,
+            self, core_name, global_index=None, limb_settings=None,
             asset_name=asset_name,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME,
             force_create=False):
@@ -81,8 +81,6 @@ class AssetController(PymelLimbController):
         one and return it.
         :param core_name: Core Name of the desired LimbLoc
         :type core_name: str
-        :param side: Side Name of the desired LimbLoc
-        :type side: str
         :param global_index: Global Index of pymel_limb
         :type global_index: int
         :param limb_settings: Limb settings instance
@@ -99,6 +97,8 @@ class AssetController(PymelLimbController):
         :rtype: PymelLimb
         """
         naming_convention = get_convention(naming_convention_name)
+
+        side = limb_settings.side
         # Build pymel_limb name
         pymel_limb_name = naming_convention.get_name(
             core_name, 'limb', side=side, extra_part='')
@@ -148,14 +148,15 @@ class AssetController(PymelLimbController):
             return 0
 
     def get_initialized_pymel_limb(
-            self, limb_type, limb_side=None, pymel_limb=None, asset_name=None,
+            self, limb_type, limb_settings=None, pymel_limb=None,
+            asset_name=None,
             naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Get a limb instance of the required limb_type
         :param limb_type: required limb type
         :type limb_type: str
-        :param limb_side: required limb side
-        :type limb_side: str
+        :param limb_settings: required limb settings
+        :type limb_settings: LimbSettings
         :param pymel_limb: pymel_limb instance (optional)
         :type pymel_limb: PymelLimb
         :param asset_name: asset_name, for Root limb only (optional)
@@ -167,16 +168,17 @@ class AssetController(PymelLimbController):
         :rtype: Limb
         """
         if pymel_limb is None:
-            limb_settings = self._get_limb_settings(limb_type)
+            # limb_settings = self._get_limb_settings(limb_type)
 
             global_index = self._get_next_global_index()
             # new_limb_increment = rename_limbs_of_type(limb_type)
 
+            if limb_settings is None:
+                limb_settings = LimbSettings.get_from_name(limb_type)
             # Get a new pymel_limb
             pymel_limb = self.get_pymel_limb(
                 global_index=global_index,
                 core_name=limb_type,
-                side=limb_side,
                 limb_settings=limb_settings,
                 asset_name=asset_name,
                 naming_convention_name=naming_convention_name)
@@ -184,31 +186,52 @@ class AssetController(PymelLimbController):
             raise ValueError('Returning None')
         return pymel_limb
 
-    def add_child_limb_of_type(self, pymel_limb, child_limb_type, indent=0):
+    def add_child_limb_of_type(
+            self, pymel_limb, child_limb_type, position=None, side=None,
+            indent=0):
         """
         Create a new child_pymel_limb and parent it as a child of given limb
         :param pymel_limb: PymelLimb instance to be parent of the new child_limb
         :type pymel_limb: PymelLimb
         :param child_limb_type: limb type name
         :type child_limb_type: str
+        :param position: 3 dimensional position
+        :type position: list of floats
+        :param side: limb side name
+        :type side: str
+        :param indent: logging indent
+        :type indent: int
         """
+        LOGGER.info('Adding child limb of type:')
+        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
+        LOGGER.info('child_limb_type: {}'.format(child_limb_type))
+        LOGGER.info('position: {}'.format(position))
+        LOGGER.info('side: {}'.format(side))
+        LOGGER.info('indent: {}'.format(indent))
+
         ind = Indent(indent)
         # Check that given limb is a PymelLimb instance
         # self.check_pymel_limb(pymel_limb)
-        limb_settings = self._get_limb_settings(child_limb_type)
-        child_pymel_limb = self.get_initialized_pymel_limb(child_limb_type)
+        child_limb_settings = self._get_limb_settings(child_limb_type)
+        if side:
+            child_limb_settings.side = side
+        child_pymel_limb = self.get_initialized_pymel_limb(
+            child_limb_type, limb_settings=child_limb_settings)
+        LOGGER.info('child_pymel_limb: {}'.format(child_pymel_limb))
         # Make new_child_limb an actual child of limb
         child_pymel_limb.setParent(pymel_limb)
         # Place new child_pymel_limb
-        offset = limb_settings.offset
+        offset = child_limb_settings.offset
         # get parent limb_settings from pymel_limb
         parent_limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
         parent_length = parent_limb_settings.length
         parent_direction = parent_limb_settings.direction
-        # get new child_pymel_limb position
-        position = []
-        for o, pd in zip(offset, parent_direction):
-            position.append(o + parent_length * pd)
+
+        if position is None:
+            # get new child_pymel_limb position
+            position = []
+            for o, pd in zip(offset, parent_direction):
+                position.append(o + parent_length * pd)
         # Place new child_pymel_limb as position
         pm.xform(child_pymel_limb, ws=False, t=position)
         return child_pymel_limb
@@ -258,8 +281,8 @@ class AssetController(PymelLimbController):
                     ind.nt(2), child_limb_type))
                 child_pymel_limb = self.add_child_limb_of_type(
                     pymel_limb, child_limb_type)
-                LOGGER.debug('{}child_pymel_limb: {}'.format(ind.nt(3),
-                                                            child_pymel_limb))
+                LOGGER.debug('{}child_pymel_limb: {}'.format(
+                    ind.nt(3), child_pymel_limb))
                 self.add_structure_children_limbs(
                     child_pymel_limb, grand_children_dicts_list)
 
@@ -284,7 +307,126 @@ class AssetController(PymelLimbController):
         for child_limb in children_limbs:
             self.create_asset_guides(child_limb)
 
+    # @staticmethod
+    # def mirror_limb(pymel_limb):
+    #     limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+    #
+    #     if pymel_limb.get_side_name() == 'left':
+    #         pm.duplicate()
+
+    @classmethod
+    def get_mirror_side(cls, pymel_limb):
+        side_name = pymel_limb.get_side_name()
+        LOGGER.info('side_name: {}'.format(side_name))
+        LOGGER.info('PymonkEnum.SIDES:')
+        for i, _ in enumerate(PymonkEnum.SIDES):
+            LOGGER.info('- {}: {}'.format(i, _))
+        try:
+            index = PymonkEnum.SIDES.index(side_name)
+        except ValueError as e:
+            LOGGER.warning('{} is not sided and will be returned has a mirror '
+                           'side'.format(side_name))
+            return side_name
+        LOGGER.info('index: {}'.format(index))
+        mirror_index = 1 - index
+        LOGGER.info('mirror_index: {}'.format(mirror_index))
+        return PymonkEnum.SIDES[mirror_index]
+
+    @classmethod
+    def get_mirror_item(cls, pymel_limb):
+        limb_type = pymel_limb.otherType.get()
+        mirror_side_name = cls.get_mirror_side(pymel_limb)
+        limb_increment = pymel_limb.increment.get()
+
+        LOGGER.info('Getting mirror pymel limbs...')
+        mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
+            limb_type, side=mirror_side_name, increment=limb_increment)
+        LOGGER.info('mirror_pymel_limbs: {}'.format(mirror_pymel_limbs))
+        if not mirror_pymel_limbs:
+            raise RuntimeError(
+                'Could not find any mirror pymel_limb from {}'.format(
+                    pymel_limb))
+        if len(mirror_pymel_limbs) > 1:
+            raise IndexError('Expected only 1 mirror pymel_limb, '
+                             'got {}'.format(len(mirror_pymel_limbs)))
+
+    @classmethod
+    def get_mirror_parent(cls, pymel_limb):
+        LOGGER.info('Getting mirror parent from {}...'.format(pymel_limb))
+        parent_side_name = pymel_limb.get_side_name()
+        if parent_side_name == PymonkEnum.CENTER:
+            return pymel_limb
+        else:
+            return cls.get_mirror_item(pymel_limb)
+
+    @staticmethod
+    def get_mirror_position(item, parent, mirror_direction=(-1, 1, 1)):
+        """
+        Return a mirror position based on item's world position minus
+        mirror_parent's world position, multiplied by mirror_direction
+        :param item:
+        :type item:
+        :param parent:
+        :type parent:
+        :param mirror_direction:
+        :type mirror_direction:
+        :return:
+        :rtype:
+        """
+        LOGGER.info('Getting mirror_position from {} (parent {})...'.format(
+            item, parent))
+        mirror_position = []
+        for iwp, pwp, mir in zip(
+                pm.xform(item, q=True, ws=True, t=True),
+                pm.xform(parent, q=True, ws=True, t=True),
+                mirror_direction):
+            mirror_position.append((iwp - pwp) * mir)
+        return mirror_position
+
+    def mirror_asset_limbs(self, pymel_limb, indent=0):
+        ind = Indent(indent)
+        LOGGER.info('mirroring pymel_limb: {} ...'.format(pymel_limb))
+        # get mirror parent
+        mirror_parent = self.get_mirror_parent(pymel_limb)
+        LOGGER.info('{}mirror_parent: {}'.format(ind.nt(1), mirror_parent))
+
+        # get list of children
+        children_limbs = pymel_limb.get_children()
+        for child_limb in children_limbs:
+            # get each child side
+            child_side_name = child_limb.get_side_name()
+            # if child is sided
+            if child_side_name in PymonkEnum.SIDES:
+                # get mirror side
+                mirror_side = self.get_mirror_side(child_limb)
+                LOGGER.info('mirror_side: {}'.format(mirror_side))
+
+                # get mirror position
+                mirror_position = self.get_mirror_position(
+                    item=child_limb, parent=mirror_parent)
+                LOGGER.info('{}mirror_position: {}'.format(ind.nt(2),
+                            mirror_position))
+
+                # get child's type
+                limb_type = child_limb.otherType.get()
+
+                # create a mirror child
+                LOGGER.info('{}Creating a mirror child...'.format(ind.nt(2)))
+                mirror_child = self.add_child_limb_of_type(
+                    pymel_limb, limb_type, position=mirror_position,
+                    side=mirror_side)
+                LOGGER.info('{}mirror_child: {}'.format(
+                    ind.nt(2), mirror_child))
+
+            self.mirror_asset_limbs(child_limb)
+
     def create_asset_rig(self, pymel_limb):
+        """
+        Recursive function that loops onto itself to ask every limb and all
+        of its children to create their rig
+        :param pymel_limb:
+        :type pymel_limb:
+        """
         # if not pymel_limb.root == pymel_limb:
         self.create_limb_rig(pymel_limb)
         children_limbs = pymel_limb.get_children()
@@ -292,6 +434,7 @@ class AssetController(PymelLimbController):
             self.create_asset_rig(child_limb)
 
     def create_full_asset_rig(self, pymel_limb):
+        self.mirror_asset_limbs(pymel_limb)
         self.create_asset_rig(pymel_limb)
         create_character_sets('skin')
         create_character_sets('anim')

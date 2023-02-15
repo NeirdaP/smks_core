@@ -18,3 +18,5 @@ class PymonkEnum():
     DEFAULT_PV_CONTROLLER = 'Sphere'
     CONTROLLER_SCALE_RATIO = 1.2
     CONTROLLER_WIDTH = 2.5
+
+    SIDES = LEFT, RIGHT

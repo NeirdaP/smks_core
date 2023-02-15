@@ -32,7 +32,11 @@ class Biped(BaseAssetStructure):
                                             'neck':
                                                 [
                                                     {
-                                                        'head': []
+                                                        'head': [
+                                                            {
+                                                                'eye': [],
+                                                            }
+                                                        ],
                                                     }
                                                 ]
                                         },

@@ -21,7 +21,6 @@ class AttributesEnum():
     # String attributes
     COLOR = 'color'
     NAMING_CONVENTION_NAME = 'naming_convention_name'
-
     GUIDES = 'guides'
     GUIDE_SYSTEM_NODES = 'guide_system_nodes'
     GUIDES_GRP = 'guides_grp'

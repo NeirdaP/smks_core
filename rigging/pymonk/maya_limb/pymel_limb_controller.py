@@ -60,19 +60,38 @@ class PymelLimbController(object):
         return pymel_tools.list_virtual_instances(PymelLimb)
 
     @classmethod
-    def get_pymel_limbs_of_type(cls, limb_type):
+    def get_pymel_limbs_of_type(cls, limb_type, side=None, increment=None):
         """
         Return a list of PymelLimb instances with the given limb_type
         :param limb_type: limb_type
         :type limb_type: str, unicode
+        :param side: limb side name
+        :type side: str, unicode
+        :param increment: limb increment (when more than on of the same type)
+        :type increment: int
         :return: list of PymelLimb instances
         :rtype: list
         """
-        pymel_limbs_of_type = []
+        LOGGER.info('limb_type: {}'.format(limb_type))
+        LOGGER.info('side: {}'.format(side))
+        LOGGER.info('increment: {}'.format(increment))
+        pymel_limbs_of_type = set()
         for pymel_limb in cls.get_pymel_limbs():
-            if pymel_limb.otherType.get() == limb_type:
-                pymel_limbs_of_type.append(pymel_limb)
-        return pymel_limbs_of_type
+            pymel_limb_type = pymel_limb.otherType.get()
+            if pymel_limb_type == limb_type:
+                if side is None and increment is None:
+                    # pymel limb matches specified type
+                    pymel_limbs_of_type.add(pymel_limb)
+                else:
+                    pymel_side_name = pymel_limb.get_side_name()
+                    pymel_increment = pymel_limb.increment.get()
+                    if side and pymel_side_name == side:
+                        # pymel limb matches specified type and side
+                        pymel_limbs_of_type.add(pymel_limb)
+                    if increment and pymel_increment == increment:
+                        # pymel limb matches specified type and increment
+                        pymel_limbs_of_type.add(pymel_limb)
+        return list(pymel_limbs_of_type)
 
     @classmethod
     def get_pymel_limb_from_name(cls, name):

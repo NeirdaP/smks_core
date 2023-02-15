@@ -6,11 +6,11 @@ from pymel.internal.factories import virtualClasses
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.joints import get_joint_type_index
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER
 from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.create.shape import create_axes_locator_shape
-from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
+from smks_core.rigging.pymonk.limb_settings.limb_exceptions import \
     AssetNameError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     TipGuideError

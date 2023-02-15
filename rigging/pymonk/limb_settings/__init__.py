@@ -2,7 +2,7 @@ from smks_core.rigging.pymonk.limb_settings.body_limbs import BODY_LIMB_TYPES\
     as _BODY_LIMB_TYPES
 from smks_core.rigging.pymonk.limb_settings.facial_limbs import \
     FACIAL_LIMB_TYPES as _FACIAL_LIMB_TYPES
-from smks_core.rigging.pymonk.limb_settings.base_limb.limb_exceptions import \
+from smks_core.rigging.pymonk.limb_settings.limb_exceptions import \
     AssetNameError
 from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
 

@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builder import RigBuilder
 from .core import Core
 from .cornea import Cornea
 from .eyeball import Eyeball
@@ -8,7 +8,7 @@ from .pupil import Pupil
 from .specular import Specular
 
 
-class EyeBaseBuilder(BaseBuilder):
+class EyeBaseBuilder(RigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeBaseBuilder, self).__init__(pymel_limb, limb_settings)
 
