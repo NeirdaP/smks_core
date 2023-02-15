@@ -1198,6 +1198,47 @@ class RigBuilder(BaseBuilder):
                             self.pymel_limb.label == 'toes':
                         self._link_ikfk_from_parent(True)
 
+    def _reparent_child(self, child_limb):
+        LOGGER.info('reparent_child')
+        LOGGER.info('child_limb : {}'.format(child_limb))
+        child_mirror = False
+        last_joint_mirror = self.pymel_limb.get_skin_joints()[-1]
+        last_ctrl_mirror = self.pymel_limb.get_controllers()[-1]
+        if pm.hasAttr(child_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
+            child_mirror = True
+            if pm.hasAttr(self.pymel_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
+                last_joint_mirror = self.pymel_limb.get_skin_joints_mirror()[-1]
+                last_ctrl_mirror = self.pymel_limb.get_controllers_mirror()[-1]
+        # reparent joints
+        pm.parent(child_limb.get_skin_joints()[0],
+                  self.pymel_limb.get_skin_joints()[-1])
+
+        if child_mirror:
+            pm.parent(child_limb.get_skin_joints_mirror()[0],
+                      last_joint_mirror)
+
+        if child_limb.get_controllers():
+            child_ctrl_null = pm.listRelatives(
+                child_limb.get_controllers()[0], p=True)[0]
+            if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
+                pm.parentConstraint(self.pymel_limb.get_skin_joints()[-1],
+                                    child_ctrl_null,
+                                    mo=True)
+                if child_mirror:
+                    child_ctrl_null_mirror = pm.listRelatives(
+                        child_limb.get_controllers_mirror()[0], p=True)[0]
+                    pm.parentConstraint(last_joint_mirror,
+                                        child_ctrl_null_mirror,
+                                        mo=True)
+            else:
+                if pm.getAttr(self.pymel_limb.ik_fk) == 0:
+                    pm.parent(child_ctrl_null,
+                              self.pymel_limb.get_controllers()[-1])
+                    if child_mirror:
+                        child_ctrl_null_mirror = pm.listRelatives(
+                            child_limb.get_controllers_mirror()[0], p=True)[0]
+                        pm.parent(child_ctrl_null_mirror, last_ctrl_mirror)
+
     def create(self):
         if not self.pymel_limb.get_guides():
             # raise an error to avoid the creation of guides on top of previous
@@ -1212,6 +1253,9 @@ class RigBuilder(BaseBuilder):
                 'Some joints already exist for Limb {}'.format(self.limb_name))
 
         self._create_rig()
+        for child in self.pymel_limb.get_children():
+            if child.get_skin_joints():
+                self._reparent_child(child)
         return
 
 #
