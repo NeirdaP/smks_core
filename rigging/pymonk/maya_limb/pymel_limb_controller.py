@@ -230,8 +230,12 @@ class PymelLimbController(object):
 
         # un-parent every child to avoid them being deleted
         for child in children_pymel_limbs:
-            child_base_guide = child.get_base_guide()
-            pm.parent(child_base_guide, guides_grp)
+            LOGGER.info('Getting base guide from {}...'.format(child))
+            try:
+                child_base_guide = child.get_base_guide()
+                pm.parent(child_base_guide, guides_grp)
+            except IndexError as e:
+                LOGGER.warning(str(e))
 
         matrix = pm.xform(pymel_limb, q=True, ws=True, m=True)
 
