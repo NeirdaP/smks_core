@@ -13,6 +13,11 @@ class MultipleChildrenLimbsError(Exception):
         super(MultipleChildrenLimbsError, self).__init__(message)
 
 
+class NoMirrorLimbError(Exception):
+    def __init__(self, message):
+        super(NoMirrorLimbError, self).__init__(message)
+
+
 class MissingRootGuidesError(Exception):
     def __init__(self, message):
         super(MissingRootGuidesError, self).__init__(message)
