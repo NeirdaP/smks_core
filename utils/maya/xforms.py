@@ -239,3 +239,24 @@ def matrix_constraint(
         rv.append([mm, dm])
 
     return rv
+
+
+def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
+    """
+    Return a mirror position based on item's world position minus
+    mirror_parent's world position, multiplied by mirror_direction
+    :param item:
+    :type item:
+    :param parent:
+    :type parent:
+    :param mirror_vector: to be multiplied with x, y, z positions
+    :type mirror_vector: tuple, list
+    :return:
+    :rtype:
+    """
+    LOGGER.info('Getting mirror_position from {} (parent {})...'.format(
+        item, parent))
+    return [(iwp - pwp) * mir for iwp, pwp, mir in zip(
+            pm.xform(item, q=True, ws=True, t=True),
+            pm.xform(parent, q=True, ws=True, t=True),
+            mirror_vector)]

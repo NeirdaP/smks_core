@@ -1,10 +1,9 @@
 from six import string_types
-
-import pymel.core as pm
-
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
+
+from smks_core.utils.maya.xforms import get_mirror_position
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
@@ -304,26 +303,7 @@ class AssetController(PymelLimbController):
                 self.add_structure_children_limbs(
                     child_pymel_limb, grand_children_dicts_list)
 
-    def apply_preset(self, asset_structure):
-        """
-        Apply an asset preset on self.root_pymel_limb
-        :param asset_structure: instance of AssetStructure class
-        :type asset_structure: AssetStructure
-        """
-        asset_structure_dict = asset_structure.dict
-        root_asset_structure = asset_structure_dict.get('root')
-        self.add_structure_children_limbs(self.root_pymel_limb,
-                                          root_asset_structure)
 
-    def create_asset_guides(self, pymel_limb):
-        """
-        Create the guides of the given pymel limb and the guides
-        of all its children
-        """
-        self.create_limb_guides(pymel_limb)
-        children_limbs = pymel_limb.get_children()
-        for child_limb in children_limbs:
-            self.create_asset_guides(child_limb)
 
     # @staticmethod
     # def mirror_limb(pymel_limb):
@@ -378,29 +358,26 @@ class AssetController(PymelLimbController):
         else:
             return cls.get_mirror_pymel_limb(pymel_limb)
 
-    @staticmethod
-    def get_mirror_position(item, parent, mirror_direction=(-1, 1, 1)):
+    def apply_preset(self, asset_structure):
         """
-        Return a mirror position based on item's world position minus
-        mirror_parent's world position, multiplied by mirror_direction
-        :param item:
-        :type item:
-        :param parent:
-        :type parent:
-        :param mirror_direction:
-        :type mirror_direction:
-        :return:
-        :rtype:
+        Apply an asset preset on self.root_pymel_limb
+        :param asset_structure: instance of AssetStructure class
+        :type asset_structure: AssetStructure
         """
-        LOGGER.info('Getting mirror_position from {} (parent {})...'.format(
-            item, parent))
-        mirror_position = []
-        for iwp, pwp, mir in zip(
-                pm.xform(item, q=True, ws=True, t=True),
-                pm.xform(parent, q=True, ws=True, t=True),
-                mirror_direction):
-            mirror_position.append((iwp - pwp) * mir)
-        return mirror_position
+        asset_structure_dict = asset_structure.dict
+        root_asset_structure = asset_structure_dict.get('root')
+        self.add_structure_children_limbs(self.root_pymel_limb,
+                                          root_asset_structure)
+
+    def create_asset_guides(self, pymel_limb):
+        """
+        Create the guides of the given pymel limb and the guides
+        of all its children
+        """
+        self.create_limb_guides(pymel_limb)
+        children_limbs = pymel_limb.get_children()
+        for child_limb in children_limbs:
+            self.create_asset_guides(child_limb)
 
     def mirror_asset_limbs(self, pymel_limb, indent=0):
         ind = Indent(indent)
@@ -421,7 +398,7 @@ class AssetController(PymelLimbController):
                 LOGGER.info('mirror_side: {}'.format(mirror_side))
 
                 # get mirror position
-                mirror_position = self.get_mirror_position(
+                mirror_position = get_mirror_position(
                     item=child_limb, parent=mirror_parent)
                 LOGGER.info('{}mirror_position: {}'.format(ind.nt(2),
                             mirror_position))
