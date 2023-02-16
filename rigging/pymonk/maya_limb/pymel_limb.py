@@ -304,6 +304,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         side_name = enum_dict.get(current_index)
         return side_name.lower() if side_name != 'None' else None
 
+    @property
+    def is_sided(self):
+        return self.side.get() in (1, 2)
+
     def get_parent(self):
         parent_relatives = pm.listRelatives(self, type=PymelLimb, p=True)
         if not parent_relatives:

@@ -303,14 +303,22 @@ class AssetController(PymelLimbController):
                 self.add_structure_children_limbs(
                     child_pymel_limb, grand_children_dicts_list)
 
+    def mirror_limb(
+            self, child_limb, parent_pymel_limb, mirror_side,
+            mirror_position, indent=0):
+        ind = Indent(indent)
+        # get child's type
+        limb_type = child_limb.otherType.get()
 
-
-    # @staticmethod
-    # def mirror_limb(pymel_limb):
-    #     limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
-    #
-    #     if pymel_limb.get_side_name() == 'left':
-    #         pm.duplicate()
+        # create a mirror child
+        LOGGER.info('{}Creating a mirror child...'.format(ind.nt(2)))
+        mirror_child_limb = self.add_child_limb_of_type(
+            parent_pymel_limb=parent_pymel_limb,
+            child_limb_type=limb_type,
+            position=mirror_position,
+            side=mirror_side)
+        LOGGER.info('{}mirror_child_limb: {}'.format(
+            ind.nt(2), mirror_child_limb))
 
     @classmethod
     def get_mirror_side(cls, pymel_limb):
@@ -332,6 +340,15 @@ class AssetController(PymelLimbController):
 
     @classmethod
     def get_mirror_pymel_limb(cls, pymel_limb):
+        """
+        Return a pymel_limb with the same type and increment as given
+        pymel_limb, but opposite side. If given pymel limb is center sided,
+        it will be simply returned.
+        :param pymel_limb: pymel_limb to be mirrored
+        :type pymel_limb: PymelLimb
+        :return: mirror pymel limb
+        :rtype: PymelLimb
+        """
         limb_type = pymel_limb.otherType.get()
         mirror_side_name = cls.get_mirror_side(pymel_limb)
         limb_increment = pymel_limb.increment.get()
@@ -351,12 +368,10 @@ class AssetController(PymelLimbController):
 
     @classmethod
     def get_mirror_parent(cls, pymel_limb):
-        LOGGER.info('Getting mirror parent from {}...'.format(pymel_limb))
-        parent_side_name = pymel_limb.get_side_name()
-        if parent_side_name == PymonkEnum.CENTER:
-            return pymel_limb
-        else:
+        if pymel_limb.is_sided:
             return cls.get_mirror_pymel_limb(pymel_limb)
+        else:
+            return pymel_limb
 
     def apply_preset(self, asset_structure):
         """
@@ -410,17 +425,10 @@ class AssetController(PymelLimbController):
                         mirror_child_limb, pymel_limb, position=mirror_position)
                 except NoMirrorLimbError as e:
                     LOGGER.warning('{}, adding a new one...'.format(str(e)))
-
-                    # get child's type
-                    limb_type = child_limb.otherType.get()
-
-                    # create a mirror child
-                    LOGGER.info('{}Creating a mirror child...'.format(ind.nt(2)))
-                    mirror_child_limb = self.add_child_limb_of_type(
-                        pymel_limb, limb_type, position=mirror_position,
-                        side=mirror_side)
-                    LOGGER.info('{}mirror_child_limb: {}'.format(
-                        ind.nt(2), mirror_child_limb))
+                    self.mirror_limb(child_limb,
+                                     mirror_parent,
+                                     mirror_side=mirror_side,
+                                     mirror_position=mirror_position)
 
             self.mirror_asset_limbs(child_limb)
 

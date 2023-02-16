@@ -256,7 +256,7 @@ def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
     """
     LOGGER.info('Getting mirror_position from {} (parent {})...'.format(
         item, parent))
-    return [(iwp - pwp) * mir for iwp, pwp, mir in zip(
+    return [iwp * mir - pwp for iwp, pwp, mir in zip(
             pm.xform(item, q=True, ws=True, t=True),
             pm.xform(parent, q=True, ws=True, t=True),
             mirror_vector)]
