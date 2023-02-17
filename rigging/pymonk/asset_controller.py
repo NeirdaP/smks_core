@@ -213,7 +213,8 @@ class AssetController(PymelLimbController):
             else position)
 
     def add_child_limb_of_type(
-            self, parent_pymel_limb, child_limb_type, position=None, side=None,
+            self, parent_pymel_limb, child_limb_type, position=None,
+            side=None, mirror_vector=None,
             indent=0):
         """
         Create a new child_pymel_limb and parent it as a child of given limb
@@ -226,6 +227,8 @@ class AssetController(PymelLimbController):
         :type position: list of floats
         :param side: limb side name
         :type side: str
+        :param mirror_vector: limb side name
+        :type mirror_vector: str
         :param indent: logging indent
         :type indent: int
         """
@@ -242,6 +245,21 @@ class AssetController(PymelLimbController):
         child_limb_settings = self._get_limb_settings(child_limb_type)
         if side:
             child_limb_settings.side = side
+        if mirror_vector:
+            # Mirror both direction and up direction
+            child_limb_settings.direction = [a * b for a, b in zip(
+                child_limb_settings.direction, mirror_vector)]
+            child_limb_settings.up_direction = [a * b for a, b in zip(
+                child_limb_settings.up_direction, mirror_vector)]
+            child_limb_settings.aim_vector = [
+                -1 * _ for _ in child_limb_settings.aim_vector]
+            child_limb_settings.up_vector = [
+                -1 * _ for _ in child_limb_settings.up_vector]
+            child_limb_settings.color = PymonkEnum.RED
+            child_limb_settings.graph_offset = [a * b for a, b in zip(
+                    child_limb_settings.graph_offset, mirror_vector)]
+            child_limb_settings.graph_position = [a * b for a, b in zip(
+                child_limb_settings.graph_position, mirror_vector)]
         child_pymel_limb = self.get_initialized_pymel_limb(
             child_limb_type, limb_settings=child_limb_settings)
         LOGGER.info('child_pymel_limb: {}'.format(child_pymel_limb))
@@ -305,7 +323,7 @@ class AssetController(PymelLimbController):
 
     def mirror_limb(
             self, child_limb, parent_pymel_limb, mirror_side,
-            mirror_position, indent=0):
+            mirror_position, mirror_vector=(-1, 1, 1), indent=0):
         ind = Indent(indent)
         # get child's type
         limb_type = child_limb.otherType.get()
@@ -316,7 +334,9 @@ class AssetController(PymelLimbController):
             parent_pymel_limb=parent_pymel_limb,
             child_limb_type=limb_type,
             position=mirror_position,
-            side=mirror_side)
+            side=mirror_side,
+            mirror_vector=mirror_vector,
+        )
         LOGGER.info('{}mirror_child_limb: {}'.format(
             ind.nt(2), mirror_child_limb))
 
@@ -394,7 +414,18 @@ class AssetController(PymelLimbController):
         for child_limb in children_limbs:
             self.create_asset_guides(child_limb)
 
-    def mirror_asset_limbs(self, pymel_limb, indent=0):
+    def mirror_asset_limbs(self, pymel_limb, mirror_vector=(-1, 1, 1),
+                           indent=0):
+        """
+        Recursively mirror any sided limb starting from given pymel_limb and
+        extending to all of its children
+        :param pymel_limb: pymel_limb to mirror from
+        :type pymel_limb: PymelLimb
+        :param mirror_vector: 3d vector with one negative axis
+        :type mirror_vector: tuple, list
+        :param indent: logging indent depth
+        :type indent: int
+        """
         ind = Indent(indent)
         LOGGER.info('mirroring pymel_limb: {} ...'.format(pymel_limb))
         # get mirror parent
@@ -414,21 +445,24 @@ class AssetController(PymelLimbController):
 
                 # get mirror position
                 mirror_position = get_mirror_position(
-                    item=child_limb, parent=mirror_parent)
+                    item=child_limb, parent=mirror_parent,
+                    mirror_vector=mirror_vector)
                 LOGGER.info('{}mirror_position: {}'.format(ind.nt(2),
                             mirror_position))
 
-                # check if a mirror child limb already exists
+                # try to get the mirror child limb
                 try:
                     mirror_child_limb = self.get_mirror_pymel_limb(child_limb)
                     self.set_pymel_limb_position(
                         mirror_child_limb, pymel_limb, position=mirror_position)
                 except NoMirrorLimbError as e:
+                    # mirror child limb does not exist yet
                     LOGGER.warning('{}, adding a new one...'.format(str(e)))
                     self.mirror_limb(child_limb,
                                      mirror_parent,
                                      mirror_side=mirror_side,
-                                     mirror_position=mirror_position)
+                                     mirror_position=mirror_position,
+                                     mirror_vector=mirror_vector)
 
             self.mirror_asset_limbs(child_limb)
 
