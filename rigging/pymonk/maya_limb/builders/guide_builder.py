@@ -571,12 +571,26 @@ class GuideBuilder(BaseBuilder):
             for i, split_guide in enumerate(splits):
                 split_guide.radius.set(0.75)
                 pm.geometryConstraint(poly_plane, split_guide)
+
+                # calculating split position
+                LOGGER.info('Calculating split_position for {}..'.format(
+                    self.guide_kwargs))
+                LOGGER.info('self.direction: {}'.format(self.direction))
+                LOGGER.info('self.up_direction: {}'.format(self.up_direction))
+                LOGGER.info('self.base_position: {}'.format(self.base_position))
+
                 split_position = [
                     (dir_ * self.length * (i + 1) / splits_amount) + _base +
                     (up_ * .02 * self.length)
                     for dir_, up_, _base
                     in zip(self.direction, self.up_direction,
                            self.base_position)]
+                LOGGER.info('split_position: {}'.format(split_position))
+
+                guide_kwargs = self.guide_kwargs
+                guide_kwargs['extra_part'] = 'tmp'
+                locator = create.locator(**guide_kwargs)
+                pm.xform(locator, ws=True, t=split_position)
                 pm.xform(split_guide, ws=True, t=split_position)
 
     def create(self):
@@ -591,8 +605,8 @@ class GuideBuilder(BaseBuilder):
                 'Some guides already exist for Limb {}'.format(self.limb_name))
 
         self._create_guides()
-        self._create_guide_joints()
-        self._create_guide_controllers()
+        # self._create_guide_joints()
+        # self._create_guide_controllers()
 
     def post_create(self):
         # restore leader connections

@@ -323,7 +323,7 @@ class AssetController(PymelLimbController):
 
     def mirror_limb(
             self, child_limb, parent_pymel_limb, mirror_side,
-            mirror_position, mirror_vector=(-1, 1, 1), indent=0):
+            mirror_position, mirror_vector=None, indent=0):
         ind = Indent(indent)
         # get child's type
         limb_type = child_limb.otherType.get()

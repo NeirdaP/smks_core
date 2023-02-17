@@ -33,6 +33,9 @@ class BaseBuilder(object):
         self.aim_vector = self.pymel_limb.aim_vector.get()
         self.up_vector = self.pymel_limb.up_vector.get()
 
+        self.direction = self.pymel_limb.direction.get()
+        self.up_direction = self.pymel_limb.up_direction.get()
+
         # from limb_settings
         self.length = limb_settings.length
         if hasattr(limb_settings, 'width'):
@@ -40,8 +43,7 @@ class BaseBuilder(object):
         else:
             self.width = None
 
-        self.direction = limb_settings.direction
-        self.up_direction = limb_settings.up_direction
+
 
         if not self.root:
             raise LimbHierarchyError('Missing root (self.root: {})'.format(

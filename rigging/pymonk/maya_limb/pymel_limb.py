@@ -91,7 +91,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 parent=_)
 
         # short3 attributes
-        for _ in (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR):
+        for _ in (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR,
+                  AttributesEnum.DIRECTION, AttributesEnum.UP_DIRECTION):
             attribute_type = 'short3'
             new_node.addAttr(_, attributeType=attribute_type)
             new_node.addAttr(
@@ -254,6 +255,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         limb_type = limb_settings.limb_type
         aim_vector = limb_settings.aim_vector
         up_vector = limb_settings.up_vector
+        direction = limb_settings.direction
+        up_direction = limb_settings.up_direction
 
         self.naming_convention_name.set(naming_convention_name)
         # if side is None:
@@ -292,6 +295,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.get_attribute(AttributesEnum.ORIENT_SWITCH).set(orient_switch)
         self.get_attribute(AttributesEnum.AIM_VECTOR).set(aim_vector)
         self.get_attribute(AttributesEnum.UP_VECTOR).set(up_vector)
+        self.get_attribute(AttributesEnum.DIRECTION).set(direction)
+        self.get_attribute(AttributesEnum.UP_DIRECTION).set(up_direction)
 
     def get_side_name(self):
         """

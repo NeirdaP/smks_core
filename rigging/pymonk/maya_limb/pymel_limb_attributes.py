@@ -12,6 +12,7 @@ class AttributesEnum():
     GRAPH_SIZE = 'graph_size'
     GRAPH_DIRECTION = 'graph_direction'
     DIRECTION = 'direction'
+    UP_DIRECTION = 'up_direction'
     OFFSET = 'offset'
     LENGTH = 'length'
     # 3d Attributes
