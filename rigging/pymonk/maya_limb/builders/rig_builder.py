@@ -20,6 +20,7 @@ from smks_core.rigging import update_item_shape
 from smks_core.rigging.display import set_auto_color
 from smks_core.utils.maya import bounding_boxes
 
+
 class RigBuilder(BaseBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RigBuilder, self).__init__(pymel_limb, limb_settings)
@@ -57,12 +58,16 @@ class RigBuilder(BaseBuilder):
                 guides_list.pop()
         if self.parent_skin_joints:
             prev_jnt = self.parent_skin_joints[-1]
-        list_length = len(guides_list)
-        for i in range(0, list_length):
-            guide = guides_list[i]
+        # list_length = len()
+        for i, guide in enumerate(guides_list):
+            # guide = guides_list[i]
             LOGGER.info('guide name : {}'.format(guide))
-            jnt_name = guide.replace('_{}'.format(suffix_orig),
-                                     '_{}'.format(suffix))
+            # jnt_name = guide.replace('_{}'.format(suffix_orig),
+            #                          '_{}'.format(suffix))
+            jnt_name = self.naming_convention.get_name(self.limb_name,
+                                                       'base_joint',
+                                                       side=self.side_name,
+                                                       extra_part=str(i))
             LOGGER.info('jnt name : {}'.format(jnt_name))
             pm.select(clear=True)
             jnt = pm.joint(n=jnt_name)
@@ -103,34 +108,45 @@ class RigBuilder(BaseBuilder):
         add_setup_root_grp = True
         add_anim_grp = True
         add_skin_grp = True
-        naming_convention = DEFAULT_NAMING_CONVENTION
+
+        # no need to define naming_convention as it is already in the
+        # __init__ method of the mother class BaseBuilder
+        # naming_convention = DEFAULT_NAMING_CONVENTION
+
         anims = []
         setup_root_grp = None
         if add_setup_root_grp:
-            setup_root_grp = actor.get_grp(
-                'setup_root', naming_convention=naming_convention)
+            # setup_root_grp = actor.get_grp(
+            #     'setup_root', naming_convention=naming_convention)
+
+            # Create groups with the dedicated method from BaseBuilder (which
+            # already knows the appropriate naming convention)
+            setup_root_grp = self.create_core_group('setup_root')
             self.pymel_limb.connect_element(setup_root_grp,
                                             AttributesEnum.SYSTEM_NODES)
-            system_grp = actor.get_grp(
-                'system', naming_convention=naming_convention)
+            # system_grp = actor.get_grp(
+            #     'system', naming_convention=naming_convention)
+            system_grp = self.create_core_group('system')
             self.pymel_limb.connect_element(system_grp,
                                             AttributesEnum.SYSTEM_NODES)
-            pm.hide(system_grp)
             pm.parent(system_grp, setup_root_grp)
+            pm.hide(system_grp)
 
-        # Define anim_grp ---------------------------------------------------------
+        # Define anim_grp -----------------------------------------------------
         anim_grp = None
         if add_anim_grp:
-            anim_grp = actor.get_grp('anim', naming_convention=naming_convention)
+            # anim_grp = actor.get_grp('anim', naming_convention=naming_convention)
+            anim_grp = self.create_core_group('anim')
             self.pymel_limb.connect_element(anim_grp,
                                             AttributesEnum.SYSTEM_NODES)
             if setup_root_grp:
                 pm.parent(anim_grp, setup_root_grp)
 
-        # Define skin_grp ---------------------------------------------------------
+        # Define skin_grp -----------------------------------------------------
         if add_skin_grp:
-            skin_grp = actor.get_grp('skin',
-                                     naming_convention=naming_convention)
+            # skin_grp = actor.get_grp('skin',
+            #                          naming_convention=naming_convention)
+            skin_grp = self.create_core_group('skin')
             self.pymel_limb.connect_element(skin_grp,
                                             AttributesEnum.SKIN_JOINTS)
             if setup_root_grp:
@@ -138,18 +154,19 @@ class RigBuilder(BaseBuilder):
         # -------------------------------------------------------------------------
 
         CONTROLLERS_DICT = {
-            naming_convention.get_first_controller_name(): {
+            self.naming_convention.get_first_controller_name(): {
                 'color': 'green'},
-            naming_convention.get_second_controller_name(): {
+            self.naming_convention.get_second_controller_name(): {
                 'shape': 'Arrow4'},
-            naming_convention.get_third_controller_name(): {'shape': 'Fly'},
+            self.naming_convention.get_third_controller_name(): {
+                'shape': 'Fly'},
         }
         settings = [
-            naming_convention.get_first_controller_name(),
-            naming_convention.get_second_controller_name()
+            self.naming_convention.get_first_controller_name(),
+            self.naming_convention.get_second_controller_name()
         ]
         if add_fly:
-            settings.append(naming_convention.get_third_controller_name())
+            settings.append(self.naming_convention.get_third_controller_name())
 
         for core_name in settings:
             ctrl_dict = CONTROLLERS_DICT.get(core_name)
@@ -157,7 +174,7 @@ class RigBuilder(BaseBuilder):
 
             anim = create.controller(
                 core_name=core_name,
-                naming_convention=naming_convention,
+                naming_convention=self.naming_convention,
                 side='center',
                 scale=(size, ) * 3,
                 shape_direction=tuple(ACTOR_DIRECTION),
@@ -174,7 +191,7 @@ class RigBuilder(BaseBuilder):
             if anims:
                 pm.parent(anim, anims[-1])
                 null = rig_tools.add_null(
-                    anim, naming_convention=naming_convention)
+                    anim, naming_convention=self.naming_convention)
                 self.pymel_limb.connect_element(null,
                                                 AttributesEnum.SYSTEM_NODES)
             else:
@@ -950,14 +967,16 @@ class RigBuilder(BaseBuilder):
                        '{}.input2'.format(add_node))
         pm.connectAttr('{}.output'.format(add_node),
                        '{}.fk'.format(switch_ctrl))
-        pm.parent(switch_null,
-                  self.pymel_limb.get_parent().get_controllers()[-1])
-        if is_mirror and self.parent_pymel_limb.get_side_name() == 'left':
-            pm.parent(switch_null,
-                      self.pymel_limb.get_parent().get_controllers_mirror()[-1])
+
+        parent_pymel_limb = self.pymel_limb.get_parent()
+        LOGGER.info('parent_pymel_limb: {}'.format(parent_pymel_limb))
+        pm.parent(switch_null, parent_pymel_limb.get_controllers()[-1])
+        if is_mirror and self.parent_pymel_limb.get_side_name() == \
+                PymonkEnum.LEFT:
+            pm.parent(
+                switch_null, parent_pymel_limb.get_controllers_mirror()[-1])
         else:
-            pm.parent(switch_null,
-                      self.pymel_limb.get_parent().get_controllers()[-1])
+            pm.parent(switch_null, parent_pymel_limb.get_controllers()[-1])
 
         pm.connectAttr('{}.ik'.format(switch_ctrl),
                        '{}.{}'.format(self.pymel_limb, ik_attr))
@@ -1102,18 +1121,24 @@ class RigBuilder(BaseBuilder):
                 LOGGER.warning('Ignoring {}'.format(e))
         if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
             del joints[0]
-        i = 0
+        # i = 0
         # create a ctrl with their null for each joint of the pymel_limb
-        for joint in joints:
-            if ik_fk:
-                ctrl_name = joint.replace('_jnt', '')
-            else:
-                ctrl_name = joint.replace('_skin', '')
-            ctrl = create.controller(core_name=ctrl_name,
-                                        shape_preset='Circle', line_width=2)
-            pm.xform(ctrl, ws=True,
-                     matrix=pm.xform(joint, q=True, ws=True,
-                                     matrix=True))
+        for i, joint in enumerate(joints):
+            # if ik_fk:
+            #     ctrl_name = joint.replace('_jnt', '')
+            # else:
+            #     ctrl_name = joint.replace('_skin', '')
+            ctrl = create.controller(
+                core_name=self.limb_name,
+                matrix=pm.xform(joint, q=True, ws=True, matrix=True),
+                side=self.side_name,
+                extra_part=str(i),
+                naming_convention=self.naming_convention,
+                shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+                line_width=PymonkEnum.CONTROLLER_WIDTH
+            )
+            # pm.xform(ctrl, ws=True,
+            #          matrix=)
             null = rig_tools.add_null(ctrl)
 
             # connect them in the limb at the right place

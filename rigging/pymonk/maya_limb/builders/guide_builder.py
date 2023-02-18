@@ -589,8 +589,11 @@ class GuideBuilder(BaseBuilder):
 
                 guide_kwargs = self.guide_kwargs
                 guide_kwargs['extra_part'] = 'tmp'
-                locator = create.locator(**guide_kwargs)
-                pm.xform(locator, ws=True, t=split_position)
+
+                # add a temporary locator to check the split_position
+                # locator = create.locator(**guide_kwargs)
+                # pm.xform(locator, ws=True, t=split_position)
+
                 pm.xform(split_guide, ws=True, t=split_position)
 
     def create(self):

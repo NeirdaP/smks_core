@@ -2,6 +2,7 @@ import pymel.core as pm
 from smks_core.rigging.elements import RigElements
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError
+from smks_core.rigging.create import group
 
 
 class LimbHierarchyError(Exception):
@@ -42,8 +43,6 @@ class BaseBuilder(object):
             self.width = limb_settings.width
         else:
             self.width = None
-
-
 
         if not self.root:
             raise LimbHierarchyError('Missing root (self.root: {})'.format(
@@ -97,8 +96,22 @@ class BaseBuilder(object):
             return pm.createNode(item_type, n=node_name)
 
     def create_group(self, core_name):
-        new_group = self.create_node('transform', core_name)
+        new_group = self.create_node('group', core_name)
         return new_group
+
+    def create_core_group(self, core_name, parent=None):
+        """
+        Create a single group that does not automatically hold the limb name
+        :param core_name: core name of the new group
+        :type core_name: str
+        :param parent: parent (optional)
+        :type parent: pm.Transform, pm.Joint
+        :return: new group
+        :rtype: pm.Transform
+        """
+        return group(
+            core_name=core_name, parent=parent,
+            naming_convention=self.naming_convention)
 
     # @staticmethod
     # def override_color(shape, color):
