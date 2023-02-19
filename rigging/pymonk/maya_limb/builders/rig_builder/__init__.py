@@ -1,17 +1,12 @@
-from .sole_rig_builder import SoleRigBuilder
+from .ik_rig_builder import IkRigBuilder
 
-from smks_core.rigging import rig_tools
-# import maya.cmds as cmds
 import pymel.core as pm
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 
-from smks_core.utils.maya import bounding_boxes
 
-
-class RigBuilder(SoleRigBuilder):
+class RigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RigBuilder, self).__init__(pymel_limb, limb_settings)
 
@@ -67,7 +62,8 @@ class RigBuilder(SoleRigBuilder):
         for r_joint in r_joints:
             self.pymel_limb.connect_element(r_joint, mirror_attr)
 
-    def _mirror_joints_with_scale(self, suffix='skin', attr=AttributesEnum.SKIN_JOINTS):
+    def _mirror_joints_with_scale(
+            self, suffix='skin', attr=AttributesEnum.SKIN_JOINTS):
         mirror_attr = '{}_mirror'.format(attr)
         LOGGER.info('self.pymel_limb : {}'.format(self.pymel_limb))
         LOGGER.info('mirror_attr : {}'.format(mirror_attr))
@@ -87,163 +83,22 @@ class RigBuilder(SoleRigBuilder):
 
         if self.parent_pymel_limb.get_connected_elements(
                 AttributesEnum.SKIN_JOINTS_MIRROR):
-            pm.parent(r_joints[0],
-                      self.parent_pymel_limb.get_connected_elements(
-                          AttributesEnum.SKIN_JOINTS_MIRROR)[-1])
+            pm.parent(
+                r_joints[0], self.parent_pymel_limb.get_connected_elements(
+                    AttributesEnum.SKIN_JOINTS_MIRROR)[-1])
         else:
-            pm.parent(r_joints[0],
-                      self.parent_pymel_limb.get_connected_elements(
-                          AttributesEnum.SKIN_JOINTS)[-1])
+            pm.parent(
+                r_joints[0], self.parent_pymel_limb.get_connected_elements(
+                    AttributesEnum.SKIN_JOINTS)[-1])
         pm.delete(tmp_grp)
 
-        pm.rename(r_joints[0], r_joints[0].replace('_{}1'.format(suffix),
-                                                   '_{}'.format(suffix)))
+        pm.rename(r_joints[0], r_joints[0].replace(
+            '_{}1'.format(suffix), '_{}'.format(suffix)))
         # connect every new joint to the pymel_limb
         for r_joint_name in r_joints:
             r_joint = pm.PyNode(r_joint_name)
             self.pymel_limb.connect_element(r_joint, mirror_attr)
             pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
-
-    def _create_foot_attr(self, ctrl, jnt_attr, sys_attr, side):
-        rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
-        if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
-            bank_out_jnt = rv_jnts[1]
-            bank_in_jnt = rv_jnts[2]
-        else:
-            bank_out_jnt = rv_jnts[2]
-            bank_in_jnt = rv_jnts[1]
-        heel_jnt = rv_jnts[0]
-        tip_jnt = rv_jnts[3]
-        toe_jnt = rv_jnts[4]
-        swing_jnt = rv_jnts[6]
-        toetap_jnt = rv_jnts[7]
-        toe_null = rig_tools.add_null(toe_jnt)
-        toe_null_null = rig_tools.add_null(toe_null)
-        tip_null = rig_tools.add_null(tip_jnt)
-
-        # foot roll
-        pm.addAttr(ctrl, ln='foot_roll', k=True)
-        pm.addAttr(ctrl, ln='foot_roll_angle', k=True, dv=45)
-
-        fr_heel_cnd = pm.createNode('condition', n='{}{}_fr_heel_cnd'.format(
-            side, self.pymel_limb))
-        pm.setAttr('{}.operation'.format(fr_heel_cnd), 4)
-        pm.setAttr('{}.colorIfFalseR'.format(fr_heel_cnd), 0)
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.firstTerm'.format(fr_heel_cnd))
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.colorIfTrueR'.format(fr_heel_cnd))
-        pm.connectAttr('{}.outColorR'.format(fr_heel_cnd),
-                       '{}.rotateX'.format(heel_jnt))
-
-        fr_set_range = pm.createNode('setRange', n='{}{}_fr_set_range'.format(
-            side, self.pymel_limb))
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.valueX'.format(fr_set_range))
-        pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
-                       '{}.maxX'.format(fr_set_range))
-        pm.setAttr('{}.oldMaxX'.format(fr_set_range), 50)
-
-        const_50 = pm.createNode('floatConstant', n='{}{}_const_50'.format(
-            side, self.pymel_limb))
-        pm.setAttr('{}.inFloat'.format(const_50), 50)
-        fr_tip_minus = pm.createNode('plusMinusAverage',
-                                     n='{}{}_fr_tip_minus'.format(
-                                         side, self.pymel_limb))
-        pm.setAttr('{}.operation'.format(fr_tip_minus), 2)
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.input1D[0]'.format(fr_tip_minus))
-        pm.connectAttr('{}.outFloat'.format(const_50),
-                       '{}.input1D[1]'.format(fr_tip_minus))
-        fr_tip_cnd = pm.createNode('condition',
-                                   n='{}{}_fr_tip_cnd'.format(
-                                       side, self.pymel_limb))
-        pm.setAttr('{}.operation'.format(fr_tip_cnd), 2)
-        pm.setAttr('{}.colorIfFalseR'.format(fr_tip_cnd), 0)
-        pm.setAttr('{}.secondTerm'.format(fr_tip_cnd), 50)
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.firstTerm'.format(fr_tip_cnd))
-        pm.connectAttr('{}.output1D'.format(fr_tip_minus),
-                       '{}.colorIfTrueR'.format(fr_tip_cnd))
-        pm.connectAttr('{}.outColorR'.format(fr_tip_cnd),
-                       '{}.rotateX'.format(tip_jnt))
-        pm.connectAttr('{}.outValueX'.format(fr_set_range),
-                       '{}.colorIfFalseG'.format(fr_tip_cnd))
-
-        fr_set_range2 = pm.createNode('setRange',
-                                      n='{}{}_fr_set_range2'.format(
-                                          side, self.pymel_limb))
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.valueX'.format(fr_set_range2))
-        pm.setAttr('{}.oldMinX'.format(fr_set_range2), 50)
-        pm.setAttr('{}.oldMaxX'.format(fr_set_range2), 100)
-        pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
-                       '{}.minX'.format(fr_set_range2))
-        pm.setAttr('{}.maxX'.format(fr_set_range2), 0)
-        pm.connectAttr('{}.outValueX'.format(fr_set_range2),
-                       '{}.colorIfTrueG'.format(fr_tip_cnd))
-        pm.connectAttr('{}.outColorG'.format(fr_tip_cnd),
-                       '{}.rotateX'.format(toe_jnt))
-
-        # other attr
-        pm.addAttr(ctrl, ln='move_heel', k=True)
-        pm.connectAttr('{}.move_heel'.format(ctrl),
-                       '{}.rotateX'.format(toe_null))
-
-        pm.addAttr(ctrl, ln='tip_toe', k=True)
-        pm.connectAttr('{}.tip_toe'.format(ctrl),
-                       '{}.rotateX'.format(tip_null))
-
-        pm.addAttr(ctrl, ln='toe_flex', k=True)
-        pm.connectAttr('{}.toe_flex'.format(ctrl),
-                       '{}.rotateY'.format(toetap_jnt))
-
-        pm.addAttr(ctrl, ln='toe_bend', k=True)
-        pm.connectAttr('{}.toe_bend'.format(ctrl),
-                       '{}.rotateZ'.format(toetap_jnt))
-
-        pm.addAttr(ctrl, ln='toe_twist', k=True)
-        pm.connectAttr('{}.toe_twist'.format(ctrl),
-                       '{}.rotateX'.format(toetap_jnt))
-
-        pm.addAttr(ctrl, ln='swing', k=True)
-        pm.connectAttr('{}.swing'.format(ctrl),
-                       '{}.rotateY'.format(swing_jnt))
-
-        # bank attr
-        pm.addAttr(ctrl, ln='bank', k=True)
-        bank_cnd = pm.createNode('condition',
-                                 n='{}{}_bank_cnd'.format(
-                                     side, self.pymel_limb))
-        pm.setAttr('{}.operation'.format(bank_cnd), 2)
-        pm.setAttr('{}.colorIfFalseR'.format(bank_cnd), 0)
-        pm.connectAttr('{}.bank'.format(ctrl), '{}.firstTerm'.format(bank_cnd))
-        pm.connectAttr('{}.bank'.format(ctrl),
-                       '{}.colorIfFalseG'.format(bank_cnd))
-        pm.connectAttr('{}.bank'.format(ctrl),
-                       '{}.colorIfTrueR'.format(bank_cnd))
-        pm.connectAttr('{}.outColorR'.format(bank_cnd),
-                       '{}.rotateZ'.format(bank_in_jnt))
-        pm.connectAttr('{}.outColorG'.format(bank_cnd),
-                       '{}.rotateZ'.format(bank_out_jnt))
-
-        # connections
-        self.pymel_limb.connect_element(toe_null, sys_attr)
-        self.pymel_limb.connect_element(toe_null_null, sys_attr)
-        self.pymel_limb.connect_element(tip_null, sys_attr)
-        self.pymel_limb.connect_element(fr_heel_cnd, sys_attr)
-        self.pymel_limb.connect_element(const_50, sys_attr)
-        self.pymel_limb.connect_element(fr_set_range, sys_attr)
-        self.pymel_limb.connect_element(fr_set_range2, sys_attr)
-        self.pymel_limb.connect_element(fr_tip_cnd, sys_attr)
-        self.pymel_limb.connect_element(fr_tip_minus, sys_attr)
-        self.pymel_limb.connect_element(bank_cnd, sys_attr)
-
-    def _create_rig(self):
-        super(RigBuilder, self)._create_rig()
-
-    def create(self):
-        super(RigBuilder).create()
 
 #
 # def other_facial_build(self):

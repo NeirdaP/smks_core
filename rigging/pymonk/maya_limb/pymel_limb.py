@@ -336,7 +336,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         # try:
         attribute = self.get_attribute(attribute_name)
-        LOGGER.info('Getting connected elements from attribute: {}'.format(
+        LOGGER.debug('Getting connected elements from attribute: {}'.format(
             attribute))
         return pm.listConnections(attribute, d=True, s=False)
         # except pm.MayaAttributeError as e:
@@ -606,8 +606,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             element_plug_attribute = self.get_any_attribute(
                 element, element_plug_attribute_name)
             existing_connections = self.get_connected_elements(attribute_name)
-            LOGGER.info('element: {}'.format(element))
-            LOGGER.info('existing_connections: {}'.format(existing_connections))
+            LOGGER.debug('element: {}'.format(element))
+            LOGGER.debug('existing_connections: {}'.format(existing_connections))
             if element in existing_connections:
                 LOGGER.warning(
                     'element {} is already connected to {}. Skipping '

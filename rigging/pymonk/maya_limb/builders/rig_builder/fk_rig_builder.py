@@ -74,11 +74,12 @@ class FkRigBuilder(RootRigBuilder):
                     self.pymel_limb.get_connected_elements(attr)[length])
                 pm.setAttr(last_jnt_attr, 0, 0, 0, type="double3")
 
-        if self.side_name == 'left':
-            if self.limb_type == PymonkEnum.SOLE:
-                self._mirror_joints_with_scale(suffix=suffix, attr=attr)
-            else:
-                self._mirror_joints(suffix=suffix, attr=attr)
+        # Note: Mirroring is now done at PymelLimb level prior to Rig Building
+        # if self.side_name == 'left':
+        #     if self.limb_type == PymonkEnum.SOLE:
+        #         self._mirror_joints_with_scale(suffix=suffix, attr=attr)
+        #     else:
+        #         self._mirror_joints(suffix=suffix, attr=attr)
 
     def _get_leaders_for_constraint_switch(self, pymel_limb, is_mirror=False):
         if pymel_limb.label == PymonkEnum.ROOT:
@@ -203,22 +204,3 @@ class FkRigBuilder(RootRigBuilder):
             self._create_joints()
             if self.limb_type != PymonkEnum.TOES:
                 self._create_controllers()
-
-    def create(self):
-        if not self.pymel_limb.get_guides():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise MissingGuidesError(
-                'No guides exist for this limb, please create them first.')
-        # Check if some skin_joints connected to pymel_limb already exist
-        if self.pymel_limb.get_skin_joints():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise ExistingRigError(
-                'Some joints already exist for Limb {}'.format(self.limb_name))
-
-        self._create_rig()
-        for child in self.pymel_limb.get_children():
-            if child.get_skin_joints():
-                self._reparent_child(child)
-        return

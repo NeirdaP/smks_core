@@ -72,9 +72,9 @@ class PymelLimbController(object):
         :return: list of PymelLimb instances
         :rtype: list
         """
-        LOGGER.info('limb_type: {}'.format(limb_type))
-        LOGGER.info('side: {}'.format(side))
-        LOGGER.info('increment: {}'.format(increment))
+        LOGGER.debug('limb_type: {}'.format(limb_type))
+        LOGGER.debug('side: {}'.format(side))
+        LOGGER.debug('increment: {}'.format(increment))
         pymel_limbs_of_type = set()
         for pymel_limb in cls.get_pymel_limbs():
             pymel_limb_type = pymel_limb.otherType.get()
@@ -139,7 +139,7 @@ class PymelLimbController(object):
         :param graph_position:
         :type graph_position:
         """
-        LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
+        LOGGER.debug('Setting graph_position {} to limb_loc {}...'.format(
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
 
@@ -180,6 +180,7 @@ class PymelLimbController(object):
 
         # Create an instance of RigBuilder
         rig_builders = limb_settings.get_rig_builders(pymel_limb)
+        LOGGER.info('rig_builders: {}'.format(rig_builders))
 
         # Ask the guide_builder to create the rig
         for builder in rig_builders:

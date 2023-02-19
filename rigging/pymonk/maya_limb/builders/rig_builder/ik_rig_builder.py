@@ -461,7 +461,7 @@ class IkRigBuilder(FkRigBuilder):
         ik_name = skin_joints[0].replace('_skin', '_ik_jnt')
         first_ik_joint = pm.duplicate(skin_joints[0], n=ik_name)
         pm.hide(first_ik_joint)
-        ik_joints = pm.listRelatives(first_ik_joint[0], ad=True)
+        ik_joints = pm.listRelatives(first_ik_joint[0], ad=True, type='joint')
         ik_joints.extend(first_ik_joint)
         ik_joints.reverse()
 
@@ -470,6 +470,17 @@ class IkRigBuilder(FkRigBuilder):
             self.pymel_limb.connect_element(ik_joint, ik_jnt_attr)
             pm.rename(ik_joint_name, ik_joint_name.replace('_skin', '_ik_jnt'))
 
+        start_joint = ik_joints[0]
+        end_joint = ik_joints[-1]
+        LOGGER.info('start_joint: {}'.format(start_joint))
+        LOGGER.info('end_joint: {}'.format(end_joint))
+
+        if not isinstance(start_joint, pm.nt.Joint):
+            raise TypeError('Expected a start joint, got: {}'.format(
+                start_joint))
+        if not isinstance(end_joint, pm.nt.Joint):
+            raise TypeError('Expected an end joint, got: {}'.format(
+                end_joint))
         ik_handle = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],
                                 n='{}{}_ikHandle'.format(
                                     side, self.pymel_limb.name()))
@@ -519,22 +530,3 @@ class IkRigBuilder(FkRigBuilder):
             else:
                 if self.limb_type in (PymonkEnum.TOES, PymonkEnum.FOOT):
                     self._link_ikfk_from_parent()
-
-    def create(self):
-        if not self.pymel_limb.get_guides():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise MissingGuidesError(
-                'No guides exist for this limb, please create them first.')
-        # Check if some skin_joints connected to pymel_limb already exist
-        if self.pymel_limb.get_skin_joints():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise ExistingRigError(
-                'Some joints already exist for Limb {}'.format(self.limb_name))
-
-        self._create_rig()
-        for child in self.pymel_limb.get_children():
-            if child.get_skin_joints():
-                self._reparent_child(child)
-        return

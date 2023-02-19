@@ -1,16 +1,160 @@
 import pymel.core as pm
 
-from .ik_rig_builder import IkRigBuilder
+from smks_core.rigging.create import controller
+from smks_core.utils.maya.bounding_boxes import get_dimensions_from_joints
+from smks_core.rigging.update_item_shape import _set_shape_scale
+from smks_core.rigging.update_item_shape import update_items_shape
+from smks_core.rigging.display import set_auto_color
+from smks_core.rigging.rig_tools import add_null
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
+    import AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
+from .ik_rig_builder import IkRigBuilder
+
 
 class SoleRigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(SoleRigBuilder, self).__init__(pymel_limb, limb_settings)
+
+    def _create_foot_attr(self, ctrl, jnt_attr, sys_attr, side):
+        rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
+        if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
+            bank_out_jnt = rv_jnts[1]
+            bank_in_jnt = rv_jnts[2]
+        else:
+            bank_out_jnt = rv_jnts[2]
+            bank_in_jnt = rv_jnts[1]
+        heel_jnt = rv_jnts[0]
+        tip_jnt = rv_jnts[3]
+        toe_jnt = rv_jnts[4]
+        swing_jnt = rv_jnts[6]
+        toetap_jnt = rv_jnts[7]
+        toe_null = add_null(toe_jnt)
+        toe_null_null = add_null(toe_null)
+        tip_null = add_null(tip_jnt)
+
+        # foot roll
+        pm.addAttr(ctrl, ln='foot_roll', k=True)
+        pm.addAttr(ctrl, ln='foot_roll_angle', k=True, dv=45)
+
+        fr_heel_cnd = pm.createNode('condition', n='{}{}_fr_heel_cnd'.format(
+            side, self.pymel_limb))
+        pm.setAttr('{}.operation'.format(fr_heel_cnd), 4)
+        pm.setAttr('{}.colorIfFalseR'.format(fr_heel_cnd), 0)
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.firstTerm'.format(fr_heel_cnd))
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.colorIfTrueR'.format(fr_heel_cnd))
+        pm.connectAttr('{}.outColorR'.format(fr_heel_cnd),
+                       '{}.rotateX'.format(heel_jnt))
+
+        fr_set_range = pm.createNode('setRange', n='{}{}_fr_set_range'.format(
+            side, self.pymel_limb))
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.valueX'.format(fr_set_range))
+        pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
+                       '{}.maxX'.format(fr_set_range))
+        pm.setAttr('{}.oldMaxX'.format(fr_set_range), 50)
+
+        const_50 = pm.createNode('floatConstant', n='{}{}_const_50'.format(
+            side, self.pymel_limb))
+        pm.setAttr('{}.inFloat'.format(const_50), 50)
+        fr_tip_minus = pm.createNode('plusMinusAverage',
+                                     n='{}{}_fr_tip_minus'.format(
+                                         side, self.pymel_limb))
+        pm.setAttr('{}.operation'.format(fr_tip_minus), 2)
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.input1D[0]'.format(fr_tip_minus))
+        pm.connectAttr('{}.outFloat'.format(const_50),
+                       '{}.input1D[1]'.format(fr_tip_minus))
+        fr_tip_cnd = pm.createNode('condition',
+                                   n='{}{}_fr_tip_cnd'.format(
+                                       side, self.pymel_limb))
+        pm.setAttr('{}.operation'.format(fr_tip_cnd), 2)
+        pm.setAttr('{}.colorIfFalseR'.format(fr_tip_cnd), 0)
+        pm.setAttr('{}.secondTerm'.format(fr_tip_cnd), 50)
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.firstTerm'.format(fr_tip_cnd))
+        pm.connectAttr('{}.output1D'.format(fr_tip_minus),
+                       '{}.colorIfTrueR'.format(fr_tip_cnd))
+        pm.connectAttr('{}.outColorR'.format(fr_tip_cnd),
+                       '{}.rotateX'.format(tip_jnt))
+        pm.connectAttr('{}.outValueX'.format(fr_set_range),
+                       '{}.colorIfFalseG'.format(fr_tip_cnd))
+
+        fr_set_range2 = pm.createNode('setRange',
+                                      n='{}{}_fr_set_range2'.format(
+                                          side, self.pymel_limb))
+        pm.connectAttr('{}.foot_roll'.format(ctrl),
+                       '{}.valueX'.format(fr_set_range2))
+        pm.setAttr('{}.oldMinX'.format(fr_set_range2), 50)
+        pm.setAttr('{}.oldMaxX'.format(fr_set_range2), 100)
+        pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
+                       '{}.minX'.format(fr_set_range2))
+        pm.setAttr('{}.maxX'.format(fr_set_range2), 0)
+        pm.connectAttr('{}.outValueX'.format(fr_set_range2),
+                       '{}.colorIfTrueG'.format(fr_tip_cnd))
+        pm.connectAttr('{}.outColorG'.format(fr_tip_cnd),
+                       '{}.rotateX'.format(toe_jnt))
+
+        # other attr
+        pm.addAttr(ctrl, ln='move_heel', k=True)
+        pm.connectAttr('{}.move_heel'.format(ctrl),
+                       '{}.rotateX'.format(toe_null))
+
+        pm.addAttr(ctrl, ln='tip_toe', k=True)
+        pm.connectAttr('{}.tip_toe'.format(ctrl),
+                       '{}.rotateX'.format(tip_null))
+
+        pm.addAttr(ctrl, ln='toe_flex', k=True)
+        pm.connectAttr('{}.toe_flex'.format(ctrl),
+                       '{}.rotateY'.format(toetap_jnt))
+
+        pm.addAttr(ctrl, ln='toe_bend', k=True)
+        pm.connectAttr('{}.toe_bend'.format(ctrl),
+                       '{}.rotateZ'.format(toetap_jnt))
+
+        pm.addAttr(ctrl, ln='toe_twist', k=True)
+        pm.connectAttr('{}.toe_twist'.format(ctrl),
+                       '{}.rotateX'.format(toetap_jnt))
+
+        pm.addAttr(ctrl, ln='swing', k=True)
+        pm.connectAttr('{}.swing'.format(ctrl),
+                       '{}.rotateY'.format(swing_jnt))
+
+        # bank attr
+        pm.addAttr(ctrl, ln='bank', k=True)
+        bank_cnd = pm.createNode('condition',
+                                 n='{}{}_bank_cnd'.format(
+                                     side, self.pymel_limb))
+        pm.setAttr('{}.operation'.format(bank_cnd), 2)
+        pm.setAttr('{}.colorIfFalseR'.format(bank_cnd), 0)
+        pm.connectAttr('{}.bank'.format(ctrl), '{}.firstTerm'.format(bank_cnd))
+        pm.connectAttr('{}.bank'.format(ctrl),
+                       '{}.colorIfFalseG'.format(bank_cnd))
+        pm.connectAttr('{}.bank'.format(ctrl),
+                       '{}.colorIfTrueR'.format(bank_cnd))
+        pm.connectAttr('{}.outColorR'.format(bank_cnd),
+                       '{}.rotateZ'.format(bank_in_jnt))
+        pm.connectAttr('{}.outColorG'.format(bank_cnd),
+                       '{}.rotateZ'.format(bank_out_jnt))
+
+        # connections
+        self.pymel_limb.connect_element(toe_null, sys_attr)
+        self.pymel_limb.connect_element(toe_null_null, sys_attr)
+        self.pymel_limb.connect_element(tip_null, sys_attr)
+        self.pymel_limb.connect_element(fr_heel_cnd, sys_attr)
+        self.pymel_limb.connect_element(const_50, sys_attr)
+        self.pymel_limb.connect_element(fr_set_range, sys_attr)
+        self.pymel_limb.connect_element(fr_set_range2, sys_attr)
+        self.pymel_limb.connect_element(fr_tip_cnd, sys_attr)
+        self.pymel_limb.connect_element(fr_tip_minus, sys_attr)
+        self.pymel_limb.connect_element(bank_cnd, sys_attr)
 
     def _rev_foot_rig(self, is_mirror=False):
         """
@@ -57,13 +201,13 @@ class SoleRigBuilder(IkRigBuilder):
             if self.side_name == 'left':
                 side = 'l_'
 
-            #resize the traj and pos ctrl
+            # resize the traj and pos ctrl
             foot_x_value = pm.xform(guides_list[0],
                                     q=True, ws=True, t=True)[0] * 2
             root_ctrls = self.pymel_limb.root.get_connected_elements(
                 AttributesEnum.CONTROLLERS)
             for root_ctrl in root_ctrls:
-                update_item_shape._set_shape_scale(root_ctrl.getShape(),
+                _set_shape_scale(root_ctrl.getShape(),
                                                    (foot_x_value, 1,
                                                     foot_x_value))
         else:
@@ -146,18 +290,19 @@ class SoleRigBuilder(IkRigBuilder):
         ik_ctrl_name = '{}{}_ik'.format(side, self.pymel_limb.label)
 
         # Get dimensions
-        ik_ctrl_scale = bounding_boxes.get_dimensions_from_joints(
+        ik_ctrl_scale = get_dimensions_from_joints(
             self.pymel_limb.get_connected_elements(jnt_attr))
 
-        ik_ctrl = create.controller(core_name=ik_ctrl_name, line_width=2,
-                                    shape_preset='Cube', scale=ik_ctrl_scale)
+        ik_ctrl = controller(
+            core_name=ik_ctrl_name, line_width=2, shape_preset='Cube',
+            scale=ik_ctrl_scale)
         set_auto_color([ik_ctrl])
         pm.xform(ik_ctrl, ws=True, matrix=pm.xform(ik_leg_ctrl, q=True, ws=True,
                                                    matrix=True))
-        rv_foot_null = rig_tools.add_null(
+        rv_foot_null = add_null(
             self.pymel_limb.get_connected_elements(jnt_attr)[0])
         pm.parentConstraint(ik_ctrl, rv_foot_null, mo=True)
-        ik_ctrl_null = rig_tools.add_null(ik_ctrl)
+        ik_ctrl_null = add_null(ik_ctrl)
         ik_ctrl_grp = pm.group(em=True,
                                p=self.pymel_limb.root.get_system_nodes()[2],
                                n='{}_grp'.format(ik_ctrl))
@@ -174,17 +319,16 @@ class SoleRigBuilder(IkRigBuilder):
         toe_fk_jnt = self.pymel_limb.get_connected_elements(ik_snap_attr)[1]
         toe_fk_ctrl_name = self.pymel_limb.get_connected_elements(
             ik_snap_attr)[1].replace('_jnt', '')
-        toe_fk_ctrl = create.controller(core_name=toe_fk_ctrl_name,
-                                        shape_preset='Circle')
+        toe_fk_ctrl = controller(
+            core_name=toe_fk_ctrl_name, shape_preset='Circle')
         guide_jnt = self.parent_pymel_limb.get_guide_joints()[0]
-        update_item_shape.update_items_shape([toe_fk_ctrl], guide_jnt,
-                                             line_width=2)
+        update_items_shape([toe_fk_ctrl], guide_jnt, line_width=2)
         set_auto_color([toe_fk_ctrl])
         pm.xform(toe_fk_ctrl, ws=True, matrix=pm.xform(toe_fk_jnt, q=True,
                                                        ws=True, matrix=True))
         pm.parent(toe_fk_ctrl, leg_limb.get_connected_elements(
             fk_ctrl_attr)[-1])
-        toe_fk_null = rig_tools.add_null(toe_fk_ctrl)
+        toe_fk_null = add_null(toe_fk_ctrl)
         pm.parentConstraint(toe_fk_ctrl, toe_fk_jnt, mo=True)
         self.pymel_limb.connect_element(toe_fk_ctrl, fk_ctrl_attr)
         self.pymel_limb.connect_element(toe_fk_null, sys_attr)
@@ -212,11 +356,13 @@ class SoleRigBuilder(IkRigBuilder):
         """
         super(SoleRigBuilder, self)._create_rig()
         if self.limb_type == PymonkEnum.SOLE:
-            self._link_ikfk_from_parent()
-            self._rev_foot_rig()
-            if self.side_name == 'left':
-                self._link_ikfk_from_parent(True)
-                self._rev_foot_rig(True)
+            raise TypeError('Expected a limb of type {}, got: {}'.format(
+                PymonkEnum.SOLE, self.limb_type))
+        self._link_ikfk_from_parent()
+        self._rev_foot_rig()
+        if self.side_name == 'left':
+            self._link_ikfk_from_parent(True)
+            self._rev_foot_rig(True)
 
     def create(self):
         if not self.pymel_limb.get_guides():

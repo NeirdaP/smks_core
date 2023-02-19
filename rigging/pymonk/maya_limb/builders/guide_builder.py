@@ -573,11 +573,11 @@ class GuideBuilder(BaseBuilder):
                 pm.geometryConstraint(poly_plane, split_guide)
 
                 # calculating split position
-                LOGGER.info('Calculating split_position for {}..'.format(
+                LOGGER.debug('Calculating split_position for {}..'.format(
                     self.guide_kwargs))
-                LOGGER.info('self.direction: {}'.format(self.direction))
-                LOGGER.info('self.up_direction: {}'.format(self.up_direction))
-                LOGGER.info('self.base_position: {}'.format(self.base_position))
+                LOGGER.debug('self.direction: {}'.format(self.direction))
+                LOGGER.debug('self.up_direction: {}'.format(self.up_direction))
+                LOGGER.debug('self.base_position: {}'.format(self.base_position))
 
                 split_position = [
                     (dir_ * self.length * (i + 1) / splits_amount) + _base +
@@ -585,7 +585,7 @@ class GuideBuilder(BaseBuilder):
                     for dir_, up_, _base
                     in zip(self.direction, self.up_direction,
                            self.base_position)]
-                LOGGER.info('split_position: {}'.format(split_position))
+                LOGGER.debug('split_position: {}'.format(split_position))
 
                 guide_kwargs = self.guide_kwargs
                 guide_kwargs['extra_part'] = 'tmp'

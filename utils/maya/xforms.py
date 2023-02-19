@@ -254,7 +254,7 @@ def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
     :return:
     :rtype:
     """
-    LOGGER.info('Getting mirror_position from {} (parent {})...'.format(
+    LOGGER.debug('Getting mirror_position from {} (parent {})...'.format(
         item, parent))
     return [iwp * mir - pwp for iwp, pwp, mir in zip(
             pm.xform(item, q=True, ws=True, t=True),

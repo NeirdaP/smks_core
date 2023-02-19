@@ -108,11 +108,11 @@ def create_constraint(
     maya_constraint_func = get_maya_constraint(
         '{}Constraint'.format(constraint_type))
     LOGGER.debug('maya_constraint_func: {}'.format(maya_constraint_func))
-    LOGGER.info('leaders:')
+    LOGGER.debug('leaders:')
     for leader in leaders:
-        LOGGER.info('{}- {} ({})'.format(SPACE, leader, leader.type()))
+        LOGGER.debug('{}- {} ({})'.format(SPACE, leader, leader.type()))
 
-    LOGGER.info('follower: {} ({})'.format(follower, follower.type()))
+    LOGGER.debug('follower: {} ({})'.format(follower, follower.type()))
     locked_attrs = []
     # Un-Lock attrs
     for channel in 'trs':
@@ -151,7 +151,7 @@ def get_weight_alias_list(constraint):
             " are {}".format(constraint.type(), valid_types))
 
     maya_constraint_func = get_maya_constraint(constraint.type())
-    LOGGER.info('maya_constraint_func: {}'.format(maya_constraint_func))
+    LOGGER.debug('maya_constraint_func: {}'.format(maya_constraint_func))
     return maya_constraint_func(constraint, query=True, weightAliasList=True)
 
 

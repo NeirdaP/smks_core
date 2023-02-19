@@ -232,12 +232,12 @@ class AssetController(PymelLimbController):
         :param indent: logging indent
         :type indent: int
         """
-        LOGGER.info('Adding child limb of type:')
-        LOGGER.info('parent_pymel_limb: {}'.format(parent_pymel_limb))
-        LOGGER.info('child_limb_type: {}'.format(child_limb_type))
-        LOGGER.info('position: {}'.format(position))
-        LOGGER.info('side: {}'.format(side))
-        LOGGER.info('indent: {}'.format(indent))
+        LOGGER.debug('Adding child limb of type:')
+        LOGGER.debug('parent_pymel_limb: {}'.format(parent_pymel_limb))
+        LOGGER.debug('child_limb_type: {}'.format(child_limb_type))
+        LOGGER.debug('position: {}'.format(position))
+        LOGGER.debug('side: {}'.format(side))
+        LOGGER.debug('indent: {}'.format(indent))
 
         ind = Indent(indent)
         # Check that given limb is a PymelLimb instance
@@ -262,7 +262,7 @@ class AssetController(PymelLimbController):
                 child_limb_settings.graph_position, mirror_vector)]
         child_pymel_limb = self.get_initialized_pymel_limb(
             child_limb_type, limb_settings=child_limb_settings)
-        LOGGER.info('child_pymel_limb: {}'.format(child_pymel_limb))
+        LOGGER.debug('child_pymel_limb: {}'.format(child_pymel_limb))
         # Make new_child_limb an actual child of limb
         child_pymel_limb.setParent(parent_pymel_limb)
 
@@ -329,7 +329,7 @@ class AssetController(PymelLimbController):
         limb_type = child_limb.otherType.get()
 
         # create a mirror child
-        LOGGER.info('{}Creating a mirror child...'.format(ind.nt(2)))
+        LOGGER.debug('{}Creating a mirror child...'.format(ind.nt(2)))
         mirror_child_limb = self.add_child_limb_of_type(
             parent_pymel_limb=parent_pymel_limb,
             child_limb_type=limb_type,
@@ -337,25 +337,25 @@ class AssetController(PymelLimbController):
             side=mirror_side,
             mirror_vector=mirror_vector,
         )
-        LOGGER.info('{}mirror_child_limb: {}'.format(
+        LOGGER.debug('{}mirror_child_limb: {}'.format(
             ind.nt(2), mirror_child_limb))
 
     @classmethod
     def get_mirror_side(cls, pymel_limb):
         side_name = pymel_limb.get_side_name()
-        LOGGER.info('side_name: {}'.format(side_name))
-        LOGGER.info('PymonkEnum.SIDES:')
+        LOGGER.debug('side_name: {}'.format(side_name))
+        LOGGER.debug('PymonkEnum.SIDES:')
         for i, _ in enumerate(PymonkEnum.SIDES):
-            LOGGER.info('- {}: {}'.format(i, _))
+            LOGGER.debug('- {}: {}'.format(i, _))
         try:
             index = PymonkEnum.SIDES.index(side_name)
         except ValueError as e:
             LOGGER.warning('{} is not sided and will be returned has a mirror '
                            'side'.format(side_name))
             return side_name
-        LOGGER.info('index: {}'.format(index))
+        LOGGER.debug('index: {}'.format(index))
         mirror_index = 1 - index
-        LOGGER.info('mirror_index: {}'.format(mirror_index))
+        LOGGER.debug('mirror_index: {}'.format(mirror_index))
         return PymonkEnum.SIDES[mirror_index]
 
     @classmethod
@@ -373,10 +373,10 @@ class AssetController(PymelLimbController):
         mirror_side_name = cls.get_mirror_side(pymel_limb)
         limb_increment = pymel_limb.increment.get()
 
-        LOGGER.info('Getting mirror pymel limbs...')
+        LOGGER.debug('Getting mirror pymel limbs...')
         mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
             limb_type, side=mirror_side_name, increment=limb_increment)
-        LOGGER.info('mirror_pymel_limbs: {}'.format(mirror_pymel_limbs))
+        LOGGER.debug('mirror_pymel_limbs: {}'.format(mirror_pymel_limbs))
         if not mirror_pymel_limbs:
             raise NoMirrorLimbError(
                 'Could not find any mirror pymel_limb from {}'.format(
@@ -427,10 +427,10 @@ class AssetController(PymelLimbController):
         :type indent: int
         """
         ind = Indent(indent)
-        LOGGER.info('mirroring pymel_limb: {} ...'.format(pymel_limb))
+        LOGGER.debug('mirroring pymel_limb: {} ...'.format(pymel_limb))
         # get mirror parent
         mirror_parent = self.get_mirror_parent(pymel_limb)
-        LOGGER.info('{}mirror_parent: {}'.format(ind.nt(1), mirror_parent))
+        LOGGER.debug('{}mirror_parent: {}'.format(ind.nt(1), mirror_parent))
 
         # get list of children
         children_limbs = pymel_limb.get_children()
@@ -441,13 +441,13 @@ class AssetController(PymelLimbController):
             if child_side_name in PymonkEnum.SIDES:
                 # get mirror side
                 mirror_side = self.get_mirror_side(child_limb)
-                LOGGER.info('mirror_side: {}'.format(mirror_side))
+                LOGGER.debug('mirror_side: {}'.format(mirror_side))
 
                 # get mirror position
                 mirror_position = get_mirror_position(
                     item=child_limb, parent=mirror_parent,
                     mirror_vector=mirror_vector)
-                LOGGER.info('{}mirror_position: {}'.format(ind.nt(2),
+                LOGGER.debug('{}mirror_position: {}'.format(ind.nt(2),
                             mirror_position))
 
                 # try to get the mirror child limb

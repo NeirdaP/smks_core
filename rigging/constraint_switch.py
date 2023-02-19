@@ -19,19 +19,19 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
     """
     nice_names = []
     for leader_item in leader_items:
-        LOGGER.info('{}- {}'.format(SPACE, leader_item))
+        LOGGER.debug('{}- {}'.format(SPACE, leader_item))
         name_parts = leader_item.split('_')
         for exception in exceptions:
             while exception in name_parts:
-                LOGGER.info(
+                LOGGER.debug(
                     '{}Removing exception {}...'.format(SPACE * 2, exception))
                 name_parts.remove(exception)
         nice_name = ' '.join(name_parts)
         nice_names.append(nice_name)
 
     for leader_item, nice_name in zip(leader_items, nice_names):
-        LOGGER.info('{}- leader_item: {}'.format(SPACE, leader_item))
-        LOGGER.info('{}nice_name: {}'.format(SPACE * 2, nice_name))
+        LOGGER.debug('{}- leader_item: {}'.format(SPACE, leader_item))
+        LOGGER.debug('{}nice_name: {}'.format(SPACE * 2, nice_name))
 
     return nice_names
 
@@ -59,15 +59,15 @@ def compare_lists_brute_force(list_of_lists):
     non_identical_signs = []
     for i in range(n):
         for j in range(i + 1, n):
-            LOGGER.info('Comparing: {} with {}'.format(i, j))
+            LOGGER.debug('Comparing: {} with {}'.format(i, j))
             if compare_list_signs(list_of_lists[i], list_of_lists[j]):
                 identical_signs.append('{}, {}: True'.format(i, j))
             else:
                 identical_signs.append('{}, {}: False'.format(i, j))
                 non_identical_signs.append([i, j])
             total += 1
-    LOGGER.info('Compared a total of {} items'.format(total))
-    LOGGER.info('Found {} non identical signs'.format(len(non_identical_signs)))
+    LOGGER.debug('Compared a total of {} items'.format(total))
+    LOGGER.debug('Found {} non identical signs'.format(len(non_identical_signs)))
 
     return non_identical_signs
 
@@ -112,47 +112,47 @@ def _check_leader_items(leader_items, indent=0):
     :rtype:
     """
     ind = Indent(indent)
-    LOGGER.info('{}Checking leader_items...'.format(ind.nt(2)))
+    LOGGER.debug('{}Checking leader_items...'.format(ind.nt(2)))
 
     unrecognized_leader_items = []
 
-    LOGGER.info('{}leader_items:'.format(ind.nt(3)))
+    LOGGER.debug('{}leader_items:'.format(ind.nt(3)))
     for i, leader_item in enumerate(leader_items):
-        LOGGER.info('{}- {}'.format(ind.nt(4), leader_item))
+        LOGGER.debug('{}- {}'.format(ind.nt(4), leader_item))
 
         if leader_item == 'World':
-            LOGGER.info(
+            LOGGER.debug(
                 "{}leader_item is 'World', looking for an existing "
                 "world_parent_grp named '{}'".format(
                     ind.nt(5), WORLD_PARENT_GRP_NAME))
             if not pm.objExists(WORLD_PARENT_GRP_NAME):
-                LOGGER.info(
+                LOGGER.debug(
                     "{}No world_parent_grp named '{}' could be found. "
                     "Creating one".format(ind.nt(6), WORLD_PARENT_GRP_NAME))
                 leader_items[i] = pm.createNode(
                     'transform', name=WORLD_PARENT_GRP_NAME)
                 if pm.objExists('system_grp'):
                     pm.parent(WORLD_PARENT_GRP_NAME, 'system_grp')
-                LOGGER.info("{}leader_items[{}]: '{}'".format(
+                LOGGER.debug("{}leader_items[{}]: '{}'".format(
                     ind.nt(7), i, leader_items[i]))
             else:
                 leader_items[i] = pm.PyNode(WORLD_PARENT_GRP_NAME)
         else:
             if not pm.objExists(leader_item):
-                LOGGER.info(
+                LOGGER.debug(
                     "{}leader_item {} doesn't exist".format(
                         SPACE * 2, leader_item))
                 unrecognized_leader_items.append(leader_item)
-    LOGGER.info('{}leader_items checked.'.format(ind.nt(2)))
+    LOGGER.debug('{}leader_items checked.'.format(ind.nt(2)))
     # ---------------------------------------------------------------------
 
     # ask user if parent must be created under the world or ignored when
     # parent could not be found
     force_creation = 0
     if unrecognized_leader_items:
-        LOGGER.info('{}unrecognized_leader_items:'.format(ind.nt(2)))
+        LOGGER.debug('{}unrecognized_leader_items:'.format(ind.nt(2)))
         for item in unrecognized_leader_items:
-            LOGGER.info('{}- {}'.format(SPACE, item))
+            LOGGER.debug('{}- {}'.format(SPACE, item))
         LOGGER.error(
             '{} leader items could not be found. Do you want to ignore '
             'them or to force the creation of a leader_null under the '
@@ -175,16 +175,16 @@ def _get_leader_short_name(leader_item):
 
 def _check_xforms(constrained_item, leader_null, indent=0):
     ind = Indent(indent)
-    LOGGER.info('{}constrained_item: {}'.format(ind.nt(), constrained_item))
-    LOGGER.info('{}leader_null: {}'.format(ind.nt(), leader_null))
+    LOGGER.debug('{}constrained_item: {}'.format(ind.nt(), constrained_item))
+    LOGGER.debug('{}leader_null: {}'.format(ind.nt(), leader_null))
 
     for channel in ('t', 'ro', 's'):
         kwargs = {'q': True, 'ws': True, channel: True}
         constrained_item_xforms = pm.xform(constrained_item, **kwargs)
         leader_null_xforms = pm.xform(leader_null, **kwargs)
-        LOGGER.info('{}constrained_item ({}): {}'.format(
+        LOGGER.debug('{}constrained_item ({}): {}'.format(
             ind.nt(), channel, constrained_item_xforms))
-        LOGGER.info('{}leader_null ({}): {}'.format(
+        LOGGER.debug('{}leader_null ({}): {}'.format(
             ind.nt(), channel, leader_null_xforms))
 
         pre_message = ('{}{}'.format(ind.nt(), channel))
@@ -211,14 +211,14 @@ def _create_leader_duplicate(constrained_item, leader_item, indent=0):
             'parent'
         ]
     )
-    LOGGER.info('{}leader_null_name: {}'.format(ind.nt(), leader_null_name))
+    LOGGER.debug('{}leader_null_name: {}'.format(ind.nt(), leader_null_name))
     # leader_null = pm.createNode('transform', parent=leader_item,
     #                             n=leader_null_name)
     # constrained_item_matrix = pm.xform(
     #     constrained_item, matrix=True, q=True, ws=True)
     # pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)
     leader_null = pm.duplicate(constrained_item, po=True, n=leader_null_name)[0]
-    LOGGER.info('{}leader_null: {}'.format(ind.nt(), leader_null))
+    LOGGER.debug('{}leader_null: {}'.format(ind.nt(), leader_null))
     constrained_item_parent = constrained_item.getParent()
     pm.parent(leader_null, constrained_item_parent)
     # pm.parent(leader_null, leader_item)
@@ -254,18 +254,18 @@ def _consistent_scales(leader_item, constrained_item):
     """
     leader_item_scale = pm.xform(leader_item, q=True, ws=True, s=True)
     constrained_item_scale = pm.xform(constrained_item, q=True, ws=True, s=True)
-    LOGGER.info('Comparing:')
-    LOGGER.info('{}leader_item: {} ({}))'.format(SPACE, leader_item,
+    LOGGER.debug('Comparing:')
+    LOGGER.debug('{}leader_item: {} ({}))'.format(SPACE, leader_item,
                                                  leader_item_scale))
-    LOGGER.info('{}constrained_item: {} ({}))'.format(SPACE, constrained_item,
+    LOGGER.debug('{}constrained_item: {} ({}))'.format(SPACE, constrained_item,
                                                       constrained_item_scale))
     couple = (leader_item_scale, constrained_item_scale)
     signs = compare_list_signs(*couple)
-    LOGGER.info('signs: {}'.format(signs))
+    LOGGER.debug('signs: {}'.format(signs))
     if False in signs:
         LOGGER.warning('Scales {}, {} have different signs'.format(*couple))
     values = compare_list_values(*couple)
-    LOGGER.info('values: {}'.format(values))
+    LOGGER.debug('values: {}'.format(values))
     if False in values:
         LOGGER.warning('Scales {}, {} have different values'.format(*couple))
 
@@ -279,7 +279,7 @@ def _get_valid_leader_item(
         maintain_offset,
         indent=0):
     ind = Indent(0)
-    LOGGER.info('{}Getting valid_leader_item from {}...'.format(
+    LOGGER.debug('{}Getting valid_leader_item from {}...'.format(
         ind.nt(), leader_item))
 
     if leader_item != 'World':
@@ -311,10 +311,10 @@ def _get_valid_leader_items(leader_items, constrained_item,
     :rtype:
     """
     ind = Indent(indent)
-    LOGGER.info('{}leader_items: {}'.format(ind.nt(1), leader_items))
-    LOGGER.info('{}constrained_item: {}'.format(ind.nt(1), constrained_item))
-    LOGGER.info('{}maintain_offset: {}'.format(ind.nt(1), maintain_offset))
-    LOGGER.info('{}indent: {}'.format(ind.nt(1), indent))
+    LOGGER.debug('{}leader_items: {}'.format(ind.nt(1), leader_items))
+    LOGGER.debug('{}constrained_item: {}'.format(ind.nt(1), constrained_item))
+    LOGGER.debug('{}maintain_offset: {}'.format(ind.nt(1), maintain_offset))
+    LOGGER.debug('{}indent: {}'.format(ind.nt(1), indent))
 
     valid_leader_items = []
     for leader_item in leader_items:
@@ -352,19 +352,19 @@ def _create_constraint(
     :rtype:
     """
     ind = Indent(indent)
-    LOGGER.info('Creating Constraints...')
+    LOGGER.debug('Creating Constraints...')
     # nice_constrained_items = get_nice_names(constrained_items)
 
-    LOGGER.info('{}constraint_type: {}'.format(ind.nt(1), constraint_type))
-    LOGGER.info('{}leader_items: {}'.format(ind.nt(1), leader_items))
-    LOGGER.info('{}constrained_item: {}'.format(ind.nt(1), constrained_item))
-    LOGGER.info('{}control_object: {}'.format(ind.nt(1), control_object))
-    LOGGER.info('{}default_leader_index: {}'.format(
+    LOGGER.debug('{}constraint_type: {}'.format(ind.nt(1), constraint_type))
+    LOGGER.debug('{}leader_items: {}'.format(ind.nt(1), leader_items))
+    LOGGER.debug('{}constrained_item: {}'.format(ind.nt(1), constrained_item))
+    LOGGER.debug('{}control_object: {}'.format(ind.nt(1), control_object))
+    LOGGER.debug('{}default_leader_index: {}'.format(
         ind.nt(1), default_leader_index))
-    LOGGER.info('{}indent: {}'.format(ind.nt(1), indent))
+    LOGGER.debug('{}indent: {}'.format(ind.nt(1), indent))
 
     # constrained_item_short = constrained_item.split('|')[-1]
-    # LOGGER.info(
+    # LOGGER.debug(
     #     '{}constrained_item_short: {}'.format(
     #         SPACE * 2, constrained_item_short))
 
@@ -375,30 +375,30 @@ def _create_constraint(
             constraint_type))
 
     nice_names = get_nice_names(leader_items)
-    LOGGER.info('nice_names:')
+    LOGGER.debug('nice_names:')
     for name in nice_names:
-        LOGGER.info('{}- {}'.format(ind.nt(1), name))
+        LOGGER.debug('{}- {}'.format(ind.nt(1), name))
 
     en = ':'.join(nice_names)
     control_attr = attributes.add_attr(
         control_object,
         'enum', '_'.join((constraint_type, 'leader')),
         en=en, dv=default_leader_index)
-    LOGGER.info(
+    LOGGER.debug(
         'default_leader_index: {}'.format(default_leader_index))
-    LOGGER.info('len(nice_names): {}'.format(len(nice_names)))
-    LOGGER.info('control_attr.get(): {}'.format(control_attr.get()))
+    LOGGER.debug('len(nice_names): {}'.format(len(nice_names)))
+    LOGGER.debug('control_attr.get(): {}'.format(control_attr.get()))
     # pm.setAttr(control_attr, default_leader_index)
     # control_attr.set(default_leader_index)
 
     new_constraint = constraint.create_constraint(
         leader_items, constrained_item, constraint_type,
         maintainOffset=False)
-    LOGGER.info("Added constraint: {}".format(new_constraint))
+    LOGGER.debug("Added constraint: {}".format(new_constraint))
 
     weights_aliases = constraint.get_weight_alias_list(
         new_constraint)
-    LOGGER.info("weights_aliases: {}".format(weights_aliases))
+    LOGGER.debug("weights_aliases: {}".format(weights_aliases))
 
     for i, weight_alias in enumerate(weights_aliases):
         # Create network --------------------------------------
@@ -420,7 +420,7 @@ def _create_constraint(
         pm.connectAttr(control_attr, cnd_node.secondTerm)
         pm.connectAttr(cnd_node.outColorR, weight_alias)
 
-    LOGGER.info('Constraints Added.\n{}'.format('-' * 80))
+    LOGGER.debug('Constraints Added.\n{}'.format('-' * 80))
 
 
 def _constraint_switch(
@@ -456,11 +456,11 @@ def _constraint_switch(
     leader_items = list(leader_items)
     # short_leader_items = [i.split('|')[-1] for i in leader_items]
     # if ignore_namespaces:
-    #     LOGGER.info('ignoring namespaces...')
+    #     LOGGER.debug('ignoring namespaces...')
     #     short_leader_items = [i.split(':')[-1] for i in short_leader_items]
-    # LOGGER.info('short_leader_items:')
+    # LOGGER.debug('short_leader_items:')
     # for item in short_leader_items:
-    #     LOGGER.info('{}- {}'.format(SPACE, item))
+    #     LOGGER.debug('{}- {}'.format(SPACE, item))
 
     _check_leader_items(leader_items)
 

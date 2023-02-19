@@ -33,7 +33,14 @@ class BaseLimb(object):
         return GuideBuilder(pymel_limb, self)
 
     def get_rig_builders(self, pymel_limb):
-        return (RigBuilder(pymel_limb, self), )
+        """
+
+        :param pymel_limb:
+        :type pymel_limb:
+        :return:
+        :rtype: tuple
+        """
+        return RigBuilder(pymel_limb, self),
 
     @property
     def limb_type(self):

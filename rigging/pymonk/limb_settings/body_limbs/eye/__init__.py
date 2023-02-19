@@ -58,6 +58,13 @@ class Eye(SideLimb):
         }
 
     def get_rig_builders(self, pymel_limb):
+        """
+
+        :param pymel_limb:
+        :type pymel_limb:
+        :return:
+        :rtype: tuple
+        """
         return (
             EyeModBuilder(pymel_limb, self),
             EyeRigBuilder(pymel_limb, self)
