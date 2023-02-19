@@ -2,6 +2,7 @@ class PymonkEnum():
     ROOT = 'root'
     EYE = 'eye'
     FOOT = 'foot'
+    TOES = 'toes'
     SOLE = 'sole'
     CENTER = 'center'
     LEFT = 'left'
