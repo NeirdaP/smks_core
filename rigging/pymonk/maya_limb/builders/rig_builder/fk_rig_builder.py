@@ -25,7 +25,7 @@ class FkRigBuilder(RootRigBuilder):
 
     def _create_joints(self, guides_list=None,
                        attr=AttributesEnum.SKIN_JOINTS, reorient=True,
-                       match_orient=True):
+                       match_orient=True, suffix='_skin'):
 
         if not pm.hasAttr(self.pymel_limb, attr):
             pm.addAttr(self.pymel_limb, ln=attr, multi=True)
@@ -50,7 +50,7 @@ class FkRigBuilder(RootRigBuilder):
                                                        'base_joint',
                                                        side=self.side_name,
                                                        extra_part=str(i))
-            jnt_name = jnt_name.replace('_jnt', '_skin')
+            jnt_name = jnt_name.replace('_jnt', suffix)
             LOGGER.info('jnt name : {}'.format(jnt_name))
             pm.select(clear=True)
             jnt = pm.joint(n=jnt_name)
@@ -75,13 +75,6 @@ class FkRigBuilder(RootRigBuilder):
                     self.pymel_limb.get_connected_elements(attr)[length])
                 pm.setAttr(last_jnt_attr, 0, 0, 0, type="double3")
 
-        # Note: Mirroring is now done at PymelLimb level prior to Rig Building
-        # if self.side_name == 'left':
-        #     if self.limb_type == PymonkEnum.SOLE:
-        #         self._mirror_joints_with_scale(suffix=suffix, attr=attr)
-        #     else:
-        #         self._mirror_joints(suffix=suffix, attr=attr)
-
     def _get_leaders_for_constraint_switch(self, pymel_limb):
         if pymel_limb.label == PymonkEnum.ROOT:
             leaders_list=[]
@@ -92,9 +85,6 @@ class FkRigBuilder(RootRigBuilder):
         else:
             leaders_list = self._get_leaders_for_constraint_switch(
                 pymel_limb.get_parent())
-            # if is_mirror and pymel_limb.get_side_name() == 'left':
-            #     leaders_list.append(pymel_limb.get_controllers_mirror()[-1])
-            # else:
             leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
@@ -118,33 +108,11 @@ class FkRigBuilder(RootRigBuilder):
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
                        multi=True)
             fk_attr = AttributesEnum.FK
-        # if is_mirror:
-        #     attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR
-        #     if ik_fk:
-        #         attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR_FK
-        #         fk_attr = AttributesEnum.FK_MIRROR
-        #     else:
-        #         joints = self.pymel_limb.get_skin_joints_mirror()
-        #     attr_sys_nodes = AttributesEnum.SYSTEM_NODES
-        #     pm.addAttr(self.pymel_limb, ln=attr_ctrl,
-        #                multi=True)
-        #     try:
-        #         prev_ctrl = self.parent_controllers_mirror[-1]
-        #     except (pm.MayaAttributeError, IndexError) as e:
-        #         LOGGER.warning('Ignoring: {}'.format(e))
-        #     try:
-        #         parent_jnt = self.parent_skin_joints_mirror[-1]
-        #     except pm.MayaAttributeError as e:
-        #         LOGGER.warning('Ignoring {}'.format(e))
         if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
             del joints[0]
-        # i = 0
+
         # create a ctrl with their null for each joint of the pymel_limb
         for i, joint in enumerate(joints):
-            # if ik_fk:
-            #     ctrl_name = joint.replace('_jnt', '')
-            # else:
-            #     ctrl_name = joint.replace('_skin', '')
             ctrl = create.controller(
                 core_name=self.limb_name,
                 matrix=pm.xform(joint, q=True, ws=True, matrix=True),
@@ -154,8 +122,6 @@ class FkRigBuilder(RootRigBuilder):
                 shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
                 line_width=PymonkEnum.CONTROLLER_WIDTH
             )
-            # pm.xform(ctrl, ws=True,
-            #          matrix=)
             null = rig_tools.add_null(ctrl)
 
             # connect them in the limb at the right place
@@ -191,8 +157,6 @@ class FkRigBuilder(RootRigBuilder):
             prev_ctrl = ctrl
             pm.parentConstraint(ctrl, joint, mo=True)
             i = i + 1
-            # if is_mirror:
-            #     set_auto_color([ctrl])
 
     def _create_rig(self):
         """

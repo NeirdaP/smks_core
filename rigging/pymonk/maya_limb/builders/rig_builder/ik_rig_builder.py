@@ -24,11 +24,6 @@ class IkRigBuilder(FkRigBuilder):
         super(IkRigBuilder, self).__init__(pymel_limb, limb_settings)
 
     def _link_ikfk_from_parent(self):
-        # if is_mirror:
-        #     parent_ik_attr = self.parent_pymel_limb.get_ik_mirror()
-        #     ik_attr = AttributesEnum.IK_MIRROR
-        #     fk_attr = AttributesEnum.FK_MIRROR
-        # else:
         parent_ik_attr = self.parent_pymel_limb.get_ik()
         ik_attr = AttributesEnum.IK
         fk_attr = AttributesEnum.FK
@@ -41,10 +36,6 @@ class IkRigBuilder(FkRigBuilder):
                            '{}.{}'.format(self.pymel_limb, fk_attr))
 
     def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc):
-        # if is_mirror:
-        #     ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
-        #     ik_attr = AttributesEnum.IK_MIRROR
-        # else:
         ctrl_attr = AttributesEnum.CONTROLLERS_IK
         ik_attr = AttributesEnum.IK
 
@@ -120,7 +111,6 @@ class IkRigBuilder(FkRigBuilder):
             self.pymel_limb.root.get_connected_elements(
                 AttributesEnum.SYSTEM_NODES)[-1]),
             '{}.input2X'.format(scale_mult1))
-        LOGGER.info('*** ik_joints : {}'.format(ik_joints))
         default_length2 = get_distance_between_items(
             ik_joints[1], ik_joints[2])
         const_default_length2 = pm.createNode(
@@ -310,19 +300,6 @@ class IkRigBuilder(FkRigBuilder):
                        '{}.scaleX'.format(ik_joints[1]))
 
     def _create_ik_fk(self):
-        # create IK and FK joints
-        # if is_mirror:
-        #     pm.addAttr(self.pymel_limb, ln=AttributesEnum.SYSTEM_NODES_MIRROR,
-        #                multi=True)
-        #     skin_joints = self.pymel_limb.get_skin_joints_mirror()
-        #     side = 'r_'
-        #     ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
-        #     ik_snap_attr = AttributesEnum.IK_SNAP_MIRROR
-        #     ik_attr = AttributesEnum.IK_MIRROR
-        #     fk_attr = AttributesEnum.FK_MIRROR
-        #     ik_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
-        #     sys_attr = AttributesEnum.SYSTEM_NODES_MIRROR
-        # else:
         skin_joints = self.pymel_limb.get_skin_joints()
         ik_jnt_attr = AttributesEnum.IK_JOINTS
         ik_snap_attr = AttributesEnum.IK_SNAP
@@ -351,12 +328,6 @@ class IkRigBuilder(FkRigBuilder):
         switch_null = rig_tools.add_null(switch_ctrl)
         for attr in pm.listAttr(switch_ctrl, k=True):
             pm.setAttr('{}.{}'.format(switch_ctrl, attr), cb=False, l=True)
-        # if is_mirror:
-        #     pm.addAttr(self.pymel_limb, ln=AttributesEnum.CONTROLLERS_MIRROR,
-        #                multi=True)
-        #     self.pymel_limb.connect_element(switch_ctrl,
-        #                                     AttributesEnum.CONTROLLERS_MIRROR)
-        # else:
         self.pymel_limb.connect_element(switch_ctrl, AttributesEnum.CONTROLLERS)
         self.pymel_limb.connect_element(switch_null, sys_attr)
         pm.addAttr(switch_ctrl, longName='ik', type='double', k=1, min=0, max=1)
@@ -378,12 +349,6 @@ class IkRigBuilder(FkRigBuilder):
 
         parent_pymel_limb = self.pymel_limb.get_parent()
         LOGGER.info('parent_pymel_limb: {}'.format(parent_pymel_limb))
-        pm.parent(switch_null, parent_pymel_limb.get_controllers()[-1])
-        # if is_mirror and self.parent_pymel_limb.get_side_name() == \
-        #         PymonkEnum.LEFT:
-        #     pm.parent(
-        #         switch_null, parent_pymel_limb.get_controllers_mirror()[-1])
-        # else:
         pm.parent(switch_null, parent_pymel_limb.get_controllers()[-1])
 
         pm.connectAttr('{}.ik'.format(switch_ctrl),
@@ -426,9 +391,6 @@ class IkRigBuilder(FkRigBuilder):
                                         AttributesEnum.SYSTEM_NODES)
         self.pymel_limb.connect_element(fk_pv_loc, ik_snap_attr)
 
-        # if is_mirror:
-        #     last_fk_ctrl = self.pymel_limb.get_fk_controllers_mirror()[-1]
-        # else:
         last_fk_ctrl = self.pymel_limb.get_fk_controllers()[-1]
 
         ik_snap_grp = pm.group(n='{}ik_snap_grp'.format(self.pymel_limb),

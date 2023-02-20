@@ -21,7 +21,11 @@ class SoleRigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(SoleRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    def _create_foot_attr(self, ctrl, jnt_attr, sys_attr, side):
+    @property
+    def parent_skin_joints(self):
+        return self.parent_pymel_limb.get_skin_joints()
+
+    def _create_foot_attr(self, ctrl, jnt_attr, sys_attr):
         rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
         if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
             bank_out_jnt = rv_jnts[1]
@@ -42,8 +46,8 @@ class SoleRigBuilder(IkRigBuilder):
         pm.addAttr(ctrl, ln='foot_roll', k=True)
         pm.addAttr(ctrl, ln='foot_roll_angle', k=True, dv=45)
 
-        fr_heel_cnd = pm.createNode('condition', n='{}{}_fr_heel_cnd'.format(
-            side, self.pymel_limb))
+        fr_heel_cnd = pm.createNode('condition', n='{}_fr_heel_cnd'.format(
+            self.pymel_limb))
         pm.setAttr('{}.operation'.format(fr_heel_cnd), 4)
         pm.setAttr('{}.colorIfFalseR'.format(fr_heel_cnd), 0)
         pm.connectAttr('{}.foot_roll'.format(ctrl),
@@ -53,28 +57,27 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr('{}.outColorR'.format(fr_heel_cnd),
                        '{}.rotateX'.format(heel_jnt))
 
-        fr_set_range = pm.createNode('setRange', n='{}{}_fr_set_range'.format(
-            side, self.pymel_limb))
+        fr_set_range = pm.createNode('setRange', n='{}_fr_set_range'.format(
+            self.pymel_limb))
         pm.connectAttr('{}.foot_roll'.format(ctrl),
                        '{}.valueX'.format(fr_set_range))
         pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
                        '{}.maxX'.format(fr_set_range))
         pm.setAttr('{}.oldMaxX'.format(fr_set_range), 50)
 
-        const_50 = pm.createNode('floatConstant', n='{}{}_const_50'.format(
-            side, self.pymel_limb))
+        const_50 = pm.createNode('floatConstant', n='{}_const_50'.format(
+            self.pymel_limb))
         pm.setAttr('{}.inFloat'.format(const_50), 50)
         fr_tip_minus = pm.createNode('plusMinusAverage',
-                                     n='{}{}_fr_tip_minus'.format(
-                                         side, self.pymel_limb))
+                                     n='{}_fr_tip_minus'.format(
+                                         self.pymel_limb))
         pm.setAttr('{}.operation'.format(fr_tip_minus), 2)
         pm.connectAttr('{}.foot_roll'.format(ctrl),
                        '{}.input1D[0]'.format(fr_tip_minus))
         pm.connectAttr('{}.outFloat'.format(const_50),
                        '{}.input1D[1]'.format(fr_tip_minus))
         fr_tip_cnd = pm.createNode('condition',
-                                   n='{}{}_fr_tip_cnd'.format(
-                                       side, self.pymel_limb))
+                                   n='{}_fr_tip_cnd'.format(self.pymel_limb))
         pm.setAttr('{}.operation'.format(fr_tip_cnd), 2)
         pm.setAttr('{}.colorIfFalseR'.format(fr_tip_cnd), 0)
         pm.setAttr('{}.secondTerm'.format(fr_tip_cnd), 50)
@@ -88,8 +91,8 @@ class SoleRigBuilder(IkRigBuilder):
                        '{}.colorIfFalseG'.format(fr_tip_cnd))
 
         fr_set_range2 = pm.createNode('setRange',
-                                      n='{}{}_fr_set_range2'.format(
-                                          side, self.pymel_limb))
+                                      n='{}_fr_set_range2'.format(
+                                          self.pymel_limb))
         pm.connectAttr('{}.foot_roll'.format(ctrl),
                        '{}.valueX'.format(fr_set_range2))
         pm.setAttr('{}.oldMinX'.format(fr_set_range2), 50)
@@ -130,8 +133,7 @@ class SoleRigBuilder(IkRigBuilder):
         # bank attr
         pm.addAttr(ctrl, ln='bank', k=True)
         bank_cnd = pm.createNode('condition',
-                                 n='{}{}_bank_cnd'.format(
-                                     side, self.pymel_limb))
+                                 n='{}_bank_cnd'.format(self.pymel_limb))
         pm.setAttr('{}.operation'.format(bank_cnd), 2)
         pm.setAttr('{}.colorIfFalseR'.format(bank_cnd), 0)
         pm.connectAttr('{}.bank'.format(ctrl), '{}.firstTerm'.format(bank_cnd))
@@ -156,7 +158,7 @@ class SoleRigBuilder(IkRigBuilder):
         self.pymel_limb.connect_element(fr_tip_minus, sys_attr)
         self.pymel_limb.connect_element(bank_cnd, sys_attr)
 
-    def _rev_foot_rig(self, is_mirror=False):
+    def _rev_foot_rig(self):
         """
         Rig the Reverse foot
         :param is_mirror:
@@ -165,65 +167,50 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype:
         """
         leg_limb = self.parent_pymel_limb.get_parent().get_parent()
-        if not is_mirror:
-            # create the reverse foot chain
-            guides_list = self.pymel_limb.get_guide_joints()
-            guides_list.reverse()
-            guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
-            guides_list.append(
-                self.parent_pymel_limb.get_parent().get_guide_joints()[0])
-            self._create_joints(guides_list=guides_list, suffix='rv_foot_jnt',
-                                reorient=False, match_orient=False)
+        # if not is_mirror:
+        # create the reverse foot chain
+        guides_list = self.pymel_limb.get_guides()
+        guides_list.reverse()
+        guides_list.append(self.parent_pymel_limb.get_guides()[0])
+        guides_list.append(
+            self.parent_pymel_limb.get_parent().get_guides()[0])
+        self._create_joints(guides_list=guides_list, suffix='_rv_foot_jnt',
+                            reorient=False, match_orient=False)
 
-            # create the IK chain
-            IK_guides_list = []
-            IK_guides_list.append(
-                self.parent_pymel_limb.get_parent().get_guide_joints()[0])
-            IK_guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
-            IK_guides_list.append(self.pymel_limb.get_guide_joints()[0])
-            self._create_joints(guides_list=IK_guides_list, suffix='ik_jnt',
-                                attr=AttributesEnum.IK_JOINTS,
-                                match_orient=False)
+        # create the IK chain
+        IK_guides_list = []
+        IK_guides_list.append(
+            self.parent_pymel_limb.get_parent().get_guides()[0])
+        IK_guides_list.append(self.parent_pymel_limb.get_guides()[0])
+        IK_guides_list.append(self.pymel_limb.get_guides()[0])
+        self._create_joints(guides_list=IK_guides_list, suffix='_ik_jnt',
+                            attr=AttributesEnum.IK_JOINTS,
+                            match_orient=False)
 
-            # and the FK chain
-            self._create_joints(guides_list=IK_guides_list, suffix='fk_jnt',
-                                attr=AttributesEnum.IK_SNAP)
+        # and the FK chain
+        self._create_joints(guides_list=IK_guides_list, suffix='_fk_jnt',
+                            attr=AttributesEnum.IK_SNAP)
 
-            ik_jnt_attr = AttributesEnum.IK_JOINTS
-            jnt_attr = AttributesEnum.SKIN_JOINTS
-            sys_attr = AttributesEnum.SYSTEM_NODES
-            ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
-            fk_ctrl_attr = AttributesEnum.CONTROLLERS_FK
-            ik_snap_attr = AttributesEnum.IK_SNAP
-            ik_attr = AttributesEnum.IK
-            fk_attr = AttributesEnum.FK
-            side = ''
-            if self.side_name == 'left':
-                side = 'l_'
+        ik_jnt_attr = AttributesEnum.IK_JOINTS
+        jnt_attr = AttributesEnum.SKIN_JOINTS
+        sys_attr = AttributesEnum.SYSTEM_NODES
+        ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
+        fk_ctrl_attr = AttributesEnum.CONTROLLERS_FK
+        ik_snap_attr = AttributesEnum.IK_SNAP
+        ik_attr = AttributesEnum.IK
+        fk_attr = AttributesEnum.FK
 
-            # resize the traj and pos ctrl
-            foot_x_value = pm.xform(guides_list[0],
-                                    q=True, ws=True, t=True)[0] * 2
-            root_ctrls = self.pymel_limb.root.get_connected_elements(
-                AttributesEnum.CONTROLLERS)
-            for root_ctrl in root_ctrls:
-                _set_shape_scale(root_ctrl.getShape(),
-                                                   (foot_x_value, 1,
-                                                    foot_x_value))
-        else:
-            ik_jnt_attr = AttributesEnum.IK_JOINTS_MIRROR
-            jnt_attr = AttributesEnum.SKIN_JOINTS_MIRROR
-            sys_attr = AttributesEnum.SYSTEM_NODES_MIRROR
-            ik_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_IK
-            fk_ctrl_attr = AttributesEnum.CONTROLLERS_MIRROR_FK
-            ik_snap_attr = AttributesEnum.IK_SNAP_MIRROR
-            ik_attr = AttributesEnum.IK_MIRROR
-            fk_attr = AttributesEnum.FK_MIRROR
-            pm.addAttr(self.pymel_limb, ln=sys_attr, multi=True)
-            side = 'r_'
-
+        # resize the traj and pos ctrl
+        foot_x_value = pm.xform(guides_list[0],
+                                q=True, ws=True, t=True)[0] * 2
+        root_ctrls = self.pymel_limb.root.get_connected_elements(
+            AttributesEnum.CONTROLLERS)
+        for root_ctrl in root_ctrls:
+            _set_shape_scale(root_ctrl.getShape(),
+                                               (foot_x_value, 1,
+                                                foot_x_value))
         # parent the chains to their system_grp
-        grp_name = '{}{}_system_grp'.format(side, self.pymel_limb.label)
+        grp_name = '{}_system_grp'.format(self.pymel_limb)
         pm.group(em=True, n=grp_name,
                  parent=self.pymel_limb.root.get_system_nodes()[1])
         pm.parent(self.pymel_limb.get_connected_elements(jnt_attr)[0],
@@ -287,7 +274,7 @@ class SoleRigBuilder(IkRigBuilder):
         self.pymel_limb.connect_element(toetip_jnt, jnt_attr)
 
         # create ik ctrl
-        ik_ctrl_name = '{}{}_ik'.format(side, self.pymel_limb.label)
+        ik_ctrl_name = '{}_ik'.format(self.pymel_limb)
 
         # Get dimensions
         ik_ctrl_scale = get_dimensions_from_joints(
@@ -321,9 +308,9 @@ class SoleRigBuilder(IkRigBuilder):
             ik_snap_attr)[1].replace('_jnt', '')
         toe_fk_ctrl = controller(
             core_name=toe_fk_ctrl_name, shape_preset='Circle')
-        guide_jnt = self.parent_pymel_limb.get_guide_joints()[0]
-        update_items_shape([toe_fk_ctrl], guide_jnt, line_width=2)
-        set_auto_color([toe_fk_ctrl])
+        guide_jnt = self.parent_pymel_limb.get_guides()[0]
+        # update_items_shape([toe_fk_ctrl], guide_jnt, line_width=2)
+        # set_auto_color([toe_fk_ctrl])
         pm.xform(toe_fk_ctrl, ws=True, matrix=pm.xform(toe_fk_jnt, q=True,
                                                        ws=True, matrix=True))
         pm.parent(toe_fk_ctrl, leg_limb.get_connected_elements(
@@ -346,7 +333,7 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
                        '{}.{}'.format(constr, last_attr))
 
-        self._create_foot_attr(ik_ctrl, jnt_attr, sys_attr, side)
+        self._create_foot_attr(ik_ctrl, jnt_attr, sys_attr)
 
     def _create_rig(self):
         """
@@ -355,14 +342,14 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype:
         """
         super(SoleRigBuilder, self)._create_rig()
-        if self.limb_type == PymonkEnum.SOLE:
+        if not self.limb_type == PymonkEnum.SOLE:
             raise TypeError('Expected a limb of type {}, got: {}'.format(
                 PymonkEnum.SOLE, self.limb_type))
         self._link_ikfk_from_parent()
         self._rev_foot_rig()
-        if self.side_name == 'left':
-            self._link_ikfk_from_parent(True)
-            self._rev_foot_rig(True)
+        # if self.side_name == 'left':
+        #     self._link_ikfk_from_parent(True)
+        #     self._rev_foot_rig(True)
 
     def create(self):
         if not self.pymel_limb.get_guides():
