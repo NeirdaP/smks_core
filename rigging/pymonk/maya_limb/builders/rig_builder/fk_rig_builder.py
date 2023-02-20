@@ -23,7 +23,7 @@ class FkRigBuilder(RootRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(FkRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    def _create_joints(self, guides_list=None, suffix='skin', suffix_orig='jnt',
+    def _create_joints(self, guides_list=None,
                        attr=AttributesEnum.SKIN_JOINTS, reorient=True,
                        match_orient=True):
 
@@ -50,6 +50,7 @@ class FkRigBuilder(RootRigBuilder):
                                                        'base_joint',
                                                        side=self.side_name,
                                                        extra_part=str(i))
+            jnt_name = jnt_name.replace('_jnt', '_skin')
             LOGGER.info('jnt name : {}'.format(jnt_name))
             pm.select(clear=True)
             jnt = pm.joint(n=jnt_name)
@@ -81,7 +82,7 @@ class FkRigBuilder(RootRigBuilder):
         #     else:
         #         self._mirror_joints(suffix=suffix, attr=attr)
 
-    def _get_leaders_for_constraint_switch(self, pymel_limb, is_mirror=False):
+    def _get_leaders_for_constraint_switch(self, pymel_limb):
         if pymel_limb.label == PymonkEnum.ROOT:
             leaders_list=[]
             leaders_list.append('World')
@@ -90,14 +91,14 @@ class FkRigBuilder(RootRigBuilder):
             return leaders_list
         else:
             leaders_list = self._get_leaders_for_constraint_switch(
-                pymel_limb.get_parent(), is_mirror)
-            if is_mirror and pymel_limb.get_side_name() == 'left':
-                leaders_list.append(pymel_limb.get_controllers_mirror()[-1])
-            else:
-                leaders_list.append(pymel_limb.get_controllers()[-1])
+                pymel_limb.get_parent())
+            # if is_mirror and pymel_limb.get_side_name() == 'left':
+            #     leaders_list.append(pymel_limb.get_controllers_mirror()[-1])
+            # else:
+            leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
-    def _create_controllers(self, is_mirror=False, ik_fk=False, joints=None):
+    def _create_controllers(self, ik_fk=False, joints=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = None
@@ -112,29 +113,29 @@ class FkRigBuilder(RootRigBuilder):
             joints = self.pymel_limb.get_skin_joints()
         parent_jnt = self.parent_skin_joints[-1]
 
-        if ik_fk and not is_mirror:
+        if ik_fk:
             attr_ctrl = AttributesEnum.CONTROLLERS_FK
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
                        multi=True)
             fk_attr = AttributesEnum.FK
-        if is_mirror:
-            attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR
-            if ik_fk:
-                attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR_FK
-                fk_attr = AttributesEnum.FK_MIRROR
-            else:
-                joints = self.pymel_limb.get_skin_joints_mirror()
-            attr_sys_nodes = AttributesEnum.SYSTEM_NODES
-            pm.addAttr(self.pymel_limb, ln=attr_ctrl,
-                       multi=True)
-            try:
-                prev_ctrl = self.parent_controllers_mirror[-1]
-            except (pm.MayaAttributeError, IndexError) as e:
-                LOGGER.warning('Ignoring: {}'.format(e))
-            try:
-                parent_jnt = self.parent_skin_joints_mirror[-1]
-            except pm.MayaAttributeError as e:
-                LOGGER.warning('Ignoring {}'.format(e))
+        # if is_mirror:
+        #     attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR
+        #     if ik_fk:
+        #         attr_ctrl = AttributesEnum.CONTROLLERS_MIRROR_FK
+        #         fk_attr = AttributesEnum.FK_MIRROR
+        #     else:
+        #         joints = self.pymel_limb.get_skin_joints_mirror()
+        #     attr_sys_nodes = AttributesEnum.SYSTEM_NODES
+        #     pm.addAttr(self.pymel_limb, ln=attr_ctrl,
+        #                multi=True)
+        #     try:
+        #         prev_ctrl = self.parent_controllers_mirror[-1]
+        #     except (pm.MayaAttributeError, IndexError) as e:
+        #         LOGGER.warning('Ignoring: {}'.format(e))
+        #     try:
+        #         parent_jnt = self.parent_skin_joints_mirror[-1]
+        #     except pm.MayaAttributeError as e:
+        #         LOGGER.warning('Ignoring {}'.format(e))
         if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
             del joints[0]
         # i = 0
@@ -173,7 +174,7 @@ class FkRigBuilder(RootRigBuilder):
             if i == 0:
                 if ik_fk or pm.getAttr(self.pymel_limb.orient_switch) == 1:
                     leaders_list = self._get_leaders_for_constraint_switch(
-                        self.pymel_limb.get_parent(), is_mirror)
+                        self.pymel_limb.get_parent())
                     constraint_switch.constraint_switch(['orient'],
                                                         leaders_list, [null],
                                                         ctrl,
@@ -190,8 +191,8 @@ class FkRigBuilder(RootRigBuilder):
             prev_ctrl = ctrl
             pm.parentConstraint(ctrl, joint, mo=True)
             i = i + 1
-            if is_mirror:
-                set_auto_color([ctrl])
+            # if is_mirror:
+            #     set_auto_color([ctrl])
 
     def _create_rig(self):
         """
@@ -202,5 +203,5 @@ class FkRigBuilder(RootRigBuilder):
         super(FkRigBuilder, self)._create_rig()
         if self.limb_type not in (PymonkEnum.ROOT, PymonkEnum.SOLE):
             self._create_joints()
-            if self.limb_type != PymonkEnum.TOES:
+            if self.limb_type != PymonkEnum.TOES and self.ik_fk == 0:
                 self._create_controllers()
