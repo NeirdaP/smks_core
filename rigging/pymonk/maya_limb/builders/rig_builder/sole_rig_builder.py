@@ -165,20 +165,20 @@ class SoleRigBuilder(IkRigBuilder):
         leg_limb = self.parent_pymel_limb.get_parent().get_parent()
         # if not is_mirror:
         # create the reverse foot chain
-        guides_list = self.pymel_limb.get_guides()
+        guides_list = self.pymel_limb.get_guide_joints()
         guides_list.reverse()
-        guides_list.append(self.parent_pymel_limb.get_guides()[0])
+        guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
         guides_list.append(
-            self.parent_pymel_limb.get_parent().get_guides()[0])
+            self.parent_pymel_limb.get_parent().get_guide_joints()[0])
         self._create_joints(guides_list=guides_list, suffix='_rv_foot_jnt',
                             reorient=False, match_orient=False)
 
         # create the IK chain
         IK_guides_list = []
         IK_guides_list.append(
-            self.parent_pymel_limb.get_parent().get_guides()[0])
-        IK_guides_list.append(self.parent_pymel_limb.get_guides()[0])
-        IK_guides_list.append(self.pymel_limb.get_guides()[0])
+            self.parent_pymel_limb.get_parent().get_guide_joints()[0])
+        IK_guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
+        IK_guides_list.append(self.pymel_limb.get_guide_joints()[0])
         self._create_joints(guides_list=IK_guides_list, suffix='_ik_jnt',
                             attr=AttributesEnum.IK_JOINTS,
                             match_orient=False)
@@ -304,9 +304,9 @@ class SoleRigBuilder(IkRigBuilder):
             ik_snap_attr)[1].replace('_jnt', '')
         toe_fk_ctrl = controller(
             core_name=toe_fk_ctrl_name, shape_preset='Circle')
-        guide_jnt = self.parent_pymel_limb.get_guides()[0]
-        # update_items_shape([toe_fk_ctrl], guide_jnt, line_width=2)
-        # set_auto_color([toe_fk_ctrl])
+        guide_jnt = self.parent_pymel_limb.get_guide_joints()[0]
+        update_items_shape([toe_fk_ctrl], guide_jnt, line_width=2)
+        set_auto_color([toe_fk_ctrl])
         pm.xform(toe_fk_ctrl, ws=True, matrix=pm.xform(toe_fk_jnt, q=True,
                                                        ws=True, matrix=True))
         pm.parent(toe_fk_ctrl, leg_limb.get_connected_elements(
