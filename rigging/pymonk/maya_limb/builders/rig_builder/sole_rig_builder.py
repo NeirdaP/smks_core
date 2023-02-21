@@ -21,10 +21,6 @@ class SoleRigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(SoleRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    @property
-    def parent_skin_joints(self):
-        return self.parent_pymel_limb.get_skin_joints()
-
     def _create_foot_attr(self, ctrl, jnt_attr, sys_attr):
         rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
         if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:

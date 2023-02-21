@@ -608,8 +608,8 @@ class GuideBuilder(BaseBuilder):
                 'Some guides already exist for Limb {}'.format(self.limb_name))
 
         self._create_guides()
-        # self._create_guide_joints()
-        # self._create_guide_controllers()
+        self._create_guide_joints()
+        self._create_guide_controllers()
 
     def post_create(self):
         # restore leader connections
