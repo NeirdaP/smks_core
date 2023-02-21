@@ -24,6 +24,9 @@ class IkRigBuilder(FkRigBuilder):
         super(IkRigBuilder, self).__init__(pymel_limb, limb_settings)
 
     def _link_ikfk_from_parent(self):
+        # create and link the ik and fk attributes from a parent which already
+        # has the attr. This let us switch the ik-fk no matter which element of
+        # the limb we select.
         parent_ik_attr = self.parent_pymel_limb.get_ik()
         ik_attr = AttributesEnum.IK
         fk_attr = AttributesEnum.FK
@@ -36,6 +39,7 @@ class IkRigBuilder(FkRigBuilder):
                            '{}.{}'.format(self.pymel_limb, fk_attr))
 
     def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc):
+        # Creates the IK and the pole vector ctrls and the constraints they need
         ctrl_attr = AttributesEnum.CONTROLLERS_IK
         ik_attr = AttributesEnum.IK
 
@@ -300,6 +304,8 @@ class IkRigBuilder(FkRigBuilder):
                        '{}.scaleX'.format(ik_joints[1]))
 
     def _create_ik_fk(self):
+        # creates the basics we need for an ik fk limb, creating the chains,
+        # calling the methods that creates ctrls, constraining the chains
         skin_joints = self.pymel_limb.get_skin_joints()
         ik_jnt_attr = AttributesEnum.IK_JOINTS
         ik_snap_attr = AttributesEnum.IK_SNAP
@@ -369,9 +375,11 @@ class IkRigBuilder(FkRigBuilder):
             fk_joint = pm.PyNode(fk_joint_name)
             self.pymel_limb.connect_element(fk_joint,
                                             AttributesEnum.SYSTEM_NODES)
+
         self._create_controllers(ik_fk=True, joints=fk_joints,
                                  core_name='{}_fk'.format(self.limb_name))
 
+        # create the fk pole vector we use for the ik fk match
         fk_loc = pm.spaceLocator(n='{}_loc'.format(self.pymel_limb))
         fk_pv_loc = pm.spaceLocator(n='{}_pv_loc'.format(self.pymel_limb))
         pm.parent(fk_pv_loc, fk_loc)
@@ -415,8 +423,6 @@ class IkRigBuilder(FkRigBuilder):
 
         start_joint = ik_joints[0]
         end_joint = ik_joints[-1]
-        LOGGER.info('start_joint: {}'.format(start_joint))
-        LOGGER.info('end_joint: {}'.format(end_joint))
 
         if not isinstance(start_joint, pm.nt.Joint):
             raise TypeError('Expected a start joint, got: {}'.format(
@@ -424,6 +430,8 @@ class IkRigBuilder(FkRigBuilder):
         if not isinstance(end_joint, pm.nt.Joint):
             raise TypeError('Expected an end joint, got: {}'.format(
                 end_joint))
+
+        # create the IK
         ik_handle = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],
                                 n='{}_ikHandle'.format(self.pymel_limb.name()))
         pm.hide(ik_handle)

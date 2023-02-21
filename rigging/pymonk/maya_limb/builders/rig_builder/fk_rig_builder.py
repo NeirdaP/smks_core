@@ -30,12 +30,16 @@ class FkRigBuilder(RootRigBuilder):
     def _create_joints(self, guides_list=None,
                        attr=AttributesEnum.SKIN_JOINTS, reorient=True,
                        match_orient=True, suffix='_skin'):
+        # create and place the joints on the guides positions and parent them
+        # depending on the guides order
 
         if not pm.hasAttr(self.pymel_limb, attr):
             pm.addAttr(self.pymel_limb, ln=attr, multi=True)
-        # create and place the joints on the guides positions and parent them
-        # depending on the guide order
+
         prev_jnt = None
+
+        # by default the guides_list are the guide joints (if they don't exist
+        # some code parts won't work anymore
         if guides_list is None:
             if self.pymel_limb.get_guide_joints():
                 guides_list = self.pymel_limb.get_guide_joints()
@@ -44,23 +48,21 @@ class FkRigBuilder(RootRigBuilder):
                 guides_list.pop()
         if self.parent_skin_joints:
             prev_jnt = self.parent_skin_joints[-1]
-        # list_length = len()
+
+        # creates the joints with the right name
         for i, guide in enumerate(guides_list):
-            # guide = guides_list[i]
             LOGGER.info('guide name : {}'.format(guide))
-            # jnt_name = guide.replace('_{}'.format(suffix_orig),
-            #                          '_{}'.format(suffix))
             jnt_name = self.naming_convention.get_name(self.limb_name,
                                                        'base_joint',
                                                        side=self.side_name,
                                                        extra_part=str(i))
             jnt_name = jnt_name.replace('_jnt', suffix)
-            LOGGER.info('jnt name : {}'.format(jnt_name))
             pm.select(clear=True)
             jnt = pm.joint(n=jnt_name)
             pm.matchTransform(jnt_name, guide, pos=True, rot=match_orient)
             self.pymel_limb.connect_element(jnt, attr)
 
+            # parent the new jnt at the right place
             if prev_jnt is not None:
                 pm.parent(jnt, prev_jnt)
 
@@ -70,8 +72,6 @@ class FkRigBuilder(RootRigBuilder):
             # reorient the joints
             first_jnt = self.pymel_limb.get_connected_elements(attr)[0]
             pm.makeIdentity(first_jnt, apply=True, rotate=True)
-            # pm.joint(first_jnt, edit=True, oj='xzy', sao='zup', ch=True,
-            #          zso=True)
             pm.joint(first_jnt, edit=True, ch=True, zso=True)
             length = len(self.pymel_limb.get_connected_elements(attr)) - 1
             if length > 0:
@@ -80,6 +80,10 @@ class FkRigBuilder(RootRigBuilder):
                 pm.setAttr(last_jnt_attr, 0, 0, 0, type="double3")
 
     def _get_leaders_for_constraint_switch(self, pymel_limb):
+        # returns all the elements we need for a constraint switch :
+        # all the parent ctrls + World
+        # for that we're using a recursive function
+        # returns a string list
         if pymel_limb.label == PymonkEnum.ROOT:
             leaders_list=[]
             leaders_list.append('World')
@@ -169,8 +173,6 @@ class FkRigBuilder(RootRigBuilder):
     def _create_rig(self):
         """
         create the whole rig of this limb
-        :return:
-        :rtype:
         """
         super(FkRigBuilder, self)._create_rig()
         if self.limb_type not in (PymonkEnum.ROOT, PymonkEnum.SOLE):

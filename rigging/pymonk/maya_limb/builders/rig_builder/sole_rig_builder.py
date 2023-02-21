@@ -22,6 +22,7 @@ class SoleRigBuilder(IkRigBuilder):
         super(SoleRigBuilder, self).__init__(pymel_limb, limb_settings)
 
     def _create_foot_attr(self, ctrl, jnt_attr, sys_attr):
+        # create all the foot attrs and their constraints in the foot IK ctrl
         rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
         if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
             bank_out_jnt = rv_jnts[1]
@@ -159,11 +160,8 @@ class SoleRigBuilder(IkRigBuilder):
         Rig the Reverse foot
         :param is_mirror:
         :type is_mirror:
-        :return:
-        :rtype:
         """
         leg_limb = self.parent_pymel_limb.get_parent().get_parent()
-        # if not is_mirror:
         # create the reverse foot chain
         guides_list = self.pymel_limb.get_guide_joints()
         guides_list.reverse()
