@@ -198,7 +198,7 @@ class SoleRigBuilder(IkRigBuilder):
 
         # resize the traj and pos ctrl
         foot_x_value = pm.xform(guides_list[0],
-                                q=True, ws=True, t=True)[0] * 2
+                                q=True, ws=True, t=True)[0]
         root_ctrls = self.pymel_limb.root.get_connected_elements(
             AttributesEnum.CONTROLLERS)
         for root_ctrl in root_ctrls:

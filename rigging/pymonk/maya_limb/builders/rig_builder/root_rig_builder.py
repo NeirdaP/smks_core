@@ -179,7 +179,6 @@ class RootRigBuilder(BaseBuilder):
                         pm.parent(child_ctrl_null_mirror, last_ctrl_mirror)
 
     def create(self):
-        print('')
         LOGGER.info('Rigging {}...'.format(self.pymel_limb))
         if not self.pymel_limb.get_guides():
             # raise an error to avoid the creation of guides on top of previous

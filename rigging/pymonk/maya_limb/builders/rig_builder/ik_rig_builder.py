@@ -369,7 +369,8 @@ class IkRigBuilder(FkRigBuilder):
             fk_joint = pm.PyNode(fk_joint_name)
             self.pymel_limb.connect_element(fk_joint,
                                             AttributesEnum.SYSTEM_NODES)
-        self._create_controllers(ik_fk=True, joints=fk_joints)
+        self._create_controllers(ik_fk=True, joints=fk_joints,
+                                 core_name='{}_fk'.format(self.limb_name))
 
         fk_loc = pm.spaceLocator(n='{}_loc'.format(self.pymel_limb))
         fk_pv_loc = pm.spaceLocator(n='{}_pv_loc'.format(self.pymel_limb))

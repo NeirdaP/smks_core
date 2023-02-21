@@ -92,7 +92,8 @@ class FkRigBuilder(RootRigBuilder):
             leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
-    def _create_controllers(self, ik_fk=False, joints=None):
+    def _create_controllers(self, ik_fk=False, joints=None,
+                            core_name=None):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         prev_ctrl = None
@@ -107,6 +108,9 @@ class FkRigBuilder(RootRigBuilder):
             joints = self.pymel_limb.get_skin_joints()
         parent_jnt = self.parent_skin_joints[-1]
 
+        if core_name is None:
+            core_name = self.limb_name
+
         if ik_fk:
             attr_ctrl = AttributesEnum.CONTROLLERS_FK
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
@@ -118,10 +122,10 @@ class FkRigBuilder(RootRigBuilder):
         # create a ctrl with their null for each joint of the pymel_limb
         for i, joint in enumerate(joints):
             ctrl = create.controller(
-                core_name=self.limb_name,
+                core_name=core_name,
                 matrix=pm.xform(joint, q=True, ws=True, matrix=True),
                 side=self.side_name,
-                extra_part=str(i),
+                extra_part=str(i+1),
                 naming_convention=self.naming_convention,
                 shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
                 line_width=PymonkEnum.CONTROLLER_WIDTH
