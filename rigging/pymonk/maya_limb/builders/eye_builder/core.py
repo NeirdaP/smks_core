@@ -1,45 +1,49 @@
-from smks_core.logging import LOGGER, SPACE
-import json
 import pymel.core as pm
 
-from smks_core.utils.maya.attributes import add_attr, report_attributes
+from smks_core.logging import LOGGER, SPACE
+
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
+from smks_core.utils.maya.attributes import add_attr, report_attributes
+from smks_core.utils.maya.axes import get_axis_from_vector
+
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.elements import RigElements
-from smks_core.utils.maya.axes import get_axis_from_vector
+
 from .eye_builder_exceptions import EditUvAlreadyActiveError
-from smks_core.rigging.pymonk.limb_settings.body_limbs.eye.eye_enum import \
-    EyeEnum
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_root_limb_property
+from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
 
 
-class Core(object):
+class Core(BaseBuilder):
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, eye_builder):
-        super(Core, self).__init__()
-        self._eye_builder = eye_builder
-        self._limb_settings = eye_builder.limb_settings
+    def __init__(self, pymel_limb, limb_settings):
+        super(Core, self).__init__(pymel_limb, limb_settings)
+        # self._eye_builder = eye_builder
+        self._limb_settings = limb_settings
 
-        self.radius = eye_builder.radius
-        self.side_name = eye_builder.side_name
-        self.primary_axis = eye_builder.direction
-        self.secondary_axis = eye_builder.up_direction
-        self.definition = eye_builder.definition
-        self.center_item = eye_builder.center_item
+        self.radius = self.pymel_limb.radius.get()
+        # self.side_name = limb_settings.side_name
+        # self.primary_axis = limb_settings.direction
+        # self.secondary_axis = limb_settings.up_direction
+        self.definition = self.pymel_limb.definition.get()
+        # self.center_item = self.pymel_limb.center_item.get()
+        self.center_item = None
         # self.val_data = controller.val_data()
         # self.safe_val_data = controller.safe_val_data()
         # self.type_data = controller.type_data()
         # self.selected_side = eye_builder.selected_side
-        self.naming_convention = eye_builder.naming_convention
+        # self.naming_convention = eye_builder.naming_convention
 
-        self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
+        # self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
 
         self._system_msh = None
         # self.val_data_attr = None
@@ -52,25 +56,17 @@ class Core(object):
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
 
-    @property
-    def eye_builder(self):
-        return self._eye_builder
-
-    @property
-    def limb_settings(self):
-        return self._limb_settings
-
-    @property
-    def pymel_limb(self):
-        return self.eye_builder.pymel_limb
+    # @property
+    # def eye_builder(self):
+    #     return self._eye_builder
 
     @property
     def name(self):
         return self.__class__.__name__.lower()
 
-    @property
-    def color(self):
-        return self.eye_builder.get_color(self.name)
+    # @property
+    # def color(self):
+    #     return self.eye_builder.get_color(self.name)
 
     @property
     def primary_axis_name(self):
@@ -90,10 +86,11 @@ class Core(object):
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
-    root = item_limb_property('root', None)
+    # root = item_root_limb_property('root', None)
     # root = ctrl_property('root', '')
     # groups
-    global_setup_grp = item_limb_property('global_setup_grp', None)
+    global_setup_grp = item_root_limb_property('global_setup_grp', None)
+    global_msh_grp = item_root_limb_property('global_msh_grp', None)
     revolve_build_crv_grp = item_limb_property('revolve_build_crv_grp', None)
     revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
     loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
@@ -188,10 +185,27 @@ class Core(object):
         return node
 
     def _create_msh_system_grps(self):
-        self.global_setup_grp = self._create_global_group('setup')
-        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
-        global_msh_grp = self._create_global_group('msh')
 
+        # Global groups (unique for all limbs)
+        try:
+            pm.objExists(self.global_setup_grp)
+        except pm.MayaAttributeError:
+            self.global_setup_grp = self._create_global_group('setup')
+        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
+
+        try:
+            pm.objExists(self.global_msh_grp)
+        except pm.MayaAttributeError:
+            self.global_msh_grp = self._create_global_group('msh')
+        LOGGER.info('self.global_msh_grp: {}'.format(self.global_msh_grp))
+
+        try:
+            pm.objExists(self.global_root_grp)
+        except pm.MayaAttributeError:
+            self.global_root_grp = self._create_global_group('root')
+        LOGGER.info('self.global_root_grp: {}'.format(self.global_root_grp))
+
+        # groups
         self.system_grp = self._create_group('system')
         self.build_grp = self._create_group('build')
         self.build_crv_grp = self._create_group('build_crv')
@@ -203,10 +217,8 @@ class Core(object):
         self.msh_grp = self._create_group('msh')
         self.system_msh_grp = self._create_group('system_msh')
 
-        self.root = self._create_global_group('root_grp')
-
-        pm.parent(global_msh_grp, self.root)
-        pm.parent(self.global_setup_grp, self.root)
+        pm.parent(self.global_msh_grp, self.global_root_grp)
+        pm.parent(self.global_setup_grp, self.global_root_grp)
         pm.parent(self.system_grp, self.global_setup_grp)
 
         pm.parent(self.build_grp, self.system_grp)
@@ -216,7 +228,7 @@ class Core(object):
         pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
         pm.parent(self.revolved_surf_grp, self.build_surf_grp)
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
-        pm.parent(self.msh_grp, global_msh_grp)
+        pm.parent(self.msh_grp, self.global_msh_grp)
         pm.parent(self.system_msh_grp, self.system_grp)
 
         if not self.lofted_surf_grp:
@@ -249,8 +261,8 @@ class Core(object):
     #     Create all groups required during create_rig procedure that are not
     #     necessary when creating limb or eye meshes
     #     """
-    #     self.root = self._create_global_group('root_grp')
-    #     LOGGER.info('self.root: {}'.format(self.root))
+    #     self.global_root_grp = self._create_global_group('root_grp')
+    #     LOGGER.info('self.global_root_grp: {}'.format(self.global_root_grp))
     #     raise RuntimeError('root')
 
     # def _get_type_data_attr(self, attr_name=PymonkEnum.EYE_LOC_TYPE_ATTR):
@@ -346,6 +358,7 @@ class Core(object):
 
     def _create_skin_system_grp(self):
         self.skin_system_grp = self._create_group('skin_system')
+        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
         pm.parent(self.skin_system_grp, self.global_setup_grp)
 
     def _create_skin_jnt(self):
@@ -501,7 +514,7 @@ class Core(object):
 
     def _initialize_eye_rig(self):
         LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
-        pm.parent(self.pymel_limb, self.root)
+        pm.parent(self.pymel_limb, self.global_root_grp)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

@@ -14,36 +14,36 @@ class EyeBuilder(core.Core):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, eye_builder):
-        super(EyeBuilder, self).__init__(eye_builder)
-        self._eye_builder = eye_builder
+    def __init__(self, pymel_limb, limb_settings):
+        super(EyeBuilder, self).__init__(pymel_limb, limb_settings)
+        # self._eye_builder = eye_builder
 
         # Eyeball
-        self.default_eyeball_ratio = eye_builder.default_eyeball_ratio
-        self.default_eyeball_sections = eye_builder.default_eyeball_sections
+        self.default_eyeball_ratio = limb_settings.default_eyeball_ratio
+        self.default_eyeball_sections = limb_settings.default_eyeball_sections
         # self.eyeball_color = eye_builder.eyeball_color
 
         # Iris
-        self.default_iris_radius = eye_builder.default_iris_radius
-        self.default_iris_fade = eye_builder.default_iris_fade
-        self.default_iris_radius_offset = eye_builder.default_iris_radius_offset
-        self.default_iris_inner_depth = eye_builder.default_iris_inner_depth
-        self.default_iris_outer_depth = eye_builder.default_iris_outer_depth
-        self.default_iris_width = eye_builder.default_iris_width
-        self.default_iris_height = eye_builder.default_iris_height
+        self.default_iris_radius = limb_settings.default_iris_radius
+        self.default_iris_fade = limb_settings.default_iris_fade
+        self.default_iris_radius_offset = limb_settings.default_iris_radius_offset
+        self.default_iris_inner_depth = limb_settings.default_iris_inner_depth
+        self.default_iris_outer_depth = limb_settings.default_iris_outer_depth
+        self.default_iris_width = limb_settings.default_iris_width
+        self.default_iris_height = limb_settings.default_iris_height
 
         # Pupil
-        self.default_pupil_radius = eye_builder.default_pupil_radius
-        self.default_pupil_depth = eye_builder.default_pupil_depth
-        self.default_pupil_width = eye_builder.default_pupil_width
-        self.default_pupil_height = eye_builder.default_pupil_height
+        self.default_pupil_radius = limb_settings.default_pupil_radius
+        self.default_pupil_depth = limb_settings.default_pupil_depth
+        self.default_pupil_width = limb_settings.default_pupil_width
+        self.default_pupil_height = limb_settings.default_pupil_height
 
         # Specular
-        self.default_specular_radius = eye_builder.default_specular_radius
+        self.default_specular_radius = limb_settings.default_specular_radius
         self.default_specular_depth_ratio = \
-            eye_builder.default_specular_depth_ratio
-        self.default_specular_voffset = eye_builder.default_specular_voffset
-        self.default_specular_hoffset = eye_builder.default_specular_hoffset
+            limb_settings.default_specular_depth_ratio
+        self.default_specular_voffset = limb_settings.default_specular_voffset
+        self.default_specular_hoffset = limb_settings.default_specular_hoffset
 
     # @property
     # def eye_builder(self):

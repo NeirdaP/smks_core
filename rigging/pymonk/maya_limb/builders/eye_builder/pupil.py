@@ -32,8 +32,8 @@ class Pupil(_abstract.EyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, eye_builder):
-        super(Pupil, self).__init__(eye_builder)
+    def __init__(self, pymel_limb, limb_settings):
+        super(Pupil, self).__init__(pymel_limb, limb_settings)
         self.controller = eye_builder
 
     #  __   __              ___  ___           ___ ___       __   __   __

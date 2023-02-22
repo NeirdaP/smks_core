@@ -18,8 +18,8 @@ class Cornea(_abstract.EyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, eye_builder):
-        super(Cornea, self).__init__(eye_builder)
+    def __init__(self, pymel_limb, limb_settings):
+        super(Cornea, self).__init__(pymel_limb, limb_settings)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`

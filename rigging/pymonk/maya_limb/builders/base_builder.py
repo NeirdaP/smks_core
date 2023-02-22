@@ -52,6 +52,10 @@ class BaseBuilder(object):
     def pymel_limb(self):
         return self._pymel_limb
 
+    # @property
+    # def root_pymel_limb(self):
+    #     return self.pymel_limb.root
+
     @property
     def limb_settings(self):
         return self._limb_settings

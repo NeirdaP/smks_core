@@ -49,12 +49,12 @@ class EyeBaseBuilder(RigBuilder):
 
         self.center_item = pymel_limb
 
-        self.core = Core(self)
-        self.cornea = Cornea(self)
-        self.eyeball = Eyeball(self)
-        self.iris = Iris(self)
-        self.pupil = Pupil(self)
-        self.specular = Specular(self)
+        self.core = Core(pymel_limb, limb_settings)
+        self.cornea = Cornea(pymel_limb, limb_settings)
+        self.eyeball = Eyeball(pymel_limb, limb_settings)
+        self.iris = Iris(pymel_limb, limb_settings)
+        self.pupil = Pupil(pymel_limb, limb_settings)
+        self.specular = Specular(pymel_limb, limb_settings)
 
         self.parts = (
             self.core,

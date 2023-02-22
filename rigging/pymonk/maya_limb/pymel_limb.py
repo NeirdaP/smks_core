@@ -277,6 +277,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.drawStyle.set(1)
         elif limb_type == PymonkEnum.EYE:
             create_axes_locator_shape(self)
+            self.addAttr(
+                'definition', attributeType='short',
+                hasMinValue=True, minValue=1, dv=limb_settings.definition)
         else:
             if asset_name:
                 raise AssetNameError(
