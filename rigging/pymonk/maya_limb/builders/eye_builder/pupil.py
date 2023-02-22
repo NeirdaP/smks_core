@@ -34,7 +34,7 @@ class Pupil(_abstract.EyeBuilder):
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, pymel_limb, limb_settings):
         super(Pupil, self).__init__(pymel_limb, limb_settings)
-        self.controller = eye_builder
+        # self.controller = eye_builder
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -222,4 +222,4 @@ class Pupil(_abstract.EyeBuilder):
         self._unfold_uvs()
         self._create_render_msh()
         self._assign_shader()
-        self.controller.finish_iris_creation()
+        self.finish_iris_creation()

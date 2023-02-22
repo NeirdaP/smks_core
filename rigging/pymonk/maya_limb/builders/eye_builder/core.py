@@ -91,6 +91,7 @@ class Core(BaseBuilder):
     # groups
     global_setup_grp = item_root_limb_property('global_setup_grp', None)
     global_msh_grp = item_root_limb_property('global_msh_grp', None)
+    global_root_grp = item_root_limb_property('global_root_grp', None)
     revolve_build_crv_grp = item_limb_property('revolve_build_crv_grp', None)
     revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
     loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
@@ -138,9 +139,9 @@ class Core(BaseBuilder):
             pm.parent(self.skin_grp, self._grp)
         return self.skin_grp
 
-    def _get_name(self, *args, **kwargs):
-        LOGGER.debug('self.eye_builder {}'.format(self.eye_builder))
-        return self.eye_builder.get_name(*args, **kwargs)
+    # def _get_name(self, *args, **kwargs):
+    #     # LOGGER.debug('self.eye_builder {}'.format(self.eye_builder))
+    #     return self.naming_convention.get_name(*args, **kwargs)
 
     def _create_node(self, name, node_type):
         node_name = self._get_name(name, node_type, self.side_name)
@@ -154,8 +155,8 @@ class Core(BaseBuilder):
         LOGGER.debug('node: {}'.format(node))
         return node
 
-    def _create_global_group(self, name, side=None):
-        group_name = self._get_name(name, 'group', side)
+    def _create_global_group(self, name, extra_part=None):
+        group_name = self._get_name(name, 'group', extra_part=extra_part)
         try:
             group = pm.PyNode(group_name)
         except pm.MayaNodeError:
@@ -165,12 +166,13 @@ class Core(BaseBuilder):
         LOGGER.debug('global_group: {}'.format(group))
         return group
 
-    def _create_group(self, name):
-        node_name = self._get_name('eye_{}'.format(name), 'group', self.side_name)
+    def _create_group(self, name, extra_part=None):
+        node_name = self._get_name(
+            'eye_{}'.format(name), 'group', extra_part=extra_part)
         if pm.objExists(node_name):
             py_node = pm.PyNode(node_name)
             raise NameError(
-                'A node nammed {} and of type {} already exists'.format(
+                'A node named {} and of type {} already exists'.format(
                     py_node, py_node.type()))
         node = pm.createNode('transform', n=node_name)
         LOGGER.debug('group: {}'.format(node))

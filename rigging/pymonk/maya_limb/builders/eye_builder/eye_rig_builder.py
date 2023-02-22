@@ -1,10 +1,10 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
-    import EyeBaseBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_mod_builder\
+    import EyeModBuilder
 from ._abstract import EyeBuilder
 
 
-class EyeRigBuilder(EyeBaseBuilder):
+class EyeRigBuilder(EyeModBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeRigBuilder, self).__init__(pymel_limb, limb_settings)
 
