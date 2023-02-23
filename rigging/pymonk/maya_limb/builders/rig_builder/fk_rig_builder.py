@@ -23,10 +23,6 @@ class FkRigBuilder(RootRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(FkRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    @property
-    def parent_skin_joints(self):
-        return self.parent_pymel_limb.get_skin_joints()
-
     def _create_joints(self, guides_list=None,
                        attr=AttributesEnum.SKIN_JOINTS, reorient=True,
                        match_orient=True, suffix='_skin'):

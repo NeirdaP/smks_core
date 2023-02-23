@@ -105,8 +105,8 @@ def report_attributes(
 
     ind = Indent(indent)
 
-    import logging
-    LOGGER.setLevel(logging.DEBUG)
+    # import logging
+    # LOGGER.setLevel(logging.DEBUG)
 
     LOGGER.debug('{}attrs ({}): {}'.format(ind.nt(), attrs, len(attrs)))
     LOGGER.debug('{}source_item: {}'.format(ind.nt(), source_item))
@@ -120,4 +120,4 @@ def report_attributes(
             force_locked=force_locked,
             indent=1
         )
-    LOGGER.setLevel(logging.INFO)
+    # LOGGER.setLevel(logging.INFO)

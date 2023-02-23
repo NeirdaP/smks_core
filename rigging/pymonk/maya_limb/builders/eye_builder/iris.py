@@ -1,12 +1,13 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging import tools as rig_tools
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
 
-class Iris(_abstract.EyeBuilder):
+class Iris(Core):
     _name = 'iris'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -56,9 +57,8 @@ class Iris(_abstract.EyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, pymel_limb, limb_settings):
-        super(Iris, self).__init__(pymel_limb, limb_settings)
-        # self.controller = eye_builder
+    def __init__(self, pymel_limb, limb_settings, global_builder):
+        super(Iris, self).__init__(pymel_limb, limb_settings, global_builder)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -90,7 +90,7 @@ class Iris(_abstract.EyeBuilder):
 
     def _connect_control_attributes(self):
         # connect attributes
-        set_range = self._create_node('iris_revolve', node_type='setRange')
+        set_range = self.create_node('setRange', 'iris_revolve')
 
         # Iris Radius (X channel)
         pm.connectAttr(self.iris_radius_attr, set_range.valueX)
@@ -110,10 +110,10 @@ class Iris(_abstract.EyeBuilder):
 
     def _connect_system_attributes(self):
         # Min
-        iris_depth_min_add = self._create_node(
-            'iris_depth_min', node_type='addDoubleLinear')
-        iris_depth_min_mult = self._create_node(
-            'iris_depth_min', node_type='multDoubleLinear')
+        iris_depth_min_add = self.create_node('addDoubleLinear',
+                                              'iris_depth_min')
+        iris_depth_min_mult = self.create_node('multDoubleLinear',
+                                               'iris_depth_min')
 
         pm.connectAttr(self.eyeball_tip_attr, iris_depth_min_add.input1)
         iris_depth_min_mult.input1.set(-.5)
@@ -122,10 +122,10 @@ class Iris(_abstract.EyeBuilder):
         pm.connectAttr(iris_depth_min_add.output, self.iris_depth_min_attr)
 
         # Max
-        iris_depth_max_add = self._create_node(
-            'iris_depth_max', node_type='addDoubleLinear')
-        iris_depth_max_mult = self._create_node(
-            'iris_depth_max', node_type='multDoubleLinear')
+        iris_depth_max_add = self.create_node('addDoubleLinear',
+                                              'iris_depth_max')
+        iris_depth_max_mult = self.create_node('multDoubleLinear',
+                                               'iris_depth_max')
         pm.connectAttr(self.eyeball_tip_attr, iris_depth_max_add.input1)
 
         iris_depth_max_mult.input1.set(.5)
@@ -137,7 +137,8 @@ class Iris(_abstract.EyeBuilder):
         """Create iris outer curve so that a loft can be applyied on it."""
         crv, node = pm.duplicateCurve(
             self.eyeball_revolve_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self._get_name('iris_system_outer_loft_build', 'nurbsCurve'))
+            n=self._get_name(
+                MayaShapes.NURBS_CURVE, 'iris_system_outer_loft_build'))
         self.iris_system_outer_loft_build_crv = pm.PyNode(crv)
         self.iris_system_outer_loft_build_crv_node = pm.PyNode(node)
 
@@ -152,7 +153,8 @@ class Iris(_abstract.EyeBuilder):
         """
         crv, node = pm.duplicateCurve(
             self.pupil_revolve_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self._get_name('iris_inner_loft_build', 'nurbsCurve'))
+            n=self._get_name(
+                MayaShapes.NURBS_CURVE, 'iris_inner_loft_build'))
         self.iris_inner_loft_build_crv = pm.PyNode(crv)
         duplicate_curve_node = pm.PyNode(node)
 
@@ -170,7 +172,8 @@ class Iris(_abstract.EyeBuilder):
                 self.iris_system_outer_loft_build_crv,
                 self.iris_inner_loft_build_crv
             ],
-            d=1, ch=True, n=self._get_name('iris_lofted', 'nurbsSurface'))
+            d=1, ch=True, n=self._get_name(
+                MayaShapes.NURBS_SURFACE, 'iris_lofted'))
         self.iris_system_lofted_surf = loft_nodes[0]
         self.iris_system_lofted_surf_node = loft_nodes[1]
         pm.parent(self.iris_system_lofted_surf, self.lofted_surf_grp)
@@ -179,7 +182,7 @@ class Iris(_abstract.EyeBuilder):
         """Create iris outer curve so that a loft can be applyied on it."""
         crv, node = pm.duplicateCurve(
             self.iris_system_lofted_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self._get_name('iris_outer_loft_build', 'nurbsCurve'))
+            n=self._get_name(MayaShapes.NURBS_CURVE, 'iris_outer_loft_build'))
         self.iris_outer_loft_build_crv = pm.PyNode(crv)
         self.iris_outer_loft_build_crv_node = pm.PyNode(node)
 
@@ -191,7 +194,8 @@ class Iris(_abstract.EyeBuilder):
         """Create lofted surface that will then be converted to polygon mesh"""
         loft_nodes = pm.loft(
             (self.iris_outer_loft_build_crv, self.iris_inner_loft_build_crv),
-            d=1, ch=True, n=self._get_name('iris_lofted', 'nurbsSurface'))
+            d=1, ch=True, n=self._get_name(
+                MayaShapes.NURBS_SURFACE, 'iris_lofted'))
         self.iris_lofted_surf = loft_nodes[0]
         self.iris_lofted_surf_node = loft_nodes[1]
         pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)
@@ -199,16 +203,16 @@ class Iris(_abstract.EyeBuilder):
     def _create_system_msh(self):
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.iris_lofted_surf,
-            name=self._get_name('{}_system'.format(self.name), 'mesh'))
+            name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
         pm.polyProjection(
             self.system_msh.faces, ch=False, type='Planar', ibd=True,
-            md=self.primary_axis_name)
+            md=self.aim_vector_name)
 
     def _finish_connect_control_attributes(self):
-        set_range = self._create_node('iris_outer', node_type='setRange')
+        set_range = self.create_node('setRange', 'iris_outer')
 
         # Iris Outer Depth (X channel)
         pm.connectAttr(self.iris_outer_depth_attr, set_range.valueX)
@@ -230,8 +234,7 @@ class Iris(_abstract.EyeBuilder):
             set_range.outValueY,
             self.iris_outer_loft_build_crv_node.isoparmValue)
 
-        set_range = self._create_node(
-            'iris_width_height', node_type='setRange')
+        set_range = self.create_node('setRange', 'iris_width_height')
 
         # Iris Height (Y channel)
         pm.connectAttr(self.iris_height_attr, set_range.valueY)
@@ -259,13 +262,14 @@ class Iris(_abstract.EyeBuilder):
             ch=True,
             rn=0,
             local=0,
-            n=self._get_name('iris_fade', 'nurbsCurve'))
+            n=self._get_name(MayaShapes.NURBS_CURVE, 'iris_fade'))
         iris_fade_crv = pm.PyNode(iris_fade_crv)
         self.iris_fade_crv_node = pm.PyNode(self.iris_fade_crv_node)
         self.iris_fade_crv_node.relativeValue.set(True)
         # self.iris_fade_crv_node.isoparmValue.set(0.5)
         # self.eyeball_loft_build_crvs.append(iris_fade_crv)
-        self.pymel_limb.connect_element(iris_fade_crv, 'eyeball_loft_build_crvs')
+        self.pymel_limb.connect_element(iris_fade_crv,
+                                        'eyeball_loft_build_crvs')
 
         pm.parent(iris_fade_crv, self.loft_build_crv_grp)
 
@@ -278,8 +282,8 @@ class Iris(_abstract.EyeBuilder):
 
     def _create_anim(self):
         self.anim, self.anim_node = pm.circle(
-            normal=self.primary_axis,
-            n=self._get_name(self.name, 'controller'))
+            normal=self.aim_vector,
+            n=self._get_name('controller', self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
         pm.connectAttr(self.eyeball_aperture_attr, self.anim_node.radius)
         self.anim.overrideEnabled.set(True)
@@ -306,7 +310,7 @@ class Iris(_abstract.EyeBuilder):
         self._create_iris_fade_curve()
         self._connect_iris_fade_attribute()
 
-        self.finish_eyeball_creation()
+        self.global_builder.finish_eyeball_creation()
 
         self._create_render_msh()
         self._assign_shader()

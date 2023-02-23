@@ -3,6 +3,7 @@ from smks_core.rigging.elements import RigElements
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError
 from smks_core.rigging.create import group
+from smks_core.rigging.create import locator
 
 
 class LimbHierarchyError(Exception):
@@ -48,6 +49,13 @@ class BaseBuilder(object):
             raise LimbHierarchyError('Missing root (self.root: {})'.format(
                 self.root))
 
+        self.name_args = {
+            'core_name': self.limb_name,
+            'side': self.side_name
+        }
+        self.naming_args = dict(self.name_args)
+        self.naming_args['naming_convention'] = self.naming_convention
+
     @property
     def pymel_limb(self):
         return self._pymel_limb
@@ -69,6 +77,15 @@ class BaseBuilder(object):
                 '{} has more than one child.'.format(self.pymel_limb))
 
         return self.children_pymel_limbs[0]
+
+    @property
+    def parent_skin_joints(self):
+        return self.parent_pymel_limb.get_skin_joints()
+
+    @property
+    def parent_controllers(self):
+        return self.parent_pymel_limb.get_controllers()
+
     #
     # @pymel_limb.setter
     # def pymel_limb(self, limb_loc_instance):
@@ -78,26 +95,44 @@ class BaseBuilder(object):
     #     self._pymel_limb = limb_loc_instance
 
     def _get_name(self, item_type, extra_part=''):
+        """
+        Return a name base on pymel_limb's naming_convention, side and item_type
+        :param item_type: item type that will define the name suffix
+        :type item_type: str
+        :param extra_part: optional extra string to add to the end of the name
+        :type extra_part: str
+        :return: naming_convention ready name
+        :rtype: str
+        """
         return self.naming_convention.get_name(
-            core_name=self.limb_name,
             item_type=item_type,
-            side=self.side_name,
-            extra_part=extra_part)
+            extra_part=extra_part,
+            **self.name_args
+        )
 
     def create_node(self, item_type, extra_part=''):
-        # node_name = self.naming_convention.get_name(core_name, item_type,
-        #                                             side=side,
-        #                                             extra_part=extra_part)
-        node_name = self.naming_convention.get_name(
-            core_name=self.limb_name,
-            item_type=item_type,
-            side=self.side_name,
-            extra_part=extra_part)
+        """
+        Creates a transform node with the given name and type.
+
+        :param item_type: type of node to create.
+        :type item_type: str
+        :param extra_part: optional extra string to add to the node name.
+        :type extra_part: str
+        :return: newly created node.
+        :rtype:
+        """
+        node_name = self._get_name(item_type, extra_part)
         transform_type = RigElements.transform_type(item_type)
-        if transform_type:
-            return pm.createNode(transform_type, n=node_name)
-        else:
+        if not transform_type:
             return pm.createNode(item_type, n=node_name)
+        return pm.createNode(transform_type, n=node_name)
+
+    def create_locator(self, name, parent=None):
+        return locator(
+            parent=parent,
+            extra_part=name,
+            **self.name_args
+        )
 
     def create_group(self, core_name):
         new_group = self.create_node('group', core_name)

@@ -3,12 +3,13 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
+from smks_core.utils.maya.shapes import MayaShapes
 
 
-class Eyeball(_abstract.EyeBuilder):
+class Eyeball(Core):
     _name = 'eyeball'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -40,8 +41,8 @@ class Eyeball(_abstract.EyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, pymel_limb, limb_settings):
-        super(Eyeball, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, pymel_limb, limb_settings, global_builder):
+        super(Eyeball, self).__init__(pymel_limb, limb_settings, global_builder)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -59,8 +60,9 @@ class Eyeball(_abstract.EyeBuilder):
     def _create_build_curves(self):
         # create circle arc curve
         circle_nodes = pm.circle(
-            sw=180, normal=self.secondary_axis,
-            n=self._get_name('eyeball_revolve', 'nurbsCurve', self.side_name))
+            sw=180, normal=self.up_vector,
+            n=self._get_name(MayaShapes.NURBS_CURVE, '{}_revolve'.format(
+                self.name)))
         self.eyeball_revolve_crv = circle_nodes[0]
         self.eyeball_revolve_crv_node = circle_nodes[1]
 
@@ -74,13 +76,13 @@ class Eyeball(_abstract.EyeBuilder):
 
     def _create_nurbs_geometry(self):
         # generate nurbs geometry
-        LOGGER.debug('self.primary_axis : {}'.format(self.primary_axis))
+        LOGGER.debug('self.aim_vector : {}'.format(self.aim_vector))
         LOGGER.debug('self.default_eyeball_sections : {}'.format(
             self.default_eyeball_sections))
         revolve_nodes = pm.revolve(
-            self.eyeball_revolve_crv, axis=self.primary_axis,
+            self.eyeball_revolve_crv, axis=self.aim_vector,
             sections=self.default_eyeball_sections,
-            n=self._get_name(self.name, 'nurbsSurface', self.side_name))
+            n=self._get_name(MayaShapes.NURBS_SURFACE, self.name))
         self.eyeball_revolve_surf = revolve_nodes[0]
         self.eyeball_revolve_surf_node = revolve_nodes[1]
 
@@ -96,8 +98,8 @@ class Eyeball(_abstract.EyeBuilder):
                 rn=0,
                 local=0,
                 n=self._get_name(
-                    'eyeball_loft{}'.format(u + 1),
-                    'nurbsCurve', self.side_name))
+                    MayaShapes.NURBS_CURVE,
+                    'eyeball_loft{}'.format(u + 1)))
             crv = pm.PyNode(crv)
             node = pm.PyNode(node)
             pm.parent(crv, self.loft_build_crv_grp)
@@ -109,12 +111,15 @@ class Eyeball(_abstract.EyeBuilder):
         # self.eyeball_nodes = _eyeball_nodes
 
     def _create_system_attributes(self):
-        eyeball_radius_attr = attributes.add_attr(
-            self.system_grp, 'double', 'eyeball_radius')
-        eyeball_aperture_attr = attributes.add_attr(
-            self.system_grp, 'double', 'eyeball_aperture')
-        eyeball_tip_attr = attributes.add_attr(
-            self.system_grp, 'double', 'eyeball_tip')
+        """
+        Add the 3 following attributes to self.system_grp:
+            - eyeball_radius
+            - eyeball.aperture
+            - eyeball_tip on system_grp
+        """
+        for _ in ('radius', 'aperture', 'tip'):
+            attributes.add_attr(
+                self.system_grp, 'double', '_'.join([self.name, _]))
 
     def _connect_system_attributes(self):
         # Eyeball Radius Attribute
@@ -128,8 +133,8 @@ class Eyeball(_abstract.EyeBuilder):
         pm.connectAttr(
             self.eyeball_radius_attr,
             self.eyeball_revolve_crv_node.radius)
-        self.eyeball_revolve_crv_info = self._create_node(
-            'eyeball_revolve_crv', 'curveInfo')
+        self.eyeball_revolve_crv_info = self.create_node('curveInfo',
+                                                         'eyeball_revolve_crv')
         pm.connectAttr(
             self.eyeball_revolve_crv.getShape().worldSpace[0],
             self.eyeball_revolve_crv_info.inputCurve)
@@ -144,7 +149,7 @@ class Eyeball(_abstract.EyeBuilder):
         loft_nodes = pm.loft(
             self.eyeball_loft_build_crvs,
             d=1, ch=True,
-            n=self._get_name('eyeball_lofted', 'nurbsSurface', self.side_name))
+            n=self._get_name(MayaShapes.NURBS_SURFACE, 'eyeball_lofted'))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
 
@@ -156,8 +161,8 @@ class Eyeball(_abstract.EyeBuilder):
     def _create_system_msh(self):
         # generate poly geometry
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
-            self.eyeball_lofted_surf, name=self._get_name(
-                '{}_system'.format(self.name), 'mesh', self.side_name))
+            self.eyeball_lofted_surf,
+            name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
         pm.parent(self.system_msh, self.system_msh_grp)
         LOGGER.debug('self.system_msh: {} ({})'.format(
             self.system_msh, repr(self.system_msh)))
@@ -167,7 +172,7 @@ class Eyeball(_abstract.EyeBuilder):
         Create a radial transparency ramp to simulate the eyeball fading over
         the iris.
         """
-        self.eyeball_ramp = self._create_node(self.name, 'ramp')
+        self.eyeball_ramp = self.create_node('ramp', self.name)
         pm.setAttr('{}.type'.format(self.eyeball_ramp), 4)
         self.eyeball_ramp.interpolation.set(4)
         self.eyeball_ramp.colorEntryList[0].position.set(0.242)
@@ -175,7 +180,7 @@ class Eyeball(_abstract.EyeBuilder):
         self.eyeball_ramp.colorEntryList[0].color.set([0, 0, 0])
         self.eyeball_ramp.colorEntryList[1].color.set([1, 1, 1])
 
-        self.eyeball_p2t = self._create_node(self.name, 'place2dTexture')
+        self.eyeball_p2t = self.create_node('place2dTexture', self.name)
         self.eyeball_p2t.coverageU.set(0.5)
         self.eyeball_p2t.coverageV.set(0.5)
         self.eyeball_p2t.translateFrameU.set(0.462)
@@ -194,8 +199,8 @@ class Eyeball(_abstract.EyeBuilder):
         ramps = []
         for i, (channel, values) in enumerate((
                 ('v', [0.445, 0.934]), ('u', [0.462, 0.967066]))):
-            ramp = self._create_node(
-                '{}_{}_offset'.format(self.name, channel), 'ramp')
+            ramp = self.create_node('ramp', '{}_{}_offset'.format(
+                self.name, channel))
             ramp.interpolation.set(0)
             pm.setAttr('{}.type'.format(ramp), i)
             values.insert(0, 0.0)
@@ -214,11 +219,11 @@ class Eyeball(_abstract.EyeBuilder):
         pm.connectAttr(self.u_offset_ramp.outColor, self.shader.transparency)
 
     def _unfold_uvs(self):
-        LOGGER.debug('self.abs_primary_axis_name: {}'.format(
-            self.abs_primary_axis_name))
+        LOGGER.debug('self.abs_aim_vector_name: {}'.format(
+            self.abs_aim_vector_name))
         pm.polyProjection(
             self.system_msh.faces, ch=False, type='Planar', ibd=True,
-            md=self.abs_primary_axis_name)
+            md=self.abs_aim_vector_name)
         pm.polyMapCut(
             self.system_msh.e[369], self.system_msh.e[371],
             self.system_msh.e[373], self.system_msh.e[375],
@@ -243,7 +248,7 @@ class Eyeball(_abstract.EyeBuilder):
             [self.system_msh.map[192:351], ],
             [self.system_msh.map[0:191], self.system_msh.map[352:367]]
         ]
-        shell = shells[1] if sum(self.primary_axis) > 0 else shells[0]
+        shell = shells[1] if sum(self.aim_vector) > 0 else shells[0]
         pm.polyFlipUV(
             shell, flipType=0, local=True, usePivot=True, pivotU=0.5,
             pivotV=-0.5, cutUV=1)

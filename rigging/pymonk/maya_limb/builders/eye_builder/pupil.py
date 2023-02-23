@@ -1,11 +1,14 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+
+from smks_core.utils.maya.shapes import MayaShapes
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
+from smks_core.rigging.elements import RigElements
 
 
-class Pupil(_abstract.EyeBuilder):
+class Pupil(Core):
     _name = 'pupil'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -32,17 +35,16 @@ class Pupil(_abstract.EyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, pymel_limb, limb_settings):
-        super(Pupil, self).__init__(pymel_limb, limb_settings)
-        # self.controller = eye_builder
+    def __init__(self, pymel_limb, limb_settings, global_builder):
+        super(Pupil, self).__init__(pymel_limb, limb_settings, global_builder)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_build_curves(self):
-        circle_nodes = pm.circle(
-            sw=90, normal=self.secondary_axis,
-            n=self._get_name('pupil', 'nurbsCurve', self.side_name))
+        circle_nodes = pm.circle(sw=90, normal=self.up_vector,
+                                 n=self._get_name(MayaShapes.NURBS_CURVE,
+                                                  self.name))
         self.pupil_revolve_crv = circle_nodes[0]
         self.pupil_revolve_crv_node = circle_nodes[1]
         self.pupil_revolve_crv.rotate.set(0, 180, 0.0)
@@ -51,23 +53,19 @@ class Pupil(_abstract.EyeBuilder):
     def _create_revolve_surface(self):
         """Create nurbs geometry"""
         revolve_nodes = pm.revolve(
-            self.pupil_revolve_crv, axis=self.primary_axis,
+            self.pupil_revolve_crv, axis=self.aim_vector,
             sections=self.default_eyeball_sections,
-            n=self._get_name(self.name, 'nurbsSurface', self.side_name))
+            n=self._get_name(MayaShapes.NURBS_SURFACE, self.name))
         self.pupil_revolve_surf = revolve_nodes[0]
         pupil_revolve_surf_node = revolve_nodes[1]
 
         # Reverse Surface
         # if not self.reverse:
-        reverse_surf = self._create_node(
-            self.name, node_type='reverseSurface')
-        pm.connectAttr(
-            pupil_revolve_surf_node.outputSurface,
-            reverse_surf.inputSurface)
-        pm.connectAttr(
-            reverse_surf.outputSurface,
-            self.pupil_revolve_surf.getShape().create, force=True)
-
+        reverse_surf = self.create_node('reverseSurface', self.name)
+        pm.connectAttr(pupil_revolve_surf_node.outputSurface,
+                       reverse_surf.inputSurface)
+        pm.connectAttr(reverse_surf.outputSurface,
+                       self.pupil_revolve_surf.getShape().create, force=True)
         pm.parent(self.pupil_revolve_surf, self.revolved_surf_grp)
 
     def _create_control_attributes(self):
@@ -93,8 +91,8 @@ class Pupil(_abstract.EyeBuilder):
     def _connect_pupil_attributes(self):
         """Connect pupil control attributes."""
         # Revolve Curve Set Range
-        self.pupil_revolve_crv_set_range = self._create_node(
-            'pupil_revolve_crv', node_type='setRange')
+        self.pupil_revolve_crv_set_range = self.create_node('setRange',
+                                                            'pupil_revolve_crv')
 
         # negate_mdl = self._create_node(
         #     'pupil_revolve_crv_negate', node_type='multDoubleLinear')
@@ -108,7 +106,7 @@ class Pupil(_abstract.EyeBuilder):
         self.pupil_revolve_crv_set_range.oldMinX.set(-10)
         self.pupil_revolve_crv_set_range.oldMaxX.set(10)
 
-        reverse = sum(self.primary_axis) < 0
+        reverse = sum(self.aim_vector) < 0
         pm.connectAttr(
             self.iris_depth_max_attr if reverse else self.iris_depth_min_attr,
             self.pupil_revolve_crv_set_range.minX)
@@ -158,8 +156,8 @@ class Pupil(_abstract.EyeBuilder):
             self.pupil_revolve_crv.scaleZ)
 
         # Revolve Surf Set Range
-        self.pupil_revolve_surf_set_range = self._create_node(
-            'pupil_revolve_surf', node_type='setRange')
+        self.pupil_revolve_surf_set_range = self.create_node(
+            'setRange', 'pupil_revolve_surf')
 
         # Pupil Height (Y channel)
         pm.connectAttr(
@@ -187,14 +185,13 @@ class Pupil(_abstract.EyeBuilder):
         """Create polygon mesh geometry."""
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.pupil_revolve_surf,
-            name=self._get_name(
-                '{}_system'.format(self.name), 'mesh', self.side_name))
+            name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _create_anim(self):
         self.anim, self.anim_node = pm.circle(
-            normal=self.primary_axis, n=self._get_name(
-                'pupil', 'controller', self.side_name))
+            normal=self.aim_vector,
+            n=self._get_name(RigElements.CONTROLLER, self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
         pm.connectAttr(
             self.pupil_system_radius_attr, self.anim_node.radius)
@@ -206,7 +203,7 @@ class Pupil(_abstract.EyeBuilder):
 
         pm.polyProjection(
             self.system_msh.faces, ch=False, type='Planar', ibd=True,
-            md=self.primary_axis_name)
+            md=self.aim_vector_name)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -222,4 +219,4 @@ class Pupil(_abstract.EyeBuilder):
         self._unfold_uvs()
         self._create_render_msh()
         self._assign_shader()
-        self.finish_iris_creation()
+        self.global_builder.finish_iris_creation()

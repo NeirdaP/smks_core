@@ -13,12 +13,12 @@ from .specular import Specular
 class EyeModBuilder(EyeBaseBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeModBuilder, self).__init__(pymel_limb, limb_settings)
-        self.core = Core(pymel_limb, limb_settings)
-        self.cornea = Cornea(pymel_limb, limb_settings)
-        self.eyeball = Eyeball(pymel_limb, limb_settings)
-        self.iris = Iris(pymel_limb, limb_settings)
-        self.pupil = Pupil(pymel_limb, limb_settings)
-        self.specular = Specular(pymel_limb, limb_settings)
+        self.core = Core(pymel_limb, limb_settings, self)
+        self.cornea = Cornea(pymel_limb, limb_settings, self)
+        self.eyeball = Eyeball(pymel_limb, limb_settings, self)
+        self.iris = Iris(pymel_limb, limb_settings, self)
+        self.pupil = Pupil(pymel_limb, limb_settings, self)
+        self.specular = Specular(pymel_limb, limb_settings, self)
 
         self.parts = (
             self.core,
@@ -50,21 +50,22 @@ class EyeModBuilder(EyeBaseBuilder):
         """
         return [part for part in self.parts if self.build_filter.get(part)]
 
-    @property
-    def builders(self):
-        """
-        builders
-
-        :return: every part than can be built and inherits from
-        _abstract_builder
-        :rtype: list
-        """
-        return [part for part in self.buildable_parts if isinstance(
-            part, EyeBuilder)]
+    # @property
+    # def builders(self):
+    #     """
+    #     builders
+    #
+    #     :return: every part than can be built and inherits from
+    #     _abstract_builder
+    #     :rtype: list
+    #     """
+    #     return [part for part in self.buildable_parts if isinstance(
+    #         part, EyeBuilder)]
 
     def create(self):
         ind = Indent(0)
-        LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.pymel_limb))
+        LOGGER.info('{}Creating msh for: {} ...'.format(
+            ind.nt(1), self.pymel_limb))
 
         LOGGER.debug(
             '{}Initializing eye_loc_hierarchy...'.format(ind.nt()))
@@ -90,12 +91,20 @@ class EyeModBuilder(EyeBaseBuilder):
 
         LOGGER.debug(
             '{}center_item: {}'.format(ind.nt(2), self.center_item))
-        if self.center_item:
-            LOGGER.debug(
-                '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
-            self.core.place_eye_loc()
+        # if self.center_item:
+        #     LOGGER.debug(
+        #         '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
+        #     self.core.place_eye_loc()
 
         LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
         self.core.select()
         # pprint.pprint(self.model.__dict__)
-        LOGGER.info('Done creating msh.')
+        LOGGER.info('Done creating msh for {}.\n'.format(self.pymel_limb))
+
+    def finish_eyeball_creation(self):
+        """Callback that allows pupil class to trigger iris finish creation."""
+        self.eyeball.finish_creation()
+
+    def finish_iris_creation(self):
+        """Callback that allows pupil class to trigger iris finish creation."""
+        self.iris.finish_creation()

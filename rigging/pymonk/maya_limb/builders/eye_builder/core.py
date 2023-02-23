@@ -6,26 +6,23 @@ from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya.attributes import add_attr, report_attributes
 from smks_core.utils.maya.axes import get_axis_from_vector
+from smks_core.utils.maya.shapes import MayaShapes
 
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.elements import RigElements
 
 from .eye_builder_exceptions import EditUvAlreadyActiveError
-
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_limb_property
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_root_limb_property
-from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
+    import EyeBaseBuilder
 
 
-class Core(BaseBuilder):
+class Core(EyeBaseBuilder):
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, pymel_limb, limb_settings):
+    def __init__(self, pymel_limb, limb_settings, global_builder):
         super(Core, self).__init__(pymel_limb, limb_settings)
         # self._eye_builder = eye_builder
         self._limb_settings = limb_settings
@@ -43,11 +40,16 @@ class Core(BaseBuilder):
         # self.selected_side = eye_builder.selected_side
         # self.naming_convention = eye_builder.naming_convention
 
-        # self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
+        self.abs_aim_vector = [abs(_) for _ in self.aim_vector]
 
         self._system_msh = None
         # self.val_data_attr = None
         # self.type_data_attr = None
+        self._global_builder = global_builder
+
+    @property
+    def global_builder(self):
+        return self._global_builder
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -60,21 +62,17 @@ class Core(BaseBuilder):
     # def eye_builder(self):
     #     return self._eye_builder
 
-    @property
-    def name(self):
-        return self.__class__.__name__.lower()
-
     # @property
     # def color(self):
     #     return self.eye_builder.get_color(self.name)
 
     @property
-    def primary_axis_name(self):
-        return get_axis_from_vector(self.primary_axis)
+    def aim_vector_name(self):
+        return get_axis_from_vector(self.aim_vector)
 
     @property
-    def abs_primary_axis_name(self):
-        return get_axis_from_vector(self.abs_primary_axis)
+    def abs_aim_vector_name(self):
+        return get_axis_from_vector(self.abs_aim_vector)
 
     # Attributes
     @property
@@ -88,28 +86,7 @@ class Core(BaseBuilder):
     # |___ \__/ \__, /~~\ |___
     # root = item_root_limb_property('root', None)
     # root = ctrl_property('root', '')
-    # groups
-    global_setup_grp = item_root_limb_property('global_setup_grp', None)
-    global_msh_grp = item_root_limb_property('global_msh_grp', None)
-    global_root_grp = item_root_limb_property('global_root_grp', None)
-    revolve_build_crv_grp = item_limb_property('revolve_build_crv_grp', None)
-    revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
-    loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
-    system_grp = item_limb_property('system_grp', None)
-    system_msh_grp = item_limb_property('system_msh_grp', None)
-    msh_grp = item_limb_property('msh_grp', None)
 
-    aim_anim = item_limb_property('aim_anim', None)
-    anim_grp = item_limb_property('anim_grp', None)
-    build_grp = item_limb_property('build_grp', None)
-    build_crv_grp = item_limb_property('build_crv_grp', None)
-    build_surf_grp = item_limb_property('build_surf_grp', None)
-    lofted_surf_grp = item_limb_property('lofted_surf_grp', None)
-    uv_msh_grp = item_limb_property('uv_msh_grp', None)
-
-    # rigging nodes
-    eye_skin = item_limb_property('eye_skin', None)
-    ffd = item_limb_property('ffd', None)
 
     @property
     def system_msh(self):
@@ -133,30 +110,35 @@ class Core(BaseBuilder):
             pm.parent(self.anim_grp, self.global_anim_grp)
             pm.parent(self.global_anim_grp, self.root)
 
-    def _create_skin_grp(self):
-        if not self.skin_grp:
-            self.skin_grp = self._create_group('skin')
-            pm.parent(self.skin_grp, self._grp)
-        return self.skin_grp
+    # def _create_skin_grp(self):
+    #     if not self.skin_grp:
+    #         self.skin_grp = self._create_group('skin')
+    #         pm.parent(self.skin_grp, self._grp)
+    #     return self.skin_grp
 
     # def _get_name(self, *args, **kwargs):
     #     # LOGGER.debug('self.eye_builder {}'.format(self.eye_builder))
     #     return self.naming_convention.get_name(*args, **kwargs)
 
-    def _create_node(self, name, node_type):
-        node_name = self._get_name(name, node_type, self.side_name)
-        if pm.objExists(node_name):
-            py_node = pm.PyNode(node_name)
-            raise NameError(
-                'A node named {} and of type {} already exists'.format(
-                    py_node, py_node.type()))
-        node = pm.createNode(node_type, n=node_name)
-
-        LOGGER.debug('node: {}'.format(node))
-        return node
+    # def _create_node(self, name, node_type):
+    #     node_name = self._get_name(node_type, extra_part=name)
+    #     if pm.objExists(node_name):
+    #         py_node = pm.PyNode(node_name)
+    #         raise NameError(
+    #             'A node named {} and of type {} already exists'.format(
+    #                 py_node, py_node.type()))
+    #     node = pm.createNode(node_type, n=node_name)
+    #
+    #     LOGGER.debug('node: {}'.format(node))
+    #     return node
 
     def _create_global_group(self, name, extra_part=None):
-        group_name = self._get_name(name, 'group', extra_part=extra_part)
+        # group_name = self._get_name(name, 'group')
+        group_name = self.naming_convention.get_name(
+            core_name=name,
+            item_type='group',
+            # side=self.side_name,
+            extra_part=extra_part)
         try:
             group = pm.PyNode(group_name)
         except pm.MayaNodeError:
@@ -166,9 +148,8 @@ class Core(BaseBuilder):
         LOGGER.debug('global_group: {}'.format(group))
         return group
 
-    def _create_group(self, name, extra_part=None):
-        node_name = self._get_name(
-            'eye_{}'.format(name), 'group', extra_part=extra_part)
+    def _create_group(self, name):
+        node_name = self._get_name('group', extra_part=name)
         if pm.objExists(node_name):
             py_node = pm.PyNode(node_name)
             raise NameError(
@@ -181,8 +162,7 @@ class Core(BaseBuilder):
     def _create_null(self, name):
         node = pm.createNode(
             RigElements.transform_type(RigElements.NULL),
-            n=self._get_name(
-                'eye_{}'.format(name), RigElements.NULL, self.side_name))
+            n=self._get_name(RigElements.NULL, 'eye_{}'.format(name)))
         LOGGER.debug('null: {}'.format(node))
         return node
 
@@ -307,16 +287,17 @@ class Core(BaseBuilder):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(
             self.system_msh)
         self.msh = pm.rename(
-            self.msh, self._get_name(self.name, 'mesh', self.side_name))
+            self.msh, self._get_name(MayaShapes.MESH, self.name))
         LOGGER.debug('self.msh: {}'.format(self.msh))
         pm.parent(self.msh, self.msh_grp, r=True)
 
     def _assign_shader(self):
         shader_name = '{}_lambert'.format(self.name)
         if not pm.objExists(shader_name):
+            shader_color = self.colors.get(self.name)
             self.shader = shaders.assign_lambert(
                 self.msh, shader_name, use_existing=True)
-            self.shader.color.set(self.color)
+            self.shader.color.set(shader_color)
             return True
         else:
             self.shader = shaders.assign_lambert(
@@ -328,8 +309,8 @@ class Core(BaseBuilder):
         self._create_anim_grp()
 
         self.aim_anim, self.aim_anim_node = pm.circle(
-            normal=self.primary_axis, n=self._get_name(
-                'eye_aim', RigElements.CONTROLLER, self.side_name))
+            normal=self.aim_vector,
+            n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
 
         self.aim_anim_null = self._create_null('aim_anim')
         self.anim_null = self._create_null('anim')
@@ -356,7 +337,7 @@ class Core(BaseBuilder):
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(
-            [axis * 4 * self.radius for axis in self.primary_axis])
+            [axis * 4 * self.radius for axis in self.aim_vector])
 
     def _create_skin_system_grp(self):
         self.skin_system_grp = self._create_group('skin_system')
@@ -364,14 +345,8 @@ class Core(BaseBuilder):
         pm.parent(self.skin_system_grp, self.global_setup_grp)
 
     def _create_skin_jnt(self):
-        self.eye_skin = pm.createNode('joint', n=self._get_name(
-            'eye', 'skin_joint', self.side_name))
+        self.eye_skin = self.create_node(RigElements.SKIN_JOINT, 'eye')
         pm.parent(self.eye_skin, self.skin_system_grp)
-
-    def _bind_skin(self):
-        pm.skinCluster(
-            self.eye_skin, self.system_msh, maximumInfluences=1,
-            obeyMaxInfluences=True)
 
     def _create_aim_system_grp(self):
         self.aim_system_grp = self._create_group('aim_system')
@@ -385,8 +360,9 @@ class Core(BaseBuilder):
         pm.parent(self.uv_msh_grp, self.global_setup_grp)
 
     def _create_aim_loc(self):
-        self.aim_loc = pm.spaceLocator(
-            name=self._get_name('eye_aim', 'locator', self.side_name))
+        self.aim_loc = self.create_locator('eye_aim')
+        # self.aim_loc = pm.spaceLocator(
+        #     name=self._get_name('eye_aim', 'locator', self.side_name))
         LOGGER.debug('self.aim_loc: {}'.format(self.aim_loc))
 
         offset = (0, ) * 3
@@ -398,7 +374,7 @@ class Core(BaseBuilder):
         pm.parent(self.aim_loc_null, self.aim_system_grp)
 
         offset = [
-            a + b * self.radius for a, b in zip(offset, self.primary_axis)]
+            a + b * self.radius for a, b in zip(offset, self.aim_vector)]
 
         pm.move(
             offset[0], offset[1], offset[2],
@@ -407,8 +383,9 @@ class Core(BaseBuilder):
         pm.connectAttr(self.aim_anim_null.t, self.aim_loc_null.t)
 
     def _create_up_loc(self):
-        self.up_loc = pm.spaceLocator(
-            name=self._get_name('eye_up', 'locator', self.side_name))
+        self.up_loc = self.create_locator('eye_up')
+        # self.up_loc = pm.spaceLocator(
+        #     name=self._get_name('eye_up', 'locator', self.side_name))
         LOGGER.debug('self.up_loc: {}'.format(self.up_loc))
 
         pm.parent(self.up_loc, self.aim_system_grp)
@@ -416,8 +393,8 @@ class Core(BaseBuilder):
         offset = (0, ) * 3
         LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
         up_axis = axes.get_closest_axis(
-            self.pymel_limb, ignore_axis=self.primary_axis,
-            target_world_axis=self.secondary_axis)
+            self.pymel_limb, ignore_axis=self.aim_vector,
+            target_world_axis=self.up_vector)
         LOGGER.debug('up_axis: {}'.format(up_axis))
 
         offset = [a + b * self.radius for a, b in zip(offset, up_axis)]
@@ -433,13 +410,13 @@ class Core(BaseBuilder):
             "worldUpType='object', worldUpObject='{}')".format(
                 self.aim_loc,
                 self.eye_skin,
-                self.primary_axis,
-                self.secondary_axis,
+                self.aim_vector,
+                self.up_vector,
                 self.up_loc))
         pm.aimConstraint(
             self.aim_loc, self.eye_skin,
-            aimVector=self.primary_axis,
-            upVector=self.secondary_axis,
+            aimVector=self.aim_vector,
+            upVector=self.up_vector,
             worldUpType='object',
             worldUpObject=self.up_loc)
 
@@ -485,11 +462,6 @@ class Core(BaseBuilder):
             self.pymel_limb, q=True, ws=True, matrix=True))
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
-    def _assign_ffd(self):
-        LOGGER.info('self.ffd: {}'.format(self.ffd))
-        LOGGER.info('self.msh: {}'.format(self.msh))
-        pm.lattice(self.ffd, e=True, g=self.msh)
-
     def _set_edit_uvs_visibility(self):
         pm.showHidden(self.uv_msh_grp, a=True)
         pm.hide(self.msh_grp)
@@ -504,7 +476,7 @@ class Core(BaseBuilder):
         """
         Connect control attributes
         """
-        mdl = pm.createNode("multDoubleLinear", n="eye_loc_size_mdl")
+        mdl = self.create_node('multDoubleLinear', 'eye_loc_size_mdl')
         pm.connectAttr(self.pymel_limb.eye_radius, '{}.i1'.format(mdl))
         pm.connectAttr(self.loc_size_attr, '{}.i2'.format(mdl))
 
@@ -537,7 +509,7 @@ class Core(BaseBuilder):
     #     self.pymel_limb = PymelLimbController.get_pymel_limb(eye_loc_name)
     #     #
     #     # add_attr(self.pymel_limb, 'short3', ln='primary_axis', dv=(0, 1, 0))
-    #     # add_attr(self.pymel_limb, 'short3', ln='abs_primary_axis', dv=(0, 1, 0))
+    #     # add_attr(self.pymel_limb, 'short3', ln='abs_aim_vector', dv=(0, 1, 0))
     #     # add_attr(self.pymel_limb, 'short3', ln='secondary_axis', dv=(0, 0, 1))
     #     # # add_attr(self.pymel_limb, 'short3', ln='radius', dv=(0, 0, 1))
     #     #
@@ -612,3 +584,6 @@ class Core(BaseBuilder):
             self.uv_msh_grp))
         pm.delete(self.uv_msh_grp)
         self.uv_msh_grp = ''
+
+    def create(self):
+        pass

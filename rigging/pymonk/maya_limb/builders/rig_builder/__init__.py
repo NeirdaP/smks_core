@@ -10,21 +10,17 @@ class RigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    @property
-    def parent_skin_joints(self):
-        return self.parent_pymel_limb.get_skin_joints()
+    # @property
+    # def parent_skin_joints(self):
+    #     return self.parent_pymel_limb.get_skin_joints()
 
-    @property
-    def parent_skin_joints_mirror(self):
-        return self.parent_pymel_limb.get_skin_joints_mirror()
-
-    @property
-    def parent_controllers(self):
-        return self.parent_pymel_limb.get_controllers()
-
-    @property
-    def parent_controllers_mirror(self):
-        return self.parent_pymel_limb.get_controllers_mirror()
+    # @property
+    # def parent_skin_joints_mirror(self):
+    #     return self.parent_pymel_limb.get_skin_joints_mirror()
+    #
+    # @property
+    # def parent_controllers_mirror(self):
+    #     return self.parent_pymel_limb.get_controllers_mirror()
 
     def _mirror_joints(self, suffix='skin', attr=AttributesEnum.SKIN_JOINTS):
         mirror_attr = '{}_mirror'.format(attr)

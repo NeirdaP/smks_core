@@ -1,31 +1,20 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_mod_builder\
     import EyeModBuilder
-from ._abstract import EyeBuilder
 
 
 class EyeRigBuilder(EyeModBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    @property
-    def builders(self):
-        """
-        builders
-
-        :return: every part than can be built and inherits from
-        _abstract_builder
-        :rtype: list
-        """
-        return [part for part in self.buildable_parts if isinstance(
-            part, EyeBuilder)]
-
     def create(self):
-
+        ind = Indent(0)
+        LOGGER.info('{}Creating rig for: {} ...'.format(
+            ind.nt(1), self.pymel_limb))
         # self.check_naming_convention()
         for part in self.buildable_parts:
             part.create_rig()
 
         for part in self.buildable_parts:
             part.add_ffd()
-        LOGGER.info('Done creating rig.')
+        LOGGER.info('Done creating rig for {}.\n'.format(self.pymel_limb))

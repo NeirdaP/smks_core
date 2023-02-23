@@ -1,13 +1,14 @@
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import _abstract
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
 
-class Specular(_abstract.EyeBuilder):
+class Specular(Core):
     _name = 'specular'
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -20,16 +21,17 @@ class Specular(_abstract.EyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, pymel_limb, limb_settings):
-        super(Specular, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, pymel_limb, limb_settings, global_builder):
+        super(Specular, self).__init__(
+            pymel_limb, limb_settings, global_builder)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_build_curves(self):
         circle_nodes = pm.circle(
-            sw=5, normal=self.secondary_axis,
-            n=self._get_name(self.name, 'nurbsCurve', self.side_name))
+            sw=5, normal=self.up_vector,
+            n=self._get_name(MayaShapes.NURBS_CURVE, self.name))
         self.specular_revolve_crv = circle_nodes[0]
         self.specular_revolve_crv_node = circle_nodes[1]
         self.specular_revolve_crv.rotate.set(0, 180, 0)
@@ -74,9 +76,9 @@ class Specular(_abstract.EyeBuilder):
     def _create_revolve_surface(self):
         """Create nurbs geometry"""
         revolve_nodes = pm.revolve(
-            self.specular_revolve_crv, axis=self.primary_axis,
+            self.specular_revolve_crv, axis=self.aim_vector,
             sections=self.default_eyeball_sections,
-            n=self._get_name(self.name, 'nurbsSurface', self.side_name))
+            n=self._get_name(MayaShapes.NURBS_SURFACE, self.name))
         self.specular_revolve_surf = revolve_nodes[0]
         self.specular_revolve_surf_node = revolve_nodes[1]
 
@@ -87,8 +89,7 @@ class Specular(_abstract.EyeBuilder):
         pm.parent(self.specular_revolve_surf, self.revolved_surf_grp)
 
     def _connect_control_attributes(self):
-        self.specular_set_range = self._create_node(
-            self.name, node_type='setRange')
+        self.specular_set_range = self.create_node('setRange', self.name)
 
         # Specular Radius (X Channel)
         pm.connectAttr(
@@ -130,8 +131,7 @@ class Specular(_abstract.EyeBuilder):
         """Create polygon mesh geometry."""
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.specular_revolve_surf,
-            name=self._get_name(
-                '{}_system'.format(self.name), 'mesh', self.side_name))
+            name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):

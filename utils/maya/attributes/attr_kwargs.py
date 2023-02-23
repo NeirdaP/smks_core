@@ -75,12 +75,12 @@ def get_attr_kwargs(attr, prefix=''):
 
         # value overrides
         if _ == 'parent':
-            LOGGER.info('value: {} ({})'.format(value, type(value)))
-            LOGGER.info('attr: {} ({})'.format(attr, type(attr)))
+            LOGGER.debug('value: {} ({})'.format(value, type(value)))
+            LOGGER.debug('attr: {} ({})'.format(attr, type(attr)))
             value_name = value.attrName(includeNode=True)
             attr_name = attr.attrName(includeNode=True)
-            LOGGER.info('value_name: {}'.format(value_name))
-            LOGGER.info('attr_name: {}'.format(attr_name))
+            LOGGER.debug('value_name: {}'.format(value_name))
+            LOGGER.debug('attr_name: {}'.format(attr_name))
             value = None
         elif _ in ('ln', 'longName') and prefix:
             value = '{}_{}'.format(prefix, value)
@@ -101,7 +101,7 @@ def get_attr_kwargs(attr, prefix=''):
             kwargs[_] = value
 
     LOGGER.debug('{} kwargs:'.format(attr))
-    pprint.pprint(kwargs)
+    # pprint.pprint(kwargs)
 
     at = kwargs.get('at')
     dt = kwargs.get('dt')
