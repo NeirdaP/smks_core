@@ -1,14 +1,16 @@
 import pymel.core as pm
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
 
-class Specular(Core):
+class Specular(EyePartsBuilder):
     _name = 'specular'
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -30,11 +32,11 @@ class Specular(Core):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_build_curves(self):
         circle_nodes = pm.circle(
-            sw=5, normal=self.up_vector,
+            sw=5, normal=[-1 * _ for _ in self.up_vector],
             n=self._get_name(MayaShapes.NURBS_CURVE, self.name))
         self.specular_revolve_crv = circle_nodes[0]
         self.specular_revolve_crv_node = circle_nodes[1]
-        self.specular_revolve_crv.rotate.set(0, 180, 0)
+        # self.specular_revolve_crv.rotate.set(0, 180, 0)
         pm.parent(self.specular_revolve_crv, self.revolve_build_crv_grp)
 
     def _create_control_attributes(self):
@@ -113,7 +115,8 @@ class Specular(Core):
         self.specular_set_range.maxY.set(45)
         pm.connectAttr(
             self.specular_set_range.outValueY,
-            self.specular_revolve_surf.rotateY)
+            '{}.r{}'.format(self.specular_revolve_surf,
+                                 self.abs_up_vector_name))
 
         # Specular Vertical Offset (Z Channel)
         pm.connectAttr(
@@ -125,7 +128,8 @@ class Specular(Core):
         self.specular_set_range.maxZ.set(45)
         pm.connectAttr(
             self.specular_set_range.outValueZ,
-            self.specular_revolve_surf.rotateZ)
+            '{}.r{}'.format(self.specular_revolve_surf,
+                                 self.width_axis_name))
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""

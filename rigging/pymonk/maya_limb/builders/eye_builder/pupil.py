@@ -1,14 +1,16 @@
 import pymel.core as pm
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import attributes, convert_geometries
 
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.rigging.elements import RigElements
 
 
-class Pupil(Core):
+class Pupil(EyePartsBuilder):
     _name = 'pupil'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -47,7 +49,7 @@ class Pupil(Core):
                                                   self.name))
         self.pupil_revolve_crv = circle_nodes[0]
         self.pupil_revolve_crv_node = circle_nodes[1]
-        self.pupil_revolve_crv.rotate.set(0, 180, 0.0)
+        self.pupil_revolve_crv.rotate.set(0, 0, 180)
         pm.parent(self.pupil_revolve_crv, self.revolve_build_crv_grp)
 
     def _create_revolve_surface(self):
@@ -106,7 +108,8 @@ class Pupil(Core):
         self.pupil_revolve_crv_set_range.oldMinX.set(-10)
         self.pupil_revolve_crv_set_range.oldMaxX.set(10)
 
-        reverse = sum(self.aim_vector) < 0
+        # reverse = sum(self.aim_vector) < 0
+        reverse = False
         pm.connectAttr(
             self.iris_depth_max_attr if reverse else self.iris_depth_min_attr,
             self.pupil_revolve_crv_set_range.minX)
@@ -120,7 +123,8 @@ class Pupil(Core):
         #     negate_mdl.output,
         #     self.pupil_revolve_crv.translateZ)
         pm.connectAttr(self.pupil_revolve_crv_set_range.outValueX,
-                       self.pupil_revolve_crv.translateZ)
+                       '{}.t{}'.format(self.pupil_revolve_crv,
+                                       self.abs_aim_vector_name))
 
         # reverse_mdl = self._create_node(
         #     'pupil_crv_translate', node_type='multDoubleLinear')

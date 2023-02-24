@@ -3,13 +3,14 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.utils.maya.shapes import MayaShapes
 
 
-class Eyeball(Core):
+class Eyeball(EyePartsBuilder):
     _name = 'eyeball'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -117,9 +118,14 @@ class Eyeball(Core):
             - eyeball.aperture
             - eyeball_tip on system_grp
         """
+        # locators = []
         for _ in ('radius', 'aperture', 'tip'):
-            attributes.add_attr(
-                self.system_grp, 'double', '_'.join([self.name, _]))
+            base_name = '_'.join([self.name, _])
+            # locators.append(self.create_locator(base_name))
+            attributes.add_attr(self.system_grp, 'double', base_name)
+        # self.radius_locator = locators[0]
+        # self.aperture_locator = locators[1]
+        # self.tip_locator = locators[2]
 
     def _connect_system_attributes(self):
         # Eyeball Radius Attribute
@@ -138,12 +144,22 @@ class Eyeball(Core):
         pm.connectAttr(
             self.eyeball_revolve_crv.getShape().worldSpace[0],
             self.eyeball_revolve_crv_info.inputCurve)
+        LOGGER.info('self.aim_vector_name: {}'.format(self.aim_vector_name))
+        LOGGER.info('self.abs_aim_vector_name: {}'.format(
+            self.abs_aim_vector_name))
         pm.connectAttr(
-            self.eyeball_revolve_crv_info.controlPoints[10].zValue,
+            '{}.controlPoints[10].{}Value'.format(
+                self.eyeball_revolve_crv_info, self.abs_aim_vector_name),
             self.eyeball_tip_attr)
+
         pm.connectAttr(
-            self.eyeball_revolve_crv_info.controlPoints[10].xValue,
+            '{}.controlPoints[10].{}Value'.format(
+                self.eyeball_revolve_crv_info, self.width_axis_name),
             self.eyeball_aperture_attr)
+
+        # pm.connectAttr(
+        #     self.eyeball_revolve_crv_info.controlPoints[10],
+        #     self.aperture_locator.t)
 
     def _create_lofted_surface(self):
         loft_nodes = pm.loft(

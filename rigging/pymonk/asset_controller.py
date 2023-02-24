@@ -482,8 +482,8 @@ class AssetController(PymelLimbController):
     def create_full_asset_rig(self, pymel_limb):
         self.mirror_asset_limbs(pymel_limb)
         self.create_asset_rig(pymel_limb)
-        create_character_sets('skin')
-        create_character_sets('anim')
+        # create_character_sets('skin')
+        # create_character_sets('anim')
 
     def delete_asset_guides(self, pymel_limb):
         """

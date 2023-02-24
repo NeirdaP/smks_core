@@ -91,15 +91,16 @@ class EyeModBuilder(EyeBaseBuilder):
 
         LOGGER.debug(
             '{}center_item: {}'.format(ind.nt(2), self.center_item))
-        # if self.center_item:
-        #     LOGGER.debug(
-        #         '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
-        #     self.core.place_eye_loc()
+        if self.pymel_limb.get_guide_joints:
+            LOGGER.debug(
+                '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
+            self.core.place_eye()
 
         LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
         self.core.select()
         # pprint.pprint(self.model.__dict__)
         LOGGER.info('Done creating msh for {}.\n'.format(self.pymel_limb))
+        # raise RuntimeError('STOP')
 
     def finish_eyeball_creation(self):
         """Callback that allows pupil class to trigger iris finish creation."""

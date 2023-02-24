@@ -1,13 +1,15 @@
+from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging import tools as rig_tools
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
 
-class Iris(Core):
+class Iris(EyePartsBuilder):
     _name = 'iris'
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

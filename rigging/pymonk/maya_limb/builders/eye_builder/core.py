@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
+from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.attributes import add_attr, report_attributes
 from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.shapes import MayaShapes
@@ -41,6 +42,11 @@ class Core(EyeBaseBuilder):
         # self.naming_convention = eye_builder.naming_convention
 
         self.abs_aim_vector = [abs(_) for _ in self.aim_vector]
+        self.abs_up_vector = [abs(_) for _ in self.up_vector]
+
+        # get width axis that is different from aim_vector and up_vector
+        self.width_axis_name = [axis for axis in AXES if axis not in (
+            self.aim_vector_name, self.up_vector_name)][0]
 
         self._system_msh = None
         # self.val_data_attr = None
@@ -74,6 +80,14 @@ class Core(EyeBaseBuilder):
     def abs_aim_vector_name(self):
         return get_axis_from_vector(self.abs_aim_vector)
 
+    @property
+    def up_vector_name(self):
+        return get_axis_from_vector(self.up_vector)
+
+    @property
+    def abs_up_vector_name(self):
+        return get_axis_from_vector(self.abs_up_vector)
+
     # Attributes
     @property
     def loc_size_attr(self): return self.pymel_limb.loc_size
@@ -87,7 +101,6 @@ class Core(EyeBaseBuilder):
     # root = item_root_limb_property('root', None)
     # root = ctrl_property('root', '')
 
-
     @property
     def system_msh(self):
         return self._system_msh
@@ -95,6 +108,14 @@ class Core(EyeBaseBuilder):
     @system_msh.setter
     def system_msh(self, system_msh):
         self._system_msh = system_msh
+
+    @property
+    def guide_joints(self):
+        return self.pymel_limb.get_guide_joints()
+
+    @property
+    def guide_joint(self):
+        return self.guide_joints[0]
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -108,7 +129,7 @@ class Core(EyeBaseBuilder):
             self.global_anim_grp = self._create_global_group('anim')
             self.anim_grp = self._create_group('anim')
             pm.parent(self.anim_grp, self.global_anim_grp)
-            pm.parent(self.global_anim_grp, self.root)
+            # pm.parent(self.global_anim_grp, self.root)
 
     # def _create_skin_grp(self):
     #     if not self.skin_grp:
@@ -305,12 +326,13 @@ class Core(EyeBaseBuilder):
         return False
 
     def _create_aim_anim(self):
-        LOGGER.debug('_create_aim_anim: {}'.format(self._create_aim_anim))
+        LOGGER.info('_create_aim_anim: {}'.format(self._create_aim_anim))
         self._create_anim_grp()
 
         self.aim_anim, self.aim_anim_node = pm.circle(
             normal=self.aim_vector,
             n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
+        LOGGER.info('self.aim_anim: {}'.format(self.aim_anim))
 
         self.aim_anim_null = self._create_null('aim_anim')
         self.anim_null = self._create_null('anim')
@@ -319,7 +341,7 @@ class Core(EyeBaseBuilder):
         pm.parent(self.anim_null, self.anim_grp)
 
         pm.xform(self.anim_null, ws=True, m=pm.xform(
-            self.pymel_limb, ws=True, m=True, q=True))
+            self.guide_joint, ws=True, m=True, q=True))
 
         # self._connect_control_attribute()
         LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
@@ -340,6 +362,11 @@ class Core(EyeBaseBuilder):
             [axis * 4 * self.radius for axis in self.aim_vector])
 
     def _create_skin_system_grp(self):
+        try:
+            raise RuntimeError('CHECK')
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
         self.skin_system_grp = self._create_group('skin_system')
         LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
         pm.parent(self.skin_system_grp, self.global_setup_grp)
@@ -347,6 +374,7 @@ class Core(EyeBaseBuilder):
     def _create_skin_jnt(self):
         self.eye_skin = self.create_node(RigElements.SKIN_JOINT, 'eye')
         pm.parent(self.eye_skin, self.skin_system_grp)
+        LOGGER.info('CHECK 1')
 
     def _create_aim_system_grp(self):
         self.aim_system_grp = self._create_group('aim_system')
@@ -459,7 +487,7 @@ class Core(EyeBaseBuilder):
         pm.parent(self.ffd_system_grp, self.global_setup_grp)
 
         pm.xform(self.ffd_null, matrix=pm.xform(
-            self.pymel_limb, q=True, ws=True, matrix=True))
+            self.guide_joint, q=True, ws=True, matrix=True))
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
     def _set_edit_uvs_visibility(self):
@@ -526,6 +554,8 @@ class Core(EyeBaseBuilder):
         if not self.pymel_limb:
             raise RuntimeError('Expected an eye_loc, got: {}.'.format(
                 self.pymel_limb))
+        self.eye_placement_null = self.create_node(RigElements.NULL,
+                                                   'eye_placement')
         self._create_control_attribute()
         self._connect_attributes()
 
@@ -540,9 +570,9 @@ class Core(EyeBaseBuilder):
     def add_ffd(self):
         self._create_ffd_system()
 
-    def place_eye_loc(self):
-        pm.xform(self.pymel_limb, ws=True, m=pm.xform(
-            self.center_item, q=True, ws=True, m=True))
+    def place_eye(self):
+        pm.xform(self.eye_placement_null, ws=True, m=pm.xform(
+            self.guide_joint, q=True, ws=True, m=True))
 
     # def store_model(self, model):
     #     """
