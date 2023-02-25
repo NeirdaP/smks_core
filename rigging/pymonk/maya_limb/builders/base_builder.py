@@ -1,9 +1,15 @@
 import pymel.core as pm
+
+from smks_core.logging import LOGGER
 from smks_core.rigging.elements import RigElements
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging.create import group
 from smks_core.rigging.create import locator
+from smks_core.rigging.create import controller
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 
 class LimbHierarchyError(Exception):
@@ -86,6 +92,26 @@ class BaseBuilder(object):
     def parent_controllers(self):
         return self.parent_pymel_limb.get_controllers()
 
+    @property
+    def global_root_grp(self):
+        return self.root.get_connected_element('rig_root_grp')
+
+    @property
+    def global_system_grp(self):
+        return self.root.get_connected_element('system_grp')
+
+    @property
+    def global_msh_grp(self):
+        return self.root.get_connected_element('msh_grp')
+
+    @property
+    def global_anim_grp(self):
+        return self.root.get_connected_element('anim_grp')
+
+    @property
+    def global_scale_null(self):
+        return self.root.get_connected_element('global_scale_null')
+
     #
     # @pymel_limb.setter
     # def pymel_limb(self, limb_loc_instance):
@@ -128,11 +154,36 @@ class BaseBuilder(object):
         return pm.createNode(transform_type, n=node_name)
 
     def create_locator(self, name, parent=None):
-        return locator(
-            parent=parent,
+        return locator(parent=parent, extra_part=name, **self.naming_args)
+
+    def create_controller(
+            self, name, shape_direction=DEFAULT_AIM_AXIS,
+            shape_preset=DEFAULT_CONTROLLER,
+            line_width=PymonkEnum.CONTROLLER_WIDTH,
+            parent=None):
+        return controller(
             extra_part=name,
-            **self.name_args
-        )
+            shape_direction=shape_direction,
+            shape_preset=shape_preset,
+            parent=parent,
+            line_width=line_width,
+            **self.naming_args)
+
+    def _create_global_group(self, name, extra_part=None):
+        # group_name = self._get_name(name, 'group')
+        group_name = self.naming_convention.get_name(
+            core_name=name,
+            item_type='group',
+            # side=self.side_name,
+            extra_part=extra_part)
+        try:
+            group = pm.PyNode(group_name)
+        except pm.MayaNodeError:
+            group = pm.createNode('transform', n=group_name)
+        except Exception:
+            raise
+        LOGGER.debug('global_group: {}'.format(group))
+        return group
 
     def create_group(self, core_name):
         new_group = self.create_node('group', core_name)

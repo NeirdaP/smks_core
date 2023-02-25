@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
+from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.attributes import add_attr, report_attributes
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -126,7 +127,7 @@ class Core(EyeBaseBuilder):
         except pm.MayaAttributeError as e:
             LOGGER.warning(str(e))
             LOGGER.info('Creating anim groups...')
-            self.global_anim_grp = self._create_global_group('anim')
+            # self.global_anim_grp = self._create_global_group('anim')
             self.anim_grp = self._create_group('anim')
             pm.parent(self.anim_grp, self.global_anim_grp)
             # pm.parent(self.global_anim_grp, self.root)
@@ -153,22 +154,6 @@ class Core(EyeBaseBuilder):
     #     LOGGER.debug('node: {}'.format(node))
     #     return node
 
-    def _create_global_group(self, name, extra_part=None):
-        # group_name = self._get_name(name, 'group')
-        group_name = self.naming_convention.get_name(
-            core_name=name,
-            item_type='group',
-            # side=self.side_name,
-            extra_part=extra_part)
-        try:
-            group = pm.PyNode(group_name)
-        except pm.MayaNodeError:
-            group = pm.createNode('transform', n=group_name)
-        except Exception:
-            raise
-        LOGGER.debug('global_group: {}'.format(group))
-        return group
-
     def _create_group(self, name):
         node_name = self._get_name('group', extra_part=name)
         if pm.objExists(node_name):
@@ -189,23 +174,8 @@ class Core(EyeBaseBuilder):
 
     def _create_msh_system_grps(self):
 
-        # Global groups (unique for all limbs)
-        try:
-            pm.objExists(self.global_setup_grp)
-        except pm.MayaAttributeError:
-            self.global_setup_grp = self._create_global_group('setup')
-        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
-
-        try:
-            pm.objExists(self.global_msh_grp)
-        except pm.MayaAttributeError:
-            self.global_msh_grp = self._create_global_group('msh')
+        LOGGER.info('self.global_setup_grp: {}'.format(self.global_system_grp))
         LOGGER.info('self.global_msh_grp: {}'.format(self.global_msh_grp))
-
-        try:
-            pm.objExists(self.global_root_grp)
-        except pm.MayaAttributeError:
-            self.global_root_grp = self._create_global_group('root')
         LOGGER.info('self.global_root_grp: {}'.format(self.global_root_grp))
 
         # groups
@@ -220,9 +190,7 @@ class Core(EyeBaseBuilder):
         self.msh_grp = self._create_group('msh')
         self.system_msh_grp = self._create_group('system_msh')
 
-        pm.parent(self.global_msh_grp, self.global_root_grp)
-        pm.parent(self.global_setup_grp, self.global_root_grp)
-        pm.parent(self.system_grp, self.global_setup_grp)
+        pm.parent(self.system_grp, self.global_system_grp)
 
         pm.parent(self.build_grp, self.system_grp)
         pm.parent(self.build_crv_grp, self.build_grp)
@@ -231,33 +199,18 @@ class Core(EyeBaseBuilder):
         pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
         pm.parent(self.revolved_surf_grp, self.build_surf_grp)
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
+        LOGGER.info('self.msh_grp: {}'.format(self.msh_grp))
+        LOGGER.info('self.global_msh_grp: {}'.format(self.global_msh_grp))
         pm.parent(self.msh_grp, self.global_msh_grp)
         pm.parent(self.system_msh_grp, self.system_grp)
+        raise RuntimeError('TMP')
 
         if not self.lofted_surf_grp:
             raise RuntimeError('self.lofted_surf_grp not found: {}'.format(
                 self.lofted_surf_grp))
 
-        for _ in (self.global_setup_grp, ):
+        for _ in (self.global_system_grp,):
             _.visibility.set(False)
-
-    # def _get_val_data_attr(self, attr_name=PymonkEnum.EYE_LOC_VAL_ATTR):
-    #     if not self.pymel_limb:
-    #         raise RuntimeError('No eye_loc could be found.')
-    #     val_data_attr_name = '{}.{}'.format(self.pymel_limb, attr_name)
-    #     LOGGER.debug('Checking if val_data_attr_name ({}) exists...'.format(
-    #         val_data_attr_name))
-    #     if not pm.objExists(val_data_attr_name):
-    #         LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
-    #         self.val_data_attr = add_attr(
-    #             item=self.pymel_limb, attr_type='string', ln=attr_name, dv='')
-    #     else:
-    #         if not self.val_data_attr:
-    #             self.val_data_attr = pm.Attribute(val_data_attr_name)
-
-    #     LOGGER.debug('{}self.val_data_attr: {}'.format(
-    #         SPACE, self.val_data_attr))
-    #     return self.val_data_attr
 
     # def _create_rig_system_grps(self):
     #     """
@@ -267,24 +220,6 @@ class Core(EyeBaseBuilder):
     #     self.global_root_grp = self._create_global_group('root_grp')
     #     LOGGER.info('self.global_root_grp: {}'.format(self.global_root_grp))
     #     raise RuntimeError('root')
-
-    # def _get_type_data_attr(self, attr_name=PymonkEnum.EYE_LOC_TYPE_ATTR):
-    #     if not self.pymel_limb:
-    #         raise RuntimeError('No eye_loc could be found.')
-    #     type_data_attr_name = '{}.{}'.format(self.pymel_limb, attr_name)
-    #     LOGGER.debug('Checking if type_data_attr_name ({}) exists...'.format(
-    #         type_data_attr_name))
-    #     if not pm.objExists(type_data_attr_name):
-    #         LOGGER.debug('{}It does not: Creating it...'.format(SPACE))
-    #         self.type_data_attr = add_attr(
-    #             item=self.pymel_limb, attr_type='string', ln=attr_name, dv='')
-    #     else:
-    #         if not self.type_data_attr:
-    #             self.type_data_attr = pm.Attribute(type_data_attr_name)
-    #
-    #     LOGGER.debug('{}self.type_data_attr: {}'.format(
-    #         SPACE, self.type_data_attr))
-    #     return self.type_data_attr
 
     def _create_control_attribute(self):
         """
@@ -329,9 +264,12 @@ class Core(EyeBaseBuilder):
         LOGGER.info('_create_aim_anim: {}'.format(self._create_aim_anim))
         self._create_anim_grp()
 
-        self.aim_anim, self.aim_anim_node = pm.circle(
-            normal=self.aim_vector,
-            n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
+        # self.aim_anim, self.aim_anim_node = pm.circle(
+        #     normal=self.aim_vector,
+        #     n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
+        self.aim_anim = self.create_controller('eye_aim',
+                                               shape_direction=self.aim_vector)
+        set_color(self.aim_anim, self.color)
         LOGGER.info('self.aim_anim: {}'.format(self.aim_anim))
 
         self.aim_anim_null = self._create_null('aim_anim')
@@ -362,14 +300,8 @@ class Core(EyeBaseBuilder):
             [axis * 4 * self.radius for axis in self.aim_vector])
 
     def _create_skin_system_grp(self):
-        try:
-            raise RuntimeError('CHECK')
-        except Exception as e:
-            import traceback
-            traceback.print_exc()
         self.skin_system_grp = self._create_group('skin_system')
-        LOGGER.info('self.global_setup_grp: {}'.format(self.global_setup_grp))
-        pm.parent(self.skin_system_grp, self.global_setup_grp)
+        pm.parent(self.skin_system_grp, self.system_grp)
 
     def _create_skin_jnt(self):
         self.eye_skin = self.create_node(RigElements.SKIN_JOINT, 'eye')
@@ -378,14 +310,14 @@ class Core(EyeBaseBuilder):
 
     def _create_aim_system_grp(self):
         self.aim_system_grp = self._create_group('aim_system')
-        pm.parent(self.aim_system_grp, self.global_setup_grp)
+        pm.parent(self.aim_system_grp, self.system_grp)
 
     def _create_uv_msh_grp(self):
         try:
             self.uv_msh_grp = self._create_group('uv_msh')
         except NameError:
             raise EditUvAlreadyActiveError('uv_msh_grp already exists')
-        pm.parent(self.uv_msh_grp, self.global_setup_grp)
+        pm.parent(self.uv_msh_grp, self.system_grp)
 
     def _create_aim_loc(self):
         self.aim_loc = self.create_locator('eye_aim')
@@ -484,7 +416,7 @@ class Core(EyeBaseBuilder):
         pm.parent(self.lattice, self.ffd_null)
         pm.parent(self.lattice_base, self.ffd_null)
         pm.parent(self.ffd_null, self.ffd_system_grp)
-        pm.parent(self.ffd_system_grp, self.global_setup_grp)
+        pm.parent(self.ffd_system_grp, self.system_grp)
 
         pm.xform(self.ffd_null, matrix=pm.xform(
             self.guide_joint, q=True, ws=True, matrix=True))
@@ -495,8 +427,8 @@ class Core(EyeBaseBuilder):
         pm.hide(self.msh_grp)
 
     def _restore_visibility(self):
-        LOGGER.debug('self.global_setup_grp: {}'.format(self.global_setup_grp))
-        pm.hide(self.global_setup_grp)
+        LOGGER.debug('self.global_setup_grp: {}'.format(self.global_system_grp))
+        pm.hide(self.global_system_grp)
         LOGGER.debug('self.msh_grp: {}'.format(self.msh_grp))
         pm.showHidden(self.msh_grp, a=True)
 
@@ -548,7 +480,7 @@ class Core(EyeBaseBuilder):
         LOGGER.info('self.side_name: {}'.format(self.side_name))
         self._create_msh_system_grps()
         LOGGER.info('self.side_name: {}'.format(self.side_name))
-        xforms.matrix_constraint(self.pymel_limb, self.msh_grp, mo=False)
+        xforms.matrix_constraint(self.guide_joint, self.msh_grp, mo=False)
 
     def create_msh(self):
         if not self.pymel_limb:

@@ -68,9 +68,9 @@ class EyeBaseBuilder(BaseBuilder):
     #     return self.naming_convention.get_name(
     #         core_name, item_type, side=side, extra_part=extra_part)
     # groups
-    global_setup_grp = item_root_limb_property('global_setup_grp', None)
-    global_msh_grp = item_root_limb_property('global_msh_grp', None)
-    global_root_grp = item_root_limb_property('global_root_grp', None)
+    # global_setup_grp = item_root_limb_property('global_setup_grp', None)
+    # global_msh_grp = item_root_limb_property('global_msh_grp', None)
+    # global_root_grp = item_root_limb_property('global_root_grp', None)
     revolve_build_crv_grp = item_limb_property('revolve_build_crv_grp', None)
     revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
     loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)

@@ -159,7 +159,7 @@ class NamingConvention(object):
         """
         from collections import OrderedDict
         return OrderedDict([
-            (self.CoreElement.RIG_ROOT, 'setup_root'),
+            (self.CoreElement.RIG_ROOT, 'rig_root'),
             (self.CoreElement.ASSET, 'asset'),
             (self.CoreElement.FIRST_CTRL, 'position'),
             (self.CoreElement.SECOND_CTRL, 'traj'),

@@ -106,7 +106,11 @@ class FkRigBuilder(RootRigBuilder):
         attr_sys_nodes = AttributesEnum.SYSTEM_NODES
         if joints is None:
             joints = self.pymel_limb.get_skin_joints()
-        parent_jnt = self.parent_skin_joints[-1]
+
+        try:
+            parent_jnt = self.parent_skin_joints[-1]
+        except IndexError:
+            parent_jnt = self.root.skin_grp
 
         if core_name is None:
             core_name = self.limb_name

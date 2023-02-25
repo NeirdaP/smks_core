@@ -16,6 +16,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_root_limb_property
 
 from ..base_builder import BaseBuilder
 
@@ -24,6 +26,13 @@ class RootRigBuilder(BaseBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RootRigBuilder, self).__init__(pymel_limb, limb_settings)
 
+    rig_root_grp = item_root_limb_property('rig_root_grp', None)
+    system_grp = item_root_limb_property('system_grp', None)
+    anim_grp = item_root_limb_property('anim_grp', None)
+    skin_grp = item_root_limb_property('skin_grp', None)
+    msh_grp = item_root_limb_property('msh_grp', None)
+    global_scale_null = item_root_limb_property('global_scale_null', None)
+
     def _create_root_elements(self):
         # actor.actorize()
         # """Create a position and traj anim controllers from selected items."""
@@ -31,53 +40,50 @@ class RootRigBuilder(BaseBuilder):
         DEFAULT_COLOR = 'yellow'
         size = -1
         add_fly = False
-        add_setup_root_grp = True
+        add_rig_root_grp = True
         add_anim_grp = True
         add_skin_grp = True
+        add_msh_grp = True
 
         # no need to define naming_convention as it is already in the
         # __init__ method of the mother class BaseBuilder
         # naming_convention = DEFAULT_NAMING_CONVENTION
 
         anims = []
-        setup_root_grp = None
-        if add_setup_root_grp:
-            # setup_root_grp = actor.get_grp(
-            #     'setup_root', naming_convention=naming_convention)
-
+        if add_rig_root_grp:
             # Create groups with the dedicated method from BaseBuilder (which
             # already knows the appropriate naming convention)
-            setup_root_grp = self.create_core_group('setup_root')
-            self.pymel_limb.connect_element(setup_root_grp,
-                                            AttributesEnum.SYSTEM_NODES)
-            # system_grp = actor.get_grp(
-            #     'system', naming_convention=naming_convention)
-            system_grp = self.create_core_group('system')
-            self.pymel_limb.connect_element(system_grp,
-                                            AttributesEnum.SYSTEM_NODES)
-            pm.parent(system_grp, setup_root_grp)
-            pm.hide(system_grp)
+            self.rig_root_grp = self._create_global_group(
+                self.naming_convention.CoreElement.RIG_ROOT)
+            self.system_grp = self._create_global_group('system')
+            pm.parent(self.system_grp, self.rig_root_grp)
+            pm.hide(self.system_grp)
 
         # Define anim_grp -----------------------------------------------------
         anim_grp = None
         if add_anim_grp:
             # anim_grp = actor.get_grp('anim', naming_convention=naming_convention)
-            anim_grp = self.create_core_group('anim')
-            self.pymel_limb.connect_element(anim_grp,
-                                            AttributesEnum.SYSTEM_NODES)
-            if setup_root_grp:
-                pm.parent(anim_grp, setup_root_grp)
+            # anim_grp = self.create_core_group('anim')
+            self.anim_grp = self._create_global_group('anim')
+            # self.root.connect_element(anim_grp, AttributesEnum.SYSTEM_NODES)
+            if self.rig_root_grp:
+                pm.parent(self.anim_grp, self.rig_root_grp)
 
         # Define skin_grp -----------------------------------------------------
         if add_skin_grp:
             # skin_grp = actor.get_grp('skin',
             #                          naming_convention=naming_convention)
-            skin_grp = self.create_core_group('skin')
-            self.pymel_limb.connect_element(skin_grp,
-                                            AttributesEnum.SKIN_JOINTS)
-            if setup_root_grp:
-                pm.parent(skin_grp, setup_root_grp)
+            # skin_grp = self.create_core_group('skin')
+            self.skin_grp = self._create_global_group('skin')
+            # self.root.connect_element(self.skin_grp, AttributesEnum.SKIN_JOINTS)
+            if self.rig_root_grp:
+                pm.parent(self.skin_grp, self.rig_root_grp)
         # -------------------------------------------------------------------------
+
+        if add_msh_grp:
+            self.msh_grp = self._create_global_group('msh')
+            if self.rig_root_grp:
+                pm.parent(self.msh_grp, self.rig_root_grp)
 
         CONTROLLERS_DICT = {
             self.naming_convention.get_first_controller_name(): {
@@ -107,8 +113,7 @@ class RootRigBuilder(BaseBuilder):
                 shape_preset=shape_preset,
                 line_width=2
             )
-            self.pymel_limb.connect_element(anim,
-                                            AttributesEnum.CONTROLLERS)
+            self.root.connect_element(anim, AttributesEnum.CONTROLLERS)
             # Set controller color
             color = ctrl_dict.get('color', DEFAULT_COLOR)
             display.set_color(anim, color)
@@ -118,19 +123,16 @@ class RootRigBuilder(BaseBuilder):
                 pm.parent(anim, anims[-1])
                 null = rig_tools.add_null(
                     anim, naming_convention=self.naming_convention)
-                self.pymel_limb.connect_element(null,
-                                                AttributesEnum.SYSTEM_NODES)
+                self.root.connect_element(null, AttributesEnum.SYSTEM_NODES)
             else:
                 if anim_grp:
                     pm.parent(anim, anim_grp)
                 else:
-                    if setup_root_grp:
-                        pm.parent(anim, setup_root_grp)
+                    if self.rig_root_grp:
+                        pm.parent(anim, self.rig_root_grp)
             anims.append(anim)
         add_scale_attributes(anims[0])
-        global_scale_null = create_global_scale_null(pos_anim=anims[-1])
-        self.pymel_limb.connect_element(global_scale_null,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.global_scale_null = create_global_scale_null(pos_anim=anims[-1])
 
     def _create_rig(self):
         # create the whole rig of this limb
