@@ -195,11 +195,14 @@ class AssetController(PymelLimbController):
         # Place new child_pymel_limb
         offset = child_limb_settings.offset
         # get parent limb_settings from pymel_limb
-        parent_limb_settings = LimbSettings.get_from_pymel_limb(
-            parent_pymel_limb)
-        parent_length = parent_limb_settings.length
-        parent_direction = parent_limb_settings.direction
-
+        if parent_pymel_limb:
+            parent_limb_settings = LimbSettings.get_from_pymel_limb(
+                parent_pymel_limb)
+            parent_length = parent_limb_settings.length
+            parent_direction = parent_limb_settings.direction
+        else:
+            parent_length = [0, 0, 0]
+            parent_direction = [0, 0, 0]
         # get new child_pymel_limb position
         return [
             o + parent_length * pd for o, pd in zip(offset, parent_direction)]
@@ -264,7 +267,8 @@ class AssetController(PymelLimbController):
             child_limb_type, limb_settings=child_limb_settings)
         LOGGER.debug('child_pymel_limb: {}'.format(child_pymel_limb))
         # Make new_child_limb an actual child of limb
-        child_pymel_limb.setParent(parent_pymel_limb)
+        if parent_pymel_limb:
+            child_pymel_limb.setParent(parent_pymel_limb)
 
         # Place new child_pymel_limb at position
         self.set_pymel_limb_position(
