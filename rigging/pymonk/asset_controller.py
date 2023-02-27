@@ -19,8 +19,8 @@ from smks_core.rigging.automonk.character_sets import create_character_sets
 
 
 class AssetController(PymelLimbController):
-    def __init__(self):
-        super(AssetController, self).__init__()
+    def __init__(self, model, view):
+        super(AssetController, self).__init__(model, view)
 
     @property
     def root_pymel_limb(self):

@@ -17,8 +17,10 @@ class PymelLimbController(object):
     PymelLimbs
     """
 
-    def __init__(self):
-        super(PymelLimbController, self).__init__()
+    def __init__(self, model=None, view=None):
+        LOGGER.info('model={}'.format(model))
+        LOGGER.info('view={}'.format(view))
+        super(PymelLimbController, self).__init__(model, view)
 
     # Properties
     @property

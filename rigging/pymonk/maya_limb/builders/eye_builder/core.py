@@ -203,7 +203,6 @@ class Core(EyeBaseBuilder):
         LOGGER.info('self.global_msh_grp: {}'.format(self.global_msh_grp))
         pm.parent(self.msh_grp, self.global_msh_grp)
         pm.parent(self.system_msh_grp, self.system_grp)
-        raise RuntimeError('TMP')
 
         if not self.lofted_surf_grp:
             raise RuntimeError('self.lofted_surf_grp not found: {}'.format(
