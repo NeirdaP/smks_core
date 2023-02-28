@@ -19,8 +19,15 @@ from smks_core.rigging.automonk.character_sets import create_character_sets
 
 
 class AssetController(PymelLimbController):
-    def __init__(self, model, view):
-        super(AssetController, self).__init__(model, view)
+    """
+    Methods to build and edit Pymonk Asset structures:
+    - get_initialized_pymel_limb
+    - mirror_asset_limbs
+    - apply_preset
+    - create_asset_rig
+    """
+    def __init__(self):
+        super(AssetController, self).__init__()
 
     @property
     def root_pymel_limb(self):
@@ -486,8 +493,8 @@ class AssetController(PymelLimbController):
     def create_full_asset_rig(self, pymel_limb):
         self.mirror_asset_limbs(pymel_limb)
         self.create_asset_rig(pymel_limb)
-        # create_character_sets('skin')
-        # create_character_sets('anim')
+        create_character_sets('skin')
+        create_character_sets('anim')
 
     def delete_asset_guides(self, pymel_limb):
         """
