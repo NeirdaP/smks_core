@@ -129,6 +129,10 @@ class PymelLimbController(object):
         type_specific_pymel_limbs = cls.get_pymel_limbs_of_type(limb_type)
         return pm.ls(type_specific_pymel_limbs, sl=True)
 
+    @staticmethod
+    def parent_limb(pymel_limb, new_parent_pymel_limb):
+        pm.parent(pymel_limb, new_parent_pymel_limb)
+
     # Selection methods
     @staticmethod
     def set_limb_graph_position(limb_loc, graph_position):

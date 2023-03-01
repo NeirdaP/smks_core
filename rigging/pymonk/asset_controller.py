@@ -197,20 +197,35 @@ class AssetController(PymelLimbController):
     @classmethod
     def get_default_pymel_limb_local_position(
             cls, child_pymel_limb, parent_pymel_limb):
+        """
+        Get default pymel_limb local position calculated from child_offset +
+        parent_length * parent_direction
+        :param child_pymel_limb: child PymelLimb to place
+        :type child_pymel_limb: PymelLimb
+        :param parent_pymel_limb: parent PymelLimb to calculate position from
+        :type parent_pymel_limb: PymelLimb
+        :return:
+        :rtype:
+        """
         child_pymel_limb_type = child_pymel_limb.otherType.get()
         child_limb_settings = cls._get_limb_settings(child_pymel_limb_type)
         # Place new child_pymel_limb
         offset = child_limb_settings.offset
         # get parent limb_settings from pymel_limb
         if parent_pymel_limb:
+            LOGGER.info(f'parent_pymel_limb: {parent_pymel_limb}')
             parent_limb_settings = LimbSettings.get_from_pymel_limb(
                 parent_pymel_limb)
+            LOGGER.info(f'parent_limb_settings: {parent_limb_settings}')
             parent_length = parent_limb_settings.length
             parent_direction = parent_limb_settings.direction
         else:
-            parent_length = [0, 0, 0]
+            parent_length = 0
             parent_direction = [0, 0, 0]
         # get new child_pymel_limb position
+        LOGGER.info(f'offset: {offset}')
+        LOGGER.info(f'parent_length: {offset}')
+        LOGGER.info(f'parent_direction: {parent_direction}')
         return [
             o + parent_length * pd for o, pd in zip(offset, parent_direction)]
 
@@ -242,12 +257,13 @@ class AssetController(PymelLimbController):
         :param indent: logging indent
         :type indent: int
         """
-        LOGGER.debug('Adding child limb of type:')
-        LOGGER.debug('parent_pymel_limb: {}'.format(parent_pymel_limb))
-        LOGGER.debug('child_limb_type: {}'.format(child_limb_type))
-        LOGGER.debug('position: {}'.format(position))
-        LOGGER.debug('side: {}'.format(side))
-        LOGGER.debug('indent: {}'.format(indent))
+        ind = Indent(indent)
+        LOGGER.info(f'{ind.nt()}Adding child limb of type...')
+        LOGGER.info(f'{ind.nt(1)}parent_pymel_limb: {parent_pymel_limb}')
+        LOGGER.info(f'{ind.nt(1)}child_limb_type: {child_limb_type}')
+        LOGGER.info(f'{ind.nt(1)}position: {position}')
+        LOGGER.info(f'{ind.nt(1)}side: {side}')
+        LOGGER.info(f'{ind.nt(1)}indent: {indent}')
 
         ind = Indent(indent)
         # Check that given limb is a PymelLimb instance
@@ -272,7 +288,7 @@ class AssetController(PymelLimbController):
                 child_limb_settings.graph_position, mirror_vector)]
         child_pymel_limb = self.get_initialized_pymel_limb(
             child_limb_type, limb_settings=child_limb_settings)
-        LOGGER.debug('child_pymel_limb: {}'.format(child_pymel_limb))
+        LOGGER.debug(f'child_pymel_limb: {child_pymel_limb}')
         # Make new_child_limb an actual child of limb
         if parent_pymel_limb:
             child_pymel_limb.setParent(parent_pymel_limb)
@@ -300,35 +316,33 @@ class AssetController(PymelLimbController):
         children_structure_dict is not a list
         """
         ind = Indent(indent)
-        LOGGER.debug(
-            '{}pymel_limb: {}'.format(ind.nt(), children_structure_list))
-        LOGGER.debug('{}children_structure_list: {}'.format(
-            ind.nt(1), children_structure_list))
+        LOGGER.debug(f'{ind.nt()}pymel_limb: {children_structure_list}')
+        LOGGER.debug(f'{ind.nt(1)}children_structure_list:'
+                     f' {children_structure_list}')
 
         if not isinstance(children_structure_list, list):
             raise TypeError(
-                'Expected a children_structure_dict of type {}, got {}.'
-                .format(list, type(children_structure_list)))
+                f'Expected a children_structure_dict of type {list}, '
+                f'got {type(children_structure_list)}.')
 
         for child_structure_dict in children_structure_list:
             for child_limb_type, grand_children_dicts_list in \
                     child_structure_dict.items():
                 if not isinstance(child_limb_type, string_types):
                     raise TypeError(
-                        'Expected a child_limb_type of type {}, got {}.'.format(
-                            string_types, type(child_limb_type)))
+                        f'Expected a child_limb_type of type {string_types}, '
+                        f'got {type(child_limb_type)}.')
 
                 if not isinstance(grand_children_dicts_list, list):
                     raise TypeError(
-                        'Expected a grand_children_dicts_list of type {}, got '
-                        '{}.'.format(list, type(grand_children_dicts_list)))
+                        f'Expected a grand_children_dicts_list of type '
+                        f'{list}, got {type(grand_children_dicts_list)}.')
 
-                LOGGER.debug('{}Adding child_limb of type {} ...'.format(
-                    ind.nt(2), child_limb_type))
+                LOGGER.debug(f'{ind.nt(2)}Adding child_limb of type'
+                             f' {child_limb_type} ...')
                 child_pymel_limb = self.add_child_limb_of_type(
                     pymel_limb, child_limb_type)
-                LOGGER.debug('{}child_pymel_limb: {}'.format(
-                    ind.nt(3), child_pymel_limb))
+                LOGGER.debug(f'{ind.nt(3)}child_pymel_limb: {child_pymel_limb}')
                 self.add_structure_children_limbs(
                     child_pymel_limb, grand_children_dicts_list)
 
@@ -340,7 +354,7 @@ class AssetController(PymelLimbController):
         limb_type = child_limb.otherType.get()
 
         # create a mirror child
-        LOGGER.debug('{}Creating a mirror child...'.format(ind.nt(2)))
+        LOGGER.debug(f'{ind.nt(2)}Creating a mirror child...')
         mirror_child_limb = self.add_child_limb_of_type(
             parent_pymel_limb=parent_pymel_limb,
             child_limb_type=limb_type,
@@ -348,25 +362,24 @@ class AssetController(PymelLimbController):
             side=mirror_side,
             mirror_vector=mirror_vector,
         )
-        LOGGER.debug('{}mirror_child_limb: {}'.format(
-            ind.nt(2), mirror_child_limb))
+        LOGGER.debug(f'{ind.nt(2)}mirror_child_limb: {mirror_child_limb}')
 
     @classmethod
     def get_mirror_side(cls, pymel_limb):
         side_name = pymel_limb.get_side_name()
-        LOGGER.debug('side_name: {}'.format(side_name))
+        LOGGER.debug(f'side_name: {side_name}')
         LOGGER.debug('PymonkEnum.SIDES:')
         for i, _ in enumerate(PymonkEnum.SIDES):
             LOGGER.debug('- {}: {}'.format(i, _))
         try:
             index = PymonkEnum.SIDES.index(side_name)
         except ValueError as e:
-            LOGGER.warning('{} is not sided and will be returned has a mirror '
-                           'side'.format(side_name))
+            LOGGER.warning(f'{pymel_limb} is not sided and will be returned  '
+                           f'has a mirror side')
             return side_name
-        LOGGER.debug('index: {}'.format(index))
+        LOGGER.debug(f'index: {index}')
         mirror_index = 1 - index
-        LOGGER.debug('mirror_index: {}'.format(mirror_index))
+        LOGGER.debug(f'mirror_index: {mirror_index}')
         return PymonkEnum.SIDES[mirror_index]
 
     @classmethod
@@ -387,14 +400,14 @@ class AssetController(PymelLimbController):
         LOGGER.debug('Getting mirror pymel limbs...')
         mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
             limb_type, side=mirror_side_name, increment=limb_increment)
-        LOGGER.debug('mirror_pymel_limbs: {}'.format(mirror_pymel_limbs))
+        LOGGER.debug(f'mirror_pymel_limbs: {mirror_pymel_limbs}')
         if not mirror_pymel_limbs:
             raise NoMirrorLimbError(
                 'Could not find any mirror pymel_limb from {}'.format(
                     pymel_limb))
         if len(mirror_pymel_limbs) > 1:
-            raise IndexError('Expected only 1 mirror pymel_limb, '
-                             'got {}'.format(len(mirror_pymel_limbs)))
+            raise IndexError(f'Expected only 1 mirror pymel_limb, '
+                             f'got {len(mirror_pymel_limbs)}')
         return mirror_pymel_limbs[0]
 
     @classmethod
