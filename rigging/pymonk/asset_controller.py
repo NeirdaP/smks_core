@@ -155,6 +155,25 @@ class AssetController(PymelLimbController):
         else:
             return 0
 
+    def create_asset(self, asset_name, naming_convention_name):
+        """
+        Check if no asset_root already exists in the scene. If not,
+        ask user to input a new original character name and order model to
+        create a new character instance named accordingly.
+        Triggers character representation in the graph view as well.
+        """
+        limb_type = PymonkEnum.ROOT
+        root_limb_settings = LimbSettings.get_from_name(limb_type=limb_type)
+        root_limb = self.get_initialized_pymel_limb(
+            limb_type=limb_type,
+            limb_settings=root_limb_settings,
+            pymel_limb=None,
+            asset_name=asset_name,
+            naming_convention_name=naming_convention_name,
+        )
+        if not self.root_pymel_limb:
+            raise RuntimeError('Missing Root Pymel Limb after creating asset.')
+
     def get_initialized_pymel_limb(
             self, limb_type, limb_settings=None, pymel_limb=None,
             asset_name=None,
