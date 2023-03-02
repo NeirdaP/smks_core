@@ -15,6 +15,8 @@ from smks_core.rigging import blendshape_tools
 from smks_core.rigging.elements import RigElements
 
 from .eye_builder_exceptions import EditUvAlreadyActiveError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    MissingRootError
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
     import EyeBaseBuilder
 
@@ -174,10 +176,6 @@ class Core(EyeBaseBuilder):
 
     def _create_msh_system_grps(self):
 
-        LOGGER.info('self.global_setup_grp: {}'.format(self.global_system_grp))
-        LOGGER.info('self.global_msh_grp: {}'.format(self.global_msh_grp))
-        LOGGER.info('self.global_root_grp: {}'.format(self.global_root_grp))
-
         # groups
         self.system_grp = self._create_group('system')
         self.build_grp = self._create_group('build')
@@ -190,8 +188,6 @@ class Core(EyeBaseBuilder):
         self.msh_grp = self._create_group('msh')
         self.system_msh_grp = self._create_group('system_msh')
 
-        pm.parent(self.system_grp, self.global_system_grp)
-
         pm.parent(self.build_grp, self.system_grp)
         pm.parent(self.build_crv_grp, self.build_grp)
         pm.parent(self.build_surf_grp, self.build_grp)
@@ -199,17 +195,25 @@ class Core(EyeBaseBuilder):
         pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
         pm.parent(self.revolved_surf_grp, self.build_surf_grp)
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
-        LOGGER.info('self.msh_grp: {}'.format(self.msh_grp))
-        LOGGER.info('self.global_msh_grp: {}'.format(self.global_msh_grp))
-        pm.parent(self.msh_grp, self.global_msh_grp)
+        LOGGER.info(f'self.msh_grp: {self.msh_grp}')
+
         pm.parent(self.system_msh_grp, self.system_grp)
 
         if not self.lofted_surf_grp:
             raise RuntimeError('self.lofted_surf_grp not found: {}'.format(
                 self.lofted_surf_grp))
 
+        # Parent to global groups
+        LOGGER.info(f'self.root: {self.root}')
+        LOGGER.info(f'self.global_system_grp: {self.global_system_grp}')
+        LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
+        LOGGER.info(f'self.global_root_grp: {self.global_root_grp}')
+        pm.parent(self.system_grp, self.global_system_grp)
         for _ in (self.global_system_grp,):
             _.visibility.set(False)
+
+        LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
+        pm.parent(self.msh_grp, self.global_msh_grp)
 
     # def _create_rig_system_grps(self):
     #     """
@@ -225,14 +229,14 @@ class Core(EyeBaseBuilder):
         Create eye radius and locator size control attributes on eye_loc
         """
         add_attr(self.pymel_limb, 'separator', 'eye_controls')
-        LOGGER.debug('self.radius: {}'.format(self.radius))
+        LOGGER.debug(f'self.radius: {self.radius}')
         eye_radius_attr = add_attr(
             self.pymel_limb, 'double', 'eye_radius',
             min_value=0.01, max_value=None, dv=self.radius)
         if eye_radius_attr != self.pymel_limb.eye_radius:
             raise AttributeError(
-                'Expected {} as self.pymel_limb.eye_radius, got {}'.format(
-                    eye_radius_attr, self.pymel_limb.eye_radius))
+                f'Expected {eye_radius_attr} as self.pymel_limb.eye_radius, '
+                f'got {self.pymel_limb.eye_radius}')
 
         loc_size_attr = add_attr(
             self.pymel_limb, 'double', 'loc_size',
@@ -243,11 +247,11 @@ class Core(EyeBaseBuilder):
             self.system_msh)
         self.msh = pm.rename(
             self.msh, self._get_name(MayaShapes.MESH, self.name))
-        LOGGER.debug('self.msh: {}'.format(self.msh))
+        LOGGER.debug(f'self.msh: {self.msh}')
         pm.parent(self.msh, self.msh_grp, r=True)
 
     def _assign_shader(self):
-        shader_name = '{}_lambert'.format(self.name)
+        shader_name = f'{self.name}_lambert'
         if not pm.objExists(shader_name):
             shader_color = self.colors.get(self.name)
             self.shader = shaders.assign_lambert(
@@ -260,7 +264,7 @@ class Core(EyeBaseBuilder):
         return False
 
     def _create_aim_anim(self):
-        LOGGER.info('_create_aim_anim: {}'.format(self._create_aim_anim))
+        LOGGER.info(f'_create_aim_anim: {self._create_aim_anim}')
         self._create_anim_grp()
 
         # self.aim_anim, self.aim_anim_node = pm.circle(
@@ -269,7 +273,7 @@ class Core(EyeBaseBuilder):
         self.aim_anim = self.create_controller('eye_aim',
                                                shape_direction=self.aim_vector)
         set_color(self.aim_anim, self.color)
-        LOGGER.info('self.aim_anim: {}'.format(self.aim_anim))
+        LOGGER.info(f'self.aim_anim: {self.aim_anim}')
 
         self.aim_anim_null = self._create_null('aim_anim')
         self.anim_null = self._create_null('anim')
@@ -281,7 +285,7 @@ class Core(EyeBaseBuilder):
             self.guide_joint, ws=True, m=True, q=True))
 
         # self._connect_control_attribute()
-        LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
+        LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
         attrs = [
             _.attrName() for _ in self.pymel_limb.listAttr(ud=True,
                                                            keyable=True)
@@ -291,7 +295,7 @@ class Core(EyeBaseBuilder):
         for attr in attrs:
             LOGGER.debug('{}- {}'.format(SPACE, attr))
 
-        LOGGER.info('self.aim_anim: {}'.format(self.aim_anim))
+        LOGGER.info(f'self.aim_anim: {self.aim_anim}')
         report_attributes(self.pymel_limb, self.aim_anim, attrs)
 
         # Place aim_anim_null
@@ -305,7 +309,6 @@ class Core(EyeBaseBuilder):
     def _create_skin_jnt(self):
         self.eye_skin = self.create_node(RigElements.SKIN_JOINT, 'eye')
         pm.parent(self.eye_skin, self.skin_system_grp)
-        LOGGER.info('CHECK 1')
 
     def _create_aim_system_grp(self):
         self.aim_system_grp = self._create_group('aim_system')
@@ -332,12 +335,9 @@ class Core(EyeBaseBuilder):
         pm.parent(self.aim_loc, self.aim_loc_null)
         pm.parent(self.aim_loc_null, self.aim_system_grp)
 
-        offset = [
-            a + b * self.radius for a, b in zip(offset, self.aim_vector)]
+        offset = [a + b * self.radius for a, b in zip(offset, self.aim_vector)]
 
-        pm.move(
-            offset[0], offset[1], offset[2],
-            self.aim_loc_null, objectSpace=True, relative=True)
+        pm.move(*offset, self.aim_loc_null, objectSpace=True, relative=True)
         pm.connectAttr(self.aim_anim.t, self.aim_loc.t)
         pm.connectAttr(self.aim_anim_null.t, self.aim_loc_null.t)
 
@@ -345,33 +345,27 @@ class Core(EyeBaseBuilder):
         self.up_loc = self.create_locator('eye_up')
         # self.up_loc = pm.spaceLocator(
         #     name=self._get_name('eye_up', 'locator', self.side_name))
-        LOGGER.debug('self.up_loc: {}'.format(self.up_loc))
+        LOGGER.debug(f'self.up_loc: {self.up_loc}')
 
         pm.parent(self.up_loc, self.aim_system_grp)
 
         offset = (0, ) * 3
-        LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
+        LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
         up_axis = axes.get_closest_axis(
             self.pymel_limb, ignore_axis=self.aim_vector,
             target_world_axis=self.up_vector)
-        LOGGER.debug('up_axis: {}'.format(up_axis))
+        LOGGER.debug(f'up_axis: {up_axis}')
 
         offset = [a + b * self.radius for a, b in zip(offset, up_axis)]
-        pm.move(
-            offset[0], offset[1], offset[2],
-            self.up_loc, objectSpace=True, relative=True)
+        pm.move(*offset, self.up_loc, objectSpace=True, relative=True)
 
     def _connect_aim_system(self):
-        LOGGER.debug('self.aim_loc: {}'.format(self.aim_loc))
-        LOGGER.debug('self.eye_skin: {}'.format(self.eye_skin))
+        LOGGER.debug(f'self.aim_loc: {self.aim_loc}')
+        LOGGER.debug(f'self.eye_skin: {self.eye_skin}')
         LOGGER.debug(
-            "pm.aimConstraint('{}', '{}', aimVector={}, upVector={}, "
-            "worldUpType='object', worldUpObject='{}')".format(
-                self.aim_loc,
-                self.eye_skin,
-                self.aim_vector,
-                self.up_vector,
-                self.up_loc))
+            f"pm.aimConstraint('{self.aim_loc}', '{self.eye_skin}', "
+            f"aimVector={self.aim_vector}, upVector={self.up_vector}, "
+            f"worldUpType='object', worldUpObject='{self.up_loc}')")
         pm.aimConstraint(
             self.aim_loc, self.eye_skin,
             aimVector=self.aim_vector,
@@ -398,9 +392,9 @@ class Core(EyeBaseBuilder):
             divisions=(3, ) * 3,
             ldivisions=(3, ) * 3,
         )
-        LOGGER.info('lattice_nodes: {}'.format(lattice_nodes))
+        LOGGER.info(f'lattice_nodes: {lattice_nodes}')
         ffd = lattice_nodes[0]
-        LOGGER.info('ffd: {}'.format(ffd))
+        LOGGER.info(f'ffd: {ffd}')
 
         import logging
         LOGGER.setLevel(logging.DEBUG)
@@ -410,8 +404,8 @@ class Core(EyeBaseBuilder):
         # raise RuntimeError('Stop')
         self.lattice = lattice_nodes[1]
         self.lattice_base = lattice_nodes[2]
-        LOGGER.info('self.lattice: {}'.format(self.lattice))
-        LOGGER.info('self.lattice_base: {}'.format(self.lattice_base))
+        LOGGER.info(f'self.lattice: {self.lattice}')
+        LOGGER.info(f'self.lattice_base: {self.lattice_base}')
         pm.parent(self.lattice, self.ffd_null)
         pm.parent(self.lattice_base, self.ffd_null)
         pm.parent(self.ffd_null, self.ffd_system_grp)
@@ -426,9 +420,9 @@ class Core(EyeBaseBuilder):
         pm.hide(self.msh_grp)
 
     def _restore_visibility(self):
-        LOGGER.debug('self.global_setup_grp: {}'.format(self.global_system_grp))
+        LOGGER.debug(f'self.global_setup_grp: {self.global_system_grp}')
         pm.hide(self.global_system_grp)
-        LOGGER.debug('self.msh_grp: {}'.format(self.msh_grp))
+        LOGGER.debug(f'self.msh_grp: {self.msh_grp}')
         pm.showHidden(self.msh_grp, a=True)
 
     def _connect_attributes(self):
@@ -441,12 +435,11 @@ class Core(EyeBaseBuilder):
 
         for axis in 'XYZ':
             for shape in self.pymel_limb.getShapes(type='locator'):
-                pm.connectAttr(
-                    '{}.o'.format(mdl),
-                    '{}.localScale{}'.format(shape, axis))
+                pm.connectAttr('{}.o'.format(mdl),
+                               '{}.localScale{}'.format(shape, axis))
 
     def _initialize_eye_rig(self):
-        LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
+        LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
         pm.parent(self.pymel_limb, self.global_root_grp)
 
     #  __        __          __            ___ ___       __   __   __
@@ -476,23 +469,21 @@ class Core(EyeBaseBuilder):
     #     #     SPACE, self.pymel_limb))
 
     def initialize_eye_loc_hierarchy(self):
-        LOGGER.info('self.side_name: {}'.format(self.side_name))
+        LOGGER.info(f'self.side_name: {self.side_name}')
         self._create_msh_system_grps()
-        LOGGER.info('self.side_name: {}'.format(self.side_name))
+        LOGGER.info(f'self.side_name: {self.side_name}')
         xforms.matrix_constraint(self.guide_joint, self.msh_grp, mo=False)
 
     def create_msh(self):
         if not self.pymel_limb:
-            raise RuntimeError('Expected an eye_loc, got: {}.'.format(
-                self.pymel_limb))
+            raise RuntimeError(f'Expected an eye_loc, got: {self.pymel_limb}.')
         self.eye_placement_null = self.create_node(RigElements.NULL,
                                                    'eye_placement')
         self._create_control_attribute()
         self._connect_attributes()
 
     def create_rig(self):
-        LOGGER.debug('Creating rig base on self.pymel_limb: {}'.format(
-            self.pymel_limb))
+        LOGGER.debug(f'Creating rig base on self.pymel_limb: {self.pymel_limb}')
         # self._create_rig_system_grps()
         self._initialize_eye_rig()
         self._add_skin_system()
@@ -541,8 +532,7 @@ class Core(EyeBaseBuilder):
         self._restore_visibility()
 
     def delete_uv_msh(self):
-        LOGGER.debug('Deleting self.uv_msh_grp \'{}\'...'.format(
-            self.uv_msh_grp))
+        LOGGER.debug(f'Deleting self.uv_msh_grp \'{self.uv_msh_grp}\'...')
         pm.delete(self.uv_msh_grp)
         self.uv_msh_grp = ''
 

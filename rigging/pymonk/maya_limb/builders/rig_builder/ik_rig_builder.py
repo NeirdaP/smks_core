@@ -38,6 +38,18 @@ class IkRigBuilder(FkRigBuilder):
             pm.connectAttr('{}.{}'.format(self.parent_pymel_limb, fk_attr),
                            '{}.{}'.format(self.pymel_limb, fk_attr))
 
+    @property
+    def skin_joints(self):
+        return self.pymel_limb.get_skin_joints()
+
+    @property
+    def ik_joints(self):
+        return self.pymel_limb.get_ik_joints()
+
+    @property
+    def ik_snaps(self):
+        return self.pymel_limb.get_ik_snap()
+
     def _create_ik_controllers(self, ik_chain, ik_handle, pv_loc):
         # Creates the IK and the pole vector ctrls and the constraints they need
         ctrl_attr = AttributesEnum.CONTROLLERS_IK

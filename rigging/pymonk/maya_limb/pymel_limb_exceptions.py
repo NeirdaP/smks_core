@@ -3,6 +3,11 @@ class ExistingRootError(Exception):
         super(ExistingRootError, self).__init__(message)
 
 
+class MissingRootError(Exception):
+    def __init__(self, message):
+        super(MissingRootError, self).__init__(message)
+
+
 class MultipleRootsError(Exception):
     def __init__(self, message):
         super(MultipleRootsError, self).__init__(message)

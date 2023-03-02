@@ -1,5 +1,7 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.create import controller
 from smks_core.utils.maya.bounding_boxes import get_dimensions_from_joints
 from smks_core.rigging.update_item_shape import _set_shape_scale
@@ -195,18 +197,16 @@ class SoleRigBuilder(IkRigBuilder):
         # resize the traj and pos ctrl
         foot_x_value = pm.xform(guides_list[0],
                                 q=True, ws=True, t=True)[0]
-        root_ctrls = self.pymel_limb.root.get_connected_elements(
-            AttributesEnum.CONTROLLERS)
-        for root_ctrl in root_ctrls:
-            _set_shape_scale(root_ctrl.getShape(),
-                                               (foot_x_value, 1,
-                                                foot_x_value))
+        controller_scale = (foot_x_value, 1, foot_x_value)
+        LOGGER.info(f'Setting scale {controller_scale} in controllers shape')
+        for root_controller in self.pymel_limb.root.get_controllers():
+            _set_shape_scale(root_controller.getShape(), controller_scale)
         # parent the chains to their system_grp
         system_grp = pm.group(em=True, n=f'{self.pymel_limb}_system_grp',
                               parent=self.global_system_grp)
-        pm.parent(self.pymel_limb.get_skin_joints()[0], system_grp)
-        pm.parent(self.pymel_limb.get_ik_joints()[0], system_grp)
-        pm.parent(self.pymel_limb.get_ik_snap()[0], system_grp)
+        pm.parent(self.skin_joints[0], system_grp)
+        pm.parent(self.ik_joints[0], system_grp)
+        pm.parent(self.ik_snaps[0], system_grp)
         pm.scaleConstraint(self.global_scale_null, system_grp)
 
         # create the 2 IK

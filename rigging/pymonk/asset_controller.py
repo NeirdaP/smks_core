@@ -173,6 +173,7 @@ class AssetController(PymelLimbController):
         )
         if not self.root_pymel_limb:
             raise RuntimeError('Missing Root Pymel Limb after creating asset.')
+        return root_limb
 
     def get_initialized_pymel_limb(
             self, limb_type, limb_settings=None, pymel_limb=None,

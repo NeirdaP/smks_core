@@ -16,6 +16,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     TipGuideError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     UpGuideError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    MissingRootError
 
 from .pymel_limb_attributes import AttributesEnum
 
@@ -147,7 +149,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if isinstance(parent, PymelLimb):
             return parent.root
         else:
-            return self
+            if self.otherType.get() == PymonkEnum.ROOT:
+                return self
+            else:
+                raise MissingRootError(f'{self} seem to be the top limb but '
+                                       f'is not of type {PymonkEnum.ROOT}.')
 
     @property
     def label(self):
@@ -262,6 +268,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # if side is None:
         #     self.side.set_side(side)
         # else:
+        LOGGER.info(f'side: {side}')
+        if side.lower() == 'explicit_center':
+            side = 'Center'
+        LOGGER.info(f'side: {side}')
         self.side.set(str(side).capitalize())
         self.color.set(color)
         self._set_maya_joint_type_label(limb_type)
