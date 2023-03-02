@@ -319,12 +319,12 @@ class IkRigBuilder(FkRigBuilder):
         pm.addAttr(self.pymel_limb, ln=ik_attr)
         pm.addAttr(self.pymel_limb, ln=fk_attr)
 
-        grp_name = '{}_system_grp'.format(self.pymel_limb)
-        pm.group(em=True, n=grp_name,
-                 parent=self.pymel_limb.root.get_system_nodes()[1])
+        grp_name = f'{self.pymel_limb}_system_grp'
+        # parent = self.pymel_limb.root.get_system_nodes()[1]
+        pm.group(em=True, n=grp_name, parent=self.global_system_grp)
 
         # setting the ik_fk_switch ctrl with its attributes
-        switch_ctrl_name = '{}_ikfk_switch'.format(self.pymel_limb)
+        switch_ctrl_name = f'{self.pymel_limb}_ikfk_switch'
         switch_ctrl = create.controller(core_name=switch_ctrl_name,
                                         shape_preset='Square', line_width=2)
         set_auto_color([switch_ctrl])
@@ -445,12 +445,11 @@ class IkRigBuilder(FkRigBuilder):
         for i in range(0, len(skin_joints)):
             constr = pm.parentConstraint(fk_joints[i], skin_joints[i])
             last_attr = pm.listAttr(constr)[-1]
-            pm.connectAttr('{}.fk'.format(switch_ctrl),
-                           '{}.{}'.format(constr, last_attr))
+            pm.connectAttr(f'{switch_ctrl}.fk',
+                           f'{constr}.{last_attr}')
             pm.parentConstraint(ik_joints[i], skin_joints[i])
             last_attr = pm.listAttr(constr)[-1]
-            pm.connectAttr('{}.ik'.format(switch_ctrl),
-                           '{}.{}'.format(constr, last_attr))
+            pm.connectAttr(f'{switch_ctrl}.ik', f'{constr}.{last_attr}')
 
         pm.parent(fk_joints[0], grp_name)
         pm.parent(ik_joints[0], grp_name)

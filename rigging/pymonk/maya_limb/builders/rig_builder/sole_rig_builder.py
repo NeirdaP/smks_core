@@ -158,8 +158,6 @@ class SoleRigBuilder(IkRigBuilder):
     def _rev_foot_rig(self):
         """
         Rig the Reverse foot
-        :param is_mirror:
-        :type is_mirror:
         """
         leg_limb = self.parent_pymel_limb.get_parent().get_parent()
         # create the reverse foot chain
@@ -204,25 +202,19 @@ class SoleRigBuilder(IkRigBuilder):
                                                (foot_x_value, 1,
                                                 foot_x_value))
         # parent the chains to their system_grp
-        grp_name = '{}_system_grp'.format(self.pymel_limb)
-        pm.group(em=True, n=grp_name,
-                 parent=self.pymel_limb.root.get_system_nodes()[1])
-        pm.parent(self.pymel_limb.get_connected_elements(jnt_attr)[0],
-                  grp_name)
-        pm.parent(self.pymel_limb.get_connected_elements(ik_jnt_attr)[0],
-                  grp_name)
-        pm.parent(self.pymel_limb.get_connected_elements(ik_snap_attr)[0],
-                  grp_name)
-        pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
-                           grp_name)
+        system_grp = pm.group(em=True, n=f'{self.pymel_limb}_system_grp',
+                              parent=self.global_system_grp)
+        pm.parent(self.pymel_limb.get_skin_joints()[0], system_grp)
+        pm.parent(self.pymel_limb.get_ik_joints()[0], system_grp)
+        pm.parent(self.pymel_limb.get_ik_snap()[0], system_grp)
+        pm.scaleConstraint(self.global_scale_null, system_grp)
 
         # create the 2 IK
         pm.addAttr(self.pymel_limb, ln=ik_ctrl_attr, multi=True)
-        ik_toe_name = self.pymel_limb.get_connected_elements(
-            ik_jnt_attr)[1].replace('_jnt', '')
-        ik_toe = pm.ikHandle(sj=self.pymel_limb.get_connected_elements(
-            ik_jnt_attr)[-2], ee=self.pymel_limb.get_connected_elements(
-                        ik_jnt_attr)[-1], sol='ikSCsolver', n=ik_toe_name)
+        ik_joints = self.pymel_limb.get_ik_joints()
+        ik_toe = pm.ikHandle(sj=ik_joints[-2], ee=ik_joints[-1],
+                             sol='ikSCsolver',
+                             n=ik_joints[1].replace('_jnt', ''))
         self.pymel_limb.connect_element(ik_toe[0], sys_attr)
         ik_foot_name = self.pymel_limb.get_connected_elements(
             ik_jnt_attr)[0].replace('_jnt', '')
@@ -234,16 +226,15 @@ class SoleRigBuilder(IkRigBuilder):
         # create the constraints between the reverse foot and the other elements
         pm.parent(ik_foot[0], self.pymel_limb.get_connected_elements(
             jnt_attr)[-2])
-        last_ik_leg_jnt = leg_limb.get_connected_elements(ik_jnt_attr)[-1]
-        ik_leg_ctrl = leg_limb.get_connected_elements(ik_ctrl_attr)[-1]
-        pm.parentConstraint(last_ik_leg_jnt,
-                            self.pymel_limb.get_connected_elements(
-                                ik_jnt_attr)[0], mo=True)
-        pm.parentConstraint(self.pymel_limb.get_connected_elements(
-            jnt_attr)[-1], ik_leg_ctrl, mo=True)
+        last_ik_leg_jnt = leg_limb.get_ik_joints()[-1]
+        ik_leg_ctrl = leg_limb.get_ik_controllers()[-1]
+        pm.parentConstraint(
+            last_ik_leg_jnt, self.pymel_limb.get_ik_joints()[0], mo=True)
+        pm.parentConstraint(
+            self.pymel_limb.get_skin_joints()[-1], ik_leg_ctrl, mo=True)
 
         # creating other rev_foot jnts for specific movments
-        toe_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-2]
+        toe_jnt_base = self.pymel_limb.get_skin_joints()[-2]
         swing_jnt_name = toe_jnt_base.replace('_rv_foot_jnt',
                                               '_swing_rv_foot_jnt')
         swing_jnt = pm.joint(n=swing_jnt_name)
@@ -251,7 +242,7 @@ class SoleRigBuilder(IkRigBuilder):
         toe_jnt_name = toe_jnt_base.replace('_rv_foot_jnt', '_tip_rv_foot_jnt')
         toe_jnt = pm.joint(n=toe_jnt_name)
         pm.matchTransform(toe_jnt_name, toe_jnt_base, pos=True)
-        toetip_jnt_base = self.pymel_limb.get_connected_elements(jnt_attr)[-3]
+        toetip_jnt_base = self.pymel_limb.get_skin_joints()[-3]
         toetip_jnt_name = toetip_jnt_base.replace('_rv_foot_jnt',
                                                   '_tip_rv_foot_jnt')
         toetip_jnt = pm.joint(n=toetip_jnt_name)
@@ -280,15 +271,12 @@ class SoleRigBuilder(IkRigBuilder):
         set_auto_color([ik_ctrl])
         pm.xform(ik_ctrl, ws=True, matrix=pm.xform(ik_leg_ctrl, q=True, ws=True,
                                                    matrix=True))
-        rv_foot_null = add_null(
-            self.pymel_limb.get_connected_elements(jnt_attr)[0])
+        rv_foot_null = add_null(self.pymel_limb.get_skin_joints()[0])
         pm.parentConstraint(ik_ctrl, rv_foot_null, mo=True)
         ik_ctrl_null = add_null(ik_ctrl)
-        ik_ctrl_grp = pm.group(em=True,
-                               p=self.pymel_limb.root.get_system_nodes()[2],
-                               n='{}_grp'.format(ik_ctrl))
-        pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
-                           ik_ctrl_grp)
+        ik_ctrl_grp = pm.group(em=True, p=self.global_anim_grp,
+                               n=f'{ik_ctrl}_grp')
+        pm.scaleConstraint(self.global_scale_null, ik_ctrl_grp)
         pm.parent(ik_ctrl_null, ik_ctrl_grp)
         self.pymel_limb.connect_element(ik_ctrl, ik_ctrl_attr)
         self.pymel_limb.connect_element(ik_ctrl_null, sys_attr)
