@@ -1,6 +1,7 @@
+import pymel.core as pm
+
 from smks_core.rigging import create
 
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 
@@ -13,6 +14,9 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 class EyeGuideBuilder(GuideBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeGuideBuilder, self).__init__(pymel_limb, limb_settings)
+
+    @property
+    def eye_radius_attr(self): return self.pymel_limb.eye_radius
 
     def _create_guide_node(self, extra_part, parent=None):
         """
@@ -32,3 +36,20 @@ class EyeGuideBuilder(GuideBuilder):
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
         return guide
+
+    def _guide_eye_radius(self):
+        """
+        create a distanceBetween node, to get distance between base and tip
+        guide and connect the distance in the eye_radius attribute
+        """
+        dist_between_node = self.create_node('distanceBetween', extra_part='')
+        for i, guide in enumerate([self.base_guide, self.tip_guide]):
+            pm.connectAttr(guide.getShape(type='locator').worldPosition,
+                           f'{dist_between_node}.point{i + 1}')
+        pm.connectAttr(dist_between_node.distance, self.eye_radius_attr)
+
+    def create(self):
+        super(EyeGuideBuilder, self).create()
+        # make eye radius dynamic, based on distance between base and tip guides
+        self._guide_eye_radius()
+
