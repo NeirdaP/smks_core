@@ -237,6 +237,7 @@ class Core(EyeBaseBuilder):
             raise AttributeError(
                 f'Expected {eye_radius_attr} as self.pymel_limb.eye_radius, '
                 f'got {self.pymel_limb.eye_radius}')
+        pm.connectAttr(self.pymel_limb.radius, self.eye_radius_attr)
 
         loc_size_attr = add_attr(
             self.pymel_limb, 'double', 'loc_size',

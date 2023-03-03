@@ -15,9 +15,6 @@ class EyeGuideBuilder(GuideBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeGuideBuilder, self).__init__(pymel_limb, limb_settings)
 
-    @property
-    def eye_radius_attr(self): return self.pymel_limb.eye_radius
-
     def _create_guide_node(self, extra_part, parent=None):
         """
         Create a single guide node and connect it ti the pymel_Limb
@@ -46,7 +43,7 @@ class EyeGuideBuilder(GuideBuilder):
         for i, guide in enumerate([self.base_guide, self.tip_guide]):
             pm.connectAttr(guide.getShape(type='locator').worldPosition,
                            f'{dist_between_node}.point{i + 1}')
-        pm.connectAttr(dist_between_node.distance, self.eye_radius_attr)
+        pm.connectAttr(dist_between_node.distance, self.pymel_limb.radius)
 
     def create(self):
         super(EyeGuideBuilder, self).create()
