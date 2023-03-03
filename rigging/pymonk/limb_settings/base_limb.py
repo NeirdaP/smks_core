@@ -32,12 +32,23 @@ class BaseLimb(object):
     def get_guide_builder(self, pymel_limb):
         return GuideBuilder(pymel_limb, self)
 
+    def get_mod_builders(self, pymel_limb):
+        """
+        Return a tuple of necessary ModBuilders (ModBuilders should be run
+        prior to Rig Builders)
+        :param pymel_limb:
+        :type pymel_limb: PymelLimb
+        :return: empty tuple
+        :rtype: tuple()
+        """
+        return tuple()
+
     def get_rig_builders(self, pymel_limb):
         """
-
+        Return a tuple of necessary RigBuilders
         :param pymel_limb:
         :type pymel_limb:
-        :return:
+        :return: tuple of rig builder(s)
         :rtype: tuple
         """
         return RigBuilder(pymel_limb, self),

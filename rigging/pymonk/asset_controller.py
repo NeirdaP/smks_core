@@ -514,16 +514,35 @@ class AssetController(PymelLimbController):
         """
         Recursive function that loops onto itself to ask every limb and all
         of its children to create their rig
-        :param pymel_limb:
-        :type pymel_limb:
+        :param pymel_limb: pymel limb to start building rig from
+        :type pymel_limb: PymelLimb
         """
-        # if not pymel_limb.root == pymel_limb:
         self.create_limb_rig(pymel_limb)
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.create_asset_rig(child_limb)
 
+    def create_asset_mod(self, pymel_limb):
+        """
+        Recursive function that loops onto itself to ask every limb and all
+        of its children to create their geometries (Caution: Not every limb
+        has the ability to create geometry)
+        :param pymel_limb: pymel limb to start building mod from
+        :type pymel_limb: PymelLimb
+        """
+        self.create_limb_mod(pymel_limb)
+        children_limbs = pymel_limb.get_children()
+        for child_limb in children_limbs:
+            self.create_asset_mod(child_limb)
+
     def create_full_asset_rig(self, pymel_limb):
+        """
+        Start recursively building limb rig from given pymel_limb,
+        propagating to all children and then creates skin and anim selections
+        sets
+        :param pymel_limb:
+        :type pymel_limb: PymelLimb
+        """
         self.mirror_asset_limbs(pymel_limb)
         self.create_asset_rig(pymel_limb)
         create_character_sets('skin')

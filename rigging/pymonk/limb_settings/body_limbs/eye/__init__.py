@@ -3,6 +3,8 @@ from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_rig_builder \
     import EyeRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_mod_builder \
     import EyeModBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_guide_builder import EyeGuideBuilder
 
 
 class Eye(SideLimb):
@@ -57,6 +59,18 @@ class Eye(SideLimb):
             'specular': [1, 1, 1],
         }
 
+    def get_mod_builders(self, pymel_limb):
+        """
+        :param pymel_limb:
+        :type pymel_limb:
+        :return:
+        :rtype: tuple
+        """
+        return EyeModBuilder(pymel_limb, self),
+
+    def get_guide_builder(self, pymel_limb):
+        return EyeGuideBuilder(pymel_limb, self)
+
     def get_rig_builders(self, pymel_limb):
         """
 
@@ -65,10 +79,7 @@ class Eye(SideLimb):
         :return:
         :rtype: tuple
         """
-        return (
-            EyeModBuilder(pymel_limb, self),
-            EyeRigBuilder(pymel_limb, self)
-        )
+        return EyeRigBuilder(pymel_limb, self),
 
     # @property
     # def controller(self):

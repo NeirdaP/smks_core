@@ -177,10 +177,37 @@ class PymelLimbController(object):
         guide_builder.create()
         guide_builder.post_create()
 
+    # Mod methods
+    @staticmethod
+    def create_limb_mod(pymel_limb):
+        """
+        Get the appropriate builder to build specific geometries necessary
+        for given pymel limb
+        :param pymel_limb: pymel_limb to build geometry for
+        :type pymel_limb: PymelLimb
+        """
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+
+        # Create an instance of ModBuilder
+        mod_builders = limb_settings.get_mod_builders(pymel_limb)
+        LOGGER.info('mod_builders: {}'.format(mod_builders))
+
+        # Ask the guide_builder to create the rig
+        for builder in mod_builders:
+            builder.create()
+
     # Rig methods
     @staticmethod
     def create_limb_rig(pymel_limb):
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+
+        # Create an instance of ModBuilder
+        mod_builders = limb_settings.get_mod_builders(pymel_limb)
+        LOGGER.info('mod_builders: {}'.format(mod_builders))
+
+        # Ask the guide_builder to create the rig
+        for builder in mod_builders:
+            builder.create()
 
         # Create an instance of RigBuilder
         rig_builders = limb_settings.get_rig_builders(pymel_limb)

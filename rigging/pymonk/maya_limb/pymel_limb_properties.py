@@ -37,11 +37,11 @@ def item_root_limb_property(attribute_name, item=None):
     :return: class property
     :rtype: property
     """
-    LOGGER.info('Adding limb property: {}...'.format(attribute_name))
+    LOGGER.debug('Adding limb property: {}...'.format(attribute_name))
 
     @property
     def pro(self):
-        LOGGER.info('self.root: {}'.format(self.root))
+        LOGGER.debug('self.root: {}'.format(self.root))
         if self.root != 'root_limb':
             raise RuntimeError('Unexpected root pymel limb')
         return self.root.get_connected_element(attribute_name)
@@ -57,5 +57,5 @@ def item_root_limb_property(attribute_name, item=None):
                 item, attribute_name,
                 element_plug_attribute_name=AttributesEnum.PYMEL_LIMB_PLUG)
 
-    LOGGER.info('Returning pro: {}'.format(pro))
+    LOGGER.debug('Returning pro: {}'.format(pro))
     return pro

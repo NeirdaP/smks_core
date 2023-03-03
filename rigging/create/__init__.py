@@ -353,6 +353,61 @@ def guide(
     return new_guide
 
 
+def eye_guide(
+    core_name='new_guide_node#',
+    matrix=IDENTITY,
+    naming_convention=DEFAULT_NAMING_CONVENTION,
+    parent=None,
+    side=None,
+    extra_part='',
+    scale=DEFAULT_SCALE,
+    # shape_type=None,
+    shape_direction=DEFAULT_AIM_AXIS,
+    # shape_preset=DEFAULT_CONTROLLER,
+    transform_type=DEFAULT_TRANSFORM_TYPE
+):
+    ind = Indent(0)
+    _rig_element = RigElements.GUIDE
+    new_guide = abstract.dag_node(
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
+        parent=parent,
+        shape_type=RigElements.NURBS_CURVE,
+        matrix=matrix,
+        scale=scale,
+        shape_direction=shape_direction,
+        shape_preset='Cube',
+        transform_type=transform_type if transform_type else RigElements.transform_type(
+            _rig_element)
+    )
+    shape.create_axes_locator_shape(new_guide)
+
+    # Create leader radius attribute
+    radius_attr = add_attr(
+        new_guide, 'double', 'radius', min_value=MIN_RADIUS, dv=DEFAULT_GUIDE_RADIUS)
+    # Connect new leader radius attribute in the shapes size attributes
+    shapes = new_guide.getShapes()
+    for _shape in shapes:
+        connections = list(set(_shape.listConnections(_shape, type='makeNurbSphere')))
+        if connections:
+            for make_nurbs_sphere_node in connections:
+                pm.connectAttr(radius_attr, make_nurbs_sphere_node.radius)
+        else:
+            for axis in [_.upper() for _ in AXES]:
+                attribute_name = 'localScale{}'.format(axis)
+                # check if shape has required attribute
+                attr_full_name = '{}.{}'.format(_shape, attribute_name)
+                attr_exists = pm.objExists(attr_full_name)
+                if attr_exists:
+                    shape_attr = pm.Attribute(attr_full_name)
+                    # check if the attribute hase a non-negative value
+                    if shape_attr.get() > 0:
+                        # if so, connect it
+                        pm.connectAttr(radius_attr, shape_attr)
+    return new_guide
+
+
 def rig_node(
         rig_node_type,
         core_name='new_rig_node#',

@@ -1,5 +1,8 @@
 from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builder.root_rig_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.root_builders\
+    .root_mod_builder \
+    import RootModBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.root_builders.root_rig_builder \
     import RootRigBuilder
 
 
@@ -11,12 +14,23 @@ class Root(CenterLimb):
         self.color = 'green'
         self.length = 100
 
+    def get_mod_builders(self, pymel_limb):
+        """
+        Return a tuple of necessary ModBuilders (ModBuilders should be run
+        prior to Rig Builders)
+        :param pymel_limb:
+        :type pymel_limb: PymelLimb
+        :return: tuple of mod builder(s)
+        :rtype: tuple
+        """
+        return RootModBuilder(pymel_limb, self),
+
     def get_rig_builders(self, pymel_limb):
         """
-
+        Return a tuple of necessary RigBuilders
         :param pymel_limb:
-        :type pymel_limb:
-        :return:
+        :type pymel_limb: PymelLimb
+        :return: tuple of rig builder(s)
         :rtype: tuple
         """
         return RootRigBuilder(pymel_limb, self),

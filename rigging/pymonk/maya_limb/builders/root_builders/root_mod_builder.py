@@ -9,22 +9,28 @@ from smks_core.rigging import ACTOR_DIRECTION
 from smks_core.rigging.attributes import add_scale_attributes
 from smks_core.rigging.attributes import create_global_scale_null
 
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MissingGuidesError
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingRigError
+from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property
 
-from ..base_builder import BaseBuilder
 
-
-class RootRigBuilder(BaseBuilder):
+class RootModBuilder(BaseBuilder):
     def __init__(self, pymel_limb, limb_settings):
-        super(RootRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super(RootModBuilder, self).__init__(pymel_limb, limb_settings)
+
+    @property
+    def first_controller_name(self):
+        return self.naming_convention.get_first_controller_name()
+
+    @property
+    def second_controller_name(self):
+        return self.naming_convention.get_second_controller_name()
+
+    @property
+    def third_controller_name(self):
+        return self.naming_convention.get_third_controller_name()
 
     rig_root_grp = item_root_limb_property('rig_root_grp', None)
     system_grp = item_root_limb_property('system_grp', None)
@@ -40,9 +46,9 @@ class RootRigBuilder(BaseBuilder):
         DEFAULT_COLOR = 'yellow'
         size = -1
         add_fly = False
+        add_skin_grp = True
         add_rig_root_grp = True
         add_anim_grp = True
-        add_skin_grp = True
         add_msh_grp = True
 
         # no need to define naming_convention as it is already in the
@@ -82,26 +88,18 @@ class RootRigBuilder(BaseBuilder):
 
         if add_msh_grp:
             self.msh_grp = self._create_global_group('msh')
-            if self.rig_root_grp:
-                pm.parent(self.msh_grp, self.rig_root_grp)
 
-        CONTROLLERS_DICT = {
-            self.naming_convention.get_first_controller_name(): {
-                'color': 'green'},
-            self.naming_convention.get_second_controller_name(): {
-                'shape': 'Arrow4'},
-            self.naming_convention.get_third_controller_name(): {
-                'shape': 'Fly'},
+        controllers_dict = {
+            self.first_controller_name: {'color': 'green'},
+            self.second_controller_name: {'shape': 'Arrow4'},
+            self.third_controller_name: {'shape': 'Fly'},
         }
-        settings = [
-            self.naming_convention.get_first_controller_name(),
-            self.naming_convention.get_second_controller_name()
-        ]
+        settings = [self.first_controller_name, self.second_controller_name]
         if add_fly:
-            settings.append(self.naming_convention.get_third_controller_name())
+            settings.append(self.third_controller_name)
 
         for core_name in settings:
-            ctrl_dict = CONTROLLERS_DICT.get(core_name)
+            ctrl_dict = controllers_dict.get(core_name)
             shape_preset = ctrl_dict.get('shape', DEFAULT_SHAPE)
 
             anim = create.controller(
@@ -134,70 +132,7 @@ class RootRigBuilder(BaseBuilder):
         add_scale_attributes(anims[0])
         self.global_scale_null = create_global_scale_null(pos_anim=anims[-1])
 
-    def _create_rig(self):
-        # create the whole rig of this limb
-        if self.limb_type == PymonkEnum.ROOT:
-            self._create_root_elements()
-
-    def _reparent_child(self, child_limb):
-        LOGGER.info('reparent_child')
-        LOGGER.info('child_limb : {}'.format(child_limb))
-        child_mirror = False
-        last_joint_mirror = self.pymel_limb.get_skin_joints()[-1]
-        last_ctrl_mirror = self.pymel_limb.get_controllers()[-1]
-        if pm.hasAttr(child_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
-            child_mirror = True
-            if pm.hasAttr(self.pymel_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
-                last_joint_mirror = self.pymel_limb.get_skin_joints_mirror()[-1]
-                last_ctrl_mirror = self.pymel_limb.get_controllers_mirror()[-1]
-        # reparent joints
-        pm.parent(child_limb.get_skin_joints()[0],
-                  self.pymel_limb.get_skin_joints()[-1])
-
-        if child_mirror:
-            pm.parent(child_limb.get_skin_joints_mirror()[0],
-                      last_joint_mirror)
-
-        if child_limb.get_controllers():
-            child_ctrl_null = pm.listRelatives(
-                child_limb.get_controllers()[0], p=True)[0]
-            if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
-                pm.parentConstraint(self.pymel_limb.get_skin_joints()[-1],
-                                    child_ctrl_null,
-                                    mo=True)
-                if child_mirror:
-                    child_ctrl_null_mirror = pm.listRelatives(
-                        child_limb.get_controllers_mirror()[0], p=True)[0]
-                    pm.parentConstraint(last_joint_mirror,
-                                        child_ctrl_null_mirror,
-                                        mo=True)
-            else:
-                if pm.getAttr(self.pymel_limb.ik_fk) == 0:
-                    pm.parent(child_ctrl_null,
-                              self.pymel_limb.get_controllers()[-1])
-                    if child_mirror:
-                        child_ctrl_null_mirror = pm.listRelatives(
-                            child_limb.get_controllers_mirror()[0], p=True)[0]
-                        pm.parent(child_ctrl_null_mirror, last_ctrl_mirror)
-
     def create(self):
-        LOGGER.info('Rigging {}...'.format(self.pymel_limb))
-        if not self.pymel_limb.get_guides():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise MissingGuidesError(
-                'No guides exist for this limb, please create them first.')
-        # Check if some skin_joints connected to pymel_limb already exist
-        if self.pymel_limb.get_skin_joints():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise ExistingRigError(
-                'Some joints already exist for Limb {}'.format(self.limb_name))
-
-        self._create_rig()
-        for child in self.pymel_limb.get_children():
-            if child.get_skin_joints():
-                self._reparent_child(child)
-        LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
-        print('')
-        return
+        LOGGER.info(f'Creating Mod for {self.pymel_limb}...')
+        # create the whole mod elements of this limb
+        self._create_root_elements()

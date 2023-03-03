@@ -6,17 +6,12 @@ from smks_core.rigging import constraint_switch
 from smks_core.rigging import create
 from smks_core.rigging import rig_tools
 from smks_core.rigging import update_item_shape
-from smks_core.rigging.display import set_auto_color
 
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MissingGuidesError
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingRigError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 
-from .root_rig_builder import RootRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.root_builders.root_rig_builder import RootRigBuilder
 
 
 class FkRigBuilder(RootRigBuilder):
@@ -174,7 +169,6 @@ class FkRigBuilder(RootRigBuilder):
         """
         create the whole rig of this limb
         """
-        super(FkRigBuilder, self)._create_rig()
         if self.limb_type not in (PymonkEnum.ROOT, PymonkEnum.SOLE):
             self._create_joints()
             if self.limb_type != PymonkEnum.TOES and self.ik_fk == 0:
