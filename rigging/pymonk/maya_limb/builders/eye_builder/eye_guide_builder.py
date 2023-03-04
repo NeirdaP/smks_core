@@ -34,7 +34,7 @@ class EyeGuideBuilder(GuideBuilder):
             **guide_kwargs
         )
         # Connect new guide to limb_loc specific attribute
-        self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
+        self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
         return guide
 
     def _guide_eye_radius(self, scale_factor_attribute=None):

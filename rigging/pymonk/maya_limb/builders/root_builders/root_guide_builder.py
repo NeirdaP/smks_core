@@ -25,5 +25,5 @@ class RootGuideBuilder(GuideBuilder):
             **guide_kwargs
         )
         # Connect new guide to limb_loc specific attribute
-        self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
+        self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
         return guide

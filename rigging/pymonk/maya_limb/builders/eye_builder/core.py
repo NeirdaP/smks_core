@@ -19,6 +19,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingRootError
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
     import EyeBaseBuilder
+from ...pymel_limb_attributes import AttributesEnum
 
 
 class Core(EyeBaseBuilder):
@@ -273,6 +274,8 @@ class Core(EyeBaseBuilder):
         #     n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
         self.aim_anim = self.create_controller('eye_aim',
                                                shape_direction=self.aim_vector)
+        self.pymel_limb.connect_multi_element(
+            self.aim_anim, AttributesEnum.CONTROLLERS)
         set_color(self.aim_anim, self.color)
         LOGGER.info(f'self.aim_anim: {self.aim_anim}')
 

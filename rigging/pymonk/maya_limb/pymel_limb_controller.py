@@ -60,6 +60,14 @@ class PymelLimbController(object):
         return pymel_tools.list_virtual_instances(PymelLimb)
 
     @classmethod
+    def get_pymel_limb_from_element(cls, element):
+        connections = pm.listConnections(
+            f'{element}.{AttributesEnum.LIMB_PART_TYPE}', d=False, s=True)
+        for pymel_limb in cls.get_pymel_limbs():
+            if pymel_limb in connections:
+                return pymel_limb
+
+    @classmethod
     def get_pymel_limbs_of_type(cls, limb_type, side=None, increment=None):
         """
         Return a list of PymelLimb instances with the given limb_type
@@ -202,12 +210,12 @@ class PymelLimbController(object):
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
 
         # Create an instance of ModBuilder
-        mod_builders = limb_settings.get_mod_builders(pymel_limb)
-        LOGGER.info('mod_builders: {}'.format(mod_builders))
+        # mod_builders = limb_settings.get_mod_builders(pymel_limb)
+        # LOGGER.info('mod_builders: {}'.format(mod_builders))
 
         # Ask the guide_builder to create the rig
-        for builder in mod_builders:
-            builder.create()
+        # for builder in mod_builders:
+        #     builder.create()
 
         # Create an instance of RigBuilder
         rig_builders = limb_settings.get_rig_builders(pymel_limb)

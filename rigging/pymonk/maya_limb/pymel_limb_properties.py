@@ -20,11 +20,9 @@ def item_limb_property(attribute_name, item=None):
         # setattr(self.pymel_limb, name, val)
 
         if item is None:
-            self.pymel_limb.add_multi_attribute(attribute_name)
+            self.pymel_limb.add_attribute(attribute_name, multi=False)
         else:
-            self.pymel_limb.connect_element(
-                item, attribute_name,
-                element_plug_attribute_name=AttributesEnum.PYMEL_LIMB_PLUG)
+            self.pymel_limb.connect_single_element(item, attribute_name)
 
     LOGGER.debug('Returning pro: {}'.format(pro))
     return pro
@@ -51,11 +49,9 @@ def item_root_limb_property(attribute_name, item=None):
         # setattr(self.pymel_limb, name, val)
 
         if item is None:
-            self.root.add_multi_attribute(attribute_name)
+            self.root.add_attribute(attribute_name, multi=False)
         else:
-            self.root.connect_element(
-                item, attribute_name,
-                element_plug_attribute_name=AttributesEnum.PYMEL_LIMB_PLUG)
+            self.root.connect_single_element(item, attribute_name)
 
     LOGGER.debug('Returning pro: {}'.format(pro))
     return pro

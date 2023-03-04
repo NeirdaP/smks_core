@@ -270,7 +270,7 @@ class Iris(EyePartsBuilder):
         self.iris_fade_crv_node.relativeValue.set(True)
         # self.iris_fade_crv_node.isoparmValue.set(0.5)
         # self.eyeball_loft_build_crvs.append(iris_fade_crv)
-        self.pymel_limb.connect_element(iris_fade_crv,
+        self.pymel_limb.connect_multi_element(iris_fade_crv,
                                         'eyeball_loft_build_crvs')
 
         pm.parent(iris_fade_crv, self.loft_build_crv_grp)

@@ -51,7 +51,7 @@ class FkRigBuilder(RootRigBuilder):
             pm.select(clear=True)
             jnt = pm.joint(n=jnt_name)
             pm.matchTransform(jnt_name, guide, pos=True, rot=match_orient)
-            self.pymel_limb.connect_element(jnt, attr)
+            self.pymel_limb.connect_multi_element(jnt, attr)
 
             # parent the new jnt at the right place
             if prev_jnt is not None:
@@ -132,8 +132,8 @@ class FkRigBuilder(RootRigBuilder):
             null = rig_tools.add_null(ctrl)
 
             # connect them in the limb at the right place
-            self.pymel_limb.connect_element(ctrl, attr_ctrl)
-            self.pymel_limb.connect_element(null, attr_sys_nodes)
+            self.pymel_limb.connect_multi_element(ctrl, attr_ctrl)
+            self.pymel_limb.connect_multi_element(null, attr_sys_nodes)
 
             # if not the first ctrl parent them to the previous one
             if prev_ctrl is None:

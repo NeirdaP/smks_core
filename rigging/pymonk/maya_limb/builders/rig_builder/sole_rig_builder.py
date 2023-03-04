@@ -146,16 +146,16 @@ class SoleRigBuilder(IkRigBuilder):
                        '{}.rotateZ'.format(bank_out_jnt))
 
         # connections
-        self.pymel_limb.connect_element(toe_null, sys_attr)
-        self.pymel_limb.connect_element(toe_null_null, sys_attr)
-        self.pymel_limb.connect_element(tip_null, sys_attr)
-        self.pymel_limb.connect_element(fr_heel_cnd, sys_attr)
-        self.pymel_limb.connect_element(const_50, sys_attr)
-        self.pymel_limb.connect_element(fr_set_range, sys_attr)
-        self.pymel_limb.connect_element(fr_set_range2, sys_attr)
-        self.pymel_limb.connect_element(fr_tip_cnd, sys_attr)
-        self.pymel_limb.connect_element(fr_tip_minus, sys_attr)
-        self.pymel_limb.connect_element(bank_cnd, sys_attr)
+        self.pymel_limb.connect_multi_element(toe_null, sys_attr)
+        self.pymel_limb.connect_multi_element(toe_null_null, sys_attr)
+        self.pymel_limb.connect_multi_element(tip_null, sys_attr)
+        self.pymel_limb.connect_multi_element(fr_heel_cnd, sys_attr)
+        self.pymel_limb.connect_multi_element(const_50, sys_attr)
+        self.pymel_limb.connect_multi_element(fr_set_range, sys_attr)
+        self.pymel_limb.connect_multi_element(fr_set_range2, sys_attr)
+        self.pymel_limb.connect_multi_element(fr_tip_cnd, sys_attr)
+        self.pymel_limb.connect_multi_element(fr_tip_minus, sys_attr)
+        self.pymel_limb.connect_multi_element(bank_cnd, sys_attr)
 
     def _rev_foot_rig(self):
         """
@@ -215,13 +215,13 @@ class SoleRigBuilder(IkRigBuilder):
         ik_toe = pm.ikHandle(sj=ik_joints[-2], ee=ik_joints[-1],
                              sol='ikSCsolver',
                              n=ik_joints[1].replace('_jnt', ''))
-        self.pymel_limb.connect_element(ik_toe[0], sys_attr)
+        self.pymel_limb.connect_multi_element(ik_toe[0], sys_attr)
         ik_foot_name = self.pymel_limb.get_connected_elements(
             ik_jnt_attr)[0].replace('_jnt', '')
         ik_foot = pm.ikHandle(sj=self.pymel_limb.get_connected_elements(
             ik_jnt_attr)[-3], ee=self.pymel_limb.get_connected_elements(
                         ik_jnt_attr)[-2], sol='ikSCsolver', n=ik_foot_name)
-        self.pymel_limb.connect_element(ik_foot[0], sys_attr)
+        self.pymel_limb.connect_multi_element(ik_foot[0], sys_attr)
 
         # create the constraints between the reverse foot and the other elements
         pm.parent(ik_foot[0], self.pymel_limb.get_connected_elements(
@@ -254,9 +254,9 @@ class SoleRigBuilder(IkRigBuilder):
         pm.parent(ik_toe[0], toetip_jnt)
         pm.joint(toe_jnt, edit=True, oj='xzy', sao='zup', ch=True,
                  zso=True)
-        self.pymel_limb.connect_element(swing_jnt, jnt_attr)
-        self.pymel_limb.connect_element(toe_jnt, jnt_attr)
-        self.pymel_limb.connect_element(toetip_jnt, jnt_attr)
+        self.pymel_limb.connect_multi_element(swing_jnt, jnt_attr)
+        self.pymel_limb.connect_multi_element(toe_jnt, jnt_attr)
+        self.pymel_limb.connect_multi_element(toetip_jnt, jnt_attr)
 
         # create ik ctrl
         ik_ctrl_name = '{}_ik'.format(self.pymel_limb)
@@ -278,8 +278,8 @@ class SoleRigBuilder(IkRigBuilder):
                                n=f'{ik_ctrl}_grp')
         pm.scaleConstraint(self.global_scale_null, ik_ctrl_grp)
         pm.parent(ik_ctrl_null, ik_ctrl_grp)
-        self.pymel_limb.connect_element(ik_ctrl, ik_ctrl_attr)
-        self.pymel_limb.connect_element(ik_ctrl_null, sys_attr)
+        self.pymel_limb.connect_multi_element(ik_ctrl, ik_ctrl_attr)
+        self.pymel_limb.connect_multi_element(ik_ctrl_null, sys_attr)
         pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
                        '{}.visibility'.format(ik_ctrl_null))
 
@@ -299,8 +299,8 @@ class SoleRigBuilder(IkRigBuilder):
             fk_ctrl_attr)[-1])
         toe_fk_null = add_null(toe_fk_ctrl)
         pm.parentConstraint(toe_fk_ctrl, toe_fk_jnt, mo=True)
-        self.pymel_limb.connect_element(toe_fk_ctrl, fk_ctrl_attr)
-        self.pymel_limb.connect_element(toe_fk_null, sys_attr)
+        self.pymel_limb.connect_multi_element(toe_fk_ctrl, fk_ctrl_attr)
+        self.pymel_limb.connect_multi_element(toe_fk_null, sys_attr)
 
         # constraints with skin chain and switch
         toe_skin = self.parent_pymel_limb.get_connected_elements(

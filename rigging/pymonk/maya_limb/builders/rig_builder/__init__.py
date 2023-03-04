@@ -56,7 +56,7 @@ class RigBuilder(IkRigBuilder):
         pm.delete(tmp_jnt)
         # connect every new joint to the pymel_limb
         for r_joint in r_joints:
-            self.pymel_limb.connect_element(r_joint, mirror_attr)
+            self.pymel_limb.connect_multi_element(r_joint, mirror_attr)
 
     def _mirror_joints_with_scale(
             self, suffix='skin', attr=AttributesEnum.SKIN_JOINTS):
@@ -93,7 +93,7 @@ class RigBuilder(IkRigBuilder):
         # connect every new joint to the pymel_limb
         for r_joint_name in r_joints:
             r_joint = pm.PyNode(r_joint_name)
-            self.pymel_limb.connect_element(r_joint, mirror_attr)
+            self.pymel_limb.connect_multi_element(r_joint, mirror_attr)
             pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
 
 #

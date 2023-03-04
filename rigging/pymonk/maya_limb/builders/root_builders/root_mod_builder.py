@@ -111,7 +111,7 @@ class RootModBuilder(BaseBuilder):
                 shape_preset=shape_preset,
                 line_width=2
             )
-            self.root.connect_element(anim, AttributesEnum.CONTROLLERS)
+            self.root.connect_multi_element(anim, AttributesEnum.CONTROLLERS)
             # Set controller color
             color = ctrl_dict.get('color', DEFAULT_COLOR)
             display.set_color(anim, color)
@@ -121,7 +121,7 @@ class RootModBuilder(BaseBuilder):
                 pm.parent(anim, anims[-1])
                 null = rig_tools.add_null(
                     anim, naming_convention=self.naming_convention)
-                self.root.connect_element(null, AttributesEnum.SYSTEM_NODES)
+                self.root.connect_multi_element(null, AttributesEnum.SYSTEM_NODES)
             else:
                 if anim_grp:
                     pm.parent(anim, anim_grp)

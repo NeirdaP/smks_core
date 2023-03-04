@@ -531,16 +531,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             children = pm.listRelatives(connected_node)
             for child in children:
                 if pm.hasAttr(child,
-                              AttributesEnum.PYMEL_LIMB_PLUG):
+                              AttributesEnum.LIMB_PART_TYPE):
                     if len(pm.listConnections(
                             '{}.{}'.format(
                                 child,
-                                AttributesEnum.PYMEL_LIMB_PLUG),
+                                AttributesEnum.LIMB_PART_TYPE),
                             s=True)):
                         child_limb = pm.listConnections(
                             '{}.{}'.format(
                                 child,
-                                AttributesEnum.PYMEL_LIMB_PLUG),
+                                AttributesEnum.LIMB_PART_TYPE),
                             s=True)[0]
                         if not child_limb == self:
                             pm.parent(child, w=True)
@@ -584,18 +584,19 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     #     try:
     #         pymel_attr = self.get_attribute(attribute_name)
 
-    def add_multi_attribute(self, attribute_name):
+    def add_attribute(self, attribute_name, multi=True):
         """
         Add a new multi attribute for element connection to PymelLimb
         :return: pymel instance of an attribute
         :rtype: pm.Attribute
         """
-        self.addAttr(attribute_name, multi=True)
+        self.addAttr(attribute_name, multi=multi)
         return self.get_attribute(attribute_name)
 
-    def connect_element(
+    def _connect_element(
             self, element, attribute_name,
-            element_plug_attribute_name=AttributesEnum.PYMEL_LIMB_PLUG):
+            element_plug_attribute_name=AttributesEnum.LIMB_PART_TYPE,
+            multi=False):
         if not element:
             raise ValueError('Expected a Maya node element, got {}'.format(
                 element))
@@ -607,12 +608,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 'Expected an attribute_name of type {}, got {}'.format(
                     type(attribute_name), string_types))
         # source attribute (PymelLimb)
+        index = None
         try:
             pymel_attr = self.get_attribute(attribute_name)
-            index = len(pymel_attr.get())
+            if multi:
+                index = len(pymel_attr.get())
         except pm.MayaAttributeError:
-            pymel_attr = self.add_multi_attribute(attribute_name)
-            index = 0
+            pymel_attr = self.add_attribute(attribute_name, multi=multi)
+            if multi:
+                index = 0
 
         # destination attribute (element)
         try:
@@ -630,7 +634,25 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         except pm.MayaAttributeError:
             element_plug_attribute = add_attr(element, attr_type='bool',
                                               ln=element_plug_attribute_name)
-        pm.connectAttr(pymel_attr[index], element_plug_attribute)
+        if multi:
+            if index is None:
+                raise IndexError(f'Expected an index got {index}.')
+            pm.connectAttr(pymel_attr[index], element_plug_attribute)
+        else:
+            pm.connectAttr(pymel_attr, element_plug_attribute)
+
+    def connect_multi_element(
+            self, element, attribute_name,
+            element_plug_attribute_name=AttributesEnum.LIMB_PART_TYPE
+    ):
+        self._connect_element(element, attribute_name,
+                              element_plug_attribute_name, multi=True)
+
+    def connect_single_element(
+            self, element, attribute_name,
+            element_plug_attribute_name=AttributesEnum.LIMB_PART_LABEL):
+        self._connect_element(element, attribute_name,
+                              element_plug_attribute_name, multi=False)
 
     def add_follower(self, follower):
         follower_attribute_name = AttributesEnum.FOLLOWER_GUIDES
@@ -638,7 +660,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.get_attribute(follower_attribute_name)
         except pm.MayaAttributeError:
             self.addAttr(follower_attribute_name, multi=True)
-        self.connect_element(
+        self.connect_multi_element(
             follower, follower_attribute_name,
             element_plug_attribute_name=AttributesEnum.FOLLOWER_PLUG)
 

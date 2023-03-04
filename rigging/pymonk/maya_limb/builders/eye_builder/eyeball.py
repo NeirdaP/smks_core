@@ -106,7 +106,7 @@ class Eyeball(EyePartsBuilder):
             pm.parent(crv, self.loft_build_crv_grp)
             pm.setAttr('{}.relativeValue'.format(node), True)
             # _eyeball_loft_build_crvs.append(crv)
-            self.pymel_limb.connect_element(crv, 'eyeball_loft_build_crvs')
+            self.pymel_limb.connect_multi_element(crv, 'eyeball_loft_build_crvs')
             # _eyeball_nodes.append(node)
         # self.eyeball_loft_build_crvs = _eyeball_loft_build_crvs
         # self.eyeball_nodes = _eyeball_nodes

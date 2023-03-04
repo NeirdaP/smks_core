@@ -231,7 +231,7 @@ class GuideBuilder(BaseBuilder):
                         pm.connectAttr(self.tip_guide.tz, square_md.input1Z)
                         square_md.input2.set(*factors)
                     pm.connectAttr(square_md.output, square_locator.t)
-                    self.pymel_limb.connect_element(
+                    self.pymel_limb.connect_multi_element(
                         square_locator, AttributesEnum.GUIDE_SYSTEM_NODES)
 
         else:
@@ -243,7 +243,7 @@ class GuideBuilder(BaseBuilder):
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
         pm.parent(poly_plane, self.guide_helpers_grp)
-        self.pymel_limb.connect_element(
+        self.pymel_limb.connect_multi_element(
             poly_plane, AttributesEnum.GUIDE_SYSTEM_NODES)
 
         return poly_plane
@@ -254,7 +254,7 @@ class GuideBuilder(BaseBuilder):
         """
         guides_grp = create.group(
             'guides', naming_convention=self.naming_convention)
-        self.pymel_limb.connect_element(guides_grp, AttributesEnum.GUIDES_GRP)
+        self.pymel_limb.connect_multi_element(guides_grp, AttributesEnum.GUIDES_GRP)
 
     def _create_guide_helpers_grp(self):
         """
@@ -268,8 +268,8 @@ class GuideBuilder(BaseBuilder):
         )
         guide_helpers_grp.overrideEnabled.set(1)
         guide_helpers_grp.overrideDisplayType.set(2)
-        self.pymel_limb.connect_element(guide_helpers_grp,
-                                        AttributesEnum.GUIDE_HELPERS_GRP)
+        self.pymel_limb.connect_multi_element(guide_helpers_grp,
+                                              AttributesEnum.GUIDE_HELPERS_GRP)
 
     def _create_guide_joints_grp(self):
         """
@@ -283,8 +283,8 @@ class GuideBuilder(BaseBuilder):
         )
         # guide_helpers_grp.overrideEnabled.set(1)
         # guide_helpers_grp.overrideDisplayType.set(2)
-        self.pymel_limb.connect_element(guide_joints_grp,
-                                        AttributesEnum.GUIDE_JOINTS_GRP)
+        self.pymel_limb.connect_multi_element(guide_joints_grp,
+                                              AttributesEnum.GUIDE_JOINTS_GRP)
 
     @staticmethod
     def _set_follower_display(parent_tip_guide):
@@ -368,7 +368,7 @@ class GuideBuilder(BaseBuilder):
                 **guide_kwargs
             )
         # Connect new guide to limb_loc specific attribute
-        self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
+        self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
         return guide
 
     def _create_tip_guide(self):
@@ -405,7 +405,7 @@ class GuideBuilder(BaseBuilder):
 
         # create nurbs curve with 1 point for each guide
         guide_curve = self._create_curve_from_guides(guides=guides)
-        self.pymel_limb.connect_element(
+        self.pymel_limb.connect_multi_element(
             guide_curve, AttributesEnum.GUIDE_SYSTEM_NODES)
         curve_shape = guide_curve.getShape(type=MayaShapes.NURBS_CURVE)
 
@@ -485,7 +485,7 @@ class GuideBuilder(BaseBuilder):
             joint = pm.joint(
                 n=joint_name, position=pm.xform(guide, q=True, ws=True, t=True))
             show_local_axes(joint)
-            self.pymel_limb.connect_element(joint, AttributesEnum.GUIDE_JOINTS)
+            self.pymel_limb.connect_multi_element(joint, AttributesEnum.GUIDE_JOINTS)
             next_guide = self.guides[next_i]
             if not ((self.ik_fk == 1 or self.pymel_limb.label == 'sole')
                     and guide == self.tip_guide):

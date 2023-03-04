@@ -66,10 +66,10 @@ class IkRigBuilder(FkRigBuilder):
                                  matrix=True))
         pv_null = rig_tools.add_null(pv_ctrl)
         pm.poleVectorConstraint(pv_ctrl, ik_handle)
-        self.pymel_limb.connect_element(pv_ctrl,
-                                        ctrl_attr)
-        self.pymel_limb.connect_element(pv_null,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(pv_ctrl,
+                                              ctrl_attr)
+        self.pymel_limb.connect_multi_element(pv_null,
+                                              AttributesEnum.SYSTEM_NODES)
 
         ctrl_name = ik_chain[-1].replace('_jnt', '')
         ctrl = create.controller(core_name=ctrl_name, line_width=2,
@@ -79,10 +79,10 @@ class IkRigBuilder(FkRigBuilder):
         pm.parent(ik_handle, ctrl)
         pm.orientConstraint(ctrl, ik_chain[-1], mo=True)
         null = rig_tools.add_null(ctrl)
-        self.pymel_limb.connect_element(ctrl,
-                                        ctrl_attr)
-        self.pymel_limb.connect_element(null,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(ctrl,
+                                              ctrl_attr)
+        self.pymel_limb.connect_multi_element(null,
+                                              AttributesEnum.SYSTEM_NODES)
 
         ik_anim_grp = pm.group(em=True, p='anim_grp', n='{}_grp'.format(ctrl))
         pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
@@ -114,13 +114,13 @@ class IkRigBuilder(FkRigBuilder):
         const_default_length1 = pm.createNode(
             'floatConstant', n='{}_const_default_length1'.format(
                 self.pymel_limb))
-        self.pymel_limb.connect_element(const_default_length1,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(const_default_length1,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.inFloat'.format(const_default_length1), default_length1)
         scale_mult1 = pm.createNode(
             'multiplyDivide', n='{}_scale_mult1'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(scale_mult1,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(scale_mult1,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.outFloat'.format(const_default_length1),
                        '{}.input1X'.format(scale_mult1))
         pm.connectAttr('{}.scaleY'.format(
@@ -132,13 +132,13 @@ class IkRigBuilder(FkRigBuilder):
         const_default_length2 = pm.createNode(
             'floatConstant', n='{}_const_default_length2'.format(
                 self.pymel_limb))
-        self.pymel_limb.connect_element(const_default_length2,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(const_default_length2,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.inFloat'.format(const_default_length2), default_length2)
         scale_mult2 = pm.createNode(
             'multiplyDivide', n='{}_scale_mult2'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(scale_mult2,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(scale_mult2,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.outFloat'.format(const_default_length2),
                        '{}.input1X'.format(scale_mult2))
         pm.connectAttr('{}.scaleY'.format(
@@ -149,8 +149,8 @@ class IkRigBuilder(FkRigBuilder):
         default_total_length = pm.createNode(
             'plusMinusAverage', n='{}_default_total_length'.format(
                 self.pymel_limb))
-        self.pymel_limb.connect_element(default_total_length,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(default_total_length,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.outputX'.format(scale_mult1),
                        '{}.input1D[0]'.format(default_total_length))
         pm.connectAttr('{}.outputX'.format(scale_mult2),
@@ -158,16 +158,16 @@ class IkRigBuilder(FkRigBuilder):
 
         # get distance between first and last joint
         dist = pm.distanceDimension(sp=(0, 0, 0), ep=(0, 0, 1))
-        self.pymel_limb.connect_element(dist,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(dist,
+                                              AttributesEnum.SYSTEM_NODES)
         dist_loc1 = pm.listConnections('{}.startPoint'.format(dist),
                                        d=False, s=True)[0]
-        self.pymel_limb.connect_element(dist_loc1,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(dist_loc1,
+                                              AttributesEnum.SYSTEM_NODES)
         dist_loc2 = pm.listConnections('{}.endPoint'.format(dist),
                                        d=False, s=True)[0]
-        self.pymel_limb.connect_element(dist_loc2,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(dist_loc2,
+                                              AttributesEnum.SYSTEM_NODES)
 
         pm.parent(dist, grp_name)
         pm.parent(dist_loc1, grp_name)
@@ -183,13 +183,13 @@ class IkRigBuilder(FkRigBuilder):
         # elements for pin
         pv_ctrl = self.pymel_limb.get_connected_elements(ik_ctrl_attr)[0]
         pv_dist1 = pm.distanceDimension(sp=(0, 0, 0), ep=(0, 0, 1))
-        self.pymel_limb.connect_element(pv_dist1,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(pv_dist1,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.parent(pv_dist1, grp_name)
         pv_dist1_loc1 = pm.listConnections('{}.startPoint'.format(pv_dist1),
                                            d=False, s=True)[0]
-        self.pymel_limb.connect_element(pv_dist1_loc1,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(pv_dist1_loc1,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.xform(pv_dist1_loc1, ws=True, matrix=pm.xform(dist_loc1, q=True,
                                                          ws=True, matrix=True))
         pm.parent(pv_dist1_loc1, grp_name)
@@ -197,16 +197,16 @@ class IkRigBuilder(FkRigBuilder):
 
         pv_dist1_loc2 = pm.listConnections('{}.endPoint'.format(pv_dist1),
                                            d=False, s=True)[0]
-        self.pymel_limb.connect_element(pv_dist1_loc2,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(pv_dist1_loc2,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.xform(pv_dist1_loc2, ws=True, matrix=pm.xform(pv_ctrl, q=True,
                                                          ws=True, matrix=True))
         pm.parent(pv_dist1_loc2, grp_name)
         pm.parentConstraint(pv_ctrl, pv_dist1_loc2)
         ratio_pv1_div = pm.createNode(
             'multiplyDivide', n='{}_ratio_pv1_div'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(ratio_pv1_div,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(ratio_pv1_div,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.operation'.format(ratio_pv1_div), 2)
         pm.connectAttr('{}.distance'.format(pv_dist1),
                        '{}.input1X'.format(ratio_pv1_div))
@@ -214,13 +214,13 @@ class IkRigBuilder(FkRigBuilder):
                        '{}.input2X'.format(ratio_pv1_div))
 
         pv_dist2 = pm.distanceDimension(sp=(0, 0, 0), ep=(0, 0, 1))
-        self.pymel_limb.connect_element(pv_dist2,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(pv_dist2,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.parent(pv_dist2, grp_name)
         pv_dist2_loc1 = pm.listConnections('{}.startPoint'.format(pv_dist2),
                                            d=False, s=True)[0]
-        self.pymel_limb.connect_element(pv_dist2_loc1,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(pv_dist2_loc1,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.xform(pv_dist2_loc1, ws=True, matrix=pm.xform(pv_ctrl, q=True,
                                                          ws=True, matrix=True))
         pm.parent(pv_dist2_loc1, grp_name)
@@ -228,16 +228,16 @@ class IkRigBuilder(FkRigBuilder):
 
         pv_dist2_loc2 = pm.listConnections('{}.endPoint'.format(pv_dist2),
                                            d=False, s=True)[0]
-        self.pymel_limb.connect_element(pv_dist2_loc2,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(pv_dist2_loc2,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.xform(pv_dist2_loc2, ws=True, matrix=pm.xform(dist_loc2, q=True,
                                                          ws=True, matrix=True))
         pm.parent(pv_dist2_loc2, grp_name)
         pm.parentConstraint(dist_loc2, pv_dist2_loc2)
         ratio_pv2_div = pm.createNode(
             'multiplyDivide', n='{}_ratio_pv2_div'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(ratio_pv2_div,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(ratio_pv2_div,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.operation'.format(ratio_pv2_div), 2)
         pm.connectAttr('{}.distance'.format(pv_dist2),
                        '{}.input1X'.format(ratio_pv2_div))
@@ -247,21 +247,21 @@ class IkRigBuilder(FkRigBuilder):
         # math nodes for stretch
         stretch_cnd = pm.createNode(
             'condition', n='{}_stretch_cnd'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(stretch_cnd,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(stretch_cnd,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.operation'.format(stretch_cnd), 2)
         pm.setAttr('{}.secondTerm'.format(stretch_cnd), 1)
         stretch_attr_cnd = pm.createNode(
             'condition', n='{}_stretch_attr_cnd'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(stretch_attr_cnd,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(stretch_attr_cnd,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.ik_stretch_on'.format(ik_ctrl),
                        '{}.firstTerm'.format(stretch_attr_cnd))
         pm.setAttr('{}.secondTerm'.format(stretch_attr_cnd), 1)
         ratio_div = pm.createNode(
             'multiplyDivide', n='{}_ratio_div'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(ratio_div,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(ratio_div,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.setAttr('{}.operation'.format(ratio_div), 2)
         pm.connectAttr('{}.distance'.format(dist),
                        '{}.input1X'.format(ratio_div))
@@ -275,16 +275,16 @@ class IkRigBuilder(FkRigBuilder):
                        '{}.colorIfTrueR'.format(stretch_attr_cnd))
         length1_mult = pm.createNode(
             'multiplyDivide', n='{}_length1_mult'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(length1_mult,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(length1_mult,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.length_1'.format(ik_ctrl),
                        '{}.input1X'.format(length1_mult))
         pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
                        '{}.input2X'.format(length1_mult))
         length1_total_blend = pm.createNode(
             'blendColors', n='{}_length1_total_blend'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(length1_total_blend,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(length1_total_blend,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.pin'.format(ik_ctrl),
                        '{}.blender'.format(length1_total_blend))
         pm.connectAttr('{}.outputX'.format(ratio_pv1_div),
@@ -296,16 +296,16 @@ class IkRigBuilder(FkRigBuilder):
 
         length2_mult = pm.createNode(
             'multiplyDivide', n='{}_length2_mult'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(length2_mult,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(length2_mult,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.length_2'.format(ik_ctrl),
                        '{}.input1X'.format(length2_mult))
         pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
                        '{}.input2X'.format(length2_mult))
         length2_total_blend = pm.createNode(
             'blendColors', n='{}_length2_total_blend'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(length2_total_blend,
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(length2_total_blend,
+                                              AttributesEnum.SYSTEM_NODES)
         pm.connectAttr('{}.pin'.format(ik_ctrl),
                        '{}.blender'.format(length2_total_blend))
         pm.connectAttr('{}.outputX'.format(ratio_pv2_div),
@@ -346,19 +346,19 @@ class IkRigBuilder(FkRigBuilder):
         switch_null = rig_tools.add_null(switch_ctrl)
         for attr in pm.listAttr(switch_ctrl, k=True):
             pm.setAttr('{}.{}'.format(switch_ctrl, attr), cb=False, l=True)
-        self.pymel_limb.connect_element(switch_ctrl, AttributesEnum.CONTROLLERS)
-        self.pymel_limb.connect_element(switch_null, sys_attr)
+        self.pymel_limb.connect_multi_element(switch_ctrl, AttributesEnum.CONTROLLERS)
+        self.pymel_limb.connect_multi_element(switch_null, sys_attr)
         pm.addAttr(switch_ctrl, longName='ik', type='double', k=1, min=0, max=1)
         pm.addAttr(switch_ctrl, longName='fk', type='double', k=1, min=0, max=1)
         mult_div = pm.createNode('multiplyDivide',
                                  n='{}_mult_div'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(mult_div, sys_attr)
+        self.pymel_limb.connect_multi_element(mult_div, sys_attr)
         pm.connectAttr('{}.ik'.format(switch_ctrl),
                        '{}.input1X'.format(mult_div))
         mult_div.input2X.set(-1)
         add_node = pm.createNode('addDoubleLinear',
                                  n='{}_add_node'.format(self.pymel_limb))
-        self.pymel_limb.connect_element(add_node, sys_attr)
+        self.pymel_limb.connect_multi_element(add_node, sys_attr)
         pm.setAttr('{}.input1'.format(add_node), 1)
         pm.connectAttr('{}.outputX'.format(mult_div),
                        '{}.input2'.format(add_node))
@@ -385,8 +385,8 @@ class IkRigBuilder(FkRigBuilder):
         for fk_joint_name in fk_joints:
             pm.rename(fk_joint_name, fk_joint_name.replace('_skin', '_fk_jnt'))
             fk_joint = pm.PyNode(fk_joint_name)
-            self.pymel_limb.connect_element(fk_joint,
-                                            AttributesEnum.SYSTEM_NODES)
+            self.pymel_limb.connect_multi_element(fk_joint,
+                                                  AttributesEnum.SYSTEM_NODES)
 
         self._create_controllers(ik_fk=True, joints=fk_joints,
                                  core_name='{}_fk'.format(self.limb_name))
@@ -408,9 +408,9 @@ class IkRigBuilder(FkRigBuilder):
         pm.setAttr('{}.{}'.format(pc, pc2_attr), pc2_value)
         pm.aimConstraint(fk_joints[1], fk_loc)
         pm.setAttr('{}.translateX'.format(fk_pv_loc), abs(tx_sum))
-        self.pymel_limb.connect_element(fk_loc,
-                                        AttributesEnum.SYSTEM_NODES)
-        self.pymel_limb.connect_element(fk_pv_loc, ik_snap_attr)
+        self.pymel_limb.connect_multi_element(fk_loc,
+                                              AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(fk_pv_loc, ik_snap_attr)
 
         last_fk_ctrl = self.pymel_limb.get_fk_controllers()[-1]
 
@@ -418,7 +418,7 @@ class IkRigBuilder(FkRigBuilder):
                                em=True)
         pm.matchTransform(ik_snap_grp, last_fk_ctrl, pos=True)
         pm.parent(ik_snap_grp, last_fk_ctrl)
-        self.pymel_limb.connect_element(ik_snap_grp, ik_snap_attr)
+        self.pymel_limb.connect_multi_element(ik_snap_grp, ik_snap_attr)
 
         # create the IK chain
         ik_name = skin_joints[0].replace('_skin', '_ik_jnt')
@@ -430,7 +430,7 @@ class IkRigBuilder(FkRigBuilder):
 
         for ik_joint_name in ik_joints:
             ik_joint = pm.PyNode(ik_joint_name)
-            self.pymel_limb.connect_element(ik_joint, ik_jnt_attr)
+            self.pymel_limb.connect_multi_element(ik_joint, ik_jnt_attr)
             pm.rename(ik_joint_name, ik_joint_name.replace('_skin', '_ik_jnt'))
 
         start_joint = ik_joints[0]
@@ -448,8 +448,8 @@ class IkRigBuilder(FkRigBuilder):
                                 n='{}_ikHandle'.format(self.pymel_limb.name()))
         pm.hide(ik_handle)
 
-        self.pymel_limb.connect_element(ik_handle[0],
-                                        AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(ik_handle[0],
+                                              AttributesEnum.SYSTEM_NODES)
 
         self._create_ik_controllers(ik_joints, ik_handle[0], fk_pv_loc)
 

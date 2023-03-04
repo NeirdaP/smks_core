@@ -1,20 +1,17 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.elements import RigElements
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MultipleChildrenLimbsError
+
+from smks_core.rigging import create
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_CONTROLLER
-from smks_core.rigging.create import group
-from smks_core.rigging.create import locator
-from smks_core.rigging.create import controller
+from smks_core.rigging.elements import RigElements
+
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    MultipleChildrenLimbsError, MissingRootError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-
-
-class LimbHierarchyError(Exception):
-    def __init__(self, message):
-        super(LimbHierarchyError, self).__init__(message)
 
 
 class BaseBuilder(object):
@@ -52,13 +49,9 @@ class BaseBuilder(object):
             self.width = None
 
         if not self.root:
-            raise LimbHierarchyError('Missing root (self.root: {})'.format(
-                self.root))
+            raise MissingRootError(f'Missing root (self.root: {self.root})')
 
-        self.name_args = {
-            'core_name': self.limb_name,
-            'side': self.side_name
-        }
+        self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
         self.naming_args = dict(self.name_args)
         self.naming_args['naming_convention'] = self.naming_convention
 
@@ -80,7 +73,7 @@ class BaseBuilder(object):
             return None
         if len(self.children_pymel_limbs) > 1:
             raise MultipleChildrenLimbsError(
-                '{} has more than one child.'.format(self.pymel_limb))
+                f'{self.pymel_limb} has more than one child.')
 
         return self.children_pymel_limbs[0]
 
@@ -136,14 +129,16 @@ class BaseBuilder(object):
             **self.name_args
         )
 
-    def create_node(self, item_type, extra_part=''):
+    def create_node(self, item_type, extra_part='',
+                    pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Creates a transform node with the given name and type.
-
         :param item_type: type of node to create.
         :type item_type: str
         :param extra_part: optional extra string to add to the node name.
         :type extra_part: str
+        :param pymonk_type:
+        :type pymonk_type: str
         :return: newly created node.
         :rtype:
         """
@@ -151,25 +146,79 @@ class BaseBuilder(object):
         transform_type = RigElements.transform_type(item_type)
         if not transform_type:
             return pm.createNode(item_type, n=node_name)
-        return pm.createNode(transform_type, n=node_name)
+        node = pm.createNode(transform_type, n=node_name)
+        self.pymel_limb.connect_multi_element(node, pymonk_type)
+        return node
 
-    def create_locator(self, name, parent=None):
-        return locator(parent=parent, extra_part=name, **self.naming_args)
+    def create_locator(
+            self, name, parent=None, pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+        Create a locator named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SYSTEM_NODES (optional)
+        :type pymonk_type: str
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        locator = create.locator(
+            parent=parent, extra_part=name, **self.naming_args)
+        self.pymel_limb.connect_multi_element(locator, pymonk_type)
+        return locator
 
     def create_controller(
             self, name, shape_direction=DEFAULT_AIM_AXIS,
             shape_preset=DEFAULT_CONTROLLER,
             line_width=PymonkEnum.CONTROLLER_WIDTH,
-            parent=None):
-        return controller(
+            parent=None,
+            pymonk_type=AttributesEnum.CONTROLLERS):
+        """
+        Create a locator named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param shape_direction:
+        :type shape_direction: tuple, list
+        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :type shape_preset: str
+        :param line_width: thickness of the nurbs lines
+        :type line_width: float
+        :param parent: optional transform parent (optional)
+        :type parent: pm.nt.Transform
+        :param pymonk_type:
+        :type pymonk_type:
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        controller = create.controller(
             extra_part=name,
             shape_direction=shape_direction,
             shape_preset=shape_preset,
             parent=parent,
             line_width=line_width,
             **self.naming_args)
+        self.pymel_limb.connect_multi_element(controller, pymonk_type)
+        return controller
 
-    def _create_global_group(self, name, extra_part=None):
+    def _create_global_group(self, name, extra_part=None,
+                             pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+        Create a single group that does not automatically hold the
+        limb name
+        :param name: core name of the new group
+        :type name: str
+        :param extra_part:
+        :type extra_part: str
+        :param pymonk_type: type of RootPymelLimb element to be connected
+        to. Default is AttributesEnum.SYSTEM_NODES (optional)
+        :type pymonk_type: str
+        :return: new group
+        :rtype: pm.nt.Transform
+        """
         # group_name = self._get_name(name, 'group')
         group_name = self.naming_convention.get_name(
             core_name=name,
@@ -177,33 +226,28 @@ class BaseBuilder(object):
             # side=self.side_name,
             extra_part=extra_part)
         try:
-            group = pm.PyNode(group_name)
+            global_group = pm.PyNode(group_name)
         except pm.MayaNodeError:
-            group = pm.createNode('transform', n=group_name)
+            global_group = pm.createNode('transform', n=group_name)
         except Exception:
             raise
-        LOGGER.debug('global_group: {}'.format(group))
-        return group
+        LOGGER.debug(f'global_group: {global_group}')
+        self.root.connect_multi_element(global_group, pymonk_type)
+        return global_group
 
-    def create_group(self, core_name):
-        new_group = self.create_node('group', core_name)
+    def create_group(self, name, pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+        Create a group named after self.side and self.limb_name with given
+        name as extra_part string.
+        :param name: name of the group. This string will be added after the
+        side and limb_name, but before group suffix.
+        :type name: str
+        :param pymonk_type: type of RootPymelLimb element to be connected
+        to. Default is AttributesEnum.SYSTEM_NODES (optional)
+        :type pymonk_type: str
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        new_group = self.create_node(item_type='group', extra_part=name,
+                                     pymonk_type=pymonk_type)
         return new_group
-
-    def create_core_group(self, core_name, parent=None):
-        """
-        Create a single group that does not automatically hold the limb name
-        :param core_name: core name of the new group
-        :type core_name: str
-        :param parent: parent (optional)
-        :type parent: pm.Transform, pm.Joint
-        :return: new group
-        :rtype: pm.Transform
-        """
-        return group(
-            core_name=core_name, parent=parent,
-            naming_convention=self.naming_convention)
-
-    # @staticmethod
-    # def override_color(shape, color):
-    #     pm.setAttr(shape + '.overrideEnabled', 1)
-    #     pm.setAttr(shape + '.overrideColor', color)
