@@ -1,6 +1,9 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+
 from smks_core.rigging import create
+from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
@@ -34,7 +37,7 @@ class EyeGuideBuilder(GuideBuilder):
         self.pymel_limb.connect_element(guide, AttributesEnum.GUIDES)
         return guide
 
-    def _guide_eye_radius(self):
+    def _guide_eye_radius(self, scale_factor_attribute=None):
         """
         create a distanceBetween node, to get distance between base and tip
         guide and connect the distance in the eye_radius attribute
@@ -44,9 +47,16 @@ class EyeGuideBuilder(GuideBuilder):
             pm.connectAttr(guide.getShape(type='locator').worldPosition,
                            f'{dist_between_node}.point{i + 1}')
         pm.connectAttr(dist_between_node.distance, self.pymel_limb.radius)
+        for axis in pm.listAttr(scale_factor_attribute)[1:]:
+            pm.connectAttr(self.pymel_limb.radius,
+                           f'{scale_factor_attribute.node()}.{axis}')
 
     def create(self):
         super(EyeGuideBuilder, self).create()
         # make eye radius dynamic, based on distance between base and tip guides
-        self._guide_eye_radius()
-
+        scale_factor_attribute = add_shape_scale_factor_attribute(
+            self.base_guide.getShape(type='nurbsCurve'))
+        LOGGER.info('scale_factor_attribute: {}'.format(scale_factor_attribute))
+        for locator_shape in self.base_guide.getShapes(type='locator'):
+            pm.connectAttr(scale_factor_attribute, locator_shape.localScale)
+        self._guide_eye_radius(scale_factor_attribute)

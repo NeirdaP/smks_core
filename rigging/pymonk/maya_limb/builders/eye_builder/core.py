@@ -430,14 +430,13 @@ class Core(EyeBaseBuilder):
         """
         Connect control attributes
         """
-        mdl = self.create_node('multDoubleLinear', 'eye_loc_size_mdl')
-        pm.connectAttr(self.pymel_limb.eye_radius, '{}.i1'.format(mdl))
-        pm.connectAttr(self.loc_size_attr, '{}.i2'.format(mdl))
+        mdl = self.create_node('multDoubleLinear', 'guide_size')
+        pm.connectAttr(self.pymel_limb.eye_radius, f'{mdl}.i1')
+        pm.connectAttr(self.loc_size_attr, f'{mdl}.i2')
 
         for axis in 'XYZ':
             for shape in self.pymel_limb.getShapes(type='locator'):
-                pm.connectAttr('{}.o'.format(mdl),
-                               '{}.localScale{}'.format(shape, axis))
+                pm.connectAttr(f'{mdl}.o', f'{shape}.localScale{axis}')
 
     def _initialize_eye_rig(self):
         LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')

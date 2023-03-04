@@ -5,6 +5,8 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import decorators, shapes as maya_shapes
+from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.axes import AXES
 from smks_core.utils.python import json_tools
 from smks_core.rigging import shapes_lib
 from smks_core.rigging import script_curve
@@ -405,3 +407,24 @@ def copy_cv_position(curves):
             os=True,
             t=[src + o for src, o in zip(
                 source_position, base_offset)])
+
+
+def add_shape_scale_factor_attribute(shape):
+    """
+    Add a scale_factor attribute on given shape that will multiply the
+    coordinates of every shape points
+    :param shape: nurbsCurve shape to be multiplied
+    :type shape: NurbsCurve
+    :return: new shape_factor attribute
+    :rtype: pm.Attribute
+    """
+    scale_factor_attr = add_attr(shape, attr_type='float3',
+                                 ln='scale_factor', children=list(AXES))
+    for i, point in enumerate(shape.controlPoints):
+        point_coordinates = point.get()
+        LOGGER.info(f'point {i}: {point_coordinates}')
+        md = pm.createNode('multiplyDivide', n=f'{shape}_pt{i}_scale_md')
+        md.input1.set(point_coordinates)
+        pm.connectAttr(scale_factor_attr, md.input2)
+        pm.connectAttr(md.output, point)
+    return scale_factor_attr
