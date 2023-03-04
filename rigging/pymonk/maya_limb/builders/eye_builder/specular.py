@@ -92,6 +92,16 @@ class Specular(EyePartsBuilder):
 
     def _connect_control_attributes(self):
         self.specular_set_range = self.create_node('setRange', self.name)
+        inverted_offset_attrs = []
+        for offset_attr in (self.specular_hoffset_attr,
+                            self.specular_voffset_attr):
+            invert_mdl = self.create_node('multDoubleLinear',
+                                          f'{offset_attr}_invert')
+            pm.connectAttr(offset_attr, invert_mdl.input1)
+            invert_mdl.input2.set(-1)
+            inverted_offset_attrs.append(invert_mdl.output)
+        self.inverted_specular_hoffset_attr = inverted_offset_attrs[0]
+        self.inverted_specular_voffset_attr = inverted_offset_attrs[1]
 
         # Specular Radius (X Channel)
         pm.connectAttr(
@@ -107,29 +117,27 @@ class Specular(EyePartsBuilder):
 
         # Specular Horizontal Offset (Y Channel)
         pm.connectAttr(
-            self.specular_hoffset_attr,
+            self.inverted_specular_hoffset_attr,
             self.specular_set_range.valueY)
         self.specular_set_range.oldMinY.set(-10)
         self.specular_set_range.oldMaxY.set(10)
         self.specular_set_range.minY.set(-45)
         self.specular_set_range.maxY.set(45)
-        pm.connectAttr(
-            self.specular_set_range.outValueY,
-            '{}.r{}'.format(self.specular_revolve_surf,
-                                 self.abs_up_vector_name))
+        pm.connectAttr(self.specular_set_range.outValueY,
+                       '{}.r{}'.format(self.specular_revolve_surf,
+                                       self.abs_up_vector_name))
 
         # Specular Vertical Offset (Z Channel)
         pm.connectAttr(
-            self.specular_voffset_attr,
+            self.inverted_specular_voffset_attr,
             self.specular_set_range.valueZ)
         self.specular_set_range.oldMinZ.set(-10)
         self.specular_set_range.oldMaxZ.set(10)
         self.specular_set_range.minZ.set(-45)
         self.specular_set_range.maxZ.set(45)
-        pm.connectAttr(
-            self.specular_set_range.outValueZ,
-            '{}.r{}'.format(self.specular_revolve_surf,
-                                 self.width_axis_name))
+        pm.connectAttr(self.specular_set_range.outValueZ,
+                       '{}.r{}'.format(self.specular_revolve_surf,
+                                       self.width_axis_name))
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
