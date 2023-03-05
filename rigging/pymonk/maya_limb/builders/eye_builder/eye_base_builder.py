@@ -9,8 +9,6 @@ from smks_core.rigging import safe_duplicate
 from smks_core.utils.maya import uvs
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_root_limb_property
 
 
 class EyeBaseBuilder(BaseBuilder):

@@ -2,6 +2,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
+from smks_core.utils.maya.axes import get_axis_from_vector
+
 from smks_core.rigging import create
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_CONTROLLER
@@ -38,6 +40,9 @@ class BaseBuilder(object):
         self.aim_vector = self.pymel_limb.aim_vector.get()
         self.up_vector = self.pymel_limb.up_vector.get()
 
+        self.abs_aim_vector = [abs(_) for _ in self.aim_vector]
+        self.abs_up_vector = [abs(_) for _ in self.up_vector]
+
         self.direction = self.pymel_limb.direction.get()
         self.up_direction = self.pymel_limb.up_direction.get()
 
@@ -58,6 +63,26 @@ class BaseBuilder(object):
     @property
     def pymel_limb(self):
         return self._pymel_limb
+
+    @property
+    def parent_pymel_limb(self):
+        return self.pymel_limb.get_parent()
+
+    @property
+    def aim_vector_name(self):
+        return get_axis_from_vector(self.aim_vector)
+
+    @property
+    def abs_aim_vector_name(self):
+        return get_axis_from_vector(self.abs_aim_vector)
+
+    @property
+    def up_vector_name(self):
+        return get_axis_from_vector(self.up_vector)
+
+    @property
+    def abs_up_vector_name(self):
+        return get_axis_from_vector(self.abs_up_vector)
 
     # @property
     # def root_pymel_limb(self):
@@ -129,7 +154,7 @@ class BaseBuilder(object):
             **self.name_args
         )
 
-    def create_node(self, item_type, extra_part='',
+    def create_node(self, item_type, extra_part='', parent=None,
                     pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Creates a transform node with the given name and type.
@@ -137,6 +162,8 @@ class BaseBuilder(object):
         :type item_type: str
         :param extra_part: optional extra string to add to the node name.
         :type extra_part: str
+        :param parent: optional parent transform
+        :type parent: pm.nt.Transform
         :param pymonk_type:
         :type pymonk_type: str
         :return: newly created node.
@@ -144,9 +171,10 @@ class BaseBuilder(object):
         """
         node_name = self._get_name(item_type, extra_part)
         transform_type = RigElements.transform_type(item_type)
-        if not transform_type:
-            return pm.createNode(item_type, n=node_name)
-        node = pm.createNode(transform_type, n=node_name)
+        if transform_type:
+            node = pm.createNode(transform_type, n=node_name, parent=parent)
+        else:
+            node = pm.createNode(item_type, n=node_name)
         self.pymel_limb.connect_multi_element(node, pymonk_type)
         return node
 
@@ -166,9 +194,16 @@ class BaseBuilder(object):
         :rtype: pm.nt.Transform
         """
         locator = create.locator(
-            parent=parent, extra_part=name, **self.naming_args)
+            extra_part=name, parent=parent, **self.naming_args)
         self.pymel_limb.connect_multi_element(locator, pymonk_type)
         return locator
+
+    def create_pole_vector(self, name, parent=None,
+                           pymonk_type=AttributesEnum.SYSTEM_NODES):
+        pole_vector = create.pole_vector(extra_part=name, parent=parent,
+                                         **self.naming_args)
+        self.pymel_limb.connect_multi_element(pole_vector, pymonk_type)
+        return pole_vector
 
     def create_controller(
             self, name, shape_direction=DEFAULT_AIM_AXIS,
@@ -235,7 +270,8 @@ class BaseBuilder(object):
         self.root.connect_multi_element(global_group, pymonk_type)
         return global_group
 
-    def create_group(self, name, pymonk_type=AttributesEnum.SYSTEM_NODES):
+    def create_group(self, name, parent=None,
+                     pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a group named after self.side and self.limb_name with given
         name as extra_part string.
@@ -245,9 +281,31 @@ class BaseBuilder(object):
         :param pymonk_type: type of RootPymelLimb element to be connected
         to. Default is AttributesEnum.SYSTEM_NODES (optional)
         :type pymonk_type: str
+        :param parent: optional parent transform
+        :type parent: pm.nt.Transform
         :return: transform node
         :rtype: pm.nt.Transform
         """
         new_group = self.create_node(item_type='group', extra_part=name,
-                                     pymonk_type=pymonk_type)
+                                     parent=parent, pymonk_type=pymonk_type)
         return new_group
+
+    def create_null(self, name, parent=None,
+                    pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+        Create a null named after self.side and self.limb_name with given
+        name as extra_part string.
+        :param name: name of the group. This string will be added after the
+        side and limb_name, but before group suffix.
+        :type name: str
+        :param pymonk_type: type of RootPymelLimb element to be connected
+        to. Default is AttributesEnum.SYSTEM_NODES (optional)
+        :type pymonk_type: str
+        :param parent: optional parent transform
+        :type parent: pm.nt.Transform
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        new_null = self.create_node(item_type='null', extra_part=name,
+                                    parent=parent, pymonk_type=pymonk_type)
+        return new_null

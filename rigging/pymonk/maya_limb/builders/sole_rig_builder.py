@@ -16,7 +16,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
-from .ik_rig_builder import IkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.ik_rig_builder import \
+    IkRigBuilder
 
 
 class SoleRigBuilder(IkRigBuilder):
@@ -26,7 +27,7 @@ class SoleRigBuilder(IkRigBuilder):
     def _create_foot_attr(self, ctrl, jnt_attr, sys_attr):
         # create all the foot attrs and their constraints in the foot IK ctrl
         rv_jnts = self.pymel_limb.get_connected_elements(jnt_attr)
-        if pm.getAttr('{}.translateX'.format(rv_jnts[1])) > 0:
+        if pm.getAttr(f'{rv_jnts[1]}.translateX') > 0:
             bank_out_jnt = rv_jnts[1]
             bank_in_jnt = rv_jnts[2]
         else:
@@ -45,105 +46,79 @@ class SoleRigBuilder(IkRigBuilder):
         pm.addAttr(ctrl, ln='foot_roll', k=True)
         pm.addAttr(ctrl, ln='foot_roll_angle', k=True, dv=45)
 
-        fr_heel_cnd = pm.createNode('condition', n='{}_fr_heel_cnd'.format(
-            self.pymel_limb))
-        pm.setAttr('{}.operation'.format(fr_heel_cnd), 4)
-        pm.setAttr('{}.colorIfFalseR'.format(fr_heel_cnd), 0)
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.firstTerm'.format(fr_heel_cnd))
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.colorIfTrueR'.format(fr_heel_cnd))
-        pm.connectAttr('{}.outColorR'.format(fr_heel_cnd),
-                       '{}.rotateX'.format(heel_jnt))
+        fr_heel_cnd = pm.createNode('condition',
+                                    n=f'{self.pymel_limb}_fr_heel_cnd')
+        pm.setAttr(f'{fr_heel_cnd}.operation', 4)
+        pm.setAttr(f'{fr_heel_cnd}.colorIfFalseR', 0)
+        pm.connectAttr(f'{ctrl}.foot_roll', f'{fr_heel_cnd}.firstTerm')
+        pm.connectAttr(f'{ctrl}.foot_roll', f'{fr_heel_cnd}.colorIfTrueR')
+        pm.connectAttr(f'{fr_heel_cnd}.outColorR', f'{heel_jnt}.rotateX')
 
-        fr_set_range = pm.createNode('setRange', n='{}_fr_set_range'.format(
-            self.pymel_limb))
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.valueX'.format(fr_set_range))
-        pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
-                       '{}.maxX'.format(fr_set_range))
-        pm.setAttr('{}.oldMaxX'.format(fr_set_range), 50)
+        fr_set_range = pm.createNode('setRange',
+                                     n=f'{self.pymel_limb}_fr_set_range')
+        pm.connectAttr(f'{ctrl}.foot_roll', f'{fr_set_range}.valueX')
+        pm.connectAttr(f'{ctrl}.foot_roll_angle', f'{fr_set_range}.maxX')
+        pm.setAttr(f'{fr_set_range}.oldMaxX', 50)
 
-        const_50 = pm.createNode('floatConstant', n='{}_const_50'.format(
-            self.pymel_limb))
-        pm.setAttr('{}.inFloat'.format(const_50), 50)
-        fr_tip_minus = pm.createNode('plusMinusAverage',
-                                     n='{}_fr_tip_minus'.format(
-                                         self.pymel_limb))
-        pm.setAttr('{}.operation'.format(fr_tip_minus), 2)
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.input1D[0]'.format(fr_tip_minus))
-        pm.connectAttr('{}.outFloat'.format(const_50),
-                       '{}.input1D[1]'.format(fr_tip_minus))
+        const_50 = pm.createNode('floatConstant',
+                                 n=f'{self.pymel_limb}_const_50')
+        pm.setAttr(f'{const_50}.inFloat', 50)
+        fr_tip_minus = pm.createNode(
+            'plusMinusAverage', n=f'{self.pymel_limb}_fr_tip_minus')
+        pm.setAttr(f'{fr_tip_minus}.operation', 2)
+        pm.connectAttr(f'{ctrl}.foot_roll', f'{fr_tip_minus}.input1D[0]')
+        pm.connectAttr(f'{const_50}.outFloat', f'{fr_tip_minus}.input1D[1]')
         fr_tip_cnd = pm.createNode('condition',
-                                   n='{}_fr_tip_cnd'.format(self.pymel_limb))
-        pm.setAttr('{}.operation'.format(fr_tip_cnd), 2)
-        pm.setAttr('{}.colorIfFalseR'.format(fr_tip_cnd), 0)
-        pm.setAttr('{}.secondTerm'.format(fr_tip_cnd), 50)
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.firstTerm'.format(fr_tip_cnd))
-        pm.connectAttr('{}.output1D'.format(fr_tip_minus),
-                       '{}.colorIfTrueR'.format(fr_tip_cnd))
-        pm.connectAttr('{}.outColorR'.format(fr_tip_cnd),
-                       '{}.rotateX'.format(tip_jnt))
-        pm.connectAttr('{}.outValueX'.format(fr_set_range),
-                       '{}.colorIfFalseG'.format(fr_tip_cnd))
+                                   n=f'{self.pymel_limb}_fr_tip_cnd')
+        pm.setAttr(f'{fr_tip_cnd}.operation', 2)
+        pm.setAttr(f'{fr_tip_cnd}.colorIfFalseR', 0)
+        pm.setAttr(f'{fr_tip_cnd}.secondTerm', 50)
+        pm.connectAttr(f'{ctrl}.foot_roll', f'{fr_tip_cnd}.firstTerm')
+        pm.connectAttr(f'{fr_tip_minus}.output1D', f'{fr_tip_cnd}.colorIfTrueR')
+        pm.connectAttr(f'{fr_tip_cnd}.outColorR', f'{tip_jnt}.rotateX')
+        pm.connectAttr(f'{fr_set_range}.outValueX',
+                       f'{fr_tip_cnd}.colorIfFalseG')
 
         fr_set_range2 = pm.createNode('setRange',
-                                      n='{}_fr_set_range2'.format(
-                                          self.pymel_limb))
-        pm.connectAttr('{}.foot_roll'.format(ctrl),
-                       '{}.valueX'.format(fr_set_range2))
-        pm.setAttr('{}.oldMinX'.format(fr_set_range2), 50)
-        pm.setAttr('{}.oldMaxX'.format(fr_set_range2), 100)
-        pm.connectAttr('{}.foot_roll_angle'.format(ctrl),
-                       '{}.minX'.format(fr_set_range2))
-        pm.setAttr('{}.maxX'.format(fr_set_range2), 0)
-        pm.connectAttr('{}.outValueX'.format(fr_set_range2),
-                       '{}.colorIfTrueG'.format(fr_tip_cnd))
-        pm.connectAttr('{}.outColorG'.format(fr_tip_cnd),
-                       '{}.rotateX'.format(toe_jnt))
+                                      n=f'{self.pymel_limb}_fr_set_range2')
+        pm.connectAttr(f'{ctrl}.foot_roll', f'{fr_set_range2}.valueX')
+        pm.setAttr(f'{fr_set_range2}.oldMinX', 50)
+        pm.setAttr(f'{fr_set_range2}.oldMaxX', 100)
+        pm.connectAttr(f'{ctrl}.foot_roll_angle', f'{fr_set_range2}.minX')
+        pm.setAttr(f'{fr_set_range2}.maxX', 0)
+        pm.connectAttr(f'{fr_set_range2}.outValueX',
+                       f'{fr_tip_cnd}.colorIfTrueG')
+        pm.connectAttr(f'{fr_tip_cnd}.outColorG', f'{toe_jnt}.rotateX')
 
         # other attr
         pm.addAttr(ctrl, ln='move_heel', k=True)
-        pm.connectAttr('{}.move_heel'.format(ctrl),
-                       '{}.rotateX'.format(toe_null))
+        pm.connectAttr(f'{ctrl}.move_heel', f'{toe_null}.rotateX')
 
         pm.addAttr(ctrl, ln='tip_toe', k=True)
-        pm.connectAttr('{}.tip_toe'.format(ctrl),
-                       '{}.rotateX'.format(tip_null))
+        pm.connectAttr(f'{ctrl}.tip_toe', f'{tip_null}.rotateX')
 
         pm.addAttr(ctrl, ln='toe_flex', k=True)
-        pm.connectAttr('{}.toe_flex'.format(ctrl),
-                       '{}.rotateY'.format(toetap_jnt))
+        pm.connectAttr('{ctrl}.toe_flex', '{toetap_jnt}.rotateY')
 
         pm.addAttr(ctrl, ln='toe_bend', k=True)
-        pm.connectAttr('{}.toe_bend'.format(ctrl),
-                       '{}.rotateZ'.format(toetap_jnt))
+        pm.connectAttr(f'{ctrl}.toe_bend', f'{toetap_jnt}.rotateZ')
 
         pm.addAttr(ctrl, ln='toe_twist', k=True)
-        pm.connectAttr('{}.toe_twist'.format(ctrl),
-                       '{}.rotateX'.format(toetap_jnt))
+        pm.connectAttr(f'{ctrl}.toe_twist', f'{toetap_jnt}.rotateX')
 
         pm.addAttr(ctrl, ln='swing', k=True)
-        pm.connectAttr('{}.swing'.format(ctrl),
-                       '{}.rotateY'.format(swing_jnt))
+        pm.connectAttr(f'{ctrl}.swing', f'{swing_jnt}.rotateY')
 
         # bank attr
         pm.addAttr(ctrl, ln='bank', k=True)
-        bank_cnd = pm.createNode('condition',
-                                 n='{}_bank_cnd'.format(self.pymel_limb))
-        pm.setAttr('{}.operation'.format(bank_cnd), 2)
-        pm.setAttr('{}.colorIfFalseR'.format(bank_cnd), 0)
-        pm.connectAttr('{}.bank'.format(ctrl), '{}.firstTerm'.format(bank_cnd))
-        pm.connectAttr('{}.bank'.format(ctrl),
-                       '{}.colorIfFalseG'.format(bank_cnd))
-        pm.connectAttr('{}.bank'.format(ctrl),
-                       '{}.colorIfTrueR'.format(bank_cnd))
-        pm.connectAttr('{}.outColorR'.format(bank_cnd),
-                       '{}.rotateZ'.format(bank_in_jnt))
-        pm.connectAttr('{}.outColorG'.format(bank_cnd),
-                       '{}.rotateZ'.format(bank_out_jnt))
+        bank_cnd = pm.createNode('condition', n=f'{self.pymel_limb}_bank_cnd')
+        pm.setAttr(f'{bank_cnd}.operation', 2)
+        pm.setAttr(f'{bank_cnd}.colorIfFalseR', 0)
+        pm.connectAttr(f'{ctrl}.bank', f'{bank_cnd}.firstTerm')
+        pm.connectAttr(f'{ctrl}.bank', f'{bank_cnd}.colorIfFalseG')
+        pm.connectAttr(f'{ctrl}.bank', f'{bank_cnd}.colorIfTrueR')
+        pm.connectAttr(f'{bank_cnd}.outColorR', f'{bank_in_jnt}.rotateZ')
+        pm.connectAttr(f'{bank_cnd}.outColorG', f'{bank_out_jnt}.rotateZ')
 
         # connections
         self.pymel_limb.connect_multi_element(toe_null, sys_attr)
@@ -172,17 +147,16 @@ class SoleRigBuilder(IkRigBuilder):
                             reorient=False, match_orient=False)
 
         # create the IK chain
-        IK_guides_list = []
-        IK_guides_list.append(
-            self.parent_pymel_limb.get_parent().get_guide_joints()[0])
-        IK_guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
-        IK_guides_list.append(self.pymel_limb.get_guide_joints()[0])
-        self._create_joints(guides_list=IK_guides_list, suffix='_ik_jnt',
+        ik_guides_list = [
+            self.parent_pymel_limb.get_parent().get_guide_joints()[0],
+            self.parent_pymel_limb.get_guide_joints()[0],
+            self.pymel_limb.get_guide_joints()[0]]
+        self._create_joints(guides_list=ik_guides_list, suffix='_ik_jnt',
                             attr=AttributesEnum.IK_JOINTS,
                             match_orient=False)
 
         # and the FK chain
-        self._create_joints(guides_list=IK_guides_list, suffix='_fk_jnt',
+        self._create_joints(guides_list=ik_guides_list, suffix='_fk_jnt',
                             attr=AttributesEnum.IK_SNAP)
 
         ik_jnt_attr = AttributesEnum.IK_JOINTS
@@ -259,7 +233,7 @@ class SoleRigBuilder(IkRigBuilder):
         self.pymel_limb.connect_multi_element(toetip_jnt, jnt_attr)
 
         # create ik ctrl
-        ik_ctrl_name = '{}_ik'.format(self.pymel_limb)
+        ik_ctrl_name = f'{self.pymel_limb}_ik'
 
         # Get dimensions
         ik_ctrl_scale = get_dimensions_from_joints(
@@ -280,8 +254,8 @@ class SoleRigBuilder(IkRigBuilder):
         pm.parent(ik_ctrl_null, ik_ctrl_grp)
         self.pymel_limb.connect_multi_element(ik_ctrl, ik_ctrl_attr)
         self.pymel_limb.connect_multi_element(ik_ctrl_null, sys_attr)
-        pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
-                       '{}.visibility'.format(ik_ctrl_null))
+        pm.connectAttr(f'{self.pymel_limb}.{ik_attr}',
+                       f'{ik_ctrl_null}.visibility')
 
         # fk ctrl and constraints
         pm.addAttr(self.pymel_limb, ln=fk_ctrl_attr, multi=True)
@@ -293,10 +267,10 @@ class SoleRigBuilder(IkRigBuilder):
         guide_jnt = self.parent_pymel_limb.get_guide_joints()[0]
         update_items_shape([toe_fk_ctrl], guide_jnt, line_width=2)
         set_auto_color([toe_fk_ctrl])
-        pm.xform(toe_fk_ctrl, ws=True, matrix=pm.xform(toe_fk_jnt, q=True,
-                                                       ws=True, matrix=True))
-        pm.parent(toe_fk_ctrl, leg_limb.get_connected_elements(
-            fk_ctrl_attr)[-1])
+        pm.xform(toe_fk_ctrl, ws=True,
+                 matrix=pm.xform(toe_fk_jnt, q=True, ws=True, matrix=True))
+        pm.parent(toe_fk_ctrl,
+                  leg_limb.get_connected_elements(fk_ctrl_attr)[-1])
         toe_fk_null = add_null(toe_fk_ctrl)
         pm.parentConstraint(toe_fk_ctrl, toe_fk_jnt, mo=True)
         self.pymel_limb.connect_multi_element(toe_fk_ctrl, fk_ctrl_attr)
@@ -308,12 +282,10 @@ class SoleRigBuilder(IkRigBuilder):
         toe_ik_jnt = self.pymel_limb.get_connected_elements(ik_jnt_attr)[1]
         constr = pm.parentConstraint(toe_fk_jnt, toe_skin, mo=True)
         last_attr = pm.listAttr(constr)[-1]
-        pm.connectAttr('{}.{}'.format(self.pymel_limb, fk_attr),
-                       '{}.{}'.format(constr, last_attr))
+        pm.connectAttr(f'{self.pymel_limb}.{fk_attr}', f'{constr}.{last_attr}')
         pm.parentConstraint(toe_ik_jnt, toe_skin, mo=True)
         last_attr = pm.listAttr(constr)[-1]
-        pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
-                       '{}.{}'.format(constr, last_attr))
+        pm.connectAttr(f'{self.pymel_limb}.{ik_attr}', f'{constr}.{last_attr}')
 
         self._create_foot_attr(ik_ctrl, jnt_attr, sys_attr)
 
@@ -325,8 +297,8 @@ class SoleRigBuilder(IkRigBuilder):
         """
         super(SoleRigBuilder, self)._create_rig()
         if not self.limb_type == PymonkEnum.SOLE:
-            raise TypeError('Expected a limb of type {}, got: {}'.format(
-                PymonkEnum.SOLE, self.limb_type))
+            raise TypeError(f'Expected a limb of type {PymonkEnum.SOLE}, '
+                            f'got: {self.limb_type}')
         self._link_ikfk_from_parent()
         self._rev_foot_rig()
         # if self.side_name == 'left':
@@ -344,7 +316,7 @@ class SoleRigBuilder(IkRigBuilder):
             # raise an error to avoid the creation of guides on top of previous
             # guides
             raise ExistingRigError(
-                'Some joints already exist for Limb {}'.format(self.limb_name))
+                f'Some joints already exist for Limb {self.limb_name}')
 
         self._create_rig()
         for child in self.pymel_limb.get_children():

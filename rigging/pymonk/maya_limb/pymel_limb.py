@@ -59,8 +59,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 AttributesEnum.GLOBAL_INDEX,
                 AttributesEnum.INCREMENT,
                 AttributesEnum.SEGMENTS,
-                AttributesEnum.IK_FK,
-                AttributesEnum.ORIENT_SWITCH
         ):
             if _ == AttributesEnum.SEGMENTS:
                 # Set Min Value
@@ -68,6 +66,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                                  hasMinValue=True, minValue=1)
             else:
                 new_node.addAttr(_, attributeType='short')
+            new_node.setAttr(_, lock=True)
+
+        # bool attributes
+        for _ in (
+                AttributesEnum.IK_FK,
+                AttributesEnum.ORIENT_SWITCH
+        ):
+            new_node.addAttr(_, attributeType='bool', dv=False)
+            new_node.setAttr(_, lock=True)
 
         # string attributes
         for _ in (
@@ -300,16 +307,23 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if global_index is None:
             raise ValueError('Expected a global_index of type int, '
                              'got {}'.format(global_index))
-        self.get_attribute(AttributesEnum.GLOBAL_INDEX).set(global_index)
-        self.get_attribute(AttributesEnum.GRAPH_POSITION).set(graph_position)
-        self.get_attribute(AttributesEnum.GRAPH_OFFSET).set(graph_offset)
-        self.get_attribute(AttributesEnum.SEGMENTS).set(segments)
-        self.get_attribute(AttributesEnum.IK_FK).set(ik_fk)
-        self.get_attribute(AttributesEnum.ORIENT_SWITCH).set(orient_switch)
-        self.get_attribute(AttributesEnum.AIM_VECTOR).set(aim_vector)
-        self.get_attribute(AttributesEnum.UP_VECTOR).set(up_vector)
-        self.get_attribute(AttributesEnum.DIRECTION).set(direction)
-        self.get_attribute(AttributesEnum.UP_DIRECTION).set(up_direction)
+
+        settings = (
+            (AttributesEnum.GLOBAL_INDEX, global_index),
+            (AttributesEnum.GRAPH_POSITION, graph_position),
+            (AttributesEnum.GRAPH_OFFSET, graph_offset),
+            (AttributesEnum.SEGMENTS, segments),
+            (AttributesEnum.IK_FK, ik_fk),
+            (AttributesEnum.ORIENT_SWITCH, orient_switch),
+            (AttributesEnum.AIM_VECTOR, aim_vector),
+            (AttributesEnum.UP_VECTOR, up_vector),
+            (AttributesEnum.DIRECTION, direction),
+            (AttributesEnum.UP_DIRECTION, up_direction)
+        )
+        for attr_name, value in settings:
+            attr = self.get_attribute(attr_name)
+            attr.set(lock=False)
+            attr.set(value, lock=True)
 
     def get_side_name(self):
         """

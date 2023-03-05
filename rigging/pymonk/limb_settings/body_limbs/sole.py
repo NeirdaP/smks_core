@@ -1,5 +1,5 @@
 from smks_core.rigging.pymonk.limb_settings.base_limb import SideLimb
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builder.sole_rig_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.sole_rig_builder \
     import SoleRigBuilder
 
 

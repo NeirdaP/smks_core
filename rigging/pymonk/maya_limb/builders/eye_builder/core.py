@@ -7,7 +7,6 @@ from smks_core.utils.maya import xforms
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.attributes import add_attr, report_attributes
-from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.shapes import MayaShapes
 
 from smks_core.rigging import axes
@@ -45,9 +44,6 @@ class Core(EyeBaseBuilder):
         # self.selected_side = eye_builder.selected_side
         # self.naming_convention = eye_builder.naming_convention
 
-        self.abs_aim_vector = [abs(_) for _ in self.aim_vector]
-        self.abs_up_vector = [abs(_) for _ in self.up_vector]
-
         # get width axis that is different from aim_vector and up_vector
         self.width_axis_name = [axis for axis in AXES if axis not in (
             self.aim_vector_name, self.up_vector_name)][0]
@@ -75,22 +71,6 @@ class Core(EyeBaseBuilder):
     # @property
     # def color(self):
     #     return self.eye_builder.get_color(self.name)
-
-    @property
-    def aim_vector_name(self):
-        return get_axis_from_vector(self.aim_vector)
-
-    @property
-    def abs_aim_vector_name(self):
-        return get_axis_from_vector(self.abs_aim_vector)
-
-    @property
-    def up_vector_name(self):
-        return get_axis_from_vector(self.up_vector)
-
-    @property
-    def abs_up_vector_name(self):
-        return get_axis_from_vector(self.abs_up_vector)
 
     # Attributes
     @property

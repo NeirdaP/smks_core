@@ -3,7 +3,8 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builder import \
     GuideBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builder import RigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builder \
+    import RigBuilder
 
 
 class BaseLimb(object):

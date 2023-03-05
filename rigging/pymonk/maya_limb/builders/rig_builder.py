@@ -1,14 +1,27 @@
-from .ik_rig_builder import IkRigBuilder
-
 import pymel.core as pm
+
 from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.builders.base_rig_builder import BaseRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.fk_rig_builder import FkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.ik_rig_builder import IkRigBuilder
 
 
-class RigBuilder(IkRigBuilder):
+class RigBuilder(BaseRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RigBuilder, self).__init__(pymel_limb, limb_settings)
+        self._fk_rig_builder = FkRigBuilder(pymel_limb, limb_settings)
+        self._ik_rig_builder = IkRigBuilder(pymel_limb, limb_settings)
+
+    @property
+    def fk_rig_builder(self):
+        return self._fk_rig_builder
+
+    @property
+    def ik_rig_builder(self):
+        return self._ik_rig_builder
 
     # @property
     # def parent_skin_joints(self):
@@ -95,6 +108,20 @@ class RigBuilder(IkRigBuilder):
             r_joint = pm.PyNode(r_joint_name)
             self.pymel_limb.connect_multi_element(r_joint, mirror_attr)
             pm.rename(r_joint_name, r_joint_name.replace('l_', 'r_'))
+
+    def create(self):
+        self._pre_create()
+
+        self.fk_rig_builder.create()
+        ik_fk = AttributesEnum.IK_FK
+        if hasattr(self.pymel_limb, ik_fk):
+            LOGGER.info(f'{self.pymel_limb} has an {ik_fk} attribute...')
+            value = self.pymel_limb.get_attribute(AttributesEnum.IK_FK).get()
+            if value:
+                LOGGER.info(f'{self.pymel_limb}.{ik_fk} is {value}.')
+                self.ik_rig_builder.create()
+
+        self._post_create()
 
 #
 # def other_facial_build(self):

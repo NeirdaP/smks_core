@@ -1,42 +1,38 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.utils.maya.attributes import add_attr
 
 from smks_core.utils.maya.xforms import get_distance_between_items
 
 from smks_core.rigging import constraint_switch
 from smks_core.rigging import create
 from smks_core.rigging import rig_tools
-from smks_core.rigging.display import set_auto_color
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MissingGuidesError
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingRigError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from .fk_rig_builder import FkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.base_rig_builder import \
+    BaseRigBuilder
 
 
-class IkRigBuilder(FkRigBuilder):
+class IkRigBuilder(BaseRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(IkRigBuilder, self).__init__(pymel_limb, limb_settings)
 
     def _link_ikfk_from_parent(self):
-        # create and link the ik and fk attributes from a parent which already
-        # has the attr. This let us switch the ik-fk no matter which element of
-        # the limb we select.
-        parent_ik_attr = self.parent_pymel_limb.get_ik()
-        ik_attr = AttributesEnum.IK
-        fk_attr = AttributesEnum.FK
-        if parent_ik_attr is not None:
-            pm.addAttr(self.pymel_limb, ln=ik_attr)
-            pm.addAttr(self.pymel_limb, ln=fk_attr)
-            pm.connectAttr('{}.{}'.format(self.parent_pymel_limb, ik_attr),
-                           '{}.{}'.format(self.pymel_limb, ik_attr))
-            pm.connectAttr('{}.{}'.format(self.parent_pymel_limb, fk_attr),
-                           '{}.{}'.format(self.pymel_limb, fk_attr))
+        """
+        Connect ik-fk attribute in order to inherit ik-fk state from parent
+        """
+        try:
+            parent_ik_attr = self.parent_pymel_limb.get_ik()
+            for attr in (AttributesEnum.IK, AttributesEnum.FK):
+                pm.addAttr(self.pymel_limb, ln=attr)
+                pm.connectAttr(f'{self.parent_pymel_limb}.{attr}',
+                               f'{self.pymel_limb}.{attr}')
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
+            return
 
     @property
     def skin_joints(self):
@@ -60,7 +56,7 @@ class IkRigBuilder(FkRigBuilder):
         pv_ctrl_name = ik_chain[-1].replace('_jnt', '_elbow')
         pv_ctrl = create.controller(core_name=pv_ctrl_name, line_width=2,
                                     shape_preset='Sphere')
-        set_auto_color([pv_ctrl])
+        # set_auto_color([pv_ctrl])
         pm.xform(pv_ctrl, ws=True,
                  matrix=pm.xform(pv_loc, q=True, ws=True,
                                  matrix=True))
@@ -74,26 +70,23 @@ class IkRigBuilder(FkRigBuilder):
         ctrl_name = ik_chain[-1].replace('_jnt', '')
         ctrl = create.controller(core_name=ctrl_name, line_width=2,
                                  shape_preset='Square')
-        set_auto_color([ctrl])
+        # set_auto_color([ctrl])
         pm.matchTransform(ctrl, ik_chain[-1], pos=True)
         pm.parent(ik_handle, ctrl)
         pm.orientConstraint(ctrl, ik_chain[-1], mo=True)
         null = rig_tools.add_null(ctrl)
         self.pymel_limb.connect_multi_element(ctrl,
                                               ctrl_attr)
-        self.pymel_limb.connect_multi_element(null,
-                                              AttributesEnum.SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(null, AttributesEnum.SYSTEM_NODES)
 
-        ik_anim_grp = pm.group(em=True, p='anim_grp', n='{}_grp'.format(ctrl))
+        ik_anim_grp = pm.group(em=True, p='anim_grp', n=f'{ctrl}_grp')
         pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
                            ik_anim_grp)
 
         pm.parent(null, ik_anim_grp)
         pm.parent(pv_null, ik_anim_grp)
-        pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
-                       '{}.visibility'.format(null))
-        pm.connectAttr('{}.{}'.format(self.pymel_limb, ik_attr),
-                       '{}.visibility'.format(pv_null))
+        pm.connectAttr(self.ik_attr, null.visibility)
+        pm.connectAttr(self.ik_attr, pv_null.visibility)
 
         leaders_list = self._get_leaders_for_constraint_switch(
             self.pymel_limb.get_parent())
@@ -331,43 +324,49 @@ class IkRigBuilder(FkRigBuilder):
         pm.addAttr(self.pymel_limb, ln=ik_attr)
         pm.addAttr(self.pymel_limb, ln=fk_attr)
 
-        grp_name = f'{self.pymel_limb}_system_grp'
-        # parent = self.pymel_limb.root.get_system_nodes()[1]
-        pm.group(em=True, n=grp_name, parent=self.global_system_grp)
+        self.system_grp = self.create_group('system',
+                                            parent=self.global_system_grp)
+        switch_ctrl_null = self.create_null(
+            'switch', parent=self.parent_controllers()[-1])
+        self.switch_ctrl = self.create_controller(
+            'switch', shape_preset='Square', parent=switch_ctrl_null)
 
-        # setting the ik_fk_switch ctrl with its attributes
-        switch_ctrl_name = f'{self.pymel_limb}_ikfk_switch'
-        switch_ctrl = create.controller(core_name=switch_ctrl_name,
-                                        shape_preset='Square', line_width=2)
-        set_auto_color([switch_ctrl])
-
-        pm.xform(switch_ctrl, ws=True, matrix=pm.xform(skin_joints[0], q=True,
-                                                       ws=True, matrix=True))
-        switch_null = rig_tools.add_null(switch_ctrl)
+        pm.xform(self.switch_ctrl, ws=True,
+                 matrix=pm.xform(self.skin_joints[0], q=True, ws=True,
+                                 matrix=True))
+        # switch_null = rig_tools.add_null(self.switch_ctrl)
         for attr in pm.listAttr(switch_ctrl, k=True):
-            pm.setAttr('{}.{}'.format(switch_ctrl, attr), cb=False, l=True)
-        self.pymel_limb.connect_multi_element(switch_ctrl, AttributesEnum.CONTROLLERS)
+            pm.setAttr(f'{switch_ctrl}.{attr}', cb=False, l=True)
+        self.pymel_limb.connect_multi_element(switch_ctrl,
+                                              AttributesEnum.CONTROLLERS)
         self.pymel_limb.connect_multi_element(switch_null, sys_attr)
-        pm.addAttr(switch_ctrl, longName='ik', type='double', k=1, min=0, max=1)
-        pm.addAttr(switch_ctrl, longName='fk', type='double', k=1, min=0, max=1)
-        mult_div = pm.createNode('multiplyDivide',
-                                 n='{}_mult_div'.format(self.pymel_limb))
-        self.pymel_limb.connect_multi_element(mult_div, sys_attr)
-        pm.connectAttr('{}.ik'.format(switch_ctrl),
-                       '{}.input1X'.format(mult_div))
-        mult_div.input2X.set(-1)
-        add_node = pm.createNode('addDoubleLinear',
-                                 n='{}_add_node'.format(self.pymel_limb))
-        self.pymel_limb.connect_multi_element(add_node, sys_attr)
-        pm.setAttr('{}.input1'.format(add_node), 1)
-        pm.connectAttr('{}.outputX'.format(mult_div),
-                       '{}.input2'.format(add_node))
-        pm.connectAttr('{}.output'.format(add_node),
-                       '{}.fk'.format(switch_ctrl))
+        # pm.addAttr(switch_ctrl, longName='ik', type='double', k=1, min=0, max=1)
+        # pm.addAttr(switch_ctrl, longName='fk', type='double', k=1, min=0, max=1)
+        # mult_div = pm.createNode('multiplyDivide',
+        #                          n=f'{self.pymel_limb}_mult_div')
+        # self.pymel_limb.connect_multi_element(mult_div, sys_attr)
+        # pm.connectAttr(f'{switch_ctrl}.ik', f'{mult_div}.input1X')
+        # mult_div.input2X.set(-1)
+        # add_node = pm.createNode('addDoubleLinear',
+        #                          n=f'{self.pymel_limb}_add_node')
+        # self.pymel_limb.connect_multi_element(add_node, sys_attr)
+        # pm.setAttr('{}.input1'.format(add_node), 1)
+        # pm.connectAttr('{}.outputX'.format(mult_div),
+        #                '{}.input2'.format(add_node))
+        # pm.connectAttr('{}.output'.format(add_node),
+        #                '{}.fk'.format(switch_ctrl))
+
+        self.ik_attr = add_attr(self.pymel_limb, 'double', ln=AttributesEnum.IK,
+                                min_value=0.0, max_value=1.0)
+        self.fk_attr = add_attr(self.pymel_limb, 'double', ln=AttributesEnum.FK,
+                                min_value=0.0, max_value=1.0)
+        reverse = self.create_node('reverse', 'ik_fk')
+        pm.connectAttr(self.ik_attr, reverse.input1X)
+        pm.connectAttr(reverse.outputX, self.fk_attr)
 
         parent_pymel_limb = self.pymel_limb.get_parent()
         LOGGER.info('parent_pymel_limb: {}'.format(parent_pymel_limb))
-        pm.parent(switch_null, parent_pymel_limb.get_controllers()[-1])
+        # pm.parent(switch_null, parent_pymel_limb.get_controllers()[-1])
 
         pm.connectAttr('{}.ik'.format(switch_ctrl),
                        '{}.{}'.format(self.pymel_limb, ik_attr))
@@ -375,8 +374,8 @@ class IkRigBuilder(FkRigBuilder):
                        '{}.{}'.format(self.pymel_limb, fk_attr))
 
         # create the FK chain
-        fk_name = skin_joints[0].replace('_skin', '_fk_jnt')
-        first_fk_joint = pm.duplicate(skin_joints[0], n=fk_name)
+        fk_name = self.base_skin_joint.replace('_skin', '_fk_jnt')
+        first_fk_joint = pm.duplicate(self.base_skin_joint, n=fk_name)
         pm.hide(first_fk_joint)
         fk_joints = pm.listRelatives(first_fk_joint[0], ad=True)
         fk_joints.extend(first_fk_joint)
@@ -392,6 +391,7 @@ class IkRigBuilder(FkRigBuilder):
                                  core_name='{}_fk'.format(self.limb_name))
 
         # create the fk pole vector we use for the ik fk match
+
         fk_loc = pm.spaceLocator(n='{}_loc'.format(self.pymel_limb))
         fk_pv_loc = pm.spaceLocator(n='{}_pv_loc'.format(self.pymel_limb))
         pm.parent(fk_pv_loc, fk_loc)
@@ -457,18 +457,17 @@ class IkRigBuilder(FkRigBuilder):
         for i in range(0, len(skin_joints)):
             constr = pm.parentConstraint(fk_joints[i], skin_joints[i])
             last_attr = pm.listAttr(constr)[-1]
-            pm.connectAttr(f'{switch_ctrl}.fk',
-                           f'{constr}.{last_attr}')
+            pm.connectAttr(self.fk_attr, f'{constr}.{last_attr}')
             pm.parentConstraint(ik_joints[i], skin_joints[i])
             last_attr = pm.listAttr(constr)[-1]
-            pm.connectAttr(f'{switch_ctrl}.ik', f'{constr}.{last_attr}')
+            pm.connectAttr(self.ik_attr, f'{constr}.{last_attr}')
 
         pm.parent(fk_joints[0], grp_name)
         pm.parent(ik_joints[0], grp_name)
         ik_jnts_null = rig_tools.add_null(ik_joints[0])
         pm.scaleConstraint(self.pymel_limb.root.get_system_nodes()[-1],
                            ik_jnts_null)
-        pm.parentConstraint(switch_ctrl, ik_joints[0])
+        pm.parentConstraint(self.switch_ctrl, ik_joints[0])
         pm.parent(fk_loc, grp_name)
 
         self._create_ik_stretch(ik_joints, ik_ctrl_attr, switch_ctrl, grp_name)
@@ -476,16 +475,57 @@ class IkRigBuilder(FkRigBuilder):
         last_jnt_name = skin_joints[-1].replace('_skin', '_end_jnt')
         pm.rename(skin_joints[-1], last_jnt_name)
 
+    def _create_fk_pv(self):
+        """Create a fake pole vector bound to an fk chain."""
+        jnts = self.skin_joints
+        if len(jnts) != 3:
+            raise RuntimeError(f'Expected at least 3 joints, got {len(jnts)}.')
+        base_jnt = jnts[0]
+        mid_jnt = jnts[1]
+        tip_jnt = jnts[2]
+        length1 = pm.Attribute(f'{mid_jnt}.t{self.abs_aim_vector_name}').get()
+        length2 = pm.Attribute(f'{tip_jnt}.t{self.abs_aim_vector_name}').get()
+        # make a 3d scale vector from radius
+        scale_factor = mid_jnt.radius.get(), * 3
+
+        mid_loc = self.create_locator('fk_middle', parent=self.system_grp)
+        fk_pv = self.create_pole_vector('fk', parent=mid_loc)
+        pm.xform(mid_loc, ws=True,
+                 matrix=pm.xform(base_jnt, q=True, ws=True, matrix=True))
+
+        pt_const = pm.pointConstraint(base_jnt, tip_jnt, mid_loc)
+        weight_aliases = pm.pointConstraint(pt_const, q=True, wal=True)
+        LOGGER.debug('weight_aliases:')
+        for alias, weight in zip(weight_aliases, [abs(length2), abs(length1)]):
+            LOGGER.debug(f'- {alias}: {weight}')
+            alias.set(weight)
+
+        pm.aimConstraint(mid_jnt, mid_loc, w=1,
+                         aimVector=self.aim_vector,
+                         upVector=self.up_vector,
+                         worldUpType='object',
+                         worldUpObject=jnts[0],
+                         mo=False)
+
+        fk_pv.t.set([(length1 + length2) * _ for _ in self.aim_vector])
+        for shape in fk_pv.getShapes(type='locator'):
+            shape.localScale.set(*scale_factor)
+        return fk_pv
+
     def _create_rig(self):
         """
         create the whole rig of this limb
         :return:
         :rtype:
         """
-        super(IkRigBuilder, self)._create_rig()
         if self.limb_type not in (PymonkEnum.ROOT, PymonkEnum.SOLE):
             if self.ik_fk == 1:
+                self._create_fk_pv()
                 self._create_ik_fk()
             else:
                 if self.limb_type in (PymonkEnum.TOES, PymonkEnum.FOOT):
                     self._link_ikfk_from_parent()
+
+    def create(self):
+        LOGGER.info('Rigging Ik...')
+        self._create_rig()

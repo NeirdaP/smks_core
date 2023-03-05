@@ -1,6 +1,8 @@
 """Rigging Display Module."""
 from smks_core.logging import LOGGER, SPACE
+
 from smks_core.utils.maya import decorators, display
+
 from smks_core.rigging import COLORS, DEFAULT_COLOR, COLOR_SPECIALS, SIDES
 from smks_core.rigging import naming as rigging_name
 
@@ -9,25 +11,25 @@ from smks_core.rigging import naming as rigging_name
 def set_auto_color(items):
     """Set auto color."""
     if not items:
-        raise RuntimeError('Please provied items to set color of.')
+        raise ValueError(f'Expected a list of items to set color on, '
+                         f'got {items}.')
 
-    LOGGER.debug('Setting au color on {} items:'.format(len(items)))
+    LOGGER.debug(f'Setting au color on {len(items)} items:')
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug(f'{SPACE}- {item}')
 
-        LOGGER.debug("{}Getting item's side...".format(SPACE * 2))
+        LOGGER.debug(f"{SPACE * 2}Getting item's side...")
         side = rigging_name.get_item_side(item)
         if side not in SIDES:
-            LOGGER.debug('{}Unrecognized side {}'.format(
-                SPACE * 3, side))
-            LOGGER.warning('Unrecognized side {}'.format(side))
+            LOGGER.debug(f'{SPACE * 3}Unrecognized side {side}')
+            LOGGER.warning(f'Unrecognized side {side}')
         for part in COLOR_SPECIALS:
             if part in str(item):
-                LOGGER.debug('{}- {}'.format(SPACE, item))
+                LOGGER.debug(f'{SPACE}- {item}')
                 side = 'special'
-        LOGGER.debug('{}side: {}'.format(SPACE * 3, side))
+        LOGGER.debug(f'{SPACE * 3}side: {side}')
 
-        LOGGER.debug("{}Getting corresponding color...".format(SPACE * 2))
+        LOGGER.debug(f"{SPACE * 2}Getting corresponding color...")
         color = COLORS.get(side, DEFAULT_COLOR)
-        LOGGER.debug("{}Setting color: '{}'".format(SPACE * 3, color))
+        LOGGER.debug(f"{SPACE * 3}Setting color: '{color}'")
         display.set_color(item, color)

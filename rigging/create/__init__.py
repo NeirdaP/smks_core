@@ -260,8 +260,9 @@ def axes_locator(
 ):
     _rig_element = RigElements.LOCATOR
     _transform = abstract.dag_node(
-        name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, side=side),
+        name=naming_convention.get_name(core_name=core_name,
+                                        item_type=_rig_element,
+                                        side=side),
         matrix=matrix,
         parent=parent,
         scale=scale,
@@ -277,6 +278,7 @@ def pole_vector(
         matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
+        extra_part='',
         scale=DEFAULT_SCALE,
         side=None,
         transform_type=DEFAULT_TRANSFORM_TYPE
@@ -286,15 +288,17 @@ def pole_vector(
     """
     _rig_element = RigElements.POLE_VECTOR
     return abstract.dag_node(
-        name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, side=side),
+        name=naming_convention.get_name(core_name=core_name,
+                                        item_type=_rig_element,
+                                        side=side,
+                                        extra_part=extra_part),
         parent=parent,
         # ref_transform=ref_transform,
         shape_type=RigElements.shape_type(_rig_element),
         matrix=matrix,
         scale=scale,
-        transform_type=transform_type if transform_type else RigElements.transform_type(
-            _rig_element)
+        transform_type=transform_type if transform_type else \
+        RigElements.transform_type(_rig_element)
     )
 
 
