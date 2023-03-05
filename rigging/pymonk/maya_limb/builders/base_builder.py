@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.utils.maya import IDENTITY
 
 from smks_core.utils.maya.axes import get_axis_from_vector
 
@@ -17,6 +18,14 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 
 class BaseBuilder(object):
+    """
+    Common maya items creation methods such as:
+    - create_node
+    - create_locator
+    - create_pole_vector
+    Every builder should at least inherit from BaseBuilder if it's related to a
+    PymelLimb
+    """
 
     def __init__(self, pymel_limb, limb_settings):
         super(BaseBuilder, self).__init__()
@@ -64,9 +73,9 @@ class BaseBuilder(object):
     def pymel_limb(self):
         return self._pymel_limb
 
-    @property
-    def parent_pymel_limb(self):
-        return self.pymel_limb.get_parent()
+    # @property
+    # def parent_pymel_limb(self):
+    #     return self.pymel_limb.get_parent()
 
     @property
     def aim_vector_name(self):
@@ -178,6 +187,31 @@ class BaseBuilder(object):
         self.pymel_limb.connect_multi_element(node, pymonk_type)
         return node
 
+    def create_joint(
+            self, name, parent=None,
+            matrix=IDENTITY, pymonk_type=AttributesEnum.SKIN_JOINTS):
+        """
+        Create a joint named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param matrix: optional matrix so the item is created with a specific
+        transformation
+        :type matrix: list, tuple
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SKIN_JOINTS (optional)
+        :type pymonk_type: str
+        :return: joint node
+        :rtype: pm.nt.Joint
+        """
+        joint = create.joint(
+            matrix=matrix,
+            extra_part=name, parent=parent, **self.naming_args)
+        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        return joint
+
     def create_locator(
             self, name, parent=None, pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
@@ -210,6 +244,7 @@ class BaseBuilder(object):
             shape_preset=DEFAULT_CONTROLLER,
             line_width=PymonkEnum.CONTROLLER_WIDTH,
             parent=None,
+            matrix=IDENTITY,
             pymonk_type=AttributesEnum.CONTROLLERS):
         """
         Create a locator named after self.limb_name and self.side
@@ -224,6 +259,8 @@ class BaseBuilder(object):
         :type line_width: float
         :param parent: optional transform parent (optional)
         :type parent: pm.nt.Transform
+        :param matrix: optional transform matrix
+        :type matrix: tuple, list
         :param pymonk_type:
         :type pymonk_type:
         :return: transform node
@@ -234,6 +271,7 @@ class BaseBuilder(object):
             shape_direction=shape_direction,
             shape_preset=shape_preset,
             parent=parent,
+            matrix=matrix,
             line_width=line_width,
             **self.naming_args)
         self.pymel_limb.connect_multi_element(controller, pymonk_type)

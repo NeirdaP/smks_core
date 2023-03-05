@@ -14,12 +14,12 @@ class Sole(SideLimb):
         self.up_direction = (1, 0, 0)
         self.width = self.length * .66
 
-    def get_rig_builders(self, pymel_limb):
-        """
-
-        :param pymel_limb:
-        :type pymel_limb:
-        :return:
-        :rtype: tuple
-        """
-        return SoleRigBuilder(pymel_limb, self),
+    # def get_rig_builders(self, pymel_limb):
+    #     """
+    #
+    #     :param pymel_limb:
+    #     :type pymel_limb:
+    #     :return:
+    #     :rtype: tuple
+    #     """
+    #     return SoleRigBuilder(pymel_limb, self),

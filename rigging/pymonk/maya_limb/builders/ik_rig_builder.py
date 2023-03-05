@@ -486,7 +486,7 @@ class IkRigBuilder(BaseRigBuilder):
         length1 = pm.Attribute(f'{mid_jnt}.t{self.abs_aim_vector_name}').get()
         length2 = pm.Attribute(f'{tip_jnt}.t{self.abs_aim_vector_name}').get()
         # make a 3d scale vector from radius
-        scale_factor = mid_jnt.radius.get(), * 3
+        scale_factor = (mid_jnt.radius.get(), ) * 3
 
         mid_loc = self.create_locator('fk_middle', parent=self.system_grp)
         fk_pv = self.create_pole_vector('fk', parent=mid_loc)

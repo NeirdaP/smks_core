@@ -3,6 +3,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.rigging import create
+from smks_core.rigging.pymonk.maya_limb.builders.base_rig_builder import \
+    BaseRigBuilder
 from smks_core.utils.maya import display
 from smks_core.rigging import rig_tools
 from smks_core.rigging import ACTOR_DIRECTION
@@ -11,14 +13,14 @@ from smks_core.rigging.attributes import create_global_scale_null
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property
 
 
-class RootModBuilder(BaseBuilder):
+class RootModBuilder(BaseRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RootModBuilder, self).__init__(pymel_limb, limb_settings)
+        self.name_args['core_name'] = ''
 
     @property
     def first_controller_name(self):
@@ -98,38 +100,40 @@ class RootModBuilder(BaseBuilder):
         if add_fly:
             settings.append(self.third_controller_name)
 
-        for core_name in settings:
+        last_anim = self.anim_grp
+        for i, core_name in enumerate(settings):
             ctrl_dict = controllers_dict.get(core_name)
             shape_preset = ctrl_dict.get('shape', DEFAULT_SHAPE)
 
-            anim = create.controller(
-                core_name=core_name,
-                naming_convention=self.naming_convention,
-                side='center',
-                scale=(size, ) * 3,
-                shape_direction=tuple(ACTOR_DIRECTION),
+            null = self.create_null(core_name, parent=last_anim)
+            anim = self.create_controller(
+                name=core_name, shape_direction=tuple(ACTOR_DIRECTION),
                 shape_preset=shape_preset,
-                line_width=2
-            )
-            self.root.connect_multi_element(anim, AttributesEnum.CONTROLLERS)
+                parent=null)
+            if not i:
+                add_scale_attributes(anims[0])
+            last_anim = anim
+
             # Set controller color
             color = ctrl_dict.get('color', DEFAULT_COLOR)
             display.set_color(anim, color)
 
-            anim = pm.PyNode(anim)
-            if anims:
-                pm.parent(anim, anims[-1])
-                null = rig_tools.add_null(
-                    anim, naming_convention=self.naming_convention)
-                self.root.connect_multi_element(null, AttributesEnum.SYSTEM_NODES)
-            else:
-                if anim_grp:
-                    pm.parent(anim, anim_grp)
-                else:
-                    if self.rig_root_grp:
-                        pm.parent(anim, self.rig_root_grp)
+            # anim = pm.PyNode(anim)
+            # if anims:
+            #     pm.parent(anim, anims[-1])
+            #
+            #     null = rig_tools.add_null(
+            #         anim, naming_convention=self.naming_convention)
+            #     self.root.connect_multi_element(null,
+            #                                     AttributesEnum.SYSTEM_NODES)
+            # else:
+            #     if anim_grp:
+            #         pm.parent(anim, anim_grp)
+            #     else:
+            #         if self.rig_root_grp:
+            #             pm.parent(anim, self.rig_root_grp)
             anims.append(anim)
-        add_scale_attributes(anims[0])
+
         self.global_scale_null = create_global_scale_null(pos_anim=anims[-1])
 
     def create(self):

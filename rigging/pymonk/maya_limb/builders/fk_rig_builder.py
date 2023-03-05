@@ -18,10 +18,10 @@ class FkRigBuilder(BaseRigBuilder):
         """
         create the whole rig of this limb
         """
-        if self.limb_type not in (PymonkEnum.ROOT, PymonkEnum.SOLE):
-            self._create_joints()
-            if self.limb_type != PymonkEnum.TOES and self.ik_fk == 0:
-                self._create_controllers()
+        # if self.limb_type not in (PymonkEnum.ROOT, PymonkEnum.SOLE):
+        self._create_joints()
+        # if self.limb_type != PymonkEnum.TOES and self.ik_fk == 0:
+        self._create_controllers()
 
     def create(self):
         LOGGER.info('Rigging Fk...')
