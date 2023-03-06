@@ -14,6 +14,7 @@ class Root(CenterLimb):
         self.offset = (0, 0, 0)
         self.color = 'green'
         self.length = 100
+        self.segments = 3
 
     def get_guide_builder(self, pymel_limb):
         return RootGuideBuilder(pymel_limb, self)

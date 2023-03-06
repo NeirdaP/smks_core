@@ -1,7 +1,10 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.create.shape import create_shape
+from smks_core.rigging import DEFAULT_COLOR
 from smks_core.utils.maya import IDENTITY
+from smks_core.utils.maya.display import set_color
 
 from smks_core.utils.maya.axes import get_axis_from_vector
 
@@ -200,6 +203,28 @@ class BaseBuilder(object):
             extra_part=name, parent=parent, **self.naming_args)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
+
+    def _create_joint_shape(
+            self, joint, shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+            color=None):
+        """
+        Create a nurbsCurve shape and add it as shape to given joint
+        :param joint:
+        :type joint:
+        :return:
+        :rtype:
+        """
+        size = joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
+        shapes = create_shape(
+            shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+            transform=joint,
+            shape_preset=shape_preset,
+            shape_direction=self.aim_vector,
+            scale=(size,) * 3,
+            name=joint,
+            line_width=PymonkEnum.CONTROLLER_WIDTH)
+        for shape in shapes:
+            set_color(shape, color if color else self.color)
 
     def _create_locator(
             self, name, parent=None, pymonk_type=AttributesEnum.SYSTEM_NODES):

@@ -71,5 +71,9 @@ class BaseGuideBuilder(BaseBuilder):
         raise NotImplementedError(
             'Please implement _create_guide_joints method.')
 
+    def _create_guide_controllers(self):
+        raise NotImplementedError(
+            'Please implement _create_guide_controllers method.')
+
     def create(self):
         raise NotImplementedError('Please implement create method.')

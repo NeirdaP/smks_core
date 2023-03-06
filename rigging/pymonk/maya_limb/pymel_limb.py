@@ -277,10 +277,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # if side is None:
         #     self.side.set_side(side)
         # else:
-        LOGGER.info(f'side: {side}')
+        LOGGER.debug(f'side: {side}')
         if side.lower() == 'explicit_center':
             side = 'Center'
-        LOGGER.info(f'side: {side}')
+        LOGGER.debug(f'side: {side}')
         self.side.set(str(side).capitalize())
         self.color.set(color)
         self._set_maya_joint_type_label(limb_type)
@@ -455,31 +455,31 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise IndexError('Expected a single leader, got {}'.format(leaders))
         return leaders[0]
 
-    # def get_base_guide(self):
-    #     return self.get_guides()[0]
-    #
-    # def get_split_guides(self):
-    #     return self.get_guides()[1:-2]
-    #
-    # def get_up_guide(self):
-    #     guides = self.get_guides()
-    #     if len(guides) < 2:
-    #         return None
-    #     up_guide = guides[-1]
-    #     if not pm.objExists(up_guide.up):
-    #         raise UpGuideError('Up guide {} has no up attribute'.format(
-    #             up_guide))
-    #     return up_guide
-    #
-    # def get_tip_guide(self):
-    #     try:
-    #         tip_guide = self.get_guides()[-2]
-    #     except IndexError:
-    #         return None
-    #     if not pm.objExists(tip_guide.tip):
-    #         raise TipGuideError('Tip guide {} has no tip attribute'.format(
-    #             tip_guide))
-    #     return tip_guide
+    def get_base_guide(self):
+        return self.get_guides()[0]
+
+    def get_split_guides(self):
+        return self.get_guides()[1:-2]
+
+    def get_up_guide(self):
+        guides = self.get_guides()
+        if len(guides) < 2:
+            return None
+        up_guide = guides[-1]
+        if not pm.objExists(up_guide.up):
+            raise UpGuideError('Up guide {} has no up attribute'.format(
+                up_guide))
+        return up_guide
+
+    def get_tip_guide(self):
+        try:
+            tip_guide = self.get_guides()[-2]
+        except IndexError:
+            return None
+        if not pm.objExists(tip_guide.tip):
+            raise TipGuideError('Tip guide {} has no tip attribute'.format(
+                tip_guide))
+        return tip_guide
 
     def get_follower_guides(self):
         return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)

@@ -215,8 +215,8 @@ class AssetController(PymelLimbController):
         return pymel_limb
 
     @classmethod
-    def get_default_pymel_limb_local_position(
-            cls, child_pymel_limb, parent_pymel_limb):
+    def get_default_pymel_limb_local_position(cls, child_pymel_limb,
+                                              parent_pymel_limb):
         """
         Get default pymel_limb local position calculated from child_offset +
         parent_length * parent_direction
@@ -233,19 +233,19 @@ class AssetController(PymelLimbController):
         offset = child_limb_settings.offset
         # get parent limb_settings from pymel_limb
         if parent_pymel_limb:
-            LOGGER.info(f'parent_pymel_limb: {parent_pymel_limb}')
+            LOGGER.debug(f'parent_pymel_limb: {parent_pymel_limb}')
             parent_limb_settings = LimbSettings.get_from_pymel_limb(
                 parent_pymel_limb)
-            LOGGER.info(f'parent_limb_settings: {parent_limb_settings}')
+            LOGGER.debug(f'parent_limb_settings: {parent_limb_settings}')
             parent_length = parent_limb_settings.length
             parent_direction = parent_limb_settings.direction
         else:
             parent_length = 0
             parent_direction = [0, 0, 0]
         # get new child_pymel_limb position
-        LOGGER.info(f'offset: {offset}')
-        LOGGER.info(f'parent_length: {offset}')
-        LOGGER.info(f'parent_direction: {parent_direction}')
+        LOGGER.debug(f'offset: {offset}')
+        LOGGER.debug(f'parent_length: {offset}')
+        LOGGER.debug(f'parent_direction: {parent_direction}')
         return [
             o + parent_length * pd for o, pd in zip(offset, parent_direction)]
 
@@ -278,12 +278,12 @@ class AssetController(PymelLimbController):
         :type indent: int
         """
         ind = Indent(indent)
-        LOGGER.info(f'{ind.nt()}Adding child limb of type...')
-        LOGGER.info(f'{ind.nt(1)}parent_pymel_limb: {parent_pymel_limb}')
-        LOGGER.info(f'{ind.nt(1)}child_limb_type: {child_limb_type}')
-        LOGGER.info(f'{ind.nt(1)}position: {position}')
-        LOGGER.info(f'{ind.nt(1)}side: {side}')
-        LOGGER.info(f'{ind.nt(1)}indent: {indent}')
+        LOGGER.debug(f'{ind.nt()}Adding child limb of type...')
+        LOGGER.debug(f'{ind.nt(1)}parent_pymel_limb: {parent_pymel_limb}')
+        LOGGER.debug(f'{ind.nt(1)}child_limb_type: {child_limb_type}')
+        LOGGER.debug(f'{ind.nt(1)}position: {position}')
+        LOGGER.debug(f'{ind.nt(1)}side: {side}')
+        LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
 
         ind = Indent(indent)
         # Check that given limb is a PymelLimb instance
