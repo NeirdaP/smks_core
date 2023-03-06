@@ -428,3 +428,19 @@ def add_shape_scale_factor_attribute(shape):
         pm.connectAttr(scale_factor_attr, md.input2)
         pm.connectAttr(md.output, point)
     return scale_factor_attr
+
+
+def copy_curve_shape(source_shape, destination_shape):
+    """
+    Duplicate source shape on destination shape (destination_shape initial
+    form is then lost) by connecting briefly the source.local attribute,
+    into the destination.create attribute.
+    :param source_shape: source shape you want to duplicate
+    :type source_shape: pm.nt.NurbsCurve
+    :param destination_shape: destination shape to be modified to look just
+    like the source shape
+    :type destination_shape: pm.nt.NurbsCurve
+    """
+    pm.connectAttr(source_shape.local, destination_shape.create)
+    pm.refresh()
+    pm.disconnectAttr(source_shape.local, destination_shape.create)

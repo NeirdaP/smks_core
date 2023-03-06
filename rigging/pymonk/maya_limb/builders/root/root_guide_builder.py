@@ -20,26 +20,12 @@ class RootGuideBuilder(BaseGuideBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RootGuideBuilder, self).__init__(pymel_limb, limb_settings)
         self.name_args['core_name'] = ''
-        self.controller_names = [self.first_controller_name,
-                                 self.second_controller_name,
-                                 self.third_controller_name]
+
         self.controller_settings = {
             self.first_controller_name: {'color': 'green'},
             self.second_controller_name: {'shape': 'Arrow4'},
             self.third_controller_name: {'shape': 'Fly'},
         }
-
-    @property
-    def first_controller_name(self):
-        return self.naming_convention.get_first_controller_name()
-
-    @property
-    def second_controller_name(self):
-        return self.naming_convention.get_second_controller_name()
-
-    @property
-    def third_controller_name(self):
-        return self.naming_convention.get_third_controller_name()
 
     def _create_guides_grp(self):
         """

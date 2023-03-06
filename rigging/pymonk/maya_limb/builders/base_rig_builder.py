@@ -1,7 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-
+from smks_core.rigging.curve_tools import copy_curve_shape
+from smks_core.utils.maya.display import set_color, set_color_index
 from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.pymonk.maya_limb.builders.base_guide_builder import \
     BaseGuideBuilder
@@ -16,6 +17,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuidesError, ExistingRigError
 from smks_core.rigging.pymonk.maya_limb.builders.base_mod_builder import \
     BaseModBuilder
+from smks_core.utils.maya.shapes import MayaShapes
 
 
 class BaseRigBuilder(BaseModBuilder):
@@ -100,11 +102,30 @@ class BaseRigBuilder(BaseModBuilder):
                                         matrix=pm.xform(guide_jnt, q=True,
                                                        ws=True, matrix=True))
 
+    def _duplicate_guide_jnt_shape(self, guide_jnt, controller):
+        LOGGER.info(f'Duplicating shapes from {guide_jnt} to {controller}...')
+        source_shapes = guide_jnt.getShapes(type=MayaShapes.NURBS_CURVE)
+        destination_shapes = controller.getShapes(type=MayaShapes.NURBS_CURVE)
+        for i, source_shape in enumerate(source_shapes):
+            source_color_index = source_shape.overrideColor.get()
+            if i >= len(destination_shapes):
+                destination_shape = self._create_controller_shape(controller)[0]
+            else:
+                destination_shape = destination_shapes[i]
+            copy_curve_shape(source_shape, destination_shape)
+
+            LOGGER.info(f'Applying source_color_index {source_color_index}, '
+                        f'from source_shape {source_shape} to '
+                        f'destination_shape {destination_shape}.')
+            set_color_index(destination_shape, source_color_index)
+            new_index = destination_shape.overrideColor.get()
+            LOGGER.info(f'source_color_index {source_color_index}, new_index'
+                        f' {new_index} ')
+
     def _create_controllers(self):
         """
-        Create skin joints for every guide_joint the limb has
-        :return:
-        :rtype:
+        Create anim controllers for every guide_joint the limb has
+
         """
         if self.parent_pymel_limb is None:
             parent = None
@@ -113,12 +134,15 @@ class BaseRigBuilder(BaseModBuilder):
             parent = self.global_anim_grp
         else:
             parent = self.parent_controllers[-1]
-        for i, skin_jnt in enumerate(self.skin_joints):
-            parent = self._create_controller(str(i + 1), parent=parent,
-                                             matrix=pm.xform(skin_jnt, q=True,
-                                                            ws=True,
-                                                            matrix=True))
-            pm.parentConstraint(parent, skin_jnt)
+        for i, guide_jnt in enumerate(self.guide_joints):
+            controller = self._create_controller(str(i + 1), parent=parent,
+                                             matrix=pm.xform(guide_jnt, q=True,
+                                                             ws=True,
+                                                             matrix=True))
+            self._duplicate_guide_jnt_shape(guide_jnt, controller)
+
+            pm.parentConstraint(controller, self.skin_joints[i])
+            parent = controller
 
     def _reparent_child(self, child_limb):
         LOGGER.info('reparent_child')
@@ -196,9 +220,9 @@ class BaseRigBuilder(BaseModBuilder):
             if child.get_skin_joints():
                 self._reparent_child(child)
 
-        controller = self.pymel_limb.get_controllers()
-        if controller:
-            set_auto_color(controller)
+        controllers = self.pymel_limb.get_controllers()
+        if controllers:
+            set_auto_color(controllers)
         LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
         print('')
 

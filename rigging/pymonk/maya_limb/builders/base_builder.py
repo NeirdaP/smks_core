@@ -72,6 +72,10 @@ class BaseBuilder(object):
         self.naming_args = dict(self.name_args)
         self.naming_args['naming_convention'] = self.naming_convention
 
+        self.controller_names = [self.first_controller_name,
+                                 self.second_controller_name,
+                                 self.third_controller_name]
+
     @property
     def pymel_limb(self):
         return self._pymel_limb
@@ -113,6 +117,18 @@ class BaseBuilder(object):
     @property
     def parent_controllers(self):
         return self.parent_pymel_limb.get_controllers()
+
+    @property
+    def first_controller_name(self):
+        return self.naming_convention.get_first_controller_name()
+
+    @property
+    def second_controller_name(self):
+        return self.naming_convention.get_second_controller_name()
+
+    @property
+    def third_controller_name(self):
+        return self.naming_convention.get_third_controller_name()
 
     def _get_name(self, item_type, extra_part=''):
         """
@@ -210,7 +226,7 @@ class BaseBuilder(object):
         """
         Create a nurbsCurve shape and add it as shape to given joint
         :param joint:
-        :type joint:
+        :type joint: pm.nt.Joint
         :return:
         :rtype:
         """
@@ -225,6 +241,26 @@ class BaseBuilder(object):
             line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
             set_color(shape, color if color else self.color)
+
+    def _create_controller_shape(
+            self, transform, shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+            color=None):
+        """
+        Create a nurbsCurve shape and add it as shape to given transform
+        :param transform:
+        :type transform: pm.nt.Transform
+
+        """
+        shapes = create_shape(
+            shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+            transform=transform,
+            shape_preset=shape_preset,
+            shape_direction=self.aim_vector,
+            name=transform,
+            line_width=PymonkEnum.CONTROLLER_WIDTH)
+        for shape in shapes:
+            set_color(shape, color if color else self.color)
+        return shapes
 
     def _create_locator(
             self, name, parent=None, pymonk_type=AttributesEnum.SYSTEM_NODES):
