@@ -42,7 +42,7 @@ class EyeGuideBuilder(GuideBuilder):
         create a distanceBetween node, to get distance between base and tip
         guide and connect the distance in the eye_radius attribute
         """
-        dist_between_node = self.create_node('distanceBetween', extra_part='')
+        dist_between_node = self._create_node('distanceBetween', extra_part='')
         for i, guide in enumerate([self.base_guide, self.tip_guide]):
             pm.connectAttr(guide.getShape(type='locator').worldPosition,
                            f'{dist_between_node}.point{i + 1}')

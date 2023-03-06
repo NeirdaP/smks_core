@@ -1,9 +1,9 @@
 from ...base_limb import SideLimb
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_rig_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_rig_builder \
     import EyeRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_mod_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_mod_builder \
     import EyeModBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_guide_builder import EyeGuideBuilder
 
 

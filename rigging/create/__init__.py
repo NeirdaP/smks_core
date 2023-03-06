@@ -112,6 +112,7 @@ def base_joint(
         parent=None,
         shape_type=None,
         side=None,
+        extra_part='',
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER):
@@ -121,7 +122,8 @@ def base_joint(
     _rig_element = RigElements.BASE_JOINT
     return abstract.dag_node(
         name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, side=side),
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
         parent=parent,
         shape_type=shape_type if shape_type else RigElements.shape_type(_rig_element),
         matrix=matrix,

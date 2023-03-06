@@ -16,7 +16,7 @@ from smks_core.rigging.elements import RigElements
 from .eye_builder_exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingRootError
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_base_builder\
     import EyeBaseBuilder
 from ...pymel_limb_attributes import AttributesEnum
 
@@ -252,8 +252,8 @@ class Core(EyeBaseBuilder):
         # self.aim_anim, self.aim_anim_node = pm.circle(
         #     normal=self.aim_vector,
         #     n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
-        self.aim_anim = self.create_controller('eye_aim',
-                                               shape_direction=self.aim_vector)
+        self.aim_anim = self._create_controller('eye_aim',
+                                                shape_direction=self.aim_vector)
         self.pymel_limb.connect_multi_element(
             self.aim_anim, AttributesEnum.CONTROLLERS)
         set_color(self.aim_anim, self.color)
@@ -291,7 +291,7 @@ class Core(EyeBaseBuilder):
         pm.parent(self.skin_system_grp, self.system_grp)
 
     def _create_skin_jnt(self):
-        self.eye_skin = self.create_node(RigElements.SKIN_JOINT, 'eye')
+        self.eye_skin = self._create_node(RigElements.SKIN_JOINT, 'eye')
         pm.parent(self.eye_skin, self.skin_system_grp)
 
     def _create_aim_system_grp(self):
@@ -306,7 +306,7 @@ class Core(EyeBaseBuilder):
         pm.parent(self.uv_msh_grp, self.system_grp)
 
     def _create_aim_loc(self):
-        self.aim_loc = self.create_locator('eye_aim')
+        self.aim_loc = self._create_locator('eye_aim')
         # self.aim_loc = pm.spaceLocator(
         #     name=self._get_name('eye_aim', 'locator', self.side_name))
         LOGGER.debug('self.aim_loc: {}'.format(self.aim_loc))
@@ -326,7 +326,7 @@ class Core(EyeBaseBuilder):
         pm.connectAttr(self.aim_anim_null.t, self.aim_loc_null.t)
 
     def _create_up_loc(self):
-        self.up_loc = self.create_locator('eye_up')
+        self.up_loc = self._create_locator('eye_up')
         # self.up_loc = pm.spaceLocator(
         #     name=self._get_name('eye_up', 'locator', self.side_name))
         LOGGER.debug(f'self.up_loc: {self.up_loc}')
@@ -413,7 +413,7 @@ class Core(EyeBaseBuilder):
         """
         Connect control attributes
         """
-        mdl = self.create_node('multDoubleLinear', 'guide_size')
+        mdl = self._create_node('multDoubleLinear', 'guide_size')
         pm.connectAttr(self.pymel_limb.eye_radius, f'{mdl}.i1')
         pm.connectAttr(self.loc_size_attr, f'{mdl}.i2')
 
@@ -460,7 +460,7 @@ class Core(EyeBaseBuilder):
     def create_msh(self):
         if not self.pymel_limb:
             raise RuntimeError(f'Expected an eye_loc, got: {self.pymel_limb}.')
-        self.eye_placement_null = self.create_node(RigElements.NULL,
+        self.eye_placement_null = self._create_node(RigElements.NULL,
                                                    'eye_placement')
         self._create_control_attribute()
         self._connect_attributes()

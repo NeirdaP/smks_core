@@ -114,10 +114,10 @@ def _place_and_constrain_split_guides(self):
         slide_attribute = add_attr(split, 'double', 'slide')
         bend_attribute = add_attr(split, 'double', 'bend')
         break_attribute = add_attr(split, 'double', 'break')
-        constrained_null = self.create_node(
+        constrained_null = self._create_node(
             RigElements.NULL,
             extra_part='{}_constrained'.format(split_number))
-        offset_null = self.create_node(
+        offset_null = self._create_node(
             RigElements.NULL, extra_part='{}_offset'.format(split_number))
         pm.parent(offset_null, constrained_null)
 
@@ -128,13 +128,13 @@ def _place_and_constrain_split_guides(self):
         pm.connectAttr(bend_attribute, offset_null.tz)
         pm.connectAttr(break_attribute, offset_null.ty)
         pm.parentConstraint(offset_null, split)
-        slide_offset_adl = self.create_node(
+        slide_offset_adl = self._create_node(
             'addDoubleLinear', extra_part='{}_slide_offset'.format(
                 split_number))
-        slide_normalize_mdl = self.create_node(
+        slide_normalize_mdl = self._create_node(
             'multDoubleLinear', extra_part='{}_slide_normalize'.format(
                 split_number))
-        slide_reverse = self.create_node(
+        slide_reverse = self._create_node(
             'reverse', extra_part='{}_slide_reverse'.format(split_number))
         constraint_weights = get_weight_alias_list(constraint)
         LOGGER.info('constraint_weights: {}'.format(constraint_weights))

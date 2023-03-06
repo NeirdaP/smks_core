@@ -1,6 +1,11 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.maya_limb.builders.root\
+    .root_guide_builder import \
+    RootGuideBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 from smks_core.utils.maya.axes import show_local_axes
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.shapes import MayaShapes
@@ -20,10 +25,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuideParentError
 
-from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
 
-
-class GuideBuilder(BaseBuilder):
+class GuideBuilder(RootGuideBuilder):
     class GuideColors:
         BASE = 'green'
         SPLIT = 'light blue'
@@ -33,11 +36,6 @@ class GuideBuilder(BaseBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(GuideBuilder, self).__init__(pymel_limb, limb_settings)
         self._guides = []
-        self.guide_kwargs = {
-            'core_name': self.limb_name,
-            'naming_convention': self.naming_convention,
-            'side': self.side_name,
-        }
         self.GUIDE_SHADER_NAME = 'guides_lambert'
         self.GUIDE_SHADER_ALPHA = (.922078, ) * 3
         self.GUIDE_SHADER_INCANDESCENCE = (0.0324675, 0.0112143, 0)
@@ -47,17 +45,7 @@ class GuideBuilder(BaseBuilder):
         # coordinates.
         self.periodic = False
 
-    @property
-    def guides_grp(self):
-        return self.pymel_limb.get_guides_grp()
 
-    @property
-    def guide_helpers_grp(self):
-        return self.pymel_limb.get_guide_helpers_grp()
-
-    @property
-    def guide_joints_grp(self):
-        return self.pymel_limb.get_guide_joints_grp()
 
     @property
     def root_guides(self):
@@ -70,26 +58,6 @@ class GuideBuilder(BaseBuilder):
             raise IndexError('Expected a single root_guide, got {}'.format(
                 len(root_guides)))
         return root_guides[0]
-
-    @property
-    def guides(self):
-        return self.pymel_limb.get_guides()
-
-    @property
-    def base_guide(self):
-        return self.pymel_limb.get_base_guide()
-
-    @property
-    def split_guides(self):
-        return self.pymel_limb.get_split_guides()
-
-    @property
-    def tip_guide(self):
-        return self.pymel_limb.get_tip_guide()
-
-    @property
-    def up_guide(self):
-        return self.pymel_limb.get_up_guide()
 
     @property
     def parent_guides(self):
@@ -118,7 +86,8 @@ class GuideBuilder(BaseBuilder):
 
     @property
     def guide_joints(self):
-        return self.pymel_limb.get_guide_joints()
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.GUIDE_JOINTS)
 
     def _get_curve_dict(self, guides):
         """
@@ -188,7 +157,8 @@ class GuideBuilder(BaseBuilder):
             for i, guide in enumerate(
                     [self.base_guide, self.tip_guide, self.up_guide]):
                 locator_shape = guide.getShape(type='locator')
-                pm.connectAttr(locator_shape.worldPosition[0], poly_shape.pnts[i])
+                pm.connectAttr(locator_shape.worldPosition[0],
+                               poly_shape.pnts[i])
         elif vertices == 4:
             settings = (
                 (None, None, None),
@@ -247,44 +217,6 @@ class GuideBuilder(BaseBuilder):
             poly_plane, AttributesEnum.GUIDE_SYSTEM_NODES)
 
         return poly_plane
-
-    def _create_guides_grp(self):
-        """
-        create a new group and connect it in the PymelLimb.guides_grp attribute
-        """
-        guides_grp = create.group(
-            'guides', naming_convention=self.naming_convention)
-        self.pymel_limb.connect_multi_element(guides_grp, AttributesEnum.GUIDES_GRP)
-
-    def _create_guide_helpers_grp(self):
-        """
-        create a new group and connect it in the PymelLimb.guide_helpers_grp
-        attribute
-        """
-        guide_helpers_grp = create.group(
-            'guide_helpers',
-            naming_convention=self.naming_convention,
-            parent=self.guides_grp
-        )
-        guide_helpers_grp.overrideEnabled.set(1)
-        guide_helpers_grp.overrideDisplayType.set(2)
-        self.pymel_limb.connect_multi_element(guide_helpers_grp,
-                                              AttributesEnum.GUIDE_HELPERS_GRP)
-
-    def _create_guide_joints_grp(self):
-        """
-        create a new group and connect it in the PymelLimb.guide_helpers_grp
-        attribute
-        """
-        guide_joints_grp = create.group(
-            'guide_joints',
-            naming_convention=self.naming_convention,
-            parent=self.guides_grp
-        )
-        # guide_helpers_grp.overrideEnabled.set(1)
-        # guide_helpers_grp.overrideDisplayType.set(2)
-        self.pymel_limb.connect_multi_element(guide_joints_grp,
-                                              AttributesEnum.GUIDE_JOINTS_GRP)
 
     @staticmethod
     def _set_follower_display(parent_tip_guide):
@@ -349,24 +281,14 @@ class GuideBuilder(BaseBuilder):
         Return an appropriate name for specific guide_node, based on the
         current segment value (i) and the total amount of segments the limb has.
         """
-        guide_kwargs = dict(self.guide_kwargs)
-        if self.limb_type == PymonkEnum.ROOT:
-            guide_kwargs['extra_part'] = ''
-            guide = create.frame(
-                parent=self.guides_grp,
-                scale=(self.length,) * 3,
-                **guide_kwargs
-            )
-        else:
-            if not parent:
-                raise MissingGuideParentError(
-                    'Expected a parent, got {}'.format(parent))
-            guide_kwargs['extra_part'] = extra_part
-            guide = create.guide(
-                parent=parent,
-                scale=[1, ] * 3,
-                **guide_kwargs
-            )
+        if not parent:
+            raise MissingGuideParentError(f'Expected a parent, got {parent}.')
+        self.name_args['extra_part'] = extra_part
+        guide = create.guide(
+            parent=parent,
+            scale=[1, ] * 3,
+            **self.name_args
+        )
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
         return guide
@@ -375,7 +297,8 @@ class GuideBuilder(BaseBuilder):
         """
         Create a tip guide node
         """
-        guide = self._create_guide_node(extra_part='tip', parent=self.base_guide)
+        self.tip_guide = self._create_guide_node(extra_part='tip',
+                                                 parent=self.base_guide)
         guide.addAttr('tip', at='bool')
 
     def _create_up_guide(self):
@@ -455,72 +378,12 @@ class GuideBuilder(BaseBuilder):
     #         parent = self.rf_guides[-1] if i else None
     #         self._create_guide_node(extra_part=extra_part, parent=parent)
 
-    def _create_guide_joints(self):
-        if self.limb_type == PymonkEnum.ROOT:
-            self._create_guide_joints_grp()
-            return
-
-        guides = self.split_guides
-        up_guide = self.up_guide
-        aim_vector = self.aim_vector
-        up_vector = self.up_vector
-        LOGGER.info('up_guide: {}'.format(up_guide))
-        guides.insert(0, self.base_guide)
-        if self.ik_fk == 1 or self.pymel_limb.label == 'sole':
-            guides.append(self.tip_guide)
-        LOGGER.info('Creating joints for guides: {}'.format(guides))
-        for i, guide in enumerate(guides):
-            LOGGER.info('{}'.format(guide))
-            next_i = i + 1
-            if i:
-                parent = self.guide_joints[-1]
-            else:
-                parent = self._get_parent_limb_guide_joint()
-            pm.select(parent, replace=True)
-            joint_name = self._get_name('base_joint', extra_part=str(next_i))
-            # joint_name = self.naming_convention.get_name(
-            #     self.pymel_limb.label, 'base_joint', side=self.side_name,
-            #     extra_part=str(i + 1)
-            # )
-            joint = pm.joint(
-                n=joint_name, position=pm.xform(guide, q=True, ws=True, t=True))
-            show_local_axes(joint)
-            self.pymel_limb.connect_multi_element(joint, AttributesEnum.GUIDE_JOINTS)
-            next_guide = self.guides[next_i]
-            if not ((self.ik_fk == 1 or self.pymel_limb.label == 'sole')
-                    and guide == self.tip_guide):
-                pm.pointConstraint(guide, joint)
-                pm.aimConstraint(next_guide, joint,
-                                 aimVector=aim_vector,
-                                 upVector=up_vector,
-                                 worldUpType='object',
-                                 worldUpObject=up_guide)
-
-    def _create_guide_controllers(self):
-        for i, guide_joint in enumerate(self.guide_joints):
-            size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
-            shapes = create_shape(
-                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
-                transform=guide_joint,
-                shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
-                shape_direction=self.aim_vector,
-                scale=(size, ) * 3,
-                name=guide_joint,
-                line_width=PymonkEnum.CONTROLLER_WIDTH)
-            for shape in shapes:
-                set_color(shape, self.color)
-
     def _create_guides(self):
         """
         Create guides for as many segments as limb has + 1 for the tip guide
         :return:
         :rtype:
         """
-        if self.limb_type == PymonkEnum.ROOT:
-            # Create a group to be root parent of all guides
-            self._create_guides_grp()
-            self._create_guide_helpers_grp()
-
         for i in range(self.limb_segments):
             self._create_base_or_split_node(i)
 
@@ -574,10 +437,11 @@ class GuideBuilder(BaseBuilder):
 
                 # calculating split position
                 LOGGER.debug('Calculating split_position for {}..'.format(
-                    self.guide_kwargs))
+                    self.name_args))
                 LOGGER.debug('self.direction: {}'.format(self.direction))
                 LOGGER.debug('self.up_direction: {}'.format(self.up_direction))
-                LOGGER.debug('self.base_position: {}'.format(self.base_position))
+                LOGGER.debug('self.base_position: {}'.format(
+                    self.base_position))
 
                 split_position = [
                     (dir_ * self.length * (i + 1) / splits_amount) + _base +
@@ -587,7 +451,7 @@ class GuideBuilder(BaseBuilder):
                            self.base_position)]
                 LOGGER.debug('split_position: {}'.format(split_position))
 
-                guide_kwargs = self.guide_kwargs
+                guide_kwargs = self.name_args
                 guide_kwargs['extra_part'] = 'tmp'
 
                 # add a temporary locator to check the split_position
@@ -595,6 +459,50 @@ class GuideBuilder(BaseBuilder):
                 # pm.xform(locator, ws=True, t=split_position)
 
                 pm.xform(split_guide, ws=True, t=split_position)
+
+    def _create_guide_joints(self):
+        guides = self.split_guides
+        guides.insert(0, self.base_guide)
+        if self.ik_fk == 1 or self.pymel_limb.label == PymonkEnum.SOLE:
+            guides.append(self.tip_guide)
+        LOGGER.info('Creating joints for guides: {}'.format(guides))
+        for i, guide in enumerate(guides):
+            LOGGER.info('{}'.format(guide))
+            next_i = i + 1
+            if i:
+                parent = self.guide_joints[-1]
+            else:
+                parent = self._get_parent_limb_guide_joint()
+            pm.select(parent, replace=True)
+            joint = self._create_joint(str(next_i), parent=None,
+                                       pymonk_type=AttributesEnum.GUIDE_JOINTS)
+            show_local_axes(joint)
+            # self.pymel_limb.connect_multi_element(joint,
+            #                                       AttributesEnum.GUIDE_JOINTS)
+            next_guide = self.guides[next_i]
+            if not ((self.ik_fk == 1 or
+                     self.pymel_limb.otherType.get() == PymonkEnum.SOLE)
+                    and guide == self.tip_guide):
+                pm.pointConstraint(guide, joint)
+                pm.aimConstraint(next_guide, joint,
+                                 aimVector=self.aim_vector,
+                                 upVector=self.up_vector,
+                                 worldUpType='object',
+                                 worldUpObject=self.up_guide)
+
+    def _create_guide_controllers(self):
+        for i, guide_joint in enumerate(self.guide_joints):
+            size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
+            shapes = create_shape(
+                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+                transform=guide_joint,
+                shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+                shape_direction=self.aim_vector,
+                scale=(size, ) * 3,
+                name=guide_joint,
+                line_width=PymonkEnum.CONTROLLER_WIDTH)
+            for shape in shapes:
+                set_color(shape, self.color)
 
     def create(self):
         """

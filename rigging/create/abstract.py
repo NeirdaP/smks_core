@@ -24,19 +24,16 @@ def dag_node(
         line_width=-1):
     # Check inputs ############################################################
     if not transform_type and not parent:
-        raise TransformError(
-            "Expected either a transform_type or a parent, got: {}, {}."
-            .format(transform_type, parent))
+        raise TransformError(f"Expected either a transform_type or a parent, "
+                             f"got: {transform_type}, {parent}.")
 
     if transform_type and transform_type not in TRANSFORM_TYPES:
-        raise TypeError(
-            "Expected a transform of type {}, got: {}.".format(
-                TRANSFORM_TYPES, transform_type))
+        raise TypeError(f"Expected a transform of type {TRANSFORM_TYPES}, "
+                        f"got: {transform_type}.")
 
     if shape_type and shape_type not in SHAPE_TYPES:
-        raise TypeError(
-            "Expected a shape of type {}, got: {}.".format(
-                SHAPE_TYPES, shape_type))
+        raise TypeError(f"Expected a shape of type {SHAPE_TYPES}, got: "
+                        f"{shape_type}.")
 
     # Create transform ####################################################
     if transform_type and matrix:
@@ -44,15 +41,13 @@ def dag_node(
             transform_type=transform_type, name=name, parent=parent)
         length = len(matrix)
         if length != 16:
-            raise ValueError(
-                'matrix had invalid size {}'.format(length))
+            raise ValueError(f'matrix had invalid size {length}')
         pm.xform(transform, ws=True, matrix=matrix)
     elif parent:
         transform = pymel_tools.get_pymel_item(parent)
         if not isinstance(transform, PM_TRANSFORM_TYPES):
-            raise TypeError(
-                'Expected a ref_transform of type {}, got {})'.format(
-                    TRANSFORM_TYPES, transform.type()))
+            raise TypeError(f'Expected a ref_transform of type '
+                            f'{TRANSFORM_TYPES}, got {transform.type()})')
     else:
         raise RuntimeError('Unable to define transform')
 

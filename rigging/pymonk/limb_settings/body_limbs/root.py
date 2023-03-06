@@ -1,8 +1,9 @@
 from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
-from smks_core.rigging.pymonk.maya_limb.builders.root_builders\
-    .root_mod_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.root.root_guide_builder \
+    import RootGuideBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.root.root_mod_builder\
     import RootModBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.root_builders.root_rig_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.root.root_rig_builder\
     import RootRigBuilder
 
 
@@ -13,6 +14,9 @@ class Root(CenterLimb):
         self.offset = (0, 0, 0)
         self.color = 'green'
         self.length = 100
+
+    def get_guide_builder(self, pymel_limb):
+        return RootGuideBuilder(pymel_limb, self)
 
     def get_mod_builders(self, pymel_limb):
         """

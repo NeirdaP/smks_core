@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya import attributes, convert_geometries
 
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
@@ -63,7 +63,7 @@ class Pupil(EyePartsBuilder):
 
         # Reverse Surface
         # if not self.reverse:
-        reverse_surf = self.create_node('reverseSurface', self.name)
+        reverse_surf = self._create_node('reverseSurface', self.name)
         pm.connectAttr(pupil_revolve_surf_node.outputSurface,
                        reverse_surf.inputSurface)
         pm.connectAttr(reverse_surf.outputSurface,
@@ -93,7 +93,7 @@ class Pupil(EyePartsBuilder):
     def _connect_pupil_attributes(self):
         """Connect pupil control attributes."""
         # Revolve Curve Set Range
-        self.pupil_revolve_crv_set_range = self.create_node('setRange',
+        self.pupil_revolve_crv_set_range = self._create_node('setRange',
                                                             'pupil_revolve_crv')
 
         # negate_mdl = self._create_node(
@@ -160,7 +160,7 @@ class Pupil(EyePartsBuilder):
             self.pupil_revolve_crv.scaleZ)
 
         # Revolve Surf Set Range
-        self.pupil_revolve_surf_set_range = self.create_node(
+        self.pupil_revolve_surf_set_range = self._create_node(
             'setRange', 'pupil_revolve_surf')
 
         # Pupil Height (Y channel)

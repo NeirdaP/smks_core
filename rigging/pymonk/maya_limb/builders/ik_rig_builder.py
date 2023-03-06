@@ -324,11 +324,11 @@ class IkRigBuilder(BaseRigBuilder):
         pm.addAttr(self.pymel_limb, ln=ik_attr)
         pm.addAttr(self.pymel_limb, ln=fk_attr)
 
-        self.system_grp = self.create_group('system',
-                                            parent=self.global_system_grp)
-        switch_ctrl_null = self.create_null(
+        self.system_grp = self._create_group('system',
+                                             parent=self.global_system_grp)
+        switch_ctrl_null = self._create_null(
             'switch', parent=self.parent_controllers()[-1])
-        self.switch_ctrl = self.create_controller(
+        self.switch_ctrl = self._create_controller(
             'switch', shape_preset='Square', parent=switch_ctrl_null)
 
         pm.xform(self.switch_ctrl, ws=True,
@@ -360,7 +360,7 @@ class IkRigBuilder(BaseRigBuilder):
                                 min_value=0.0, max_value=1.0)
         self.fk_attr = add_attr(self.pymel_limb, 'double', ln=AttributesEnum.FK,
                                 min_value=0.0, max_value=1.0)
-        reverse = self.create_node('reverse', 'ik_fk')
+        reverse = self._create_node('reverse', 'ik_fk')
         pm.connectAttr(self.ik_attr, reverse.input1X)
         pm.connectAttr(reverse.outputX, self.fk_attr)
 
@@ -488,8 +488,8 @@ class IkRigBuilder(BaseRigBuilder):
         # make a 3d scale vector from radius
         scale_factor = (mid_jnt.radius.get(), ) * 3
 
-        mid_loc = self.create_locator('fk_middle', parent=self.system_grp)
-        fk_pv = self.create_pole_vector('fk', parent=mid_loc)
+        mid_loc = self._create_locator('fk_middle', parent=self.system_grp)
+        fk_pv = self._create_pole_vector('fk', parent=mid_loc)
         pm.xform(mid_loc, ws=True,
                  matrix=pm.xform(base_jnt, q=True, ws=True, matrix=True))
 

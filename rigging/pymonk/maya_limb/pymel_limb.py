@@ -1,3 +1,5 @@
+import traceback
+
 from six import string_types
 
 import pymel.core as pm
@@ -288,9 +290,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 raise AssetNameError('Expected an asset_name, got {}'.format(
                     asset_name))
             self.set_asset_name(asset_name)
-            self.addAttr(AttributesEnum.GUIDES_GRP, multi=True)
-            self.addAttr(AttributesEnum.GUIDE_JOINTS_GRP, multi=True)
-            self.addAttr(AttributesEnum.GUIDE_HELPERS_GRP, multi=True)
+            # self.addAttr(AttributesEnum.GUIDES_GRP, multi=True)
+            # self.addAttr(AttributesEnum.GUIDE_JOINTS_GRP, multi=True)
+            # self.addAttr(AttributesEnum.GUIDE_HELPERS_GRP, multi=True)
             self.drawStyle.set(1)
         elif limb_type == PymonkEnum.EYE:
             create_axes_locator_shape(self)
@@ -453,31 +455,31 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise IndexError('Expected a single leader, got {}'.format(leaders))
         return leaders[0]
 
-    def get_base_guide(self):
-        return self.get_guides()[0]
-
-    def get_split_guides(self):
-        return self.get_guides()[1:-2]
-
-    def get_up_guide(self):
-        guides = self.get_guides()
-        if len(guides) < 2:
-            return None
-        up_guide = guides[-1]
-        if not pm.objExists(up_guide.up):
-            raise UpGuideError('Up guide {} has no up attribute'.format(
-                up_guide))
-        return up_guide
-
-    def get_tip_guide(self):
-        try:
-            tip_guide = self.get_guides()[-2]
-        except IndexError:
-            return None
-        if not pm.objExists(tip_guide.tip):
-            raise TipGuideError('Tip guide {} has no tip attribute'.format(
-                tip_guide))
-        return tip_guide
+    # def get_base_guide(self):
+    #     return self.get_guides()[0]
+    #
+    # def get_split_guides(self):
+    #     return self.get_guides()[1:-2]
+    #
+    # def get_up_guide(self):
+    #     guides = self.get_guides()
+    #     if len(guides) < 2:
+    #         return None
+    #     up_guide = guides[-1]
+    #     if not pm.objExists(up_guide.up):
+    #         raise UpGuideError('Up guide {} has no up attribute'.format(
+    #             up_guide))
+    #     return up_guide
+    #
+    # def get_tip_guide(self):
+    #     try:
+    #         tip_guide = self.get_guides()[-2]
+    #     except IndexError:
+    #         return None
+    #     if not pm.objExists(tip_guide.tip):
+    #         raise TipGuideError('Tip guide {} has no tip attribute'.format(
+    #             tip_guide))
+    #     return tip_guide
 
     def get_follower_guides(self):
         return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
@@ -604,7 +606,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return: pymel instance of an attribute
         :rtype: pm.Attribute
         """
-        self.addAttr(attribute_name, multi=multi)
+        # LOGGER.info(f'Adding attribute {attribute_name}...')
+        # try:
+        #     raise RuntimeError('TMP')
+        # except:
+        #     traceback.print_exc()
+        if multi:
+            self.addAttr(attribute_name, multi=multi)
+        else:
+            self.addAttr(attribute_name, at='bool')
         return self.get_attribute(attribute_name)
 
     def _connect_element(
@@ -640,10 +650,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             LOGGER.debug('element: {}'.format(element))
             LOGGER.debug('existing_connections: {}'.format(existing_connections))
             if element in existing_connections:
-                LOGGER.warning(
-                    'element {} is already connected to {}. Skipping '
-                    'connection.'.format(
-                        element, pymel_attr))
+                message = (
+                    f'element {element} is already connected to {pymel_attr}.'
+                    'Skipping connection.')
+                raise RuntimeError(message)
+                LOGGER.warning(message)
                 return
         except pm.MayaAttributeError:
             element_plug_attribute = add_attr(element, attr_type='bool',

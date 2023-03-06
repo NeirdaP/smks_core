@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
@@ -139,7 +139,7 @@ class Eyeball(EyePartsBuilder):
         pm.connectAttr(
             self.eyeball_radius_attr,
             self.eyeball_revolve_crv_node.radius)
-        self.eyeball_revolve_crv_info = self.create_node('curveInfo',
+        self.eyeball_revolve_crv_info = self._create_node('curveInfo',
                                                          'eyeball_revolve_crv')
         pm.connectAttr(
             self.eyeball_revolve_crv.getShape().worldSpace[0],
@@ -188,7 +188,7 @@ class Eyeball(EyePartsBuilder):
         Create a radial transparency ramp to simulate the eyeball fading over
         the iris.
         """
-        self.eyeball_ramp = self.create_node('ramp', self.name)
+        self.eyeball_ramp = self._create_node('ramp', self.name)
         pm.setAttr('{}.type'.format(self.eyeball_ramp), 4)
         self.eyeball_ramp.interpolation.set(4)
         self.eyeball_ramp.colorEntryList[0].position.set(0.242)
@@ -196,7 +196,7 @@ class Eyeball(EyePartsBuilder):
         self.eyeball_ramp.colorEntryList[0].color.set([0, 0, 0])
         self.eyeball_ramp.colorEntryList[1].color.set([1, 1, 1])
 
-        self.eyeball_p2t = self.create_node('place2dTexture', self.name)
+        self.eyeball_p2t = self._create_node('place2dTexture', self.name)
         self.eyeball_p2t.coverageU.set(0.5)
         self.eyeball_p2t.coverageV.set(0.5)
         self.eyeball_p2t.translateFrameU.set(0.462)
@@ -215,7 +215,7 @@ class Eyeball(EyePartsBuilder):
         ramps = []
         for i, (channel, values) in enumerate((
                 ('v', [0.445, 0.934]), ('u', [0.462, 0.967066]))):
-            ramp = self.create_node('ramp', '{}_{}_offset'.format(
+            ramp = self._create_node('ramp', '{}_{}_offset'.format(
                 self.name, channel))
             ramp.interpolation.set(0)
             pm.setAttr('{}.type'.format(ramp), i)

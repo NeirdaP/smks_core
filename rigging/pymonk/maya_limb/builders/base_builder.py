@@ -73,10 +73,6 @@ class BaseBuilder(object):
     def pymel_limb(self):
         return self._pymel_limb
 
-    # @property
-    # def parent_pymel_limb(self):
-    #     return self.pymel_limb.get_parent()
-
     @property
     def aim_vector_name(self):
         return get_axis_from_vector(self.aim_vector)
@@ -92,10 +88,6 @@ class BaseBuilder(object):
     @property
     def abs_up_vector_name(self):
         return get_axis_from_vector(self.abs_up_vector)
-
-    # @property
-    # def root_pymel_limb(self):
-    #     return self.pymel_limb.root
 
     @property
     def limb_settings(self):
@@ -119,34 +111,6 @@ class BaseBuilder(object):
     def parent_controllers(self):
         return self.parent_pymel_limb.get_controllers()
 
-    @property
-    def global_root_grp(self):
-        return self.root.get_connected_element('rig_root_grp')
-
-    @property
-    def global_system_grp(self):
-        return self.root.get_connected_element('system_grp')
-
-    @property
-    def global_msh_grp(self):
-        return self.root.get_connected_element('msh_grp')
-
-    @property
-    def global_anim_grp(self):
-        return self.root.get_connected_element('anim_grp')
-
-    @property
-    def global_scale_null(self):
-        return self.root.get_connected_element('global_scale_null')
-
-    #
-    # @pymel_limb.setter
-    # def pymel_limb(self, limb_loc_instance):
-    #     if not isinstance(limb_loc_instance, PymelLimb):
-    #         raise TypeError('Expected a limb_loc of type LimbLoc, '
-    #                         'got {}'.format(type(limb_loc_instance)))
-    #     self._pymel_limb = limb_loc_instance
-
     def _get_name(self, item_type, extra_part=''):
         """
         Return a name base on pymel_limb's naming_convention, side and item_type
@@ -163,8 +127,8 @@ class BaseBuilder(object):
             **self.name_args
         )
 
-    def create_node(self, item_type, extra_part='', parent=None,
-                    pymonk_type=AttributesEnum.SYSTEM_NODES):
+    def _create_node(self, item_type, extra_part='', parent=None,
+                     pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Creates a transform node with the given name and type.
         :param item_type: type of node to create.
@@ -187,7 +151,32 @@ class BaseBuilder(object):
         self.pymel_limb.connect_multi_element(node, pymonk_type)
         return node
 
-    def create_joint(
+    def _create_guide_joint(
+            self, name, parent=None,
+            matrix=IDENTITY, pymonk_type=AttributesEnum.GUIDE_JOINTS):
+        """
+        Create a joint named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param matrix: optional matrix so the item is created with a specific
+        transformation
+        :type matrix: list, tuple
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SKIN_JOINTS (optional)
+        :type pymonk_type: str
+        :return: joint node
+        :rtype: pm.nt.Joint
+        """
+        guide_joint = create.base_joint(
+            matrix=matrix,
+            extra_part=name, parent=parent, **self.naming_args)
+        self.pymel_limb.connect_multi_element(guide_joint, pymonk_type)
+        return guide_joint
+
+    def _create_joint(
             self, name, parent=None,
             matrix=IDENTITY, pymonk_type=AttributesEnum.SKIN_JOINTS):
         """
@@ -212,7 +201,7 @@ class BaseBuilder(object):
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
 
-    def create_locator(
+    def _create_locator(
             self, name, parent=None, pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a locator named after self.limb_name and self.side
@@ -232,14 +221,14 @@ class BaseBuilder(object):
         self.pymel_limb.connect_multi_element(locator, pymonk_type)
         return locator
 
-    def create_pole_vector(self, name, parent=None,
-                           pymonk_type=AttributesEnum.SYSTEM_NODES):
+    def _create_pole_vector(self, name, parent=None,
+                            pymonk_type=AttributesEnum.SYSTEM_NODES):
         pole_vector = create.pole_vector(extra_part=name, parent=parent,
                                          **self.naming_args)
         self.pymel_limb.connect_multi_element(pole_vector, pymonk_type)
         return pole_vector
 
-    def create_controller(
+    def _create_controller(
             self, name, shape_direction=DEFAULT_AIM_AXIS,
             shape_preset=DEFAULT_CONTROLLER,
             line_width=PymonkEnum.CONTROLLER_WIDTH,
@@ -308,8 +297,8 @@ class BaseBuilder(object):
         self.root.connect_multi_element(global_group, pymonk_type)
         return global_group
 
-    def create_group(self, name, parent=None,
-                     pymonk_type=AttributesEnum.SYSTEM_NODES):
+    def _create_group(self, name, parent=None,
+                      pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a group named after self.side and self.limb_name with given
         name as extra_part string.
@@ -324,12 +313,12 @@ class BaseBuilder(object):
         :return: transform node
         :rtype: pm.nt.Transform
         """
-        new_group = self.create_node(item_type='group', extra_part=name,
-                                     parent=parent, pymonk_type=pymonk_type)
+        new_group = self._create_node(item_type='group', extra_part=name,
+                                      parent=parent, pymonk_type=pymonk_type)
         return new_group
 
-    def create_null(self, name, parent=None,
-                    pymonk_type=AttributesEnum.SYSTEM_NODES):
+    def _create_null(self, name, parent=None,
+                     pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a null named after self.side and self.limb_name with given
         name as extra_part string.
@@ -344,6 +333,6 @@ class BaseBuilder(object):
         :return: transform node
         :rtype: pm.nt.Transform
         """
-        new_null = self.create_node(item_type='null', extra_part=name,
-                                    parent=parent, pymonk_type=pymonk_type)
+        new_null = self._create_node(item_type='null', extra_part=name,
+                                     parent=parent, pymonk_type=pymonk_type)
         return new_null

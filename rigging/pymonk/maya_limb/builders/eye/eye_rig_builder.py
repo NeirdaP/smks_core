@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_mod_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_mod_builder\
     import EyeModBuilder
 
 

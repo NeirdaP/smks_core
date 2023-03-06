@@ -2,11 +2,9 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.rigging import constraint_switch
-from smks_core.rigging import create
-from smks_core.rigging import rig_tools
-from smks_core.rigging import update_item_shape
 from smks_core.rigging.display import set_auto_color
+from smks_core.rigging.pymonk.maya_limb.builders.base_guide_builder import \
+    BaseGuideBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property, item_root_limb_property
 
@@ -16,35 +14,59 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuidesError, ExistingRigError
-from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.base_mod_builder import \
+    BaseModBuilder
 
 
-class BaseRigBuilder(BaseBuilder):
+class BaseRigBuilder(BaseModBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(BaseRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    # global_skin_grp = item_root_limb_property('global_skin_grp', None)
-    anim_grp = item_limb_property('anim_grp', None)
+    test = item_root_limb_property('test', None)
+    global_rig_grp = item_root_limb_property('rig_grp', None)
+    global_skin_grp = item_root_limb_property('skin_grp', None)
+    global_anim_grp = item_root_limb_property('anim_grp', None)
+    global_system_grp = item_root_limb_property('system_grp', None)
+    global_scale_null = item_root_limb_property('global_scale_null', None)
 
     @property
     def skin_joints(self):
-        return self.pymel_limb.get_skin_joints()
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.SKIN_JOINTS)
 
     @property
     def base_skin_joint(self):
         return self.skin_joints[0]
 
     @property
-    def global_skin_grp(self):
-        return self.root.skin_grp
+    def controllers(self):
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.CONTROLLERS)
 
     @property
-    def global_anim_grp(self):
-        return self.root.anim_grp
+    def fk_controllers(self):
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.CONTROLLERS_FK)
 
-    @property
-    def guide_joints(self):
-        return self.pymel_limb.get_guide_joints()
+    # @property
+    # def skin_joints(self):
+    #     return self.pymel_limb.get_skin_joints()
+
+    # @property
+    # def global_skin_grp(self):
+    #     return self.root.skin_grp
+    #
+    # @property
+    # def global_anim_grp(self):
+    #     return self.root.anim_grp
+
+    # @property
+    # def guide_joints(self):
+    #     return self.pymel_limb.get_guide_joints()
+
+    # @property
+    # def controllers(self):
+    #     return self.pymel_limb.get_controllers()
 
     # def init_skin_grp(self):
     #     try:
@@ -55,10 +77,10 @@ class BaseRigBuilder(BaseBuilder):
 
     def init_anim_grp(self):
         try:
-            pm.objExists(self.anim_grp)
+            pm.objExists(self.global_anim_grp)
         except pm.MayaAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
-            self.anim_grp = self.create_group('anim')
+            self.global_anim_grp = self._create_group('anim')
 
     def _create_joints(self):
         """
@@ -74,8 +96,8 @@ class BaseRigBuilder(BaseBuilder):
         else:
             parent = self.parent_skin_joints[-1]
         for i, guide_jnt in enumerate(self.guide_joints):
-            parent = self.create_joint(str(i + 1), parent=parent,
-                                       matrix=pm.xform(guide_jnt, q=True,
+            parent = self._create_joint(str(i + 1), parent=parent,
+                                        matrix=pm.xform(guide_jnt, q=True,
                                                        ws=True, matrix=True))
 
     def _create_controllers(self):
@@ -92,8 +114,8 @@ class BaseRigBuilder(BaseBuilder):
         else:
             parent = self.parent_controllers[-1]
         for i, skin_jnt in enumerate(self.skin_joints):
-            parent = self.create_controller(str(i + 1), parent=parent,
-                                            matrix=pm.xform(skin_jnt, q=True,
+            parent = self._create_controller(str(i + 1), parent=parent,
+                                             matrix=pm.xform(skin_jnt, q=True,
                                                             ws=True,
                                                             matrix=True))
             pm.parentConstraint(parent, skin_jnt)
@@ -157,7 +179,7 @@ class BaseRigBuilder(BaseBuilder):
 
     def _pre_create(self):
         LOGGER.info('Rigging {}...'.format(self.pymel_limb))
-        if not self.pymel_limb.get_guides():
+        if not self.guides:
             # raise an error to avoid the creation of guides on top of previous
             # guides
             raise MissingGuidesError(

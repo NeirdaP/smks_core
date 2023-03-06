@@ -2,7 +2,7 @@ import pymel.core as pm
 from smks_core.utils.maya import convert_geometries
 from smks_core.utils.maya.shapes import MayaShapes
 # from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property

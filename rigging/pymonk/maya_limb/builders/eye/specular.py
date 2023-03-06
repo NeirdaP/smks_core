@@ -4,7 +4,7 @@ from smks_core.utils.maya import attributes, convert_geometries
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
@@ -91,11 +91,11 @@ class Specular(EyePartsBuilder):
         pm.parent(self.specular_revolve_surf, self.revolved_surf_grp)
 
     def _connect_control_attributes(self):
-        self.specular_set_range = self.create_node('setRange', self.name)
+        self.specular_set_range = self._create_node('setRange', self.name)
         inverted_offset_attrs = []
         for offset_attr in (self.specular_hoffset_attr,
                             self.specular_voffset_attr):
-            invert_mdl = self.create_node('multDoubleLinear',
+            invert_mdl = self._create_node('multDoubleLinear',
                                           f'{offset_attr}_invert')
             pm.connectAttr(offset_attr, invert_mdl.input1)
             invert_mdl.input2.set(-1)

@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER, SPACE
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder import core
+from smks_core.rigging.pymonk.maya_limb.builders.eye import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
