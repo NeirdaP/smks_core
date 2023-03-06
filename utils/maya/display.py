@@ -81,18 +81,18 @@ def get_color_index(queried_color):
 
 def get_color_name_from_index(queried_index):
     """Return color name  matching with queried Maya color index."""
-    if queried_index:
-        return MAYA_COLORS[queried_index][0]
-    else:
-        return None
+    return MAYA_COLORS[queried_index][0]
+
+
+def get_rgb_code_from_name(queried_color):
+    """Return color name  matching with queried Maya color index."""
+    index = get_color_index(queried_color)
+    return get_rgb_code_from_index(index)
 
 
 def get_rgb_code_from_index(queried_index):
     """Return base 1 RGB code. matching with queried maya color index."""
-    if not queried_index:
-        return MAYA_COLORS[queried_index][1]
-    else:
-        return None
+    return MAYA_COLORS[queried_index][1]
 
 
 def get_viewport_visiblity(items, mode=0):

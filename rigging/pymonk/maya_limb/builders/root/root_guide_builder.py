@@ -1,12 +1,8 @@
 import pymel.core as pm
 
-from smks_core.rigging.create.shape import create_shape
-from smks_core.rigging.elements import RigElements
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging import create
-from smks_core.rigging import ACTOR_DIRECTION
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
@@ -27,12 +23,6 @@ class RootGuideBuilder(BaseGuideBuilder):
             self.third_controller_name: {'shape': 'Fly'},
         }
 
-    def _create_guides_grp(self):
-        """
-        create a new group and connect it in the PymelLimb.guides_grp attribute
-        """
-        self.global_guides_grp = self._create_global_group('guides')
-
     def _create_guide_helpers_grp(self):
         """
         create a new group and connect it in the PymelLimb.guide_helpers_grp
@@ -41,13 +31,6 @@ class RootGuideBuilder(BaseGuideBuilder):
         self.guide_helpers_grp = self._create_global_group('guide_helpers')
         self.guide_helpers_grp.overrideEnabled.set(1)
         self.guide_helpers_grp.overrideDisplayType.set(2)
-
-    def _create_guide_joints_grp(self):
-        """
-        create a new group and connect it in the PymelLimb.guide_helpers_grp
-        attribute
-        """
-        self.guide_joints_grp = self._create_global_group('guide_joints')
 
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.guide_joints):
@@ -59,59 +42,28 @@ class RootGuideBuilder(BaseGuideBuilder):
                                               shape_preset=shape_preset,
                                               color=color)
 
-        # anims = []
-        # parent = self.global_guides_grp
-        # for i, core_name in enumerate(self.controller_names):
-        #     ctrl_dict = self.controller_settings.get(core_name)
-        #     shape_preset = ctrl_dict.get('shape', 'Square')
-        #     color = ctrl_dict.get('color', 'yellow')
-        #
-        #     null = self._create_null(core_name, parent=parent)
-        #     anim = self._create_controller(
-        #         name=core_name, shape_direction=tuple(ACTOR_DIRECTION),
-        #         shape_preset=shape_preset,
-        #         parent=null)
-        #     parent = anim
-        #     # Set controller color
-        #     set_color(anim, color)
-        #     anims.append(anim)
-
     def _create_groups(self):
-        self._create_guides_grp()
+        self.guides_root_grp = self._create_global_group('guides_root')
+        self.guides_grp = self._create_global_group('guides')
+        self.guide_joints_grp = self._create_global_group('guide_joints')
         self._create_guide_helpers_grp()
-        self._create_guide_joints_grp()
 
     def _parent_groups(self):
-        pm.parent(self.guide_helpers_grp, self.global_guides_grp)
-        pm.parent(self.guide_joints_grp, self.global_guides_grp)
+        pm.parent(self.guides_grp, self.guides_root_grp)
+        pm.parent(self.guide_helpers_grp, self.guides_root_grp)
+        pm.parent(self.guide_joints_grp, self.guides_root_grp)
 
-    def _create_guide_node(self, extra_part, parent=None):
+    def _create_guide_node(self, extra_part):
         """
         Create a single guide node and connect it ti the pymel_Limb
         Return an appropriate name for specific guide_node, based on the
         current segment value (i) and the total amount of segments the limb has.
         """
-        guide = create.frame(parent=self.guide_helpers_grp,
+        guide = create.frame(parent=self.guides_grp,
                              scale=(self.length,) * 3, **self.name_args)
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
         return guide
-
-    # def _create_guide_node(self, extra_part, parent=None):
-    #     """
-    #     Create a single guide node and connect it ti the pymel_Limb
-    #     Return an appropriate name for specific guide_node, based on the
-    #     current segment value (i) and the total amount of segments the limb has.
-    #     """
-    #     self.name_args['extra_part'] = extra_part
-    #     guide = create.guide(
-    #         parent=parent,
-    #         scale=[1, ] * 3,
-    #         **self.name_args
-    #     )
-    #     # Connect new guide to limb_loc specific attribute
-    #     self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
-    #     return guide
 
     def _create_base_or_split_node(self, i):
         """
@@ -121,8 +73,7 @@ class RootGuideBuilder(BaseGuideBuilder):
         """
         extra_part = self.controller_names[i]
         ctrl_dict = self.controller_settings.get(extra_part)
-        guide = self._create_guide_node(extra_part=extra_part,
-                                        parent=self.guide_helpers_grp)
+        guide = self._create_guide_node(extra_part=extra_part)
         color = ctrl_dict.get('color', 'yellow')
         set_color(guide, color)
 
@@ -136,11 +87,13 @@ class RootGuideBuilder(BaseGuideBuilder):
         self._create_base_or_split_node(0)
 
     def _create_guide_joints(self):
+        parent = self.guide_joints_grp
         for i in range(self.limb_segments):
             # self._create_base_or_split_node(i)
             extra_part = self.controller_names[i]
-            self._create_guide_joint(extra_part, parent=self.guide_joints_grp,
-                                     pymonk_type=AttributesEnum.GUIDE_JOINTS)
+            parent = self._create_guide_joint(
+                extra_part, parent=parent,
+                pymonk_type=AttributesEnum.GUIDE_JOINTS)
 
     def create(self):
         """

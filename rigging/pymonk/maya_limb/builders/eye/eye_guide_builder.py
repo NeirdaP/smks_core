@@ -24,14 +24,14 @@ class EyeGuideBuilder(GuideBuilder):
         Return an appropriate name for specific guide_node, based on the
         current segment value (i) and the total amount of segments the limb has.
         """
-        guide_kwargs = dict(self.guide_kwargs)
+        naming_kwargs = dict(self.naming_args)
         if not parent:
             raise MissingGuideParentError(f'Expected a parent, got {parent}')
-        guide_kwargs['extra_part'] = extra_part
+        naming_kwargs['extra_part'] = extra_part
         guide = create.eye_guide(
             parent=parent,
             scale=[1, ] * 3,
-            **guide_kwargs
+            **naming_kwargs
         )
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)

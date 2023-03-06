@@ -16,18 +16,10 @@ class RootRigBuilder(BaseRigBuilder):
         self.name_args['core_name'] = ''
 
     def _create_groups(self):
-        LOGGER.info('Creating RootRig groups...')
-        self.global_rig_grp = self._create_global_group('rig_root')
-        self.global_anim_grp = self._create_global_group('anim')
-        self.global_skin_grp = self._create_global_group('skin')
-        self.global_system_grp = self._create_global_group('system')
-        pm.hide(self.global_system_grp)
+        pass
 
     def _parent_groups(self):
-        pm.parent(self.global_system_grp, self.global_rig_grp)
-        pm.parent(self.global_skin_grp, self.global_rig_grp)
-        pm.parent(self.global_anim_grp, self.global_rig_grp)
-        pm.parent(self.global_msh_grp, self.global_rig_grp)
+        pass
 
     def _create_joints(self):
         """

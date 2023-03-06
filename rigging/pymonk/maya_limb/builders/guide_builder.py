@@ -7,7 +7,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.root\
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.utils.maya.axes import show_local_axes
-from smks_core.utils.maya.display import set_color
+from smks_core.utils.maya.display import set_color, get_rgb_code_from_name
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.shaders import assign_lambert
 from smks_core.rigging import create
@@ -35,6 +35,10 @@ class GuideBuilder(RootGuideBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(GuideBuilder, self).__init__(pymel_limb, limb_settings)
+        self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
+        self.naming_args = dict(self.name_args)
+        self.naming_args['naming_convention'] = self.naming_convention
+
         self._guides = []
         self.GUIDE_SHADER_NAME = 'guides_lambert'
         self.GUIDE_SHADER_ALPHA = (.922078, ) * 3
@@ -44,8 +48,6 @@ class GuideBuilder(RootGuideBuilder):
         # mode may raise an error if all the given guides have the same
         # coordinates.
         self.periodic = False
-
-
 
     @property
     def root_guides(self):
@@ -297,8 +299,8 @@ class GuideBuilder(RootGuideBuilder):
         """
         Create a tip guide node
         """
-        self.tip_guide = self._create_guide_node(extra_part='tip',
-                                                 parent=self.base_guide)
+        guide = self._create_guide_node(extra_part='tip',
+                                        parent=self.base_guide)
         guide.addAttr('tip', at='bool')
 
     def _create_up_guide(self):
@@ -342,18 +344,35 @@ class GuideBuilder(RootGuideBuilder):
         """
         Set color for each guide node, based on their position in the limb
         """
-        set_color(self.base_guide, color=self.GuideColors.BASE)
+        color = self.GuideColors.BASE
+        set_color(self.base_guide, color=color)
+        base_lambert = assign_lambert(self.base_guide, 'base_guide_lambert',
+                                      use_existing=True)
+        base_lambert.color.set(get_rgb_code_from_name(color))
 
         if self.tip_guide:
-            set_color(self.tip_guide, color=self.GuideColors.TIP)
+            color = self.GuideColors.TIP
+            set_color(self.tip_guide, color=color)
+            tip_lambert = assign_lambert(self.tip_guide, 'tip_guide_lambert',
+                                         use_existing=True)
+            tip_lambert.color.set(get_rgb_code_from_name(color))
 
         if self.up_guide:
-            set_color(self.up_guide, color=self.GuideColors.UP)
+            color = self.GuideColors.UP
+            set_color(self.up_guide, color=color)
+            up_lambert = assign_lambert(self.up_guide, 'up_guide_lambert',
+                                        use_existing=True)
+            up_lambert.color.set(get_rgb_code_from_name(color))
 
         split_guides = self.split_guides
         if split_guides:
             for split_guide in split_guides:
-                set_color(split_guide, color=self.GuideColors.SPLIT)
+                color = self.GuideColors.SPLIT
+                set_color(split_guide, color=color)
+                split_lambert = assign_lambert(split_guide,
+                                               'split_guide_lambert',
+                                               use_existing=True)
+                split_lambert.color.set(get_rgb_code_from_name(color))
 
     @staticmethod
     def _get_position(start_position, direction_vector, length):
@@ -474,21 +493,22 @@ class GuideBuilder(RootGuideBuilder):
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
-            joint = self._create_joint(str(next_i), parent=None,
-                                       pymonk_type=AttributesEnum.GUIDE_JOINTS)
+            joint = self._create_guide_joint(
+                str(next_i), parent=parent,
+                pymonk_type=AttributesEnum.GUIDE_JOINTS)
             show_local_axes(joint)
             # self.pymel_limb.connect_multi_element(joint,
             #                                       AttributesEnum.GUIDE_JOINTS)
             next_guide = self.guides[next_i]
-            if not ((self.ik_fk == 1 or
-                     self.pymel_limb.otherType.get() == PymonkEnum.SOLE)
-                    and guide == self.tip_guide):
-                pm.pointConstraint(guide, joint)
-                pm.aimConstraint(next_guide, joint,
-                                 aimVector=self.aim_vector,
-                                 upVector=self.up_vector,
-                                 worldUpType='object',
-                                 worldUpObject=self.up_guide)
+            # if not ((self.ik_fk == 1 or
+            #          self.pymel_limb.otherType.get() == PymonkEnum.SOLE)
+            #         and guide == self.tip_guide):
+            pm.pointConstraint(guide, joint)
+            pm.aimConstraint(next_guide, joint,
+                             aimVector=self.aim_vector,
+                             upVector=self.up_vector,
+                             worldUpType='object',
+                             worldUpObject=self.up_guide)
 
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.guide_joints):

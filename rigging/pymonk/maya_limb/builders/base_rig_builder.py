@@ -24,7 +24,6 @@ class BaseRigBuilder(BaseModBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(BaseRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    test = item_root_limb_property('test', None)
     global_rig_grp = item_root_limb_property('rig_grp', None)
     global_skin_grp = item_root_limb_property('skin_grp', None)
     global_anim_grp = item_root_limb_property('anim_grp', None)

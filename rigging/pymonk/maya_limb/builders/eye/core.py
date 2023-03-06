@@ -14,11 +14,10 @@ from smks_core.rigging import blendshape_tools
 from smks_core.rigging.elements import RigElements
 
 from .eye_builder_exceptions import EditUvAlreadyActiveError
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MissingRootError
 from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_base_builder\
     import EyeBaseBuilder
 from ...pymel_limb_attributes import AttributesEnum
+from ...pymel_limb_properties import item_root_limb_property
 
 
 class Core(EyeBaseBuilder):
@@ -52,6 +51,13 @@ class Core(EyeBaseBuilder):
         # self.val_data_attr = None
         # self.type_data_attr = None
         self._global_builder = global_builder
+
+    global_rig_grp = item_root_limb_property('rig_grp', None)
+    global_skin_grp = item_root_limb_property('skin_grp', None)
+    global_anim_grp = item_root_limb_property('anim_grp', None)
+    global_system_grp = item_root_limb_property('system_grp', None)
+    global_scale_null = item_root_limb_property('global_scale_null', None)
+    global_msh_grp = item_root_limb_property('msh_grp', None)
 
     @property
     def global_builder(self):
@@ -137,23 +143,23 @@ class Core(EyeBaseBuilder):
     #     LOGGER.debug('node: {}'.format(node))
     #     return node
 
-    def _create_group(self, name):
-        node_name = self._get_name('group', extra_part=name)
-        if pm.objExists(node_name):
-            py_node = pm.PyNode(node_name)
-            raise NameError(
-                'A node named {} and of type {} already exists'.format(
-                    py_node, py_node.type()))
-        node = pm.createNode('transform', n=node_name)
-        LOGGER.debug('group: {}'.format(node))
-        return node
+    # def _create_group(self, name):
+    #     node_name = self._get_name('group', extra_part=name)
+    #     if pm.objExists(node_name):
+    #         py_node = pm.PyNode(node_name)
+    #         raise NameError(
+    #             'A node named {} and of type {} already exists'.format(
+    #                 py_node, py_node.type()))
+    #     node = pm.createNode('transform', n=node_name)
+    #     LOGGER.debug('group: {}'.format(node))
+    #     return node
 
-    def _create_null(self, name):
-        node = pm.createNode(
-            RigElements.transform_type(RigElements.NULL),
-            n=self._get_name(RigElements.NULL, 'eye_{}'.format(name)))
-        LOGGER.debug('null: {}'.format(node))
-        return node
+    # def _create_null(self, name):
+    #     node = pm.createNode(
+    #         RigElements.transform_type(RigElements.NULL),
+    #         n=self._get_name(RigElements.NULL, 'eye_{}'.format(name)))
+    #     LOGGER.debug('null: {}'.format(node))
+    #     return node
 
     def _create_msh_system_grps(self):
 
@@ -188,7 +194,7 @@ class Core(EyeBaseBuilder):
         LOGGER.info(f'self.root: {self.root}')
         LOGGER.info(f'self.global_system_grp: {self.global_system_grp}')
         LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
-        LOGGER.info(f'self.global_root_grp: {self.global_root_grp}')
+        LOGGER.info(f'self.global_rig_grp: {self.global_rig_grp}')
         pm.parent(self.system_grp, self.global_system_grp)
         for _ in (self.global_system_grp,):
             _.visibility.set(False)
@@ -227,8 +233,7 @@ class Core(EyeBaseBuilder):
     def _create_render_msh(self):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(
             self.system_msh)
-        self.msh = pm.rename(
-            self.msh, self._get_name(MayaShapes.MESH, self.name))
+        pm.rename(self.msh, self._get_name(MayaShapes.MESH, self.name))
         LOGGER.debug(f'self.msh: {self.msh}')
         pm.parent(self.msh, self.msh_grp, r=True)
 
@@ -423,7 +428,7 @@ class Core(EyeBaseBuilder):
 
     def _initialize_eye_rig(self):
         LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
-        pm.parent(self.pymel_limb, self.global_root_grp)
+        pm.parent(self.pymel_limb, self.global_rig_grp)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -461,7 +466,7 @@ class Core(EyeBaseBuilder):
         if not self.pymel_limb:
             raise RuntimeError(f'Expected an eye_loc, got: {self.pymel_limb}.')
         self.eye_placement_null = self._create_node(RigElements.NULL,
-                                                   'eye_placement')
+                                                    'eye_placement')
         self._create_control_attribute()
         self._connect_attributes()
 

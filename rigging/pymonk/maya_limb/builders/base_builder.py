@@ -2,7 +2,6 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.create.shape import create_shape
-from smks_core.rigging import DEFAULT_COLOR
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.display import set_color
 

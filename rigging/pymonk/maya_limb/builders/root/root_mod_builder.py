@@ -13,11 +13,25 @@ class RootModBuilder(BaseModBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RootModBuilder, self).__init__(pymel_limb, limb_settings)
 
+    global_rig_grp = item_root_limb_property('rig_grp', None)
+    global_msh_grp = item_root_limb_property('msh_grp', None)
+    global_anim_grp = item_root_limb_property('anim_grp', None)
+    global_system_grp = item_root_limb_property('system_grp', None)
+    global_skin_grp = item_root_limb_property('skin_grp', None)
+
     def _create_groups(self):
+        self.global_rig_grp = self._create_global_group('rig_root')
         self.global_msh_grp = self._create_global_group('msh')
+        self.global_anim_grp = self._create_global_group('anim')
+        self.global_system_grp = self._create_global_group('system')
+        self.global_skin_grp = self._create_global_group('skin')
+        pm.hide(self.global_system_grp)
 
     def _parent_groups(self):
-        pass
+        pm.parent(self.global_msh_grp, self.global_rig_grp)
+        pm.parent(self.global_anim_grp, self.global_rig_grp)
+        pm.parent(self.global_system_grp, self.global_rig_grp)
+        pm.parent(self.global_skin_grp, self.global_system_grp)
 
     def create(self):
         LOGGER.info(f'Creating Mod for {self.pymel_limb}...')
