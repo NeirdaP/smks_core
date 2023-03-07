@@ -1,8 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.maya_limb.builders.base_builder import BaseBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.base_mod_builder import \
+from smks_core.rigging.pymonk.maya_limb.builders.base.base_mod_builder import \
     BaseModBuilder
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \

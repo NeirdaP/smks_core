@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.maya_limb.builders.base_guide_builder import \
+from smks_core.rigging.pymonk.maya_limb.builders.base.base_guide_builder import \
     BaseGuideBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property

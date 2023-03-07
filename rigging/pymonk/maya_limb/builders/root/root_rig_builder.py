@@ -4,8 +4,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging.attributes import add_scale_attributes
 from smks_core.rigging.attributes import create_global_scale_null
-from smks_core.rigging.display import set_auto_color
-from smks_core.rigging.pymonk.maya_limb.builders.base_rig_builder import \
+from smks_core.rigging.pymonk.maya_limb.builders.base.base_rig_builder import \
     BaseRigBuilder
 
 
@@ -14,6 +13,7 @@ class RootRigBuilder(BaseRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RootRigBuilder, self).__init__(pymel_limb, limb_settings)
         self.name_args['core_name'] = ''
+        self.naming_args['core_name'] = ''
 
     def _create_groups(self):
         pass
@@ -57,7 +57,8 @@ class RootRigBuilder(BaseRigBuilder):
                                                  matrix=pm.xform(guide_jnt,
                                                                  q=True,
                                                                  ws=True,
-                                                                 matrix=True))
+                                                                 matrix=True),
+                                                 **self.naming_args)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 
             pm.parentConstraint(controller, self.skin_joints[i])

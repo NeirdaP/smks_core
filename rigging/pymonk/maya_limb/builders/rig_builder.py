@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 
-from smks_core.rigging.pymonk.maya_limb.builders.base_rig_builder import BaseRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.base.base_rig_builder import BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.fk_rig_builder import FkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.ik_rig_builder import IkRigBuilder
 

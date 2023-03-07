@@ -294,7 +294,8 @@ class BaseBuilder(object):
             line_width=PymonkEnum.CONTROLLER_WIDTH,
             parent=None,
             matrix=IDENTITY,
-            pymonk_type=AttributesEnum.CONTROLLERS):
+            pymonk_type=AttributesEnum.CONTROLLERS,
+            **kwargs):
         """
         Create a locator named after self.limb_name and self.side
         :param name: extra string to be added to the name after side and
@@ -315,6 +316,7 @@ class BaseBuilder(object):
         :return: transform node
         :rtype: pm.nt.Transform
         """
+        self.naming_args.update(kwargs)
         controller = create.controller(
             extra_part=name,
             shape_direction=shape_direction,

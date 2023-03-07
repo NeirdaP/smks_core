@@ -2,12 +2,10 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.curve_tools import copy_curve_shape
-from smks_core.utils.maya.display import set_color, set_color_index
+from smks_core.utils.maya.display import set_color_index
 from smks_core.rigging.display import set_auto_color
-from smks_core.rigging.pymonk.maya_limb.builders.base_guide_builder import \
-    BaseGuideBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_limb_property, item_root_limb_property
+    item_root_limb_property
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
@@ -15,7 +13,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuidesError, ExistingRigError
-from smks_core.rigging.pymonk.maya_limb.builders.base_mod_builder import \
+from smks_core.rigging.pymonk.maya_limb.builders.base.base_mod_builder import \
     BaseModBuilder
 from smks_core.utils.maya.shapes import MayaShapes
 
@@ -134,10 +132,10 @@ class BaseRigBuilder(BaseModBuilder):
         else:
             parent = self.parent_controllers[-1]
         for i, guide_jnt in enumerate(self.guide_joints):
-            controller = self._create_controller(str(i + 1), parent=parent,
-                                             matrix=pm.xform(guide_jnt, q=True,
-                                                             ws=True,
-                                                             matrix=True))
+            controller = self._create_controller(
+                str(i + 1), parent=parent, matrix=pm.xform(guide_jnt, q=True,
+                                                           ws=True,
+                                                           matrix=True))
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 
             pm.parentConstraint(controller, self.skin_joints[i])

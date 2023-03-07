@@ -251,16 +251,15 @@ class Core(EyeBaseBuilder):
         return False
 
     def _create_aim_anim(self):
-        LOGGER.info(f'_create_aim_anim: {self._create_aim_anim}')
         self._create_anim_grp()
 
         # self.aim_anim, self.aim_anim_node = pm.circle(
         #     normal=self.aim_vector,
         #     n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
-        self.aim_anim = self._create_controller('eye_aim',
+        self.aim_anim = self._create_controller('aim',
                                                 shape_direction=self.aim_vector)
-        self.pymel_limb.connect_multi_element(
-            self.aim_anim, AttributesEnum.CONTROLLERS)
+        # self.pymel_limb.connect_multi_element(
+        #     self.aim_anim, AttributesEnum.CONTROLLERS)
         set_color(self.aim_anim, self.color)
         LOGGER.info(f'self.aim_anim: {self.aim_anim}')
 

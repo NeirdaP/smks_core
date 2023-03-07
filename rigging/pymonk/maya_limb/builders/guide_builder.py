@@ -482,30 +482,31 @@ class GuideBuilder(RootGuideBuilder):
     def _create_guide_joints(self):
         guides = self.split_guides
         guides.insert(0, self.base_guide)
-        if self.ik_fk == 1 or self.pymel_limb.label == PymonkEnum.SOLE:
-            guides.append(self.tip_guide)
+        # if self.ik_fk == 1 or self.pymel_limb.label == PymonkEnum.SOLE:
+        #     guides.append(self.tip_guide)
         LOGGER.info('Creating joints for guides: {}'.format(guides))
         for i, guide in enumerate(guides):
             LOGGER.info('{}'.format(guide))
-            next_i = i + 1
             if i:
                 parent = self.guide_joints[-1]
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
             joint = self._create_guide_joint(
-                str(next_i), parent=parent,
+                str(i + 1), parent=parent,
                 pymonk_type=AttributesEnum.GUIDE_JOINTS)
             show_local_axes(joint)
             # self.pymel_limb.connect_multi_element(joint,
             #                                       AttributesEnum.GUIDE_JOINTS)
-            next_guide = self.guides[next_i]
             # if not ((self.ik_fk == 1 or
             #          self.pymel_limb.otherType.get() == PymonkEnum.SOLE)
             #         and guide == self.tip_guide):
             pm.pointConstraint(guide, joint)
-            pm.aimConstraint(next_guide, joint,
-                             aimVector=self.aim_vector,
+
+            # orient guide_joint
+            sign = -1 if guide == self.tip_guide else 1
+            pm.aimConstraint(self.guides[i + sign], joint,
+                             aimVector=[sign * _ for _ in self.aim_vector],
                              upVector=self.up_vector,
                              worldUpType='object',
                              worldUpObject=self.up_guide)
