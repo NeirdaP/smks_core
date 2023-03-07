@@ -1,4 +1,7 @@
 from six import string_types
+
+import pymel.core as pm
+
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
@@ -509,6 +512,28 @@ class AssetController(PymelLimbController):
                                      mirror_vector=mirror_vector)
 
             self.mirror_asset_limbs(child_limb)
+
+    def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
+        """
+        Get the mirror_pymel_limb from given pymel_limb and mirror the
+        guide's position
+        :param pymel_limb:
+        :type pymel_limb:
+        :param mirror_vector: optional mirror 3d vector, default is -x
+        :type mirror_vector: tuple, list
+        :return:
+        :rtype:
+        """
+        source_guides = pymel_limb.get_guides()
+        mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
+        destination_guides = mirror_pymel_limb.get_guides()
+        for source_guide, destination_guide in zip(source_guides,
+                                                   destination_guides):
+            LOGGER.info('source_guide: {}'.format(source_guide))
+            LOGGER.info('destination_guide: {}'.format(destination_guide))
+            source_position = pm.xform(source_guide, q=True, ws=True, t=True)
+            pm.xform(destination_guide, ws=True, t=[a * b for a, b in zip(
+                source_position, mirror_vector)])
 
     def create_asset_rig(self, pymel_limb):
         """

@@ -49,3 +49,9 @@ class BaseGuideBuilder(BaseBuilder):
 
     def create(self):
         raise NotImplementedError('Please implement create method.')
+
+    @staticmethod
+    def set_maya_to_guide_mode():
+        from maya import mel
+        mel.eval('setObjectPickMask "All" 0;')
+        mel.eval('setObjectPickMask "Surface" true;')

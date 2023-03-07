@@ -184,6 +184,7 @@ class PymelLimbController(object):
         # Ask the guide_builder to create the guides
         guide_builder.create()
         guide_builder.post_create()
+        guide_builder.set_maya_to_guide_mode()
 
     # Mod methods
     @staticmethod

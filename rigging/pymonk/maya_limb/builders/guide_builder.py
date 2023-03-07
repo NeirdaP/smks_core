@@ -9,7 +9,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
 from smks_core.utils.maya.axes import show_local_axes
 from smks_core.utils.maya.display import set_color, get_rgb_code_from_name
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.utils.maya.shaders import assign_lambert
+from smks_core.utils.maya.shaders import assign_lambert, create_shader
 from smks_core.rigging import create
 from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging.elements import RigElements
@@ -38,6 +38,10 @@ class GuideBuilder(RootGuideBuilder):
         self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
         self.naming_args = dict(self.name_args)
         self.naming_args['naming_convention'] = self.naming_convention
+        self._base_guides_shader = None
+        self._split_guides_shader = None
+        self._tip_guides_shader = None
+        self._up_guides_shader = None
 
         self._guides = []
         self.GUIDE_SHADER_NAME = 'guides_lambert'
@@ -90,6 +94,34 @@ class GuideBuilder(RootGuideBuilder):
     def guide_joints(self):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.GUIDE_JOINTS)
+
+    @property
+    def base_guides_shader(self):
+        if self._base_guides_shader is None:
+            self._base_guides_shader = self._create_guide_shader(
+                'base', self.GuideColors.BASE)
+        return self._base_guides_shader
+
+    @property
+    def split_guides_shader(self):
+        if self._split_guides_shader is None:
+            self._split_guides_shader = self._create_guide_shader(
+                'split', self.GuideColors.SPLIT)
+        return self._split_guides_shader
+
+    @property
+    def tip_guides_shader(self):
+        if self._tip_guides_shader is None:
+            self._tip_guides_shader = self._create_guide_shader(
+                'tip', self.GuideColors.TIP)
+        return self._tip_guides_shader
+
+    @property
+    def up_guides_shader(self):
+        if self._up_guides_shader is None:
+            self._up_guides_shader = self._create_guide_shader(
+                'up', self.GuideColors.UP)
+        return self._up_guides_shader
 
     def _get_curve_dict(self, guides):
         """
@@ -344,35 +376,26 @@ class GuideBuilder(RootGuideBuilder):
         """
         Set color for each guide node, based on their position in the limb
         """
-        color = self.GuideColors.BASE
-        set_color(self.base_guide, color=color)
-        base_lambert = assign_lambert(self.base_guide, 'base_guide_lambert',
-                                      use_existing=True)
-        base_lambert.color.set(get_rgb_code_from_name(color))
+        set_color(self.base_guide, color=self.GuideColors.BASE)
+        assign_lambert(self.base_guide, self.base_guides_shader,
+                       use_existing=True)
 
         if self.tip_guide:
-            color = self.GuideColors.TIP
-            set_color(self.tip_guide, color=color)
-            tip_lambert = assign_lambert(self.tip_guide, 'tip_guide_lambert',
-                                         use_existing=True)
-            tip_lambert.color.set(get_rgb_code_from_name(color))
+            set_color(self.tip_guide, color=self.GuideColors.TIP)
+            assign_lambert(self.tip_guide, self.tip_guides_shader,
+                           use_existing=True)
 
         if self.up_guide:
-            color = self.GuideColors.UP
-            set_color(self.up_guide, color=color)
-            up_lambert = assign_lambert(self.up_guide, 'up_guide_lambert',
-                                        use_existing=True)
-            up_lambert.color.set(get_rgb_code_from_name(color))
+            set_color(self.up_guide, color=self.GuideColors.UP)
+            assign_lambert(self.up_guide, self.up_guides_shader,
+                           use_existing=True)
 
         split_guides = self.split_guides
         if split_guides:
             for split_guide in split_guides:
-                color = self.GuideColors.SPLIT
-                set_color(split_guide, color=color)
-                split_lambert = assign_lambert(split_guide,
-                                               'split_guide_lambert',
-                                               use_existing=True)
-                split_lambert.color.set(get_rgb_code_from_name(color))
+                set_color(split_guide, color=self.GuideColors.SPLIT)
+                assign_lambert(split_guide, self.split_guides_shader,
+                               use_existing=True)
 
     @staticmethod
     def _get_position(start_position, direction_vector, length):
