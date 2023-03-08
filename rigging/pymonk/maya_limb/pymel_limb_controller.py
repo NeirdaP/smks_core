@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.utils.maya import pymel_tools
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -254,12 +254,6 @@ class PymelLimbController(object):
             except Exception as e:
                 raise e
 
-    @staticmethod
-    def delete_limb_elements(pymel_limb, attribute_name):
-        elements = pymel_limb.get_connected_elements(attribute_name)
-        pm.delete(elements)
-        pymel_limb.reset_multi_attr(attribute_name)
-
     @classmethod
     def delete_limb_guides(cls, pymel_limb):
         """
@@ -285,16 +279,17 @@ class PymelLimbController(object):
         #     tip_guide = limb.get_tip_guide()
         #     matrix = pm.xform(tip_guide, q=True, ws=True, m=True)
 
-        for attribute_name in (
-                AttributesEnum.GUIDES_GRP,
-                AttributesEnum.GUIDES,
-                AttributesEnum.GUIDE_HELPERS_GRP,
-                AttributesEnum.GUIDE_JOINTS,
-                AttributesEnum.GUIDE_CONTROLLERS,
-                AttributesEnum.GUIDE_SYSTEM_NODES
-        ):
+        # for attribute_name in (
+        #         AttributesEnum.GUIDES_GRP,
+        #         AttributesEnum.GUIDES,
+        #         AttributesEnum.GUIDE_HELPERS_GRP,
+        #         AttributesEnum.GUIDE_JOINTS,
+        #         AttributesEnum.GUIDE_CONTROLLERS,
+        #         AttributesEnum.GUIDE_SYSTEM_NODES
+        # ):
+        for attribute_name in pymel_limb.get_multi_attributes():
             try:
-                cls.delete_limb_elements(pymel_limb, attribute_name)
+                pymel_limb.delete_limb_elements(attribute_name)
             except pm.MayaAttributeError as e:
                 LOGGER.warning(str(e))
         pm.xform(pymel_limb, ws=True, m=matrix)
@@ -304,24 +299,27 @@ class PymelLimbController(object):
         if pymel_limb.otherType.get() == PymonkEnum.ROOT:
             rig_grp = pymel_limb.get_system_nodes()[0]
             pm.delete(rig_grp)
-        pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
-        pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
-        pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
 
-        pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR)
-        pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_IK)
-        pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR_IK)
-        pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_FK)
-        pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR_FK)
-        pymel_limb.delete_attr(AttributesEnum.SKIN_JOINTS_MIRROR)
-        pymel_limb.delete_attr(AttributesEnum.SYSTEM_NODES_MIRROR)
-        pymel_limb.delete_attr(AttributesEnum.IK)
-        pymel_limb.delete_attr(AttributesEnum.IK_MIRROR)
-        pymel_limb.delete_attr(AttributesEnum.FK)
-        pymel_limb.delete_attr(AttributesEnum.FK_MIRROR)
-        pymel_limb.delete_attr(AttributesEnum.IK_SNAP)
-        pymel_limb.delete_attr(AttributesEnum.IK_SNAP_MIRROR)
-        pymel_limb.delete_attr(AttributesEnum.IK_JOINTS)
-        pymel_limb.delete_attr(AttributesEnum.IK_JOINTS_MIRROR)
+        for attr in pymel_limb.get_multi_attributes():
+            pymel_limb.reset_multi_attr(attr)
+        # pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
+        # pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
+        # pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
+        #
+        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR)
+        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_IK)
+        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR_IK)
+        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_FK)
+        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR_FK)
+        # pymel_limb.delete_attr(AttributesEnum.SKIN_JOINTS_MIRROR)
+        # pymel_limb.delete_attr(AttributesEnum.SYSTEM_NODES_MIRROR)
+        # pymel_limb.delete_attr(AttributesEnum.IK)
+        # pymel_limb.delete_attr(AttributesEnum.IK_MIRROR)
+        # pymel_limb.delete_attr(AttributesEnum.FK)
+        # pymel_limb.delete_attr(AttributesEnum.FK_MIRROR)
+        # pymel_limb.delete_attr(AttributesEnum.IK_SNAP)
+        # pymel_limb.delete_attr(AttributesEnum.IK_SNAP_MIRROR)
+        # pymel_limb.delete_attr(AttributesEnum.IK_JOINTS)
+        # pymel_limb.delete_attr(AttributesEnum.IK_JOINTS_MIRROR)
 
 

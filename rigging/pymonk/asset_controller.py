@@ -495,7 +495,7 @@ class AssetController(PymelLimbController):
                     item=child_limb, parent=mirror_parent,
                     mirror_vector=mirror_vector)
                 LOGGER.debug('{}mirror_position: {}'.format(ind.nt(2),
-                            mirror_position))
+                             mirror_position))
 
                 # try to get the mirror child limb
                 try:
@@ -504,7 +504,7 @@ class AssetController(PymelLimbController):
                         mirror_child_limb, pymel_limb, position=mirror_position)
                 except NoMirrorLimbError as e:
                     # mirror child limb does not exist yet
-                    LOGGER.warning('{}, adding a new one...'.format(str(e)))
+                    LOGGER.debug('{}, adding a new one...'.format(str(e)))
                     self.mirror_limb(child_limb,
                                      mirror_parent,
                                      mirror_side=mirror_side,
@@ -512,6 +512,20 @@ class AssetController(PymelLimbController):
                                      mirror_vector=mirror_vector)
 
             self.mirror_asset_limbs(child_limb)
+
+    def mirror_asset_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
+        self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector)
+        children_limbs = pymel_limb.get_children()
+        for child_limb in children_limbs:
+            # get each child side
+            child_side_name = child_limb.get_side_name()
+            # if child is sided
+            if child_side_name in PymonkEnum.SIDES:
+                # get mirror side
+                mirror_side = self.get_mirror_side(child_limb)
+                LOGGER.debug('mirror_side: {}'.format(mirror_side))
+
+            self.mirror_asset_guides(child_limb)
 
     def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
         """
@@ -529,8 +543,8 @@ class AssetController(PymelLimbController):
         destination_guides = mirror_pymel_limb.get_guides()
         for source_guide, destination_guide in zip(source_guides,
                                                    destination_guides):
-            LOGGER.info('source_guide: {}'.format(source_guide))
-            LOGGER.info('destination_guide: {}'.format(destination_guide))
+            LOGGER.debug('source_guide: {}'.format(source_guide))
+            LOGGER.debug('destination_guide: {}'.format(destination_guide))
             source_position = pm.xform(source_guide, q=True, ws=True, t=True)
             pm.xform(destination_guide, ws=True, t=[a * b for a, b in zip(
                 source_position, mirror_vector)])

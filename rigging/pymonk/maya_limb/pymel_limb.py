@@ -1,10 +1,9 @@
-import traceback
-
 from six import string_types
 
 import pymel.core as pm
 from pymel.internal.factories import virtualClasses
 
+from smks_core.logging import SPACE
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.joints import get_joint_type_index
@@ -541,34 +540,45 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_ik_mirror(self):
         return self.get_connected_elements(AttributesEnum.IK_MIRROR)
 
-    def delete_attr(self, attr):
-        if pm.hasAttr(self, attr) and self.get_connected_elements(attr):
-            connected_node = self.get_connected_elements(attr)[-1]
-            children = pm.listRelatives(connected_node)
-            for child in children:
-                if pm.hasAttr(child,
-                              AttributesEnum.LIMB_PART_TYPE):
-                    if len(pm.listConnections(
-                            '{}.{}'.format(
-                                child,
-                                AttributesEnum.LIMB_PART_TYPE),
-                            s=True)):
-                        child_limb = pm.listConnections(
-                            '{}.{}'.format(
-                                child,
-                                AttributesEnum.LIMB_PART_TYPE),
-                            s=True)[0]
-                        if not child_limb == self:
-                            pm.parent(child, w=True)
+    def get_multi_attributes(self):
+        multi_attributes = []
+        for attr in pm.listAttr(self, ud=True):
+            LOGGER.info(attr)
+            attribute = pm.Attribute(f'{self}.{attr}')
+            attr_type = pm.getAttr(attribute, type=True)
+            LOGGER.info(f'{SPACE}{attribute}: type: {attr_type}')
+            if attr_type == 'TdataCompound':
+                multi_attributes.append(attr)
+        return multi_attributes
 
-        if pm.hasAttr(self, attr):
-            if pm.getAttr('{}.{}'.format(self, attr), mi=True) is not None:
-                for i in range(0, len(pm.getAttr('{}.{}'.format(self, attr),
-                                                 mi=True))):
-                    if len(pm.listConnections('{}.{}[{}]'.format(self,
-                                                                 attr, i))):
+    def delete_attr(self, attr):
+        """
+        delete given attribute
+        :param attr: attribute name
+        :type attr: str
+        """
+        attribute = pm.Attribute(f'{self}.{attr}')
+        if pm.objExists(attribute):
+            connected_elements = self.get_connected_elements(attr)
+            if connected_elements:
+                connected_node = connected_elements[-1]
+                children = pm.listRelatives(connected_node)
+                for child in children:
+                    if pm.hasAttr(child, AttributesEnum.LIMB_PART_TYPE):
+                        connections = pm.listConnections(
+                                f'{child}.{AttributesEnum.LIMB_PART_TYPE}',
+                                s=True)
+                        if connections:
+                            child_limb = connections[0]
+                            if child_limb != self:
+                                pm.parent(child, w=True)
+
+            if pm.getAttr(f'{self}.{attr}', mi=True) is not None:
+                for i, multi_indice in enumerate(
+                        pm.getAttr(f'{self}.{attr}', multiIndices=True)):
+                    if len(pm.listConnections(f'{self}.{attr}[{i}]')):
                         connected_node = pm.listConnections(
-                            '{}.{}[{}]'.format(self, attr, i))
+                            f'{self}.{attr}[{i}]')
                         pm.delete(connected_node)
             self.deleteAttr(attr)
 
@@ -581,6 +591,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         attribute_name = node_type
         self.delete_attr(attribute_name)
         self.addAttr(attribute_name, multi=True)
+
+    def delete_limb_elements(self, attribute_name):
+        attribute = pm.Attribute(f'{self}.{attribute_name}')
+        if not pm.addAttr(attribute, q=True, multi=True):
+            raise AttributeError(f'Only attributes of type multi should be '
+                                 f'deleted. {attribute} should be skipped.')
+        elements = self.get_connected_elements(attribute_name)
+        pm.delete(elements)
+        self.reset_multi_attr(attribute_name)
 
     # def add_label_attr(self, label):
     #     self.addAttr(label, at='bool')
@@ -647,13 +666,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             element_plug_attribute = self.get_any_attribute(
                 element, element_plug_attribute_name)
             existing_connections = self.get_connected_elements(attribute_name)
-            LOGGER.debug('element: {}'.format(element))
-            LOGGER.debug('existing_connections: {}'.format(existing_connections))
+            LOGGER.debug(f'element: {element}')
+            LOGGER.debug(f'existing_connections: {existing_connections}')
             if element in existing_connections:
                 message = (
                     f'element {element} is already connected to {pymel_attr}.'
                     'Skipping connection.')
-                raise RuntimeError(message)
+                # raise RuntimeError(message)
                 LOGGER.warning(message)
                 return
         except pm.MayaAttributeError:
@@ -662,8 +681,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if multi:
             if index is None:
                 raise IndexError(f'Expected an index got {index}.')
+            if not pm.addAttr(pymel_attr, q=True, multi=True):
+                raise AttributeError(f'Cannot connect {pymel_attr} >'
+                                     f' {element_plug_attribute}.\n'
+                                     f'({pymel_attr} is non-multi)')
             pm.connectAttr(pymel_attr[index], element_plug_attribute)
         else:
+            if pm.addAttr(pymel_attr, q=True, multi=True):
+                raise AttributeError(f'Cannot connect {pymel_attr} >'
+                                     f' {element_plug_attribute}.\n'
+                                     f'({pymel_attr} is multi)')
             pm.connectAttr(pymel_attr, element_plug_attribute)
 
     def connect_multi_element(

@@ -100,7 +100,7 @@ class BaseRigBuilder(BaseModBuilder):
                                                        ws=True, matrix=True))
 
     def _duplicate_guide_jnt_shape(self, guide_jnt, controller):
-        LOGGER.info(f'Duplicating shapes from {guide_jnt} to {controller}...')
+        LOGGER.debug(f'Duplicating shapes from {guide_jnt} to {controller}...')
         source_shapes = guide_jnt.getShapes(type=MayaShapes.NURBS_CURVE)
         destination_shapes = controller.getShapes(type=MayaShapes.NURBS_CURVE)
         for i, source_shape in enumerate(source_shapes):
@@ -111,12 +111,12 @@ class BaseRigBuilder(BaseModBuilder):
                 destination_shape = destination_shapes[i]
             copy_curve_shape(source_shape, destination_shape)
 
-            LOGGER.info(f'Applying source_color_index {source_color_index}, '
+            LOGGER.debug(f'Applying source_color_index {source_color_index}, '
                         f'from source_shape {source_shape} to '
                         f'destination_shape {destination_shape}.')
             set_color_index(destination_shape, source_color_index)
             new_index = destination_shape.overrideColor.get()
-            LOGGER.info(f'source_color_index {source_color_index}, new_index'
+            LOGGER.debug(f'source_color_index {source_color_index}, new_index'
                         f' {new_index} ')
 
     def _create_controllers(self):
