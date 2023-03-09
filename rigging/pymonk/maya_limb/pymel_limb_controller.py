@@ -241,6 +241,7 @@ class PymelLimbController(object):
         Delete all the guide elements of the given pymel limb and reset all its
         guides attributes
         """
+        LOGGER.info(f'pymel_limb: {pymel_limb}')
         guides = pymel_limb.get_guides()
         if not guides:
             raise MissingGuidesError(f'Limb {pymel_limb} does not have any '
@@ -257,6 +258,9 @@ class PymelLimbController(object):
             except IndexError as e:
                 LOGGER.warning(str(e))
 
+        LOGGER.info(f'Storing matrix from pymel_limb {pymel_limb}...')
+        old_position = pm.xform(pymel_limb, q=True, ws=True, t=True)
+        LOGGER.info(f'old_position: {old_position}')
         matrix = pm.xform(pymel_limb, q=True, ws=True, m=True)
 
         # follower_limbs = pymel_limb.get_followers()
@@ -272,7 +276,14 @@ class PymelLimbController(object):
                 pymel_limb.delete_limb_elements(attribute_name)
             except pm.MayaAttributeError as e:
                 LOGGER.warning(str(e))
+        LOGGER.info(f'Re-applying stored matrix to pymel_limb {pymel_limb}...')
         pm.xform(pymel_limb, ws=True, m=matrix)
+
+        new_position = pm.xform(pymel_limb, q=True, ws=True, t=True)
+        LOGGER.info(f'new_position: {new_position}')
+        if old_position != new_position:
+            raise ValueError(f'Expected pymel_limb {pymel_limb} to be at the '
+                             f'same position {old_position}, got {new_position}')
 
     @staticmethod
     def delete_limb_rig(pymel_limb):

@@ -12,7 +12,7 @@ from smks_core.utils.maya.xforms import get_mirror_position
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingRootError
+    ExistingRootError, MissingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     NoMirrorLimbError
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
@@ -466,8 +466,11 @@ class AssetController(AssetProperties):
         """
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
-            self.delete_limb_guides(child_limb)
-        self.delete_limb_guides(pymel_limb)
+            self.delete_asset_guides(child_limb)
+        try:
+            self.delete_limb_guides(pymel_limb)
+        except MissingGuidesError as e:
+            LOGGER.warning(str(e))
 
     def delete_asset_rig(self, pymel_limb):
         """
