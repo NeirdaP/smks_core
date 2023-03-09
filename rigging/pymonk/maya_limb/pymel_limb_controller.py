@@ -5,9 +5,9 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from .pymel_limb_exceptions import MissingGuidesError
 
 from ..limb_settings import LimbSettings
-from .builders.guide_builder import GuideBuilder
 from .pymel_limb_attributes import AttributesEnum
 
 
@@ -61,6 +61,13 @@ class PymelLimbController(object):
 
     @classmethod
     def get_pymel_limb_from_element(cls, element):
+        """
+        Return the PymelLimb connected to limbpart_type attribute of given item.
+        :param element: item to get connections from.
+        :type element: pm.nt.Transform, pm.nt.Joint
+        :return: related PymelLimb
+        :rtype: PymelLimb
+        """
         connections = pm.listConnections(
             f'{element}.{AttributesEnum.LIMB_PART_TYPE}', d=False, s=True)
         for pymel_limb in cls.get_pymel_limbs():
@@ -101,65 +108,47 @@ class PymelLimbController(object):
                         pymel_limbs_of_type.add(pymel_limb)
         return list(pymel_limbs_of_type)
 
-    @classmethod
-    def get_pymel_limb_from_name(cls, name):
-        """
-        Return a pymel_limb instance that has the given name
-        :param name: name that the sought pymel_limb should have
-        :type name: str
-        :return: PymelLimb instance with given name
-        :rtype: PymelLimb
-        """
-        pymel_limbs = cls.get_pymel_limbs()
-        for pymel_limb in pymel_limbs:
-            if pymel_limb.name() == name:
-                return pymel_limb
+    # @classmethod
+    # def get_pymel_limb_from_name(cls, name):
+    #     """
+    #     Return a pymel_limb instance that has the given name
+    #     :param name: name that the sought pymel_limb should have
+    #     :type name: str
+    #     :return: PymelLimb instance with given name
+    #     :rtype: PymelLimb
+    #     """
+    #     pymel_limbs = cls.get_pymel_limbs()
+    #     for pymel_limb in pymel_limbs:
+    #         if pymel_limb.name() == name:
+    #             return pymel_limb
 
-    @classmethod
-    def get_selected_pymel_limbs(cls):
-        """
-        Return a list of selected pymel_limbs
-        :return: selected pymel_limbs
-        :rtype: list
-        """
-        pymel_limbs = cls.get_pymel_limbs()
-        return pm.ls(pymel_limbs, sl=True)
+    # @classmethod
+    # def get_selected_pymel_limbs(cls):
+    #     """
+    #     Return a list of selected pymel_limbs
+    #     :return: selected pymel_limbs
+    #     :rtype: list
+    #     """
+    #     pymel_limbs = cls.get_pymel_limbs()
+    #     return pm.ls(pymel_limbs, sl=True)
 
-    @classmethod
-    def get_selected_pymel_limbs_of_type(cls, limb_type):
-        """
-        Return a list of selected pymel_limbs with specific limb_type
-        :param limb_type: specific desired limb_type name
-        :rtype limb_type: str
-        :return: selected pymel_limbs
-        :rtype: list
-        """
-        type_specific_pymel_limbs = cls.get_pymel_limbs_of_type(limb_type)
-        return pm.ls(type_specific_pymel_limbs, sl=True)
+    # @classmethod
+    # def get_selected_pymel_limbs_of_type(cls, limb_type):
+    #     """
+    #     Return a list of selected pymel_limbs with specific limb_type
+    #     :param limb_type: specific desired limb_type name
+    #     :rtype limb_type: str
+    #     :return: selected pymel_limbs
+    #     :rtype: list
+    #     """
+    #     type_specific_pymel_limbs = cls.get_pymel_limbs_of_type(limb_type)
+    #     return pm.ls(type_specific_pymel_limbs, sl=True)
 
     @staticmethod
     def parent_limb(pymel_limb, new_parent_pymel_limb):
         pm.parent(pymel_limb, new_parent_pymel_limb)
 
     # Selection methods
-    @staticmethod
-    def set_limb_graph_position(limb_loc, graph_position):
-        """
-        Set the limb_loc.graph_position attribute to given x,y coordinates
-        :param limb_loc:
-        :type limb_loc:
-        :param graph_position:
-        :type graph_position:
-        """
-        LOGGER.debug('Setting graph_position {} to limb_loc {}...'.format(
-            graph_position, limb_loc))
-        limb_loc.graph_position.set(graph_position)
-
-    # @classmethod
-    # def get_limb_name(cls, limb_loc):
-    #     # cls.check_pymel_limb(limb_loc)
-    #     return limb_loc.nodeName().capitalize()
-
     @staticmethod
     def select_maya_limb(pymel_limbs):
         """
@@ -171,7 +160,7 @@ class PymelLimbController(object):
 
     # Guides methods
     @staticmethod
-    def create_limb_guides(pymel_limb):
+    def build_limb_guides(pymel_limb):
         """
         Create given pymel_limb's guides
         :param pymel_limb: PymelLimb instance
@@ -188,7 +177,7 @@ class PymelLimbController(object):
 
     # Mod methods
     @staticmethod
-    def create_limb_mod(pymel_limb):
+    def build_limb_mod(pymel_limb):
         """
         Get the appropriate builder to build specific geometries necessary
         for given pymel limb
@@ -207,16 +196,8 @@ class PymelLimbController(object):
 
     # Rig methods
     @staticmethod
-    def create_limb_rig(pymel_limb):
+    def build_limb_rig(pymel_limb):
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
-
-        # Create an instance of ModBuilder
-        # mod_builders = limb_settings.get_mod_builders(pymel_limb)
-        # LOGGER.info('mod_builders: {}'.format(mod_builders))
-
-        # Ask the guide_builder to create the rig
-        # for builder in mod_builders:
-        #     builder.create()
 
         # Create an instance of RigBuilder
         rig_builders = limb_settings.get_rig_builders(pymel_limb)
@@ -260,10 +241,14 @@ class PymelLimbController(object):
         Delete all the guide elements of the given pymel limb and reset all its
         guides attributes
         """
+        guides = pymel_limb.get_guides()
+        if not guides:
+            raise MissingGuidesError(f'Limb {pymel_limb} does not have any '
+                                     f'guide to delete.')
         children_pymel_limbs = pymel_limb.get_children(ad=False)
         guides_grp = pymel_limb.get_guides_grp()
 
-        # un-parent every child to avoid them being deleted
+        # un-parent every child to prevent them from being deleted
         for child in children_pymel_limbs:
             LOGGER.info('Getting base guide from {}...'.format(child))
             try:
@@ -279,15 +264,10 @@ class PymelLimbController(object):
         #     tip_guide = limb.get_tip_guide()
         #     matrix = pm.xform(tip_guide, q=True, ws=True, m=True)
 
-        # for attribute_name in (
-        #         AttributesEnum.GUIDES_GRP,
-        #         AttributesEnum.GUIDES,
-        #         AttributesEnum.GUIDE_HELPERS_GRP,
-        #         AttributesEnum.GUIDE_JOINTS,
-        #         AttributesEnum.GUIDE_CONTROLLERS,
-        #         AttributesEnum.GUIDE_SYSTEM_NODES
-        # ):
         for attribute_name in pymel_limb.get_multi_attributes():
+            if attribute_name in (AttributesEnum.FOLLOWER_GUIDES, ):
+                LOGGER.info(f'Skipping attribute_name {attribute_name}.')
+                continue
             try:
                 pymel_limb.delete_limb_elements(attribute_name)
             except pm.MayaAttributeError as e:
@@ -302,24 +282,3 @@ class PymelLimbController(object):
 
         for attr in pymel_limb.get_multi_attributes():
             pymel_limb.reset_multi_attr(attr)
-        # pymel_limb.reset_multi_attr(AttributesEnum.SKIN_JOINTS)
-        # pymel_limb.reset_multi_attr(AttributesEnum.CONTROLLERS)
-        # pymel_limb.reset_multi_attr(AttributesEnum.SYSTEM_NODES)
-        #
-        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR)
-        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_IK)
-        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR_IK)
-        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_FK)
-        # pymel_limb.delete_attr(AttributesEnum.CONTROLLERS_MIRROR_FK)
-        # pymel_limb.delete_attr(AttributesEnum.SKIN_JOINTS_MIRROR)
-        # pymel_limb.delete_attr(AttributesEnum.SYSTEM_NODES_MIRROR)
-        # pymel_limb.delete_attr(AttributesEnum.IK)
-        # pymel_limb.delete_attr(AttributesEnum.IK_MIRROR)
-        # pymel_limb.delete_attr(AttributesEnum.FK)
-        # pymel_limb.delete_attr(AttributesEnum.FK_MIRROR)
-        # pymel_limb.delete_attr(AttributesEnum.IK_SNAP)
-        # pymel_limb.delete_attr(AttributesEnum.IK_SNAP_MIRROR)
-        # pymel_limb.delete_attr(AttributesEnum.IK_JOINTS)
-        # pymel_limb.delete_attr(AttributesEnum.IK_JOINTS_MIRROR)
-
-

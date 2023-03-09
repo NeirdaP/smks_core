@@ -4,7 +4,7 @@ from . import pymel_limb_tests
 SPACE = ' ' * 4
 
 
-def run_tests():
+def run():
     tests_list = (
         pymel_limb_tests.get_asset_root_return,
         pymel_limb_tests.root_is_unique,

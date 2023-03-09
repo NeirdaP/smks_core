@@ -97,6 +97,7 @@ class CustomPymelJoint(pm.nt.Joint):
             pass
         return False
 
+
 # virtualClasses.register(CustomPymelTransform, nameRequired=False)
 
 #  __   ___  __   __   __       ___  __   __   __

@@ -5,14 +5,12 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
+from smks_core.rigging.pymonk.asset_properties import AssetProperties
 
 from smks_core.utils.maya.xforms import get_mirror_position
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
-    PymelLimbController
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MultipleRootsError
+
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRootError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -21,7 +19,7 @@ from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.automonk.character_sets import create_character_sets
 
 
-class AssetController(PymelLimbController):
+class AssetController(AssetProperties):
     """
     Methods to build and edit Pymonk Asset structures:
     - get_initialized_pymel_limb
@@ -31,132 +29,6 @@ class AssetController(PymelLimbController):
     """
     def __init__(self):
         super(AssetController, self).__init__()
-
-    @property
-    def root_pymel_limb(self):
-        """
-        List all existing PymelLimb instances of type PymonkEnum.ROOT
-        in the Maya scene and return the first one.
-        :return: PymelLimb instance if a root_limb exists or None
-        :rtype: PymelLimb, None
-        """
-        root_pymel_limbs = self.get_pymel_limbs_of_type(PymonkEnum.ROOT)
-        if not root_pymel_limbs:
-            return None
-        if len(root_pymel_limbs) > 1:
-            raise MultipleRootsError(
-                'Expected only one PymelLimb of type \'{}\', found: {}.'
-                .format(PymonkEnum.ROOT, len(root_pymel_limbs)))
-        return root_pymel_limbs[0]
-
-    @property
-    def asset_name(self):
-        """
-        Return asset_name of the root LimbLoc in the scene if any.
-        :return: asset_name or None if no root in the scene
-        :rtype: str, unicode, None
-        """
-        root_pymel_limb = self.root_pymel_limb
-        if root_pymel_limb is None:
-            return None
-        asset_name = root_pymel_limb.asset_name.get()
-        return asset_name
-
-    @asset_name.setter
-    def asset_name(self, asset_name):
-        self.root_pymel_limb.asset_name.set(asset_name)
-
-    @staticmethod
-    def _get_limb_settings(limb_type):
-        """
-        :param limb_type: limb_type name string
-        :type limb_type: str
-        :return: BaseLimb instance, based on given limb_type name
-        :rtype: BaseLimb
-        """
-        limb_settings = LimbSettings.get_from_name(limb_type)
-        if limb_settings is None:
-            raise TypeError(
-                'Expected a valid limb_type string ({}), got {}'.format(
-                    LimbSettings.get_names(), limb_type))
-        return limb_settings
-
-    def get_pymel_limb(
-            self, core_name, global_index=None, limb_settings=None,
-            asset_name=asset_name,
-            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME,
-            force_create=False):
-        """
-        Return a LimbLoc from a given name, whether it exists or not. If it
-        exists, return an instance of the LimbLoc PymelNode, and if not, create
-        one and return it.
-        :param core_name: Core Name of the desired LimbLoc
-        :type core_name: str
-        :param global_index: Global Index of pymel_limb
-        :type global_index: int
-        :param limb_settings: Limb settings instance
-        :type limb_settings: BaseLimb
-        :param asset_name: Asset Name of the desired PymelLimb (strictly for
-        root limbs)
-        :type asset_name: str
-        :param naming_convention_name: Name of the desired Naming Convention
-        :type naming_convention_name: str
-        :param force_create: Set to True if you want to force the creation of a
-        new PymelLimb
-        :type force_create: bool
-        :return: new or already existing LimbLoc Pymel instance
-        :rtype: PymelLimb
-        """
-        naming_convention = get_convention(naming_convention_name)
-
-        side = limb_settings.side
-        # Build pymel_limb name
-        pymel_limb_name = naming_convention.get_name(
-            core_name, 'limb', side=side, extra_part='')
-        # Check of required pymel_limb is of type root and if no other root
-        # exists.
-        if core_name == PymonkEnum.ROOT and self.root_pymel_limb:
-            raise ExistingRootError('Only one single Asset Root can exist '
-                                    'in a scene.')
-        if force_create:
-            pymel_limb = None
-        else:
-            pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
-            pymel_limb.initialize(limb_settings, global_index,
-                                  asset_name=asset_name)
-        return pymel_limb
-
-    @classmethod
-    def return_higher_index(cls, limb, higher_index, indent=0):
-        ind = Indent(indent)
-        global_index = limb.global_index.get()
-        if global_index > higher_index:
-            higher_index = global_index
-        for child in limb.get_children():
-            higher_index = cls.return_higher_index(
-                child, higher_index, indent=indent+1)
-        return higher_index
-
-    def _get_max_global_index(self):
-        root_limb = self.root_pymel_limb
-        if root_limb:
-            max_global_index = self.return_higher_index(root_limb, 0)
-            return max_global_index
-        else:
-            return 0
-
-    def _get_next_global_index(self):
-        if self.root_pymel_limb:
-            min_global_index = len(self.root_pymel_limb.get_children(ad=True))
-            max_global_index = self._get_max_global_index()
-            if max_global_index < min_global_index:
-                raise IndexError(
-                    'Expected a minimum global index of {}, got {}'.format(
-                        min_global_index, max_global_index))
-            next_global_index = max_global_index + 1
-            return next_global_index
-        else:
-            return 0
 
     def create_asset(self, asset_name, naming_convention_name):
         """
@@ -207,7 +79,7 @@ class AssetController(PymelLimbController):
             if limb_settings is None:
                 limb_settings = LimbSettings.get_from_name(limb_type)
             # Get a new pymel_limb
-            pymel_limb = self.get_pymel_limb(
+            pymel_limb = self._get_pymel_limb(
                 global_index=global_index,
                 core_name=limb_type,
                 limb_settings=limb_settings,
@@ -456,7 +328,7 @@ class AssetController(PymelLimbController):
         Create the guides of the given pymel limb and the guides
         of all its children
         """
-        self.create_limb_guides(pymel_limb)
+        self.build_limb_guides(pymel_limb)
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.create_asset_guides(child_limb)
@@ -556,7 +428,7 @@ class AssetController(PymelLimbController):
         :param pymel_limb: pymel limb to start building rig from
         :type pymel_limb: PymelLimb
         """
-        self.create_limb_rig(pymel_limb)
+        self.build_limb_rig(pymel_limb)
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.create_asset_rig(child_limb)
@@ -569,7 +441,7 @@ class AssetController(PymelLimbController):
         :param pymel_limb: pymel limb to start building mod from
         :type pymel_limb: PymelLimb
         """
-        self.create_limb_mod(pymel_limb)
+        self.build_limb_mod(pymel_limb)
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.create_asset_mod(child_limb)

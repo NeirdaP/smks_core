@@ -1,10 +1,12 @@
 import pymel.core as pm
 
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.rigging.pymonk.asset_controller import AssetController
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.maya_limb import PymelLimbController
-from smks_core.rigging.pymonk.maya_limb import PymelLimb
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
+    PymelLimbController
+from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import ExistingRootError
 
@@ -18,8 +20,8 @@ def get_asset_root_return():
     :rtype:
     """
     pymel_limb_controller = PymelLimbController()
-    root_pymel_limb = pymel_limb_controller.get_initialized_pymel_limb(PymonkEnum.ROOT,
-                                                                       asset_name=TEST_ASSET_NAME)
+    root_pymel_limb = pymel_limb_controller.get_initialized_pymel_limb(
+        PymonkEnum.ROOT, asset_name=TEST_ASSET_NAME)
     if not root_pymel_limb:
         raise RuntimeError(
             'Nothing was returned from LimbController.get_limb_loc')
@@ -137,3 +139,41 @@ def root_limb_naming_convention():
         delete_pymel_limb(root_pymel_limb)
 
     # print('limb_instance.name: {}'.format(limb_instance.name))
+
+
+def get_all_nodes():
+    prior_nodes = pm.ls()
+    print(f'prior_nodes ({len(prior_nodes)})')
+    prior_nodes_set = set(prior_nodes)
+    print(f'prior_nodes_set ({len(prior_nodes_set)})')
+    if len(prior_nodes) != len(prior_nodes_set):
+        raise RuntimeError(f'Expected the same amount of prior_nodes ('
+                           f'{prior_nodes}) and prior_nodes_set '
+                           f'({prior_nodes_set})')
+    return prior_nodes_set
+
+
+def test_pymel_limb_delete_guides(test_type='spine'):
+    # Create AssetController instance
+    asset_controller = AssetController()
+    # Create new test asset
+    asset_controller.create_asset('Test Asset', 'Supamonks')
+
+    # Create PymelLimb
+    pymel_limb = asset_controller.add_child_limb_of_type(
+        asset_controller.root_pymel_limb, test_type, position=None, side=None)
+
+    prior_nodes = get_all_nodes()
+    asset_controller.create_asset_guides(asset_controller.root_pymel_limb)
+
+    guide_nodes = get_all_nodes()
+
+    asset_controller.delete_asset_guides(asset_controller.root_pymel_limb)
+
+    test_nodes = get_all_nodes()
+
+    if len(test_nodes) > len(prior_nodes):
+        leftover_nodes = test_nodes.difference(prior_nodes)
+        pm.sets(leftover_nodes, n='leftover_nodes_set')
+        raise RuntimeError(f'{len(leftover_nodes)} leftover_nodes are still '
+                           f'in the scene.')

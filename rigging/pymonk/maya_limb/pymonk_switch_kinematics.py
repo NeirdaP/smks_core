@@ -1,9 +1,9 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.maya_limb import PymelLimbController
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
+    PymelLimbController
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.switch_kinematics import snap_item
 from smks_core.rigging.switch_kinematics import set_value
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -60,8 +60,7 @@ class SwitchKinematics(PymelLimbController):
 
     @staticmethod
     def get_sole(leg_limb):
-        foot = pm.listConnections(f'{leg_limb}.{AttributesEnum.IK}',
-                                  t='joint')
+        foot = pm.listConnections(f'{leg_limb}.{AttributesEnum.IK}', t='joint')
         if len(foot):
             toe = pm.listConnections(f'{foot[0]}.{AttributesEnum.IK}',
                                      t='joint')

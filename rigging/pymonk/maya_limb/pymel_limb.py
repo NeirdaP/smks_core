@@ -543,10 +543,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_multi_attributes(self):
         multi_attributes = []
         for attr in pm.listAttr(self, ud=True):
-            LOGGER.info(attr)
+            LOGGER.debug(attr)
             attribute = pm.Attribute(f'{self}.{attr}')
             attr_type = pm.getAttr(attribute, type=True)
-            LOGGER.info(f'{SPACE}{attribute}: type: {attr_type}')
+            LOGGER.debug(f'{SPACE}{attribute}: type: {attr_type}')
             if attr_type == 'TdataCompound':
                 multi_attributes.append(attr)
         return multi_attributes
@@ -593,11 +593,21 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.addAttr(attribute_name, multi=True)
 
     def delete_limb_elements(self, attribute_name):
+        """
+        Delete limb elements connected to an attribute with given attribute_name
+        :param attribute_name: name of the attribute to delete connections from
+        :type attribute_name: str
+        """
         attribute = pm.Attribute(f'{self}.{attribute_name}')
         if not pm.addAttr(attribute, q=True, multi=True):
             raise AttributeError(f'Only attributes of type multi should be '
                                  f'deleted. {attribute} should be skipped.')
         elements = self.get_connected_elements(attribute_name)
+        LOGGER.info(f'Deleting {len(elements)} limb_elements from'
+                    f' {self}.{attribute_name} ('
+                    f'{pm.getAttr(attribute, type=True)})...')
+        for element in elements:
+            LOGGER.debug(f'{SPACE}- {element}')
         pm.delete(elements)
         self.reset_multi_attr(attribute_name)
 

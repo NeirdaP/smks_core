@@ -1,13 +1,15 @@
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
 
 
 def test_limb_loc_types():
-    from smks_core.rigging.pymonk.maya_limb import PymelLimbController
-    test_controller = PymelLimbController()
+    from smks_core.rigging.pymonk.asset_controller import AssetController
+    test_controller = AssetController()
     for side in ('left', 'right', 'center'):
         for test_limb_type in ('eye', ):
             # Create a new limb loc of test_limb_type
+            limb_settings = LimbSettings.get_from_name(test_limb_type)
             pymel_limb = test_controller.get_initialized_pymel_limb(
-                limb_type=test_limb_type, side=side)
+                limb_type=test_limb_type, limb_settings=limb_settings)
             limb_type = pymel_limb.otherType.get()
             if not limb_type == test_limb_type:
                 raise TypeError('Expected a limb_type \'{}\' on new limb_loc, '

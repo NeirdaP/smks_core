@@ -28,11 +28,8 @@ class EyeGuideBuilder(GuideBuilder):
         if not parent:
             raise MissingGuideParentError(f'Expected a parent, got {parent}')
         naming_kwargs['extra_part'] = extra_part
-        guide = create.eye_guide(
-            parent=parent,
-            scale=[1, ] * 3,
-            **naming_kwargs
-        )
+        guide = create.eye_guide(parent=parent, scale=[1, ] * 3,
+                                 **naming_kwargs)
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
         return guide
@@ -42,7 +39,9 @@ class EyeGuideBuilder(GuideBuilder):
         create a distanceBetween node, to get distance between base and tip
         guide and connect the distance in the eye_radius attribute
         """
-        dist_between_node = self._create_node('distanceBetween', extra_part='')
+        dist_between_node = self._create_node(
+            'distanceBetween', extra_part='',
+            pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
         for i, guide in enumerate([self.base_guide, self.tip_guide]):
             pm.connectAttr(guide.getShape(type='locator').worldPosition,
                            f'{dist_between_node}.point{i + 1}')
