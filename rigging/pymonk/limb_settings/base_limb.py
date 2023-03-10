@@ -1,4 +1,6 @@
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.rigging.pymonk.maya_limb.builders.limb_initializer import \
+    LimbInitializer
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builder import \
@@ -29,6 +31,9 @@ class BaseLimb(object):
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 
         self.length = 10
+
+    def initialize(self, pymel_limb, global_index):
+        LimbInitializer(pymel_limb, self, global_index)
 
     def get_guide_builder(self, pymel_limb):
         return GuideBuilder(pymel_limb, self)

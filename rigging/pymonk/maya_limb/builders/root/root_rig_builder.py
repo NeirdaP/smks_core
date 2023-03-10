@@ -3,7 +3,6 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.rigging.attributes import add_scale_attributes
-from smks_core.rigging.attributes import create_global_scale_null
 from smks_core.rigging.pymonk.maya_limb.builders.base.base_rig_builder import \
     BaseRigBuilder
 

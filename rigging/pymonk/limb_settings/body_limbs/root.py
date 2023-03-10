@@ -1,6 +1,9 @@
 from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
 from smks_core.rigging.pymonk.maya_limb.builders.root.root_guide_builder \
     import RootGuideBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.root.root_limb_initializer \
+    import \
+    RootLimbInitializer
 from smks_core.rigging.pymonk.maya_limb.builders.root.root_mod_builder\
     import RootModBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.root.root_rig_builder\
@@ -15,6 +18,9 @@ class Root(CenterLimb):
         self.color = 'green'
         self.length = 100
         self.segments = 3
+
+    def initialize(self, pymel_limb, asset_name):
+        RootLimbInitializer(pymel_limb, self, asset_name)
 
     def get_guide_builder(self, pymel_limb):
         return RootGuideBuilder(pymel_limb, self)

@@ -35,7 +35,7 @@ class BaseBuilder(object):
         self._limb_settings = limb_settings
 
         # Get every necessary information from given limb_loc
-        self.root = self.pymel_limb.root
+        # self._root = self.pymel_limb.root
         self.parent_pymel_limb = self.pymel_limb.get_parent()
         self.children_pymel_limbs = self.pymel_limb.get_children()
         self.limb_name = self.pymel_limb.label
@@ -64,9 +64,6 @@ class BaseBuilder(object):
         else:
             self.width = None
 
-        if not self.root:
-            raise MissingRootError(f'Missing root (self.root: {self.root})')
-
         self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
         self.naming_args = dict(self.name_args)
         self.naming_args['naming_convention'] = self.naming_convention
@@ -78,6 +75,10 @@ class BaseBuilder(object):
     @property
     def pymel_limb(self):
         return self._pymel_limb
+
+    @property
+    def root(self):
+        return self.pymel_limb.root
 
     @property
     def aim_vector_name(self):

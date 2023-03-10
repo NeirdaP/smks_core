@@ -425,9 +425,9 @@ class Core(EyeBaseBuilder):
             for shape in self.pymel_limb.getShapes(type='locator'):
                 pm.connectAttr(f'{mdl}.o', f'{shape}.localScale{axis}')
 
-    def _initialize_eye_rig(self):
-        LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
-        pm.parent(self.pymel_limb, self.global_rig_grp)
+    # def _initialize_eye_rig(self):
+    #     LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
+    #     pm.parent(self.pymel_limb, self.global_rig_grp)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -472,7 +472,7 @@ class Core(EyeBaseBuilder):
     def create_rig(self):
         LOGGER.debug(f'Creating rig base on self.pymel_limb: {self.pymel_limb}')
         # self._create_rig_system_grps()
-        self._initialize_eye_rig()
+        # self._initialize_eye_rig()
         self._add_skin_system()
         self._add_aim_system()
 

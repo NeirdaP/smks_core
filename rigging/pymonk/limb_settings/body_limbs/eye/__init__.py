@@ -1,3 +1,6 @@
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_limb_initializer \
+    import \
+    EyeLimbInitializer
 from ...base_limb import SideLimb
 from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_rig_builder \
     import EyeRigBuilder
@@ -58,6 +61,9 @@ class Eye(SideLimb):
             'pupil': [0, 0, 0],
             'specular': [1, 1, 1],
         }
+
+    def initialize(self, pymel_limb, asset_name):
+        EyeLimbInitializer(pymel_limb, self, asset_name)
 
     def get_mod_builders(self, pymel_limb):
         """
