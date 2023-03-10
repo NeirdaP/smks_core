@@ -398,6 +398,8 @@ class AssetController(AssetProperties):
                 LOGGER.debug('mirror_side: {}'.format(mirror_side))
 
             self.mirror_asset_guides(child_limb)
+        message = 'Mirror asset guides complete'
+        return message
 
     def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
         """
@@ -420,11 +422,20 @@ class AssetController(AssetProperties):
             source_position = pm.xform(source_guide, q=True, ws=True, t=True)
             pm.xform(destination_guide, ws=True, t=[a * b for a, b in zip(
                 source_position, mirror_vector)])
+        message = 'Mirror limb guides complete'
+        return message
+
+    def get_depth_asset_depth(self):
+        """
+        Get an asset depth by running recursive method get_depth starting from
+        root_pymel_limb
+        """
+        return self.get_depth(self.root_pymel_limb)
 
     def create_asset_rig(self, pymel_limb):
         """
         Recursive function that loops onto itself to ask every limb and all
-        of its children to create their rig
+        of their children to create their own rig
         :param pymel_limb: pymel limb to start building rig from
         :type pymel_limb: PymelLimb
         """
@@ -445,6 +456,8 @@ class AssetController(AssetProperties):
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.create_asset_mod(child_limb)
+        message = 'Create asset mod complete'
+        return message
 
     def create_full_asset_rig(self, pymel_limb):
         """
@@ -458,6 +471,8 @@ class AssetController(AssetProperties):
         self.create_asset_rig(pymel_limb)
         # create_character_sets('skin')
         # create_character_sets('anim')
+        message = 'Create asset rig complete'
+        return message
 
     def delete_asset_guides(self, pymel_limb):
         """
@@ -471,6 +486,8 @@ class AssetController(AssetProperties):
             self.delete_limb_guides(pymel_limb)
         except MissingGuidesError as e:
             LOGGER.warning(str(e))
+        message = 'Delete asset guides complete'
+        return message
 
     def delete_asset_rig(self, pymel_limb):
         """
@@ -481,3 +498,5 @@ class AssetController(AssetProperties):
         for child_limb in children_limbs:
             self.delete_asset_rig(child_limb)
         self.delete_limb_rig(pymel_limb)
+        message = 'Delete asset rig complete'
+        return message

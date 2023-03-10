@@ -64,6 +64,11 @@ class RootRigBuilder(BaseRigBuilder):
             pm.parentConstraint(controller, self.skin_joints[i])
             parent = controller
 
+    def _create_global_scale_null(self):
+        self.global_scale_null = self._create_group(
+            'global_scale', parent=self.global_system_grp)
+        pm.scaleConstraint(self.controllers[0], self.global_scale_null)
+
     def _pre_create(self):
         LOGGER.info('Rigging {}...'.format(self.pymel_limb))
 
@@ -82,6 +87,5 @@ class RootRigBuilder(BaseRigBuilder):
         self._create_joints()
         self._create_controllers()
         add_scale_attributes(self.controllers[0])
-        self.global_scale_null = create_global_scale_null(
-            pos_anim=self.controllers[-1])
+        self._create_global_scale_null()
         self._post_create()

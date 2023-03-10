@@ -74,6 +74,18 @@ class PymelLimbController(object):
             if pymel_limb in connections:
                 return pymel_limb
 
+    def get_depth(self, pymel_limb):
+        """
+        Recursive function that loops onto itself to ask every limb and all
+        of their children to return their depth
+        """
+        children = pymel_limb.get_children()
+        if not children:
+            return 1
+        else:
+            depths = [self.get_depth(child) for child in children]
+            return max(depths) + 1
+
     @classmethod
     def get_pymel_limbs_of_type(cls, limb_type, side=None, increment=None):
         """
