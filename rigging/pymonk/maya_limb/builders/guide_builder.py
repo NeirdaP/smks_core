@@ -83,10 +83,10 @@ class GuideBuilder(RootGuideBuilder):
 
     @property
     def parent_last_guide_joint(self):
-        LOGGER.info('Returning self.parent_guide_joints: {}'.format(
+        LOGGER.debug('Returning self.parent_guide_joints: {}'.format(
             self.parent_guide_joints))
         parent_last_guide_joint = self.parent_guide_joints[-1]
-        LOGGER.info('Returning parent_last_guide_joint: {}'.format(
+        LOGGER.debug('Returning parent_last_guide_joint: {}'.format(
             parent_last_guide_joint))
         return parent_last_guide_joint
 

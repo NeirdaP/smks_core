@@ -7,4 +7,4 @@ class Hand(SideLimb):
         self.graph_offset = [70, 0]
         self.offset = (0, 0, 0)
         self.segments = 1
-        self.length = 10
+        self.length = 5

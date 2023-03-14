@@ -305,3 +305,29 @@ class PymelLimbController(object):
 
         for attr in pymel_limb.get_multi_attributes():
             pymel_limb.reset_multi_attr(attr)
+
+    @staticmethod
+    def get_settable_limb_attribute_names():
+        return (AttributesEnum.SEGMENTS,
+                AttributesEnum.IK_FK,
+                AttributesEnum.ORIENT_SWITCH,
+                AttributesEnum.RIBBON)
+
+    @classmethod
+    def get_settable_limb_attributes(cls, pymel_limb):
+        at_names = cls.get_settable_limb_attribute_names()
+        return (pymel_limb.get_attribute(at_name) for at_name in at_names)
+
+    @classmethod
+    def get_settable_attributes_dict(cls, pymel_limb):
+        """
+        Get a dict with the names of every settable attribute of a
+        PymelLimb as keys, and their current corresponding value.
+        :return: dict of every settable attribute of a
+        PymelLimb
+        :rtype: dict
+        """
+        return {
+            attribute.attrName(): attribute.get()
+            for attribute in cls.get_settable_limb_attributes(pymel_limb)
+        }

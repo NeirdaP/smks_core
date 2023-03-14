@@ -20,7 +20,11 @@ class Biped(BaseAssetStructure):
                                                                 {
                                                                     'hand': [
                                                                         {
-                                                                            'fingers': []
+                                                                            'thumbfinger': [],
+                                                                            'indexfinger': [],
+                                                                            'middlefinger': [],
+                                                                            'ringfinger': [],
+                                                                            'littlefinger': []
                                                                         }
                                                                     ]
                                                                 }

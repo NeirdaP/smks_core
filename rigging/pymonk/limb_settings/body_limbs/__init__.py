@@ -6,7 +6,11 @@ from .eye import Eye
 from .clavicle import Clavicle
 from .arm import Arm
 from .hand import Hand
-from .fingers import Fingers
+from .thumb_finger import ThumbFinger
+from .index_finger import IndexFinger
+from .middle_finger import MiddleFinger
+from .ring_finger import RingFinger
+from .little_finger import LittleFinger
 from .leg import Leg
 from .foot import Foot
 from .toes import Toes
@@ -25,7 +29,11 @@ BODY_LIMB_TYPES = (
     Root,
     Leg,
     Hand,
-    Fingers,
+    ThumbFinger,
+    IndexFinger,
+    MiddleFinger,
+    RingFinger,
+    LittleFinger,
     Foot,
     Toes,
     Sole,

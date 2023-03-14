@@ -5,8 +5,8 @@ class AttributesEnum():
     SEGMENTS = 'segments'
     IK_FK = 'ik_fk'
     ORIENT_SWITCH = 'orient_switch'
+    RIBBON = 'ribbon'
     # Graph Attributes (2D)
-    # GRAPH_OFFSET = 'graph_offset'
     GRAPH_POSITION = 'graph_position'
     GRAPH_OFFSET = 'graph_offset'
     GRAPH_SIZE = 'graph_size'

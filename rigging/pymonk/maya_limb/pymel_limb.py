@@ -70,8 +70,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
         # bool attributes
         for _ in (
-                AttributesEnum.IK_FK,
-                AttributesEnum.ORIENT_SWITCH
+            AttributesEnum.IK_FK,
+            AttributesEnum.ORIENT_SWITCH,
+            AttributesEnum.RIBBON
         ):
             new_node.addAttr(_, attributeType='bool', dv=False)
             new_node.setAttr(_, lock=True)
@@ -246,82 +247,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     PymonkEnum.ROOT, self.otherType.get()))
         self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
-
-    def initialize(self, limb_settings, global_index=None, asset_name=None):
-        """
-        Initialize pymel_limb with every mandatory settings
-        :param limb_settings: Limb settings instance
-        :type limb_settings: Limb
-        :param global_index:
-        :type global_index: int
-        :param asset_name:
-        :type asset_name: str
-        """
-        raise DeprecationWarning('Please use Initializer class')
-        # naming_convention_name = limb_settings.naming_convention_name
-        # side = limb_settings.side
-        # color = limb_settings.color
-        # segments = limb_settings.segments
-        # ik_fk = limb_settings.ik_fk
-        # orient_switch = limb_settings.orient_switch
-        # graph_position = limb_settings.graph_position
-        # graph_offset = limb_settings.graph_offset
-        # limb_type = limb_settings.limb_type
-        # aim_vector = limb_settings.aim_vector
-        # up_vector = limb_settings.up_vector
-        # direction = limb_settings.direction
-        # up_direction = limb_settings.up_direction
-
-        # self.naming_convention_name.set(naming_convention_name)
-        # LOGGER.debug(f'side: {side}')
-        # if side.lower() == 'explicit_center':
-        #     side = 'Center'
-        # LOGGER.debug(f'side: {side}')
-        # self.side.set(str(side).capitalize())
-        # self.color.set(color)
-        # self._set_maya_joint_type_label(limb_type)
-        #
-        # if limb_type == PymonkEnum.ROOT:
-        #     if not asset_name:
-        #         raise AssetNameError('Expected an asset_name, got {}'.format(
-        #             asset_name))
-        #     self.set_asset_name(asset_name)
-        #     # self.addAttr(AttributesEnum.GUIDES_GRP, multi=True)
-        #     # self.addAttr(AttributesEnum.GUIDE_JOINTS_GRP, multi=True)
-        #     # self.addAttr(AttributesEnum.GUIDE_HELPERS_GRP, multi=True)
-        #     self.drawStyle.set(1)
-        # elif limb_type == PymonkEnum.EYE:
-        #     create_axes_locator_shape(self)
-        #     self.addAttr(
-        #         'definition', attributeType='short',
-        #         hasMinValue=True, minValue=1, dv=limb_settings.definition)
-        # else:
-        #     if asset_name:
-        #         raise AssetNameError(
-        #             'Expected asset_name None for any other limb than {}, got: '
-        #             '{}.'.format(PymonkEnum.ROOT, asset_name))
-        #     self.drawStyle.set(1)
-        #
-        # if global_index is None:
-        #     raise ValueError('Expected a global_index of type int, '
-        #                      'got {}'.format(global_index))
-        #
-        # settings = (
-        #     (AttributesEnum.GLOBAL_INDEX, global_index),
-        #     (AttributesEnum.GRAPH_POSITION, graph_position),
-        #     (AttributesEnum.GRAPH_OFFSET, graph_offset),
-        #     (AttributesEnum.SEGMENTS, segments),
-        #     (AttributesEnum.IK_FK, ik_fk),
-        #     (AttributesEnum.ORIENT_SWITCH, orient_switch),
-        #     (AttributesEnum.AIM_VECTOR, aim_vector),
-        #     (AttributesEnum.UP_VECTOR, up_vector),
-        #     (AttributesEnum.DIRECTION, direction),
-        #     (AttributesEnum.UP_DIRECTION, up_direction)
-        # )
-        # for attr_name, value in settings:
-        #     attr = self.get_attribute(attr_name)
-        #     attr.set(lock=False)
-        #     attr.set(value, lock=True)
 
     def get_side_name(self):
         """
@@ -722,6 +647,24 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.connect_multi_element(
             follower, follower_attribute_name,
             element_plug_attribute_name=AttributesEnum.FOLLOWER_PLUG)
+
+    def set_locked_attribute(self, attribute_name, value):
+        """
+        Set a PymelLimb locked attribute's value and then re-lock it back.
+        :param attribute_name: name of the attribute
+        :type attribute_name: str
+        :param value: new value of the attribute
+        :type value: bool, int
+        """
+        attribute = self.get_attribute(attribute_name)
+        attribute.set(lock=False)
+        attribute.set(value, lock=True)
+
+    def set_attributes_from_dict(self, attributes_dict):
+        LOGGER.info(f'setting {len(attributes_dict)} attributes from dict...')
+        for attribute_name, value in attributes_dict.items():
+            LOGGER.info(f'{attribute_name}: {value}')
+            self.set_locked_attribute(attribute_name, value)
 
 
 virtualClasses.register(PymelLimb, nameRequired=False)
