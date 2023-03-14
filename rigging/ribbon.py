@@ -2,9 +2,11 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 import pymel.core as pm
-from smks_core.utils.maya import attributes, axes, maya_qt
+from smks_core.utils.maya import attributes, axes
+from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging import rig_tools, mass_conservation
 from smks_core.rigging import skin_proxy as skin_proxy_tools
+from smks_core.rigging import create
 
 
 class Ribbon(object):
@@ -14,17 +16,19 @@ class Ribbon(object):
         if all([axis[0] != 0, not axis[1], not axis[2]]):
             return 'x'
 
-    def __init__(self):
+    def __init__(self, sections=5, width=1, controls=2):
         """Constructor."""
-        self.sections = 5
+        self.sections = sections
 
-        self.width = 1
+        self.width = width
         self.length = self.sections
 
         self.base_name = 'new_ribbon'
+        self.side = 'left'
 
-        self.axis = (1, 0, 0)
-        self.controls = 2  # start, mid, end
+        self.aim_vector = (0, 1, 0)
+        self.up_vector = (0, 0, 1)
+        self._controls = controls  # start, mid, end
 
         # Items to be created
         self.geometry = None
@@ -34,173 +38,211 @@ class Ribbon(object):
         self.leader_skin_joints = []
         self.follower_joints = []
 
+        self.u_joints = 1
+        self.v_joints = int(self.length)
+
         self.use_history = True
 
-    def create_system_grp(self):
-        self.system_grp = maya.cmds.createNode(
+    @property
+    def controls(self):
+        return self._controls
+
+    @controls.setter
+    def controls(self, controls):
+        if controls < 2:
+            raise ValueError('controls should be at minimum 2.')
+        self._controls = controls
+
+    def _create_system_grp(self):
+        self.system_grp = pm.createNode(
             'transform', name='.'.join([self.base_name, 'system', 'grp']))
         ribbon_attr = attributes.add_attr(
             self.system_grp, attr_type='string', ln='ribbon',
             dv=str(self.__dict__))
-        maya.cmds.setAttr(ribbon_attr, str(self.__dict__), type='string')
+        pm.setAttr(ribbon_attr, str(self.__dict__), type='string')
         if not self.system_grp:
             raise RuntimeError('No system_grp were created.')
 
     def create_anim_grp(self):
-        self.anim_grp = maya.cmds.createNode(
+        self.anim_grp = pm.createNode(
             'transform', name='.'.join([self.base_name, 'anim', 'grp']))
         return self.anim_grp
 
-    def create_geometry(self):
-        # Create curves
+    def _create_width_curves(self):
+        """
+        Create width curves (at each desired control point)
+        :return:
+        """
         self.curves = []
-        for i, offset in enumerate([-self.length * .5, self.length * .5]):
-            curve = maya.cmds.curve(
+        for i in range(self.splits):
+            offset = -self.length * .5 + ((self.length / (self.splits - 1)) * i)
+            curve = pm.curve(
                 d=1,
                 p=[(0, 0, self.width * .5), (0, 0, -self.width * .5)],
                 k=[0, 1],
                 name='_'.join([self.base_name, str(i), 'build', 'crv']))
-            position = [a * offset for a in self.axis]
-            maya.cmds.xform(curve, ws=True, t=position)
+            position = [a * offset for a in self.aim_vector]
+            pm.xform(curve, ws=True, t=position)
             self.curves.append(curve)
-        maya.cmds.parent(self.curves, self.system_grp)
+        pm.parent(self.curves, self.system_grp)
 
+    def _create_length_curves(self):
+
+        width = self.width  # width of each split
+        length = self.length  # length of each split
+        aim_vector = self.aim_vector
+        up_vector = self.up_vector
+        controls = self.controls
+        points_amount = (controls * 3) - 2
+        length_step = float(length) / (points_amount - 1)
+
+        self.curves = []
+        # create in and out curves
+        for i, _width in enumerate([-1, 1]):
+            # Create a list to hold the coordinates of all curve points
+            points = []
+            for j in range(points_amount):
+                point = [
+                    (-length * .5 + j * length_step) * aim + _width * up
+                    for aim, up in zip(aim_vector, up_vector)
+                ]
+                LOGGER.info(f'{SPACE}- {j} {point}')
+                points.append(point)
+            # Print the list of all 2D points
+            LOGGER.info(f'points {len(points)}: ')
+            for point in points:
+                LOGGER.info(f'{SPACE}- {point}')
+            curve_suffix = 'out' if i else 'in'
+            curve = pm.curve(p=points, n=f'{self.base_name}_{curve_suffix}')
+
+            # position = [a * offset for a in self.axis]
+            # pm.xform(curve, ws=True, t=position)
+            self.curves.append(curve)
+
+    def _create_loft_surface(self):
         # Create Loft
-        loft_surface, loft_node = maya.cmds.loft(
+        loft_surface, loft_node = pm.loft(
             self.curves,
             degree=1,
             autoReverse=False,
             name='_'.join([self.base_name, 'loft']))
 
-        self.geometry, rebuild_node = maya.cmds.rebuildSurface(
-            loft_surface,
-            constructionHistory=1,
-            replaceOriginal=1,
-            rebuildType=0,
-            endKnots=1,
-            keepRange=0,
-            keepControlPoints=0,
-            keepCorners=0,
-            spansU=self.sections,
-            degreeU=3,
-            spansV=1,
-            degreeV=1,
-            tolerance=1000,
-            fitRebuild=0,
-            direction=2)
+        self.geometry = loft_surface
 
-        maya.cmds.select(clear=True)
-        maya.cmds.parent(self.geometry, self.system_grp)
+        # self.geometry, rebuild_node = pm.rebuildSurface(
+        #     loft_surface,
+        #     constructionHistory=1,
+        #     replaceOriginal=1,
+        #     rebuildType=0,
+        #     endKnots=1,
+        #     keepRange=0,
+        #     keepControlPoints=0,
+        #     keepCorners=0,
+        #     spansU=1,
+        #     degreeU=3,
+        #     spansV=1,
+        #     degreeV=1,
+        #     tolerance=1000,
+        #     fitRebuild=0,
+        #     direction=2)
+
+    def _create_build_curves(self):
+        # self._create_width_curves()
+        self._create_length_curves()
+
+    def _create_geometry(self):
+        self._create_loft_surface()
+
+        pm.select(clear=True)
+        pm.parent(self.geometry, self.system_grp)
         if not self.geometry:
             raise RuntimeError('No geometry were created.')
 
-    def create_follicles(self):
-        # Store initial selection
-        initial_selection = maya.cmds.ls(sl=True)
-
-        if not self.geometry:
-            message = 'No geometry.'
-            LOGGER.error(message)
-            raise RuntimeError(message)
-
-        if not maya.cmds.objExists(self.geometry):
-            message = "Geometry doesn't exist"
-            LOGGER.error(message)
-            raise RuntimeError(message)
-
-        maya.cmds.select(self.geometry, replace=True)
-
-        previous_hair_systems = maya.cmds.ls(type='hairSystem')
-        LOGGER.debug('previous_hair_systems: {}'.format(
-            previous_hair_systems))
-
-        previous_nucleus_nodes = maya.cmds.ls(type='nucleus')
-        LOGGER.debug(
-            'previous_nucleus_nodes: {}'.format(previous_nucleus_nodes))
-
-        # Pymel's evals are easier to debug and more robust
-        pm.language.Mel.eval(
-            'createHair {} 1 2 0 0 0 0 1 0 2 2 1;'.format(self.sections))
-
-        current_hair_systems = maya.cmds.ls(type='hairSystem')
-        current_nucleus_nodes = maya.cmds.ls(type='nucleus')
-
-        new_hair_systems = [
-            n for n in current_hair_systems if n not in previous_hair_systems]
-        if len(new_hair_systems) > 1:
-            raise IndexError('More than one hairSystem has been created.')
-            return False
-
-        new_nucleus_nodes = [
-            n for n in current_nucleus_nodes
-            if n not in previous_nucleus_nodes]
-        if len(new_nucleus_nodes) > 1:
-            raise IndexError('More than one nucleus has been created.')
-            return False
-
-        created_hairsystem = pm.PyNode(new_hair_systems[0])
-        LOGGER.debug('created_hairsystem: {}'.format(created_hairsystem))
-
-        created_nucleus_node = pm.PyNode(new_nucleus_nodes[0])
-        LOGGER.debug('created_nucleus_node: {}'.format(created_nucleus_node))
-
-        # Rename Follicles group
-        follicles_created = created_hairsystem.listFuture(
-            type='follicle')
-        follicles_group = pm.nodetypes.DagNode(
-            follicles_created[0]).getParent(generations=2)
-        LOGGER.debug('follicles_group: {}'.format(follicles_group))
-        maya.cmds.rename(
-            str(follicles_group), '{}_follicles_grp'.format(self.base_name))
-
-        # Remove curves
-        curves_created = created_hairsystem.listFuture(type='nurbsCurve')
-        LOGGER.debug('curves_created: {}'.format(curves_created))
-        curves_group = pm.nodetypes.DagNode(
-            curves_created[0]).getParent(generations=2)
-
-        # Restore initial selection
-        maya.cmds.select(initial_selection, replace=True)
-
-        maya.cmds.delete(
-            str(created_hairsystem.getParent()),
-            str(created_nucleus_node),
-            str(curves_group)
-        )
-        for i, follicle in enumerate(follicles_created):
-            transform = str(follicle.getParent())
-            transform_children = maya.cmds.listRelatives(
-                transform, type='transform')
-            maya.cmds.rename(
-                transform, '_'.join([self.base_name, str(i + 1), 'follicle']))
-            if transform_children:
-                maya.cmds.delete(transform_children)
-        if self.system_grp:
-            maya.cmds.parent(str(follicles_group), self.system_grp)
-
+    def _create_follicles(self):
+        nurbs_surface = self.geometry
+        # Créez un nouveau follicule pour chaque point de surface sur la surface NURBS
         self.follicles = []
-        for follicle_shape in follicles_created:
-            self.follicles.append(str(follicle_shape.getParent()))
+        for u in range(self.u_joints):  # Pour chaque point en U
+            u_step = 1.0 / self.u_joints
+            for v in range(self.v_joints):  # Pour chaque point en V
+                v_step = 1.0 / self.v_joints
+                follicle_transform = pm.createNode('transform', n=f'follicle_{u}_{v}')
+                follicle_shape = pm.createNode('follicle', p=follicle_transform, n=f'follicle_{u}_{v}Shape')
 
-        LOGGER.debug('self.follicles: {}'.format(self.follicles))
+                # Attach follicule to NURBS surface
+                pm.connectAttr(nurbs_surface + '.local', follicle_shape + '.inputSurface')
+                pm.connectAttr(nurbs_surface.getShape() + '.worldMatrix[0]', follicle_shape + '.inputWorldMatrix')
+
+                pm.connectAttr(follicle_shape + '.outRotate', follicle_transform + '.rotate')
+                pm.connectAttr(follicle_shape + '.outTranslate', follicle_transform + '.translate')
+
+                # Définissez les paramètres du follicule en fonction des coordonnées UV de la surface NURBS
+                pm.setAttr(follicle_shape + '.parameterU', u_step * .5  + u * u_step)
+                pm.setAttr(follicle_shape + '.parameterV', v_step * .5 + v * v_step)
+                self.follicles.append(follicle_transform)
+
+    def _get_half_stretch_ratio_attr(self, curve_from_surf_node,
+                                     curve_info_node, half=0):
+        """
+        Add a half stretch ratio system to calculate the stretch & squash ratio on requiredh half of a NurbsCurve.
+        :param curve_from_surf_node:
+        :return: stretch_ratio attribute
+        """
+        # get upper/lower stretch amounts
+        num_cvs = pm.getAttr(f'{curve_info_node}.controlPoints', size=True)
+
+        half_name = ('start', 'end')[half]
+        arclen = pm.createNode('arcLengthDimension',
+                               n=f'{self.base_name}_{half_name}')
+        # arclen.uParamValue.set((num_cvs - 1) * .5)
+        pm.setAttr(f'{arclen}.uParamValue', (num_cvs - 1) * .5)
+
+        if half:
+            # reverseCurve if in end mode (half = 1)
+            reverse_curve = pm.createNode('reverseCurve',
+                                          n=f'{self.base_name}_{half_name[half]}')
+            pm.connectAttr(curve_from_surf_node.outputCurve,
+                           reverse_curve.inputCurve)
+            signed_curve = reverse_curve.outputCurve
+        else:
+            # use given curve_from_surf as curve for start mode (half = 0)
+            signed_curve = curve_from_surf_node.outputCurve
+
+        pm.connectAttr(signed_curve, arclen.nurbsGeometry)
+
+        # divide arcLength value to compare them
+        stretch_ratio_md = pm.createNode('multiplyDivide',
+                                         n=f'{self.base_name}_'
+                                         f'{half_name}_stretch_ratio_md')
+        stretch_ratio_md.operation.set(2)
+        pm.connectAttr(arclen.arcLength, stretch_ratio_md.input1X)
+        stretch_ratio_md.input2X.set(arclen.arcLength.get())
+
+        return stretch_ratio_md.outputX
 
     def add_mass_compensation(self):
         """Add Mass Compensation."""
-        loft_shape = maya.cmds.listRelatives(self.geometry, shapes=True)[0]
-        curve_from_surf_node = maya.cmds.createNode(
-            'curveFromSurfaceIso',
-            name='{}_crvFromSurf'.format(self.base_name))
-        curve_info_node = maya.cmds.createNode(
-            'curveInfo', name='{}_curveInfo'.format(self.base_name))
-        maya.cmds.connectAttr(
-            '{}.worldSpace[0]'.format(loft_shape),
-            '{}.inputSurface'.format(curve_from_surf_node))
-        maya.cmds.setAttr(
-            '{}.isoparmDirection'.format(curve_from_surf_node), 0)
-        maya.cmds.setAttr('{}.isoparmValue'.format(curve_from_surf_node), .5)
-        maya.cmds.connectAttr(
-            '{}.outputCurve'.format(curve_from_surf_node),
-            '{}.inputCurve'.format(curve_info_node))
+        # loft_shape = pm.listRelatives(self.geometry, shapes=True)[0]
+        curve_from_surf_node = pm.createNode('curveFromSurfaceIso',
+                                             name=f'{self.base_name}_crvFromSurf')
+        curve_info_node = pm.createNode('curveInfo',
+                                        name=f'{self.base_name}_curveInfo')
+
+        # pm.connectAttr(
+        #     '{}.worldSpace[0]'.format(loft_shape),
+        #     '{}.inputSurface'.format(curve_from_surf_node))
+        pm.connectAttr(self.geometry.getShape().worldSpace[0],
+                       curve_from_surf_node.inputSurface)
+        # pm.setAttr(
+        #     '{}.isoparmDirection'.format(curve_from_surf_node), 0)
+        curve_from_surf_node.isoparmDirection.set(1)
+        # pm.setAttr('{}.isoparmValue'.format(curve_from_surf_node), .5)
+        curve_from_surf_node.isoparmValue.set(1)
+        # pm.connectAttr(
+        #     '{}.outputCurve'.format(curve_from_surf_node),
+        #     '{}.inputCurve'.format(curve_info_node))
+        pm.connectAttr(curve_from_surf_node.outputCurve,
+                       curve_info_node.inputCurve)
 
         attributes.add_attr(
             self.system_grp, attr_type='separator', ln='length_info',
@@ -217,50 +259,46 @@ class Ribbon(object):
         mass_comp_attr = attributes.add_attr(
             self.system_grp, 'double', 'mass_compensation', dv=1.0)
 
-        maya.cmds.connectAttr(
-            '{}.arcLength'.format(curve_info_node), current_length_attr)
+        pm.connectAttr(f'{curve_info_node}.arcLength',
+                       current_length_attr)
         # divide to get stretch ratio
-        stretch_ratio_md = maya.cmds.createNode(
-            'multiplyDivide',
-            n='_'.join([self.base_name, 'stretch', 'ratio', 'md']))
-        maya.cmds.setAttr('{}.operation'.format(stretch_ratio_md), 2)
-        maya.cmds.connectAttr(
-            current_length_attr, '{}.input1X'.format(stretch_ratio_md))
-        maya.cmds.connectAttr(
-            rest_length_attr, '{}.input2X'.format(stretch_ratio_md))
-        maya.cmds.connectAttr(
-            '{}.outputX'.format(stretch_ratio_md), stretch_ratio_attr)
+        stretch_ratio_md = pm.createNode('multiplyDivide',
+                                         n=f'{self.base_name}_stretch_ratio_md')
+        # pm.setAttr('{}.operation'.format(stretch_ratio_md), 2)
+        stretch_ratio_md.operation.set(2)
+        pm.connectAttr(current_length_attr, stretch_ratio_md.input1X)
+        pm.connectAttr(rest_length_attr, stretch_ratio_md.input2X)
+        pm.connectAttr(stretch_ratio_md.outputX, stretch_ratio_attr)
+
+        # stretch_ratio_attr = mass_conservation.get_stretch_ratio_attr(self.base_name)
 
         mass_comp_output = mass_conservation.add_mass_conservation(
-            input_attr=stretch_ratio_attr, base_name=self.base_name)
-        maya.cmds.connectAttr(mass_comp_output, mass_comp_attr)
+            stretch_ratio_attr, core_name=self.base_name, side=self.side)
+        pm.connectAttr(mass_comp_output, mass_comp_attr)
 
         for joint in self.follower_joints:
             for axis in 'xyz':
-                if axis == axes.get_axis_from_vector(self.axis):
+                if axis == axes.get_axis_from_vector(self.aim_vector):
                     source = stretch_ratio_attr
                 else:
                     source = mass_comp_attr
-                destination = '{}.s{}'.format(joint, axis)
-                connections = maya.cmds.listConnections(destination, p=True)
+                destination = f'{joint}.s{axis}'
+                connections = pm.listConnections(destination, p=True)
                 if connections:
-                    LOGGER.debug(
-                        'Found {} already existing connection on destination '
-                        'attr {}'.format(len(connections), destination))
+                    LOGGER.debug(f'Found {len(connections)} already existing '
+                                 f'connection on destination attr {destination}')
                     for connection in connections:
                         LOGGER.debug('{}- {}'.format(SPACE, connection))
-                        mult = maya.cmds.createNode(
-                            'multDoubleLinear',
-                            name='_'.join(
-                                [self.base_name, 'mass', 'comp', 'mult']))
-                        maya.cmds.connectAttr(
-                            connection, '.'.join([mult, 'input1']))
-                        maya.cmds.connectAttr(
-                            '.'.join([mult, 'output']),
-                            destination,
-                            force=True)
-                        destination = '.'.join([mult, 'input2'])
-                maya.cmds.connectAttr(source, destination)
+                        mult = pm.createNode('multDoubleLinear',
+                                             name='_'.join([self.base_name, 'mass', 'comp', 'mult']))
+                        pm.connectAttr(connection, f'{mult}.input1')
+                        pm.connectAttr(f'{mult}.output', destination, force=True)
+                        destination = f'{mult}.input2'
+                pm.connectAttr(source, destination)
+
+        for i in range(2):
+            half_stretch_ratio_attr = self._get_half_stretch_ratio_attr(
+                curve_from_surf_node, curve_info_node, half=i)
 
     def add_skin_proxy(self):
         """Add Skin Proxy."""
@@ -277,79 +315,103 @@ class Ribbon(object):
         joints_list = list(self.follower_joints)
         joints_list.insert(0, self.leader_skin_joints[0])
         joints_list.append(self.leader_skin_joints[-1])
-        skin_proxy, build_grp = skin_proxy_tools.create_skin_proxy(joints_list)
-        maya.cmds.parent([skin_proxy, build_grp], self.system_grp)
+        skin_proxy, build_grp = skin_proxy_tools.create_skin_proxy(joints_list, main_axis=self.aim_vector)
+        pm.parent([skin_proxy, build_grp], self.system_grp)
 
-    def skin_build_curves(self):
+    def skin_width_build_curves(self):
         """Skin Build Curves."""
         for curve, joint in zip(self.curves, self.leader_skin_joints):
-            maya.cmds.skinCluster(curve, joint, tsb=True)
+            pm.skinCluster(curve, joint, tsb=True)
+
+    def _skin_length_build_curves(self):
+        """Skin Build Curves."""
+        joints = self.leader_skin_joints
+        for curve in self.curves:
+            pm.skinCluster(curve, joints, tsb=True, n=f'{curve}_skinCluster')
 
     def skin_geometry(self):
         """Skin Geometry."""
-        maya.cmds.skinCluster(self.geometry, self.leader_skin_joints, tsb=True)
+        pm.skinCluster(self.geometry, self.leader_skin_joints, tsb=True)
 
     def add_controllers(self):
         """Add Controllers to Ribbon."""
         if not self.create_anim_grp():
             raise RuntimeError('No anim_grp could be created')
-
+        core_name = self.base_name
         settings = (
             (self.follower_joints, 'Square', (1,) * 3, 'follower'),
-            (self.leader_skin_joints, 'RoundArrow', (1.2,) * 3, 'leader')
+            (self.leader_skin_joints, 'RoundArrow', (1.6,) * 3, 'leader')
         )
         for joints, shape_type, scale, label in settings:
-            anim_grp = maya.cmds.createNode(
-                'transform', name='_'.join(
+            anim_grp = pm.createNode(
+                'transform', parent=self.anim_grp, name='_'.join(
                     [self.base_name, label, 'anim', 'grp']))
-            maya.cmds.parent(anim_grp, self.anim_grp)
-            rig_tools.rig_items(
-                joints,
-                shape_preset=shape_type,
-                direction=self.axis,
-                rig_mode='connection',
-                scale=scale,
-                force_parent=anim_grp)
+            #
+            # rig_tools.rig_items(
+            #     joints,
+            #     shape_preset=shape_type,
+            #     direction=self.aim_vector,
+            #     rig_mode='connection',
+            #     scale=scale,
+            #     # force_parent=anim_grp
+            # )
+            for i, joint in enumerate(joints):
+                matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+                null = create.group(core_name=core_name, extra_part=str(i), parent=anim_grp)
+                controller = create.controller(core_name=core_name, extra_part=str(i), parent=null,
+                                               shape_preset=shape_type, shape_direction=self.aim_vector,
+                                               scale=scale)
+                pm.xform(null, ws=True, matrix=matrix)
+                pm.parentConstraint(controller, joint)
+                if label == 'follower':
+                    pm.parentConstraint(self.follicles[i], null, mo=True)
 
-    def create_follower_joints(self):
+
+    def _create_follower_joints(self):
         for i, follicle in enumerate(self.follicles):
-            maya.cmds.select(follicle, replace=True)
-            joint = maya.cmds.joint(
+            pm.select(follicle, replace=True)
+            joint = pm.joint(
                 radius=self.width,
                 n='_'.join([self.base_name, str(i + 1), 'skin']))
-            maya.cmds.xform(joint, ws=True, ro=(0, 0, 0))
+            pm.xform(joint, ws=True, ro=(0, 0, 0))
             self.follower_joints.append(joint)
-        maya.cmds.makeIdentity(self.follower_joints, apply=True)
+        pm.makeIdentity(self.follower_joints, apply=True)
 
-    def create_leader_skin_joints(self):
+    def _create_leader_skin_joints(self):
+        length = self.length
+        width = self.width
+        controls = self.controls
+        aim_vector = self.aim_vector
+        up_vector = self.up_vector
+        base_name = self.base_name
         # Create leader skin joints
-        for offset, label in (
-                (-self.length, 'start'), (self.length, 'end')):
-            maya.cmds.select(clear=True)
-            pos = [float(n) * offset * .5 for n in self.axis]
+        for i in range(controls):
+            pm.select(clear=True)
+            # pos = [float(n) * -self.length * .5 for n in self.aim_vector]
+            pos = [
+                ((-length * .5) + (i * (length / (controls - 1)) )) * aim for aim in aim_vector]
             self.leader_skin_joints.append(
-                maya.cmds.joint(
-                    p=pos, radius=self.width, n='_'.join(
-                        [self.base_name, label, 'skin'])))
+                pm.joint(p=pos, radius=self.width, n=f'{base_name}_{i}_skin'))
 
-    @maya_qt.undoable
+    @undoable
     def create(self):
-        """Create a n subdivisions nurbs plane with sticked joints on it."""
-        self.create_system_grp()
-        self.create_geometry()
-        self.create_follicles()
-        self.create_follower_joints()
-        self.create_leader_skin_joints()
+        """Create a n subdivisions nurbs plane with sticky joints on it."""
+        self._create_system_grp()
+        self._create_build_curves()
+        self._create_geometry()
+        self._create_follicles()
+        self._create_follower_joints()
+        self._create_leader_skin_joints()
 
         if self.use_history:
-            self.skin_build_curves()
+            self._skin_length_build_curves()
         else:
             self.skin_geometry()
 
         self.add_controllers()
         self.add_mass_compensation()
         self.add_skin_proxy()
-        maya.cmds.select(self.system_grp, replace=True)
+        pm.select(self.system_grp, replace=True)
 
     def attach_ribbon():
         """Constrain Ribbon."""

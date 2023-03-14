@@ -59,6 +59,7 @@ def group(
         core_name=DefaultNames.GROUP,
         matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
+        extra_part='',
         parent=None,
         side=None,
         scale=DEFAULT_SCALE):
@@ -68,7 +69,8 @@ def group(
     _rig_element = RigElements.GROUP
     return abstract.dag_node(
         name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, side=side),
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
         matrix=matrix,
         parent=parent,
         scale=scale,
