@@ -91,6 +91,9 @@ class AssetProperties(PymelLimbController):
         if force_create:
             pymel_limb = None
         else:
+            existing_pymel_limb = self.get_pymel_limb_from_name(pymel_limb_name)
+            if existing_pymel_limb:
+                return existing_pymel_limb
             pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
             if is_root:
                 limb_settings.initialize(pymel_limb, asset_name)

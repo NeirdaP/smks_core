@@ -120,19 +120,19 @@ class PymelLimbController(object):
                         pymel_limbs_of_type.add(pymel_limb)
         return list(pymel_limbs_of_type)
 
-    # @classmethod
-    # def get_pymel_limb_from_name(cls, name):
-    #     """
-    #     Return a pymel_limb instance that has the given name
-    #     :param name: name that the sought pymel_limb should have
-    #     :type name: str
-    #     :return: PymelLimb instance with given name
-    #     :rtype: PymelLimb
-    #     """
-    #     pymel_limbs = cls.get_pymel_limbs()
-    #     for pymel_limb in pymel_limbs:
-    #         if pymel_limb.name() == name:
-    #             return pymel_limb
+    @classmethod
+    def get_pymel_limb_from_name(cls, name):
+        """
+        Return a pymel_limb instance that has the given name
+        :param name: name that the sought pymel_limb should have
+        :type name: str
+        :return: PymelLimb instance with given name
+        :rtype: PymelLimb
+        """
+        pymel_limbs = cls.get_pymel_limbs()
+        for pymel_limb in pymel_limbs:
+            if pymel_limb.name() == name:
+                return pymel_limb
 
     # @classmethod
     # def get_selected_pymel_limbs(cls):

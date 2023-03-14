@@ -22,6 +22,9 @@ class BaseLimb(object):
         self.graph_offset = [0, 0]
         self.graph_position = [0, 0]
 
+        self.direction = (0, 1, 0)
+        self.up_direction = (0, 0, -1)
+
         self.aim_vector = (0, 1, 0)
         self.up_vector = (0, 0, -1)
 
@@ -63,6 +66,30 @@ class BaseLimb(object):
     def limb_type(self):
         return self.__class__.__name__.lower()
 
+    def mirror_side(self, mirror_vector=(-1, 1, 1)):
+        """
+        mirror the LimbSettings according to given mirror_vector
+        :param mirror_vector: 3d vector with one negative axis, default is
+        negative x
+        :type mirror_vector: tuple, list
+        :return:
+        :rtype:
+        """
+        # Mirror both direction and up direction
+        self.direction = [a * b for a, b in zip(
+            self.direction, mirror_vector)]
+        self.up_direction = [a * b for a, b in zip(
+            self.up_direction, mirror_vector)]
+        self.aim_vector = [
+            -1 * _ for _ in self.aim_vector]
+        self.up_vector = [
+            -1 * _ for _ in self.up_vector]
+        self.color = PymonkEnum.RED
+        self.graph_offset = [a * b for a, b in zip(
+            self.graph_offset, mirror_vector)]
+        self.graph_position = [a * b for a, b in zip(
+            self.graph_position, mirror_vector)]
+
 
 class CenterLimb(BaseLimb):
     def __init__(self):
@@ -70,8 +97,6 @@ class CenterLimb(BaseLimb):
         self.side = PymonkEnum.CENTER
         self.color = PymonkEnum.YELLOW
 
-        self.direction = (0, 1, 0)
-        self.up_direction = (0, 0, -1)
         self.offset = self.direction
 
 

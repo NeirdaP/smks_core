@@ -167,20 +167,7 @@ class AssetController(AssetProperties):
         if side:
             child_limb_settings.side = side
         if mirror_vector:
-            # Mirror both direction and up direction
-            child_limb_settings.direction = [a * b for a, b in zip(
-                child_limb_settings.direction, mirror_vector)]
-            child_limb_settings.up_direction = [a * b for a, b in zip(
-                child_limb_settings.up_direction, mirror_vector)]
-            child_limb_settings.aim_vector = [
-                -1 * _ for _ in child_limb_settings.aim_vector]
-            child_limb_settings.up_vector = [
-                -1 * _ for _ in child_limb_settings.up_vector]
-            child_limb_settings.color = PymonkEnum.RED
-            child_limb_settings.graph_offset = [a * b for a, b in zip(
-                    child_limb_settings.graph_offset, mirror_vector)]
-            child_limb_settings.graph_position = [a * b for a, b in zip(
-                child_limb_settings.graph_position, mirror_vector)]
+            child_limb_settings.mirror_side(mirror_vector)
         child_pymel_limb = self.get_initialized_pymel_limb(
             child_limb_type, limb_settings=child_limb_settings)
         LOGGER.debug(f'child_pymel_limb: {child_pymel_limb}')
