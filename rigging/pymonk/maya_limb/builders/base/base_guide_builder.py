@@ -1,3 +1,5 @@
+import pymel.core as pm
+
 from smks_core.rigging.pymonk.maya_limb.builders.base.base_builder import \
     BaseBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -53,6 +55,10 @@ class BaseGuideBuilder(BaseBuilder):
 
     @staticmethod
     def set_maya_to_guide_mode():
-        from maya import mel
-        mel.eval('setObjectPickMask "All" 0;')
-        mel.eval('setObjectPickMask "Surface" true;')
+        """
+        Disable Maya selection of all types except for nurbsSurface
+        :return:
+        :rtype:
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(nurbsSurface=True)
