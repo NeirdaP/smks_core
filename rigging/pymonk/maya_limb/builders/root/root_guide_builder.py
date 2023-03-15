@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.utils.maya.display import set_color, get_rgb_code_from_name
+from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging import create
 
@@ -10,7 +10,6 @@ from smks_core.rigging.pymonk.maya_limb.builders.base.base_guide_builder import 
     BaseGuideBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
-from smks_core.utils.maya.shaders import create_shader
 
 
 class RootGuideBuilder(BaseGuideBuilder):
@@ -48,15 +47,6 @@ class RootGuideBuilder(BaseGuideBuilder):
         self.guides_grp = self._create_global_group('guides')
         self.guide_joints_grp = self._create_global_group('guide_joints')
         self._create_guide_helpers_grp()
-
-    @staticmethod
-    def _create_guide_shader(core_name, color):
-        shader_name = f'{core_name}_guide_lambert'
-        guide_shader, guide_shading_engine = create_shader(
-            shader_type='lambert', shader_name=shader_name, use_existing=True)
-        guide_shader.incandescence.set(get_rgb_code_from_name(color))
-        guide_shader.transparency.set([1, 1, 1])
-        return shader_name
 
     def _parent_groups(self):
         pm.parent(self.guides_grp, self.guides_root_grp)

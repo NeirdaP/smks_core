@@ -1,5 +1,7 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.maya_limb.builders.base.base_builder import \
     BaseBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -7,10 +9,32 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property
 
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.shapes_lib import ShapePresets
+
+from smks_core.utils.maya import XFORM_ATTRIBUTES
+from smks_core.utils.maya.display import set_color, get_rgb_code_from_name
+
+from smks_core.rigging import create, DEFAULT_TRANSFORM_TYPE
+from smks_core.utils.maya.attributes import lock_attributes
+from smks_core.utils.maya.shaders import create_shader, assign_lambert
+
 
 class BaseGuideBuilder(BaseBuilder):
+    class GuideColors:
+        BASE = 'green'
+        SPLIT = 'light blue'
+        TIP = 'yellow'
+        UP = 'orange'
+        LOCKED = 'light grey'
+        LOCK_LOC = 'red'
+
     def __init__(self, pymel_limb, limb_settings):
         super(BaseGuideBuilder, self).__init__(pymel_limb, limb_settings)
+        self._base_guides_shader = None
+        self._split_guides_shader = None
+        self._tip_guides_shader = None
+        self._up_guides_shader = None
 
     guides_root_grp = item_root_limb_property('guides_root_grp', None)
     guides_grp = item_root_limb_property('guides_grp', None)
@@ -42,6 +66,43 @@ class BaseGuideBuilder(BaseBuilder):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.GUIDE_JOINTS)
 
+    @property
+    def base_guides_shader(self):
+        if self._base_guides_shader is None:
+            self._base_guides_shader = self._create_guide_shader(
+                'base', self.GuideColors.BASE)
+        return self._base_guides_shader
+
+    @property
+    def split_guides_shader(self):
+        if self._split_guides_shader is None:
+            self._split_guides_shader = self._create_guide_shader(
+                'split', self.GuideColors.SPLIT)
+        return self._split_guides_shader
+
+    @property
+    def tip_guides_shader(self):
+        if self._tip_guides_shader is None:
+            self._tip_guides_shader = self._create_guide_shader(
+                'tip', self.GuideColors.TIP)
+        return self._tip_guides_shader
+
+    @property
+    def up_guides_shader(self):
+        if self._up_guides_shader is None:
+            self._up_guides_shader = self._create_guide_shader(
+                'up', self.GuideColors.UP)
+        return self._up_guides_shader
+
+    @staticmethod
+    def _create_guide_shader(core_name, color):
+        shader_name = f'{core_name}_guide_lambert'
+        guide_shader, guide_shading_engine = create_shader(
+            shader_type='lambert', shader_name=shader_name, use_existing=True)
+        guide_shader.incandescence.set(get_rgb_code_from_name(color))
+        guide_shader.transparency.set([1, 1, 1])
+        return shader_name
+
     def _create_guide_joints(self):
         raise NotImplementedError(
             'Please implement _create_guide_joints method.')
@@ -62,3 +123,103 @@ class BaseGuideBuilder(BaseBuilder):
         """
         pm.selectType(allObjects=False)
         pm.selectType(nurbsSurface=True)
+
+    @staticmethod
+    def _lock_item_xforms(item):
+        xform_attrs = list(XFORM_ATTRIBUTES)
+        xform_attrs.append('v')
+        # if exception_attr:
+        #     xform_attrs.remove(exception_attr)
+        lock_attributes([f'{item}.{a}' for a in xform_attrs])
+
+    @staticmethod
+    def _unlock_item_xforms(item):
+        xform_attrs = list(XFORM_ATTRIBUTES)
+        xform_attrs.append('v')
+        # if exception_attr:
+        #     xform_attrs.remove(exception_attr)
+        lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
+
+    def _get_guide_color(self, guide):
+        if guide == self.base_guide:
+            return self.GuideColors.BASE
+        elif guide == self.tip_guide:
+            return self.GuideColors.TIP
+        elif guide == self.up_guide:
+            return self.GuideColors.UP
+        else:
+            return self.GuideColors.SPLIT
+
+    def _set_guide_color(self, guide):
+        set_color(guide, color=self._get_guide_color(guide))
+        assign_lambert(guide, self._get_guide_shader(guide), use_existing=True)
+
+    def _get_guide_shader(self, guide):
+        if guide == self.base_guide:
+            return self.base_guides_shader
+        elif guide == self.tip_guide:
+            return self.tip_guides_shader
+        elif guide == self.up_guide:
+            return self.up_guides_shader
+        else:
+            return self.split_guides_shader
+
+    def lock_guide(self, guide):
+        """
+
+        :param guide:
+        :type guide:
+        :return:
+        :rtype:
+        """
+        LOGGER.info(f'Locking guide {guide}...')
+        # lock_item = create.locator(guide,
+        #                            matrix=pm.xform(guide, q=True, ws=True,
+        #                                            matrix=True),
+        #                            parent=None,
+        #                            extra_part='lock',
+        #                            transform_type=DEFAULT_TRANSFORM_TYPE)
+        lock_item = create.controller(guide,
+                                      matrix=pm.xform(guide, q=True, ws=True,
+                                                      matrix=True),
+                                      parent=None,
+                                      extra_part='lock',
+                                      scale=(guide.radius.get() * .75,) * 3,
+                                      shape_preset=ShapePresets.AXES_CTR,
+                                      line_width=PymonkEnum.CONTROLLER_WIDTH,
+                                      transform_type=DEFAULT_TRANSFORM_TYPE)
+        pm.parentConstraint(lock_item, guide)
+
+        self._lock_item_xforms(guide)
+        set_color(lock_item, self.GuideColors.LOCK_LOC)
+        set_color(guide, self.GuideColors.LOCKED)
+
+    def unlock_guide(self, guide):
+        """
+
+        :param guide:
+        :type guide:
+        :return:
+        :rtype:
+        """
+        LOGGER.info(f'Unlocking guide {guide}...')
+        constraints = set(pm.listConnections(
+            s=True, d=False, type='constraint'))
+
+        source_connections = set(
+            pm.listConnections(constraints, s=True, d=False, type='transform'))
+        LOGGER.info(f'source_connections: {source_connections}')
+        dest_connections = set(
+            pm.listConnections(constraints, s=False, d=True, type='transform'))
+        LOGGER.info(f'dest_connections: {dest_connections}')
+        transform = source_connections.difference(dest_connections)
+        LOGGER.info(f'transform: {transform}')
+        if not transform:
+            raise RuntimeError('Unable to identify any lock locator '
+                               f'constraining guide {guide}')
+        matrix = pm.xform(guide, q=True, ws=True, matrix=True)
+        pm.delete(transform)
+
+        self._set_guide_color(guide)
+        self._unlock_item_xforms(guide)
+        pm.xform(guide, ws=True, matrix=matrix)

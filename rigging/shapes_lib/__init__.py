@@ -163,4 +163,33 @@ def get_shape_dicts(shape_name):
 
 
 def get_shapes_name():
-    return list(get_shapes_lib.keys())
+    return list(get_shapes_lib().keys())
+
+
+class ShapePresets:
+    ARROW = 'Arrow'
+    ARROW2 = 'Arrow2'
+    ARROW4 = 'Arrow4'
+    BROW = 'Brow'
+    CIRCLE = 'Circle'
+    CUBE = 'Cube'
+    EYES = 'Eyes'
+    FINGERS = 'Fingers'
+    FLY = 'Fly'
+    FOCUS = 'Focus'
+    HALFMOON = 'HalfMoon'
+    HEART = 'Heart'
+    LOCATORTHICK = 'LocatorThick'
+    PAN = 'Pan'
+    PIN = 'Pin'
+    PIN4 = 'Pin4'
+    POOP = 'Poop'
+    ROUNDARROW = 'RoundArrow'
+    SENZUBEAN = 'SenzuBean'
+    SHIFTEDCUBE = 'ShiftedCube'
+    SHIFTEDSQUARE = 'ShiftedSquare'
+    SPHERE = 'Sphere'
+    SQUARE = 'Square'
+    TILT = 'Tilt'
+    AXES_CTR = 'axes_ctr'
+

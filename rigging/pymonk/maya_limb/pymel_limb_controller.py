@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.utils.maya import pymel_tools
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -186,6 +186,50 @@ class PymelLimbController(object):
         guide_builder.create()
         guide_builder.post_create()
         guide_builder.set_maya_to_guide_mode()
+
+    @staticmethod
+    def get_pymel_limb_from_guide(guide):
+        pymel_limbs = [
+            connection.node() for connection in pm.listConnections(
+                f'{guide}.{AttributesEnum.LIMB_PART_TYPE}', p=True)
+            if AttributesEnum.GUIDES in connection.attrName()]
+
+        if len(pymel_limbs) > 1:
+            raise IndexError(f'More than one PymelLimb has been found '
+                             f'connected to guide {guide}')
+        return pymel_limbs[0]
+
+    @classmethod
+    def lock_limb_guide(cls, limb_guide):
+        """
+        Create given pymel_limb's guides
+        :param limb_guide: limb_guide
+        :type limb_guide: pm.nt.Transform
+        """
+        pymel_limb = cls.get_pymel_limb_from_guide(limb_guide)
+
+        # Create an instance of GuideBuilder
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        guide_builder = limb_settings.get_guide_builder(pymel_limb)
+
+        # Ask the guide_builder to create the guides
+        guide_builder.lock_guide(limb_guide)
+
+    @classmethod
+    def unlock_limb_guide(cls, limb_guide):
+        """
+        Create given pymel_limb's guides
+        :param limb_guide: limb_guide
+        :type limb_guide: pm.nt.Transform
+        """
+        pymel_limb = cls.get_pymel_limb_from_guide(limb_guide)
+
+        # Create an instance of GuideBuilder
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        guide_builder = limb_settings.get_guide_builder(pymel_limb)
+
+        # Ask the guide_builder to create the guides
+        guide_builder.unlock_guide(limb_guide)
 
     # Mod methods
     @staticmethod

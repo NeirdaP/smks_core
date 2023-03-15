@@ -1,5 +1,4 @@
 from smks_core.logging import LOGGER
-from .pymel_limb_attributes import AttributesEnum
 
 
 def item_limb_property(attribute_name, item=None):
