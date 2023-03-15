@@ -2,7 +2,6 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
 from smks_core.utils.maya import PM_TRANSFORM_TYPES
-# from smks_core.rigging import DEFAULT_DIRECTION
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
@@ -36,13 +35,16 @@ def dag_node(
                         f"{shape_type}.")
 
     # Create transform ####################################################
-    if transform_type and matrix:
+    LOGGER.info(f'transform_type: {transform_type}')
+    if transform_type:
         transform = create_transform(
             transform_type=transform_type, name=name, parent=parent)
-        length = len(matrix)
-        if length != 16:
-            raise ValueError(f'matrix had invalid size {length}')
-        pm.xform(transform, ws=True, matrix=matrix)
+        if matrix:
+            LOGGER.info(f'matrix: {matrix}')
+            length = len(matrix)
+            if length != 16:
+                raise ValueError(f'matrix had invalid size {length}')
+            pm.xform(transform, ws=True, matrix=matrix)
     elif parent:
         transform = pymel_tools.get_pymel_item(parent)
         if not isinstance(transform, PM_TRANSFORM_TYPES):
