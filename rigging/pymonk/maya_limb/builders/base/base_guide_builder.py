@@ -6,6 +6,8 @@ from smks_core.rigging.pymonk.maya_limb.builders.base.base_builder import \
     BaseBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    MirrorPymelLimbError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property
 
@@ -223,3 +225,22 @@ class BaseGuideBuilder(BaseBuilder):
         self._set_guide_color(guide)
         self._unlock_item_xforms(guide)
         pm.xform(guide, ws=True, matrix=matrix)
+
+    def mirror_limb_guides(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1)):
+        pymel_limb = self.pymel_limb
+        if mirror_pymel_limb == pymel_limb:
+            raise MirrorPymelLimbError('Expected a mirror_pymel_limb different'
+                                       f'from pymel_limb ({pymel_limb}), '
+                                       f'got {mirror_pymel_limb}.')
+        source_guides = pymel_limb.get_guides_for_mirror()
+        destination_guides = mirror_pymel_limb.get_guides_for_mirror()
+        for source_guide, destination_guide in zip(source_guides,
+                                                   destination_guides):
+            LOGGER.debug(f'Mirroring source_guide: {source_guide} -> '
+                        f'destination_guide: {destination_guide}')
+
+            source_position = pm.xform(source_guide, q=True, ws=True, t=True)
+            pm.xform(destination_guide, ws=True, t=[a * b for a, b in zip(
+                source_position, mirror_vector)])
+        # message = 'Mirror limb guides complete'
+        # return message

@@ -1,7 +1,5 @@
 from six import string_types
 
-import pymel.core as pm
-
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
@@ -12,7 +10,7 @@ from smks_core.utils.maya.xforms import get_mirror_position
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingRootError, MissingGuidesError
+    MissingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     NoMirrorLimbError
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
@@ -320,8 +318,8 @@ class AssetController(AssetProperties):
         for child_limb in children_limbs:
             self.create_asset_guides(child_limb)
 
-    def mirror_asset_limbs(self, pymel_limb, mirror_vector=(-1, 1, 1),
-                           indent=0):
+    def recursive_mirror_limbs(self, pymel_limb, mirror_vector=(-1, 1, 1),
+                               indent=0):
         """
         Recursively mirror any sided limb starting from given pymel_limb and
         extending to all of its children
@@ -370,23 +368,7 @@ class AssetController(AssetProperties):
                                      mirror_position=mirror_position,
                                      mirror_vector=mirror_vector)
 
-            self.mirror_asset_limbs(child_limb)
-
-    def mirror_asset_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
-        self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector)
-        children_limbs = pymel_limb.get_children()
-        for child_limb in children_limbs:
-            # get each child side
-            child_side_name = child_limb.get_side_name()
-            # if child is sided
-            if child_side_name in PymonkEnum.SIDES:
-                # get mirror side
-                mirror_side = self.get_mirror_side(child_limb)
-                LOGGER.debug('mirror_side: {}'.format(mirror_side))
-
-            self.mirror_asset_guides(child_limb)
-        message = 'Mirror asset guides complete'
-        return message
+            self.recursive_mirror_limbs(child_limb)
 
     def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
         """
@@ -399,17 +381,30 @@ class AssetController(AssetProperties):
         :return:
         :rtype:
         """
-        source_guides = pymel_limb.get_guides()
+        # Create an instance of GuideBuilder
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        guide_builder = limb_settings.get_guide_builder(pymel_limb)
+
+        # Ask the guide_builder to create the guides
         mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
-        destination_guides = mirror_pymel_limb.get_guides()
-        for source_guide, destination_guide in zip(source_guides,
-                                                   destination_guides):
-            LOGGER.debug('source_guide: {}'.format(source_guide))
-            LOGGER.debug('destination_guide: {}'.format(destination_guide))
-            source_position = pm.xform(source_guide, q=True, ws=True, t=True)
-            pm.xform(destination_guide, ws=True, t=[a * b for a, b in zip(
-                source_position, mirror_vector)])
-        message = 'Mirror limb guides complete'
+        guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector)
+
+    def recursive_mirror_limb_guides(self, pymel_limb,
+                                     mirror_vector=(-1, 1, 1)):
+        if pymel_limb.is_sided:
+            self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector)
+        children_limbs = pymel_limb.get_children()
+        for child_limb in children_limbs:
+            # get each child side
+            child_side_name = child_limb.get_side_name()
+            # if child is sided
+            if child_side_name in PymonkEnum.SIDES:
+                # get mirror side
+                mirror_side = self.get_mirror_side(child_limb)
+                LOGGER.debug('mirror_side: {}'.format(mirror_side))
+
+            self.recursive_mirror_limb_guides(child_limb)
+        message = 'Mirror asset guides complete'
         return message
 
     def get_depth_asset_depth(self):
@@ -454,7 +449,7 @@ class AssetController(AssetProperties):
         :param pymel_limb:
         :type pymel_limb: PymelLimb
         """
-        self.mirror_asset_limbs(pymel_limb)
+        self.recursive_mirror_limbs(pymel_limb)
         self.create_asset_rig(pymel_limb)
         # create_character_sets('skin')
         # create_character_sets('anim')

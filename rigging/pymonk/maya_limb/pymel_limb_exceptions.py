@@ -61,3 +61,8 @@ class UpGuideError(Exception):
 class MissingGuideParentError(Exception):
     def __init__(self, message):
         super(MissingGuideParentError, self).__init__(message)
+
+
+class MirrorPymelLimbError(Exception):
+    def __init__(self, message):
+        super(MirrorPymelLimbError, self).__init__(message)

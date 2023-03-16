@@ -357,6 +357,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_guides(self):
         return self.get_connected_elements(AttributesEnum.GUIDES)
 
+    def get_guides_for_mirror(self):
+        """
+        Return guides in a specific order for mirror accuracy
+        :return: list containing base_guide, tip_guide, up_guide and
+        split_guides if any.
+        :rtype: list
+        """
+        return [self.get_base_guide(), self.get_tip_guide(),
+                self.get_up_guide()] + self.get_split_guides()
+
     def get_guide_joints(self):
         return self.get_connected_elements(AttributesEnum.GUIDE_JOINTS)
 
