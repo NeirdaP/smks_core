@@ -1,4 +1,5 @@
-from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
+from smks_core.rigging.pymonk.limb_settings.base_limbs.base_center_limb import \
+    BaseCenterLimb
 from smks_core.rigging.pymonk.maya_limb.builders.root.root_guide_builder \
     import RootGuideBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.root.root_limb_initializer \
@@ -10,7 +11,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.root.root_rig_builder\
     import RootRigBuilder
 
 
-class Root(CenterLimb):
+class Root(BaseCenterLimb):
     def __init__(self):
         super(Root, self).__init__()
         self.graph_offset = (0, 0)

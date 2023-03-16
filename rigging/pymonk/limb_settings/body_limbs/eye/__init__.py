@@ -1,7 +1,9 @@
+from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
+    BaseSideLimb
 from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_limb_initializer \
     import \
     EyeLimbInitializer
-from ...base_limb import SideLimb
+
 from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_rig_builder \
     import EyeRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_mod_builder \
@@ -10,7 +12,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_guide_builder import EyeGuideBuilder
 
 
-class Eye(SideLimb):
+class Eye(BaseSideLimb):
     """
     Wrapper Class that offers an easier interface api to control an eye
     PymelLimb

@@ -4,7 +4,8 @@ from smks_core.rigging.pymonk.limb_settings.facial_limbs import \
     FACIAL_LIMB_TYPES as _FACIAL_LIMB_TYPES
 from smks_core.rigging.pymonk.limb_settings.limb_exceptions import \
     AssetNameError
-from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
+from smks_core.rigging.pymonk.limb_settings.base_limbs.base_center_limb import \
+    BaseCenterLimb
 
 
 class LimbSettings(object):
@@ -72,7 +73,6 @@ class LimbSettings(object):
         limb_class = cls.get_from_name(limb_type)
         limb_instance = limb_class
 
-        if isinstance(limb_instance, CenterLimb):
+        if isinstance(limb_instance, BaseCenterLimb):
             print('limb type {} is centered by default.'.format(limb_type))
             return True
-

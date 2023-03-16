@@ -1,7 +1,8 @@
-from smks_core.rigging.pymonk.limb_settings.base_limb import CenterLimb
+from smks_core.rigging.pymonk.limb_settings.base_limbs.base_center_limb import \
+    BaseCenterLimb
 
 
-class Spine(CenterLimb):
+class Spine(BaseCenterLimb):
     def __init__(self):
         super(Spine, self).__init__()
         self.graph_offset = [0, -100]

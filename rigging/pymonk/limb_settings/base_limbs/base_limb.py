@@ -89,23 +89,3 @@ class BaseLimb(object):
             self.graph_offset, mirror_vector)]
         self.graph_position = [a * b for a, b in zip(
             self.graph_position, mirror_vector)]
-
-
-class CenterLimb(BaseLimb):
-    def __init__(self):
-        super(CenterLimb, self).__init__()
-        self.side = PymonkEnum.CENTER
-        self.color = PymonkEnum.YELLOW
-
-        self.offset = self.direction
-
-
-class SideLimb(BaseLimb):
-    def __init__(self):
-        super(SideLimb, self).__init__()
-        self.side = PymonkEnum.LEFT
-        self.color = PymonkEnum.BLUE
-
-        self.direction = (1, 0, 0)
-        self.up_direction = (0, 0, -1)
-        self.offset = self.direction

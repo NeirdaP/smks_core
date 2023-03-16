@@ -1,7 +1,8 @@
-from smks_core.rigging.pymonk.limb_settings.base_limb import SideLimb
+from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
+    BaseSideLimb
 
 
-class Fingers(SideLimb):
+class Fingers(BaseSideLimb):
     def __init__(self):
         super(Fingers, self).__init__()
         self.graph_offset = [0, 40]
