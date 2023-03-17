@@ -232,8 +232,8 @@ class BaseGuideBuilder(BaseBuilder):
             raise MirrorPymelLimbError('Expected a mirror_pymel_limb different'
                                        f'from pymel_limb ({pymel_limb}), '
                                        f'got {mirror_pymel_limb}.')
-        source_guides = pymel_limb.get_guides_for_mirror()
-        destination_guides = mirror_pymel_limb.get_guides_for_mirror()
+        source_guides = pymel_limb.get_guides_for_placement()
+        destination_guides = mirror_pymel_limb.get_guides_for_placement()
         for source_guide, destination_guide in zip(source_guides,
                                                    destination_guides):
             LOGGER.debug(f'Mirroring source_guide: {source_guide} -> '
@@ -244,3 +244,16 @@ class BaseGuideBuilder(BaseBuilder):
                 source_position, mirror_vector)])
         # message = 'Mirror limb guides complete'
         # return message
+
+    def store_split_guides_matrices(self):
+        split_guides = self.split_guides
+        LOGGER.info(f'Storing matrices from {len(split_guides)} split_guides '
+                    f'...')
+        for i, guide in enumerate(split_guides):
+            LOGGER.info(f'guide: {guide}')
+            matrix = pm.xform(guide, q=True, ws=True, m=True)
+            LOGGER.info(f'matrix: {matrix}')
+            memory_locator = self._create_locator(
+                f'guide_{i + 2}_memory',
+                pymonk_type=AttributesEnum.GUIDES_MEMORY)
+            pm.xform(memory_locator, ws=True, matrix=matrix)

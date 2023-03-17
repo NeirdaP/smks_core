@@ -56,9 +56,9 @@ class BaseBuilder(object):
 
         self.direction = self.pymel_limb.direction.get()
         self.up_direction = self.pymel_limb.up_direction.get()
+        self.length = self.pymel_limb.length.get()
 
         # from limb_settings
-        self.length = limb_settings.length
         if hasattr(limb_settings, 'width'):
             self.width = limb_settings.width
         else:

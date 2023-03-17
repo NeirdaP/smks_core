@@ -71,6 +71,7 @@ class BaseLimbInitializer(object):
             (AttributesEnum.ORIENT_SWITCH, limb_settings.orient_switch),
             (AttributesEnum.AIM_VECTOR, limb_settings.aim_vector),
             (AttributesEnum.UP_VECTOR, limb_settings.up_vector),
+            (AttributesEnum.LENGTH, limb_settings.length),
             (AttributesEnum.DIRECTION, limb_settings.direction),
             (AttributesEnum.UP_DIRECTION, limb_settings.up_direction)
         )

@@ -70,9 +70,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
         # bool attributes
         for _ in (
-            AttributesEnum.IK_FK,
-            AttributesEnum.ORIENT_SWITCH,
-            AttributesEnum.RIBBON
+                AttributesEnum.IK_FK,
+                AttributesEnum.ORIENT_SWITCH,
+                AttributesEnum.RIBBON
         ):
             new_node.addAttr(_, attributeType='bool', dv=False)
             new_node.setAttr(_, lock=True)
@@ -101,8 +101,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 parent=_)
 
         # short3 attributes
-        for _ in (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR,
-                  AttributesEnum.DIRECTION, AttributesEnum.UP_DIRECTION):
+        for _ in (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR):
             attribute_type = 'short3'
             new_node.addAttr(_, attributeType=attribute_type)
             new_node.addAttr(
@@ -115,7 +114,25 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 '{}_z'.format(_), attributeType=attribute_type[:-1],
                 parent=_)
 
-        # # double3 attributes
+        # double attributes
+        for _ in (AttributesEnum.LENGTH, ):
+            attribute_type = 'double'
+            new_node.addAttr(_, attributeType=attribute_type)
+
+        # double3 attributes
+        for _ in (AttributesEnum.DIRECTION, AttributesEnum.UP_DIRECTION):
+            attribute_type = 'double3'
+            new_node.addAttr(_, attributeType=attribute_type)
+            new_node.addAttr(
+                '{}_x'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+            new_node.addAttr(
+                '{}_y'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+            new_node.addAttr(
+                '{}_z'.format(_), attributeType=attribute_type[:-1],
+                parent=_)
+
         # for _ in (AttributesEnum.DIRECTION, AttributesEnum.OFFSET):
         #     attribute_type = 'double3'
         #     new_node.addAttr(_, attributeType=attribute_type)
@@ -357,9 +374,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_guides(self):
         return self.get_connected_elements(AttributesEnum.GUIDES)
 
-    def get_guides_for_mirror(self):
+    def get_guides_for_placement(self):
         """
-        Return guides in a specific order for mirror accuracy
+        Return guides in a specific order for placement accuracy (base needs
+        to be placed first, then tip, then up, so that split guide can
+        finally be placed on the proper plane).
         :return: list containing base_guide, tip_guide, up_guide and
         split_guides if any.
         :rtype: list
@@ -482,6 +501,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             if attr_type == 'TdataCompound':
                 multi_attributes.append(attr)
         return multi_attributes
+
+    @staticmethod
+    def get_guides_delete_attributes():
+        return [AttributesEnum.GUIDES,
+                AttributesEnum.GUIDE_JOINTS,
+                AttributesEnum.GUIDE_SYSTEM_NODES]
 
     def delete_attr(self, attr):
         """

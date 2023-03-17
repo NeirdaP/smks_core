@@ -128,15 +128,15 @@ def get_max_distance(points_list):
             distance = get_distance_between_positions(
                 points_list[i], points_list[j])
             max_val = distance if distance > max_val else max_val
-            LOGGER.debug('max_val is now {}'.format(max_val))
+            LOGGER.debug(f'max_val is now {max_val}')
 
-    LOGGER.info('Final max_val: {}'.format(max_val))
+    LOGGER.info(f'Final max_val: {max_val}')
     return max_val
 
 
 def get_coordinates_average(coordinates3d_list):
     """Return an average 3 dimensional position from all given coordinates."""
-    LOGGER.debug('coordinates3d_list: {}'.format(coordinates3d_list))
+    LOGGER.debug(f'coordinates3d_list: {coordinates3d_list}')
     if not coordinates3d_list:
         LOGGER.error('Please provide a list of 3D coordinates (x, y, z).')
         return []
@@ -148,9 +148,9 @@ def get_coordinates_average(coordinates3d_list):
         x_positions.append(x)
         y_positions.append(y)
         z_positions.append(z)
-    LOGGER.debug('x_positions: {}'.format(x_positions))
-    LOGGER.debug('y_positions: {}'.format(y_positions))
-    LOGGER.debug('z_positions: {}'.format(z_positions))
+    LOGGER.debug(f'x_positions: {x_positions}')
+    LOGGER.debug(f'y_positions: {y_positions}')
+    LOGGER.debug(f'z_positions: {z_positions}')
 
     average_position = (
         sum(x_positions) / len(x_positions),
@@ -182,3 +182,20 @@ def normalize(value, old_range=(0, 10), new_range=(0, 1)):
     old_range_width = old_max - old_min
     new_range_width = new_max - new_min
     return (float(value - old_min) / old_range_width) * new_range_width
+
+
+def get_normalized_vector(vector_3d):
+    """
+    Return a normalized version of vector_3d in which the highest possible
+    value is 1.
+    :param vector_3d: 3D vector
+    :type vector_3d: tuple, list
+    :return: normalized 3d vector
+    :rtype: tuple
+    """
+    LOGGER.info(f'vector_3d: {vector_3d}')
+    abs_sum = sum([abs(component) for component in vector_3d])
+    LOGGER.info(f'abs_sum: {abs_sum}')
+    result = tuple((float(component) / abs_sum for component in vector_3d))
+    LOGGER.info(f'result: {result}')
+    return result

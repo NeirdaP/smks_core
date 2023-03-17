@@ -308,7 +308,7 @@ class AssetController(AssetProperties):
         self.add_structure_children_limbs(self.root_pymel_limb,
                                           root_asset_structure)
 
-    def create_asset_guides(self, pymel_limb):
+    def recursive_build_limb_guides(self, pymel_limb):
         """
         Create the guides of the given pymel limb and the guides
         of all its children
@@ -316,7 +316,7 @@ class AssetController(AssetProperties):
         self.build_limb_guides(pymel_limb)
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
-            self.create_asset_guides(child_limb)
+            self.recursive_build_limb_guides(child_limb)
 
     def recursive_mirror_limbs(self, pymel_limb, mirror_vector=(-1, 1, 1),
                                indent=0):
@@ -407,12 +407,12 @@ class AssetController(AssetProperties):
         message = 'Mirror asset guides complete'
         return message
 
-    def get_depth_asset_depth(self):
+    def get_asset_depth(self):
         """
         Get an asset depth by running recursive method get_depth starting from
         root_pymel_limb
         """
-        return self.get_depth(self.root_pymel_limb)
+        return self.recursive_get_depth(self.root_pymel_limb)
 
     def create_asset_rig(self, pymel_limb):
         """
@@ -441,9 +441,9 @@ class AssetController(AssetProperties):
         message = 'Create asset mod complete'
         return message
 
-    def create_full_asset_rig(self, pymel_limb):
+    def mirror_and_build_asset_rig(self, pymel_limb):
         """
-        Start recursively building limb rig from given pymel_limb,
+        Mirror every sided limb and build limb rig from given pymel_limb,
         propagating to all children and then creates skin and anim selections
         sets
         :param pymel_limb:
@@ -454,31 +454,4 @@ class AssetController(AssetProperties):
         # create_character_sets('skin')
         # create_character_sets('anim')
         message = 'Create asset rig complete'
-        return message
-
-    def delete_asset_guides(self, pymel_limb):
-        """
-        Delete the guides of the given pymel limb and the guides
-        of all its children
-        """
-        children_limbs = pymel_limb.get_children()
-        for child_limb in children_limbs:
-            self.delete_asset_guides(child_limb)
-        try:
-            self.delete_limb_guides(pymel_limb)
-        except MissingGuidesError as e:
-            LOGGER.warning(str(e))
-        message = 'Delete asset guides complete'
-        return message
-
-    def delete_asset_rig(self, pymel_limb):
-        """
-        Delete the guides of the given pymel limb and the guides
-        of all its children
-        """
-        children_limbs = pymel_limb.get_children()
-        for child_limb in children_limbs:
-            self.delete_asset_rig(child_limb)
-        self.delete_limb_rig(pymel_limb)
-        message = 'Delete asset rig complete'
         return message

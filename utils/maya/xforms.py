@@ -1,11 +1,13 @@
 from smks_core.logging import LOGGER, SPACE
+import math
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
 from smks_core.utils.python.list_tools import as_list
 from . import scene
 from .pymel_tools import get_pm_types
-from ..python.math_tools import get_distance_between_positions
+from ..python.math_tools import get_distance_between_positions, \
+    get_normalized_vector
 from ..python.math_tools import get_coordinates_average
 from ..python.math_tools import get_max_distance
 
@@ -47,6 +49,45 @@ def get_item_position(item):
     if len(mc.ls(item, fl=True)) != 1:
         raise RuntimeError('Pleave provide only a single item')
     return mc.xform(item, q=True, ws=True, t=True)
+
+
+# def get_end_position(start_position, direction_vector, length):
+#     """
+#     Return an end position base on given start_position, direction vector,
+#     and length
+#     :param start_position:
+#     :type start_position:
+#     :param direction_vector:
+#     :type direction_vector:
+#     :param length:
+#     :type length:
+#     :return:
+#     :rtype:
+#     """
+#     return [
+#         start + (direction * length)
+#         for direction, start in zip(start_position, direction_vector)]
+
+
+def get_end_position(start_position, direction_vector, length):
+    """
+    Calculate the end position of a 3D line segment given a start position,
+    direction vector, and length value.
+    """
+    # Normalize direction vector
+    magnitude = math.sqrt(
+        direction_vector[0] ** 2 + direction_vector[1] ** 2 + direction_vector[
+            2] ** 2)
+    direction_vector = (
+        direction_vector[0] / magnitude, direction_vector[1] / magnitude,
+        direction_vector[2] / magnitude)
+
+    # Calculate end position
+    end_position = (start_position[0] + direction_vector[0] * length,
+                    start_position[1] + direction_vector[1] * length,
+                    start_position[2] + direction_vector[2] * length)
+
+    return end_position
 
 
 def get_facing_ratios(item, world_axis):
@@ -171,8 +212,9 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
         follower = pm.PyNode(follower)
     # master_wim = mc.getAttr(leader + '.wim')
 
-    basename = '_'.join([_f for _f in [follower.name(), leader.name(), suffix] if _f])
-    mm = pm.createNode('multMatrix', n='{}_mm'.format(basename))
+    basename = '_'.join([_f for _f in [follower.name(), leader.name(),
+                                       suffix] if _f])
+    mm = pm.createNode('multMatrix', n=f'{basename}_mm')
 
     if mo:
         # follower_m = mc.getAttr(follower + '.wm')
@@ -205,7 +247,7 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
     # Connect follower parent inverse
     pm.connectAttr(follower.pim, mm.i[int(mo) + 1], f=True)
 
-    dm = pm.createNode('decomposeMatrix', n='{}_dm'.format(basename))
+    dm = pm.createNode(f'decomposeMatrix', n='{basename}_dm')
 
     # mc.connectAttr(mm + '.o', dm + '.imat', f=1)
     pm.connectAttr(mm.o, dm.imat, f=True)
@@ -254,9 +296,61 @@ def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
     :return:
     :rtype:
     """
-    LOGGER.debug('Getting mirror_position from {} (parent {})...'.format(
-        item, parent))
+    LOGGER.debug(f'Getting mirror_position from {item} (parent {parent})...')
     return [iwp * mir - pwp for iwp, pwp, mir in zip(
             pm.xform(item, q=True, ws=True, t=True),
             pm.xform(parent, q=True, ws=True, t=True),
             mirror_vector)]
+
+
+def get_local_vector(source_item, destination_item):
+    """
+    Return the local vector by calculating the local position of
+    destination_item from local position of source_item
+    :param source_item: source item which position will be source world position
+    :type source_item: pm.nt.Transform, pm.nt.Joint
+    :param destination_item: destination item which position will be
+    destination world position
+    :type destination_item: pm.nt.Transform, pm.nt.Joint
+    :return:
+    :rtype:
+    """
+    LOGGER.info('Getting local vector from...')
+    LOGGER.info(f'source_item: {source_item}')
+    LOGGER.info(f'destination_item: {destination_item}')
+    if any([not source_item, not destination_item]):
+        raise ValueError(f'Expected both a source and a destination items, '
+                         f'got: \'{source_item}\', \'{destination_item}\'.')
+    kwargs = {'q': True, 'ws': True, 't': True}
+    source_position = pm.xform(source_item, **kwargs)
+    LOGGER.info(f'source_position: {source_position}')
+    destination_position = pm.xform(destination_item, **kwargs)
+    LOGGER.info(f'destination_position: {destination_position}')
+    result = [destination - source for destination, source in zip(
+        destination_position, source_position)]
+    LOGGER.info(f'result: {result}')
+    return result
+
+
+def get_local_normalized_vector(source_item, destination_item):
+    """
+    Return the local vector by calculating the local position of
+    destination_item from world position of source_item and dividing each
+    local position component value by their sum.
+    :param source_item: source item which position will be the vector
+    starting point
+    :type source_item: pm.nt.Transform, pm.nt.Joint
+    :param destination_item: destination item which position will be the vector
+    end point
+    :type destination_item: pm.nt.Transform, pm.nt.Joint
+    :return: local 3d vector
+    :rtype: tuple, list
+    """
+    LOGGER.info(f'source_item: {source_item}')
+    LOGGER.info(f'destination_item: {destination_item}')
+    if any([not source_item, not destination_item]):
+        raise ValueError(f'Expected both a source and a destination items, '
+                         f'got: \'{source_item}\', \'{destination_item}\'.')
+    local_position = get_local_vector(source_item, destination_item)
+    local_vector = get_normalized_vector(local_position)
+    return local_vector

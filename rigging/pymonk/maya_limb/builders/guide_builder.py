@@ -23,6 +23,10 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuideParentError
+from smks_core.utils.maya.xforms import get_distance_between_items, \
+    get_end_position
+from smks_core.utils.python.math_tools import get_distance_between_positions, \
+    is_close
 
 
 class GuideBuilder(RootGuideBuilder):
@@ -344,14 +348,8 @@ class GuideBuilder(RootGuideBuilder):
         for split_guide in self.split_guides:
             self._set_guide_color(split_guide)
 
-    @staticmethod
-    def _get_position(start_position, direction_vector, length):
-        return [
-            dir_ * length + r_pos
-            for dir_, r_pos in zip(direction_vector, start_position)]
-
     def _get_node_position(self, start_position, direction_vector):
-        return self._get_position(start_position, direction_vector, self.length)
+        return get_end_position(start_position, direction_vector, self.length)
 
     # def _create_reverse_foot_guides(self):
     #     bp = self.base_position
@@ -366,6 +364,56 @@ class GuideBuilder(RootGuideBuilder):
     #     for i, (extra_part, position) in enumerate(rf_elements):
     #         parent = self.rf_guides[-1] if i else None
     #         self._create_guide_node(extra_part=extra_part, parent=parent)
+
+    def _get_default_split_position(self, i, splits_amount):
+        """
+        Calculate split position base on guide index, splits amount on the
+        limb, limb direction, limb up direction and base limb position.
+        :return: split 3d position
+        :rtype: list
+        """
+        LOGGER.debug('Calculating split_position for {}..'.format(
+            self.name_args))
+        LOGGER.debug('self.direction: {}'.format(self.direction))
+        LOGGER.debug('self.up_direction: {}'.format(self.up_direction))
+        LOGGER.debug('self.base_position: {}'.format(
+            self.base_position))
+
+        split_position = [
+            (dir_ * self.length * (i + 1) / splits_amount) + _base +
+            (up_ * .02 * self.length)
+            for dir_, up_, _base
+            in zip(self.direction, self.up_direction,
+                   self.base_position)]
+        LOGGER.debug('split_position: {}'.format(split_position))
+        return split_position
+
+    @staticmethod
+    def _get_guide_memory(guides_memory, i):
+        try:
+            return guides_memory[i]
+        except IndexError as e:
+            LOGGER.warning(str(e))
+            return None
+
+    def _get_split_position(self, i, splits_amount, guide_memory=None):
+        """
+        Get split guide position either from optional guide_memory's world
+        position, or based on the split guide index and the amount of splits in
+        the limb.
+        :param i: split index
+        :type i: int
+        :param splits_amount: amount of splits in the limb
+        :type splits_amount: int
+        :param guide_memory: optional maya transform node
+        :type guide_memory: pm.nt.Transform, pm.nt.Joint
+        :return: 3d vector
+        :rtype: list
+        """
+        if guide_memory:
+            return pm.xform(guide_memory, q=True, ws=True, t=True)
+        else:
+            return self._get_default_split_position(i, splits_amount)
 
     def _create_guides(self):
         """
@@ -404,8 +452,23 @@ class GuideBuilder(RootGuideBuilder):
         # place tip and up guide
         pm.xform(tip_guide, ws=True, t=self._get_node_position(
             self.base_position, self.direction))
+
+        # TMP DEBUG - check distance between base and tip
+        check_tol = 0.0001
+        distance = get_distance_between_items(base_guide, tip_guide)
+        if not is_close(distance, self.length, rel_tol=check_tol):
+            raise ValueError(f'Expected a distance of length {self.length} '
+                             f'between base and tip guide, got {distance}.')
+
+        # place up guide
         pm.xform(up_guide, ws=True, t=self._get_node_position(
             self.base_position, self.up_direction))
+
+        # TMP DEBUG - check distance between base and up
+        distance = get_distance_between_items(base_guide, up_guide)
+        if not is_close(distance, self.length, rel_tol=check_tol):
+            raise ValueError(f'Expected a distance of length {self.length} '
+                             f'between base and up guide, got {distance}.')
 
         # # place split guides (constraint based)
         # self._place_and_constrain_split_guides()
@@ -420,33 +483,22 @@ class GuideBuilder(RootGuideBuilder):
             up_guide.radius.set(0.25)
 
             splits_amount = len(splits) + 1
+            try:
+                guides_memory = self.pymel_limb.get_connected_elements(
+                    AttributesEnum.GUIDES_MEMORY)
+            except AttributeError as e:
+                LOGGER.warning(str(e))
+                guides_memory = []
+
             for i, split_guide in enumerate(splits):
                 split_guide.radius.set(0.75)
                 pm.geometryConstraint(poly_plane, split_guide)
-
-                # calculating split position
-                LOGGER.debug('Calculating split_position for {}..'.format(
-                    self.name_args))
-                LOGGER.debug('self.direction: {}'.format(self.direction))
-                LOGGER.debug('self.up_direction: {}'.format(self.up_direction))
-                LOGGER.debug('self.base_position: {}'.format(
-                    self.base_position))
-
-                split_position = [
-                    (dir_ * self.length * (i + 1) / splits_amount) + _base +
-                    (up_ * .02 * self.length)
-                    for dir_, up_, _base
-                    in zip(self.direction, self.up_direction,
-                           self.base_position)]
-                LOGGER.debug('split_position: {}'.format(split_position))
-
                 guide_kwargs = self.name_args
                 guide_kwargs['extra_part'] = 'tmp'
 
-                # add a temporary locator to check the split_position
-                # locator = create.locator(**guide_kwargs)
-                # pm.xform(locator, ws=True, t=split_position)
-
+                guide_memory = self._get_guide_memory(guides_memory, i)
+                split_position = self._get_split_position(i, splits_amount,
+                                                          guide_memory)
                 pm.xform(split_guide, ws=True, t=split_position)
 
     def _create_guide_joints(self):

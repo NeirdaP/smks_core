@@ -164,11 +164,11 @@ def test_pymel_limb_delete_guides(test_type='spine'):
         asset_controller.root_pymel_limb, test_type, position=None, side=None)
 
     prior_nodes = get_all_nodes()
-    asset_controller.create_asset_guides(asset_controller.root_pymel_limb)
+    asset_controller.recursive_build_limb_guides(asset_controller.root_pymel_limb)
 
     guide_nodes = get_all_nodes()
 
-    asset_controller.delete_asset_guides(asset_controller.root_pymel_limb)
+    asset_controller.recursive_delete_limb_guides(asset_controller.root_pymel_limb)
 
     test_nodes = get_all_nodes()
 
