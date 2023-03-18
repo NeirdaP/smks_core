@@ -49,6 +49,8 @@ class PymelLimbController(object):
 
     @staticmethod
     def get_new_or_existing_pymel_limb(pymel_limb_name):
+        LOGGER.info(f'Getting new or existing pymel_limb from name'
+                    f' {pymel_limb_name}...')
         return pymel_tools.get_virtual_instance_from_name(
             pymel_limb_name, PymelLimb)
 
@@ -122,6 +124,10 @@ class PymelLimbController(object):
                         # pymel limb matches specified type and increment
                         pymel_limbs_of_type.add(pymel_limb)
         return list(pymel_limbs_of_type)
+
+    @staticmethod
+    def order_pymel_limbs_with_global_index(pymel_limbs):
+        return sorted(pymel_limbs, key=lambda x: x.global_index.get())
 
     @classmethod
     def get_pymel_limb_from_name(cls, name):

@@ -20,7 +20,8 @@ def get_asset_root_return():
     :rtype:
     """
     pymel_limb_controller = PymelLimbController()
-    root_pymel_limb = pymel_limb_controller.get_initialized_pymel_limb(
+    root_pymel_limb = \
+        pymel_limb_controller.asset_controller.get_initialized_pymel_limb(
         PymonkEnum.ROOT, asset_name=TEST_ASSET_NAME)
     if not root_pymel_limb:
         raise RuntimeError(

@@ -50,6 +50,31 @@ class AssetProperties(PymelLimbController):
     def asset_name(self, asset_name):
         self.root_pymel_limb.asset_name.set(asset_name)
 
+    def _resolve_name_from_global_index(
+            self, core_name, limb_type, global_index, side=None,
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+        naming_convention = get_convention(naming_convention_name)
+        pymel_limbs_of_type = self.get_pymel_limbs_of_type(
+            limb_type, side=side, increment=None)
+        if pymel_limbs_of_type:
+            ordered_pymel_limbs_of_type = \
+                self.order_pymel_limbs_with_global_index(pymel_limbs_of_type)
+            for i, pymel_limb in enumerate(ordered_pymel_limbs_of_type):
+                old_pymel_limb_global_index = pymel_limb.global_index.get()
+                if global_index <= pymel_limb.global_index.get():
+                    raise IndexError(f'Expected a global index superior to '
+                                     f'all previous ones, got {global_index} '
+                                     f'while {pymel_limb} is '
+                                     f'{old_pymel_limb_global_index}.')
+                pymel_limb_name = naming_convention.get_name(
+                    f'{core_name}{i + 1}', 'limb', side=side, extra_part='')
+                pymel_limb.set_name(pymel_limb_name)
+            return naming_convention.get_name(
+                f'{core_name}{len(pymel_limbs_of_type) + 1}', 'limb', side=side,
+                extra_part='')
+        return naming_convention.get_name(core_name, 'limb', side=side,
+                                          extra_part='')
+
     def _get_pymel_limb(
             self, core_name, global_index=None, limb_settings=None,
             asset_name=asset_name,
@@ -80,8 +105,11 @@ class AssetProperties(PymelLimbController):
 
         side = limb_settings.side
         # Build pymel_limb name
-        pymel_limb_name = naming_convention.get_name(
-            core_name, 'limb', side=side, extra_part='')
+        pymel_limb_name = self._resolve_name_from_global_index(
+            core_name=core_name, limb_type=limb_settings.limb_type,
+            global_index=global_index,
+            side=side,
+            naming_convention_name=naming_convention_name)
         # Check of required pymel_limb is of type root and if no other root
         # exists.
         is_root = core_name == PymonkEnum.ROOT
@@ -104,20 +132,33 @@ class AssetProperties(PymelLimbController):
         return pymel_limb
 
     @classmethod
-    def _return_higher_index(cls, limb, higher_index, indent=0):
+    def _recursive_get_highest_index(cls, limb, higher_index, indent=0):
+        """
+        Return the highest index among limb and its children's global index
+        value.
+        :param limb: pymel limb
+        :type limb: PymelLimb
+        :param higher_index: highest index among limb and its children's
+        global index
+        :type higher_index: int
+        :param indent: logging indentation value
+        :type indent: int
+        :return:
+        :rtype:
+        """
         ind = Indent(indent)
         global_index = limb.global_index.get()
         if global_index > higher_index:
             higher_index = global_index
         for child in limb.get_children():
-            higher_index = cls._return_higher_index(
+            higher_index = cls._recursive_get_highest_index(
                 child, higher_index, indent=indent+1)
         return higher_index
 
     def _get_max_global_index(self):
         root_limb = self.root_pymel_limb
         if root_limb:
-            max_global_index = self._return_higher_index(root_limb, 0)
+            max_global_index = self._recursive_get_highest_index(root_limb, 0)
             return max_global_index
         else:
             return 0

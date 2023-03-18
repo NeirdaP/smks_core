@@ -265,6 +265,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
 
+    def set_name(self, new_name):
+        LOGGER.info(f'Renaming {self} into {new_name}...')
+        result = pm.rename(self, new_name)
+        LOGGER.info(f'Result: {result}')
+
     def get_side_name(self):
         """
         Return Enum label associated with current side enum index
