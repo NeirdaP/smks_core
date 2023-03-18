@@ -113,19 +113,6 @@ class BaseGuideBuilder(BaseBuilder):
         raise NotImplementedError(
             'Please implement _create_guide_controllers method.')
 
-    def create(self):
-        raise NotImplementedError('Please implement create method.')
-
-    @staticmethod
-    def set_maya_to_guide_mode():
-        """
-        Disable Maya selection of all types except for nurbsSurface
-        :return:
-        :rtype:
-        """
-        pm.selectType(allObjects=False)
-        pm.selectType(nurbsSurface=True)
-
     @staticmethod
     def _lock_item_xforms(item):
         xform_attrs = list(XFORM_ATTRIBUTES)
@@ -257,3 +244,16 @@ class BaseGuideBuilder(BaseBuilder):
                 f'guide_{i + 2}_memory',
                 pymonk_type=AttributesEnum.GUIDES_MEMORY)
             pm.xform(memory_locator, ws=True, matrix=matrix)
+
+    @staticmethod
+    def set_maya_to_guide_mode():
+        """
+        Disable Maya selection of all types except for nurbsSurface
+        :return:
+        :rtype:
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(nurbsSurface=True)
+
+    def create(self):
+        raise NotImplementedError('Please implement create method.')

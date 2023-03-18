@@ -112,12 +112,12 @@ class BaseRigBuilder(BaseModBuilder):
             copy_curve_shape(source_shape, destination_shape)
 
             LOGGER.debug(f'Applying source_color_index {source_color_index}, '
-                        f'from source_shape {source_shape} to '
-                        f'destination_shape {destination_shape}.')
+                         f'from source_shape {source_shape} to '
+                         f'destination_shape {destination_shape}.')
             set_color_index(destination_shape, source_color_index)
             new_index = destination_shape.overrideColor.get()
             LOGGER.debug(f'source_color_index {source_color_index}, new_index'
-                        f' {new_index} ')
+                         f' {new_index} ')
 
     def _create_controllers(self):
         """
@@ -220,8 +220,17 @@ class BaseRigBuilder(BaseModBuilder):
         controllers = self.pymel_limb.get_controllers()
         if controllers:
             set_auto_color(controllers)
+        self.set_maya_to_anim_mode()
         LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
         print('')
+
+    @staticmethod
+    def set_maya_to_anim_mode():
+        """
+        Disable Maya selection of all types except for nurbsCurves
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(nurbsCurve=True)
 
     def create(self):
         self._pre_create()

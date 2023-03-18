@@ -28,26 +28,6 @@ class AssetController(AssetProperties):
     def __init__(self):
         super(AssetController, self).__init__()
 
-    def create_asset(self, asset_name, naming_convention_name):
-        """
-        Check if no asset_root already exists in the scene. If not,
-        ask user to input a new original character name and order model to
-        create a new character instance named accordingly.
-        Triggers character representation in the graph view as well.
-        """
-        limb_type = PymonkEnum.ROOT
-        root_limb_settings = LimbSettings.get_from_name(limb_type=limb_type)
-        root_limb = self.get_initialized_pymel_limb(
-            limb_type=limb_type,
-            limb_settings=root_limb_settings,
-            pymel_limb=None,
-            asset_name=asset_name,
-            naming_convention_name=naming_convention_name,
-        )
-        if not self.root_pymel_limb:
-            raise RuntimeError('Missing Root Pymel Limb after creating asset.')
-        return root_limb
-
     def get_initialized_pymel_limb(
             self, limb_type, limb_settings=None, pymel_limb=None,
             asset_name=None,
@@ -87,6 +67,13 @@ class AssetController(AssetProperties):
             raise ValueError('Returning None')
         return pymel_limb
 
+    def get_asset_depth(self):
+        """
+        Get an asset depth by running recursive method get_depth starting from
+        root_pymel_limb
+        """
+        return self.recursive_get_depth(self.root_pymel_limb)
+
     @classmethod
     def get_default_pymel_limb_local_position(cls, child_pymel_limb,
                                               parent_pymel_limb):
@@ -121,6 +108,59 @@ class AssetController(AssetProperties):
         LOGGER.debug(f'parent_direction: {parent_direction}')
         return [
             o + parent_length * pd for o, pd in zip(offset, parent_direction)]
+
+    @classmethod
+    def get_mirror_side(cls, pymel_limb):
+        side_name = pymel_limb.get_side_name()
+        LOGGER.debug(f'side_name: {side_name}')
+        LOGGER.debug('PymonkEnum.SIDES:')
+        for i, _ in enumerate(PymonkEnum.SIDES):
+            LOGGER.debug('- {}: {}'.format(i, _))
+        try:
+            index = PymonkEnum.SIDES.index(side_name)
+        except ValueError as e:
+            LOGGER.warning(f'{pymel_limb} is not sided and will be returned  '
+                           f'has a mirror side')
+            return side_name
+        LOGGER.debug(f'index: {index}')
+        mirror_index = 1 - index
+        LOGGER.debug(f'mirror_index: {mirror_index}')
+        return PymonkEnum.SIDES[mirror_index]
+
+    @classmethod
+    def get_mirror_pymel_limb(cls, pymel_limb):
+        """
+        Return a pymel_limb with the same type and increment as given
+        pymel_limb, but opposite side. If given pymel limb is center sided,
+        it will be simply returned.
+        :param pymel_limb: pymel_limb to be mirrored
+        :type pymel_limb: PymelLimb
+        :return: mirror pymel limb
+        :rtype: PymelLimb
+        """
+        limb_type = pymel_limb.otherType.get()
+        mirror_side_name = cls.get_mirror_side(pymel_limb)
+        limb_increment = pymel_limb.increment.get()
+
+        LOGGER.debug('Getting mirror pymel limbs...')
+        mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
+            limb_type, side=mirror_side_name, increment=limb_increment)
+        LOGGER.debug(f'mirror_pymel_limbs: {mirror_pymel_limbs}')
+        if not mirror_pymel_limbs:
+            raise NoMirrorLimbError(
+                'Could not find any mirror pymel_limb from {}'.format(
+                    pymel_limb))
+        if len(mirror_pymel_limbs) > 1:
+            raise IndexError(f'Expected only 1 mirror pymel_limb, '
+                             f'got {len(mirror_pymel_limbs)}')
+        return mirror_pymel_limbs[0]
+
+    @classmethod
+    def get_mirror_parent(cls, pymel_limb):
+        if pymel_limb.is_sided:
+            return cls.get_mirror_pymel_limb(pymel_limb)
+        else:
+            return pymel_limb
 
     @classmethod
     def set_pymel_limb_position(cls, child_pymel_limb, parent_pymel_limb,
@@ -226,6 +266,37 @@ class AssetController(AssetProperties):
                 self.add_structure_children_limbs(
                     child_pymel_limb, grand_children_dicts_list)
 
+    def create_asset(self, asset_name, naming_convention_name):
+        """
+        Check if no asset_root already exists in the scene. If not,
+        ask user to input a new original character name and order model to
+        create a new character instance named accordingly.
+        Triggers character representation in the graph view as well.
+        """
+        limb_type = PymonkEnum.ROOT
+        root_limb_settings = LimbSettings.get_from_name(limb_type=limb_type)
+        root_limb = self.get_initialized_pymel_limb(
+            limb_type=limb_type,
+            limb_settings=root_limb_settings,
+            pymel_limb=None,
+            asset_name=asset_name,
+            naming_convention_name=naming_convention_name,
+        )
+        if not self.root_pymel_limb:
+            raise RuntimeError('Missing Root Pymel Limb after creating asset.')
+        return root_limb
+
+    def apply_preset(self, asset_structure):
+        """
+        Apply an asset preset on self.root_pymel_limb
+        :param asset_structure: instance of AssetStructure class
+        :type asset_structure: AssetStructure
+        """
+        asset_structure_dict = asset_structure.dict
+        root_asset_structure = asset_structure_dict.get('root')
+        self.add_structure_children_limbs(self.root_pymel_limb,
+                                          root_asset_structure)
+
     def mirror_limb(
             self, child_limb, parent_pymel_limb, mirror_side,
             mirror_position, mirror_vector=None, indent=0):
@@ -244,69 +315,24 @@ class AssetController(AssetProperties):
         )
         LOGGER.debug(f'{ind.nt(2)}mirror_child_limb: {mirror_child_limb}')
 
-    @classmethod
-    def get_mirror_side(cls, pymel_limb):
-        side_name = pymel_limb.get_side_name()
-        LOGGER.debug(f'side_name: {side_name}')
-        LOGGER.debug('PymonkEnum.SIDES:')
-        for i, _ in enumerate(PymonkEnum.SIDES):
-            LOGGER.debug('- {}: {}'.format(i, _))
-        try:
-            index = PymonkEnum.SIDES.index(side_name)
-        except ValueError as e:
-            LOGGER.warning(f'{pymel_limb} is not sided and will be returned  '
-                           f'has a mirror side')
-            return side_name
-        LOGGER.debug(f'index: {index}')
-        mirror_index = 1 - index
-        LOGGER.debug(f'mirror_index: {mirror_index}')
-        return PymonkEnum.SIDES[mirror_index]
-
-    @classmethod
-    def get_mirror_pymel_limb(cls, pymel_limb):
+    def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
         """
-        Return a pymel_limb with the same type and increment as given
-        pymel_limb, but opposite side. If given pymel limb is center sided,
-        it will be simply returned.
-        :param pymel_limb: pymel_limb to be mirrored
-        :type pymel_limb: PymelLimb
-        :return: mirror pymel limb
-        :rtype: PymelLimb
+        Get the mirror_pymel_limb from given pymel_limb and mirror the
+        guide's position
+        :param pymel_limb:
+        :type pymel_limb:
+        :param mirror_vector: optional mirror 3d vector, default is -x
+        :type mirror_vector: tuple, list
+        :return:
+        :rtype:
         """
-        limb_type = pymel_limb.otherType.get()
-        mirror_side_name = cls.get_mirror_side(pymel_limb)
-        limb_increment = pymel_limb.increment.get()
+        # Create an instance of GuideBuilder
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
-        LOGGER.debug('Getting mirror pymel limbs...')
-        mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
-            limb_type, side=mirror_side_name, increment=limb_increment)
-        LOGGER.debug(f'mirror_pymel_limbs: {mirror_pymel_limbs}')
-        if not mirror_pymel_limbs:
-            raise NoMirrorLimbError(
-                'Could not find any mirror pymel_limb from {}'.format(
-                    pymel_limb))
-        if len(mirror_pymel_limbs) > 1:
-            raise IndexError(f'Expected only 1 mirror pymel_limb, '
-                             f'got {len(mirror_pymel_limbs)}')
-        return mirror_pymel_limbs[0]
-
-    @classmethod
-    def get_mirror_parent(cls, pymel_limb):
-        if pymel_limb.is_sided:
-            return cls.get_mirror_pymel_limb(pymel_limb)
-        else:
-            return pymel_limb
-
-    def apply_preset(self, asset_structure):
-        """
-        Apply an asset preset on self.root_pymel_limb
-        :param asset_structure: instance of AssetStructure class
-        :type asset_structure: AssetStructure
-        """
-        asset_structure_dict = asset_structure.dict
-        root_asset_structure = asset_structure_dict.get('root')
-        self.add_structure_children_limbs(self.root_pymel_limb,
-                                          root_asset_structure)
+        # Ask the guide_builder to create the guides
+        mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
+        guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector)
 
     def recursive_build_limb_guides(self, pymel_limb):
         """
@@ -317,6 +343,47 @@ class AssetController(AssetProperties):
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             self.recursive_build_limb_guides(child_limb)
+
+    def recursive_mirror_limb_guides(self, pymel_limb,
+                                     mirror_vector=(-1, 1, 1)):
+        if pymel_limb.is_sided:
+            self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector)
+        children_limbs = pymel_limb.get_children()
+        for child_limb in children_limbs:
+            # get each child side
+            child_side_name = child_limb.get_side_name()
+            # if child is sided
+            if child_side_name in PymonkEnum.SIDES:
+                # get mirror side
+                mirror_side = self.get_mirror_side(child_limb)
+                LOGGER.debug('mirror_side: {}'.format(mirror_side))
+
+            self.recursive_mirror_limb_guides(child_limb)
+
+    def recursive_build_limb_mod(self, pymel_limb):
+        """
+        Recursive function that loops onto itself to ask every limb and all
+        of its children to create their geometries (Caution: Not every limb
+        has the ability to create geometry)
+        :param pymel_limb: pymel limb to start building mod from
+        :type pymel_limb: PymelLimb
+        """
+        self.build_limb_mod(pymel_limb)
+        children_limbs = pymel_limb.get_children()
+        for child_limb in children_limbs:
+            self.recursive_build_limb_mod(child_limb)
+
+    def recursive_build_limb_rig(self, pymel_limb):
+        """
+        Recursive function that loops onto itself to ask every limb and all
+        of their children to create their own rig
+        :param pymel_limb: pymel limb to start building rig from
+        :type pymel_limb: PymelLimb
+        """
+        self.build_limb_rig(pymel_limb)
+        children_limbs = pymel_limb.get_children()
+        for child_limb in children_limbs:
+            self.recursive_build_limb_rig(child_limb)
 
     def recursive_mirror_limbs(self, pymel_limb, mirror_vector=(-1, 1, 1),
                                indent=0):
@@ -367,91 +434,4 @@ class AssetController(AssetProperties):
                                      mirror_side=mirror_side,
                                      mirror_position=mirror_position,
                                      mirror_vector=mirror_vector)
-
             self.recursive_mirror_limbs(child_limb)
-
-    def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
-        """
-        Get the mirror_pymel_limb from given pymel_limb and mirror the
-        guide's position
-        :param pymel_limb:
-        :type pymel_limb:
-        :param mirror_vector: optional mirror 3d vector, default is -x
-        :type mirror_vector: tuple, list
-        :return:
-        :rtype:
-        """
-        # Create an instance of GuideBuilder
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
-        guide_builder = limb_settings.get_guide_builder(pymel_limb)
-
-        # Ask the guide_builder to create the guides
-        mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
-        guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector)
-
-    def recursive_mirror_limb_guides(self, pymel_limb,
-                                     mirror_vector=(-1, 1, 1)):
-        if pymel_limb.is_sided:
-            self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector)
-        children_limbs = pymel_limb.get_children()
-        for child_limb in children_limbs:
-            # get each child side
-            child_side_name = child_limb.get_side_name()
-            # if child is sided
-            if child_side_name in PymonkEnum.SIDES:
-                # get mirror side
-                mirror_side = self.get_mirror_side(child_limb)
-                LOGGER.debug('mirror_side: {}'.format(mirror_side))
-
-            self.recursive_mirror_limb_guides(child_limb)
-        message = 'Mirror asset guides complete'
-        return message
-
-    def get_asset_depth(self):
-        """
-        Get an asset depth by running recursive method get_depth starting from
-        root_pymel_limb
-        """
-        return self.recursive_get_depth(self.root_pymel_limb)
-
-    def create_asset_rig(self, pymel_limb):
-        """
-        Recursive function that loops onto itself to ask every limb and all
-        of their children to create their own rig
-        :param pymel_limb: pymel limb to start building rig from
-        :type pymel_limb: PymelLimb
-        """
-        self.build_limb_rig(pymel_limb)
-        children_limbs = pymel_limb.get_children()
-        for child_limb in children_limbs:
-            self.create_asset_rig(child_limb)
-
-    def create_asset_mod(self, pymel_limb):
-        """
-        Recursive function that loops onto itself to ask every limb and all
-        of its children to create their geometries (Caution: Not every limb
-        has the ability to create geometry)
-        :param pymel_limb: pymel limb to start building mod from
-        :type pymel_limb: PymelLimb
-        """
-        self.build_limb_mod(pymel_limb)
-        children_limbs = pymel_limb.get_children()
-        for child_limb in children_limbs:
-            self.create_asset_mod(child_limb)
-        message = 'Create asset mod complete'
-        return message
-
-    def mirror_and_build_asset_rig(self, pymel_limb):
-        """
-        Mirror every sided limb and build limb rig from given pymel_limb,
-        propagating to all children and then creates skin and anim selections
-        sets
-        :param pymel_limb:
-        :type pymel_limb: PymelLimb
-        """
-        self.recursive_mirror_limbs(pymel_limb)
-        self.create_asset_rig(pymel_limb)
-        # create_character_sets('skin')
-        # create_character_sets('anim')
-        message = 'Create asset rig complete'
-        return message
