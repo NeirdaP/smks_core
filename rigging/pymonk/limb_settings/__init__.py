@@ -4,6 +4,7 @@ from smks_core.rigging.pymonk.limb_settings.body_limbs import BODY_LIMB_TYPES\
     as _BODY_LIMB_TYPES
 from smks_core.rigging.pymonk.limb_settings.facial_limbs import \
     FACIAL_LIMB_TYPES as _FACIAL_LIMB_TYPES
+from smks_core.rigging.pymonk.limb_settings.custom_limb import Custom
 from smks_core.rigging.pymonk.limb_settings.limb_exceptions import \
     AssetNameError
 
@@ -16,7 +17,7 @@ class LimbSettings(object):
     FACIAL_LIMB_TYPES = tuple([_() for _ in _FACIAL_LIMB_TYPES])
 
     # Limbs involved in every type of Rigging
-    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
+    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES + (Custom(),)
 
     # String representation of every limb types
     LIMB_TYPE_NAMES = []
