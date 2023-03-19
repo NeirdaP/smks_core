@@ -143,6 +143,8 @@ class AssetController(AssetProperties):
         it will be simply returned.
         :param pymel_limb: pymel_limb to be mirrored
         :type pymel_limb: PymelLimb
+        :param ignore_increment: True if increment should matched of False.
+        :type ignore_increment: bool
         :return: mirror pymel limb
         :rtype: PymelLimb
         """
@@ -242,7 +244,6 @@ class AssetController(AssetProperties):
         LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
         LOGGER.info(f'{ind.nt(1)}increment: {increment}')
 
-        ind = Indent(indent)
         # Check that given limb is a PymelLimb instance
         # self.check_pymel_limb(pymel_limb)
         child_limb_settings = self._get_limb_settings(child_limb_type)
@@ -254,7 +255,7 @@ class AssetController(AssetProperties):
             child_limb_settings.increment = increment
         child_pymel_limb = self.get_initialized_pymel_limb(
             child_limb_type, limb_settings=child_limb_settings)
-        LOGGER.debug(f'child_pymel_limb: {child_pymel_limb}')
+        LOGGER.debug(f'{ind.nt(2)}child_pymel_limb: {child_pymel_limb}')
         # Make new_child_limb an actual child of limb
         if parent_pymel_limb:
             child_pymel_limb.setParent(parent_pymel_limb)
@@ -275,6 +276,8 @@ class AssetController(AssetProperties):
         limb_type as a key, and a list of dict for grand children
         {'child_type': [{'grand_child_type': []}]}
         :type children_structure_list: list
+        :param indent: logging indent
+        :type indent: int
         :raise TypeError: if given children_structure_dict is not a dict
         :raise TypeError: if child_limb_type key of children_structure_dict is
         not a string
@@ -283,8 +286,8 @@ class AssetController(AssetProperties):
         """
         ind = Indent(indent)
         LOGGER.debug(f'{ind.nt()}pymel_limb: {children_structure_list}')
-        LOGGER.debug(f'{ind.nt(1)}children_structure_list:'
-                     f' {children_structure_list}')
+        LOGGER.debug(f'{ind.nt(1)}children_structure_list: '
+                     f'{children_structure_list}')
 
         if not isinstance(children_structure_list, list):
             raise TypeError(

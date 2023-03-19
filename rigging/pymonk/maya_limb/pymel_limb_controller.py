@@ -100,7 +100,7 @@ class PymelLimbController(object):
         :param side: limb side name
         :type side: str, unicode
         :param increment: limb increment (when more than one of the same type)
-        :type increment: int
+        :type increment: int, None
         :return: list of PymelLimb instances
         :rtype: list
         """
