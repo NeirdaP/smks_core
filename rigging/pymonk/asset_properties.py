@@ -75,6 +75,64 @@ class AssetProperties(PymelLimbController):
         #                                   extra_part='')
         return 0
 
+    def _rename_existing_pymel_limbs_of_same_type(self, limb_type, side,
+                                                  global_index):
+        """
+        Rename previously existing pymel_limbs of the same type and side to
+        avoid, based on their global_index to avoid situations like:
+        left_arm_limbs =
+            - [l_arm_limb, l_arm2_limb, l_arm3_limb, etc...]
+            or
+            - left_arm_limbs = [l_arm1_limb, l_arm4_limb, l_arm_5_limb, etc...]
+        :param limb_type: limb type name
+        :type limb_type: str
+        :param side: side name
+        :type side: str
+        :param global_index: next available global index
+        :type global_index: int
+        :return: a dict of renamed pymel limbs
+        :rtype: dict
+        """
+        pymel_limbs_of_type = self.get_pymel_limbs_of_type(limb_type, side=side)
+        renamed_pymel_limbs = []
+        if pymel_limbs_of_type:
+            ordered_pymel_limbs_of_type = \
+                self.sort_pymel_limbs_with_global_index(pymel_limbs_of_type)
+
+            for i, pymel_limb in enumerate(ordered_pymel_limbs_of_type):
+                old_pymel_limb_name = pymel_limb.name()
+                old_pymel_limb_global_index = pymel_limb.global_index.get()
+
+                if global_index <= pymel_limb.global_index.get():
+                    raise IndexError(f'Expected a global index superior to '
+                                     f'all previous ones, got {global_index} '
+                                     f'while {pymel_limb} is '
+                                     f'{old_pymel_limb_global_index}.')
+                pymel_limb.set_locked_attribute(AttributesEnum.INCREMENT, i + 1)
+                pymel_limb.set_name()
+                renamed_pymel_limbs.append((old_pymel_limb_name,
+                                            pymel_limb.name()))
+        return renamed_pymel_limbs
+
+    def _make_sure_root_is_unique(self, is_root):
+        """
+
+        :param is_root: True if trying to create a new root, or False otherwise.
+        :type is_root: bool
+        :return:
+        :rtype:
+        """
+        """
+        Check of required pymel_limb is of type root and if no other root
+        exists.
+        
+        :raises:
+            ExistingRootError: if a root PymelLimb already exist in the scene.
+        """
+        if is_root and self.root_pymel_limb:
+            raise ExistingRootError('Only one single Asset Root can exist '
+                                    'in a scene.')
+
     def _get_pymel_limb(
             self, core_name, global_index=None, limb_settings=None,
             asset_name=asset_name,
@@ -104,45 +162,27 @@ class AssetProperties(PymelLimbController):
         naming_convention = get_convention(naming_convention_name)
         limb_type = limb_settings.limb_type
         side = limb_settings.side
-        pymel_limbs_of_type = self.get_pymel_limbs_of_type(limb_type, side=side)
-        if pymel_limbs_of_type:
-            ordered_pymel_limbs_of_type = \
-                self.sort_pymel_limbs_with_global_index(pymel_limbs_of_type)
-            for i, pymel_limb in enumerate(ordered_pymel_limbs_of_type):
-                old_pymel_limb_global_index = pymel_limb.global_index.get()
-                if global_index <= pymel_limb.global_index.get():
-                    raise IndexError(f'Expected a global index superior to '
-                                     f'all previous ones, got {global_index} '
-                                     f'while {pymel_limb} is '
-                                     f'{old_pymel_limb_global_index}.')
-                pymel_limb.set_locked_attribute(AttributesEnum.INCREMENT, i + 1)
-                pymel_limb.set_name()
 
-        # Build pymel_limb name
+        self._rename_existing_pymel_limbs_of_same_type(limb_type, side,
+                                                       global_index)
+
+        # override limb_settings increment with next available increment for
+        # this limb_type and side
         limb_settings.increment = self._get_limb_type_next_increment(
             limb_type=limb_type, side=side)
-        # Check of required pymel_limb is of type root and if no other root
-        # exists.
-        is_root = core_name == PymonkEnum.ROOT
-        if is_root and self.root_pymel_limb:
-            raise ExistingRootError('Only one single Asset Root can exist '
-                                    'in a scene.')
+
+        is_root = limb_type == PymonkEnum.ROOT
+        self._make_sure_root_is_unique(is_root)
+
         if force_create:
             pymel_limb = None
         else:
-            pymel_limb_name = naming_convention.get_name(core_name, 'limb',
-                                                         side=side,
-                                                         extra_part='')
-            # existing_pymel_limb = self.get_pymel_limb_from_name(pymel_limb_name)
-            # if existing_pymel_limb:
-            #     return existing_pymel_limb
+            # Build pymel_limb name
+            pymel_limb_name = naming_convention.get_name(
+                core_name, 'limb', side=side, extra_part='')
             pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
-            if is_root:
-                limb_settings.initialize(pymel_limb, asset_name)
-            else:
-                limb_settings.initialize(pymel_limb, global_index)
-            # pymel_limb.initialize(limb_settings, global_index,
-            #                       asset_name=asset_name)
+            limb_settings.initialize(pymel_limb,
+                                     asset_name if is_root else global_index)
         return pymel_limb
 
     @classmethod

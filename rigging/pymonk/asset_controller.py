@@ -84,8 +84,8 @@ class AssetController(AssetProperties):
         :type child_pymel_limb: PymelLimb
         :param parent_pymel_limb: parent PymelLimb to calculate position from
         :type parent_pymel_limb: PymelLimb
-        :return:
-        :rtype:
+        :return: 3D vector for default limb position
+        :rtype: list
         """
         child_pymel_limb_type = child_pymel_limb.otherType.get()
         child_limb_settings = cls._get_limb_settings(child_pymel_limb_type)
@@ -111,6 +111,13 @@ class AssetController(AssetProperties):
 
     @classmethod
     def get_mirror_side(cls, pymel_limb):
+        """
+        Get the opposite side from given pymel_limb's.
+        :param pymel_limb: PymelLimb to mirror side of.
+        :type pymel_limb: PymelLimb
+        :return: opposite side name
+        :rtype: str
+        """
         side_name = pymel_limb.get_side_name()
         LOGGER.debug(f'side_name: {side_name}')
         LOGGER.debug('PymonkEnum.SIDES:')
@@ -119,6 +126,7 @@ class AssetController(AssetProperties):
         try:
             index = PymonkEnum.SIDES.index(side_name)
         except ValueError as e:
+            LOGGER.error(str(e))
             LOGGER.warning(f'{pymel_limb} is not sided and will be returned  '
                            f'has a mirror side')
             return side_name
@@ -161,6 +169,14 @@ class AssetController(AssetProperties):
 
     @classmethod
     def get_mirror_parent(cls, pymel_limb):
+        """
+        Get a mirror PymelLimb with similar attribute settings but opposite
+        side.
+        :param pymel_limb: PymelLimb so be mirrored
+        :type pymel_limb: PymelLimb
+        :return: mirror PymelLimb with a different side
+        :rtype: PymelLimb
+        """
         if pymel_limb.is_sided:
             try:
                 return cls.get_mirror_pymel_limb(pymel_limb)
@@ -174,10 +190,26 @@ class AssetController(AssetProperties):
     @classmethod
     def set_pymel_limb_position(cls, child_pymel_limb, parent_pymel_limb,
                                 position=None):
-        child_pymel_limb.t.set(
-            *cls.get_default_pymel_limb_local_position(
-                child_pymel_limb, parent_pymel_limb) if position is None
-            else position)
+        """
+        Set given child_pymel_limb's local position to given position if any,
+        or to default_position.
+        :param child_pymel_limb: child PymelLimb to change position of.
+        :type child_pymel_limb: PymelLimb
+        :param parent_pymel_limb: parent PymelLimb to calculate local
+        position from.
+        :type parent_pymel_limb: PymelLimb
+        :param position: new 3D vector world position.
+        :type position: list, tuple
+        :return: new local position
+        :rtype: list, tuple
+        """
+        if position is None:
+            local_position = cls.get_default_pymel_limb_local_position(
+                child_pymel_limb, parent_pymel_limb)
+        else:
+            local_position = position
+        child_pymel_limb.t.set(*local_position)
+        return local_position
 
     def add_child_limb_of_type(
             self, parent_pymel_limb, child_limb_type, position=None,
