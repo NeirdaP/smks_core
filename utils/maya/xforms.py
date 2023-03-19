@@ -307,6 +307,11 @@ def get_world_matrix(transform):
     return pm.xform(transform, q=True, ws=True, matrix=True)
 
 
+def set_world_matrix(transform, matrix):
+    LOGGER.info(f'Setting {transform} matrix {matrix} ...')
+    pm.xform(transform, ws=True, matrix=matrix)
+
+
 def get_local_vector(source_item, destination_item):
     """
     Return the local vector by calculating the local position of

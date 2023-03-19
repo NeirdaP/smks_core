@@ -1,7 +1,8 @@
 import os
 from smks_core.logging import LOGGER
 from smks_core import exceptions
-from smks_core.pipe import kabaret_tools as kbt
+from smks_core.pipe import kabaret_tools as kbt, GUIDES_DATA_FOLDER_NAME, \
+    GUIDES_DATA_EXT, ASSET_STRUCTURE_DATA_EXT, ASSET_STRUCTURE_DATA_FOLDER_NAME
 from smks_core.pipe import tools
 from smks_core.pipe import versioning
 from smks_core.pipe import SKIN_DATA_FOLDER_NAME, SKIN_DATA_EXT
@@ -66,57 +67,71 @@ def get_item_skin_export_path_from_root(root_path, item, ext=SKIN_DATA_EXT):
     return item_skin_export_path
 
 
-def get_task_root_path(task):
+def get_asset_guides_export_path_from_root(root_path, ext=GUIDES_DATA_EXT):
+    """
+    :return: guides data export file path located in asset/sources
+    :rtype: str
+    """
+    # dirname = os.path.join(root_path, asset_name)
+    # LOGGER.info('dirname: {}'.format(dirname))
+
+    latest_version = versioning.get_latest_version(root_path, ext)
+    LOGGER.info('latest_version: {}'.format(latest_version))
+    if latest_version is None:
+        latest_version = '{:0>3}'.format(1)
+
+    basename = '.'.join([latest_version, ext])
+    LOGGER.info('basename: {}'.format(basename))
+
+    item_skin_export_path = os.path.join(root_path)
+    LOGGER.info('item_skin_export_path: {}'.format(item_skin_export_path))
+    return item_skin_export_path
+
+
+def get_task_root_path(task=None):
+    LOGGER.info(task)
+    task = kbt.get_current_task() if task is None else task
+    LOGGER.info(task)
     try:
-        # root_path = kbt.get_item_skin_export_path_from_task(item, task)
-        # root_path = kbt.get_asset_skin_export_path_from_task(task)
-        root_path = kbt.get_asset_sources_path_from_task(task)
+        return kbt.get_asset_sources_path_from_task(task)
     except AttributeError:
-        root_path = tools.get_project_user_path(
-            kbt.get_project_from_task(task))
-    finally:
-        return root_path
+        return tools.get_project_user_path(kbt.get_project_from_task(task))
+
+
+def get_task_path(task=None):
+    task = kbt.get_current_task() if task is None else task
+    root_path = get_task_root_path(task)
+    task_name = kbt.get_maya_task_name(task)
+    LOGGER.info('task_name: {}'.format(task_name))
+    return os.path.join(root_path, task_name)
 
 
 def get_task_skin_file_path(item_name, task=None):
     """Get Skin File Path."""
-    if task is None:
-        task = kbt.get_current_task()
-
-    root_path = get_task_root_path(task)
-
-    task_name = kbt.get_maya_task_name(task)
-    LOGGER.info('task_name: {}'.format(task_name))
-
-    skin_root_path = os.path.join(root_path, task_name, SKIN_DATA_FOLDER_NAME)
+    skin_root_path = os.path.join(get_task_path(task), SKIN_DATA_FOLDER_NAME)
     return get_item_skin_export_path_from_root(skin_root_path, item_name)
 
 
 def get_task_model_file_path(item_name, task=None):
     """Get Skin File Path."""
-    if task is None:
-        task = kbt.get_current_task()
-    root_path = get_task_root_path(task)
-
-    task_name = kbt.get_maya_task_name(task)
-    LOGGER.info('task_name: {}'.format(task_name))
-
-    skin_root_path = os.path.join(root_path, task_name, MODEL_DATA_FOLDER_NAME)
+    skin_root_path = os.path.join(get_task_path(task), MODEL_DATA_FOLDER_NAME)
     return get_item_skin_export_path_from_root(skin_root_path, item_name)
 
 
 def get_task_guides_file_path(task=None):
-    """Get Skin File Path."""
-    if task is None:
-        task = kbt.get_current_task()
+    """Get Guides Matrix File Path."""
+    guides_data_path = os.path.join(get_task_path(task),
+                                    GUIDES_DATA_FOLDER_NAME)
+    return get_asset_guides_export_path_from_root(guides_data_path,
+                                                  ext=GUIDES_DATA_EXT)
 
-    root_path = get_task_root_path(task)
 
-    task_name = kbt.get_maya_task_name(task)
-    LOGGER.info('task_name: {}'.format(task_name))
-
-    root_path = os.path.join(root_path, task_name, SKIN_DATA_FOLDER_NAME)
-    return get_item_skin_export_path_from_root(root_path, 'guides')
+def get_task_asset_structure_file_path(task=None):
+    """Get Asset Structure File Path."""
+    asset_structure_data_path = os.path.join(get_task_path(task),
+                                             ASSET_STRUCTURE_DATA_FOLDER_NAME)
+    return get_asset_guides_export_path_from_root(asset_structure_data_path,
+                                                  ext=ASSET_STRUCTURE_DATA_EXT)
 
 
 def get_shapes_file_path(scene_type):

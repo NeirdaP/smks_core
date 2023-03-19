@@ -26,6 +26,8 @@ CLEAN_BACKUP_GRP = '_'.join([CLEAN_SUFFIX, 'grp'])
 
 # Rigging
 SKIN_DATA_FOLDER_NAME = 'skin'
+GUIDES_DATA_FOLDER_NAME = 'guides'
+ASSET_STRUCTURE_DATA_FOLDER_NAME = 'asset_structure'
 
 # DEFALT_VERSION = 'valid'
 # DEFAULT_SCENE_TYPE = 'skin'
@@ -56,6 +58,8 @@ MINUS_NS = project_settings.get('minus').get('NS')
 # Golaem attributes
 GLM_SUFFIX = 'glm'
 SKIN_DATA_EXT = 'json'
+GUIDES_DATA_EXT = 'json'
+ASSET_STRUCTURE_DATA_EXT = 'json'
 
 
 def find_attr_in_parents(start_object, attribute_name):

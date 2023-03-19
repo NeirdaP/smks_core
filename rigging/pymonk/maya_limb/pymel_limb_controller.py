@@ -2,7 +2,8 @@ import os
 
 import pymel.core as pm
 
-from smks_core.pipe.path_tools import get_task_guides_file_path
+from smks_core.pipe.path_tools import get_task_guides_file_path, \
+    prepare_directory, get_task_asset_structure_file_path
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER
 
@@ -68,10 +69,20 @@ class PymelLimbController(object):
         return pymel_tools.list_virtual_instances(PymelLimb)
 
     @staticmethod
-    def _get_user_file_path():
+    def _get_asset_structure_export_file_path(load=False):
+        default_path = get_task_asset_structure_file_path()
+        prepare_directory(default_path)
         return pm.fileDialog2(
-            fileFilter='Maya Files (*.ma *.mb);;All Files (*.*)', dialogStyle=2,
-            fileMode=1, startingDirectory=get_task_guides_file_path())
+            fileFilter='Json Files (*.json);;All Files (*.*)', dialogStyle=2,
+            fileMode=load, startingDirectory=default_path)[0]
+
+    @staticmethod
+    def _get_guides_export_file_path(load=False):
+        default_path = get_task_guides_file_path()
+        prepare_directory(default_path)
+        return pm.fileDialog2(
+            fileFilter='Json Files (*.json);;All Files (*.*)', dialogStyle=2,
+            fileMode=load, startingDirectory=default_path)[0]
 
     @classmethod
     def get_pymel_limb_from_element(cls, element):

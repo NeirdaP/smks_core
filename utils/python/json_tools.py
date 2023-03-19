@@ -1,4 +1,5 @@
 import os
+from collections import OrderedDict
 import json
 import sys
 import pprint
@@ -50,6 +51,27 @@ def json_load_byteified(file_handle):
 def json_loads_byteified(json_text):
     return _byteify(
         json.loads(json_text, object_hook=_byteify), ignore_dicts=True)
+
+
+def get_ordered_dict_from_file(json_file_path):
+    """
+    file path
+    :param json_file_path:
+    :type json_file_path:
+    :return:
+    :rtype:
+    """
+    import json
+    from collections import OrderedDict
+
+    # Open the JSON file
+    with open(json_file_path, 'r') as f:
+        # Load the JSON data and decode it as an OrderedDict
+        ordered_dict = json.load(f, object_pairs_hook=OrderedDict)
+
+    # Print the OrderedDict
+    LOGGER.info(f'ordered_dict: {ordered_dict}')
+    return ordered_dict
 
 
 def get_dict_from_file(json_file_path, keywords_as_str=True):
