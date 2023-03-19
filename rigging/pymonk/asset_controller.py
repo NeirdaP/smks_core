@@ -1,11 +1,14 @@
 from six import string_types
 
+import pprint
+
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.asset_properties import AssetProperties
 
 from smks_core.utils.maya.xforms import get_mirror_position
+from smks_core.utils.maya.xforms import get_world_matrix
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
@@ -346,6 +349,18 @@ class AssetController(AssetProperties):
         self.add_structure_children_limbs(self.root_pymel_limb,
                                           root_asset_structure)
 
+    def get_asset_structure(self):
+        return self.recursive_get_asset_structure(self.root_pymel_limb)
+
+    def print_asset_structure(self):
+        pprint.pprint(self.get_asset_structure())
+
+    def get_guides_matrix(self):
+        return self.recursive_get_guides_matrix(self.root_pymel_limb)
+
+    def print_guides_matrix_dict(self):
+        pprint.pprint(self.get_guides_matrix())
+
     def mirror_limb(
             self, child_limb, parent_pymel_limb, mirror_side,
             mirror_position, mirror_vector=None, indent=0):
@@ -383,6 +398,33 @@ class AssetController(AssetProperties):
         # Ask the guide_builder to create the guides
         mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
         guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector)
+
+    def recursive_get_asset_structure(self, pymel_limb):
+        """
+        Recursively return a dict with pymel_limb as key and a list of it's
+        children as value.
+        :param pymel_limb:
+        :type pymel_limb:
+        :return: asset structure dict {root: [{child1: []}, {child2_ []}]}
+        :rtype: dict
+        """
+        children_list = []
+        for child in pymel_limb.get_children():
+            children_list.append(self.recursive_get_asset_structure(child))
+        return {pymel_limb.otherType.get(): children_list}
+
+    def recursive_get_guides_matrix(self, pymel_limb):
+        matrices_dict = {}
+        for guide in pymel_limb.get_guides_for_placement():
+            if guide:
+                LOGGER.info(f'Getting world matrix from guide {guide}...')
+                matrices_dict[guide.name()] = get_world_matrix(guide)
+                LOGGER.info(
+                    f'    matrices_dict[guide.name()]: '
+                    f'{matrices_dict[guide.name()]}')
+        for child in pymel_limb.get_children():
+            matrices_dict.update(self.recursive_get_guides_matrix(child))
+        return matrices_dict
 
     def recursive_build_limb_guides(self, pymel_limb):
         """

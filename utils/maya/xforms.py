@@ -303,6 +303,10 @@ def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
             mirror_vector)]
 
 
+def get_world_matrix(transform):
+    return pm.xform(transform, q=True, ws=True, matrix=True)
+
+
 def get_local_vector(source_item, destination_item):
     """
     Return the local vector by calculating the local position of
