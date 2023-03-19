@@ -1,5 +1,8 @@
+import os
+
 import pymel.core as pm
 
+from smks_core.pipe.path_tools import get_task_guides_file_path
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER
 
@@ -63,6 +66,12 @@ class PymelLimbController(object):
         :rtype: list
         """
         return pymel_tools.list_virtual_instances(PymelLimb)
+
+    @staticmethod
+    def _get_user_file_path():
+        return pm.fileDialog2(
+            fileFilter='Maya Files (*.ma *.mb);;All Files (*.*)', dialogStyle=2,
+            fileMode=1, startingDirectory=get_task_guides_file_path())
 
     @classmethod
     def get_pymel_limb_from_element(cls, element):
@@ -337,7 +346,7 @@ class PymelLimbController(object):
                                f'{len(current_matrix)}, {len(ref_matrix)}.')
         for current, ref in zip(current_matrix, ref_matrix):
             if not is_close(current, ref):
-                LOGGER.warning(f'mismatching value {i}: {current} != {ref}')
+                LOGGER.warning(f'mismatching value: {current} != {ref}')
                 mismatching_values.append((current, ref))
         if mismatching_values:
             raise ValueError(f'Expected matrix:\n{ref_matrix}\ngot:\n'

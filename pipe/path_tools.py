@@ -105,6 +105,20 @@ def get_task_model_file_path(item_name, task=None):
     return get_item_skin_export_path_from_root(skin_root_path, item_name)
 
 
+def get_task_guides_file_path(task=None):
+    """Get Skin File Path."""
+    if task is None:
+        task = kbt.get_current_task()
+
+    root_path = get_task_root_path(task)
+
+    task_name = kbt.get_maya_task_name(task)
+    LOGGER.info('task_name: {}'.format(task_name))
+
+    root_path = os.path.join(root_path, task_name, SKIN_DATA_FOLDER_NAME)
+    return get_item_skin_export_path_from_root(root_path, 'guides')
+
+
 def get_shapes_file_path(scene_type):
     """Get shapes file path."""
     asset = get_scene_info('asset')

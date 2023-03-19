@@ -18,6 +18,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     NoMirrorLimbError
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.automonk.character_sets import create_character_sets
+from smks_core.utils.python.json_tools import write_file
 
 
 class AssetController(AssetProperties):
@@ -360,6 +361,9 @@ class AssetController(AssetProperties):
 
     def print_guides_matrix_dict(self):
         pprint.pprint(self.get_guides_matrix())
+
+    def export_guides_matrix(self):
+        write_file(self.get_guides_matrix(), self._get_user_file_path())
 
     def mirror_limb(
             self, child_limb, parent_pymel_limb, mirror_side,

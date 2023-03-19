@@ -52,7 +52,8 @@ class AssetProperties(PymelLimbController):
     def asset_name(self, asset_name):
         self.root_pymel_limb.asset_name.set(asset_name)
 
-    def _get_limb_type_next_increment(self, limb_type, side=None):
+    @classmethod
+    def _get_limb_type_next_increment(cls, limb_type, side=None):
         """
         Return the increment to create a new PymeLimb of given limb_type to
         avoid name clashes.
@@ -63,19 +64,14 @@ class AssetProperties(PymelLimbController):
         :return: increment value
         :rtype: int
         """
-        # naming_convention = get_convention(naming_convention_name)
-        pymel_limbs_of_type = self.get_pymel_limbs_of_type(
-            limb_type, side=side, increment=None)
+        pymel_limbs_of_type = cls.get_pymel_limbs_of_type(limb_type, side=side,
+                                                          increment=None)
         if pymel_limbs_of_type:
             return len(pymel_limbs_of_type) + 1
-            # return naming_convention.get_name(
-            #     f'{core_name}{len(pymel_limbs_of_type) + 1}', 'limb', side=side,
-            #     extra_part='')
-        # return naming_convention.get_name(core_name, 'limb', side=side,
-        #                                   extra_part='')
         return 0
 
-    def _rename_existing_pymel_limbs_of_same_type(self, limb_type, side,
+    @classmethod
+    def _rename_existing_pymel_limbs_of_same_type(cls, limb_type, side,
                                                   global_index):
         """
         Rename previously existing pymel_limbs of the same type and side to
@@ -93,11 +89,11 @@ class AssetProperties(PymelLimbController):
         :return: a dict of renamed pymel limbs
         :rtype: dict
         """
-        pymel_limbs_of_type = self.get_pymel_limbs_of_type(limb_type, side=side)
+        pymel_limbs_of_type = cls.get_pymel_limbs_of_type(limb_type, side=side)
         renamed_pymel_limbs = []
         if pymel_limbs_of_type:
             ordered_pymel_limbs_of_type = \
-                self.sort_pymel_limbs_with_global_index(pymel_limbs_of_type)
+                cls.sort_pymel_limbs_with_global_index(pymel_limbs_of_type)
 
             for i, pymel_limb in enumerate(ordered_pymel_limbs_of_type):
                 old_pymel_limb_name = pymel_limb.name()
