@@ -99,14 +99,14 @@ class PymelLimbController(object):
         :type limb_type: str, unicode
         :param side: limb side name
         :type side: str, unicode
-        :param increment: limb increment (when more than on of the same type)
+        :param increment: limb increment (when more than one of the same type)
         :type increment: int
         :return: list of PymelLimb instances
         :rtype: list
         """
-        LOGGER.debug('limb_type: {}'.format(limb_type))
-        LOGGER.debug('side: {}'.format(side))
-        LOGGER.debug('increment: {}'.format(increment))
+        LOGGER.info('limb_type: {}'.format(limb_type))
+        LOGGER.info('side: {}'.format(side))
+        LOGGER.info('increment: {}'.format(increment))
         pymel_limbs_of_type = set()
         for pymel_limb in cls.get_pymel_limbs():
             pymel_limb_type = pymel_limb.otherType.get()
@@ -117,16 +117,34 @@ class PymelLimbController(object):
                 else:
                     pymel_side_name = pymel_limb.get_side_name()
                     pymel_increment = pymel_limb.increment.get()
-                    if side and pymel_side_name == side:
+                    if all([side,
+                            increment,
+                            pymel_side_name == side,
+                           pymel_increment == increment]):
+                        pymel_limbs_of_type.add(pymel_limb)
+                    elif all([side,
+                              not increment,
+                              pymel_side_name == side]):
                         # pymel limb matches specified type and side
                         pymel_limbs_of_type.add(pymel_limb)
-                    if increment and pymel_increment == increment:
+                    elif all([not side,
+                              increment,
+                              pymel_increment == increment]):
                         # pymel limb matches specified type and increment
                         pymel_limbs_of_type.add(pymel_limb)
+
         return list(pymel_limbs_of_type)
 
     @staticmethod
-    def order_pymel_limbs_with_global_index(pymel_limbs):
+    def sort_pymel_limbs_with_global_index(pymel_limbs):
+        """
+        Return a sorted list of given pymel_limbs based on their ascending
+        global_index
+        :param pymel_limbs: list of PymelLimbs to sort
+        :type pymel_limbs: list
+        :return: sorted list of PymelLimbs based on their ascending global index
+        :rtype: list
+        """
         return sorted(pymel_limbs, key=lambda x: x.global_index.get())
 
     @classmethod

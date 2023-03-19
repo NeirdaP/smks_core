@@ -19,6 +19,7 @@ class BaseLimb(object):
         # Stores the data (useful nodes, limb settings)
         self.side = PymonkEnum.CENTER
         self.color = PymonkEnum.YELLOW
+        self.increment = 0
         self.graph_offset = [0, 0]
         self.graph_position = [0, 0]
 

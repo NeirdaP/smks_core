@@ -181,14 +181,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                                        f'is not of type {PymonkEnum.ROOT}.')
 
     @property
-    def label(self):
-        core_name = self.naming_convention.get_core_name(self.nodeName())
-        return ''.join(
-            [_ for _ in (core_name, self.increment.get()) if _])
-
-    @property
     def naming_convention(self):
         return get_convention(self.naming_convention_name.get())
+
+    @property
+    def label(self):
+        # core_name = self.naming_convention.get_core_name(self.nodeName())
+        core_name = self.otherType.get()
+        increment = str(self.increment.get()) if self.increment.get() else ''
+
+        return f'{core_name}{increment}'
 
     @staticmethod
     def get_any_attribute(node, attribute_name):
@@ -200,8 +202,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return: Pymel Attribute
         :rtype: pm.Attribute
         """
-        full_attribute = '{}.{}'.format(node, attribute_name)
-        return pm.Attribute(full_attribute)
+        return pm.Attribute(f'{node}.{attribute_name}')
 
     def get_attribute(self, attribute_name):
         """
@@ -265,7 +266,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
 
-    def set_name(self, new_name):
+    def set_name(self):
+        new_name = self.naming_convention.get_name(
+            core_name=self.label,
+            item_type='limb',
+            side=self.get_side_name(),
+            extra_part='',
+        )
         LOGGER.info(f'Renaming {self} into {new_name}...')
         result = pm.rename(self, new_name)
         LOGGER.info(f'Result: {result}')

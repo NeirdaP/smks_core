@@ -64,6 +64,7 @@ class BaseLimbInitializer(object):
         self.set_draw_style(self.limb_draw_style)
         self.set_global_index(global_index)
         settings = (
+            (AttributesEnum.INCREMENT, limb_settings.increment),
             (AttributesEnum.GRAPH_POSITION, limb_settings.graph_position),
             (AttributesEnum.GRAPH_OFFSET, limb_settings.graph_offset),
             (AttributesEnum.SEGMENTS, limb_settings.segments),
@@ -76,3 +77,5 @@ class BaseLimbInitializer(object):
             (AttributesEnum.UP_DIRECTION, limb_settings.up_direction)
         )
         [self.set_attribute(attr_name, value) for attr_name, value in settings]
+        # pymel_limb.set_locked_attribute(AttributesEnum.INCREMENT, i + 1)
+        pymel_limb.set_name()
