@@ -413,7 +413,8 @@ class AssetController(AssetProperties):
             children_list.append(self.recursive_get_asset_structure(child))
         return {pymel_limb.otherType.get(): children_list}
 
-    def recursive_get_guides_matrix(self, pymel_limb):
+    @classmethod
+    def recursive_get_guides_matrix(cls, pymel_limb):
         matrices_dict = {}
         for guide in pymel_limb.get_guides_for_placement():
             if guide:
@@ -423,7 +424,7 @@ class AssetController(AssetProperties):
                     f'    matrices_dict[guide.name()]: '
                     f'{matrices_dict[guide.name()]}')
         for child in pymel_limb.get_children():
-            matrices_dict.update(self.recursive_get_guides_matrix(child))
+            matrices_dict.update(cls.recursive_get_guides_matrix(child))
         return matrices_dict
 
     def recursive_build_limb_guides(self, pymel_limb):
