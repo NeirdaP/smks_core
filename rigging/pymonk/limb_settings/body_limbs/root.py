@@ -9,6 +9,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.root.root_mod_builder\
     import RootModBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.root.root_rig_builder\
     import RootRigBuilder
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 
 class Root(BaseCenterLimb):
@@ -16,9 +17,13 @@ class Root(BaseCenterLimb):
         super(Root, self).__init__()
         self.graph_offset = (0, 0)
         self.offset = (0, 0, 0)
-        self.color = 'green'
+        # self.color = 'green'
         self.length = 100
         self.segments = 3
+
+    @property
+    def color(self):
+        return PymonkEnum.GREEN
 
     def initialize(self, pymel_limb, asset_name):
         RootLimbInitializer(pymel_limb, self, asset_name)

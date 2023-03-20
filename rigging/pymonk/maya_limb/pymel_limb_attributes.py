@@ -56,3 +56,17 @@ class AttributesEnum():
     FOLLOWER_PLUG = 'follower_plug'
 
     DEFINITION = 'definition'
+
+    LIMB_SETTINGS = (
+        INCREMENT,
+        GRAPH_POSITION,
+        GRAPH_OFFSET,
+        SEGMENTS,
+        IK_FK,
+        ORIENT_SWITCH,
+        AIM_VECTOR,
+        UP_VECTOR,
+        LENGTH,
+        DIRECTION,
+        UP_DIRECTION
+    )

@@ -1,12 +1,13 @@
 from smks_core.utils.maya import display
 
+from smks_core.utils.maya.dialogs import file_dialog
+from smks_core.utils.maya.exceptions import SelectionError
 from smks_core.utils.maya.selection import get_selected_transforms
 from smks_core.utils.maya.selection import get_selected_joints
 from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_curves
 from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
-from smks_core.utils.maya.exceptions import SelectionError
 
 
 class MayaSceneController(object):
@@ -64,3 +65,16 @@ class MayaSceneController(object):
             return selected_ffd[-1]
         else:
             raise RuntimeError('Please select a ffd first.')
+
+    @staticmethod
+    def get_json_file_path(load=False, default_path=''):
+        """
+        Open a json file dialog to get a json file path from user.
+        :param load: True for load/open mode, False for write/save mode.
+        :type load: bool
+        :param default_path: optional starting directory when opening dialog.
+        :type default_path: str
+        :return: single file path
+        :rtype: str
+        """
+        return file_dialog(load=load, default_path=default_path)[0]

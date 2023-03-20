@@ -1,27 +1,20 @@
 from six import string_types
 
-import pprint
-
 from collections import OrderedDict
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.naming_conventions import get_convention
-from smks_core.rigging.pymonk.asset_properties import AssetProperties
 
-from smks_core.utils.maya.xforms import get_mirror_position, set_world_matrix
+from smks_core.utils.maya.xforms import get_mirror_position
 from smks_core.utils.maya.xforms import get_world_matrix
 
+from smks_core.rigging.pymonk.asset_properties import AssetProperties
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MissingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     NoMirrorLimbError
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.automonk.character_sets import create_character_sets
-from smks_core.utils.python.json_tools import write_file, get_dict_from_file, \
-    get_ordered_dict_from_file
 
 
 class AssetController(AssetProperties):
@@ -221,9 +214,8 @@ class AssetController(AssetProperties):
         return local_position
 
     def add_child_limb_of_type(
-            self, parent_pymel_limb, child_limb_type, position=None,
-            side=None, mirror_vector=None, increment=None,
-            indent=0):
+            self, parent_pymel_limb, child_limb_type, child_limb_settings,
+            position=None, indent=0):
         """
         Create a new child_pymel_limb and parent it as a child of given limb
         :param parent_pymel_limb: PymelLimb instance to be parent of the new
@@ -231,14 +223,10 @@ class AssetController(AssetProperties):
         :type parent_pymel_limb: PymelLimb
         :param child_limb_type: limb type name
         :type child_limb_type: str
-        :param position: 3 dimensional position
-        :type position: list of floats
-        :param side: limb side name
-        :type side: str
-        :param mirror_vector: limb side name
-        :type mirror_vector: str
-        :param increment: limb increment
-        :type increment: int
+        :param child_limb_settings: LimbSettings instance
+        :type child_limb_settings: LimbSettings
+        :param position: optional 3D vector position for new PymelLimb
+        :type position: tuple, list
         :param indent: logging indent
         :type indent: int
         """
@@ -246,20 +234,15 @@ class AssetController(AssetProperties):
         LOGGER.debug(f'{ind.nt()}Adding child limb of type...')
         LOGGER.debug(f'{ind.nt(1)}parent_pymel_limb: {parent_pymel_limb}')
         LOGGER.debug(f'{ind.nt(1)}child_limb_type: {child_limb_type}')
+        LOGGER.debug(f'{ind.nt(1)}child_limb_settings: {child_limb_settings}')
         LOGGER.debug(f'{ind.nt(1)}position: {position}')
-        LOGGER.debug(f'{ind.nt(1)}side: {side}')
-        LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
-        LOGGER.info(f'{ind.nt(1)}increment: {increment}')
+        # LOGGER.debug(f'{ind.nt(1)}side: {side}')
+        # LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
+        # LOGGER.info(f'{ind.nt(1)}increment: {increment}')
 
         # Check that given limb is a PymelLimb instance
         # self.check_pymel_limb(pymel_limb)
-        child_limb_settings = self._get_limb_settings(child_limb_type)
-        if side:
-            child_limb_settings.side = side
-        if mirror_vector:
-            child_limb_settings.mirror_side(mirror_vector)
-        if increment:
-            child_limb_settings.increment = increment
+
         child_pymel_limb = self.get_initialized_pymel_limb(
             child_limb_type, limb_settings=child_limb_settings)
         LOGGER.debug(f'{ind.nt(2)}child_pymel_limb: {child_pymel_limb}')
@@ -272,18 +255,42 @@ class AssetController(AssetProperties):
             child_pymel_limb, parent_pymel_limb, position=position)
         return child_pymel_limb
 
-    def _recursive_add_structure_children_limbs(self, pymel_limb,
-                                                children_structure_list,
-                                                indent=0):
+    @staticmethod
+    def _check_dict_data(child_limb_type, child_side,
+                         grand_children_dicts_list):
+        """
+        Check given child_limb_type and grand_children_dicts_list types.
+        :param child_limb_type: limb type name
+        :type child_limb_type: str
+        :param grand_children_dicts_list: list of dicts
+        :type grand_children_dicts_list: list
+        :raises:
+            TypeError: if child_limb_type is not a str or
+            grand_children_dicts_list is not a dict
+        """
+        settings = (
+            ('child_limb_type', child_limb_type, string_types),
+            ('child_side', child_side, string_types),
+            ('grand_children_dicts_list', grand_children_dicts_list, list),
+        )
+        for label, input_value, expected_type in settings:
+            if not isinstance(input_value, expected_type):
+                raise TypeError(
+                    f'Expected a {label} of type {expected_type}, '
+                    f'got {type(input_value)}.')
+
+    def recursive_add_structure_children_limbs(self, pymel_limb,
+                                               pymel_dict,
+                                               indent=0):
         """
         Recursively add children based on given children_structure_dict of
         child_limb_types.
         :param pymel_limb: PymelLimb instance to add children to
         :type pymel_limb: PymelLimb
-        :param children_structure_list: dict describing each children
+        :param pymel_dict: dict describing each children
         limb_type as a key, and a list of dict for grand children
         {'child_type': [{'grand_child_type': []}]}
-        :type children_structure_list: list
+        :type pymel_dict: dict
         :param indent: logging indent
         :type indent: int
         :raise TypeError: if given children_structure_dict is not a dict
@@ -293,37 +300,47 @@ class AssetController(AssetProperties):
         children_structure_dict is not a list
         """
         ind = Indent(indent)
-        LOGGER.debug(f'{ind.nt()}pymel_limb: {children_structure_list}')
-        LOGGER.debug(f'{ind.nt(1)}children_structure_list: '
-                     f'{children_structure_list}')
 
-        if not isinstance(children_structure_list, list):
-            raise TypeError(
-                f'Expected a children_structure_dict of type {list}, '
-                f'got {type(children_structure_list)}.')
+        LOGGER.info(f'{ind.nt()}pymel_limb: {pymel_limb}')
+        if not isinstance(pymel_dict, (dict, OrderedDict)):
+            raise TypeError(f'Expected {(dict, OrderedDict)}, got'
+                            f' {type(pymel_dict)}.')
+        LOGGER.info(f'{ind.nt(1)}pymel_dict: {pymel_dict}')
 
-        for child_structure_dict in children_structure_list:
-            for child_limb_type, grand_children_dicts_list in \
+        children_limbs_list = pymel_dict.get('children')
+        LOGGER.info(f'{ind.nt(1)}children_limbs_list: {children_limbs_list}')
+
+        side = pymel_dict.get('side')
+        LOGGER.debug(f'{ind.nt()}side: {side}')
+
+        if not isinstance(children_limbs_list, list):
+            raise TypeError(f'Expected a children_limbs_list of type {list}, '
+                            f'got {type(children_limbs_list)}.')
+
+        for child_structure_dict in children_limbs_list:
+            if not isinstance(child_structure_dict, dict):
+                raise TypeError(f'Expected a child_structure_dict of type'
+                                f' {dict}, got {type(child_structure_dict)}.')
+            for child_limb_type, child_limb_dict in \
                     child_structure_dict.items():
-                if not isinstance(child_limb_type, string_types):
-                    raise TypeError(
-                        f'Expected a child_limb_type of type {string_types}, '
-                        f'got {type(child_limb_type)}.')
-
-                if not isinstance(grand_children_dicts_list, list):
-                    raise TypeError(
-                        f'Expected a grand_children_dicts_list of type '
-                        f'{list}, got {type(grand_children_dicts_list)}.')
+                # child_side = child_limb_dict.get('side')
+                # increment = child_limb_dict.get('increment')
 
                 LOGGER.debug(f'{ind.nt(2)}Adding child_limb of type'
                              f' {child_limb_type} ...')
-                child_pymel_limb = self.add_child_limb_of_type(
-                    pymel_limb, child_limb_type)
-                LOGGER.debug(f'{ind.nt(3)}child_pymel_limb: {child_pymel_limb}')
-                self._recursive_add_structure_children_limbs(
-                    child_pymel_limb, grand_children_dicts_list)
+                limb_creation_dict = child_limb_dict.copy()
+                limb_creation_dict.pop('children')
 
-    def _recursive_get_asset_structure(self, pymel_limb):
+                child_limb_settings = self._get_limb_settings(child_limb_type)
+                child_limb_settings.__dict__.update(limb_creation_dict)
+
+                child_pymel_limb = self.add_child_limb_of_type(
+                    pymel_limb, child_limb_type, child_limb_settings)
+                LOGGER.debug(f'{ind.nt(3)}child_pymel_limb: {child_pymel_limb}')
+                self.recursive_add_structure_children_limbs(
+                    child_pymel_limb, child_limb_dict)
+
+    def recursive_get_asset_structure(self, pymel_limb):
         """
         Recursively return a dict with pymel_limb as key and a list of it's
         children as value.
@@ -332,13 +349,13 @@ class AssetController(AssetProperties):
         :return: asset structure dict {root: [{child1: []}, {child2_ []}]}
         :rtype: dict
         """
-        children_list = []
-        for child in pymel_limb.get_children():
-            children_list.append(self._recursive_get_asset_structure(child))
-        return {pymel_limb.otherType.get(): children_list}
+        limb_settings = pymel_limb.get_limb_settings()
+        limb_settings['children'] = [self.recursive_get_asset_structure(child)
+                                     for child in pymel_limb.get_children()]
+        return {pymel_limb.otherType.get(): limb_settings}
 
     @classmethod
-    def _recursive_get_guides_matrix(cls, pymel_limb):
+    def recursive_get_guides_matrix(cls, pymel_limb):
         matrices_dict = OrderedDict()
         for guide in pymel_limb.get_guides_for_placement():
             if guide:
@@ -348,10 +365,10 @@ class AssetController(AssetProperties):
                     f'    matrices_dict[guide.name()]: '
                     f'{matrices_dict[guide.name()]}')
         for child in pymel_limb.get_children():
-            matrices_dict.update(cls._recursive_get_guides_matrix(child))
+            matrices_dict.update(cls.recursive_get_guides_matrix(child))
         return matrices_dict
 
-    def _recursive_build_limb_guides(self, pymel_limb):
+    def recursive_build_limb_guides(self, pymel_limb):
         """
         Create the guides of the given pymel limb and the guides
         of all its children
@@ -359,10 +376,10 @@ class AssetController(AssetProperties):
         self.build_limb_guides(pymel_limb)
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
-            self._recursive_build_limb_guides(child_limb)
+            self.recursive_build_limb_guides(child_limb)
 
-    def _recursive_mirror_limb_guides(self, pymel_limb,
-                                      mirror_vector=(-1, 1, 1)):
+    def recursive_mirror_limb_guides(self, pymel_limb,
+                                     mirror_vector=(-1, 1, 1)):
         if pymel_limb.is_sided:
             self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector)
         children_limbs = pymel_limb.get_children()
@@ -375,9 +392,9 @@ class AssetController(AssetProperties):
                 mirror_side = self.get_mirror_side(child_limb)
                 LOGGER.debug('mirror_side: {}'.format(mirror_side))
 
-            self._recursive_mirror_limb_guides(child_limb)
+            self.recursive_mirror_limb_guides(child_limb)
 
-    def _recursive_build_limb_mod(self, pymel_limb):
+    def recursive_build_limb_mod(self, pymel_limb):
         """
         Recursive function that loops onto itself to ask every limb and all
         of its children to create their geometries (Caution: Not every limb
@@ -388,9 +405,9 @@ class AssetController(AssetProperties):
         self.build_limb_mod(pymel_limb)
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
-            self._recursive_build_limb_mod(child_limb)
+            self.recursive_build_limb_mod(child_limb)
 
-    def _recursive_build_limb_rig(self, pymel_limb):
+    def recursive_build_limb_rig(self, pymel_limb):
         """
         Recursive function that loops onto itself to ask every limb and all
         of their children to create their own rig
@@ -400,10 +417,10 @@ class AssetController(AssetProperties):
         self.build_limb_rig(pymel_limb)
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
-            self._recursive_build_limb_rig(child_limb)
+            self.recursive_build_limb_rig(child_limb)
 
-    def _recursive_mirror_limbs(self, pymel_limb, mirror_vector=(-1, 1, 1),
-                                indent=0):
+    def recursive_mirror_limbs(self, pymel_limb, mirror_vector=(-1, 1, 1),
+                               indent=0):
         """
         Recursively mirror any sided limb starting from given pymel_limb and
         extending to all of its children
@@ -447,12 +464,13 @@ class AssetController(AssetProperties):
                 except NoMirrorLimbError as e:
                     # mirror child limb does not exist yet
                     LOGGER.info('{}, adding a new one...'.format(str(e)))
-                    self.mirror_limb(child_limb,
-                                     mirror_parent,
-                                     mirror_side=mirror_side,
-                                     mirror_position=mirror_position,
-                                     mirror_vector=mirror_vector)
-            self._recursive_mirror_limbs(child_limb)
+                    self.add_child_mirror_limb_from_pymel_limb(
+                        child_limb,
+                        mirror_parent,
+                        mirror_side=mirror_side,
+                        mirror_position=mirror_position,
+                        mirror_vector=mirror_vector)
+            self.recursive_mirror_limbs(child_limb)
 
     def create_asset(self, asset_name, naming_convention_name):
         """
@@ -481,99 +499,54 @@ class AssetController(AssetProperties):
         :type asset_structure_dict: dict
         """
         root_asset_structure = asset_structure_dict.get('root')
-        self._recursive_add_structure_children_limbs(self.root_pymel_limb,
-                                                     root_asset_structure)
+        self.recursive_add_structure_children_limbs(self.root_pymel_limb,
+                                                    root_asset_structure)
 
     def get_asset_structure(self):
-        return self._recursive_get_asset_structure(self.root_pymel_limb)
-
-    def print_asset_structure(self):
-        """
-        Print asset structure dict
-        """
-        pprint.pprint(self.get_asset_structure())
+        return self.recursive_get_asset_structure(self.root_pymel_limb)
 
     def get_guides_matrix(self):
-        return self._recursive_get_guides_matrix(self.root_pymel_limb)
+        return self.recursive_get_guides_matrix(self.root_pymel_limb)
 
-    def print_guides_matrix_dict(self):
-        """
-        Print guides matrix dict
-        """
-        pprint.pprint(self.get_guides_matrix())
-
-    def export_asset_structure(self):
-        """
-        Export asset structure
-        """
-        user_file_path = self._get_asset_structure_export_file_path(load=False)
-        LOGGER.info(f'user_file_path: {user_file_path}')
-        write_file(self.get_asset_structure(), user_file_path)
-
-    def export_guides_matrix(self):
-        """
-        Export guides position
-        """
-        user_file_path = self._get_guides_export_file_path(load=False)
-        LOGGER.info(f'user_file_path: {user_file_path}')
-        write_file(self.get_guides_matrix(), user_file_path)
-
-    def import_asset_structure(self):
-        """
-        Import asset structure
-        """
-        user_file_path = self._get_asset_structure_export_file_path(load=True)
-        LOGGER.info(f'user_file_path: {user_file_path}')
-        # write_file(self.get_guides_matrix(), user_file_path)
-        asset_structure_dict = get_ordered_dict_from_file(user_file_path)
-        self.apply_preset(asset_structure_dict)
-
-    def import_guides_matrix(self):
-        """
-        Import guides position
-        """
-        user_file_path = self._get_guides_export_file_path(load=True)
-        LOGGER.info(f'user_file_path: {user_file_path}')
-        # write_file(self.get_guides_matrix(), user_file_path)
-        guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
-        for guide, matrix in guides_matrix_dict.items():
-            set_world_matrix(guide, matrix)
-
-    def mirror_limb(
+    def add_child_mirror_limb_from_pymel_limb(
             self, child_limb, parent_pymel_limb, mirror_side,
             mirror_position, mirror_vector=None, indent=0):
         """
-        Mirror limb
+        Create a new PymelLimb with mirrored features from given PymelLimb
         :param child_limb:
-        :type child_limb:
+        :type child_limb: PymelLimb
         :param parent_pymel_limb:
-        :type parent_pymel_limb:
-        :param mirror_side:
-        :type mirror_side:
-        :param mirror_position:
-        :type mirror_position:
-        :param mirror_vector:
-        :type mirror_vector:
-        :param indent:
-        :type indent:
-        :return:
-        :rtype:
+        :type parent_pymel_limb: PymelLimb
+        :param mirror_side: mirror side name
+        :type mirror_side: str
+        :param mirror_position: 3D vector position
+        :type mirror_position: tuple, list
+        :param mirror_vector: 3D mirror vector
+        :type mirror_vector: tuple, list
+        :param indent: logging indent
+        :type indent: int
         """
         ind = Indent(indent)
-        # get child's type
-        limb_type = child_limb.otherType.get()
-        increment = child_limb.increment.get()
 
         # create a mirror child
         LOGGER.debug(f'{ind.nt(2)}Creating a mirror child...')
+        child_limb_type = child_limb.otherType.get()
+        child_limb_settings = self._get_limb_settings(child_limb_type)
+
         mirror_child_limb = self.add_child_limb_of_type(
             parent_pymel_limb=parent_pymel_limb,
-            child_limb_type=limb_type,
+            child_limb_type=child_limb.otherType.get(),
+            child_limb_settings=child_limb_settings,
             position=mirror_position,
-            side=mirror_side,
-            mirror_vector=mirror_vector,
+            # side=mirror_side,
+            # mirror_vector=mirror_vector,
+            # increment=child_limb.increment.get()
         )
         LOGGER.debug(f'{ind.nt(2)}mirror_child_limb: {mirror_child_limb}')
+
+        # # Place new child_pymel_limb at position
+        # self.set_pymel_limb_position(
+        #     mirror_child_limb, parent_pymel_limb, position=mirror_position)
 
     def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
         """

@@ -157,7 +157,7 @@ def write_file(data_dict, json_file_path, progress_callback=None):
         destination_file.write(json_content)
         destination_file.close()
 
-    LOGGER.debug('Saved to: {}'.format(json_file_path))
+    LOGGER.info('Successfully saved to: {}'.format(json_file_path))
 
     if progress_callback:
         progress += progress_step

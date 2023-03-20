@@ -68,22 +68,6 @@ class PymelLimbController(object):
         """
         return pymel_tools.list_virtual_instances(PymelLimb)
 
-    @staticmethod
-    def _get_asset_structure_export_file_path(load=False):
-        default_path = get_task_asset_structure_file_path()
-        prepare_directory(default_path)
-        return pm.fileDialog2(
-            fileFilter='Json Files (*.json);;All Files (*.*)', dialogStyle=2,
-            fileMode=load, startingDirectory=default_path)[0]
-
-    @staticmethod
-    def _get_guides_export_file_path(load=False):
-        default_path = get_task_guides_file_path()
-        prepare_directory(default_path)
-        return pm.fileDialog2(
-            fileFilter='Json Files (*.json);;All Files (*.*)', dialogStyle=2,
-            fileMode=load, startingDirectory=default_path)[0]
-
     @classmethod
     def get_pymel_limb_from_element(cls, element):
         """

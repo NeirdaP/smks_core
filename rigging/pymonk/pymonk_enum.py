@@ -7,6 +7,7 @@ class PymonkEnum():
     CENTER = 'center'
     LEFT = 'left'
     RIGHT = 'right'
+    SPECIAL = 'special'
     YELLOW = 'yellow'
     BLUE = 'blue'
     GREEN = 'green'
@@ -21,3 +22,4 @@ class PymonkEnum():
     CONTROLLER_WIDTH = 2.5
 
     SIDES = LEFT, RIGHT
+    COLORS = BLUE, RED, YELLOW, GREEN

@@ -22,7 +22,7 @@ class BaseLimbInitializer(object):
         self.pymel_limb.color.set(color)
 
     def set_limb_type(self, limb_type):
-        self.pymel_limb._set_maya_joint_type_label(limb_type)
+        self.pymel_limb.set_maya_joint_type_label(limb_type)
 
     @property
     def limb_draw_style(self):
@@ -40,6 +40,7 @@ class BaseLimbInitializer(object):
         self.pymel_limb.drawStyle.set(draw_style)
 
     def set_attribute(self, attr_name, value):
+        LOGGER.info(f'Setting {self}.{attr_name} to {value}...')
         attr = self.pymel_limb.get_attribute(attr_name)
         attr.set(lock=False)
         attr.set(value, lock=True)
@@ -63,19 +64,7 @@ class BaseLimbInitializer(object):
         self.set_limb_type(limb_settings.limb_type)
         self.set_draw_style(self.limb_draw_style)
         self.set_global_index(global_index)
-        settings = (
-            (AttributesEnum.INCREMENT, limb_settings.increment),
-            (AttributesEnum.GRAPH_POSITION, limb_settings.graph_position),
-            (AttributesEnum.GRAPH_OFFSET, limb_settings.graph_offset),
-            (AttributesEnum.SEGMENTS, limb_settings.segments),
-            (AttributesEnum.IK_FK, limb_settings.ik_fk),
-            (AttributesEnum.ORIENT_SWITCH, limb_settings.orient_switch),
-            (AttributesEnum.AIM_VECTOR, limb_settings.aim_vector),
-            (AttributesEnum.UP_VECTOR, limb_settings.up_vector),
-            (AttributesEnum.LENGTH, limb_settings.length),
-            (AttributesEnum.DIRECTION, limb_settings.direction),
-            (AttributesEnum.UP_DIRECTION, limb_settings.up_direction)
-        )
-        [self.set_attribute(attr_name, value) for attr_name, value in settings]
-        # pymel_limb.set_locked_attribute(AttributesEnum.INCREMENT, i + 1)
+        for attr_name in AttributesEnum.LIMB_SETTINGS:
+            value = limb_settings.__dict__.get(attr_name)
+            self.set_attribute(attr_name, value)
         pymel_limb.set_name()

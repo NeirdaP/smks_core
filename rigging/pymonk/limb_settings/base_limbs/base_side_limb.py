@@ -6,7 +6,7 @@ class BaseSideLimb(BaseLimb):
     def __init__(self):
         super(BaseSideLimb, self).__init__()
         self.side = PymonkEnum.LEFT
-        self.color = PymonkEnum.BLUE
+        # self.color = PymonkEnum.BLUE
 
         self.direction = (1, 0, 0)
         self.up_direction = (0, 0, -1)

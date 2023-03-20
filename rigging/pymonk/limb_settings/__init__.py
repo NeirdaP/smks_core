@@ -43,7 +43,7 @@ class LimbSettings(object):
 
     @classmethod
     def get_from_name(cls, limb_type):
-        return cls.LIMB_CLASSES.get(limb_type)
+        return cls.LIMB_CLASSES.get(limb_type, 'custom')
 
     @classmethod
     def get_from_index(cls, index):

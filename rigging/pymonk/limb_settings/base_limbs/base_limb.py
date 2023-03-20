@@ -18,7 +18,7 @@ class BaseLimb(object):
         super(BaseLimb, self).__init__()
         # Stores the data (useful nodes, limb settings)
         self.side = PymonkEnum.CENTER
-        self.color = PymonkEnum.YELLOW
+        # self.color = PymonkEnum.YELLOW
         self.increment = 0
         self.graph_offset = [0, 0]
         self.graph_position = [0, 0]
@@ -66,6 +66,15 @@ class BaseLimb(object):
     @property
     def limb_type(self):
         return self.__class__.__name__.lower()
+
+    @property
+    def color(self):
+        if self.side == PymonkEnum.LEFT:
+            return PymonkEnum.BLUE
+        elif self.side == PymonkEnum.RIGHT:
+            return PymonkEnum.RED
+        else:
+            return PymonkEnum.YELLOW
 
     def mirror_side(self, mirror_vector=(-1, 1, 1)):
         """

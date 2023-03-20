@@ -234,7 +234,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         else:
             return True
 
-    def _set_maya_joint_type_label(self, new_type):
+    def set_maya_joint_type_label(self, new_type):
         """
         Synchronize maya joint type label built in attribute's value with
         given new limb_type and update otherType attribute if given new_type
@@ -712,6 +712,17 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         for attribute_name, value in attributes_dict.items():
             LOGGER.info(f'{attribute_name}: {value}')
             self.set_locked_attribute(attribute_name, value)
+
+    def get_limb_settings(self):
+        limb_settings_dict = {'side': self.get_side_name()}
+        for attr_name in AttributesEnum.LIMB_SETTINGS:
+            try:
+                limb_settings_dict[attr_name] = self.get_attribute(
+                    attr_name).get()
+            except pm.MayaAttributeError:
+                continue
+        return limb_settings_dict
+        # return {self.otherType.get(): limb_settings_dict}
 
 
 virtualClasses.register(PymelLimb, nameRequired=False)
