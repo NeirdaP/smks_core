@@ -5,7 +5,7 @@ from collections import OrderedDict
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
-from smks_core.utils.maya.xforms import get_mirror_position
+from smks_core.utils.maya.xforms import get_mirror_position, set_world_matrix
 from smks_core.utils.maya.xforms import get_world_matrix
 
 from smks_core.rigging.pymonk.asset_properties import AssetProperties
@@ -504,6 +504,16 @@ class AssetController(AssetProperties):
 
     def get_guides_matrix(self):
         return self.recursive_get_guides_matrix(self.root_pymel_limb)
+
+    def recursive_set_guides_matrix(self, limb, matrix_dict):
+        if not isinstance(matrix_dict, (dict, OrderedDict)):
+            raise TypeError(f'Expected a matrix_dict of type'
+                            f' {(dict, OrderedDict)}, got {type(matrix_dict)}')
+        for guide in limb.get_guides_for_placement():
+            if guide:
+                set_world_matrix(guide, matrix_dict.get(guide.name()))
+        for child in limb.get_children():
+            self.recursive_set_guides_matrix(child, matrix_dict)
 
     def add_child_mirror_limb_from_pymel_limb(
             self, child_limb, parent_pymel_limb, mirror_side,

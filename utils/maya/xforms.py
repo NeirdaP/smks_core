@@ -310,6 +310,7 @@ def get_world_matrix(transform):
 def set_world_matrix(transform, matrix):
     LOGGER.info(f'Setting {transform} matrix {matrix} ...')
     pm.xform(transform, ws=True, matrix=matrix)
+    pm.refresh()
 
 
 def get_local_vector(source_item, destination_item):
