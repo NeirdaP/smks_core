@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_center_limb import \
     BaseCenterLimb
 from smks_core.rigging.pymonk.maya_limb.builders.root.root_guide_builder \
@@ -26,6 +27,7 @@ class Root(BaseCenterLimb):
         return PymonkEnum.GREEN
 
     def initialize(self, pymel_limb, asset_name):
+        LOGGER.info(f'self.side: {self.side}')
         RootLimbInitializer(pymel_limb, self, asset_name)
 
     def get_guide_builder(self, pymel_limb):

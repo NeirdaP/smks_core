@@ -108,9 +108,9 @@ class PymelLimbController(object):
         :return: list of PymelLimb instances
         :rtype: list
         """
-        LOGGER.info('limb_type: {}'.format(limb_type))
-        LOGGER.info('side: {}'.format(side))
-        LOGGER.info('increment: {}'.format(increment))
+        LOGGER.debug('limb_type: {}'.format(limb_type))
+        LOGGER.debug('side: {}'.format(side))
+        LOGGER.debug('increment: {}'.format(increment))
         pymel_limbs_of_type = set()
         for pymel_limb in cls.get_pymel_limbs():
             pymel_limb_type = pymel_limb.otherType.get()
@@ -444,20 +444,14 @@ class PymelLimbController(object):
         for attr in pymel_limb.get_multi_attributes():
             pymel_limb.reset_multi_attr(attr)
 
-    @staticmethod
-    def get_settable_limb_attribute_names():
-        return (AttributesEnum.SEGMENTS,
-                AttributesEnum.IK_FK,
-                AttributesEnum.ORIENT_SWITCH,
-                AttributesEnum.RIBBON)
-
     @classmethod
-    def get_settable_limb_attributes(cls, pymel_limb):
-        at_names = cls.get_settable_limb_attribute_names()
+    def get_limb_user_settings_attributes(cls, pymel_limb):
+        # at_names = cls.get_settable_limb_attribute_names()
+        at_names = AttributesEnum.USER_SETTINGS
         return (pymel_limb.get_attribute(at_name) for at_name in at_names)
 
     @classmethod
-    def get_settable_attributes_dict(cls, pymel_limb):
+    def get_limb_user_setting_attributes_dict(cls, pymel_limb):
         """
         Get a dict with the names of every settable attribute of a
         PymelLimb as keys, and their current corresponding value.
@@ -466,8 +460,8 @@ class PymelLimbController(object):
         :rtype: dict
         """
         return {
-            attribute.attrName(): attribute.get()
-            for attribute in cls.get_settable_limb_attributes(pymel_limb)
+            attribute_name: pymel_limb.get_attribute(attribute_name).get()
+            for attribute_name in AttributesEnum.USER_SETTINGS
         }
 
     def recursive_delete_limb_guides(self, pymel_limb):

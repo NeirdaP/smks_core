@@ -454,12 +454,13 @@ class AssetController(AssetProperties):
 
                 # try to get the mirror child limb
                 try:
+                    # Mirror child pymel_limb already exists
                     mirror_child_limb = self.get_mirror_pymel_limb(child_limb)
                     LOGGER.info(f'mirror_child_limb: {mirror_child_limb}')
                     self.set_pymel_limb_position(
                         mirror_child_limb, pymel_limb, position=mirror_position)
                 except NoMirrorLimbError as e:
-                    # mirror child limb does not exist yet
+                    # mirror child pymel_limb_exists does not exist yet
                     LOGGER.info('{}, adding a new one...'.format(str(e)))
                     self.add_child_mirror_limb_from_pymel_limb(
                         child_limb,
@@ -539,7 +540,7 @@ class AssetController(AssetProperties):
         LOGGER.debug(f'{ind.nt(2)}Creating a mirror child...')
         child_limb_type = child_limb.otherType.get()
         child_limb_settings = self._get_limb_settings(child_limb_type)
-        child_limb_settings.side = mirror_side
+        child_limb_settings.set_side(mirror_side)
 
         mirror_child_limb = self.add_child_limb_of_type(
             parent_pymel_limb=parent_pymel_limb,

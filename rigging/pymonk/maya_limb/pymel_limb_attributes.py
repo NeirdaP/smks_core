@@ -20,6 +20,7 @@ class AttributesEnum():
     UP_VECTOR = 'up_vector'
 
     # String attributes
+    SIDE = 'side'
     COLOR = 'color'
     NAMING_CONVENTION_NAME = 'naming_convention_name'
     GUIDES = 'guides'
@@ -57,16 +58,22 @@ class AttributesEnum():
 
     DEFINITION = 'definition'
 
-    LIMB_SETTINGS = (
+    SYSTEM_SETTINGS = (
         INCREMENT,
         GRAPH_POSITION,
         GRAPH_OFFSET,
+        LENGTH,
+        DIRECTION,
+        UP_DIRECTION)
+
+    USER_SETTINGS = (
+        SIDE,
         SEGMENTS,
         IK_FK,
         ORIENT_SWITCH,
+        RIBBON,
         AIM_VECTOR,
         UP_VECTOR,
-        LENGTH,
-        DIRECTION,
-        UP_DIRECTION
     )
+
+    LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))

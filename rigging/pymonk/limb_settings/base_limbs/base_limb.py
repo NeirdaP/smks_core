@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER, SPACE
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.rigging.pymonk.maya_limb.builders.limb_initializer import \
     LimbInitializer
@@ -17,7 +18,7 @@ class BaseLimb(object):
     def __init__(self):
         super(BaseLimb, self).__init__()
         # Stores the data (useful nodes, limb settings)
-        self._side = PymonkEnum.CENTER
+        self.side = PymonkEnum.CENTER
         # self.color = PymonkEnum.YELLOW
         self.increment = 0
         self.graph_offset = [0, 0]
@@ -30,8 +31,9 @@ class BaseLimb(object):
         self.up_vector = (0, 0, -1)
 
         self.segments = 1
-        self.ik_fk = 0
-        self.orient_switch = 0
+        self.ik_fk = False
+        self.orient_switch = False
+        self.ribbon = False
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 
         self.length = 10
@@ -67,15 +69,14 @@ class BaseLimb(object):
     def limb_type(self):
         return self.__class__.__name__.lower()
 
-    @property
-    def side(self):
-        return self._side
-
-    @side.setter
-    def side(self, side):
-        if side != self._side:
+    def set_side(self, side):
+        LOGGER.info(f'Initial self.side is {self.side}')
+        LOGGER.info(f'{SPACE}side: {side}')
+        if all([side in PymonkEnum.SIDES, self.side in PymonkEnum.SIDES,
+                side != self.side]):
             self.mirror_side()
-        self._side = side
+        self.side = side
+        LOGGER.info(f'self.side is now: {self.side}')
 
     @property
     def color(self):

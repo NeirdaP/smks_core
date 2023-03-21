@@ -9,4 +9,3 @@ class BaseCenterLimb(BaseLimb):
         # self.color = PymonkEnum.YELLOW
 
         self.offset = self.direction
-
