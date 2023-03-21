@@ -459,10 +459,14 @@ class PymelLimbController(object):
         PymelLimb
         :rtype: dict
         """
-        return {
-            attribute_name: pymel_limb.get_attribute(attribute_name).get()
-            for attribute_name in AttributesEnum.USER_SETTINGS
-        }
+        user_setting_dict = {}
+        for attribute_name in AttributesEnum.USER_SETTINGS:
+            if attribute_name == AttributesEnum.SIDE:
+                user_setting_dict[attribute_name] = pymel_limb.get_side_name()
+            else:
+                user_setting_dict[attribute_name] = pymel_limb.get_attribute(
+                    attribute_name).get()
+        return user_setting_dict
 
     def recursive_delete_limb_guides(self, pymel_limb):
         """

@@ -704,6 +704,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         attribute = self.get_attribute(attribute_name)
         attribute.set(lock=False)
+        if attribute_name == AttributesEnum.SIDE:
+            value = value.capitalize()
         attribute.set(value, lock=True)
 
     def set_attributes_from_dict(self, attributes_dict):
