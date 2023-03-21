@@ -240,9 +240,6 @@ class AssetController(AssetProperties):
         # LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
         # LOGGER.info(f'{ind.nt(1)}increment: {increment}')
 
-        # Check that given limb is a PymelLimb instance
-        # self.check_pymel_limb(pymel_limb)
-
         child_pymel_limb = self.get_initialized_pymel_limb(
             child_limb_type, limb_settings=child_limb_settings)
         LOGGER.debug(f'{ind.nt(2)}child_pymel_limb: {child_pymel_limb}')
@@ -532,6 +529,7 @@ class AssetController(AssetProperties):
         LOGGER.debug(f'{ind.nt(2)}Creating a mirror child...')
         child_limb_type = child_limb.otherType.get()
         child_limb_settings = self._get_limb_settings(child_limb_type)
+        child_limb_settings.side = mirror_side
 
         mirror_child_limb = self.add_child_limb_of_type(
             parent_pymel_limb=parent_pymel_limb,
