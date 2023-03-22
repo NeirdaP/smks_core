@@ -1,7 +1,8 @@
-from smks_core.logging import Indent
+from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import get_convention, \
     DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limb_settings.base_limbs.base_limb import BaseLimb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
@@ -155,8 +156,15 @@ class AssetProperties(PymelLimbController):
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
+        LOGGER.info(f'limb_settings: {limb_settings}')
+        is_limb_settings = isinstance(limb_settings, BaseLimb)
+        LOGGER.info(f'isinstance(limb_settings, BaseLimb): {is_limb_settings}')
+        if not isinstance(limb_settings, BaseLimb):
+            raise TypeError(f'Expected limb_settings inheriting from '
+                            f'{BaseLimb}, got: {type(limb_settings)} '
+                            f'inheriting from {super(limb_settings)}.')
         naming_convention = get_convention(naming_convention_name)
-        limb_type = limb_settings.limb_type
+        limb_type = core_name
         side = limb_settings.side
 
         self._rename_existing_pymel_limbs_of_same_type(limb_type, side,

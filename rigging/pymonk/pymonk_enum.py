@@ -1,5 +1,6 @@
 class PymonkEnum():
     ROOT = 'root'
+    CUSTOM = 'custom'
     EYE = 'eye'
     FOOT = 'foot'
     TOES = 'toes'

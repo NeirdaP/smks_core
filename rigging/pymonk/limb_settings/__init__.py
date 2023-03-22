@@ -17,7 +17,7 @@ class LimbSettings(object):
     FACIAL_LIMB_TYPES = tuple([_() for _ in _FACIAL_LIMB_TYPES])
 
     # Limbs involved in every type of Rigging
-    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES + (Custom(),)
+    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES + (Custom('custom'),)
 
     # String representation of every limb types
     LIMB_TYPE_NAMES = []
@@ -43,7 +43,7 @@ class LimbSettings(object):
 
     @classmethod
     def get_from_name(cls, limb_type):
-        return cls.LIMB_CLASSES.get(limb_type, 'custom')
+        return cls.LIMB_CLASSES.get(limb_type, Custom(limb_type))
 
     @classmethod
     def get_from_index(cls, index):

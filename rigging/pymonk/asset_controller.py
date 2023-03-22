@@ -56,6 +56,7 @@ class AssetController(AssetProperties):
 
             if limb_settings is None:
                 limb_settings = LimbSettings.get_from_name(limb_type)
+            LOGGER.info(f'limb_settings: {limb_settings}')
             # Get a new pymel_limb
             pymel_limb = self._get_pymel_limb(
                 global_index=global_index,
@@ -223,8 +224,8 @@ class AssetController(AssetProperties):
         :type parent_pymel_limb: PymelLimb
         :param child_limb_type: limb type name
         :type child_limb_type: str
-        :param child_limb_settings: LimbSettings instance
-        :type child_limb_settings: LimbSettings
+        :param child_limb_settings: BaseLimb instance
+        :type child_limb_settings: BaseLimb
         :param position: optional 3D vector position for new PymelLimb
         :type position: tuple, list
         :param indent: logging indent
@@ -541,6 +542,8 @@ class AssetController(AssetProperties):
         child_limb_type = child_limb.otherType.get()
         child_limb_settings = self._get_limb_settings(child_limb_type)
         child_limb_settings.set_side(mirror_side)
+
+        LOGGER.info(f'child_limb_settings: {child_limb_settings}')
 
         mirror_child_limb = self.add_child_limb_of_type(
             parent_pymel_limb=parent_pymel_limb,
