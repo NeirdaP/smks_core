@@ -33,9 +33,9 @@ class ExistingGuidesError(Exception):
         super(ExistingGuidesError, self).__init__(message)
 
 
-class LimbLengthError(Exception):
+class SegmentsError(Exception):
     def __init__(self, message):
-        super(LimbLengthError, self).__init__(message)
+        super(SegmentsError, self).__init__(message)
 
 
 class ExistingRigError(Exception):

@@ -112,6 +112,7 @@ class NamingConvention(object):
             'selection_set': 'set',
             'object_set': 'set',
             'limb': 'limb',
+            'arcLengthDimension': 'ald',
             # 'root': 'root',
         }
 

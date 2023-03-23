@@ -1,6 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.script_curve import get_curve_dict_from_transforms
+from smks_core.utils.maya.attributes import add_attr
 
 from smks_core.utils.maya.axes import show_local_axes
 from smks_core.utils.maya.display import set_color
@@ -18,7 +20,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    LimbLengthError
+    SegmentsError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -89,33 +91,23 @@ class GuideBuilder(RootGuideBuilder):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.GUIDE_JOINTS)
 
-    def _get_curve_dict(self, guides):
+    def _create_arc_length_dimension_node(self, curve_shape, i):
         """
-        :param guides: guides to build curve from (1 guide par curve point)
-        :type guides: list
-        :return: Maya curve creation dict based on given guides and
-        self.periodic state
-        :rtype: dict
+        Create an arcLengthDimension node to evaluate the distance between
+        curve start and specific vertex i.
+        :param curve_shape: nurbsCurve shape
+        :type curve_shape: pm.NurbsCurve
+        :param i: vertex index (U parameter)
+        :type i: int
+        :return: Arc length dimension node
+        :rtype: pm.ArcLengthDimension
         """
-        # force xform output into a tuple to be able to run set in the entire
-        # list afterwards
-        curve_points = [tuple(pm.xform(guide, q=True, ws=True, t=True))
-                        for guide in guides]
-
-        curve_dict = {}
-        if self.periodic:
-            different_coordinates = set(curve_points)
-            different_coordinates_amount = len(different_coordinates)
-            if different_coordinates_amount < 2:
-                raise ValueError(
-                    'Expected at least two different point coordinates for '
-                    'periodicity, got {}'.format(different_coordinates_amount))
-            # append first curve point again for periodicity
-            curve_points.append(curve_points[0])
-            curve_dict['k'] = [i for i in range(len(curve_points))]
-        curve_dict['p'] = curve_points
-
-        return curve_dict
+        arc_length = self._create_node(
+            'arcLengthDimension', f'{i}',
+            pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
+        arc_length.uParamValue.set(i)
+        pm.connectAttr(curve_shape.worldSpace[0], arc_length.nurbsGeometry)
+        return arc_length
 
     def _create_curve_from_guides(self, guides, side=None, extra_part=''):
         """
@@ -128,13 +120,45 @@ class GuideBuilder(RootGuideBuilder):
         :return:
         :rtype:
         """
-        curve_dict = self._get_curve_dict(guides)
+        curve_name = self.naming_convention.get_name(self.pymel_limb.label,
+                                                     RigElements.NURBS_CURVE,
+                                                     side=side,
+                                                     extra_part=extra_part)
+        nurbs_curve = pm.curve(n=curve_name, d=1, periodic=self.periodic,
+                               **get_curve_dict_from_transforms(guides))
 
-        curve_name = self.naming_convention.get_name(
-            self.pymel_limb.label, 'nurbsCurve', side=side,
-            extra_part=extra_part)
-        nurbs_curve = pm.curve(
-            n=curve_name, d=1, periodic=self.periodic, **curve_dict)
+        self.pymel_limb.connect_multi_element(nurbs_curve,
+                                              AttributesEnum.GUIDE_SYSTEM_NODES)
+        curve_shape = nurbs_curve.getShape(type=MayaShapes.NURBS_CURVE)
+        # connect nurbs point with guide world space position
+        arc_length_nodes = []
+        for i, guide in enumerate(guides):
+            locator_shapes = guide.getShapes(type=MayaShapes.LOCATOR)
+            pm.connectAttr(locator_shapes[0].worldPosition[0],
+                           curve_shape.controlPoints[i])
+            if i:
+                arc_length_nodes.append(
+                    self._create_arc_length_dimension_node(curve_shape, i))
+
+        if arc_length_nodes:
+            total_length = arc_length_nodes[-1]
+            for i, arc_length_node in enumerate(arc_length_nodes[:-1]):
+                extra_part = f'length{i}'
+                md = self._create_node(
+                    'multiplyDivide', extra_part=extra_part,
+                    pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
+                md.operation.set(2)
+                guide = guides[i + 1]
+                length_ratio_attr = add_attr(guide, 'double', ln='length_ratio')
+                mdl = self._create_node(
+                    'multDoubleLinear', extra_part=extra_part,
+                    pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
+                pm.connectAttr(arc_length_node.arcLength, md.input1X)
+                pm.connectAttr(total_length.arcLength, md.input2X)
+                pm.connectAttr(md.outputX, mdl.input1)
+                mdl.input2.set(100)
+                pm.connectAttr(mdl.output, length_ratio_attr)
+
         pm.parent(nurbs_curve, self.guide_helpers_grp)
 
         return nurbs_curve
@@ -283,11 +307,12 @@ class GuideBuilder(RootGuideBuilder):
         """
         if not parent:
             raise MissingGuideParentError(f'Expected a parent, got {parent}.')
-        self.name_args['extra_part'] = extra_part
+        name_kwargs = self.name_args.copy()
+        name_kwargs['extra_part'] = extra_part
         guide = create.guide(
             parent=parent,
             scale=[1, ] * 3,
-            **self.name_args
+            **name_kwargs
         )
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
@@ -317,26 +342,17 @@ class GuideBuilder(RootGuideBuilder):
         :raise LimbLengthError: if self.limb_segments is not at least equals 2
         """
         if len(self.guides) < 2:
-            raise LimbLengthError('Guide curve can only be created on limb '
-                                  'guide with 2 or more nodes.')
+            raise SegmentsError('Guide curve can only be created on limb '
+                                'guide with 2 or more nodes.')
         # define the set of guides (depending on periodic mode)
         guides = self.guides if self.periodic else self.guides[:-1]
 
         if len(guides) < 3 and self.periodic:
-            raise LimbLengthError('Expected at least 3 guides to create '
-                                  'periodic curve, got {}.'.format(len(guides)))
+            raise SegmentsError('Expected at least 3 guides to create '
+                                'periodic curve, got {}.'.format(len(guides)))
 
         # create nurbs curve with 1 point for each guide
-        guide_curve = self._create_curve_from_guides(guides=guides)
-        self.pymel_limb.connect_multi_element(
-            guide_curve, AttributesEnum.GUIDE_SYSTEM_NODES)
-        curve_shape = guide_curve.getShape(type=MayaShapes.NURBS_CURVE)
-
-        # connect nurbs point with guide world space position
-        for i, guide in enumerate(guides):
-            locator_shapes = guide.getShapes(type=MayaShapes.LOCATOR)
-            pm.connectAttr(locator_shapes[0].worldPosition[0],
-                           curve_shape.controlPoints[i])
+        self._create_curve_from_guides(guides=guides)
 
     def _set_guides_color(self):
         """
@@ -493,7 +509,7 @@ class GuideBuilder(RootGuideBuilder):
             for i, split_guide in enumerate(splits):
                 split_guide.radius.set(0.75)
                 pm.geometryConstraint(poly_plane, split_guide)
-                guide_kwargs = self.name_args
+                guide_kwargs = self.name_args.copy()
                 guide_kwargs['extra_part'] = 'tmp'
 
                 guide_memory = self._get_guide_memory(guides_memory, i)

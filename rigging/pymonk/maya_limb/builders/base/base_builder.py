@@ -140,11 +140,10 @@ class BaseBuilder(object):
         :return: naming_convention ready name
         :rtype: str
         """
-        return self.naming_convention.get_name(
-            item_type=item_type,
-            extra_part=extra_part,
-            **self.name_args
-        )
+        LOGGER.info(f'self.name_args: {self.name_args}')
+        return self.naming_convention.get_name(item_type=item_type,
+                                               extra_part=extra_part,
+                                               **self.name_args)
 
     def _create_node(self, item_type, extra_part='', parent=None,
                      pymonk_type=AttributesEnum.SYSTEM_NODES):
