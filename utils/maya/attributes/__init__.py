@@ -81,7 +81,7 @@ def get_attr_names(item, attrs_args):
     """
     attr_names = []
     for args in attrs_args:
-        LOGGER.debug(f"{SPACE * 2}mc.addAttr('{item}', **{args})")
+        LOGGER.info(f"{SPACE * 2}mc.addAttr('{item}', **{args})")
         mc.addAttr(item.name(), **args)
         ln = args.get('ln')
         attr_name = f'{item}.{ln}'
@@ -98,7 +98,7 @@ def get_attr_names(item, attrs_args):
 def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[],
-        indent=0):
+        multi=False, indent=0):
     """
     Add a new Maya custom attr to given item.
     :param item: maya item
@@ -116,6 +116,8 @@ def add_attr(
     :type parent: Maya attribute
     :param children: list of children attributes
     :type children: list
+    :param multi: Makes the new attribute a multi-attribute.
+    :type multi: bool
     :param indent: amount of 4 spaces block to add to logging
     :type indent: int
     :raise NameError: if item already has an attribute named ln
@@ -167,24 +169,24 @@ def add_attr(
         # ln needs to change for children -------------------------------------
         if not children:
             for axis in AXES:
-                smart_lns.append('{}{}'.format(ln, axis))
+                smart_lns.append(f'{ln}{axis}')
                 if nn:
-                    smart_nns.append('{}{}'.format(nn, axis))
+                    smart_nns.append(f'{nn}{axis}')
         else:
             for child in children:
                 # smart_lns.append('{}{}'.format(ln, child))
-                smart_lns.append('{}'.format(child))
+                smart_lns.append(f'{child}')
                 if nn:
                     # smart_nns.append('{}{}'.format(nn, child))
-                    smart_nns.append('{}'.format(child))
+                    smart_nns.append(f'{child}')
 
         if len(smart_lns) != len(smart_types):
             LOGGER.warning('smart_lns:')
             for smart_ln in smart_lns:
-                LOGGER.warning('{}- {}'.format(ind.nt(1), smart_ln))
+                LOGGER.warning(f'{ind.nt(1)}- {smart_ln}')
             LOGGER.warning('smart_types:')
             for smart_type in smart_types:
-                LOGGER.warning('{}- {}'.format(ind.nt(1), smart_type))
+                LOGGER.warning(f'{ind.nt(1)}- {smart_type}')
             raise RuntimeError(f'Amounts of longs names ({len(smart_lns)}) and '
                                f'types ({len(smart_types)}) do not match!')
         smart_dvs = get_multi_smart_dv(dv) if dv else []
@@ -203,16 +205,8 @@ def add_attr(
         if smart_nns:
             args['nn'] = smart_nns[n]
 
-        if smart_type in ('bool',
-                          'short',
-                          'short3',
-                          'long',
-                          'long3',
-                          'float',
-                          'float3',
-                          'double',
-                          'double3',
-                          'enum'):
+        if smart_type in ('bool', 'short', 'short3', 'long', 'long3', 'float',
+                          'float3', 'double', 'double3', 'enum'):
             args['at'] = smart_type
             if smart_parent:
                 args['p'] = smart_parent
@@ -238,6 +232,9 @@ def add_attr(
                     args['hasMaxValue'] = False
         elif smart_type in ('string', ):
             args['dt'] = smart_type
+        elif smart_type in ('multi', ):
+            args['multi'] = True
+            # args['dt'] = dt
         elif smart_type == 'separator':
             args['at'] = 'enum'
             args['en'] = ' '
@@ -252,6 +249,7 @@ def add_attr(
 
     # Create all Attributes in a row (because of maya API) and list them all --
     attr_names = get_attr_names(item, attrs_args)
+    LOGGER.info(f'attr_names: {attr_names}')
 
     # Check attributes and set default value and lock state -------------------
     new_attrs = []

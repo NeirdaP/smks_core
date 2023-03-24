@@ -17,26 +17,9 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     UpGuideError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingRootError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import unlock
 
 from .pymel_limb_attributes import AttributesEnum
-
-
-def unlock(func):
-    """Decorator that unlocks self (PymelLimb)."""
-    LOGGER.info(f'func: {func}')
-
-    def inner(*args, **kwargs):
-        LOGGER.info(f'args: {args}')
-        LOGGER.info(f'kwargs: {kwargs}')
-        self = args[0]
-        pm.lockNode(self, lock=False)
-        result = func(*args, **kwargs)
-        pm.lockNode(self, lock=True)
-        return result
-
-    inner.__name__ = func.__name__
-    inner.__doc__ = func.__doc__
-    return inner
 
 
 class PymelLimb(pymel_tools.CustomPymelJoint):
@@ -210,10 +193,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def add_attr(self, *args, **kwargs):
         """
         Add a new attribute to self (PymelLimb).
-        :param attr_type: type of the new attribute to create
-        :type attr_type: str
-        :param ln: long name of the new attribute to create.
-        :type ln: str
         :param args: packed arguments
         :type args: list, tuple
         :param kwargs: keyword arguments
@@ -245,7 +224,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                     PymonkEnum.ROOT, self.otherType.get()))
         LOGGER.info(f'Adding {PymonkEnum.ASSET_NAME} string attribute to self'
                     f' {self}...')
-        self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
+        self.add_attr('string', PymonkEnum.ASSET_NAME)
+        # self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
 
     @unlock
@@ -546,7 +526,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         attribute_name = node_type
         self.delete_attr(attribute_name)
-        self.addAttr(attribute_name, multi=True)
+        self.add_attr('multi', attribute_name)
+        # self.addAttr(attribute_name, multi=True)
 
     def delete_limb_elements(self, attribute_name):
         """
@@ -597,9 +578,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # except:
         #     traceback.print_exc()
         if multi:
-            self.addAttr(attribute_name, multi=multi)
+            self.add_attr(multi, ln=attribute_name)
+            # self.addAttr(attribute_name, multi=multi)
         else:
-            self.addAttr(attribute_name, at='bool')
+            self.add_attr('bool', ln=attribute_name)
+            # self.addAttr(attribute_name, at='bool')
         return self.get_attribute(attribute_name)
 
     def _connect_element(
@@ -642,8 +625,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 LOGGER.warning(message)
                 return
         except pm.MayaAttributeError:
-            element_plug_attribute = add_attr(element, attr_type='bool',
-                                              ln=element_plug_attribute_name)
+            if isinstance(element, PymelLimb):
+                element_plug_attribute = element.add_attr(
+                    'bool', element_plug_attribute_name)
+            else:
+                element_plug_attribute = add_attr(
+                    element, attr_type='bool', ln=element_plug_attribute_name)
         if multi:
             if index is None:
                 raise IndexError(f'Expected an index got {index}.')
@@ -677,7 +664,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         try:
             self.get_attribute(follower_attribute_name)
         except pm.MayaAttributeError:
-            self.addAttr(follower_attribute_name, multi=True)
+            self.add_attr('multi', follower_attribute_name)
+            # self.add_attr(multi, follower_attribute_name)
+            # self.addAttr(follower_attribute_name, multi=True)
         self.connect_multi_element(
             follower, follower_attribute_name,
             element_plug_attribute_name=AttributesEnum.FOLLOWER_PLUG)
