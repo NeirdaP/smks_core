@@ -3,8 +3,8 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes, convert_geometries, scene
 from smks_core.rigging import tools as rig_tools
 # from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye\
-    .eye_parts_builder import EyePartsBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_parts_builder import\
+    EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.utils.maya.shapes import MayaShapes
@@ -49,14 +49,13 @@ class Eyeball(EyePartsBuilder):
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_control_attributes(self):
-        # create control attribute
-        attributes.add_attr(self.pymel_limb, 'separator', 'eyeball_controls')
-        eyeball_ratio_attr = attributes.add_attr(
-            self.pymel_limb, 'double',
-            'eyeball_ratio',
-            min_value=0.01, max_value=1.0,
-            dv=self.default_eyeball_ratio)
-        # self.eyeball_ratio_attr = pm.Attribute(self.eyeball_ratio_attr)
+        """
+        Create Eyeball control attributes
+        """
+        self.pymel_limb.add_attr('separator', f'{self._name}_controls')
+        self.pymel_limb.add_attr('double', f'{self._name}_ratio',
+                                 min_value=0.01, max_value=1.0,
+                                 dv=self.default_eyeball_ratio)
 
     def _create_build_curves(self):
         # create circle arc curve

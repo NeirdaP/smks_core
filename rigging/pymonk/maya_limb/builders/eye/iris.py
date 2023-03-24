@@ -67,28 +67,20 @@ class Iris(EyePartsBuilder):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _create_control_attributes(self):
         # create control attribute
-        attributes.add_attr(self.pymel_limb, 'separator', 'iris_controls')
-        iris_radius_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'iris_radius',
-            min_value=0.0, max_value=10.0, dv=self.default_iris_radius)
-        iris_fade_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'iris_fade',
-            min_value=0.0, max_value=10.0, dv=self.default_iris_fade)
-        iris_radius_offset_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'iris_radius_offset',
-            min_value=0.0, max_value=10.0, dv=self.default_iris_radius_offset)
-        iris_inner_depth_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'iris_inner_depth',
-            min_value=-10.0, max_value=10.0, dv=self.default_iris_inner_depth)
-        iris_outer_depth_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'iris_outer_depth',
-            min_value=-10.0, max_value=0.0, dv=self.default_iris_outer_depth)
-        iris_width_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'iris_width',
-            min_value=0.0, max_value=10.0, dv=self.default_iris_width)
-        iris_height_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'iris_height',
-            min_value=0.0, max_value=10.0, dv=self.default_iris_height)
+        self.pymel_limb.add_attr('separator', f'{self._name}_controls')
+        settings = (
+            ('radius', self.default_iris_radius, (0, 10)),
+            ('fade', self.default_iris_fade, (0, 10)),
+            ('radius_offset', self.default_iris_radius_offset, (0, 10)),
+            ('inner_depth', self.default_iris_inner_depth, (-10, 10)),
+            ('outer_depth', self.default_iris_outer_depth, (-10, 10)),
+            ('width', self.default_iris_width, (0, 10)),
+            ('height', self.default_iris_height, (0, 10)),
+        )
+        for label, default_value, (min_value, max_value) in settings:
+            self.pymel_limb.add_attr('double', f'{self._name}_{label}',
+                                     dv=default_value, min_value=min_value,
+                                     max_value=max_value)
 
     def _connect_control_attributes(self):
         # connect attributes

@@ -161,6 +161,8 @@ class BaseBuilder(object):
         :rtype:
         """
         node_name = self._get_name(item_type, extra_part)
+        if pm.objExists(node_name):
+            raise NameError(f'A node named {node_name} already exists.')
         transform_type = RigElements.transform_type(item_type)
         if transform_type:
             node = pm.createNode(transform_type, n=node_name, parent=parent)

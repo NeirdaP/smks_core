@@ -1,11 +1,10 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER
-from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.utils.maya.convert_geometries import convert_nurbs_to_poly
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging import tools as rig_tools
-# from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging.pymonk.maya_limb.builders.eye\
-    .eye_parts_builder import EyePartsBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_parts_builder import\
+    EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
@@ -40,25 +39,26 @@ class Specular(EyePartsBuilder):
         pm.parent(self.specular_revolve_crv, self.revolve_build_crv_grp)
 
     def _create_control_attributes(self):
-        """Create specular control attributes"""
-        attributes.add_attr(self.pymel_limb, 'separator', 'specular_controls')
-        specular_radius_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'specular_radius',
-            min_value=0.0, max_value=10.0, dv=self.default_specular_radius)
-        specular_depth_ratio_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'specular_depth_ratio',
-            min_value=-10.0, max_value=11.0,
-            dv=self.default_specular_depth_ratio)
-        self.specular_voffset_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'specular_vertical_offset',
-            min_value=-10.0, max_value=10.0, dv=self.default_specular_voffset)
-        self.specular_hoffset_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'specular_horizontal_offset',
-            min_value=-10.0, max_value=10.0, dv=self.default_specular_hoffset)
+        # create control attribute
+        self.pymel_limb.add_attr('separator', f'{self._name}_controls')
+        settings = (
+            ('radius', self.default_specular_radius, (0, 10)),
+            ('depth_ratio', self.default_specular_depth_ratio, (-10, 10)),
+            ('vertical_offset', self.default_specular_voffset, (-10, 10)),
+            ('horizontal_offset', self.default_specular_hoffset, (-10, 10)),
+        )
+        attributes = []
+        for label, default_value, (min_value, max_value) in settings:
+            attributes.append(
+                self.pymel_limb.add_attr('double', f'{self._name}_{label}',
+                                         dv=default_value, min_value=min_value,
+                                         max_value=max_value))
+        self.specular_voffset_attr = attributes[2]
+        self.specular_hoffset_attr = attributes[3]
 
     def _create_system_attributes(self):
-        specular_depth_attr = attributes.add_attr(
-            self.system_grp, 'double', 'specular_depth')
+        specular_depth_attr = add_attr(self.system_grp, 'double',
+                                       'specular_depth')
 
     def _connect_system_attributes(self):
         rig_tools.connect_mult(
@@ -141,7 +141,7 @@ class Specular(EyePartsBuilder):
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
-        self.system_msh = convert_geometries.convert_nurbs_to_poly(
+        self.system_msh = convert_nurbs_to_poly(
             self.specular_revolve_surf,
             name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
         pm.parent(self.system_msh, self.system_msh_grp)

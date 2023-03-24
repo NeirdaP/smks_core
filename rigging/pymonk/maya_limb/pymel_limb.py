@@ -518,6 +518,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                         pm.delete(connected_node)
             self.deleteAttr(attr)
 
+    @unlock
     def reset_multi_attr(self, node_type):
         """
         reset an attribute from a limb loc. Deletes all the connections and
@@ -578,7 +579,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # except:
         #     traceback.print_exc()
         if multi:
-            self.add_attr(multi, ln=attribute_name)
+            self.add_attr('multi', ln=attribute_name)
             # self.addAttr(attribute_name, multi=multi)
         else:
             self.add_attr('bool', ln=attribute_name)

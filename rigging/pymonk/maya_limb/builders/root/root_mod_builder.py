@@ -30,9 +30,10 @@ class RootModBuilder(BaseModBuilder):
         pm.parent(self.global_msh_grp, self.global_rig_grp)
         pm.parent(self.global_anim_grp, self.global_rig_grp)
         pm.parent(self.global_system_grp, self.global_rig_grp)
-        pm.parent(self.root, self.global_system_grp)
+
         pm.parent(self.guides_root_grp, self.global_system_grp)
         pm.parent(self.global_skin_grp, self.global_system_grp)
+        self.root.setParent(self.global_system_grp)
 
     def create(self):
         LOGGER.info(f'Creating Mod for {self.pymel_limb}...')

@@ -71,20 +71,20 @@ class Pupil(EyePartsBuilder):
         pm.parent(self.pupil_revolve_surf, self.revolved_surf_grp)
 
     def _create_control_attributes(self):
-        """Create pupil control attributes"""
-        attributes.add_attr(self.pymel_limb, 'separator', 'pupil_controls')
-        pupil_radius_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'pupil_radius',
-            min_value=0.0, max_value=10.0, dv=self.default_pupil_radius)
-        pupil_depth_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'pupil_depth',
-            min_value=-10.0, max_value=10.0, dv=self.default_pupil_depth)
-        pupil_width_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'pupil_width',
-            min_value=0.0, max_value=10.0, dv=self.default_pupil_width)
-        pupil_height_attr = attributes.add_attr(
-            self.pymel_limb, 'double', 'pupil_height',
-            min_value=0.0, max_value=10.0, dv=self.default_pupil_height)
+        """
+        Create pupil control attribute
+        """
+        self.pymel_limb.add_attr('separator', f'{self._name}_controls')
+        shared_kwargs = {'min_value': 0.0, 'max_value': 10.0}
+        settings = (
+            ('radius', self.default_pupil_radius),
+            ('depth', self.default_pupil_depth),
+            ('width', self.default_pupil_width),
+            ('height', self.default_pupil_height),
+        )
+        for label, default_value in settings:
+            self.pymel_limb.add_attr('double', f'{self._name}_{label}',
+                                     dv=default_value, **shared_kwargs)
 
     def _create_system_attributes(self):
         self.pupil_system_radius_attr = attributes.add_attr(

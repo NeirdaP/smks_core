@@ -218,20 +218,19 @@ class Core(EyeBaseBuilder):
         """
         Create eye radius and locator size control attributes on eye_loc
         """
-        add_attr(self.pymel_limb, 'separator', 'eye_controls')
+        self.pymel_limb.add_attr('separator', 'eye_controls')
         LOGGER.debug(f'self.radius: {self.radius}')
-        eye_radius_attr = add_attr(
-            self.pymel_limb, 'double', 'eye_radius',
-            min_value=0.01, max_value=None, dv=self.radius)
+        eye_radius_attr = self.pymel_limb.add_attr('double', 'eye_radius',
+                                                   min_value=0.01,
+                                                   max_value=None,
+                                                   dv=self.radius)
         if eye_radius_attr != self.pymel_limb.eye_radius:
             raise AttributeError(
                 f'Expected {eye_radius_attr} as self.pymel_limb.eye_radius, '
                 f'got {self.pymel_limb.eye_radius}')
         pm.connectAttr(self.pymel_limb.radius, self.eye_radius_attr)
-
-        loc_size_attr = add_attr(
-            self.pymel_limb, 'double', 'loc_size',
-            min_value=0.01, max_value=None, dv=2)
+        self.pymel_limb.add_attr('double', 'loc_size', min_value=0.01,
+                                 max_value=None, dv=2)
 
     def _create_render_msh(self):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(
@@ -460,9 +459,9 @@ class Core(EyeBaseBuilder):
 
     def initialize_eye_loc_hierarchy(self):
         LOGGER.info(f'self.side_name: {self.side_name}')
-        if self.system_grp:
-            raise ExistingModError(f'{self.pymel_limb} already has a built '
-                                   f'Mod system.')
+        # if self.system_grp:
+        #     raise ExistingModError(f'{self.pymel_limb} already has a built '
+        #                            f'Mod system.')
 
         self._create_msh_system_grps()
         LOGGER.info(f'self.side_name: {self.side_name}')
