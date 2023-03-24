@@ -235,7 +235,7 @@ class AssetProperties(PymelLimbController):
             return 0
 
     @staticmethod
-    def _get_limb_settings(limb_type):
+    def get_limb_settings(limb_type):
         """
         :param limb_type: limb_type name string
         :type limb_type: str

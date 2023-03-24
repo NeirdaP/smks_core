@@ -202,6 +202,8 @@ class Core(EyeBaseBuilder):
         LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
         pm.parent(self.msh_grp, self.global_msh_grp)
 
+        self.system_grp.visibility.set(False)
+
     # def _create_rig_system_grps(self):
     #     """
     #     Create all groups required during create_rig procedure that are not
@@ -464,8 +466,8 @@ class Core(EyeBaseBuilder):
     def create_msh(self):
         if not self.pymel_limb:
             raise RuntimeError(f'Expected an eye_loc, got: {self.pymel_limb}.')
-        self.eye_placement_null = self._create_node(RigElements.NULL,
-                                                    'eye_placement')
+        # self.eye_placement_null = self._create_node(RigElements.NULL,
+        #                                             'eye_placement')
         self._create_control_attribute()
         self._connect_attributes()
 
@@ -479,9 +481,9 @@ class Core(EyeBaseBuilder):
     def add_ffd(self):
         self._create_ffd_system()
 
-    def place_eye(self):
-        pm.xform(self.eye_placement_null, ws=True, m=pm.xform(
-            self.guide_joint, q=True, ws=True, m=True))
+    # def place_eye(self):
+    #     pm.xform(self.eye_placement_null, ws=True, m=pm.xform(
+    #         self.guide_joint, q=True, ws=True, m=True))
 
     # def store_model(self, model):
     #     """

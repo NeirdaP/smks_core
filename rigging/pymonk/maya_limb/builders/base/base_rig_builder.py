@@ -97,7 +97,7 @@ class BaseRigBuilder(BaseModBuilder):
         for i, guide_jnt in enumerate(self.guide_joints):
             parent = self._create_joint(str(i + 1), parent=parent,
                                         matrix=pm.xform(guide_jnt, q=True,
-                                                       ws=True, matrix=True))
+                                                        ws=True, matrix=True))
 
     def _duplicate_guide_jnt_shape(self, guide_jnt, controller):
         LOGGER.debug(f'Duplicating shapes from {guide_jnt} to {controller}...')

@@ -91,7 +91,8 @@ class GuideBuilder(RootGuideBuilder):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.GUIDE_JOINTS)
 
-    def _create_arc_length_dimension_node(self, curve_shape, i):
+    def _create_arc_length_dimension_node(
+            self, curve_transform, curve_shape, i):
         """
         Create an arcLengthDimension node to evaluate the distance between
         curve start and specific vertex i.
@@ -103,7 +104,7 @@ class GuideBuilder(RootGuideBuilder):
         :rtype: pm.ArcLengthDimension
         """
         arc_length = self._create_node(
-            'arcLengthDimension', f'{i}',
+            'arcLengthDimension', extra_part=f'{i}', parent=curve_transform,
             pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
         arc_length.uParamValue.set(i)
         pm.connectAttr(curve_shape.worldSpace[0], arc_length.nurbsGeometry)
@@ -138,7 +139,8 @@ class GuideBuilder(RootGuideBuilder):
                            curve_shape.controlPoints[i])
             if i:
                 arc_length_nodes.append(
-                    self._create_arc_length_dimension_node(curve_shape, i))
+                    self._create_arc_length_dimension_node(nurbs_curve,
+                                                           curve_shape, i))
 
         if arc_length_nodes:
             total_length = arc_length_nodes[-1]

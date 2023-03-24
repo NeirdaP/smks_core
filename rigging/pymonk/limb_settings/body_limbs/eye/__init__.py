@@ -54,14 +54,15 @@ class Eye(BaseSideLimb):
         self.default_specular_hoffset = 3.5
 
         # Default Colors
-        self.cornea_transparency = [0.9, 0.9, 0.9]
+        self.cornea_transparency = [1, 1, 1]
 
         # Shader Colors
         self.colors = {
-            'eyeball': [0.9, 0.9, 0.9],
+            'eyeball': [0.75, 0.75, 0.75],
             'iris': [0, 0.34615, 0.5],
             'pupil': [0, 0, 0],
             'specular': [1, 1, 1],
+            'cornea': [0, 0, 0],
         }
 
     def initialize(self, pymel_limb, asset_name):

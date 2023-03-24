@@ -165,7 +165,9 @@ class BaseBuilder(object):
         if transform_type:
             node = pm.createNode(transform_type, n=node_name, parent=parent)
         else:
-            node = pm.createNode(item_type, n=node_name)
+            if item_type != 'arcLengthDimension':
+                parent = None
+            node = pm.createNode(item_type, n=node_name, parent=parent)
         self.pymel_limb.connect_multi_element(node, pymonk_type)
         return node
 

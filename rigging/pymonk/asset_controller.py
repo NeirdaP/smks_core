@@ -89,7 +89,7 @@ class AssetController(AssetProperties):
         :rtype: list
         """
         child_pymel_limb_type = child_pymel_limb.otherType.get()
-        child_limb_settings = cls._get_limb_settings(child_pymel_limb_type)
+        child_limb_settings = cls.get_limb_settings(child_pymel_limb_type)
         # Place new child_pymel_limb
         offset = child_limb_settings.offset
         # get parent limb_settings from pymel_limb
@@ -329,7 +329,7 @@ class AssetController(AssetProperties):
                 limb_creation_dict = child_limb_dict.copy()
                 limb_creation_dict.pop('children')
 
-                child_limb_settings = self._get_limb_settings(child_limb_type)
+                child_limb_settings = self.get_limb_settings(child_limb_type)
                 child_limb_settings.__dict__.update(limb_creation_dict)
 
                 child_pymel_limb = self.add_child_limb_of_type(
@@ -540,7 +540,7 @@ class AssetController(AssetProperties):
         # create a mirror child
         LOGGER.debug(f'{ind.nt(2)}Creating a mirror child...')
         child_limb_type = child_limb.otherType.get()
-        child_limb_settings = self._get_limb_settings(child_limb_type)
+        child_limb_settings = self.get_limb_settings(child_limb_type)
         child_limb_settings.set_side(mirror_side)
 
         LOGGER.info(f'child_limb_settings: {child_limb_settings}')

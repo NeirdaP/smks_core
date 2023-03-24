@@ -42,9 +42,15 @@ class Cornea(EyePartsBuilder):
     def _connect_control_attributes(self):
         pm.connectAttr(self.eye_radius_attr, self.surf_node.radius)
 
+    def _assign_shader(self):
+        super(Cornea, self)._assign_shader()
+        self.shader.transparency.set(self.cornea_transparency)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_msh(self):
         self._create_surf()
         self._create_system_msh()
+        self._create_render_msh()
+        self._assign_shader()

@@ -59,3 +59,13 @@ class EyeGuideBuilder(GuideBuilder):
         for locator_shape in self.base_guide.getShapes(type='locator'):
             pm.connectAttr(scale_factor_attribute, locator_shape.localScale)
         self._guide_eye_radius(scale_factor_attribute)
+
+    @staticmethod
+    def set_maya_to_guide_mode():
+        """
+        Disable Maya selection of all types except for nurbsSurface
+        :return:
+        :rtype:
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(nurbsCurve=True)

@@ -32,7 +32,7 @@ class EyeModBuilder(EyeBaseBuilder):
 
         self.build_filter = {
             self.core: True,
-            self.cornea: False,
+            self.cornea: True,
             self.eyeball: True,
             self.iris: True,
             self.pupil: True,
@@ -64,43 +64,30 @@ class EyeModBuilder(EyeBaseBuilder):
 
     def create(self):
         ind = Indent(0)
-        LOGGER.info('{}Creating msh for: {} ...'.format(
-            ind.nt(1), self.pymel_limb))
+        LOGGER.info(f'{ind.nt(1)}Creating msh for: {self.pymel_limb} ...')
 
-        LOGGER.debug(
-            '{}Initializing eye_loc_hierarchy...'.format(ind.nt()))
+        LOGGER.debug(f'{ind.nt()}Initializing eye_loc_hierarchy...')
         self.core.initialize_eye_loc_hierarchy()
 
         for part in self.buildable_parts:
             part.create_msh()
 
-        # import logging
-        # LOGGER.setLevel(logging.DEBUG)
-
-        LOGGER.debug('{}Setting UVs...'.format(ind.nt(2)))
-        parts_to_map = [
-            part.system_msh.faces for part in self.buildable_parts
-            if part.system_msh]
-        LOGGER.info('{}parts_to_map:'.format(ind.nt(3)))
+        LOGGER.debug(f'{ind.nt(2)}Setting UVs...')
+        parts_to_map = [part.system_msh.faces for part in self.buildable_parts
+                        if part.system_msh]
+        LOGGER.info(f'{ind.nt(3)}parts_to_map:')
         for part in parts_to_map:
-            LOGGER.info('{}- {}'.format(ind.nt(4), part))
+            LOGGER.info(f'{ind.nt(4)}- {part}')
         layout_uvs(parts_to_map)
-        # LOGGER.setLevel(logging.INFO)
 
-        # self.update_core_model()
-
-        LOGGER.debug(
-            '{}center_item: {}'.format(ind.nt(2), self.center_item))
+        LOGGER.debug(f'{ind.nt(2)}center_item: {self.center_item}')
         if self.pymel_limb.get_guide_joints:
-            LOGGER.debug(
-                '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
-            self.core.place_eye()
+            LOGGER.debug(f'{ind.nt(3)}Placing eye_loc on Center Item...')
+            # self.core.place_eye()
 
-        LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
+        LOGGER.debug(f'{ind.nt(2)}Selecting core...')
         self.core.select()
-        # pprint.pprint(self.model.__dict__)
-        LOGGER.info('Done creating msh for {}.\n'.format(self.pymel_limb))
-        # raise RuntimeError('STOP')
+        LOGGER.info(f'Done creating msh for {self.pymel_limb}.\n')
 
     def finish_eyeball_creation(self):
         """Callback that allows pupil class to trigger iris finish creation."""

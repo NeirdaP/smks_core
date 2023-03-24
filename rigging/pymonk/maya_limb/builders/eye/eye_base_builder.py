@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
-# from smks_core.rigging.pymonk.maya_limb.builders.rig_builder import RigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.base.base_builder import BaseBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.base.base_builder import \
+    BaseBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
