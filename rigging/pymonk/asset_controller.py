@@ -471,6 +471,18 @@ class AssetController(AssetProperties):
                         mirror_vector=mirror_vector)
             self.recursive_mirror_limbs(child_limb)
 
+    def recursive_delete_limbs(self, pymel_limb):
+        """
+        Recursively delete all pymel limb's children and pymel_limb last.
+        :param pymel_limb:
+        :type pymel_limb:
+        :return:
+        :rtype:
+        """
+        for child in pymel_limb.get_children():
+            self.recursive_delete_limbs(child)
+        self.delete_limb(pymel_limb)
+
     def create_asset(self, asset_name, naming_convention_name):
         """
         Check if no asset_root already exists in the scene. If not,

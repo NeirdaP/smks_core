@@ -12,7 +12,8 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.utils.python.math_tools import is_close
-from .pymel_limb_exceptions import MissingGuidesError
+from .pymel_limb_exceptions import MissingGuidesError, ExistingModError, \
+    NotDeletedError
 
 from ..limb_settings import LimbSettings
 from .pymel_limb_attributes import AttributesEnum
@@ -26,17 +27,6 @@ class PymelLimbController(object):
 
     def __init__(self):
         object.__init__(self)
-
-    # Properties
-    @property
-    def limb_graph_info_attributes(self):
-        """
-        Return a list of attributes that should be displayed aside from the
-        graph view
-        :return: list of attribute names
-        :rtype: list
-        """
-        return PymelLimb.GRAPH_INFO
 
     # Check methods
     @staticmethod
@@ -284,27 +274,46 @@ class PymelLimbController(object):
     # Rig methods
     @staticmethod
     def build_limb_rig(pymel_limb):
+        """
+        Get limb_Settings from given PymelLimb and get a RigBuilder from it.
+        Then ask the RigBuilder to create the rig.
+        :param pymel_limb: PymelLimb to build
+        :type pymel_limb: PymelLimb
+        """
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
-
-        # Create an instance of RigBuilder
-        rig_builders = limb_settings.get_rig_builders(pymel_limb)
-        LOGGER.info('rig_builders: {}'.format(rig_builders))
-
-        # Ask the guide_builder to create the rig
-        for builder in rig_builders:
-            builder.create()
+        for builder in limb_settings.get_rig_builders(pymel_limb):
+            LOGGER.info('builder: {}'.format(builder))
+            try:
+                builder.create()
+                # self.create_limb_guides(pymel_limb)
+            except ExistingModError as e:
+                # If an ExistingGuidesError occurs, ask user if rebuild is
+                # wanted
+                dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
+                if dialog.exec_():
+                    # If yes, delete guides then run create function
+                    self.delete_limb_guides()
+                    self.asset_controller.build_limb_guides(pymel_limb)
+                else:
+                    # Otherwise, raise the error
+                    raise e
 
     # Delete methods
     @staticmethod
     def delete_limb(pymel_limb):
         """
-        Delete given pymel limb
+        Unlock, then delete given pymel limb.
         :param pymel_limb:
         :type pymel_limb:
         """
-        LOGGER.info('pymel_limb: {}'.format(pymel_limb))
+        LOGGER.info('Deleting pymel_limb: {}'.format(pymel_limb))
         pm.select(clear=True)
+        pm.lockNode(pymel_limb, lock=False)
         pm.delete(pymel_limb)
+        if pm.objExists(pymel_limb):
+            pm.lockNode(pymel_limb, lock=True)
+            raise NotDeletedError(f' Cannot delete \'{pymel_limb}\' as it has '
+                                  'locked or read-only children.')
 
     @staticmethod
     def delete_nodes(pymel_limb, node_type):
@@ -436,13 +445,17 @@ class PymelLimbController(object):
         cls._check_item_matrix(pymel_limb, stored_matrix)
 
     @staticmethod
-    def delete_limb_rig(pymel_limb):
-        if pymel_limb.otherType.get() == PymonkEnum.ROOT:
-            rig_grp = pymel_limb.get_system_nodes()[0]
-            pm.delete(rig_grp)
+    def delete_limb_mod(pymel_limb):
+        raise NotImplementedError('TMP')
 
-        for attr in pymel_limb.get_multi_attributes():
-            pymel_limb.reset_multi_attr(attr)
+    @staticmethod
+    def delete_limb_rig(pymel_limb):
+        pm.delete(
+            pymel_limb.get_connected_elements(AttributesEnum.SYSTEM_NODES))
+        # if pymel_limb.otherType.get() == PymonkEnum.ROOT:
+        #     rig_grp = pymel_limb.get_system_nodes()[0]
+        #     pm.delete(rig_grp)
+        pymel_limb.reset_multi_attributes()
 
     @classmethod
     def get_limb_user_settings_attributes(cls, pymel_limb):

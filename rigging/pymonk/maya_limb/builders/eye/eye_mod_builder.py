@@ -8,6 +8,8 @@ from .eyeball import Eyeball
 from .iris import Iris
 from .pupil import Pupil
 from .specular import Specular
+from ...pymel_limb_attributes import AttributesEnum
+from ...pymel_limb_exceptions import ExistingModError
 
 
 class EyeModBuilder(EyeBaseBuilder):
@@ -88,6 +90,11 @@ class EyeModBuilder(EyeBaseBuilder):
         LOGGER.debug(f'{ind.nt(2)}Selecting core...')
         self.core.select()
         LOGGER.info(f'Done creating msh for {self.pymel_limb}.\n')
+
+    def delete(self):
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Deleting mod for: {self.pymel_limb} ...')
+        self.pymel_limb.get_connected_elements(AttributesEnum.SYSTEM_NODES)
 
     def finish_eyeball_creation(self):
         """Callback that allows pupil class to trigger iris finish creation."""

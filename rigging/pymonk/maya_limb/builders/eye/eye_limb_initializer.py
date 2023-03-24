@@ -11,9 +11,14 @@ class EyeLimbInitializer(BaseLimbInitializer):
         create_axes_locator_shape(self.pymel_limb)
 
     def _set_definition(self, definition):
-        self.pymel_limb.addAttr(
-            AttributesEnum.DEFINITION, attributeType='short',
-            hasMinValue=True, minValue=1, dv=definition)
+        new_attr = self.pymel_limb.add_attr('short', AttributesEnum.DEFINITION,
+                                            min_value=1, dv=definition)
+        print(f'new_attr: {new_attr}')
+        assert new_attr
+        assert new_attr.get() == definition
+        # self.pymel_limb.addAttr(
+        #     AttributesEnum.DEFINITION, attributeType='short',
+        #     hasMinValue=True, minValue=1, dv=definition)
 
     def __init__(self, pymel_limb, limb_settings, global_index):
         super(EyeLimbInitializer, self).__init__(pymel_limb, limb_settings,

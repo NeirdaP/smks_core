@@ -37,6 +37,7 @@ class BaseLimb(object):
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 
         self.length = 10
+        self.mirror_vector = [-1, 1, 1]
 
     def initialize(self, pymel_limb, global_index):
         LimbInitializer(pymel_limb, self, global_index)
@@ -70,10 +71,13 @@ class BaseLimb(object):
         return self.__class__.__name__.lower()
 
     def set_side(self, side):
+        side = side.lower()
         LOGGER.info(f'Initial self.side is {self.side}')
         LOGGER.info(f'{SPACE}side: {side}')
-        if all([side in PymonkEnum.SIDES, self.side in PymonkEnum.SIDES,
-                side != self.side]):
+        tests = [side in PymonkEnum.SIDES, self.side in PymonkEnum.SIDES,
+                 side != self.side]
+        LOGGER.info(f'{SPACE}tests: {tests}')
+        if all(tests):
             self.mirror_side()
         self.side = side
         LOGGER.info(f'self.side is now: {self.side}')
@@ -87,6 +91,9 @@ class BaseLimb(object):
         else:
             return PymonkEnum.YELLOW
 
+    def apply_mirror_vector(self, input_vector):
+        return [a * b for a, b in zip(input_vector, self.mirror_vector)]
+
     def mirror_side(self, mirror_vector=(-1, 1, 1)):
         """
         mirror the LimbSettings according to given mirror_vector
@@ -96,16 +103,28 @@ class BaseLimb(object):
         :return:
         :rtype:
         """
+        LOGGER.info(f'self.direction: {self.direction}')
+        LOGGER.info(f'self.up_direction: {self.up_direction}')
+        LOGGER.info(f'self.aim_vector: {self.aim_vector}')
+        LOGGER.info(f'self.up_vector: {self.up_vector}')
+        LOGGER.info(f'self.graph_offset: {self.graph_offset}')
+        LOGGER.info(f'self.graph_position: {self.graph_position}')
+
+        self.mirror_vector = mirror_vector
+        LOGGER.info(f'self.mirror_vector: {self.mirror_vector}')
+
+        LOGGER.info(f'Mirroring {self} side...')
         # Mirror both direction and up direction
-        self.direction = [a * b for a, b in zip(
-            self.direction, mirror_vector)]
-        self.up_direction = [a * b for a, b in zip(
-            self.up_direction, mirror_vector)]
-        self.aim_vector = [
-            -1 * _ for _ in self.aim_vector]
-        self.up_vector = [
-            -1 * _ for _ in self.up_vector]
-        self.graph_offset = [a * b for a, b in zip(
-            self.graph_offset, mirror_vector)]
-        self.graph_position = [a * b for a, b in zip(
-            self.graph_position, mirror_vector)]
+        self.direction = self.apply_mirror_vector(self.direction)
+        self.up_direction = self.apply_mirror_vector(self.up_direction)
+        self.aim_vector = [-1 * _ for _ in self.aim_vector]
+        self.up_vector = [-1 * _ for _ in self.up_vector]
+        self.graph_offset = self.apply_mirror_vector(self.graph_offset)
+        self.graph_position = self.apply_mirror_vector(self.graph_position)
+
+        LOGGER.info(f'self.direction: {self.direction}')
+        LOGGER.info(f'self.up_direction: {self.up_direction}')
+        LOGGER.info(f'self.aim_vector: {self.aim_vector}')
+        LOGGER.info(f'self.up_vector: {self.up_vector}')
+        LOGGER.info(f'self.graph_offset: {self.graph_offset}')
+        LOGGER.info(f'self.graph_position: {self.graph_position}')

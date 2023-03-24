@@ -3,13 +3,11 @@ from smks_core.rigging.pymonk.maya_limb.builders.eye import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
-# from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
 
 class EyePartsBuilder(core.Core):
-    # delete_history = ctrl_property('delete_history', '')
     @property
     def eyeball_ratio_attr(self):
         return self.pymel_limb.eyeball_ratio

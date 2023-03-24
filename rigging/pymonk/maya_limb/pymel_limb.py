@@ -21,6 +21,24 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 from .pymel_limb_attributes import AttributesEnum
 
 
+def unlock(func):
+    """Decorator that unlocks self (PymelLimb)."""
+    LOGGER.info(f'func: {func}')
+
+    def inner(*args, **kwargs):
+        LOGGER.info(f'args: {args}')
+        LOGGER.info(f'kwargs: {kwargs}')
+        self = args[0]
+        pm.lockNode(self, lock=False)
+        result = func(*args, **kwargs)
+        pm.lockNode(self, lock=True)
+        return result
+
+    inner.__name__ = func.__name__
+    inner.__doc__ = func.__doc__
+    return inner
+
+
 class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     Pymel Virtual Instance that stores every important data necessary during
@@ -30,13 +48,23 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     # PymelLim specific
     _jointClassID = 'pymel_limb'
-    GRAPH_INFO = (
-        AttributesEnum.GLOBAL_INDEX,
-        AttributesEnum.INCREMENT,
-        AttributesEnum.SEGMENTS,
-        AttributesEnum.COLOR,
-        AttributesEnum.NAMING_CONVENTION_NAME
-    )
+    BOOL_ATTRIBUTES = (AttributesEnum.IK_FK, AttributesEnum.ORIENT_SWITCH,
+                       AttributesEnum.RIBBON)
+    SHORT_ATTRIBUTES = (AttributesEnum.GLOBAL_INDEX,
+                        AttributesEnum.INCREMENT, AttributesEnum.SEGMENTS)
+    SHORT3_ATTRIBUTES = (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR)
+    DOUBLE_ATTRIBUTES = (AttributesEnum.LENGTH,)
+    DOUBLE2_ATTRIBUTES = (AttributesEnum.GRAPH_POSITION,
+                          AttributesEnum.GRAPH_OFFSET,
+                          AttributesEnum.GRAPH_SIZE,
+                          AttributesEnum.GRAPH_DIRECTION)
+    DOUBLE3_ATTRIBUTES = (AttributesEnum.DIRECTION, AttributesEnum.UP_DIRECTION)
+    MULTI_ATTRIBUTES = (AttributesEnum.GUIDES, AttributesEnum.GUIDE_JOINTS,
+                        AttributesEnum.GUIDE_SYSTEM_NODES,
+                        AttributesEnum.CONTROLLERS,
+                        AttributesEnum.SKIN_JOINTS, AttributesEnum.SYSTEM_NODES)
+    STRING_ATTRIBUTES = (AttributesEnum.COLOR,
+                         AttributesEnum.NAMING_CONVENTION_NAME)
 
     @classmethod
     def _postCreateVirtual(cls, new_node, **kwargs):
@@ -50,114 +78,41 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # CustomPymelJoint ID attribute creation
         new_node.addAttr(cls._jointClassID, at='bool', dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
-
-        # Global index to identify and rename pymel_limbs if name clashes
-
-        # short attributes
-        for _ in (
-                AttributesEnum.GLOBAL_INDEX,
-                AttributesEnum.INCREMENT,
-                AttributesEnum.SEGMENTS,
-        ):
+        for _ in cls.SHORT_ATTRIBUTES:
             if _ == AttributesEnum.SEGMENTS:
-                # Set Min Value
                 new_node.addAttr(_, attributeType='short',
                                  hasMinValue=True, minValue=1)
             else:
                 new_node.addAttr(_, attributeType='short')
             new_node.setAttr(_, lock=True)
-
-        # bool attributes
-        for _ in (
-                AttributesEnum.IK_FK,
-                AttributesEnum.ORIENT_SWITCH,
-                AttributesEnum.RIBBON
-        ):
+        for _ in cls.BOOL_ATTRIBUTES:
             new_node.addAttr(_, attributeType='bool', dv=False)
             new_node.setAttr(_, lock=True)
-
-        # string attributes
-        for _ in (
-                AttributesEnum.COLOR,
-                AttributesEnum.NAMING_CONVENTION_NAME
-        ):
+        for _ in cls.STRING_ATTRIBUTES:
             new_node.addAttr(_, dataType="string")
-
-        # double2 attributes
-        for _ in (
-                AttributesEnum.GRAPH_POSITION,
-                AttributesEnum.GRAPH_OFFSET,
-                AttributesEnum.GRAPH_SIZE,
-                AttributesEnum.GRAPH_DIRECTION
-        ):
+        for _ in cls.DOUBLE2_ATTRIBUTES:
             attribute_type = 'double2'
-            new_node.addAttr(_, attributeType=attribute_type)
-            new_node.addAttr(
-                '{}_x'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-            new_node.addAttr(
-                '{}_y'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-
-        # short3 attributes
-        for _ in (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR):
+            new_node.addAttr(_, at=attribute_type)
+            new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+            new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+        for _ in cls.SHORT3_ATTRIBUTES:
             attribute_type = 'short3'
-            new_node.addAttr(_, attributeType=attribute_type)
-            new_node.addAttr(
-                '{}_x'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-            new_node.addAttr(
-                '{}_y'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-            new_node.addAttr(
-                '{}_z'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-
-        # double attributes
-        for _ in (AttributesEnum.LENGTH, ):
+            new_node.addAttr(_, at=attribute_type)
+            new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+            new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+            new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
+        for _ in cls.DOUBLE_ATTRIBUTES:
             attribute_type = 'double'
             new_node.addAttr(_, attributeType=attribute_type)
-
-        # double3 attributes
-        for _ in (AttributesEnum.DIRECTION, AttributesEnum.UP_DIRECTION):
+        for _ in cls.DOUBLE3_ATTRIBUTES:
             attribute_type = 'double3'
-            new_node.addAttr(_, attributeType=attribute_type)
-            new_node.addAttr(
-                '{}_x'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-            new_node.addAttr(
-                '{}_y'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-            new_node.addAttr(
-                '{}_z'.format(_), attributeType=attribute_type[:-1],
-                parent=_)
-
-        # for _ in (AttributesEnum.DIRECTION, AttributesEnum.OFFSET):
-        #     attribute_type = 'double3'
-        #     new_node.addAttr(_, attributeType=attribute_type)
-        #     new_node.addAttr(
-        #         '{}_x'.format(_), attributeType=attribute_type[:-1],
-        #         parent=_)
-        #     new_node.addAttr(
-        #         '{}_y'.format(_), attributeType=attribute_type[:-1],
-        #         parent=_)
-        #     new_node.addAttr(
-        #         '{}_z'.format(_), attributeType=attribute_type[:-1],
-        #         parent=_)
-        #
-        # # float attributes
-        # new_node.addAttr(AttributesEnum.LENGTH, attributeType='double',
-        #                  hasMinValue=True, minValue=0)
-
-        for _ in (
-                AttributesEnum.GUIDES,
-                AttributesEnum.GUIDE_JOINTS,
-                AttributesEnum.GUIDE_SYSTEM_NODES,
-                AttributesEnum.CONTROLLERS,
-                AttributesEnum.SKIN_JOINTS,
-                AttributesEnum.SYSTEM_NODES
-        ):
+            new_node.addAttr(_, at=attribute_type)
+            new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+            new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+            new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
+        for _ in cls.MULTI_ATTRIBUTES:
             new_node.addAttr(_, multi=True)
+        pm.lockNode(new_node, lock=True)
 
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
@@ -238,8 +193,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         Synchronize maya joint type label built in attribute's value with
         given new limb_type and update otherType attribute if given new_type
         does not exist in the built in enum list and get_joint_type_index
-        function returns index 18
-        :param new_type: Pymonk limb type (in lower snake case)
+        function returns index 18.
+        :param new_type: Pymonk limb type (in lower snake case).
         :type new_type: str
         """
         if new_type[0].isupper():
@@ -251,6 +206,32 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.otherType.set(new_type)
         self.drawLabel.set(True)
 
+    @unlock
+    def add_attr(self, *args, **kwargs):
+        """
+        Add a new attribute to self (PymelLimb).
+        :param attr_type: type of the new attribute to create
+        :type attr_type: str
+        :param ln: long name of the new attribute to create.
+        :type ln: str
+        :param args: packed arguments
+        :type args: list, tuple
+        :param kwargs: keyword arguments
+        :type kwargs: dict
+        :return: newly created Pymel attribute.
+        :rtype: pm.Attribute
+        """
+        new_args = list(args)
+        new_args.insert(0, self)
+        LOGGER.info(f'args: {args}')
+        LOGGER.info(f'new_args: {new_args}')
+        return add_attr(*new_args, **kwargs)
+
+    @unlock
+    def setParent(self, *args, **kwargs):
+        super(PymelLimb, self).setParent(*args, **kwargs)
+
+    @unlock
     def set_asset_name(self, asset_name):
         if not isinstance(asset_name, string_types):
             raise TypeError(
@@ -262,9 +243,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 'Expected a \'{0}\', got {1}. Asset name can only be set on'
                 'PymelLimbs of type \'{0}\''.format(
                     PymonkEnum.ROOT, self.otherType.get()))
+        LOGGER.info(f'Adding {PymonkEnum.ASSET_NAME} string attribute to self'
+                    f' {self}...')
         self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
 
+    @unlock
     def set_name(self):
         new_name = self.naming_convention.get_name(
             core_name=self.label,
@@ -513,6 +497,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 multi_attributes.append(attr)
         return multi_attributes
 
+    def reset_multi_attributes(self):
+        for attr in self.get_multi_attributes():
+            self.reset_multi_attr(attr)
+
     @staticmethod
     def get_guides_delete_attributes():
         return [AttributesEnum.GUIDES,
@@ -694,6 +682,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             follower, follower_attribute_name,
             element_plug_attribute_name=AttributesEnum.FOLLOWER_PLUG)
 
+    @unlock
     def set_locked_attribute(self, attribute_name, value):
         """
         Set a PymelLimb locked attribute's value and then re-lock it back.
@@ -723,7 +712,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             except pm.MayaAttributeError:
                 continue
         return limb_settings_dict
-        # return {self.otherType.get(): limb_settings_dict}
 
 
 virtualClasses.register(PymelLimb, nameRequired=False)

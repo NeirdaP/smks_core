@@ -2,6 +2,8 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import \
+    unlock_pymel_limb
 
 
 class BaseLimbInitializer(object):
@@ -37,6 +39,7 @@ class BaseLimbInitializer(object):
     def set_draw_style(self, draw_style):
         self.pymel_limb.drawStyle.set(draw_style)
 
+    @unlock_pymel_limb
     def set_attribute(self, attr_name, value):
         """
         Set self.pymel_limb's attribute with given attr_name to given value.
@@ -45,7 +48,7 @@ class BaseLimbInitializer(object):
         :param value: new value of the attribute
         :type value: Any (bool, int, list, tuple)
         """
-        LOGGER.debug(f'Setting {self}.{attr_name} to {value}...')
+        LOGGER.info(f'Setting {self}.{attr_name} to {value}...')
         if attr_name == AttributesEnum.SIDE:
             LOGGER.debug(f'Turning side {value} into...')
             value = value.capitalize()

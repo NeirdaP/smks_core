@@ -41,9 +41,8 @@ def get_multi_smart_dv(dv):
     smart_dvs = []
     if isinstance(dv, (list, tuple)):
         if len(dv) not in (1, 3):
-            raise ValueError(
-                'Length of default values list should be either 1 or 3. Got {}'
-                    .format(len(dv)))
+            raise ValueError(f'Length of default values list should be either '
+                             f'1 or 3. Got {len(dv)}')
         # smart_dvs.append(list(dv))
         for value in dv:
             smart_dvs.append(value)
@@ -57,20 +56,21 @@ def format_dv(attr_type, dv):
     Return given dv value of the appropriate python type based on given maya
     attr_type and pymel mapped types.
     """
-    LOGGER.debug('Formating dv "{}" of type "{}"...'.format(dv, type(dv)))
+    LOGGER.debug(f'Formatting dv "{dv}" of type "{type(dv)}"...')
     mapped_types = {
-        'double': float,
-        'long': int,
-        'string': str,
         'bool': bool,
+        'short': int,
+        'long': int,
+        'enum': int,
+        'double': float,
+        'string': str,
+        'stringArray': [str],
         # 'double3': Vector,
         # 'matrix': Matrix,
-        'stringArray': [str],
-        'enum': int,
     }
     if attr_type not in mapped_types:
-        raise RuntimeError("attr_type '{}' is not in mapped_types {}".format(
-            attr_type, list(mapped_types.keys())))
+        raise RuntimeError(f"attr_type '{attr_type}' is not in mapped_types"
+                           f" {list(mapped_types.keys())}")
     python_type = mapped_types.get(attr_type)
     return python_type if python_type is None else python_type(dv)
 
@@ -81,15 +81,16 @@ def get_attr_names(item, attrs_args):
     """
     attr_names = []
     for args in attrs_args:
-        LOGGER.debug("{}mc.addAttr('{}', **{})".format(SPACE * 2, item, args))
+        LOGGER.debug(f"{SPACE * 2}mc.addAttr('{item}', **{args})")
         mc.addAttr(item.name(), **args)
-        attr_name = '{}.{}'.format(item, args.get('ln'))
-        LOGGER.debug('{}Added attr: {} ({})'.format(
-            SPACE * 2, attr_name, mc.objExists(attr_name)))
+        ln = args.get('ln')
+        attr_name = f'{item}.{ln}'
+        LOGGER.debug(f'{SPACE * 2}Added attr: {attr_name} '
+                     f'({mc.objExists(attr_name)})')
         attr_names.append(attr_name)
 
     for _ in attr_names:
-        LOGGER.debug('{}- {}'.format(SPACE, _))
+        LOGGER.debug(f'{SPACE}- {_}')
     return attr_names
 
 
@@ -184,10 +185,8 @@ def add_attr(
             LOGGER.warning('smart_types:')
             for smart_type in smart_types:
                 LOGGER.warning('{}- {}'.format(ind.nt(1), smart_type))
-            raise RuntimeError(
-                'Amounts of longs names ({}) and types ({}) do not match!'
-                .format(len(smart_lns), len(smart_types)))
-
+            raise RuntimeError(f'Amounts of longs names ({len(smart_lns)}) and '
+                               f'types ({len(smart_types)}) do not match!')
         smart_dvs = get_multi_smart_dv(dv) if dv else []
     else:
         # string attributes
@@ -199,26 +198,21 @@ def add_attr(
     smart_parent = parent
     lock = False
     for n, (smart_type, smart_ln) in enumerate(zip(smart_types, smart_lns)):
-        args = {
-            'ln': smart_ln,
-            'keyable': True,
-        }
+        args = {'ln': smart_ln, 'keyable': True}
 
         if smart_nns:
             args['nn'] = smart_nns[n]
 
-        if smart_type in (
-                'bool',
-                'short',
-                'short3',
-                'long',
-                'long3',
-                'float',
-                'float3',
-                'double',
-                'double3',
-                'enum',
-        ):
+        if smart_type in ('bool',
+                          'short',
+                          'short3',
+                          'long',
+                          'long3',
+                          'float',
+                          'float3',
+                          'double',
+                          'double3',
+                          'enum'):
             args['at'] = smart_type
             if smart_parent:
                 args['p'] = smart_parent
@@ -253,8 +247,7 @@ def add_attr(
         elif smart_type in ('compound', ):
             args['at'] = 'bool'
         else:
-            raise TypeError("Unrecognized smart_type '{}'.".format(
-                smart_type))
+            raise TypeError(f"Unrecognized smart_type '{smart_type}'.")
         attrs_args.append(args)
 
     # Create all Attributes in a row (because of maya API) and list them all --
@@ -268,8 +261,7 @@ def add_attr(
 
     for new_attr in new_attrs:
         if not pm.objExists(new_attr):
-            raise RuntimeError('Could not create attribute {}'.format(
-                new_attr))
+            raise RuntimeError(f'Could not create attribute {new_attr}')
 
     # Default Value -------------------------------------------------
     if smart_dvs:
@@ -279,8 +271,7 @@ def add_attr(
     kwargs = {'lock': lock}
     for new_attr in new_attrs:
         if not pm.objExists(new_attr):
-            raise RuntimeError('Could not create attribute {}'.format(
-                new_attr))
+            raise RuntimeError(f'Could not create attribute {new_attr}')
         new_attr.set(**kwargs)
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
@@ -303,21 +294,19 @@ def get_item_attrs(
     Get Item Attrs.
 
     Returns a list of given item's attributes
-    Note: if optionnal 'ignore_parents_for_multi' argument is set to True,
+    Note: if optional 'ignore_parents_for_multi' argument is set to True,
     the returned list will never contain the multi attributes parent name
     (only it's children).
     """
     if pm.objExists(item) == 0:
-        raise NameError("given item '{}' doesn't exist".format(item))
-    raw_item_attrs = pm.listAttr(
-        item,
-        keyable=True,
-        multi=False,
-        shortNames=short_names,
-        unlocked=unlocked,
-        userDefined=user_defined,
-        visible=True,
-    )
+        raise NameError(f"given item '{item}' doesn't exist")
+    raw_item_attrs = pm.listAttr(item,
+                                 keyable=True,
+                                 multi=False,
+                                 shortNames=short_names,
+                                 unlocked=unlocked,
+                                 userDefined=user_defined,
+                                 visible=True)
     if not raw_item_attrs:
         return []
     item_attrs = []
@@ -340,31 +329,29 @@ def copy_attributes(source_item, destination_item, copy_value=False):
     (and copies the value as well if argument is provided as 'True')
     """
     if pm.objExists(source_item) == 0:
-        raise NameError(
-            "source_item '{}' doesn't exist.".format(source_item))
+        raise NameError(f"source_item '{source_item}' doesn't exist.")
 
     if pm.objExists(destination_item) == 0:
         return
-        raise NameError(
-            "destination_item '{}' doesn't exist.".format(destination_item))
+        raise NameError(f"destination_item '{destination_item}' doesn't exist.")
 
     # source_attrs = pm.listAttr(source_item, ud=True, m=False)
     source_attrs = get_item_attrs(source_item)
     if not source_attrs:
-        msg = 'No source_attrs found from source_item {}.'.format(source_item)
+        msg = f'No source_attrs found from source_item {source_item}.'
         LOGGER.error(msg)
         raise RuntimeError(msg)
 
     # output = None
     for source_attr in source_attrs:
         LOGGER.debug("")
-        LOGGER.debug("source_attr: {}".format(source_attr))
+        LOGGER.debug(f"source_attr: {source_attr}")
 
         source_attr_full = '.'.join([source_item, source_attr])
         # Attr Type
         LOGGER.debug("Querying attribute type...")
         attr_type = pm.getAttr(source_attr_full, typ=True)
-        LOGGER.debug("attr_type: {}".format(attr_type))
+        LOGGER.debug(f"attr_type: {attr_type}")
 
         # Attr Value
         LOGGER.debug("Querying attribute value...")
@@ -373,89 +360,71 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         if attr_type in MULTI_ATTRIBUTE_TYPES:
             if isinstance(tmp_value, list):
                 value = tuple(tmp_value[0])
-        LOGGER.debug("value: {}".format(value))
+        LOGGER.debug(f"value: {value}")
 
         # Attr Default Value
         LOGGER.debug("Querying default value...")
         default_value = pm.addAttr(source_attr_full, q=True, dv=True)
-        LOGGER.debug("default_value: {}".format(default_value))
+        LOGGER.debug(f"default_value: {default_value}")
 
         # Attr Parent
         LOGGER.debug("Querying parent...")
         parent = pm.addAttr(source_attr_full, q=True, p=True)
-        LOGGER.debug("parent: {}".format(parent))
+        LOGGER.debug(f"parent: {parent}")
 
         LOGGER.debug("Adding:")
-        LOGGER.debug("attribute name: {}".format(source_attr))
-        LOGGER.debug("type: {}".format(attr_type))
-        LOGGER.debug("on item: {}".format(destination_item))
+        LOGGER.debug(f"attribute name: {source_attr}")
+        LOGGER.debug(f"type: {attr_type}")
+        LOGGER.debug(f"on item: {destination_item}")
 
         new_attr = None
         if parent == source_attr:
             if attr_type != 'string':
-                pm.addAttr(
-                    destination_item,
-                    ln=source_attr,
-                    at=attr_type)
-                new_attr = pm.Attribute('{}.{}'.format(
-                    destination_item, source_attr))
+                pm.addAttr(destination_item, ln=source_attr, at=attr_type)
+                new_attr = pm.Attribute(f'{destination_item}.{source_attr}')
 
                 if attr_type in MULTI_ATTRIBUTE_TYPES:
-                    LOGGER.debug(
-                        "[!] : source_attr_full '{}' is a multi attribute."
-                        " Querying children...".format(source_attr_full)
-                    )
-                    source_sub_attrs = pm.listAttr(
-                        source_attr_full,
-                        m=True
-                    )
+                    LOGGER.debug(f"[!] : source_attr_full '{source_attr_full}' "
+                                 f"is a multi attribute. Querying children...")
+                    source_sub_attrs = pm.listAttr(source_attr_full, m=True)
                     if source_sub_attrs[0] == source_attr:
                         source_sub_attrs.pop(0)
 
                     for source_sub_attr in source_sub_attrs:
-                        source_sub_attr_full = (
-                            '{}.{}'.format(source_item, source_sub_attr))
+                        source_sub_attr_full = f'{source_item}.' \
+                                               f'{source_sub_attr}'
 
                         # Sub Attr Type
                         LOGGER.debug("Querying sub attribute type...")
-                        sub_attr_type = pm.getAttr(
-                            source_sub_attr_full, typ=True
-                        )
-                        LOGGER.debug("sub_attr_type: {}".format(
-                            sub_attr_type))
+                        sub_attr_type = pm.getAttr(source_sub_attr_full,
+                                                   typ=True)
+                        LOGGER.debug(f"sub_attr_type: {sub_attr_type}")
 
                         LOGGER.debug("Adding:")
-                        LOGGER.debug(
-                            "attribute name: {}".format(source_sub_attr)
-                        )
-                        LOGGER.debug("type: {}".format(sub_attr_type))
-                        LOGGER.debug("on item: {}".format(destination_item))
+                        LOGGER.debug(f"attribute name: {source_sub_attr}")
+                        LOGGER.debug(f"type: {sub_attr_type}")
+                        LOGGER.debug(f"on item: {destination_item}")
 
-                        LOGGER.debug("with parent: {}".format(source_attr))
+                        LOGGER.debug(f"with parent: {source_attr}")
 
-                        pm.addAttr(
-                            destination_item,
-                            ln=source_sub_attr,
-                            at=sub_attr_type,
-                            p=source_attr)
-                        new_sub_attr = pm.Attribute('{}.{}'.format(
-                            destination_item, source_sub_attr))
+                        pm.addAttr(destination_item, ln=source_sub_attr,
+                                   at=sub_attr_type, p=source_attr)
+                        new_sub_attr = pm.Attribute(
+                            f'{destination_item}.{source_sub_attr}')
 
             elif attr_type == 'string':
                 pm.addAttr(destination_item, ln=source_attr, dt=attr_type)
-                new_attr = pm.Attribute('{}.{}'.format(
-                    destination_item, source_attr))
+                new_attr = pm.Attribute(f'{destination_item}.{source_attr}')
             else:
                 RuntimeError('No attribute could be created.')
 
         if pm.objExists(new_attr):
-            LOGGER.debug("Added new attr: {}".format(new_attr))
+            LOGGER.debug(f"Added new attr: {new_attr}")
             new_attr.set(cb=True, k=True)
 
             if copy_value:
-                LOGGER.debug(
-                    "Copying value {} on attr of type '{}'...".format(
-                        value, attr_type))
+                LOGGER.debug(f"Copying value {value} on attr of type "
+                             f"'{attr_type}'...")
                 if attr_type == 'string':
                     new_attr.set(value, type='string')
                 elif attr_type in MULTI_ATTRIBUTE_TYPES:
@@ -476,7 +445,7 @@ def split_attr(attr):
     Return a list containing single children attributes from any given
     attr example: xxx.rotate --> [xxx.rotateX, xxx.rotateY, xxx.rotateZ].
     """
-    LOGGER.debug('attr: {}'.format(attr))
+    LOGGER.debug(f'attr: {attr}')
 
     elementary_attrs = []
     object_name = attr.split('.')[0]
@@ -486,7 +455,7 @@ def split_attr(attr):
         # LOGGER.debug('children_attrs:')
         for c_attr in children_attrs:
             # LOGGER.debug('    - {}'.format(c_attr))
-            e_attr = '{}.{}'.format(object_name, c_attr)
+            e_attr = f'{object_name}.{c_attr}'
             # LOGGER.debug('e_attr: {}'.format(e_attr))
             elementary_attrs.append(e_attr)
     else:
@@ -503,13 +472,11 @@ def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):
         raise NameError("No attribute given.")
     for attribute in attributes:
         if not pm.objExists(attribute):
-            raise NameError("attribute {} doesn't exist".format(attribute))
+            raise NameError(f"attribute {attribute} doesn't exist")
 
-        LOGGER.debug(
-            "Locking attribute '{}' (lock={}, keyable={}, channelBox={})"
-            .format(attribute, lock, keyable, channelBox))
-        pm.setAttr(
-            attribute, lock=lock, keyable=keyable, channelBox=channelBox)
+        LOGGER.debug(f"Locking attribute '{attribute}' (lock={lock}, "
+                     f"keyable={keyable}, channelBox={channelBox})")
+        pm.setAttr(attribute, lock=lock, keyable=keyable, channelBox=channelBox)
 
 
 def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
@@ -537,7 +504,7 @@ def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
 
     attribute = '.'.join([item, attr])
     if not pm.objExists(attribute):
-        LOGGER.warning('attribute {} does not exist'.format(attribute))
+        LOGGER.warning(f'attribute {attribute} does not exist')
         return None
 
     min_time = time_range[0]
@@ -548,18 +515,17 @@ def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
 
     attr_values = []
     for scaled_time in range(scaled_min_time, scaled_max_time):
-        LOGGER.debug('scaled_time: {}'.format(scaled_time))
+        LOGGER.debug(f'scaled_time: {scaled_time}')
         time = float(scaled_time) / 100
-        LOGGER.debug('time: {}'.format(time))
+        LOGGER.debug(f'time: {time}')
         attr_values.append(pm.getAttr(attribute, time=time))
 
     max_value = max(attr_values)
     min_value = min(attr_values)
     variation_delta = max_value - min_value
 
-    print((
-        "within the time range {} - {}, attribute {} hax a max variation of {}"
-        .format(min_time, max_time, attribute, variation_delta)))
+    print(f"within the time range {min_time} - {max_time}, attribute "
+          f"{attribute} hax a max variation of {variation_delta}.")
 
     return variation_delta
 
@@ -668,9 +634,9 @@ def randomize_selection(
         if sz:
             scales[0] = random.randrange(sz)
 
-        print("Applying translates {} to item {}".format(translates, item))
-        print("Applying rotates {} to item {}".format(rotates, item))
-        print("Applying scales {} to item {}".format(scales, item))
+        print(f"Applying translates {translates} to item {item}")
+        print(f"Applying rotates {rotates} to item {item}")
+        print(f"Applying scales {scales} to item {item}")
 
         pm.xform(item, ws=True, t=translates)
         pm.xform(item, ws=True, ro=rotates)
@@ -697,7 +663,7 @@ def set_items_rotate_order_for_anim(items):
     """
     for item in items:
         pm.cutKey(item, at='ro')
-        pm.setAttr('{}.rotateOrder'.format(item), lock=False, cb=True, k=False)
+        pm.setAttr(f'{item}.rotateOrder', lock=False, cb=True, k=False)
 
 
 def get_alias_attr(attribute):
@@ -709,7 +675,7 @@ def get_alias_attr(attribute):
     alias = pm.aliasAttr(attribute, q=True)
     alias_attr = attribute
     if alias:
-        alias_attr = pm.Attribute('{}.{}'.format(node, alias))
+        alias_attr = pm.Attribute(f'{node}.{alias}')
     return alias_attr
 
 

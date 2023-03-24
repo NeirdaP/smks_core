@@ -1,0 +1,22 @@
+import pymel.core as pm
+
+from smks_core.logging import LOGGER
+
+
+def unlock_pymel_limb(func):
+    """Decorator that unlocks pymel_limb."""
+    LOGGER.info(f'func: {func}')
+
+    def inner(self, *args, **kwargs):
+        LOGGER.info(f'self: {self}')
+        LOGGER.info(f'args: {args}')
+        LOGGER.info(f'kwargs: {kwargs}')
+        LOGGER.info(f'Unlocking pymel_limb: {self.pymel_limb}, for func:'
+                     f' {func.__name__}...')
+        pm.lockNode(self.pymel_limb, lock=False)
+        func(self, *args, **kwargs)
+        pm.lockNode(self.pymel_limb, lock=True)
+
+    inner.__name__ = func.__name__
+    inner.__doc__ = func.__doc__
+    return inner

@@ -23,6 +23,11 @@ class NoMirrorLimbError(Exception):
         super(NoMirrorLimbError, self).__init__(message)
 
 
+class NotDeletedError(Exception):
+    def __init__(self, message):
+        super(NotDeletedError, self).__init__(message)
+
+
 class MissingRootGuidesError(Exception):
     def __init__(self, message):
         super(MissingRootGuidesError, self).__init__(message)
@@ -31,6 +36,11 @@ class MissingRootGuidesError(Exception):
 class ExistingGuidesError(Exception):
     def __init__(self, message):
         super(ExistingGuidesError, self).__init__(message)
+
+
+class ExistingModError(Exception):
+    def __init__(self, message):
+        super(ExistingModError, self).__init__(message)
 
 
 class SegmentsError(Exception):

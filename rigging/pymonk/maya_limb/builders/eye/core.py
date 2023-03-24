@@ -16,8 +16,9 @@ from smks_core.rigging.elements import RigElements
 from .eye_builder_exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_base_builder\
     import EyeBaseBuilder
-from ...pymel_limb_attributes import AttributesEnum
 from ...pymel_limb_properties import item_root_limb_property
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    ExistingModError
 
 
 class Core(EyeBaseBuilder):
@@ -459,6 +460,10 @@ class Core(EyeBaseBuilder):
 
     def initialize_eye_loc_hierarchy(self):
         LOGGER.info(f'self.side_name: {self.side_name}')
+        if self.system_grp:
+            raise ExistingModError(f'{self.pymel_limb} already has a built '
+                                   f'Mod system.')
+
         self._create_msh_system_grps()
         LOGGER.info(f'self.side_name: {self.side_name}')
         xforms.matrix_constraint(self.guide_joint, self.msh_grp, mo=False)
