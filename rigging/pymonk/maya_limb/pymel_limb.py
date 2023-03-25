@@ -202,8 +202,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         new_args = list(args)
         new_args.insert(0, self)
-        LOGGER.info(f'args: {args}')
-        LOGGER.info(f'new_args: {new_args}')
+        LOGGER.debug(f'args: {args}')
+        LOGGER.debug(f'new_args: {new_args}')
         return add_attr(*new_args, **kwargs)
 
     @unlock
@@ -222,7 +222,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 'Expected a \'{0}\', got {1}. Asset name can only be set on'
                 'PymelLimbs of type \'{0}\''.format(
                     PymonkEnum.ROOT, self.otherType.get()))
-        LOGGER.info(f'Adding {PymonkEnum.ASSET_NAME} string attribute to self'
+        LOGGER.debug(f'Adding {PymonkEnum.ASSET_NAME} string attribute to self'
                     f' {self}...')
         self.add_attr('string', PymonkEnum.ASSET_NAME)
         # self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
@@ -230,15 +230,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     @unlock
     def set_name(self):
-        new_name = self.naming_convention.get_name(
-            core_name=self.label,
-            item_type='limb',
-            side=self.get_side_name(),
-            extra_part='',
-        )
-        LOGGER.info(f'Renaming {self} into {new_name}...')
-        result = pm.rename(self, new_name)
-        LOGGER.info(f'Result: {result}')
+        new_name = self.naming_convention.get_name(core_name=self.label,
+                                                   item_type='limb',
+                                                   side=self.get_side_name(),
+                                                   extra_part='')
+        if self.nodeName() != new_name:
+            LOGGER.debug(f'Renaming {self} into {new_name}...')
+            result = pm.rename(self, new_name)
+            LOGGER.debug(f'Result: {result}')
 
     def get_side_name(self):
         """
@@ -553,7 +552,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise AttributeError(f'Only attributes of type multi should be '
                                  f'deleted. {attribute} should be skipped.')
         elements = self.get_connected_elements(attribute_name)
-        LOGGER.info(f'Deleting {len(elements)} limb_elements from'
+        LOGGER.debug(f'Deleting {len(elements)} limb_elements from'
                     f' {self}.{attribute_name} ('
                     f'{pm.getAttr(attribute, type=True)})...')
         for element in elements:
@@ -700,9 +699,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         attribute.set(value, lock=True)
 
     def set_attributes_from_dict(self, attributes_dict):
-        LOGGER.info(f'setting {len(attributes_dict)} attributes from dict...')
+        LOGGER.debug(f'setting {len(attributes_dict)} attributes from dict...')
         for attribute_name, value in attributes_dict.items():
-            LOGGER.info(f'{attribute_name}: {value}')
+            LOGGER.debug(f'{attribute_name}: {value}')
             self.set_locked_attribute(attribute_name, value)
 
     def get_limb_settings(self):

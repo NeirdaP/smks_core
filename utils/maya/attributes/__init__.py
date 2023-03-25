@@ -96,17 +96,14 @@ def get_attr_names(item, attrs_args):
 
 # @decorators.undoable
 def add_attr(
-        item, attr_type, ln, nn=None, dt=None, at=None, en=None,
-        min_value=None, max_value=None, dv=None, parent=None, children=[],
-        multi=False, indent=0):
+        item, attr_type, ln, nn=None, en=None, min_value=None, max_value=None,
+        dv=None, parent=None, children=[], indent=0):
     """
     Add a new Maya custom attr to given item.
     :param item: maya item
     :param attr_type: maya attribute type
     :param ln: long name of the new attribute
     :param nn: nice name of the new attribute (optional)
-    :param dt: data type (optional)
-    :param at: attribute type (optional)
     :param en: enum sequence string (using ':' separators)
     :param min_value: minimum value (optional)
     :param max_value: maximum value (optional)
@@ -116,8 +113,6 @@ def add_attr(
     :type parent: Maya attribute
     :param children: list of children attributes
     :type children: list
-    :param multi: Makes the new attribute a multi-attribute.
-    :type multi: bool
     :param indent: amount of 4 spaces block to add to logging
     :type indent: int
     :raise NameError: if item already has an attribute named ln
@@ -144,9 +139,8 @@ def add_attr(
 
     for forbidden_character in '.|':
         if forbidden_character in ln:
-            raise NameError(
-                "Attribute long name '{}' contains forbidden character '{}'"
-                .format(ln, forbidden_character))
+            raise NameError(f"Attribute long name '{ln}' contains forbidden "
+                            f"character '{forbidden_character}'")
 
     smart_types = [attr_type]
     smart_lns = [ln]
@@ -464,7 +458,7 @@ def split_attr(attr):
     return elementary_attrs
 
 
-def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):
+def lock_attributes(attributes, lock=True, keyable=False, channel_box=True):
     """Lock Attributes."""
     if not attributes:
         raise NameError("No attribute given.")
@@ -473,8 +467,9 @@ def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):
             raise NameError(f"attribute {attribute} doesn't exist")
 
         LOGGER.debug(f"Locking attribute '{attribute}' (lock={lock}, "
-                     f"keyable={keyable}, channelBox={channelBox})")
-        pm.setAttr(attribute, lock=lock, keyable=keyable, channelBox=channelBox)
+                     f"keyable={keyable}, channelBox={channel_box})")
+        pm.setAttr(attribute, lock=lock, keyable=keyable,
+                   channelBox=channel_box)
 
 
 def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
@@ -563,21 +558,20 @@ def update_attr(full_attr, value, replace=True):
         elif value_type is float:
             attr = add_attr(item, 'double', attr_name)
         else:
-            raise TypeError(
-                "Unable to guess attribute type from value_type '{}'.".format(
-                    value_type))
+            raise TypeError(f"Unable to guess attribute type from value_type "
+                            f"'{value_type}'.")
     else:
         # attr = full_attr
         attr = full_attr
     attr = pm.Attribute(full_attr)
-    LOGGER.debug('attr: {}'.format(attr))
-    LOGGER.debug('attr_type: {}'.format(attr.type()))
+    LOGGER.debug(f'attr: {attr}')
+    LOGGER.debug(f'attr_type: {attr.type()}')
 
     # Update
-    LOGGER.debug("{}Setting value '{}'...".format(SPACE, value))
+    LOGGER.debug(f"{SPACE}Setting value '{value}'...")
     if replace:
         new_value = set_attr_value(attr, value)
-    LOGGER.debug("{}new_value: {}".format(SPACE, new_value))
+    LOGGER.debug(f"{SPACE}new_value: {new_value}")
 
 
 def set_default_value(attribute, new_value):
@@ -589,7 +583,7 @@ def set_default_value(attribute, new_value):
 
 
 def get_default_value(attribute, new_value):
-    """Set DEfault Value."""
+    """Set Default Value."""
     if not pm.objExists(attribute):
         raise NameError("attribute '{}' doesn't exist.")
     return pm.addAttr(attribute, q=True, dv=new_value)

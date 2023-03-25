@@ -197,23 +197,20 @@ class AssetProperties(PymelLimbController):
         value.
         :param limb: pymel limb
         :type limb: PymelLimb
-        :param highest_index: highest index among limb and its children's
-        global index
-        :type highest_index: int
         :param indent: logging indentation value
         :type indent: int
-        :return:
-        :rtype:
+        :return: highest global_index found in limb and all of its children.
+        :rtype: int
         """
         ind = Indent(indent)
-        LOGGER.info(f'Getting highest index from {limb}...')
+        LOGGER.debug(f'{ind.nt()}Getting highest index from {limb}...')
         global_index = limb.global_index.get()
-        LOGGER.info(f'{ind.nt(1)}{limb}.global_index: {global_index}')
+        LOGGER.debug(f'{ind.nt(1)}{limb}.global_index: {global_index}')
         indexes = [global_index, ]
         for child in limb.get_children():
             indexes.append(cls._recursive_get_highest_index(child,
                                                             indent=indent + 1))
-        LOGGER.info(f'{ind.nt(1)}indexes: {indexes}')
+        LOGGER.debug(f'{ind.nt(1)}indexes: {indexes}')
         return max(indexes)
 
     def _get_max_global_index(self):

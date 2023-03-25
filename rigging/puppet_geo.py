@@ -97,7 +97,7 @@ def create_puppet_from_skin(
             skinned_geo, n='_'.join([influence_short, suffix]))[0]
         attributes.lock_attributes(
             ['{}.{}'.format(dupli, _) for _ in lib.XFORM_ATTRIBUTES],
-            lock=False, keyable=True, channelBox=True)
+            lock=False, keyable=True, channel_box=True)
         all_faces = pm.ls('{}.f[*]'.format(dupli), flatten=True)
 
         LOGGER.info('{}- {}'.format(SPACE, influence))
