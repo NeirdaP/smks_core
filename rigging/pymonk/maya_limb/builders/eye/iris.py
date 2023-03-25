@@ -65,7 +65,7 @@ class Iris(EyePartsBuilder):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _create_control_attributes(self):
+    def create_control_attributes(self):
         # create control attribute
         self.pymel_limb.add_attr('separator', f'{self._name}_controls')
         settings = (
@@ -287,7 +287,6 @@ class Iris(EyePartsBuilder):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_msh(self):
-        self._create_control_attributes()
         self._connect_control_attributes()
         self._create_system_attributes()
         self._connect_system_attributes()

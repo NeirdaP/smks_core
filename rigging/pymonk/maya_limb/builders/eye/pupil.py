@@ -70,7 +70,7 @@ class Pupil(EyePartsBuilder):
                        self.pupil_revolve_surf.getShape().create, force=True)
         pm.parent(self.pupil_revolve_surf, self.revolved_surf_grp)
 
-    def _create_control_attributes(self):
+    def create_control_attributes(self):
         """
         Create pupil control attribute
         """
@@ -216,7 +216,6 @@ class Pupil(EyePartsBuilder):
         """Create curve"""
         self._create_build_curves()
         self._create_revolve_surface()
-        self._create_control_attributes()
         self._create_system_attributes()
         self._connect_pupil_attributes()
         self._create_system_msh()

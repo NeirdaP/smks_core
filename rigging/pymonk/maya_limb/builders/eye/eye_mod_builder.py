@@ -67,9 +67,14 @@ class EyeModBuilder(EyeBaseBuilder):
     def create(self):
         ind = Indent(0)
         LOGGER.info(f'{ind.nt(1)}Creating msh for: {self.pymel_limb} ...')
-
         LOGGER.debug(f'{ind.nt()}Initializing eye_loc_hierarchy...')
-        self.core.initialize_eye_loc_hierarchy()
+
+        try:
+            self.core.initialize_eye_loc_hierarchy()
+        except NameError as e:
+            raise ExistingModError(f'Mod has already been built on '
+                                   f'{self.pymel_limb}.\nWould you like to '
+                                   f'rebuild it?')
 
         for part in self.buildable_parts:
             part.create_msh()

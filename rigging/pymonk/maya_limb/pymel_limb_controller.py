@@ -450,12 +450,20 @@ class PymelLimbController(object):
 
     @staticmethod
     def delete_limb_rig(pymel_limb):
-        pm.delete(
-            pymel_limb.get_connected_elements(AttributesEnum.SYSTEM_NODES))
-        # if pymel_limb.otherType.get() == PymonkEnum.ROOT:
-        #     rig_grp = pymel_limb.get_system_nodes()[0]
-        #     pm.delete(rig_grp)
-        pymel_limb.reset_multi_attributes()
+        for attribute_name in pymel_limb.get_mod_delete_attributes():
+            # if attribute_name in (AttributesEnum.FOLLOWER_GUIDES, ):
+            #     LOGGER.info(f'Skipping attribute_name {attribute_name}.')
+            #     continue
+            try:
+                pymel_limb.delete_limb_elements(attribute_name)
+            except pm.MayaAttributeError as e:
+                LOGGER.warning(str(e))
+        # pm.delete(
+        #     pymel_limb.get_connected_elements(AttributesEnum.SYSTEM_NODES))
+        # # if pymel_limb.otherType.get() == PymonkEnum.ROOT:
+        # #     rig_grp = pymel_limb.get_system_nodes()[0]
+        # #     pm.delete(rig_grp)
+        # pymel_limb.reset_multi_attributes()
 
     @classmethod
     def get_limb_user_settings_attributes(cls, pymel_limb):

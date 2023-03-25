@@ -48,14 +48,16 @@ class Eyeball(EyePartsBuilder):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _create_control_attributes(self):
+    def create_control_attributes(self):
         """
         Create Eyeball control attributes
         """
+        LOGGER.info('test 1')
         self.pymel_limb.add_attr('separator', f'{self._name}_controls')
         self.pymel_limb.add_attr('double', f'{self._name}_ratio',
                                  min_value=0.01, max_value=1.0,
                                  dv=self.default_eyeball_ratio)
+        LOGGER.info('test 2')
 
     def _create_build_curves(self):
         # create circle arc curve
@@ -284,7 +286,6 @@ class Eyeball(EyePartsBuilder):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_msh(self):
-        self._create_control_attributes()
         self._create_build_curves()
         self._create_nurbs_geometry()
         self._create_loft_build_curves()

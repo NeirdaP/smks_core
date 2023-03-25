@@ -487,6 +487,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 AttributesEnum.GUIDE_JOINTS,
                 AttributesEnum.GUIDE_SYSTEM_NODES]
 
+    @staticmethod
+    def get_mod_delete_attributes():
+        return [AttributesEnum.SYSTEM_NODES, ]
+
     def delete_attr(self, attr):
         """
         delete given attribute
@@ -494,6 +498,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :type attr: str
         """
         attribute = pm.Attribute(f'{self}.{attr}')
+        system_grp = self.root.get_connected_element(AttributesEnum.SYSTEM_GRP)
         if pm.objExists(attribute):
             connected_elements = self.get_connected_elements(attr)
             if connected_elements:
@@ -509,13 +514,20 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                             if child_limb != self:
                                 pm.parent(child, w=True)
 
-            if pm.getAttr(f'{self}.{attr}', mi=True) is not None:
+            if pm.getAttr(attribute, mi=True) is not None:
                 for i, multi_indice in enumerate(
-                        pm.getAttr(f'{self}.{attr}', multiIndices=True)):
-                    if len(pm.listConnections(f'{self}.{attr}[{i}]')):
-                        connected_node = pm.listConnections(
-                            f'{self}.{attr}[{i}]')
-                        pm.delete(connected_node)
+                        pm.getAttr(attribute, multiIndices=True)):
+                    connections = pm.listConnections(attribute[i])
+                    if connections:
+                        connected_nodes = pm.listConnections(connections)
+                        if isinstance(connected_nodes, (list, tuple)):
+                            if system_grp in connected_nodes:
+                                connected_nodes.pop(
+                                    connected_nodes.index(system_grp))
+                                pm.delete(connected_nodes)
+                            elif connected_nodes == system_grp:
+                                continue
+
             self.deleteAttr(attr)
 
     @unlock

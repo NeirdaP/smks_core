@@ -162,9 +162,7 @@ class Core(EyeBaseBuilder):
     #     LOGGER.debug('null: {}'.format(node))
     #     return node
 
-    def _create_msh_system_grps(self):
-
-        # groups
+    def _create_msh_system_groups(self):
         self.system_grp = self._create_group('system')
         self.build_grp = self._create_group('build')
         self.build_crv_grp = self._create_group('build_crv')
@@ -176,6 +174,7 @@ class Core(EyeBaseBuilder):
         self.msh_grp = self._create_group('msh')
         self.system_msh_grp = self._create_group('system_msh')
 
+    def _parent_msh_system_groups(self):
         pm.parent(self.build_grp, self.system_grp)
         pm.parent(self.build_crv_grp, self.build_grp)
         pm.parent(self.build_surf_grp, self.build_grp)
@@ -183,27 +182,15 @@ class Core(EyeBaseBuilder):
         pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
         pm.parent(self.revolved_surf_grp, self.build_surf_grp)
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
-        LOGGER.info(f'self.msh_grp: {self.msh_grp}')
-
         pm.parent(self.system_msh_grp, self.system_grp)
 
-        if not self.lofted_surf_grp:
-            raise RuntimeError('self.lofted_surf_grp not found: {}'.format(
-                self.lofted_surf_grp))
-
         # Parent to global groups
-        LOGGER.info(f'self.root: {self.root}')
-        LOGGER.info(f'self.global_system_grp: {self.global_system_grp}')
-        LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
-        LOGGER.info(f'self.global_rig_grp: {self.global_rig_grp}')
         pm.parent(self.system_grp, self.global_system_grp)
-        for _ in (self.global_system_grp,):
-            _.visibility.set(False)
-
-        LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
         pm.parent(self.msh_grp, self.global_msh_grp)
 
-        self.system_grp.visibility.set(False)
+    def _set_groups_visibility(self):
+        for _ in (self.system_grp, self.global_system_grp,):
+            _.visibility.set(False)
 
     # def _create_rig_system_grps(self):
     #     """
@@ -214,7 +201,7 @@ class Core(EyeBaseBuilder):
     #     LOGGER.info('self.global_root_grp: {}'.format(self.global_root_grp))
     #     raise RuntimeError('root')
 
-    def _create_control_attribute(self):
+    def create_control_attributes(self):
         """
         Create eye radius and locator size control attributes on eye_loc
         """
@@ -463,7 +450,9 @@ class Core(EyeBaseBuilder):
         #     raise ExistingModError(f'{self.pymel_limb} already has a built '
         #                            f'Mod system.')
 
-        self._create_msh_system_grps()
+        self._create_msh_system_groups()
+        self._parent_msh_system_groups()
+        self._set_groups_visibility()
         LOGGER.info(f'self.side_name: {self.side_name}')
         xforms.matrix_constraint(self.guide_joint, self.msh_grp, mo=False)
 
@@ -472,7 +461,7 @@ class Core(EyeBaseBuilder):
             raise RuntimeError(f'Expected an eye_loc, got: {self.pymel_limb}.')
         # self.eye_placement_null = self._create_node(RigElements.NULL,
         #                                             'eye_placement')
-        self._create_control_attribute()
+
         self._connect_attributes()
 
     def create_rig(self):

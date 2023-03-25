@@ -49,6 +49,9 @@ class Cornea(EyePartsBuilder):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    def create_control_attributes(self):
+        pass
+
     def create_msh(self):
         self._create_surf()
         self._create_system_msh()

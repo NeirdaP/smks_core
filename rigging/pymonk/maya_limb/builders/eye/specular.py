@@ -19,6 +19,14 @@ class Specular(EyePartsBuilder):
     system_msh = item_limb_property('{}_system_msh'.format(_name), None)
     uv_msh = item_limb_property('{}_uv_msh'.format(_name), None)
 
+    @property
+    def specular_voffset_attr(self):
+        return pm.Attribute(f'{self.pymel_limb}.{self._name}_vertical_offset')
+
+    @property
+    def specular_hoffset_attr(self):
+        return pm.Attribute(f'{self.pymel_limb}.{self._name}_horizontal_offset')
+
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -38,7 +46,7 @@ class Specular(EyePartsBuilder):
         # self.specular_revolve_crv.rotate.set(0, 180, 0)
         pm.parent(self.specular_revolve_crv, self.revolve_build_crv_grp)
 
-    def _create_control_attributes(self):
+    def create_control_attributes(self):
         # create control attribute
         self.pymel_limb.add_attr('separator', f'{self._name}_controls')
         settings = (
@@ -53,8 +61,6 @@ class Specular(EyePartsBuilder):
                 self.pymel_limb.add_attr('double', f'{self._name}_{label}',
                                          dv=default_value, min_value=min_value,
                                          max_value=max_value))
-        self.specular_voffset_attr = attributes[2]
-        self.specular_hoffset_attr = attributes[3]
 
     def _create_system_attributes(self):
         specular_depth_attr = add_attr(self.system_grp, 'double',
@@ -154,7 +160,6 @@ class Specular(EyePartsBuilder):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_msh(self):
-        self._create_control_attributes()
         self._create_build_curves()
         self._create_system_attributes()
         self._connect_system_attributes()
