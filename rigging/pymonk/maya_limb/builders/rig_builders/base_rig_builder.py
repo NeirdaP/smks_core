@@ -2,8 +2,9 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.curve_tools import copy_curve_shape
-from smks_core.rigging.pymonk.maya_limb.builders.abstract.abstract_builder import \
-    AbstractBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
+    .abstract_rig_builder import \
+    AbstractRigBuilder
 from smks_core.utils.maya.display import set_color_index
 from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
@@ -18,7 +19,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 from smks_core.utils.maya.shapes import MayaShapes
 
 
-class BaseRigBuilder(AbstractBuilder):
+class BaseRigBuilder(AbstractRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(BaseRigBuilder, self).__init__(pymel_limb, limb_settings)
 

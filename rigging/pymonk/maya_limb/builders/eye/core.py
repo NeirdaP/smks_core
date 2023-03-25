@@ -13,17 +13,14 @@ from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.elements import RigElements
+from .eye_abstract_builder import EyeAbstractBuilder
 
 from .eye_builder_exceptions import EditUvAlreadyActiveError
-from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_base_builder\
-    import EyeBaseBuilder
 from ...pymel_limb_decorators import unlock_pymel_limb
 from ...pymel_limb_properties import item_root_limb_property
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingModError
 
 
-class Core(EyeBaseBuilder):
+class Core(EyeAbstractBuilder):
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -530,4 +527,10 @@ class Core(EyeBaseBuilder):
         self.uv_msh_grp = ''
 
     def create(self):
+        pass
+
+    def build(self):
+        pass
+
+    def delete(self):
         pass

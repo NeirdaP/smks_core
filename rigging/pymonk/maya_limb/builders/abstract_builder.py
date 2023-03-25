@@ -32,7 +32,7 @@ class AbstractBuilder(ABC):
     PymelLimb
     """
 
-    def __init__(self, pymel_limb, limb_settings):
+    def __init__(self, pymel_limb, limb_settings) -> object:
         super(AbstractBuilder, self).__init__()
         self._pymel_limb = pymel_limb
         self._limb_settings = limb_settings

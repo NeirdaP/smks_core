@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 import pymel.core as pm
 
-from smks_core.rigging.pymonk.maya_limb.builders.abstract.abstract_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder \
     import AbstractBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
@@ -33,7 +33,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         self._tip_guides_shader = None
         self._up_guides_shader = None
 
-    guides_root_grp = item_root_limb_property('guides_root_grp', None)
+    #
     guides_grp = item_root_limb_property('guides_grp', None)
     guide_helpers_grp = item_root_limb_property('guide_helpers_grp', None)
     guide_joints_grp = item_root_limb_property('guide_joints_grp', None)
@@ -125,14 +125,6 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         pm.selectType(allObjects=False)
         pm.selectType(nurbsSurface=True)
-
-    @abstractmethod
-    def _create_guide_joints(self):
-        pass
-
-    @abstractmethod
-    def _create_guide_controllers(self):
-        pass
 
     @abstractmethod
     def build(self):

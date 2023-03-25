@@ -1,14 +1,12 @@
-import os
-
 import pymel.core as pm
 
-from smks_core.pipe.path_tools import get_task_guides_file_path, \
-    prepare_directory, get_task_asset_structure_file_path
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER
 
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
+    ConfirmDialog
+
 from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.utils.python.math_tools import is_close
@@ -281,22 +279,9 @@ class PymelLimbController(object):
         :type pymel_limb: PymelLimb
         """
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
-        for builder in limb_settings.get_rig_builders(pymel_limb):
-            LOGGER.info('builder: {}'.format(builder))
-            try:
-                builder.build()
-                # self.create_limb_guides(pymel_limb)
-            except ExistingModError as e:
-                # If an ExistingGuidesError occurs, ask user if rebuild is
-                # wanted
-                dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
-                if dialog.exec_():
-                    # If yes, delete guides then run create function
-                    self.delete_limb_guides()
-                    self.asset_controller.build_limb_guides(pymel_limb)
-                else:
-                    # Otherwise, raise the error
-                    raise e
+        for rig_builder in limb_settings.get_rig_builders(pymel_limb):
+            LOGGER.info('rig_builder: {}'.format(rig_builder))
+            rig_builder.build()
 
     # Delete methods
     @staticmethod

@@ -3,14 +3,15 @@ from smks_core.rigging.create.shape import create_axes_locator_shape
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.builders.base.base_limb_initializer \
+from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
+    .base_limb_initializer \
     import BaseLimbInitializer
-from .core import Core
-from .cornea import Cornea
-from .eyeball import Eyeball
-from .iris import Iris
-from .pupil import Pupil
-from .specular import Specular
+from smks_core.rigging.pymonk.maya_limb.builders.eye.core import Core
+from smks_core.rigging.pymonk.maya_limb.builders.eye.cornea import Cornea
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eyeball import Eyeball
+from smks_core.rigging.pymonk.maya_limb.builders.eye.iris import Iris
+from smks_core.rigging.pymonk.maya_limb.builders.eye.pupil import Pupil
+from smks_core.rigging.pymonk.maya_limb.builders.eye.specular import Specular
 
 
 class EyeLimbInitializer(BaseLimbInitializer):

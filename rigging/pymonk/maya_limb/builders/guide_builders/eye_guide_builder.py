@@ -8,7 +8,7 @@ from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 
-from smks_core.rigging.pymonk.maya_limb.builders.guide_builder import \
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.guide_builder import \
     GuideBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuideParentError
@@ -39,6 +39,7 @@ class EyeGuideBuilder(GuideBuilder):
         create a distanceBetween node, to get distance between base and tip
         guide and connect the distance in the eye_radius attribute
         """
+        LOGGER.info(f'Guiding {self.pymel_limb} radius...')
         dist_between_node = self._create_node(
             'distanceBetween', extra_part='',
             pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
@@ -50,8 +51,8 @@ class EyeGuideBuilder(GuideBuilder):
             pm.connectAttr(self.pymel_limb.radius,
                            f'{scale_factor_attribute.node()}.{axis}')
 
-    def create(self):
-        super(EyeGuideBuilder, self).create()
+    def build(self):
+        super(EyeGuideBuilder, self).build()
         # make eye radius dynamic, based on distance between base and tip guides
         scale_factor_attribute = add_shape_scale_factor_attribute(
             self.base_guide.getShape(type='nurbsCurve'))

@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.rigging.pymonk.maya_limb.builders.abstract\
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
     .abstract_guide_builder import \
     AbstractGuideBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \

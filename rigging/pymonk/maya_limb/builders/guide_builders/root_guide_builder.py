@@ -1,12 +1,15 @@
 import pymel.core as pm
 
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_root_limb_property
 from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging import create
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.builders.base.base_guide_builder import \
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
+    .base_guide_builder import \
     BaseGuideBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
@@ -23,6 +26,8 @@ class RootGuideBuilder(BaseGuideBuilder):
             self.second_controller_name: {'shape': 'Arrow4'},
             self.third_controller_name: {'shape': 'Fly'},
         }
+
+    guides_root_grp = item_root_limb_property('guides_root_grp', None)
 
     def _create_guide_helpers_grp(self):
         """

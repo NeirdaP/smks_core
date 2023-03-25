@@ -1,14 +1,15 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
-from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_limb_initializer \
+from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
+    .eye_limb_initializer \
     import \
     EyeLimbInitializer
 
-from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_rig_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.eye_rig_builder \
     import EyeRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_mod_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.mod_builders.eye_mod_builder \
     import EyeModBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.eye\
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
     .eye_guide_builder import EyeGuideBuilder
 
 
@@ -68,6 +69,9 @@ class Eye(BaseSideLimb):
     def initialize(self, pymel_limb, asset_name):
         EyeLimbInitializer(pymel_limb, self, asset_name)
 
+    def get_guide_builder(self, pymel_limb):
+        return EyeGuideBuilder(pymel_limb, self)
+
     def get_mod_builders(self, pymel_limb):
         """
         :param pymel_limb:
@@ -76,9 +80,6 @@ class Eye(BaseSideLimb):
         :rtype: tuple
         """
         return EyeModBuilder(pymel_limb, self),
-
-    def get_guide_builder(self, pymel_limb):
-        return EyeGuideBuilder(pymel_limb, self)
 
     def get_rig_builders(self, pymel_limb):
         """

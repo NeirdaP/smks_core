@@ -1,14 +1,16 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_center_limb import \
     BaseCenterLimb
-from smks_core.rigging.pymonk.maya_limb.builders.root.root_guide_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
+    .root_guide_builder \
     import RootGuideBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.root.root_limb_initializer \
+from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
+    .root_limb_initializer \
     import \
     RootLimbInitializer
-from smks_core.rigging.pymonk.maya_limb.builders.root.root_mod_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.mod_builders.root_mod_builder \
     import RootModBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.root.root_rig_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.root_rig_builder \
     import RootRigBuilder
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 

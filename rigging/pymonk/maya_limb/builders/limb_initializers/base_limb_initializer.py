@@ -7,6 +7,36 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import \
 
 
 class BaseLimbInitializer(object):
+    def __init__(self, pymel_limb, limb_settings, global_index):
+        super(BaseLimbInitializer, self).__init__()
+
+        self._pymel_limb = pymel_limb
+        self._limb_settings = limb_settings
+
+        self.set_naming_convention_name(limb_settings.naming_convention_name)
+        # side
+        # tmp_side = 'side'
+        # LOGGER.info(f'limb_settings.side: {limb_settings.side}')
+        # LOGGER.info(f'limb_settings.__dict__:')
+        # for key, value in limb_settings.__dict__.items():
+        #     LOGGER.info(f'{key}: {value}')
+        # LOGGER.info(f'limb_settings.__dict__.get(\'side\'): '
+        #             f'{limb_settings.__dict__.get(tmp_side)}')
+
+        # if limb_settings.side is None:
+        #     raise RuntimeError(f'Expected a side name, '
+        #                        f'got {limb_settings.side}')
+        self.set_color(limb_settings.color)
+        self.set_limb_type(limb_settings.limb_type)
+        self.set_draw_style(self.limb_draw_style)
+        self.set_global_index(global_index)
+        LOGGER.info(f'pymel_limb 1: {pymel_limb}')
+        for attr_name in AttributesEnum.LIMB_SETTINGS:
+            value = limb_settings.__dict__.get(attr_name)
+            self.set_attribute(attr_name, value)
+        LOGGER.info(f'pymel_limb 2: {pymel_limb}')
+        pymel_limb.set_name()
+        LOGGER.info(f'pymel_limb 3: {pymel_limb}')
 
     def set_naming_convention_name(self, naming_convention_name):
         self.pymel_limb.naming_convention_name.set(naming_convention_name)
@@ -61,38 +91,9 @@ class BaseLimbInitializer(object):
         LOGGER.debug(f'{SPACE}attr.get(): {attr.get()}.')
 
     def set_global_index(self, global_index):
+        LOGGER.info(f'Setting global_index {global_index} to self.pymel_limb '
+                    f'{self.pymel_limb}...')
         if global_index is None:
-            raise ValueError('Expected a global_index of type int, '
-                             'got {}'.format(global_index))
+            raise ValueError(f'Expected a global_index of type int, got '
+                             f'{global_index}')
         self.set_attribute(AttributesEnum.GLOBAL_INDEX, global_index)
-
-    def __init__(self, pymel_limb, limb_settings, global_index):
-        super(BaseLimbInitializer, self).__init__()
-
-        self._pymel_limb = pymel_limb
-        self._limb_settings = limb_settings
-
-        self.set_naming_convention_name(limb_settings.naming_convention_name)
-        # side
-        # tmp_side = 'side'
-        # LOGGER.info(f'limb_settings.side: {limb_settings.side}')
-        # LOGGER.info(f'limb_settings.__dict__:')
-        # for key, value in limb_settings.__dict__.items():
-        #     LOGGER.info(f'{key}: {value}')
-        # LOGGER.info(f'limb_settings.__dict__.get(\'side\'): '
-        #             f'{limb_settings.__dict__.get(tmp_side)}')
-
-        # if limb_settings.side is None:
-        #     raise RuntimeError(f'Expected a side name, '
-        #                        f'got {limb_settings.side}')
-        self.set_color(limb_settings.color)
-        self.set_limb_type(limb_settings.limb_type)
-        self.set_draw_style(self.limb_draw_style)
-        self.set_global_index(global_index)
-        LOGGER.info(f'pymel_limb 1: {pymel_limb}')
-        for attr_name in AttributesEnum.LIMB_SETTINGS:
-            value = limb_settings.__dict__.get(attr_name)
-            self.set_attribute(attr_name, value)
-        LOGGER.info(f'pymel_limb 2: {pymel_limb}')
-        pymel_limb.set_name()
-        LOGGER.info(f'pymel_limb 3: {pymel_limb}')

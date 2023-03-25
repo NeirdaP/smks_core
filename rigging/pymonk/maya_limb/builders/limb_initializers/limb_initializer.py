@@ -1,4 +1,5 @@
-from .base.base_limb_initializer import BaseLimbInitializer
+from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
+    .base_limb_initializer import BaseLimbInitializer
 
 
 class LimbInitializer(BaseLimbInitializer):

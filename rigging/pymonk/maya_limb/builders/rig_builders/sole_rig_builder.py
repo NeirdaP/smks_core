@@ -16,7 +16,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
-from smks_core.rigging.pymonk.maya_limb.builders.ik_rig_builder import \
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder import \
     IkRigBuilder
 
 

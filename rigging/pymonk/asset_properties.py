@@ -16,6 +16,7 @@ class AssetProperties(PymelLimbController):
     """
 
     """
+
     def __init__(self):
         super(AssetProperties, self).__init__()
 
@@ -144,7 +145,7 @@ class AssetProperties(PymelLimbController):
         :param global_index: Global Index of pymel_limb
         :type global_index: int
         :param limb_settings: Limb settings instance
-        :type limb_settings: BaseLimb
+        :type limb_settings: AbstractLimb
         :param asset_name: Asset Name of the desired PymelLimb (strictly for
         root limbs)
         :type asset_name: str
@@ -190,46 +191,56 @@ class AssetProperties(PymelLimbController):
         return pymel_limb
 
     @classmethod
-    def _recursive_get_highest_index(cls, limb, higher_index, indent=0):
+    def _recursive_get_highest_index(cls, limb, indent=0):
         """
         Return the highest index among limb and its children's global index
         value.
         :param limb: pymel limb
         :type limb: PymelLimb
-        :param higher_index: highest index among limb and its children's
+        :param highest_index: highest index among limb and its children's
         global index
-        :type higher_index: int
+        :type highest_index: int
         :param indent: logging indentation value
         :type indent: int
         :return:
         :rtype:
         """
         ind = Indent(indent)
+        LOGGER.info(f'Getting highest index from {limb}...')
         global_index = limb.global_index.get()
-        if global_index > higher_index:
-            higher_index = global_index
+        LOGGER.info(f'{ind.nt(1)}{limb}.global_index: {global_index}')
+        indexes = [global_index, ]
         for child in limb.get_children():
-            higher_index = cls._recursive_get_highest_index(
-                child, higher_index, indent=indent+1)
-        return higher_index
+            indexes.append(cls._recursive_get_highest_index(child,
+                                                            indent=indent + 1))
+        LOGGER.info(f'{ind.nt(1)}indexes: {indexes}')
+        return max(indexes)
 
     def _get_max_global_index(self):
         root_limb = self.root_pymel_limb
+        LOGGER.info(f'root_limb: {root_limb}')
         if root_limb:
-            max_global_index = self._recursive_get_highest_index(root_limb, 0)
+            max_global_index = self._recursive_get_highest_index(root_limb)
+            LOGGER.info(f'max_global_index: {max_global_index}')
             return max_global_index
         else:
             return 0
 
     def _get_next_global_index(self):
-        if self.root_pymel_limb:
-            min_global_index = len(self.root_pymel_limb.get_children(ad=True))
+        root = self.root_pymel_limb
+        if root:
+            children = root.get_children(ad=True)
+            LOGGER.info(f'children: {children}')
+            min_global_index = len(children)
             max_global_index = self._get_max_global_index()
+            LOGGER.info(f'min_global_index: {min_global_index}')
+            LOGGER.info(f'max_global_index: {max_global_index}')
             if max_global_index < min_global_index:
                 raise IndexError(
                     'Expected a minimum global index of {}, got {}'.format(
                         min_global_index, max_global_index))
             next_global_index = max_global_index + 1
+            LOGGER.info(f'next_global_index: {next_global_index}')
             return next_global_index
         else:
             return 0
@@ -240,7 +251,7 @@ class AssetProperties(PymelLimbController):
         :param limb_type: limb_type name string
         :type limb_type: str
         :return: BaseLimb instance, based on given limb_type name
-        :rtype: BaseLimb
+        :rtype: AbstractLimb
         """
         limb_settings = LimbSettings.get_from_name(limb_type)
         if limb_settings is None:

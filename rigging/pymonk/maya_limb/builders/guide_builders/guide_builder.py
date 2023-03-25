@@ -1,6 +1,12 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
+    .abstract_guide_builder import \
+    AbstractGuideBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
+    .base_guide_builder import \
+    BaseGuideBuilder
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.utils.maya.attributes import add_attr
 
@@ -9,8 +15,6 @@ from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.shaders import assign_lambert
 
-from smks_core.rigging.pymonk.maya_limb.builders.root.root_guide_builder \
-    import RootGuideBuilder
 from smks_core.rigging import create
 from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging.elements import RigElements
@@ -27,11 +31,10 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuideParentError
 from smks_core.utils.maya.xforms import get_distance_between_items, \
     get_end_position
-from smks_core.utils.python.math_tools import get_distance_between_positions, \
-    is_close
+from smks_core.utils.python.math_tools import is_close
 
 
-class GuideBuilder(RootGuideBuilder):
+class GuideBuilder(BaseGuideBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(GuideBuilder, self).__init__(pymel_limb, limb_settings)
@@ -297,10 +300,8 @@ class GuideBuilder(RootGuideBuilder):
         :param i: node index
         """
         parent = self.guides[-1] if i else self._get_parent_limb_guide()
-        guide = self._create_guide_node(
-            extra_part=str(i + 1) if self.limb_segments > 1 else '',
-            parent=parent
-        )
+        extra_part = str(i + 1) if self.limb_segments > 1 else ''
+        self._create_guide_node(extra_part=extra_part, parent=parent)
 
     def _create_guide_node(self, extra_part, parent=None):
         """
@@ -566,10 +567,10 @@ class GuideBuilder(RootGuideBuilder):
             for shape in shapes:
                 set_color(shape, self.color)
 
-    def create(self):
+    def build(self):
         """
-        Create one or more guides from limb_loc stored data
-        """
+                Create one or more guides from limb_loc stored data
+                """
         # Check if some guides connected to limb_loc already exist
         if self.pymel_limb.get_guides():
             # raise an error to avoid the creation of guides on top of previous
@@ -580,6 +581,9 @@ class GuideBuilder(RootGuideBuilder):
         self._create_guides()
         self._create_guide_joints()
         self._create_guide_controllers()
+
+    def delete(self):
+        pass
 
     def post_create(self):
         # restore leader connections

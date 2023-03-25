@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.maya_limb.builders.base.base_mod_builder import \
+from smks_core.rigging.pymonk.maya_limb.builders.mod_builders.base_mod_builder import \
     BaseModBuilder
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
@@ -17,6 +17,7 @@ class RootModBuilder(BaseModBuilder):
     global_anim_grp = item_root_limb_property('anim_grp', None)
     global_system_grp = item_root_limb_property('system_grp', None)
     global_skin_grp = item_root_limb_property('skin_grp', None)
+    guides_root_grp = item_root_limb_property('guides_root_grp', None)
 
     def _create_groups(self):
         self.global_rig_grp = self._create_global_group('rig_root')
@@ -30,7 +31,8 @@ class RootModBuilder(BaseModBuilder):
         pm.parent(self.global_msh_grp, self.global_rig_grp)
         pm.parent(self.global_anim_grp, self.global_rig_grp)
         pm.parent(self.global_system_grp, self.global_rig_grp)
-
+        LOGGER.info(f'Parenting self.guides_root_grp: {self.guides_root_grp} '
+                    f'to self.global_system_grp {self.global_system_grp}...')
         pm.parent(self.guides_root_grp, self.global_system_grp)
         pm.parent(self.global_skin_grp, self.global_system_grp)
         self.root.setParent(self.global_system_grp)
