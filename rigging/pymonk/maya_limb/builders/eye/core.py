@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
@@ -16,6 +17,7 @@ from smks_core.rigging.elements import RigElements
 from .eye_builder_exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_base_builder\
     import EyeBaseBuilder
+from ...pymel_limb_decorators import unlock_pymel_limb
 from ...pymel_limb_properties import item_root_limb_property
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingModError
@@ -239,14 +241,34 @@ class Core(EyeBaseBuilder):
                 self.msh, shader_name, use_existing=True)
         return False
 
+    @unlock_pymel_limb
+    def _report_pymel_limb_attributes(self):
+        """
+        Use report_attribute function to duplicate keyable user defined
+        attributes from PymelLimb to aim_anim controller and connect them the
+        other way around so that aim_anim will be the new entry point for
+        value modification of these attributes.
+        """
+        LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
+        attrs = [
+            _.attrName() for _ in self.pymel_limb.listAttr(ud=True,
+                                                           keyable=True)
+            if _.type() != 'string' and _.attrName() != 'model_loc']
+
+        LOGGER.debug('Copying attrs:')
+        for attr in attrs:
+            LOGGER.debug(f'{SPACE}- {attr}')
+        report_attributes(self.pymel_limb, self.aim_anim, attrs)
+
     def _create_aim_anim(self):
         self._create_anim_grp()
 
         # self.aim_anim, self.aim_anim_node = pm.circle(
         #     normal=self.aim_vector,
         #     n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
-        self.aim_anim = self._create_controller('aim',
-                                                shape_direction=self.aim_vector)
+        self.aim_anim = self._create_controller(
+            'aim', shape_preset=ShapePresets.SQUARE,
+            shape_direction=self.aim_vector)
         # self.pymel_limb.connect_multi_element(
         #     self.aim_anim, AttributesEnum.CONTROLLERS)
         set_color(self.aim_anim, self.color)
@@ -260,20 +282,9 @@ class Core(EyeBaseBuilder):
 
         pm.xform(self.anim_null, ws=True, m=pm.xform(
             self.guide_joint, ws=True, m=True, q=True))
-
-        # self._connect_control_attribute()
-        LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
-        attrs = [
-            _.attrName() for _ in self.pymel_limb.listAttr(ud=True,
-                                                           keyable=True)
-            if _.type() != 'string' and _.attrName() != 'model_loc']
-
-        LOGGER.debug('Copying attrs:')
-        for attr in attrs:
-            LOGGER.debug('{}- {}'.format(SPACE, attr))
-
         LOGGER.info(f'self.aim_anim: {self.aim_anim}')
-        report_attributes(self.pymel_limb, self.aim_anim, attrs)
+
+        # self._report_pymel_limb_attributes()
 
         # Place aim_anim_null
         self.aim_anim_null.translate.set(

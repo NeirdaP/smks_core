@@ -35,8 +35,11 @@ class RootModBuilder(BaseModBuilder):
         pm.parent(self.global_skin_grp, self.global_system_grp)
         self.root.setParent(self.global_system_grp)
 
-    def create(self):
+    def build(self):
         LOGGER.info(f'Creating Mod for {self.pymel_limb}...')
         # create the whole mod elements of this limb
         self._create_groups()
         self._parent_groups()
+
+    def delete(self):
+        pass

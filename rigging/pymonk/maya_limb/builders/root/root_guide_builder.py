@@ -13,6 +13,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 
 
 class RootGuideBuilder(BaseGuideBuilder):
+
     def __init__(self, pymel_limb, limb_settings):
         super(RootGuideBuilder, self).__init__(pymel_limb, limb_settings)
         self.name_args['core_name'] = ''
@@ -95,10 +96,13 @@ class RootGuideBuilder(BaseGuideBuilder):
                 extra_part, parent=parent,
                 pymonk_type=AttributesEnum.GUIDE_JOINTS)
 
-    def create(self):
+    def post_create(self):
+        pass
+
+    def build(self):
         """
-        Create one or more guides from limb_loc stored data
-        """
+                Create one or more guides from limb_loc stored data
+                """
         # Check if some guides connected to limb_loc already exist
         if self.guides:
             # raise an error to avoid the creation of guides on top of previous
@@ -112,5 +116,5 @@ class RootGuideBuilder(BaseGuideBuilder):
         self._create_guide_joints()
         self._create_guide_controllers()
 
-    def post_create(self):
+    def delete(self):
         pass

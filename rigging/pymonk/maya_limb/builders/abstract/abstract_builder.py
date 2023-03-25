@@ -1,13 +1,15 @@
+from abc import ABC, abstractmethod
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.create.shape import create_shape
+
 from smks_core.utils.maya import IDENTITY
+from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.display import set_color
 
-from smks_core.utils.maya.axes import get_axis_from_vector
-
 from smks_core.rigging import create
+from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging.elements import RigElements
@@ -15,22 +17,23 @@ from smks_core.rigging.elements import RigElements
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MultipleChildrenLimbsError, MissingRootError
+    MultipleChildrenLimbsError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 
-class BaseBuilder(object):
+class AbstractBuilder(ABC):
     """
     Common maya items creation methods such as:
     - create_node
     - create_locator
     - create_pole_vector
-    Every builder should at least inherit from BaseBuilder if it's related to a
+    Every builder should at least inherit from BaseBuilder if it's
+    related to a
     PymelLimb
     """
 
     def __init__(self, pymel_limb, limb_settings):
-        super(BaseBuilder, self).__init__()
+        super(AbstractBuilder, self).__init__()
         self._pymel_limb = pymel_limb
         self._limb_settings = limb_settings
 
@@ -402,3 +405,11 @@ class BaseBuilder(object):
         new_null = self._create_node(item_type='null', extra_part=name,
                                      parent=parent, pymonk_type=pymonk_type)
         return new_null
+
+    @abstractmethod
+    def build(self):
+        pass
+
+    @abstractmethod
+    def delete(self):
+        pass

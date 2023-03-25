@@ -149,24 +149,25 @@ class AssetController(AssetProperties):
         :return: mirror pymel limb
         :rtype: PymelLimb
         """
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Getting mirror pymel limbs...')
         limb_type = pymel_limb.otherType.get()
         mirror_side_name = cls.get_mirror_side(pymel_limb)
         limb_increment = pymel_limb.increment.get()
-
-        LOGGER.info('Getting mirror pymel limbs...')
+        LOGGER.info(f'{ind.nt(1)}mirror_side_name: {mirror_side_name}')
+        LOGGER.info(f'{ind.nt(1)}limb_increment: {limb_increment}')
         if ignore_increment:
             mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
                 limb_type, side=mirror_side_name, increment=None)
         else:
             mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
                 limb_type, side=mirror_side_name, increment=limb_increment)
-        LOGGER.info(f'mirror_pymel_limbs: {mirror_pymel_limbs}')
+        LOGGER.info(f'{ind.nt(2)}mirror_pymel_limbs: {mirror_pymel_limbs}')
         if not mirror_pymel_limbs:
-            raise NoMirrorLimbError(
-                'Could not find any mirror pymel_limb from {}'.format(
-                    pymel_limb))
+            raise NoMirrorLimbError(f'{ind.nt(3)}Could not find any mirror '
+                                    f'pymel_limb from {pymel_limb}.')
         if len(mirror_pymel_limbs) > 1:
-            raise IndexError(f'Expected only 1 mirror pymel_limb, '
+            raise IndexError(f'{ind.nt(3)}Expected only 1 mirror pymel_limb, '
                              f'got {len(mirror_pymel_limbs)}')
         return mirror_pymel_limbs[0]
 

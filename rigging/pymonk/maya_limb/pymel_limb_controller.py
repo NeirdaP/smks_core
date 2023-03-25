@@ -204,7 +204,7 @@ class PymelLimbController(object):
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
         # Ask the guide_builder to create the guides
-        guide_builder.create()
+        guide_builder.build()
         guide_builder.post_create()
         guide_builder.set_maya_to_guide_mode()
 
@@ -269,7 +269,7 @@ class PymelLimbController(object):
 
         # Ask the guide_builder to create the rig
         for builder in mod_builders:
-            builder.create()
+            builder.build()
 
     # Rig methods
     @staticmethod
@@ -284,7 +284,7 @@ class PymelLimbController(object):
         for builder in limb_settings.get_rig_builders(pymel_limb):
             LOGGER.info('builder: {}'.format(builder))
             try:
-                builder.create()
+                builder.build()
                 # self.create_limb_guides(pymel_limb)
             except ExistingModError as e:
                 # If an ExistingGuidesError occurs, ask user if rebuild is

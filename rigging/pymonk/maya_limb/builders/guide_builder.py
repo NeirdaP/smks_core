@@ -108,6 +108,7 @@ class GuideBuilder(RootGuideBuilder):
             pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
         arc_length.uParamValue.set(i)
         pm.connectAttr(curve_shape.worldSpace[0], arc_length.nurbsGeometry)
+        arc_length.v.set(False)
         return arc_length
 
     def _create_curve_from_guides(self, guides, side=None, extra_part=''):

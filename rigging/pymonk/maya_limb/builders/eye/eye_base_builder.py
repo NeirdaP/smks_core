@@ -1,11 +1,12 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.maya_limb.builders.base.base_builder import \
-    BaseBuilder
+
+from smks_core.rigging.pymonk.maya_limb.builders.abstract.abstract_builder \
+    import AbstractBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
 
-class EyeBaseBuilder(BaseBuilder):
+class EyeBaseBuilder(AbstractBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeBaseBuilder, self).__init__(pymel_limb, limb_settings)
 
@@ -52,6 +53,8 @@ class EyeBaseBuilder(BaseBuilder):
         # self._current_eye_loc = None
         # self._initialize()
 
+    revolve_build_crv_grp = item_limb_property('revolve_build_crv_grp', None)
+
     # def get_name(self, core_name, item_type, side=None, extra_part=''):
     #     """
     #     Common method to get any new created item's name according to defined
@@ -63,16 +66,15 @@ class EyeBaseBuilder(BaseBuilder):
     # global_setup_grp = item_root_limb_property('global_setup_grp', None)
     # global_msh_grp = item_root_limb_property('global_msh_grp', None)
     # global_root_grp = item_root_limb_property('global_root_grp', None)
-    revolve_build_crv_grp = item_limb_property('revolve_build_crv_grp', None)
     revolved_surf_grp = item_limb_property('revolved_surf_grp', None)
     loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
     system_grp = item_limb_property('system_grp', None)
     system_msh_grp = item_limb_property('system_msh_grp', None)
     msh_grp = item_limb_property('msh_grp', None)
-
     eye_placement_null = item_limb_property('eye_placement_null', None)
 
     aim_anim = item_limb_property('aim_anim', None)
+
     anim_grp = item_limb_property('anim_grp', None)
     skin_grp = item_limb_property('skin_grp', None)
     build_grp = item_limb_property('build_grp', None)
@@ -80,9 +82,9 @@ class EyeBaseBuilder(BaseBuilder):
     build_surf_grp = item_limb_property('build_surf_grp', None)
     lofted_surf_grp = item_limb_property('lofted_surf_grp', None)
     uv_msh_grp = item_limb_property('uv_msh_grp', None)
+    eye_skin = item_limb_property('eye_skin', None)
 
     # rigging nodes
-    eye_skin = item_limb_property('eye_skin', None)
     ffd = item_limb_property('ffd', None)
 
     @property
@@ -92,7 +94,8 @@ class EyeBaseBuilder(BaseBuilder):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create(self):
-        raise NotImplementedError('Please make sure to implement create method')
+    def build(self):
+        pass
 
-
+    def delete(self):
+        pass

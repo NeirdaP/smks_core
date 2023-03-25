@@ -2,6 +2,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.curve_tools import copy_curve_shape
+from smks_core.rigging.pymonk.maya_limb.builders.abstract.abstract_builder import \
+    AbstractBuilder
 from smks_core.utils.maya.display import set_color_index
 from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
@@ -13,12 +15,10 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuidesError, ExistingRigError
-from smks_core.rigging.pymonk.maya_limb.builders.base.base_mod_builder import \
-    BaseModBuilder
 from smks_core.utils.maya.shapes import MayaShapes
 
 
-class BaseRigBuilder(BaseModBuilder):
+class BaseRigBuilder(AbstractBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(BaseRigBuilder, self).__init__(pymel_limb, limb_settings)
 
@@ -232,12 +232,9 @@ class BaseRigBuilder(BaseModBuilder):
         pm.selectType(allObjects=False)
         pm.selectType(nurbsCurve=True)
 
-    def create(self):
+    def build(self):
         self._pre_create()
         self._post_create()
 
-
-
-
-
-
+    def delete(self):
+        pass
