@@ -7,6 +7,7 @@ from smks_core.rigging.curve_tools import copy_curve_shape
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .abstract_rig_builder import \
     AbstractRigBuilder
+from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.display import set_color_index
 from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
@@ -48,7 +49,7 @@ class BaseRigBuilder(AbstractRigBuilder):
     @property
     def fk_controllers(self):
         return self.pymel_limb.get_connected_elements(
-            AttributesEnum.CONTROLLERS_FK)
+            AttributesEnum.FK_CONTROLLERS)
 
     # @property
     # def skin_joints(self):
@@ -83,6 +84,18 @@ class BaseRigBuilder(AbstractRigBuilder):
         except pm.MayaAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.global_anim_grp = self._create_group('anim')
+
+    def _create_fk_joint(self, name, parent=None, matrix=IDENTITY):
+        return self._create_joint(name, parent=parent, matrix=matrix,
+                                  pymonk_type=AttributesEnum.FK_JOINTS)
+
+    def _create_ik_joint(self, name, parent=None, matrix=IDENTITY):
+        return self._create_joint(name, parent=parent, matrix=matrix,
+                                  pymonk_type=AttributesEnum.IK_JOINTS)
+
+    def _create_ik_controller(self, *args, **kwargs):
+        kwargs['pymonk_type'] = AttributesEnum.IK_CONTROLLERS
+        return self._create_controller(*args, **kwargs)
 
     def _create_joints(self):
         """

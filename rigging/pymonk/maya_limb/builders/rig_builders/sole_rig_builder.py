@@ -162,8 +162,8 @@ class SoleRigBuilder(IkRigBuilder):
         ik_jnt_attr = AttributesEnum.IK_JOINTS
         jnt_attr = AttributesEnum.SKIN_JOINTS
         sys_attr = AttributesEnum.SYSTEM_NODES
-        ik_ctrl_attr = AttributesEnum.CONTROLLERS_IK
-        fk_ctrl_attr = AttributesEnum.CONTROLLERS_FK
+        ik_ctrl_attr = AttributesEnum.IK_CONTROLLERS
+        fk_ctrl_attr = AttributesEnum.FK_CONTROLLERS
         ik_snap_attr = AttributesEnum.IK_SNAP
         ik_attr = AttributesEnum.IK
         fk_attr = AttributesEnum.FK

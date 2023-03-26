@@ -95,7 +95,7 @@ class ArchiveBuilder(BaseBuilder):
             core_name = self.limb_name
 
         if ik_fk:
-            attr_ctrl = AttributesEnum.CONTROLLERS_FK
+            attr_ctrl = AttributesEnum.FK_CONTROLLERS
             pm.addAttr(self.pymel_limb, ln=attr_ctrl,
                        multi=True)
             fk_attr = AttributesEnum.FK

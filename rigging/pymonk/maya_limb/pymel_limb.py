@@ -405,65 +405,65 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 tip_guide))
         return tip_guide
 
-    def get_follower_guides(self):
-        return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
-
-    def get_guide_system_nodes(self):
-        return self.get_connected_elements(AttributesEnum.GUIDE_SYSTEM_NODES)
-
-    def get_controllers(self):
-        return self.get_connected_elements(AttributesEnum.CONTROLLERS)
-
-    def get_controllers_mirror(self):
-        return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR)
-
-    def get_ik_controllers(self):
-        return self.get_connected_elements(AttributesEnum.CONTROLLERS_IK)
-
-    def get_ik_controllers_mirror(self):
-        return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR_IK)
-
-    def get_fk_controllers(self):
-        return self.get_connected_elements(AttributesEnum.CONTROLLERS_FK)
-
-    def get_fk_controllers_mirror(self):
-        return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR_FK)
-
-    def get_skin_joints(self):
-        return self.get_connected_elements(AttributesEnum.SKIN_JOINTS)
-
-    def get_skin_joints_mirror(self):
-        return self.get_connected_elements(AttributesEnum.SKIN_JOINTS_MIRROR)
-
-    def get_ik_joints(self):
-        return self.get_connected_elements(AttributesEnum.IK_JOINTS)
-
-    def get_ik_joints_mirror(self):
-        return self.get_connected_elements(AttributesEnum.IK_JOINTS_MIRROR)
-
-    def get_system_nodes(self):
-        return self.get_connected_elements(AttributesEnum.SYSTEM_NODES)
-
-    def get_system_nodes_mirror(self):
-        return self.get_connected_elements(AttributesEnum.SYSTEM_NODES_MIRROR)
-
-    def get_ik_snap(self):
-        return self.get_connected_elements(AttributesEnum.IK_SNAP)
-
-    def get_ik_snap_mirror(self):
-        return self.get_connected_elements(AttributesEnum.IK_SNAP_MIRROR)
-
-    def get_ik(self):
-        return self.get_connected_elements(AttributesEnum.IK)
-
-    def get_fk(self):
-        return self.get_connected_elements(AttributesEnum.FK)
-
-    def get_fk_mirror(self):
-        return self.get_connected_elements(AttributesEnum.FK_MIRROR)
-
-    def get_ik_mirror(self):
-        return self.get_connected_elements(AttributesEnum.IK_MIRROR)
+    # def get_follower_guides(self):
+    #     return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
+    #
+    # def get_guide_system_nodes(self):
+    #     return self.get_connected_elements(AttributesEnum.GUIDE_SYSTEM_NODES)
+    #
+    # def get_controllers(self):
+    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS)
+    #
+    # def get_controllers_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR)
+    #
+    # def get_ik_controllers(self):
+    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_IK)
+    #
+    # def get_ik_controllers_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR_IK)
+    #
+    # def get_fk_controllers(self):
+    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_FK)
+    #
+    # def get_fk_controllers_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR_FK)
+    #
+    # def get_skin_joints(self):
+    #     return self.get_connected_elements(AttributesEnum.SKIN_JOINTS)
+    #
+    # def get_skin_joints_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.SKIN_JOINTS_MIRROR)
+    #
+    # def get_ik_joints(self):
+    #     return self.get_connected_elements(AttributesEnum.IK_JOINTS)
+    #
+    # def get_ik_joints_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.IK_JOINTS_MIRROR)
+    #
+    # def get_system_nodes(self):
+    #     return self.get_connected_elements(AttributesEnum.SYSTEM_NODES)
+    #
+    # def get_system_nodes_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.SYSTEM_NODES_MIRROR)
+    #
+    # def get_ik_snap(self):
+    #     return self.get_connected_elements(AttributesEnum.IK_SNAP)
+    #
+    # def get_ik_snap_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.IK_SNAP_MIRROR)
+    #
+    # def get_ik(self):
+    #     return self.get_connected_elements(AttributesEnum.IK)
+    #
+    # def get_fk(self):
+    #     return self.get_connected_elements(AttributesEnum.FK)
+    #
+    # def get_fk_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.FK_MIRROR)
+    #
+    # def get_ik_mirror(self):
+    #     return self.get_connected_elements(AttributesEnum.IK_MIRROR)
 
     def get_multi_attributes(self):
         multi_attributes = []

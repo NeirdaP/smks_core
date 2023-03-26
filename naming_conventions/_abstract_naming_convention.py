@@ -113,6 +113,7 @@ class NamingConvention(object):
             'object_set': 'set',
             'limb': 'limb',
             'arcLengthDimension': 'ald',
+            'ikHandle': 'ik',
             # 'root': 'root',
         }
 

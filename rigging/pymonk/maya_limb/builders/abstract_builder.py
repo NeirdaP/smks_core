@@ -46,7 +46,7 @@ class AbstractBuilder(ABC):
         self.limb_segments = self.pymel_limb.segments.get()
         self.naming_convention = self.pymel_limb.naming_convention
         self.side_name = self.pymel_limb.get_side_name()
-        self.ik_fk = self.pymel_limb.ik_fk.get()
+        # self.ik_fk = self.pymel_limb.ik_fk.get()
         self.color = self.pymel_limb.color.get()
 
         self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
@@ -386,7 +386,7 @@ class AbstractBuilder(ABC):
                                       parent=parent, pymonk_type=pymonk_type)
         return new_group
 
-    def _create_null(self, name, parent=None,
+    def _create_null(self, name, parent=None, matrix=IDENTITY,
                      pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a null named after self.side and self.limb_name with given
@@ -404,6 +404,8 @@ class AbstractBuilder(ABC):
         """
         new_null = self._create_node(item_type='null', extra_part=name,
                                      parent=parent, pymonk_type=pymonk_type)
+        if matrix != IDENTITY:
+            pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
 
     @abstractmethod
