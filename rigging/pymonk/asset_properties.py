@@ -157,9 +157,9 @@ class AssetProperties(PymelLimbController):
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
-        LOGGER.info(f'limb_settings: {limb_settings}')
+        LOGGER.debug(f'limb_settings: {limb_settings}')
         is_limb_settings = isinstance(limb_settings, BaseLimb)
-        LOGGER.info(f'isinstance(limb_settings, BaseLimb): {is_limb_settings}')
+        LOGGER.debug(f'isinstance(limb_settings, BaseLimb): {is_limb_settings}')
         if not isinstance(limb_settings, BaseLimb):
             raise TypeError(f'Expected limb_settings inheriting from '
                             f'{BaseLimb}, got: {type(limb_settings)} '
@@ -215,10 +215,10 @@ class AssetProperties(PymelLimbController):
 
     def _get_max_global_index(self):
         root_limb = self.root_pymel_limb
-        LOGGER.info(f'root_limb: {root_limb}')
+        LOGGER.debug(f'root_limb: {root_limb}')
         if root_limb:
             max_global_index = self._recursive_get_highest_index(root_limb)
-            LOGGER.info(f'max_global_index: {max_global_index}')
+            LOGGER.debug(f'max_global_index: {max_global_index}')
             return max_global_index
         else:
             return 0
@@ -227,17 +227,17 @@ class AssetProperties(PymelLimbController):
         root = self.root_pymel_limb
         if root:
             children = root.get_children(ad=True)
-            LOGGER.info(f'children: {children}')
+            LOGGER.debug(f'children: {children}')
             min_global_index = len(children)
             max_global_index = self._get_max_global_index()
-            LOGGER.info(f'min_global_index: {min_global_index}')
-            LOGGER.info(f'max_global_index: {max_global_index}')
+            LOGGER.debug(f'min_global_index: {min_global_index}')
+            LOGGER.debug(f'max_global_index: {max_global_index}')
             if max_global_index < min_global_index:
                 raise IndexError(
                     'Expected a minimum global index of {}, got {}'.format(
                         min_global_index, max_global_index))
             next_global_index = max_global_index + 1
-            LOGGER.info(f'next_global_index: {next_global_index}')
+            LOGGER.debug(f'next_global_index: {next_global_index}')
             return next_global_index
         else:
             return 0

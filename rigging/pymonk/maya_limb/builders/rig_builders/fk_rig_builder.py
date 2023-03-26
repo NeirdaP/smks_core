@@ -17,6 +17,9 @@ class FkRigBuilder(BaseRigBuilder):
         # if self.limb_type != PymonkEnum.TOES and self.ik_fk == 0:
         self._create_controllers()
 
-    def create(self):
+    def build(self):
         LOGGER.info('Rigging Fk...')
         self._create_rig()
+
+    def delete(self):
+        pass

@@ -81,7 +81,7 @@ def get_attr_names(item, attrs_args):
     """
     attr_names = []
     for args in attrs_args:
-        LOGGER.info(f"{SPACE * 2}mc.addAttr('{item}', **{args})")
+        LOGGER.debug(f"{SPACE * 2}mc.addAttr('{item}', **{args})")
         mc.addAttr(item.name(), **args)
         ln = args.get('ln')
         attr_name = f'{item}.{ln}'
@@ -243,7 +243,7 @@ def add_attr(
 
     # Create all Attributes in a row (because of maya API) and list them all --
     attr_names = get_attr_names(item, attrs_args)
-    LOGGER.info(f'attr_names: {attr_names}')
+    LOGGER.debug(f'attr_names: {attr_names}')
 
     # Check attributes and set default value and lock state -------------------
     new_attrs = []

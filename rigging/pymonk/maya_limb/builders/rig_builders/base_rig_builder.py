@@ -1,3 +1,5 @@
+from abc import abstractmethod
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
@@ -221,21 +223,15 @@ class BaseRigBuilder(AbstractRigBuilder):
         controllers = self.pymel_limb.get_controllers()
         if controllers:
             set_auto_color(controllers)
-        self.set_maya_to_anim_mode()
+        # self.set_maya_to_anim_mode()
         LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
         print('')
 
-    @staticmethod
-    def set_maya_to_anim_mode():
-        """
-        Disable Maya selection of all types except for nurbsCurves
-        """
-        pm.selectType(allObjects=False)
-        pm.selectType(nurbsCurve=True)
-
+    @abstractmethod
     def build(self):
         self._pre_create()
         self._post_create()
 
+    @abstractmethod
     def delete(self):
         pass

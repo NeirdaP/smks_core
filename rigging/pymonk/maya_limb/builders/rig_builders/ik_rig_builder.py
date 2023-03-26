@@ -526,6 +526,9 @@ class IkRigBuilder(BaseRigBuilder):
                 if self.limb_type in (PymonkEnum.TOES, PymonkEnum.FOOT):
                     self._link_ikfk_from_parent()
 
-    def create(self):
+    def build(self):
         LOGGER.info('Rigging Ik...')
         self._create_rig()
+
+    def delete(self):
+        pass

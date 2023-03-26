@@ -22,3 +22,21 @@ class PymonkMayaController(MayaSceneController):
     @property
     def selected_guides(self):
         return [_ for _ in self.selected_transforms if self.is_guide(_)]
+
+    @staticmethod
+    def set_maya_to_guide_mode():
+        """
+        Disable Maya selection of all types except for nurbsSurface
+        :return:
+        :rtype:
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(nurbsCurve=True)
+
+    @staticmethod
+    def set_maya_to_anim_mode():
+        """
+        Disable Maya selection of all types except for nurbsCurves
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(nurbsCurve=True)

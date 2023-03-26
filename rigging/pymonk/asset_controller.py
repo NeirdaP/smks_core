@@ -56,7 +56,7 @@ class AssetController(AssetProperties):
 
             if limb_settings is None:
                 limb_settings = LimbSettings.get_from_name(limb_type)
-            LOGGER.info(f'limb_settings: {limb_settings}')
+            LOGGER.debug(f'limb_settings: {limb_settings}')
             # Get a new pymel_limb
             pymel_limb = self._get_pymel_limb(
                 global_index=global_index,
@@ -151,7 +151,9 @@ class AssetController(AssetProperties):
         """
         ind = Indent(0)
         LOGGER.info(f'{ind.nt()}Getting mirror pymel limbs...')
+        LOGGER.info(f'{ind.nt(1)}pymel_limb: {pymel_limb}')
         limb_type = pymel_limb.otherType.get()
+        LOGGER.info(f'{ind.nt(1)}limb_type: {limb_type}')
         mirror_side_name = cls.get_mirror_side(pymel_limb)
         limb_increment = pymel_limb.increment.get()
         LOGGER.info(f'{ind.nt(1)}mirror_side_name: {mirror_side_name}')

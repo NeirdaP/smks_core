@@ -79,7 +79,7 @@ class RootRigBuilder(BaseRigBuilder):
         LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
         print('')
 
-    def create(self):
+    def build(self):
         self._pre_create()
         self._create_groups()
         self._parent_groups()
@@ -88,3 +88,6 @@ class RootRigBuilder(BaseRigBuilder):
         add_scale_attributes(self.controllers[0])
         self._create_global_scale_null()
         self._post_create()
+
+    def delete(self):
+        pass

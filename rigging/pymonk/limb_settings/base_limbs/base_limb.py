@@ -1,11 +1,18 @@
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limb_settings.base_limbs.abstract_limb import \
     AbstractLimb
 from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
     .limb_initializer import LimbInitializer
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.guide_builder\
     import GuideBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
+    import FkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
+    import IkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.rig_builder \
     import RigBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
 
 
 class BaseLimb(AbstractLimb):
@@ -33,12 +40,26 @@ class BaseLimb(AbstractLimb):
         """
         return tuple()
 
-    def get_rig_builders(self, pymel_limb):
+    def get_rig_builders(self, pymel_limb) -> list:
         """
         Return a tuple of necessary RigBuilders
-        :param pymel_limb:
-        :type pymel_limb:
-        :return: tuple of rig builder(s)
-        :rtype: tuple
+        :param pymel_limb: PymelLimb
+        :type pymel_limb: PymelLimb
+        :return: list of rig builder(s)
+        :rtype: list
         """
-        return RigBuilder(pymel_limb, self),
+        LOGGER.info(f'Getting rig_builders from pymel_limb {pymel_limb}...')
+
+        rig_builders = [FkRigBuilder(pymel_limb, self), ]
+        extra_builders = (
+            (AttributesEnum.IK_FK, IkRigBuilder),
+            # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
+            # (AttributesEnum.RIBBON, RibbonRigBuilder)
+        )
+        for attr_name, builder_type in extra_builders:
+            if pymel_limb.get_attribute(attr_name).get():
+                LOGGER.info(f'Adding {builder_type} {pymel_limb}...')
+                rig_builders.append(builder_type(pymel_limb, self))
+        LOGGER.info(f'pymel_limb {pymel_limb} has {len(rig_builders)} '
+                    f'builders...')
+        return rig_builders
