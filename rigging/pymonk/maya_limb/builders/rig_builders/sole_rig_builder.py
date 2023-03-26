@@ -11,7 +11,7 @@ from smks_core.rigging.rig_tools import add_null
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MissingGuidesError
+    NoGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -309,7 +309,7 @@ class SoleRigBuilder(IkRigBuilder):
         if not self.pymel_limb.get_guides():
             # raise an error to avoid the creation of guides on top of previous
             # guides
-            raise MissingGuidesError(
+            raise NoGuidesError(
                 'No guides exist for this limb, please create them first.')
         # Check if some skin_joints connected to pymel_limb already exist
         if self.pymel_limb.get_skin_joints():

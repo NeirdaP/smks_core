@@ -528,7 +528,9 @@ class AssetController(AssetProperties):
                             f' {(dict, OrderedDict)}, got {type(matrix_dict)}')
         for guide in limb.get_guides_for_placement():
             if guide:
-                set_world_matrix(guide, matrix_dict.get(guide.name()))
+                matrix = matrix_dict.get(guide.name())
+                if matrix:
+                    set_world_matrix(guide, matrix)
         for child in limb.get_children():
             self.recursive_set_guides_matrix(child, matrix_dict)
 

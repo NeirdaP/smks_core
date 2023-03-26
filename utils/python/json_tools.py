@@ -131,6 +131,7 @@ def write_file(data_dict, json_file_path, progress_callback=None):
         progress = progress_callback(query='progress')
 
     # progress step 1 ---------------------------------------------------------
+    pprint.pprint(data_dict)
     json_content = json.dumps(
         data_dict,
         sort_keys=True,

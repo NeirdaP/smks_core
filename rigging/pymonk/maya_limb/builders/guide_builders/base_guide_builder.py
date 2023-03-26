@@ -10,7 +10,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MirrorPymelLimbError
+    MirrorPymelLimbError, NoGuidesError, GuidesMismatchError
 # from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
 #     item_root_limb_property
 
@@ -160,8 +160,18 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             raise MirrorPymelLimbError('Expected a mirror_pymel_limb different'
                                        f'from pymel_limb ({pymel_limb}), '
                                        f'got {mirror_pymel_limb}.')
-        source_guides = pymel_limb.get_guides_for_placement()
+        try:
+            source_guides = pymel_limb.get_guides_for_placement()
+        except NoGuidesError as e:
+            source_guides = []
         destination_guides = mirror_pymel_limb.get_guides_for_placement()
+        source_guides_amount = len(source_guides)
+        destination_guides_amount = len(destination_guides)
+        if source_guides_amount != destination_guides_amount:
+            raise GuidesMismatchError(
+                f'source {source_guides_amount} and destination '
+                f'{destination_guides_amount} guides do not have the same '
+                f'amount.')
         for source_guide, destination_guide in zip(source_guides,
                                                    destination_guides):
             LOGGER.debug(f'Mirroring source_guide: {source_guide} -> '

@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.utils.maya import pymel_tools
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
     ConfirmDialog
@@ -10,7 +10,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.utils.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.utils.python.math_tools import is_close
-from .pymel_limb_exceptions import MissingGuidesError, ExistingModError, \
+from .pymel_limb_exceptions import NoGuidesError, ExistingModError, \
     NotDeletedError
 
 from ..limb_settings import LimbSettings
@@ -347,6 +347,9 @@ class PymelLimbController(object):
         :return:
         :rtype:
         """
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Unparenting children limbs from pymel_limb'
+                    f' {pymel_limb}...')
         children_pymel_limbs = pymel_limb.get_children(ad=False)
         guides_grp = pymel_limb.get_guides_grp()
         for child in children_pymel_limbs:
@@ -354,8 +357,10 @@ class PymelLimbController(object):
             try:
                 child_base_guide = child.get_base_guide()
                 pm.parent(child_base_guide, guides_grp)
-            except IndexError as e:
+            except NoGuidesError as e:
                 LOGGER.warning(str(e))
+        LOGGER.info(f'{ind.nt()}Unparenting children limbs from pymel_limb'
+                    f' {pymel_limb} done.')
 
     @staticmethod
     def store_limb_directions(pymel_limb):
@@ -382,23 +387,26 @@ class PymelLimbController(object):
             # raise RuntimeError('TMP')
 
     @classmethod
-    def delete_limb_guides(cls, pymel_limb):
+    def delete_limb_guides(cls, pymel_limb, indent=0):
         """
         Delete all the guide elements of the given pymel limb and reset all its
         guides attributes
         """
-        LOGGER.info(f'pymel_limb: {pymel_limb}')
+        ind = Indent(indent)
+        LOGGER.info(f'{ind.nt()}pymel_limb: {pymel_limb}')
         guides = pymel_limb.get_guides()
-        LOGGER.info(f'guides: {guides}')
+        LOGGER.info(f'{ind.nt(1)}guides: {guides}')
         if not guides:
-            raise MissingGuidesError(f'Limb {pymel_limb} does not have any '
-                                     f'guide to delete.')
+            raise NoGuidesError(f'{ind.nt(2)}Limb {pymel_limb} does not have '
+                                f'any guide to delete.')
+
 
         cls.unparent_child_limbs(pymel_limb)
 
-        LOGGER.info(f'Storing matrix from pymel_limb {pymel_limb}...')
+        LOGGER.info(f'{ind.nt(1)}Storing matrix from pymel_limb'
+                    f' {pymel_limb}...')
         stored_matrix = pm.xform(pymel_limb, q=True, ws=True, m=True)
-        LOGGER.info(f'stored_matrix: {stored_matrix}')
+        LOGGER.info(f'{ind.nt(1)}stored_matrix: {stored_matrix}')
 
         # store split guide's matrices
         # Create an instance of GuideBuilder
@@ -414,17 +422,21 @@ class PymelLimbController(object):
 
         cls.store_limb_directions(pymel_limb)
 
+        LOGGER.info(f'Getting guides delete attributes: {pymel_limb}...')
         for attribute_name in pymel_limb.get_guides_delete_attributes():
             # if attribute_name in (AttributesEnum.FOLLOWER_GUIDES, ):
             #     LOGGER.info(f'Skipping attribute_name {attribute_name}.')
             #     continue
+            LOGGER.info(f'Guide delete attribute: {pymel_limb}.'
+                        f'{attribute_name}')
             try:
                 pymel_limb.delete_limb_elements(attribute_name)
             except pm.MayaAttributeError as e:
                 LOGGER.warning(str(e))
 
         # matrix restore
-        LOGGER.info(f'Re-applying stored matrix to pymel_limb {pymel_limb}...')
+        LOGGER.info(f'{ind.nt()}Re-applying stored matrix to pymel_limb'
+                    f' {pymel_limb}...')
         pm.xform(pymel_limb, ws=True, m=stored_matrix)
         cls._check_item_matrix(pymel_limb, stored_matrix)
 
@@ -473,17 +485,17 @@ class PymelLimbController(object):
                     attribute_name).get()
         return user_setting_dict
 
-    def recursive_delete_limb_guides(self, pymel_limb):
+    def recursive_delete_limb_guides(self, pymel_limb, indent=0):
         """
         Recursively delete the guides of the given pymel limb and the guides
         of all its children
         """
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
-            self.recursive_delete_limb_guides(child_limb)
+            self.recursive_delete_limb_guides(child_limb, indent=indent + 1)
         try:
-            self.delete_limb_guides(pymel_limb)
-        except MissingGuidesError as e:
+            self.delete_limb_guides(pymel_limb, indent=indent)
+        except NoGuidesError as e:
             LOGGER.warning(str(e))
 
     def recursive_delete_limb_rig(self, pymel_limb):

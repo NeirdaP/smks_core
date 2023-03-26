@@ -27,12 +27,12 @@ class BaseLimbInitializer(object):
     def set_naming_convention_name(self, naming_convention_name):
         self.pymel_limb.naming_convention_name.set(naming_convention_name)
 
-    def set_side(self, side):
+    def set_side(self, side, lock=False):
         LOGGER.debug(f'side: {side}')
         if side.lower() == 'explicit_center':
             side = PymonkEnum.CENTER
         LOGGER.debug(f'side: {side}')
-        self.pymel_limb.side.set(str(side).capitalize())
+        self.pymel_limb.side.set(str(side).capitalize(), lock=lock)
 
     def set_color(self, color):
         self.pymel_limb.color.set(color)
@@ -65,16 +65,19 @@ class BaseLimbInitializer(object):
         :type value: Any (bool, int, list, tuple)
         """
         LOGGER.debug(f'Setting {self}.{attr_name} to {value}...')
-        if attr_name == AttributesEnum.SIDE:
+        # Setting side differently than the rest
+        if attr_name == AttributesEnum.SIDE and isinstance(value, str):
             LOGGER.debug(f'Turning side {value} into...')
             value = value.capitalize()
             LOGGER.debug(f'{SPACE}{value}.')
-        attr = self.pymel_limb.get_attribute(attr_name)
-        LOGGER.debug(f'{SPACE}Setting attr {attr}\'s value: {value}.')
-        attr.set(lock=False)
-        attr.set(value, lock=True)
-        LOGGER.debug(f'{SPACE}attr: {attr}.')
-        LOGGER.debug(f'{SPACE}attr.get(): {attr.get()}.')
+            self.set_side(value, lock=True)
+        else:
+            attr = self.pymel_limb.get_attribute(attr_name)
+            LOGGER.debug(f'{SPACE}Setting attr {attr}\'s value: {value}.')
+            attr.set(lock=False)
+            attr.set(value, lock=True)
+            LOGGER.debug(f'{SPACE}attr: {attr}.')
+            LOGGER.debug(f'{SPACE}attr.get(): {attr.get()}.')
 
     def set_global_index(self, global_index):
         LOGGER.debug(f'Setting global_index {global_index} to self.pymel_limb '

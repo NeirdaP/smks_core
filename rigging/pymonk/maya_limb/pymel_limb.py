@@ -12,7 +12,7 @@ from smks_core.naming_conventions import get_convention
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    TipGuideError
+    TipGuideError, NoGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     UpGuideError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -380,7 +380,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return leaders[0]
 
     def get_base_guide(self):
-        return self.get_guides()[0]
+        try:
+            return self.get_guides()[0]
+        except IndexError as e:
+            raise NoGuidesError(f'{self} has no guide built yet.')
 
     def get_split_guides(self):
         return self.get_guides()[1:-2]
@@ -547,14 +550,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :param attribute_name: name of the attribute to delete connections from
         :type attribute_name: str
         """
-        attribute = pm.Attribute(f'{self}.{attribute_name}')
+        full_attribute_name = f'{self}.{attribute_name}'
+        LOGGER.info(f'Deleting limb_elements from {full_attribute_name}...')
+        attribute = pm.Attribute(f'{full_attribute_name}')
         if not pm.addAttr(attribute, q=True, multi=True):
             raise AttributeError(f'Only attributes of type multi should be '
                                  f'deleted. {attribute} should be skipped.')
         elements = self.get_connected_elements(attribute_name)
         LOGGER.debug(f'Deleting {len(elements)} limb_elements from'
-                    f' {self}.{attribute_name} ('
-                    f'{pm.getAttr(attribute, type=True)})...')
+                     f' {self}.{attribute_name} ('
+                     f'{pm.getAttr(attribute, type=True)})...')
         for element in elements:
             LOGGER.debug(f'{SPACE}- {element}')
         pm.delete(elements)
@@ -705,13 +710,18 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.set_locked_attribute(attribute_name, value)
 
     def get_limb_settings(self):
-        limb_settings_dict = {'side': self.get_side_name()}
+        limb_settings_dict = {}
         for attr_name in AttributesEnum.LIMB_SETTINGS:
             try:
-                limb_settings_dict[attr_name] = self.get_attribute(
-                    attr_name).get()
+                value = self.get_attribute(attr_name).get()
+                # Filter Vector class returned by Pymel on get float3 attributes
+                if isinstance(value, pm.dt.Vector):
+                    value = value.get()
+                limb_settings_dict[attr_name] = value
             except pm.MayaAttributeError:
                 continue
+        # override side index (int) by side_name (str)
+        limb_settings_dict['side'] = self.get_side_name()
         return limb_settings_dict
 
 

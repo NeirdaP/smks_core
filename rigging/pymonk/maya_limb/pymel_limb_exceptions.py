@@ -53,9 +53,14 @@ class ExistingRigError(Exception):
         super(ExistingRigError, self).__init__(message)
 
 
-class MissingGuidesError(Exception):
+class NoGuidesError(Exception):
     def __init__(self, message):
-        super(MissingGuidesError, self).__init__(message)
+        super(NoGuidesError, self).__init__(message)
+
+
+class GuidesMismatchError(Exception):
+    def __init__(self, message):
+        super(GuidesMismatchError, self).__init__(message)
 
 
 class TipGuideError(Exception):
