@@ -26,20 +26,20 @@ from smks_core.utils.maya.shaders import assign_lambert
 
 
 class BaseGuideBuilder(AbstractGuideBuilder):
-    class GuideColors:
-        BASE = 'green'
-        SPLIT = 'light blue'
-        TIP = 'yellow'
-        UP = 'orange'
-        LOCKED = 'light grey'
-        LOCK_LOC = 'red'
+    # class GuideColors:
+    #     BASE = 'green'
+    #     SPLIT = 'light blue'
+    #     TIP = 'yellow'
+    #     UP = 'orange'
+    #     LOCKED = 'light grey'
+    #     LOCK_LOC = 'red'
 
     def __init__(self, pymel_limb, limb_settings):
         super(BaseGuideBuilder, self).__init__(pymel_limb, limb_settings)
-        self._base_guides_shader = None
-        self._split_guides_shader = None
-        self._tip_guides_shader = None
-        self._up_guides_shader = None
+        # self._base_guides_shader = None
+        # self._split_guides_shader = None
+        # self._tip_guides_shader = None
+        # self._up_guides_shader = None
 
     # guides_root_grp = item_root_limb_property('guides_root_grp', None)
     # guides_grp = item_root_limb_property('guides_grp', None)

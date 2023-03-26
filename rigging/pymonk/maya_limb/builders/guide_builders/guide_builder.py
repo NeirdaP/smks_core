@@ -274,7 +274,8 @@ class GuideBuilder(BaseGuideBuilder):
             parent_guide = self.parent_last_guide
         else:
             # if parent has only one child, then set it to follow mode
-            if len(self.parent_pymel_limb.get_children()) == 1:
+            if len(self.parent_pymel_limb.get_children()) == 1 and \
+                    self.auto_follow:
                 self._set_follower_display(parent_guide)
                 self.pymel_limb.add_follower(self.parent_pymel_limb)
                 # parent leader_base_guide to follower_base_guide
@@ -322,20 +323,22 @@ class GuideBuilder(BaseGuideBuilder):
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
         return guide
 
-    def _create_tip_guide(self):
+    def _create_tip_guide(self, base_guide):
         """
         Create a tip guide node
         """
         guide = self._create_guide_node(extra_part='tip',
-                                        parent=self.base_guide)
+                                        parent=base_guide)
         guide.addAttr('tip', at='bool')
+        return guide
 
-    def _create_up_guide(self):
+    def _create_up_guide(self, base_guide):
         """
         Create an up guide node
         """
-        guide = self._create_guide_node(extra_part='up', parent=self.base_guide)
+        guide = self._create_guide_node(extra_part='up', parent=base_guide)
         guide.addAttr('up', at='bool')
+        return guide
 
     def _create_guide_curve(self):
         """
@@ -435,60 +438,86 @@ class GuideBuilder(BaseGuideBuilder):
         else:
             return self._get_default_split_position(i, splits_amount)
 
+    def _create_base_and_split_guides(self, limb_segments):
+        for i in range(limb_segments):
+            self._create_base_or_split_node(i)
+
+    def _create_tip_and_up_guides(self, limb_type, base_guide):
+        if limb_type != PymonkEnum.ROOT:
+            tip_guide = self._create_tip_guide(base_guide)
+            up_guide = self._create_up_guide(base_guide)
+            return tip_guide, up_guide
+        else:
+            return tuple()
+
+    def _place_base_guide(self):
+        """
+        Place base guide.
+        """
+        pm.xform(self.base_guide, ws=True, t=self.base_position)
+
+    def _place_tip_and_up_guides(self):
+        """
+        Place tip and up guides.
+        """
+        base_p = self.base_position
+        for guide, direc in ((self.tip_guide, self.direction),
+                             (self.up_guide, self.up_direction)):
+            pm.xform(guide, ws=True, t=self._get_node_position(base_p, direc))
+
+    @staticmethod
+    def _check_distance_between_guides(base_guide, tip_guide, up_guide,
+                                       length, pymel_limb, check_tol=0.0001):
+        """
+        # TMP DEBUG - check distance between base and tip
+        """
+        for guide, label in ((tip_guide, 'tip'), (up_guide, 'up')):
+            distance = get_distance_between_items(base_guide, guide)
+            if not is_close(distance, length, rel_tol=check_tol):
+                raise ValueError(f'Expected a distance of length {length} '
+                                 f'between {pymel_limb} base and {label} guide,'
+                                 f' got {distance}.')
+
+    def _constrain_pymel_limb(self):
+        # matrix_constraint(self.base_guide, self.pymel_limb)
+        pm.parentConstraint(self.base_guide, self.pymel_limb)
+
     def _create_guides(self):
         """
         Create guides for as many segments as limb has + 1 for the tip guide
         :return:
         :rtype:
         """
-        for i in range(self.limb_segments):
-            self._create_base_or_split_node(i)
+        pymel_limb = self.pymel_limb
+        length = self.length
+        limb_segments = self.limb_segments
+        limb_type = self.limb_type
 
-        # matrix_constraint(self.base_guide, self.pymel_limb)
-        pm.parentConstraint(self.base_guide, self.pymel_limb)
+        self._create_base_and_split_guides(limb_segments)
+        base_guide = self.base_guide
 
-        if self.limb_type != PymonkEnum.ROOT:
-            self._create_tip_guide()
-            self._create_up_guide()
+        self._constrain_pymel_limb()
 
+        self._create_tip_and_up_guides(limb_type, base_guide)
         # if self.limb_type != PymonkEnum.FOOT:
-        #     self._create_reverse_foot_guides()
-
+        #     self._create_reverse_foot_guides(
         self._set_guides_color()
+        self._place_base_guide()
 
         guides = self.guides
         base_guide = self.base_guide
 
-        # place root guide
-        pm.xform(base_guide, ws=True, t=self.base_position)
-
         if not len(guides) > 1:
             return
+
+        self._place_tip_and_up_guides()
 
         splits = self.split_guides
         tip_guide = self.tip_guide
         up_guide = self.up_guide
 
-        # place tip and up guide
-        pm.xform(tip_guide, ws=True, t=self._get_node_position(
-            self.base_position, self.direction))
-
-        # TMP DEBUG - check distance between base and tip
-        check_tol = 0.0001
-        distance = get_distance_between_items(base_guide, tip_guide)
-        if not is_close(distance, self.length, rel_tol=check_tol):
-            raise ValueError(f'Expected a distance of length {self.length} '
-                             f'between base and tip guide, got {distance}.')
-
-        # place up guide
-        pm.xform(up_guide, ws=True, t=self._get_node_position(
-            self.base_position, self.up_direction))
-
-        # TMP DEBUG - check distance between base and up
-        distance = get_distance_between_items(base_guide, up_guide)
-        if not is_close(distance, self.length, rel_tol=check_tol):
-            raise ValueError(f'Expected a distance of length {self.length} '
-                             f'between base and up guide, got {distance}.')
+        self._check_distance_between_guides(base_guide, tip_guide, up_guide,
+                                            length, pymel_limb)
 
         # # place split guides (constraint based)
         # self._place_and_constrain_split_guides()
@@ -567,17 +596,23 @@ class GuideBuilder(BaseGuideBuilder):
             for shape in shapes:
                 set_color(shape, self.color)
 
+    def _pre_create(self):
+        """
+        Check if some guides connected to limb_loc already exist
+        :return:
+        :rtype:
+        :raises:
+            ExistingGuidesError: if some guides already exist for Limb.
+        """
+        if self.pymel_limb.get_guides():
+            raise ExistingGuidesError(f'Some guides already exist for Limb'
+                                      f' {self.limb_name}.')
+
     def build(self):
         """
-                Create one or more guides from limb_loc stored data
-                """
-        # Check if some guides connected to limb_loc already exist
-        if self.pymel_limb.get_guides():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise ExistingGuidesError(
-                'Some guides already exist for Limb {}'.format(self.limb_name))
-
+        Create one or more guides from limb_loc stored data
+        """
+        self._pre_create()
         self._create_guides()
         self._create_guide_joints()
         self._create_guide_controllers()

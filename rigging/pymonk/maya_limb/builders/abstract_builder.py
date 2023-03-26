@@ -48,6 +48,7 @@ class AbstractBuilder(ABC):
         self.side_name = self.pymel_limb.get_side_name()
         # self.ik_fk = self.pymel_limb.ik_fk.get()
         self.color = self.pymel_limb.color.get()
+        self.auto_follow = self.pymel_limb.auto_follow.get()
 
         self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
 

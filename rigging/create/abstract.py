@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
 from smks_core.utils.maya import PM_TRANSFORM_TYPES
 from smks_core.rigging import DEFAULT_AIM_AXIS
@@ -35,12 +35,12 @@ def dag_node(
                         f"{shape_type}.")
 
     # Create transform ####################################################
-    LOGGER.info(f'transform_type: {transform_type}')
+    LOGGER.debug(f'transform_type: {transform_type}')
     if transform_type:
         transform = create_transform(
             transform_type=transform_type, name=name, parent=parent)
         if matrix:
-            LOGGER.info(f'matrix: {matrix}')
+            LOGGER.debug(f'matrix: {matrix}')
             length = len(matrix)
             if length != 16:
                 raise ValueError(f'matrix had invalid size {length}')

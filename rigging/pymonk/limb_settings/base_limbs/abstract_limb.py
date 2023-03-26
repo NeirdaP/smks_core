@@ -42,6 +42,7 @@ class AbstractLimb(object):
         self.up_vector = (0, 0, -1)
 
         self.segments = 1
+        self.auto_follow = True
         self.ik_fk = False
         self.orient_switch = False
         self.ribbon = False

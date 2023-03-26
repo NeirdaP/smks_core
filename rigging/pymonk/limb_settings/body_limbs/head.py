@@ -9,6 +9,7 @@ class Head(BaseCenterLimb):
         self.graph_offset = [0, -40]
         # self.color = 'green'
         self.orient_switch = 1
+        self.auto_follow = False
 
     @property
     def color(self):

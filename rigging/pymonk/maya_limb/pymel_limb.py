@@ -31,8 +31,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     # PymelLim specific
     _jointClassID = 'pymel_limb'
-    BOOL_ATTRIBUTES = (AttributesEnum.IK_FK, AttributesEnum.ORIENT_SWITCH,
-                       AttributesEnum.RIBBON)
+    BOOL_ATTRIBUTES = (AttributesEnum.AUTO_FOLLOW, AttributesEnum.IK_FK,
+                       AttributesEnum.ORIENT_SWITCH, AttributesEnum.RIBBON)
     SHORT_ATTRIBUTES = (AttributesEnum.GLOBAL_INDEX,
                         AttributesEnum.INCREMENT, AttributesEnum.SEGMENTS)
     SHORT3_ATTRIBUTES = (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR)

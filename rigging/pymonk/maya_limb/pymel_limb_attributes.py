@@ -3,6 +3,7 @@ class AttributesEnum():
     GLOBAL_INDEX = 'global_index'
     INCREMENT = 'increment'
     SEGMENTS = 'segments'
+    AUTO_FOLLOW = 'auto_follow'
     IK_FK = 'ik_fk'
     ORIENT_SWITCH = 'orient_switch'
     RIBBON = 'ribbon'
@@ -71,6 +72,7 @@ class AttributesEnum():
     USER_SETTINGS = (
         SIDE,
         SEGMENTS,
+        AUTO_FOLLOW,
         IK_FK,
         ORIENT_SWITCH,
         RIBBON,

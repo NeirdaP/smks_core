@@ -400,7 +400,6 @@ class PymelLimbController(object):
             raise NoGuidesError(f'{ind.nt(2)}Limb {pymel_limb} does not have '
                                 f'any guide to delete.')
 
-
         cls.unparent_child_limbs(pymel_limb)
 
         LOGGER.info(f'{ind.nt(1)}Storing matrix from pymel_limb'

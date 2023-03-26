@@ -52,7 +52,10 @@ class EyeGuideBuilder(GuideBuilder):
                            f'{scale_factor_attribute.node()}.{axis}')
 
     def build(self):
-        super(EyeGuideBuilder, self).build()
+        self._pre_create()
+        self._create_guides()
+        # self._create_guide_joints()
+        # self._create_guide_controllers()
         # make eye radius dynamic, based on distance between base and tip guides
         scale_factor_attribute = add_shape_scale_factor_attribute(
             self.base_guide.getShape(type='nurbsCurve'))
