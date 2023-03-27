@@ -46,12 +46,15 @@ class SwitchKinematics(PymelLimbController):
             # pymel_limb = PymelLimb(limb)
             if self.limb_type == PymonkEnum.SOLE:
                 leg = self.pymel_limb.get_parent().get_parent().get_parent()
-                if not pm.getAttr(f'{leg}.{AttributesEnum.IK_FK}'):
+                ik_switch = leg.get_connected_element(AttributesEnum.IK_SWITCH)
+                if not ik_switch:
                     raise NoSwitchError(f'Expected a Leg PymelLimb with an '
                                         f'ik_fk attribute, got {leg}.')
                 switch_ctrl = pm.listConnections(f'{leg}.{attr}')[0]
             else:
-                if not pm.getAttr(f'{self.pymel_limb}.{AttributesEnum.IK_FK}'):
+                ik_switch = self.pymel_limb.get_connected_element(
+                    AttributesEnum.IK_SWITCH)
+                if not ik_switch:
                     raise NoSwitchError(f'Expected a PymelLimb with an '
                                         f'ik_fk attribute, got '
                                         f'{self.pymel_limb}.')

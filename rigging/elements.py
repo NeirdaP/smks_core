@@ -18,6 +18,8 @@ class RigElements():
     NULL = 'null'
     JOINT = 'joint'
     BASE_JOINT = 'base_joint'
+    FK_JOINT = 'fk_joint'
+    IK_JOINT = 'ik_joint'
     SKIN_JOINT = 'skin_joint'
 
     _MAYA_TRANSFORMS_TYPES = {
@@ -27,6 +29,8 @@ class RigElements():
         JOINT: MayaXforms.JOINT,
         BASE_JOINT: MayaXforms.JOINT,
         SKIN_JOINT: MayaXforms.JOINT,
+        FK_JOINT: MayaXforms.JOINT,
+        IK_JOINT: MayaXforms.JOINT
     }
 
     _MAYA_SHAPE_TYPES = {

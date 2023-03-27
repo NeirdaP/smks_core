@@ -3,6 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.create import fk_joint, ik_joint
 from smks_core.rigging.curve_tools import copy_curve_shape
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .abstract_rig_builder import \
@@ -43,8 +44,7 @@ class BaseRigBuilder(AbstractRigBuilder):
 
     @property
     def controllers(self):
-        return self.pymel_limb.get_connected_elements(
-            AttributesEnum.CONTROLLERS)
+        return self.pymel_limb.get_controllers()
 
     @property
     def fk_controllers(self):
@@ -85,13 +85,53 @@ class BaseRigBuilder(AbstractRigBuilder):
             LOGGER.warning(f'{e}. Creating it.')
             self.global_anim_grp = self._create_group('anim')
 
-    def _create_fk_joint(self, name, parent=None, matrix=IDENTITY):
-        return self._create_joint(name, parent=parent, matrix=matrix,
-                                  pymonk_type=AttributesEnum.FK_JOINTS)
+    def _create_fk_joint(self, name, parent=None, matrix=IDENTITY,
+                         pymonk_type=AttributesEnum.FK_JOINTS):
+        """
+        Create a joint named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param matrix: optional matrix so the item is created with a
+        specific
+        transformation
+        :type matrix: list, tuple
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SKIN_JOINTS (optional)
+        :type pymonk_type: str
+        :return: joint node
+        :rtype: pm.nt.Joint
+        """
+        joint = fk_joint(matrix=matrix, extra_part=name, parent=parent,
+                         **self.naming_args)
+        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        return joint
 
-    def _create_ik_joint(self, name, parent=None, matrix=IDENTITY):
-        return self._create_joint(name, parent=parent, matrix=matrix,
-                                  pymonk_type=AttributesEnum.IK_JOINTS)
+    def _create_ik_joint(self, name, parent=None, matrix=IDENTITY,
+                         pymonk_type=AttributesEnum.IK_JOINTS):
+        """
+        Create a joint named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param matrix: optional matrix so the item is created with a
+        specific
+        transformation
+        :type matrix: list, tuple
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SKIN_JOINTS (optional)
+        :type pymonk_type: str
+        :return: joint node
+        :rtype: pm.nt.Joint
+        """
+        joint = ik_joint(matrix=matrix, extra_part=name, parent=parent,
+                         **self.naming_args)
+        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        return joint
 
     def _create_ik_controller(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.IK_CONTROLLERS
@@ -198,18 +238,22 @@ class BaseRigBuilder(AbstractRigBuilder):
                             child_limb.get_controllers_mirror()[0], p=True)[0]
                         pm.parent(child_ctrl_null_mirror, last_ctrl_mirror)
 
-    def _get_leaders_for_constraint_switch(self, pymel_limb):
-        # returns all the elements we need for a constraint switch :
-        # all the parent ctrls + World
-        # for that we're using a recursive function
-        # returns a string list
+    def _recursive_get_leaders_for_constraint_switch(self, pymel_limb):
+        """
+        returns all the elements we need for a constraint switch (parent
+        controllers + World) through a recursive method.
+        :param pymel_limb:
+        :type pymel_limb:
+        :return: list
+        :rtype: list
+        """
         if pymel_limb.label == PymonkEnum.ROOT:
             leaders_list = ['World']
             for ctrl in pymel_limb.get_controllers():
                 leaders_list.append(ctrl)
             return leaders_list
         else:
-            leaders_list = self._get_leaders_for_constraint_switch(
+            leaders_list = self._recursive_get_leaders_for_constraint_switch(
                 pymel_limb.get_parent())
             leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list

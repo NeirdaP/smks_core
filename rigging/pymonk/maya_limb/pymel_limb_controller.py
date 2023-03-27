@@ -279,7 +279,7 @@ class PymelLimbController(object):
         """
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
         for rig_builder in limb_settings.get_rig_builders(pymel_limb):
-            LOGGER.info('rig_builder: {}'.format(rig_builder))
+            LOGGER.debug(f'rig_builder: {rig_builder}')
             rig_builder.build()
 
     # Delete methods

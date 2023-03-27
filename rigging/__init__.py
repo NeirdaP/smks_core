@@ -87,6 +87,8 @@ DEFAULT_SHAPE_TYPE_INDEX = 0
 # |  \ | /__` |__) |     /\  \ /
 # |__/ | .__/ |    |___ /~~\  |
 DEFAULT_CONTROLLER = 'Circle'
+DEFAULT_FK_CONTROLLER = 'Circle'
+DEFAULT_IK_CONTROLLER = 'Square'
 DEFAULT_FRAME = 'ShiftedSquare'
 DEFAULT_FFD_CONTROLLER = 'Sphere'
 DEFAULT_SIZE = 1.0

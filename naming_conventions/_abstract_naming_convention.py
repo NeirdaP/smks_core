@@ -78,6 +78,8 @@ class NamingConvention(object):
             'camera': 'cam',
             'skin_joint': 'skin',
             'base_joint': 'jnt',
+            'fk_joint': 'fk',
+            'ik_joint': 'ik',
             'mesh': 'msh',
             'system_mesh': 'geo',
             'nurbsSurface': 'surf',

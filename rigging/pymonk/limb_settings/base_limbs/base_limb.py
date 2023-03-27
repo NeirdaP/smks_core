@@ -48,18 +48,19 @@ class BaseLimb(AbstractLimb):
         :return: list of rig builder(s)
         :rtype: list
         """
-        LOGGER.info(f'Getting rig_builders from pymel_limb {pymel_limb}...')
+        LOGGER.debug(f'Getting rig_builders from pymel_limb {pymel_limb}...')
 
-        rig_builders = [FkRigBuilder(pymel_limb, self), ]
-        extra_builders = (
-            (AttributesEnum.IK_FK, IkRigBuilder),
+        rig_builders = []
+        conditional_builders = (
+            (AttributesEnum.FK, FkRigBuilder),
+            (AttributesEnum.IK, IkRigBuilder),
             # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)
         )
-        for attr_name, builder_type in extra_builders:
+        for attr_name, builder_type in conditional_builders:
             if pymel_limb.get_attribute(attr_name).get():
-                LOGGER.info(f'Adding {builder_type} {pymel_limb}...')
+                LOGGER.debug(f'Adding {builder_type} {pymel_limb}...')
                 rig_builders.append(builder_type(pymel_limb, self))
-        LOGGER.info(f'pymel_limb {pymel_limb} has {len(rig_builders)} '
-                    f'builders...')
+        LOGGER.debug(f'pymel_limb {pymel_limb} has {len(rig_builders)} '
+                     f'builders...')
         return rig_builders

@@ -11,7 +11,7 @@ from smks_core.utils.maya.display import set_color
 from smks_core.rigging import create
 from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging import DEFAULT_AIM_AXIS
-from smks_core.rigging import DEFAULT_CONTROLLER
+from smks_core.rigging import DEFAULT_FK_CONTROLLER
 from smks_core.rigging.elements import RigElements
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -298,11 +298,11 @@ class AbstractBuilder(ABC):
 
     def _create_controller(
             self, name, shape_direction=DEFAULT_AIM_AXIS,
-            shape_preset=DEFAULT_CONTROLLER,
+            shape_preset=DEFAULT_FK_CONTROLLER,
             line_width=PymonkEnum.CONTROLLER_WIDTH,
             parent=None,
             matrix=IDENTITY,
-            pymonk_type=AttributesEnum.CONTROLLERS,
+            pymonk_type=AttributesEnum.FK_CONTROLLERS,
             **kwargs):
         """
         Create a locator named after self.limb_name and self.side

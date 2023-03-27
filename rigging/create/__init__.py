@@ -82,6 +82,7 @@ def joint(
         core_name=DefaultNames.JOINT,
         matrix=IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
+        rig_element=RigElements.JOINT,
         parent=None,
         shape_type=None,
         side=None,
@@ -92,10 +93,9 @@ def joint(
     """
     Return a new joint item with a suffix _skin
     """
-    _rig_element = RigElements.JOINT
     return abstract.dag_node(
         name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, extra_part=extra_part,
+            core_name=core_name, item_type=rig_element, extra_part=extra_part,
             side=side),
         parent=parent,
         shape_type=shape_type,
@@ -103,37 +103,28 @@ def joint(
         scale=scale,
         shape_direction=shape_direction,
         shape_preset=shape_preset,
-        transform_type=RigElements.transform_type(_rig_element)
+        transform_type=RigElements.transform_type(rig_element)
     )
 
 
-def base_joint(
-        core_name=DefaultNames.BASE_JOINT,
-        matrix=IDENTITY,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        shape_type=None,
-        side=None,
-        extra_part='',
-        scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        shape_preset=DEFAULT_CONTROLLER):
-    """
-    Return a new joint item with a suffix _jnt
-    """
-    _rig_element = RigElements.BASE_JOINT
-    return abstract.dag_node(
-        name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, side=side,
-            extra_part=extra_part),
-        parent=parent,
-        shape_type=shape_type if shape_type else RigElements.shape_type(_rig_element),
-        matrix=matrix,
-        scale=scale,
-        shape_direction=shape_direction,
-        shape_preset=shape_preset,
-        transform_type=RigElements.transform_type(_rig_element)
-    )
+def skin_joint(*args, **kwargs):
+    kwargs['rig_element'] = RigElements.SKIN_JOINT
+    return joint(*args, **kwargs)
+
+
+def base_joint(*args, **kwargs):
+    kwargs['rig_element'] = RigElements.BASE_JOINT
+    return joint(*args, **kwargs)
+
+
+def fk_joint(*args, **kwargs):
+    kwargs['rig_element'] = RigElements.FK_JOINT
+    return joint(*args, **kwargs)
+
+
+def ik_joint(*args, **kwargs):
+    kwargs['rig_element'] = RigElements.IK_JOINT
+    return joint(*args, **kwargs)
 
 
 def preset_curve(

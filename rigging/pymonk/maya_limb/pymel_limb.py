@@ -19,7 +19,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingRootError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import unlock
 
-from .pymel_limb_attributes import AttributesEnum
+from .pymel_limb_attributes import AttributesEnum as ae
 
 
 class PymelLimb(pymel_tools.CustomPymelJoint):
@@ -31,23 +31,23 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     # PymelLim specific
     _jointClassID = 'pymel_limb'
-    BOOL_ATTRIBUTES = (AttributesEnum.AUTO_FOLLOW, AttributesEnum.IK_FK,
-                       AttributesEnum.ORIENT_SWITCH, AttributesEnum.RIBBON)
-    SHORT_ATTRIBUTES = (AttributesEnum.GLOBAL_INDEX,
-                        AttributesEnum.INCREMENT, AttributesEnum.SEGMENTS)
-    SHORT3_ATTRIBUTES = (AttributesEnum.AIM_VECTOR, AttributesEnum.UP_VECTOR)
-    DOUBLE_ATTRIBUTES = (AttributesEnum.LENGTH,)
-    DOUBLE2_ATTRIBUTES = (AttributesEnum.GRAPH_POSITION,
-                          AttributesEnum.GRAPH_OFFSET,
-                          AttributesEnum.GRAPH_SIZE,
-                          AttributesEnum.GRAPH_DIRECTION)
-    DOUBLE3_ATTRIBUTES = (AttributesEnum.DIRECTION, AttributesEnum.UP_DIRECTION)
-    MULTI_ATTRIBUTES = (AttributesEnum.GUIDES, AttributesEnum.GUIDE_JOINTS,
-                        AttributesEnum.GUIDE_SYSTEM_NODES,
-                        AttributesEnum.CONTROLLERS,
-                        AttributesEnum.SKIN_JOINTS, AttributesEnum.SYSTEM_NODES)
-    STRING_ATTRIBUTES = (AttributesEnum.COLOR,
-                         AttributesEnum.NAMING_CONVENTION_NAME)
+    BOOL_ATTRIBUTES = (ae.AUTO_FOLLOW,
+                       ae.ORIENT_SWITCH, ae.RIBBON)
+    SHORT_ATTRIBUTES = (ae.GLOBAL_INDEX,
+                        ae.INCREMENT, ae.SEGMENTS)
+    SHORT3_ATTRIBUTES = (ae.AIM_VECTOR, ae.UP_VECTOR)
+    DOUBLE_ATTRIBUTES = (ae.LENGTH, ae.FK,
+                         ae.IK,)
+    DOUBLE2_ATTRIBUTES = (ae.GRAPH_POSITION,
+                          ae.GRAPH_OFFSET,
+                          ae.GRAPH_SIZE,
+                          ae.GRAPH_DIRECTION)
+    DOUBLE3_ATTRIBUTES = (ae.DIRECTION, ae.UP_DIRECTION)
+    MULTI_ATTRIBUTES = (ae.GUIDES, ae.GUIDE_JOINTS,
+                        ae.GUIDE_SYSTEM_NODES,
+                        ae.SKIN_JOINTS, ae.SYSTEM_NODES)
+    STRING_ATTRIBUTES = (ae.COLOR,
+                         ae.NAMING_CONVENTION_NAME)
 
     @classmethod
     def _postCreateVirtual(cls, new_node, **kwargs):
@@ -62,7 +62,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         new_node.addAttr(cls._jointClassID, at='bool', dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
         for _ in cls.SHORT_ATTRIBUTES:
-            if _ == AttributesEnum.SEGMENTS:
+            if _ == ae.SEGMENTS:
                 new_node.addAttr(_, attributeType='short',
                                  hasMinValue=True, minValue=1)
             else:
@@ -207,6 +207,53 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return add_attr(*new_args, **kwargs)
 
     @unlock
+    def connect_attr(self, source_attr, destination_attr):
+        """
+        Unlock PymelLimb and connect given source_attr to given destination
+        attr.
+        :param source_attr:
+        :type source_attr:
+        :param destination_attr:
+        :type destination_attr:
+        :return:
+        :rtype:
+        """
+        LOGGER.info(f'Connecting {source_attr} -> {destination_attr} 1...')
+        if not source_attr:
+            raise ValueError(f'Expected a source attribute, got:'
+                             f' {source_attr}.')
+        if not destination_attr:
+            raise ValueError(f'Expected a destination attribute, got: '
+                             f'{destination_attr}.')
+        if source_attr == destination_attr:
+            raise ValueError(f'Expected different attributes for source and '
+                             f'destination, got: {source_attr},'
+                             f' {destination_attr}.')
+
+        try:
+            source_attr = pm.PyNode(source_attr)
+        except pm.MayaNodeError:
+            source_attr = self.get_attribute(source_attr)
+
+        try:
+            destination_attr = pm.PyNode(destination_attr)
+        except pm.MayaNodeError:
+            destination_attr = self.get_attribute(destination_attr)
+
+        source_lock_state_buffer = source_attr.get(lock=True)
+        destination_lock_state_buffer = destination_attr.get(lock=True)
+        source_attr.set(lock=False)
+        destination_attr.set(lock=False)
+
+        LOGGER.info(f'Connecting {source_attr} -> {destination_attr} 2...')
+        pm.connectAttr(source_attr, destination_attr, lock=False)
+
+        if source_lock_state_buffer:
+            source_attr.set(lock=source_lock_state_buffer)
+        if destination_lock_state_buffer:
+            destination_attr.set(lock=destination_lock_state_buffer)
+
+    @unlock
     def setParent(self, *args, **kwargs):
         super(PymelLimb, self).setParent(*args, **kwargs)
 
@@ -223,7 +270,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 'PymelLimbs of type \'{0}\''.format(
                     PymonkEnum.ROOT, self.otherType.get()))
         LOGGER.debug(f'Adding {PymonkEnum.ASSET_NAME} string attribute to self'
-                    f' {self}...')
+                     f' {self}...')
         self.add_attr('string', PymonkEnum.ASSET_NAME)
         # self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
@@ -327,7 +374,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return: list of maya nodes connected to the guides_grp attribute
         :rtype: list
         """
-        return self.root.get_connected_element(AttributesEnum.GUIDES_GRP)
+        return self.root.get_connected_element(ae.GUIDES_GRP)
 
     def get_guide_joints_grp(self):
         """
@@ -335,7 +382,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return: single maya node connected to the guides_grp attribute
         :rtype: Pymel Maya Node
         """
-        return self.root.get_connected_element(AttributesEnum.GUIDE_JOINTS_GRP)
+        return self.root.get_connected_element(ae.GUIDE_JOINTS_GRP)
 
     def get_guide_helpers_grp(self):
         """
@@ -343,10 +390,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return: single maya node connected to the guides_grp attribute
         :rtype: Pymel Maya Node
         """
-        return self.root.get_connected_element(AttributesEnum.GUIDE_HELPERS_GRP)
+        return self.root.get_connected_element(ae.GUIDE_HELPERS_GRP)
 
     def get_guides(self):
-        return self.get_connected_elements(AttributesEnum.GUIDES)
+        return self.get_connected_elements(ae.GUIDES)
 
     def get_guides_for_placement(self):
         """
@@ -361,14 +408,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 self.get_up_guide()] + self.get_split_guides()
 
     def get_guide_joints(self):
-        return self.get_connected_elements(AttributesEnum.GUIDE_JOINTS)
+        return self.get_connected_elements(ae.GUIDE_JOINTS)
 
     def get_followers(self):
-        return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
+        return self.get_connected_elements(ae.FOLLOWER_GUIDES)
 
     def get_leader(self):
         try:
-            attribute = self.get_attribute(AttributesEnum.FOLLOWER_PLUG)
+            attribute = self.get_attribute(ae.FOLLOWER_PLUG)
         except pm.MayaAttributeError as e:
             LOGGER.warning(str(e))
             return None
@@ -382,7 +429,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_base_guide(self):
         try:
             return self.get_guides()[0]
-        except IndexError as e:
+        except IndexError:
             raise NoGuidesError(f'{self} has no guide built yet.')
 
     def get_split_guides(self):
@@ -408,65 +455,74 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 tip_guide))
         return tip_guide
 
-    # def get_follower_guides(self):
-    #     return self.get_connected_elements(AttributesEnum.FOLLOWER_GUIDES)
-    #
-    # def get_guide_system_nodes(self):
-    #     return self.get_connected_elements(AttributesEnum.GUIDE_SYSTEM_NODES)
-    #
-    # def get_controllers(self):
-    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS)
-    #
-    # def get_controllers_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR)
-    #
-    # def get_ik_controllers(self):
-    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_IK)
-    #
-    # def get_ik_controllers_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR_IK)
-    #
-    # def get_fk_controllers(self):
-    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_FK)
-    #
-    # def get_fk_controllers_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.CONTROLLERS_MIRROR_FK)
-    #
-    # def get_skin_joints(self):
-    #     return self.get_connected_elements(AttributesEnum.SKIN_JOINTS)
-    #
-    # def get_skin_joints_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.SKIN_JOINTS_MIRROR)
-    #
-    # def get_ik_joints(self):
-    #     return self.get_connected_elements(AttributesEnum.IK_JOINTS)
-    #
-    # def get_ik_joints_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.IK_JOINTS_MIRROR)
-    #
-    # def get_system_nodes(self):
-    #     return self.get_connected_elements(AttributesEnum.SYSTEM_NODES)
-    #
-    # def get_system_nodes_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.SYSTEM_NODES_MIRROR)
-    #
-    # def get_ik_snap(self):
-    #     return self.get_connected_elements(AttributesEnum.IK_SNAP)
-    #
-    # def get_ik_snap_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.IK_SNAP_MIRROR)
-    #
-    # def get_ik(self):
-    #     return self.get_connected_elements(AttributesEnum.IK)
-    #
-    # def get_fk(self):
-    #     return self.get_connected_elements(AttributesEnum.FK)
-    #
-    # def get_fk_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.FK_MIRROR)
-    #
-    # def get_ik_mirror(self):
-    #     return self.get_connected_elements(AttributesEnum.IK_MIRROR)
+    def get_follower_guides(self):
+        return self.get_connected_elements(ae.FOLLOWER_GUIDES)
+
+    def get_system_nodes(self):
+        return self.get_connected_elements(ae.SYSTEM_NODES)
+
+    def get_guide_system_nodes(self):
+        return self.get_connected_elements(ae.GUIDE_SYSTEM_NODES)
+
+    def get_controllers(self):
+        controllers = []
+        for _ in ae.ALL_CONTROLLERS:
+            try:
+                controllers.extend(self.get_connected_elements(_))
+            except pm.MayaAttributeError:
+                continue
+        return controllers
+
+    def get_controllers_mirror(self):
+        return self.get_connected_elements(ae.CONTROLLERS_MIRROR)
+
+    def get_skin_joints(self):
+        return self.get_connected_elements(ae.SKIN_JOINTS)
+
+    def get_skin_joints_mirror(self):
+        return self.get_connected_elements(ae.SKIN_JOINTS_MIRROR)
+
+    def get_fk_joints(self):
+        return self.get_connected_elements(ae.FK_JOINTS)
+
+    def get_fk_controllers(self):
+        return self.get_connected_elements(ae.FK_CONTROLLERS)
+
+    def get_fk_controllers_mirror(self):
+        return self.get_connected_elements(ae.CONTROLLERS_MIRROR_FK)
+
+    def get_ik_joints_mirror(self):
+        return self.get_connected_elements(ae.IK_JOINTS_MIRROR)
+
+    def get_ik_joints(self):
+        return self.get_connected_elements(ae.IK_JOINTS)
+
+    def get_ik_controllers(self):
+        return self.get_connected_elements(ae.IK_CONTROLLERS)
+
+    def get_ik_controllers_mirror(self):
+        return self.get_connected_elements(ae.CONTROLLERS_MIRROR_IK)
+
+    def get_system_nodes_mirror(self):
+        return self.get_connected_elements(ae.SYSTEM_NODES_MIRROR)
+
+    def get_ik_snap(self):
+        return self.get_connected_elements(ae.IK_SNAP)
+
+    def get_ik_snap_mirror(self):
+        return self.get_connected_elements(ae.IK_SNAP_MIRROR)
+
+    def get_ik(self):
+        return self.get_connected_elements(ae.IK)
+
+    def get_fk(self):
+        return self.get_connected_elements(ae.FK)
+
+    def get_fk_mirror(self):
+        return self.get_connected_elements(ae.FK_MIRROR)
+
+    def get_ik_mirror(self):
+        return self.get_connected_elements(ae.IK_MIRROR)
 
     def get_multi_attributes(self):
         multi_attributes = []
@@ -485,13 +541,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     @staticmethod
     def get_guides_delete_attributes():
-        return [AttributesEnum.GUIDES,
-                AttributesEnum.GUIDE_JOINTS,
-                AttributesEnum.GUIDE_SYSTEM_NODES]
+        return [ae.GUIDES,
+                ae.GUIDE_JOINTS,
+                ae.GUIDE_SYSTEM_NODES]
 
     @staticmethod
     def get_mod_delete_attributes():
-        return [AttributesEnum.SYSTEM_NODES, ]
+        return [ae.SYSTEM_NODES, ]
 
     def delete_attr(self, attr):
         """
@@ -500,16 +556,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :type attr: str
         """
         attribute = pm.Attribute(f'{self}.{attr}')
-        system_grp = self.root.get_connected_element(AttributesEnum.SYSTEM_GRP)
+        system_grp = self.root.get_connected_element(ae.SYSTEM_GRP)
         if pm.objExists(attribute):
             connected_elements = self.get_connected_elements(attr)
             if connected_elements:
                 connected_node = connected_elements[-1]
                 children = pm.listRelatives(connected_node)
                 for child in children:
-                    if pm.hasAttr(child, AttributesEnum.LIMB_PART_TYPE):
+                    if pm.hasAttr(child, ae.LIMB_PART_TYPE):
                         connections = pm.listConnections(
-                                f'{child}.{AttributesEnum.LIMB_PART_TYPE}',
+                                f'{child}.{ae.LIMB_PART_TYPE}',
                                 s=True)
                         if connections:
                             child_limb = connections[0]
@@ -604,7 +660,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def _connect_element(
             self, element, attribute_name,
-            element_plug_attribute_name=AttributesEnum.LIMB_PART_TYPE,
+            element_plug_attribute_name=ae.LIMB_PART_TYPE,
             multi=False):
         if not element:
             raise ValueError('Expected a Maya node element, got {}'.format(
@@ -665,19 +721,19 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def connect_multi_element(
             self, element, attribute_name,
-            element_plug_attribute_name=AttributesEnum.LIMB_PART_TYPE
+            element_plug_attribute_name=ae.LIMB_PART_TYPE
     ):
         self._connect_element(element, attribute_name,
                               element_plug_attribute_name, multi=True)
 
     def connect_single_element(
             self, element, attribute_name,
-            element_plug_attribute_name=AttributesEnum.LIMB_PART_LABEL):
+            element_plug_attribute_name=ae.LIMB_PART_LABEL):
         self._connect_element(element, attribute_name,
                               element_plug_attribute_name, multi=False)
 
     def add_follower(self, follower):
-        follower_attribute_name = AttributesEnum.FOLLOWER_GUIDES
+        follower_attribute_name = ae.FOLLOWER_GUIDES
         try:
             self.get_attribute(follower_attribute_name)
         except pm.MayaAttributeError:
@@ -686,7 +742,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             # self.addAttr(follower_attribute_name, multi=True)
         self.connect_multi_element(
             follower, follower_attribute_name,
-            element_plug_attribute_name=AttributesEnum.FOLLOWER_PLUG)
+            element_plug_attribute_name=ae.FOLLOWER_PLUG)
 
     @unlock
     def set_locked_attribute(self, attribute_name, value):
@@ -699,7 +755,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         attribute = self.get_attribute(attribute_name)
         attribute.set(lock=False)
-        if attribute_name == AttributesEnum.SIDE:
+        if attribute_name == ae.SIDE:
             value = value.capitalize()
         attribute.set(value, lock=True)
 
@@ -711,7 +767,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_limb_settings(self):
         limb_settings_dict = {}
-        for attr_name in AttributesEnum.LIMB_SETTINGS:
+        for attr_name in ae.LIMB_SETTINGS:
             try:
                 value = self.get_attribute(attr_name).get()
                 # Filter Vector class returned by Pymel on get float3 attributes

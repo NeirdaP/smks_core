@@ -8,3 +8,4 @@ class Spine(BaseCenterLimb):
         self.graph_offset = [0, -100]
         self.segments = 2
         self.length = 20
+        self.ribbon = True

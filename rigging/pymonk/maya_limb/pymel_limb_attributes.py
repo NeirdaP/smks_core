@@ -1,10 +1,9 @@
-class AttributesEnum():
+class AttributesEnum:
     # Short integer  attributes
     GLOBAL_INDEX = 'global_index'
     INCREMENT = 'increment'
     SEGMENTS = 'segments'
     AUTO_FOLLOW = 'auto_follow'
-    IK_FK = 'ik_fk'
     ORIENT_SWITCH = 'orient_switch'
     RIBBON = 'ribbon'
     # Graph Attributes (2D)
@@ -30,7 +29,7 @@ class AttributesEnum():
     GUIDES_GRP = 'guides_grp'
     GUIDE_JOINTS_GRP = 'guide_joints_grp'
     GUIDE_HELPERS_GRP = 'guide_helpers_grp'
-    CONTROLLERS = 'controllers'
+    # CONTROLLERS = 'controllers'
     IK_CONTROLLERS = 'ik_controllers'
     FK_CONTROLLERS = 'fk_controllers'
     GUIDE_JOINTS = 'guide_joints'
@@ -73,11 +72,13 @@ class AttributesEnum():
         SIDE,
         SEGMENTS,
         AUTO_FOLLOW,
-        IK_FK,
+        IK,
+        FK,
         ORIENT_SWITCH,
         RIBBON,
         AIM_VECTOR,
         UP_VECTOR,
     )
+    ALL_CONTROLLERS = (FK_CONTROLLERS, IK_CONTROLLERS)
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
