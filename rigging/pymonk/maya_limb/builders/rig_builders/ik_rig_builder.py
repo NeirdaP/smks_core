@@ -583,20 +583,6 @@ class IkRigBuilder(BaseRigBuilder):
         pm.connectAttr('{}.outputR'.format(length2_total_blend),
                        '{}.scaleX'.format(ik_joints[1]))
 
-    def _link_ikfk_from_parent(self):
-        """
-        Connect ik-fk attribute in order to inherit ik-fk state from parent
-        """
-        try:
-            parent_ik_attr = self.parent_pymel_limb.get_ik()
-            for attr in (IK, FK):
-                pm.addAttr(self.pymel_limb, ln=attr)
-                pm.connectAttr(f'{self.parent_pymel_limb}.{attr}',
-                               f'{self.pymel_limb}.{attr}')
-        except pm.MayaAttributeError as e:
-            LOGGER.warning(str(e))
-            return
-
     def build(self):
         """
         create the whole rig of this limb

@@ -9,9 +9,8 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .post_rig_builder import \
-    PostRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
+    import PostRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
     import PreRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder \
@@ -27,6 +26,15 @@ class BaseLimb(AbstractLimb):
 
     def __init__(self):
         super(BaseLimb, self).__init__()
+        self.conditional_rig_builders = (
+            (None, PreRigBuilder),
+            (AttributesEnum.FK, FkRigBuilder),
+            (AttributesEnum.IK, IkRigBuilder),
+            (None, SkinRigBuilder),
+            # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
+            # (AttributesEnum.RIBBON, RibbonRigBuilder)
+            (None, PostRigBuilder),
+        )
 
     def initialize(self, pymel_limb, global_index):
         LimbInitializer(pymel_limb, self, global_index)
@@ -56,16 +64,7 @@ class BaseLimb(AbstractLimb):
         LOGGER.debug(f'Getting rig_builders from pymel_limb {pymel_limb}...')
 
         rig_builders = []
-        conditional_builders = (
-            (None, PreRigBuilder),
-            (AttributesEnum.FK, FkRigBuilder),
-            (AttributesEnum.IK, IkRigBuilder),
-            (None, SkinRigBuilder),
-            # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
-            # (AttributesEnum.RIBBON, RibbonRigBuilder)
-            (None, PostRigBuilder),
-        )
-        for attr_name, builder_type in conditional_builders:
+        for attr_name, builder_type in self.conditional_rig_builders:
             if attr_name is None or pymel_limb.get_attribute(attr_name).get():
                 LOGGER.debug(f'Adding {builder_type} {pymel_limb}...')
                 rig_builders.append(builder_type(pymel_limb, self))

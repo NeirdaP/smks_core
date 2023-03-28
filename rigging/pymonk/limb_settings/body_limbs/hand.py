@@ -1,5 +1,3 @@
-from smks_core.logging import LOGGER
-
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
@@ -30,18 +28,7 @@ class Hand(BaseSideLimb):
         self.length = 5
         self.ik = True
 
-    def get_rig_builders(self, pymel_limb) -> list:
-        """
-        Return a tuple of necessary RigBuilders
-        :param pymel_limb: PymelLimb
-        :type pymel_limb: PymelLimb
-        :return: list of rig builder(s)
-        :rtype: list
-        """
-        LOGGER.debug(f'Getting rig_builders from pymel_limb {pymel_limb}...')
-
-        rig_builders = []
-        conditional_builders = (
+        self.conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.FK, FkRigBuilder),
             (AttributesEnum.IK, HandIkRigBuilder),
@@ -50,10 +37,3 @@ class Hand(BaseSideLimb):
             # (AttributesEnum.RIBBON, RibbonRigBuilder)
             (None, PostRigBuilder),
         )
-        for attr_name, builder_type in conditional_builders:
-            if attr_name is None or pymel_limb.get_attribute(attr_name).get():
-                LOGGER.debug(f'Adding {builder_type} {pymel_limb}...')
-                rig_builders.append(builder_type(pymel_limb, self))
-        LOGGER.debug(f'pymel_limb {pymel_limb} has {len(rig_builders)} '
-                     f'builders...')
-        return rig_builders

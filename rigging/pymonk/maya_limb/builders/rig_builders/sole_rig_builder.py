@@ -10,14 +10,10 @@ from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.rig_tools import add_null
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    NoGuidesError
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingRigError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder import \
-    IkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
+    import IkRigBuilder
 
 
 class SoleRigBuilder(IkRigBuilder):
@@ -289,13 +285,27 @@ class SoleRigBuilder(IkRigBuilder):
 
         self._create_foot_attr(ik_ctrl, jnt_attr, sys_attr)
 
+    def _link_ikfk_from_parent(self):
+        """
+        Connect ik-fk attribute in order to inherit ik-fk state from parent
+        """
+        try:
+            parent_ik_attr = self.parent_pymel_limb.get_ik()
+            for attr in (IK, FK):
+                pm.addAttr(self.pymel_limb, ln=attr)
+                pm.connectAttr(f'{self.parent_pymel_limb}.{attr}',
+                               f'{self.pymel_limb}.{attr}')
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
+            return
+
     def _create_rig(self):
         """
         create the whole rig of this limb
         :return:
         :rtype:
         """
-        super(SoleRigBuilder, self)._create_rig()
+
         if not self.limb_type == PymonkEnum.SOLE:
             raise TypeError(f'Expected a limb of type {PymonkEnum.SOLE}, '
                             f'got: {self.limb_type}')
@@ -305,21 +315,7 @@ class SoleRigBuilder(IkRigBuilder):
         #     self._link_ikfk_from_parent(True)
         #     self._rev_foot_rig(True)
 
-    def create(self):
-        if not self.pymel_limb.get_guides():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise NoGuidesError(
-                'No guides exist for this limb, please create them first.')
-        # Check if some skin_joints connected to pymel_limb already exist
-        if self.pymel_limb.get_skin_joints():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise ExistingRigError(
-                f'Some joints already exist for Limb {self.limb_name}')
-
+    def build(self):
+        self._pre_build()
         self._create_rig()
-        for child in self.pymel_limb.get_children():
-            if child.get_skin_joints():
-                self._reparent_child(child)
-        return
+        self._post_build()
