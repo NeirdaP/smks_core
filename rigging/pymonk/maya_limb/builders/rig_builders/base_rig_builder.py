@@ -3,7 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.create import fk_joint, ik_joint
+from smks_core.rigging.create import base_joint, fk_joint, ik_joint
 from smks_core.rigging.curve_tools import copy_curve_shape
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .abstract_rig_builder import \
@@ -138,6 +138,30 @@ class BaseRigBuilder(AbstractRigBuilder):
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
 
+    def _create_base_joint(self, name, parent=None, matrix=IDENTITY,
+                           pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+                Create a joint named after self.limb_name and self.side
+                :param name: extra string to be added to the name after side and
+                limb_name
+                :type name: str
+                :param parent: optional transform parent (optional)
+                :type parent: pm.Transform
+                :param matrix: optional matrix so the item is created with a
+                specific
+                transformation
+                :type matrix: list, tuple
+                :param pymonk_type: type of PymelLimb element to be connected
+                to. Default is AttributesEnum.SKIN_JOINTS (optional)
+                :type pymonk_type: str
+                :return: joint node
+                :rtype: pm.nt.Joint
+                """
+        joint = base_joint(matrix=matrix, extra_part=name, parent=parent,
+                           **self.naming_args)
+        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        return joint
+
     def _create_ik_controller(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.IK_CONTROLLERS
         return self._create_controller(*args, **kwargs)
@@ -203,11 +227,13 @@ class BaseRigBuilder(AbstractRigBuilder):
 
         """
         parent = self._get_first_controller_parent()
+
         for i, guide_jnt in enumerate(self.guide_joints):
-            controller = self._create_controller(
-                str(i + 1), parent=parent, matrix=pm.xform(guide_jnt, q=True,
-                                                           ws=True,
-                                                           matrix=True))
+            name = str(i + 1)
+            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
+                                         matrix=True)}
+            null = self._create_null(name, parent=parent, **kwargs)
+            controller = self._create_controller(name, parent=null, **kwargs)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 
             # pm.parentConstraint(controller, self.skin_joints[i])

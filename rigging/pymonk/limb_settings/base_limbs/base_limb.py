@@ -5,8 +5,6 @@ from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
     .limb_initializer import LimbInitializer
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.guide_builder\
     import GuideBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
-    import BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \

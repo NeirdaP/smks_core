@@ -1,83 +1,93 @@
-class ExistingRootError(Exception):
+class PymonkException(Exception):
+    def __init__(self, message):
+        super(PymonkException, self).__init__(message)
+
+
+class ExistingRootError(PymonkException):
     def __init__(self, message):
         super(ExistingRootError, self).__init__(message)
 
 
-class MissingRootError(Exception):
+class MissingRootError(PymonkException):
     def __init__(self, message):
         super(MissingRootError, self).__init__(message)
 
 
-class MultipleRootsError(Exception):
+class MultipleRootsError(PymonkException):
     def __init__(self, message):
         super(MultipleRootsError, self).__init__(message)
 
 
-class MultipleChildrenLimbsError(Exception):
+class MultipleChildrenLimbsError(PymonkException):
     def __init__(self, message):
         super(MultipleChildrenLimbsError, self).__init__(message)
 
 
-class NoMirrorLimbError(Exception):
+class NoMirrorLimbError(PymonkException):
     def __init__(self, message):
         super(NoMirrorLimbError, self).__init__(message)
 
 
-class NotDeletedError(Exception):
+class NotDeletedError(PymonkException):
     def __init__(self, message):
         super(NotDeletedError, self).__init__(message)
 
 
-class MissingRootGuidesError(Exception):
+class MissingRootGuidesError(PymonkException):
     def __init__(self, message):
         super(MissingRootGuidesError, self).__init__(message)
 
 
-class ExistingGuidesError(Exception):
+class ExistingGuidesError(PymonkException):
     def __init__(self, message):
         super(ExistingGuidesError, self).__init__(message)
 
 
-class ExistingModError(Exception):
+class ExistingModError(PymonkException):
     def __init__(self, message):
         super(ExistingModError, self).__init__(message)
 
 
-class SegmentsError(Exception):
+class SegmentsError(PymonkException):
     def __init__(self, message):
         super(SegmentsError, self).__init__(message)
 
 
-class ExistingRigError(Exception):
+class ExistingRigError(PymonkException):
     def __init__(self, message):
         super(ExistingRigError, self).__init__(message)
 
 
-class NoGuidesError(Exception):
+class NoGuidesError(PymonkException):
     def __init__(self, message):
         super(NoGuidesError, self).__init__(message)
 
 
-class GuidesMismatchError(Exception):
+class GuidesMismatchError(PymonkException):
     def __init__(self, message):
         super(GuidesMismatchError, self).__init__(message)
 
 
-class TipGuideError(Exception):
+class JointChainTooShortError(PymonkException):
+    def __init__(self, message):
+        super(JointChainTooShortError, self).__init__(message)
+
+
+class TipGuideError(PymonkException):
     def __init__(self, message):
         super(TipGuideError, self).__init__(message)
 
 
-class UpGuideError(Exception):
+class UpGuideError(PymonkException):
     def __init__(self, message):
         super(UpGuideError, self).__init__(message)
 
 
-class MissingGuideParentError(Exception):
+class MissingGuideParentError(PymonkException):
     def __init__(self, message):
         super(MissingGuideParentError, self).__init__(message)
 
 
-class MirrorPymelLimbError(Exception):
+class MirrorPymelLimbError(PymonkException):
     def __init__(self, message):
         super(MirrorPymelLimbError, self).__init__(message)

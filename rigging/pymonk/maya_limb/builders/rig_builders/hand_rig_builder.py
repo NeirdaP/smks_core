@@ -1,0 +1,61 @@
+import pymel.core as pm
+from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
+    import IkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    JointChainTooShortError
+
+SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
+
+
+class HandIkRigBuilder(IkRigBuilder):
+    """
+    Rig builder that creates ik rigging system with Ik-Fk switch.
+    """
+    def __init__(self, pymel_limb, limb_settings):
+        super(HandIkRigBuilder, self).__init__(pymel_limb, limb_settings)
+
+    def _create_ik_handle(self):
+        """
+        Create an ikHandle on self.ik_joints
+        """
+        joints = list(self.skin_joints)
+        joints.append(self.tip_joint)
+        joints_amount = len(joints)
+        if joints_amount == 1:
+            raise JointChainTooShortError(f'Expecting at least 2 joints to '
+                                          f'create an Ik SC Solver, got '
+                                          f'{joints_amount}.')
+        # create the IK
+        name = self._get_name('ikHandle')
+        solver = 'ikSCsolver'
+
+        LOGGER.info(f'pm.ikHandle(sj={self.skin_joints[0]}, '
+                    f'ee={self.skin_joints[-1]}, solver={solver}, '
+                    f'n=\'{name}\')')
+        self.ik_handle, effector = pm.ikHandle(sj=joints[0], ee=joints[-1],
+                                               solver=solver, n=name)
+        pm.hide(self.ik_handle)
+        self.pymel_limb.connect_multi_element(self.ik_handle, SYSTEM_NODES)
+
+    def build(self):
+        """
+        create the whole rig of this limb
+        :return:
+        :rtype:
+        """
+        self._pre_build()
+
+        self._create_groups()
+        self._create_tip_joint()
+        for ik in (False, True):
+            self._create_kinematics_joints(ik=ik)
+        self._create_ik_handle()
+        self._blend_joint_chains()
+        # self._create_ik_handle_anim(constraint_switch=False)
+        self._parent_followers_ik_handles()
+        # self._add_constraint_switch()
+
+        self._post_build()

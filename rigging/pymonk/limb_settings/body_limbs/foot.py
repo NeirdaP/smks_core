@@ -12,3 +12,4 @@ class Foot(BaseSideLimb):
         self.direction = (0, -.5, 1)
         self.up_direction = (0, 1, 0)
         self.width = self.length * .66
+        self.ik = True

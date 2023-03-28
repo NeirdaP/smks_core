@@ -411,7 +411,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return self.get_connected_elements(ae.GUIDE_JOINTS)
 
     def get_followers(self):
-        return self.get_connected_elements(ae.FOLLOWER_GUIDES)
+        return self.get_connected_elements(ae.FOLLOWERS)
 
     def get_leader(self):
         try:
@@ -499,6 +499,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_ik_controllers(self):
         return self.get_connected_elements(ae.IK_CONTROLLERS)
+
+    def get_ik_handles(self):
+        return self.get_connected_elements(ae.IK_HANDLES)
 
     def get_ik_controllers_mirror(self):
         return self.get_connected_elements(ae.CONTROLLERS_MIRROR_IK)
@@ -743,7 +746,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                               element_plug_attribute_name, multi=False)
 
     def add_follower(self, follower):
-        follower_attribute_name = ae.FOLLOWER_GUIDES
+        if not isinstance(follower, PymelLimb):
+            raise TypeError(f'Expected a follower of type {PymelLimb}, '
+                            f'got {follower} ({type(follower)}).')
+        follower_attribute_name = ae.FOLLOWERS
         try:
             self.get_attribute(follower_attribute_name)
         except pm.MayaAttributeError:

@@ -6,7 +6,7 @@ import datetime
 # import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import axes, joints, lib, xforms
-from smks_core.rigging import constraint_switch, rig_tools
+from smks_core.rigging import constraint_switches, rig_tools
 from supa.lib.py_tools.projects.HPS import hps_tools, hps_rigging
 from supa.lib.py_tools.projects.HPS import hps_display, hps_lib
 
@@ -372,7 +372,7 @@ class AutoRig(AbstractAutorig):
                 LOGGER.debug('{}leader_items:'.format(SPACE * 2))
                 for item in leader_items:
                     LOGGER.debug('{}- {}'.format(SPACE * 3, item))
-                constraint_switch.constraint_switch(
+                constraint_switches.add_constraint_switch(
                     constraint_types=['orient', 'scale'],
                     leader_items=leader_items,
                     constrained_items=[anim_null, ],
@@ -533,7 +533,7 @@ class AutoRig(AbstractAutorig):
                             LOGGER.debug('{}- {}'.format(SPACE * 3, item))
                         # anim_null = mc.listRelatives(anim, p=True)[0]
                         anim_null = anim.getParent()
-                        constraint_switch.constraint_switch(
+                        constraint_switches.add_constraint_switch(
                             constraint_types=['parent', 'scale'],
                             leader_items=leader_items,
                             constrained_items=[anim_null, ],
@@ -545,7 +545,7 @@ class AutoRig(AbstractAutorig):
                         # ik_pv_null = mc.listRelatives(ik_pv, p=True)[0]
                         ik_pv_null = ik_pv.getParent()
                         leader_items.append(anim)
-                        constraint_switch.constraint_switch(
+                        constraint_switches.add_constraint_switch(
                             constraint_types=['parent', 'scale'],
                             leader_items=leader_items,
                             constrained_items=[ik_pv_null, ],

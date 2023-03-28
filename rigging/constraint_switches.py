@@ -476,7 +476,7 @@ def _constraint_switch(
 
 
 @decorators.undoable
-def constraint_switch(
+def add_constraint_switch(
         constraint_types,
         leader_items,
         constrained_items,

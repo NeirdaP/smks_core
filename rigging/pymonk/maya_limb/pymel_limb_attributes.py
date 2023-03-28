@@ -38,9 +38,11 @@ class AttributesEnum:
     IK_JOINTS = 'ik_joints'
     IK_JOINTS_MIRROR = 'ik_joints_mirror'
     SYSTEM_NODES = 'system_nodes'
+
     SYSTEM_GRP = 'system_grp'
     IK_SNAP = 'ik_snap'
     IK_SNAP_MIRROR = 'ik_snap_mirror'
+    IK_HANDLES = 'ik_handles'
     CONTROLLERS_MIRROR = 'controllers_mirror'
     CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
     CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'
@@ -52,7 +54,8 @@ class AttributesEnum:
     IK_MIRROR = 'ik_mirror'
     FK_MIRROR = 'fk_mirror'
 
-    FOLLOWER_GUIDES = 'followers'
+    FOLLOWERS = 'followers'
+    FOLLOWER_GUIDES = 'follower_guides'
 
     LIMB_PART_LABEL = 'limb_part_label'
     LIMB_PART_TYPE = 'limb_part_type'
@@ -73,8 +76,8 @@ class AttributesEnum:
         SIDE,
         SEGMENTS,
         AUTO_FOLLOW,
-        IK,
         FK,
+        IK,
         ORIENT_SWITCH,
         RIBBON,
         AIM_VECTOR,

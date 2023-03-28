@@ -10,7 +10,7 @@ from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import create
 from smks_core.rigging.create import abstract
 from smks_core.rigging import rig_tools
-from smks_core.rigging import constraint_switch
+from smks_core.rigging import constraint_switches
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core import naming_conventions as nc
 
@@ -252,7 +252,7 @@ class CamRigger(object):
 
         for anim, null in (
                 (self.aim_anim, self.aim_null), (self.up_anim, self.up_null)):
-            constraint_switch.constraint_switch(
+            constraint_switches.add_constraint_switch(
                 constraint_types=['parent'],
                 leader_items=[
                     'World', self.position_anim, self.offset_anim],
