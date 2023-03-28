@@ -338,7 +338,6 @@ class BaseRigBuilder(AbstractRigBuilder):
         :return:
         :rtype:
         """
-        # self.set_maya_to_anim_mode()
         LOGGER.info(f'Successfully ran {self.builder_type} on'
                     f' {self.pymel_limb}.')
         print('')

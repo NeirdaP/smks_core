@@ -154,6 +154,22 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         self._unlock_item_xforms(guide)
         pm.xform(guide, ws=True, matrix=matrix)
 
+    @staticmethod
+    def _mirror_nurbs_curve(source_shape, dest_shape):
+        LOGGER.debug(f'Mirroring source_shape: {source_shape} -> '
+                     f'dest_shape: {dest_shape}...')
+        source_points = pm.ls(f'{source_shape}.cv[*]', fl=True)
+        dest_points = pm.ls(f'{dest_shape}.cv[*]', fl=True)
+
+        pm.connectAttr(source_shape.worldSpace[0], dest_shape.create)
+        for source_cv, dest_cv in zip(source_points, dest_points):
+            position = source_cv.getPosition(space="world")
+            mirror_vector = [-1, 1, 1]
+            mirror_position = [a * b for a, b in zip(position, mirror_vector)]
+            dest_cv.setPosition(mirror_position, space="world")
+        pm.refresh()
+        pm.disconnectAttr(source_shape.worldSpace[0], dest_shape.create)
+
     def mirror_limb_guides(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1)):
         pymel_limb = self.pymel_limb
         if mirror_pymel_limb == pymel_limb:
@@ -180,6 +196,17 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             source_position = pm.xform(source_guide, q=True, ws=True, t=True)
             pm.xform(destination_guide, ws=True, t=[a * b for a, b in zip(
                 source_position, mirror_vector)])
+            destination_guide.radius.set(source_guide.radius.get())
+
+        source_guide_joints = pymel_limb.get_guide_joints()
+        destination_guide_joints = mirror_pymel_limb.get_guide_joints()
+        for source_guide_joint, destination_guide_joint in zip(
+                source_guide_joints, destination_guide_joints):
+            source_shape = source_guide_joint.getShape()
+            dest_shape = destination_guide_joint.getShape()
+            if source_shape and dest_shape:
+                self._mirror_nurbs_curve(source_shape, dest_shape)
+
         # message = 'Mirror limb guides complete'
         # return message
 

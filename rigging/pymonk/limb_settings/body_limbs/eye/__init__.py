@@ -1,16 +1,21 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
-from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
-    .eye_limb_initializer \
-    import \
-    EyeLimbInitializer
 
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.eye_rig_builder \
-    import EyeRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.mod_builders.eye_mod_builder \
-    import EyeModBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
+    .eye_limb_initializer import EyeLimbInitializer
+
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
     .eye_guide_builder import EyeGuideBuilder
+
+from smks_core.rigging.pymonk.maya_limb.builders.mod_builders.eye_mod_builder \
+    import EyeModBuilder
+
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
+    import PreRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.eye_rig_builder \
+    import EyeRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder\
+    import PostRigBuilder
 
 
 class Eye(BaseSideLimb):
@@ -66,6 +71,12 @@ class Eye(BaseSideLimb):
             'cornea': [0, 0, 0],
         }
 
+        self.conditional_rig_builders = (
+            (None, PreRigBuilder),
+            (None, EyeRigBuilder),
+            (None, PostRigBuilder),
+        )
+
     def initialize(self, pymel_limb, asset_name):
         EyeLimbInitializer(pymel_limb, self, asset_name)
 
@@ -80,16 +91,6 @@ class Eye(BaseSideLimb):
         :rtype: tuple
         """
         return EyeModBuilder(pymel_limb, self),
-
-    def get_rig_builders(self, pymel_limb):
-        """
-
-        :param pymel_limb:
-        :type pymel_limb:
-        :return:
-        :rtype: tuple
-        """
-        return EyeRigBuilder(pymel_limb, self),
 
     # @property
     # def controller(self):
