@@ -22,7 +22,11 @@ class HandIkRigBuilder(IkRigBuilder):
         Create an ikHandle on self.ik_joints
         """
         joints = list(self.skin_joints)
-        joints.append(self.tip_joint)
+        try:
+            if self.tip_joint:
+                joints.append(self.tip_joint)
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
         joints_amount = len(joints)
         if joints_amount == 1:
             raise JointChainTooShortError(f'Expecting at least 2 joints to '
@@ -49,13 +53,15 @@ class HandIkRigBuilder(IkRigBuilder):
         self._pre_build()
 
         self._create_groups()
-        self._create_tip_joint()
+        # self._create_tip_joint()
         for ik in (False, True):
             self._create_kinematics_joints(ik=ik)
-        self._create_ik_handle()
+        # self._create_ik_handle()
+        self._create_ik_tip_anim()
         self._blend_joint_chains()
         # self._create_ik_handle_anim(constraint_switch=False)
         self._parent_followers_ik_handles()
         # self._add_constraint_switch()
+        self._create_children_plug()
 
         self._post_build()

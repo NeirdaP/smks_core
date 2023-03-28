@@ -145,7 +145,11 @@ class IkRigBuilder(BaseRigBuilder):
         :type ik: bool
         """
         self.extended_skin_joints = list(self.skin_joints)
-        self.extended_skin_joints.append(self.tip_joint)
+        try:
+            if self.tip_joint:
+                self.extended_skin_joints.append(self.tip_joint)
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
         parent = self.extended_skin_joints[0].getParent()
         joints = []
         for i, joint in enumerate(self.extended_skin_joints):
@@ -221,9 +225,9 @@ class IkRigBuilder(BaseRigBuilder):
     def _create_switch_anim(self):
         switch_anim_null = self._create_null('switch',
                                              parent=self.parent_controllers[-1])
-        self.switch_anim = self._create_controller('switch',
-                                                   shape_preset='Square',
-                                                   parent=switch_anim_null)
+        self.switch_anim = self._create_ik_controller('switch',
+                                                      shape_preset='Square',
+                                                      parent=switch_anim_null)
         switch_anim = self.switch_anim
 
         matrix = pm.xform(self.skin_joints[0], q=True, ws=True, matrix=True)
@@ -238,6 +242,20 @@ class IkRigBuilder(BaseRigBuilder):
 
         # switch_null = rig_tools.add_null(self.switch_ctrl)
         self._connect_switch_attributes()
+
+    def _create_ik_tip_anim(self):
+        """
+        Create a controller for last ik_joint and parent all the limb's ik
+        handles to it.
+        """
+        joint = self.ik_joints[-1]
+        matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+        ik_tip_anim_null = self._create_null('ik',
+                                             parent=self.global_anim_grp,
+                                             matrix=matrix)
+        ik_tip_anim = self._create_ik_controller('ik', shape_preset='Square',
+                                   parent=ik_tip_anim_null, matrix=matrix)
+        pm.parentConstraint(ik_tip_anim, joint)
 
     def _rig_fk_attr(self):
         """
@@ -325,11 +343,17 @@ class IkRigBuilder(BaseRigBuilder):
         Create a null that follows the last skin joint, so that controllers
         can parent to it and follow the limb, whether it's in Ik or Fk mode.
         """
-        matrix = pm.xform(self.tip_joint, q=True, ws=True, matrix=True)
+        tip_joint = self.skin_joints[-1]
+        try:
+            if self.tip_joint:
+                tip_joint = self.tip_joint
+        except pm.MayaAttributeError as e:
+            LOGGER.warn(str(e))
+        matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_plug = self._create_null('children_plug',
-                                               parent=self.switch_anim,
+                                               parent=self.controllers[-1],
                                                matrix=matrix)
-        pm.parentConstraint(self.tip_joint, self.children_plug)
+        pm.parentConstraint(tip_joint, self.children_plug)
 
     @unlock_pymel_limb
     def _connect_follower_ik_attr(self, follower):
@@ -345,7 +369,7 @@ class IkRigBuilder(BaseRigBuilder):
             ik_handles = follower.get_ik_handles()
             if ik_handles:
                 pm.select(cl=True)
-                pm.parent(ik_handles, first_controller)
+                pm.parent(ik_handles, self.ik_controllers[-1])
             self._connect_follower_ik_attr(follower)
 
     def _add_constraint_switch(self, constraint_types=('parent', )):
