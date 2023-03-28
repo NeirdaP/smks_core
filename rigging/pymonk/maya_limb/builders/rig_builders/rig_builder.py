@@ -27,7 +27,7 @@ class RigBuilder(BaseRigBuilder):
         :return:
         :rtype:
         """
-        self._pre_create()
+        self._pre_build()
 
         # Build FK
         self.fk_rig_builder.create()
@@ -41,4 +41,4 @@ class RigBuilder(BaseRigBuilder):
 
         # Add Constraint Switches
 
-        self._post_create()
+        self._post_build()

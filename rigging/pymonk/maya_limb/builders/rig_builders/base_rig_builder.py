@@ -12,7 +12,7 @@ from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.display import set_color_index
 from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_root_limb_property
+    item_root_limb_property, item_limb_property
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
@@ -32,15 +32,19 @@ class BaseRigBuilder(AbstractRigBuilder):
     global_anim_grp = item_root_limb_property('anim_grp', None)
     global_system_grp = item_root_limb_property('system_grp', None)
     global_scale_null = item_root_limb_property('global_scale_null', None)
+    children_plug = item_limb_property('children_plug', None)
 
     @property
     def skin_joints(self):
-        return self.pymel_limb.get_connected_elements(
-            AttributesEnum.SKIN_JOINTS)
+        return self.pymel_limb.get_skin_joints()
 
     @property
     def base_skin_joint(self):
         return self.skin_joints[0]
+
+    @property
+    def fk_joints(self):
+        return self.pymel_limb.get_fk_joints()
 
     @property
     def controllers(self):
@@ -48,12 +52,7 @@ class BaseRigBuilder(AbstractRigBuilder):
 
     @property
     def fk_controllers(self):
-        return self.pymel_limb.get_connected_elements(
-            AttributesEnum.FK_CONTROLLERS)
-
-    # @property
-    # def skin_joints(self):
-    #     return self.pymel_limb.get_skin_joints()
+        return self.pymel_limb.get_fk_controllers()
 
     # @property
     # def global_skin_grp(self):
@@ -84,6 +83,12 @@ class BaseRigBuilder(AbstractRigBuilder):
         except pm.MayaAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.global_anim_grp = self._create_group('anim')
+
+    def _pre_build(self):
+        """
+        Write a message about running current Builder.
+        """
+        LOGGER.info(f'Running {self.builder_type} for {self.pymel_limb}...')
 
     def _create_fk_joint(self, name, parent=None, matrix=IDENTITY,
                          pymonk_type=AttributesEnum.FK_JOINTS):
@@ -137,7 +142,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         kwargs['pymonk_type'] = AttributesEnum.IK_CONTROLLERS
         return self._create_controller(*args, **kwargs)
 
-    def _create_joints(self):
+    def _create_skin_joints(self):
         """
         Create skin joints for every guide_joint the limb has
         :return:
@@ -151,9 +156,11 @@ class BaseRigBuilder(AbstractRigBuilder):
         else:
             parent = self.parent_skin_joints[-1]
         for i, guide_jnt in enumerate(self.guide_joints):
-            parent = self._create_joint(str(i + 1), parent=parent,
-                                        matrix=pm.xform(guide_jnt, q=True,
-                                                        ws=True, matrix=True))
+            joint = self._create_joint(
+                str(i + 1), parent=parent,
+                matrix=pm.xform(guide_jnt, q=True, ws=True, matrix=True))
+            pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
+            parent = joint
 
     def _duplicate_guide_jnt_shape(self, guide_jnt, controller):
         LOGGER.debug(f'Duplicating shapes from {guide_jnt} to {controller}...')
@@ -175,18 +182,27 @@ class BaseRigBuilder(AbstractRigBuilder):
             LOGGER.debug(f'source_color_index {source_color_index}, new_index'
                          f' {new_index} ')
 
+    def _get_first_controller_parent(self):
+        """
+        Return the best suitable parent for base controller
+        :return:
+        :rtype:
+        """
+        parent_pymel_limb = self.parent_pymel_limb
+        if self.parent_pymel_limb is None:
+            return None
+        elif not self.parent_controllers:
+            # self.init_anim_grp()
+            return self.global_anim_grp
+        else:
+            return parent_pymel_limb.get_best_fk_controller_parent()
+
     def _create_controllers(self):
         """
         Create anim controllers for every guide_joint the limb has
 
         """
-        if self.parent_pymel_limb is None:
-            parent = None
-        elif not self.parent_controllers:
-            # self.init_anim_grp()
-            parent = self.global_anim_grp
-        else:
-            parent = self.parent_controllers[-1]
+        parent = self._get_first_controller_parent()
         for i, guide_jnt in enumerate(self.guide_joints):
             controller = self._create_controller(
                 str(i + 1), parent=parent, matrix=pm.xform(guide_jnt, q=True,
@@ -194,49 +210,49 @@ class BaseRigBuilder(AbstractRigBuilder):
                                                            matrix=True))
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 
-            pm.parentConstraint(controller, self.skin_joints[i])
+            # pm.parentConstraint(controller, self.skin_joints[i])
             parent = controller
 
-    def _reparent_child(self, child_limb):
-        LOGGER.info('reparent_child')
-        LOGGER.info('child_limb : {}'.format(child_limb))
-        child_mirror = False
-        last_joint_mirror = self.pymel_limb.get_skin_joints()[-1]
-        last_ctrl_mirror = self.pymel_limb.get_controllers()[-1]
-        if pm.hasAttr(child_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
-            child_mirror = True
-            if pm.hasAttr(self.pymel_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
-                last_joint_mirror = self.pymel_limb.get_skin_joints_mirror()[-1]
-                last_ctrl_mirror = self.pymel_limb.get_controllers_mirror()[-1]
-        # reparent joints
-        pm.parent(child_limb.get_skin_joints()[0],
-                  self.pymel_limb.get_skin_joints()[-1])
-
-        if child_mirror:
-            pm.parent(child_limb.get_skin_joints_mirror()[0],
-                      last_joint_mirror)
-
-        if child_limb.get_controllers():
-            child_ctrl_null = pm.listRelatives(
-                child_limb.get_controllers()[0], p=True)[0]
-            if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
-                pm.parentConstraint(self.pymel_limb.get_skin_joints()[-1],
-                                    child_ctrl_null,
-                                    mo=True)
-                if child_mirror:
-                    child_ctrl_null_mirror = pm.listRelatives(
-                        child_limb.get_controllers_mirror()[0], p=True)[0]
-                    pm.parentConstraint(last_joint_mirror,
-                                        child_ctrl_null_mirror,
-                                        mo=True)
-            else:
-                if pm.getAttr(self.pymel_limb.ik_fk) == 0:
-                    pm.parent(child_ctrl_null,
-                              self.pymel_limb.get_controllers()[-1])
-                    if child_mirror:
-                        child_ctrl_null_mirror = pm.listRelatives(
-                            child_limb.get_controllers_mirror()[0], p=True)[0]
-                        pm.parent(child_ctrl_null_mirror, last_ctrl_mirror)
+    # def _reparent_child(self, child_limb):
+    #     LOGGER.info('reparent_child')
+    #     LOGGER.info('child_limb : {}'.format(child_limb))
+    #     child_mirror = False
+    #     last_joint_mirror = self.pymel_limb.get_skin_joints()[-1]
+    #     last_ctrl_mirror = self.pymel_limb.get_controllers()[-1]
+    #     if pm.hasAttr(child_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
+    #         child_mirror = True
+    #         if pm.hasAttr(self.pymel_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
+    #             last_joint_mirror = self.pymel_limb.get_skin_joints_mirror()[-1]
+    #             last_ctrl_mirror = self.pymel_limb.get_controllers_mirror()[-1]
+    #     # reparent joints
+    #     pm.parent(child_limb.get_skin_joints()[0],
+    #               self.pymel_limb.get_skin_joints()[-1])
+    #
+    #     if child_mirror:
+    #         pm.parent(child_limb.get_skin_joints_mirror()[0],
+    #                   last_joint_mirror)
+    #
+    #     if child_limb.get_controllers():
+    #         child_ctrl_null = pm.listRelatives(
+    #             child_limb.get_controllers()[0], p=True)[0]
+    #         if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
+    #             pm.parentConstraint(self.pymel_limb.get_skin_joints()[-1],
+    #                                 child_ctrl_null,
+    #                                 mo=True)
+    #             if child_mirror:
+    #                 child_ctrl_null_mirror = pm.listRelatives(
+    #                     child_limb.get_controllers_mirror()[0], p=True)[0]
+    #                 pm.parentConstraint(last_joint_mirror,
+    #                                     child_ctrl_null_mirror,
+    #                                     mo=True)
+    #         else:
+    #             if pm.getAttr(self.pymel_limb.ik_fk) == 0:
+    #                 pm.parent(child_ctrl_null,
+    #                           self.pymel_limb.get_controllers()[-1])
+    #                 if child_mirror:
+    #                     child_ctrl_null_mirror = pm.listRelatives(
+    #                         child_limb.get_controllers_mirror()[0], p=True)[0]
+    #                     pm.parent(child_ctrl_null_mirror, last_ctrl_mirror)
 
     def _recursive_get_leaders_for_constraint_switch(self, pymel_limb):
         """
@@ -258,36 +274,52 @@ class BaseRigBuilder(AbstractRigBuilder):
             leaders_list.append(pymel_limb.get_controllers()[-1])
             return leaders_list
 
-    def _pre_create(self):
-        LOGGER.info('Rigging {}...'.format(self.pymel_limb))
-        if not self.guides:
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise NoGuidesError(
-                'No guides exist for this limb, please create them first.')
-        # Check if some skin_joints connected to pymel_limb already exist
-        if self.pymel_limb.get_skin_joints():
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise ExistingRigError(
-                'Some joints already exist for Limb {}'.format(self.limb_name))
-
-    def _post_create(self):
+    def _parent_children_skin_joints(self):
+        """
+        Automatically parent skin joints from children PymelLimbs in case of
+        single limb rebuild.
+        """
         for child in self.pymel_limb.get_children():
-            if child.get_skin_joints():
-                self._reparent_child(child)
+            child_skin_joints = child.get_skin_joints()
+            if child_skin_joints:
+                pm.parent(child_skin_joints[0], self.skin_joints[-1])
 
+    def _parent_children_controllers(self):
+        """
+        Automatically parent children PymelLimbs fk controllers in.
+        """
+        for child in self.pymel_limb.get_children():
+            try:
+                child_fk_controllers = child.get_fk_controllers()
+                if child_fk_controllers:
+                    pm.parent(child_fk_controllers[0],
+                              self.pymel_limb.get_best_fk_controller_parent())
+            except pm.MayaAttributeError:
+                continue
+
+    def _parent_children_elements(self):
+        self._parent_children_skin_joints()
+        self._parent_children_controllers()
+
+    def _auto_color_controllers(self):
         controllers = self.pymel_limb.get_controllers()
         if controllers:
             set_auto_color(controllers)
+
+    def _post_build(self):
+        """
+        Display a success message.
+        :return:
+        :rtype:
+        """
         # self.set_maya_to_anim_mode()
-        LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
+        LOGGER.info(f'Successfully ran {self.builder_type} on'
+                    f' {self.pymel_limb}.')
         print('')
 
     @abstractmethod
     def build(self):
-        self._pre_create()
-        self._post_create()
+        raise NotImplementedError('Please implement the method first.')
 
     @abstractmethod
     def delete(self):

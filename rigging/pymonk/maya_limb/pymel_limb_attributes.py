@@ -57,6 +57,7 @@ class AttributesEnum:
     LIMB_PART_LABEL = 'limb_part_label'
     LIMB_PART_TYPE = 'limb_part_type'
     FOLLOWER_PLUG = 'follower_plug'
+    CHILDREN_PLUG = 'children_plug'
 
     DEFINITION = 'definition'
 

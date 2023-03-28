@@ -77,6 +77,10 @@ class AbstractBuilder(ABC):
                                  self.third_controller_name]
 
     @property
+    def builder_type(self):
+        return self.__class__.__name__
+
+    @property
     def pymel_limb(self):
         return self._pymel_limb
 

@@ -5,12 +5,19 @@ from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
     .limb_initializer import LimbInitializer
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.guide_builder\
     import GuideBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
+    import BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.rig_builder \
-    import RigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
+    .post_rig_builder import \
+    PostRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
+    import PreRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder \
+    import SkinRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 
@@ -52,13 +59,16 @@ class BaseLimb(AbstractLimb):
 
         rig_builders = []
         conditional_builders = (
+            (None, PreRigBuilder),
             (AttributesEnum.FK, FkRigBuilder),
             (AttributesEnum.IK, IkRigBuilder),
+            (None, SkinRigBuilder),
             # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)
+            (None, PostRigBuilder),
         )
         for attr_name, builder_type in conditional_builders:
-            if pymel_limb.get_attribute(attr_name).get():
+            if attr_name is None or pymel_limb.get_attribute(attr_name).get():
                 LOGGER.debug(f'Adding {builder_type} {pymel_limb}...')
                 rig_builders.append(builder_type(pymel_limb, self))
         LOGGER.debug(f'pymel_limb {pymel_limb} has {len(rig_builders)} '

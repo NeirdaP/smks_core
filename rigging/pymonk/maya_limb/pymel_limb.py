@@ -524,6 +524,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_ik_mirror(self):
         return self.get_connected_elements(ae.IK_MIRROR)
 
+    def get_best_fk_controller_parent(self):
+        """
+        :return: children_plug null if any, or the last fk controller.
+        :rtype: pm.nt.Transform
+        """
+        try:
+            return self.get_connected_element(ae.CHILDREN_PLUG)
+        except pm.MayaAttributeError:
+            return self.get_fk_controllers()[-1]
+
     def get_multi_attributes(self):
         multi_attributes = []
         for attr in pm.listAttr(self, ud=True):

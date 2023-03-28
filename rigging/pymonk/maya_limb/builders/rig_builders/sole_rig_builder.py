@@ -143,21 +143,21 @@ class SoleRigBuilder(IkRigBuilder):
         guides_list.append(self.parent_pymel_limb.get_guide_joints()[0])
         guides_list.append(
             self.parent_pymel_limb.get_parent().get_guide_joints()[0])
-        self._create_joints(guides_list=guides_list, suffix='_rv_foot_jnt',
-                            reorient=False, match_orient=False)
+        self._create_skin_joints(guides_list=guides_list, suffix='_rv_foot_jnt',
+                                 reorient=False, match_orient=False)
 
         # create the IK chain
         ik_guides_list = [
             self.parent_pymel_limb.get_parent().get_guide_joints()[0],
             self.parent_pymel_limb.get_guide_joints()[0],
             self.pymel_limb.get_guide_joints()[0]]
-        self._create_joints(guides_list=ik_guides_list, suffix='_ik_jnt',
-                            attr=AttributesEnum.IK_JOINTS,
-                            match_orient=False)
+        self._create_skin_joints(guides_list=ik_guides_list, suffix='_ik_jnt',
+                                 attr=AttributesEnum.IK_JOINTS,
+                                 match_orient=False)
 
         # and the FK chain
-        self._create_joints(guides_list=ik_guides_list, suffix='_fk_jnt',
-                            attr=AttributesEnum.IK_SNAP)
+        self._create_skin_joints(guides_list=ik_guides_list, suffix='_fk_jnt',
+                                 attr=AttributesEnum.IK_SNAP)
 
         ik_jnt_attr = AttributesEnum.IK_JOINTS
         jnt_attr = AttributesEnum.SKIN_JOINTS

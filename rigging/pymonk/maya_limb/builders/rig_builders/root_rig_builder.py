@@ -20,7 +20,7 @@ class RootRigBuilder(BaseRigBuilder):
     def _parent_groups(self):
         pass
 
-    def _create_joints(self):
+    def _create_skin_joints(self):
         """
         Create skin joints for every guide_joint the limb has
         :return:
@@ -68,10 +68,10 @@ class RootRigBuilder(BaseRigBuilder):
             'global_scale', parent=self.global_system_grp)
         pm.scaleConstraint(self.controllers[0], self.global_scale_null)
 
-    def _pre_create(self):
+    def _pre_build(self):
         LOGGER.info('Rigging {}...'.format(self.pymel_limb))
 
-    def _post_create(self):
+    def _post_build(self):
         for child in self.pymel_limb.get_children():
             if child.get_skin_joints():
                 self._reparent_child(child)
@@ -80,14 +80,14 @@ class RootRigBuilder(BaseRigBuilder):
         print('')
 
     def build(self):
-        self._pre_create()
+        self._pre_build()
         self._create_groups()
         self._parent_groups()
-        self._create_joints()
+        self._create_skin_joints()
         self._create_controllers()
         add_scale_attributes(self.controllers[0])
         self._create_global_scale_null()
-        self._post_create()
+        self._post_build()
 
     def delete(self):
         pass
