@@ -26,12 +26,12 @@ class Hand(BaseSideLimb):
         self.offset = (0, 0, 0)
         self.segments = 1
         self.length = 5
-        self.ik = True
+        self.add_ik = True
 
         self.conditional_rig_builders = (
             (None, PreRigBuilder),
-            (AttributesEnum.FK, FkRigBuilder),
-            (AttributesEnum.IK, HandIkRigBuilder),
+            (AttributesEnum.ADD_FK, FkRigBuilder),
+            (AttributesEnum.ADD_IK, HandIkRigBuilder),
             (None, SkinRigBuilder),
             # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)

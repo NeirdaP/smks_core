@@ -43,8 +43,8 @@ class AbstractLimb(object):
 
         self.segments = 1
         self.auto_follow = True
-        self.fk = True
-        self.ik = False
+        self.add_fk = True
+        self.add_ik = False
         self.orient_switch = False
         self.ribbon = False
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME

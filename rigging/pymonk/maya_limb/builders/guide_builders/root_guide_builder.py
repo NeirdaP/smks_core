@@ -27,16 +27,8 @@ class RootGuideBuilder(BaseGuideBuilder):
             self.third_controller_name: {'shape': 'Fly'},
         }
 
-    guides_root_grp = item_root_limb_property('guides_root_grp', None)
-
-    def _create_guide_helpers_grp(self):
-        """
-        create a new group and connect it in the PymelLimb.guide_helpers_grp
-        attribute
-        """
-        self.guide_helpers_grp = self._create_global_group('guide_helpers')
-        self.guide_helpers_grp.overrideEnabled.set(1)
-        self.guide_helpers_grp.overrideDisplayType.set(2)
+    global_guides_root_grp = item_root_limb_property('guides_root_grp', None)
+    guide_locks_grp = item_root_limb_property('guide_locks_grp', None)
 
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.guide_joints):
@@ -48,16 +40,12 @@ class RootGuideBuilder(BaseGuideBuilder):
                                               shape_preset=shape_preset,
                                               color=color)
 
-    def _create_groups(self):
-        self.guides_root_grp = self._create_global_group('guides_root')
-        self.guides_grp = self._create_global_group('guides')
-        self.guide_joints_grp = self._create_global_group('guide_joints')
-        self._create_guide_helpers_grp()
-
-    def _parent_groups(self):
-        pm.parent(self.guides_grp, self.guides_root_grp)
-        pm.parent(self.guide_helpers_grp, self.guides_root_grp)
-        pm.parent(self.guide_joints_grp, self.guides_root_grp)
+    # def _create_groups(self):
+    #     self.guides_root_grp = self._create_global_group('guides_root')
+    #     self.guides_grp = self._create_global_group('guides')
+    #     self.guide_joints_grp = self._create_global_group('guide_joints')
+    #     self.guide_locks_grp = self._create_global_group('guide_locks')
+    #     self._create_guide_helpers_grp()
 
     def _create_guide_node(self, extra_part):
         """
@@ -114,9 +102,8 @@ class RootGuideBuilder(BaseGuideBuilder):
             # guides
             raise ExistingGuidesError(
                 'Some guides already exist for Limb {}'.format(self.limb_name))
-
-        self._create_groups()
-        self._parent_groups()
+        self._init_guides_global_groups()
+        # self._init_global_groups()
         self._create_guides()
         self._create_guide_joints()
         self._create_guide_controllers()

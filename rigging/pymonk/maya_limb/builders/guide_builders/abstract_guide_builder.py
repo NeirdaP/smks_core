@@ -2,6 +2,7 @@ from abc import abstractmethod
 
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder \
     import AbstractBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -33,10 +34,11 @@ class AbstractGuideBuilder(AbstractBuilder):
         self._tip_guides_shader = None
         self._up_guides_shader = None
 
-    #
+    global_guides_root_grp = item_root_limb_property('guides_root_grp', None)
     guides_grp = item_root_limb_property('guides_grp', None)
     guide_helpers_grp = item_root_limb_property('guide_helpers_grp', None)
     guide_joints_grp = item_root_limb_property('guide_joints_grp', None)
+    guide_locks_grp = item_root_limb_property('guide_locks_grp', None)
 
     @property
     def guides(self):
@@ -125,6 +127,61 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         pm.selectType(allObjects=False)
         pm.selectType(nurbsSurface=True)
+
+    def _init_guides_root_grp(self):
+        try:
+            pm.objExists(self.global_guides_root_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.global_guides_root_grp = self._create_global_group(
+                'guides_root', parent=self.global_rig_root_grp)
+            pm.lockNode(self.global_guides_root_grp, lock=True)
+
+    def _init_guide_helpers_grp(self):
+        try:
+            pm.objExists(self.guide_helpers_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.guide_helpers_grp = self._create_global_group(
+                'guide_helpers', parent=self.global_guides_root_grp)
+            self.guide_helpers_grp.overrideEnabled.set(1)
+            self.guide_helpers_grp.overrideDisplayType.set(2)
+            pm.lockNode(self.guide_helpers_grp, lock=True)
+
+    def _init_guides_grp(self):
+        try:
+            pm.objExists(self.guides_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.guides_grp = self._create_global_group(
+                'guides', parent=self.global_guides_root_grp)
+            pm.lockNode(self.guides_grp, lock=True)
+
+    def _init_guide_joints_grp(self):
+        try:
+            pm.objExists(self.guide_joints_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.guide_joints_grp = self._create_global_group(
+                'guide_joints', parent=self.global_guides_root_grp)
+            pm.lockNode(self.guide_joints_grp, lock=True)
+
+    def _init_guide_locks_grp(self):
+        try:
+            pm.objExists(self.guide_locks_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.guide_locks_grp = self._create_global_group(
+                'guide_locks', parent=self.global_guides_root_grp)
+            pm.lockNode(self.guide_locks_grp, lock=True)
+
+    def _init_guides_global_groups(self):
+        self._init_global_rig_root_grp()
+        self._init_guides_root_grp()
+        self._init_guides_grp()
+        self._init_guide_joints_grp()
+        self._init_guide_helpers_grp()
+        self._init_guide_locks_grp()
 
     @abstractmethod
     def build(self):

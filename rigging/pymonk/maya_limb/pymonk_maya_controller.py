@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
@@ -14,14 +14,45 @@ class PymonkMayaController(MayaSceneController):
     @staticmethod
     def is_guide(item):
         LOGGER.info(f'Checking if item {item} is a guide...')
-        return any([
-            AttributesEnum.GUIDES in connection.attrName()
-            for connection in pm.listConnections(
-                f'{item}.{AttributesEnum.LIMB_PART_TYPE}', p=True)])
+        try:
+            return any([
+                AttributesEnum.GUIDES in connection.attrName()
+                for connection in pm.listConnections(
+                    f'{item}.{AttributesEnum.LIMB_PART_TYPE}', p=True)])
+        except pm.MayaAttributeError:
+            return False
+
+    @classmethod
+    def is_guide_lock(cls, item):
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Checking if item: {item} is a guide_lock...')
+        LOGGER.info(f'{ind.nt(1)}Listing constrains...')
+        for constraint in pm.listConnections(f'{item}', p=False,
+                                             type='constraint'):
+            LOGGER.info(f'{ind.nt(2)}- {constraint}')
+            for connection in pm.listConnections(constraint, p=False,
+                                                 type='transform'):
+                if cls.is_guide(connection):
+                    LOGGER.info(f'{ind.nt(3)}connection: {connection} is a '
+                                f'guide!')
+                    return connection
+        return False
 
     @property
     def selected_guides(self):
         return [_ for _ in self.selected_transforms if self.is_guide(_)]
+
+    @property
+    def selected_guide_locks(self):
+        return [_ for _ in self.selected_transforms if self.is_guide_lock(_)]
+
+    def get_guides_from_locks(self, guide_locks):
+        ind = Indent(0)
+        guides = []
+        LOGGER.info(f'Returning guides from {len(guide_locks)} guide_locks...')
+        for guide_lock in guide_locks:
+            guides.append(self.is_guide_lock(guide_lock))
+        return guides
 
     @staticmethod
     def set_maya_to_guide_mode():

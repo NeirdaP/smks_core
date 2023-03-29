@@ -3,6 +3,8 @@ from abc import ABC, abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_root_limb_property
 
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -75,6 +77,12 @@ class AbstractBuilder(ABC):
         self.controller_names = [self.first_controller_name,
                                  self.second_controller_name,
                                  self.third_controller_name]
+
+    global_rig_root_grp = item_root_limb_property('rig_root_grp', None)
+    global_msh_grp = item_root_limb_property('msh_grp', None)
+    global_system_grp = item_root_limb_property('system_grp', None)
+    global_skin_grp = item_root_limb_property('skin_grp', None)
+    global_anim_grp = item_root_limb_property('anim_grp', None)
 
     @property
     def builder_type(self):
@@ -340,8 +348,8 @@ class AbstractBuilder(ABC):
         self.pymel_limb.connect_multi_element(controller, pymonk_type)
         return controller
 
-    def _create_global_group(self, name, extra_part=None,
-                             pymonk_type=AttributesEnum.SYSTEM_NODES):
+    def _create_global_group(self, name, extra_part=None, parent=None,
+                             pymonk_type=AttributesEnum.GLOBAL_GROUPS):
         """
         Create a single group that does not automatically hold the
         limb name
@@ -363,8 +371,11 @@ class AbstractBuilder(ABC):
             extra_part=extra_part)
         try:
             global_group = pm.PyNode(group_name)
+            raise NameError(f'A node named {group_name} already exists:'
+                            f' {global_group} ({type(global_group)}).')
         except pm.MayaNodeError:
-            global_group = pm.createNode('transform', n=group_name)
+            global_group = pm.createNode('transform', n=group_name,
+                                         parent=parent)
         except Exception:
             raise
         LOGGER.debug(f'global_group: {global_group}')
@@ -412,6 +423,57 @@ class AbstractBuilder(ABC):
         if matrix != IDENTITY:
             pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
+
+    def _init_global_rig_root_grp(self):
+        try:
+            pm.objExists(self.global_rig_root_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.global_rig_root_grp = self._create_global_group('rig_root')
+            pm.lockNode(self.global_rig_root_grp, lock=True)
+
+    def _init_global_msh_grp(self):
+        try:
+            pm.objExists(self.global_msh_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.global_msh_grp = self._create_global_group(
+                'msh', parent=self.global_rig_root_grp)
+            pm.lockNode(self.global_msh_grp, lock=True)
+
+    def _init_global_system_grp(self):
+        try:
+            pm.objExists(self.global_system_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.global_system_grp = self._create_global_group(
+                'system', parent=self.global_rig_root_grp)
+            pm.hide(self.global_system_grp)
+            pm.lockNode(self.global_system_grp, lock=True)
+
+    def _init_global_skin_grp(self):
+        try:
+            pm.objExists(self.global_skin_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.global_skin_grp = self._create_global_group(
+                'skin', parent=self.global_system_grp)
+            pm.lockNode(self.global_skin_grp, lock=True)
+
+    def _init_global_anim_grp(self):
+        try:
+            pm.objExists(self.global_anim_grp)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.global_anim_grp = self._create_global_group(
+                'anim', parent=self.global_rig_root_grp)
+            pm.lockNode(self.global_anim_grp, lock=True)
+
+    def _init_global_groups(self):
+        self._init_global_msh_grp()
+        self._init_global_anim_grp()
+        self._init_global_system_grp()
+        self._init_global_skin_grp()
 
     @abstractmethod
     def build(self):

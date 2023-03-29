@@ -109,15 +109,14 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         #                            parent=None,
         #                            extra_part='lock',
         #                            transform_type=DEFAULT_TRANSFORM_TYPE)
-        lock_item = create.controller(guide,
-                                      matrix=pm.xform(guide, q=True, ws=True,
-                                                      matrix=True),
-                                      parent=None,
-                                      extra_part='lock',
-                                      scale=(guide.radius.get() * .75,) * 3,
-                                      shape_preset=ShapePresets.AXES_CTR,
-                                      line_width=PymonkEnum.CONTROLLER_WIDTH,
-                                      transform_type=DEFAULT_TRANSFORM_TYPE)
+        lock_item = create.controller(
+            guide, matrix=pm.xform(guide, q=True, ws=True, matrix=True),
+            parent=self.guide_locks_grp,
+            extra_part='lock',
+            scale=(guide.radius.get() * .75,) * 3,
+            shape_preset=ShapePresets.AXES_CTR,
+            line_width=PymonkEnum.CONTROLLER_WIDTH,
+            transform_type=DEFAULT_TRANSFORM_TYPE)
         pm.parentConstraint(lock_item, guide)
 
         self._lock_item_xforms(guide)
@@ -133,8 +132,8 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         :rtype:
         """
         LOGGER.info(f'Unlocking guide {guide}...')
-        constraints = set(pm.listConnections(
-            s=True, d=False, type='constraint'))
+        constraints = set(pm.listConnections(s=True, d=False,
+                                             type='constraint'))
 
         source_connections = set(
             pm.listConnections(constraints, s=True, d=False, type='transform'))

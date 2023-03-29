@@ -357,7 +357,13 @@ class IkRigBuilder(BaseRigBuilder):
 
     @unlock_pymel_limb
     def _connect_follower_ik_attr(self, follower):
-        follower.connect_attr(IK, self.ik_attr)
+        follower_ik_attribute = follower.get_attribute(IK)
+        if self.ik_attr not in pm.listConnections(follower_ik_attribute,
+                                                  p=True):
+            follower.connect_attr(IK, self.ik_attr)
+        else:
+            LOGGER.info(f'Ik connection of {follower_ik_attribute} ->'
+                        f' {self.ik_attr} already made.')
 
     def _parent_followers_ik_handles(self):
         """
@@ -592,7 +598,7 @@ class IkRigBuilder(BaseRigBuilder):
         self._pre_build()
         # self._create_skin_joints()
         # self._create_fk_controllers()
-
+        self._init_global_groups()
         self._create_groups()
         self._create_tip_joint()
         for ik in (False, True):

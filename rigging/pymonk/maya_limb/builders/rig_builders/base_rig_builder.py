@@ -18,8 +18,6 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    NoGuidesError, ExistingRigError
 from smks_core.utils.maya.shapes import MayaShapes
 
 
@@ -27,10 +25,6 @@ class BaseRigBuilder(AbstractRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(BaseRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    global_rig_grp = item_root_limb_property('rig_grp', None)
-    global_skin_grp = item_root_limb_property('skin_grp', None)
-    global_anim_grp = item_root_limb_property('anim_grp', None)
-    global_system_grp = item_root_limb_property('system_grp', None)
     global_scale_null = item_root_limb_property('global_scale_null', None)
     children_plug = item_limb_property('children_plug', None)
 
@@ -76,13 +70,6 @@ class BaseRigBuilder(AbstractRigBuilder):
     #     except pm.MayaAttributeError as e:
     #         LOGGER.warning(f'{e}. Creating it.')
     #         self.skin_grp = self.create_group('skin')
-
-    def init_anim_grp(self):
-        try:
-            pm.objExists(self.global_anim_grp)
-        except pm.MayaAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
-            self.global_anim_grp = self._create_group('anim')
 
     def _pre_build(self):
         """

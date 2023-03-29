@@ -11,6 +11,7 @@ class Toes(Fingers):
         self.segments = 1
         self.length = 3
         self.width = self.length * 4
+        self.add_ik = True
 
         # amount of toes required
         self.amount = 1

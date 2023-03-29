@@ -26,6 +26,7 @@ class AttributesEnum:
     GUIDES = 'guides'
     GUIDES_MEMORY = 'guides_memory'
     GUIDE_SYSTEM_NODES = 'guide_system_nodes'
+    GLOBAL_GROUPS = 'global_groups'
     GUIDES_GRP = 'guides_grp'
     GUIDE_JOINTS_GRP = 'guide_joints_grp'
     GUIDE_HELPERS_GRP = 'guide_helpers_grp'
@@ -48,6 +49,9 @@ class AttributesEnum:
     CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'
     SKIN_JOINTS_MIRROR = 'skin_joints_mirror'
     SYSTEM_NODES_MIRROR = 'system_nodes_mirror'
+
+    ADD_IK = 'add_ik'
+    ADD_FK = 'add_fk'
 
     IK = 'ik'
     FK = 'fk'
@@ -76,8 +80,8 @@ class AttributesEnum:
         SIDE,
         SEGMENTS,
         AUTO_FOLLOW,
-        FK,
-        IK,
+        ADD_FK,
+        ADD_IK,
         ORIENT_SWITCH,
         RIBBON,
         AIM_VECTOR,
@@ -86,3 +90,24 @@ class AttributesEnum:
     ALL_CONTROLLERS = (FK_CONTROLLERS, IK_CONTROLLERS)
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
+
+    GUIDES_DELETE_ATTRIBUTES = (
+        GUIDES,
+        GUIDE_JOINTS,
+        GUIDE_SYSTEM_NODES,
+    )
+
+    MOD_DELETE_ATTRIBUTES = (
+        SYSTEM_NODES,
+    )
+
+    RIG_DELETE_ATTRIBUTES = (
+        SKIN_JOINTS,
+        IK_SNAP,
+        IK_JOINTS,
+        IK_HANDLES,
+        FK_JOINTS,
+        FK_CONTROLLERS,
+        IK_CONTROLLERS,
+        SYSTEM_NODES,
+    )

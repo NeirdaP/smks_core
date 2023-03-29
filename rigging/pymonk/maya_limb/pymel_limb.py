@@ -31,7 +31,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     # PymelLim specific
     _jointClassID = 'pymel_limb'
-    BOOL_ATTRIBUTES = (ae.AUTO_FOLLOW,
+    BOOL_ATTRIBUTES = (ae.AUTO_FOLLOW, ae.ADD_FK, ae.ADD_IK,
                        ae.ORIENT_SWITCH, ae.RIBBON)
     SHORT_ATTRIBUTES = (ae.GLOBAL_INDEX,
                         ae.INCREMENT, ae.SEGMENTS)
@@ -534,7 +534,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         try:
             return self.get_connected_element(ae.CHILDREN_PLUG)
-        except pm.MayaAttributeError:
+        except (pm.MayaAttributeError, ConnectionError):
             return self.get_fk_controllers()[-1]
 
     def get_multi_attributes(self):
@@ -554,13 +554,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     @staticmethod
     def get_guides_delete_attributes():
-        return [ae.GUIDES,
-                ae.GUIDE_JOINTS,
-                ae.GUIDE_SYSTEM_NODES]
+        return ae.GUIDES_DELETE_ATTRIBUTES
 
     @staticmethod
     def get_mod_delete_attributes():
-        return [ae.SYSTEM_NODES, ]
+        return ae.MOD_DELETE_ATTRIBUTES
+
+    @staticmethod
+    def get_rig_delete_attributes():
+        return ae.RIG_DELETE_ATTRIBUTES
 
     def delete_attr(self, attr):
         """
@@ -626,13 +628,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             raise AttributeError(f'Only attributes of type multi should be '
                                  f'deleted. {attribute} should be skipped.')
         elements = self.get_connected_elements(attribute_name)
-        LOGGER.debug(f'Deleting {len(elements)} limb_elements from'
+        LOGGER.info(f'Deleting {len(elements)} limb_elements from'
                      f' {self}.{attribute_name} ('
                      f'{pm.getAttr(attribute, type=True)})...')
         for element in elements:
-            LOGGER.debug(f'{SPACE}- {element}')
+            LOGGER.info(f'{SPACE}- {element}')
+        elements_amount = len(elements)
         pm.delete(elements)
         self.reset_multi_attr(attribute_name)
+        return elements_amount
 
     # def add_label_attr(self, label):
     #     self.addAttr(label, at='bool')

@@ -35,8 +35,8 @@ class Cornea(EyePartsBuilder):
 
     def _create_system_msh(self):
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
-            self.surf, name=self._get_name(
-                MayaShapes.MESH, '{}_system'.format(self.name)))
+            self.surf, name=self._get_name(MayaShapes.MESH,
+                                           f'{self.name}_system'))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _connect_control_attributes(self):
@@ -54,6 +54,7 @@ class Cornea(EyePartsBuilder):
 
     def create_msh(self):
         self._create_surf()
+        self._connect_control_attributes()
         self._create_system_msh()
         self._create_render_msh()
         self._assign_shader()

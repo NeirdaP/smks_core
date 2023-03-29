@@ -14,12 +14,6 @@ class RootRigBuilder(BaseRigBuilder):
         self.name_args['core_name'] = ''
         self.naming_args['core_name'] = ''
 
-    def _create_groups(self):
-        pass
-
-    def _parent_groups(self):
-        pass
-
     def _create_skin_joints(self):
         """
         Create skin joints for every guide_joint the limb has
@@ -81,8 +75,7 @@ class RootRigBuilder(BaseRigBuilder):
 
     def build(self):
         self._pre_build()
-        self._create_groups()
-        self._parent_groups()
+        self._init_global_groups()
         self._create_skin_joints()
         self._create_controllers()
         add_scale_attributes(self.controllers[0])

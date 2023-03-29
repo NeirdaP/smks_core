@@ -444,15 +444,21 @@ class PymelLimbController(object):
         raise NotImplementedError('TMP')
 
     @staticmethod
-    def delete_limb_rig(pymel_limb):
-        for attribute_name in pymel_limb.get_mod_delete_attributes():
+    def delete_limb_rig(pymel_limb, indent=0):
+        ind = Indent(indent)
+        LOGGER.info(f'{ind.nt()}Deleting limb {pymel_limb} rig...')
+        for attribute_name in pymel_limb.get_rig_delete_attributes():
             # if attribute_name in (AttributesEnum.FOLLOWER_GUIDES, ):
             #     LOGGER.info(f'Skipping attribute_name {attribute_name}.')
             #     continue
+            LOGGER.info(f'{ind.nt(1)}- {attribute_name}')
             try:
-                pymel_limb.delete_limb_elements(attribute_name)
+                LOGGER.info(f'{ind.nt(2)}Trying to delete {attribute_name} '
+                            f'limb elements...')
+                count = pymel_limb.delete_limb_elements(attribute_name)
+                LOGGER.info(f'{ind.nt(3)}Deleted {count} elements.')
             except pm.MayaAttributeError as e:
-                LOGGER.warning(str(e))
+                LOGGER.warning(f'{ind.nt(3)}{str(e)}')
         # pm.delete(
         #     pymel_limb.get_connected_elements(AttributesEnum.SYSTEM_NODES))
         # # if pymel_limb.otherType.get() == PymonkEnum.ROOT:

@@ -11,4 +11,4 @@ class Leg(BaseSideLimb):
         self.direction = (0, -1, 0)
         self.up_direction = (0, 0, 1)
         self.length = 42.5
-        self.ik = True
+        self.add_ik = True

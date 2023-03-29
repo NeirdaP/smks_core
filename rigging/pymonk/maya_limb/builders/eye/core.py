@@ -52,12 +52,12 @@ class Core(EyeAbstractBuilder):
         # self.type_data_attr = None
         self._global_builder = global_builder
 
-    global_rig_grp = item_root_limb_property('rig_grp', None)
-    global_skin_grp = item_root_limb_property('skin_grp', None)
-    global_anim_grp = item_root_limb_property('anim_grp', None)
-    global_system_grp = item_root_limb_property('system_grp', None)
-    global_scale_null = item_root_limb_property('global_scale_null', None)
-    global_msh_grp = item_root_limb_property('msh_grp', None)
+    # global_rig_grp = item_root_limb_property('rig_grp', None)
+    # global_skin_grp = item_root_limb_property('skin_grp', None)
+    # global_anim_grp = item_root_limb_property('anim_grp', None)
+    # global_system_grp = item_root_limb_property('system_grp', None)
+    # global_scale_null = item_root_limb_property('global_scale_null', None)
+    # global_msh_grp = item_root_limb_property('msh_grp', None)
 
     @property
     def global_builder(self):
@@ -113,7 +113,7 @@ class Core(EyeAbstractBuilder):
     def _create_anim_grp(self):
         try:
             return self.anim_grp
-        except pm.MayaAttributeError as e:
+        except (pm.MayaAttributeError, ConnectionError) as e:
             LOGGER.warning(str(e))
             LOGGER.info('Creating anim groups...')
             # self.global_anim_grp = self._create_global_group('anim')

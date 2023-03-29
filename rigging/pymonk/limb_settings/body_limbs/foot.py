@@ -27,12 +27,12 @@ class Foot(BaseSideLimb):
         self.direction = (0, -.5, 1)
         self.up_direction = (0, 1, 0)
         self.width = self.length * .66
-        self.ik = True
+        self.add_ik = True
 
         self.conditional_rig_builders = (
             (None, PreRigBuilder),
-            (AttributesEnum.FK, FkRigBuilder),
-            (AttributesEnum.IK, HandIkRigBuilder),
+            (AttributesEnum.ADD_FK, FkRigBuilder),
+            (AttributesEnum.ADD_IK, HandIkRigBuilder),
             (None, SkinRigBuilder),
             # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)

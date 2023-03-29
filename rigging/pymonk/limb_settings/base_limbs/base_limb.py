@@ -28,8 +28,8 @@ class BaseLimb(AbstractLimb):
         super(BaseLimb, self).__init__()
         self.conditional_rig_builders = (
             (None, PreRigBuilder),
-            (AttributesEnum.FK, FkRigBuilder),
-            (AttributesEnum.IK, IkRigBuilder),
+            (AttributesEnum.ADD_FK, FkRigBuilder),
+            (AttributesEnum.ADD_IK, IkRigBuilder),
             (None, SkinRigBuilder),
             # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)
