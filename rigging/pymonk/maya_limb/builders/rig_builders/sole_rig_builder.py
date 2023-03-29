@@ -299,23 +299,16 @@ class SoleRigBuilder(IkRigBuilder):
             LOGGER.warning(str(e))
             return
 
-    def _create_rig(self):
-        """
-        create the whole rig of this limb
-        :return:
-        :rtype:
-        """
-
-        if not self.limb_type == PymonkEnum.SOLE:
-            raise TypeError(f'Expected a limb of type {PymonkEnum.SOLE}, '
-                            f'got: {self.limb_type}')
-        self._link_ikfk_from_parent()
-        self._rev_foot_rig()
-        # if self.side_name == 'left':
-        #     self._link_ikfk_from_parent(True)
-        #     self._rev_foot_rig(True)
+    def _get_parent_ik_handles(self):
+        parent_pymel_limb = self.parent_pymel_limb
+        LOGGER.info(f'parent_pymel_limb: {parent_pymel_limb}')
+        parent_ik_handles = parent_pymel_limb.get_ik_handles()
+        LOGGER.info(f'parent_ik_handles: {parent_ik_handles}')
 
     def build(self):
         self._pre_build()
-        self._create_rig()
+
+        self._get_parent_ik_handles()
+        # self._link_ikfk_from_parent()
+        # self._rev_foot_rig()
         self._post_build()

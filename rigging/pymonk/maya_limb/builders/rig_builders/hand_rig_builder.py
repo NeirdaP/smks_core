@@ -53,15 +53,11 @@ class HandIkRigBuilder(IkRigBuilder):
         self._pre_build()
 
         self._create_groups()
-        # self._create_tip_joint()
         for ik in (False, True):
             self._create_kinematics_joints(ik=ik)
-        # self._create_ik_handle()
         self._create_ik_tip_anim()
         self._blend_joint_chains()
-        # self._create_ik_handle_anim(constraint_switch=False)
         self._parent_followers_ik_handles()
-        # self._add_constraint_switch()
-        self._create_children_plug()
+        self._create_children_controllers_anchor()
 
         self._post_build()

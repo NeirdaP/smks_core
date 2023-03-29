@@ -27,7 +27,7 @@ class AbstractRigBuilder(AbstractModBuilder):
             else:
                 raise ValueError(f'Expected a tip_joint from limb {limb}, '
                                  f'got {limb.get_tip_joint()}.')
-        except (pm.MayaAttributeError, AttributeError) as e:
+        except (pm.MayaAttributeError, AttributeError, IndexError) as e:
             LOGGER.warning(str(e))
         LOGGER.info(f'{limb} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints

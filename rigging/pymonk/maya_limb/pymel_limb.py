@@ -161,7 +161,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_tip_joint(self):
         tip_joints = self.get_connected_elements(ae.TIP_JOINT)
-        if len(tip_joints) > 1:
+        if len(tip_joints) != 1:
             raise IndexError(f'Expected only one tip_joint for pymel_limb: '
                              f'{self}, got {tip_joints}.')
         return tip_joints[0]
@@ -540,9 +540,20 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :rtype: pm.nt.Transform
         """
         try:
-            return self.get_connected_element(ae.CHILDREN_PLUG)
+            return self.get_connected_element(ae.CHILDREN_CONTROLLERS_ANCHOR)
         except (pm.MayaAttributeError, ConnectionError):
             return self.get_fk_controllers()[-1]
+
+    def get_best_ik_controller_parent(self):
+        """
+        :return: children_plug null if any, or the last fk controller.
+        :rtype: pm.nt.Transform
+        """
+        return self.get_ik_controllers()[-1]
+        # try:
+        #     # return self.get_connected_element(ae.CHILDREN_CONTROLLERS_ANCHOR)
+        # except (pm.MayaAttributeError, ConnectionError):
+        #     return self.get_ik_controllers()[-1]
 
     def get_multi_attributes(self):
         multi_attributes = []

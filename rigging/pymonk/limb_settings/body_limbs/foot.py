@@ -1,17 +1,15 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder\
-    import FkRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.hand_rig_builder\
-    import HandIkRigBuilder
-
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder\
-    import PostRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
     import PreRigBuilder
-
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder\
+    import FkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.foot_rig_builder \
+    import FootRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder\
     import SkinRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder\
+    import PostRigBuilder
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
@@ -32,7 +30,7 @@ class Foot(BaseSideLimb):
         self.conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
-            (AttributesEnum.ADD_IK, HandIkRigBuilder),
+            (AttributesEnum.ADD_IK, FootRigBuilder),
             (None, SkinRigBuilder),
             # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)

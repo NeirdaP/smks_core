@@ -26,7 +26,6 @@ class BaseRigBuilder(AbstractRigBuilder):
         super(BaseRigBuilder, self).__init__(pymel_limb, limb_settings)
 
     global_scale_null = item_root_limb_property('global_scale_null', None)
-    children_plug = item_limb_property('children_plug', None)
 
     @property
     def skin_joints(self):

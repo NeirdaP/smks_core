@@ -84,7 +84,8 @@ class IkRigBuilder(BaseRigBuilder):
     switch_anim = item_limb_property('switch_anim', None)
     fk_pv = item_limb_property('fk_pv', None)
     tip_joint = item_limb_property('tip_joint', None)
-    children_plug = item_limb_property('children_plug', None)
+    children_controllers_anchor = item_limb_property(
+        'children_controllers_anchor', None)
 
     def _create_groups(self):
         """
@@ -343,7 +344,7 @@ class IkRigBuilder(BaseRigBuilder):
                 zip(self.ik_joints, self.fk_joints, self.extended_skin_joints)):
             self._ik_fk_blend(ik, fk, skin, i)
 
-    def _create_children_plug(self):
+    def _create_children_controllers_anchor(self):
         """
         Create a null that follows the last skin joint, so that controllers
         can parent to it and follow the limb, whether it's in Ik or Fk mode.
@@ -355,10 +356,10 @@ class IkRigBuilder(BaseRigBuilder):
         except pm.MayaAttributeError as e:
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
-        self.children_plug = self._create_null('children_plug',
+        self.children_controllers_anchor = self._create_null('children_controllers_anchor',
                                                parent=self.controllers[-1],
                                                matrix=matrix)
-        pm.parentConstraint(tip_joint, self.children_plug)
+        pm.parentConstraint(tip_joint, self.children_controllers_anchor)
 
     @unlock_pymel_limb
     def _connect_follower_ik_attr(self, follower):
@@ -369,6 +370,20 @@ class IkRigBuilder(BaseRigBuilder):
         else:
             LOGGER.info(f'Ik connection of {follower_ik_attribute} ->'
                         f' {self.ik_attr} already made.')
+
+    def _create_reverse_ik_tip_anim(self):
+        """
+        Create a controller for last ik_joint and parent all the limb's ik
+        handles to it.
+        """
+        joint = self.ik_joints[-1]
+        matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+        ik_tip_anim_null = self._create_null('reverse_ik',
+                                             parent=self.global_anim_grp,
+                                             matrix=matrix)
+        ik_tip_anim = self._create_ik_controller('reverse_ik',
+                                                 shape_preset='Square',
+                                   parent=ik_tip_anim_null, matrix=matrix)
 
     def _parent_followers_ik_handles(self):
         """
@@ -615,18 +630,7 @@ class IkRigBuilder(BaseRigBuilder):
         except JointChainTooShortError as e:
             LOGGER.warning(str(e))
 
-        # self._create_ik_handle_anim()
-
         self._blend_joint_chains()
-        # self._create_children_plug()
-        # self._create_ik_stretch()
-
-        # if self.limb_type not in (PymonkEnum.ROOT, PymonkEnum.SOLE):
-        #     if self.ik_fk == 1:
-        #
-        #     else:
-        #         if self.limb_type in (PymonkEnum.TOES, PymonkEnum.FOOT):
-        #             self._link_ikfk_from_parent()
         self._post_build()
 
     def delete(self):
