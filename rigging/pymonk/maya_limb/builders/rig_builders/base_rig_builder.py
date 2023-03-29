@@ -166,6 +166,11 @@ class BaseRigBuilder(AbstractRigBuilder):
             parent = self.global_skin_grp
         else:
             parent = self.parent_skin_joints[-1]
+
+        LOGGER.info(f'parent OLD: {parent}')
+        parent = self._get_best_joint_parent(ik=False)
+        LOGGER.info(f'parent NEW: {parent}')
+
         for i, guide_jnt in enumerate(self.guide_joints):
             joint = self._create_joint(
                 str(i + 1), parent=parent,

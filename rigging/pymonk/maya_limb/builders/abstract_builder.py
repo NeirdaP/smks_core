@@ -470,6 +470,12 @@ class AbstractBuilder(ABC):
             pm.lockNode(self.global_anim_grp, lock=True)
 
     def _init_global_groups(self):
+        """
+        Create and connect (if not already) msh_grp, anim_grp, system_grp and
+        skin_grp to root_limb.
+        :return:
+        :rtype:
+        """
         self._init_global_msh_grp()
         self._init_global_anim_grp()
         self._init_global_system_grp()

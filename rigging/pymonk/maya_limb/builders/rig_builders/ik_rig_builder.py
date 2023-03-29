@@ -38,7 +38,6 @@ class IkRigBuilder(BaseRigBuilder):
         super(IkRigBuilder, self).__init__(pymel_limb, limb_settings)
         self._ik_attr = None
         self._fk_attr = None
-        self.extended_skin_joints = None
 
     @property
     def ik_attr(self):
@@ -75,6 +74,10 @@ class IkRigBuilder(BaseRigBuilder):
     @property
     def ik_handles(self):
         return self.pymel_limb.get_ik_handles()
+
+    @property
+    def extended_skin_joints(self):
+        return self.get_limb_extended_skin_joints(self.pymel_limb)
 
     system_grp = item_limb_property('system_grp', None)
     ik_anim_grp = item_limb_property('ik_anim_grp', None)
@@ -127,6 +130,7 @@ class IkRigBuilder(BaseRigBuilder):
         """
         Create an ik tip joint based on tip_guide's position.
         """
+        LOGGER.info(f'Creating tip_joint for limb {self.pymel_limb}...')
         source_joints = self.skin_joints
         parent = source_joints[-1]
         matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
@@ -136,6 +140,7 @@ class IkRigBuilder(BaseRigBuilder):
         pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
         tip_joint.jo.set(0, 0, 0)
         tip_joint.r.set(0, 0, 0)
+        LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
 
     def _create_kinematics_joints(self, ik=False):
         """
@@ -144,13 +149,11 @@ class IkRigBuilder(BaseRigBuilder):
         :param ik: True for creating ik joint chain, False for fk joint chain.
         :type ik: bool
         """
-        self.extended_skin_joints = list(self.skin_joints)
-        try:
-            if self.tip_joint:
-                self.extended_skin_joints.append(self.tip_joint)
-        except pm.MayaAttributeError as e:
-            LOGGER.warning(str(e))
-        parent = self.extended_skin_joints[0].getParent()
+
+        # parent = self.extended_skin_joints[0].getParent()
+
+        parent = self._get_best_joint_parent(ik)
+
         joints = []
         for i, joint in enumerate(self.extended_skin_joints):
             matrix = pm.xform(joint, q=True, ws=True, matrix=True)
@@ -158,6 +161,8 @@ class IkRigBuilder(BaseRigBuilder):
             if ik:
                 joint = self._create_ik_joint(**kwargs)
             else:
+                parent = kwargs.get('parent')
+                LOGGER.info(f'parent: {parent} {type(parent)}')
                 joint = self._create_fk_joint(**kwargs)
             pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
             parent = joint
@@ -596,8 +601,6 @@ class IkRigBuilder(BaseRigBuilder):
         :rtype:
         """
         self._pre_build()
-        # self._create_skin_joints()
-        # self._create_fk_controllers()
         self._init_global_groups()
         self._create_groups()
         self._create_tip_joint()

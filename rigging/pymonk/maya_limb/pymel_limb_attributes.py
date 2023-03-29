@@ -35,6 +35,7 @@ class AttributesEnum:
     FK_CONTROLLERS = 'fk_controllers'
     GUIDE_JOINTS = 'guide_joints'
     SKIN_JOINTS = 'skin_joints'
+    TIP_JOINT = 'tip_joint'
     FK_JOINTS = 'fk_joints'
     IK_JOINTS = 'ik_joints'
     IK_JOINTS_MIRROR = 'ik_joints_mirror'

@@ -159,6 +159,13 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         return self.get_any_attribute(self.root, attribute_name)
 
+    def get_tip_joint(self):
+        tip_joints = self.get_connected_elements(ae.TIP_JOINT)
+        if len(tip_joints) > 1:
+            raise IndexError(f'Expected only one tip_joint for pymel_limb: '
+                             f'{self}, got {tip_joints}.')
+        return tip_joints[0]
+
     @staticmethod
     def is_valid_type(_type):
         """
