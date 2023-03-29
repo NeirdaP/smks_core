@@ -338,8 +338,8 @@ class BaseRigBuilder(AbstractRigBuilder):
         :return:
         :rtype:
         """
-        LOGGER.info(f'Successfully ran {self.builder_type} on'
-                    f' {self.pymel_limb}.')
+        LOGGER.info(
+            f'Successfully ran {self.builder_type} on {self.pymel_limb}.')
         print('')
 
     @abstractmethod

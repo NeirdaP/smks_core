@@ -380,20 +380,24 @@ class AssetController(AssetProperties):
             self.recursive_build_limb_guides(child_limb)
 
     def recursive_mirror_limb_guides(self, pymel_limb,
-                                     mirror_vector=(-1, 1, 1)):
+                                     from_side=PymonkEnum.LEFT,
+                                     mirror_vector=(-1, 1, 1), indent=0):
+        ind = Indent(indent)
         if pymel_limb.is_sided:
-            self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector)
+            side_name = pymel_limb.get_side_name()
+            if side_name == from_side:
+                LOGGER.debug(f'{ind.nt()}{pymel_limb} is from side {from_side} '
+                             f'and will be mirrored...')
+                self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector,
+                                        indent=indent + 1)
+            else:
+                LOGGER.debug(f'{ind.nt()}{pymel_limb}is not from side'
+                             f' {from_side} and will be ignored...')
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
-            # get each child side
-            child_side_name = child_limb.get_side_name()
-            # if child is sided
-            if child_side_name in PymonkEnum.SIDES:
-                # get mirror side
-                mirror_side = self.get_mirror_side(child_limb)
-                LOGGER.debug('mirror_side: {}'.format(mirror_side))
-
-            self.recursive_mirror_limb_guides(child_limb)
+            LOGGER.debug(f'{ind.nt(1)}running recursive_mirror_limb_guides '
+                         f'on child_limb: {child_limb}...')
+            self.recursive_mirror_limb_guides(child_limb, indent=indent + 1)
 
     def recursive_build_limb_mod(self, pymel_limb):
         """
@@ -577,7 +581,8 @@ class AssetController(AssetProperties):
         # self.set_pymel_limb_position(
         #     mirror_child_limb, parent_pymel_limb, position=mirror_position)
 
-    def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1)):
+    def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1),
+                           indent=0):
         """
         Get the mirror_pymel_limb from given pymel_limb and mirror the
         guide's position
@@ -588,6 +593,10 @@ class AssetController(AssetProperties):
         :return:
         :rtype:
         """
+        ind = Indent(indent)
+        LOGGER.debug(f'{ind.nt()}Mirroring limb_guides from {pymel_limb} '
+                     f'through '
+                     f'mirror_vector {mirror_vector}...')
         # Create an instance of GuideBuilder
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
