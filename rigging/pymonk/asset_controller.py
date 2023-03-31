@@ -383,7 +383,10 @@ class AssetController(AssetProperties):
     def mirror_limb(self, pymel_limb, mirror_vector=(-1, 1, 1), indent=0):
         parent_limb = pymel_limb.get_parent()
         mirror_parent = self.get_mirror_parent(parent_limb)
-        parent_pymel_limb = pymel_limb.get_parent()
+        mirror_side = self.get_mirror_side(pymel_limb)
+        mirror_position = get_mirror_position(
+            item=pymel_limb, parent=mirror_parent,
+            mirror_vector=mirror_vector)
         self.add_child_mirror_limb_from_pymel_limb(
             pymel_limb,
             mirror_parent,
