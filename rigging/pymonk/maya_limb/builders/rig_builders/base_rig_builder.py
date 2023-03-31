@@ -210,7 +210,10 @@ class BaseRigBuilder(AbstractRigBuilder):
             # self.init_anim_grp()
             return self.global_anim_grp
         else:
-            return parent_pymel_limb.get_best_fk_controller_parent()
+            best_fk_parent = parent_pymel_limb.get_best_fk_controller_parent()
+            if best_fk_parent:
+                return parent_pymel_limb.get_best_fk_controller_parent()
+        return self.global_anim_grp
 
     def _create_controllers(self):
         """

@@ -235,18 +235,19 @@ class AssetController(AssetProperties):
         :type indent: int
         """
         ind = Indent(indent)
-        LOGGER.debug(f'{ind.nt()}Adding child limb of type...')
-        LOGGER.debug(f'{ind.nt(1)}parent_pymel_limb: {parent_pymel_limb}')
-        LOGGER.debug(f'{ind.nt(1)}child_limb_type: {child_limb_type}')
-        LOGGER.debug(f'{ind.nt(1)}child_limb_settings: {child_limb_settings}')
+        LOGGER.info(f'{ind.nt()}Adding child limb of type...')
+        LOGGER.info(f'{ind.nt(1)}parent_pymel_limb: {parent_pymel_limb}')
+        LOGGER.info(f'{ind.nt(1)}child_limb_type: {child_limb_type}')
+        LOGGER.info(f'{ind.nt(1)}child_limb_settings: {child_limb_settings}')
         LOGGER.debug(f'{ind.nt(1)}position: {position}')
-        # LOGGER.debug(f'{ind.nt(1)}side: {side}')
         # LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
         # LOGGER.info(f'{ind.nt(1)}increment: {increment}')
 
         child_pymel_limb = self.get_initialized_pymel_limb(
             child_limb_type, limb_settings=child_limb_settings)
         LOGGER.debug(f'{ind.nt(2)}child_pymel_limb: {child_pymel_limb}')
+        LOGGER.debug(f'{ind.nt(3)}child_pymel_limb.get_side_name(): '
+                     f'{child_pymel_limb.get_side_name()}')
         # Make new_child_limb an actual child of limb
         if parent_pymel_limb:
             child_pymel_limb.setParent(parent_pymel_limb)

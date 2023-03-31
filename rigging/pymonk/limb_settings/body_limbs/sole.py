@@ -32,6 +32,7 @@ class Sole(BaseSideLimb):
         self.direction = (0, 0, -1)
         self.up_direction = (1, 0, 0)
         self.width = self.length * .66
+        self.add_ik = True
 
         self.conditional_rig_builders = (
             (None, PreRigBuilder),

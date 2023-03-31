@@ -299,6 +299,17 @@ class SoleRigBuilder(IkRigBuilder):
             LOGGER.warning(str(e))
             return
 
+    def _create_reverse_joints(self):
+        parent = self._get_best_joint_parent()
+        guide_transforms = list(self.guide_joints)
+        guide_transforms.reverse()
+        guide_transforms.append(self.tip_guide)
+        for i, joint in enumerate(guide_transforms):
+            position = pm.xform(joint, q=True, ws=True, t=True)
+            parent = self._create_base_joint(name=str(i), parent=parent)
+            pm.xform(parent, ws=True, t=position)
+            pm.xform(parent, ws=True, ro=self.aim_vector)
+
     def _get_parent_ik_handles(self):
         parent_pymel_limb = self.parent_pymel_limb
         LOGGER.info(f'parent_pymel_limb: {parent_pymel_limb}')
@@ -307,7 +318,7 @@ class SoleRigBuilder(IkRigBuilder):
 
     def build(self):
         self._pre_build()
-
+        self._create_reverse_joints()
         self._get_parent_ik_handles()
         # self._link_ikfk_from_parent()
         # self._rev_foot_rig()

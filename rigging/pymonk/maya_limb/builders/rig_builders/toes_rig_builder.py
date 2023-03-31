@@ -49,8 +49,6 @@ class ToesRigBuilder(IkRigBuilder):
     def build(self):
         """
         create the whole rig of this limb
-        :return:
-        :rtype:
         """
         self._pre_build()
 

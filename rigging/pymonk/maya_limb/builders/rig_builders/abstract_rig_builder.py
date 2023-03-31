@@ -47,5 +47,8 @@ class AbstractRigBuilder(AbstractModBuilder):
         except pm.MayaAttributeError as e:
             LOGGER.warning(f'{str(e)}. Returning last extended_skin_joint '
                            f'instead...')
-            return self.get_limb_extended_skin_joints(
+            last_extended_joints = self.get_limb_extended_skin_joints(
                 self.parent_pymel_limb)[-1]
+            if last_extended_joints:
+                return last_extended_joints
+            return self.global_skin_grp
