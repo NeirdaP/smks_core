@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER, SPACE
+from smks_core.rigging.pymonk.limb_settings.limb_exceptions import ColorError
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
@@ -35,6 +36,10 @@ class BaseLimbInitializer(object):
         self.pymel_limb.side.set(str(side).capitalize(), lock=lock)
 
     def set_color(self, color):
+        LOGGER.info(f'Setting color {color}...')
+        if not color:
+            raise ColorError(f'Expected a color name of type str, got {color}'
+                             f' {type(color)}.')
         self.pymel_limb.color.set(color)
 
     def set_limb_type(self, limb_type):
@@ -81,7 +86,7 @@ class BaseLimbInitializer(object):
 
     def set_global_index(self, global_index):
         LOGGER.debug(f'Setting global_index {global_index} to self.pymel_limb '
-                    f'{self.pymel_limb}...')
+                     f'{self.pymel_limb}...')
         if global_index is None:
             raise ValueError(f'Expected a global_index of type int, got '
                              f'{global_index}')

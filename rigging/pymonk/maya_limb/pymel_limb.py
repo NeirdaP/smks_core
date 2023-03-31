@@ -806,6 +806,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if side:
             color = PymonkEnum.SIDE_TO_COLOR.get(side)
             self.set_locked_attribute('color', color)
+        self.set_name()
 
     def get_limb_settings(self):
         limb_settings_dict = {}

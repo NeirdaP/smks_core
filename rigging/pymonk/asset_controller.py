@@ -380,6 +380,17 @@ class AssetController(AssetProperties):
         for child_limb in children_limbs:
             self.recursive_build_limb_guides(child_limb)
 
+    def mirror_limb(self, pymel_limb, mirror_vector=(-1, 1, 1), indent=0):
+        parent_limb = pymel_limb.get_parent()
+        mirror_parent = self.get_mirror_parent(parent_limb)
+        parent_pymel_limb = pymel_limb.get_parent()
+        self.add_child_mirror_limb_from_pymel_limb(
+            pymel_limb,
+            mirror_parent,
+            mirror_side=mirror_side,
+            mirror_position=mirror_position,
+            mirror_vector=mirror_vector)
+
     def recursive_mirror_limb_guides(self, pymel_limb,
                                      from_side=PymonkEnum.LEFT,
                                      mirror_vector=(-1, 1, 1), indent=0):

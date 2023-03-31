@@ -74,6 +74,7 @@ class AbstractLimb(object):
         color = PymonkEnum.SIDE_TO_COLOR.get(self.side)
         if not color:
             raise ColorError(f'Unable to get color from side {self.side}.')
+        return color
 
     def apply_mirror_vector(self, input_vector):
         return [a * b for a, b in zip(input_vector, self.mirror_vector)]
