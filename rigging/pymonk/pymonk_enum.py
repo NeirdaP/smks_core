@@ -23,6 +23,8 @@ class PymonkEnum:
     CONTROLLER_WIDTH = 2.5
 
     SIDES = LEFT, RIGHT
+    EXTENDED_SIDES = list(SIDES) + [CENTER, ]
+
     COLORS = BLUE, RED, YELLOW, GREEN
 
     SIDE_TO_COLOR = {

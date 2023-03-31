@@ -23,7 +23,7 @@ class BaseLimbInitializer(object):
         for attr_name in AttributesEnum.LIMB_SETTINGS:
             value = limb_settings.__dict__.get(attr_name)
             self.set_attribute(attr_name, value)
-        pymel_limb.set_name()
+        # pymel_limb.set_name()
 
     def set_naming_convention_name(self, naming_convention_name):
         self.pymel_limb.naming_convention_name.set(naming_convention_name)
@@ -33,6 +33,7 @@ class BaseLimbInitializer(object):
         if side.lower() == 'explicit_center':
             side = PymonkEnum.CENTER
         LOGGER.debug(f'side: {side}')
+        self.pymel_limb.side.set(lock=False)
         self.pymel_limb.side.set(str(side).capitalize(), lock=lock)
 
     def set_color(self, color):
@@ -40,7 +41,9 @@ class BaseLimbInitializer(object):
         if not color:
             raise ColorError(f'Expected a color name of type str, got {color}'
                              f' {type(color)}.')
-        self.pymel_limb.color.set(color)
+        # self.pymel_limb.side.set(lock=False)
+        # self.pymel_limb.color.set(color, lock=True)
+        self.pymel_limb.set_color(color)
 
     def set_limb_type(self, limb_type):
         self.pymel_limb.set_maya_joint_type_label(limb_type)

@@ -91,3 +91,8 @@ class MissingGuideParentError(PymonkException):
 class MirrorPymelLimbError(PymonkException):
     def __init__(self, message):
         super(MirrorPymelLimbError, self).__init__(message)
+
+
+class ExistingGlobalGroupError(PymonkException):
+    def __init__(self, message):
+        super(ExistingGlobalGroupError, self).__init__(message)

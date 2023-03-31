@@ -72,9 +72,23 @@ class AssetProperties(PymelLimbController):
             return len(pymel_limbs_of_type) + 1
         return 0
 
+    @staticmethod
+    def _get_ordered_sides(side) -> list:
+        """
+        Return a list of all sides, with given side as first side always.
+        :param side: side name to put first in the list.
+        :type side: str
+        :return: list of sides with given side as first index.
+        :rtype: list
+        """
+        ordered_sides = PymonkEnum.EXTENDED_SIDES
+        ordered_sides.pop(ordered_sides.index(side))
+        ordered_sides.insert(0, side)
+        return ordered_sides
+
     @classmethod
-    def _rename_existing_pymel_limbs_of_same_type(cls, limb_type, side,
-                                                  global_index):
+    def rename_existing_pymel_limbs_of_same_type(cls, limb_type, side,
+                                                 adding=False):
         """
         Rename previously existing pymel_limbs of the same type and side to
         avoid, based on their global_index to avoid situations like:
@@ -86,50 +100,54 @@ class AssetProperties(PymelLimbController):
         :type limb_type: str
         :param side: side name
         :type side: str
-        :param global_index: next available global index
-        :type global_index: int
         :return: a dict of renamed pymel limbs
         :rtype: dict
         """
-        pymel_limbs_of_type = cls.get_pymel_limbs_of_type(limb_type, side=side)
+        ind = Indent(0)
+        LOGGER.info(f'Renaming existing pymel_limbs of type {limb_type} ('
+                    f'optional side: {side})...')
         renamed_pymel_limbs = []
-        if pymel_limbs_of_type:
-            ordered_pymel_limbs_of_type = \
-                cls.sort_pymel_limbs_with_global_index(pymel_limbs_of_type)
+        for ordered_side in cls._get_ordered_sides(side):
+            LOGGER.info(f'{ind.nt(1)}Renaming side: {ordered_side}...')
+            pymel_limbs_of_type = cls.get_pymel_limbs_of_type(limb_type,
+                                                              side=ordered_side)
+            if pymel_limbs_of_type:
+                ordered_pymel_limbs_of_type = \
+                    cls.sort_pymel_limbs_with_global_index(pymel_limbs_of_type)
 
-            for i, pymel_limb in enumerate(ordered_pymel_limbs_of_type):
-                old_pymel_limb_name = pymel_limb.name()
-                old_pymel_limb_global_index = pymel_limb.global_index.get()
+                for i, pymel_limb in enumerate(ordered_pymel_limbs_of_type):
+                    old_pymel_limb_name = pymel_limb.name()
+                    if len(ordered_pymel_limbs_of_type) > 1 or adding:
+                        increment = i + 1
+                    else:
+                        increment = 0
+                    pymel_limb.set_locked_attribute(AttributesEnum.INCREMENT,
+                                                    increment)
+                    pymel_limb.set_name()
+                    renamed = (old_pymel_limb_name, pymel_limb.name())
+                    LOGGER.info(f'{ind.nt(2)}renamed: {renamed}')
+                    renamed_pymel_limbs.append(renamed)
 
-                if global_index <= pymel_limb.global_index.get():
-                    raise IndexError(f'Expected a global index superior to '
-                                     f'all previous ones, got {global_index} '
-                                     f'while {pymel_limb} is '
-                                     f'{old_pymel_limb_global_index}.')
-                pymel_limb.set_locked_attribute(AttributesEnum.INCREMENT, i + 1)
-                pymel_limb.set_name()
-                renamed_pymel_limbs.append((old_pymel_limb_name,
-                                            pymel_limb.name()))
+        LOGGER.info(f'Renamed {len(renamed_pymel_limbs)} pymel_limbs.')
         return renamed_pymel_limbs
 
     def _make_sure_root_is_unique(self, is_root):
         """
-
-        :param is_root: True if trying to create a new root, or False otherwise.
-        :type is_root: bool
-        :return:
-        :rtype:
-        """
-        """
         Check of required pymel_limb is of type root and if no other root
         exists.
-        
+        :param is_root: True if trying to create a new root, or False otherwise.
+        :type is_root: bool
         :raises:
             ExistingRootError: if a root PymelLimb already exist in the scene.
         """
         if is_root and self.root_pymel_limb:
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')
+
+    def _check_new_global_index(self, global_index):
+        if global_index <= self._get_max_global_index():
+            raise IndexError(f'Expected a global index superior to all previous'
+                             f'ones, got {global_index}.')
 
     def _get_pymel_limb(
             self, core_name, global_index=None, limb_settings=None,
@@ -157,9 +175,11 @@ class AssetProperties(PymelLimbController):
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
-        LOGGER.debug(f'limb_settings: {limb_settings}')
+        LOGGER.info(f'core_name: {core_name}')
+        LOGGER.info(f'global_index: {global_index}')
+        LOGGER.info(f'limb_settings: {limb_settings}')
         is_limb_settings = isinstance(limb_settings, BaseLimb)
-        LOGGER.debug(f'isinstance(limb_settings, BaseLimb): {is_limb_settings}')
+        LOGGER.info(f'isinstance(limb_settings, BaseLimb): {is_limb_settings}')
         if not isinstance(limb_settings, BaseLimb):
             raise TypeError(f'Expected limb_settings inheriting from '
                             f'{BaseLimb}, got: {type(limb_settings)} '
@@ -167,14 +187,16 @@ class AssetProperties(PymelLimbController):
         naming_convention = get_convention(naming_convention_name)
         limb_type = core_name
         side = limb_settings.side
-
-        self._rename_existing_pymel_limbs_of_same_type(limb_type, side,
-                                                       global_index)
-
+        # self._check_new_global_index(global_index)
+        LOGGER.info(f'pre (x1)')
+        self.rename_existing_pymel_limbs_of_same_type(limb_type, side,
+                                                      adding=True)
+        LOGGER.info(f'post (x1)')
         # override limb_settings increment with next available increment for
         # this limb_type and side
-        limb_settings.increment = self._get_limb_type_next_increment(
-            limb_type=limb_type, side=side)
+        limb_settings.increment = self._get_limb_type_next_increment(limb_type=limb_type,
+                                                            side=side)
+
 
         is_root = limb_type == PymonkEnum.ROOT
         self._make_sure_root_is_unique(is_root)
@@ -188,6 +210,9 @@ class AssetProperties(PymelLimbController):
             pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
             limb_settings.initialize(pymel_limb,
                                      asset_name if is_root else global_index)
+            LOGGER.info(f'pymel_limb (x1): {pymel_limb}')
+            self.rename_existing_pymel_limbs_of_same_type(limb_type, side)
+            LOGGER.info(f'pymel_limb (x1): {pymel_limb}')
         return pymel_limb
 
     @classmethod

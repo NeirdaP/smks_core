@@ -19,7 +19,7 @@ from smks_core.rigging.elements import RigElements
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MultipleChildrenLimbsError
+    MultipleChildrenLimbsError, ExistingGlobalGroupError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 
@@ -369,13 +369,17 @@ class AbstractBuilder(ABC):
             item_type='group',
             # side=self.side_name,
             extra_part=extra_part)
+        global_group = None
         try:
             global_group = pm.PyNode(group_name)
-            raise NameError(f'A node named {group_name} already exists:'
-                            f' {global_group} ({type(global_group)}).')
+            raise ExistingGlobalGroupError(f'A node named {group_name} already '
+                                           f'exists: {global_group} '
+                                           f'({type(global_group)}).')
         except pm.MayaNodeError:
             global_group = pm.createNode('transform', n=group_name,
                                          parent=parent)
+        except ExistingGlobalGroupError as e:
+            LOGGER.warning(str(e))
         except Exception:
             raise
         LOGGER.debug(f'global_group: {global_group}')

@@ -1,9 +1,11 @@
+import traceback
+
 from six import string_types
 
 import pymel.core as pm
 from pymel.internal.factories import virtualClasses
 
-from smks_core.logging import SPACE
+from smks_core.logging import SPACE, Indent
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.joints import get_joint_type_index
@@ -284,14 +286,25 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     @unlock
     def set_name(self):
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}setting name of self: {self}...')
+        LOGGER.info(f'{ind.nt(1)}self.label: {self.label}')
+        LOGGER.info(f'{ind.nt(1)}self.increment: {self.increment.get()}')
         new_name = self.naming_convention.get_name(core_name=self.label,
                                                    item_type='limb',
                                                    side=self.get_side_name(),
                                                    extra_part='')
+        LOGGER.info(f'{ind.nt(1)}new_name: {new_name}')
         if self.nodeName() != new_name:
-            LOGGER.debug(f'Renaming {self} into {new_name}...')
+            LOGGER.info(f'{ind.nt(2)}Renaming {self} '
+                        f'({self.global_index.get()}) into {new_name}...')
             result = pm.rename(self, new_name)
             LOGGER.debug(f'Result: {result}')
+
+    @unlock
+    def set_color(self, color):
+        self.color.set(lock=False)
+        self.color.set(color, lock=True)
 
     def get_side_name(self):
         """
@@ -806,7 +819,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if side:
             color = PymonkEnum.SIDE_TO_COLOR.get(side)
             self.set_locked_attribute('color', color)
-        self.set_name()
+        # self.set_name()
 
     def get_limb_settings(self):
         limb_settings_dict = {}
