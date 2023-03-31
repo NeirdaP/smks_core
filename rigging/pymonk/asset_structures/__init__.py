@@ -8,7 +8,7 @@ class AssetStructures():
     _VALID_STRUCTURES = [
         Biped,
         Quadruped,
-        TestStructure,
+        # TestStructure,
     ]
     _STRUCTURES = {}
     for structure in _VALID_STRUCTURES:

@@ -1,4 +1,4 @@
-class PymonkEnum():
+class PymonkEnum:
     ROOT = 'root'
     CUSTOM = 'custom'
     EYE = 'eye'
@@ -24,3 +24,9 @@ class PymonkEnum():
 
     SIDES = LEFT, RIGHT
     COLORS = BLUE, RED, YELLOW, GREEN
+
+    SIDE_TO_COLOR = {
+        CENTER: YELLOW,
+        LEFT: BLUE,
+        RIGHT: RED
+    }

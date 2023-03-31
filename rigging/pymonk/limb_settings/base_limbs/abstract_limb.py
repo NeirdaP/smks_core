@@ -2,6 +2,7 @@ from abc import abstractmethod
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.rigging.pymonk.limb_settings.limb_exceptions import ColorError
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
@@ -70,12 +71,9 @@ class AbstractLimb(object):
 
     @property
     def color(self):
-        if self.side == PymonkEnum.LEFT:
-            return PymonkEnum.BLUE
-        elif self.side == PymonkEnum.RIGHT:
-            return PymonkEnum.RED
-        else:
-            return PymonkEnum.YELLOW
+        color = PymonkEnum.SIDE_TO_COLOR.get(self.side)
+        if not color:
+            raise ColorError(f'Unable to get color from side {self.side}.')
 
     def apply_mirror_vector(self, input_vector):
         return [a * b for a, b in zip(input_vector, self.mirror_vector)]
