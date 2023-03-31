@@ -12,7 +12,7 @@ from smks_core.rigging.pymonk.asset_properties import AssetProperties
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    NoMirrorLimbError
+    NoMirrorLimbError, MissingRootError
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.automonk.character_sets import create_character_sets
 
@@ -531,6 +531,9 @@ class AssetController(AssetProperties):
         :param asset_structure_dict: asset structure dict
         :type asset_structure_dict: dict
         """
+        if not self.root_pymel_limb:
+            raise MissingRootError('Cannot import an asset structure. Please '
+                                   'create an asset root first.')
         root_asset_structure = asset_structure_dict.get('root')
         self.recursive_add_structure_children_limbs(self.root_pymel_limb,
                                                     root_asset_structure)
