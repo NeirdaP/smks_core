@@ -135,7 +135,8 @@ def actorize(
     setup_root_grp = None
     if add_setup_root_grp:
         setup_root_grp = get_grp(
-            'setup_root', naming_convention=naming_convention)
+            'rig_root', naming_convention=naming_convention)
+        # setup_root_grp = naming_convention.get_root_name()
         LOGGER.info('setup_root_grp: {}'.format(setup_root_grp))
     # -------------------------------------------------------------------------
 
@@ -205,12 +206,16 @@ def actorize(
         from smks_core.pipe.kabaret_tools import get_asset_name
         LOGGER.debug('{}Detecting asset from scene...'.format(SPACE))
         if asset is None:
-            from smks_core.pipe.kabaret_tools import get_asset
-            asset = get_asset()
-        asset_name = get_asset_name(asset)
-        LOGGER.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
-        if not asset_name and raise_error:
-            raise NameError('Unable to get asset name from scene.')
+            try:
+                from smks_core.pipe.kabaret_tools import get_asset
+                asset = get_asset()
+                asset_name = get_asset_name(asset)
+                LOGGER.debug('{}asset_name: {}'.format(SPACE * 2, asset_name))
+                if not asset_name and raise_error:
+                    raise NameError('Unable to get asset name from scene.')
+            except Exception as e:
+                asset = None
+                LOGGER.warning(str(e))
 
     # Create msh_grp if needed
     if add_msh_grp:
@@ -247,14 +252,16 @@ def actorize(
         if add_bksn:
             from smks_core.pipe.kabaret_tools import get_bksn_name
             from smks_core.pipe.kabaret_tools import get_asset
-            bksn_name = get_bksn_name(get_asset())
-            if pm.objExists(bksn_name):
-                pm.sets(bksn_name, edit=True, addElement=msh_grp)
-            else:
-                pm.sets(msh_grp, name=bksn_name)
+            if asset:
+                bksn_name = get_bksn_name(asset)
+                if pm.objExists(bksn_name):
+                    pm.sets(bksn_name, edit=True, addElement=msh_grp)
+                else:
+                    pm.sets(msh_grp, name=bksn_name)
     else:
         pm.parent(items, anims[-1])
-        pm.sets(items, name='{}_BKSN'.format(asset_name))
+        if asset_name:
+            pm.sets(items, name='{}_BKSN'.format(asset_name))
 
     return anims
 
