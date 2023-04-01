@@ -342,18 +342,26 @@ class AssetController(AssetProperties):
                 self.recursive_add_structure_children_limbs(
                     child_pymel_limb, child_limb_dict)
 
-    def recursive_get_asset_structure(self, pymel_limb):
+    def recursive_get_asset_structure(self, pymel_limb, extended=True):
         """
         Recursively return a dict with pymel_limb as key and a list of it's
         children as value.
         :param pymel_limb:
         :type pymel_limb:
+        :param extended: True to get a maximum information from each limb,
+        such as precise offset and length.
+        :type extended: bool
         :return: asset structure dict {root: [{child1: []}, {child2_ []}]}
         :rtype: dict
         """
-        limb_settings = pymel_limb.get_limb_settings()
-        limb_settings['children'] = [self.recursive_get_asset_structure(child)
-                                     for child in pymel_limb.get_children()]
+        limb_settings = {
+            'children': [
+                self.recursive_get_asset_structure(child, extended=extended)
+                for child in pymel_limb.get_children()
+            ]
+        }
+        if extended:
+            limb_settings.update(pymel_limb.get_limb_settings())
         return {pymel_limb.otherType.get(): limb_settings}
 
     @classmethod
@@ -538,8 +546,9 @@ class AssetController(AssetProperties):
         self.recursive_add_structure_children_limbs(self.root_pymel_limb,
                                                     root_asset_structure)
 
-    def get_asset_structure(self):
-        return self.recursive_get_asset_structure(self.root_pymel_limb)
+    def get_asset_structure(self, extended=True):
+        return self.recursive_get_asset_structure(self.root_pymel_limb,
+                                                  extended=extended)
 
     def get_guides_matrix(self):
         return self.recursive_get_guides_matrix(self.root_pymel_limb)

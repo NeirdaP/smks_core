@@ -18,6 +18,11 @@ class MultipleRootsError(PymonkException):
         super(MultipleRootsError, self).__init__(message)
 
 
+class ParentingError(PymonkException):
+    def __init__(self, message):
+        super(ParentingError, self).__init__(message)
+
+
 class MultipleChildrenLimbsError(PymonkException):
     def __init__(self, message):
         super(MultipleChildrenLimbsError, self).__init__(message)

@@ -330,6 +330,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                              'got {}'.format(self, parent_relatives))
         return parent_relatives[0]
 
+    @unlock
+    def set_parent(self, new_parent):
+        LOGGER.info(f'Parenting {self} to new_parent {new_parent}...')
+        self.setParent(new_parent)
+
     def get_children(self, ad=False):
         relatives = pm.listRelatives(self, type=PymelLimb, allDescendents=ad)
         return relatives

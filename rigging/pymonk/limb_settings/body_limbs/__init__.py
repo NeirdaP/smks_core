@@ -11,6 +11,11 @@ from .index_finger import IndexFinger
 from .middle_finger import MiddleFinger
 from .ring_finger import RingFinger
 from .little_finger import LittleFinger
+# from .thumb_metacarpal import ThumbMetacarpal
+from .index_metacarpal import IndexMetacarpal
+from .middle_metacarpal import MiddleMetacarpal
+from .ring_metacarpal import RingMetacarpal
+from .little_metacarpal import LittleMetacarpal
 from .leg import Leg
 from .foot import Foot
 from .toes import Toes
@@ -29,10 +34,15 @@ BODY_LIMB_TYPES = (
     Root,
     Leg,
     Hand,
+    # ThumbMetacarpal,
     ThumbFinger,
+    IndexMetacarpal,
     IndexFinger,
+    MiddleMetacarpal,
     MiddleFinger,
+    RingMetacarpal,
     RingFinger,
+    LittleMetacarpal,
     LittleFinger,
     Foot,
     Toes,

@@ -25,7 +25,7 @@ class Hand(BaseSideLimb):
         self.graph_offset = [70, 0]
         self.offset = (0, 0, 0)
         self.segments = 1
-        self.length = 5
+        self.length = 1
         self.add_ik = True
 
         self.conditional_rig_builders = (
