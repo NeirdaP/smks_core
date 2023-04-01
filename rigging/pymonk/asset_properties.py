@@ -100,6 +100,10 @@ class AssetProperties(PymelLimbController):
         :type limb_type: str
         :param side: side name
         :type side: str
+        :param adding: True to force increment even when only one of his type
+        exists. Necessary when adding a second pymel_limb of particular type
+        for the first time.
+        :type adding: bool
         :return: a dict of renamed pymel limbs
         :rtype: dict
         """

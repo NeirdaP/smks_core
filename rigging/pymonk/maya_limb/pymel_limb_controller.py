@@ -138,6 +138,13 @@ class PymelLimbController(object):
         :rtype: list
         """
         return sorted(pymel_limbs, key=lambda x: x.global_index.get())
+        # ind = Indent(0)
+        # index_sorted_pymel_limbs = sorted(
+        #     pymel_limbs, key=lambda x: x.global_index.get())
+        # LOGGER.info('index_sorted_pymel_limbs:')
+        # for _ in index_sorted_pymel_limbs:
+        #     LOGGER.info(f'{ind.nt(1)}- [{_.global_index.get()}] {_}')
+        # return index_sorted_pymel_limbs
 
     @classmethod
     def get_pymel_limb_from_name(cls, name):
@@ -327,7 +334,7 @@ class PymelLimbController(object):
         :raise ValueError: if item's matrix is not identical to ref_matrix
         """
         current_matrix = pm.xform(item, q=True, ws=True, m=True)
-        LOGGER.info(f'new_matrix: {current_matrix}')
+        LOGGER.debug(f'new_matrix: {current_matrix}')
         mismatching_values = []
         if len(current_matrix) != len(ref_matrix):
             raise RuntimeError(f'Expected matrices of size 16, got '
@@ -348,18 +355,18 @@ class PymelLimbController(object):
         :rtype:
         """
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Unparenting children limbs from pymel_limb'
+        LOGGER.debug(f'{ind.nt()}Unparenting children limbs from pymel_limb'
                     f' {pymel_limb}...')
         children_pymel_limbs = pymel_limb.get_children(ad=False)
         guides_grp = pymel_limb.get_guides_grp()
         for child in children_pymel_limbs:
-            LOGGER.info('Getting base guide from {}...'.format(child))
+            LOGGER.debug('Getting base guide from {}...'.format(child))
             try:
                 child_base_guide = child.get_base_guide()
                 pm.parent(child_base_guide, guides_grp)
             except NoGuidesError as e:
                 LOGGER.warning(str(e))
-        LOGGER.info(f'{ind.nt()}Unparenting children limbs from pymel_limb'
+        LOGGER.debug(f'{ind.nt()}Unparenting children limbs from pymel_limb'
                     f' {pymel_limb} done.')
 
     @staticmethod
@@ -377,9 +384,9 @@ class PymelLimbController(object):
             direction = get_local_normalized_vector(base_guide, tip_guide)
             up_direction = get_local_normalized_vector(base_guide, up_guide)
             length = get_distance_between_items(base_guide, tip_guide)
-            LOGGER.info(f'direction: {direction}')
-            LOGGER.info(f'up_direction: {up_direction}')
-            LOGGER.info(f'length: {length}')
+            LOGGER.debug(f'direction: {direction}')
+            LOGGER.debug(f'up_direction: {up_direction}')
+            LOGGER.debug(f'length: {length}')
             pymel_limb.set_locked_attribute(AttributesEnum.DIRECTION, direction)
             pymel_limb.set_locked_attribute(AttributesEnum.UP_DIRECTION,
                                             up_direction)
@@ -393,19 +400,19 @@ class PymelLimbController(object):
         guides attributes
         """
         ind = Indent(indent)
-        LOGGER.info(f'{ind.nt()}pymel_limb: {pymel_limb}')
+        LOGGER.debug(f'{ind.nt()}pymel_limb: {pymel_limb}')
         guides = pymel_limb.get_guides()
-        LOGGER.info(f'{ind.nt(1)}guides: {guides}')
+        LOGGER.debug(f'{ind.nt(1)}guides: {guides}')
         if not guides:
             raise NoGuidesError(f'{ind.nt(2)}Limb {pymel_limb} does not have '
                                 f'any guide to delete.')
 
         cls.unparent_child_limbs(pymel_limb)
 
-        LOGGER.info(f'{ind.nt(1)}Storing matrix from pymel_limb'
+        LOGGER.debug(f'{ind.nt(1)}Storing matrix from pymel_limb'
                     f' {pymel_limb}...')
         stored_matrix = pm.xform(pymel_limb, q=True, ws=True, m=True)
-        LOGGER.info(f'{ind.nt(1)}stored_matrix: {stored_matrix}')
+        LOGGER.debug(f'{ind.nt(1)}stored_matrix: {stored_matrix}')
 
         # store split guide's matrices
         # Create an instance of GuideBuilder
@@ -421,12 +428,12 @@ class PymelLimbController(object):
 
         cls.store_limb_directions(pymel_limb)
 
-        LOGGER.info(f'Getting guides delete attributes: {pymel_limb}...')
+        LOGGER.debug(f'Getting guides delete attributes: {pymel_limb}...')
         for attribute_name in pymel_limb.get_guides_delete_attributes():
             # if attribute_name in (AttributesEnum.FOLLOWER_GUIDES, ):
             #     LOGGER.info(f'Skipping attribute_name {attribute_name}.')
             #     continue
-            LOGGER.info(f'Guide delete attribute: {pymel_limb}.'
+            LOGGER.debug(f'Guide delete attribute: {pymel_limb}.'
                         f'{attribute_name}')
             try:
                 pymel_limb.delete_limb_elements(attribute_name)
@@ -434,7 +441,7 @@ class PymelLimbController(object):
                 LOGGER.warning(str(e))
 
         # matrix restore
-        LOGGER.info(f'{ind.nt()}Re-applying stored matrix to pymel_limb'
+        LOGGER.debug(f'{ind.nt()}Re-applying stored matrix to pymel_limb'
                     f' {pymel_limb}...')
         pm.xform(pymel_limb, ws=True, m=stored_matrix)
         cls._check_item_matrix(pymel_limb, stored_matrix)
@@ -446,17 +453,17 @@ class PymelLimbController(object):
     @staticmethod
     def delete_limb_rig(pymel_limb, indent=0):
         ind = Indent(indent)
-        LOGGER.info(f'{ind.nt()}Deleting limb {pymel_limb} rig...')
+        LOGGER.debug(f'{ind.nt()}Deleting limb {pymel_limb} rig...')
         for attribute_name in pymel_limb.get_rig_delete_attributes():
             # if attribute_name in (AttributesEnum.FOLLOWER_GUIDES, ):
             #     LOGGER.info(f'Skipping attribute_name {attribute_name}.')
             #     continue
-            LOGGER.info(f'{ind.nt(1)}- {attribute_name}')
+            LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
             try:
-                LOGGER.info(f'{ind.nt(2)}Trying to delete {attribute_name} '
+                LOGGER.debug(f'{ind.nt(2)}Trying to delete {attribute_name} '
                             f'limb elements...')
                 count = pymel_limb.delete_limb_elements(attribute_name)
-                LOGGER.info(f'{ind.nt(3)}Deleted {count} elements.')
+                LOGGER.debug(f'{ind.nt(3)}Deleted {count} elements.')
             except pm.MayaAttributeError as e:
                 LOGGER.warning(f'{ind.nt(3)}{str(e)}')
         # pm.delete(
