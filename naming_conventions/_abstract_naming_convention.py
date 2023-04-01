@@ -1,3 +1,5 @@
+from abc import abstractmethod
+
 from six import string_types
 from .exceptions import EmptyNameError
 from .exceptions import MultipleSidesError
@@ -46,6 +48,7 @@ class NamingConvention(object):
         return self.__class__.__name__
 
     @property
+    @abstractmethod
     def sides(self):
         """
         Returns a dict of naming convention valid side particle from given side
@@ -64,6 +67,7 @@ class NamingConvention(object):
         )
 
     @property
+    @abstractmethod
     def types(self):
         """
         Returns a dict of name particle associated with each item type
@@ -116,10 +120,12 @@ class NamingConvention(object):
             'limb': 'limb',
             'arcLengthDimension': 'ald',
             'ikHandle': 'ik',
+            'makeNurbCircle': 'mnc',
             # 'root': 'root',
         }
 
     @property
+    @abstractmethod
     def attributes(self):
         """
         Returns a dict of attribute names for each specific rigging attribute
@@ -333,6 +339,7 @@ class NamingConvention(object):
             'set_type', set_type, self.sets,
             self.get_printable_valid_sets())
 
+    @abstractmethod
     def get_name(self, core_name, item_type, side=None, extra_part=''):
         """
         :return:
@@ -361,7 +368,7 @@ class NamingConvention(object):
 
     def get_attr_name(self, att_type):
         """
-        Return attribute name from givn attribute type
+        Return attribute name from given attribute type
         :return: attribute name
         :rtype: string
         """
@@ -432,7 +439,8 @@ class NamingConvention(object):
         """
         type_parts = []
         for part in name.split('_'):
-            if part not in list(self.sides.values()) and part in list(self.types.values()):
+            if part not in list(self.sides.values()) and part in list(
+                    self.types.values()):
                 type_parts.append(part)
 
         if not type_parts:

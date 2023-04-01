@@ -8,6 +8,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
     .base_guide_builder import \
     BaseGuideBuilder
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
+from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.attributes import add_attr
 
 from smks_core.utils.maya.axes import show_local_axes
@@ -93,6 +94,14 @@ class GuideBuilder(BaseGuideBuilder):
     def guide_joints(self):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.GUIDE_JOINTS)
+
+    @property
+    def radius(self):
+        return self.pymel_limb.radius.get()
+
+    @property
+    def parent_radius(self):
+        return self.parent_pymel_limb.radius.get()
 
     def _create_arc_length_dimension_node(
             self, curve_transform, curve_shape, i):
@@ -566,6 +575,7 @@ class GuideBuilder(BaseGuideBuilder):
             joint = self._create_guide_joint(
                 str(i + 1), parent=parent,
                 pymonk_type=AttributesEnum.GUIDE_JOINTS)
+            joint.radius.set(self.pymel_limb.radius.get())
             show_local_axes(joint)
             # self.pymel_limb.connect_multi_element(joint,
             #                                       AttributesEnum.GUIDE_JOINTS)
@@ -593,7 +603,18 @@ class GuideBuilder(BaseGuideBuilder):
                 scale=(size, ) * 3,
                 name=guide_joint,
                 line_width=PymonkEnum.CONTROLLER_WIDTH)
-            for shape in shapes:
+
+            for j, shape in enumerate(shapes):
+                LOGGER.info(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'
+                            f' {PymonkEnum.DEFAULT_FK_CONTROLLER}')
+                if PymonkEnum.DEFAULT_FK_CONTROLLER == ShapePresets.CIRCLE:
+                    make_circle_node = self._create_node(
+                        'makeNurbCircle', extra_part=f'{i + 1}_jntShape{j}',
+                        pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
+                    pm.connectAttr(make_circle_node.outputCurve, shape.create)
+                    pm.connectAttr(guide_joint.radius, make_circle_node.radius)
+                    pm.connectAttr(self.pymel_limb.aim_vector, 
+                                   make_circle_node.normal)
                 set_color(shape, self.color)
 
     def _pre_create(self):
