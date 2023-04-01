@@ -286,6 +286,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     @unlock
     def set_name(self):
+        """
+        Compute name based on increment attribute's value and sets self's
+        name if any different.
+        :return: New name if renamed, else None
+        :rtype: str, None
+        """
         ind = Indent(0)
         LOGGER.info(f'{ind.nt()}setting name of self: {self}...')
         LOGGER.info(f'{ind.nt(1)}self.label: {self.label}')
@@ -300,6 +306,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                         f'({self.global_index.get()}) into {new_name}...')
             result = pm.rename(self, new_name)
             LOGGER.debug(f'Result: {result}')
+            return result
+        return None
 
     @unlock
     def set_color(self, color):

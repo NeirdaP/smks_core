@@ -218,15 +218,13 @@ class AssetController(AssetProperties):
         return local_position
 
     def add_child_limb_of_type(
-            self, parent_pymel_limb, child_limb_type, child_limb_settings,
+            self, parent_pymel_limb, child_limb_settings,
             position=None, indent=0):
         """
         Create a new child_pymel_limb and parent it as a child of given limb
         :param parent_pymel_limb: PymelLimb instance to be parent of the new
         child_limb
         :type parent_pymel_limb: PymelLimb
-        :param child_limb_type: limb type name
-        :type child_limb_type: str
         :param child_limb_settings: BaseLimb instance
         :type child_limb_settings: BaseLimb
         :param position: optional 3D vector position for new PymelLimb
@@ -237,14 +235,16 @@ class AssetController(AssetProperties):
         ind = Indent(indent)
         LOGGER.info(f'{ind.nt()}Adding child limb of type...')
         LOGGER.info(f'{ind.nt(1)}parent_pymel_limb: {parent_pymel_limb}')
-        LOGGER.info(f'{ind.nt(1)}child_limb_type: {child_limb_type}')
+        LOGGER.info(f'{ind.nt(1)}child_limb_settings.limb_type:'
+                    f' {child_limb_settings.limb_type}')
         LOGGER.info(f'{ind.nt(1)}child_limb_settings: {child_limb_settings}')
         LOGGER.debug(f'{ind.nt(1)}position: {position}')
         # LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
         # LOGGER.info(f'{ind.nt(1)}increment: {increment}')
 
         child_pymel_limb = self.get_initialized_pymel_limb(
-            child_limb_type, limb_settings=child_limb_settings)
+            limb_type=child_limb_settings.limb_type,
+            limb_settings=child_limb_settings)
         LOGGER.debug(f'{ind.nt(2)}child_pymel_limb: {child_pymel_limb}')
         LOGGER.debug(f'{ind.nt(3)}child_pymel_limb.get_side_name(): '
                      f'{child_pymel_limb.get_side_name()}')
@@ -337,7 +337,7 @@ class AssetController(AssetProperties):
                 child_limb_settings.__dict__.update(limb_creation_dict)
 
                 child_pymel_limb = self.add_child_limb_of_type(
-                    pymel_limb, child_limb_type, child_limb_settings)
+                    pymel_limb, child_limb_settings)
                 LOGGER.debug(f'{ind.nt(3)}child_pymel_limb: {child_pymel_limb}')
                 self.recursive_add_structure_children_limbs(
                     child_pymel_limb, child_limb_dict)
@@ -595,7 +595,6 @@ class AssetController(AssetProperties):
 
         mirror_child_limb = self.add_child_limb_of_type(
             parent_pymel_limb=parent_pymel_limb,
-            child_limb_type=child_limb.otherType.get(),
             child_limb_settings=child_limb_settings,
             position=mirror_position,
             # side=mirror_side,

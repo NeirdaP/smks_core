@@ -108,11 +108,11 @@ class AssetProperties(PymelLimbController):
         :rtype: dict
         """
         ind = Indent(0)
-        LOGGER.info(f'Renaming existing pymel_limbs of type {limb_type} ('
+        LOGGER.debug(f'Renaming existing pymel_limbs of type {limb_type} ('
                     f'optional side: {side})...')
         renamed_pymel_limbs = []
         for ordered_side in cls._get_ordered_sides(side):
-            LOGGER.info(f'{ind.nt(1)}Renaming side: {ordered_side}...')
+            LOGGER.debug(f'{ind.nt(1)}Renaming side: {ordered_side}...')
             pymel_limbs_of_type = cls.get_pymel_limbs_of_type(limb_type,
                                                               side=ordered_side)
             if pymel_limbs_of_type:
@@ -127,10 +127,12 @@ class AssetProperties(PymelLimbController):
                         increment = 0
                     pymel_limb.set_locked_attribute(AttributesEnum.INCREMENT,
                                                     increment)
-                    pymel_limb.set_name()
-                    renamed = (old_pymel_limb_name, pymel_limb.name())
-                    LOGGER.info(f'{ind.nt(2)}renamed: {renamed}')
-                    renamed_pymel_limbs.append(renamed)
+                    renamed = pymel_limb.set_name()
+                    if renamed:
+                        old_new_names = (old_pymel_limb_name, pymel_limb.name())
+                        LOGGER.info(
+                            f'{ind.nt(2)}old_new_names: {old_new_names}')
+                        renamed_pymel_limbs.append(old_new_names)
 
         LOGGER.info(f'Renamed {len(renamed_pymel_limbs)} pymel_limbs.')
         return renamed_pymel_limbs

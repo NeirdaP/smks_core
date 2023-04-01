@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.rigging.pymonk.asset_controller import AssetController
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
@@ -161,8 +162,9 @@ def test_pymel_limb_delete_guides(test_type='spine'):
     asset_controller.create_asset('Test Asset', 'Supamonks')
 
     # Create PymelLimb
+    limb_settings = LimbSettings.get_from_name(test_type)
     pymel_limb = asset_controller.add_child_limb_of_type(
-        asset_controller.root_pymel_limb, test_type, position=None, side=None)
+        asset_controller.root_pymel_limb, limb_settings, position=None, side=None)
 
     prior_nodes = get_all_nodes()
     asset_controller.recursive_build_limb_guides(asset_controller.root_pymel_limb)
