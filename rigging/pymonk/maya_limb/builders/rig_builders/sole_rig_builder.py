@@ -302,24 +302,48 @@ class SoleRigBuilder(IkRigBuilder):
     def _create_reverse_joints(self):
         parent = self._get_best_joint_parent()
         guide_transforms = list(self.guide_joints)
-        guide_transforms.reverse()
         guide_transforms.append(self.tip_guide)
+        guide_transforms.reverse()
         for i, joint in enumerate(guide_transforms):
             position = pm.xform(joint, q=True, ws=True, t=True)
-            parent = self._create_base_joint(name=str(i), parent=parent)
+            parent = self._create_ik_joint(name=f'rf{i}', parent=parent)
+            LOGGER.info(f'Created reverse_joint {parent} from {joint}')
             pm.xform(parent, ws=True, t=position)
             pm.xform(parent, ws=True, ro=self.aim_vector)
 
-    def _get_parent_ik_handles(self):
-        parent_pymel_limb = self.parent_pymel_limb
-        LOGGER.info(f'parent_pymel_limb: {parent_pymel_limb}')
-        parent_ik_handles = parent_pymel_limb.get_ik_handles()
-        LOGGER.info(f'parent_ik_handles: {parent_ik_handles}')
+    @staticmethod
+    def _get_limb_ik_handles(pymel_limb):
+        LOGGER.info(f'pymel_limb: {pymel_limb}')
+        try:
+            ik_handles = pymel_limb.get_ik_handles()
+            LOGGER.info(f'ik_handles: {ik_handles}')
+            return ik_handles
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.error(str(e))
+            return []
+
+    def _recursive_get_parent_ik_handles(self, pymel_limb):
+        LOGGER.info(f'Getting ik handles from {pymel_limb}...')
+        ik_handles = self._get_limb_ik_handles(pymel_limb)
+        if not ik_handles:
+            return ik_handles
+        parent_pymel_limb = pymel_limb.getParent()
+        if parent_pymel_limb:
+            ik_handles.extend(
+                self._recursive_get_parent_ik_handles(parent_pymel_limb))
+        return ik_handles
+
+    def _get_all_parent_ik_handles(self):
+        all_parent_ik_handles = self._recursive_get_parent_ik_handles(
+            self.parent_pymel_limb)
+        LOGGER.info(f'all_parent_ik_handles: {all_parent_ik_handles}')
 
     def build(self):
         self._pre_build()
         self._create_reverse_joints()
-        self._get_parent_ik_handles()
+        self._create_reverse_ik_tip_anim()
+        self._parent_followers_ik_handles()
+        # self._get_all_parent_ik_handles()
         # self._link_ikfk_from_parent()
         # self._rev_foot_rig()
         self._post_build()

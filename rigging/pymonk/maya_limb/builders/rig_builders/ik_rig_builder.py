@@ -378,12 +378,14 @@ class IkRigBuilder(BaseRigBuilder):
         """
         joint = self.ik_joints[-1]
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-        ik_tip_anim_null = self._create_null('reverse_ik',
-                                             parent=self.global_anim_grp,
-                                             matrix=matrix)
+        ik_tip_anim_null = self._create_null(
+            'reverse_ik',
+            parent=self.global_anim_grp,
+            matrix=matrix)
         ik_tip_anim = self._create_ik_controller('reverse_ik',
                                                  shape_preset='Square',
                                    parent=ik_tip_anim_null, matrix=matrix)
+        pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
 
     def _parent_followers_ik_handles(self):
         """
