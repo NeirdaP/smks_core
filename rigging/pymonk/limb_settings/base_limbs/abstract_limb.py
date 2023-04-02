@@ -44,6 +44,8 @@ class AbstractLimb(object):
 
         self.segments = 1
         self.auto_follow = True
+        self.auto_mirror = True
+        self.radius = 1.0
         self.add_fk = True
         self.add_ik = False
         self.orient_switch = False

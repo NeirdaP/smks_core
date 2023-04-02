@@ -23,6 +23,7 @@ class BaseLimbInitializer(object):
         for attr_name in AttributesEnum.LIMB_SETTINGS:
             value = limb_settings.__dict__.get(attr_name)
             self.set_attribute(attr_name, value)
+        self.set_radius(limb_settings.radius)
         # pymel_limb.set_name()
 
     def set_naming_convention_name(self, naming_convention_name):
@@ -94,3 +95,6 @@ class BaseLimbInitializer(object):
             raise ValueError(f'Expected a global_index of type int, got '
                              f'{global_index}')
         self.set_attribute(AttributesEnum.GLOBAL_INDEX, global_index)
+
+    def set_radius(self, radius):
+        self.set_attribute('radius', radius)

@@ -66,6 +66,10 @@ class AbstractGuideBuilder(AbstractBuilder):
             AttributesEnum.GUIDE_JOINTS)
 
     @property
+    def split_guide_joints(self):
+        return self.pymel_limb.get_split_guide_joints()
+
+    @property
     def base_guides_shader(self):
         if self._base_guides_shader is None:
             self._base_guides_shader = self._create_guide_shader(

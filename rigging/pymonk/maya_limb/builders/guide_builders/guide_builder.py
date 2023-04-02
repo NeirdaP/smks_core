@@ -443,8 +443,11 @@ class GuideBuilder(BaseGuideBuilder):
         :rtype: list
         """
         if guide_memory:
+            LOGGER.info(f'Getting split_guide position from guide_memory'
+                        f' {guide_memory}...')
             return pm.xform(guide_memory, q=True, ws=True, t=True)
         else:
+            LOGGER.info(f'Getting default split_guide position...')
             return self._get_default_split_position(i, splits_amount)
 
     def _create_base_and_split_guides(self, limb_segments):
@@ -540,24 +543,9 @@ class GuideBuilder(BaseGuideBuilder):
                 poly_plane = self._create_plane()
             up_guide.radius.set(0.25)
 
-            splits_amount = len(splits) + 1
-            try:
-                guides_memory = self.pymel_limb.get_connected_elements(
-                    AttributesEnum.GUIDES_MEMORY)
-            except AttributeError as e:
-                LOGGER.warning(str(e))
-                guides_memory = []
-
             for i, split_guide in enumerate(splits):
                 split_guide.radius.set(0.75)
                 pm.geometryConstraint(poly_plane, split_guide)
-                guide_kwargs = self.name_args.copy()
-                guide_kwargs['extra_part'] = 'tmp'
-
-                guide_memory = self._get_guide_memory(guides_memory, i)
-                split_position = self._get_split_position(i, splits_amount,
-                                                          guide_memory)
-                pm.xform(split_guide, ws=True, t=split_position)
 
     def _create_guide_joints(self):
         guides = self.split_guides
@@ -592,6 +580,36 @@ class GuideBuilder(BaseGuideBuilder):
                              worldUpType='object',
                              worldUpObject=self.up_guide)
 
+    def _restore_guides_position(self):
+        splits = self.split_guides
+        split_joints = self.split_guide_joints
+
+        if len(self.guides) > 1:
+
+            splits_amount = len(splits) + 1
+            try:
+                guides_memory = self.guides_memory
+            except AttributeError as e:
+                LOGGER.warning(str(e))
+                guides_memory = []
+
+            LOGGER.info('Restoring guide position and guide_joint radius...')
+            for i, (split_guide, split_joint) in enumerate(
+                    zip(splits, split_joints)):
+                split_guide.radius.set(0.75)
+
+                guide_memory = self._get_guide_memory(guides_memory, i)
+                split_position = self._get_split_position(i, splits_amount,
+                                                          guide_memory)
+
+                pm.xform(split_guide, ws=True, t=split_position)
+                if guide_memory:
+                    guide_memory_shape = guide_memory.getShape()
+                    LOGGER.info(
+                        f'Restoring split_joint {split_joint} radius from '
+                        f'guide_memory shape {guide_memory_shape}.')
+                    split_joint.radius.set(guide_memory_shape.localScaleX.get())
+
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.guide_joints):
             size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
@@ -613,8 +631,11 @@ class GuideBuilder(BaseGuideBuilder):
                         pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)
                     pm.connectAttr(guide_joint.radius, make_circle_node.radius)
-                    pm.connectAttr(self.pymel_limb.aim_vector, 
+                    pm.connectAttr(self.pymel_limb.aim_vector,
                                    make_circle_node.normal)
+                    if not i:
+                        self.pymel_limb.connect_attr(
+                            make_circle_node.radius, 'radius')
                 set_color(shape, self.color)
 
     def _pre_create(self):
@@ -637,6 +658,7 @@ class GuideBuilder(BaseGuideBuilder):
         self._create_guides()
         self._create_guide_joints()
         self._create_guide_controllers()
+        self._restore_guides_position()
 
     def delete(self):
         pass

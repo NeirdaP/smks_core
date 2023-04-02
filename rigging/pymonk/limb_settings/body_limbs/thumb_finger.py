@@ -7,5 +7,5 @@ class ThumbFinger(Finger):
         self.graph_offset = [0, 70]
         self.offset = (2, -3, 5)
         self.up_direction = (0, -1, 0)
-        self.segments = 2
+        self.segments = 3
         self.length = 10

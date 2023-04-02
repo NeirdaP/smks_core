@@ -46,7 +46,7 @@ class EyeGuideBuilder(GuideBuilder):
         for i, guide in enumerate([self.base_guide, self.tip_guide]):
             pm.connectAttr(guide.getShape(type='locator').worldPosition,
                            f'{dist_between_node}.point{i + 1}')
-        pm.connectAttr(dist_between_node.distance, self.pymel_limb.radius)
+        self.pymel_limb.connect_attr(dist_between_node.distance, 'radius')
         for axis in pm.listAttr(scale_factor_attribute)[1:]:
             pm.connectAttr(self.pymel_limb.radius,
                            f'{scale_factor_attribute.node()}.{axis}')

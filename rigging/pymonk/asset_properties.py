@@ -200,9 +200,8 @@ class AssetProperties(PymelLimbController):
         LOGGER.info(f'post (x1)')
         # override limb_settings increment with next available increment for
         # this limb_type and side
-        limb_settings.increment = self._get_limb_type_next_increment(limb_type=limb_type,
-                                                            side=side)
-
+        limb_settings.increment = self._get_limb_type_next_increment(
+            limb_type=limb_type, side=side)
 
         is_root = limb_type == PymonkEnum.ROOT
         self._make_sure_root_is_unique(is_root)

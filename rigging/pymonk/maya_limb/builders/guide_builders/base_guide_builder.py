@@ -41,6 +41,14 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         # self._tip_guides_shader = None
         # self._up_guides_shader = None
 
+    @property
+    def guides_memory(self):
+        try:
+            return self.pymel_limb.get_connected_elements(
+                AttributesEnum.GUIDES_MEMORY)
+        except (pm.MayaAttributeError, ConnectionError):
+            return []
+
     # guides_root_grp = item_root_limb_property('guides_root_grp', None)
     # guides_grp = item_root_limb_property('guides_grp', None)
     # guide_helpers_grp = item_root_limb_property('guide_helpers_grp', None)
@@ -169,12 +177,18 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         pm.refresh()
         pm.disconnectAttr(source_shape.worldSpace[0], dest_shape.create)
 
-    def mirror_limb_guides(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1)):
+    def mirror_limb_guides(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1),
+                           custom_shapes=False):
         pymel_limb = self.pymel_limb
         if mirror_pymel_limb == pymel_limb:
             raise MirrorPymelLimbError('Expected a mirror_pymel_limb different'
                                        f'from pymel_limb ({pymel_limb}), '
                                        f'got {mirror_pymel_limb}.')
+        auto_mirror =mirror_pymel_limb.auto_mirror.get()
+        if not auto_mirror:
+            LOGGER.info(f'mirror_pymel_limb {mirror_pymel_limb} has '
+                        f'auto_mirror {auto_mirror} and will be ignored.')
+            return
         try:
             source_guides = pymel_limb.get_guides_for_placement()
         except NoGuidesError as e:
@@ -201,26 +215,38 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         destination_guide_joints = mirror_pymel_limb.get_guide_joints()
         for source_guide_joint, destination_guide_joint in zip(
                 source_guide_joints, destination_guide_joints):
-            source_shape = source_guide_joint.getShape()
-            dest_shape = destination_guide_joint.getShape()
-            if source_shape and dest_shape:
-                self._mirror_nurbs_curve(source_shape, dest_shape)
+            destination_guide_joint.radius.set(source_guide_joint.radius.get())
+            if custom_shapes:
+                source_shape = source_guide_joint.getShape()
+                dest_shape = destination_guide_joint.getShape()
+                if source_shape and dest_shape:
+                    self._mirror_nurbs_curve(source_shape, dest_shape)
 
         # message = 'Mirror limb guides complete'
         # return message
 
+    def _delete_memory_locators(self):
+        LOGGER.info(f'Deleting {len(self.guides_memory)} guides_memory...')
+        pm.delete(self.guides_memory)
+
     def store_split_guides_matrices(self):
+        self._delete_memory_locators()
         split_guides = self.split_guides
+        split_guide_joints = self.split_guide_joints
         LOGGER.info(f'Storing matrices from {len(split_guides)} split_guides '
                     f'...')
-        for i, guide in enumerate(split_guides):
+        for i, (guide, guide_joint) in enumerate(
+                zip(split_guides, split_guide_joints)):
             LOGGER.info(f'guide: {guide}')
             matrix = pm.xform(guide, q=True, ws=True, m=True)
             LOGGER.info(f'matrix: {matrix}')
             memory_locator = self._create_locator(
-                f'guide_{i + 2}_memory',
+                f'guide_{i + 2}_memory', parent=self.guide_helpers_grp,
                 pymonk_type=AttributesEnum.GUIDES_MEMORY)
             pm.xform(memory_locator, ws=True, matrix=matrix)
+            radius = guide_joint.radius.get()
+            for shape in memory_locator.getShapes():
+                shape.localScale.set(*[radius, ] * 3)
 
     @staticmethod
     def set_maya_to_guide_mode():

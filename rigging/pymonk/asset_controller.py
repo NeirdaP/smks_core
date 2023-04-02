@@ -5,7 +5,8 @@ from collections import OrderedDict
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
-from smks_core.utils.maya.xforms import get_mirror_position, set_world_matrix
+from smks_core.utils.maya.xforms import get_mirror_position, set_world_matrix, \
+    get_joint_radius
 from smks_core.utils.maya.xforms import get_world_matrix
 
 from smks_core.rigging.pymonk.asset_properties import AssetProperties
@@ -371,11 +372,16 @@ class AssetController(AssetProperties):
             if guide:
                 LOGGER.info(f'Getting world matrix from guide {guide}...')
                 matrices_dict[guide.name()] = get_world_matrix(guide)
-                LOGGER.info(
-                    f'    matrices_dict[guide.name()]: '
-                    f'{matrices_dict[guide.name()]}')
+                LOGGER.info(f'    matrices_dict[guide.name()]: '
+                            f'{matrices_dict[guide.name()]}')
+        for guide_joint in pymel_limb.get_guide_joints():
+            if guide_joint:
+                LOGGER.info(f'Getting radius from guide_joint {guide_joint}...')
+                matrices_dict[guide_joint.name()] = get_joint_radius(
+                    guide_joint)
         for child in pymel_limb.get_children():
             matrices_dict.update(cls.recursive_get_guides_matrix(child))
+
         return matrices_dict
 
     def recursive_build_limb_guides(self, pymel_limb):
@@ -562,6 +568,10 @@ class AssetController(AssetProperties):
                 matrix = matrix_dict.get(guide.name())
                 if matrix:
                     set_world_matrix(guide, matrix)
+        for jnt in limb.get_guide_joints():
+            radius = matrix_dict.get(jnt.name())
+            if radius:
+                jnt.radius.set(radius)
         for child in limb.get_children():
             self.recursive_set_guides_matrix(child, matrix_dict)
 
@@ -608,6 +618,7 @@ class AssetController(AssetProperties):
         #     mirror_child_limb, parent_pymel_limb, position=mirror_position)
 
     def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1),
+                           custom_shapes=False,
                            indent=0):
         """
         Get the mirror_pymel_limb from given pymel_limb and mirror the
@@ -616,17 +627,15 @@ class AssetController(AssetProperties):
         :type pymel_limb:
         :param mirror_vector: optional mirror 3d vector, default is -x
         :type mirror_vector: tuple, list
-        :return:
-        :rtype:
         """
         ind = Indent(indent)
         LOGGER.debug(f'{ind.nt()}Mirroring limb_guides from {pymel_limb} '
-                     f'through '
-                     f'mirror_vector {mirror_vector}...')
+                     f'through mirror_vector {mirror_vector}...')
         # Create an instance of GuideBuilder
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
         # Ask the guide_builder to create the guides
         mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
-        guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector)
+        guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector,
+                                         custom_shapes=custom_shapes)

@@ -4,6 +4,7 @@ class AttributesEnum:
     INCREMENT = 'increment'
     SEGMENTS = 'segments'
     AUTO_FOLLOW = 'auto_follow'
+    AUTO_MIRROR = 'auto_mirror'
     ORIENT_SWITCH = 'orient_switch'
     RIBBON = 'ribbon'
     # Graph Attributes (2D)
@@ -81,6 +82,7 @@ class AttributesEnum:
         SIDE,
         SEGMENTS,
         AUTO_FOLLOW,
+        AUTO_MIRROR,
         ADD_FK,
         ADD_IK,
         ORIENT_SWITCH,

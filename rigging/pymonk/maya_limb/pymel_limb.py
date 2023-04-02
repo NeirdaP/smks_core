@@ -33,7 +33,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     # PymelLim specific
     _jointClassID = 'pymel_limb'
-    BOOL_ATTRIBUTES = (ae.AUTO_FOLLOW, ae.ADD_FK, ae.ADD_IK,
+    BOOL_ATTRIBUTES = (ae.AUTO_FOLLOW, ae.AUTO_MIRROR, ae.ADD_FK, ae.ADD_IK,
                        ae.ORIENT_SWITCH, ae.RIBBON)
     SHORT_ATTRIBUTES = (ae.GLOBAL_INDEX,
                         ae.INCREMENT, ae.SEGMENTS)
@@ -468,6 +468,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_split_guides(self):
         return self.get_guides()[1:-2]
 
+    def get_split_guide_joints(self):
+        return self.get_guide_joints()[1:]
+
     def get_up_guide(self):
         guides = self.get_guides()
         if len(guides) < 2:
@@ -847,6 +850,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 continue
         # override side index (int) by side_name (str)
         limb_settings_dict['side'] = self.get_side_name()
+        limb_settings_dict['radius'] = self.radius.get()
         return limb_settings_dict
 
 
