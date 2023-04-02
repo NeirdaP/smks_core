@@ -269,7 +269,7 @@ class PymelLimbController(object):
 
         # Create an instance of ModBuilder
         mod_builders = limb_settings.get_mod_builders(pymel_limb)
-        LOGGER.info('mod_builders: {}'.format(mod_builders))
+        LOGGER.debug(f'{pymel_limb} mod_builders: {mod_builders}')
 
         # Ask the guide_builder to create the rig
         for builder in mod_builders:

@@ -22,6 +22,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import unlock
 
 from .pymel_limb_attributes import AttributesEnum as ae
+from ...connections import unlocked_connect_attr
 
 
 class PymelLimb(pymel_tools.CustomPymelJoint):
@@ -216,7 +217,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return add_attr(*new_args, **kwargs)
 
     @unlock
-    def connect_attr(self, source_attr, destination_attr):
+    def connect_attr(self, source_attr, destination_attr, lock_source=False,
+                     lock_destination=False):
         """
         Unlock PymelLimb and connect given source_attr to given destination
         attr.
@@ -227,7 +229,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return:
         :rtype:
         """
-        LOGGER.info(f'Connecting {source_attr} -> {destination_attr} 1...')
+        LOGGER.debug(f'Connecting {source_attr} -> {destination_attr} 1...')
+        LOGGER.debug(f'lock_source: {lock_source}')
+        LOGGER.debug(f'lock_destination: {lock_destination}')
         if not source_attr:
             raise ValueError(f'Expected a source attribute, got:'
                              f' {source_attr}.')
@@ -254,13 +258,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         source_attr.set(lock=False)
         destination_attr.set(lock=False)
 
-        LOGGER.info(f'Connecting {source_attr} -> {destination_attr} 2...')
+        LOGGER.debug(f'Connecting {source_attr} -> {destination_attr} 2...')
         pm.connectAttr(source_attr, destination_attr, lock=False)
 
-        if source_lock_state_buffer:
-            source_attr.set(lock=source_lock_state_buffer)
-        if destination_lock_state_buffer:
-            destination_attr.set(lock=destination_lock_state_buffer)
+        if source_lock_state_buffer or lock_source:
+            LOGGER.debug(f'Locking source_attr {source_attr}...')
+            source_attr.set(lock=True)
+        if destination_lock_state_buffer or lock_destination:
+            LOGGER.debug(f'Locking destination_attr {destination_attr}...')
+            destination_attr.set(lock=True)
 
     @unlock
     def setParent(self, *args, **kwargs):
@@ -722,6 +728,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             # self.addAttr(attribute_name, at='bool')
         return self.get_attribute(attribute_name)
 
+    @unlock
     def _connect_element(
             self, element, attribute_name,
             element_plug_attribute_name=ae.LIMB_PART_TYPE,
@@ -764,24 +771,28 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         except pm.MayaAttributeError:
             if isinstance(element, PymelLimb):
                 element_plug_attribute = element.add_attr(
-                    'bool', element_plug_attribute_name)
+                    'bool', element_plug_attribute_name, **{'keyable': False})
             else:
                 element_plug_attribute = add_attr(
-                    element, attr_type='bool', ln=element_plug_attribute_name)
+                    element, attr_type='bool',
+                    ln=element_plug_attribute_name, keyable=False)
+
+        is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
         if multi:
             if index is None:
                 raise IndexError(f'Expected an index got {index}.')
-            if not pm.addAttr(pymel_attr, q=True, multi=True):
+            if not is_multi:
                 raise AttributeError(f'Cannot connect {pymel_attr} >'
                                      f' {element_plug_attribute}.\n'
                                      f'({pymel_attr} is non-multi)')
             pm.connectAttr(pymel_attr[index], element_plug_attribute)
+            element_plug_attribute.set(lock=True)
         else:
-            if pm.addAttr(pymel_attr, q=True, multi=True):
+            if is_multi:
                 raise AttributeError(f'Cannot connect {pymel_attr} >'
                                      f' {element_plug_attribute}.\n'
                                      f'({pymel_attr} is multi)')
-            pm.connectAttr(pymel_attr, element_plug_attribute)
+            unlocked_connect_attr(pymel_attr, element_plug_attribute)
 
     def connect_multi_element(
             self, element, attribute_name,

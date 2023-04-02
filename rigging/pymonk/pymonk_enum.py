@@ -1,3 +1,6 @@
+from smks_core.utils.maya.display import MayaColorNames
+
+
 class PymonkEnum:
     ROOT = 'root'
     CUSTOM = 'custom'
@@ -9,10 +12,15 @@ class PymonkEnum:
     LEFT = 'left'
     RIGHT = 'right'
     SPECIAL = 'special'
-    YELLOW = 'yellow'
-    BLUE = 'blue'
-    GREEN = 'green'
-    RED = 'red'
+    YELLOW = MayaColorNames.YELLOW
+    BLUE = MayaColorNames.BLUE
+    GREEN = MayaColorNames.GREEN
+    RED = MayaColorNames.RED
+
+    LIGHT_YELLOW = MayaColorNames.LIGHT_YELLOW
+    LIGHT_BLUE = MayaColorNames.LIGHT_BLUE
+    LIGHT_GREEN = MayaColorNames.LIGHT_GREEN
+    PINK = MayaColorNames.PINK
     # PymelLimb relative
     MEMBERS_ATTRIBUTE = 'pymonk_component'
     ASSET_NAME = 'asset_name'
@@ -31,4 +39,10 @@ class PymonkEnum:
         CENTER: YELLOW,
         LEFT: BLUE,
         RIGHT: RED
+    }
+
+    SIDE_TO_COLOR_IK = {
+        CENTER: LIGHT_YELLOW,
+        LEFT: LIGHT_BLUE,
+        RIGHT: PINK
     }

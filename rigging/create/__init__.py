@@ -169,6 +169,7 @@ def controller(
     """
     Return a new controller item
     """
+    LOGGER.info(f'scale: {scale}')
     _rig_element = RigElements.CONTROLLER
     new_controller = abstract.dag_node(
         name=naming_convention.get_name(

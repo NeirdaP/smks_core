@@ -20,6 +20,34 @@ def connect_attribute(source_attr, dest_attr, force=False):
         pm.connectAttr(src_at, dest_at, force=force)
 
 
+def unlocked_connect_attr(source_attr, destination_attr):
+    """
+    Unlock given source and destination attributes, if locked, connect them,
+    and then lock them again (if locked in the first place).
+    :param source_attr: attribute that should be the source of the new
+    connection.
+    :type source_attr: pm.Attribute
+    :param destination_attr: attribute that should receive the new connection
+    :type destination_attr: pm.Attribute
+    """
+    attrs = []
+    for attr in (source_attr, destination_attr):
+        if isinstance(attr, str):
+            attrs.append(pm.Attribute(attr))
+        elif isinstance(attr, pm.Attribute):
+            attrs.append(attr)
+        else:
+            raise TypeError(f'Expected either a str or a pm.Attribute, '
+                            f'got {attr} (type: {type(attr)}).')
+    locks = []
+    for attr in attrs:
+        locks.append(attr.get(lock=True))
+        attr.set(lock=False)
+    pm.connectAttr(*attrs)
+    for attr, lock in zip(attrs, locks):
+        attr.set(lock=lock)
+
+
 @decorators.undoable
 def connect_meshes(source_msh, dest_msh):
     source_attr = attributes.get_outMesh_attr(source_msh)

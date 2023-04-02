@@ -14,36 +14,31 @@ class RootRigBuilder(BaseRigBuilder):
         self.name_args['core_name'] = ''
         self.naming_args['core_name'] = ''
 
-    def _create_skin_joints(self):
-        """
-        Create skin joints for every guide_joint the limb has
-        :return:
-        :rtype:
-        """
-        if self.parent_pymel_limb is None:
-            parent = None
-        elif not self.parent_skin_joints:
-            # self.init_skin_grp()
-            parent = self.global_skin_grp
-        else:
-            parent = self.parent_skin_joints[-1]
-        for i, guide_jnt in enumerate(self.guide_joints):
-            parent = self._create_joint(self.controller_names[i], parent=parent,
-                                        matrix=pm.xform(guide_jnt, q=True,
-                                                       ws=True, matrix=True))
+    # def _create_skin_joints(self):
+    #     """
+    #     Create skin joints for every guide_joint the limb has
+    #     :return:
+    #     :rtype:
+    #     """
+    #     if self.parent_pymel_limb is None:
+    #         parent = None
+    #     elif not self.parent_skin_joints:
+    #         # self.init_skin_grp()
+    #         parent = self.global_skin_grp
+    #     else:
+    #         parent = self.parent_skin_joints[-1]
+    #     for i, guide_jnt in enumerate(self.guide_joints):
+    #         parent = self._create_joint(self.controller_names[i], parent=parent,
+    #                                     matrix=pm.xform(guide_jnt, q=True,
+    #                                                    ws=True, matrix=True))
+    #         parent.radius.set(guide_jnt.radius.get())
 
     def _create_controllers(self):
         """
         Create anim controllers for every guide_joint the limb has
 
         """
-        if self.parent_pymel_limb is None:
-            parent = None
-        elif not self.parent_controllers:
-            # self.init_anim_grp()
-            parent = self.global_anim_grp
-        else:
-            parent = self.parent_controllers[-1]
+        parent = self._get_first_controller_parent()
         for i, guide_jnt in enumerate(self.guide_joints):
             controller = self._create_controller(self.controller_names[i],
                                                  parent=parent,
@@ -54,7 +49,7 @@ class RootRigBuilder(BaseRigBuilder):
                                                  **self.naming_args)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 
-            pm.parentConstraint(controller, self.skin_joints[i])
+            # pm.parentConstraint(controller, self.skin_joints[i])
             parent = controller
 
     def _create_global_scale_null(self):
@@ -76,7 +71,7 @@ class RootRigBuilder(BaseRigBuilder):
     def build(self):
         self._pre_build()
         self._init_global_groups()
-        self._create_skin_joints()
+        # self._create_skin_joints()
         self._create_controllers()
         add_scale_attributes(self.controllers[0])
         self._create_global_scale_null()

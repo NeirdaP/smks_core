@@ -36,7 +36,7 @@ class FootRigBuilder(IkRigBuilder):
         self._create_tip_joint()
         for ik in (False, True):
             self._create_kinematics_joints(ik=ik)
-        self._create_foot_ik_controller()
+        # self._create_foot_ik_controller()
         self._create_ik_handle()
         self._create_reverse_ik_tip_anim()
         self._blend_joint_chains()

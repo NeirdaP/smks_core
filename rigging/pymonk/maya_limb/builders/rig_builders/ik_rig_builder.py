@@ -2,10 +2,12 @@ from maya import mel
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.connections import unlocked_connect_attr
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import \
     unlock_pymel_limb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     JointChainTooShortError
+from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
 from smks_core.utils.maya.attributes import add_attr
@@ -225,20 +227,27 @@ class IkRigBuilder(BaseRigBuilder):
         """
         Connect the ik attribute from switch_anim to pymel_limb's.
         """
-        for _ in (IK, FK):
-            self.pymel_limb.connect_attr(f'{self.switch_anim}.{_}', _)
+        for attr, lock in ((IK, False), (FK, True)):
+            self.pymel_limb.connect_attr(f'{self.switch_anim}.{attr}', attr,
+                                         lock_source=lock,
+                                         lock_destination=lock)
 
     def _create_switch_anim(self):
+        base_skin_joint = self.skin_joints[0]
+
+        base_skin_joint_radius = base_skin_joint.radius.get()
+        scale = [base_skin_joint_radius, ] * 3
+        matrix = pm.xform(base_skin_joint, q=True, ws=True, matrix=True)
+
         switch_anim_null = self._create_null('switch',
-                                             parent=self.parent_controllers[-1])
+                                             parent=self.parent_controllers[-1],
+                                             matrix=matrix)
         self.switch_anim = self._create_ik_controller('switch',
                                                       shape_preset='Square',
-                                                      parent=switch_anim_null)
+                                                      parent=switch_anim_null,
+                                                      matrix=matrix,
+                                                      scale=scale)
         switch_anim = self.switch_anim
-
-        matrix = pm.xform(self.skin_joints[0], q=True, ws=True, matrix=True)
-        pm.xform(switch_anim, ws=True, matrix=matrix)
-
         # lock transform attributes
         for attr in XFORM_ATTRIBUTES:
             pm.setAttr(f'{switch_anim}.{attr}', cb=False, l=True)
@@ -269,7 +278,7 @@ class IkRigBuilder(BaseRigBuilder):
         """
         reverse = self._create_node('reverse', extra_part='ik')
         pm.connectAttr(self.ik_attr, reverse.inputX)
-        pm.connectAttr(reverse.outputX, f'{self.switch_anim}.{FK}')
+        unlocked_connect_attr(reverse.outputX, f'{self.switch_anim}.{FK}')
 
     def _create_ik_handle(self):
         """
@@ -305,12 +314,12 @@ class IkRigBuilder(BaseRigBuilder):
         Create an ik pole vector controller base on FK PoleVector (self.fk_pv).
         """
         matrix = pm.xform(self.fk_pv, q=True, ws=True, matrix=True)
+        radius = self.ik_joints[1].radius.get()
         pv_null = self._create_null(name='pv', matrix=matrix,
                                     parent=self.ik_anim_grp)
-        self.pv_anim = self._create_ik_controller(name='pv',
-                                                  matrix=matrix,
-                                                  parent=pv_null,
-                                                  shape_preset='Sphere')
+        self.pv_anim = self._create_ik_controller(
+            name='pv', matrix=matrix, parent=pv_null, scale=[radius, ] * 3,
+            shape_preset=ShapePresets.AXES_CTR)
         pm.poleVectorConstraint(self.pv_anim, self.ik_handles[0])
 
     def _create_ik_handle_anim(self):
@@ -382,10 +391,10 @@ class IkRigBuilder(BaseRigBuilder):
             'reverse_ik',
             parent=self.global_anim_grp,
             matrix=matrix)
-        ik_tip_anim = self._create_ik_controller('reverse_ik',
-                                                 shape_preset='Square',
-                                   parent=ik_tip_anim_null, matrix=matrix)
-        pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
+        ik_tip_anim = self._create_ik_controller(
+            'reverse_ik', shape_preset='Square', parent=ik_tip_anim_null,
+            matrix=matrix)
+        # pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
 
     def _parent_followers_ik_handles(self):
         """

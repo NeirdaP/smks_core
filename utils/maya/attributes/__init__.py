@@ -97,7 +97,7 @@ def get_attr_names(item, attrs_args):
 # @decorators.undoable
 def add_attr(
         item, attr_type, ln, nn=None, en=None, min_value=None, max_value=None,
-        dv=None, parent=None, children=[], indent=0):
+        dv=None, parent=None, children=[], keyable=True, indent=0):
     """
     Add a new Maya custom attr to given item.
     :param item: maya item
@@ -194,7 +194,7 @@ def add_attr(
     smart_parent = parent
     lock = False
     for n, (smart_type, smart_ln) in enumerate(zip(smart_types, smart_lns)):
-        args = {'ln': smart_ln, 'keyable': True}
+        args = {'ln': smart_ln, 'keyable': keyable}
 
         if smart_nns:
             args['nn'] = smart_nns[n]

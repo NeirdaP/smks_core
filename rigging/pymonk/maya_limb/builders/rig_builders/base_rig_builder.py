@@ -6,8 +6,8 @@ from smks_core.logging import LOGGER
 from smks_core.rigging.create import base_joint, fk_joint, ik_joint
 from smks_core.rigging.curve_tools import copy_curve_shape
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .abstract_rig_builder import \
-    AbstractRigBuilder
+    .abstract_rig_builder import AbstractRigBuilder
+from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.display import set_color_index
 from smks_core.rigging.display import set_auto_color
@@ -150,7 +150,12 @@ class BaseRigBuilder(AbstractRigBuilder):
 
     def _create_ik_controller(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.IK_CONTROLLERS
-        return self._create_controller(*args, **kwargs)
+        ik_controller = self._create_controller(*args, **kwargs)
+        ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(
+            self.pymel_limb.get_side_name())
+        set_color(ik_controller, ik_color)
+
+        return ik_controller
 
     def _create_skin_joints(self):
         """
@@ -159,7 +164,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         :rtype:
         """
         if self.parent_pymel_limb is None:
-            parent = None
+            parent = self.global_skin_grp
         elif not self.parent_skin_joints:
             # self.init_skin_grp()
             parent = self.global_skin_grp
@@ -168,12 +173,13 @@ class BaseRigBuilder(AbstractRigBuilder):
 
         LOGGER.info(f'parent OLD: {parent}')
         parent = self._get_best_joint_parent(ik=False)
-        LOGGER.info(f'parent NEW: {parent}')
+        LOGGER.info(f'best_joint_parent: {parent}')
 
         for i, guide_jnt in enumerate(self.guide_joints):
             joint = self._create_joint(
                 str(i + 1), parent=parent,
                 matrix=pm.xform(guide_jnt, q=True, ws=True, matrix=True))
+            joint.radius.set(guide_jnt.radius.get())
             pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
             parent = joint
 
@@ -196,24 +202,6 @@ class BaseRigBuilder(AbstractRigBuilder):
             new_index = destination_shape.overrideColor.get()
             LOGGER.debug(f'source_color_index {source_color_index}, new_index'
                          f' {new_index} ')
-
-    def _get_first_controller_parent(self):
-        """
-        Return the best suitable parent for base controller
-        :return:
-        :rtype:
-        """
-        parent_pymel_limb = self.parent_pymel_limb
-        if self.parent_pymel_limb is None:
-            return None
-        elif not self.parent_controllers:
-            # self.init_anim_grp()
-            return self.global_anim_grp
-        else:
-            best_fk_parent = parent_pymel_limb.get_best_fk_controller_parent()
-            if best_fk_parent:
-                return parent_pymel_limb.get_best_fk_controller_parent()
-        return self.global_anim_grp
 
     def _create_controllers(self):
         """
