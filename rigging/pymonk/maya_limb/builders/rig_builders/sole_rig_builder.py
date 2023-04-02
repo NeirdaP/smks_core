@@ -338,12 +338,116 @@ class SoleRigBuilder(IkRigBuilder):
             self.parent_pymel_limb)
         LOGGER.info(f'all_parent_ik_handles: {all_parent_ik_handles}')
 
+    def _recursive_get_parent_last_ik_controller(self, pymel_limb):
+        LOGGER.info(f'Getting ik handles from {pymel_limb}...')
+        try:
+            ik_controller = pymel_limb.get_ik_controllers()[-1]
+            if not ik_controller:
+                return None
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(str(e))
+            return None
+
+        parent_pymel_limb = pymel_limb.getParent()
+        ik_controllers = [ik_controller, ]
+        if parent_pymel_limb:
+            parent_ik_controllers = \
+                self._recursive_get_parent_last_ik_controller(parent_pymel_limb)
+            if parent_ik_controllers:
+                ik_controllers.extend(parent_ik_controllers)
+        return ik_controllers
+
+    def _connect_all_parent_ik_controllers(self):
+        all_parent_ik_controllers = \
+            self._recursive_get_parent_last_ik_controller(
+                self.parent_pymel_limb)
+        LOGGER.info(f'all_parent_ik_controllers: {all_parent_ik_controllers}')
+        parent = self.ik_controllers[-1]
+        for ik_controller in all_parent_ik_controllers:
+            null = ik_controller.getParent()
+            null.setParent(parent)
+            parent = ik_controller
+
+    def _create_sole_controllers(self):
+        """
+        Create anim controllers for every guide_joint the limb has
+
+        """
+        parent = self.global_anim_grp
+        for i, guide_jnt in enumerate(self.ik_joints):
+            name = str(i + 1)
+
+            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
+                                         matrix=True)}
+            null = self._create_null(name, parent=parent, **kwargs)
+            ctrl = self._create_ik_controller(name, parent=null, **kwargs)
+            # self._duplicate_guide_jnt_shape(guide_jnt, ctrl)
+            LOGGER.info(f'Updating null\'s {null} position from guide_jnt'
+                        f' {guide_jnt}...')
+            pm.xform(null, ws=True, ro=self.aim_vector)
+
+            # pm.parentConstraint(controller, self.skin_joints[i])
+            parent = ctrl
+
+    def _connect_sole_controllers(self):
+        """
+        Connect each fk controller either to corresponding skin_joint,
+        if not already receiving connections, or to corresponding fk_joint (
+        my occur if IK Rig has been built).
+        :raises:
+            RuntimeError: if no target can be identified for a particular
+            fk_controller.
+        """
+        for ctrl, joint in zip(self.ik_controllers, self.ik_joints):
+            pm.parentConstraint(ctrl, joint)
+            pm.scaleConstraint(ctrl, joint)
+
+    # def _create_ik_tip_joint(self):
+    #     """
+    #     Create an ik tip joint based on tip_guide's position.
+    #     """
+    #     LOGGER.info(f'Creating tip_joint for limb {self.pymel_limb}...')
+    #     source_joints = self.ik_joints
+    #     parent = source_joints[-1]
+    #     matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
+    #     kwargs = {'name': 'tip', 'parent': parent, 'matrix': matrix}
+    #     self.tip_joint = self._create_base_joint(**kwargs)
+    #     tip_joint = self.tip_joint
+    #     pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
+    #     tip_joint.jo.set(0, 0, 0)
+    #     tip_joint.r.set(0, 0, 0)
+    #     LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
+
+    def _create_reverse_ik_tip_anim(self):
+        """
+        Create a controller for last ik_joint and parent all the limb's ik
+        handles to it.
+        """
+        joint = self.ik_joints[-1]
+        radius = joint.radius.get()
+        matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+        ik_tip_anim_null = self._create_null(
+            'reverse_ik',
+            parent=self.ik_controllers[-1],
+            matrix=matrix)
+        ik_tip_anim = self._create_ik_controller(
+            'reverse_ik', shape_preset='Square', parent=ik_tip_anim_null,
+            matrix=matrix, scale=[radius, ] * 3)
+        # pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
+
     def build(self):
         self._pre_build()
         self._create_reverse_joints()
+        self._create_sole_controllers()
         self._create_reverse_ik_tip_anim()
         self._parent_followers_ik_handles()
+
+        # self._connect_sole_controllers()
         # self._get_all_parent_ik_handles()
+
+        self._connect_all_parent_ik_controllers()
+
         # self._link_ikfk_from_parent()
         # self._rev_foot_rig()
+
         self._post_build()
