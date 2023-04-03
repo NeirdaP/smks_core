@@ -19,6 +19,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
 class SoleRigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(SoleRigBuilder, self).__init__(pymel_limb, limb_settings)
+        self.controller_names = ['heel', 'in', 'out', 'tip']
 
     def _create_foot_attr(self, ctrl, jnt_attr, sys_attr):
         # create all the foot attrs and their constraints in the foot IK ctrl
@@ -308,9 +309,10 @@ class SoleRigBuilder(IkRigBuilder):
         guide_transforms = list(self.guide_joints)
         guide_transforms.append(self.tip_guide)
         guide_transforms.reverse()
-        for i, joint in enumerate(guide_transforms):
+        for joint, name in zip(guide_transforms, self.controller_names):
             position = pm.xform(joint, q=True, ws=True, t=True)
-            parent = self._create_ik_joint(name=f'rf{i}', parent=parent)
+            parent = self._create_ik_joint(name=name,
+                                           parent=parent)
             LOGGER.info(f'Created reverse_joint {parent} from {joint}')
             pm.xform(parent, ws=True, t=position)
             pm.xform(parent, ws=True, ro=self.aim_vector)
@@ -397,22 +399,47 @@ class SoleRigBuilder(IkRigBuilder):
             null.setParent(parent)
             parent = ik_controller
 
+    @staticmethod
+    def _get_sole_labels_from_guides(guide_transforms):
+        positions = [pm.xform(guide, q=True, ws=True, t=True) for guide in
+                     guide_transforms]
+        x_positions = [x for x, y, z in positions]
+        y_positions = [y for x, y, z in positions]
+        z_positions = [z for x, y, z in positions]
+        names = {}
+        for guide, position in zip(guide_transforms, positions):
+            x, y, z = position
+            if x == min(x_positions):
+                names[guide] = 'in'
+            elif x == max(x_positions):
+                names[guide] = 'out'
+            elif z == min(z_positions):
+                names[guide] = 'heel'
+            elif z == max(z_positions):
+                names[guide] = 'tip'
+        return names
+
     def _create_sole_controllers(self):
         """
         Create anim controllers for every guide_joint the limb has
 
         """
-        parent = self.global_anim_grp
-        for i, guide_jnt in enumerate(self.ik_joints):
-            name = str(i + 1)
+        guide_transforms = list(self.guide_joints)
+        guide_transforms.append(self.tip_guide)
+        guide_transforms.reverse()
 
-            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
+        sole_dict = self._get_sole_labels_from_guides(guide_transforms)
+
+        parent = self.global_anim_grp
+        for guide in guide_transforms:
+            kwargs = {'matrix': pm.xform(guide, q=True, ws=True,
                                          matrix=True)}
+            name = sole_dict.get(guide)
             null = self._create_null(name, parent=parent, **kwargs)
             ctrl = self._create_ik_controller(name, parent=null, **kwargs)
             # self._duplicate_guide_jnt_shape(guide_jnt, ctrl)
             LOGGER.info(f'Updating null\'s {null} position from guide_jnt'
-                        f' {guide_jnt}...')
+                        f' {guide}...')
             pm.xform(null, ws=True, ro=self.aim_vector)
 
             # pm.parentConstraint(controller, self.skin_joints[i])
@@ -466,9 +493,9 @@ class SoleRigBuilder(IkRigBuilder):
 
     def build(self):
         self._pre_build()
-        self._create_reverse_joints()
+        # self._create_reverse_joints()
         self._create_sole_controllers()
-        self._create_reverse_ik_tip_anim()
+        # self._create_reverse_ik_tip_anim()
         self._parent_followers_ik_handles()
 
         # self._connect_sole_controllers()
