@@ -377,6 +377,9 @@ class PymelLimbController(object):
         :param pymel_limb: pymel_limb
         :type pymel_limb: PymelLimb
         """
+        if not isinstance(pymel_limb, PymelLimb):
+            raise TypeError(f'Expected a PymelLimb, got {pymel_limb} (type: '
+                            f'{type(pymel_limb)})')
         base_guide = pymel_limb.get_base_guide()
         tip_guide = pymel_limb.get_tip_guide()
         up_guide = pymel_limb.get_up_guide()

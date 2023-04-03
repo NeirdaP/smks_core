@@ -336,9 +336,11 @@ class GuideBuilder(BaseGuideBuilder):
         """
         Create a tip guide node
         """
+        LOGGER.info(f'Creating tip guide for pymel_limb {self.pymel_limb}...')
         guide = self._create_guide_node(extra_part='tip',
                                         parent=base_guide)
         guide.addAttr('tip', at='bool')
+        LOGGER.info(f'tip_guide: {guide}')
         return guide
 
     def _create_up_guide(self, base_guide):
@@ -455,6 +457,8 @@ class GuideBuilder(BaseGuideBuilder):
             self._create_base_or_split_node(i)
 
     def _create_tip_and_up_guides(self, limb_type, base_guide):
+        LOGGER.info(f'Creating tip and up guides for pymel_limb '
+                    f'{self.pymel_limb}...')
         if limb_type != PymonkEnum.ROOT:
             tip_guide = self._create_tip_guide(base_guide)
             up_guide = self._create_up_guide(base_guide)

@@ -98,7 +98,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
         for _ in cls.MULTI_ATTRIBUTES:
             new_node.addAttr(_, multi=True)
-        pm.lockNode(new_node, lock=True)
+        # pm.lockNode(new_node, lock=True)
 
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
@@ -229,15 +229,15 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return:
         :rtype:
         """
-        LOGGER.debug(f'Connecting {source_attr} -> {destination_attr} 1...')
+        LOGGER.info(f'Connecting {source_attr} -> {destination_attr} 1...')
         LOGGER.debug(f'lock_source: {lock_source}')
         LOGGER.debug(f'lock_destination: {lock_destination}')
-        if not source_attr:
-            raise ValueError(f'Expected a source attribute, got:'
-                             f' {source_attr}.')
-        if not destination_attr:
-            raise ValueError(f'Expected a destination attribute, got: '
-                             f'{destination_attr}.')
+        # if not source_attr:
+        #     raise ValueError(f'Expected a source attribute, got:'
+        #                      f' {source_attr}.')
+        # if not destination_attr:
+        #     raise ValueError(f'Expected a destination attribute, got: '
+        #                      f'{destination_attr}.')
         if source_attr == destination_attr:
             raise ValueError(f'Expected different attributes for source and '
                              f'destination, got: {source_attr},'
@@ -253,20 +253,30 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         except pm.MayaNodeError:
             destination_attr = self.get_attribute(destination_attr)
 
-        source_lock_state_buffer = source_attr.get(lock=True)
-        destination_lock_state_buffer = destination_attr.get(lock=True)
-        source_attr.set(lock=False)
-        destination_attr.set(lock=False)
+        attrs = (source_attr, destination_attr)
+        lock_nodes = []
+        lock_attrs = []
+        for attr in attrs:
+            node = attr.node()
+            lock_node = pm.lockNode(node, q=True, lock=True)[0]
+            lock_nodes.append(lock_node)
+            if lock_node:
+                pm.lockNode(node, lock=False)
+
+            lock_attr = attr.get(lock=True)
+            lock_attrs.append(lock_attr)
+            if lock_attr:
+                attr.set(lock=False)
 
         LOGGER.debug(f'Connecting {source_attr} -> {destination_attr} 2...')
         pm.connectAttr(source_attr, destination_attr, lock=False)
 
-        if source_lock_state_buffer or lock_source:
-            LOGGER.debug(f'Locking source_attr {source_attr}...')
-            source_attr.set(lock=True)
-        if destination_lock_state_buffer or lock_destination:
-            LOGGER.debug(f'Locking destination_attr {destination_attr}...')
-            destination_attr.set(lock=True)
+        for attr, lock_node, lock_attr in zip(attrs, lock_nodes, lock_attrs):
+            node = attr.node()
+            if lock_node:
+                pm.lockNode(node, lock=True)
+            if lock_attr:
+                attr.set(lock=True)
 
     @unlock
     def setParent(self, *args, **kwargs):
@@ -728,7 +738,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             # self.addAttr(attribute_name, at='bool')
         return self.get_attribute(attribute_name)
 
-    @unlock
     def _connect_element(
             self, element, attribute_name,
             element_plug_attribute_name=ae.LIMB_PART_TYPE,
@@ -773,9 +782,19 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 element_plug_attribute = element.add_attr(
                     'bool', element_plug_attribute_name, **{'keyable': False})
             else:
+                LOGGER.debug(f'Adding element_plug_attribute to element '
+                            f'{element}...')
+                LOGGER.debug(f'element: {element}')
+                element_locked = pm.lockNode(element, q=True, lock=True)
+                LOGGER.debug(f'pm.lockNode(element, q=True, lock=True): '
+                            f'{element_locked}')
+                if True in element_locked:
+                    pm.lockNode(element, lock=False)
                 element_plug_attribute = add_attr(
                     element, attr_type='bool',
                     ln=element_plug_attribute_name, keyable=False)
+                if True in element_locked:
+                    pm.lockNode(element, lock=True)
 
         is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
         if multi:
@@ -785,14 +804,17 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 raise AttributeError(f'Cannot connect {pymel_attr} >'
                                      f' {element_plug_attribute}.\n'
                                      f'({pymel_attr} is non-multi)')
-            pm.connectAttr(pymel_attr[index], element_plug_attribute)
-            element_plug_attribute.set(lock=True)
+            # pm.connectAttr(pymel_attr[index], element_plug_attribute)
+            self.connect_attr(pymel_attr[index], element_plug_attribute,
+                              lock_destination=True)
+            # element_plug_attribute.set(lock=True)
         else:
             if is_multi:
                 raise AttributeError(f'Cannot connect {pymel_attr} >'
                                      f' {element_plug_attribute}.\n'
                                      f'({pymel_attr} is multi)')
-            unlocked_connect_attr(pymel_attr, element_plug_attribute)
+            self.connect_attr(pymel_attr, element_plug_attribute)
+            # unlocked_connect_attr(pymel_attr, element_plug_attribute)
 
     def connect_multi_element(
             self, element, attribute_name,
@@ -807,6 +829,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self._connect_element(element, attribute_name,
                               element_plug_attribute_name, multi=False)
 
+    @unlock
     def add_follower(self, follower):
         if not isinstance(follower, PymelLimb):
             raise TypeError(f'Expected a follower of type {PymelLimb}, '
