@@ -24,6 +24,7 @@ from smks_core.utils.maya.shapes import MayaShapes
 class BaseRigBuilder(AbstractRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(BaseRigBuilder, self).__init__(pymel_limb, limb_settings)
+        self._fk_attr = None
 
     global_scale_null = item_root_limb_property('global_scale_null', None)
 
@@ -47,6 +48,18 @@ class BaseRigBuilder(AbstractRigBuilder):
     def fk_controllers(self):
         return self.pymel_limb.get_fk_controllers()
 
+    @property
+    def fk_attr(self):
+        if not self._fk_attr:
+            self._fk_attr = self.pymel_limb.get_attribute(AttributesEnum.FK)
+        return self._fk_attr
+
+    @property
+    def parent_fk_controllers(self):
+        return self.parent_pymel_limb.get_fk_controllers()
+
+    fk_anim_grp = item_limb_property('fk_anim_grp', None)
+
     # @property
     # def global_skin_grp(self):
     #     return self.root.skin_grp
@@ -69,6 +82,23 @@ class BaseRigBuilder(AbstractRigBuilder):
     #     except pm.MayaAttributeError as e:
     #         LOGGER.warning(f'{e}. Creating it.')
     #         self.skin_grp = self.create_group('skin')
+
+    def _create_groups(self):
+        """
+        Create self.ik_anim_grp and self.system_grp.
+        """
+        #
+        # parent = self.global_anim_grp
+        # try:
+        #     parent_fk_controllers = self.parent_fk_controllers
+        #     if parent_fk_controllers:
+        #         parent = parent_fk_controllers[-1]
+        # except pm.MayaAttributeError as e:
+        #     LOGGER.warning(str(e))
+        #
+        # parent = self._get_first_controller_parent()
+        # self.fk_anim_grp = self._create_group(name='fk_anim', parent=parent)
+        # pm.connectAttr(self.fk_attr, self.fk_anim_grp.visibility)
 
     def _pre_build(self):
         """
@@ -127,22 +157,22 @@ class BaseRigBuilder(AbstractRigBuilder):
     def _create_base_joint(self, name, parent=None, matrix=IDENTITY,
                            pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
-                Create a joint named after self.limb_name and self.side
-                :param name: extra string to be added to the name after side and
-                limb_name
-                :type name: str
-                :param parent: optional transform parent (optional)
-                :type parent: pm.Transform
-                :param matrix: optional matrix so the item is created with a
-                specific
-                transformation
-                :type matrix: list, tuple
-                :param pymonk_type: type of PymelLimb element to be connected
-                to. Default is AttributesEnum.SKIN_JOINTS (optional)
-                :type pymonk_type: str
-                :return: joint node
-                :rtype: pm.nt.Joint
-                """
+        Create a joint named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param matrix: optional matrix so the item is created with a
+        specific
+        transformation
+        :type matrix: list, tuple
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SKIN_JOINTS (optional)
+        :type pymonk_type: str
+        :return: joint node
+        :rtype: pm.nt.Joint
+        """
         joint = base_joint(matrix=matrix, extra_part=name, parent=parent,
                            **self.naming_args)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
@@ -172,7 +202,7 @@ class BaseRigBuilder(AbstractRigBuilder):
             parent = self.parent_skin_joints[-1]
 
         LOGGER.info(f'parent OLD: {parent}')
-        parent = self._get_best_joint_parent(ik=False)
+        parent = self._get_best_skin_joint_parent()
         LOGGER.info(f'best_joint_parent: {parent}')
 
         for i, guide_jnt in enumerate(self.guide_joints):
@@ -208,7 +238,11 @@ class BaseRigBuilder(AbstractRigBuilder):
         Create anim controllers for every guide_joint the limb has
 
         """
-        parent = self._get_first_controller_parent()
+        try:
+            parent = self.fk_anim_grp
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(str(e))
+            parent = self._get_first_controller_parent()
 
         for i, guide_jnt in enumerate(self.guide_joints):
             name = str(i + 1)

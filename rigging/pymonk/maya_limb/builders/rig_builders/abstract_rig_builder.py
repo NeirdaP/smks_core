@@ -2,6 +2,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.maya_limb.builders.mod_builders\
     .abstract_mod_builder import AbstractModBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 
 class AbstractRigBuilder(AbstractModBuilder):
@@ -32,33 +34,42 @@ class AbstractRigBuilder(AbstractModBuilder):
         LOGGER.info(f'{limb} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints
 
-    def _get_best_joint_parent(self, ik=False):
+    def _get_best_fk_joint_parent(self):
         """
         Return the best suitable joint parent from parent_pymel_limb.
-        :param ik:
-        :type ik:
         :return:
         :rtype:
         """
         try:
             parent_pymel_limb = self.parent_pymel_limb
         except Exception as e:
-            LOGGER.wanring(str(e))
+            LOGGER.warning(str(e))
             return self.global_skin_grp
         try:
-            if ik:
-                return parent_pymel_limb.get_ik_joints()[-1]
             return parent_pymel_limb.get_fk_joints()[-1]
         except pm.MayaAttributeError as e:
-            LOGGER.warning(f'{str(e)}. Returning last extended_skin_joint '
-                           f'instead...')
+            LOGGER.warning(str(e))
+        return self._get_best_skin_joint_parent()
+
+    def _get_best_skin_joint_parent(self):
+        """
+        Return the best suitable joint parent from parent_pymel_limb.
+        :return:
+        :rtype:
+        """
         try:
-            last_extended_joints = self.get_limb_extended_skin_joints(
-                parent_pymel_limb)[-1]
-            if last_extended_joints:
-                return last_extended_joints
-        except IndexError as e:
-            LOGGER.warning(f'{str(e)}. Returning global_skin_grp instead.')
+            parent_pymel_limb = self.parent_pymel_limb
+        except Exception as e:
+            LOGGER.warning(str(e))
+            return self.global_skin_grp
+        try:
+            return self.get_limb_extended_skin_joints(parent_pymel_limb)[-1]
+        except (pm.MayaAttributeError, IndexError) as e:
+            LOGGER.warning(str(e))
+        try:
+            return parent_pymel_limb.get_skin_joints()[-1]
+        except (pm.MayaAttributeError, IndexError) as e:
+            LOGGER.warning(str(e))
         return self.global_skin_grp
 
     def _get_first_controller_parent(self):

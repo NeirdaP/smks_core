@@ -39,19 +39,12 @@ class IkRigBuilder(BaseRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(IkRigBuilder, self).__init__(pymel_limb, limb_settings)
         self._ik_attr = None
-        self._fk_attr = None
 
     @property
     def ik_attr(self):
         if not self._ik_attr:
             self._ik_attr = self.pymel_limb.get_attribute(IK)
         return self._ik_attr
-
-    @property
-    def fk_attr(self):
-        if not self._fk_attr:
-            self._fk_attr = self.pymel_limb.get_attribute(FK)
-        return self._fk_attr
 
     @property
     def skin_joints(self):
@@ -89,6 +82,23 @@ class IkRigBuilder(BaseRigBuilder):
     children_controllers_anchor = item_limb_property(
         'children_controllers_anchor', None)
 
+    def _get_best_ik_joint_parent(self):
+        """
+        Return the best suitable joint parent from parent_pymel_limb.
+        :return:
+        :rtype:
+        """
+        try:
+            parent_pymel_limb = self.parent_pymel_limb
+        except Exception as e:
+            LOGGER.warning(str(e))
+            return self.global_system_grp
+        try:
+            return parent_pymel_limb.get_ik_joints()[-1]
+        except (pm.MayaAttributeError, IndexError) as e:
+            LOGGER.warning(str(e))
+        return self._get_best_skin_joint_parent()
+
     def _create_groups(self):
         """
         Create self.ik_anim_grp and self.system_grp.
@@ -101,8 +111,7 @@ class IkRigBuilder(BaseRigBuilder):
         except pm.MayaAttributeError as e:
             LOGGER.warning(str(e))
 
-        self.ik_anim_grp = self._create_group(name='ik_anim',
-                                              parent=parent)
+        self.ik_anim_grp = self._create_group(name='ik_anim', parent=parent)
         self.system_grp = self._create_group(name='system',
                                              parent=self.global_system_grp)
         pm.connectAttr(self.ik_attr, self.ik_anim_grp.visibility)
@@ -155,7 +164,10 @@ class IkRigBuilder(BaseRigBuilder):
 
         # parent = self.extended_skin_joints[0].getParent()
 
-        parent = self._get_best_joint_parent(ik)
+        if ik:
+            parent = self._get_best_ik_joint_parent()
+        else:
+            parent = self._get_best_fk_joint_parent()
 
         joints = []
         for i, joint in enumerate(self.extended_skin_joints):
@@ -357,6 +369,7 @@ class IkRigBuilder(BaseRigBuilder):
         """
         Create a null that follows the last skin joint, so that controllers
         can parent to it and follow the limb, whether it's in Ik or Fk mode.
+        Better to use on limbs without ik-fk switch, but with ik-fk parent.
         """
         tip_joint = self.skin_joints[-1]
         try:
@@ -365,9 +378,9 @@ class IkRigBuilder(BaseRigBuilder):
         except pm.MayaAttributeError as e:
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
-        self.children_controllers_anchor = self._create_null('children_controllers_anchor',
-                                               parent=self.controllers[-1],
-                                               matrix=matrix)
+        self.children_controllers_anchor = self._create_null(
+            'children_controllers_anchor', parent=self.global_anim_grp,
+            matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_controllers_anchor)
 
     @unlock_pymel_limb

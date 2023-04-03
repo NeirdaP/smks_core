@@ -300,7 +300,11 @@ class SoleRigBuilder(IkRigBuilder):
             return
 
     def _create_reverse_joints(self):
-        parent = self._get_best_joint_parent()
+        """
+        Create ik joints in the reverse order than other builders,
+        from tip_guide, to base_guide_joint.
+        """
+        parent = self._get_best_ik_joint_parent()
         guide_transforms = list(self.guide_joints)
         guide_transforms.append(self.tip_guide)
         guide_transforms.reverse()
@@ -313,6 +317,13 @@ class SoleRigBuilder(IkRigBuilder):
 
     @staticmethod
     def _get_limb_ik_handles(pymel_limb):
+        """
+        Get a list of limb's ik handles
+        :param pymel_limb: limb to get ik handles from.
+        :type pymel_limb: PymelLimb
+        :return: list of ik handles if any, or empty list.
+        :rtype: list
+        """
         LOGGER.info(f'pymel_limb: {pymel_limb}')
         try:
             ik_handles = pymel_limb.get_ik_handles()
@@ -323,6 +334,15 @@ class SoleRigBuilder(IkRigBuilder):
             return []
 
     def _recursive_get_parent_ik_handles(self, pymel_limb):
+        """
+        Recursively return a list of ik_handles from given pymel_limb,
+        up to every parent that has at least one. Recursion stops at the
+        first limb that has none.
+        :param pymel_limb: starting pymel_limb
+        :type pymel_limb: PymelLimb
+        :return: list of ik_handles for given PymelLimb of it's parents, is any
+        :rtype: list
+        """
         LOGGER.info(f'Getting ik handles from {pymel_limb}...')
         ik_handles = self._get_limb_ik_handles(pymel_limb)
         if not ik_handles:
@@ -339,7 +359,16 @@ class SoleRigBuilder(IkRigBuilder):
         LOGGER.info(f'all_parent_ik_handles: {all_parent_ik_handles}')
 
     def _recursive_get_parent_last_ik_controller(self, pymel_limb):
-        LOGGER.info(f'Getting ik handles from {pymel_limb}...')
+        """
+        Recursively return a list of ik controllers, starting from given
+        pymel_limb, all the way up to the root of the hierarchy. Recursion
+        stops at the first limb that has non.
+        :param pymel_limb: starting pymel_limb
+        :type pymel_limb: PymelLimb
+        :return: list of last ik controllers
+        :rtype: list
+        """
+        LOGGER.info(f'Getting last ik controllers from {pymel_limb}...')
         try:
             ik_controller = pymel_limb.get_ik_controllers()[-1]
             if not ik_controller:

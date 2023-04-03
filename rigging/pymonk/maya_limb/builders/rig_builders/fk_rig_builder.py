@@ -14,6 +14,7 @@ class FkRigBuilder(BaseRigBuilder):
 
     def build(self):
         self._pre_build()
+        self._create_groups()
         self._create_skin_joints()
         self._create_controllers()
         self._post_build()
