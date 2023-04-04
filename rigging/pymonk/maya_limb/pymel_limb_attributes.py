@@ -67,6 +67,7 @@ class AttributesEnum:
     LIMB_PART_TYPE = 'limb_part_type'
     FOLLOWER_PLUG = 'follower_plug'
     CHILDREN_CONTROLLERS_ANCHOR = 'children_controllers_anchor'
+    FOOT_IK_ANIM = 'foot_ik_anim'
 
     DEFINITION = 'definition'
 

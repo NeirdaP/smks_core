@@ -2,8 +2,12 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
+from smks_core.utils.maya.bounding_boxes import get_dimensions_from_joints
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
+from smks_core.rigging.shapes_lib import ShapePresets
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -15,14 +19,22 @@ class FootRigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(FootRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    def _create_foot_ik_controller(self):
-        matrix = pm.xform(self.ik_joints[0], q=True, ws=True, matrix=True)
-        foot_ik_anim_null = self._create_null(
-            'ik', parent=self.parent_controllers[-1], matrix=matrix)
-        # position = pm.xform(self.ik_joints[0], q=True, ws=True, t=True)
-        # pm.xform(foot_ik_anim_null, ws=True, t=position)
-        foot_ik_anim = self._create_ik_controller(
-            'ik', shape_preset='Cube', parent=foot_ik_anim_null, matrix=matrix)
+    foot_ik_anim = item_limb_property(AttributesEnum.FOOT_IK_ANIM, None)
+
+    @staticmethod
+    def _get_default_foot_ik_anim_scale(guide_jnt):
+        radius = guide_jnt.radius.get()
+        return [radius, ] * 3
+
+    def _create_ik_anim(self):
+        guide_jnt = self.guide_joints[0]
+        scale = self._get_default_foot_ik_anim_scale(guide_jnt)
+        kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
+        null = self._create_null('ik', parent=self.global_anim_grp, **kwargs)
+        self.foot_ik_anim = self._create_ik_controller(
+            'ik', shape_preset=ShapePresets.CUBE, parent=null, scale=scale,
+            **kwargs)
+        null.r.set(0, 0, 0)
 
     def build(self):
         """
@@ -38,6 +50,7 @@ class FootRigBuilder(IkRigBuilder):
             self._create_kinematics_joints(ik=ik)
         # self._create_foot_ik_controller()
         self._create_ik_handle()
+        self._create_ik_anim()
         self._create_reverse_ik_tip_anim()
         self._blend_joint_chains()
         self._parent_followers_ik_handles()

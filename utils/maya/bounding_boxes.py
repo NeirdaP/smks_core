@@ -43,19 +43,26 @@ def get_shape_world_bounding_box(shape, world_mtx):
     return box_min, box_max
 
 
-def get_items_bounding_box(items):
+def get_items_bounding_box(items, include_shapes=True):
     box_min = [sys.float_info.max] * 3
     box_max = [-sys.float_info.max] * 3
     for item in items:
         world_mtx = pm.xform(item, query=True, matrix=True, ws=True)
-        shapes = maya_shapes.get_shapes(item)
-        for shape in shapes:
-            shape_min, shape_max = get_shape_world_bounding_box(
-                shape=shape,
-                world_mtx=world_mtx)
+        if include_shapes:
+            shapes = maya_shapes.get_shapes(item)
+            for shape in shapes:
+                shape_min, shape_max = get_shape_world_bounding_box(
+                    shape=shape,
+                    world_mtx=world_mtx)
+                for i in range(3):
+                    box_min[i] = min(box_min[i], shape_min[i])
+                    box_max[i] = max(box_max[i], shape_max[i])
+        else:
+            world_pos = pm.xform(item, query=True, t=True, ws=True)
             for i in range(3):
-                box_min[i] = min(box_min[i], shape_min[i])
-                box_max[i] = max(box_max[i], shape_max[i])
+                box_min[i] = min(box_min[i], world_pos[i])
+                box_max[i] = max(box_max[i], world_pos[i])
+
     return box_min + box_max
 
 

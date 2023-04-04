@@ -1,9 +1,13 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 
 from smks_core.rigging.create import controller
-from smks_core.utils.maya.bounding_boxes import get_dimensions_from_joints
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
+from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.bounding_boxes import get_dimensions_from_joints, \
+    get_items_bounding_box
 from smks_core.rigging.update_item_shape import _set_shape_scale
 from smks_core.rigging.update_item_shape import update_items_shape
 from smks_core.rigging.display import set_auto_color
@@ -17,9 +21,27 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
 
 
 class SoleRigBuilder(IkRigBuilder):
+    class SubPartsNames:
+        HEEL = 'heel'
+        IN = 'in'
+        OUT = 'out'
+        TIP = 'tip'
+
     def __init__(self, pymel_limb, limb_settings):
         super(SoleRigBuilder, self).__init__(pymel_limb, limb_settings)
-        self.controller_names = ['heel', 'in', 'out', 'tip']
+        self.controller_names = (self.SubPartsNames.HEEL,
+                                 self.SubPartsNames.IN,
+                                 self.SubPartsNames.OUT,
+                                 self.SubPartsNames.TIP)
+        self.foot_ik_anim = self._recursive_get_foot_ik_anim(self.pymel_limb)
+        self.guide_transforms = list(self.guide_joints)
+        self.guide_transforms.append(self.tip_guide)
+        self.guide_transforms.reverse()
+
+    in_offset_null = item_limb_property('in_offset_null', None)
+    out_offset_null = item_limb_property('out_offset_null', None)
+    heel_offset_null = item_limb_property('heel_offset_null', None)
+    tip_offset_null = item_limb_property('tip_offset_null', None)
 
     def _create_foot_attr(self, ctrl, jnt_attr, sys_attr):
         # create all the foot attrs and their constraints in the foot IK ctrl
@@ -300,23 +322,6 @@ class SoleRigBuilder(IkRigBuilder):
             LOGGER.warning(str(e))
             return
 
-    def _create_reverse_joints(self):
-        """
-        Create ik joints in the reverse order than other builders,
-        from tip_guide, to base_guide_joint.
-        """
-        parent = self._get_best_ik_joint_parent()
-        guide_transforms = list(self.guide_joints)
-        guide_transforms.append(self.tip_guide)
-        guide_transforms.reverse()
-        for joint, name in zip(guide_transforms, self.controller_names):
-            position = pm.xform(joint, q=True, ws=True, t=True)
-            parent = self._create_ik_joint(name=name,
-                                           parent=parent)
-            LOGGER.info(f'Created reverse_joint {parent} from {joint}')
-            pm.xform(parent, ws=True, t=position)
-            pm.xform(parent, ws=True, ro=self.aim_vector)
-
     @staticmethod
     def _get_limb_ik_handles(pymel_limb):
         """
@@ -354,6 +359,22 @@ class SoleRigBuilder(IkRigBuilder):
             ik_handles.extend(
                 self._recursive_get_parent_ik_handles(parent_pymel_limb))
         return ik_handles
+
+    def _recursive_get_foot_ik_anim(self, pymel_limb):
+        """
+        Recursively return the first foot_ik_anim controller found from given
+        pymel_limb, up to every parent.
+        :param pymel_limb: starting pymel_limb
+        :type pymel_limb: PymelLimb
+        :return: list of ik_handles for given PymelLimb of it's parents, is any
+        :rtype: list
+        """
+        LOGGER.info(f'Getting foot ik anim from {pymel_limb}...')
+        try:
+            return pymel_limb.get_connected_element(AttributesEnum.FOOT_IK_ANIM)
+        except Exception as e:
+            LOGGER.warning(str(e))
+            return self._recursive_get_foot_ik_anim(pymel_limb.getParent())
 
     def _get_all_parent_ik_handles(self):
         all_parent_ik_handles = self._recursive_get_parent_ik_handles(
@@ -399,44 +420,101 @@ class SoleRigBuilder(IkRigBuilder):
             null.setParent(parent)
             parent = ik_controller
 
-    @staticmethod
-    def _get_sole_labels_from_guides(guide_transforms):
+    @classmethod
+    def _get_sole_labels_from_guides(cls, guide_transforms):
+        ind = Indent(0)
         positions = [pm.xform(guide, q=True, ws=True, t=True) for guide in
                      guide_transforms]
-        x_positions = [x for x, y, z in positions]
-        y_positions = [y for x, y, z in positions]
-        z_positions = [z for x, y, z in positions]
-        names = {}
-        for guide, position in zip(guide_transforms, positions):
+        LOGGER.info(f'positions: {positions}')
+        abs_x_positions = []
+        z_positions = []
+        for i, position in enumerate(positions):
+            LOGGER.info(f'{i}: {position}')
             x, y, z = position
-            if x == min(x_positions):
-                names[guide] = 'in'
-            elif x == max(x_positions):
-                names[guide] = 'out'
-            elif z == min(z_positions):
-                names[guide] = 'heel'
-            elif z == max(z_positions):
-                names[guide] = 'tip'
+            abs_x_positions.append(abs(x))
+            z_positions.append(z)
+
+        names = {}
+        for guide_transform, position in zip(guide_transforms, positions):
+            x, y, z = position
+            LOGGER.info(f'{ind.nt(1)}guide_transform: {guide_transform}')
+            LOGGER.info(f'{ind.nt(2)}x: {x}')
+            LOGGER.info(f'{ind.nt(2)}y: {y}')
+            LOGGER.info(f'{ind.nt(2)}z: {z}')
+
+            LOGGER.info(f'{ind.nt(3)}Checking if x ({x}) == min('
+                        f'abs_x_positions) ({min(abs_x_positions)})')
+            if abs(x) == min(abs_x_positions):
+                LOGGER.info(f'{ind.nt(4)}Yes!')
+                names[guide_transform] = cls.SubPartsNames.IN
+
+            LOGGER.info(f'{ind.nt(3)}Checking if x ({x}) == max(abs_x_positions)'
+                        f' ({max(abs_x_positions)})')
+            if abs(x) == max(abs_x_positions):
+                LOGGER.info(f'{ind.nt(4)}Yes!')
+                names[guide_transform] = cls.SubPartsNames.OUT
+
+            LOGGER.info(f'{ind.nt(3)}Checking if z ({z}) == min(z_positions)'
+                        f' ({min(z_positions)})')
+            if z == min(z_positions):
+                LOGGER.info(f'{ind.nt(4)}Yes!')
+                names[guide_transform] = cls.SubPartsNames.HEEL
+
+            LOGGER.info(f'{ind.nt(3)}Checking if z ({z}) == max(z_positions)'
+                        f' ({max(z_positions)})')
+            if z == max(z_positions):
+                LOGGER.info(f'{ind.nt(4)}Yes!')
+                names[guide_transform] = cls.SubPartsNames.TIP
+        LOGGER.info(f'{ind.nt()}names dict:')
+        for key, value in names.items():
+            LOGGER.info(f'{ind.nt(1)}- {key}: {value}')
         return names
+
+    def _assign_to_variable(self, name, offset_null):
+        """
+        Assign offset_null item to one of the 4 Sub parts of the Sole,
+        based on given name (in, out, heel or tip)
+        :param name:
+        :type name:
+        :param offset_null:
+        :type offset_null:
+        :return:
+        :rtype:
+        """
+        if name not in self.controller_names:
+            raise NameError(f'Unable to identify sub part name {name}.')
+        if name == self.SubPartsNames.IN:
+            self.in_offset_null = offset_null
+        elif name == self.SubPartsNames.OUT:
+            self.out_offset_null = offset_null
+        elif name == self.SubPartsNames.HEEL:
+            self.heel_offset_null = offset_null
+        elif name == self.SubPartsNames.TIP:
+            self.tip_offset_null = offset_null
 
     def _create_sole_controllers(self):
         """
         Create anim controllers for every guide_joint the limb has
 
         """
-        guide_transforms = list(self.guide_joints)
-        guide_transforms.append(self.tip_guide)
-        guide_transforms.reverse()
+        ind = Indent(0)
 
+        guide_transforms = self.guide_transforms
         sole_dict = self._get_sole_labels_from_guides(guide_transforms)
 
         parent = self.global_anim_grp
         for guide in guide_transforms:
             kwargs = {'matrix': pm.xform(guide, q=True, ws=True,
                                          matrix=True)}
+            LOGGER.info(f'{ind.nt(1)}Searching for key {guide} in sole_dict'
+                        f' {sole_dict}')
             name = sole_dict.get(guide)
+            LOGGER.info(f'{ind.nt(2)}name {name}.')
             null = self._create_null(name, parent=parent, **kwargs)
-            ctrl = self._create_ik_controller(name, parent=null, **kwargs)
+            offset_null = self._create_null('{name}_offset', parent=null,
+                                            **kwargs)
+            ctrl = self._create_ik_controller(name, parent=offset_null,
+                                              **kwargs)
             # self._duplicate_guide_jnt_shape(guide_jnt, ctrl)
             LOGGER.info(f'Updating null\'s {null} position from guide_jnt'
                         f' {guide}...')
@@ -444,19 +522,51 @@ class SoleRigBuilder(IkRigBuilder):
 
             # pm.parentConstraint(controller, self.skin_joints[i])
             parent = ctrl
+            self._assign_to_variable(name, offset_null)
 
-    def _connect_sole_controllers(self):
+    def _update_foot_ik_anim_shape(self):
+        guide_transforms = self.guide_transforms
+        guide_transforms.append(self.foot_ik_anim)
+        bbox = [-1, -1, -1, 1, 1, 1]
+        LOGGER.info(f'bbox: {bbox} (before)')
+        bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
+        LOGGER.info(f'bbox: {bbox} (after)')
+        minx, miny, minz, maxx, maxy, maxz = bbox
+        coordinates = (
+            ((5, 9), (minx, miny, maxz)),
+            ((6, 14), (minx, miny, minz)),
+            ((3, 15), (minx, maxy, minz)),
+            ((0, 4), (minx, maxy, maxz)),
+
+            ((8, 10), (maxx, miny, maxz)),
+            ((7, 13), (maxx, miny, minz)),
+            ((2, 12), (maxx, maxy, minz)),
+            ((1, 11), (maxx, maxy, maxz)),
+        )
+        for indexes, position in coordinates:
+            vertices = [f'{self.foot_ik_anim}.cv[{i}]' for i in indexes]
+            pm.xform(vertices, ws=True, t=position)
+
+    def _create_sole_attributes(self):
         """
-        Connect each fk controller either to corresponding skin_joint,
-        if not already receiving connections, or to corresponding fk_joint (
-        my occur if IK Rig has been built).
-        :raises:
-            RuntimeError: if no target can be identified for a particular
-            fk_controller.
+
+        :return:
+        :rtype:
         """
-        for ctrl, joint in zip(self.ik_controllers, self.ik_joints):
-            pm.parentConstraint(ctrl, joint)
-            pm.scaleConstraint(ctrl, joint)
+        settings = (
+            ('foot_roll', (-180, 180), (None, None)),
+            # ('foot_roll', (None, None), (None, None)),
+        )
+        for attr_name, (old_min, old_max), (new_min, new_max) in settings:
+            add_attr(self.foot_ik_anim, 'double', attr_name,
+                     min_value=old_min,
+                     max_value=old_max)
+
+    def _connect_sole_offset_nulls(self):
+        LOGGER.info(f'self.in_offset_null: {self.in_offset_null}')
+        LOGGER.info(f'self.out_offset_null: {self.out_offset_null}')
+        LOGGER.info(f'self.heel_offset_null: {self.heel_offset_null}')
+        LOGGER.info(f'self.heel_offset_null: {self.heel_offset_null}')
 
     # def _create_ik_tip_joint(self):
     #     """
@@ -491,12 +601,25 @@ class SoleRigBuilder(IkRigBuilder):
             matrix=matrix, scale=[radius, ] * 3)
         # pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
 
+    def _parent_sole_controllers_to_foot_ik_anim(self):
+        for anim in self.ik_controllers:
+            null = anim.getParent()
+            null.setParent(self.foot_ik_anim)
+
+    def _rig_foot_ik_anim(self):
+        self._parent_sole_controllers_to_foot_ik_anim()
+        self._update_foot_ik_anim_shape()
+        self._create_sole_attributes()
+        self._connect_sole_offset_nulls()
+
     def build(self):
         self._pre_build()
         # self._create_reverse_joints()
         self._create_sole_controllers()
-        # self._create_reverse_ik_tip_anim()
         self._parent_followers_ik_handles()
+        self._rig_foot_ik_anim()
+
+        # self._create_reverse_ik_tip_anim()
 
         # self._connect_sole_controllers()
         # self._get_all_parent_ik_handles()
