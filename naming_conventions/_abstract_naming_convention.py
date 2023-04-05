@@ -121,6 +121,7 @@ class NamingConvention(object):
             'arcLengthDimension': 'ald',
             'ikHandle': 'ik',
             'makeNurbCircle': 'mnc',
+            'condition': 'cnd,'
             # 'root': 'root',
         }
 

@@ -547,6 +547,33 @@ class SoleRigBuilder(IkRigBuilder):
             vertices = [f'{self.foot_ik_anim}.cv[{i}]' for i in indexes]
             pm.xform(vertices, ws=True, t=position)
 
+    def _create_and_connect_set_range(self, name, old_range, new_range, attr):
+        old_min, old_max = old_range
+        new_min, new_max = new_range
+        set_range = self._create_node('setRange', extra_part=name)
+        set_range.oldMinX.set(old_min)
+        set_range.oldMaxX.set(old_max)
+        set_range.minX.set(new_min)
+        set_range.maxX.set(new_max)
+        pm.connectAttr(attr, set_range.valueX)
+        return set_range.outValueX
+
+    def _create_and_connect_condition(self, attr_name, set_range_output,
+                                      target, positive=True):
+        LOGGER.info(f'positive: {positive}')
+        LOGGER.info(f'target: {target}')
+        condition = self._create_node('condition',
+                                      extra_part=f'{attr_name}_sign')
+        pm.connectAttr(set_range_output, condition.firstTerm)
+        condition.secondTerm.set(0)
+        if positive:
+            condition.operation.set(3)  # Greater or Equal
+        else:
+            condition.operation.set(4)  # Less Than
+        pm.connectAttr(set_range_output, condition.colorIfTrueR)
+        condition.colorIfFalseR.set(0)
+        pm.connectAttr(condition.outColorR, target.rx)
+
     def _create_sole_attributes(self):
         """
 
@@ -561,18 +588,14 @@ class SoleRigBuilder(IkRigBuilder):
         )
         for attr_name, old_range, new_range, targets in settings:
             old_min, old_max = old_range
-            new_min, new_max = new_range
-            min_target, max_target = targets
             attr = add_attr(self.foot_ik_anim, 'double', attr_name,
                             min_value=old_min,
                             max_value=old_max)
-            set_range = self._create_node('setRange', extra_part=attr_name)
-            set_range.oldMinX.set(old_min)
-            set_range.oldMaxX.set(old_max)
-            set_range.minX.set(new_min)
-            set_range.maxX.set(new_max)
-            pm.connectAttr(attr, set_range.valueX)
-            pm.connectAttr(set_range.outValueX, min_target.rx)
+            set_range_output = self._create_and_connect_set_range(
+                attr_name, old_range, new_range, attr)
+            for i, target in enumerate(targets):
+                self._create_and_connect_condition(
+                    attr_name, set_range_output, target, positive=bool(i))
 
     def _connect_sole_offset_nulls(self):
         LOGGER.info(f'self.in_offset_null: {self.in_offset_null}')
