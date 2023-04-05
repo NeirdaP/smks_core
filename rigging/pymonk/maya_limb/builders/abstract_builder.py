@@ -214,6 +214,15 @@ class AbstractBuilder(ABC):
         self.pymel_limb.connect_multi_element(guide_joint, pymonk_type)
         return guide_joint
 
+    def _initialize_joint_from_pymel_limb(self, joint):
+        if not isinstance(joint, pm.nt.Joint):
+            raise TypeError(f'Expected an input joint of type {pm.nt.Joint}, '
+                            f'got {type(joint)}')
+        for attr_name in ('side', 'type', 'otherType'):
+            source_attr = self.pymel_limb.get_attribute(attr_name)
+            destination_attr = pm.Attribute(f'{joint}.{attr_name}')
+            destination_attr.set(source_attr.get())
+
     def _create_joint(
             self, name, parent=None,
             matrix=IDENTITY, pymonk_type=AttributesEnum.SKIN_JOINTS):
@@ -236,6 +245,7 @@ class AbstractBuilder(ABC):
         joint = create.joint(
             matrix=matrix,
             extra_part=name, parent=parent, **self.naming_args)
+        self._initialize_joint_from_pymel_limb(joint)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
 
@@ -313,6 +323,7 @@ class AbstractBuilder(ABC):
             shape_preset=DEFAULT_FK_CONTROLLER,
             line_width=PymonkEnum.CONTROLLER_WIDTH,
             parent=None,
+            parent_controller=None,
             matrix=IDENTITY,
             pymonk_type=AttributesEnum.FK_CONTROLLERS,
             **kwargs):
@@ -346,6 +357,13 @@ class AbstractBuilder(ABC):
             line_width=line_width,
             **self.naming_args)
         self.pymel_limb.connect_multi_element(controller, pymonk_type)
+        pm.select(clear=True)
+
+        # controller tags
+        pm.controller(controller)
+        if parent_controller:
+            pm.controller(controller, parent_controller, parent=True)
+
         return controller
 
     def _create_global_group(self, name, extra_part=None, parent=None,

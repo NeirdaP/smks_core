@@ -3,6 +3,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.rigging.create import controller
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    SolePlacementError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.utils.maya.attributes import add_attr
@@ -468,6 +470,10 @@ class SoleRigBuilder(IkRigBuilder):
         LOGGER.info(f'{ind.nt()}names dict:')
         for key, value in names.items():
             LOGGER.info(f'{ind.nt(1)}- {key}: {value}')
+
+        if not len(names) == len(guide_transforms):
+            raise SolePlacementError(f'Unable to clearly identify tip, heel, '
+                                     f'in and out elements.')
         return names
 
     def _assign_to_variable(self, name, offset_null):
@@ -500,7 +506,12 @@ class SoleRigBuilder(IkRigBuilder):
         ind = Indent(0)
 
         guide_transforms = self.guide_transforms
-        sole_dict = self._get_sole_labels_from_guides(guide_transforms)
+
+        try:
+            sole_dict = self._get_sole_labels_from_guides(guide_transforms)
+        except SolePlacementError as e:
+            raise SolePlacementError(f'{e}. Please verify {self.pymel_limb} '
+                                     f'guides placement.')
 
         parent = self.global_anim_grp
         for guide in guide_transforms:
@@ -572,7 +583,7 @@ class SoleRigBuilder(IkRigBuilder):
             condition.operation.set(4)  # Less Than
         pm.connectAttr(set_range_output, condition.colorIfTrueR)
         condition.colorIfFalseR.set(0)
-        pm.connectAttr(condition.outColorR, target.rx)
+        pm.connectAttr(condition.outColorR, target)
 
     def _create_sole_attributes(self):
         """
@@ -580,19 +591,29 @@ class SoleRigBuilder(IkRigBuilder):
         :return:
         :rtype:
         """
+        foot_ik_anim = self.foot_ik_anim
+        add_attr(foot_ik_anim, 'separator', 'Foot')
         settings = (
-            ('foot_roll', (-100, 100), (-180, 180), (self.heel_offset_null,
-                                                     self.tip_offset_null)),
-            # ('foot_roll', (-100, 100), (-180, 180), (self.heel_offset_null,
-            #                                          self.tip_offset_null)),
+            ('roll', (-100, 100), (-180, 180), (self.heel_offset_null.rx,
+                                                self.tip_offset_null.rx)),
+            ('bank', (-100, 100), (-180, 180), (self.out_offset_null.rz,
+                                                self.in_offset_null.rz)),
         )
         for attr_name, old_range, new_range, targets in settings:
+            if attr_name == 'bank' and \
+                    self.pymel_limb.get_side_name() == PymonkEnum.RIGHT:
+                targets = list(targets)
+                targets.reverse()
+                new_range = list(new_range)
+                new_range.reverse()
+
             old_min, old_max = old_range
-            attr = add_attr(self.foot_ik_anim, 'double', attr_name,
+            attr = add_attr(foot_ik_anim, 'double', attr_name,
                             min_value=old_min,
                             max_value=old_max)
             set_range_output = self._create_and_connect_set_range(
                 attr_name, old_range, new_range, attr)
+
             for i, target in enumerate(targets):
                 self._create_and_connect_condition(
                     attr_name, set_range_output, target, positive=bool(i))

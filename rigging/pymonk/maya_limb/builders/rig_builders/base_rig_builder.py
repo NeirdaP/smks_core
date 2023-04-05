@@ -151,6 +151,8 @@ class BaseRigBuilder(AbstractRigBuilder):
         """
         joint = ik_joint(matrix=matrix, extra_part=name, parent=parent,
                          **self.naming_args)
+        self._initialize_joint_from_pymel_limb(joint)
+
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
 
@@ -175,6 +177,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         """
         joint = base_joint(matrix=matrix, extra_part=name, parent=parent,
                            **self.naming_args)
+        self._initialize_joint_from_pymel_limb(joint)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
 
@@ -238,18 +241,24 @@ class BaseRigBuilder(AbstractRigBuilder):
         Create anim controllers for every guide_joint the limb has
 
         """
+        first_controller_parent = self._get_first_controller_parent()
         try:
             parent = self.fk_anim_grp
         except (pm.MayaAttributeError, ConnectionError) as e:
             LOGGER.warning(str(e))
-            parent = self._get_first_controller_parent()
+            parent = first_controller_parent
 
+        controllers = []
         for i, guide_jnt in enumerate(self.guide_joints):
             name = str(i + 1)
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
-            controller = self._create_controller(name, parent=null, **kwargs)
+            parent_controller = controllers[-1] if i else \
+                first_controller_parent
+            controller = self._create_controller(
+                name, parent=null, parent_controller=parent_controller, **kwargs)
+            controllers.append(controller)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 
             # pm.parentConstraint(controller, self.skin_joints[i])

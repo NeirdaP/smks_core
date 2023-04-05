@@ -101,3 +101,8 @@ class MirrorPymelLimbError(PymonkException):
 class ExistingGlobalGroupError(PymonkException):
     def __init__(self, message):
         super(ExistingGlobalGroupError, self).__init__(message)
+
+
+class SolePlacementError(PymonkException):
+    def __init__(self, message):
+        super(SolePlacementError, self).__init__(message)
