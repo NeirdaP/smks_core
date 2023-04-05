@@ -75,6 +75,7 @@ class RootRigBuilder(BaseRigBuilder):
         self._create_controllers()
         add_scale_attributes(self.controllers[0])
         self._create_global_scale_null()
+        self._set_anim_display_mode()
         self._post_build()
 
     def delete(self):

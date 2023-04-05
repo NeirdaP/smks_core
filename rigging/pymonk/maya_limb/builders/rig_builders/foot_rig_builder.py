@@ -1,8 +1,6 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
-from smks_core.utils.maya.bounding_boxes import get_dimensions_from_joints
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
@@ -27,10 +25,13 @@ class FootRigBuilder(IkRigBuilder):
         return [radius, ] * 3
 
     def _create_ik_anim(self):
+        """
+        Create a Cube shaped ik_controller for the foot.
+        """
         guide_jnt = self.guide_joints[0]
         scale = self._get_default_foot_ik_anim_scale(guide_jnt)
         kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
-        null = self._create_null('ik', parent=self.global_anim_grp, **kwargs)
+        null = self._create_null('ik', parent=self.ik_anim_grp, **kwargs)
         self.foot_ik_anim = self._create_ik_controller(
             'ik', shape_preset=ShapePresets.CUBE, parent=null, scale=scale,
             **kwargs)

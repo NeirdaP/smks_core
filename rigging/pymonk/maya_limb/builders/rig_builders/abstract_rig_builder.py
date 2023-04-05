@@ -89,3 +89,11 @@ class AbstractRigBuilder(AbstractModBuilder):
             if best_fk_parent:
                 return parent_pymel_limb.get_best_fk_controller_parent()
         return self.global_anim_grp
+
+    def _set_anim_display_mode(self):
+        visible = (self.global_anim_grp, self.global_msh_grp)
+        for grp in visible:
+            grp.v.set(True)
+        hidden = (self.global_guides_root_grp, self.global_system_grp)
+        for grp in hidden:
+            grp.v.set(False)

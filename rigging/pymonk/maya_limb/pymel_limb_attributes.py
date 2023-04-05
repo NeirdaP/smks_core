@@ -24,53 +24,66 @@ class AttributesEnum:
     SIDE = 'side'
     COLOR = 'color'
     NAMING_CONVENTION_NAME = 'naming_convention_name'
-    GUIDES = 'guides'
-    GUIDES_MEMORY = 'guides_memory'
-    GUIDE_SYSTEM_NODES = 'guide_system_nodes'
-    GLOBAL_GROUPS = 'global_groups'
-    GUIDES_GRP = 'guides_grp'
-    GUIDE_JOINTS_GRP = 'guide_joints_grp'
-    GUIDE_HELPERS_GRP = 'guide_helpers_grp'
     # CONTROLLERS = 'controllers'
-    IK_CONTROLLERS = 'ik_controllers'
-    FK_CONTROLLERS = 'fk_controllers'
-    GUIDE_JOINTS = 'guide_joints'
-    SKIN_JOINTS = 'skin_joints'
+
     TIP_JOINT = 'tip_joint'
-    FK_JOINTS = 'fk_joints'
-    IK_JOINTS = 'ik_joints'
-    IK_JOINTS_MIRROR = 'ik_joints_mirror'
-    SYSTEM_NODES = 'system_nodes'
+    SYSTEM_NODES_MIRROR = 'system_nodes_mirror'  # check if still needed
+    CONTROLLERS_MIRROR = 'controllers_mirror'  # check if still needed
 
-    SYSTEM_GRP = 'system_grp'
-    IK_SNAP = 'ik_snap'
-    IK_SNAP_MIRROR = 'ik_snap_mirror'
-    IK_HANDLES = 'ik_handles'
-    CONTROLLERS_MIRROR = 'controllers_mirror'
-    CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
-    CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'
-    SKIN_JOINTS_MIRROR = 'skin_joints_mirror'
-    SYSTEM_NODES_MIRROR = 'system_nodes_mirror'
-
-    ADD_IK = 'add_ik'
-    ADD_FK = 'add_fk'
-
-    IK = 'ik'
-    FK = 'fk'
-    IK_MIRROR = 'ik_mirror'
-    FK_MIRROR = 'fk_mirror'
-
+    # Asset Structure Attributes
     FOLLOWERS = 'followers'
-    FOLLOWER_GUIDES = 'follower_guides'
+    FOLLOWER_PLUG = 'follower_plug'
 
+    # Limb Builder Attributes
+    GLOBAL_GROUPS = 'global_groups'
     LIMB_PART_LABEL = 'limb_part_label'
     LIMB_PART_TYPE = 'limb_part_type'
-    FOLLOWER_PLUG = 'follower_plug'
-    CHILDREN_CONTROLLERS_ANCHOR = 'children_controllers_anchor'
-    FOOT_IK_ANIM = 'foot_ik_anim'
+    SYSTEM_GRP = 'system_grp'
+    SYSTEM_NODES = 'system_nodes'
 
+    # Guides Attributes
+    GUIDES_GRP = 'guides_grp'
+    GUIDES = 'guides'
+    GUIDE_HELPERS_GRP = 'guide_helpers_grp'
+    GUIDE_JOINTS_GRP = 'guide_joints_grp'
+    GUIDE_JOINTS = 'guide_joints'
+    GUIDE_SYSTEM_NODES = 'guide_system_nodes'
+    GUIDES_MEMORY = 'guides_memory'
+    FOLLOWER_GUIDES = 'follower_guides'
+
+    # Skin Attributes
+    SKIN_JOINTS = 'skin_joints'
+    SKIN_JOINTS_MIRROR = 'skin_joints_mirror'  # check if still needed
+
+    # Fk Attributes
+    ADD_FK = 'add_fk'
+    FK = 'fk'
+    FK_JOINTS = 'fk_joints'
+    FK_CONTROLLERS = 'fk_controllers'
+    FK_MIRROR = 'fk_mirror'  # check if still needed
+    CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'  # check if still needed
+
+    # Ik Attributes
+    ADD_IK = 'add_ik'
+    IK = 'ik'
+    IK_JOINTS = 'ik_joints'
+    IK_CONTROLLERS = 'ik_controllers'
+    IK_HANDLES = 'ik_handles'
+    IK_ANIM_GRP = 'ik_anim_grp'
+    FOOT_IK_ANIM = 'foot_ik_anim'
+    CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
+    IK_JOINTS_MIRROR = 'ik_joints_mirror'  # check if still needed
+    IK_MIRROR = 'ik_mirror'  # check if still needed
+    IK_SNAP = 'ik_snap'  # check if still needed
+    IK_SNAP_MIRROR = 'ik_snap_mirror'  # check if still needed
+
+    # Ik-Fk Switch Attributes
+    CHILDREN_CONTROLLERS_ANCHOR = 'children_controllers_anchor'
+
+    # Eye Attributes
     DEFINITION = 'definition'
 
+    # Attribute Lists
     SYSTEM_SETTINGS = (
         INCREMENT,
         GRAPH_POSITION,

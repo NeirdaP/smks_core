@@ -107,6 +107,7 @@ class RootGuideBuilder(BaseGuideBuilder):
         self._create_guides()
         self._create_guide_joints()
         self._create_guide_controllers()
+        self._set_guides_display_mode()
 
     def delete(self):
         pass

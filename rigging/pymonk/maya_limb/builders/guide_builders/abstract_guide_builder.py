@@ -132,6 +132,15 @@ class AbstractGuideBuilder(AbstractBuilder):
         pm.selectType(allObjects=False)
         pm.selectType(nurbsSurface=True)
 
+    def _set_guides_display_mode(self):
+        visible = (self.global_guides_root_grp, )
+        for grp in visible:
+            grp.v.set(True)
+        hidden = (self.global_anim_grp, self.global_msh_grp,
+                  self.global_system_grp)
+        for grp in hidden:
+            grp.v.set(False)
+
     def _init_guides_root_grp(self):
         try:
             pm.objExists(self.global_guides_root_grp)

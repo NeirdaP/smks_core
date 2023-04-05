@@ -99,17 +99,34 @@ class IkRigBuilder(BaseRigBuilder):
             LOGGER.warning(str(e))
         return self._get_best_skin_joint_parent()
 
+    def _get_parent_ik_anim_grp(self):
+        """
+        Recursively return the first ik_anim_grp found from self.pymel_limb,
+        up all of its ancestors.
+        :return: first ik_anim_grp found in self.pymel_limb's ancestors.
+        :rtype: pm.nt.Transform
+        """
+        LOGGER.info(f'Getting ik_anim_grp from {self.pymel_limb}\'s parent...')
+        parent_pymel_limb = self.parent_pymel_limb
+        try:
+            return parent_pymel_limb.get_connected_element(
+                AttributesEnum.IK_ANIM_GRP)
+        except Exception as e:
+            LOGGER.warning(str(e))
+            return self.global_anim_grp
+
     def _create_groups(self):
         """
         Create self.ik_anim_grp and self.system_grp.
         """
-        parent = self.global_anim_grp
-        try:
-            parent_ik_controllers = self.parent_ik_controllers
-            if parent_ik_controllers:
-                parent = parent_ik_controllers[-1]
-        except pm.MayaAttributeError as e:
-            LOGGER.warning(str(e))
+        # parent = self.global_anim_grp
+        # try:
+        #     parent_ik_controllers = self.parent_ik_controllers
+        #     if parent_ik_controllers:
+        #         parent = parent_ik_controllers[-1]
+        # except pm.MayaAttributeError as e:
+        #     LOGGER.warning(str(e))
+        parent = self._get_parent_ik_anim_grp()
 
         self.ik_anim_grp = self._create_group(name='ik_anim', parent=parent)
         self.system_grp = self._create_group(name='system',

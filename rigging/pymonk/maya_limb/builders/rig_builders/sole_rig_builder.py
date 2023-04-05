@@ -511,7 +511,7 @@ class SoleRigBuilder(IkRigBuilder):
             name = sole_dict.get(guide)
             LOGGER.info(f'{ind.nt(2)}name {name}.')
             null = self._create_null(name, parent=parent, **kwargs)
-            offset_null = self._create_null('{name}_offset', parent=null,
+            offset_null = self._create_null(f'{name}_offset', parent=null,
                                             **kwargs)
             ctrl = self._create_ik_controller(name, parent=offset_null,
                                               **kwargs)
@@ -554,13 +554,25 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype:
         """
         settings = (
-            ('foot_roll', (-180, 180), (None, None)),
-            # ('foot_roll', (None, None), (None, None)),
+            ('foot_roll', (-100, 100), (-180, 180), (self.heel_offset_null,
+                                                     self.tip_offset_null)),
+            # ('foot_roll', (-100, 100), (-180, 180), (self.heel_offset_null,
+            #                                          self.tip_offset_null)),
         )
-        for attr_name, (old_min, old_max), (new_min, new_max) in settings:
-            add_attr(self.foot_ik_anim, 'double', attr_name,
-                     min_value=old_min,
-                     max_value=old_max)
+        for attr_name, old_range, new_range, targets in settings:
+            old_min, old_max = old_range
+            new_min, new_max = new_range
+            min_target, max_target = targets
+            attr = add_attr(self.foot_ik_anim, 'double', attr_name,
+                            min_value=old_min,
+                            max_value=old_max)
+            set_range = self._create_node('setRange', extra_part=attr_name)
+            set_range.oldMinX.set(old_min)
+            set_range.oldMaxX.set(old_max)
+            set_range.minX.set(new_min)
+            set_range.maxX.set(new_max)
+            pm.connectAttr(attr, set_range.valueX)
+            pm.connectAttr(set_range.outValueX, min_target.rx)
 
     def _connect_sole_offset_nulls(self):
         LOGGER.info(f'self.in_offset_null: {self.in_offset_null}')
@@ -584,27 +596,29 @@ class SoleRigBuilder(IkRigBuilder):
     #     tip_joint.r.set(0, 0, 0)
     #     LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
 
-    def _create_reverse_ik_tip_anim(self):
-        """
-        Create a controller for last ik_joint and parent all the limb's ik
-        handles to it.
-        """
-        joint = self.ik_joints[-1]
-        radius = joint.radius.get()
-        matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-        ik_tip_anim_null = self._create_null(
-            'reverse_ik',
-            parent=self.ik_controllers[-1],
-            matrix=matrix)
-        ik_tip_anim = self._create_ik_controller(
-            'reverse_ik', shape_preset='Square', parent=ik_tip_anim_null,
-            matrix=matrix, scale=[radius, ] * 3)
-        # pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
+    # def _create_reverse_ik_tip_anim(self):
+    #     """
+    #     Create a controller for last ik_joint and parent all the limb's ik
+    #     handles to it.
+    #     """
+    #     joint = self.ik_joints[-1]
+    #     radius = joint.radius.get()
+    #     matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+    #     ik_tip_anim_null = self._create_null(
+    #         'reverse_ik',
+    #         parent=self.ik_controllers[-1],
+    #         matrix=matrix)
+    #     ik_tip_anim = self._create_ik_controller(
+    #         'reverse_ik', shape_preset='Square', parent=ik_tip_anim_null,
+    #         matrix=matrix, scale=[radius, ] * 3)
+    #     # pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
 
     def _parent_sole_controllers_to_foot_ik_anim(self):
-        for anim in self.ik_controllers:
-            null = anim.getParent()
-            null.setParent(self.foot_ik_anim)
+        """
+        Parent the first of ik sole controllers to foot_ik_anim controller.
+        """
+        null = self.ik_controllers[0].getParent().getParent()
+        null.setParent(self.foot_ik_anim)
 
     def _rig_foot_ik_anim(self):
         self._parent_sole_controllers_to_foot_ik_anim()
