@@ -413,7 +413,8 @@ class AssetController(AssetProperties):
 
     def recursive_mirror_limb_guides(self, pymel_limb,
                                      from_side=PymonkEnum.LEFT,
-                                     mirror_vector=(-1, 1, 1), indent=0):
+                                     mirror_vector=(-1, 1, 1),
+                                     custom_shapes=False, indent=0):
         ind = Indent(indent)
         if pymel_limb.is_sided:
             side_name = pymel_limb.get_side_name()
@@ -421,6 +422,7 @@ class AssetController(AssetProperties):
                 LOGGER.debug(f'{ind.nt()}{pymel_limb} is from side {from_side} '
                              f'and will be mirrored...')
                 self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector,
+                                        custom_shapes=custom_shapes,
                                         indent=indent + 1)
             else:
                 LOGGER.debug(f'{ind.nt()}{pymel_limb}is not from side'
@@ -429,7 +431,11 @@ class AssetController(AssetProperties):
         for child_limb in children_limbs:
             LOGGER.debug(f'{ind.nt(1)}running recursive_mirror_limb_guides '
                          f'on child_limb: {child_limb}...')
-            self.recursive_mirror_limb_guides(child_limb, indent=indent + 1)
+            self.recursive_mirror_limb_guides(child_limb,
+                                              from_side=from_side,
+                                              mirror_vector=mirror_vector,
+                                              custom_shapes=custom_shapes,
+                                              indent=indent + 1)
 
     def recursive_build_limb_mod(self, pymel_limb):
         """

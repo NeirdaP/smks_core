@@ -165,7 +165,8 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         source_points = pm.ls(f'{source_shape}.cv[*]', fl=True)
         dest_points = pm.ls(f'{dest_shape}.cv[*]', fl=True)
 
-        pm.connectAttr(source_shape.worldSpace[0], dest_shape.create)
+        pm.connectAttr(source_shape.worldSpace[0], dest_shape.create,
+                       force=True)
         for source_cv, dest_cv in zip(source_points, dest_points):
             position = source_cv.getPosition(space="world")
             mirror_vector = [-1, 1, 1]
