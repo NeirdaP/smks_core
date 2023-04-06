@@ -51,6 +51,8 @@ class AbstractBuilder(ABC):
         # self.ik_fk = self.pymel_limb.ik_fk.get()
         self.color = self.pymel_limb.color.get()
         self.auto_follow = self.pymel_limb.auto_follow.get()
+        LOGGER.info(f'self.pymel_limb: {self.pymel_limb} (auto_follow: '
+                    f'{self.auto_follow})')
 
         self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
 
@@ -270,6 +272,7 @@ class AbstractBuilder(ABC):
             line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
             set_color(shape, color if color else self.color)
+        return shapes
 
     def _create_controller_shape(
             self, transform, shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,

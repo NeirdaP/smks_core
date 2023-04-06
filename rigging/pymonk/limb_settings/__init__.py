@@ -1,3 +1,5 @@
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
 from smks_core.rigging.pymonk.limb_settings.body_limbs import BODY_LIMB_TYPES\
@@ -13,11 +15,11 @@ class LimbSettings(object):
     def __init__(self):
         super(LimbSettings, self).__init__()
 
-    BODY_LIMB_TYPES = tuple([_() for _ in _BODY_LIMB_TYPES])
-    FACIAL_LIMB_TYPES = tuple([_() for _ in _FACIAL_LIMB_TYPES])
+    BODY_LIMB_TYPES = tuple([_ for _ in _BODY_LIMB_TYPES])
+    FACIAL_LIMB_TYPES = tuple([_ for _ in _FACIAL_LIMB_TYPES])
 
     # Limbs involved in every type of Rigging
-    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES + (Custom('custom'),)
+    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES + (Custom,)
 
     # String representation of every limb types
     LIMB_TYPE_NAMES = []
@@ -25,7 +27,10 @@ class LimbSettings(object):
     # Dict of Singletons for every limb type name
     LIMB_CLASSES = {}
     for _limb_type in LIMB_TYPES:
-        limb_type_name = _limb_type.limb_type
+        try:
+            limb_type_name = _limb_type().limb_type
+        except TypeError as e:
+            limb_type_name = _limb_type('custom').limb_type
         LIMB_TYPE_NAMES.append(limb_type_name)
         LIMB_CLASSES[limb_type_name] = _limb_type
 
@@ -43,7 +48,12 @@ class LimbSettings(object):
 
     @classmethod
     def get_from_name(cls, limb_type):
-        return cls.LIMB_CLASSES.get(limb_type, Custom(limb_type))
+        limb_class = cls.LIMB_CLASSES.get(limb_type, Custom)
+        try:
+            return limb_class()
+        except TypeError as e:
+            LOGGER.warning(str(e))
+            return Custom(limb_type)
 
     @classmethod
     def get_from_index(cls, index):

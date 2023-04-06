@@ -841,6 +841,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.add_attr('multi', follower_attribute_name)
             # self.add_attr(multi, follower_attribute_name)
             # self.addAttr(follower_attribute_name, multi=True)
+        LOGGER.info(f'Adding follower {follower} to {self}')
         self.connect_multi_element(
             follower, follower_attribute_name,
             element_plug_attribute_name=ae.FOLLOWER_PLUG)

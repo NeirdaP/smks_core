@@ -86,6 +86,7 @@ def joint(
         parent=None,
         shape_type=None,
         side=None,
+        radius=1.0,
         extra_part='',
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_AIM_AXIS,
@@ -93,7 +94,7 @@ def joint(
     """
     Return a new joint item with a suffix _skin
     """
-    return abstract.dag_node(
+    new_joint = abstract.dag_node(
         name=naming_convention.get_name(
             core_name=core_name, item_type=rig_element, extra_part=extra_part,
             side=side),
@@ -105,6 +106,8 @@ def joint(
         shape_preset=shape_preset,
         transform_type=RigElements.transform_type(rig_element)
     )
+    new_joint.radius.set(radius)
+    return new_joint
 
 
 def skin_joint(*args, **kwargs):

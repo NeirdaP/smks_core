@@ -7,7 +7,7 @@ class Cog(BaseCenterLimb):
     def __init__(self):
         super(Cog, self).__init__()
         self.graph_offset = [0, -200]
-        self.offset = (0, -50, 0)
+        self.offset = (0, 49, 0)
         # self.color = 'green'
         self.length = 1
 

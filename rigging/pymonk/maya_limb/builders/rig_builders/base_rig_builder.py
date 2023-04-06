@@ -106,7 +106,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         """
         LOGGER.info(f'Running {self.builder_type} for {self.pymel_limb}...')
 
-    def _create_fk_joint(self, name, parent=None, matrix=IDENTITY,
+    def _create_fk_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=AttributesEnum.FK_JOINTS):
         """
         Create a joint named after self.limb_name and self.side
@@ -126,11 +126,11 @@ class BaseRigBuilder(AbstractRigBuilder):
         :rtype: pm.nt.Joint
         """
         joint = fk_joint(matrix=matrix, extra_part=name, parent=parent,
-                         **self.naming_args)
+                         radius=radius, **self.naming_args)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
 
-    def _create_ik_joint(self, name, parent=None, matrix=IDENTITY,
+    def _create_ik_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=AttributesEnum.IK_JOINTS):
         """
         Create a joint named after self.limb_name and self.side
@@ -149,8 +149,11 @@ class BaseRigBuilder(AbstractRigBuilder):
         :return: joint node
         :rtype: pm.nt.Joint
         """
+        LOGGER.info('Creating ik joint...')
+        LOGGER.info(f'radius: {radius}')
         joint = ik_joint(matrix=matrix, extra_part=name, parent=parent,
-                         **self.naming_args)
+                         radius=radius, **self.naming_args)
+
         self._initialize_joint_from_pymel_limb(joint)
 
         self.pymel_limb.connect_multi_element(joint, pymonk_type)

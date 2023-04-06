@@ -21,6 +21,7 @@ from .foot import Foot
 from .toes import Toes
 from .sole import Sole
 from .cog import Cog
+from .pelvis import Pelvis
 
 # Limbs involved in Body Rigging
 BODY_LIMB_TYPES = (
@@ -31,6 +32,7 @@ BODY_LIMB_TYPES = (
     Arm,
     Spine,
     Cog,
+    Pelvis,
     Root,
     Leg,
     Hand,

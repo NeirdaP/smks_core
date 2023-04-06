@@ -240,6 +240,9 @@ class AssetController(AssetProperties):
                     f' {child_limb_settings.limb_type}')
         LOGGER.info(f'{ind.nt(1)}child_limb_settings: {child_limb_settings}')
         LOGGER.debug(f'{ind.nt(1)}position: {position}')
+        LOGGER.info(f'{ind.nt(1)}child_limb_settings.side: '
+                     f'{child_limb_settings.side}')
+
         # LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
         # LOGGER.info(f'{ind.nt(1)}increment: {increment}')
 
@@ -247,7 +250,7 @@ class AssetController(AssetProperties):
             limb_type=child_limb_settings.limb_type,
             limb_settings=child_limb_settings)
         LOGGER.debug(f'{ind.nt(2)}child_pymel_limb: {child_pymel_limb}')
-        LOGGER.debug(f'{ind.nt(3)}child_pymel_limb.get_side_name(): '
+        LOGGER.info(f'{ind.nt(3)}child_pymel_limb.get_side_name(): '
                      f'{child_pymel_limb.get_side_name()}')
         # Make new_child_limb an actual child of limb
         if parent_pymel_limb:
@@ -314,7 +317,7 @@ class AssetController(AssetProperties):
         LOGGER.info(f'{ind.nt(1)}children_limbs_list: {children_limbs_list}')
 
         side = pymel_dict.get('side')
-        LOGGER.debug(f'{ind.nt()}side: {side}')
+        LOGGER.info(f'{ind.nt()}side: {side}')
 
         if not isinstance(children_limbs_list, list):
             raise TypeError(f'Expected a children_limbs_list of type {list}, '

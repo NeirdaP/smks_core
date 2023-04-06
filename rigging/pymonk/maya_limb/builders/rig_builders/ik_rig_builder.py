@@ -189,7 +189,10 @@ class IkRigBuilder(BaseRigBuilder):
         joints = []
         for i, joint in enumerate(self.extended_skin_joints):
             matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-            kwargs = {'name': str(i + 1), 'parent': parent, 'matrix': matrix}
+            radius = joint.radius.get()
+            LOGGER.info(f'Getting radius {radius} from joint {joint}...')
+            kwargs = {'name': str(i + 1), 'parent': parent, 'matrix': matrix,
+                      'radius': radius}
             if ik:
                 joint = self._create_ik_joint(**kwargs)
             else:
@@ -198,6 +201,7 @@ class IkRigBuilder(BaseRigBuilder):
                 joint = self._create_fk_joint(**kwargs)
             pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
             parent = joint
+            LOGGER.info(f'{i} joint: {joint} (radius: {joint.radius.get()})')
             joints.append(joint)
 
     def _create_pole_vectors(self):
@@ -293,12 +297,14 @@ class IkRigBuilder(BaseRigBuilder):
         handles to it.
         """
         joint = self.ik_joints[-1]
+        radius = joint.radius.get()
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
         ik_tip_anim_null = self._create_null('ik',
                                              parent=self.global_anim_grp,
                                              matrix=matrix)
-        ik_tip_anim = self._create_ik_controller('ik', shape_preset='Square',
-                                   parent=ik_tip_anim_null, matrix=matrix)
+        ik_tip_anim = self._create_ik_controller(
+            'ik', shape_preset='Square', parent=ik_tip_anim_null,
+            scale=[radius, ] * 3, matrix=matrix)
         pm.parentConstraint(ik_tip_anim, joint)
 
     def _rig_fk_attr(self):
@@ -344,6 +350,8 @@ class IkRigBuilder(BaseRigBuilder):
         """
         matrix = pm.xform(self.fk_pv, q=True, ws=True, matrix=True)
         radius = self.ik_joints[1].radius.get()
+        LOGGER.info(f'Getting radius {radius} from self.ik_joints[1] '
+                    f'{self.ik_joints[1]}.')
         pv_null = self._create_null(name='pv', matrix=matrix,
                                     parent=self.ik_anim_grp)
         self.pv_anim = self._create_ik_controller(
@@ -663,6 +671,10 @@ class IkRigBuilder(BaseRigBuilder):
         self._create_tip_joint()
         for ik in (False, True):
             self._create_kinematics_joints(ik=ik)
+        for i, (fk, ik) in enumerate(zip(self.fk_joints, self.ik_joints)):
+            LOGGER.info(f'    - {i}:')
+            for _ in fk, ik:
+                LOGGER.info(f'        - {i} {_} (radius: {_.radius.get()})')
         self._create_switch_anim()
         self._rig_fk_attr()
         self._create_ik_handle()

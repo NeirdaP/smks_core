@@ -4,25 +4,26 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
+from smks_core.utils.maya import XFORM_ATTRIBUTES
+
+from smks_core.utils.maya.attributes import lock_attributes
+
+from smks_core.utils.maya.display import set_color
+
+from smks_core.rigging import create, DEFAULT_TRANSFORM_TYPE
+from smks_core.rigging.create.shape import create_shape
+from smks_core.rigging.elements import RigElements
+
+
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
-    .abstract_guide_builder import \
-    AbstractGuideBuilder
+    .abstract_guide_builder import AbstractGuideBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MirrorPymelLimbError, NoGuidesError, GuidesMismatchError
-# from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-#     item_root_limb_property
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.shapes_lib import ShapePresets
-
-from smks_core.utils.maya import XFORM_ATTRIBUTES
-from smks_core.utils.maya.display import set_color
-
-from smks_core.rigging import create, DEFAULT_TRANSFORM_TYPE
-from smks_core.utils.maya.attributes import lock_attributes
-from smks_core.utils.maya.shaders import assign_lambert
 
 
 class BaseGuideBuilder(AbstractGuideBuilder):
@@ -36,10 +37,6 @@ class BaseGuideBuilder(AbstractGuideBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(BaseGuideBuilder, self).__init__(pymel_limb, limb_settings)
-        # self._base_guides_shader = None
-        # self._split_guides_shader = None
-        # self._tip_guides_shader = None
-        # self._up_guides_shader = None
 
     @property
     def guides_memory(self):
@@ -58,9 +55,33 @@ class BaseGuideBuilder(AbstractGuideBuilder):
     def _create_guide_joints(self):
         pass
 
-    @abstractmethod
     def _create_guide_controllers(self):
-        pass
+        for i, guide_joint in enumerate(self.guide_joints):
+            size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
+            shapes = create_shape(
+                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+                transform=guide_joint,
+                shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+                shape_direction=self.aim_vector,
+                scale=(size, ) * 3,
+                name=guide_joint,
+                line_width=PymonkEnum.CONTROLLER_WIDTH)
+
+            for j, shape in enumerate(shapes):
+                LOGGER.info(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'
+                            f' {PymonkEnum.DEFAULT_FK_CONTROLLER}')
+                if PymonkEnum.DEFAULT_FK_CONTROLLER == ShapePresets.CIRCLE:
+                    make_circle_node = self._create_node(
+                        'makeNurbCircle', extra_part=f'{i + 1}_jntShape{j}',
+                        pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
+                    pm.connectAttr(make_circle_node.outputCurve, shape.create)
+                    pm.connectAttr(guide_joint.radius, make_circle_node.radius)
+                    pm.connectAttr(self.pymel_limb.aim_vector,
+                                   make_circle_node.normal)
+                    if not i:
+                        self.pymel_limb.connect_attr(
+                            make_circle_node.radius, 'radius')
+                set_color(shape, self.color)
 
     @staticmethod
     def _lock_item_xforms(item):
@@ -77,30 +98,6 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         # if exception_attr:
         #     xform_attrs.remove(exception_attr)
         lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
-
-    def _get_guide_color(self, guide):
-        if guide == self.base_guide:
-            return self.GuideColors.BASE
-        elif guide == self.tip_guide:
-            return self.GuideColors.TIP
-        elif guide == self.up_guide:
-            return self.GuideColors.UP
-        else:
-            return self.GuideColors.SPLIT
-
-    def _set_guide_color(self, guide):
-        set_color(guide, color=self._get_guide_color(guide))
-        assign_lambert(guide, self._get_guide_shader(guide), use_existing=True)
-
-    def _get_guide_shader(self, guide):
-        if guide == self.base_guide:
-            return self.base_guides_shader
-        elif guide == self.tip_guide:
-            return self.tip_guides_shader
-        elif guide == self.up_guide:
-            return self.up_guides_shader
-        else:
-            return self.split_guides_shader
 
     def lock_guide(self, guide):
         """
@@ -184,7 +181,7 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             raise MirrorPymelLimbError('Expected a mirror_pymel_limb different'
                                        f'from pymel_limb ({pymel_limb}), '
                                        f'got {mirror_pymel_limb}.')
-        auto_mirror =mirror_pymel_limb.auto_mirror.get()
+        auto_mirror = mirror_pymel_limb.auto_mirror.get()
         if not auto_mirror:
             LOGGER.info(f'mirror_pymel_limb {mirror_pymel_limb} has '
                         f'auto_mirror {auto_mirror} and will be ignored.')
@@ -192,6 +189,7 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         try:
             source_guides = pymel_limb.get_guides_for_placement()
         except NoGuidesError as e:
+            LOGGER.warning(str(e))
             source_guides = []
         destination_guides = mirror_pymel_limb.get_guides_for_placement()
         source_guides_amount = len(source_guides)

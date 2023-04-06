@@ -23,8 +23,9 @@ class Root(BaseCenterLimb):
         self.graph_offset = (0, 0)
         self.offset = (0, 0, 0)
         # self.color = 'green'
-        self.length = 100
+        self.length = 1
         self.segments = 3
+        self.auto_follow = False
 
         self.conditional_rig_builders = (
             (None, PreRigBuilder),

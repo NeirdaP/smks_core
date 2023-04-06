@@ -281,6 +281,7 @@ class AssetProperties(PymelLimbController):
         :rtype: AbstractLimb
         """
         limb_settings = LimbSettings.get_from_name(limb_type)
+        LOGGER.info(f'limb_settings.side: {limb_settings.side}')
         if limb_settings is None:
             raise TypeError(
                 'Expected a valid limb_type string ({}), got {}'.format(
