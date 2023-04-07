@@ -2,8 +2,6 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.maya_limb.builders.mod_builders\
     .abstract_mod_builder import AbstractModBuilder
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_limb_property
 
 
 class AbstractRigBuilder(AbstractModBuilder):
@@ -88,7 +86,7 @@ class AbstractRigBuilder(AbstractModBuilder):
             best_fk_parent = parent_pymel_limb.get_best_fk_controller_parent()
             if best_fk_parent:
                 return parent_pymel_limb.get_best_fk_controller_parent()
-        return self.global_anim_grp
+        return self.fly_controller
 
     def _set_anim_display_mode(self):
         visible = (self.global_anim_grp, self.global_msh_grp)

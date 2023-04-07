@@ -13,6 +13,8 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
     import PostRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
     import PreRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ribbon_rig_builder \
+    import RibbonRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder \
     import SkinRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -32,7 +34,7 @@ class BaseLimb(AbstractLimb):
             (AttributesEnum.ADD_IK, IkRigBuilder),
             (None, SkinRigBuilder),
             # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
-            # (AttributesEnum.RIBBON, RibbonRigBuilder)
+            (AttributesEnum.RIBBON, RibbonRigBuilder),
             (None, PostRigBuilder),
         )
 

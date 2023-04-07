@@ -131,6 +131,10 @@ class AbstractGuideBuilder(AbstractBuilder):
                 'up', self.GuideColors.UP)
         return self._up_guides_shader
 
+    @property
+    def fly_controller(self):
+        return self.root.get_controllers()[-1]
+
     @staticmethod
     def _create_guide_shader(core_name, color):
         shader_name = f'{core_name}_guide_lambert'

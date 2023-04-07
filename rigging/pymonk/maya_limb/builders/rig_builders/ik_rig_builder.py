@@ -70,10 +70,6 @@ class IkRigBuilder(BaseRigBuilder):
     def ik_handles(self):
         return self.pymel_limb.get_ik_handles()
 
-    @property
-    def extended_skin_joints(self):
-        return self.get_limb_extended_skin_joints(self.pymel_limb)
-
     system_grp = item_limb_property('system_grp', None)
     ik_anim_grp = item_limb_property('ik_anim_grp', None)
     switch_anim = item_limb_property('switch_anim', None)
@@ -113,7 +109,7 @@ class IkRigBuilder(BaseRigBuilder):
                 AttributesEnum.IK_ANIM_GRP)
         except Exception as e:
             LOGGER.warning(str(e))
-            return self.global_anim_grp
+            return self.fly_controller
 
     def _create_groups(self):
         """
@@ -300,7 +296,7 @@ class IkRigBuilder(BaseRigBuilder):
         radius = joint.radius.get()
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
         ik_tip_anim_null = self._create_null('ik',
-                                             parent=self.global_anim_grp,
+                                             parent=self.fly_controller,
                                              matrix=matrix)
         ik_tip_anim = self._create_ik_controller(
             'ik', shape_preset='Square', parent=ik_tip_anim_null,
@@ -404,7 +400,8 @@ class IkRigBuilder(BaseRigBuilder):
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_controllers_anchor = self._create_null(
-            'children_controllers_anchor', parent=self.global_anim_grp,
+            AttributesEnum.CHILDREN_CONTROLLERS_ANCHOR,
+            parent=self.fly_controller,
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_controllers_anchor)
 

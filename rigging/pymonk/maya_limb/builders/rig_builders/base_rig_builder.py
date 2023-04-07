@@ -58,6 +58,10 @@ class BaseRigBuilder(AbstractRigBuilder):
     def parent_fk_controllers(self):
         return self.parent_pymel_limb.get_fk_controllers()
 
+    @property
+    def extended_skin_joints(self):
+        return self.get_limb_extended_skin_joints(self.pymel_limb)
+
     fk_anim_grp = item_limb_property('fk_anim_grp', None)
 
     # @property

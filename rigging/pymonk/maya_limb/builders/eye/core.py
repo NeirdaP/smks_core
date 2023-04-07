@@ -118,7 +118,7 @@ class Core(EyeAbstractBuilder):
             LOGGER.info('Creating anim groups...')
             # self.global_anim_grp = self._create_global_group('anim')
             self.anim_grp = self._create_group('anim')
-            pm.parent(self.anim_grp, self.global_anim_grp)
+            pm.parent(self.anim_grp, self.root.get_controllers()[-1])
             # pm.parent(self.global_anim_grp, self.root)
 
     # def _create_skin_grp(self):
