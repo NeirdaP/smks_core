@@ -106,3 +106,8 @@ class ExistingGlobalGroupError(PymonkException):
 class SolePlacementError(PymonkException):
     def __init__(self, message):
         super(SolePlacementError, self).__init__(message)
+
+
+class FollowerError(PymonkException):
+    def __init__(self, message):
+        super(FollowerError, self).__init__(message)

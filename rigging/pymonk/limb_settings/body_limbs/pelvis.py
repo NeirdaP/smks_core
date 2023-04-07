@@ -11,6 +11,7 @@ class Pelvis(BaseCenterLimb):
         # self.color = 'green'
         self.direction = (0, -1, 0)
         self.length = 1
+        self.auto_follow = False
 
     @property
     def color(self):

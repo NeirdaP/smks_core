@@ -644,8 +644,11 @@ class AbstractGuideBuilder(AbstractBuilder):
         # restore leader connections
         leader_pymel_limb = self.pymel_limb.get_leader()
         if leader_pymel_limb and self.tip_guide:
+            LOGGER.info(f'{self.pymel_limb} has a leader: {leader_pymel_limb}.')
             new_best_parent = self.base_guide
             pm.parent(self.tip_guide, new_best_parent)
+            LOGGER.info(f'Adding parent constraint from {leader_pymel_limb} to '
+                        f'{self.tip_guide}.')
             pm.parentConstraint(leader_pymel_limb, self.tip_guide)
             if leader_pymel_limb.get_guides():
                 self._set_follower_display(self.tip_guide)
@@ -656,8 +659,11 @@ class AbstractGuideBuilder(AbstractBuilder):
         try:
             followers = self.pymel_limb.get_followers()
             if followers:
+                LOGGER.info(f'{self} has followers:')
                 for follower in followers:
+                    LOGGER.info(f'    - {follower}')
                     follower_tip_guide = follower.get_tip_guide()
+                    LOGGER.info('Adding parent constraint...')
                     pm.parentConstraint(self.pymel_limb, follower_tip_guide)
                     # matrix_constraint(self.pymel_limb, follower_tip_guide)
         except pm.MayaAttributeError as e:

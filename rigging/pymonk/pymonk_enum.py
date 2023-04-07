@@ -17,6 +17,7 @@ class PymonkEnum:
     GREEN = MayaColorNames.GREEN
     RED = MayaColorNames.RED
 
+    GREY = MayaColorNames.GREY
     LIGHT_YELLOW = MayaColorNames.LIGHT_YELLOW
     LIGHT_BLUE = MayaColorNames.LIGHT_BLUE
     LIGHT_GREEN = MayaColorNames.LIGHT_GREEN

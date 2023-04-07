@@ -14,7 +14,7 @@ from smks_core.naming_conventions import get_convention
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    TipGuideError, NoGuidesError
+    TipGuideError, NoGuidesError, FollowerError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     UpGuideError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -462,6 +462,24 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_followers(self):
         return self.get_connected_elements(ae.FOLLOWERS)
 
+    def is_follower(self, potential_follower):
+        try:
+            if potential_follower in self.get_followers():
+                LOGGER.info(f'Limb {potential_follower} is a '
+                            f'follower of pymel_limb {self}.')
+                return True
+            return False
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(str(e))
+            return False
+
+    def get_edge_color(self, parent_pymel_limb):
+        edge_color = PymonkEnum.GREY
+        if self.is_follower(parent_pymel_limb):
+            edge_color = PymonkEnum.YELLOW
+        LOGGER.info(f'Returning {edge_color}')
+        return edge_color
+
     def get_leader(self):
         try:
             attribute = self.get_attribute(ae.FOLLOWER_PLUG)
@@ -841,6 +859,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.add_attr('multi', follower_attribute_name)
             # self.add_attr(multi, follower_attribute_name)
             # self.addAttr(follower_attribute_name, multi=True)
+        if self.is_follower(follower):
+            raise FollowerError(f'Limb {follower} is already a follower of '
+                                f'{self}.')
+        if follower.is_follower(self):
+            raise FollowerError(f'Limb {self} is already a follower of '
+                                f'{follower}.')
         LOGGER.info(f'Adding follower {follower} to {self}')
         self.connect_multi_element(
             follower, follower_attribute_name,

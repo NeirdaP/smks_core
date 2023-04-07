@@ -240,3 +240,29 @@ def transfer_node_out_connections(old_node, new_node, suffix='_bs'):
 
         except Exception as e:
             print(e)
+
+
+def convert_constraint_to_direct_connections(items):
+    """
+    Delete given item's constraints and replace them with attribute to
+    attribute connections (translate > translate, etc...)
+    :return:
+    :rtype:
+    """
+    for item in items:
+        connections = pm.listConnections(item, type='constraint')
+        connections = set(connections)
+        for constraint in connections:
+            if not pm.ls(constraint, type='constraint'):
+                continue
+            print(f'constraint: {constraint}')
+            targets = pm.listConnections(f'{constraint}.target',
+                                         type='transform')
+            # for target in targets:
+            # print(f'target: {target} ({type(target)})')
+            controllers = [target for target in targets if
+                           not pm.ls(target, type='constraint')]
+            controllers = set(controllers)
+            print(f'found {len(controllers)} controllers')
+            for ctrl in controllers:
+                print(f'ctrl: {ctrl} ({type(ctrl)})')
