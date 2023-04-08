@@ -75,6 +75,7 @@ class NamingConvention(object):
         :rtype: dict
         """
         return {
+            'transform': '',
             'locator': 'loc',
             'loc_up': 'loc_up',
             'pole_vector': 'pv',
@@ -122,7 +123,9 @@ class NamingConvention(object):
             'ikHandle': 'ik',
             'makeNurbCircle': 'mnc',
             'condition': 'cnd',
-            'follicle': 'fol',
+            'follicle': 'folShape',
+            'curveFromSurfaceIso': 'cfsi',
+            'reverseCurve': 'rcrv',
             # 'root': 'root',
         }
 

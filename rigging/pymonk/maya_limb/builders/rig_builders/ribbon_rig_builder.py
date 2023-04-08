@@ -1,6 +1,5 @@
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
-from smks_core.rigging.ribbon import Ribbon
 
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
     import BaseRigBuilder
@@ -11,10 +10,10 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 
 from smks_core.rigging.shapes_lib import ShapePresets
-from smks_core.utils.maya import attributes, axes
+from smks_core.utils.maya import axes
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.rigging import mass_conservation
 from smks_core.rigging import skin_proxy as skin_proxy_tools
-from smks_core.rigging import create
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -35,14 +34,14 @@ class RibbonRigBuilder(BaseRigBuilder):
         self.curves = []
 
         self.u_joints = 1
-        self.v_joints = int(self.length)
+        self.v_joints = int(self.sections)
 
         self.use_history = True
         self.name_args['core_name'] = f'{self.limb_name}_ribbon'
 
     # Properties for items to be created
     anim_grp = item_limb_property('anim_grp', None)
-    geometry = item_limb_property('geometry', None)
+    ribbon_geometry = item_limb_property('ribbon_geometry', None)
 
     @property
     def mid_skin_joint(self):
@@ -85,9 +84,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         # self.system_grp = pm.createNode(
         #     'transform', name='.'.join([self.base_name, 'system', 'grp']))
         self.system_grp = self._create_group('system')
-        ribbon_attr = attributes.add_attr(
-            self.system_grp, attr_type='string', ln='ribbon',
-            dv=str(self.__dict__))
+        ribbon_attr = add_attr(self.system_grp, attr_type='string', ln='ribbon',
+                               dv=str(self.__dict__))
         pm.setAttr(ribbon_attr, str(self.__dict__), type='string')
         if not self.system_grp:
             raise RuntimeError('No system_grp were created.')
@@ -152,6 +150,7 @@ class RibbonRigBuilder(BaseRigBuilder):
                 LOGGER.info(f'{SPACE}- {point}')
             curve = self._create_curve(name='out' if i else 'in',
                                        periodic=self.periodic, **{'p': points})
+            pm.parent(curve, self.system_grp)
             # position = [a * offset for a in self.axis]
             # pm.xform(curve, ws=True, t=position)
             self.curves.append(curve)
@@ -163,7 +162,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         name = self.naming_convention.get_name(self.name_args.get('core_name'),
                                                'loft',
                                                side=self.name_args.get('side'))
-        self.geometry, loft_node = pm.loft(self.curves, degree=1,
+        self.ribbon_geometry, loft_node = pm.loft(self.curves, degree=1,
                                            autoReverse=False, name=name)
 
     def _create_build_curves(self):
@@ -176,24 +175,33 @@ class RibbonRigBuilder(BaseRigBuilder):
     def _create_nurbs_surface_geometry(self):
         self._create_build_curves()
         self._create_loft_surface()
-
+        ribbon_geometry = self.ribbon_geometry
+        LOGGER.info(f'ribbon_geometry: {ribbon_geometry} '
+                    f'({type(ribbon_geometry)})')
         pm.select(clear=True)
-        pm.parent(self.geometry, self.system_grp)
-        if not self.geometry:
+        pm.parent(ribbon_geometry, self.system_grp)
+        if not self.ribbon_geometry:
             raise RuntimeError('No geometry were created.')
 
     def _create_follicles(self):
-        nurbs_surface = self.geometry
+        nurbs_surface = self.ribbon_geometry
         # Créez un nouveau follicle pour chaque point de surface sur la
         # surface NURBS
         self.follicles = []
+        follicles_grp = self._create_group('follicles', parent=self.system_grp)
         for u in range(self.u_joints):  # Pour chaque point en U
             u_step = 1.0 / self.u_joints
             for v in range(self.v_joints):  # Pour chaque point en V
                 v_step = 1.0 / self.v_joints
-                follicle_transform = self._create_group(f'follicle_{u}_{v}')
+                name = f'{u}_{v}'
+
+                # follicle_transform = self._create_transform(
+                #     extra_part=name, parent=follicles_grp)
+                follicle_transform = self._create_node(
+                    'transform', extra_part=f'{name}_fol',
+                    parent=follicles_grp)
                 follicle_shape = self._create_node(
-                    'follicle', extra_part=f'follicle_{u}_{v}Shape',
+                    'follicle', extra_part=f'{name}',
                     parent=follicle_transform)
 
                 # Attach follicle to NURBS surface
@@ -267,7 +275,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         # pm.connectAttr(
         #     '{}.worldSpace[0]'.format(loft_shape),
         #     '{}.inputSurface'.format(curve_from_surf_node))
-        pm.connectAttr(self.geometry.getShape().worldSpace[0],
+        pm.connectAttr(self.ribbon_geometry.getShape().worldSpace[0],
                        curve_from_surf_node.inputSurface)
         # pm.setAttr(
         #     '{}.isoparmDirection'.format(curve_from_surf_node), 0)
@@ -280,23 +288,22 @@ class RibbonRigBuilder(BaseRigBuilder):
         pm.connectAttr(curve_from_surf_node.outputCurve,
                        curve_info_node.inputCurve)
 
-        attributes.add_attr(
+        add_attr(
             self.system_grp, attr_type='separator', ln='length_info',
             nn='[LENGTH INFO]')
-        rest_length_attr = attributes.add_attr(
+        rest_length_attr = add_attr(
             self.system_grp, 'double', 'rest_length', dv=self.length)
-        current_length_attr = attributes.add_attr(
+        current_length_attr = add_attr(
             self.system_grp, 'double', 'current_length', dv=self.length)
-        attributes.add_attr(
+        add_attr(
             self.system_grp, attr_type='separator', ln='stretch_info',
             nn='[STRETCH INFO]')
-        stretch_ratio_attr = attributes.add_attr(
+        stretch_ratio_attr = add_attr(
             self.system_grp, 'double', 'stretch_ratio', dv=1.0)
-        mass_comp_attr = attributes.add_attr(
+        mass_comp_attr = add_attr(
             self.system_grp, 'double', 'mass_compensation', dv=1.0)
 
-        pm.connectAttr(f'{curve_info_node}.arcLength',
-                       current_length_attr)
+        pm.connectAttr(curve_info_node.arcLength, current_length_attr)
         # divide to get stretch ratio
         stretch_ratio_md = self._create_node('multiplyDivide',
                                              extra_part='stretch_ratio')
@@ -371,7 +378,7 @@ class RibbonRigBuilder(BaseRigBuilder):
 
     def skin_geometry(self):
         """Skin Geometry."""
-        pm.skinCluster(self.geometry, self.leader_skin_joints, tsb=True)
+        pm.skinCluster(self.ribbon_geometry, self.leader_skin_joints, tsb=True)
 
     def add_controllers(self):
         """Add Controllers to Ribbon."""
@@ -384,19 +391,25 @@ class RibbonRigBuilder(BaseRigBuilder):
             (self.leader_skin_joints,
              ShapePresets.ROUNDARROW, (1.6, ) * 3, 'leader')
         )
-        for joints, shape_type, scale, label in settings:
-            anim_grp = self._create_group(f'{label}_anim', parent=self.anim_grp)
+        follicles = self.follicles
+        aim_vector = self.aim_vector
+        anim_grp = self.anim_grp
 
+        for joints, shape_type, scale, label in settings:
+            sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
             for i, joint in enumerate(joints):
+                increment = i + 1
                 matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-                null = self._create_null(str(i), parent=anim_grp)
+                null = self._create_null(f'{label}_{increment}',
+                                         parent=sub_anim_grp)
                 controller = self._create_controller(
-                    name=str(i), shape_direction=self.aim_vector,
+                    name=f'{label}_{increment}',
+                    shape_direction=aim_vector,
                     shape_preset=shape_type, parent=null, scale=scale)
                 pm.xform(null, ws=True, matrix=matrix)
                 pm.parentConstraint(controller, joint)
                 if label == 'follower':
-                    pm.parentConstraint(self.follicles[i], null, mo=True)
+                    pm.parentConstraint(follicles[i], null, mo=True)
 
     def _create_leader_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.RIBBON_LEADER_SKIN_JOINTS
@@ -445,6 +458,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         self._create_system_grp()
         self._create_nurbs_surface_geometry()
         self._create_follicles()
+        raise RuntimeError('TMP')
         self._create_follower_skin_joints()
         self._create_leader_skin_joints()
 

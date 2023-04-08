@@ -185,11 +185,34 @@ class AbstractBuilder(ABC):
         if transform_type:
             node = pm.createNode(transform_type, n=node_name, parent=parent)
         else:
-            if item_type != 'arcLengthDimension':
+            if item_type not in ('arcLengthDimension', 'follicle'):
                 parent = None
             node = pm.createNode(item_type, n=node_name, parent=parent)
         self.pymel_limb.connect_multi_element(node, pymonk_type)
         return node
+
+    # def _create_transform(self, extra_part='', parent=None,
+    #                       pymonk_type=AttributesEnum.SYSTEM_NODES):
+    #     """
+    #     Creates a transform node with the given name and type.
+    #     :param extra_part: optional extra string to add to the node
+    #     name.
+    #     :type extra_part: str
+    #     :param parent: optional parent transform
+    #     :type parent: pm.nt.Transform
+    #     :param pymonk_type: PymelLimb pymonk type attribute name to plug new
+    #     transform to.
+    #     :type pymonk_type: str
+    #     :return: newly created transform.
+    #     :rtype: pm.nt.Transform
+    #     """
+    #     item_type = 'transform'
+    #     node_name = self._get_name(item_type, extra_part)
+    #     if pm.objExists(node_name):
+    #         raise NameError(f'A node named {node_name} already exists.')
+    #     node = pm.createNode(item_type, n=node_name, parent=parent)
+    #     self.pymel_limb.connect_multi_element(node, pymonk_type)
+    #     return node
 
     def _create_guide_joint(
             self, name, parent=None,

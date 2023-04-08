@@ -573,8 +573,9 @@ class SoleRigBuilder(IkRigBuilder):
                                       target, positive=True):
         LOGGER.info(f'positive: {positive}')
         LOGGER.info(f'target: {target}')
+        sign = 'posi' if positive else 'nega'
         condition = self._create_node('condition',
-                                      extra_part=f'{attr_name}_sign')
+                                      extra_part=f'{attr_name}_{sign}tive')
         pm.connectAttr(set_range_output, condition.firstTerm)
         condition.secondTerm.set(0)
         if positive:
