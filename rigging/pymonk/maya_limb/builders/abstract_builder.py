@@ -226,7 +226,7 @@ class AbstractBuilder(ABC):
             destination_attr.set(source_attr.get())
 
     def _create_joint(
-            self, name, parent=None,
+            self, name, parent=None, radius=1.0,
             matrix=IDENTITY, pymonk_type=AttributesEnum.SKIN_JOINTS):
         """
         Create a joint named after self.limb_name and self.side
@@ -246,7 +246,7 @@ class AbstractBuilder(ABC):
         """
         joint = create.joint(
             matrix=matrix,
-            extra_part=name, parent=parent, **self.naming_args)
+            extra_part=name, parent=parent, radius=radius, **self.naming_args)
         self._initialize_joint_from_pymel_limb(joint)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
@@ -320,6 +320,29 @@ class AbstractBuilder(ABC):
                                          **self.naming_args)
         self.pymel_limb.connect_multi_element(pole_vector, pymonk_type)
         return pole_vector
+
+    def _create_curve(self, name, periodic=False,
+                      pymonk_type=AttributesEnum.SYSTEM_NODES,
+                      **curve_kwargs):
+        """
+        Create a nurbs curve and connects it in the pymel_limb's system_nodes
+        :param name: name extra part
+        :type name: str
+        :param periodic: True for closed curve, False for open curve. Default
+        is False.
+        :type periodic: bool
+        :param curve_kwargs:
+        :type curve_kwargs:
+        :return:
+        :rtype:
+        """
+        curve_name = self.naming_convention.get_name(
+            self.name_args.get('core_name'), RigElements.NURBS_CURVE,
+            side=self.name_args.get('side'), extra_part=name)
+        nurbs_curve = pm.curve(n=curve_name, d=1, periodic=periodic,
+                               **curve_kwargs)
+        self.pymel_limb.connect_multi_element(nurbs_curve, pymonk_type)
+        return nurbs_curve
 
     def _create_controller(
             self, name, shape_direction=DEFAULT_AIM_AXIS,

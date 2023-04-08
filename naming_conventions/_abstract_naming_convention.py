@@ -121,7 +121,8 @@ class NamingConvention(object):
             'arcLengthDimension': 'ald',
             'ikHandle': 'ik',
             'makeNurbCircle': 'mnc',
-            'condition': 'cnd,'
+            'condition': 'cnd',
+            'follicle': 'fol',
             # 'root': 'root',
         }
 
@@ -192,15 +193,9 @@ class NamingConvention(object):
         :return: value associated to the given key from the given input_dict
         :rtype: str
         """
-        # print('Getting dict value...')
-        # print('label: {}'.format(label))
-        # print('key: {}'.format(key))
-        # print('input_dict: {}'.format(input_dict))
-        # print('valid: {}'.format(valid))
         if key not in list(input_dict.keys()):
-            raise KeyError(
-                'No definition of {} \'{}\' in {} naming convention.\n{}'
-                .format(label, key, self.name, valid))
+            raise KeyError(f'No definition of {label} \'{key}\' in {self.name} '
+                           f'naming convention.\n{valid}')
         return input_dict.get(key)
 
     @staticmethod
@@ -215,9 +210,7 @@ class NamingConvention(object):
         :rtype: str
         """
         valid_parts = ['Valid {}:'.format(elements_label), ]
-        # print('valid {} parts: {}'.format(elements_label, valid_parts))
         valid_parts.extend(elements)
-        # print('valid {} parts: {}'.format(elements_label, valid_parts))
         return_value = '\n    - '.join([str(_) for _ in valid_parts])
         return return_value
 

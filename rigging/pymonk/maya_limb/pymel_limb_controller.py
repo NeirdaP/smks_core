@@ -464,7 +464,7 @@ class PymelLimbController(object):
             LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
             try:
                 LOGGER.debug(f'{ind.nt(2)}Trying to delete {attribute_name} '
-                            f'limb elements...')
+                             f'limb elements...')
                 count = pymel_limb.delete_limb_elements(attribute_name)
                 LOGGER.debug(f'{ind.nt(3)}Deleted {count} elements.')
             except pm.MayaAttributeError as e:

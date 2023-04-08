@@ -449,6 +449,11 @@ class AbstractGuideBuilder(AbstractBuilder):
         arc_length.v.set(False)
         return arc_length
 
+    def _create_curve(self, *args,
+                      pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES, **kwargs):
+        return super(AbstractGuideBuilder, self)._create_curve(
+            *args, pymonk_type=pymonk_type, **kwargs)
+
     def _create_curve_from_guides(self, guides, side=None, extra_part=''):
         """
         :param guides: set of guides
@@ -460,15 +465,10 @@ class AbstractGuideBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        curve_name = self.naming_convention.get_name(self.pymel_limb.label,
-                                                     RigElements.NURBS_CURVE,
-                                                     side=side,
-                                                     extra_part=extra_part)
-        nurbs_curve = pm.curve(n=curve_name, d=1, periodic=self.periodic,
-                               **get_curve_dict_from_transforms(guides))
 
-        self.pymel_limb.connect_multi_element(nurbs_curve,
-                                              AttributesEnum.GUIDE_SYSTEM_NODES)
+        curve_kwargs = get_curve_dict_from_transforms(guides)
+        nurbs_curve = self._create_curve(name='guide', periodic=self.periodic,
+                                         **curve_kwargs)
         curve_shape = nurbs_curve.getShape(type=MayaShapes.NURBS_CURVE)
         # connect nurbs point with guide world space position
         arc_length_nodes = []

@@ -54,6 +54,8 @@ class AttributesEnum:
     # Skin Attributes
     SKIN_JOINTS = 'skin_joints'
     SKIN_JOINTS_MIRROR = 'skin_joints_mirror'  # check if still needed
+    RIBBON_LEADER_SKIN_JOINTS = 'ribbon_leader_skin_joints'
+    RIBBON_FOLLOWER_SKIN_JOINTS = 'ribbon_follower_skin_joints'
 
     # Fk Attributes
     ADD_FK = 'add_fk'
@@ -120,6 +122,8 @@ class AttributesEnum:
 
     RIG_DELETE_ATTRIBUTES = (
         SKIN_JOINTS,
+        RIBBON_LEADER_SKIN_JOINTS,
+        RIBBON_FOLLOWER_SKIN_JOINTS,
         IK_SNAP,
         IK_JOINTS,
         IK_HANDLES,
