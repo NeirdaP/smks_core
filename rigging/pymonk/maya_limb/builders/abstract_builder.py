@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property
 
@@ -374,7 +374,7 @@ class AbstractBuilder(ABC):
             parent=None,
             parent_controller=None,
             matrix=IDENTITY,
-            pymonk_type=AttributesEnum.FK_CONTROLLERS,
+            pymonk_type=AttributesEnum.FK_ANIMS,
             **kwargs):
         """
         Create a locator named after self.limb_name and self.side
@@ -412,7 +412,11 @@ class AbstractBuilder(ABC):
         pm.controller(controller)
         if parent_controller:
             pm.controller(controller, parent_controller, parent=True)
-
+            controller_tags = set(pm.listConnections(controller,
+                                                     type='controller'))
+            for controller_tag in controller_tags:
+                self.pymel_limb.connect_multi_element(
+                    controller_tag, AttributesEnum.SYSTEM_NODES)
         return controller
 
     def _create_global_group(self, name, extra_part=None, parent=None,
@@ -494,6 +498,25 @@ class AbstractBuilder(ABC):
         if matrix != IDENTITY:
             pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
+
+    def _create_controller_set(self, attr_name,
+                               pymonk_type=AttributesEnum.ANIM_SETS):
+        """
+        Create a selection set based on given pymonk_type
+        :param pymonk_type: PymelLimb multi attribute name
+        :type pymonk_type: str
+        """
+        ind = Indent(0)
+        LOGGER.info(f'Creating {attr_name} controller set...')
+        core_name = self.pymel_limb.label
+        name = self.naming_convention.get_name(
+            core_name, 'set',
+            side=self.name_args.get('side'), extra_part=attr_name)
+        controllers = self.pymel_limb.get_connected_elements(attr_name)
+        LOGGER.info(f'{ind.nt(1)}{len(controllers)} controllers found.')
+        controller_set = pm.sets(controllers, n=name)
+        self.pymel_limb.connect_multi_element(controller_set, pymonk_type)
+        return controller_set
 
     def _init_global_rig_root_grp(self):
         try:

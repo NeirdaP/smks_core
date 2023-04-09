@@ -556,7 +556,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return self.get_connected_elements(ae.FK_JOINTS)
 
     def get_fk_controllers(self):
-        return self.get_connected_elements(ae.FK_CONTROLLERS)
+        return self.get_connected_elements(ae.FK_ANIMS)
 
     def get_fk_controllers_mirror(self):
         return self.get_connected_elements(ae.CONTROLLERS_MIRROR_FK)
@@ -568,7 +568,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         return self.get_connected_elements(ae.IK_JOINTS)
 
     def get_ik_controllers(self):
-        return self.get_connected_elements(ae.IK_CONTROLLERS)
+        return self.get_connected_elements(ae.IK_ANIMS)
 
     def get_ik_handles(self):
         return self.get_connected_elements(ae.IK_HANDLES)

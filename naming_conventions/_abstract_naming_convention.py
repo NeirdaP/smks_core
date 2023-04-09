@@ -126,6 +126,7 @@ class NamingConvention(object):
             'follicle': 'folShape',
             'curveFromSurfaceIso': 'cfsi',
             'reverseCurve': 'rcrv',
+            'set': 'set',
             # 'root': 'root',
         }
 

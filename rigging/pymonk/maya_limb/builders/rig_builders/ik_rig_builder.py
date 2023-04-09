@@ -6,7 +6,7 @@ from smks_core.rigging.connections import unlocked_connect_attr
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import \
     unlock_pymel_limb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    JointChainTooShortError, ExistingTipJointError
+    JointChainTooShortError
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
@@ -26,7 +26,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder\
 IK = AttributesEnum.IK
 IK_SNAP = AttributesEnum.IK_SNAP
 IK_JOINTS = AttributesEnum.IK_JOINTS
-IK_CONTROLLERS = AttributesEnum.IK_CONTROLLERS
+IK_CONTROLLERS = AttributesEnum.IK_ANIMS
 FK = AttributesEnum.FK
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 IK_HANDLES = AttributesEnum.IK_HANDLES
@@ -665,6 +665,7 @@ class IkRigBuilder(BaseRigBuilder):
             LOGGER.warning(str(e))
 
         self._blend_joint_chains()
+        self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
         self._post_build()
 
     def delete(self):

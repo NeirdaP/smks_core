@@ -216,7 +216,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
 
     def _create_ik_controller(self, *args, **kwargs):
-        kwargs['pymonk_type'] = AttributesEnum.IK_CONTROLLERS
+        kwargs['pymonk_type'] = AttributesEnum.IK_ANIMS
         ik_controller = self._create_controller(*args, **kwargs)
         ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(
             self.pymel_limb.get_side_name())
@@ -291,7 +291,8 @@ class BaseRigBuilder(AbstractRigBuilder):
             parent_controller = controllers[-1] if i else \
                 first_controller_parent
             controller = self._create_controller(
-                name, parent=null, parent_controller=parent_controller, **kwargs)
+                name, parent=null, parent_controller=parent_controller,
+                **kwargs)
             controllers.append(controller)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 

@@ -2,13 +2,15 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingTipJointError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
     import BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 import pymel.core as pm
 
 from smks_core.rigging.shapes_lib import ShapePresets
@@ -34,6 +36,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         self._controls = None
 
         self.curves = []
+        self.follicles = []
+        self.constraint_nulls = []
 
         self.u_joints = 1
         self.v_joints = int(self.sections)
@@ -65,6 +69,21 @@ class RibbonRigBuilder(BaseRigBuilder):
         LOGGER.info(f'follower_skin_joints: {follower_skin_joints}')
         return follower_skin_joints
 
+    @property
+    def leader_anim_nulls(self):
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.RIBBON_LEADER_ANIM_NULLS)
+
+    @property
+    def leader_controllers(self):
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.RIBBON_LEADER_ANIMS)
+
+    @property
+    def follower_controllers(self):
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.RIBBON_FOLLOWER_ANIMS)
+
     @controls.setter
     def controls(self, controls):
         if controls < 2:
@@ -75,7 +94,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         LOGGER.info(f'skin_joints: {self.skin_joints}')
         mid_joint = self.skin_joints[-1]
         LOGGER.info(f'mid_joint: {mid_joint}')
-        self.ribbon_width = mid_joint.radius.get()
+        self.ribbon_width = mid_joint.radius.get() * .5
         controllers = self.extended_skin_joints
         self.controls = len(controllers)  # start, mid, end
         LOGGER.info('self.skin_joints:')
@@ -85,7 +104,8 @@ class RibbonRigBuilder(BaseRigBuilder):
     def _create_system_grp(self):
         # self.system_grp = pm.createNode(
         #     'transform', name='.'.join([self.base_name, 'system', 'grp']))
-        self.system_grp = self._create_group('system')
+        self.system_grp = self._create_group('system',
+                                             parent=self.global_system_grp)
         ribbon_attr = add_attr(self.system_grp, attr_type='string', ln='ribbon',
                                dv=str(self.__dict__))
         pm.setAttr(ribbon_attr, str(self.__dict__), type='string')
@@ -93,7 +113,7 @@ class RibbonRigBuilder(BaseRigBuilder):
             raise RuntimeError('No system_grp were created.')
 
     def create_anim_grp(self):
-        self.anim_grp = self._create_group('anim')
+        self.anim_grp = self._create_group('anim', parent=self.global_anim_grp)
         # self.anim_grp = pm.createNode(
         #     'transform', name='.'.join([self.base_name, 'anim', 'grp']))
         # return self.anim_grp
@@ -235,7 +255,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         num_cvs = pm.getAttr(f'{curve_info_node}.controlPoints', size=True)
 
         half_name = ('start', 'end')[half]
-        arclen = self._create_node('arcLengthDimension', extra_part=half_name)
+        arclen = self._create_node('arcLengthDimension',
+                                   extra_part=half_name, parent=self.system_grp)
         # arclen.uParamValue.set((num_cvs - 1) * .5)
         pm.setAttr(f'{arclen}.uParamValue', (num_cvs - 1) * .5)
 
@@ -264,6 +285,9 @@ class RibbonRigBuilder(BaseRigBuilder):
 
     def add_mass_compensation(self):
         """Add Mass Compensation."""
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Adding mass compensation on {self.pymel_limb} '
+                    f'ribbon...')
         # loft_shape = pm.listRelatives(self.geometry, shapes=True)[0]
         # curve_from_surf_node = pm.createNode('curveFromSurfaceIso',
         #                                      name=f'{self.base_name}_crvFromSurf')
@@ -271,6 +295,9 @@ class RibbonRigBuilder(BaseRigBuilder):
         #                                 name=f'{self.base_name}_curveInfo')
         curve_from_surf_node = self._create_node('curveFromSurfaceIso')
         curve_info_node = self._create_node('curveInfo')
+
+        LOGGER.info(f'{ind.nt(1)}curve_from_surf_node: {curve_from_surf_node}')
+        LOGGER.info(f'{ind.nt(1)}curve_info_node: {curve_info_node}')
 
         # pm.connectAttr(
         #     '{}.worldSpace[0]'.format(loft_shape),
@@ -321,21 +348,28 @@ class RibbonRigBuilder(BaseRigBuilder):
         pm.connectAttr(mass_comp_output, mass_comp_attr)
 
         for joint in self.follower_skin_joints:
+            LOGGER.info(f'{ind.nt(2)}joint: {joint}')
             for axis in 'xyz':
+                LOGGER.info(f'{ind.nt(3)}axis: {axis}')
                 if axis == axes.get_axis_from_vector(self.aim_vector):
                     source = stretch_ratio_attr
                 else:
                     source = mass_comp_attr
+                LOGGER.info(f'{ind.nt(3)}source: {source}')
                 destination = f'{joint}.s{axis}'
-                connections = pm.listConnections(destination, p=True)
+                connections = set(pm.listConnections(destination, p=True))
                 if connections:
-                    LOGGER.debug(
-                        f'Found {len(connections)} already existing '
+                    LOGGER.info(
+                        f'{ind.nt(3)}Found {len(connections)} already existing '
                         f'connection on destination attr {destination}')
-                    for connection in connections:
-                        LOGGER.debug('{}- {}'.format(SPACE, connection))
+                    for i, connection in enumerate(connections):
+                        LOGGER.info(f'{ind.nt(4)}- {connection}')
+
+                        name = f'{i + 1}_mass_comp'
+                        LOGGER.info(f'{ind.nt(5)}Creating multDoubleLinear '
+                                    f'node with name {name}')
                         mult = self._create_node('multDoubleLinear',
-                                                 extra_part='mass_comp')
+                                                 extra_part=name)
                         pm.connectAttr(connection, f'{mult}.input1')
                         pm.connectAttr(f'{mult}.output', destination,
                                        force=True)
@@ -380,8 +414,26 @@ class RibbonRigBuilder(BaseRigBuilder):
         """Skin Geometry."""
         pm.skinCluster(self.ribbon_geometry, self.leader_skin_joints, tsb=True)
 
-    def add_controllers(self):
-        """Add Controllers to Ribbon."""
+    def _create_leader_anim_null(
+            self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIM_NULLS,
+            **kwargs):
+        return self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
+
+    def _create_follower_controller(
+            self, *args, pymonk_type=AttributesEnum.RIBBON_FOLLOWER_ANIMS,
+            **kwargs):
+        return self._create_controller(
+            *args, line_width=PymonkEnum.RIBBON_FOLLOWER_CONTROLLER_WIDTH,
+            pymonk_type=pymonk_type, **kwargs)
+
+    def _create_leader_controller(
+            self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIMS, **kwargs):
+        return self._create_controller(
+            *args, line_width=PymonkEnum.RIBBON_LEADER_CONTROLLER_WIDTH,
+            pymonk_type=pymonk_type, **kwargs)
+
+    def _create_controllers(self):
+        """Create Ribbon Controllers for both follower and leader joints."""
         self.create_anim_grp()
         if not self.anim_grp:
             raise RuntimeError('No anim_grp could be created')
@@ -389,7 +441,7 @@ class RibbonRigBuilder(BaseRigBuilder):
             (self.follower_skin_joints,
              ShapePresets.SQUARE, (1,) * 3, 'follower'),
             (self.leader_skin_joints,
-             ShapePresets.ROUNDARROW, (1.6, ) * 3, 'leader')
+             ShapePresets.ROUNDARROW, (1, ) * 3, 'leader')
         )
         follicles = self.follicles
         aim_vector = self.aim_vector
@@ -400,16 +452,35 @@ class RibbonRigBuilder(BaseRigBuilder):
             for i, joint in enumerate(joints):
                 increment = i + 1
                 matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-                null = self._create_null(f'{label}_{increment}',
-                                         parent=sub_anim_grp)
-                controller = self._create_controller(
-                    name=f'{label}_{increment}',
-                    shape_direction=aim_vector,
-                    shape_preset=shape_type, parent=null, scale=scale)
-                pm.xform(null, ws=True, matrix=matrix)
-                pm.parentConstraint(controller, joint)
+                kwargs = {'name': f'{label}_{increment}',
+                          'parent': sub_anim_grp,
+                          'matrix': matrix}
+                if label == 'leader':
+                    null = self._create_leader_anim_null(**kwargs)
+                else:
+                    null = self._create_null(**kwargs)
+                kwargs.update({'shape_direction': aim_vector,
+                               'shape_preset': shape_type,
+                               'parent': null,
+                               'scale': [_ * joint.radius.get() for _ in scale]
+                               })
+                if label == 'follower':
+                    controller = self._create_follower_controller(**kwargs)
+                elif label == 'leader':
+                    controller = self._create_leader_controller(**kwargs)
+                else:
+                    raise NameError(f'Unrecognized label \'{label}\'.')
+
+                ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side_name)
+                set_color(controller, ik_color)
                 if label == 'follower':
                     pm.parentConstraint(follicles[i], null, mo=True)
+                    constraint_null = self.constraint_nulls[i]
+                    pm.parentConstraint(controller, constraint_null)
+                    pm.scaleConstraint(controller, constraint_null)
+                else:
+                    pm.parentConstraint(controller, joint)
+                    pm.scaleConstraint(controller, joint)
 
     def _create_leader_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.RIBBON_LEADER_SKIN_JOINTS
@@ -419,21 +490,24 @@ class RibbonRigBuilder(BaseRigBuilder):
         kwargs['pymonk_type'] = AttributesEnum.RIBBON_FOLLOWER_SKIN_JOINTS
         return super(RibbonRigBuilder, self)._create_joint(*args, **kwargs)
 
-    def _create_follower_skin_joints(self):
+    def _create_follower_skin_joints(self, width):
         for i, follicle in enumerate(self.follicles):
+            name = f'ribbon_follower_{str(i + 1)}'
             matrix = pm.xform(follicle, q=True, ws=True, matrix=True)
-            joint = self._create_follower_joint(
-                str(i + 1), parent=follicle, radius=self.ribbon_width,
-                matrix=matrix)
+            constraint_null = self._create_null(name, parent=follicle,
+                                                matrix=matrix)
+            self.constraint_nulls.append(constraint_null)
+            joint = self._create_follower_joint(name, parent=constraint_null,
+                                                radius=width, matrix=matrix)
             pm.xform(joint, ws=True, ro=(0, 0, 0))
             pm.xform(joint, r=True, t=(0, 0, 0))
         pm.makeIdentity(self.follower_skin_joints, apply=True)
 
-    def _create_leader_skin_joints(self):
+    def _create_leader_skin_joints(self, width):
         length = self.length
         controls = self.controls
         aim_vector = self.aim_vector
-        width = self.ribbon_width
+
         # Create leader skin joints
         for i in range(controls):
             pm.select(clear=True)
@@ -441,14 +515,28 @@ class RibbonRigBuilder(BaseRigBuilder):
             pos = [
                 ((-length * .5) + (i * (length / (controls - 1)))) * aim for
                 aim in aim_vector]
-            joint = self._create_leader_joint(str(i), parent=None)
+            radius = self.extended_skin_joints[i].radius.get()
+            joint = self._create_leader_joint(f'ribbon_leader_{str(i + 1)}',
+                                              parent=self.system_grp,
+                                              radius=radius)
             pm.xform(joint, ws=True, t=pos)
-            joint.radius.set(width)
             self.leader_skin_joints.append(joint)
 
-    def attach_ribbon(self):
+    def _create_joints(self):
+        """
+        Create follower skin joints (bound to follicles) and then leader
+        skin joints.
+        """
+        width = self.ribbon_width
+        self._create_follower_skin_joints(width)
+        self._create_leader_skin_joints(width)
+
+    def _attach_ribbon(self):
         """Constrain Ribbon."""
-        pass
+        for joint, anim_null in zip(self.extended_skin_joints,
+                                    self.leader_anim_nulls):
+            LOGGER.info(f'Constraining {joint} > {anim_null}...')
+            pm.parentConstraint(joint, anim_null, mo=False)
 
     def build(self):
         """
@@ -466,21 +554,24 @@ class RibbonRigBuilder(BaseRigBuilder):
         self._create_system_grp()
         self._create_nurbs_surface_geometry()
         self._create_follicles()
-        self._create_follower_skin_joints()
-        self._create_leader_skin_joints()
-        raise RuntimeError('TMP')
+        self._create_joints()
+
+        # raise RuntimeError('TMP')
         if self.use_history:
             self._skin_length_build_curves()
         else:
             self.skin_geometry()
 
-        self.add_controllers()
+        self._create_controllers()
         self.add_mass_compensation()
         self.add_skin_proxy()
         pm.select(self.system_grp, replace=True)
+        self._attach_ribbon()
+
+        self._create_anim_set(
+            attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,
+                        AttributesEnum.RIBBON_FOLLOWER_ANIMS))
         self._post_build()
-
-
 
     def delete(self):
         pass

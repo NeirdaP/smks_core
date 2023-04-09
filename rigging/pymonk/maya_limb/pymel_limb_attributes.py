@@ -61,7 +61,7 @@ class AttributesEnum:
     ADD_FK = 'add_fk'
     FK = 'fk'
     FK_JOINTS = 'fk_joints'
-    FK_CONTROLLERS = 'fk_controllers'
+    FK_ANIMS = 'fk_anims'
     FK_MIRROR = 'fk_mirror'  # check if still needed
     CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'  # check if still needed
 
@@ -69,7 +69,7 @@ class AttributesEnum:
     ADD_IK = 'add_ik'
     IK = 'ik'
     IK_JOINTS = 'ik_joints'
-    IK_CONTROLLERS = 'ik_controllers'
+    IK_ANIMS = 'ik_anims'
     IK_HANDLES = 'ik_handles'
     IK_ANIM_GRP = 'ik_anim_grp'
     FOOT_IK_ANIM = 'foot_ik_anim'
@@ -85,6 +85,17 @@ class AttributesEnum:
     # Eye Attributes
     DEFINITION = 'definition'
 
+    # Ribbon Attributes
+    RIBBON_LEADER_ANIM_NULLS = 'ribbon_leader_anim_nulls'
+    RIBBON_LEADER_ANIMS = 'ribbon_leader_anims'
+    RIBBON_FOLLOWER_ANIMS = 'ribbon_follower_anims'
+
+    # Anim Sets
+    ALL_ANIM_SET = 'all_anim_set'
+    LIMB_ANIM_SET = 'limb_anim_set'
+    ANIM_SETS = 'anim_sets'
+
+    # ----------------------------------------------------------------------
     # Attribute Lists
     SYSTEM_SETTINGS = (
         INCREMENT,
@@ -106,7 +117,8 @@ class AttributesEnum:
         AIM_VECTOR,
         UP_VECTOR,
     )
-    ALL_CONTROLLERS = (FK_CONTROLLERS, IK_CONTROLLERS)
+    ALL_CONTROLLERS = (FK_ANIMS, IK_ANIMS,
+                       RIBBON_LEADER_ANIMS, RIBBON_FOLLOWER_ANIMS)
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
 
@@ -128,7 +140,7 @@ class AttributesEnum:
         IK_JOINTS,
         IK_HANDLES,
         FK_JOINTS,
-        FK_CONTROLLERS,
-        IK_CONTROLLERS,
+        FK_ANIMS,
+        IK_ANIMS,
         SYSTEM_NODES,
     )

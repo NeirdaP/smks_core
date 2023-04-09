@@ -57,4 +57,6 @@ class FootRigBuilder(IkRigBuilder):
         self._parent_followers_ik_handles()
         # self._create_children_controllers_anchor()
 
+        self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
+
         self._post_build()

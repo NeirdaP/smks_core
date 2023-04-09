@@ -1,12 +1,24 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.maya_limb.builders.mod_builders\
     .abstract_mod_builder import AbstractModBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_root_limb_property, item_limb_property
 
 
 class AbstractRigBuilder(AbstractModBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(AbstractRigBuilder, self).__init__(pymel_limb, limb_settings)
+
+    all_anim_set = item_root_limb_property('all_anim_set', None)
+    limb_anim_set = item_limb_property('limb_anim_set', None)
+
+    @property
+    def controller_sets(self):
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.ANIM_SETS)
 
     @staticmethod
     def get_limb_extended_skin_joints(limb):
@@ -95,3 +107,26 @@ class AbstractRigBuilder(AbstractModBuilder):
         hidden = (self.global_guides_root_grp, self.global_system_grp)
         for grp in hidden:
             grp.v.set(False)
+
+    def _create_anim_set(self, attributes=(AttributesEnum.FK_ANIMS,)):
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Creating {self.pymel_limb} '
+                    f'{self.builder_type} anim sets...')
+        controller_sets = []
+        for attr_name in attributes:
+            LOGGER.info(f'{ind.nt(1)}- {attr_name}')
+            try:
+                controller_sets.append(self._create_controller_set(attr_name))
+            except (pm.MayaAttributeError, ConnectionError) as e:
+                LOGGER.info(str(e))
+        try:
+            pm.sets(self.limb_anim_set, addElement=controller_sets)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(str(e))
+            name = self.naming_convention.get_name(self.pymel_limb.label,
+                                                   'set', self.side_name,
+                                                   extra_part='anim')
+            self.limb_anim_set = pm.sets(controller_sets, n=name)
+        finally:
+            pm.sets(self.all_anim_set, addElement=self.limb_anim_set)
+

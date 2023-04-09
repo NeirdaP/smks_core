@@ -183,8 +183,8 @@ class SoleRigBuilder(IkRigBuilder):
         ik_jnt_attr = AttributesEnum.IK_JOINTS
         jnt_attr = AttributesEnum.SKIN_JOINTS
         sys_attr = AttributesEnum.SYSTEM_NODES
-        ik_ctrl_attr = AttributesEnum.IK_CONTROLLERS
-        fk_ctrl_attr = AttributesEnum.FK_CONTROLLERS
+        ik_ctrl_attr = AttributesEnum.IK_ANIMS
+        fk_ctrl_attr = AttributesEnum.FK_ANIMS
         ik_snap_attr = AttributesEnum.IK_SNAP
         ik_attr = AttributesEnum.IK
         fk_attr = AttributesEnum.FK
@@ -687,5 +687,7 @@ class SoleRigBuilder(IkRigBuilder):
 
         # self._link_ikfk_from_parent()
         # self._rev_foot_rig()
+
+        self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
 
         self._post_build()

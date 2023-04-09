@@ -1,10 +1,14 @@
+from abc import abstractmethod
+
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 
 from smks_core.rigging.attributes import add_scale_attributes
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder import \
     BaseRigBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
 
 
 class RootRigBuilder(BaseRigBuilder):
@@ -68,6 +72,22 @@ class RootRigBuilder(BaseRigBuilder):
         LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
         print('')
 
+    def _create_anim_set(self, attributes=(AttributesEnum.FK_ANIMS,)):
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Creating root controllers selection set...')
+        controller_sets = []
+        for attr_name in attributes:
+            LOGGER.info(f'{ind.nt(1)}- {attr_name}')
+            try:
+                controller_sets.append(self._create_controller_set(attr_name))
+            except (pm.MayaAttributeError, ConnectionError) as e:
+                LOGGER.info(str(e))
+
+        all_anim_set = pm.sets(controller_sets, n=AttributesEnum.ALL_ANIM_SET)
+        self.pymel_limb.connect_multi_element(all_anim_set,
+                                              AttributesEnum.SYSTEM_NODES)
+        self.all_anim_set = all_anim_set
+
     def build(self):
         self._pre_build()
         self._init_global_groups()
@@ -76,6 +96,7 @@ class RootRigBuilder(BaseRigBuilder):
         add_scale_attributes(self.controllers[0])
         self._create_global_scale_null()
         self._set_anim_display_mode()
+        self._create_anim_set()
         self._post_build()
 
     def delete(self):
