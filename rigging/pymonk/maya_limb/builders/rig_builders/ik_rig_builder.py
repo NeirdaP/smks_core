@@ -6,7 +6,7 @@ from smks_core.rigging.connections import unlocked_connect_attr
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import \
     unlock_pymel_limb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    JointChainTooShortError
+    JointChainTooShortError, ExistingTipJointError
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
@@ -74,7 +74,6 @@ class IkRigBuilder(BaseRigBuilder):
     ik_anim_grp = item_limb_property('ik_anim_grp', None)
     switch_anim = item_limb_property('switch_anim', None)
     fk_pv = item_limb_property('fk_pv', None)
-    tip_joint = item_limb_property('tip_joint', None)
     children_controllers_anchor = item_limb_property(
         'children_controllers_anchor', None)
 
@@ -150,22 +149,6 @@ class IkRigBuilder(BaseRigBuilder):
 
             # pm.parentConstraint(controller, self.fk_joints[i])
             parent = controller
-
-    def _create_tip_joint(self):
-        """
-        Create an ik tip joint based on tip_guide's position.
-        """
-        LOGGER.info(f'Creating tip_joint for limb {self.pymel_limb}...')
-        source_joints = self.skin_joints
-        parent = source_joints[-1]
-        matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
-        kwargs = {'name': 'tip', 'parent': parent, 'matrix': matrix}
-        self.tip_joint = self._create_base_joint(**kwargs)
-        tip_joint = self.tip_joint
-        pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
-        tip_joint.jo.set(0, 0, 0)
-        tip_joint.r.set(0, 0, 0)
-        LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
 
     def _create_kinematics_joints(self, ik=False):
         """

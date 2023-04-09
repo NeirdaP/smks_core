@@ -7,6 +7,8 @@ from smks_core.rigging.create import base_joint, fk_joint, ik_joint
 from smks_core.rigging.curve_tools import copy_curve_shape
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .abstract_rig_builder import AbstractRigBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    ExistingTipJointError
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.display import set_color_index
@@ -27,6 +29,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         self._fk_attr = None
 
     global_scale_null = item_root_limb_property('global_scale_null', None)
+    tip_joint = item_limb_property('tip_joint', None)
 
     @property
     def skin_joints(self):
@@ -187,6 +190,30 @@ class BaseRigBuilder(AbstractRigBuilder):
         self._initialize_joint_from_pymel_limb(joint)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
+
+    def _create_tip_joint(self):
+        """
+        Create a base tip joint based on tip_guide's position.
+        """
+        try:
+            if self.tip_joint:
+                if pm.objExists(self.tip_joint):
+                    raise ExistingTipJointError(f'A Tip joint already exists '
+                                                f'for {self.pymel_limb}.')
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(str(e))
+
+        LOGGER.info(f'Creating tip_joint for limb {self.pymel_limb}...')
+        source_joints = self.skin_joints
+        parent = source_joints[-1]
+        matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
+        kwargs = {'name': 'tip', 'parent': parent, 'matrix': matrix}
+        self.tip_joint = self._create_base_joint(**kwargs)
+        tip_joint = self.tip_joint
+        pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
+        tip_joint.jo.set(0, 0, 0)
+        tip_joint.r.set(0, 0, 0)
+        LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
 
     def _create_ik_controller(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.IK_CONTROLLERS

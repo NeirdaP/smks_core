@@ -98,6 +98,11 @@ class MirrorPymelLimbError(PymonkException):
         super(MirrorPymelLimbError, self).__init__(message)
 
 
+class ExistingTipJointError(PymonkException):
+    def __init__(self, message):
+        super(ExistingTipJointError, self).__init__(message)
+
+
 class ExistingGlobalGroupError(PymonkException):
     def __init__(self, message):
         super(ExistingGlobalGroupError, self).__init__(message)

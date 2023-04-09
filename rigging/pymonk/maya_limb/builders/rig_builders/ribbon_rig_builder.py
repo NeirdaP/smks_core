@@ -1,3 +1,5 @@
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    ExistingTipJointError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
@@ -75,7 +77,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         LOGGER.info(f'mid_joint: {mid_joint}')
         self.ribbon_width = mid_joint.radius.get()
         controllers = self.extended_skin_joints
-        self._controls = len(controllers)  # start, mid, end
+        self.controls = len(controllers)  # start, mid, end
         LOGGER.info('self.skin_joints:')
         for i, joint in enumerate(self.skin_joints):
             LOGGER.info(f'    - [{i}] {joint}')
@@ -205,22 +207,20 @@ class RibbonRigBuilder(BaseRigBuilder):
                     parent=follicle_transform)
 
                 # Attach follicle to NURBS surface
-                pm.connectAttr(nurbs_surface + '.local',
-                               follicle_shape + '.inputSurface')
-                pm.connectAttr(nurbs_surface.getShape() + '.worldMatrix[0]',
-                               follicle_shape + '.inputWorldMatrix')
+                pm.connectAttr(nurbs_surface.local,
+                               follicle_shape.inputSurface)
+                pm.connectAttr(nurbs_surface.getShape().worldMatrix[0],
+                               follicle_shape.inputWorldMatrix)
 
-                pm.connectAttr(follicle_shape + '.outRotate',
-                               follicle_transform + '.rotate')
-                pm.connectAttr(follicle_shape + '.outTranslate',
-                               follicle_transform + '.translate')
+                pm.connectAttr(follicle_shape.outRotate,
+                               follicle_transform.rotate)
+                pm.connectAttr(follicle_shape.outTranslate,
+                               follicle_transform.translate)
 
                 # Définissez les paramètres du follicule en fonction des
                 # coordonnées UV de la surface NURBS
-                pm.setAttr(follicle_shape + '.parameterU',
-                           u_step * .5 + u * u_step)
-                pm.setAttr(follicle_shape + '.parameterV',
-                           v_step * .5 + v * v_step)
+                pm.setAttr(follicle_shape.parameterU, u_step * .5 + u * u_step)
+                pm.setAttr(follicle_shape .parameterV, v_step * .5 + v * v_step)
                 self.follicles.append(follicle_transform)
 
     def _get_half_stretch_ratio_attr(self, curve_from_surf_node,
@@ -242,8 +242,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         if half:
             # reverseCurve if in end mode (half = 1)
             reverse_curve = self._create_node(
-                'reverseCurve',
-                extra_part=f'{self.base_name}_{half_name[half]}')
+                'reverseCurve', extra_part=f'{self.base_name}_'
+                                           f'{half_name[half]}')
             pm.connectAttr(curve_from_surf_node.outputCurve,
                            reverse_curve.inputCurve)
             signed_curve = reverse_curve.outputCurve
@@ -421,9 +421,12 @@ class RibbonRigBuilder(BaseRigBuilder):
 
     def _create_follower_skin_joints(self):
         for i, follicle in enumerate(self.follicles):
+            matrix = pm.xform(follicle, q=True, ws=True, matrix=True)
             joint = self._create_follower_joint(
-                str(i + 1), parent=follicle, radius=self.ribbon_width)
+                str(i + 1), parent=follicle, radius=self.ribbon_width,
+                matrix=matrix)
             pm.xform(joint, ws=True, ro=(0, 0, 0))
+            pm.xform(joint, r=True, t=(0, 0, 0))
         pm.makeIdentity(self.follower_skin_joints, apply=True)
 
     def _create_leader_skin_joints(self):
@@ -453,15 +456,19 @@ class RibbonRigBuilder(BaseRigBuilder):
         """
         self._pre_build()
 
+        try:
+            self._create_tip_joint()
+        except ExistingTipJointError as e:
+            LOGGER.warning(str(e))
+
         self._initialize_parameters()
 
         self._create_system_grp()
         self._create_nurbs_surface_geometry()
         self._create_follicles()
-        raise RuntimeError('TMP')
         self._create_follower_skin_joints()
         self._create_leader_skin_joints()
-
+        raise RuntimeError('TMP')
         if self.use_history:
             self._skin_length_build_curves()
         else:
@@ -472,6 +479,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         self.add_skin_proxy()
         pm.select(self.system_grp, replace=True)
         self._post_build()
+
+
 
     def delete(self):
         pass
