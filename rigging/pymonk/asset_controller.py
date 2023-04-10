@@ -5,8 +5,8 @@ from collections import OrderedDict
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
-from smks_core.utils.maya.xforms import get_mirror_position, set_world_matrix, \
-    get_joint_radius
+from smks_core.utils.maya.xforms import get_mirror_position, set_world_matrix
+from smks_core.utils.maya.joints import get_joint_radius
 from smks_core.utils.maya.xforms import get_world_matrix
 
 from smks_core.rigging.pymonk.asset_properties import AssetProperties
@@ -15,7 +15,6 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     NoMirrorLimbError, MissingRootError
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
-from smks_core.rigging.automonk.character_sets import create_character_sets
 
 
 class AssetController(AssetProperties):
@@ -26,6 +25,7 @@ class AssetController(AssetProperties):
     - apply_preset
     - create_asset_rig
     """
+
     def __init__(self):
         super(AssetController, self).__init__()
 
@@ -627,8 +627,7 @@ class AssetController(AssetProperties):
         #     mirror_child_limb, parent_pymel_limb, position=mirror_position)
 
     def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1),
-                           custom_shapes=False,
-                           indent=0):
+                           custom_shapes=False, indent=0):
         """
         Get the mirror_pymel_limb from given pymel_limb and mirror the
         guide's position
@@ -636,6 +635,9 @@ class AssetController(AssetProperties):
         :type pymel_limb:
         :param mirror_vector: optional mirror 3d vector, default is -x
         :type mirror_vector: tuple, list
+        :param custom_shapes: True to mirror custom shapes control vertices
+        position, False to keep the makeNurbCircle.radius attribute connected.
+        :type custom_shapes: bool
         """
         ind = Indent(indent)
         LOGGER.debug(f'{ind.nt()}Mirroring limb_guides from {pymel_limb} '
@@ -648,3 +650,7 @@ class AssetController(AssetProperties):
         mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
         guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector,
                                          custom_shapes=custom_shapes)
+
+    @staticmethod
+    def delete_limb_mod(pymel_limb):
+        pass

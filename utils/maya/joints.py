@@ -52,6 +52,10 @@ def get_radius(item):
     return radius
 
 
+def get_joint_radius(joint):
+    return joint.radius.get()
+
+
 def get_main_axis_old(item, tolerance=0.001):
     """Get Main Axis (Deprecated)."""
     main_axis = None

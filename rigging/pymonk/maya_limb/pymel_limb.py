@@ -465,19 +465,19 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def is_follower(self, potential_follower):
         try:
             if potential_follower in self.get_followers():
-                LOGGER.info(f'Limb {potential_follower} is a '
-                            f'follower of pymel_limb {self}.')
+                LOGGER.debug(f'Limb {potential_follower} is a '
+                             f'follower of pymel_limb {self}.')
                 return True
             return False
         except (pm.MayaAttributeError, ConnectionError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return False
 
     def get_edge_color(self, parent_pymel_limb):
         edge_color = PymonkEnum.GREY
         if self.is_follower(parent_pymel_limb):
             edge_color = PymonkEnum.YELLOW
-        LOGGER.info(f'Returning {edge_color}')
+        LOGGER.debug(f'Returning {edge_color}')
         return edge_color
 
     def get_leader(self):

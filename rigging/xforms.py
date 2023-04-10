@@ -2,6 +2,7 @@ from smks_core.logging import LOGGER, SPACE, Indent
 import pprint
 import pymel.core as pm
 import maya.cmds as mc
+import maya.api.OpenMaya as om
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import decorators
@@ -238,4 +239,37 @@ def get_lookat_matrix(
 
     mc.delete(nodes)
 
+    return matrix
+
+
+def aim_up_to_matrix(aim_vector, up_vector):
+    aim = om.MVector(aim_vector[0], aim_vector[1], aim_vector[2]).normal()
+    up = om.MVector(up_vector[0], up_vector[1], up_vector[2]).normal()
+
+    # Calculer les axes X, Y et Z de la matrice de transformation
+    x_axis = aim
+    z_axis = (up ^ x_axis).normal()
+    y_axis = (z_axis ^ x_axis).normal()
+
+    # Créer une matrice de transformation à partir des axes X, Y et Z
+    matrix = om.MMatrix([[x_axis.x, x_axis.y, x_axis.z, 0],
+                         [y_axis.x, y_axis.y, y_axis.z, 0],
+                         [z_axis.x, z_axis.y, z_axis.z, 0],
+                         [0,        0,        0,        1]])
+    return matrix
+
+
+def position_to_matrix(position_vector):
+    """
+    Return an identity matrix (for orientation) with given position
+    :param position_vector: 3D vector position (float, float, float)
+    :type position_vector: tuple, list
+    :return: identity matrix (for orientation) with given vector position
+    :rtype: MMatrix
+    """
+    pos = om.MVector(*position_vector)
+    matrix = [1, 0, 0, 0,
+              0, 1, 0, 0,
+              0, 0, 1, 0,
+              pos.x, pos.y, pos.z, 1]
     return matrix

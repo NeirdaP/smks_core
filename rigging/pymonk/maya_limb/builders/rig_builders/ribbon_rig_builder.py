@@ -5,6 +5,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.display import set_color
 
+from smks_core.rigging.xforms import position_to_matrix
+
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
     import BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -18,6 +20,7 @@ from smks_core.utils.maya import axes
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.rigging import mass_conservation
 from smks_core.rigging import skin_proxy as skin_proxy_tools
+from smks_core.utils.python.math_tools import similar_float_lists
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -427,7 +430,8 @@ class RibbonRigBuilder(BaseRigBuilder):
             pymonk_type=pymonk_type, **kwargs)
 
     def _create_leader_controller(
-            self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIMS, **kwargs):
+            self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIMS,
+            **kwargs):
         return self._create_controller(
             *args, line_width=PymonkEnum.RIBBON_LEADER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
@@ -471,6 +475,14 @@ class RibbonRigBuilder(BaseRigBuilder):
                 else:
                     raise NameError(f'Unrecognized label \'{label}\'.')
 
+                # Check controller matrix
+                controller_matrix = pm.xform(controller, q=True, ws=True,
+                                             matrix=True)
+                if not similar_float_lists(controller_matrix, matrix):
+                    raise ValueError(f'Expected matrix:\n{matrix}\nfor '
+                                     f'new controller {controller}, got:\n'
+                                     f'{controller_matrix}')
+
                 ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side_name)
                 set_color(controller, ik_color)
                 if label == 'follower':
@@ -493,15 +505,18 @@ class RibbonRigBuilder(BaseRigBuilder):
     def _create_follower_skin_joints(self, width):
         for i, follicle in enumerate(self.follicles):
             name = f'ribbon_follower_{str(i + 1)}'
-            matrix = pm.xform(follicle, q=True, ws=True, matrix=True)
+            follicle_position = pm.xform(follicle, q=True, ws=True, t=True)
+            matrix = position_to_matrix(follicle_position)
+            LOGGER.info(f'matrix: {matrix}')
             constraint_null = self._create_null(name, parent=follicle,
                                                 matrix=matrix)
             self.constraint_nulls.append(constraint_null)
             joint = self._create_follower_joint(name, parent=constraint_null,
                                                 radius=width, matrix=matrix)
             pm.xform(joint, ws=True, ro=(0, 0, 0))
-            pm.xform(joint, r=True, t=(0, 0, 0))
-        pm.makeIdentity(self.follower_skin_joints, apply=True)
+            # pm.xform(joint, r=True, t=(0, 0, 0))
+            # pm.xform(joint, r=True, jo=(0, 0, 0))
+        # pm.makeIdentity(self.follower_skin_joints, apply=True)
 
     def _create_leader_skin_joints(self, width):
         length = self.length
@@ -555,7 +570,6 @@ class RibbonRigBuilder(BaseRigBuilder):
         self._create_nurbs_surface_geometry()
         self._create_follicles()
         self._create_joints()
-
         # raise RuntimeError('TMP')
         if self.use_history:
             self._skin_length_build_curves()
@@ -563,6 +577,7 @@ class RibbonRigBuilder(BaseRigBuilder):
             self.skin_geometry()
 
         self._create_controllers()
+
         self.add_mass_compensation()
         self.add_skin_proxy()
         pm.select(self.system_grp, replace=True)

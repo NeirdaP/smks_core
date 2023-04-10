@@ -117,8 +117,8 @@ def reorient_items(items,
         pm.parent(target, target_parent)
 
     LOGGER.info(
-        "Successfully re-oriented '{}' toward '{}' on {} aim axis".format(
-            item, target, aim_axis))
+        f"Successfully re-oriented '{item}' toward '{item}' on {aim_axis} aim "
+        f"axis")
     return item
 
 

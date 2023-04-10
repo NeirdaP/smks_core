@@ -384,15 +384,24 @@ class PymelLimbController(object):
         tip_guide = pymel_limb.get_tip_guide()
         up_guide = pymel_limb.get_up_guide()
         if tip_guide and up_guide:
-            direction = get_local_normalized_vector(base_guide, tip_guide)
-            up_direction = get_local_normalized_vector(base_guide, up_guide)
+            try:
+                direction = get_local_normalized_vector(base_guide, tip_guide)
+                LOGGER.debug(f'direction: {direction}')
+                pymel_limb.set_locked_attribute(AttributesEnum.DIRECTION,
+                                                direction)
+            except ZeroDivisionError as e:
+                LOGGER.warning(str(e))
+
+            try:
+                up_direction = get_local_normalized_vector(base_guide, up_guide)
+                LOGGER.debug(f'up_direction: {up_direction}')
+                pymel_limb.set_locked_attribute(AttributesEnum.UP_DIRECTION,
+                                                up_direction)
+            except ZeroDivisionError as e:
+                LOGGER.warning(str(e))
+
             length = get_distance_between_items(base_guide, tip_guide)
-            LOGGER.debug(f'direction: {direction}')
-            LOGGER.debug(f'up_direction: {up_direction}')
             LOGGER.debug(f'length: {length}')
-            pymel_limb.set_locked_attribute(AttributesEnum.DIRECTION, direction)
-            pymel_limb.set_locked_attribute(AttributesEnum.UP_DIRECTION,
-                                            up_direction)
             pymel_limb.set_locked_attribute(AttributesEnum.LENGTH, length)
             # raise RuntimeError('TMP')
 

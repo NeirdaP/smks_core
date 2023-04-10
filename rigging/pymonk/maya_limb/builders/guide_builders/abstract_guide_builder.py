@@ -27,7 +27,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import\
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingGuidesError
+    ExistingGuidesError, FollowerError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuideParentError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -85,6 +85,10 @@ class AbstractGuideBuilder(AbstractBuilder):
     @property
     def parent_guides(self):
         return self.parent_pymel_limb.get_guides()
+
+    @property
+    def parent_base_guide(self):
+        return self.parent_pymel_limb.get_base_guide()
 
     @property
     def parent_tip_guide(self):
@@ -283,9 +287,9 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         if not self.parent_pymel_limb:
             return None
-        parent_guide = self.parent_tip_guide
+        parent_guide = self.parent_base_guide
         if parent_guide is None:
-            parent_guide = self.parent_last_guide
+            parent_guide = self.parent_base_guide
         else:
             # if parent has only one child, then set it to follow mode
             LOGGER.info(f'self.parent_pymel_limb.auto_follow.get(): '
@@ -293,7 +297,10 @@ class AbstractGuideBuilder(AbstractBuilder):
             if len(self.parent_pymel_limb.get_children()) == 1 and \
                     self.parent_pymel_limb.auto_follow.get():
                 self._set_follower_display(parent_guide)
-                self.pymel_limb.add_follower(self.parent_pymel_limb)
+                try:
+                    self.pymel_limb.add_follower(self.parent_pymel_limb)
+                except FollowerError as e:
+                    LOGGER.warning(str(e))
                 # parent leader_base_guide to follower_base_guide
                 parent_guide = parent_guide.getParent()
         return parent_guide
@@ -323,7 +330,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         (to create tip node, use _create_tip_node method)
         :param i: node index
         """
-        parent = self.guides[-1] if i else self._get_parent_limb_guide()
+        parent = self.guides[0] if i else self._get_parent_limb_guide()
         extra_part = str(i + 1) if self.limb_segments > 1 else ''
         self._create_guide_node(extra_part=extra_part, parent=parent)
 
@@ -402,7 +409,13 @@ class AbstractGuideBuilder(AbstractBuilder):
         pm.xform(self.base_guide, ws=True, t=self.base_position)
 
     def _get_node_position(self, start_position, direction_vector):
-        return get_end_position(start_position, direction_vector, self.length)
+        LOGGER.info('Getting node position...')
+        LOGGER.info(f'start_position: {start_position}')
+        LOGGER.info(f'direction_vector: {direction_vector}')
+        end_position = get_end_position(
+            start_position, direction_vector, self.length)
+        LOGGER.info(f'end_position: {end_position}')
+        return end_position
 
     def _place_tip_and_up_guides(self):
         """

@@ -307,10 +307,6 @@ def get_world_matrix(transform):
     return pm.xform(transform, q=True, ws=True, matrix=True)
 
 
-def get_joint_radius(joint):
-    return joint.radius.get()
-
-
 def set_world_matrix(transform, matrix):
     LOGGER.info(f'Setting {transform} matrix {matrix} ...')
     pm.xform(transform, ws=True, matrix=matrix)

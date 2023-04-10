@@ -96,12 +96,12 @@ def compare_values(value_a, value_b, tolerance=0.0001):
     """
     return True if both values are the same according to tolerance
     """
-    if abs(value_a - value_b) < tolerance:
+    if (abs(value_a) - abs(value_b)) < tolerance:
         return True
     return False
 
 
-def compare_float_lists(list_a, list_b, tolerance=0.0001):
+def similar_float_lists(list_a, list_b, tolerance=0.0001):
     similar_lists = True
     for a, b in zip(list_a, list_b):
         result = compare_values(a, b, tolerance=tolerance)
