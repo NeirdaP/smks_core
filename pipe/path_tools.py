@@ -99,11 +99,22 @@ def get_task_root_path(task=None):
 
 
 def get_task_path(task=None):
-    task = kbt.get_current_task() if task is None else task
-    root_path = get_task_root_path(task)
-    task_name = kbt.get_maya_task_name(task)
-    LOGGER.info('task_name: {}'.format(task_name))
-    return os.path.join(root_path, task_name)
+    """
+    Return Kabaret task path or, if an exception is raised, the user directory.
+    :param task: optional kabaret task
+    :type task: Task
+    :return: path
+    :rtype: os.path
+    """
+    try:
+        task = kbt.get_current_task() if task is None else task
+        root_path = get_task_root_path(task)
+        task_name = kbt.get_maya_task_name(task)
+        LOGGER.info('task_name: {}'.format(task_name))
+        return os.path.join(root_path, task_name)
+    except Exception as e:
+        LOGGER.warning(str(e))
+        return os.path.expanduser("~")
 
 
 def get_task_skin_file_path(item_name, task=None):
