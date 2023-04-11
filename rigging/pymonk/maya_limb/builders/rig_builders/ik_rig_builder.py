@@ -2,6 +2,8 @@ from maya import mel
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+
+from smks_core.utils.maya import AXES
 from smks_core.rigging.connections import unlocked_connect_attr
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import \
     unlock_pymel_limb
@@ -11,6 +13,7 @@ from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
 from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.xforms import get_distance_between_items
 
 from smks_core.rigging.constraint_switches import add_constraint_switch
@@ -444,8 +447,12 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.info(f'{ind.nt()}Getting length attribute from...')
         LOGGER.info(f'{ind.nt(1)}start_transform: {start_transform}')
         LOGGER.info(f'{ind.nt(1)}end_transform: {end_transform}')
-        distance_node = self._create_node('distanceBetween',
-                                          extra_part=f'length{i}')
+        label = f'length{i}'
+        if i == -1:
+            label = f'total_length'
+        distance_node = self._create_node('distanceBetween', extra_part=label)
+        pm.connectAttr(start_transform.worldMatrix[0], distance_node.inMatrix1)
+        pm.connectAttr(end_transform.worldMatrix[0], distance_node.inMatrix2)
         return distance_node.distance
 
     def _get_default_scalable_length_attr(self, length_attr, i):
@@ -488,9 +495,8 @@ class IkRigBuilder(BaseRigBuilder):
         pm.connectAttr(default_length_attr, md.input2X)
         return md.outputX
 
-    @staticmethod
-    def _connect_stretch_ratio_attr(joint, stretch_ratio_attr,
-                                    mass_compensation_attr):
+    def _connect_stretch_ratio_attr(self, joint, stretch_ratio_attr,
+                                    mass_conservation_attr):
         """
         Connect given stretch_ratio_attr into on scale of given joint and
         given mass_compensation_attr into the other two scales.
@@ -498,8 +504,8 @@ class IkRigBuilder(BaseRigBuilder):
         :type joint: pm.nt.Joint
         :param stretch_ratio_attr: stretch ratio attribute
         :type stretch_ratio_attr: pm.Attribute
-        :param mass_compensation_attr: mass compensation attribute
-        :type mass_compensation_attr: pm.Attribute
+        :param mass_conservation_attr: mass compensation attribute
+        :type mass_conservation_attr: pm.Attribute
         :return:
         :rtype:
         """
@@ -508,16 +514,27 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.info(f'{ind.nt(1)}joint: {joint}')
         LOGGER.info(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
         LOGGER.info(f'{ind.nt(1)}mass_compensation_attr: '
-                    f'{mass_compensation_attr}')
-        pass
+                    f'{mass_conservation_attr}')
+        axis_name = get_axis_from_vector([abs(_) for _ in self.aim_vector])
+        stretch_attr = pm.Attribute(f'{joint}.s{axis_name}')
+        pm.connectAttr(stretch_ratio_attr, stretch_attr)
+        axes_left = list(AXES)
+        axes_left.pop(axes_left.index(axis_name))
+        LOGGER.info(f'axes_left: {axes_left}')
+        for mass_conservation_axis in axes_left:
+            conservation_attr = pm.Attribute(
+                f'{joint}.s{mass_conservation_axis}')
+            pm.connectAttr(mass_conservation_attr, conservation_attr)
 
-    @staticmethod
-    def _get_mass_conservation_attr(stretch_ratio_attr):
+    def _get_mass_conservation_attr(self, stretch_ratio_attr, i):
         """
         Create node to calculate the mass_conservation value from given
-        stretch_ratio_attr and return its resulting value attribute.
+        stretch_ratio_attr and return its resulting value attribute, such as
+        f(x) = 1/√x
         :param stretch_ratio_attr:
         :type stretch_ratio_attr:
+        :param i: index
+        :type i: int
         :return: mass conservation attribute that compensate the volume lost
         proportionally to given stretch attr's value.
         :rtype: pm.Attribute
@@ -525,31 +542,45 @@ class IkRigBuilder(BaseRigBuilder):
         ind = Indent(0)
         LOGGER.info(f'{ind.nt()}Getting mass conservation attribute...')
         LOGGER.info(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
-        mass_compensation_attr = None
-        LOGGER.info(f'{ind.nt(1)}mass_compensation_attr: '
-                    f'{mass_compensation_attr}')
-        pass
+        # get sqrt
+        sqrt_md = self._create_node('multiplyDivide', extra_part=f'sqrt{i}')
+        sqrt_md.operation.set(3)  # set to power
+        pm.connectAttr(stretch_ratio_attr, sqrt_md.input1X)
+        sqrt_md.input2X.set(0.5)  # pow 0.5 for square root
 
-    def _add_stretch(self):
+        # get inverse
+        inv_md = self._create_node('multiplyDivide', extra_part=f'inv{i}')
+        inv_md.operation.set(2)  # set to divide
+        inv_md.input1X.set(1)  # 1/x for inverse
+        pm.connectAttr(sqrt_md.outputX, inv_md.input2X)
+
+        mass_conservation_attr = inv_md.outputX
+        LOGGER.info(f'{ind.nt(1)}mass_conservation_attr: '
+                    f'{mass_conservation_attr}')
+        return mass_conservation_attr
+
+    def _add_stretch_and_squash(self):
         """
         Add stretch feature on the ik limb.
         :return:
         :rtype:
         """
         ik_joints = self.ik_joints
+        ik_handle = self.ik_handles[0]
         chain_length = len(ik_joints)
         if len(ik_joints) > 3:
             raise IndexError(f'Expected a 3 joints chain, got {chain_length}.')
-        total_length_attr = self._get_length_attr(ik_joints[0], ik_joints[2])
+        total_length_attr = self._get_length_attr(ik_joints[0], ik_handle, -1)
 
-        for i, (start_jnt, end_jnt) in enumerate(ik_joints[:2], ik_joints[1:]):
+        for i, (start_jnt, end_jnt) in \
+                enumerate((ik_joints[:2], ik_joints[1:])):
             length_attr = self._get_length_attr(start_jnt, end_jnt, i)
             default_length_attr = self._get_default_scalable_length_attr(
                 length_attr, i)
             stretch_ratio_attr = self._get_stretch_ratio_attr(
                 length_attr, default_length_attr, i)
             mass_conservation_attr = self._get_mass_conservation_attr(
-                stretch_ratio_attr)
+                stretch_ratio_attr, i)
             self._connect_stretch_ratio_attr(start_jnt,
                                              stretch_ratio_attr,
                                              mass_conservation_attr)
@@ -574,7 +605,7 @@ class IkRigBuilder(BaseRigBuilder):
         self._rig_fk_attr()
         self._create_ik_handle()
 
-        # self._add_stretch_ans_squash()
+        self._add_stretch_and_squash()
 
         try:
             self._create_pole_vectors()

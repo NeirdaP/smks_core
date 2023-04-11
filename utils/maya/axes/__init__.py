@@ -61,6 +61,13 @@ def show_items_local_axes(items):
 
 
 def get_axis_from_vector(vector_axis):
+    """
+    Return an axis name from 3D axis vector
+    :param vector_axis: £d vector axis
+    :type vector_axis: tuple, list
+    :return: axis name
+    :rtype: str
+    """
     # try:
     #     return lib.ALL_AXES[lib.ALL_AXES_VEC.index(vector_axis)]
     # except Exception:
