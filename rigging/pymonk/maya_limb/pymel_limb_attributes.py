@@ -5,7 +5,7 @@ class AttributesEnum:
     SEGMENTS = 'segments'
     AUTO_FOLLOW = 'auto_follow'
     AUTO_MIRROR = 'auto_mirror'
-    ORIENT_SWITCH = 'orient_switch'
+    SPACE_SWITCH = 'orient_switch'
     RIBBON = 'ribbon'
     # Graph Attributes (2D)
     GRAPH_POSITION = 'graph_position'
@@ -112,7 +112,7 @@ class AttributesEnum:
         AUTO_MIRROR,
         ADD_FK,
         ADD_IK,
-        ORIENT_SWITCH,
+        SPACE_SWITCH,
         RIBBON,
         AIM_VECTOR,
         UP_VECTOR,

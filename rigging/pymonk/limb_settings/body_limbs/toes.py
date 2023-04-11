@@ -29,7 +29,9 @@ class Toes(Fingers):
         # amount of toes required
         self.amount = 1
 
-        self.conditional_rig_builders = (
+    @property
+    def conditional_rig_builders(self):
+        return (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, ToesRigBuilder),

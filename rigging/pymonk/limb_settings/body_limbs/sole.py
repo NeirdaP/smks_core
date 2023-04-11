@@ -18,6 +18,9 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .sole_rig_builder import \
     SoleRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
+    .space_switch_rig_builder import \
+    SpaceSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 
@@ -34,13 +37,15 @@ class Sole(BaseSideLimb):
         self.width = self.length * .66
         self.add_ik = True
 
-        self.conditional_rig_builders = (
+    @property
+    def conditional_rig_builders(self):
+        return (
             (None, PreRigBuilder),
             # (AttributesEnum.ADD_FK, FkRigBuilder),
             # (AttributesEnum.ADD_IK, HandIkRigBuilder),
             (AttributesEnum.ADD_IK, SoleRigBuilder),
             # (None, SkinRigBuilder),
-            # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
+            (AttributesEnum.SPACE_SWITCH, SpaceSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)
             (None, PostRigBuilder),
         )

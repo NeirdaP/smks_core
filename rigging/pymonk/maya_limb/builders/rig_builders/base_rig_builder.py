@@ -340,26 +340,6 @@ class BaseRigBuilder(AbstractRigBuilder):
     #                         child_limb.get_controllers_mirror()[0], p=True)[0]
     #                     pm.parent(child_ctrl_null_mirror, last_ctrl_mirror)
 
-    def _recursive_get_leaders_for_constraint_switch(self, pymel_limb):
-        """
-        returns all the elements we need for a constraint switch (parent
-        controllers + World) through a recursive method.
-        :param pymel_limb:
-        :type pymel_limb:
-        :return: list
-        :rtype: list
-        """
-        if pymel_limb.label == PymonkEnum.ROOT:
-            leaders_list = ['World']
-            for ctrl in pymel_limb.get_controllers():
-                leaders_list.append(ctrl)
-            return leaders_list
-        else:
-            leaders_list = self._recursive_get_leaders_for_constraint_switch(
-                pymel_limb.get_parent())
-            leaders_list.append(pymel_limb.get_controllers()[-1])
-            return leaders_list
-
     def _parent_children_skin_joints(self):
         """
         Automatically parent skin joints from children PymelLimbs in case of

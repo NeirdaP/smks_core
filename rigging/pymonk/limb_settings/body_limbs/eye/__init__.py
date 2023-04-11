@@ -71,7 +71,9 @@ class Eye(BaseSideLimb):
             'cornea': [0, 0, 0],
         }
 
-        self.conditional_rig_builders = (
+    @property
+    def conditional_rig_builders(self):
+        return (
             (None, PreRigBuilder),
             (None, EyeRigBuilder),
             (None, PostRigBuilder),

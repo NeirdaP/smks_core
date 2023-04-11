@@ -451,3 +451,200 @@ class ArchiveBuilder(BaseBuilder):
             create.controller(core_name=ctrl_name, shape_preset='Circle')
         else:
             create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
+
+    def _create_ik_stretch(self):
+        """
+        Add ik stretch system to ik_joints
+        """
+        ik_joints = self.ik_joints
+        ik_ctrl_attr = self.ik_anim
+        switch_ctrl = self.switch_anim
+        grp_name = self.system_grp
+
+        ik_ctrl = self.pymel_limb.get_connected_elements(ik_ctrl_attr)[1]
+        pm.addAttr(ik_ctrl, ln='ik_stretch_on', k=True, max=1, min=0, dv=1)
+        pm.addAttr(ik_ctrl, ln='pin', k=True, max=1, min=0, dv=0)
+        pm.addAttr(ik_ctrl, ln='length_1', k=True, max=10, min=0.05, dv=1)
+        pm.addAttr(ik_ctrl, ln='length_2', k=True, max=10, min=0.05, dv=1)
+
+        # get default
+        default_length1 = get_distance_between_items(
+            ik_joints[0], ik_joints[1])
+        const_default_length1 = pm.createNode(
+            'floatConstant', n=f'{self.pymel_limb}_const_default_length1')
+        self.pymel_limb.connect_multi_element(const_default_length1,
+                                              SYSTEM_NODES)
+        pm.setAttr('{}.inFloat'.format(const_default_length1), default_length1)
+        scale_mult1 = pm.createNode(
+            'multiplyDivide', n='{}_scale_mult1'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(scale_mult1, SYSTEM_NODES)
+        pm.connectAttr('{}.outFloat'.format(const_default_length1),
+                       '{}.input1X'.format(scale_mult1))
+        pm.connectAttr('{}.scaleY'.format(
+            self.pymel_limb.root.get_connected_elements(SYSTEM_NODES)[-1]),
+            '{}.input2X'.format(scale_mult1))
+        default_length2 = get_distance_between_items(
+            ik_joints[1], ik_joints[2])
+        const_default_length2 = pm.createNode(
+            'floatConstant', n='{}_const_default_length2'.format(
+                self.pymel_limb))
+        self.pymel_limb.connect_multi_element(const_default_length2,
+                                              SYSTEM_NODES)
+        pm.setAttr('{}.inFloat'.format(const_default_length2), default_length2)
+        scale_mult2 = pm.createNode(
+            'multiplyDivide', n='{}_scale_mult2'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(scale_mult2, SYSTEM_NODES)
+        pm.connectAttr('{}.outFloat'.format(const_default_length2),
+                       '{}.input1X'.format(scale_mult2))
+        pm.connectAttr('{}.scaleY'.format(
+            self.pymel_limb.root.get_connected_elements(SYSTEM_NODES)[-1]),
+            '{}.input2X'.format(scale_mult2))
+
+        default_total_length = pm.createNode(
+            'plusMinusAverage', n='{}_default_total_length'.format(
+                self.pymel_limb))
+        self.pymel_limb.connect_multi_element(default_total_length,
+                                              SYSTEM_NODES)
+        pm.connectAttr('{}.outputX'.format(scale_mult1),
+                       '{}.input1D[0]'.format(default_total_length))
+        pm.connectAttr('{}.outputX'.format(scale_mult2),
+                       '{}.input1D[1]'.format(default_total_length))
+
+        # get distance between first and last joint
+        dist = pm.distanceDimension(sp=(0, 0, 0), ep=(0, 0, 1))
+        self.pymel_limb.connect_multi_element(dist, SYSTEM_NODES)
+        dist_loc1 = pm.listConnections('{}.startPoint'.format(dist),
+                                       d=False, s=True)[0]
+        self.pymel_limb.connect_multi_element(dist_loc1, SYSTEM_NODES)
+        dist_loc2 = pm.listConnections('{}.endPoint'.format(dist),
+                                       d=False, s=True)[0]
+        self.pymel_limb.connect_multi_element(dist_loc2, SYSTEM_NODES)
+
+        pm.parent(dist, grp_name)
+        pm.parent(dist_loc1, grp_name)
+        pm.parent(dist_loc2, grp_name)
+        pm.xform(dist_loc1, ws=True, matrix=pm.xform(ik_joints[0], q=True,
+                                                     ws=True, matrix=True))
+        pm.xform(dist_loc2, ws=True, matrix=pm.xform(ik_joints[-1], q=True,
+                                                     ws=True, matrix=True))
+        pm.parentConstraint(switch_ctrl, dist_loc1)
+        pm.parentConstraint(
+            self.pymel_limb.get_connected_elements(ik_ctrl_attr)[1], dist_loc2)
+
+        # elements for pin
+        pv_ctrl = self.pymel_limb.get_connected_elements(ik_ctrl_attr)[0]
+        pv_dist1 = pm.distanceDimension(sp=(0, 0, 0), ep=(0, 0, 1))
+        self.pymel_limb.connect_multi_element(pv_dist1, SYSTEM_NODES)
+        pm.parent(pv_dist1, grp_name)
+        pv_dist1_loc1 = pm.listConnections('{}.startPoint'.format(pv_dist1),
+                                           d=False, s=True)[0]
+        self.pymel_limb.connect_multi_element(pv_dist1_loc1, SYSTEM_NODES)
+        pm.xform(pv_dist1_loc1, ws=True, matrix=pm.xform(dist_loc1, q=True,
+                                                         ws=True, matrix=True))
+        pm.parent(pv_dist1_loc1, grp_name)
+        pm.parentConstraint(dist_loc1, pv_dist1_loc1)
+
+        pv_dist1_loc2 = pm.listConnections(f'{pv_dist1}.endPoint',
+                                           d=False, s=True)[0]
+        self.pymel_limb.connect_multi_element(pv_dist1_loc2, SYSTEM_NODES)
+        pm.xform(pv_dist1_loc2, ws=True, matrix=pm.xform(pv_ctrl, q=True,
+                                                         ws=True, matrix=True))
+        pm.parent(pv_dist1_loc2, grp_name)
+        pm.parentConstraint(pv_ctrl, pv_dist1_loc2)
+        ratio_pv1_div = pm.createNode('multiplyDivide',
+                                      n=f'{self.pymel_limb}_ratio_pv1_div')
+        self.pymel_limb.connect_multi_element(ratio_pv1_div, SYSTEM_NODES)
+        ratio_pv1_div.operation.set(2)
+        pm.connectAttr(pv_dist1.distance, ratio_pv1_div.input1X)
+        pm.connectAttr(scale_mult1.outputX, ratio_pv1_div.input2X)
+
+        pv_dist2 = pm.distanceDimension(sp=(0, 0, 0), ep=(0, 0, 1))
+        self.pymel_limb.connect_multi_element(pv_dist2, SYSTEM_NODES)
+        pm.parent(pv_dist2, grp_name)
+        pv_dist2_loc1 = pm.listConnections('{}.startPoint'.format(pv_dist2),
+                                           d=False, s=True)[0]
+        self.pymel_limb.connect_multi_element(pv_dist2_loc1, SYSTEM_NODES)
+        pm.xform(pv_dist2_loc1, ws=True, matrix=pm.xform(pv_ctrl, q=True,
+                                                         ws=True, matrix=True))
+        pm.parent(pv_dist2_loc1, grp_name)
+        pm.parentConstraint(pv_ctrl, pv_dist2_loc1)
+
+        pv_dist2_loc2 = pm.listConnections('{}.endPoint'.format(pv_dist2),
+                                           d=False, s=True)[0]
+        self.pymel_limb.connect_multi_element(pv_dist2_loc2, SYSTEM_NODES)
+        pm.xform(pv_dist2_loc2, ws=True, matrix=pm.xform(dist_loc2, q=True,
+                                                         ws=True, matrix=True))
+        pm.parent(pv_dist2_loc2, grp_name)
+        pm.parentConstraint(dist_loc2, pv_dist2_loc2)
+        ratio_pv2_div = pm.createNode(
+            'multiplyDivide', n='{}_ratio_pv2_div'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(ratio_pv2_div, SYSTEM_NODES)
+        pm.setAttr('{}.operation'.format(ratio_pv2_div), 2)
+        pm.connectAttr('{}.distance'.format(pv_dist2),
+                       '{}.input1X'.format(ratio_pv2_div))
+        pm.connectAttr('{}.outputX'.format(scale_mult2),
+                       '{}.input2X'.format(ratio_pv2_div))
+
+        # math nodes for stretch
+        stretch_cnd = pm.createNode(
+            'condition', n='{}_stretch_cnd'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(stretch_cnd, SYSTEM_NODES)
+        pm.setAttr('{}.operation'.format(stretch_cnd), 2)
+        pm.setAttr('{}.secondTerm'.format(stretch_cnd), 1)
+        stretch_attr_cnd = pm.createNode(
+            'condition', n='{}_stretch_attr_cnd'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(stretch_attr_cnd, SYSTEM_NODES)
+        pm.connectAttr('{}.ik_stretch_on'.format(ik_ctrl),
+                       '{}.firstTerm'.format(stretch_attr_cnd))
+        pm.setAttr('{}.secondTerm'.format(stretch_attr_cnd), 1)
+        ratio_div = pm.createNode(
+            'multiplyDivide', n='{}_ratio_div'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(ratio_div, SYSTEM_NODES)
+        pm.setAttr('{}.operation'.format(ratio_div), 2)
+        pm.connectAttr('{}.distance'.format(dist),
+                       '{}.input1X'.format(ratio_div))
+        pm.connectAttr('{}.output1D'.format(default_total_length),
+                       '{}.input2X'.format(ratio_div))
+        pm.connectAttr('{}.outputX'.format(ratio_div),
+                       '{}.firstTerm'.format(stretch_cnd))
+        pm.connectAttr('{}.outputX'.format(ratio_div),
+                       '{}.colorIfTrueR'.format(stretch_cnd))
+        pm.connectAttr('{}.outColorR'.format(stretch_cnd),
+                       '{}.colorIfTrueR'.format(stretch_attr_cnd))
+        length1_mult = pm.createNode(
+            'multiplyDivide', n='{}_length1_mult'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(length1_mult, SYSTEM_NODES)
+        pm.connectAttr('{}.length_1'.format(ik_ctrl),
+                       '{}.input1X'.format(length1_mult))
+        pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
+                       '{}.input2X'.format(length1_mult))
+        length1_total_blend = pm.createNode(
+            'blendColors', n='{}_length1_total_blend'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(length1_total_blend, SYSTEM_NODES)
+        pm.connectAttr('{}.pin'.format(ik_ctrl),
+                       '{}.blender'.format(length1_total_blend))
+        pm.connectAttr('{}.outputX'.format(ratio_pv1_div),
+                       '{}.color1R'.format(length1_total_blend))
+        pm.connectAttr('{}.outputX'.format(length1_mult),
+                       '{}.color2R'.format(length1_total_blend))
+        pm.connectAttr('{}.outputR'.format(length1_total_blend),
+                       '{}.scaleX'.format(ik_joints[0]))
+
+        length2_mult = pm.createNode(
+            'multiplyDivide', n='{}_length2_mult'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(length2_mult, SYSTEM_NODES)
+        pm.connectAttr('{}.length_2'.format(ik_ctrl),
+                       '{}.input1X'.format(length2_mult))
+        pm.connectAttr('{}.outColorR'.format(stretch_attr_cnd),
+                       '{}.input2X'.format(length2_mult))
+        length2_total_blend = pm.createNode(
+            'blendColors', n='{}_length2_total_blend'.format(self.pymel_limb))
+        self.pymel_limb.connect_multi_element(length2_total_blend, SYSTEM_NODES)
+        pm.connectAttr('{}.pin'.format(ik_ctrl),
+                       '{}.blender'.format(length2_total_blend))
+        pm.connectAttr('{}.outputX'.format(ratio_pv2_div),
+                       '{}.color1R'.format(length2_total_blend))
+        pm.connectAttr('{}.outputX'.format(length2_mult),
+                       '{}.color2R'.format(length2_total_blend))
+        pm.connectAttr('{}.outputR'.format(length2_total_blend),
+                       '{}.scaleX'.format(ik_joints[1]))

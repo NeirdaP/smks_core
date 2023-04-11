@@ -11,6 +11,7 @@ from smks_core.rigging.exceptions import MatrixSpaceError
 
 LINE = '-' * 80
 WORLD_PARENT_GRP_NAME = 'world_parent_grp'
+WORLD_PARENT = 'World'
 
 
 def get_nice_names_from_exceptions(leader_items, exceptions):
@@ -491,9 +492,9 @@ def add_constraint_switch(
     'scale')
     :type constraint_types: list, tuple
     :param leader_items: list of potential leader items
-    :type leader_items: list
+    :type leader_items: list, tuple
     :param constrained_items: list of elements to constrain
-    :type constrained_items: list
+    :type constrained_items: list, tuple
     :param control_object: item that will hold the switch attribute
     :type control_object: Maya item
     :param default_leader_index:

@@ -27,7 +27,9 @@ class Root(BaseCenterLimb):
         self.segments = 3
         self.auto_follow = False
 
-        self.conditional_rig_builders = (
+    @property
+    def conditional_rig_builders(self):
+        return (
             (None, PreRigBuilder),
             (None, RootRigBuilder),
             (None, PostRigBuilder),
