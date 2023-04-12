@@ -62,12 +62,23 @@ class AbstractLimb(object):
     def set_side(self, side):
         side = side.lower()
         LOGGER.info(f'Initial self.side is {self.side}')
-        LOGGER.info(f'{SPACE}side: {side}')
-        tests = [side in PymonkEnum.SIDES, self.side in PymonkEnum.SIDES,
+        LOGGER.info(f'{SPACE}side: {side} ({type(side)})')
+        LOGGER.info(f'{SPACE}side: {self.side} ({type(self.side)})')
+        LOGGER.info(f'{SPACE}PymonkEnum.SIDES: {PymonkEnum.SIDES}')
+        LOGGER.info(f'{SPACE}self.side in PymonkEnum.SIDES: '
+                    f'{self.side in PymonkEnum.SIDES}')
+        tests = [side in PymonkEnum.SIDES, side in PymonkEnum.SIDES,
                  side != self.side]
+        secondary_tests = [side in PymonkEnum.SIDES, self.side not in
+                         PymonkEnum.SIDES, side != self.side]
         LOGGER.info(f'{SPACE}tests: {tests}')
-        if all(tests):
+        if all(tests) or all(secondary_tests):
+            LOGGER.info(f'Mirroring from self.side ({self.side}) to side '
+                        f'({side})...')
             self.mirror_side()
+        else:
+            LOGGER.info(f'No need to mirror (self.side: {self.side}, side: '
+                        f'{side}.')
         self.side = side
         LOGGER.info(f'self.side is now: {self.side}')
 

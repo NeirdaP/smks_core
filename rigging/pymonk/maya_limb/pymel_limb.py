@@ -21,7 +21,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingRootError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import unlock
 
-from .pymel_limb_attributes import AttributesEnum as ae
+from .pymel_limb_attributes import AttributesEnum as ae, AttributesEnum
 from ...connections import unlocked_connect_attr
 
 
@@ -911,6 +911,37 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         limb_settings_dict['side'] = self.get_side_name()
         limb_settings_dict['radius'] = self.radius.get()
         return limb_settings_dict
+
+    def symmetries(self, pymel_limb, mirror_vector=(-1, 1, 1)):
+        """
+        Symmetries sided values based on given pymel_limb
+        :param pymel_limb:
+        :type pymel_limb:
+        :return:
+        :rtype:
+        """
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Symmetrising self {self} from {pymel_limb}...')
+        for attr in AttributesEnum.SYMMETRIC_ATTRIBUTES:
+            LOGGER.info(f'{ind.nt(1)}mirroring attribute {attr}...')
+            source_attr = pymel_limb.get_attribute(attr)
+            LOGGER.info(f'{ind.nt(1)}source_attr: {source_attr}...')
+            source_value = source_attr.get()
+            LOGGER.info(f'{ind.nt(1)}source_value: {source_value}...')
+            destination_value = [
+                a * b for a, b in zip(source_value, mirror_vector)]
+            LOGGER.info(f'{ind.nt(1)}destination_value: {destination_value}...')
+            self.set_locked_attribute(attr, destination_value)
+
+        for attr in AttributesEnum.SIGNED_ATTRIBUTES:
+            LOGGER.info(f'{ind.nt(1)}mirroring attribute {attr}...')
+            source_attr = pymel_limb.get_attribute(attr)
+            LOGGER.info(f'{ind.nt(1)}source_attr: {source_attr}...')
+            source_value = source_attr.get()
+            LOGGER.info(f'{ind.nt(1)}source_value: {source_value}...')
+            destination_value = [-1 * a for a in source_value]
+            LOGGER.info(f'{ind.nt(1)}destination_value: {destination_value}...')
+            self.set_locked_attribute(attr, destination_value)
 
 
 virtualClasses.register(PymelLimb, nameRequired=False)

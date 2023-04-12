@@ -194,10 +194,8 @@ class AssetProperties(PymelLimbController):
         limb_type = core_name
         side = limb_settings.side
         # self._check_new_global_index(global_index)
-        LOGGER.info(f'pre (x1)')
         self.rename_existing_pymel_limbs_of_same_type(limb_type, side,
                                                       adding=True)
-        LOGGER.info(f'post (x1)')
         # override limb_settings increment with next available increment for
         # this limb_type and side
         limb_settings.increment = self._get_limb_type_next_increment(
@@ -215,9 +213,7 @@ class AssetProperties(PymelLimbController):
             pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
             limb_settings.initialize(pymel_limb,
                                      asset_name if is_root else global_index)
-            LOGGER.info(f'pymel_limb (x1): {pymel_limb}')
             self.rename_existing_pymel_limbs_of_same_type(limb_type, side)
-            LOGGER.info(f'pymel_limb (x1): {pymel_limb}')
         return pymel_limb
 
     @classmethod

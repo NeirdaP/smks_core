@@ -462,6 +462,35 @@ class AssetController(AssetProperties):
         for child_limb in children_limbs:
             self.recursive_build_limb_rig(child_limb)
 
+    @staticmethod
+    def _check_mirrored_aim_vector(child_limb, mirror_child_limb):
+        """
+
+        :param child_limb:
+        :type child_limb:
+        :param mirror_child_limb:
+        :type mirror_child_limb:
+        :raises:
+            ValueError: if both aim vectors are identical
+        """
+        source_aim_vector = child_limb.aim_vector.get()
+        mirror_aim_vector = mirror_child_limb.aim_vector.get()
+        expected_aim_vector = tuple([-1 * _ for _ in source_aim_vector])
+        if mirror_aim_vector != expected_aim_vector:
+            raise ValueError(f'Expected mirror aim_vector {expected_aim_vector}'
+                             f' from {source_aim_vector}, '
+                             f'got {mirror_aim_vector}.')
+
+    @staticmethod
+    def _check_mirrored_up_vector(child_limb, mirror_child_limb):
+        source_up_vector = child_limb.up_vector.get()
+        mirror_up_vector = mirror_child_limb.up_vector.get()
+        expected_up_vector = tuple([-1 * _ for _ in source_up_vector])
+        if mirror_up_vector != expected_up_vector:
+            raise ValueError(f'Expected mirror aim_vector {expected_up_vector}'
+                             f' from {source_up_vector}, '
+                             f'got {mirror_up_vector}.')
+
     def recursive_mirror_limbs(self, pymel_limb, mirror_vector=(-1, 1, 1),
                                indent=0):
         """
@@ -503,17 +532,21 @@ class AssetController(AssetProperties):
                     # Mirror child pymel_limb already exists
                     mirror_child_limb = self.get_mirror_pymel_limb(child_limb)
                     LOGGER.info(f'mirror_child_limb: {mirror_child_limb}')
-                    self.set_pymel_limb_position(
-                        mirror_child_limb, pymel_limb, position=mirror_position)
                 except NoMirrorLimbError as e:
                     # mirror child pymel_limb_exists does not exist yet
                     LOGGER.info('{}, adding a new one...'.format(str(e)))
-                    self.add_child_mirror_limb_from_pymel_limb(
-                        child_limb,
-                        mirror_parent,
-                        mirror_side=mirror_side,
-                        mirror_position=mirror_position,
-                        mirror_vector=mirror_vector)
+                    mirror_child_limb = \
+                        self.add_child_mirror_limb_from_pymel_limb(
+                            child_limb,
+                            mirror_parent,
+                            mirror_side=mirror_side,
+                            mirror_position=mirror_position,
+                            mirror_vector=mirror_vector)
+
+                mirror_child_limb.symmetries(child_limb)
+                self._check_mirrored_aim_vector(child_limb, mirror_child_limb)
+                self._check_mirrored_up_vector(child_limb, mirror_child_limb)
+
             self.recursive_mirror_limbs(child_limb)
 
     def recursive_delete_limbs(self, pymel_limb):
@@ -625,6 +658,7 @@ class AssetController(AssetProperties):
         # # Place new child_pymel_limb at position
         # self.set_pymel_limb_position(
         #     mirror_child_limb, parent_pymel_limb, position=mirror_position)
+        return mirror_child_limb
 
     def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1),
                            custom_shapes=False, indent=0):

@@ -1,3 +1,5 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging.pymonk.limb_settings.limb_exceptions import ColorError
 
@@ -11,7 +13,8 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 class BaseLimbInitializer(object):
     def __init__(self, pymel_limb, limb_settings, global_index):
         super(BaseLimbInitializer, self).__init__()
-
+        LOGGER.info(f'limb_settings.aim_vector: {limb_settings.aim_vector}')
+        LOGGER.info(f'limb_settings.up_vector: {limb_settings.up_vector}')
         self._pymel_limb = pymel_limb
         self._limb_settings = limb_settings
 
@@ -20,11 +23,19 @@ class BaseLimbInitializer(object):
         self.set_limb_type(limb_settings.limb_type)
         self.set_draw_style(self.limb_draw_style)
         self.set_global_index(global_index)
+        self.set_graph_position(limb_settings.graph_position)
         for attr_name in AttributesEnum.LIMB_SETTINGS:
             value = limb_settings.__dict__.get(attr_name)
             self.set_attribute(attr_name, value)
         self.set_radius(limb_settings.radius)
         # pymel_limb.set_name()
+
+        # check aim vector
+        ref_aim_vector = tuple(limb_settings.aim_vector)
+        limb_aim_vector = tuple(pymel_limb.aim_vector.get())
+        if limb_aim_vector != ref_aim_vector:
+            raise ValueError(f'Expected ref_aim_vector {ref_aim_vector}, '
+                             f'got {limb_aim_vector}')
 
     def set_naming_convention_name(self, naming_convention_name):
         self.pymel_limb.naming_convention_name.set(naming_convention_name)
@@ -83,10 +94,14 @@ class BaseLimbInitializer(object):
         else:
             attr = self.pymel_limb.get_attribute(attr_name)
             LOGGER.debug(f'{SPACE}Setting attr {attr}\'s value: {value}.')
-            attr.set(lock=False)
-            attr.set(value, lock=True)
-            LOGGER.debug(f'{SPACE}attr: {attr}.')
-            LOGGER.debug(f'{SPACE}attr.get(): {attr.get()}.')
+            connections = pm.listConnections(attr, d=False, s=True, p=True)
+            if not connections:
+                attr.set(lock=False)
+                attr.set(value, lock=True)
+                LOGGER.debug(f'{SPACE}attr: {attr}.')
+                LOGGER.debug(f'{SPACE}attr.get(): {attr.get()}.')
+            else:
+                LOGGER.warning(f'attr has input connections: {connections}.')
 
     def set_global_index(self, global_index):
         LOGGER.debug(f'Setting global_index {global_index} to self.pymel_limb '
@@ -98,3 +113,6 @@ class BaseLimbInitializer(object):
 
     def set_radius(self, radius):
         self.set_attribute('radius', radius)
+
+    def set_graph_position(self, graph_position):
+        self.set_attribute(AttributesEnum.GRAPH_POSITION, graph_position)
