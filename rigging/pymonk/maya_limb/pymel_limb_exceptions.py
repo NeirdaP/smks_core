@@ -116,3 +116,8 @@ class SolePlacementError(PymonkException):
 class FollowerError(PymonkException):
     def __init__(self, message):
         super(FollowerError, self).__init__(message)
+
+
+class SpaceSwitchCompatibilityError(PymonkException):
+    def __init__(self, message):
+        super(SpaceSwitchCompatibilityError, self).__init__(message)

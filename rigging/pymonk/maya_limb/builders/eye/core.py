@@ -118,7 +118,7 @@ class Core(EyeAbstractBuilder):
             LOGGER.info('Creating anim groups...')
             # self.global_anim_grp = self._create_global_group('anim')
             self.anim_grp = self._create_group('anim')
-            pm.parent(self.anim_grp, self.root.get_controllers()[-1])
+            pm.parent(self.anim_grp, self.root.get_anims()[-1])
             # pm.parent(self.global_anim_grp, self.root)
 
     # def _create_skin_grp(self):
@@ -263,7 +263,7 @@ class Core(EyeAbstractBuilder):
         # self.aim_anim, self.aim_anim_node = pm.circle(
         #     normal=self.aim_vector,
         #     n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
-        self.aim_anim = self._create_controller(
+        self.aim_anim = self._create_anim(
             'aim', shape_preset=ShapePresets.SQUARE,
             shape_direction=self.aim_vector)
         # self.pymel_limb.connect_multi_element(
@@ -380,6 +380,7 @@ class Core(EyeAbstractBuilder):
         LOGGER.info(f'lattice_nodes: {lattice_nodes}')
         ffd = lattice_nodes[0]
         LOGGER.info(f'ffd: {ffd}')
+        ffd.outsideLattice.set(1)  # set to all
 
         import logging
         LOGGER.setLevel(logging.DEBUG)

@@ -24,7 +24,7 @@ class FootRigBuilder(IkRigBuilder):
         radius = guide_jnt.radius.get()
         return [radius, ] * 3
 
-    def _create_ik_anim(self):
+    def _create_foot_ik_anim(self):
         """
         Create a Cube shaped ik_controller for the foot.
         """
@@ -32,7 +32,7 @@ class FootRigBuilder(IkRigBuilder):
         scale = self._get_default_foot_ik_anim_scale(guide_jnt)
         kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
         null = self._create_null('ik', parent=self.ik_anim_grp, **kwargs)
-        self.foot_ik_anim = self._create_ik_controller(
+        self.foot_ik_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.CUBE, parent=null, scale=scale,
             **kwargs)
         null.r.set(0, 0, 0)
@@ -51,7 +51,7 @@ class FootRigBuilder(IkRigBuilder):
             self._create_kinematics_joints(ik=ik)
         # self._create_foot_ik_controller()
         self._create_ik_handle()
-        self._create_ik_anim()
+        self._create_foot_ik_anim()
         self._create_reverse_ik_tip_anim()
         self._blend_joint_chains()
         self._parent_followers_ik_handles()

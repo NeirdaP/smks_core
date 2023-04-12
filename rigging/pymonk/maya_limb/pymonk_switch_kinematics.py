@@ -81,7 +81,7 @@ class SwitchKinematics(PymelLimbController):
             fk_ctrl = limb.get_fk_controllers_mirror()[0]
         else:
             ik_toe_jnt = limb.get_ik_joints()[1]
-            fk_ctrl = limb.get_fk_controllers()[0]
+            fk_ctrl = limb.get_fk_anims()[0]
         snap_item(fk_ctrl, ik_toe_jnt)
 
     @staticmethod
@@ -89,7 +89,7 @@ class SwitchKinematics(PymelLimbController):
         if is_mirror:
             ik_ctrl = limb.get_ik_controllers_mirror()[0]
         else:
-            ik_ctrl = limb.get_ik_controllers()[0]
+            ik_ctrl = limb.get_ik_anims()[0]
         LOGGER.info('match_fk_to_ik_toe()')
         attrs = ['foot_roll', 'move_heel', 'tip_toe', 'toe_flex', 'toe_bend',
                  'toe_twist', 'swing', 'bank']
@@ -132,7 +132,7 @@ class SwitchKinematics(PymelLimbController):
             fk_ctrls = limb.get_fk_controllers_mirror()
         else:
             ik_jnts = limb.get_ik_joints()
-            fk_ctrls = limb.get_fk_controllers()
+            fk_ctrls = limb.get_fk_anims()
         for i in range(0, len(ik_jnts)):
             snap_item(fk_ctrls[i], ik_jnts[i])
         if sole_limb is not None:
@@ -150,11 +150,11 @@ class SwitchKinematics(PymelLimbController):
             fk_pv = limb.get_ik_snap_mirror()[0]
             ik_snap = limb.get_ik_snap_mirror()[-1]
         else:
-            ik_pv = limb.get_ik_controllers()[0]
+            ik_pv = limb.get_ik_anims()[0]
             if sole_limb is not None:
-                ik_ctrl = sole_limb.get_ik_controllers()[0]
+                ik_ctrl = sole_limb.get_ik_anims()[0]
             else:
-                ik_ctrl = limb.get_ik_controllers()[-1]
+                ik_ctrl = limb.get_ik_anims()[-1]
             fk_pv = limb.get_ik_snap()[0]
             ik_snap = limb.get_ik_snap()[-1]
         if sole_limb is not None:

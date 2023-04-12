@@ -3,20 +3,17 @@ from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.leg_rig_builder\
-    import \
-    LegRigBuilder
+    import LegRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
     import PostRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
     import PreRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .ribbon_rig_builder import \
-    RibbonRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
+    ribbon_rig_builder import RibbonRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder \
     import SkinRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .space_switch_rig_builder import \
-    SpaceSwitchRigBuilder
+    .space_switch_rig_builder import SpaceSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 

@@ -425,18 +425,18 @@ class RibbonRigBuilder(BaseRigBuilder):
     def _create_follower_controller(
             self, *args, pymonk_type=AttributesEnum.RIBBON_FOLLOWER_ANIMS,
             **kwargs):
-        return self._create_controller(
+        return self._create_anim(
             *args, line_width=PymonkEnum.RIBBON_FOLLOWER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
 
     def _create_leader_controller(
             self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIMS,
             **kwargs):
-        return self._create_controller(
+        return self._create_anim(
             *args, line_width=PymonkEnum.RIBBON_LEADER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
 
-    def _create_controllers(self):
+    def _create_anims(self):
         """Create Ribbon Controllers for both follower and leader joints."""
         self.create_anim_grp()
         if not self.anim_grp:
@@ -576,7 +576,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         else:
             self.skin_geometry()
 
-        self._create_controllers()
+        self._create_anims()
 
         self.add_mass_compensation()
         self.add_skin_proxy()

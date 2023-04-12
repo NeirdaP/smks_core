@@ -137,7 +137,7 @@ class AbstractGuideBuilder(AbstractBuilder):
 
     @property
     def fly_controller(self):
-        return self.root.get_controllers()[-1]
+        return self.root.get_anims()[-1]
 
     @staticmethod
     def _create_guide_shader(core_name, color):
@@ -163,16 +163,6 @@ class AbstractGuideBuilder(AbstractBuilder):
         # if exception_attr:
         #     xform_attrs.remove(exception_attr)
         lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
-
-    @staticmethod
-    def set_maya_to_guide_mode():
-        """
-        Disable Maya selection of all types except for nurbsSurface
-        :return:
-        :rtype:
-        """
-        pm.selectType(allObjects=False)
-        pm.selectType(nurbsSurface=True)
 
     def _set_guides_display_mode(self):
         visible = []

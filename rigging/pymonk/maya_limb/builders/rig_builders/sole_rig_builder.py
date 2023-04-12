@@ -194,7 +194,7 @@ class SoleRigBuilder(IkRigBuilder):
                                 q=True, ws=True, t=True)[0]
         controller_scale = (foot_x_value, 1, foot_x_value)
         LOGGER.info(f'Setting scale {controller_scale} in controllers shape')
-        for root_controller in self.pymel_limb.root.get_controllers():
+        for root_controller in self.pymel_limb.root.get_anims():
             _set_shape_scale(root_controller.getShape(), controller_scale)
         # parent the chains to their system_grp
         system_grp = pm.group(em=True, n=f'{self.pymel_limb}_system_grp',
@@ -222,7 +222,7 @@ class SoleRigBuilder(IkRigBuilder):
         pm.parent(ik_foot[0], self.pymel_limb.get_connected_elements(
             jnt_attr)[-2])
         last_ik_leg_jnt = leg_limb.get_ik_joints()[-1]
-        ik_leg_ctrl = leg_limb.get_ik_controllers()[-1]
+        ik_leg_ctrl = leg_limb.get_ik_anims()[-1]
         pm.parentConstraint(
             last_ik_leg_jnt, self.pymel_limb.get_ik_joints()[0], mo=True)
         pm.parentConstraint(
@@ -395,7 +395,7 @@ class SoleRigBuilder(IkRigBuilder):
         """
         LOGGER.info(f'Getting last ik controllers from {pymel_limb}...')
         try:
-            ik_controller = pymel_limb.get_ik_controllers()[-1]
+            ik_controller = pymel_limb.get_ik_anims()[-1]
             if not ik_controller:
                 return None
         except (pm.MayaAttributeError, ConnectionError) as e:
@@ -416,7 +416,7 @@ class SoleRigBuilder(IkRigBuilder):
             self._recursive_get_parent_last_ik_controller(
                 self.parent_pymel_limb)
         LOGGER.info(f'all_parent_ik_controllers: {all_parent_ik_controllers}')
-        parent = self.ik_controllers[-1]
+        parent = self.ik_anims[-1]
         for ik_controller in all_parent_ik_controllers:
             null = ik_controller.getParent()
             null.setParent(parent)
@@ -524,8 +524,8 @@ class SoleRigBuilder(IkRigBuilder):
             null = self._create_null(name, parent=parent, **kwargs)
             offset_null = self._create_null(f'{name}_offset', parent=null,
                                             **kwargs)
-            ctrl = self._create_ik_controller(name, parent=offset_null,
-                                              **kwargs)
+            ctrl = self._create_ik_anim(name, parent=offset_null,
+                                        **kwargs)
             # self._duplicate_guide_jnt_shape(guide_jnt, ctrl)
             LOGGER.info(f'Updating null\'s {null} position from guide_jnt'
                         f' {guide}...')
@@ -662,7 +662,7 @@ class SoleRigBuilder(IkRigBuilder):
         """
         Parent the first of ik sole controllers to foot_ik_anim controller.
         """
-        null = self.ik_controllers[0].getParent().getParent()
+        null = self.ik_anims[0].getParent().getParent()
         null.setParent(self.foot_ik_anim)
 
     def _rig_foot_ik_anim(self):

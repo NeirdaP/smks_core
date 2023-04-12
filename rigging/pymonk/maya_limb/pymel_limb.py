@@ -534,9 +534,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_guide_system_nodes(self):
         return self.get_connected_elements(ae.GUIDE_SYSTEM_NODES)
 
-    def get_controllers(self):
+    def get_anims(self):
         controllers = []
-        for _ in ae.ALL_CONTROLLERS:
+        for _ in ae.ALL_ANIMS:
             try:
                 controllers.extend(self.get_connected_elements(_))
             except pm.MayaAttributeError:
@@ -555,7 +555,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_fk_joints(self):
         return self.get_connected_elements(ae.FK_JOINTS)
 
-    def get_fk_controllers(self):
+    def get_fk_anims(self):
         return self.get_connected_elements(ae.FK_ANIMS)
 
     def get_fk_controllers_mirror(self):
@@ -567,7 +567,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_ik_joints(self):
         return self.get_connected_elements(ae.IK_JOINTS)
 
-    def get_ik_controllers(self):
+    def get_ik_anims(self):
         return self.get_connected_elements(ae.IK_ANIMS)
 
     def get_ik_handles(self):
@@ -597,22 +597,22 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_ik_mirror(self):
         return self.get_connected_elements(ae.IK_MIRROR)
 
-    def get_best_fk_controller_parent(self):
+    def get_best_fk_anim_parent(self):
         """
         :return: children_plug null if any, or the last fk controller.
         :rtype: pm.nt.Transform
         """
         try:
-            return self.get_connected_element(ae.CHILDREN_CONTROLLERS_ANCHOR)
+            return self.get_connected_element(ae.CHILDREN_ANIMS_ANCHOR)
         except (pm.MayaAttributeError, ConnectionError):
-            return self.get_fk_controllers()[-1]
+            return self.get_fk_anims()[-1]
 
-    def get_best_ik_controller_parent(self):
+    def get_best_ik_anim_parent(self):
         """
         :return: children_plug null if any, or the last fk controller.
         :rtype: pm.nt.Transform
         """
-        return self.get_ik_controllers()[-1]
+        return self.get_ik_anims()[-1]
         # try:
         #     # return self.get_connected_element(ae.CHILDREN_CONTROLLERS_ANCHOR)
         # except (pm.MayaAttributeError, ConnectionError):

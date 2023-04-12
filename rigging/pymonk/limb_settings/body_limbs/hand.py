@@ -4,14 +4,14 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.hand_rig_builder \
     import HandIkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
+    .hand_space_switch_rig_builder import HandSpaceSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
     import PostRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
     import PreRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder \
     import SkinRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .space_switch_rig_builder import SpaceSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 
@@ -32,7 +32,7 @@ class Hand(BaseSideLimb):
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, HandIkRigBuilder),
             (None, SkinRigBuilder),
-            (AttributesEnum.SPACE_SWITCH, SpaceSwitchRigBuilder),
+            (AttributesEnum.SPACE_SWITCH, HandSpaceSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)
             (None, PostRigBuilder),
         )

@@ -45,11 +45,11 @@ class BaseRigBuilder(AbstractRigBuilder):
 
     @property
     def controllers(self):
-        return self.pymel_limb.get_controllers()
+        return self.pymel_limb.get_anims()
 
     @property
     def fk_controllers(self):
-        return self.pymel_limb.get_fk_controllers()
+        return self.pymel_limb.get_fk_anims()
 
     @property
     def fk_attr(self):
@@ -59,7 +59,7 @@ class BaseRigBuilder(AbstractRigBuilder):
 
     @property
     def parent_fk_controllers(self):
-        return self.parent_pymel_limb.get_fk_controllers()
+        return self.parent_pymel_limb.get_fk_anims()
 
     @property
     def extended_skin_joints(self):
@@ -215,14 +215,14 @@ class BaseRigBuilder(AbstractRigBuilder):
         tip_joint.r.set(0, 0, 0)
         LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
 
-    def _create_ik_controller(self, *args, **kwargs):
+    def _create_ik_anim(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.IK_ANIMS
-        ik_controller = self._create_controller(*args, **kwargs)
+        ik_anim = self._create_anim(*args, **kwargs)
         ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(
             self.pymel_limb.get_side_name())
-        set_color(ik_controller, ik_color)
+        set_color(ik_anim, ik_color)
 
-        return ik_controller
+        return ik_anim
 
     def _create_skin_joints(self):
         """
@@ -270,34 +270,34 @@ class BaseRigBuilder(AbstractRigBuilder):
             LOGGER.debug(f'source_color_index {source_color_index}, new_index'
                          f' {new_index} ')
 
-    def _create_controllers(self):
+    def _create_anims(self):
         """
         Create anim controllers for every guide_joint the limb has
 
         """
-        first_controller_parent = self._get_first_controller_parent()
+        first_controller_parent = self._get_first_anim_parent()
         try:
             parent = self.fk_anim_grp
         except (pm.MayaAttributeError, ConnectionError) as e:
             LOGGER.warning(str(e))
             parent = first_controller_parent
 
-        controllers = []
+        anims = []
         for i, guide_jnt in enumerate(self.guide_joints):
             name = str(i + 1)
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
-            parent_controller = controllers[-1] if i else \
+            parent_controller = anims[-1] if i else \
                 first_controller_parent
-            controller = self._create_controller(
+            anim = self._create_anim(
                 name, parent=null, parent_controller=parent_controller,
                 **kwargs)
-            controllers.append(controller)
-            self._duplicate_guide_jnt_shape(guide_jnt, controller)
+            anims.append(anim)
+            self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
             # pm.parentConstraint(controller, self.skin_joints[i])
-            parent = controller
+            parent = anim
 
     # def _reparent_child(self, child_limb):
     #     LOGGER.info('reparent_child')
@@ -356,10 +356,10 @@ class BaseRigBuilder(AbstractRigBuilder):
         """
         for child in self.pymel_limb.get_children():
             try:
-                child_fk_controllers = child.get_fk_controllers()
+                child_fk_controllers = child.get_fk_anims()
                 if child_fk_controllers:
                     pm.parent(child_fk_controllers[0],
-                              self.pymel_limb.get_best_fk_controller_parent())
+                              self.pymel_limb.get_best_fk_anim_parent())
             except pm.MayaAttributeError:
                 continue
 
@@ -368,7 +368,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         self._parent_children_controllers()
 
     def _auto_color_controllers(self):
-        controllers = self.pymel_limb.get_controllers()
+        controllers = self.pymel_limb.get_anims()
         if controllers:
             set_auto_color(controllers)
 

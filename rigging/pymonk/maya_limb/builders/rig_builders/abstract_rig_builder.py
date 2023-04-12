@@ -82,7 +82,7 @@ class AbstractRigBuilder(AbstractModBuilder):
             LOGGER.warning(str(e))
         return self.global_skin_grp
 
-    def _get_first_controller_parent(self):
+    def _get_first_anim_parent(self):
         """
         Return the best suitable parent for base controller
         :return: best suitable parent for base controller
@@ -95,9 +95,9 @@ class AbstractRigBuilder(AbstractModBuilder):
             # self.init_anim_grp()
             return self.global_anim_grp
         else:
-            best_fk_parent = parent_pymel_limb.get_best_fk_controller_parent()
+            best_fk_parent = parent_pymel_limb.get_best_fk_anim_parent()
             if best_fk_parent:
-                return parent_pymel_limb.get_best_fk_controller_parent()
+                return parent_pymel_limb.get_best_fk_anim_parent()
         return self.fly_controller
 
     def _set_anim_display_mode(self):

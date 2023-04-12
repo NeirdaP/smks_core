@@ -134,7 +134,7 @@ class AbstractBuilder(ABC):
 
     @property
     def parent_controllers(self):
-        return self.parent_pymel_limb.get_controllers()
+        return self.parent_pymel_limb.get_anims()
 
     @property
     def first_controller_name(self):
@@ -367,7 +367,7 @@ class AbstractBuilder(ABC):
         self.pymel_limb.connect_multi_element(nurbs_curve, pymonk_type)
         return nurbs_curve
 
-    def _create_controller(
+    def _create_anim(
             self, name, shape_direction=DEFAULT_AIM_AXIS,
             shape_preset=DEFAULT_FK_CONTROLLER,
             line_width=PymonkEnum.CONTROLLER_WIDTH,

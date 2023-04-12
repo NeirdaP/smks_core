@@ -1,5 +1,7 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
+    .foot_space_switch_rig_builder import FootSpaceSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
     import PreRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder\
@@ -10,8 +12,6 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder\
     import SkinRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder\
     import PostRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .space_switch_rig_builder import SpaceSwitchRigBuilder
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
@@ -36,7 +36,7 @@ class Foot(BaseSideLimb):
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, FootRigBuilder),
             (None, SkinRigBuilder),
-            (AttributesEnum.SPACE_SWITCH, SpaceSwitchRigBuilder),
+            (AttributesEnum.SPACE_SWITCH, FootSpaceSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)
             (None, PostRigBuilder),
         )

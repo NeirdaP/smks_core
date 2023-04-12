@@ -28,7 +28,7 @@ class AttributesEnum:
 
     TIP_JOINT = 'tip_joint'
     SYSTEM_NODES_MIRROR = 'system_nodes_mirror'  # check if still needed
-    CONTROLLERS_MIRROR = 'controllers_mirror'  # check if still needed
+    # CONTROLLERS_MIRROR = 'controllers_mirror'  # check if still needed
 
     # Asset Structure Attributes
     FOLLOWERS = 'followers'
@@ -63,7 +63,7 @@ class AttributesEnum:
     FK_JOINTS = 'fk_joints'
     FK_ANIMS = 'fk_anims'
     FK_MIRROR = 'fk_mirror'  # check if still needed
-    CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'  # check if still needed
+    # CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'  # check if still needed
 
     # Ik Attributes
     ADD_IK = 'add_ik'
@@ -73,14 +73,14 @@ class AttributesEnum:
     IK_HANDLES = 'ik_handles'
     IK_ANIM_GRP = 'ik_anim_grp'
     FOOT_IK_ANIM = 'foot_ik_anim'
-    CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
     IK_JOINTS_MIRROR = 'ik_joints_mirror'  # check if still needed
     IK_MIRROR = 'ik_mirror'  # check if still needed
     IK_SNAP = 'ik_snap'  # check if still needed
-    IK_SNAP_MIRROR = 'ik_snap_mirror'  # check if still needed
+    # IK_SNAP_MIRROR = 'ik_snap_mirror'  # check if still needed
+    # CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
 
     # Ik-Fk Switch Attributes
-    CHILDREN_CONTROLLERS_ANCHOR = 'children_controllers_anchor'
+    CHILDREN_ANIMS_ANCHOR = 'children_anims_anchor'
 
     # Eye Attributes
     DEFINITION = 'definition'
@@ -117,8 +117,7 @@ class AttributesEnum:
         AIM_VECTOR,
         UP_VECTOR,
     )
-    ALL_CONTROLLERS = (FK_ANIMS, IK_ANIMS,
-                       RIBBON_LEADER_ANIMS, RIBBON_FOLLOWER_ANIMS)
+    ALL_ANIMS = (FK_ANIMS, IK_ANIMS, RIBBON_LEADER_ANIMS, RIBBON_FOLLOWER_ANIMS)
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
 

@@ -29,7 +29,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder\
 IK = AttributesEnum.IK
 IK_SNAP = AttributesEnum.IK_SNAP
 IK_JOINTS = AttributesEnum.IK_JOINTS
-IK_CONTROLLERS = AttributesEnum.IK_ANIMS
+IK_ANIMS = AttributesEnum.IK_ANIMS
 FK = AttributesEnum.FK
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 IK_HANDLES = AttributesEnum.IK_HANDLES
@@ -42,6 +42,8 @@ class IkRigBuilder(BaseRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(IkRigBuilder, self).__init__(pymel_limb, limb_settings)
         self._ik_attr = None
+
+    ik_pv_anim = item_limb_property('ik_pv_anim', None)
 
     @property
     def ik_attr(self):
@@ -58,12 +60,12 @@ class IkRigBuilder(BaseRigBuilder):
         return self.pymel_limb.get_ik_joints()
 
     @property
-    def ik_controllers(self):
-        return self.pymel_limb.get_ik_controllers()
+    def ik_anims(self):
+        return self.pymel_limb.get_ik_anims()
 
     @property
-    def parent_ik_controllers(self):
-        return self.parent_pymel_limb.get_ik_controllers()
+    def parent_ik_anims(self):
+        return self.parent_pymel_limb.get_ik_anims()
 
     @property
     def ik_snaps(self):
@@ -77,8 +79,7 @@ class IkRigBuilder(BaseRigBuilder):
     ik_anim_grp = item_limb_property('ik_anim_grp', None)
     switch_anim = item_limb_property('switch_anim', None)
     fk_pv = item_limb_property('fk_pv', None)
-    children_controllers_anchor = item_limb_property(
-        'children_controllers_anchor', None)
+    children_anims_anchor = item_limb_property('children_anims_anchor', None)
 
     def _get_best_ik_joint_parent(self):
         """
@@ -144,7 +145,7 @@ class IkRigBuilder(BaseRigBuilder):
         else:
             parent = self.parent_controllers[-1]
         for i, guide_jnt in enumerate(self.guide_joints):
-            controller = self._create_controller(
+            controller = self._create_anim(
                 str(i + 1), parent=parent, matrix=pm.xform(guide_jnt, q=True,
                                                            ws=True,
                                                            matrix=True))
@@ -257,11 +258,11 @@ class IkRigBuilder(BaseRigBuilder):
         switch_anim_null = self._create_null('switch',
                                              parent=self.parent_controllers[-1],
                                              matrix=matrix)
-        self.switch_anim = self._create_ik_controller('switch',
-                                                      shape_preset='Square',
-                                                      parent=switch_anim_null,
-                                                      matrix=matrix,
-                                                      scale=scale)
+        self.switch_anim = self._create_ik_anim('switch',
+                                                shape_preset='Square',
+                                                parent=switch_anim_null,
+                                                matrix=matrix,
+                                                scale=scale)
         switch_anim = self.switch_anim
         # lock transform attributes
         for attr in XFORM_ATTRIBUTES:
@@ -284,7 +285,7 @@ class IkRigBuilder(BaseRigBuilder):
         ik_tip_anim_null = self._create_null('ik',
                                              parent=self.fly_controller,
                                              matrix=matrix)
-        ik_tip_anim = self._create_ik_controller(
+        ik_tip_anim = self._create_ik_anim(
             'ik', shape_preset='Square', parent=ik_tip_anim_null,
             scale=[radius, ] * 3, matrix=matrix)
         pm.parentConstraint(ik_tip_anim, joint)
@@ -336,10 +337,10 @@ class IkRigBuilder(BaseRigBuilder):
                     f'{self.ik_joints[1]}.')
         pv_null = self._create_null(name='pv', matrix=matrix,
                                     parent=self.ik_anim_grp)
-        self.pv_anim = self._create_ik_controller(
+        self.ik_pv_anim = self._create_ik_anim(
             name='pv', matrix=matrix, parent=pv_null, scale=[radius, ] * 3,
             shape_preset=ShapePresets.AXES_CTR)
-        pm.poleVectorConstraint(self.pv_anim, self.ik_handles[0])
+        pm.poleVectorConstraint(self.ik_pv_anim, self.ik_handles[0])
 
     def _create_ik_handle_anim(self):
         """
@@ -348,9 +349,9 @@ class IkRigBuilder(BaseRigBuilder):
         matrix = pm.xform(self.ik_handle, q=True, ws=True, matrix=True)
         ik_anim_null = self._create_null(name='ik', matrix=matrix,
                                          parent=self.ik_anim_grp)
-        self.ik_anim = self._create_ik_controller(name='ik', matrix=matrix,
-                                                  parent=ik_anim_null,
-                                                  shape_preset='Square')
+        self.ik_anim = self._create_ik_anim(name='ik', matrix=matrix,
+                                            parent=ik_anim_null,
+                                            shape_preset='Square')
         ik_anim = self.ik_anim
         pm.pointConstraint(ik_anim, self.ik_handle)
 
@@ -385,11 +386,11 @@ class IkRigBuilder(BaseRigBuilder):
         except pm.MayaAttributeError as e:
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
-        self.children_controllers_anchor = self._create_null(
-            AttributesEnum.CHILDREN_CONTROLLERS_ANCHOR,
+        self.children_anims_anchor = self._create_null(
+            AttributesEnum.CHILDREN_ANIMS_ANCHOR,
             parent=self.fly_controller,
             matrix=matrix)
-        pm.parentConstraint(tip_joint, self.children_controllers_anchor)
+        pm.parentConstraint(tip_joint, self.children_anims_anchor)
 
     @unlock_pymel_limb
     def _connect_follower_ik_attr(self, follower):
@@ -413,7 +414,7 @@ class IkRigBuilder(BaseRigBuilder):
             'reverse_ik',
             parent=self.global_anim_grp,
             matrix=matrix)
-        ik_tip_anim = self._create_ik_controller(
+        ik_tip_anim = self._create_ik_anim(
             'reverse_ik', shape_preset='Square', parent=ik_tip_anim_null,
             matrix=matrix, scale=[radius, ] * 3)
         # pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
@@ -428,7 +429,7 @@ class IkRigBuilder(BaseRigBuilder):
             ik_handles = follower.get_ik_handles()
             if ik_handles:
                 pm.select(cl=True)
-                pm.parent(ik_handles, self.ik_controllers[-1])
+                pm.parent(ik_handles, self.ik_anims[-1])
             self._connect_follower_ik_attr(follower)
 
     def _get_length_attr(self, start_transform, end_transform, i):
@@ -605,7 +606,7 @@ class IkRigBuilder(BaseRigBuilder):
         self._rig_fk_attr()
         self._create_ik_handle()
 
-        self._add_stretch_and_squash()
+        # self._add_stretch_and_squash()
 
         try:
             self._create_pole_vectors()

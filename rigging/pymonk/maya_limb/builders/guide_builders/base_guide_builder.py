@@ -247,16 +247,6 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             for shape in memory_locator.getShapes():
                 shape.localScale.set(*[radius, ] * 3)
 
-    @staticmethod
-    def set_maya_to_guide_mode():
-        """
-        Disable Maya selection of all types except for nurbsSurface
-        :return:
-        :rtype:
-        """
-        pm.selectType(allObjects=False)
-        pm.selectType(nurbsSurface=True)
-
     @abstractmethod
     def build(self):
         pass

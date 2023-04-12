@@ -37,20 +37,20 @@ class RootRigBuilder(BaseRigBuilder):
     #                                                    ws=True, matrix=True))
     #         parent.radius.set(guide_jnt.radius.get())
 
-    def _create_controllers(self):
+    def _create_anims(self):
         """
         Create anim controllers for every guide_joint the limb has
 
         """
-        parent = self._get_first_controller_parent()
+        parent = self._get_first_anim_parent()
         for i, guide_jnt in enumerate(self.guide_joints):
-            controller = self._create_controller(self.controller_names[i],
-                                                 parent=parent,
-                                                 matrix=pm.xform(guide_jnt,
-                                                                 q=True,
-                                                                 ws=True,
-                                                                 matrix=True),
-                                                 **self.naming_args)
+            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
+                                         matrix=True)}
+            null = self._create_null(self.controller_names[i], parent=parent,
+                                     **kwargs)
+            # kwargs.update(self.naming_args)
+            controller = self._create_anim(self.controller_names[i],
+                                           parent=null, **kwargs)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 
             # pm.parentConstraint(controller, self.skin_joints[i])
@@ -92,7 +92,7 @@ class RootRigBuilder(BaseRigBuilder):
         self._pre_build()
         self._init_global_groups()
         # self._create_skin_joints()
-        self._create_controllers()
+        self._create_anims()
         add_scale_attributes(self.controllers[0])
         self._create_global_scale_null()
         self._set_anim_display_mode()
