@@ -42,7 +42,7 @@ def get_maya_task_path(task, product=True):
 def get_facial_path_from_asset(asset):
     LOGGER.info('Getting facial path from asset{}'.format(SUFFIX))
 
-    from smks_studio.flow.burrow.project.asset.setup import FacialTask
+    from smks_studio.flow.burrow.project.asset.rig import FacialTask
 
     task = asset.get_task_of_type(FacialTask)
     if task:
