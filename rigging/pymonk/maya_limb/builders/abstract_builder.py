@@ -85,6 +85,7 @@ class AbstractBuilder(ABC):
     global_system_grp = item_root_limb_property('system_grp', None)
     global_skin_grp = item_root_limb_property('skin_grp', None)
     global_anim_grp = item_root_limb_property('anim_grp', None)
+    all_skin_set = item_root_limb_property('all_skin_set', None)
 
     @property
     def builder_type(self):
@@ -574,6 +575,18 @@ class AbstractBuilder(ABC):
         self._init_global_anim_grp()
         self._init_global_system_grp()
         self._init_global_skin_grp()
+
+    def _add_geometries_to_skin_set(self, geometries):
+        """
+        Create all_skin_set or update it's content.
+        """
+        try:
+            pm.sets(self.all_skin_set, addElement=geometries)
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(str(e))
+            all_skin_set_name = self.naming_convention.get_name('all_skin',
+                                                                'set')
+            self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
 
     @abstractmethod
     def build(self):

@@ -401,6 +401,8 @@ class Core(EyeAbstractBuilder):
             self.guide_joint, q=True, ws=True, matrix=True))
         self.ffd_null.s.set((self.radius * 2, ) * 3)
 
+        self._add_geometries_to_skin_set((self.lattice, ))
+
     def _set_edit_uvs_visibility(self):
         pm.showHidden(self.uv_msh_grp, a=True)
         pm.hide(self.msh_grp)

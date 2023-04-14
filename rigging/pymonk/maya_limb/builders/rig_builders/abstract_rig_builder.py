@@ -129,4 +129,3 @@ class AbstractRigBuilder(AbstractModBuilder):
             self.limb_anim_set = pm.sets(controller_sets, n=name)
         finally:
             pm.sets(self.all_anim_set, addElement=self.limb_anim_set)
-
