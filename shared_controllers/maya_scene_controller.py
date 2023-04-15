@@ -2,12 +2,13 @@ from smks_core.utils.maya import display
 
 from smks_core.utils.maya.dialogs import file_dialog
 from smks_core.utils.maya.exceptions import SelectionError
-from smks_core.utils.maya.selection import get_selected_transforms
-from smks_core.utils.maya.selection import get_selected_joints
-from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_curves
-from smks_core.utils.maya.selection import get_selected_items_of_type
+from smks_core.utils.maya.selection import get_selected_deformables
+from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
+from smks_core.utils.maya.selection import get_selected_items_of_type
+from smks_core.utils.maya.selection import get_selected_joints
+from smks_core.utils.maya.selection import get_selected_transforms
 
 
 class MayaSceneController(object):
@@ -65,6 +66,10 @@ class MayaSceneController(object):
             return selected_ffd[-1]
         else:
             raise RuntimeError('Please select a ffd first.')
+
+    @property
+    def selected_deformables(self):
+        return get_selected_deformables()
 
     @staticmethod
     def get_json_file_path(load=False, default_path=''):

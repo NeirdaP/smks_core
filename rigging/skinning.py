@@ -1,10 +1,12 @@
 """Skin Tools Module."""
 import os
 import pprint
-from smks_core.logging import LOGGER, SPACE, BALISE
+from smks_core.logging import LOGGER, SPACE, BALISE, Indent
 import maya.cmds as mc
 import pymel.core as pm
 import ast
+
+from smks_core.utils.maya.exceptions import MissingInfluenceError
 from smks_core.utils.python import json_tools
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
@@ -350,16 +352,18 @@ def get_skin_data_dict(file_path):
     """
     Get a dict from json file at given file_path
     """
-    LOGGER.info('Getting skin_data_dict from file_path: {}'.format(file_path))
+    ind = Indent(0)
+    LOGGER.debug(f'{ind.nt()}Getting skin_data_dict from file_path:'
+                 f' {file_path}')
 
     basename = os.path.basename(file_path)
-    LOGGER.info('{}basename: {}'.format(SPACE, basename))
+    LOGGER.debug(f'{ind.nt(1)}basename: {basename}')
 
-    file_name, file_extention = os.path.splitext(basename)
-    LOGGER.info('{}file_name: {}'.format(SPACE, file_name))
-    LOGGER.info('{}file_extention: {}'.format(SPACE, file_extention))
+    file_name, file_extension = os.path.splitext(basename)
+    LOGGER.debug(f'{ind.nt(1)}file_name: {file_name}')
+    LOGGER.debug(f'{ind.nt(1)}file_extension: {file_extension}')
 
-    check_file_format_compatibility(file_extention)
+    check_file_format_compatibility(file_extension)
 
     return json_tools.get_dict_from_file(file_path)
 
@@ -371,20 +375,21 @@ def check_file_format_compatibility(file_format):
     :param file_format: file extention (string, unicode)
     :rtype: bool
     """
-    LOGGER.info(
-        'Checking {} file format compatibiliy with current maya version...'
-        .format(file_format))
-    LOGGER.info('{}file_format: {}'.format(SPACE, file_format))
+    ind = Indent(0)
+    LOGGER.debug(f'{ind.nt()}Checking {file_format} file format compatibility '
+                 f'with current maya version...')
+    LOGGER.debug(f'{ind.nt(1)}file_format: {file_format}')
 
     maya_version = scene.maya_version()
-    LOGGER.info('{}maya_version: {}'.format(SPACE, maya_version))
-    if file_format not in ('xml', 'XML') and maya_version < 2020:
-        raise exceptions.MayaVersionError(
-            '{} file format for deformerWeights function is only supported in '
-            'Maya version 2020 and above.\nYour current version of Maya is: {}'
-            .format(file_format, maya_version))
-    LOGGER.info('{}file_format: {} is compatible with maya_version {}'.format(
-        SPACE, file_format, maya_version))
+    LOGGER.debug(f'{ind.nt(1)}maya_version: {maya_version}')
+    if file_format.lower() != 'xml' and maya_version < 2020:
+        raise exceptions.MayaVersionError(f'{file_format} file format for '
+                                          f'deformerWeights function is only '
+                                          f'supported in Maya version 2020 and '
+                                          f'above.\nYour current version of '
+                                          f'Maya is: {maya_version}')
+    LOGGER.debug(f'{ind.nt(1)}file_format: {file_format} is compatible with '
+                 f'maya_version: {maya_version}.')
     return True
 
 
@@ -414,29 +419,33 @@ def get_influences_from_skin_data_dict(skin_data_dict):
     return sources
 
 
-def restore_skin(item, file_path):
+def restore_skin(item, file_path, ignore_missing=False):
     """
     Function that imports skin data from a json file onti given item
     """
-
+    ind = Indent(0)
     skin_cluster = get_skin_cluster(item)
 
     basename = os.path.basename(file_path)
-    LOGGER.debug('{}basename: {}'.format(SPACE, basename))
+    LOGGER.debug(f'{ind.nt(1)}basename: {basename}')
 
-    file_name, file_extention = os.path.splitext(basename)
-    LOGGER.debug('{}file_name: {}'.format(SPACE, file_name))
-    LOGGER.debug('{}file_extention: {}'.format(SPACE, file_extention))
+    file_name, file_extension = os.path.splitext(basename)
+    LOGGER.debug(f'{ind.nt(1)}file_name: {file_name}')
+    LOGGER.debug(f'{ind.nt(1)}file_extension: {file_extension}')
 
     skin_data_dict = get_skin_data_dict(file_path)
-    LOGGER.debug('skin_data_dict: {}'.format(skin_data_dict))
+    LOGGER.debug(f'{ind.nt(1)}skin_data_dict: {skin_data_dict}')
     skin_influences = get_influences_from_skin_data_dict(skin_data_dict)
-    LOGGER.debug('skin_influences {}: {}'.format(
-        len(skin_influences), skin_influences))
-
+    LOGGER.debug(f'{ind.nt(1)}skin_influences {len(skin_influences)}: '
+                 f'{skin_influences}')
     if not skin_cluster:
-        skin_cluster = create_skin_cluster(item, skin_influences)
-    LOGGER.debug('skin_cluster: {}'.format(skin_cluster))
+        try:
+            skin_cluster = create_skin_cluster(item, skin_influences,
+                                               ignore_missing=ignore_missing)
+        except MissingInfluenceError as e:
+            LOGGER.error(str(e))
+            raise e
+    LOGGER.debug(f'skin_cluster: {skin_cluster}')
 
     result = import_skin(item, file_path)
 
@@ -447,33 +456,32 @@ def restore_skin(item, file_path):
 
 def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
     """
-    :return: remaped skin data dict
+    :return: remapped skin data dict
     :rtype: dict
     """
+    ind = Indent(degree)
     mc.progressWindow(
         edit=True,
         status='Reading Skin Data\'s degree {}'.format(degree),
         maxValue=max_value + len(adict))
-    LOGGER.debug('{}max_value: {}'.format(SPACE * degree, max_value))
+    LOGGER.debug(f'{ind.nt()}max_value: {max_value}')
 
     for key in list(adict.keys()):
         LOGGER.debug('')
-        LOGGER.debug('{}- key: {}'.format(SPACE * degree, key))
+        LOGGER.debug(f'{ind.nt()}- key: {key}')
         value = adict.get(key)
-        LOGGER.debug('{}value: (type: {}) {}'.format(
-            SPACE * (1 + degree), type(value), isinstance(value, dict)))
+        LOGGER.debug(f'{ind.nt(1)}value: (type: {type(value)}) '
+                     f'{isinstance(value, dict)}')
         if key == k:
-            LOGGER.debug('{}found a {} key!'.format(
-                SPACE * (2 + degree), key))
+            LOGGER.debug(f'{ind.nt(2)}found a {key} key!')
             # replaced_value = value.replace(*remap)
-            replaced_value = '{}{}'.format(value, suffix)
-            LOGGER.debug('{}replacing value {} by {}'.format(
-                SPACE * (3 + degree), value, replaced_value))
+            replaced_value = f'{value}{suffix}'
+            LOGGER.debug(f'{ind.nt(3)}replacing value {value} by '
+                         f'{replaced_value}')
             adict[key] = replaced_value
         elif isinstance(value, dict):
-            LOGGER.debug(
-                '{}value is a dict, recursively calling function...'.format(
-                    SPACE * (2 + degree)))
+            LOGGER.debug(f'{ind.nt(2)}value is a dict, recursively calling '
+                         f'function...')
             remap_skin_data(
                 value, k, suffix=suffix, degree=degree + 1,
                 max_value=max_value + len(value))
@@ -484,14 +492,23 @@ def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
                     remap_skin_data(
                         item, k, suffix=suffix, degree=degree + 1,
                         max_value=max_value + len(item))
-        mc.progressWindow(
-            edit=True, progress=mc.progressWindow(q=True, progress=True) + 1)
+        mc.progressWindow(edit=True,
+                          progress=mc.progressWindow(q=True, progress=True) + 1)
 
 
 def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     """
     Import skin weight on selected item
     :param item: maya deformable item
+    :type item: pm.nt.Transform
+    :param file_path:
+    :type file_path: Path
+    :param ext: file extension
+    :type ext: str
+    :param remap:
+    :type remap:
+    :return:
+    :rtype:
     """
     skin_cluster = get_skin_cluster(item)
     if not skin_cluster:

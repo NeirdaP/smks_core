@@ -164,7 +164,7 @@ def get_skin_cluster(item):
     skin_clusters = []
     for _input in inputs:
         if isinstance(_input, pm.nodetypes.SkinCluster):
-            LOGGER.debug('input: {} ({})'.format(_input, type(_input)))
+            LOGGER.debug(f'input: {_input} ({type(_input)})')
             skin_clusters.append(_input)
     # if len(skin_clusters) > 1:
     #     raise IndexError('Expected one skinCluster, got {}.'.format(
@@ -175,7 +175,7 @@ def get_skin_cluster(item):
 def get_single_influenced_items(items):
     """
     :param items: List of maya items
-    :return: items that have only one active influence Usefull to switch for a
+    :return: items that have only one active influence Useful to switch for a
     constraint to reduce evaluation time.
     :rtype: list
     """
@@ -186,7 +186,7 @@ def get_single_influenced_items(items):
     not_skinned_items = []
     single_influenced_items = []
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug(f'{SPACE}- {item}')
 
         # listHistory
         history_inputs = pm.listHistory(item)
@@ -200,24 +200,22 @@ def get_single_influenced_items(items):
             influences = pm.skinCluster(item, q=True, inf=True)
 
             if len(influences) == 1:
-                LOGGER.debug(
-                    "{}item '{}' has only one influence".format(
-                        SPACE * 2, item))
+                LOGGER.debug(f"{SPACE * 2}item '{item}' has only one influence")
                 single_influenced_items.append((item, influences[0]))
         else:
             not_skinned_items.append(item)
 
     # Print result
-    LOGGER.info('Found {} items with single influence:'.format(
-        len(single_influenced_items)))
+    LOGGER.info(f'Found {len(single_influenced_items)} items with single '
+                f'influence:')
     for item, influence in single_influenced_items:
-        LOGGER.info('{}- {}'.format(SPACE, item))
+        LOGGER.info(f'{SPACE}- {item}')
 
     if not_skinned_items:
-        LOGGER.info('Found {} items without any skinCluster:'.format(
-            len(not_skinned_items)))
+        LOGGER.info(f'Found {len(not_skinned_items)} items without any '
+                    f'skinCluster:')
         for item in not_skinned_items:
-            LOGGER.info('{}- {}'.format(SPACE, item))
+            LOGGER.info(f'{SPACE}- {item}')
 
     return single_influenced_items
 
@@ -229,25 +227,25 @@ def get_skin_data(raw_item):
     :rtype: dict
     """
     start = time.time()
-    LOGGER.info('start: {}'.format(start))
+    LOGGER.info(f'start: {start}')
 
     # ProgressWindow
     mc.progressWindow(
         title='Getting Skin Data...', progress=0,
-        status='Gathering informations from item...', maxValue=100,
+        status='Gathering information from item...', maxValue=100,
         isInterruptable=True)
 
-    LOGGER.debug('raw_item: {}'.format(raw_item))
+    LOGGER.debug(f'raw_item: {raw_item}')
     item = raw_item.split('|')[-1]
     # item = raw_item.split(':')[-1]
 
-    LOGGER.debug('item: {}'.format(item))
+    LOGGER.debug(f'item: {item}')
 
     # get vertices
     LOGGER.debug('Listing flatten vertices...')
     print(type(False))
-    vertices = mc.ls('{}.vtx[*]'.format(item), flatten=1)
-    LOGGER.debug('vertices: {}'.format(vertices))
+    vertices = mc.ls(f'{item}.vtx[*]', flatten=1)
+    LOGGER.debug(f'vertices: {vertices}')
 
     # ProgressWindow
     maximum = len(vertices)
@@ -258,14 +256,14 @@ def get_skin_data(raw_item):
     if len(skin_clusters) > 1:
         raise RuntimeError('More than one skinCluster found.')
     skin_cluster = skin_clusters[0]
-    LOGGER.debug('skin_cluster: {}'.format(skin_cluster))
+    LOGGER.debug(f'skin_cluster: {skin_cluster}')
 
     # get_influences
     influences = mc.skinCluster(skin_cluster, query=True, inf=True)
-    LOGGER.debug('influences: {}'.format(influences))
+    LOGGER.debug(f'influences: {influences}')
 
     max_influences = mc.skinCluster(skin_cluster, query=True, mi=True)
-    LOGGER.debug('max_influences: {}'.format(max_influences))
+    LOGGER.debug(f'max_influences: {max_influences}')
 
     skin_dict = {}
     weights = []
@@ -273,10 +271,10 @@ def get_skin_data(raw_item):
     for v_index, vertex in enumerate(vertices):
         if mc.progressWindow(query=True, isCancelled=True):
             raise RuntimeError('Cancelled')
-        LOGGER.debug('{}vertex [{}]: {}'.format(SPACE, vertex, v_index))
+        LOGGER.debug(f'{SPACE}vertex [{vertex}]: {v_index}')
 
         predicted_vertex = '{}.vtx[{}]'.format(item, v_index)
-        LOGGER.debug('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
+        LOGGER.debug(f'{SPACE}predicted_vertex: {predicted_vertex}')
         if vertex != predicted_vertex:
             raise RuntimeError('Unable to predict vertex name')
 
@@ -286,25 +284,23 @@ def get_skin_data(raw_item):
             weight = mc.skinPercent(
                 skin_cluster, vertex, transform=influence, query=True)
             if weight:
-                LOGGER.debug('{}influence: {}'.format(SPACE * 2, influence))
-                LOGGER.debug('{}weight: {}'.format(SPACE * 3, weight))
+                LOGGER.debug(f'{SPACE * 2}influence: {influence}')
+                LOGGER.debug(f'{SPACE * 3}weight: {weight}')
                 vertex_dict[i] = weight
         weights.append(vertex_dict)
-        LOGGER.debug('setting vertex {}'.format(i))
-        mc.progressWindow(
-            edit=True, progress=v_index, status='Vertex {}/{}'
-            .format(v_index, maximum))
+        LOGGER.debug(f'setting vertex {i}')
+        mc.progressWindow(edit=True, progress=v_index,
+                          status=f'Vertex {v_index}/{maximum}')
 
     skin_dict['weights'] = weights
     skin_dict['influences'] = influences
     skin_dict['max_influences'] = max_influences
 
     end = time.time()
-    LOGGER.info('end: {}'.format(end))
+    LOGGER.info(f'end: {end}')
     delta = end - start
-    LOGGER.info(
-        "Executed function 'set_skin_data' in {} second{}.".format(
-            delta, 's' * (delta >= 2)))
+    plural = 's' * (delta > 1)
+    LOGGER.info(f"Executed function 'set_skin_data' in {delta} second{plural}.")
     mc.progressWindow(endProgress=1)
 
     return skin_dict

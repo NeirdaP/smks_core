@@ -1,27 +1,73 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, Indent
+from ..exceptions import MissingInfluenceError
 from ..pymel_tools import get_pymel_item
 
 
-def create_skin_cluster(item, joints, name='', kwargs={}, indent=0):
+def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
+                        **kwargs):
+    """
+    Create a new skinCluster node with given joints as influences.
+    :param item: transform of a deformable shaped item (Mesh, NurbsCurve,
+    Lattice, etc...).
+    :type item: pm.nt.Transform
+    :param joints: influences for the new skinCluster
+    :type joints: list, tuple
+    :param name: name of the new skinCluster node. If empty, an automatic
+    name will be defined from item's name.
+    :type name: str
+    :param ignore_missing: False to raise an error when an influence is
+    missing, True, to create the skinCluster without missing_influences (may
+    cause inaccurate result).
+    :type ignore_missing: bool
+    :param indent: logging indent level
+    :type indent: int
+    :param kwargs: optional keyword arguments.
+    :type kwargs: dict
+    :return: new skinCluster node.
+    :rtype: pm.SkinCluster
+    :raises:
+        MissingInfluenceError: if some of the given joints names do not exist
+        or are not unique.
+    """
+    ind = Indent(indent)
     item = get_pymel_item(item)
-    LOGGER.info("{}Creating skinCluster...".format(SPACE * (0 + indent)))
-    LOGGER.info('{}source_influences: {}'.format(
-        SPACE * (1 + indent), joints))
-    LOGGER.info('{}destination_geo: {}'.format(SPACE * (1 + indent), item))
+    LOGGER.info(f"{ind.nt()}Creating skinCluster...")
+    LOGGER.info(f'{ind.nt(1)}source_influences: {joints}')
+    LOGGER.info(f'{ind.nt(1)}destination_geo: {item}')
 
-    joints = [get_pymel_item(jnt) for jnt in joints]
+    ignored_influences = []
+    if ignore_missing:
+        skin_influences = []
+        for jnt in joints:
+            try:
+                skin_influences.append(get_pymel_item(jnt))
+            except pm.MayaNodeError as e:
+                LOGGER.warning(str(e))
+                ignored_influences.append(jnt)
+    else:
+        try:
+            skin_influences = [get_pymel_item(jnt) for jnt in joints]
+        except pm.MayaNodeError as e:
+            LOGGER.error(str(e))
+            raise MissingInfluenceError(str(e))
 
     if not name:
-        name = '{}_skinCluster'.format(item.nodeName())
+        name = f'{item.nodeName()}_skinCluster'
 
     pm.select(clear=True)
+    LOGGER.info(f'skin_influences: {skin_influences}')
+    LOGGER.info(f"pm.skinCluster({[j.name() for j in skin_influences]}, "
+                f"'{item}', tsb=True, name='{name}', **{kwargs})")
+    if not skin_influences:
+        raise MissingInfluenceError(f'Expected at least 1 joint to create a new'
+                                    f' skinCluster \'{name}\', got {joints}.')
+    skin_cluster = pm.skinCluster(skin_influences, item, tsb=True, name=name,
+                                  **kwargs)
 
-    LOGGER.info(
-        "pm.skinCluster({}, '{}', tsb=True, name='{}', **{})".format(
-            [j.name() for j in joints], item, name, kwargs))
-
-    skin_cluster = pm.skinCluster(joints, item, tsb=True, name=name, **kwargs)
-
-    LOGGER.info('Created sinCluster node: {}'.format(skin_cluster))
+    LOGGER.info(f'Created sinCluster node: {skin_cluster}')
+    if ignored_influences:
+        LOGGER.warning(f'{len(ignored_influences)}/{len(joints)} missing '
+                       f'influences have been ignored when creating '
+                       f'{skin_cluster}.')
     return skin_cluster

@@ -50,3 +50,9 @@ class ReferencedShadingError(Exception):
         self.reference = reference
         self.shape = shape
         self.shader = shader
+
+
+class MissingInfluenceError(Exception):
+    def __init__(self, message):
+        super(MissingInfluenceError, self).__init__(message)
+

@@ -26,9 +26,12 @@ def normalize_weights(geo, skin_cluster):
     LOGGER.info(
         'normalizing weights on geo: \'{}\' (skinCluster: \'{}\')'.format(
             geo, skin_cluster))
-    result = pm.skinPercent(skin_cluster, normalize=True)
-    pm.select(current_selection, r=True)
-    return result
+    try:
+        pm.skinPercent(skin_cluster, normalize=True)
+    except RuntimeError as e:
+        LOGGER.warning(str(e))
+    finally:
+        pm.select(current_selection, r=True)
 
 
 @undoable
