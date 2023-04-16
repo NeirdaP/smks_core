@@ -227,20 +227,9 @@ class BaseRigBuilder(AbstractRigBuilder):
     def _create_skin_joints(self):
         """
         Create skin joints for every guide_joint the limb has
-        :return:
-        :rtype:
         """
-        if self.parent_pymel_limb is None:
-            parent = self.global_skin_grp
-        elif not self.parent_skin_joints:
-            # self.init_skin_grp()
-            parent = self.global_skin_grp
-        else:
-            parent = self.parent_skin_joints[-1]
-
-        LOGGER.info(f'parent OLD: {parent}')
         parent = self._get_best_skin_joint_parent()
-        LOGGER.info(f'best_joint_parent: {parent}')
+        LOGGER.debug(f'best_joint_parent: {parent}')
 
         for i, guide_jnt in enumerate(self.guide_joints):
             joint = self._create_joint(

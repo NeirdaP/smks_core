@@ -271,6 +271,10 @@ class AbstractBuilder(ABC):
         joint = create.joint(
             matrix=matrix,
             extra_part=name, parent=parent, radius=radius, **self.naming_args)
+        try:
+            pm.connectAttr(parent.scale, joint.inverseScale)
+        except Exception as e:
+            LOGGER.warning(str(e))
         self._initialize_joint_from_pymel_limb(joint)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint

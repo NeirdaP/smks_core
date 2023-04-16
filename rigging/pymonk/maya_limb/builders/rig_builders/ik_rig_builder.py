@@ -24,6 +24,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder\
     import BaseRigBuilder
 
+from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
+
 
 IK = AttributesEnum.IK
 IK_SNAP = AttributesEnum.IK_SNAP
@@ -794,6 +796,29 @@ class IkRigBuilder(BaseRigBuilder):
 
         self._connect_ik_joint_scale(length1_offset_mult_attr, ik_joints[0])
         self._connect_ik_joint_scale(length2_offset_mult_attr, ik_joints[1])
+
+    def _connect_stretch_attributes(self):
+        """
+        Get the list of stretch control attributes from AttributesEnum,
+        and for each follower of self.pymel_limb, duplicate those attributes
+        from follower to self.ik_anim and then connects them backward,
+        from self.ik_anim.attr to follower.attr.
+        """
+        ind = Indent(0)
+        ik_anim = self.ik_anim
+        LOGGER.info('Connecting followers...')
+        for i, follower in enumerate(self.pymel_limb.get_followers()):
+            add_attr(self.ik_anim, 'separator', follower.otherType.get())
+            LOGGER.info(f'{ind.nt(1)}- {i}: {follower}')
+            for attr_name in AttributesEnum.STRETCH_ATTRIBUTES:
+                LOGGER.info(f'{ind.nt(2)}- {attr_name}')
+                pymel_limb_attr = follower.get_attribute(attr_name)
+                try:
+                    attr = duplicate_attribute(pymel_limb_attr, ik_anim)
+                except AttributeNameError as e:
+                    attr = pm.Attribute(f'{ik_anim}.{attr_name}')
+                    LOGGER.warning(f'{e} Connecting existing attribute {attr}.')
+                follower.connect_attr(attr, attr_name)
 
     def build(self):
         """

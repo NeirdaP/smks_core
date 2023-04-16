@@ -17,6 +17,10 @@ class FootRigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(FootRigBuilder, self).__init__(pymel_limb, limb_settings)
 
+    @property
+    def ik_anim(self):
+        return self.foot_ik_anim
+
     foot_ik_anim = item_limb_property(AttributesEnum.FOOT_IK_ANIM, None)
 
     @staticmethod
@@ -58,5 +62,7 @@ class FootRigBuilder(IkRigBuilder):
         # self._create_children_controllers_anchor()
 
         self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
+
+        self._connect_stretch_attributes()
 
         self._post_build()

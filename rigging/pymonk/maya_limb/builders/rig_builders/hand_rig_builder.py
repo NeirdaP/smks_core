@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -8,9 +8,6 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     JointChainTooShortError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
-from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
-from smks_core.utils.maya.exceptions import AttributeNameError
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -51,30 +48,9 @@ class HandIkRigBuilder(IkRigBuilder):
         pm.hide(self.ik_handle)
         self.pymel_limb.connect_multi_element(self.ik_handle, SYSTEM_NODES)
 
-    def _connect_stretch_attributes(self):
-        """
-        Get the list of stretch control attributes from AttributesEnum,
-        and for each follower of self.pymel_limb, duplicate those attributes
-        from follower to self.ik_anim and then connects them backward,
-        from self.ik_anim.attr to follower.attr.
-        """
-        ik_anim = self.ik_anim
-        for follower in self.pymel_limb.get_followers():
-            for attr_name in AttributesEnum.STRETCH_ATTRIBUTES:
-                pymel_limb_attr = follower.get_attribute(attr_name)
-                add_attr(ik_anim, pymel_limb_attr.type(), attr_name)
-                try:
-                    attr = duplicate_attribute(pymel_limb_attr, ik_anim)
-                except AttributeNameError as e:
-                    attr = pm.Attribute(f'{ik_anim}.{attr_name}')
-                    LOGGER.warning(f'{e} Connecting existing attribute {attr}.')
-                follower.connect_attr(attr, attr_name)
-
     def build(self):
         """
         create the whole rig of this limb
-        :return:
-        :rtype:
         """
         self._pre_build()
 
