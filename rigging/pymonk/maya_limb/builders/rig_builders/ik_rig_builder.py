@@ -14,9 +14,8 @@ from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.axes import get_axis_from_vector
+from smks_core.utils.maya.exceptions import AttributeNameError
 from smks_core.utils.maya.xforms import get_distance_between_items
-
-from smks_core.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
@@ -74,6 +73,22 @@ class IkRigBuilder(BaseRigBuilder):
     @property
     def ik_handles(self):
         return self.pymel_limb.get_ik_handles()
+
+    @property
+    def stretch_amount_attr(self):
+        return self.pymel_limb.get_attribute(AttributesEnum.STRETCH_AMOUNT)
+
+    @property
+    def pin_amount_attr(self):
+        return self.pymel_limb.get_attribute(AttributesEnum.PIN_AMOUNT)
+
+    @property
+    def length1_offset_attr(self):
+        return self.pymel_limb.get_attribute(AttributesEnum.LENGTH1_OFFSET)
+
+    @property
+    def length2_offset_attr(self):
+        return self.pymel_limb.get_attribute(AttributesEnum.LENGTH2_OFFSET)
 
     system_grp = item_limb_property('system_grp', None)
     ik_anim_grp = item_limb_property('ik_anim_grp', None)
@@ -289,6 +304,7 @@ class IkRigBuilder(BaseRigBuilder):
             'ik', shape_preset='Square', parent=ik_tip_anim_null,
             scale=[radius, ] * 3, matrix=matrix)
         pm.parentConstraint(ik_tip_anim, joint)
+        return ik_tip_anim
 
     def _rig_fk_attr(self):
         """
@@ -432,44 +448,56 @@ class IkRigBuilder(BaseRigBuilder):
                 pm.parent(ik_handles, self.ik_anims[-1])
             self._connect_follower_ik_attr(follower)
 
+    @staticmethod
+    def _get_extra_part(name_suffix, i):
+        if i == -1:
+            return f'total_{name_suffix}'
+        else:
+            return f'{name_suffix}{i}'
+
     def _get_length_attr(self, start_transform, end_transform, i):
         """
-        Create a measure dimension tool from start_transform to end_transform
+        Create a distance between node from start_transform to end_transform
         and return the new distance attribute.
-        :param start_transform:
-        :type start_transform:
-        :param end_transform:
-        :type end_transform:
+        :param start_transform: transform to start getting distance from.
+        :type start_transform: pm.nt.Transform
+        :param end_transform: transform to end getting distance from.
+        :type end_transform: pm.nt.Transform
+        :param i: increment suffix
+        :type i: int
         :return: distance attribute that dynamically expresses the distance
-        between start_transform and end_transform
+        between start_transform and end_transform.
         :rtype: pm.Attribute
         """
         ind = Indent(0)
         LOGGER.info(f'{ind.nt()}Getting length attribute from...')
         LOGGER.info(f'{ind.nt(1)}start_transform: {start_transform}')
         LOGGER.info(f'{ind.nt(1)}end_transform: {end_transform}')
-        label = f'length{i}'
-        if i == -1:
-            label = f'total_length'
-        distance_node = self._create_node('distanceBetween', extra_part=label)
+        distance_node = self._create_node('distanceBetween',
+                                          extra_part=self._get_extra_part(
+                                              'length', i))
         pm.connectAttr(start_transform.worldMatrix[0], distance_node.inMatrix1)
         pm.connectAttr(end_transform.worldMatrix[0], distance_node.inMatrix2)
         return distance_node.distance
 
-    def _get_default_scalable_length_attr(self, length_attr, i):
+    def _get_default_scalable_length_attr(self, start_item, end_item, i):
         """
         Multiply given length attr by a global scale attribute and return the
         output attribute
-        :param length_attr: distanceBetween.distance attribute
-        :type length_attr: pm.Attribute
+        :param start_item: start item transform to calculate distance from.
+        :type start_item: pm.nt.Transform
+        :param end_item: end item transform to calculate distance from.
+        :type end_item: pm.nt.Transform
         :param i: segment number
         :type i: int
         :return: scalable default length attribute
         :rtype: pm.Attribute
         """
+        length_extra_part = self._get_extra_part('length', i)
         mult = self._create_node('multDoubleLinear',
-                                 extra_part=f'global_scale_length{i}')
-        mult.input1.set(length_attr.get())
+                                 extra_part=f'global_scale_{length_extra_part}')
+        length_value = get_distance_between_items(start_item, end_item)
+        mult.input1.set(length_value)
         pm.connectAttr(self.global_scale_null.sy, mult.input2)
         return mult.output
 
@@ -490,11 +518,121 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.info(f'{ind.nt()}Getting stretch ratio attribute from...')
         LOGGER.info(f'{ind.nt(1)}length_attr: {length_attr}')
         LOGGER.info(f'{ind.nt(1)}default_length_attr: {default_length_attr}')
-        md = self._create_node('multiplyDivide', extra_part=f'stretch_ratio{i}')
+        stretch_extra_part = self._get_extra_part('stretch_ratio', i)
+        md = self._create_node('multiplyDivide', extra_part=stretch_extra_part)
         md.operation.set(2)  # set to divide mode
         pm.connectAttr(length_attr, md.input1X)
         pm.connectAttr(default_length_attr, md.input2X)
         return md.outputX
+
+    def _get_flex_stretch_attr(self, stretch_ratio_attr):
+        """
+        Get a conditional stretch_ratio that never goes below 1 (flex mode).
+        :param stretch_ratio_attr: stretch ration attribute (1 for no stretch)
+        :type stretch_ratio_attr: pm.Attribute
+        :return: conditional stretch value (1 in flex mode, stretch_ratio in
+        stretch_mode)
+        :rtype: pm.Attribute
+        """
+        cnd = self._create_node('condition', extra_part='flex_stretch')
+        pm.connectAttr(stretch_ratio_attr, cnd.firstTerm)
+        cnd.secondTerm.set(1.0)
+        cnd.operation.set(3)
+        pm.connectAttr(stretch_ratio_attr, cnd.colorIfTrueR)
+        cnd.colorIfFalseR.set(1.0)
+        return cnd.outColorR
+
+    def _get_blended_flex_stretch_attr(self, flex_stretch_attr):
+        """
+        Return a blended attribute with two extreme values:
+        - flex_stretch_attr for stretch_amount_attr = 1
+        - 1 for stretch_amount_attr = 0
+        :param flex_stretch_attr: flex stretch attribute
+        :type flex_stretch_attr: pm.Attribute
+        :return: blended attribute
+        :rtype: pm.Attribute
+        """
+        blend = self._create_node('blendColors', extra_part='flex_stretch')
+        self.pymel_limb.connect_attr(self.stretch_amount_attr, blend.blender)
+        pm.connectAttr(flex_stretch_attr, blend.color1R)
+        blend.color2R.set(1.0)
+        return blend.outputR
+
+    def _get_blended_pin_attrs(self, pin_ratio_attrs,
+                               blended_flex_stretch_attr):
+        """
+        Return a blended attribute with two extreme values:
+        - pin_ratio_attrs for pin_amount_attr = 1
+        - blended_flex_stretch_attr for pin_amount_attr = 0
+        :param pin_ratio_attrs: pin_ratio attributes for first and second
+        joints.
+        :type pin_ratio_attrs: (pm.Attribute, pm.Attribute)
+        :param blended_flex_stretch_attr: blended_flex_stretch attribute.
+        :type blended_flex_stretch_attr: pm.Attribute
+        :return: blended pin attributes
+        :rtype: (pm.Attribute, pm.Attribute)
+        """
+        blend = self._create_node('blendColors', extra_part='pin')
+        pm.connectAttr(self.pin_amount_attr, blend.blender)
+        pm.connectAttr(pin_ratio_attrs[0], blend.color1R)
+        pm.connectAttr(pin_ratio_attrs[1], blend.color1G)
+        pm.connectAttr(blended_flex_stretch_attr, blend.color2R)
+        pm.connectAttr(blended_flex_stretch_attr, blend.color2G)
+        return blend.outputR, blend.outputG
+
+    def _get_length_offset_add_attr(self, length_offset_attr, i):
+        """
+        Get an add attribute
+        :param i: segment index. Can either be 1 or 2.
+        :type i: int
+        :return: input1 + 1
+        :rtype: pm.Attribute
+        :raises:
+            IndexError: if if is not in (1, 2)
+        """
+        if i not in (1, 2):
+            raise IndexError(f'Expected either 1 or 2, got {i}.')
+        add = self._create_node('addDoubleLinear',
+                                extra_part=f'length{i}_offset')
+        pm.connectAttr(length_offset_attr, add.input1)
+        add.input2.set(1.0)
+        return add.output
+
+    def _get_length_offset_mult_attr(self, blended_pin_attr, length_offset_attr,
+                                     i):
+        """
+        Return a multiplied attribute of blended_pin_attr with
+        length_offset_attr.
+        :param blended_pin_attr: blended pin attribute.
+        :type blended_pin_attr: pm.Attribute
+        :param length_offset_attr: length offset attribute.
+        :type length_offset_attr: pm.Attribute
+        :param i: segment index.
+        :type i: int
+        :return: blended_pin_attr * length_offset_attr.
+        :rtype: pm.Attribute
+        """
+        mdl = self._create_node('multDoubleLinear',
+                                extra_part=f'length{i}_offset')
+        pm.connectAttr(blended_pin_attr, mdl.input1)
+        pm.connectAttr(length_offset_attr, mdl.input2)
+        return mdl.output
+
+    def _get_joint_stretch_input_attr(self, joint):
+        """
+        Return the appropriate scale axis attribute for stretching connection,
+        based on self.aim_vector.
+        :param joint: joint that should receive scale stretching.
+        :type joint: pm.nt.Joint
+        :return: appropriate scale axis stretch attribute.
+        :rtype: pm.Attribute
+        """
+        axis = get_axis_from_vector([abs(_) for _ in self.aim_vector])
+        return pm.Attribute(f'{joint}.s{axis}')
+
+    def _connect_ik_joint_scale(self, length_offset_mult_attr, joint):
+        joint_stretch_input_attr = self._get_joint_stretch_input_attr(joint)
+        pm.connectAttr(length_offset_mult_attr, joint_stretch_input_attr)
 
     def _connect_stretch_ratio_attr(self, joint, stretch_ratio_attr,
                                     mass_conservation_attr):
@@ -534,7 +672,7 @@ class IkRigBuilder(BaseRigBuilder):
         f(x) = 1/√x
         :param stretch_ratio_attr:
         :type stretch_ratio_attr:
-        :param i: index
+        :param i: index (-1 for total)
         :type i: int
         :return: mass conservation attribute that compensate the volume lost
         proportionally to given stretch attr's value.
@@ -544,13 +682,16 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.info(f'{ind.nt()}Getting mass conservation attribute...')
         LOGGER.info(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
         # get sqrt
-        sqrt_md = self._create_node('multiplyDivide', extra_part=f'sqrt{i}')
+        sqrt_extra_part = self._get_extra_part('sqrt', i)
+        sqrt_md = self._create_node('multiplyDivide',
+                                    extra_part=sqrt_extra_part)
         sqrt_md.operation.set(3)  # set to power
         pm.connectAttr(stretch_ratio_attr, sqrt_md.input1X)
         sqrt_md.input2X.set(0.5)  # pow 0.5 for square root
 
         # get inverse
-        inv_md = self._create_node('multiplyDivide', extra_part=f'inv{i}')
+        inv_extra_part = self._get_extra_part('inv', i)
+        inv_md = self._create_node('multiplyDivide', extra_part=inv_extra_part)
         inv_md.operation.set(2)  # set to divide
         inv_md.input1X.set(1)  # 1/x for inverse
         pm.connectAttr(sqrt_md.outputX, inv_md.input2X)
@@ -560,31 +701,99 @@ class IkRigBuilder(BaseRigBuilder):
                     f'{mass_conservation_attr}')
         return mass_conservation_attr
 
+    def _get_total_length_attr(self, length_attr1, length_attr2):
+        """
+        Create an addDoubleLinear node to add given length_attr1 and
+        length_attr2.
+        :param length_attr1: first length attribute to add
+        :type length_attr1: pm.Attribute
+        :param length_attr2: second length attribute to add
+        :type length_attr2: pm.Attribute
+        :return: sum attribute of length_attr1 + length_attr2
+        :rtype: pm.Attribute
+        """
+        adl = self._create_node('addDoubleLinear', extra_part='total_length')
+        pm.connectAttr(length_attr1, adl.input1)
+        pm.connectAttr(length_attr2, adl.input2)
+        return adl.output
+
     def _add_stretch_and_squash(self):
         """
         Add stretch feature on the ik limb.
-        :return:
-        :rtype:
         """
         ik_joints = self.ik_joints
+        ik_handles_amount = len(self.ik_handles)
+        if ik_handles_amount > 1:
+            raise IndexError(f'Expected a single ikHandle, got: '
+                             f'{ik_handles_amount}.')
         ik_handle = self.ik_handles[0]
+        switch_anim = self.switch_anim
         chain_length = len(ik_joints)
+        ik_pv_anim = self.ik_pv_anim
         if len(ik_joints) > 3:
             raise IndexError(f'Expected a 3 joints chain, got {chain_length}.')
-        total_length_attr = self._get_length_attr(ik_joints[0], ik_handle, -1)
 
-        for i, (start_jnt, end_jnt) in \
-                enumerate((ik_joints[:2], ik_joints[1:])):
-            length_attr = self._get_length_attr(start_jnt, end_jnt, i)
-            default_length_attr = self._get_default_scalable_length_attr(
-                length_attr, i)
-            stretch_ratio_attr = self._get_stretch_ratio_attr(
-                length_attr, default_length_attr, i)
-            mass_conservation_attr = self._get_mass_conservation_attr(
-                stretch_ratio_attr, i)
-            self._connect_stretch_ratio_attr(start_jnt,
-                                             stretch_ratio_attr,
-                                             mass_conservation_attr)
+        # Create PymelLimb control attributes
+        settings = ((AttributesEnum.STRETCH_AMOUNT, 0.0, 1.0),
+                    (AttributesEnum.PIN_AMOUNT, 0.0, 1.0),
+                    (AttributesEnum.LENGTH1_OFFSET, -0.99, None),
+                    (AttributesEnum.LENGTH2_OFFSET, -0.99, None))
+        for attr_name, min_value, max_value in settings:
+            try:
+                self.pymel_limb.add_attr('double', attr_name,
+                                         min_value=min_value,
+                                         max_value=max_value, dv=0.0)
+            except AttributeNameError as e:
+                LOGGER.warning(str(e))
+
+        # get length1 and length2 global scale multDoubleLinear (default
+        # length * global
+        # scale)
+        default_length_attr1 = self._get_default_scalable_length_attr(
+            *ik_joints[:2], 1)
+        default_length_attr2 = self._get_default_scalable_length_attr(
+            *ik_joints[1:], 2)
+
+        # get total_rest_length addDoubleLinear node to add both lengths
+        total_length_attr = self._get_total_length_attr(default_length_attr1,
+                                                        default_length_attr2)
+
+        # get stretch length (length to match for full stretch)
+        stretch_length_attr = self._get_length_attr(switch_anim, ik_handle, -1)
+
+        # get pin lengths (lengths to match for full pin)
+        pin1_length_attr = self._get_length_attr(switch_anim, ik_pv_anim, 1)
+        pin2_length_attr = self._get_length_attr(ik_pv_anim, ik_handle, 2)
+
+        stretch_ratio_attr = self._get_stretch_ratio_attr(
+            stretch_length_attr, total_length_attr, -1)
+
+        # get a conditional stretch_ratio that never goes below 1 (flex mode).
+        flex_stretch_attr = self._get_flex_stretch_attr(stretch_ratio_attr)
+
+        pin1_ratio_attr = self._get_stretch_ratio_attr(
+            pin1_length_attr, default_length_attr1, 1)
+        pin2_ratio_attr = self._get_stretch_ratio_attr(
+            pin2_length_attr, default_length_attr2, 2)
+
+        blended_flex_stretch_attr = self._get_blended_flex_stretch_attr(
+            flex_stretch_attr)
+
+        blended_pin1_attr, blended_pin2_attr = self._get_blended_pin_attrs(
+            (pin1_ratio_attr, pin2_ratio_attr), blended_flex_stretch_attr)
+
+        length1_offset_attr = self._get_length_offset_add_attr(
+            self.length1_offset_attr, 1)
+        length2_offset_attr = self._get_length_offset_add_attr(
+            self.length2_offset_attr, 2)
+
+        length1_offset_mult_attr = self._get_length_offset_mult_attr(
+            blended_pin1_attr, length1_offset_attr, 1)
+        length2_offset_mult_attr = self._get_length_offset_mult_attr(
+            blended_pin2_attr, length2_offset_attr, 2)
+
+        self._connect_ik_joint_scale(length1_offset_mult_attr, ik_joints[0])
+        self._connect_ik_joint_scale(length2_offset_mult_attr, ik_joints[1])
 
     def build(self):
         """
@@ -606,14 +815,15 @@ class IkRigBuilder(BaseRigBuilder):
         self._rig_fk_attr()
         self._create_ik_handle()
 
-        # self._add_stretch_and_squash()
-
         try:
             self._create_pole_vectors()
         except JointChainTooShortError as e:
             LOGGER.warning(str(e))
 
         self._blend_joint_chains()
+
+        self._add_stretch_and_squash()
+
         self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
         self._post_build()
 

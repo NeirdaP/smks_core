@@ -12,7 +12,7 @@ from smks_core.utils.python import list_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya.axes import AXES
-
+from ..exceptions import AttributeNameError
 
 DISPLAY_TYPES = ('Normal', 'Template', 'Reference')
 MULTI_ATTRIBUTE_TYPES = ('short3', 'long3', 'float3', 'double3', 'compound')
@@ -125,17 +125,17 @@ def add_attr(
     """
     ind = Indent(indent)
     if not item:
-        raise ValueError('Expected an item, got: {}'.format(item))
+        raise ValueError(f'Expected an item, got: {item}')
     if not isinstance(item, pm.PyNode):
-        raise TypeError('Expected an item of type PyNode, got: {}'.format(
-            type(item)))
-    if pm.objExists('{}.{}'.format(item, ln)):
-        raise NameError('An attribute named {}.{} already exists'.format(
-            item, ln))
+        raise TypeError(f'Expected an item of type PyNode, got: {type(item)}')
+    attr_name = f'{item}.{ln}'
+    if pm.objExists(attr_name):
+        raise AttributeNameError(f'An attribute named {attr_name} already '
+                                 f'exists.')
     if not ln:
-        raise NameError('Expected an attribute long name, got {}.'.format(ln))
+        raise NameError(f'Expected an attribute long name, got {ln}.')
     if not isinstance(ln, string_types):
-        raise TypeError('Expected a string long name, got {}'.format(type(ln)))
+        raise TypeError(f'Expected a string long name, got {type(ln)}.')
 
     for forbidden_character in '.|':
         if forbidden_character in ln:

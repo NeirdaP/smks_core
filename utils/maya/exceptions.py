@@ -1,9 +1,11 @@
-
+class SupaException(Exception):
+    def __init__(self, message):
+        super(SupaException, self).__init__(message)
 
 #  __   ___       ___  __  ___    __
 # /__` |__  |    |__  /  `  |  | /  \ |\ |
 # .__/ |___ |___ |___ \__,  |  | \__/ | \|
-class SelectionError(Exception):
+class SelectionError(SupaException):
     def __init__(self, message):
         super(SelectionError, self).__init__(message)
 
@@ -11,18 +13,18 @@ class SelectionError(Exception):
 #  __             __   ___  __
 # /__` |__|  /\  |__) |__  /__`
 # .__/ |  | /~~\ |    |___ .__/
-class NoShapeError(Exception):
+class NoShapeError(SupaException):
     def __init__(self, message):
         super(NoShapeError, self).__init__(message)
 
 
-class TooManyShapesError(Exception):
+class TooManyShapesError(SupaException):
     def __init__(self, message, shapes):
         super(TooManyShapesError, self).__init__(message)
         self.shapes = shapes
 
 
-class NoComponentsShapeError(Exception):
+class NoComponentsShapeError(SupaException):
     def __init__(self, message):
         super(NoComponentsShapeError, self).__init__(message)
 
@@ -30,12 +32,12 @@ class NoComponentsShapeError(Exception):
 #  __   ___  ___  __   __         ___  __   __
 # |  \ |__  |__  /  \ |__)  |\/| |__  |__) /__`
 # |__/ |___ |    \__/ |  \  |  | |___ |  \ .__/
-class NoSkinClusterError(Exception):
+class NoSkinClusterError(SupaException):
     def __init__(self, message):
         super(NoSkinClusterError, self).__init__(message)
 
 
-class InvalidBlendshapeNodeError(Exception):
+class InvalidBlendshapeNodeError(SupaException):
     def __init__(self, message):
         super(InvalidBlendshapeNodeError, self).__init__(message)
 
@@ -43,7 +45,7 @@ class InvalidBlendshapeNodeError(Exception):
 #  __             __          __
 # /__` |__|  /\  |  \ | |\ | / _`
 # .__/ |  | /~~\ |__/ | | \| \__>
-class ReferencedShadingError(Exception):
+class ReferencedShadingError(SupaException):
     def __init__(self, message, reference, shape, shader):
         super(ReferencedShadingError, self).__init__(message)
 
@@ -52,7 +54,11 @@ class ReferencedShadingError(Exception):
         self.shader = shader
 
 
-class MissingInfluenceError(Exception):
+class MissingInfluenceError(SupaException):
     def __init__(self, message):
         super(MissingInfluenceError, self).__init__(message)
 
+
+class AttributeNameError(SupaException):
+    def __init__(self, message):
+        super(AttributeNameError, self).__init__(message)

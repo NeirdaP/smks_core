@@ -7,7 +7,7 @@ from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.attributes import add_attr, report_attributes
+from smks_core.utils.maya.attributes import report_attributes
 from smks_core.utils.maya.shapes import MayaShapes
 
 from smks_core.rigging import axes

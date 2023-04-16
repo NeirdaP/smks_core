@@ -31,31 +31,31 @@ def report_attribute(source_item, destination_item, attribute_name,
     """
 
     if not isinstance(source_item, PM_TRANSFORM_TYPES):
-        raise TypeError('Expected a source_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(source_item)))
+        raise TypeError(f'Expected a source_item of type {PM_TRANSFORM_TYPES}, '
+                        f'got {type(source_item)}')
     if not isinstance(destination_item, PM_TRANSFORM_TYPES):
-        raise TypeError('Expected a destination_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(destination_item)))
+        raise TypeError(f'Expected a destination_item of type '
+                        f'{PM_TRANSFORM_TYPES}, got {type(destination_item)}')
     if not isinstance(attribute_name, string_types):
-        raise TypeError('Expected an attribute_name of type {}, '
-                        'got {}'.format(string_types, type(attribute_name)))
+        raise TypeError(f'Expected an attribute_name of type {string_types}, '
+                        f'got {type(attribute_name)}')
 
     ind = Indent(indent)
-    LOGGER.debug('{}- {}'.format(ind.nt(1), attribute_name))
+    LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
 
     source_attribute = get_pymel_attribute(source_item, attribute_name)
 
     if source_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
-        LOGGER.warning(
-            'source_attr {} will be ignored because it\'s type is in {}.'
-            .format(source_attribute, REPORT_ATTRIBUTE_IGNORE_TYPES))
+        LOGGER.warning(f'source_attr {source_attribute} will be ignored '
+                       f'because it\'s type is in '
+                       f'{REPORT_ATTRIBUTE_IGNORE_TYPES}.')
         pass
 
-    duplicated_attribute = duplicate_attribute(
-        source_attribute, destination_item, prefix=prefix)
+    duplicated_attribute = duplicate_attribute(source_attribute,
+                                               destination_item, prefix=prefix)
 
-    connect_attributes(
-        source_attribute, duplicated_attribute, force=True, lock=False)
+    connect_attributes(source_attribute, duplicated_attribute, force=True,
+                       lock=False)
 
     # Make new duplicated attribute appear on the channel box as keyable
     # and unlocked

@@ -82,6 +82,12 @@ class AttributesEnum:
     # Ik-Fk Switch Attributes
     CHILDREN_ANIMS_ANCHOR = 'children_anims_anchor'
 
+    # Ik Stretch Attributes
+    STRETCH_AMOUNT = 'stretch_amount'
+    PIN_AMOUNT = 'pin_amount'
+    LENGTH1_OFFSET = 'length1_offset'
+    LENGTH2_OFFSET = 'length2_offset'
+
     # Eye Attributes
     DEFINITION = 'definition'
 
@@ -146,3 +152,6 @@ class AttributesEnum:
         IK_ANIMS,
         SYSTEM_NODES,
     )
+
+    STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,
+                          LENGTH1_OFFSET, LENGTH2_OFFSET)

@@ -3,6 +3,7 @@ import pymel.core as pm
 import maya.cmds as mc
 import pprint
 
+from smks_core.utils.maya.exceptions import AttributeNameError
 
 FORBIDDEN_ATTRIBUTE_TYPES = ('Tdata', 'typed', )
 FORBIDDEN_DATA_TYPES = ('TdataNumeric', 'double2')
@@ -114,16 +115,16 @@ def add_kwarg_attribute(dest_item, **kwargs):
     """
     Function that allows creating a new dynamic attribute with same keyword
     arguments as usually maya uses but returns the newly created attribute
-    :return: new pymel attribute instamce
+    :return: new pymel attribute instance
     :rtype: pm.Attribute
     """
-    new_full_attr_name = '{}.{}'.format(dest_item, kwargs.get('ln'))
+    long_name = kwargs.get('ln')
+    new_full_attr_name = f'{dest_item}.{long_name}'
     if pm.objExists(new_full_attr_name):
-        raise NameError('An attribute name {} already exists.'.format(
-            new_full_attr_name))
-    LOGGER.debug('pm.addAttr(\'{}\', **{})'.format(dest_item, kwargs))
+        raise AttributeNameError(f'An attribute named: \'{new_full_attr_name}\''
+                                 f' already exists.')
+    LOGGER.debug(f'pm.addAttr(\'{dest_item}\', **{kwargs})')
     pm.addAttr(dest_item, **kwargs)
     new_attr = pm.Attribute(new_full_attr_name)
-    LOGGER.debug('Returning new_attr \'{}\' ({}))'.format(
-        new_attr, type(new_attr)))
+    LOGGER.debug(f'Returning new_attr \'{new_attr}\' ({type(new_attr)}))')
     return new_attr

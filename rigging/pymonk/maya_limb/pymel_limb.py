@@ -8,6 +8,7 @@ from pymel.internal.factories import virtualClasses
 from smks_core.logging import SPACE, Indent
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.exceptions import AttributeNameError
 from smks_core.utils.maya.joints import get_joint_type_index
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import get_convention
@@ -214,7 +215,10 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         new_args.insert(0, self)
         LOGGER.debug(f'args: {args}')
         LOGGER.debug(f'new_args: {new_args}')
-        return add_attr(*new_args, **kwargs)
+        try:
+            return add_attr(*new_args, **kwargs)
+        except AttributeNameError as e:
+            raise e
 
     @unlock
     def connect_attr(self, source_attr, destination_attr, lock_source=False,
