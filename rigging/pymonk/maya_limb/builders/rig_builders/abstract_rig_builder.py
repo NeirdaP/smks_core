@@ -44,23 +44,6 @@ class AbstractRigBuilder(AbstractModBuilder):
         LOGGER.info(f'{limb} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints
 
-    def _get_best_fk_joint_parent(self):
-        """
-        Return the best suitable joint parent from parent_pymel_limb.
-        :return:
-        :rtype:
-        """
-        try:
-            parent_pymel_limb = self.parent_pymel_limb
-        except Exception as e:
-            LOGGER.warning(str(e))
-            return self.global_skin_grp
-        try:
-            return parent_pymel_limb.get_fk_joints()[-1]
-        except pm.MayaAttributeError as e:
-            LOGGER.warning(str(e))
-        return self._get_best_skin_joint_parent()
-
     def _get_best_skin_joint_parent(self):
         """
         Return the best suitable joint parent from parent_pymel_limb.
@@ -81,6 +64,23 @@ class AbstractRigBuilder(AbstractModBuilder):
         except (pm.MayaAttributeError, IndexError) as e:
             LOGGER.warning(str(e))
         return self.global_skin_grp
+
+    def _get_best_fk_joint_parent(self):
+        """
+        Return the best suitable joint parent from parent_pymel_limb.
+        :return:
+        :rtype:
+        """
+        try:
+            parent_pymel_limb = self.parent_pymel_limb
+        except Exception as e:
+            LOGGER.warning(str(e))
+            return self.global_skin_grp
+        try:
+            return parent_pymel_limb.get_fk_joints()[-1]
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
+        return self._get_best_skin_joint_parent()
 
     def _get_first_anim_parent(self):
         """

@@ -1,6 +1,7 @@
+from smks_core.logging import LOGGER
 import pymel.core as pm
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder import \
-    BaseRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
+    import BaseRigBuilder
 
 
 class SkinRigBuilder(BaseRigBuilder):
@@ -28,10 +29,23 @@ class SkinRigBuilder(BaseRigBuilder):
             joints = self.skin_joints
         for fk_controller, joint in zip(self.fk_controllers, joints):
             pm.parentConstraint(fk_controller, joint)
-            pm.scaleConstraint(fk_controller, joint)
+            pm.connectAttr(fk_controller.sx, joint.sx)
+            pm.connectAttr(fk_controller.sy, joint.sy)
+            pm.connectAttr(fk_controller.sz, joint.sz)
+            # pm.scaleConstraint(fk_controller, joint)
 
     def build(self):
         self._pre_build()
+        try:
+            first_fk_controller = self.fk_controllers[0]
+            scale_null = self.skin_global_scale_null
+            LOGGER.info(f'Trying to apply scale constraint from '
+                        f'{first_fk_controller} to {scale_null}...')
+            pm.parentConstraint(first_fk_controller, scale_null)
+            pm.scaleConstraint(first_fk_controller, scale_null)
+        except Exception as e:
+            LOGGER.warning(str(e))
+
         self._connect_fk_controllers()
         self._post_build()
 

@@ -159,17 +159,58 @@ def get_shapes(item):
 #                 item))
 #     return skin_clusters[0]
 
+# def get_skin_cluster(item):
+#     """
+#     Return the skinCluster deforming given item's shape.
+#     :param item: item transform to get skinCluster node from.
+#     :type item: pm.nt.Transform
+#     :return: skinCluster deforming given item.
+#     :rtype: pm.nt.SkinCluster, None
+#     """
+#     import logging
+#     LOGGER.setLevel(logging.DEBUG)
+#     inputs = pm.listHistory(item)
+#     skin_clusters = []
+#     for _input in inputs:
+#         if isinstance(_input, pm.nodetypes.SkinCluster):
+#             LOGGER.debug(f'input: {_input} ({type(_input)})')
+#             skin_clusters.append(_input)
+#     # if len(skin_clusters) > 1:
+#     #     raise IndexError('Expected one skinCluster, got {}.'.format(
+#     #         len(skin_clusters)))
+#     skin_cluster = skin_clusters[0] if skin_clusters else None
+#     LOGGER.debug(f'skin_cluster: {skin_cluster}')
+#     LOGGER.setLevel(logging.INFO)
+#     return skin_cluster
+
+
 def get_skin_cluster(item):
-    inputs = pm.listHistory(item)
+    """
+    Return the skinCluster deforming given item's shape.
+    :param item: item transform to get skinCluster node from.
+    :type item: pm.nt.Transform
+    :return: skinCluster deforming given item.
+    :rtype: pm.nt.SkinCluster, None
+    """
+    pymel_item = get_pymel_item(item)
+    shapes = pymel_item.getShapes()
     skin_clusters = []
-    for _input in inputs:
-        if isinstance(_input, pm.nodetypes.SkinCluster):
-            LOGGER.debug(f'input: {_input} ({type(_input)})')
-            skin_clusters.append(_input)
-    # if len(skin_clusters) > 1:
-    #     raise IndexError('Expected one skinCluster, got {}.'.format(
-    #         len(skin_clusters)))
-    return skin_clusters[0] if skin_clusters else []
+    for shape in shapes:
+        LOGGER.info(f'shape: {shape}')
+        for skin_cluster in pm.listConnections(shape, s=True, d=False,
+                                               type='skinCluster'):
+            LOGGER.info(f'skin_cluster: {skin_cluster}')
+            skin_clusters.append(skin_cluster)
+
+    amount = len(skin_clusters)
+    if skin_clusters:
+        if amount > 1:
+            raise IndexError('Expected ony one single skin_cluster at most, '
+                             f'got {amount} ({skin_clusters}).')
+        return skin_clusters[0]
+    else:
+        LOGGER.info(f'Found {amount} skinCluster deforming {item} shapes.')
+        return None
 
 
 def get_single_influenced_items(items):

@@ -29,6 +29,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         self._fk_attr = None
 
     global_scale_null = item_root_limb_property('global_scale_null', None)
+    skin_global_scale_null = item_limb_property('skin_global_scale_null', None)
     tip_joint = item_limb_property('tip_joint', None)
 
     @property
@@ -232,9 +233,13 @@ class BaseRigBuilder(AbstractRigBuilder):
         LOGGER.debug(f'best_joint_parent: {parent}')
 
         for i, guide_jnt in enumerate(self.guide_joints):
-            joint = self._create_joint(
-                str(i + 1), parent=parent,
-                matrix=pm.xform(guide_jnt, q=True, ws=True, matrix=True))
+            kwargs = {
+                'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
+            if parent == self.global_skin_grp:
+                self.skin_global_scale_null = self._create_null(
+                    f'{str(i + 1)}_skin_global_scale', parent=parent, **kwargs)
+                parent = self.skin_global_scale_null
+            joint = self._create_joint(str(i + 1), parent=parent, **kwargs)
             joint.radius.set(guide_jnt.radius.get())
             pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
             parent = joint

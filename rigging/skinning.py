@@ -450,7 +450,6 @@ def restore_skin(item, file_path, ignore_missing=False):
     result = import_skin(item, file_path)
 
     normalize_weights(item, skin_cluster)
-
     return result
 
 

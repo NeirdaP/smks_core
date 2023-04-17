@@ -270,20 +270,6 @@ def get_versions(directory_path, ext):
         'smks_core.rigging.kabaret_tools.get_versions() instead')
 
 
-def get_latest_version(directory_path):
-    """return latest version in a given directory.
-    :param directory_path: path of directory
-    """
-    raise exceptions.DeprecatedError(
-        'DEPRECATED, USE '
-        'smks_core.rigging.kabaret_tools.get_latest_version() instead')
-
-    # for version in get_versions(directory_path):
-    #     path, file_name = os.path.split(version)
-    #     timestamp = get_version_timestamp(file_name)
-    # pass
-
-
 def get_project_from_scene():
     """Return project example: P:/KABARET_PROJECTS."""
     project = get_scene_info('project')
