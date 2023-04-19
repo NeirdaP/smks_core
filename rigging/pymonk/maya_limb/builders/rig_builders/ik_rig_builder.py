@@ -391,7 +391,7 @@ class IkRigBuilder(BaseRigBuilder):
                 zip(self.ik_joints, self.fk_joints, self.extended_skin_joints)):
             self._ik_fk_blend(ik, fk, skin, i)
 
-    def _create_children_controllers_anchor(self):
+    def _create_children_anims_anchor(self):
         """
         Create a null that follows the last skin joint, so that controllers
         can parent to it and follow the limb, whether it's in Ik or Fk mode.
