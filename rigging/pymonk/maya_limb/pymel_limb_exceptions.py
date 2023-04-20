@@ -121,3 +121,8 @@ class FollowerError(PymonkException):
 class SpaceSwitchCompatibilityError(PymonkException):
     def __init__(self, message):
         super(SpaceSwitchCompatibilityError, self).__init__(message)
+
+
+class LimbTypeError(PymonkException):
+    def __init__(self, message):
+        super(LimbTypeError, self).__init__(message)

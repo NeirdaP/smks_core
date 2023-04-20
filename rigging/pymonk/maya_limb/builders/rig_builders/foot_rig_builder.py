@@ -22,6 +22,8 @@ class FootRigBuilder(IkRigBuilder):
         return self.foot_ik_anim
 
     foot_ik_anim = item_limb_property(AttributesEnum.FOOT_IK_ANIM, None)
+    foot_reverse_ik_anim = item_limb_property(
+        AttributesEnum.FOOT_REVERSE_IK_ANIM, None)
 
     @staticmethod
     def _get_default_foot_ik_anim_scale(guide_jnt):

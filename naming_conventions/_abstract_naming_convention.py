@@ -127,6 +127,7 @@ class NamingConvention(object):
             'curveFromSurfaceIso': 'cfsi',
             'reverseCurve': 'rcrv',
             'set': 'set',
+            'remapValue': 'rv',
             # 'root': 'root',
         }
 

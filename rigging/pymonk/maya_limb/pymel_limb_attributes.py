@@ -73,11 +73,17 @@ class AttributesEnum:
     IK_HANDLES = 'ik_handles'
     IK_ANIM_GRP = 'ik_anim_grp'
     FOOT_IK_ANIM = 'foot_ik_anim'
+    FOOT_REVERSE_IK_ANIM = 'foot_reverse_ik_anim'
     IK_JOINTS_MIRROR = 'ik_joints_mirror'  # check if still needed
     IK_MIRROR = 'ik_mirror'  # check if still needed
     IK_SNAP = 'ik_snap'  # check if still needed
     # IK_SNAP_MIRROR = 'ik_snap_mirror'  # check if still needed
     # CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
+
+    # Reverse Foot Attributes
+    ROLL = 'roll'
+    ROLL_BREAK_ANGLE = 'roll_break_angle'
+    BANK = 'bank'
 
     # Ik-Fk Switch Attributes
     CHILDREN_ANIMS_ANCHOR = 'children_anims_anchor'
