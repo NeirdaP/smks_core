@@ -167,7 +167,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
 
-    def _create_base_joint(self, name, parent=None, matrix=IDENTITY,
+    def _create_base_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                            pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a joint named after self.limb_name and self.side
@@ -187,7 +187,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         :rtype: pm.nt.Joint
         """
         joint = base_joint(matrix=matrix, extra_part=name, parent=parent,
-                           **self.naming_args)
+                           radius=radius, **self.naming_args)
         self._initialize_joint_from_pymel_limb(joint)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
@@ -208,7 +208,9 @@ class BaseRigBuilder(AbstractRigBuilder):
         source_joints = self.skin_joints
         parent = source_joints[-1]
         matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
-        kwargs = {'name': 'tip', 'parent': parent, 'matrix': matrix}
+        radius = parent.radius.get()
+        kwargs = {'name': 'tip', 'parent': parent, 'radius': radius, 'matrix':
+                  matrix}
         self.tip_joint = self._create_base_joint(**kwargs)
         tip_joint = self.tip_joint
         pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)

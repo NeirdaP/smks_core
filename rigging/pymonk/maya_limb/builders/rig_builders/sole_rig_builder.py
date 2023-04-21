@@ -7,6 +7,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     SolePlacementError, LimbTypeError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
+from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.bounding_boxes import get_dimensions_from_joints, \
     get_items_bounding_box
@@ -179,6 +180,19 @@ class SoleRigBuilder(IkRigBuilder):
             pymel_limb, AttributesEnum.FOOT_REVERSE_IK_ANIM)
 
     @classmethod
+    def _recursive_get_foot_reverse_ik_anim_offset_null(cls, pymel_limb):
+        """
+        Recursively return the first foot_ik_anim controller found from given
+        pymel_limb, up to every parent.
+        :param pymel_limb: starting pymel_limb
+        :type pymel_limb: PymelLimb
+        :return: list of ik_handles for given PymelLimb of it's parents, is any
+        :rtype: pm.nt.Transform
+        """
+        return cls._recursive_get_label_connected_item(
+            pymel_limb, AttributesEnum.FOOT_REVERSE_IK_ANIM_OFFSET)
+
+    @classmethod
     def _recursive_get_parent_last_ik_controller(cls, pymel_limb):
         """
         Recursively return a list of ik controllers, starting from given
@@ -299,7 +313,7 @@ class SoleRigBuilder(IkRigBuilder):
         elif name == self.SubPartsNames.TIP:
             self.tip_offset_null = offset_null
 
-    def _create_sole_controllers(self):
+    def _create_sole_anims(self):
         """
         Create anim controllers for every guide_joint the limb has
         """
@@ -324,7 +338,8 @@ class SoleRigBuilder(IkRigBuilder):
             null = self._create_null(name, parent=parent, **kwargs)
             offset_null = self._create_null(f'{name}_offset', parent=null,
                                             **kwargs)
-            ctrl = self._create_ik_anim(name, parent=offset_null,
+            anim = self._create_ik_anim(name, parent=offset_null,
+                                        shape_preset=ShapePresets.SPHERE,
                                         **kwargs)
             # self._duplicate_guide_jnt_shape(guide_jnt, ctrl)
             LOGGER.info(f'Updating null\'s {null} position from guide_jnt'
@@ -332,7 +347,10 @@ class SoleRigBuilder(IkRigBuilder):
             pm.xform(null, ws=True, ro=self.aim_vector)
 
             # pm.parentConstraint(controller, self.skin_joints[i])
-            parent = ctrl
+
+            parent = anim
+            anim.t.set(lock=True)
+            anim.s.set(lock=True)
             self._assign_to_variable(name, offset_null)
 
     def _update_foot_ik_anim_shape(self):
@@ -537,7 +555,8 @@ class SoleRigBuilder(IkRigBuilder):
         # negative_roll_attr = self._get_sign_condition_attr(self.roll_attr,
         #                                                    positive=False)
 
-        pm.connectAttr(toes_break_angle_attr, self.foot_reverse_ik_anim.rx)
+        pm.connectAttr(toes_break_angle_attr,
+                       self.foot_reverse_ik_anim_offset_null.rx)
         pm.connectAttr(tip_break_angle_attr, self.tip_offset_null.rx)
         pm.connectAttr(self.negative_roll_attr, self.heel_offset_null.rx)
 
@@ -630,6 +649,11 @@ class SoleRigBuilder(IkRigBuilder):
     def foot_reverse_ik_anim(self):
         return self._recursive_get_foot_reverse_ik_anim(self.pymel_limb)
 
+    @property
+    def foot_reverse_ik_anim_offset_null(self):
+        return self._recursive_get_foot_reverse_ik_anim_offset_null(
+            self.pymel_limb)
+
     def _rig_foot_ik_anim(self):
         self._parent_sole_controllers_to_foot_ik_anim()
         self._update_foot_ik_anim_shape()
@@ -645,7 +669,7 @@ class SoleRigBuilder(IkRigBuilder):
     def build(self):
         self._pre_build()
         # self._create_reverse_joints()
-        self._create_sole_controllers()
+        self._create_sole_anims()
         self._parent_followers_ik_handles()
         self._rig_foot_ik_anim()
 

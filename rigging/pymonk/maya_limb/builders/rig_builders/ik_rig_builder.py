@@ -432,9 +432,14 @@ class IkRigBuilder(BaseRigBuilder):
             'reverse_ik',
             parent=self.global_anim_grp,
             matrix=matrix)
+        self.foot_reverse_ik_anim_offset_null = self._create_null(
+            'reverse_ik_anim_offset',
+            parent=ik_tip_anim_null,
+            matrix=matrix)
         self.foot_reverse_ik_anim = self._create_ik_anim(
-            'reverse_ik', shape_preset='Square', parent=ik_tip_anim_null,
-            matrix=matrix, scale=[radius, ] * 3)
+            'reverse_ik', shape_preset='Square',
+            parent=self.foot_reverse_ik_anim_offset_null, matrix=matrix,
+            scale=[radius, ] * 3)
         # pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
 
     def _parent_followers_ik_handles(self):
