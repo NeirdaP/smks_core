@@ -33,6 +33,7 @@ class SoleRigBuilder(IkRigBuilder):
         super(SoleRigBuilder, self).__init__(pymel_limb, limb_settings)
         self._roll_attr = None
         self._roll_break_angle_attr = None
+        self._roll_break_decrease_limit_attr = None
         self._bank_attr = None
         self._positive_roll_attr = None
         self._negative_roll_attr = None
@@ -59,6 +60,10 @@ class SoleRigBuilder(IkRigBuilder):
         return self._roll_break_angle_attr
 
     @property
+    def roll_break_decrease_limit_attr(self):
+        return self._roll_break_decrease_limit_attr
+
+    @property
     def bank_attr(self):
         return self._bank_attr
 
@@ -80,6 +85,10 @@ class SoleRigBuilder(IkRigBuilder):
 
     @property
     def default_break_value(self):
+        return 45
+
+    @property
+    def default_break_decrease_limit_value(self):
         return 90
 
     @staticmethod
@@ -151,7 +160,7 @@ class SoleRigBuilder(IkRigBuilder):
         :param pymel_limb: starting pymel_limb
         :type pymel_limb: PymelLimb
         :return: list of ik_handles for given PymelLimb of it's parents, is any
-        :rtype: list
+        :rtype: pm.nt.Transform
         """
         return cls._recursive_get_label_connected_item(
             pymel_limb, AttributesEnum.FOOT_IK_ANIM)
@@ -426,6 +435,12 @@ class SoleRigBuilder(IkRigBuilder):
                                                min_value=self.min_break_value,
                                                max_value=self.max_break_value,
                                                dv=self.default_break_value)
+        foot_ik_anim_null = foot_ik_anim.getParent()
+        self._roll_break_decrease_limit_attr = add_attr(
+            foot_ik_anim_null, 'double',
+            AttributesEnum.ROLL_BREAK_DECREASE_LIMIT,
+            min_value=self.min_break_value, max_value=self.max_break_value,
+            dv=self.default_break_decrease_limit_value)
         self._bank_attr = add_attr(foot_ik_anim, 'double', AttributesEnum.BANK,
                                    min_value=self.min_rot_value,
                                    max_value=self.max_rot_value)
@@ -441,15 +456,16 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr(self.roll_break_angle_attr, mdl.input2)
         return mdl.output
 
-    def _get_negate_roll_attr(self):
+    def _get_negated_attr(self, input_attr):
         """
         :return: -1 * roll
         :rtype: pm.Attribute
         """
+        attr_name = input_attr.attrName()
         mdl = self._create_node('multDoubleLinear',
-                                extra_part='negate_roll')
+                                extra_part=f'negated_{attr_name}')
         mdl.input1.set(-1)
-        pm.connectAttr(self.roll_attr, mdl.input2)
+        pm.connectAttr(input_attr, mdl.input2)
         return mdl.output
 
     def _get_roll_minus_break_angle_attr(self):
@@ -461,10 +477,14 @@ class SoleRigBuilder(IkRigBuilder):
         return add.output
 
     def _get_roll_break_decrease_attr(self):
+        roll_attr = self.roll_attr
         roll_break_angle_attr = self.roll_break_angle_attr
+        roll_break_decrease_limit_attr = self.roll_break_decrease_limit_attr
         remap = self._create_node('remapValue',
                                   extra_part='roll_break_decrease')
+        pm.connectAttr(roll_attr, remap.inputValue)
         pm.connectAttr(roll_break_angle_attr, remap.inputMin)
+        pm.connectAttr(roll_break_decrease_limit_attr, remap.inputMax)
         pm.connectAttr(roll_break_angle_attr, remap.outputMin)
         return remap.outValue
 
@@ -508,17 +528,18 @@ class SoleRigBuilder(IkRigBuilder):
         - self.tip_offset_null.rx
         - self.heel_offset_null.rx
         """
-        negated_roll_attr = self._get_negate_roll_attr()
         roll_minus_break_angle_attr = self._get_roll_minus_break_angle_attr()
         roll_break_decrease_attr = self._get_roll_break_decrease_attr()
         toes_break_angle_attr = self._get_toes_break_angle_attr(
             roll_break_decrease_attr)
         tip_break_angle_attr = self._get_tip_break_angle_attr(
             roll_minus_break_angle_attr)
+        # negative_roll_attr = self._get_sign_condition_attr(self.roll_attr,
+        #                                                    positive=False)
 
         pm.connectAttr(toes_break_angle_attr, self.foot_reverse_ik_anim.rx)
         pm.connectAttr(tip_break_angle_attr, self.tip_offset_null.rx)
-        pm.connectAttr(negated_roll_attr, self.heel_offset_null.rx)
+        pm.connectAttr(self.negative_roll_attr, self.heel_offset_null.rx)
 
     def _connect_bank_attr(self):
         """
@@ -526,13 +547,14 @@ class SoleRigBuilder(IkRigBuilder):
         """
         new_range = (-180, 180)
         targets = (self.out_offset_null.rz, self.in_offset_null.rz)
+        bank_attr = self.bank_attr
         if self.side_name == PymonkEnum.RIGHT:
             targets = list(targets)
             targets.reverse()
             new_range = list(new_range)
             new_range.reverse()
+            bank_attr = self._get_negated_attr(bank_attr)
 
-        bank_attr = self.bank_attr
         for i, target in enumerate(targets):
             sign_condition_attr = self._get_sign_condition_attr(bank_attr,
                                                                 bool(i))

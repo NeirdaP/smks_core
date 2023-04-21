@@ -83,6 +83,7 @@ class AttributesEnum:
     # Reverse Foot Attributes
     ROLL = 'roll'
     ROLL_BREAK_ANGLE = 'roll_break_angle'
+    ROLL_BREAK_DECREASE_LIMIT = 'roll_break_decrease_limit'
     BANK = 'bank'
 
     # Ik-Fk Switch Attributes
