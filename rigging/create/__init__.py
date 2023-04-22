@@ -136,6 +136,7 @@ def preset_curve(
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
+        extra_part='',
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,

@@ -424,6 +424,44 @@ class AbstractBuilder(ABC):
                     controller_tag, AttributesEnum.SYSTEM_NODES)
         return controller
 
+    def _create_preset_curve(
+            self, name, shape_direction=DEFAULT_AIM_AXIS,
+            shape_preset=DEFAULT_FK_CONTROLLER,
+            parent=None,
+            parent_controller=None,
+            matrix=IDENTITY,
+            pymonk_type=AttributesEnum.SYSTEM_NODES,
+            **kwargs):
+        """
+        Create a locator named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param shape_direction:
+        :type shape_direction: tuple, list
+        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :type shape_preset: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.nt.Transform
+        :param matrix: optional transform matrix
+        :type matrix: tuple, list
+        :param pymonk_type:
+        :type pymonk_type:
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        self.naming_args.update(kwargs)
+        preset_curve = create.preset_curve(
+            extra_part=name,
+            shape_direction=shape_direction,
+            shape_preset=shape_preset,
+            parent=parent,
+            matrix=matrix,
+            **self.naming_args)
+        self.pymel_limb.connect_multi_element(preset_curve, pymonk_type)
+        pm.select(clear=True)
+        return preset_curve
+
     def _create_global_group(self, name, extra_part=None, parent=None,
                              pymonk_type=AttributesEnum.GLOBAL_GROUPS):
         """

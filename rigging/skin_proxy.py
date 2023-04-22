@@ -1,11 +1,12 @@
 # import maya.cmds
 import pymel.core as pm
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import naming as maya_name
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from . import create
+from .shapes_lib import ShapePresets
 
 
 def create_proxy_curve_item(item, base_shape, main_axis, core_name,
@@ -56,23 +57,21 @@ def check_curve_items(curve_items):
 def create_skin_proxy(
         items, base_shape='Square', pre_inter=0, post_inter=0,
         name='skin_proxy', main_axis=None):
-
+    ind = Indent(0)
     skin_proxy = ''
     parents = []
     reparented_items = list(items)
 
     if not main_axis:
         # Get main item/chain's axis
-        LOGGER.info(
-            "Getting smart_main_axis from '{}' to '{}'..."
-            .format(reparented_items[1], reparented_items[0]))
-        main_axis = joints.get_smart_main_axis(
-            reparented_items[0], reparented_items[1])
+        LOGGER.info(f"Getting smart_main_axis from '{reparented_items[1]}' to "
+                    f"'{reparented_items[0]}'...")
+        main_axis = joints.get_smart_main_axis(*reparented_items)
         LOGGER.info('main_axis: {}'.format(main_axis))
 
     # Check if queried base_shape is valid
-    if base_shape not in ('Circle', 'Square'):
-        LOGGER.error('base_shape "{}" is not valid.'.format(base_shape))
+    if base_shape not in (ShapePresets.CIRCLE, ShapePresets.SQUARE):
+        LOGGER.error(f'base_shape "{base_shape}" is not valid.')
         return skin_proxy
 
     # Get base_name
@@ -80,10 +79,10 @@ def create_skin_proxy(
 
     # Create a curve for each item
     curve_items = []
-    proxy_base_name = '{}_skin_proxy'.format(base_name)
-    proxy_build_name = '{}_build'.format(proxy_base_name)
-    build_grp = pm.createNode(
-        'transform', name='_'.join((proxy_build_name, 'grp')))
+    proxy_base_name = f'{base_name}_skin_proxy'
+    proxy_build_name = f'{proxy_base_name}_build'
+    build_grp = pm.createNode('transform',
+                              name='_'.join((proxy_build_name, 'grp')))
 
     for item in reparented_items:
         sign = 1
@@ -93,43 +92,36 @@ def create_skin_proxy(
         if pre_inter:
             sign = -1
             pre_name = '_'.join((proxy_build_name, 'crv'))
-            curve_item = create_proxy_curve_item(
-                item, base_shape, main_axis, pre_name)
-            LOGGER.debug(
-                '{}Pre inter curve_item: {}'.format(SPACE * 3, curve_item))
+            curve_item = create_proxy_curve_item(item, base_shape, main_axis,
+                                                 pre_name)
+            LOGGER.debug(f'{ind.nt(3)}Pre inter curve_item: {curve_item}')
             curve_items.append(curve_item)
-            pm.move(
-                main_axis[0] * pre_inter * sign,
-                main_axis[1] * pre_inter * sign,
-                main_axis[2] * pre_inter * sign,
-                curve_item, objectSpace=True,
-                relative=True)
+            pm.move(main_axis[0] * pre_inter * sign,
+                    main_axis[1] * pre_inter * sign,
+                    main_axis[2] * pre_inter * sign,
+                    curve_item, objectSpace=True,
+                    relative=True)
 
         # Main Crv --------------------------------------------------------
-        curve_item = create_proxy_curve_item(
-            item, base_shape, main_axis, name)
-        LOGGER.debug(
-            '{}Main Crv curve_item: {}'.format(SPACE * 3, curve_item))
+        curve_item = create_proxy_curve_item(item, base_shape, main_axis, name)
+        LOGGER.debug(f'{ind.nt(3)}Main Crv curve_item: {curve_item}')
         curve_items.append(curve_item)
 
         # Post Inter-------------------------------------------------------
         if post_inter:
             sign = 1
-            post_name = '{}_crv'.format(proxy_build_name)
-            curve_item = create_proxy_curve_item(
-                item, base_shape, main_axis, post_name)
-            LOGGER.debug(
-                '{}Post inter curve_item: {}'.format(
-                    SPACE * 3, curve_item))
+            post_name = f'{proxy_build_name}_crv'
+            curve_item = create_proxy_curve_item(item, base_shape, main_axis,
+                                                 post_name)
+            LOGGER.debug(f'{ind.nt(3)}Post inter curve_item: {curve_item}')
             curve_items.append(curve_item)
-            pm.move(
-                main_axis[0] * post_inter * sign,
-                main_axis[1] * post_inter * sign,
-                main_axis[2] * post_inter * sign,
-                curve_item, objectSpace=True,
-                relative=True)
+            pm.move(main_axis[0] * post_inter * sign,
+                    main_axis[1] * post_inter * sign,
+                    main_axis[2] * post_inter * sign,
+                    curve_item, objectSpace=True,
+                    relative=True)
 
-    LOGGER.debug('curve_items: {}'.format(curve_items))
+    LOGGER.debug(f'curve_items: {curve_items}')
     if not check_curve_items(curve_items):
         raise RuntimeError('Something went wrong during curve_items creation.')
 
@@ -146,7 +138,7 @@ def create_skin_proxy(
         reverseSurfaceNormals=False,
         n=proxy_base_name)
     skin_proxy = nodes[0]
-    LOGGER.debug('{}nodes: {}'.format(SPACE * 2, nodes))
+    LOGGER.debug(f'{ind.nt(2)}nodes: {nodes}')
     nurbsTessellate = ''
     for node in nodes:
         if pm.objectType(node) == 'loft':
@@ -158,8 +150,7 @@ def create_skin_proxy(
 
     LOGGER.debug(' ')
     for item, parent in zip(reparented_items, parents):
-        LOGGER.debug(
-            "{}Parenting '{}' to '{}'...".format(SPACE * 2, item, parent))
+        LOGGER.debug(f"{ind.nt(2)}Parenting '{item}' to '{parent}'...")
         pm.parent(item, parent)
 
     pm.select(cl=True)

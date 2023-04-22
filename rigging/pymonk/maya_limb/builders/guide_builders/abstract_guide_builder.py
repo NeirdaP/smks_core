@@ -457,16 +457,12 @@ class AbstractGuideBuilder(AbstractBuilder):
         return super(AbstractGuideBuilder, self)._create_curve(
             *args, pymonk_type=pymonk_type, **kwargs)
 
-    def _create_curve_from_guides(self, guides, side=None, extra_part=''):
+    def _create_curve_from_guides(self, guides):
         """
         :param guides: set of guides
-        :type guides:
-        :param side:
-        :type side:
-        :param extra_part:
-        :type extra_part:
-        :return:
-        :rtype:
+        :type guides: set
+        :return: guide curve
+        :rtype: pm.nt.Transform
         """
 
         curve_kwargs = get_curve_dict_from_transforms(guides)
@@ -522,8 +518,8 @@ class AbstractGuideBuilder(AbstractBuilder):
         guides = self.guides if self.periodic else self.guides[:-1]
 
         if len(guides) < 3 and self.periodic:
-            raise SegmentsError('Expected at least 3 guides to create '
-                                'periodic curve, got {}.'.format(len(guides)))
+            raise SegmentsError(f'Expected at least 3 guides to create '
+                                f'periodic curve, got {len(guides)}.')
 
         # create nurbs curve with 1 point for each guide
         self._create_curve_from_guides(guides=guides)
@@ -561,18 +557,16 @@ class AbstractGuideBuilder(AbstractBuilder):
                     pm.connectAttr(locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
                 else:
-                    extra_part = '{}square_corner{}'.format(extra_part, i)
+                    extra_part = f'{extra_part}square_corner{i}'
                     square_locator = create.locator(
                         core_name=self.limb_name,
                         side=self.side_name,
                         parent=self.base_guide,
                         naming_convention=self.naming_convention,
-                        extra_part=extra_part
-                    )
+                        extra_part=extra_part)
                     square_locator_shape = square_locator.getShape()
-                    pm.connectAttr(
-                        square_locator_shape.worldPosition[0],
-                        poly_shape.pnts[i])
+                    pm.connectAttr(square_locator_shape.worldPosition[0],
+                                   poly_shape.pnts[i])
                     md_type = 'multiplyDivide'
                     square_md = pm.createNode(
                         md_type, n=self.naming_convention.get_name(
@@ -594,16 +588,15 @@ class AbstractGuideBuilder(AbstractBuilder):
                         square_locator, AttributesEnum.GUIDE_SYSTEM_NODES)
 
         else:
-            raise ValueError('Expected 3 or 4 vertices, got {}'.format(
-                vertices))
+            raise ValueError(f'Expected 3 or 4 vertices, got: {vertices}.')
 
         lambert_shader = assign_lambert(
             [poly_plane, ], self.GUIDE_SHADER_NAME, use_existing=True)
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
         pm.parent(poly_plane, self.guide_helpers_grp)
-        self.pymel_limb.connect_multi_element(
-            poly_plane, AttributesEnum.GUIDE_SYSTEM_NODES)
+        self.pymel_limb.connect_multi_element(poly_plane,
+                                              AttributesEnum.GUIDE_SYSTEM_NODES)
 
         return poly_plane
 

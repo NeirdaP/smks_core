@@ -30,10 +30,14 @@ class RibbonRigBuilder(BaseRigBuilder):
     Ribbon Rig builder that creates Ribbon from skin_joints.
     """
 
-    def __init__(self, pymel_limb, limb_settings, sections=10):
+    def __init__(self, pymel_limb, limb_settings):
         super(RibbonRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-        self.sections = sections
+        try:
+            self.sections = self.pymel_limb.ribbon_sections
+        except (pm.MayaAttributeError, AttributeError) as e:
+            LOGGER.warning(f'{e}. Forcing 5 sections.')
+            self.sections = 5
 
         self.base_name = self.pymel_limb.label
         self._controls = None
@@ -397,8 +401,26 @@ class RibbonRigBuilder(BaseRigBuilder):
         joints_list = list(self.follower_skin_joints)
         joints_list.insert(0, self.leader_skin_joints[0])
         joints_list.append(self.leader_skin_joints[-1])
-        skin_proxy, build_grp = skin_proxy_tools.create_skin_proxy(
-            joints_list, main_axis=self.aim_vector)
+
+        proxy_crvs = []
+        for i, joint in enumerate(joints_list):
+            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+            scale = (joint.radius.get(), ) * 3
+            crv = self._create_preset_curve(f'{i}_ribbon_skin_proxy',
+                                            shape_preset=ShapePresets.SQUARE,
+                                            scale=scale,
+                                            matrix=matrix)
+            proxy_crvs.append(crv)
+
+        pm.loft(proxy_crvs)
+
+        ### WIP ###
+        skin_proxy = None
+        build_grp = None
+        ### WIP ###
+
+        # skin_proxy, build_grp = skin_proxy_tools.create_skin_proxy(
+        #     joints_list, main_axis=self.aim_vector)
         pm.parent([skin_proxy, build_grp], self.system_grp)
 
     def skin_width_build_curves(self):
