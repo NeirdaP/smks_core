@@ -51,7 +51,7 @@ class AbstractBuilder(ABC):
         # self.ik_fk = self.pymel_limb.ik_fk.get()
         self.color = self.pymel_limb.color.get()
         self.auto_follow = self.pymel_limb.auto_follow.get()
-        LOGGER.info(f'self.pymel_limb: {self.pymel_limb} (auto_follow: '
+        LOGGER.debug(f'self.pymel_limb: {self.pymel_limb} (auto_follow: '
                     f'{self.auto_follow})')
 
         self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
@@ -159,7 +159,7 @@ class AbstractBuilder(ABC):
         :return: naming_convention ready name
         :rtype: str
         """
-        LOGGER.info(f'self.name_args: {self.name_args}')
+        LOGGER.debug(f'self.name_args: {self.name_args}')
         return self.naming_convention.get_name(item_type=item_type,
                                                extra_part=extra_part,
                                                **self.name_args)
@@ -550,13 +550,13 @@ class AbstractBuilder(ABC):
         :type pymonk_type: str
         """
         ind = Indent(0)
-        LOGGER.info(f'Creating {attr_name} controller set...')
+        LOGGER.debug(f'Creating {attr_name} controller set...')
         core_name = self.pymel_limb.label
         name = self.naming_convention.get_name(
             core_name, 'set',
             side=self.name_args.get('side'), extra_part=attr_name)
         controllers = self.pymel_limb.get_connected_elements(attr_name)
-        LOGGER.info(f'{ind.nt(1)}{len(controllers)} controllers found.')
+        LOGGER.debug(f'{ind.nt(1)}{len(controllers)} controllers found.')
         controller_set = pm.sets(controllers, n=name)
         self.pymel_limb.connect_multi_element(controller_set, pymonk_type)
         return controller_set

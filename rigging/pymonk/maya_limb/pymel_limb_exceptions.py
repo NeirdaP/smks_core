@@ -126,3 +126,13 @@ class SpaceSwitchCompatibilityError(PymonkException):
 class LimbTypeError(PymonkException):
     def __init__(self, message):
         super(LimbTypeError, self).__init__(message)
+
+
+class ShapePresetError(PymonkException):
+    def __init__(self, message):
+        super(ShapePresetError, self).__init__(message)
+
+
+class ShapeTypeError(PymonkException):
+    def __init__(self, message):
+        super(ShapeTypeError, self).__init__(message)

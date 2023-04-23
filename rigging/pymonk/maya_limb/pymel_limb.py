@@ -233,7 +233,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :return:
         :rtype:
         """
-        LOGGER.info(f'Connecting {source_attr} -> {destination_attr} 1...')
+        LOGGER.debug(f'Connecting {source_attr} -> {destination_attr} 1...')
         LOGGER.debug(f'lock_source: {lock_source}')
         LOGGER.debug(f'lock_destination: {lock_destination}')
         # if not source_attr:
@@ -313,16 +313,16 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :rtype: str, None
         """
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}setting name of self: {self}...')
-        LOGGER.info(f'{ind.nt(1)}self.label: {self.label}')
-        LOGGER.info(f'{ind.nt(1)}self.increment: {self.increment.get()}')
+        LOGGER.debug(f'{ind.nt()}setting name of self: {self}...')
+        LOGGER.debug(f'{ind.nt(1)}self.label: {self.label}')
+        LOGGER.debug(f'{ind.nt(1)}self.increment: {self.increment.get()}')
         new_name = self.naming_convention.get_name(core_name=self.label,
                                                    item_type='limb',
                                                    side=self.get_side_name(),
                                                    extra_part='')
-        LOGGER.info(f'{ind.nt(1)}new_name: {new_name}')
+        LOGGER.debug(f'{ind.nt(1)}new_name: {new_name}')
         if self.nodeName() != new_name:
-            LOGGER.info(f'{ind.nt(2)}Renaming {self} '
+            LOGGER.debug(f'{ind.nt(2)}Renaming {self} '
                         f'({self.global_index.get()}) into {new_name}...')
             result = pm.rename(self, new_name)
             LOGGER.debug(f'Result: {result}')

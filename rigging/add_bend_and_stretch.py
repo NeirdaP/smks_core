@@ -3,7 +3,8 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators, joints
 from smks_core.rigging import create, rig_tools
-from smks_core.rigging import skin_proxy
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders import \
+    skin_proxy_builder
 from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
@@ -320,7 +321,7 @@ def add_bend_and_stretch(
 
     if create_proxy:
         LOGGER.info('Creating Skin Proxy...')
-        skin_proxy.create_skin_proxy(
+        skin_proxy_builder.create_skin_proxy(
             chain_items,
             pre_inter=0,
             post_inter=0,

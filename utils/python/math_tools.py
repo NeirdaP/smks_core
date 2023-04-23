@@ -70,8 +70,8 @@ def is_close(a, b, rel_tol=1e-09, abs_tol=0.0):
 
 def check_lists(list_a, list_b):
     if len(list_a) != len(list_b):
-        raise ListSizeError('Expected lists of same size, got {} and {}'
-                            .format(len(list_a), len(list_b)))
+        raise ListSizeError(f'Expected lists of same size, got {len(list_a)} '
+                            f'and {len(list_b)}')
 
 
 def compare_list_values(list_a, list_b, tolerance=0.0001):

@@ -42,9 +42,9 @@ class EyeModBuilder(EyeBaseBuilder):
         LOGGER.debug(f'{ind.nt(2)}Setting UVs...')
         parts_to_map = [part.system_msh.faces for part in self.buildable_parts
                         if part.system_msh]
-        LOGGER.info(f'{ind.nt(3)}parts_to_map:')
+        LOGGER.debug(f'{ind.nt(3)}parts_to_map:')
         for part in parts_to_map:
-            LOGGER.info(f'{ind.nt(4)}- {part}')
+            LOGGER.debug(f'{ind.nt(4)}- {part}')
         layout_uvs(parts_to_map)
 
         LOGGER.debug(f'{ind.nt(2)}center_item: {self.center_item}')

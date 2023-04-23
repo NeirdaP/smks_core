@@ -52,12 +52,10 @@ class Eyeball(EyePartsBuilder):
         """
         Create Eyeball control attributes
         """
-        LOGGER.info('test 1')
         self.pymel_limb.add_attr('separator', f'{self._name}_controls')
         self.pymel_limb.add_attr('double', f'{self._name}_ratio',
                                  min_value=0.01, max_value=1.0,
                                  dv=self.default_eyeball_ratio)
-        LOGGER.info('test 2')
 
     def _create_build_curves(self):
         # create circle arc curve
@@ -145,8 +143,8 @@ class Eyeball(EyePartsBuilder):
         pm.connectAttr(
             self.eyeball_revolve_crv.getShape().worldSpace[0],
             self.eyeball_revolve_crv_info.inputCurve)
-        LOGGER.info('self.aim_vector_name: {}'.format(self.aim_vector_name))
-        LOGGER.info('self.abs_aim_vector_name: {}'.format(
+        LOGGER.debug('self.aim_vector_name: {}'.format(self.aim_vector_name))
+        LOGGER.debug('self.abs_aim_vector_name: {}'.format(
             self.abs_aim_vector_name))
         pm.connectAttr(
             '{}.controlPoints[10].{}Value'.format(

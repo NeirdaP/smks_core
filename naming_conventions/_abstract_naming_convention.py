@@ -128,6 +128,7 @@ class NamingConvention(object):
             'reverseCurve': 'rcrv',
             'set': 'set',
             'remapValue': 'rv',
+            'skinCluster': 'sc',
             # 'root': 'root',
         }
 

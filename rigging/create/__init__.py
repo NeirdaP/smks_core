@@ -147,7 +147,8 @@ def preset_curve(
     _rig_element = RigElements.NURBS_CURVE
     return abstract.dag_node(
         name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, side=side),
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
         parent=parent,
         shape_type=_rig_element,
         matrix=matrix,
@@ -173,7 +174,7 @@ def controller(
     """
     Return a new controller item
     """
-    LOGGER.info(f'scale: {scale}')
+    LOGGER.debug(f'scale: {scale}')
     _rig_element = RigElements.CONTROLLER
     new_controller = abstract.dag_node(
         name=naming_convention.get_name(

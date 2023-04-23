@@ -115,7 +115,7 @@ class Core(EyeAbstractBuilder):
             return self.anim_grp
         except (pm.MayaAttributeError, ConnectionError) as e:
             LOGGER.warning(str(e))
-            LOGGER.info('Creating anim groups...')
+            LOGGER.debug('Creating anim groups...')
             # self.global_anim_grp = self._create_global_group('anim')
             self.anim_grp = self._create_group('anim')
             pm.parent(self.anim_grp, self.root.get_anims()[-1])
@@ -269,7 +269,7 @@ class Core(EyeAbstractBuilder):
         # self.pymel_limb.connect_multi_element(
         #     self.aim_anim, AttributesEnum.CONTROLLERS)
         set_color(self.aim_anim, self.color)
-        LOGGER.info(f'self.aim_anim: {self.aim_anim}')
+        LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
         self.aim_anim_null = self._create_null('aim_anim')
         self.anim_null = self._create_null('anim')
@@ -279,7 +279,7 @@ class Core(EyeAbstractBuilder):
 
         pm.xform(self.anim_null, ws=True, m=pm.xform(
             self.guide_joint, ws=True, m=True, q=True))
-        LOGGER.info(f'self.aim_anim: {self.aim_anim}')
+        LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
         # self._report_pymel_limb_attributes()
 
@@ -377,21 +377,21 @@ class Core(EyeAbstractBuilder):
             divisions=(3, ) * 3,
             ldivisions=(3, ) * 3,
         )
-        LOGGER.info(f'lattice_nodes: {lattice_nodes}')
+        LOGGER.debug(f'lattice_nodes: {lattice_nodes}')
         ffd = lattice_nodes[0]
-        LOGGER.info(f'ffd: {ffd}')
+        LOGGER.debug(f'ffd: {ffd}')
         ffd.outsideLattice.set(1)  # set to all
 
         import logging
         LOGGER.setLevel(logging.DEBUG)
         self.ffd = lattice_nodes[0]
-        LOGGER.info('self.ffd: {}'.format(self.ffd))
+        LOGGER.debug('self.ffd: {}'.format(self.ffd))
         LOGGER.setLevel(logging.INFO)
         # raise RuntimeError('Stop')
         self.lattice = lattice_nodes[1]
         self.lattice_base = lattice_nodes[2]
-        LOGGER.info(f'self.lattice: {self.lattice}')
-        LOGGER.info(f'self.lattice_base: {self.lattice_base}')
+        LOGGER.debug(f'self.lattice: {self.lattice}')
+        LOGGER.debug(f'self.lattice_base: {self.lattice_base}')
         pm.parent(self.lattice, self.ffd_null)
         pm.parent(self.lattice_base, self.ffd_null)
         pm.parent(self.ffd_null, self.ffd_system_grp)
@@ -456,7 +456,7 @@ class Core(EyeAbstractBuilder):
     #     #     SPACE, self.pymel_limb))
 
     def initialize_eye_loc_hierarchy(self):
-        LOGGER.info(f'self.side_name: {self.side_name}')
+        LOGGER.debug(f'self.side_name: {self.side_name}')
         # if self.system_grp:
         #     raise ExistingModError(f'{self.pymel_limb} already has a built '
         #                            f'Mod system.')
@@ -464,7 +464,7 @@ class Core(EyeAbstractBuilder):
         self._create_msh_system_groups()
         self._parent_msh_system_groups()
         self._set_groups_visibility()
-        LOGGER.info(f'self.side_name: {self.side_name}')
+        LOGGER.debug(f'self.side_name: {self.side_name}')
         xforms.matrix_constraint(self.guide_joint, self.msh_grp, mo=False)
 
     def create_msh(self):

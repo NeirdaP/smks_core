@@ -8,12 +8,9 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
 class EyeAbstractBuilder(AbstractBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeAbstractBuilder, self).__init__(pymel_limb, limb_settings)
-        LOGGER.info('Using {} as self.eye_loc...'.format(pymel_limb))
 
         self.radius = self.pymel_limb.radius.get()
-
         self.definition = limb_settings.definition
-
         # Eye
         self.default_radius = limb_settings.default_radius
         # Eyeball

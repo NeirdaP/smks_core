@@ -101,10 +101,10 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of ik handles if any, or empty list.
         :rtype: list
         """
-        LOGGER.info(f'pymel_limb: {pymel_limb}')
+        LOGGER.debug(f'pymel_limb: {pymel_limb}')
         try:
             ik_handles = pymel_limb.get_ik_handles()
-            LOGGER.info(f'ik_handles: {ik_handles}')
+            LOGGER.debug(f'ik_handles: {ik_handles}')
             return ik_handles
         except (pm.MayaAttributeError, ConnectionError) as e:
             LOGGER.error(str(e))
@@ -121,7 +121,7 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of ik_handles for given PymelLimb of it's parents, is any
         :rtype: list
         """
-        LOGGER.info(f'Getting ik handles from {pymel_limb}...')
+        LOGGER.debug(f'Getting ik handles from {pymel_limb}...')
         ik_handles = cls._get_limb_ik_handles(pymel_limb)
         if not ik_handles:
             return ik_handles
@@ -144,7 +144,7 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of ik_handles for given PymelLimb of it's parents, is any
         :rtype: pm.nt.Transform
         """
-        LOGGER.info(f'Getting any item connected to '
+        LOGGER.debug(f'Getting any item connected to '
                     f'{pymel_limb}.{label_attribute}...')
         try:
             return pymel_limb.get_connected_element(label_attribute)
@@ -203,7 +203,7 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of last ik controllers
         :rtype: list
         """
-        LOGGER.info(f'Getting last ik controllers from {pymel_limb}...')
+        LOGGER.debug(f'Getting last ik controllers from {pymel_limb}...')
         try:
             ik_controller = pymel_limb.get_ik_anims()[-1]
             if not ik_controller:
@@ -226,11 +226,11 @@ class SoleRigBuilder(IkRigBuilder):
         ind = Indent(0)
         positions = [pm.xform(guide, q=True, ws=True, t=True) for guide in
                      guide_transforms]
-        LOGGER.info(f'positions: {positions}')
+        LOGGER.debug(f'positions: {positions}')
         abs_x_positions = []
         z_positions = []
         for i, position in enumerate(positions):
-            LOGGER.info(f'{i}: {position}')
+            LOGGER.debug(f'{i}: {position}')
             x, y, z = position
             abs_x_positions.append(abs(x))
             z_positions.append(z)
@@ -238,37 +238,37 @@ class SoleRigBuilder(IkRigBuilder):
         names = {}
         for guide_transform, position in zip(guide_transforms, positions):
             x, y, z = position
-            LOGGER.info(f'{ind.nt(1)}guide_transform: {guide_transform}')
-            LOGGER.info(f'{ind.nt(2)}x: {x}')
-            LOGGER.info(f'{ind.nt(2)}y: {y}')
-            LOGGER.info(f'{ind.nt(2)}z: {z}')
+            LOGGER.debug(f'{ind.nt(1)}guide_transform: {guide_transform}')
+            LOGGER.debug(f'{ind.nt(2)}x: {x}')
+            LOGGER.debug(f'{ind.nt(2)}y: {y}')
+            LOGGER.debug(f'{ind.nt(2)}z: {z}')
 
-            LOGGER.info(f'{ind.nt(3)}Checking if x ({x}) == min('
+            LOGGER.debug(f'{ind.nt(3)}Checking if x ({x}) == min('
                         f'abs_x_positions) ({min(abs_x_positions)})')
             if abs(x) == min(abs_x_positions):
-                LOGGER.info(f'{ind.nt(4)}Yes!')
+                LOGGER.debug(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.IN
 
-            LOGGER.info(f'{ind.nt(3)}Checking if x ({x}) == max(abs_x_positions)'
+            LOGGER.debug(f'{ind.nt(3)}Checking if x ({x}) == max(abs_x_positions)'
                         f' ({max(abs_x_positions)})')
             if abs(x) == max(abs_x_positions):
-                LOGGER.info(f'{ind.nt(4)}Yes!')
+                LOGGER.debug(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.OUT
 
-            LOGGER.info(f'{ind.nt(3)}Checking if z ({z}) == min(z_positions)'
+            LOGGER.debug(f'{ind.nt(3)}Checking if z ({z}) == min(z_positions)'
                         f' ({min(z_positions)})')
             if z == min(z_positions):
-                LOGGER.info(f'{ind.nt(4)}Yes!')
+                LOGGER.debug(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.HEEL
 
-            LOGGER.info(f'{ind.nt(3)}Checking if z ({z}) == max(z_positions)'
+            LOGGER.debug(f'{ind.nt(3)}Checking if z ({z}) == max(z_positions)'
                         f' ({max(z_positions)})')
             if z == max(z_positions):
-                LOGGER.info(f'{ind.nt(4)}Yes!')
+                LOGGER.debug(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.TIP
-        LOGGER.info(f'{ind.nt()}names dict:')
+        LOGGER.debug(f'{ind.nt()}names dict:')
         for key, value in names.items():
-            LOGGER.info(f'{ind.nt(1)}- {key}: {value}')
+            LOGGER.debug(f'{ind.nt(1)}- {key}: {value}')
 
         if not len(names) == len(guide_transforms):
             raise SolePlacementError(f'Unable to clearly identify tip, heel, '
@@ -278,13 +278,13 @@ class SoleRigBuilder(IkRigBuilder):
     def _get_all_parent_ik_handles(self):
         all_parent_ik_handles = self._recursive_get_parent_ik_handles(
             self.parent_pymel_limb)
-        LOGGER.info(f'all_parent_ik_handles: {all_parent_ik_handles}')
+        LOGGER.debug(f'all_parent_ik_handles: {all_parent_ik_handles}')
 
     def _connect_all_parent_ik_controllers(self):
         all_parent_ik_controllers = \
             self._recursive_get_parent_last_ik_controller(
                 self.parent_pymel_limb)
-        LOGGER.info(f'all_parent_ik_controllers: {all_parent_ik_controllers}')
+        LOGGER.debug(f'all_parent_ik_controllers: {all_parent_ik_controllers}')
         parent = self.ik_anims[-1]
         for ik_controller in all_parent_ik_controllers:
             null = ik_controller.getParent()
@@ -331,10 +331,10 @@ class SoleRigBuilder(IkRigBuilder):
         for guide in guide_transforms:
             kwargs = {'matrix': pm.xform(guide, q=True, ws=True,
                                          matrix=True)}
-            LOGGER.info(f'{ind.nt(1)}Searching for key {guide} in sole_dict'
+            LOGGER.debug(f'{ind.nt(1)}Searching for key {guide} in sole_dict'
                         f' {sole_dict}')
             name = sole_dict.get(guide)
-            LOGGER.info(f'{ind.nt(2)}name {name}.')
+            LOGGER.debug(f'{ind.nt(2)}name {name}.')
             null = self._create_null(name, parent=parent, **kwargs)
             offset_null = self._create_null(f'{name}_offset', parent=null,
                                             **kwargs)
@@ -342,7 +342,7 @@ class SoleRigBuilder(IkRigBuilder):
                                         shape_preset=ShapePresets.SPHERE,
                                         **kwargs)
             # self._duplicate_guide_jnt_shape(guide_jnt, ctrl)
-            LOGGER.info(f'Updating null\'s {null} position from guide_jnt'
+            LOGGER.debug(f'Updating null\'s {null} position from guide_jnt'
                         f' {guide}...')
             pm.xform(null, ws=True, ro=self.aim_vector)
 
@@ -357,9 +357,9 @@ class SoleRigBuilder(IkRigBuilder):
         guide_transforms = self.guide_transforms
         guide_transforms.append(self.foot_ik_anim)
         bbox = [-1, -1, -1, 1, 1, 1]
-        LOGGER.info(f'bbox: {bbox} (before)')
+        LOGGER.debug(f'bbox: {bbox} (before)')
         bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
-        LOGGER.info(f'bbox: {bbox} (after)')
+        LOGGER.debug(f'bbox: {bbox} (after)')
         minx, miny, minz, maxx, maxy, maxz = bbox
         coordinates = (
             ((5, 9), (minx, miny, maxz)),
@@ -401,8 +401,8 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype:
         """
         attr_name = input_angle_attr.attrName()
-        LOGGER.info(f'positive: {positive}')
-        LOGGER.info(f'target: {target}')
+        LOGGER.debug(f'positive: {positive}')
+        LOGGER.debug(f'target: {target}')
         sign = 'posi' if positive else 'nega'
         condition = self._create_node('condition',
                                       extra_part=f'{attr_name}_{sign}tive')
@@ -425,7 +425,7 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype: pm.Attribute
         """
         attr_name = input_attr.attrName()
-        LOGGER.info(f'positive: {positive}')
+        LOGGER.debug(f'positive: {positive}')
         sign = 'posi' if positive else 'nega'
         condition = self._create_node('condition',
                                       extra_part=f'{attr_name}_{sign}tive')
@@ -580,16 +580,16 @@ class SoleRigBuilder(IkRigBuilder):
             pm.connectAttr(sign_condition_attr, target)
 
     def _connect_sole_offset_nulls(self):
-        LOGGER.info(f'self.in_offset_null: {self.in_offset_null}')
-        LOGGER.info(f'self.out_offset_null: {self.out_offset_null}')
-        LOGGER.info(f'self.heel_offset_null: {self.heel_offset_null}')
-        LOGGER.info(f'self.heel_offset_null: {self.heel_offset_null}')
+        LOGGER.debug(f'self.in_offset_null: {self.in_offset_null}')
+        LOGGER.debug(f'self.out_offset_null: {self.out_offset_null}')
+        LOGGER.debug(f'self.heel_offset_null: {self.heel_offset_null}')
+        LOGGER.debug(f'self.heel_offset_null: {self.heel_offset_null}')
 
     # def _create_ik_tip_joint(self):
     #     """
     #     Create an ik tip joint based on tip_guide's position.
     #     """
-    #     LOGGER.info(f'Creating tip_joint for limb {self.pymel_limb}...')
+    #     LOGGER.debug(f'Creating tip_joint for limb {self.pymel_limb}...')
     #     source_joints = self.ik_joints
     #     parent = source_joints[-1]
     #     matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
@@ -599,7 +599,7 @@ class SoleRigBuilder(IkRigBuilder):
     #     pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
     #     tip_joint.jo.set(0, 0, 0)
     #     tip_joint.r.set(0, 0, 0)
-    #     LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
+    #     LOGGER.debug(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
 
     # def _create_reverse_ik_tip_anim(self):
     #     """

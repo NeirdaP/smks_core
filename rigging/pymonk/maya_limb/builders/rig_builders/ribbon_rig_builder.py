@@ -1,26 +1,28 @@
+import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE, Indent
+
+from smks_core.utils.python.math_tools import similar_float_lists, \
+    compare_list_values
+from smks_core.utils.maya import axes
+from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.display import set_color
+
+from smks_core.rigging import mass_conservation
+from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.rigging.xforms import position_to_matrix
+
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingTipJointError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.display import set_color
-
-from smks_core.rigging.xforms import position_to_matrix
-
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
-    import BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
-
-from smks_core.logging import LOGGER, SPACE, Indent
-import pymel.core as pm
-
-from smks_core.rigging.shapes_lib import ShapePresets
-from smks_core.utils.maya import axes
-from smks_core.utils.maya.attributes import add_attr
-from smks_core.rigging import mass_conservation
-from smks_core.rigging import skin_proxy as skin_proxy_tools
-from smks_core.utils.python.math_tools import similar_float_lists
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
+    import BaseRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
+    skin_proxy_builder import SkinProxyBuilder
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -52,9 +54,15 @@ class RibbonRigBuilder(BaseRigBuilder):
         self.use_history = True
         self.name_args['core_name'] = f'{self.limb_name}_ribbon'
 
+        self._skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
+
     # Properties for items to be created
     anim_grp = item_limb_property('anim_grp', None)
     ribbon_geometry = item_limb_property('ribbon_geometry', None)
+
+    @property
+    def skin_proxy_builder(self):
+        return self._skin_proxy_builder
 
     @property
     def mid_skin_joint(self):
@@ -73,7 +81,7 @@ class RibbonRigBuilder(BaseRigBuilder):
     def follower_skin_joints(self):
         follower_skin_joints = self.pymel_limb.get_connected_elements(
             AttributesEnum.RIBBON_FOLLOWER_SKIN_JOINTS)
-        LOGGER.info(f'follower_skin_joints: {follower_skin_joints}')
+        LOGGER.debug(f'follower_skin_joints: {follower_skin_joints}')
         return follower_skin_joints
 
     @property
@@ -98,15 +106,15 @@ class RibbonRigBuilder(BaseRigBuilder):
         self._controls = controls
 
     def _initialize_parameters(self):
-        LOGGER.info(f'skin_joints: {self.skin_joints}')
+        LOGGER.debug(f'skin_joints: {self.skin_joints}')
         mid_joint = self.skin_joints[-1]
-        LOGGER.info(f'mid_joint: {mid_joint}')
+        LOGGER.debug(f'mid_joint: {mid_joint}')
         self.ribbon_width = mid_joint.radius.get() * .5
         controllers = self.extended_skin_joints
         self.controls = len(controllers)  # start, mid, end
-        LOGGER.info('self.skin_joints:')
+        LOGGER.debug('self.skin_joints:')
         for i, joint in enumerate(self.skin_joints):
-            LOGGER.info(f'    - [{i}] {joint}')
+            LOGGER.debug(f'    - [{i}] {joint}')
 
     def _create_system_grp(self):
         # self.system_grp = pm.createNode(
@@ -171,12 +179,12 @@ class RibbonRigBuilder(BaseRigBuilder):
                     (-length * .5 + j * length_step) * aim + _width * up
                     for aim, up in zip(aim_vector, up_vector)
                 ]
-                LOGGER.info(f'{SPACE}- {j} {point}')
+                LOGGER.debug(f'{SPACE}- {j} {point}')
                 points.append(point)
             # Print the list of all 2D points
-            LOGGER.info(f'points {len(points)}: ')
+            LOGGER.debug(f'points {len(points)}: ')
             for point in points:
-                LOGGER.info(f'{SPACE}- {point}')
+                LOGGER.debug(f'{SPACE}- {point}')
             curve = self._create_curve(name='out' if i else 'in',
                                        periodic=self.periodic, **{'p': points})
             pm.parent(curve, self.system_grp)
@@ -205,7 +213,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         self._create_build_curves()
         self._create_loft_surface()
         ribbon_geometry = self.ribbon_geometry
-        LOGGER.info(f'ribbon_geometry: {ribbon_geometry} '
+        LOGGER.debug(f'ribbon_geometry: {ribbon_geometry} '
                     f'({type(ribbon_geometry)})')
         pm.select(clear=True)
         pm.parent(ribbon_geometry, self.system_grp)
@@ -293,7 +301,7 @@ class RibbonRigBuilder(BaseRigBuilder):
     def add_mass_compensation(self):
         """Add Mass Compensation."""
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Adding mass compensation on {self.pymel_limb} '
+        LOGGER.debug(f'{ind.nt()}Adding mass compensation on {self.pymel_limb} '
                     f'ribbon...')
         # loft_shape = pm.listRelatives(self.geometry, shapes=True)[0]
         # curve_from_surf_node = pm.createNode('curveFromSurfaceIso',
@@ -303,8 +311,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         curve_from_surf_node = self._create_node('curveFromSurfaceIso')
         curve_info_node = self._create_node('curveInfo')
 
-        LOGGER.info(f'{ind.nt(1)}curve_from_surf_node: {curve_from_surf_node}')
-        LOGGER.info(f'{ind.nt(1)}curve_info_node: {curve_info_node}')
+        LOGGER.debug(f'{ind.nt(1)}curve_from_surf_node: {curve_from_surf_node}')
+        LOGGER.debug(f'{ind.nt(1)}curve_info_node: {curve_info_node}')
 
         # pm.connectAttr(
         #     '{}.worldSpace[0]'.format(loft_shape),
@@ -355,25 +363,25 @@ class RibbonRigBuilder(BaseRigBuilder):
         pm.connectAttr(mass_comp_output, mass_comp_attr)
 
         for joint in self.follower_skin_joints:
-            LOGGER.info(f'{ind.nt(2)}joint: {joint}')
+            LOGGER.debug(f'{ind.nt(2)}joint: {joint}')
             for axis in 'xyz':
-                LOGGER.info(f'{ind.nt(3)}axis: {axis}')
+                LOGGER.debug(f'{ind.nt(3)}axis: {axis}')
                 if axis == axes.get_axis_from_vector(self.aim_vector):
                     source = stretch_ratio_attr
                 else:
                     source = mass_comp_attr
-                LOGGER.info(f'{ind.nt(3)}source: {source}')
+                LOGGER.debug(f'{ind.nt(3)}source: {source}')
                 destination = f'{joint}.s{axis}'
                 connections = set(pm.listConnections(destination, p=True))
                 if connections:
-                    LOGGER.info(
+                    LOGGER.debug(
                         f'{ind.nt(3)}Found {len(connections)} already existing '
                         f'connection on destination attr {destination}')
                     for i, connection in enumerate(connections):
-                        LOGGER.info(f'{ind.nt(4)}- {connection}')
+                        LOGGER.debug(f'{ind.nt(4)}- {connection}')
 
                         name = f'{i + 1}_mass_comp'
-                        LOGGER.info(f'{ind.nt(5)}Creating multDoubleLinear '
+                        LOGGER.debug(f'{ind.nt(5)}Creating multDoubleLinear '
                                     f'node with name {name}')
                         mult = self._create_node('multDoubleLinear',
                                                  extra_part=name)
@@ -402,26 +410,11 @@ class RibbonRigBuilder(BaseRigBuilder):
         joints_list.insert(0, self.leader_skin_joints[0])
         joints_list.append(self.leader_skin_joints[-1])
 
-        proxy_crvs = []
-        for i, joint in enumerate(joints_list):
-            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-            scale = (joint.radius.get(), ) * 3
-            crv = self._create_preset_curve(f'{i}_ribbon_skin_proxy',
-                                            shape_preset=ShapePresets.SQUARE,
-                                            scale=scale,
-                                            matrix=matrix)
-            proxy_crvs.append(crv)
-
-        pm.loft(proxy_crvs)
-
-        ### WIP ###
-        skin_proxy = None
-        build_grp = None
-        ### WIP ###
-
-        # skin_proxy, build_grp = skin_proxy_tools.create_skin_proxy(
-        #     joints_list, main_axis=self.aim_vector)
-        pm.parent([skin_proxy, build_grp], self.system_grp)
+        self.skin_proxy_builder.items = joints_list
+        self.skin_proxy_builder.name = self.limb_name
+        self.skin_proxy_builder.build()
+        if self.system_grp:
+            pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
 
     def skin_width_build_curves(self):
         """Skin Build Curves."""
@@ -432,8 +425,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         """Skin Build Curves."""
         joints = self.leader_skin_joints
         for curve in self.curves:
-            pm.skinCluster(curve, joints, tsb=True,
-                           n=f'{curve}_skinCluster')
+            pm.skinCluster(curve, joints, tsb=True, n=f'{curve}_skinCluster')
 
     def skin_geometry(self):
         """Skin Geometry."""
@@ -536,6 +528,12 @@ class RibbonRigBuilder(BaseRigBuilder):
             joint = self._create_follower_joint(name, parent=constraint_null,
                                                 radius=width, matrix=matrix)
             pm.xform(joint, ws=True, ro=(0, 0, 0))
+            orient = pm.xform(q=True, ws=True, ro=True)
+
+            if not all(compare_list_values(orient, (0, 0, 0))):
+                raise ValueError(f'Expected an orient of (0, 0 ,0), got '
+                                 f'{orient}.')
+
             # pm.xform(joint, r=True, t=(0, 0, 0))
             # pm.xform(joint, r=True, jo=(0, 0, 0))
         # pm.makeIdentity(self.follower_skin_joints, apply=True)
@@ -572,7 +570,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         """Constrain Ribbon."""
         for joint, anim_null in zip(self.extended_skin_joints,
                                     self.leader_anim_nulls):
-            LOGGER.info(f'Constraining {joint} > {anim_null}...')
+            LOGGER.debug(f'Constraining {joint} > {anim_null}...')
             pm.parentConstraint(joint, anim_null, mo=False)
 
     def build(self):
