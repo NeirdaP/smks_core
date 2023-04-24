@@ -29,58 +29,51 @@ from smks_core.pipe import SKIN_DATA_EXT
 SKIN_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('skin')
 LOGGER.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
 
-# BALISE = '-' * 80
-
 
 @decorators.undoable
-def copy_skin(
-        source_geo, destination_geo, component_selection=[], mirror=None):
+def copy_skin(source_geo, destination_geo, component_selection=(), mirror=None):
     """
     Copy Skin form source geometry to destination geometry.
     :param source_geo: Skinned geometry
-    :paran destination_geo: Geometry to copy skin weights onto
-    :param component_selection: Destination Geometry Components to copy skin
-    weights onto (Optionnal)
+    :param destination_geo: Geometry to copy skin weights onto
+    :param component_selection: optional destination geometry components to
+    copy skin weights onto.
     :param mirror: Tuple or List of (search, replace) strings
     :return: None
     """
+    ind = Indent(0)
     LOGGER.debug(BALISE)
     LOGGER.debug('Copying skin...')
 
     # Checking source_geo -------------------------------------------------
     if not pm.objExists(source_geo):
-        raise RuntimeError("{}source_geo '{}' doesn't exist".format(
-            SPACE, source_geo))
-    LOGGER.debug('{}source_geo: {}'.format(SPACE, source_geo))
+        raise RuntimeError(f"{ind.nt()}source_geo '{source_geo}' doesn't exist")
+    LOGGER.debug(f'{ind.nt(1)}source_geo: {source_geo}')
     # ---------------------------------------------------------------------
 
     # Checking destination_geo --------------------------------------------
     if not pm.objExists(destination_geo):
-        raise RuntimeError(
-            "{}destination_geo '{}' doesn't exist"
-            .format(SPACE, destination_geo))
-    LOGGER.debug('{}destination_geo: {}'.format(SPACE, destination_geo))
+        raise RuntimeError(f"{ind.nt()}destination_geo '{destination_geo}' "
+                           f"doesn't exist.")
+    LOGGER.debug(f'{ind.nt(1)}destination_geo: {destination_geo}')
     # ---------------------------------------------------------------------
 
     # Getting source skinCluster ------------------------------------------
     LOGGER.debug(BALISE)
-    LOGGER.info("{}Getting source_skinCluster from source_geo...".format(
-        SPACE))
+    LOGGER.info(f"{SPACE}Getting source_skinCluster from source_geo...")
     source_skin_cluster = skinning.get_skin_cluster(source_geo)
-    LOGGER.info("{}source_skin_cluster: {} ({})...".format(
-        SPACE * 2, source_skin_cluster, type(source_skin_cluster)))
+    LOGGER.info(f"{ind.nt(2)}source_skin_cluster: {source_skin_cluster} "
+                f"({type(source_skin_cluster)})")
 
     if source_skin_cluster is None:
-        raise RuntimeError(
-            "No skinCluster could be found from source_geo {}.".format(
-                source_geo))
+        raise RuntimeError(f"No skinCluster could be found from source_geo "
+                           f"{source_geo}.")
     # ---------------------------------------------------------------------
 
     # Getting source influences -------------------------------------------
     LOGGER.debug(BALISE)
-    LOGGER.debug(
-        "{}Checking the amount of influences from source_skinCluster..."
-        .format(SPACE * 3))
+    LOGGER.debug(f"{ind.nt(3)}Checking the amount of influences from "
+                 f"source_skinCluster...")
     # source_influences = mc.skinCluster(
     #     source_skinCluster, q=True, inf=True)
 
@@ -93,17 +86,14 @@ def copy_skin(
     source_dict = {}
     parameters = ('influence', 'obeyMaxInfluences', 'maximumInfluences')
     for key in parameters:
-        LOGGER.debug(
-            "{}Getting the {} parameter from source_skinCluster...".format(
-                SPACE * 3, key))
+        LOGGER.debug(f"{ind.nt(3)}Getting the {key} parameter from "
+                     f"source_skinCluster...")
         source_dict[key] = pm.skinCluster(
             source_skin_cluster, **{'query': True, key: True})
 
     # Extract (and remove) influences from source_dict
     source_influences = source_dict.get('influence')
-    LOGGER.debug(
-        "{}source_influences ({}): ".format(
-            SPACE * 4, len(source_influences)))
+    LOGGER.debug(f"{ind.nt(4)}source_influences ({len(source_influences)}): ")
     source_dict.pop('influence', None)
 
     if mirror:
@@ -116,71 +106,60 @@ def copy_skin(
             mirror_influence = '_'.join(influence_parts)
 
             if pm.objExists(mirror_influence):
-                LOGGER.debug(
-                    '{}Found matching mirror influence that exists: {}'
-                    .format(SPACE * 5, mirror_influence))
+                LOGGER.debug(f'{ind.nt(5)}Found matching mirror influence '
+                             f'that exists: {mirror_influence}')
                 source_influences[i] = mirror_influence
-        LOGGER.debug(
-            "{}source_influences (after mirror) ({}): ".format(
-                SPACE * 4, len(source_influences)))
+        LOGGER.debug(f"{ind.nt(4)}source_influences (after mirror) "
+                     f"({len(source_influences)}): ")
 
-    LOGGER.debug(
-        "{}source_dict ({}): ".format(SPACE * 4, len(source_dict)))
+    LOGGER.debug(f"{ind.nt(4)}source_dict ({len(source_dict)}): ")
     pprint.pprint(source_dict)
     # ---------------------------------------------------------------------
 
     # Getting destination_skinCluster -------------------------------------
-    LOGGER.info(
-        "{}Getting destination_skinClusters from destination_geo...".format(
-            SPACE))
+    LOGGER.info(f"{ind.nt(1)}Getting destination_skinClusters from "
+                f"destination_geo...")
     destination_skinCluster = skinning.get_skin_cluster(destination_geo)
     if not destination_skinCluster:
         # Create a destination_skinCluster if none exists yet -------------
-        LOGGER.info(
-            "{}No skinCluster found on destination_geo.".format(SPACE * 2))
+        LOGGER.info(f"{ind.nt(2)}No skinCluster found on destination_geo.")
 
         # destination_geo_short_name = destination_geo.split('|')[-1]
-        LOGGER.info('{}Creating new skin_cluster...'.format(SPACE * 3))
+        LOGGER.info(f'{ind.nt(3)}Creating new skin_cluster...')
         destination_skinCluster = create_skin_cluster(
             destination_geo, source_influences)
-        LOGGER.info('{}destination_skinCluster: {}'.format(
-            SPACE * 4, destination_skinCluster))
+        LOGGER.info(f'{ind.nt(4)}destination_skinCluster: '
+                    f'{destination_skinCluster}')
         # -----------------------------------------------------------------
 
-    LOGGER.info("{}destination_skinCluster: '{}'...".format(
-        SPACE * 2, destination_skinCluster))
+    LOGGER.info(f"{ind.nt(4)}destination_skinCluster: "
+                f"'{destination_skinCluster}'...")
 
     if not destination_skinCluster:
-        raise RuntimeError(
-            "No skinCluster could be created in destination_geo {}."
-            .format(destination_geo))
+        raise RuntimeError(f"No skinCluster could be created in destination_geo"
+                           f" {destination_geo}.")
     # ---------------------------------------------------------------------
 
-    LOGGER.info(
-        "{}Checking the amount of influences on each skinCluster ..."
-        .format(SPACE * 3))
-    LOGGER.info("{}destination_skinCluster: '{}'...".format(
-        SPACE * 2, destination_skinCluster))
+    LOGGER.info(f"{ind.nt(3)}Checking the amount of influences on each "
+                f"skinCluster ...")
+    LOGGER.info(f"{ind.nt(3)}destination_skinCluster: "
+                f"'{destination_skinCluster}'...")
     destination_influences = pm.skinCluster(
         destination_skinCluster, q=True, inf=True)
-    LOGGER.debug("{}destination_influences ({}): ".format(
-        SPACE * 4, len(destination_influences)))
+    LOGGER.debug(f"{ind.nt(4)}destination_influences "
+                 f"({len(destination_influences)}): ")
     for destination_influence in destination_influences:
-        LOGGER.debug('{}{}'.format(SPACE * 5, destination_influence))
+        LOGGER.debug(f'{ind.nt(5)}{destination_influence}')
     # -----------------------------------------------------------------
 
     # Getting destination influences -------------------------------
     for source_influence in source_influences:
         if source_influence not in destination_influences:
-            LOGGER.debug(
-                "{}Adding missing influence {} to skinCluster {}..."
-                .format(
-                    SPACE * 5, source_influence,
-                    destination_skinCluster))
-
-            pm.skinCluster(
-                destination_skinCluster, edit=True, lockWeights=True,
-                weight=0, addInfluence=source_influence)
+            LOGGER.debug(f"{ind.nt(5)}Adding missing influence "
+                         f"{source_influence} to skinCluster "
+                         f"{destination_skinCluster}...")
+            pm.skinCluster(destination_skinCluster, edit=True, lockWeights=True,
+                           weight=0, addInfluence=source_influence)
     # -----------------------------------------------------------------
 
     # Getting destination maximumInfluences ---------------------------

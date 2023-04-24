@@ -74,14 +74,14 @@ class RootRigBuilder(BaseRigBuilder):
 
     def _create_anim_set(self, attributes=(AttributesEnum.FK_ANIMS,)):
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Creating root controllers selection set...')
+        LOGGER.debug(f'{ind.nt()}Creating root controllers selection set...')
         controller_sets = []
         for attr_name in attributes:
-            LOGGER.info(f'{ind.nt(1)}- {attr_name}')
+            LOGGER.debug(f'{ind.nt(1)}- {attr_name}')
             try:
                 controller_sets.append(self._create_controller_set(attr_name))
             except (pm.MayaAttributeError, ConnectionError) as e:
-                LOGGER.info(str(e))
+                LOGGER.debug(str(e))
 
         all_anim_set = pm.sets(controller_sets, n=AttributesEnum.ALL_ANIM_SET)
         self.pymel_limb.connect_multi_element(all_anim_set,

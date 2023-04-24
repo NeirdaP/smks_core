@@ -1,6 +1,8 @@
 """Attributes."""
 from smks_core.logging import LOGGER
 import pymel.core as pm
+
+from smks_core.utils.maya.exceptions import AttributeNameError
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya.attributes import connections
@@ -14,7 +16,8 @@ from smks_core.rigging import connections as rig_connections
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 
-def add_scale_attributes(item, naming_convention=DEFAULT_NAMING_CONVENTION):
+def add_scale_attributes(item, use_existing_attributes=False,
+                         naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Add two custom attributes to drive the X,Y and Z Scale value of given item
     such as:
@@ -22,26 +25,41 @@ def add_scale_attributes(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     ScaleY = global_scale_attr * lineup_size_attr
     ScaleZ = global_scale_attr * lineup_size_attr
     """
-    LOGGER.info('Adding scale attributes to {}'.format(item))
-    global_scale_attr = attributes.add_attr(
-        item, attr_type='double', ln='globalScale', min_value=0.001, dv=1.0)
-    lineup_size_attr = attributes.add_attr(
-        item, attr_type='double', ln='lineupSize', min_value=0.001, dv=1.0)
+    LOGGER.info(f'Adding scale attributes to {item}')
+    global_scale_attr_name = 'globalScale'
+    lineup_size_attr_name = 'lineupSize'
+    try:
+        global_scale_attr = attributes.add_attr(item, attr_type='double',
+                                                ln=global_scale_attr_name,
+                                                min_value=0.001, dv=1.0)
+    except AttributeNameError as e:
+        if use_existing_attributes:
+            global_scale_attr = pm.Attribute(f'{item}.{global_scale_attr_name}')
+        else:
+            raise e
+    try:
+        lineup_size_attr = attributes.add_attr(item, attr_type='double',
+                                               ln=lineup_size_attr_name,
+                                               min_value=0.001, dv=1.0)
+    except AttributeNameError as e:
+        if use_existing_attributes:
+            lineup_size_attr = pm.Attribute(f'{item}.{lineup_size_attr_name}')
+        else:
+            raise e
 
-    global_lineup_mdl = pm.createNode(
-        'multDoubleLinear',
-        n=naming_convention.get_name(
-            core_name='global_lineup',
-            item_type='multDoubleLinear',
-            side=None))
+    name = naming_convention.get_name(core_name='global_lineup',
+                                      item_type='multDoubleLinear', side=None)
+    global_lineup_mdl = pm.createNode('multDoubleLinear', n=name)
 
     pm.connectAttr(global_scale_attr, global_lineup_mdl.input1)
     pm.connectAttr(lineup_size_attr, global_lineup_mdl.input2)
 
+    pm.setAttr(item.scale, lock=False)
     pm.connectAttr(global_lineup_mdl.output, item.scaleX)
     pm.connectAttr(global_lineup_mdl.output, item.scaleY)
     pm.connectAttr(global_lineup_mdl.output, item.scaleZ)
     pm.setAttr(item.scale, lock=True)
+    lineup_size_attr.set(lock=True)
 
 
 # @decorators.undoable

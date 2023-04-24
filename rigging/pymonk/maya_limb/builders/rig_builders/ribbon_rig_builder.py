@@ -1,6 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.rigging.script_curve import get_curve_dict_from_transforms
+from smks_core.rigging.skinning import copy_skin
 
 from smks_core.utils.python.math_tools import similar_float_lists, \
     compare_list_values
@@ -402,9 +404,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         if not self.leader_skin_joints:
             LOGGER.error('No leader_skin_joints created yet.')
         amount = len(self.leader_skin_joints)
-        if amount != 2:
-            LOGGER.error(f'There should only be 2 leader_skin_joints and not '
-                         f'{amount}.')
+        # if amount != 2:
+        #     LOGGER.warning(f'Expected 2 leader_skin_joints, got: {amount}.')
 
         joints_list = list(self.follower_skin_joints)
         joints_list.insert(0, self.leader_skin_joints[0])
@@ -421,11 +422,44 @@ class RibbonRigBuilder(BaseRigBuilder):
         for curve, joint in zip(self.curves, self.leader_skin_joints):
             pm.skinCluster(curve, joint, tsb=True)
 
+    @staticmethod
+    def _set_skin_weights(curve):
+        """
+        Set skinWeights of the given curve based on the actual distance
+        between CV and the two nearest joints.
+        :param curve:
+        :type curve:
+        :return:
+        :rtype:
+        """
+        # get the number of CVs in the curve
+        num_cvs = curve.numCVs()
+        # loop through each CV and print its position
+        for i in range(num_cvs):
+            cv_pos = curve.getCV(i)
+            print(f"CV {i}: {cv_pos}")
+
+    def _create_skin_proxy_curve(self):
+        joints = self.leader_skin_joints
+
+        curve_kwargs = get_curve_dict_from_transforms(joints)
+        self.skin_proxy_curve = self._create_curve(name='skin_proxy',
+                                                   periodic=False,
+                                                   **curve_kwargs)
+        skin_cluster = pm.skinCluster(self.skin_proxy_curve, joints, tsb=True,
+                                      bindMethod=0, maximumInfluences=1,
+                                      obeyMaxInfluences=True,
+                                      n=f'{self.skin_proxy_curve}_skinCluster')
+        pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
+
     def _skin_length_build_curves(self):
         """Skin Build Curves."""
-        joints = self.leader_skin_joints
+        # joints = self.leader_skin_joints
         for curve in self.curves:
-            pm.skinCluster(curve, joints, tsb=True, n=f'{curve}_skinCluster')
+            copy_skin(self.skin_proxy_curve, curve)
+            # pm.skinCluster(curve, joints, tsb=True, bindMethod=0,
+            #                n=f'{curve}_skinCluster')
+            # self._set_skin_weights(curve, joints)
 
     def skin_geometry(self):
         """Skin Geometry."""
@@ -493,20 +527,43 @@ class RibbonRigBuilder(BaseRigBuilder):
                 controller_matrix = pm.xform(controller, q=True, ws=True,
                                              matrix=True)
                 if not similar_float_lists(controller_matrix, matrix):
-                    raise ValueError(f'Expected matrix:\n{matrix}\nfor '
-                                     f'new controller {controller}, got:\n'
+                    raise ValueError(f'Expected matrix:\n{matrix}\nfor new '
+                                     f'controller {controller}, got:\n'
                                      f'{controller_matrix}')
+                LOGGER.info('Check 5')
+                self._check_orientation(joint)
+                self._check_orientation(controller)
 
                 ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side_name)
                 set_color(controller, ik_color)
                 if label == 'follower':
                     pm.parentConstraint(follicles[i], null, mo=True)
+
                     constraint_null = self.constraint_nulls[i]
+
+                    LOGGER.info('Check 7')
+                    self._check_orientation(controller)
+                    self._check_orientation(constraint_null)
+                    self._check_orientation(joint)
+
                     pm.parentConstraint(controller, constraint_null)
+
+                    LOGGER.info('Check 8')
+                    self._check_orientation(controller)
+                    self._check_orientation(constraint_null)
+                    self._check_orientation(joint)
+
                     pm.scaleConstraint(controller, constraint_null)
+
+                    LOGGER.info('Check 9')
+                    self._check_orientation(joint)
                 else:
                     pm.parentConstraint(controller, joint)
                     pm.scaleConstraint(controller, joint)
+
+                LOGGER.info('Check 6')
+                self._check_orientation(joint)
+                self._check_orientation(controller)
 
     def _create_leader_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.RIBBON_LEADER_SKIN_JOINTS
@@ -516,27 +573,38 @@ class RibbonRigBuilder(BaseRigBuilder):
         kwargs['pymonk_type'] = AttributesEnum.RIBBON_FOLLOWER_SKIN_JOINTS
         return super(RibbonRigBuilder, self)._create_joint(*args, **kwargs)
 
+    @staticmethod
+    def _check_orientation(joint):
+        orient = pm.xform(joint, q=True, ws=True, ro=True)
+        LOGGER.info(f'Comparing orientation of joint: {joint} ({orient}), '
+                    f'with (0, 0, 0)...')
+        if not all(compare_list_values(orient, (0, 0, 0))):
+            message = f'Expected an orient of (0, 0 ,0), got {orient}.'
+            raise RuntimeError(message)
+
     def _create_follower_skin_joints(self, width):
         for i, follicle in enumerate(self.follicles):
             name = f'ribbon_follower_{str(i + 1)}'
             follicle_position = pm.xform(follicle, q=True, ws=True, t=True)
+            LOGGER.info(f'follicle_position: {follicle_position}')
             matrix = position_to_matrix(follicle_position)
             LOGGER.info(f'matrix: {matrix}')
             constraint_null = self._create_null(name, parent=follicle,
                                                 matrix=matrix)
+            after_matrix = pm.xform(constraint_null, q=True, ws=True,
+                                    matrix=True)
+            LOGGER.info(f'after_matrix: {after_matrix}')
+            if not all(compare_list_values(matrix, after_matrix)):
+                message = f'Expected matrix 1, got 2: ' \
+                          f'\n1: {matrix}' \
+                          f'\n2: {after_matrix}.'
+                raise RuntimeError(message)
+
+            self._check_orientation(constraint_null)
             self.constraint_nulls.append(constraint_null)
             joint = self._create_follower_joint(name, parent=constraint_null,
                                                 radius=width, matrix=matrix)
             pm.xform(joint, ws=True, ro=(0, 0, 0))
-            orient = pm.xform(q=True, ws=True, ro=True)
-
-            if not all(compare_list_values(orient, (0, 0, 0))):
-                raise ValueError(f'Expected an orient of (0, 0 ,0), got '
-                                 f'{orient}.')
-
-            # pm.xform(joint, r=True, t=(0, 0, 0))
-            # pm.xform(joint, r=True, jo=(0, 0, 0))
-        # pm.makeIdentity(self.follower_skin_joints, apply=True)
 
     def _create_leader_skin_joints(self, width):
         length = self.length
@@ -590,13 +658,29 @@ class RibbonRigBuilder(BaseRigBuilder):
         self._create_nurbs_surface_geometry()
         self._create_follicles()
         self._create_joints()
-        # raise RuntimeError('TMP')
+
+        LOGGER.info('Check 1')
+        for joint in self.follower_skin_joints:
+            self._check_orientation(joint)
+
+        self._create_skin_proxy_curve()
+
         if self.use_history:
             self._skin_length_build_curves()
+            LOGGER.info('Check 2')
+            for joint in self.follower_skin_joints:
+                self._check_orientation(joint)
         else:
             self.skin_geometry()
+        LOGGER.info('Check 3')
+        for joint in self.follower_skin_joints:
+            self._check_orientation(joint)
 
         self._create_anims()
+        LOGGER.info('Check 4')
+        for joint in self.follower_skin_joints:
+            self._check_orientation(joint)
+        raise RuntimeError('TMP')
 
         self.add_mass_compensation()
         self.add_skin_proxy()

@@ -3,6 +3,8 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .abstract_rig_builder import \
     AbstractRigBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ShapePresetError, ShapeTypeError
 from smks_core.utils.maya import decorators
@@ -218,6 +220,8 @@ class SkinProxyBuilder(AbstractRigBuilder):
         nodes = pm.loft(curve_items, degree=1, sectionSpans=1, polygon=1,
                         autoReverse=True, reverseSurfaceNormals=False, n=name)
         self.skin_proxy = nodes[0]
+        self.pymel_limb.connect_multi_element(self.skin_proxy,
+                                              AttributesEnum.SYSTEM_NODES)
         LOGGER.debug(f'{ind.nt(2)}nodes: {nodes}')
         for node in nodes:
             if pm.objectType(node) == 'loft':
@@ -225,7 +229,7 @@ class SkinProxyBuilder(AbstractRigBuilder):
                                                  type='nurbsTessellate')
                 for nurbs_tessellate in connections:
                     pm.setAttr(f'{nurbs_tessellate}.format', 3)
-        pm.setParent(self.skin_proxy, self.system_grp)
+        pm.parent(self.skin_proxy, self.system_grp)
 
     @decorators.undoable
     def build(self):
