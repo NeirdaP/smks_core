@@ -197,10 +197,17 @@ def get_skin_cluster(item):
     skin_clusters = []
     for shape in shapes:
         LOGGER.info(f'shape: {shape}')
-        for skin_cluster in pm.listConnections(shape, s=True, d=False,
-                                               type='skinCluster'):
-            LOGGER.info(f'skin_cluster: {skin_cluster}')
-            skin_clusters.append(skin_cluster)
+        for history_skin_cluster in pm.listHistory(shape, type='skinCluster'):
+            LOGGER.info(f'history_skin_cluster: {history_skin_cluster}')
+            if history_skin_cluster not in skin_clusters:
+                skin_clusters.append(history_skin_cluster)
+
+        for connection_skin_cluster in pm.listConnections(shape, s=True,
+                                                          d=False,
+                                                          type='skinCluster'):
+            LOGGER.info(f'connection_skin_cluster: {connection_skin_cluster}')
+            if connection_skin_cluster not in skin_clusters:
+                skin_clusters.append(connection_skin_cluster)
 
     amount = len(skin_clusters)
     if skin_clusters:

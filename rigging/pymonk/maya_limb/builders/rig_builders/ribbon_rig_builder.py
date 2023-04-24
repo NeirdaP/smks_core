@@ -468,7 +468,15 @@ class RibbonRigBuilder(BaseRigBuilder):
     def _create_leader_anim_null(
             self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIM_NULLS,
             **kwargs):
-        return self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
+        import logging
+        LOGGER.setLevel(logging.DEBUG)
+        LOGGER.debug('Creating leader_anim_null...')
+        LOGGER.debug(f'args: {args}')
+        LOGGER.debug(f'kwargs: {kwargs}')
+        LOGGER.debug(f'pymonk_type: {pymonk_type}')
+        null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
+        LOGGER.setLevel(logging.INFO)
+        return null
 
     def _create_follower_controller(
             self, *args, pymonk_type=AttributesEnum.RIBBON_FOLLOWER_ANIMS,
@@ -580,7 +588,8 @@ class RibbonRigBuilder(BaseRigBuilder):
                     f'with (0, 0, 0)...')
         if not all(compare_list_values(orient, (0, 0, 0))):
             message = f'Expected an orient of (0, 0 ,0), got {orient}.'
-            raise RuntimeError(message)
+            LOGGER.warning(message)
+            # raise RuntimeError(message)
 
     def _create_follower_skin_joints(self, width):
         for i, follicle in enumerate(self.follicles):
@@ -636,9 +645,9 @@ class RibbonRigBuilder(BaseRigBuilder):
 
     def _attach_ribbon(self):
         """Constrain Ribbon."""
-        for joint, anim_null in zip(self.extended_skin_joints,
-                                    self.leader_anim_nulls):
-            LOGGER.debug(f'Constraining {joint} > {anim_null}...')
+        for i, (joint, anim_null) in enumerate(
+                zip(self.extended_skin_joints, self.leader_anim_nulls)):
+            LOGGER.info(f'[{i}] Constraining {joint} > {anim_null}...')
             pm.parentConstraint(joint, anim_null, mo=False)
 
     def build(self):
@@ -680,12 +689,13 @@ class RibbonRigBuilder(BaseRigBuilder):
         LOGGER.info('Check 4')
         for joint in self.follower_skin_joints:
             self._check_orientation(joint)
-        raise RuntimeError('TMP')
 
         self.add_mass_compensation()
         self.add_skin_proxy()
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
+
+        raise RuntimeError('TMP')
 
         self._create_anim_set(
             attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,

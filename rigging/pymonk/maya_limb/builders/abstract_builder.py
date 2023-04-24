@@ -538,8 +538,8 @@ class AbstractBuilder(ABC):
         """
         new_null = self._create_node(item_type='null', extra_part=name,
                                      parent=parent, pymonk_type=pymonk_type)
-        if matrix != IDENTITY:
-            pm.xform(new_null, ws=True, matrix=matrix)
+        # if matrix != IDENTITY:
+        pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
 
     def _create_controller_set(self, attr_name,
