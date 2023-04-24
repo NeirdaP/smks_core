@@ -43,11 +43,11 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
     def _create_fk_space_switch(self):
         switch_holder = self.fk_controllers[0]
         constrained_null = switch_holder.getParent()
-        LOGGER.info(f'switch_holder: {switch_holder}')
-        LOGGER.info(f'constrained_null: {constrained_null}')
+        LOGGER.debug(f'switch_holder: {switch_holder}')
+        LOGGER.debug(f'constrained_null: {constrained_null}')
         leader_items = self._recursive_get_space_switch_leaders(
             self.parent_pymel_limb)
-        LOGGER.info(f'leader_items: {leader_items}')
+        LOGGER.debug(f'leader_items: {leader_items}')
         add_constraint_switch(constraint_types=('orient', ),
                               leader_items=leader_items,
                               constrained_items=(constrained_null, ),
@@ -61,11 +61,11 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         """
         switch_holder = self.ik_switch_holder
         constrained_null = switch_holder.getParent()
-        LOGGER.info(f'switch_holder: {switch_holder}')
-        LOGGER.info(f'constrained_null: {constrained_null}')
+        LOGGER.debug(f'switch_holder: {switch_holder}')
+        LOGGER.debug(f'constrained_null: {constrained_null}')
         leader_items = self._recursive_get_space_switch_leaders(
             self.parent_pymel_limb)
-        LOGGER.info(f'leader_items: {leader_items}')
+        LOGGER.debug(f'leader_items: {leader_items}')
         add_constraint_switch(constraint_types=('parent',),
                               leader_items=leader_items,
                               constrained_items=(constrained_null,),

@@ -28,10 +28,10 @@ def get_attr_kwargs(attr, prefix=''):
     kwargs = {}
     for _ in ('ln', 'nn', 'at', 'dt', 'en', 'keyable', 'hasMinValue',
               'minValue', 'hasMaxValue', 'maxValue', 'dv', 'parent'):
-        LOGGER.info(f'{ind.nt(1)}- {_}')
+        LOGGER.debug(f'{ind.nt(1)}- {_}')
 
         query_args = {_: True}
-        LOGGER.info(f'{ind.nt(2)}query_args: {query_args}')
+        LOGGER.debug(f'{ind.nt(2)}query_args: {query_args}')
 
         # if _ == 'dt':
         #     kwargs_at_value = kwargs.get('at')
@@ -47,18 +47,18 @@ def get_attr_kwargs(attr, prefix=''):
         #                     kwargs_at_value))
 
         try:
-            LOGGER.info(f'{ind.nt(3)}pm.attributeQuery(\'{attr.attrName()}\', '
+            LOGGER.debug(f'{ind.nt(3)}pm.attributeQuery(\'{attr.attrName()}\', '
                          f'n=\'{attr.node()}\', **{query_args})')
             value = pm.attributeQuery(attr.attrName(), n=attr.node(),
                                       **query_args)
-            LOGGER.info(f'{ind.nt(4)}value: {value}')
+            LOGGER.debug(f'{ind.nt(4)}value: {value}')
         except TypeError as e:
             LOGGER.warning(str(e))
             LOGGER.warning(f"Unable to query initial value for {_}, through "
                            "attributeQuery, using addAttr(q=True) instead")
             # value = ' '
             query_args['query'] = True
-            LOGGER.info(f'{ind.nt(4)}pm.addAttr(\'{str(attr)}\', '
+            LOGGER.debug(f'{ind.nt(4)}pm.addAttr(\'{str(attr)}\', '
                          f'**{query_args})')
             # Use maya.cmds instead of pymel because of error raising in pm
             try:
@@ -68,12 +68,12 @@ def get_attr_kwargs(attr, prefix=''):
 
         # value overrides
         if _ == 'parent':
-            LOGGER.info(f'value: {value} ({type(value)})')
-            LOGGER.info(f'attr: {attr} ({type(attr)})')
+            LOGGER.debug(f'value: {value} ({type(value)})')
+            LOGGER.debug(f'attr: {attr} ({type(attr)})')
             value_name = value.attrName(includeNode=True)
             attr_name = attr.attrName(includeNode=True)
-            LOGGER.info(f'value_name: {value_name}')
-            LOGGER.info(f'attr_name: {attr_name}')
+            LOGGER.debug(f'value_name: {value_name}')
+            LOGGER.debug(f'attr_name: {attr_name}')
             value = None
         elif _ in ('ln', 'longName') and prefix:
             value = f'{prefix}_{value}'
@@ -86,11 +86,11 @@ def get_attr_kwargs(attr, prefix=''):
                 LOGGER.warning(f'Ignoring forbidden attributeType {value}.')
                 value = None
 
-        LOGGER.info(f'{ind.nt(3)}{_}: {value} ({type(value)})')
+        LOGGER.debug(f'{ind.nt(3)}{_}: {value} ({type(value)})')
         if value is not None:
             kwargs[_] = value
 
-    LOGGER.info(f'{attr} kwargs:')
+    LOGGER.debug(f'{attr} kwargs:')
     pprint.pprint(kwargs)
 
     at = kwargs.get('at')

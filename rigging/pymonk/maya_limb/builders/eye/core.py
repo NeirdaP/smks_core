@@ -17,7 +17,6 @@ from .eye_abstract_builder import EyeAbstractBuilder
 
 from .eye_builder_exceptions import EditUvAlreadyActiveError
 from ...pymel_limb_decorators import unlock_pymel_limb
-from ...pymel_limb_properties import item_root_limb_property
 
 
 class Core(EyeAbstractBuilder):
@@ -27,37 +26,18 @@ class Core(EyeAbstractBuilder):
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, pymel_limb, limb_settings, global_builder):
         super(Core, self).__init__(pymel_limb, limb_settings)
-        # self._eye_builder = eye_builder
         self._limb_settings = limb_settings
 
         self.radius = self.pymel_limb.radius.get()
-        # self.side_name = limb_settings.side_name
-        # self.primary_axis = limb_settings.direction
-        # self.secondary_axis = limb_settings.up_direction
         self.definition = self.pymel_limb.definition.get()
-        # self.center_item = self.pymel_limb.center_item.get()
         self.center_item = None
-        # self.val_data = controller.val_data()
-        # self.safe_val_data = controller.safe_val_data()
-        # self.type_data = controller.type_data()
-        # self.selected_side = eye_builder.selected_side
-        # self.naming_convention = eye_builder.naming_convention
 
         # get width axis that is different from aim_vector and up_vector
         self.width_axis_name = [axis for axis in AXES if axis not in (
             self.aim_vector_name, self.up_vector_name)][0]
 
         self._system_msh = None
-        # self.val_data_attr = None
-        # self.type_data_attr = None
         self._global_builder = global_builder
-
-    # global_rig_grp = item_root_limb_property('rig_grp', None)
-    # global_skin_grp = item_root_limb_property('skin_grp', None)
-    # global_anim_grp = item_root_limb_property('anim_grp', None)
-    # global_system_grp = item_root_limb_property('system_grp', None)
-    # global_scale_null = item_root_limb_property('global_scale_null', None)
-    # global_msh_grp = item_root_limb_property('msh_grp', None)
 
     @property
     def global_builder(self):
@@ -69,15 +49,6 @@ class Core(EyeAbstractBuilder):
     #  __     __  ___           ___
     # |  \ | /__`  |   /\  |\ |  |
     # |__/ | .__/  |  /~~\ | \|  |
-
-    # @property
-    # def eye_builder(self):
-    #     return self._eye_builder
-
-    # @property
-    # def color(self):
-    #     return self.eye_builder.get_color(self.name)
-
     # Attributes
     @property
     def loc_size_attr(self): return self.pymel_limb.loc_size
@@ -88,9 +59,6 @@ class Core(EyeAbstractBuilder):
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
-    # root = item_root_limb_property('root', None)
-    # root = ctrl_property('root', '')
-
     @property
     def system_msh(self):
         return self._system_msh
@@ -116,50 +84,8 @@ class Core(EyeAbstractBuilder):
         except (pm.MayaAttributeError, ConnectionError) as e:
             LOGGER.warning(str(e))
             LOGGER.debug('Creating anim groups...')
-            # self.global_anim_grp = self._create_global_group('anim')
             self.anim_grp = self._create_group('anim')
             pm.parent(self.anim_grp, self.root.get_anims()[-1])
-            # pm.parent(self.global_anim_grp, self.root)
-
-    # def _create_skin_grp(self):
-    #     if not self.skin_grp:
-    #         self.skin_grp = self._create_group('skin')
-    #         pm.parent(self.skin_grp, self._grp)
-    #     return self.skin_grp
-
-    # def _get_name(self, *args, **kwargs):
-    #     # LOGGER.debug('self.eye_builder {}'.format(self.eye_builder))
-    #     return self.naming_convention.get_name(*args, **kwargs)
-
-    # def _create_node(self, name, node_type):
-    #     node_name = self._get_name(node_type, extra_part=name)
-    #     if pm.objExists(node_name):
-    #         py_node = pm.PyNode(node_name)
-    #         raise NameError(
-    #             'A node named {} and of type {} already exists'.format(
-    #                 py_node, py_node.type()))
-    #     node = pm.createNode(node_type, n=node_name)
-    #
-    #     LOGGER.debug('node: {}'.format(node))
-    #     return node
-
-    # def _create_group(self, name):
-    #     node_name = self._get_name('group', extra_part=name)
-    #     if pm.objExists(node_name):
-    #         py_node = pm.PyNode(node_name)
-    #         raise NameError(
-    #             'A node named {} and of type {} already exists'.format(
-    #                 py_node, py_node.type()))
-    #     node = pm.createNode('transform', n=node_name)
-    #     LOGGER.debug('group: {}'.format(node))
-    #     return node
-
-    # def _create_null(self, name):
-    #     node = pm.createNode(
-    #         RigElements.transform_type(RigElements.NULL),
-    #         n=self._get_name(RigElements.NULL, 'eye_{}'.format(name)))
-    #     LOGGER.debug('null: {}'.format(node))
-    #     return node
 
     def _create_msh_system_groups(self):
         self.system_grp = self._create_group('system')
@@ -190,15 +116,6 @@ class Core(EyeAbstractBuilder):
     def _set_groups_visibility(self):
         for _ in (self.system_grp, self.global_system_grp,):
             _.visibility.set(False)
-
-    # def _create_rig_system_grps(self):
-    #     """
-    #     Create all groups required during create_rig procedure that are not
-    #     necessary when creating limb or eye meshes
-    #     """
-    #     self.global_root_grp = self._create_global_group('root_grp')
-    #     LOGGER.info('self.global_root_grp: {}'.format(self.global_root_grp))
-    #     raise RuntimeError('root')
 
     def create_control_attributes(self):
         """
@@ -281,8 +198,6 @@ class Core(EyeAbstractBuilder):
             self.guide_joint, ws=True, m=True, q=True))
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
-        # self._report_pymel_limb_attributes()
-
         # Place aim_anim_null
         self.aim_anim_null.translate.set(
             [axis * 4 * self.radius for axis in self.aim_vector])
@@ -308,8 +223,6 @@ class Core(EyeAbstractBuilder):
 
     def _create_aim_loc(self):
         self.aim_loc = self._create_locator('eye_aim')
-        # self.aim_loc = pm.spaceLocator(
-        #     name=self._get_name('eye_aim', 'locator', self.side_name))
         LOGGER.debug('self.aim_loc: {}'.format(self.aim_loc))
 
         offset = (0, ) * 3
@@ -328,8 +241,6 @@ class Core(EyeAbstractBuilder):
 
     def _create_up_loc(self):
         self.up_loc = self._create_locator('eye_up')
-        # self.up_loc = pm.spaceLocator(
-        #     name=self._get_name('eye_up', 'locator', self.side_name))
         LOGGER.debug(f'self.up_loc: {self.up_loc}')
 
         pm.parent(self.up_loc, self.aim_system_grp)
@@ -373,21 +284,20 @@ class Core(EyeAbstractBuilder):
         self.ffd_system_grp = self._create_group('ffd_system')
         self.ffd_null = self._create_null('ffd')
         pm.select(clear=True)
+        name = self.naming_convention.get_name(self.limb_name, 'lattice',
+                                               side=self.side_name)
         lattice_nodes = pm.lattice(
             divisions=(3, ) * 3,
             ldivisions=(3, ) * 3,
+            name=name
         )
         LOGGER.debug(f'lattice_nodes: {lattice_nodes}')
         ffd = lattice_nodes[0]
         LOGGER.debug(f'ffd: {ffd}')
         ffd.outsideLattice.set(1)  # set to all
 
-        import logging
-        LOGGER.setLevel(logging.DEBUG)
         self.ffd = lattice_nodes[0]
         LOGGER.debug('self.ffd: {}'.format(self.ffd))
-        LOGGER.setLevel(logging.INFO)
-        # raise RuntimeError('Stop')
         self.lattice = lattice_nodes[1]
         self.lattice_base = lattice_nodes[2]
         LOGGER.debug(f'self.lattice: {self.lattice}')
@@ -425,36 +335,6 @@ class Core(EyeAbstractBuilder):
             for shape in self.pymel_limb.getShapes(type='locator'):
                 pm.connectAttr(f'{mdl}.o', f'{shape}.localScale{axis}')
 
-    # def _initialize_eye_rig(self):
-    #     LOGGER.debug(f'self.pymel_limb: {self.pymel_limb}')
-    #     pm.parent(self.pymel_limb, self.global_rig_grp)
-
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    # def create_eye_loc(self):
-    #     """
-    #     Create a new model_loc instance being the eye_loc
-    #     eye_loc will hold every important node to remind in a couple of
-    #     serialized dicts stored as Maya custom string attributes on the
-    #     locator's transform
-    #     :return: None
-    #     """
-    #     raise RuntimeError('Please initiate Eye instance instead.')
-    #     # eye_loc_name = self.controller.get_eye_loc_name()
-    #     # LOGGER.debug('eye_loc_name: {}'.format(eye_loc_name))
-    #     #
-    #     # # self.pymel_limb = model_loc.create_new_model_loc(eye_loc_name)
-    #     self.pymel_limb = PymelLimbController.get_pymel_limb(eye_loc_name)
-    #     #
-    #     # add_attr(self.pymel_limb, 'short3', ln='primary_axis', dv=(0, 1, 0))
-    #     # add_attr(self.pymel_limb, 'short3', ln='abs_aim_vector', dv=(0, 1, 0))
-    #     # add_attr(self.pymel_limb, 'short3', ln='secondary_axis', dv=(0, 0, 1))
-    #     # # add_attr(self.pymel_limb, 'short3', ln='radius', dv=(0, 0, 1))
-    #     #
-    #     # LOGGER.debug('{}Created new self.pymel_limb: {}'.format(
-    #     #     SPACE, self.pymel_limb))
-
     def initialize_eye_loc_hierarchy(self):
         LOGGER.debug(f'self.side_name: {self.side_name}')
         # if self.system_grp:
@@ -470,46 +350,15 @@ class Core(EyeAbstractBuilder):
     def create_msh(self):
         if not self.pymel_limb:
             raise RuntimeError(f'Expected an eye_loc, got: {self.pymel_limb}.')
-        # self.eye_placement_null = self._create_node(RigElements.NULL,
-        #                                             'eye_placement')
-
         self._connect_attributes()
 
     def create_rig(self):
         LOGGER.debug(f'Creating rig base on self.pymel_limb: {self.pymel_limb}')
-        # self._create_rig_system_grps()
-        # self._initialize_eye_rig()
         self._add_skin_system()
         self._add_aim_system()
 
     def add_ffd(self):
         self._create_ffd_system()
-
-    # def place_eye(self):
-    #     pm.xform(self.eye_placement_null, ws=True, m=pm.xform(
-    #         self.guide_joint, q=True, ws=True, m=True))
-
-    # def store_model(self, model):
-    #     """
-    #     store model representation in self.pymel_limb_attr.
-    #     :param safe_val_data: model safe value data (dict)
-    #     :param type_data: model type data (dict)
-    #     """
-    #     LOGGER.debug('Storing model...')
-    #     safe_val_data, type_data = model
-    #     LOGGER.debug('{}safe_val_data:'.format(SPACE))
-    #     # pprint.pprint(safe_val_data)
-    #
-    #     LOGGER.debug('{}type_data:'.format(SPACE))
-    #     # pprint.pprint(type_data)
-    #
-    #     # self._get_val_data_attr()
-    #     # self._get_type_data_attr()
-    #
-    #     pm.setAttr(self.val_data_attr, json.dumps(safe_val_data))
-    #     pm.setAttr(self.type_data_attr, json.dumps(type_data))
-    #
-    #     return self.pymel_limb
 
     def select(self):
         pm.select(self.pymel_limb, replace=True)

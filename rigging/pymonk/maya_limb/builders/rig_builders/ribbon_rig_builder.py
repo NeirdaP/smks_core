@@ -469,13 +469,11 @@ class RibbonRigBuilder(BaseRigBuilder):
             self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIM_NULLS,
             **kwargs):
         import logging
-        LOGGER.setLevel(logging.DEBUG)
         LOGGER.debug('Creating leader_anim_null...')
         LOGGER.debug(f'args: {args}')
         LOGGER.debug(f'kwargs: {kwargs}')
         LOGGER.debug(f'pymonk_type: {pymonk_type}')
         null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
-        LOGGER.setLevel(logging.INFO)
         return null
 
     def _create_follower_controller(
@@ -538,40 +536,18 @@ class RibbonRigBuilder(BaseRigBuilder):
                     raise ValueError(f'Expected matrix:\n{matrix}\nfor new '
                                      f'controller {controller}, got:\n'
                                      f'{controller_matrix}')
-                LOGGER.info('Check 5')
-                self._check_orientation(joint)
-                self._check_orientation(controller)
 
                 ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side_name)
                 set_color(controller, ik_color)
                 if label == 'follower':
                     pm.parentConstraint(follicles[i], null, mo=True)
-
                     constraint_null = self.constraint_nulls[i]
-
-                    LOGGER.info('Check 7')
-                    self._check_orientation(controller)
-                    self._check_orientation(constraint_null)
-                    self._check_orientation(joint)
-
                     pm.parentConstraint(controller, constraint_null)
-
-                    LOGGER.info('Check 8')
-                    self._check_orientation(controller)
-                    self._check_orientation(constraint_null)
-                    self._check_orientation(joint)
-
                     pm.scaleConstraint(controller, constraint_null)
 
-                    LOGGER.info('Check 9')
-                    self._check_orientation(joint)
                 else:
                     pm.parentConstraint(controller, joint)
                     pm.scaleConstraint(controller, joint)
-
-                LOGGER.info('Check 6')
-                self._check_orientation(joint)
-                self._check_orientation(controller)
 
     def _create_leader_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.RIBBON_LEADER_SKIN_JOINTS
@@ -595,21 +571,20 @@ class RibbonRigBuilder(BaseRigBuilder):
         for i, follicle in enumerate(self.follicles):
             name = f'ribbon_follower_{str(i + 1)}'
             follicle_position = pm.xform(follicle, q=True, ws=True, t=True)
-            LOGGER.info(f'follicle_position: {follicle_position}')
+            LOGGER.debug(f'follicle_position: {follicle_position}')
             matrix = position_to_matrix(follicle_position)
-            LOGGER.info(f'matrix: {matrix}')
+            LOGGER.debug(f'matrix: {matrix}')
             constraint_null = self._create_null(name, parent=follicle,
                                                 matrix=matrix)
             after_matrix = pm.xform(constraint_null, q=True, ws=True,
                                     matrix=True)
-            LOGGER.info(f'after_matrix: {after_matrix}')
+            LOGGER.debug(f'after_matrix: {after_matrix}')
             if not all(compare_list_values(matrix, after_matrix)):
                 message = f'Expected matrix 1, got 2: ' \
                           f'\n1: {matrix}' \
                           f'\n2: {after_matrix}.'
                 raise RuntimeError(message)
 
-            self._check_orientation(constraint_null)
             self.constraint_nulls.append(constraint_null)
             joint = self._create_follower_joint(name, parent=constraint_null,
                                                 radius=width, matrix=matrix)
@@ -624,9 +599,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         for i in range(controls):
             pm.select(clear=True)
             # pos = [float(n) * -self.length * .5 for n in self.aim_vector]
-            pos = [
-                ((-length * .5) + (i * (length / (controls - 1)))) * aim for
-                aim in aim_vector]
+            pos = [((-length * .5) + (i * (length / (controls - 1)))) * aim
+                   for aim in aim_vector]
             radius = self.extended_skin_joints[i].radius.get()
             joint = self._create_leader_joint(f'ribbon_leader_{str(i + 1)}',
                                               parent=self.system_grp,
@@ -668,34 +642,19 @@ class RibbonRigBuilder(BaseRigBuilder):
         self._create_follicles()
         self._create_joints()
 
-        LOGGER.info('Check 1')
-        for joint in self.follower_skin_joints:
-            self._check_orientation(joint)
-
         self._create_skin_proxy_curve()
 
         if self.use_history:
             self._skin_length_build_curves()
-            LOGGER.info('Check 2')
-            for joint in self.follower_skin_joints:
-                self._check_orientation(joint)
         else:
             self.skin_geometry()
-        LOGGER.info('Check 3')
-        for joint in self.follower_skin_joints:
-            self._check_orientation(joint)
 
         self._create_anims()
-        LOGGER.info('Check 4')
-        for joint in self.follower_skin_joints:
-            self._check_orientation(joint)
 
         self.add_mass_compensation()
         self.add_skin_proxy()
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
-
-        raise RuntimeError('TMP')
 
         self._create_anim_set(
             attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,

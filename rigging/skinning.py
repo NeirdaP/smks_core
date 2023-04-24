@@ -60,9 +60,9 @@ def copy_skin(source_geo, destination_geo, component_selection=(), mirror=None):
 
     # Getting source skinCluster ------------------------------------------
     LOGGER.debug(BALISE)
-    LOGGER.info(f"{SPACE}Getting source_skinCluster from source_geo...")
+    LOGGER.debug(f"{SPACE}Getting source_skinCluster from source_geo...")
     source_skin_cluster = skinning.get_skin_cluster(source_geo)
-    LOGGER.info(f"{ind.nt(2)}source_skin_cluster: {source_skin_cluster} "
+    LOGGER.debug(f"{ind.nt(2)}source_skin_cluster: {source_skin_cluster} "
                 f"({type(source_skin_cluster)})")
 
     if source_skin_cluster is None:
@@ -117,22 +117,22 @@ def copy_skin(source_geo, destination_geo, component_selection=(), mirror=None):
     # ---------------------------------------------------------------------
 
     # Getting destination_skinCluster -------------------------------------
-    LOGGER.info(f"{ind.nt(1)}Getting destination_skinClusters from "
+    LOGGER.debug(f"{ind.nt(1)}Getting destination_skinClusters from "
                 f"destination_geo...")
     destination_skinCluster = skinning.get_skin_cluster(destination_geo)
     if not destination_skinCluster:
         # Create a destination_skinCluster if none exists yet -------------
-        LOGGER.info(f"{ind.nt(2)}No skinCluster found on destination_geo.")
+        LOGGER.debug(f"{ind.nt(2)}No skinCluster found on destination_geo.")
 
         # destination_geo_short_name = destination_geo.split('|')[-1]
-        LOGGER.info(f'{ind.nt(3)}Creating new skin_cluster...')
+        LOGGER.debug(f'{ind.nt(3)}Creating new skin_cluster...')
         destination_skinCluster = create_skin_cluster(
             destination_geo, source_influences)
-        LOGGER.info(f'{ind.nt(4)}destination_skinCluster: '
+        LOGGER.debug(f'{ind.nt(4)}destination_skinCluster: '
                     f'{destination_skinCluster}')
         # -----------------------------------------------------------------
 
-    LOGGER.info(f"{ind.nt(4)}destination_skinCluster: "
+    LOGGER.debug(f"{ind.nt(4)}destination_skinCluster: "
                 f"'{destination_skinCluster}'...")
 
     if not destination_skinCluster:
@@ -140,9 +140,9 @@ def copy_skin(source_geo, destination_geo, component_selection=(), mirror=None):
                            f" {destination_geo}.")
     # ---------------------------------------------------------------------
 
-    LOGGER.info(f"{ind.nt(3)}Checking the amount of influences on each "
+    LOGGER.debug(f"{ind.nt(3)}Checking the amount of influences on each "
                 f"skinCluster ...")
-    LOGGER.info(f"{ind.nt(3)}destination_skinCluster: "
+    LOGGER.debug(f"{ind.nt(3)}destination_skinCluster: "
                 f"'{destination_skinCluster}'...")
     destination_influences = pm.skinCluster(
         destination_skinCluster, q=True, inf=True)
@@ -206,7 +206,7 @@ def copy_skin(source_geo, destination_geo, component_selection=(), mirror=None):
         else:
             raise RuntimeError(
                 'Unrecognized mirror tuple {}'.format(mirror))
-        LOGGER.info('Copying skinWeights in mirror mode...')
+        LOGGER.debug('Copying skinWeights in mirror mode...')
         pm.copySkinWeights(
             ss=source_skin_cluster,
             ds=destination_skinCluster,
@@ -228,7 +228,7 @@ def copy_skin(source_geo, destination_geo, component_selection=(), mirror=None):
                 .format(
                     SPACE * 3,
                     source_skin_cluster, destination_skinCluster))
-            LOGGER.info('Copying skinWeights...')
+            LOGGER.debug('Copying skinWeights...')
             pm.copySkinWeights(
                 noMirror=True,
                 surfaceAssociation='closestPoint',
@@ -260,7 +260,7 @@ def copy_skin_vertices(source_geo, destination_items):
     if not destination_items:
         raise ValueError('Expected a list of destination items, got {}'.format(
             destination_items))
-    LOGGER.info('destination_items: {}'.format(destination_items))
+    LOGGER.debug('destination_items: {}'.format(destination_items))
 
     destination_components = shapes.get_atomic_components(destination_items)
     destination_geos = {}
@@ -280,7 +280,7 @@ def copy_skin_vertices(source_geo, destination_items):
 
 def get_skin_dict(skin_backup):
     """Get skin Dict from skin backup."""
-    LOGGER.info('skin_backup: {}'.format(skin_backup))
+    LOGGER.debug('skin_backup: {}'.format(skin_backup))
 
     skin_data = mc.getAttr('.'.join([skin_backup, SKIN_ATTR_NAME]))
     LOGGER.debug('skin_data: {}'.format(skin_data))
@@ -494,7 +494,7 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
 
     LOGGER.debug('Importing skin_cluster: {}'.format(skin_cluster))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
-    # LOGGER.info('file_name: {}'.format(file_name))
+    # LOGGER.debug('file_name: {}'.format(file_name))
     # file_path = '.'.join([file_path, ext])
     LOGGER.debug('file_path: {}'.format(file_path))
 
@@ -559,25 +559,25 @@ def export_skin(item, file_path, ext=SKIN_DATA_EXT):
     if not item:
         raise RuntimeError('Cannot export skin from \'{}\'.'.format(item))
     deformers = get_skin_cluster(item)
-    LOGGER.info('Exporting deformers: {}'.format(deformers))
+    LOGGER.debug('Exporting deformers: {}'.format(deformers))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
-    # LOGGER.info('file_name: {}'.format(file_name))
+    # LOGGER.debug('file_name: {}'.format(file_name))
     # file_path = '.'.join([file_path, ext])
-    LOGGER.info('file_path: {}'.format(file_path))
+    LOGGER.debug('file_path: {}'.format(file_path))
 
     dirname = os.path.dirname(file_path)
-    LOGGER.info('dirname: {}'.format(dirname))
+    LOGGER.debug('dirname: {}'.format(dirname))
 
     # dirname = dirname.replace('\\', '/')
-    # LOGGER.info('dirname (fixed): {}'.format(dirname))
+    # LOGGER.debug('dirname (fixed): {}'.format(dirname))
 
     check_file_format_compatibility(ext)
     path_tools.prepare_directory(dirname)
 
     basename = os.path.basename(file_path)
-    LOGGER.info('basename: {}'.format(basename))
+    LOGGER.debug('basename: {}'.format(basename))
 
-    LOGGER.info(
+    LOGGER.debug(
         'pm.deformerWeights(\'{}\', export=True, deformer={}, format={}, '
         'path=\'{}\')'.format(basename, deformers, ext, dirname))
     export_path = pm.deformerWeights(
@@ -586,7 +586,7 @@ def export_skin(item, file_path, ext=SKIN_DATA_EXT):
         deformer=deformers,
         # format=ext,
         path=dirname)
-    LOGGER.info('Exported deformer weights to: {}'.format(
+    LOGGER.debug('Exported deformer weights to: {}'.format(
         files.get_windows_path(export_path)))
     return export_path
 
@@ -679,7 +679,7 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     :return:
     :rtype:
     """
-    LOGGER.info('Transferring skin {} -> {}'.format(
+    LOGGER.debug('Transferring skin {} -> {}'.format(
         source_geometry, dest_geometry))
     current_task = kbt.get_current_task()
 

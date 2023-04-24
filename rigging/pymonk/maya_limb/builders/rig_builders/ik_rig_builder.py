@@ -190,18 +190,18 @@ class IkRigBuilder(BaseRigBuilder):
         for i, joint in enumerate(self.extended_skin_joints):
             matrix = pm.xform(joint, q=True, ws=True, matrix=True)
             radius = joint.radius.get()
-            LOGGER.info(f'Getting radius {radius} from joint {joint}...')
+            LOGGER.debug(f'Getting radius {radius} from joint {joint}...')
             kwargs = {'name': str(i + 1), 'parent': parent, 'matrix': matrix,
                       'radius': radius}
             if ik:
                 joint = self._create_ik_joint(**kwargs)
             else:
                 parent = kwargs.get('parent')
-                LOGGER.info(f'parent: {parent} {type(parent)}')
+                LOGGER.debug(f'parent: {parent} {type(parent)}')
                 joint = self._create_fk_joint(**kwargs)
             pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
             parent = joint
-            LOGGER.info(f'{i} joint: {joint} (radius: {joint.radius.get()})')
+            LOGGER.debug(f'{i} joint: {joint} (radius: {joint.radius.get()})')
             joints.append(joint)
 
     def _create_pole_vectors(self):
@@ -335,7 +335,7 @@ class IkRigBuilder(BaseRigBuilder):
             raise TypeError('Unable to define a proper type of Solver based '
                             f'on {ik_joints_amount} self.ik_joints.')
 
-        LOGGER.info(f'pm.ikHandle(sj={self.ik_joints[0]}, '
+        LOGGER.debug(f'pm.ikHandle(sj={self.ik_joints[0]}, '
                     f'ee={self.ik_joints[-1]}, solver={solver}, '
                     f'n=\'{name}\')')
         ik_handle, effector = pm.ikHandle(sj=self.ik_joints[0],
@@ -351,7 +351,7 @@ class IkRigBuilder(BaseRigBuilder):
         """
         matrix = pm.xform(self.fk_pv, q=True, ws=True, matrix=True)
         radius = self.ik_joints[1].radius.get()
-        LOGGER.info(f'Getting radius {radius} from self.ik_joints[1] '
+        LOGGER.debug(f'Getting radius {radius} from self.ik_joints[1] '
                     f'{self.ik_joints[1]}.')
         pv_null = self._create_null(name='pv', matrix=matrix,
                                     parent=self.ik_anim_grp)
@@ -417,7 +417,7 @@ class IkRigBuilder(BaseRigBuilder):
                                                   p=True):
             follower.connect_attr(IK, self.ik_attr)
         else:
-            LOGGER.info(f'Ik connection of {follower_ik_attribute} ->'
+            LOGGER.debug(f'Ik connection of {follower_ik_attribute} ->'
                         f' {self.ik_attr} already made.')
 
     def _create_reverse_ik_tip_anim(self):
@@ -477,9 +477,9 @@ class IkRigBuilder(BaseRigBuilder):
         :rtype: pm.Attribute
         """
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Getting length attribute from...')
-        LOGGER.info(f'{ind.nt(1)}start_transform: {start_transform}')
-        LOGGER.info(f'{ind.nt(1)}end_transform: {end_transform}')
+        LOGGER.debug(f'{ind.nt()}Getting length attribute from...')
+        LOGGER.debug(f'{ind.nt(1)}start_transform: {start_transform}')
+        LOGGER.debug(f'{ind.nt(1)}end_transform: {end_transform}')
         distance_node = self._create_node('distanceBetween',
                                           extra_part=self._get_extra_part(
                                               'length', i))
@@ -522,9 +522,9 @@ class IkRigBuilder(BaseRigBuilder):
         :rtype: pm.Attribute
         """
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Getting stretch ratio attribute from...')
-        LOGGER.info(f'{ind.nt(1)}length_attr: {length_attr}')
-        LOGGER.info(f'{ind.nt(1)}default_length_attr: {default_length_attr}')
+        LOGGER.debug(f'{ind.nt()}Getting stretch ratio attribute from...')
+        LOGGER.debug(f'{ind.nt(1)}length_attr: {length_attr}')
+        LOGGER.debug(f'{ind.nt(1)}default_length_attr: {default_length_attr}')
         stretch_extra_part = self._get_extra_part('stretch_ratio', i)
         md = self._create_node('multiplyDivide', extra_part=stretch_extra_part)
         md.operation.set(2)  # set to divide mode
@@ -656,17 +656,17 @@ class IkRigBuilder(BaseRigBuilder):
         :rtype:
         """
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Connecting stretch ratio attribute...')
-        LOGGER.info(f'{ind.nt(1)}joint: {joint}')
-        LOGGER.info(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
-        LOGGER.info(f'{ind.nt(1)}mass_compensation_attr: '
+        LOGGER.debug(f'{ind.nt()}Connecting stretch ratio attribute...')
+        LOGGER.debug(f'{ind.nt(1)}joint: {joint}')
+        LOGGER.debug(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
+        LOGGER.debug(f'{ind.nt(1)}mass_compensation_attr: '
                     f'{mass_conservation_attr}')
         axis_name = get_axis_from_vector([abs(_) for _ in self.aim_vector])
         stretch_attr = pm.Attribute(f'{joint}.s{axis_name}')
         pm.connectAttr(stretch_ratio_attr, stretch_attr)
         axes_left = list(AXES)
         axes_left.pop(axes_left.index(axis_name))
-        LOGGER.info(f'axes_left: {axes_left}')
+        LOGGER.debug(f'axes_left: {axes_left}')
         for mass_conservation_axis in axes_left:
             conservation_attr = pm.Attribute(
                 f'{joint}.s{mass_conservation_axis}')
@@ -686,8 +686,8 @@ class IkRigBuilder(BaseRigBuilder):
         :rtype: pm.Attribute
         """
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Getting mass conservation attribute...')
-        LOGGER.info(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
+        LOGGER.debug(f'{ind.nt()}Getting mass conservation attribute...')
+        LOGGER.debug(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
         # get sqrt
         sqrt_extra_part = self._get_extra_part('sqrt', i)
         sqrt_md = self._create_node('multiplyDivide',
@@ -704,7 +704,7 @@ class IkRigBuilder(BaseRigBuilder):
         pm.connectAttr(sqrt_md.outputX, inv_md.input2X)
 
         mass_conservation_attr = inv_md.outputX
-        LOGGER.info(f'{ind.nt(1)}mass_conservation_attr: '
+        LOGGER.debug(f'{ind.nt(1)}mass_conservation_attr: '
                     f'{mass_conservation_attr}')
         return mass_conservation_attr
 
@@ -811,12 +811,12 @@ class IkRigBuilder(BaseRigBuilder):
         """
         ind = Indent(0)
         ik_anim = self.ik_anim
-        LOGGER.info('Connecting followers...')
+        LOGGER.debug('Connecting followers...')
         for i, follower in enumerate(self.pymel_limb.get_followers()):
             add_attr(self.ik_anim, 'separator', follower.otherType.get())
-            LOGGER.info(f'{ind.nt(1)}- {i}: {follower}')
+            LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
             for attr_name in AttributesEnum.STRETCH_ATTRIBUTES:
-                LOGGER.info(f'{ind.nt(2)}- {attr_name}')
+                LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
                 pymel_limb_attr = follower.get_attribute(attr_name)
                 try:
                     attr = duplicate_attribute(pymel_limb_attr, ik_anim)
@@ -831,6 +831,7 @@ class IkRigBuilder(BaseRigBuilder):
         :return:
         :rtype:
         """
+        ind = Indent(0)
         self._pre_build()
         self._init_global_groups()
         self._create_groups()
@@ -838,9 +839,9 @@ class IkRigBuilder(BaseRigBuilder):
         for ik in (False, True):
             self._create_kinematics_joints(ik=ik)
         for i, (fk, ik) in enumerate(zip(self.fk_joints, self.ik_joints)):
-            LOGGER.info(f'    - {i}:')
+            LOGGER.debug(f'{ind.nt(1)}- {i}:')
             for _ in fk, ik:
-                LOGGER.info(f'        - {i} {_} (radius: {_.radius.get()})')
+                LOGGER.debug(f'{ind.nt(2)}- {i} {_} (radius: {_.radius.get()})')
         self._create_switch_anim()
         self._rig_fk_attr()
         self._create_ik_handle()

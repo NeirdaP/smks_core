@@ -34,7 +34,7 @@ class AbstractRigBuilder(AbstractModBuilder):
         :return: (self.skin_joints + self.tip_joint)
         :rtype: list
         """
-        LOGGER.info(f'Getting limb {limb}\'s extended_skin_joints...')
+        LOGGER.debug(f'Getting limb {limb}\'s extended_skin_joints...')
         extended_skin_joints = list(limb.get_skin_joints())
         try:
             if limb.get_tip_joint():
@@ -44,7 +44,7 @@ class AbstractRigBuilder(AbstractModBuilder):
                                  f'got {limb.get_tip_joint()}.')
         except (pm.MayaAttributeError, AttributeError, IndexError) as e:
             LOGGER.warning(str(e))
-        LOGGER.info(f'{limb} extended_skin_joints: {extended_skin_joints}')
+        LOGGER.debug(f'{limb} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints
 
     def _get_best_skin_joint_parent(self):

@@ -16,6 +16,7 @@ class AttributesEnum:
     UP_DIRECTION = 'up_direction'
     OFFSET = 'offset'
     LENGTH = 'length'
+
     # 3d Attributes
     AIM_VECTOR = 'aim_vector'
     UP_VECTOR = 'up_vector'
@@ -110,6 +111,26 @@ class AttributesEnum:
     ANIM_SETS = 'anim_sets'
 
     # ----------------------------------------------------------------------
+    # Attribute Types
+    BOOL_ATTRIBUTES = (AUTO_FOLLOW, AUTO_MIRROR, ADD_FK, ADD_IK,
+                       SPACE_SWITCH, RIBBON)
+    SHORT_ATTRIBUTES = (GLOBAL_INDEX,
+                        INCREMENT, SEGMENTS)
+    SHORT3_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
+    DOUBLE_ATTRIBUTES = (LENGTH, FK, IK,)
+    DOUBLE2_ATTRIBUTES = (GRAPH_POSITION,
+                          GRAPH_OFFSET,
+                          GRAPH_SIZE,
+                          GRAPH_DIRECTION)
+    DOUBLE3_ATTRIBUTES = (DIRECTION, UP_DIRECTION)
+    MULTI_ATTRIBUTES = (GUIDES,
+                        GUIDE_JOINTS,
+                        GUIDE_SYSTEM_NODES,
+                        SKIN_JOINTS,
+                        SYSTEM_NODES)
+    STRING_ATTRIBUTES = (COLOR,
+                         NAMING_CONVENTION_NAME)
+
     # Attribute Lists
     SYSTEM_SETTINGS = (
         INCREMENT,
@@ -152,6 +173,9 @@ class AttributesEnum:
         SKIN_JOINTS,
         RIBBON_LEADER_SKIN_JOINTS,
         RIBBON_FOLLOWER_SKIN_JOINTS,
+        RIBBON_LEADER_ANIM_NULLS,
+        RIBBON_LEADER_ANIMS,
+        RIBBON_FOLLOWER_ANIMS,
         IK_SNAP,
         IK_JOINTS,
         IK_HANDLES,
@@ -159,6 +183,8 @@ class AttributesEnum:
         FK_ANIMS,
         IK_ANIMS,
         SYSTEM_NODES,
+        ANIM_SETS,
+        'fk_controllers',
     )
 
     STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,

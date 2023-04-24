@@ -196,16 +196,16 @@ def get_skin_cluster(item):
     shapes = pymel_item.getShapes()
     skin_clusters = []
     for shape in shapes:
-        LOGGER.info(f'shape: {shape}')
+        LOGGER.debug(f'shape: {shape}')
         for history_skin_cluster in pm.listHistory(shape, type='skinCluster'):
-            LOGGER.info(f'history_skin_cluster: {history_skin_cluster}')
+            LOGGER.debug(f'history_skin_cluster: {history_skin_cluster}')
             if history_skin_cluster not in skin_clusters:
                 skin_clusters.append(history_skin_cluster)
 
         for connection_skin_cluster in pm.listConnections(shape, s=True,
                                                           d=False,
                                                           type='skinCluster'):
-            LOGGER.info(f'connection_skin_cluster: {connection_skin_cluster}')
+            LOGGER.debug(f'connection_skin_cluster: {connection_skin_cluster}')
             if connection_skin_cluster not in skin_clusters:
                 skin_clusters.append(connection_skin_cluster)
 
@@ -216,7 +216,7 @@ def get_skin_cluster(item):
                              f'got {amount} ({skin_clusters}).')
         return skin_clusters[0]
     else:
-        LOGGER.info(f'Found {amount} skinCluster deforming {item} shapes.')
+        LOGGER.debug(f'Found {amount} skinCluster deforming {item} shapes.')
         return None
 
 
@@ -254,16 +254,16 @@ def get_single_influenced_items(items):
             not_skinned_items.append(item)
 
     # Print result
-    LOGGER.info(f'Found {len(single_influenced_items)} items with single '
+    LOGGER.debug(f'Found {len(single_influenced_items)} items with single '
                 f'influence:')
     for item, influence in single_influenced_items:
-        LOGGER.info(f'{SPACE}- {item}')
+        LOGGER.debug(f'{SPACE}- {item}')
 
     if not_skinned_items:
-        LOGGER.info(f'Found {len(not_skinned_items)} items without any '
+        LOGGER.debug(f'Found {len(not_skinned_items)} items without any '
                     f'skinCluster:')
         for item in not_skinned_items:
-            LOGGER.info(f'{SPACE}- {item}')
+            LOGGER.debug(f'{SPACE}- {item}')
 
     return single_influenced_items
 
@@ -275,7 +275,7 @@ def get_skin_data(raw_item):
     :rtype: dict
     """
     start = time.time()
-    LOGGER.info(f'start: {start}')
+    LOGGER.debug(f'start: {start}')
 
     # ProgressWindow
     mc.progressWindow(
@@ -345,10 +345,10 @@ def get_skin_data(raw_item):
     skin_dict['max_influences'] = max_influences
 
     end = time.time()
-    LOGGER.info(f'end: {end}')
+    LOGGER.debug(f'end: {end}')
     delta = end - start
     plural = 's' * (delta > 1)
-    LOGGER.info(f"Executed function 'set_skin_data' in {delta} second{plural}.")
+    LOGGER.debug(f"Executed function 'set_skin_data' in {delta} second{plural}.")
     mc.progressWindow(endProgress=1)
 
     return skin_dict

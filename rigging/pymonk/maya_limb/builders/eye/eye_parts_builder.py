@@ -129,8 +129,8 @@ class EyePartsBuilder(core.Core):
         return (source_msh, dest_meshes)
 
     def _assign_ffd(self):
-        LOGGER.info('self.ffd: {}'.format(self.ffd))
-        LOGGER.info('self.msh: {}'.format(self.msh))
+        LOGGER.debug('self.ffd: {}'.format(self.ffd))
+        LOGGER.debug('self.msh: {}'.format(self.msh))
         pm.lattice(self.ffd, e=True, g=self.msh)
 
     def _bind_skin(self):

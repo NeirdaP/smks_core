@@ -35,23 +35,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     """
     # PymelLim specific
     _jointClassID = 'pymel_limb'
-    BOOL_ATTRIBUTES = (ae.AUTO_FOLLOW, ae.AUTO_MIRROR, ae.ADD_FK, ae.ADD_IK,
-                       ae.SPACE_SWITCH, ae.RIBBON)
-    SHORT_ATTRIBUTES = (ae.GLOBAL_INDEX,
-                        ae.INCREMENT, ae.SEGMENTS)
-    SHORT3_ATTRIBUTES = (ae.AIM_VECTOR, ae.UP_VECTOR)
-    DOUBLE_ATTRIBUTES = (ae.LENGTH, ae.FK,
-                         ae.IK,)
-    DOUBLE2_ATTRIBUTES = (ae.GRAPH_POSITION,
-                          ae.GRAPH_OFFSET,
-                          ae.GRAPH_SIZE,
-                          ae.GRAPH_DIRECTION)
-    DOUBLE3_ATTRIBUTES = (ae.DIRECTION, ae.UP_DIRECTION)
-    MULTI_ATTRIBUTES = (ae.GUIDES, ae.GUIDE_JOINTS,
-                        ae.GUIDE_SYSTEM_NODES,
-                        ae.SKIN_JOINTS, ae.SYSTEM_NODES)
-    STRING_ATTRIBUTES = (ae.COLOR,
-                         ae.NAMING_CONVENTION_NAME)
 
     @classmethod
     def _postCreateVirtual(cls, new_node, **kwargs):
@@ -65,39 +48,39 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         # CustomPymelJoint ID attribute creation
         new_node.addAttr(cls._jointClassID, at='bool', dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
-        for _ in cls.SHORT_ATTRIBUTES:
+        for _ in ae.SHORT_ATTRIBUTES:
             if _ == ae.SEGMENTS:
                 new_node.addAttr(_, attributeType='short',
                                  hasMinValue=True, minValue=1)
             else:
                 new_node.addAttr(_, attributeType='short')
             new_node.setAttr(_, lock=True)
-        for _ in cls.BOOL_ATTRIBUTES:
+        for _ in ae.BOOL_ATTRIBUTES:
             new_node.addAttr(_, attributeType='bool', dv=False)
             new_node.setAttr(_, lock=True)
-        for _ in cls.STRING_ATTRIBUTES:
+        for _ in ae.STRING_ATTRIBUTES:
             new_node.addAttr(_, dataType="string")
-        for _ in cls.DOUBLE2_ATTRIBUTES:
+        for _ in ae.DOUBLE2_ATTRIBUTES:
             attribute_type = 'double2'
             new_node.addAttr(_, at=attribute_type)
             new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
             new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
-        for _ in cls.SHORT3_ATTRIBUTES:
+        for _ in ae.SHORT3_ATTRIBUTES:
             attribute_type = 'short3'
             new_node.addAttr(_, at=attribute_type)
             new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
             new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
             new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
-        for _ in cls.DOUBLE_ATTRIBUTES:
+        for _ in ae.DOUBLE_ATTRIBUTES:
             attribute_type = 'double'
             new_node.addAttr(_, attributeType=attribute_type)
-        for _ in cls.DOUBLE3_ATTRIBUTES:
+        for _ in ae.DOUBLE3_ATTRIBUTES:
             attribute_type = 'double3'
             new_node.addAttr(_, at=attribute_type)
             new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
             new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
             new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
-        for _ in cls.MULTI_ATTRIBUTES:
+        for _ in ae.MULTI_ATTRIBUTES:
             new_node.addAttr(_, multi=True)
         # pm.lockNode(new_node, lock=True)
 
@@ -696,6 +679,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :param node_type: string
         """
         attribute_name = node_type
+        LOGGER.debug(f'Deleting {self.name()}.{attribute_name}...')
         self.delete_attr(attribute_name)
         self.add_attr('multi', attribute_name)
         # self.addAttr(attribute_name, multi=True)
@@ -709,17 +693,21 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         full_attribute_name = f'{self}.{attribute_name}'
         LOGGER.info(f'Deleting limb_elements from {full_attribute_name}...')
         attribute = pm.Attribute(f'{full_attribute_name}')
-        if not pm.addAttr(attribute, q=True, multi=True):
+        LOGGER.info(f'attribute: {attribute}')
+        is_multi = pm.addAttr(attribute, q=True, multi=True)
+        LOGGER.info(f'is_multi: {is_multi}')
+        if not is_multi:
             raise AttributeError(f'Only attributes of type multi should be '
                                  f'deleted. {attribute} should be skipped.')
         elements = self.get_connected_elements(attribute_name)
-        LOGGER.info(f'Deleting {len(elements)} limb_elements from'
-                     f' {self}.{attribute_name} ('
-                     f'{pm.getAttr(attribute, type=True)})...')
+        LOGGER.info(f'Deleting {len(elements)} limb_elements from '
+                    f'{self}.{attribute_name} '
+                    f'({pm.getAttr(attribute, type=True)})...')
         for element in elements:
             LOGGER.info(f'{SPACE}- {element}')
         elements_amount = len(elements)
         pm.delete(elements)
+        LOGGER.info(f'Resetting multi_attr {full_attribute_name}...')
         self.reset_multi_attr(attribute_name)
         return elements_amount
 
@@ -775,15 +763,30 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
                 'Expected an attribute_name of type {}, got {}'.format(
                     type(attribute_name), string_types))
         # source attribute (PymelLimb)
+        ind = Indent(0)
+        LOGGER.debug('Connecting element...')
+        LOGGER.debug(f'{ind.nt(1)}element: {element}')
+        LOGGER.debug(f'{ind.nt(1)}attribute_name: {attribute_name}')
+        LOGGER.debug(f'{ind.nt(1)}element_plug_attribute_name: '
+                     f'{element_plug_attribute_name}')
+        LOGGER.debug(f'{ind.nt(1)}multi: {multi}')
+
         index = None
         try:
             pymel_attr = self.get_attribute(attribute_name)
             if multi:
+                LOGGER.debug(f'{ind.nt(1)}Trying to get index from '
+                             f'attribute_name...')
+                LOGGER.debug(f'pymel_attr.get(): {pymel_attr.get()}')
                 index = len(pymel_attr.get())
-        except pm.MayaAttributeError:
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
+
             pymel_attr = self.add_attribute(attribute_name, multi=multi)
             if multi:
+                LOGGER.debug(f'{ind.nt(1)}Setting index to default 0.')
                 index = 0
+        LOGGER.debug(f'{ind.nt(2)}index: {index}')
 
         # destination attribute (element)
         try:

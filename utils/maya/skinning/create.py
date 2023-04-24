@@ -32,9 +32,9 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
     """
     ind = Indent(indent)
     item = get_pymel_item(item)
-    LOGGER.info(f"{ind.nt()}Creating skinCluster...")
-    LOGGER.info(f'{ind.nt(1)}source_influences: {joints}')
-    LOGGER.info(f'{ind.nt(1)}destination_geo: {item}')
+    LOGGER.debug(f"{ind.nt()}Creating skinCluster...")
+    LOGGER.debug(f'{ind.nt(1)}source_influences: {joints}')
+    LOGGER.debug(f'{ind.nt(1)}destination_geo: {item}')
 
     ignored_influences = []
     if ignore_missing:
@@ -56,8 +56,8 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
         name = f'{item.nodeName()}_skinCluster'
 
     pm.select(clear=True)
-    LOGGER.info(f'skin_influences: {skin_influences}')
-    LOGGER.info(f"pm.skinCluster({[j.name() for j in skin_influences]}, "
+    LOGGER.debug(f'skin_influences: {skin_influences}')
+    LOGGER.debug(f"pm.skinCluster({[j.name() for j in skin_influences]}, "
                 f"'{item}', tsb=True, name='{name}', **{kwargs})")
     if not skin_influences:
         raise MissingInfluenceError(f'Expected at least 1 joint to create a new'
@@ -65,7 +65,7 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
     skin_cluster = pm.skinCluster(skin_influences, item, tsb=True, name=name,
                                   **kwargs)
 
-    LOGGER.info(f'Created sinCluster node: {skin_cluster}')
+    LOGGER.debug(f'Created sinCluster node: {skin_cluster}')
     if ignored_influences:
         LOGGER.warning(f'{len(ignored_influences)}/{len(joints)} missing '
                        f'influences have been ignored when creating '
