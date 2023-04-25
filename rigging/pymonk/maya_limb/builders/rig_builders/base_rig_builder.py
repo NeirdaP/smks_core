@@ -68,45 +68,11 @@ class BaseRigBuilder(AbstractRigBuilder):
 
     fk_anim_grp = item_limb_property('fk_anim_grp', None)
 
-    # @property
-    # def global_skin_grp(self):
-    #     return self.root.skin_grp
-    #
-    # @property
-    # def global_anim_grp(self):
-    #     return self.root.anim_grp
-
-    # @property
-    # def guide_joints(self):
-    #     return self.pymel_limb.get_guide_joints()
-
-    # @property
-    # def controllers(self):
-    #     return self.pymel_limb.get_controllers()
-
-    # def init_skin_grp(self):
-    #     try:
-    #         pm.objExists(self.skin_grp)
-    #     except pm.MayaAttributeError as e:
-    #         LOGGER.warning(f'{e}. Creating it.')
-    #         self.skin_grp = self.create_group('skin')
-
     def _create_groups(self):
         """
         Create self.ik_anim_grp and self.system_grp.
         """
-        #
-        # parent = self.global_anim_grp
-        # try:
-        #     parent_fk_controllers = self.parent_fk_controllers
-        #     if parent_fk_controllers:
-        #         parent = parent_fk_controllers[-1]
-        # except pm.MayaAttributeError as e:
-        #     LOGGER.warning(str(e))
-        #
-        # parent = self._get_first_controller_parent()
-        # self.fk_anim_grp = self._create_group(name='fk_anim', parent=parent)
-        # pm.connectAttr(self.fk_attr, self.fk_anim_grp.visibility)
+        pass
 
     def _pre_build(self):
         """
@@ -157,8 +123,8 @@ class BaseRigBuilder(AbstractRigBuilder):
         :return: joint node
         :rtype: pm.nt.Joint
         """
-        LOGGER.info('Creating ik joint...')
-        LOGGER.info(f'radius: {radius}')
+        LOGGER.debug('Creating ik joint...')
+        LOGGER.debug(f'radius: {radius}')
         joint = ik_joint(matrix=matrix, extra_part=name, parent=parent,
                          radius=radius, **self.naming_args)
 
@@ -202,9 +168,9 @@ class BaseRigBuilder(AbstractRigBuilder):
                     raise ExistingTipJointError(f'A Tip joint already exists '
                                                 f'for {self.pymel_limb}.')
         except (pm.MayaAttributeError, ConnectionError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
 
-        LOGGER.info(f'Creating tip_joint for limb {self.pymel_limb}...')
+        LOGGER.debug(f'Creating tip_joint for limb {self.pymel_limb}...')
         source_joints = self.skin_joints
         parent = source_joints[-1]
         matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
@@ -216,7 +182,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
         tip_joint.jo.set(0, 0, 0)
         tip_joint.r.set(0, 0, 0)
-        LOGGER.info(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
+        LOGGER.debug(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
 
     def _create_ik_anim(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.IK_ANIMS
@@ -275,7 +241,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         try:
             parent = self.fk_anim_grp
         except (pm.MayaAttributeError, ConnectionError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             parent = first_controller_parent
 
         anims = []
@@ -292,49 +258,7 @@ class BaseRigBuilder(AbstractRigBuilder):
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
-            # pm.parentConstraint(controller, self.skin_joints[i])
             parent = anim
-
-    # def _reparent_child(self, child_limb):
-    #     LOGGER.info('reparent_child')
-    #     LOGGER.info('child_limb : {}'.format(child_limb))
-    #     child_mirror = False
-    #     last_joint_mirror = self.pymel_limb.get_skin_joints()[-1]
-    #     last_ctrl_mirror = self.pymel_limb.get_controllers()[-1]
-    #     if pm.hasAttr(child_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
-    #         child_mirror = True
-    #         if pm.hasAttr(self.pymel_limb, AttributesEnum.SKIN_JOINTS_MIRROR):
-    #             last_joint_mirror = self.pymel_limb.get_skin_joints_mirror()[-1]
-    #             last_ctrl_mirror = self.pymel_limb.get_controllers_mirror()[-1]
-    #     # reparent joints
-    #     pm.parent(child_limb.get_skin_joints()[0],
-    #               self.pymel_limb.get_skin_joints()[-1])
-    #
-    #     if child_mirror:
-    #         pm.parent(child_limb.get_skin_joints_mirror()[0],
-    #                   last_joint_mirror)
-    #
-    #     if child_limb.get_controllers():
-    #         child_ctrl_null = pm.listRelatives(
-    #             child_limb.get_controllers()[0], p=True)[0]
-    #         if pm.getAttr(self.parent_pymel_limb.ik_fk) == 1:
-    #             pm.parentConstraint(self.pymel_limb.get_skin_joints()[-1],
-    #                                 child_ctrl_null,
-    #                                 mo=True)
-    #             if child_mirror:
-    #                 child_ctrl_null_mirror = pm.listRelatives(
-    #                     child_limb.get_controllers_mirror()[0], p=True)[0]
-    #                 pm.parentConstraint(last_joint_mirror,
-    #                                     child_ctrl_null_mirror,
-    #                                     mo=True)
-    #         else:
-    #             if pm.getAttr(self.pymel_limb.ik_fk) == 0:
-    #                 pm.parent(child_ctrl_null,
-    #                           self.pymel_limb.get_controllers()[-1])
-    #                 if child_mirror:
-    #                     child_ctrl_null_mirror = pm.listRelatives(
-    #                         child_limb.get_controllers_mirror()[0], p=True)[0]
-    #                     pm.parent(child_ctrl_null_mirror, last_ctrl_mirror)
 
     def _parent_children_skin_joints(self):
         """
@@ -374,8 +298,8 @@ class BaseRigBuilder(AbstractRigBuilder):
         :return:
         :rtype:
         """
-        LOGGER.info(
-            f'Successfully ran {self.builder_type} on {self.pymel_limb}.')
+        LOGGER.info(f'Successfully ran {self.builder_type} on'
+                   f' {self.pymel_limb}.')
         print('')
 
     @abstractmethod

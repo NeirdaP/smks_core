@@ -107,12 +107,12 @@ class IkRigBuilder(BaseRigBuilder):
         try:
             parent_pymel_limb = self.parent_pymel_limb
         except Exception as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return self.global_system_grp
         try:
             return parent_pymel_limb.get_ik_joints()[-1]
         except (pm.MayaAttributeError, IndexError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
         return self._get_best_skin_joint_parent()
 
     def _get_parent_ik_anim_grp(self):
@@ -122,26 +122,19 @@ class IkRigBuilder(BaseRigBuilder):
         :return: first ik_anim_grp found in self.pymel_limb's ancestors.
         :rtype: pm.nt.Transform
         """
-        LOGGER.info(f'Getting ik_anim_grp from {self.pymel_limb}\'s parent...')
+        LOGGER.debug(f'Getting ik_anim_grp from {self.pymel_limb}\'s parent...')
         parent_pymel_limb = self.parent_pymel_limb
         try:
             return parent_pymel_limb.get_connected_element(
                 AttributesEnum.IK_ANIM_GRP)
         except Exception as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return self.fly_controller
 
     def _create_groups(self):
         """
         Create self.ik_anim_grp and self.system_grp.
         """
-        # parent = self.global_anim_grp
-        # try:
-        #     parent_ik_controllers = self.parent_ik_controllers
-        #     if parent_ik_controllers:
-        #         parent = parent_ik_controllers[-1]
-        # except pm.MayaAttributeError as e:
-        #     LOGGER.warning(str(e))
         parent = self._get_parent_ik_anim_grp()
 
         self.ik_anim_grp = self._create_group(name='ik_anim', parent=parent)
@@ -152,12 +145,10 @@ class IkRigBuilder(BaseRigBuilder):
     def _create_fk_controllers(self):
         """
         Create anim controllers for every guide_joint the limb has
-
         """
         if self.parent_pymel_limb is None:
             parent = None
         elif not self.parent_controllers:
-            # self.init_anim_grp()
             parent = self.global_anim_grp
         else:
             parent = self.parent_controllers[-1]
@@ -178,9 +169,6 @@ class IkRigBuilder(BaseRigBuilder):
         :param ik: True for creating ik joint chain, False for fk joint chain.
         :type ik: bool
         """
-
-        # parent = self.extended_skin_joints[0].getParent()
-
         if ik:
             parent = self._get_best_ik_joint_parent()
         else:
@@ -222,8 +210,7 @@ class IkRigBuilder(BaseRigBuilder):
         base_jnt = joints[0]
         mid_jnt = joints[1]
         tip_jnt = joints[2]
-        # length1 = pm.Attribute(f'{mid_jnt}.t{self.abs_aim_vector_name}').get()
-        # length2 = pm.Attribute(f'{tip_jnt}.t{self.abs_aim_vector_name}').get()
+
         length1 = get_distance_between_items(base_jnt, mid_jnt)
         length2 = get_distance_between_items(mid_jnt, tip_jnt)
 
@@ -288,7 +275,6 @@ class IkRigBuilder(BaseRigBuilder):
         for attr in (IK, FK):
             add_attr(switch_anim, 'double', ln=attr, min_value=0, max_value=1)
 
-        # switch_null = rig_tools.add_null(self.switch_ctrl)
         self._connect_switch_attributes()
 
     def _create_ik_tip_anim(self):
@@ -316,28 +302,28 @@ class IkRigBuilder(BaseRigBuilder):
         pm.connectAttr(self.ik_attr, reverse.inputX)
         unlocked_connect_attr(reverse.outputX, f'{self.switch_anim}.{FK}')
 
+    def _get_solver_type(self):
+        ik_joints_amount = len(self.ik_joints)
+        if ik_joints_amount == 2:
+            return 'ikSCsolver'
+        elif ik_joints_amount == 3:
+            return 'ikRPsolver'
+        elif ik_joints_amount > 3:
+            mel.eval('ikSpringSolver;')
+            return 'ikSpringSolver'
+        else:
+            raise TypeError('Unable to define a proper type of Solver based '
+                            f'on {ik_joints_amount} self.ik_joints.')
+
     def _create_ik_handle(self):
         """
         Create an ikHandle on self.ik_joints
         """
         # create the IK
         name = self._get_name('ikHandle')
-        ik_joints_amount = len(self.ik_joints)
-        solver = None
-        if ik_joints_amount == 2:
-            solver = 'ikSCsolver'
-        elif ik_joints_amount == 3:
-            solver = 'ikRPsolver'
-        elif ik_joints_amount > 3:
-            mel.eval('ikSpringSolver;')
-            solver = 'ikSpringSolver'
-        else:
-            raise TypeError('Unable to define a proper type of Solver based '
-                            f'on {ik_joints_amount} self.ik_joints.')
-
+        solver = self._get_solver_type()
         LOGGER.debug(f'pm.ikHandle(sj={self.ik_joints[0]}, '
-                    f'ee={self.ik_joints[-1]}, solver={solver}, '
-                    f'n=\'{name}\')')
+                     f'ee={self.ik_joints[-1]}, solver={solver}, n=\'{name}\')')
         ik_handle, effector = pm.ikHandle(sj=self.ik_joints[0],
                                           ee=self.ik_joints[-1],
                                           solver=solver,
@@ -418,7 +404,7 @@ class IkRigBuilder(BaseRigBuilder):
             follower.connect_attr(IK, self.ik_attr)
         else:
             LOGGER.debug(f'Ik connection of {follower_ik_attribute} ->'
-                        f' {self.ik_attr} already made.')
+                         f' {self.ik_attr} already made.')
 
     def _create_reverse_ik_tip_anim(self):
         """
@@ -440,14 +426,12 @@ class IkRigBuilder(BaseRigBuilder):
             'reverse_ik', shape_preset='Square',
             parent=self.foot_reverse_ik_anim_offset_null, matrix=matrix,
             scale=[radius, ] * 3)
-        # pm.parent(self.parent_pymel_limb.get_ik_controllers(), ik_tip_anim)
 
     def _parent_followers_ik_handles(self):
         """
         Look through all follower limbs and parent their ik handle (if they
         have any) to the first controller.
         """
-        first_controller = self.controllers[0]
         for follower in self.pymel_limb.get_followers():
             ik_handles = follower.get_ik_handles()
             if ik_handles:
@@ -660,7 +644,7 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.debug(f'{ind.nt(1)}joint: {joint}')
         LOGGER.debug(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
         LOGGER.debug(f'{ind.nt(1)}mass_compensation_attr: '
-                    f'{mass_conservation_attr}')
+                     f'{mass_conservation_attr}')
         axis_name = get_axis_from_vector([abs(_) for _ in self.aim_vector])
         stretch_attr = pm.Attribute(f'{joint}.s{axis_name}')
         pm.connectAttr(stretch_ratio_attr, stretch_attr)
@@ -705,7 +689,7 @@ class IkRigBuilder(BaseRigBuilder):
 
         mass_conservation_attr = inv_md.outputX
         LOGGER.debug(f'{ind.nt(1)}mass_conservation_attr: '
-                    f'{mass_conservation_attr}')
+                     f'{mass_conservation_attr}')
         return mass_conservation_attr
 
     def _get_total_length_attr(self, length_attr1, length_attr2):
@@ -751,7 +735,7 @@ class IkRigBuilder(BaseRigBuilder):
                                          min_value=min_value,
                                          max_value=max_value, dv=0.0)
             except AttributeNameError as e:
-                LOGGER.warning(str(e))
+                LOGGER.debug(str(e))
 
         # get length1 and length2 global scale multDoubleLinear (default
         # length * global
@@ -822,7 +806,7 @@ class IkRigBuilder(BaseRigBuilder):
                     attr = duplicate_attribute(pymel_limb_attr, ik_anim)
                 except AttributeNameError as e:
                     attr = pm.Attribute(f'{ik_anim}.{attr_name}')
-                    LOGGER.warning(f'{e} Connecting existing attribute {attr}.')
+                    LOGGER.debug(f'{e} Connecting existing attribute {attr}.')
                 follower.connect_attr(attr, attr_name)
 
     def build(self):
@@ -849,7 +833,7 @@ class IkRigBuilder(BaseRigBuilder):
         try:
             self._create_pole_vectors()
         except JointChainTooShortError as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
 
         self._blend_joint_chains()
 

@@ -145,11 +145,11 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype: pm.nt.Transform
         """
         LOGGER.debug(f'Getting any item connected to '
-                    f'{pymel_limb}.{label_attribute}...')
+                     f'{pymel_limb}.{label_attribute}...')
         try:
             return pymel_limb.get_connected_element(label_attribute)
         except Exception as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return cls._recursive_get_label_connected_item(
                 pymel_limb.getParent(), label_attribute)
 
@@ -209,7 +209,7 @@ class SoleRigBuilder(IkRigBuilder):
             if not ik_controller:
                 return None
         except (pm.MayaAttributeError, ConnectionError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return None
 
         parent_pymel_limb = pymel_limb.getParent()

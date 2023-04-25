@@ -273,15 +273,14 @@ def set_color_index(item, color_index):
         item.overrideEnabled.set(1)
         item.overrideColor.set(color_index)
     else:
-        LOGGER.warning(
-            'Given color_index is {} and override will be disabled'.format(
-                color_index))
+        LOGGER.debug(f'Given color_index is {color_index} and override will be '
+                     f'disabled.')
 
 
 def set_color(item, color):
-    LOGGER.debug('Setting {} color to {}'.format(item, color))
+    LOGGER.debug(f'Setting {item} color to {color}')
     color_targets = get_color_targets(item)
-    LOGGER.debug('color_targets: {}'.format(color_targets))
+    LOGGER.debug(f'color_targets: {color_targets}')
     for target in color_targets:
         color_index = get_color_index(color)
         set_color_index(target, color_index)
@@ -292,16 +291,16 @@ def set_item_display_type(
         ignore_connected=False):
     if '.' in item:
         raise RuntimeError('Given item cannot be an attribute.')
-    enabled_attr = '{}.overrideEnabled'.format(item)
-    display_type_attr = '{}.overrideDisplayType'.format(item)
-    LOGGER.info('display_type_attr: {}'.format(display_type_attr))
+    enabled_attr = f'{item}.overrideEnabled'
+    display_type_attr = f'{item}.overrideDisplayType'
+    LOGGER.debug(f'display_type_attr: {display_type_attr}')
 
     # Unlock if required
     locked = []
     for _ in (enabled_attr, display_type_attr):
         state = mc.getAttr(_, lock=True)
         if state and force:
-            LOGGER.info('{}Forcing unlock on {} ...'.format(SPACE, _))
+            LOGGER.debug(f'{SPACE}Forcing unlock on {_} ...')
             mc.setAttr(_, lock=False)
             locked.append(_)
 
@@ -309,15 +308,13 @@ def set_item_display_type(
         mc.setAttr(enabled_attr, True)
 
     if mc.getAttr(enabled_attr) and ignore_disabled:
-        LOGGER.warning(
-            '{} has .overrideEnabled attribute off and is ignored. '
-            'Use ignore_disabled=False to set override display type anyway.'
-            .format(display_type_attr))
+        LOGGER.warning(f'{display_type_attr} has .overrideEnabled attribute '
+                       f'off and is ignored. Use ignore_disabled=False to set '
+                       f'override display type anyway.')
         return
 
     try:
-        LOGGER.debug('{}Setting {} to value: {}'.format(
-            SPACE, display_type_attr, value))
+        LOGGER.debug(f'{SPACE}Setting {display_type_attr} to value: {value}')
         mc.setAttr(display_type_attr, value)
     except Exception as e:
         if ignore_connected:
@@ -328,7 +325,7 @@ def set_item_display_type(
     # Relock if necessary
     if locked:
         for _ in locked:
-            LOGGER.info('{}Relocking {} ...'.format(SPACE, _))
+            LOGGER.info(f'{SPACE}Relocking {_} ...')
             mc.setAttr(_, lock=True)
 
 
@@ -338,11 +335,11 @@ def set_items_display_type(
         ignore_connected=False):
     """Set given items' display type to new_value."""
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug(f'{SPACE}- {item}')
         shapes = mc.listRelatives(item, shapes=True, fullPath=True)
         if shapes:
             for shape in shapes:
-                LOGGER.debug('{}- {}'.format(SPACE * 2, shape))
+                LOGGER.debug(f'{SPACE * 2}- {shape}')
                 set_item_display_type(
                     shape, value,
                     ignore_disabled=ignore_disabled,
@@ -357,9 +354,8 @@ def set_items_display_type(
 def get_items_with_display_type():
     display_type_attrs = mc.ls('*.overrideDisplayType')
 
-    LOGGER.debug(
-        'Found {} overrideDisplayType attributes in current scene.'.format(
-            len(display_type_attrs)))
+    LOGGER.debug(f'Found {len(display_type_attrs)} overrideDisplayType '
+                 f'attributes in current scene.')
     items = []
     for full_attr in display_type_attrs:
         item, attr = full_attr.split('.')
@@ -373,13 +369,13 @@ def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
     items = get_items_with_display_type()
     reset_items = []
     for item in items:
-        attr = '{}.overrideDisplayType'.format(item)
+        attr = f'{item}.overrideDisplayType'
         if mc.getAttr(attr) == search:
-            set_item_display_type(
-                item, replace, ignore_disabled=ignore_disabled)
+            set_item_display_type(item, replace,
+                                  ignore_disabled=ignore_disabled)
             reset_items.append(item)
-    LOGGER.debug('Reset {}/{} overrideDisplayType attributes'.format(
-        len(reset_items), len(items)))
+    LOGGER.debug(f'Reset {len(reset_items)}/{len(items)} overrideDisplayType '
+                 f'attributes')
     return reset_items
 
 
@@ -394,13 +390,13 @@ def display_shape(item, state=False):
         LOGGER.info("Please provide an item to hide")
         return False
     shapes = mc.listRelatives(item, shapes=True)
-    LOGGER.debug('shapes: {}'.format(shapes))
+    LOGGER.debug(f'shapes: {shapes}')
     for shape in shapes:
         action = 'Hiding'
         if state:
             action = 'Showing'
-        LOGGER.debug("{} shape '{}'...".format(action, shape))
-        mc.setAttr('{}.visibility'.format(shape), state)
+        LOGGER.debug(f"{action} shape '{shape}'...")
+        mc.setAttr(f'{shape}.visibility', state)
     return True
 
 

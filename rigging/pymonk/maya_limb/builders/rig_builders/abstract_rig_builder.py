@@ -43,7 +43,7 @@ class AbstractRigBuilder(AbstractModBuilder):
                 raise ValueError(f'Expected a tip_joint from limb {limb}, '
                                  f'got {limb.get_tip_joint()}.')
         except (pm.MayaAttributeError, AttributeError, IndexError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
         LOGGER.debug(f'{limb} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints
 
@@ -56,16 +56,16 @@ class AbstractRigBuilder(AbstractModBuilder):
         try:
             parent_pymel_limb = self.parent_pymel_limb
         except Exception as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return self.global_skin_grp
         try:
             return self.get_limb_extended_skin_joints(parent_pymel_limb)[-1]
         except (pm.MayaAttributeError, IndexError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
         try:
             return parent_pymel_limb.get_skin_joints()[-1]
         except (pm.MayaAttributeError, IndexError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
         return self.global_skin_grp
 
     def _get_best_fk_joint_parent(self):
@@ -77,12 +77,12 @@ class AbstractRigBuilder(AbstractModBuilder):
         try:
             parent_pymel_limb = self.parent_pymel_limb
         except Exception as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return self.global_skin_grp
         try:
             return parent_pymel_limb.get_fk_joints()[-1]
         except pm.MayaAttributeError as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
         return self._get_best_skin_joint_parent()
 
     def _get_first_anim_parent(self):
@@ -114,7 +114,7 @@ class AbstractRigBuilder(AbstractModBuilder):
     def _create_anim_set(self, attributes=(AttributesEnum.FK_ANIMS,)):
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Creating {self.pymel_limb} '
-                    f'{self.builder_type} anim sets...')
+                     f'{self.builder_type} anim sets...')
         controller_sets = []
         for attr_name in attributes:
             LOGGER.debug(f'{ind.nt(1)}- {attr_name}')
@@ -125,7 +125,7 @@ class AbstractRigBuilder(AbstractModBuilder):
         try:
             pm.sets(self.limb_anim_set, addElement=controller_sets)
         except (pm.MayaAttributeError, ConnectionError) as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             name = self.naming_convention.get_name(self.pymel_limb.label,
                                                    'set', self.side_name,
                                                    extra_part='anim')

@@ -249,9 +249,8 @@ class AbstractBuilder(ABC):
             destination_attr = pm.Attribute(f'{joint}.{attr_name}')
             destination_attr.set(source_attr.get())
 
-    def _create_joint(
-            self, name, parent=None, radius=1.0,
-            matrix=IDENTITY, pymonk_type=AttributesEnum.SKIN_JOINTS):
+    def _create_joint(self, name, parent=None, radius=1.0, matrix=IDENTITY,
+                      pymonk_type=AttributesEnum.SKIN_JOINTS):
         """
         Create a joint named after self.limb_name and self.side
         :param name: extra string to be added to the name after side and
@@ -268,13 +267,12 @@ class AbstractBuilder(ABC):
         :return: joint node
         :rtype: pm.nt.Joint
         """
-        joint = create.joint(
-            matrix=matrix,
-            extra_part=name, parent=parent, radius=radius, **self.naming_args)
+        joint = create.joint(matrix=matrix, extra_part=name, parent=parent,
+                             radius=radius, **self.naming_args)
         try:
             pm.connectAttr(parent.scale, joint.inverseScale)
         except Exception as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
         self._initialize_joint_from_pymel_limb(joint)
         self.pymel_limb.connect_multi_element(joint, pymonk_type)
         return joint
@@ -428,7 +426,6 @@ class AbstractBuilder(ABC):
             self, name, shape_direction=DEFAULT_AIM_AXIS,
             shape_preset=DEFAULT_FK_CONTROLLER,
             parent=None,
-            parent_controller=None,
             matrix=IDENTITY,
             pymonk_type=AttributesEnum.SYSTEM_NODES,
             **kwargs):
@@ -481,7 +478,6 @@ class AbstractBuilder(ABC):
         group_name = self.naming_convention.get_name(
             core_name=name,
             item_type='group',
-            # side=self.side_name,
             extra_part=extra_part)
         global_group = None
         try:
@@ -538,7 +534,6 @@ class AbstractBuilder(ABC):
         """
         new_null = self._create_node(item_type='null', extra_part=name,
                                      parent=parent, pymonk_type=pymonk_type)
-        # if matrix != IDENTITY:
         pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
 

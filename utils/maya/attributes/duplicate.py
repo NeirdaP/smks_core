@@ -50,7 +50,7 @@ def duplicate_attribute(source_attribute, destination_item, prefix=''):
     source_attr_value = source_attribute.get()
     if source_attr_value is None and source_attribute.type() == 'string':
         source_attr_value = ''
-    LOGGER.info('source_attr_value: {}'.format(source_attr_value))
+    LOGGER.debug('source_attr_value: {}'.format(source_attr_value))
 
     # Create identical duplicated_attribute from kwargs and set it's value
     duplicated_attribute = add_kwarg_attribute(destination_item, **kwargs)

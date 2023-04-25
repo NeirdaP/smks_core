@@ -192,6 +192,8 @@ def get_skin_cluster(item):
     :return: skinCluster deforming given item.
     :rtype: pm.nt.SkinCluster, None
     """
+    import logging
+    LOGGER.setLevel(logging.DEBUG)
     pymel_item = get_pymel_item(item)
     shapes = pymel_item.getShapes()
     skin_clusters = []
@@ -200,19 +202,24 @@ def get_skin_cluster(item):
         for history_skin_cluster in pm.listHistory(shape, type='skinCluster'):
             LOGGER.debug(f'history_skin_cluster: {history_skin_cluster}')
             if history_skin_cluster not in skin_clusters:
-                skin_clusters.append(history_skin_cluster)
+                if shape in pm.skinCluster(history_skin_cluster, query=True,
+                                           geometry=True):
+                    skin_clusters.append(history_skin_cluster)
 
         for connection_skin_cluster in pm.listConnections(shape, s=True,
                                                           d=False,
                                                           type='skinCluster'):
             LOGGER.debug(f'connection_skin_cluster: {connection_skin_cluster}')
             if connection_skin_cluster not in skin_clusters:
-                skin_clusters.append(connection_skin_cluster)
+                if shape in pm.skinCluster(connection_skin_cluster, query=True,
+                                           geometry=True):
+                    skin_clusters.append(connection_skin_cluster)
 
     amount = len(skin_clusters)
+    LOGGER.setLevel(logging.INFO)
     if skin_clusters:
         if amount > 1:
-            raise IndexError('Expected ony one single skin_cluster at most, '
+            raise IndexError('Expected only one single skin_cluster at most, '
                              f'got {amount} ({skin_clusters}).')
         return skin_clusters[0]
     else:

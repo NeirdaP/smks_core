@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, Indent, SPACE
 import pymel.core as pm
 import maya.cmds as mc
-import pprint
+# import pprint
 
 from smks_core.utils.maya.exceptions import AttributeNameError
 
@@ -53,9 +53,9 @@ def get_attr_kwargs(attr, prefix=''):
                                       **query_args)
             LOGGER.debug(f'{ind.nt(4)}value: {value}')
         except TypeError as e:
-            LOGGER.warning(str(e))
-            LOGGER.warning(f"Unable to query initial value for {_}, through "
-                           "attributeQuery, using addAttr(q=True) instead")
+            LOGGER.debug(str(e))
+            LOGGER.debug(f"Unable to query initial value for {_}, through "
+                         "attributeQuery, using addAttr(q=True) instead")
             # value = ' '
             query_args['query'] = True
             LOGGER.debug(f'{ind.nt(4)}pm.addAttr(\'{str(attr)}\', '
@@ -79,11 +79,11 @@ def get_attr_kwargs(attr, prefix=''):
             value = f'{prefix}_{value}'
         elif _ in ('at', 'attributeType'):
             if value in FORBIDDEN_ATTRIBUTE_TYPES:
-                LOGGER.warning(f'Ignoring forbidden attributeType {value}.')
+                LOGGER.debug(f'Ignoring forbidden attributeType {value}.')
                 value = None
         elif _ in ('dt', 'dataType'):
             if value in FORBIDDEN_DATA_TYPES:
-                LOGGER.warning(f'Ignoring forbidden attributeType {value}.')
+                LOGGER.debug(f'Ignoring forbidden attributeType {value}.')
                 value = None
 
         LOGGER.debug(f'{ind.nt(3)}{_}: {value} ({type(value)})')
@@ -91,7 +91,7 @@ def get_attr_kwargs(attr, prefix=''):
             kwargs[_] = value
 
     LOGGER.debug(f'{attr} kwargs:')
-    pprint.pprint(kwargs)
+    # pprint.pprint(kwargs)
 
     at = kwargs.get('at')
     dt = kwargs.get('dt')
@@ -112,8 +112,8 @@ def add_kwarg_attribute(dest_item, **kwargs):
     if pm.objExists(new_full_attr_name):
         raise AttributeNameError(f'An attribute named: \'{new_full_attr_name}\''
                                  f' already exists.')
-    LOGGER.info(f'pm.addAttr(\'{dest_item}\', **{kwargs})')
+    LOGGER.debug(f'pm.addAttr(\'{dest_item}\', **{kwargs})')
     pm.addAttr(dest_item, **kwargs)
     new_attr = pm.Attribute(new_full_attr_name)
-    LOGGER.info(f'Returning new_attr \'{new_attr}\' ({type(new_attr)}))')
+    LOGGER.debug(f'Returning new_attr \'{new_attr}\' ({type(new_attr)}))')
     return new_attr
