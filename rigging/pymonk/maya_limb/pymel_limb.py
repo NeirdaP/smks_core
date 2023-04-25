@@ -560,6 +560,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_ik_handles(self):
         return self.get_connected_elements(ae.IK_HANDLES)
 
+    def get_ik_handle_null(self):
+        return self.get_connected_elements(ae.IK_HANDLE_NULL)
+
     def get_ik_controllers_mirror(self):
         return self.get_connected_elements(ae.CONTROLLERS_MIRROR_IK)
 

@@ -226,11 +226,11 @@ class SoleRigBuilder(IkRigBuilder):
         ind = Indent(0)
         positions = [pm.xform(guide, q=True, ws=True, t=True) for guide in
                      guide_transforms]
-        LOGGER.debug(f'positions: {positions}')
+        LOGGER.info(f'positions: {positions}')
         abs_x_positions = []
         z_positions = []
         for i, position in enumerate(positions):
-            LOGGER.debug(f'{i}: {position}')
+            LOGGER.info(f'{i}: {position}')
             x, y, z = position
             abs_x_positions.append(abs(x))
             z_positions.append(z)
@@ -238,37 +238,39 @@ class SoleRigBuilder(IkRigBuilder):
         names = {}
         for guide_transform, position in zip(guide_transforms, positions):
             x, y, z = position
-            LOGGER.debug(f'{ind.nt(1)}guide_transform: {guide_transform}')
-            LOGGER.debug(f'{ind.nt(2)}x: {x}')
-            LOGGER.debug(f'{ind.nt(2)}y: {y}')
-            LOGGER.debug(f'{ind.nt(2)}z: {z}')
+            LOGGER.info(f'{ind.nt(1)}guide_transform: {guide_transform}')
+            LOGGER.info(f'{ind.nt(2)}x: {x}')
+            LOGGER.info(f'{ind.nt(2)}y: {y}')
+            LOGGER.info(f'{ind.nt(2)}z: {z}')
 
-            LOGGER.debug(f'{ind.nt(3)}Checking if x ({x}) == min('
+            LOGGER.info(f'{ind.nt(3)}Checking if x ({x}) == min('
                         f'abs_x_positions) ({min(abs_x_positions)})')
             if abs(x) == min(abs_x_positions):
-                LOGGER.debug(f'{ind.nt(4)}Yes!')
+                LOGGER.info(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.IN
 
-            LOGGER.debug(f'{ind.nt(3)}Checking if x ({x}) == max(abs_x_positions)'
+            LOGGER.info(f'{ind.nt(3)}Checking if x ({x}) == max('
+                        f'abs_x_positions)'
                         f' ({max(abs_x_positions)})')
             if abs(x) == max(abs_x_positions):
-                LOGGER.debug(f'{ind.nt(4)}Yes!')
+                LOGGER.info(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.OUT
 
-            LOGGER.debug(f'{ind.nt(3)}Checking if z ({z}) == min(z_positions)'
+            LOGGER.info(f'{ind.nt(3)}Checking if z ({z}) == min(z_positions)'
                         f' ({min(z_positions)})')
             if z == min(z_positions):
-                LOGGER.debug(f'{ind.nt(4)}Yes!')
+                LOGGER.info(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.HEEL
 
-            LOGGER.debug(f'{ind.nt(3)}Checking if z ({z}) == max(z_positions)'
+            LOGGER.info(f'{ind.nt(3)}Checking if z ({z}) == max(z_positions)'
                         f' ({max(z_positions)})')
             if z == max(z_positions):
-                LOGGER.debug(f'{ind.nt(4)}Yes!')
+                LOGGER.info(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.TIP
-        LOGGER.debug(f'{ind.nt()}names dict:')
+
+        LOGGER.info(f'{ind.nt()}names dict:')
         for key, value in names.items():
-            LOGGER.debug(f'{ind.nt(1)}- {key}: {value}')
+            LOGGER.info(f'{ind.nt(1)}- {key}: {value}')
 
         if not len(names) == len(guide_transforms):
             raise SolePlacementError(f'Unable to clearly identify tip, heel, '
@@ -332,7 +334,7 @@ class SoleRigBuilder(IkRigBuilder):
             kwargs = {'matrix': pm.xform(guide, q=True, ws=True,
                                          matrix=True)}
             LOGGER.debug(f'{ind.nt(1)}Searching for key {guide} in sole_dict'
-                        f' {sole_dict}')
+                         f' {sole_dict}')
             name = sole_dict.get(guide)
             LOGGER.debug(f'{ind.nt(2)}name {name}.')
             null = self._create_null(name, parent=parent, **kwargs)
@@ -343,7 +345,7 @@ class SoleRigBuilder(IkRigBuilder):
                                         **kwargs)
             # self._duplicate_guide_jnt_shape(guide_jnt, ctrl)
             LOGGER.debug(f'Updating null\'s {null} position from guide_jnt'
-                        f' {guide}...')
+                         f' {guide}...')
             pm.xform(null, ws=True, ro=self.aim_vector)
 
             # pm.parentConstraint(controller, self.skin_joints[i])

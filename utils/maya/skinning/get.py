@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 from ..xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
 from ..pymel_tools import get_pymel_item
 import time
-from ..shapes import DEFORMABLE_TYPES
+from ..shapes import DEFORMABLE_TYPES, PM_DEFORMABLE_TYPES
 from ..pymel_tools import get_pm_types
 
 TRANSFORM_TYPES = list(TRANSFORM_TYPES) + list(PM_TRANSFORM_TYPES)
@@ -195,7 +195,10 @@ def get_skin_cluster(item):
     import logging
     LOGGER.setLevel(logging.DEBUG)
     pymel_item = get_pymel_item(item)
-    shapes = pymel_item.getShapes()
+    if not isinstance(pymel_item, PM_DEFORMABLE_TYPES):
+        shapes = pymel_item.getShapes()
+    else:
+        shapes = [pymel_item, ]
     skin_clusters = []
     for shape in shapes:
         LOGGER.debug(f'shape: {shape}')

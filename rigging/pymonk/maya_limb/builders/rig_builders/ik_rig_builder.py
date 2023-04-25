@@ -94,6 +94,7 @@ class IkRigBuilder(BaseRigBuilder):
 
     system_grp = item_limb_property('system_grp', None)
     ik_anim_grp = item_limb_property('ik_anim_grp', None)
+    ik_handle_null = item_limb_property(AttributesEnum.IK_HANDLE_NULL, None)
     switch_anim = item_limb_property('switch_anim', None)
     fk_pv = item_limb_property('fk_pv', None)
     children_anims_anchor = item_limb_property('children_anims_anchor', None)
@@ -331,6 +332,11 @@ class IkRigBuilder(BaseRigBuilder):
         pm.hide(ik_handle)
         self.pymel_limb.connect_multi_element(ik_handle, IK_HANDLES)
 
+        matrix = pm.xform(ik_handle, q=True, ws=True, matrix=True)
+        ik_handle_null = self._create_null(name, matrix=matrix)
+        pm.pointConstraint(ik_handle_null, ik_handle)
+        self.ik_handle_null = ik_handle_null
+
     def _create_ik_pv(self):
         """
         Create an ik pole vector controller base on FK PoleVector (self.fk_pv).
@@ -433,7 +439,11 @@ class IkRigBuilder(BaseRigBuilder):
         have any) to the first controller.
         """
         for follower in self.pymel_limb.get_followers():
-            ik_handles = follower.get_ik_handles()
+            try:
+                ik_handles = follower.get_ik_handle_null()
+            except Exception as e:
+                LOGGER.warning(str(e))
+                ik_handles = follower.get_ik_handles()
             if ik_handles:
                 pm.select(cl=True)
                 pm.parent(ik_handles, self.ik_anims[-1])
@@ -718,6 +728,7 @@ class IkRigBuilder(BaseRigBuilder):
             raise IndexError(f'Expected a single ikHandle, got: '
                              f'{ik_handles_amount}.')
         ik_handle = self.ik_handles[0]
+        ik_handle_null = self.ik_handle_null
         switch_anim = self.switch_anim
         chain_length = len(ik_joints)
         ik_pv_anim = self.ik_pv_anim
@@ -750,11 +761,12 @@ class IkRigBuilder(BaseRigBuilder):
                                                         default_length_attr2)
 
         # get stretch length (length to match for full stretch)
-        stretch_length_attr = self._get_length_attr(switch_anim, ik_handle, -1)
+        stretch_length_attr = self._get_length_attr(switch_anim, ik_handle_null,
+                                                    -1)
 
         # get pin lengths (lengths to match for full pin)
         pin1_length_attr = self._get_length_attr(switch_anim, ik_pv_anim, 1)
-        pin2_length_attr = self._get_length_attr(ik_pv_anim, ik_handle, 2)
+        pin2_length_attr = self._get_length_attr(ik_pv_anim, ik_handle_null, 2)
 
         stretch_ratio_attr = self._get_stretch_ratio_attr(
             stretch_length_attr, total_length_attr, -1)

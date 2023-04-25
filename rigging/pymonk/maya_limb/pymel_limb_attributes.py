@@ -72,6 +72,7 @@ class AttributesEnum:
     IK_JOINTS = 'ik_joints'
     IK_ANIMS = 'ik_anims'
     IK_HANDLES = 'ik_handles'
+    IK_HANDLE_NULL = 'ik_handle_null'
     IK_ANIM_GRP = 'ik_anim_grp'
     FOOT_IK_ANIM = 'foot_ik_anim'
     FOOT_REVERSE_IK_ANIM = 'foot_reverse_ik_anim'
