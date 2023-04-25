@@ -158,20 +158,27 @@ class RibbonRigBuilder(BaseRigBuilder):
         return super(RibbonRigBuilder, self)._create_curve(
             *args, pymonk_type=pymonk_type, **kwargs)
 
-    def _create_length_curves(self):
+    def _create_length_curves(self, degree=1):
         """
         Create in and out length curves
         """
-
         width = self.ribbon_width  # width of each split
         length = self.length  # length of each split
         aim_vector = self.aim_vector
         up_vector = self.up_vector
         controls = self.controls
-        points_amount = (controls * 3) - 2
+
+        if degree == 1:
+            points_amount = int(controls)
+        elif degree == 3:
+            points_amount = (controls * 3) - 2
+        else:
+            raise ValueError(f'Expected either a degree value of 1 or 3, got '
+                             f'{degree}.')
+
         length_step = float(length) / (points_amount - 1)
 
-        self.curves = []
+        curves = []
         # create in and out curves
         for i, _width in enumerate([-1, 1]):
             # Create a list to hold the coordinates of all curve points
@@ -188,11 +195,13 @@ class RibbonRigBuilder(BaseRigBuilder):
             for point in points:
                 LOGGER.debug(f'{SPACE}- {point}')
             curve = self._create_curve(name='out' if i else 'in',
-                                       periodic=self.periodic, **{'p': points})
+                                       periodic=self.periodic,
+                                       **{'p': points})
             pm.parent(curve, self.system_grp)
             # position = [a * offset for a in self.axis]
             # pm.xform(curve, ws=True, t=position)
-            self.curves.append(curve)
+            curves.append(curve)
+        return curves
 
     def _create_loft_surface(self):
         """
@@ -209,14 +218,16 @@ class RibbonRigBuilder(BaseRigBuilder):
         Create NurbsCurves that will help creating a NurbsSurface with a loft.
         """
         # self._create_width_curves()
-        self._create_length_curves()
+        self.straight_curves = self._create_length_curves(degree=1)
+        self.round_curves = self._create_length_curves(degree=3)
+        self.curves = self._create_length_curves(degree=3)
 
     def _create_nurbs_surface_geometry(self):
         self._create_build_curves()
         self._create_loft_surface()
         ribbon_geometry = self.ribbon_geometry
         LOGGER.debug(f'ribbon_geometry: {ribbon_geometry} '
-                    f'({type(ribbon_geometry)})')
+                     f'({type(ribbon_geometry)})')
         pm.select(clear=True)
         pm.parent(ribbon_geometry, self.system_grp)
         if not self.ribbon_geometry:
@@ -417,10 +428,10 @@ class RibbonRigBuilder(BaseRigBuilder):
         if self.system_grp:
             pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
 
-    def skin_width_build_curves(self):
-        """Skin Build Curves."""
-        for curve, joint in zip(self.curves, self.leader_skin_joints):
-            pm.skinCluster(curve, joint, tsb=True)
+    # def skin_width_build_curves(self):
+    #     """Skin Build Curves."""
+    #     for curve, joint in zip(self.curves, self.leader_skin_joints):
+    #         pm.skinCluster(curve, joint, tsb=True)
 
     @staticmethod
     def _set_skin_weights(curve):
@@ -455,11 +466,44 @@ class RibbonRigBuilder(BaseRigBuilder):
     def _skin_length_build_curves(self):
         """Skin Build Curves."""
         # joints = self.leader_skin_joints
-        for curve in self.curves:
-            copy_skin(self.skin_proxy_curve, curve)
-            # pm.skinCluster(curve, joints, tsb=True, bindMethod=0,
-            #                n=f'{curve}_skinCluster')
-            # self._set_skin_weights(curve, joints)
+        for curves in (self.straight_curves, self.round_curves):
+            for curve in curves:
+                copy_skin(self.skin_proxy_curve, curve)
+                # pm.skinCluster(curve, joints, tsb=True, bindMethod=0,
+                #                n=f'{curve}_skinCluster')
+                # self._set_skin_weights(curve, joints)
+
+    def _rebuild_straight_curves(self):
+        for i, curve in enumerate(self.straight_curves):
+            particle = 'out' if i else 'in'
+            nurbs_curve = self._create_node(
+                'transform', extra_part=f'straight_{particle}_crv')
+            shape = self._create_node('nurbsCurve',
+                                      extra_part=f'straight_{particle}')
+            rebuild_node = self._create_node('rebuildCurve')
+            rebuild_node.spans.set((self.controls * 3) - 2 - 1)
+            rebuild_node.rebuildType.set(0)
+            rebuild_node.keepEndPoints.set(1)
+            rebuild_node.keepTangents.set(1)
+            rebuild_node.keepRange.set(1)
+            pm.connectAttr(rebuild_node.outputCurve, shape.create)
+            self.straight_curves[i] = nurbs_curve
+
+    def _blendshape_curves(self):
+        """
+        Create a blendshape node to deform main_crv to follow straight_crv
+        and/or round_crv.
+        :return:
+        :rtype:
+        """
+        blend_shape_nodes = []
+        for straight_crv, round_crv, main_crv in zip(self.straight_curves,
+                                                     self.round_curves,
+                                                     self.curves):
+            node = pm.blendShape(straight_crv, round_crv, main_crv,
+                                 topologyCheck=True)
+            blend_shape_nodes.append(node)
+        return blend_shape_nodes
 
     def skin_geometry(self):
         """Skin Geometry."""
@@ -646,6 +690,8 @@ class RibbonRigBuilder(BaseRigBuilder):
 
         if self.use_history:
             self._skin_length_build_curves()
+            self._rebuild_straight_curves()
+            self._blendshape_curves()
         else:
             self.skin_geometry()
 
