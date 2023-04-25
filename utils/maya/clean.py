@@ -74,7 +74,7 @@ def clean_item(
     pm.makeIdentity(item, apply=True, t=True, r=True, s=True, n=False, pn=True)
     pm.delete(item, ch=True)
 
-    items = pm.ls(item.name(), int=False)
+    items = pm.ls(item.name(), long=False)
     if not items:
         raise RuntimeError(
             'No item nammed "{}" exists in the scene.'.format(item))
