@@ -4,9 +4,10 @@
 """Pipe Lib Module."""
 
 import os
+import tempfile
 
 # Paths
-OBJ_EXPORT_PATH = os.path.join('E:', os.path.sep, 'TPS')
+OBJ_EXPORT_PATH = tempfile.gettempdir()
 
 # Length Puppet
 LENGTH_PUPPET_NAMESPACE = 'length_puppet'
