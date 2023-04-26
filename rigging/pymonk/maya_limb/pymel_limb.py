@@ -562,14 +562,14 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         amount = len(elements)
         if amount > 1:
             raise IndexError(f'Expected a single ik_root_null, got {amount}')
-        return elements
+        return elements[0]
 
     def get_ik_offset_null(self):
         elements = self.get_connected_elements(ae.IK_OFFSET_NULL)
         amount = len(elements)
         if amount > 1:
             raise IndexError(f'Expected a single ik_offset_null, got {amount}')
-        return elements
+        return elements[0]
 
     def get_ik_handles(self):
         return self.get_connected_elements(ae.IK_HANDLES)

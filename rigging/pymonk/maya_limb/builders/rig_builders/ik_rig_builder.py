@@ -430,10 +430,11 @@ class IkRigBuilder(BaseRigBuilder):
         self.ik_root_null = self._create_null(f'{base_name}_root_anim',
                                               parent=self.global_anim_grp,
                                               matrix=matrix)
-        self.ik_offset_null = self._create_null(f'{base_name}_anim_offset',
-                                                parent=self.ik_root_null,
-                                                matrix=matrix)
-        # self.foot_reverse_ik_anim_offset_null = self.offset_null
+        offset_null = self._create_null(f'{base_name}_anim_offset',
+                                        parent=self.ik_root_null, matrix=matrix)
+        self.ik_offset_null = offset_null
+        # self.foot_reverse_ik_anim_offset_null = offset_null
+
         self.foot_reverse_ik_anim = self._create_ik_anim(
             base_name, shape_preset='Square', parent=self.ik_offset_null,
             matrix=matrix, scale=[radius, ] * 3)
