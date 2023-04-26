@@ -21,6 +21,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.utils.maya.shapes import MayaShapes
+from smks_core.utils.python.math_tools import compare_list_values
 
 
 class BaseRigBuilder(AbstractRigBuilder):
@@ -301,6 +302,26 @@ class BaseRigBuilder(AbstractRigBuilder):
         LOGGER.info(f'Successfully ran {self.builder_type} on'
                    f' {self.pymel_limb}.')
         print('')
+
+    @staticmethod
+    def _check_orientation(joint):
+        orient = pm.xform(joint, q=True, ws=True, ro=True)
+        LOGGER.info(f'Comparing orientation of joint: {joint} ({orient}), '
+                    f'with (0, 0, 0)...')
+        if not all(compare_list_values(orient, (0, 0, 0))):
+            message = f'Expected an orient of (0, 0 ,0), got {orient}.'
+            LOGGER.warning(message)
+            # raise RuntimeError(message)
+
+    @staticmethod
+    def _compare_matrices(matrix1, matrix2):
+        LOGGER.debug(f'matrix1: {matrix1}')
+        LOGGER.debug(f'matrix2: {matrix2}')
+        if not all(compare_list_values(matrix1, matrix2)):
+            for i1, i2 in zip(matrix1, matrix2):
+                LOGGER.debug(f'{i1} {i2}')
+            raise ValueError(f'Some values do not match between {matrix1} and '
+                             f'{matrix2}.')
 
     @abstractmethod
     def build(self):

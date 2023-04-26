@@ -158,7 +158,18 @@ class RibbonRigBuilder(BaseRigBuilder):
         return super(RibbonRigBuilder, self)._create_curve(
             *args, pymonk_type=pymonk_type, **kwargs)
 
-    def _create_length_curves(self, degree=1):
+    def _get_degree_to_cvs_amount(self, degree):
+        """
+        :param degree: 3 for cubic
+        :type degree: int
+        :return: amount of points based on self.controls and given degree.
+        :rtype: int
+        """
+        if degree != 3:
+            raise NotImplementedError('non cubic curves are not yet supported.')
+        return (self.controls * degree) - 2
+
+    def _create_length_curves(self, name, degree=1):
         """
         Create in and out length curves
         """
@@ -171,7 +182,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         if degree == 1:
             points_amount = int(controls)
         elif degree == 3:
-            points_amount = (controls * 3) - 2
+            points_amount = self._get_degree_to_cvs_amount(degree)
         else:
             raise ValueError(f'Expected either a degree value of 1 or 3, got '
                              f'{degree}.')
@@ -181,21 +192,23 @@ class RibbonRigBuilder(BaseRigBuilder):
         curves = []
         # create in and out curves
         for i, _width in enumerate([-1, 1]):
+            particle = 'out' if i else 'in'
+            if name:
+                name = f'{particle}_{name}'
+            else:
+                name = particle
             # Create a list to hold the coordinates of all curve points
             points = []
             for j in range(points_amount):
-                point = [
-                    (-length * .5 + j * length_step) * aim + _width * up
-                    for aim, up in zip(aim_vector, up_vector)
-                ]
+                point = [(-length * .5 + j * length_step) * aim + _width * up
+                         for aim, up in zip(aim_vector, up_vector)]
                 LOGGER.debug(f'{SPACE}- {j} {point}')
                 points.append(point)
             # Print the list of all 2D points
             LOGGER.debug(f'points {len(points)}: ')
             for point in points:
                 LOGGER.debug(f'{SPACE}- {point}')
-            curve = self._create_curve(name='out' if i else 'in',
-                                       periodic=self.periodic,
+            curve = self._create_curve(name=name, periodic=self.periodic,
                                        **{'p': points})
             pm.parent(curve, self.system_grp)
             # position = [a * offset for a in self.axis]
@@ -211,16 +224,16 @@ class RibbonRigBuilder(BaseRigBuilder):
                                                'loft',
                                                side=self.name_args.get('side'))
         self.ribbon_geometry, loft_node = pm.loft(self.curves, degree=1,
-                                           autoReverse=False, name=name)
+                                                  autoReverse=False, name=name)
 
     def _create_build_curves(self):
         """
         Create NurbsCurves that will help creating a NurbsSurface with a loft.
         """
         # self._create_width_curves()
-        self.straight_curves = self._create_length_curves(degree=1)
-        self.round_curves = self._create_length_curves(degree=3)
-        self.curves = self._create_length_curves(degree=3)
+        self.straight_curves = self._create_length_curves('straight_low',
+                                                          degree=1)
+        self.curves = self._create_length_curves('', degree=3)
 
     def _create_nurbs_surface_geometry(self):
         self._create_build_curves()
@@ -461,33 +474,35 @@ class RibbonRigBuilder(BaseRigBuilder):
                                       bindMethod=0, maximumInfluences=1,
                                       obeyMaxInfluences=True,
                                       n=f'{self.skin_proxy_curve}_skinCluster')
+        pm.parent(self.skin_proxy_curve, self.system_grp)
         pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
 
     def _skin_length_build_curves(self):
         """Skin Build Curves."""
-        # joints = self.leader_skin_joints
-        for curves in (self.straight_curves, self.round_curves):
+        for curves in (self.straight_curves, self.curves):
             for curve in curves:
                 copy_skin(self.skin_proxy_curve, curve)
-                # pm.skinCluster(curve, joints, tsb=True, bindMethod=0,
-                #                n=f'{curve}_skinCluster')
-                # self._set_skin_weights(curve, joints)
 
     def _rebuild_straight_curves(self):
         for i, curve in enumerate(self.straight_curves):
             particle = 'out' if i else 'in'
-            nurbs_curve = self._create_node(
-                'transform', extra_part=f'straight_{particle}_crv')
-            shape = self._create_node('nurbsCurve',
-                                      extra_part=f'straight_{particle}')
-            rebuild_node = self._create_node('rebuildCurve')
-            rebuild_node.spans.set((self.controls * 3) - 2 - 1)
+            name = f'straight_{particle}'
+            shape = self._create_node('nurbsCurve', extra_part=name,
+                                      parent=self.system_grp)
+            rebuild_node = self._create_node('rebuildCurve', extra_part=name)
+            pm.connectAttr(curve.getShape().worldSpace[0],
+                           rebuild_node.inputCurve)
+            spans = self._get_degree_to_cvs_amount(3) - 1
+            rebuild_node.spans.set(spans)
+            rebuild_node.degree.set(1)
             rebuild_node.rebuildType.set(0)
             rebuild_node.keepEndPoints.set(1)
             rebuild_node.keepTangents.set(1)
             rebuild_node.keepRange.set(1)
             pm.connectAttr(rebuild_node.outputCurve, shape.create)
-            self.straight_curves[i] = nurbs_curve
+            transform = shape.getTransform()
+            pm.parent(transform, self.system_grp)
+            self.straight_curves[i] = transform
 
     def _blendshape_curves(self):
         """
@@ -497,11 +512,9 @@ class RibbonRigBuilder(BaseRigBuilder):
         :rtype:
         """
         blend_shape_nodes = []
-        for straight_crv, round_crv, main_crv in zip(self.straight_curves,
-                                                     self.round_curves,
-                                                     self.curves):
-            node = pm.blendShape(straight_crv, round_crv, main_crv,
-                                 topologyCheck=True)
+        for curves in zip(self.straight_curves, self.curves):
+            LOGGER.info(f'curves: {curves}')
+            node = pm.blendShape(*curves, topologyCheck=True)
             blend_shape_nodes.append(node)
         return blend_shape_nodes
 
@@ -600,16 +613,6 @@ class RibbonRigBuilder(BaseRigBuilder):
     def _create_follower_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.RIBBON_FOLLOWER_SKIN_JOINTS
         return super(RibbonRigBuilder, self)._create_joint(*args, **kwargs)
-
-    @staticmethod
-    def _check_orientation(joint):
-        orient = pm.xform(joint, q=True, ws=True, ro=True)
-        LOGGER.info(f'Comparing orientation of joint: {joint} ({orient}), '
-                    f'with (0, 0, 0)...')
-        if not all(compare_list_values(orient, (0, 0, 0))):
-            message = f'Expected an orient of (0, 0 ,0), got {orient}.'
-            LOGGER.warning(message)
-            # raise RuntimeError(message)
 
     def _create_follower_skin_joints(self, width):
         for i, follicle in enumerate(self.follicles):

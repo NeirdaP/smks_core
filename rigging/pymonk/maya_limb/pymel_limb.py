@@ -557,6 +557,20 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def get_ik_anims(self):
         return self.get_connected_elements(ae.IK_ANIMS)
 
+    def get_ik_root_null(self):
+        elements = self.get_connected_elements(ae.IK_ROOT_NULL)
+        amount = len(elements)
+        if amount > 1:
+            raise IndexError(f'Expected a single ik_root_null, got {amount}')
+        return elements
+
+    def get_ik_offset_null(self):
+        elements = self.get_connected_elements(ae.IK_OFFSET_NULL)
+        amount = len(elements)
+        if amount > 1:
+            raise IndexError(f'Expected a single ik_offset_null, got {amount}')
+        return elements
+
     def get_ik_handles(self):
         return self.get_connected_elements(ae.IK_HANDLES)
 

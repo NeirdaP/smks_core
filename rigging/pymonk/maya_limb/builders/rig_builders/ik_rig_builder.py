@@ -45,6 +45,8 @@ class IkRigBuilder(BaseRigBuilder):
         self._ik_attr = None
 
     ik_pv_anim = item_limb_property('ik_pv_anim', None)
+    ik_root_null = item_limb_property('ik_root_null', None)
+    ik_offset_null = item_limb_property('ik_offset_null', None)
 
     @property
     def ik_attr(self):
@@ -98,6 +100,8 @@ class IkRigBuilder(BaseRigBuilder):
     switch_anim = item_limb_property('switch_anim', None)
     fk_pv = item_limb_property('fk_pv', None)
     children_anims_anchor = item_limb_property('children_anims_anchor', None)
+    root_null = item_limb_property(AttributesEnum.IK_ROOT_NULL, None)
+    offset_null = item_limb_property(AttributesEnum.IK_OFFSET_NULL, None)
 
     def _get_best_ik_joint_parent(self):
         """
@@ -321,20 +325,22 @@ class IkRigBuilder(BaseRigBuilder):
         Create an ikHandle on self.ik_joints
         """
         # create the IK
+
+        start_joint = self.ik_joints[0]
+        end_joint = self.ik_joints[-1]
+        matrix = pm.xform(end_joint, q=True, ws=True, matrix=True)
+        ik_handle_null = self._create_null('ikHandle', matrix=matrix)
+
         name = self._get_name('ikHandle')
         solver = self._get_solver_type()
         LOGGER.debug(f'pm.ikHandle(sj={self.ik_joints[0]}, '
                      f'ee={self.ik_joints[-1]}, solver={solver}, n=\'{name}\')')
-        ik_handle, effector = pm.ikHandle(sj=self.ik_joints[0],
-                                          ee=self.ik_joints[-1],
-                                          solver=solver,
-                                          n=name)
+        ik_handle, effector = pm.ikHandle(sj=start_joint, ee=end_joint,
+                                          solver=solver, n=name)
         pm.hide(ik_handle)
         self.pymel_limb.connect_multi_element(ik_handle, IK_HANDLES)
 
-        matrix = pm.xform(ik_handle, q=True, ws=True, matrix=True)
-        ik_handle_null = self._create_null(name, matrix=matrix)
-        pm.pointConstraint(ik_handle_null, ik_handle)
+        pm.parent(ik_handle, ik_handle_null)
         self.ik_handle_null = ik_handle_null
 
     def _create_ik_pv(self):
@@ -344,7 +350,7 @@ class IkRigBuilder(BaseRigBuilder):
         matrix = pm.xform(self.fk_pv, q=True, ws=True, matrix=True)
         radius = self.ik_joints[1].radius.get()
         LOGGER.debug(f'Getting radius {radius} from self.ik_joints[1] '
-                    f'{self.ik_joints[1]}.')
+                     f'{self.ik_joints[1]}.')
         pv_null = self._create_null(name='pv', matrix=matrix,
                                     parent=self.ik_anim_grp)
         self.ik_pv_anim = self._create_ik_anim(
@@ -420,18 +426,17 @@ class IkRigBuilder(BaseRigBuilder):
         joint = self.ik_joints[-1]
         radius = joint.radius.get()
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-        ik_tip_anim_null = self._create_null(
-            'reverse_ik',
-            parent=self.global_anim_grp,
-            matrix=matrix)
-        self.foot_reverse_ik_anim_offset_null = self._create_null(
-            'reverse_ik_anim_offset',
-            parent=ik_tip_anim_null,
-            matrix=matrix)
+        base_name = 'reverse_ik'
+        self.ik_root_null = self._create_null(f'{base_name}_root_anim',
+                                              parent=self.global_anim_grp,
+                                              matrix=matrix)
+        self.ik_offset_null = self._create_null(f'{base_name}_anim_offset',
+                                                parent=self.ik_root_null,
+                                                matrix=matrix)
+        # self.foot_reverse_ik_anim_offset_null = self.offset_null
         self.foot_reverse_ik_anim = self._create_ik_anim(
-            'reverse_ik', shape_preset='Square',
-            parent=self.foot_reverse_ik_anim_offset_null, matrix=matrix,
-            scale=[radius, ] * 3)
+            base_name, shape_preset='Square', parent=self.ik_offset_null,
+            matrix=matrix, scale=[radius, ] * 3)
 
     def _parent_followers_ik_handles(self):
         """
@@ -839,7 +844,9 @@ class IkRigBuilder(BaseRigBuilder):
             for _ in fk, ik:
                 LOGGER.debug(f'{ind.nt(2)}- {i} {_} (radius: {_.radius.get()})')
         self._create_switch_anim()
+
         self._rig_fk_attr()
+
         self._create_ik_handle()
 
         try:

@@ -21,6 +21,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError, ExistingGlobalGroupError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.shapes import DEFORMABLE_TYPES, MayaShapes
 
 
 class AbstractBuilder(ABC):
@@ -160,9 +161,13 @@ class AbstractBuilder(ABC):
         :rtype: str
         """
         LOGGER.debug(f'self.name_args: {self.name_args}')
-        return self.naming_convention.get_name(item_type=item_type,
+        name = self.naming_convention.get_name(item_type=item_type,
                                                extra_part=extra_part,
                                                **self.name_args)
+        if item_type in MayaShapes.get_all_types() \
+                and not name.endswith('Shape'):
+            name = f'{name}Shape'
+        return name
 
     def _create_node(self, item_type, extra_part='', parent=None,
                      pymonk_type=AttributesEnum.SYSTEM_NODES):

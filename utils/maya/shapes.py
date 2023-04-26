@@ -13,7 +13,8 @@ from smks_core.utils.maya import exceptions as err
 from smks_core.utils.maya.pymel_tools import get_pm_types
 from smks_core.utils.maya.pymel_tools import get_pymel_item
 from .xforms import TRANSFORM_TYPES
-
+from smks_core.utils.python.class_tools import get_class_public_attrs, \
+    get_class_public_attrs_value
 
 DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
 COMPONENT_NAMES = {
@@ -34,13 +35,17 @@ PM_COMPONENT_TYPES = tuple([
 ])
 
 
-class MayaShapes():
+class MayaShapes:
     NURBS_CURVE = 'nurbsCurve'
     NURBS_SURFACE = 'nurbsSurface'
     MESH = 'mesh'
     LATTICE = 'lattice'
     LOCATOR = 'locator'
     CAMERA = 'camera'
+
+    @staticmethod
+    def get_all_types():
+        return get_class_public_attrs_value(MayaShapes)
 
 
 DEFORMABLE_TYPES = (MayaShapes.NURBS_CURVE, MayaShapes.NURBS_SURFACE,
