@@ -192,8 +192,8 @@ def get_input_blendshapes_from_node(blendshape_node=''):
 
 
 def add_input_blendshape(
-        target_geo, base_geo, frontOfChain=True, prefix='',
-        topologyCheck=False, naming_convention=None, indent=0):
+        target_geo, base_geo, front_of_chain=True, prefix='',
+        topology_check=False, naming_convention=None, indent=0):
     """
     Add last selected item as blendshape target of every other selected item.
     """
@@ -205,12 +205,11 @@ def add_input_blendshape(
 
     # target_geo = pm.PyNode(target_geo)
     if not pm.objExists(target_geo):
-        raise RuntimeError(
-            'target_geo {} does not exist'.format(target_geo))
+        raise RuntimeError(f'Expected a target_geo, got: {target_geo}.')
 
     # base_geo = pm.PyNode(base_geo)
     if not pm.objExists(base_geo):
-        raise RuntimeError('base_geo {} does not exist'.format(base_geo))
+        raise RuntimeError(f'Expected a base_geo, got: {base_geo}.')
 
     if type(target_geo) != type(base_geo):
         raise TypeError(
@@ -227,19 +226,17 @@ def add_input_blendshape(
     if pm.objExists(bs_node_name):
         LOGGER.warning(f'Name {bs_node_name} already exists')
         bs_node = pm.PyNode(bs_node_name)
-        bs_node = pm.blendShape(
-            bs_node,
-            e=True,
-            t=(base_geo, 1, target_geo, 1.0))
+        bs_node = pm.blendShape(bs_node, e=True,
+                                t=(base_geo, 1, target_geo, 1.0))
     else:
         pm.select(clear=True)
         LOGGER.debug(f'target_geo: {target_geo}')
         LOGGER.debug(f'base_geo: {base_geo}')
         LOGGER.debug(f'pm.blendShape({target_geo}, {base_geo}, '
-                     f'frontOfChain={frontOfChain}, '
-                     f'topologyCheck={topologyCheck}, name={bs_node_name})')
-        bs_node = pm.blendShape(target_geo, base_geo, frontOfChain=frontOfChain,
-                                topologyCheck=topologyCheck,
+                     f'frontOfChain={front_of_chain}, '
+                     f'topologyCheck={topology_check}, name={bs_node_name})')
+        bs_node = pm.blendShape(target_geo, base_geo, frontOfChain=front_of_chain,
+                                topologyCheck=topology_check,
                                 name=bs_node_name)[0]
 
     # for target in pm.blendShape(bs_node, q=True, target=True):

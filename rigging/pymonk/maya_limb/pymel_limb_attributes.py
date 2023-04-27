@@ -7,6 +7,7 @@ class AttributesEnum:
     AUTO_MIRROR = 'auto_mirror'
     SPACE_SWITCH = 'orient_switch'
     RIBBON = 'ribbon'
+    RIBBON_SECTIONS = 'ribbon_sections'
     # Graph Attributes (2D)
     GRAPH_POSITION = 'graph_position'
     GRAPH_OFFSET = 'graph_offset'
@@ -152,6 +153,7 @@ class AttributesEnum:
         ADD_IK,
         SPACE_SWITCH,
         RIBBON,
+        RIBBON_SECTIONS,
         AIM_VECTOR,
         UP_VECTOR,
     )
@@ -192,3 +194,7 @@ class AttributesEnum:
 
     STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)
+
+    TYPES = {
+        RIBBON_SECTIONS: 'short',
+    }

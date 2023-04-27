@@ -365,7 +365,7 @@ class AssetController(AssetProperties):
             ]
         }
         if extended:
-            limb_settings.update(pymel_limb.get_limb_settings())
+            limb_settings.update(pymel_limb.get_limb_config())
         return {pymel_limb.otherType.get(): limb_settings}
 
     @classmethod

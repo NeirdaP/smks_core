@@ -8,3 +8,5 @@ class Neck(BaseCenterLimb):
         self.graph_offset = [0, -40]
         self.offset = (0, 5, 0)
         self.length = 5
+        self.ribbon = False
+        self.ribbon_sections = 5

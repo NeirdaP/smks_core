@@ -3,6 +3,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.skinning import copy_skin
+from smks_core.utils.maya.blendshapes import add_input_blendshape
 
 from smks_core.utils.python.math_tools import similar_float_lists, \
     compare_list_values
@@ -38,7 +39,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         super(RibbonRigBuilder, self).__init__(pymel_limb, limb_settings)
 
         try:
-            self.sections = self.pymel_limb.ribbon_sections
+            self.sections = self.pymel_limb.ribbon_sections.get()
         except (pm.MayaAttributeError, AttributeError) as e:
             LOGGER.warning(f'{e}. Forcing 5 sections.')
             self.sections = 5
@@ -169,9 +170,16 @@ class RibbonRigBuilder(BaseRigBuilder):
             raise NotImplementedError('non cubic curves are not yet supported.')
         return (self.controls * degree) - 2
 
-    def _create_length_curves(self, name, degree=1):
+    def _create_length_curves(self, input_name='', degree=1):
         """
-        Create in and out length curves
+        Create in and out length curves base on given degree and input_name.
+        :param input_name: optional name. Default is ''
+        :type input_name: str
+        :param degree: optional degree value. 1 for linear, 3 for cubic.
+        Default is 1
+        :type degree: int
+        :return: list of curve transforms
+        :rtype: list
         """
         width = self.ribbon_width  # width of each split
         length = self.length  # length of each split
@@ -193,8 +201,8 @@ class RibbonRigBuilder(BaseRigBuilder):
         # create in and out curves
         for i, _width in enumerate([-1, 1]):
             particle = 'out' if i else 'in'
-            if name:
-                name = f'{particle}_{name}'
+            if input_name:
+                name = f'{particle}_{input_name}'
             else:
                 name = particle
             # Create a list to hold the coordinates of all curve points
@@ -211,8 +219,6 @@ class RibbonRigBuilder(BaseRigBuilder):
             curve = self._create_curve(name=name, periodic=self.periodic,
                                        **{'p': points})
             pm.parent(curve, self.system_grp)
-            # position = [a * offset for a in self.axis]
-            # pm.xform(curve, ws=True, t=position)
             curves.append(curve)
         return curves
 
@@ -514,7 +520,10 @@ class RibbonRigBuilder(BaseRigBuilder):
         blend_shape_nodes = []
         for curves in zip(self.straight_curves, self.curves):
             LOGGER.info(f'curves: {curves}')
-            node = pm.blendShape(*curves, topologyCheck=True)
+            # node = pm.blendShape(*curves, topologyCheck=True)
+            node = add_input_blendshape(
+                *curves, front_of_chain=False, prefix='', topology_check=True,
+                naming_convention=self.naming_convention)
             blend_shape_nodes.append(node)
         return blend_shape_nodes
 

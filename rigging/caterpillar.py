@@ -19,7 +19,7 @@ def create_aligned_duplicates(number, model, length_ref_attr, instance=True):
             transform = maya.cmds.duplicate(model, rr=True)[0]
         print(('{}transform: {}').format(SPACE, transform))
 
-        blendshapes.add_input_blendshape([transform, model], frontOfChain=True)
+        blendshapes.add_input_blendshape([transform, model], front_of_chain=True)
 
         # Offset instance
         mult = maya.cmds.createNode(

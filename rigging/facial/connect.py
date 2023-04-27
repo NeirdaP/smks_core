@@ -13,7 +13,7 @@ def connect_facial_result(result, reciever, facial_namespace=FACIAL_NS):
     try:
         blendshapes.add_input_blendshape(
             result, reciever, prefix='{}:'.format(facial_namespace),
-            topologyCheck=False)
+            topology_check=False)
     finally:
         pm.namespace(setNamespace=':')
 

@@ -9,3 +9,4 @@ class Spine(BaseCenterLimb):
         self.segments = 2
         self.length = 20
         self.ribbon = True
+        self.ribbon_sections = 5

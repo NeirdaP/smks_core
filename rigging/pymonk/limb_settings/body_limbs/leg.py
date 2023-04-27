@@ -28,6 +28,9 @@ class Leg(BaseSideLimb):
         self.up_direction = (0, 0, 1)
         self.length = 42.5
         self.add_ik = True
+        self.orient_switch = True
+        self.ribbon = True
+        self.ribbon_sections = 10
 
     @property
     def conditional_rig_builders(self):

@@ -505,8 +505,21 @@ class PymelLimbController(object):
             if attribute_name == AttributesEnum.SIDE:
                 user_setting_dict[attribute_name] = pymel_limb.get_side_name()
             else:
-                user_setting_dict[attribute_name] = pymel_limb.get_attribute(
-                    attribute_name).get()
+                try:
+                    user_setting_dict[attribute_name] = \
+                        pymel_limb.get_attribute(attribute_name).get()
+                except pm.MayaAttributeError as e:
+                    LOGGER.warning(f'{str(e)}. Adding it as a new attribute '
+                                   f'to {pymel_limb}...')
+                    attr_type = AttributesEnum.TYPES.get(attribute_name)
+                    limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+                    LOGGER.info(f'Getting default value from limb_settings '
+                                f'{limb_settings}...')
+                    dv = getattr(limb_settings, attribute_name)
+                    LOGGER.info(f'dv: {dv}')
+                    pymel_limb.add_attr(attr_type, attribute_name, dv=dv)
+                    user_setting_dict[attribute_name] = \
+                        pymel_limb.get_attribute(attribute_name).get()
         return user_setting_dict
 
     def recursive_delete_limb_guides(self, pymel_limb, indent=0):

@@ -26,6 +26,9 @@ class Arm(BaseSideLimb):
         self.segments = 2
         self.length = 30
         self.add_ik = True
+        self.orient_switch = True
+        self.ribbon = True
+        self.ribbon_sections = 10
 
     @property
     def conditional_rig_builders(self):

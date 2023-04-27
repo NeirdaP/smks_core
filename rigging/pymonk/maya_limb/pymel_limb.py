@@ -920,7 +920,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.set_locked_attribute('color', color)
         # self.set_name()
 
-    def get_limb_settings(self):
+    def get_limb_config(self):
         limb_settings_dict = {}
         for attr_name in ae.LIMB_SETTINGS:
             try:
