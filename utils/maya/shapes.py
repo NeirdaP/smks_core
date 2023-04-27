@@ -126,7 +126,7 @@ def get_deformable_items(indent=0):
 
 def get_ghost_shapes(item):
     """Get Ghost Shapes."""
-    item = pm.PyNode(item)
+    item = pm.PyNode(item[0])
     shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
     if pm.objectType(item) in DEFORMABLE_TYPES:
         shapes = [item]
