@@ -72,7 +72,7 @@ def reassign_shading_engines(assignations):
 
 def get_assigned_to_shader(shader):
     cmds.hyperShade(objects=shader)
-    objects = cmds.ls(selection=True, int=True)
+    objects = cmds.ls(selection=True, long=True)
     return objects or []
 
 
