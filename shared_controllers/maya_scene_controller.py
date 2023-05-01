@@ -9,6 +9,7 @@ from smks_core.utils.maya.selection import get_selected_items_of_shape_type
 from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.utils.maya.selection import get_selected_joints
 from smks_core.utils.maya.selection import get_selected_transforms
+from smks_core.utils.maya.selection import select_items
 
 
 class MayaSceneController(object):
@@ -70,6 +71,10 @@ class MayaSceneController(object):
     @property
     def selected_deformables(self):
         return get_selected_deformables()
+
+    @staticmethod
+    def select_items(items):
+        select_items(items)
 
     @staticmethod
     def get_json_file_path(load=False, default_path=''):

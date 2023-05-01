@@ -1,6 +1,9 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
+
+from smks_core.utils.python.math_tools import perpendicular_vector
+
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.skinning import copy_skin
 from smks_core.utils.maya.blendshapes import add_input_blendshape
@@ -184,7 +187,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         width = self.ribbon_width  # width of each split
         length = self.length  # length of each split
         aim_vector = self.aim_vector
-        up_vector = self.up_vector
+        up_vector = perpendicular_vector(aim_vector, self.up_vector)
         controls = self.controls
 
         if degree == 1:

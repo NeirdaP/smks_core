@@ -201,3 +201,27 @@ def get_normalized_vector(vector_3d):
     result = tuple((float(component) / abs_sum for component in vector_3d))
     LOGGER.info(f'result: {result}')
     return result
+
+
+def perpendicular_vector(v1, v2):
+    """
+    Get a perpendicular 3D vector from 2 non parallel given 3D vectors.
+    :param v1: first 3D vector
+    :type v1: (int, int, int), [int, int, int]
+    :param v2: second 3D vector
+    :type v2: (int, int, int), [int, int, int]
+    :return: perpendicular 3D vector
+    :rtype: [int, int, int]
+    """
+    # Find the cross product of the two vectors
+    perpendicular_vec = [v1[1] * v2[2] - v1[2] * v2[1],
+                         v1[2] * v2[0] - v1[0] * v2[2],
+                         v1[0] * v2[1] - v1[1] * v2[0]]
+    # Normalize the resulting vector
+    perpendicular_mag = (perpendicular_vec[0]**2 +
+                         perpendicular_vec[1]**2 +
+                         perpendicular_vec[2]**2)**0.5
+    perpendicular_vec = [perpendicular_vec[0]/perpendicular_mag,
+                         perpendicular_vec[1]/perpendicular_mag,
+                         perpendicular_vec[2]/perpendicular_mag]
+    return perpendicular_vec  # Output: [1.0, 0.0, 0.0]
