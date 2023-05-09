@@ -46,6 +46,10 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         except (pm.MayaAttributeError, ConnectionError):
             return []
 
+    @property
+    def shape_preset(self):
+        return PymonkEnum.DEFAULT_FK_CONTROLLER
+
     # guides_root_grp = item_root_limb_property('guides_root_grp', None)
     # guides_grp = item_root_limb_property('guides_grp', None)
     # guide_helpers_grp = item_root_limb_property('guide_helpers_grp', None)
@@ -61,7 +65,7 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             shapes = create_shape(
                 shape_type=RigElements.shape_type(RigElements.CONTROLLER),
                 transform=guide_joint,
-                shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+                shape_preset=self.shape_preset,
                 shape_direction=self.aim_vector,
                 scale=(size, ) * 3,
                 name=guide_joint,
@@ -79,8 +83,8 @@ class BaseGuideBuilder(AbstractGuideBuilder):
                     pm.connectAttr(self.pymel_limb.aim_vector,
                                    make_circle_node.normal)
                     if not i:
-                        self.pymel_limb.connect_attr(
-                            make_circle_node.radius, 'radius')
+                        self.pymel_limb.connect_attr(make_circle_node.radius,
+                                                     'radius')
                 set_color(shape, self.color)
 
     @staticmethod
