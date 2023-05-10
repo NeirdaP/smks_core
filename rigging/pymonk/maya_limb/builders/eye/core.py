@@ -36,6 +36,9 @@ class Core(EyeAbstractBuilder):
         self.width_axis_name = [axis for axis in AXES if axis not in (
             self.aim_vector_name, self.up_vector_name)][0]
 
+        self.guide_joint_matrix = pm.xform(
+            self.guide_joint, ws=True, m=True, q=True)
+
         self._system_msh = None
         self._global_builder = global_builder
 
@@ -78,14 +81,14 @@ class Core(EyeAbstractBuilder):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _create_anim_grp(self):
-        try:
-            return self.anim_grp
-        except (pm.MayaAttributeError, ConnectionError) as e:
-            LOGGER.warning(str(e))
-            LOGGER.debug('Creating anim groups...')
-            self.anim_grp = self._create_group('anim')
-            pm.parent(self.anim_grp, self.root.get_anims()[-1])
+    # def _create_anim_grp(self):
+    #     try:
+    #         return self.anim_grp
+    #     except (pm.MayaAttributeError, ConnectionError) as e:
+    #         LOGGER.warning(str(e))
+    #         LOGGER.debug('Creating anim groups...')
+    #         self.anim_grp = self._create_group('anim')
+    #         pm.parent(self.anim_grp, self.root.get_anims()[-1])
 
     def _create_msh_system_groups(self):
         self.system_grp = self._create_group('system')
@@ -175,7 +178,7 @@ class Core(EyeAbstractBuilder):
         report_attributes(self.pymel_limb, self.aim_anim, attrs)
 
     def _create_aim_anim(self):
-        self._create_anim_grp()
+        # self._create_anim_grp()
 
         # self.aim_anim, self.aim_anim_node = pm.circle(
         #     normal=self.aim_vector,
@@ -192,15 +195,35 @@ class Core(EyeAbstractBuilder):
         self.anim_null = self._create_null('anim')
         pm.parent(self.aim_anim, self.aim_anim_null)
         pm.parent(self.aim_anim_null, self.anim_null)
-        pm.parent(self.anim_null, self.anim_grp)
+        parent = self._get_first_anim_parent()
+        pm.parent(self.anim_null, parent)
 
-        pm.xform(self.anim_null, ws=True, m=pm.xform(
-            self.guide_joint, ws=True, m=True, q=True))
+        pm.xform(self.anim_null, ws=True, m=self.guide_joint_matrix)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
         # Place aim_anim_null
-        self.aim_anim_null.translate.set(
-            [axis * 4 * self.radius for axis in self.aim_vector])
+        self.aim_anim_null.translate.set([axis * 4 * self.radius
+                                          for axis in self.aim_vector])
+
+    def _create_aim_anim_loc(self):
+        """
+        Create an aim_anim_loc system to track inherited transformations from
+        the eyes_anim controller added to the aim_anim_loc
+        """
+        eyes_anim = self._get_first_anim_parent()
+        eyes_anim_null = eyes_anim.getParent()
+        self.aim_anim_loc_null = self._create_null('aim_anim_loc',
+                                                   parent=eyes_anim_null)
+        self.aim_anim_loc = self._create_locator('aim_anim',
+                                                 parent=self.aim_anim_loc_null)
+
+        matrix = pm.xform(self.aim_anim, q=True, ws=True, matrix=True)
+        pm.xform(self.aim_anim_loc_null, ws=True, m=matrix)
+
+        LOGGER.debug(f'self.aim_anim_loc_null: {self.aim_anim_loc_null}')
+        LOGGER.debug(f'self.aim_anim_loc: {self.aim_anim_loc}')
+
+        pm.parentConstraint(self.aim_anim, self.aim_anim_loc)
 
     def _create_skin_system_grp(self):
         self.skin_system_grp = self._create_group('skin_system')
@@ -236,7 +259,7 @@ class Core(EyeAbstractBuilder):
         offset = [a + b * self.radius for a, b in zip(offset, self.aim_vector)]
 
         pm.move(*offset, self.aim_loc_null, objectSpace=True, relative=True)
-        pm.connectAttr(self.aim_anim.t, self.aim_loc.t)
+        pm.connectAttr(self.aim_anim_loc.t, self.aim_loc.t)
         pm.connectAttr(self.aim_anim_null.t, self.aim_loc_null.t)
 
     def _create_up_loc(self):
@@ -275,6 +298,7 @@ class Core(EyeAbstractBuilder):
 
     def _add_aim_system(self):
         self._create_aim_anim()
+        self._create_aim_anim_loc()
         self._create_aim_system_grp()
         self._create_aim_loc()
         self._create_up_loc()
