@@ -60,6 +60,8 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         pass
 
     def _create_guide_controllers(self):
+        LOGGER.info(f'Using shape preset {self.shape_preset} for {self} guide '
+                    f'controllers...')
         for i, guide_joint in enumerate(self.guide_joints):
             size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
             shapes = create_shape(
@@ -74,7 +76,7 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             for j, shape in enumerate(shapes):
                 LOGGER.info(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'
                             f' {PymonkEnum.DEFAULT_FK_CONTROLLER}')
-                if PymonkEnum.DEFAULT_FK_CONTROLLER == ShapePresets.CIRCLE:
+                if self.shape_preset == ShapePresets.CIRCLE:
                     make_circle_node = self._create_node(
                         'makeNurbCircle', extra_part=f'{i + 1}_jntShape{j}',
                         pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)

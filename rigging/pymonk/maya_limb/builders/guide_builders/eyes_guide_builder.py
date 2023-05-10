@@ -44,15 +44,15 @@ class EyesGuideBuilder(GuideBuilder):
     #         pm.connectAttr(self.pymel_limb.radius,
     #                        f'{scale_factor_attribute.node()}.{axis}')
     #
-    def build(self):
-        self._pre_create()
-        self._create_guides()
-        self._create_guide_joints()
-        self._create_guide_controllers()
-        # make eye radius dynamic, based on distance between base and tip guides
-        scale_factor_attribute = add_shape_scale_factor_attribute(
-            self.base_guide.getShape(type='nurbsCurve'))
-        LOGGER.info('scale_factor_attribute: {}'.format(scale_factor_attribute))
-        for locator_shape in self.base_guide.getShapes(type='locator'):
-            pm.connectAttr(scale_factor_attribute, locator_shape.localScale)
-        self._guide_eye_radius(scale_factor_attribute)
+    # def build(self):
+    #     self._pre_create()
+    #     self._create_guides()
+    #     self._create_guide_joints()
+    #     self._create_guide_controllers()
+    #     # make eye radius dynamic, based on distance between base and tip guides
+    #     scale_factor_attribute = add_shape_scale_factor_attribute(
+    #         self.base_guide.getShape(type='nurbsCurve'))
+    #     LOGGER.info('scale_factor_attribute: {}'.format(scale_factor_attribute))
+    #     for locator_shape in self.base_guide.getShapes(type='locator'):
+    #         pm.connectAttr(scale_factor_attribute, locator_shape.localScale)
+    #     self._guide_eye_radius(scale_factor_attribute)
