@@ -9,7 +9,7 @@ def get_shape_dict_from_items(
     """
     Script Curve.
 
-    Return a list of dictionnaries to pass as arguments to recreate the same
+    Return a list of dictionaries to pass as arguments to recreate the same
     shape(s) as the given curve_item.
     """
     # Check if positions were given
@@ -52,7 +52,7 @@ def get_shape_dict_from_items(
             n = i - cv_amount
         LOGGER.debug('{}n: {}/{}'.format(SPACE * 2, n, max_cvs))
         item = items[n]
-        points.append(mc.xform(item, **xform_dict))
+        points.append(pm.xform(item, **xform_dict))
 
         LOGGER.debug('')
     LOGGER.debug('{}points:'.format(SPACE * 2))
@@ -90,11 +90,8 @@ def get_shape_dict_from_items(
         LOGGER.debug('{}- {}'.format(SPACE * 4, knot))
     # ---------------------------------------------------------------------
 
-    shape_dict = {}
-    shape_dict[str('degree')] = degree
-    shape_dict[str('periodic')] = periodic
-    shape_dict[str('point')] = points
-    shape_dict[str('knot')] = knots
+    shape_dict = {str('degree'): degree, str('periodic'): periodic,
+                  str('point'): points, str('knot'): knots}
 
     return shape_dict
 
@@ -103,66 +100,68 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
     """
     Script Curve.
 
-    Return a list of dictionnaries to pass as arguments to recreate the same
+    Return a list of dictionaries to pass as arguments to recreate the same
     shape(s) as the given curve_item.
+    :param curve_item: nurbsCurve transform node
+    :type curve_item: pm.nt.Transform
+    :param store_shape_name: True for storing the shape name as well
+    :type store_shape_name: bool
+    :param suffix: optional curve item suffix
+    :type suffix: str
+    :return:
+    :rtype:
+    :raises:
+        ValueError: if given curve_item does not exist.
     """
-    # Check if given curve_item exists
-    if not mc.objExists(curve_item):
-        LOGGER.error("Given curve_item '{}' does not exist".format(
-            curve_item))
-        return None
-    # --------------------------------------------------------------------------
+    if not pm.objExists(curve_item):
+        raise ValueError("Expected a curve_item, got '{curve_item}'.")
 
     # Get curve_item shapes
-    shapes = mc.listRelatives(curve_item, shapes=True, fullPath=True)
-    shapes = mc.ls(shapes, type='nurbsCurve')
+    # shapes = mc.listRelatives(curve_item, shapes=True, fullPath=True)
+    shapes = curve_item.getShapes(type='nurbsCurve')
 
     if not shapes:
-        raise RuntimeError(
-            "Given curve_item '{}' has no shape of type 'nurbsCurve'".format(
-                curve_item))
+        raise RuntimeError(f"Given curve_item '{curve_item}' has no shape of "
+                           f"type 'nurbsCurve'")
     LOGGER.debug('shapes:')
     for shape in shapes:
-        LOGGER.debug('{}- {}'.format(SPACE, shape))
+        LOGGER.debug(f'{SPACE}- {shape}')
     # --------------------------------------------------------------------------
 
     shape_dicts = []
     for shape in shapes:
+        LOGGER.info(f'shape: {shape}')
         # Get shape's CVs -----------------------------------------------------
-        LOGGER.debug('{}Get shape_cvs...'.format(SPACE * 2))
-        shape_cvs = mc.ls(
-            '{}.cv[*]'.format(shape), sn=True, fl=True)
-        LOGGER.debug('{}shape_cvs:'.format(SPACE * 3))
+        LOGGER.debug(f'{SPACE * 2}Get shape_cvs...')
+        shape_cvs = pm.ls(f'{shape}.cv[*]', sn=True, fl=True)
+        LOGGER.debug(f'{SPACE * 3}shape_cvs:')
         for shape_cv in shape_cvs:
-            LOGGER.debug('{}- {}'.format(SPACE * 4, shape_cv))
+            LOGGER.debug(f'{SPACE * 4}- {shape_cv}')
         # ----------------------------------------------------------------------
 
         # Get shape's form ----------------------------------------------------
-        LOGGER.debug('{}Get periodic state...'.format(SPACE * 2))
-        form = mc.getAttr('{}.form'.format(shape))
-        LOGGER.debug('{}form: {}'.format(SPACE * 3, form))
+        LOGGER.debug(f'{SPACE * 2}Get periodic state...')
+        form = pm.getAttr(f'{shape}.form')
+        LOGGER.debug(f'{SPACE * 3}form: {form}')
 
-        periodic = False
-        if form:
-            periodic = True
-        LOGGER.debug('{}periodic: {}'.format(SPACE * 3, periodic))
+        periodic = True if form else False
+        LOGGER.debug(f'{SPACE * 3}periodic: {periodic}')
         # ----------------------------------------------------------------------
 
         # Get shape's degree --------------------------------------------------
-        LOGGER.debug('{}Get degree...'.format(SPACE * 2))
-        degree = mc.getAttr('{}.degree'.format(shape))
-        LOGGER.debug('{}degree: {}'.format(SPACE * 3, degree))
+        LOGGER.debug(f'{SPACE * 2}Get degree...')
+        # degree = shape.d.get()
+        degree = pm.getAttr(f'{shape}.degree')
+        LOGGER.debug(f'{SPACE * 3}degree: {degree}')
         # ----------------------------------------------------------------------
 
-        shape_dict = get_shape_dict_from_items(
-            shape_cvs, periodic=periodic, degree=degree)
+        shape_dict = get_shape_dict_from_items(shape_cvs, periodic=periodic,
+                                               degree=degree)
 
         # Build name ----------------------------------------------------------
-        name = '_'.join((shape, suffix))
         if store_shape_name:
-            shape_dict[str('name')] = name
-        color = 'overrideColor'
-        shape_dict[color] = mc.getAttr('.'.join([shape, color]))
+            shape_dict[str('name')] = f'{shape}_{suffix}'
+        shape_dict['overrideColor'] = shape.overrideColor.get()
         # ----------------------------------------------------------------------
 
         shape_dicts.append(shape_dict)
@@ -179,12 +178,12 @@ def get_curve_script_from_items(
     """
     Get Curve Script From Items.
 
-    Return a list of dictionnaries to pass as arguments to recreate the same
+    Return a list of dictionaries to pass as arguments to recreate the same
     shape(s) as the given curve_item.
     """
     # Check if given curve_item exists
     for item in items:
-        if not mc.objExists(item):
+        if not pm.objExists(item):
             LOGGER.error("Given item '{}' does not exist".format(item))
             return None
     # --------------------------------------------------------------------------

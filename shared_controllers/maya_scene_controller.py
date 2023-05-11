@@ -29,6 +29,15 @@ class MayaSceneController(object):
         return selected_items
 
     @property
+    def selected_item(self):
+        selected_items = self.selected_items
+        items_amount = len(selected_items)
+        if items_amount > 1:
+            raise SelectionError(f'Expected only one item selected, got '
+                                 f'{items_amount}')
+        return selected_items[0]
+
+    @property
     def ordered_selected_items(self):
         selected_items = get_selected_items(os=True, fl=True)
         if not selected_items:
