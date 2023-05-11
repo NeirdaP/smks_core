@@ -3,6 +3,7 @@ from .spine import Spine
 from .neck import Neck
 from .head import Head
 from .eye import Eye
+from .eyes import Eyes
 from .clavicle import Clavicle
 from .arm import Arm
 from .hand import Hand
@@ -26,6 +27,7 @@ from .pelvis import Pelvis
 # Limbs involved in Body Rigging
 BODY_LIMB_TYPES = (
     Eye,
+    Eyes,
     Head,
     Neck,
     Clavicle,

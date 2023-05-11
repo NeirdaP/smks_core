@@ -1,11 +1,13 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import \
     AbstractBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
+    abstract_rig_builder import AbstractRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
 
-class EyeAbstractBuilder(AbstractBuilder):
+class EyeAbstractBuilder(AbstractRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeAbstractBuilder, self).__init__(pymel_limb, limb_settings)
 
