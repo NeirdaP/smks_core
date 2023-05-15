@@ -24,6 +24,7 @@ class Hand(BaseSideLimb):
         self.segments = 1
         self.length = 1
         self.add_ik = True
+        self.orient_switch = True
 
     @property
     def conditional_rig_builders(self):

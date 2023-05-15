@@ -28,6 +28,7 @@ class Foot(BaseSideLimb):
         self.up_direction = (0, 1, 0)
         self.width = self.length * .66
         self.add_ik = True
+        self.orient_switch = True
 
     @property
     def conditional_rig_builders(self):

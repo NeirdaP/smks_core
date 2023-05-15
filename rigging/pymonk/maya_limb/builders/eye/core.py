@@ -36,9 +36,6 @@ class Core(EyeAbstractBuilder):
         self.width_axis_name = [axis for axis in AXES if axis not in (
             self.aim_vector_name, self.up_vector_name)][0]
 
-        self.guide_joint_matrix = pm.xform(
-            self.guide_joint, ws=True, m=True, q=True)
-
         self._system_msh = None
         self._global_builder = global_builder
 
@@ -198,6 +195,9 @@ class Core(EyeAbstractBuilder):
         parent = self._get_first_anim_parent()
         pm.parent(self.anim_null, parent)
 
+        self.guide_joint_matrix = pm.xform(
+            self.guide_joint, ws=True, m=True, q=True)
+        
         pm.xform(self.anim_null, ws=True, m=self.guide_joint_matrix)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
