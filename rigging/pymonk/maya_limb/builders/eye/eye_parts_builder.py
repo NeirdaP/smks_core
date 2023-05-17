@@ -164,8 +164,8 @@ class EyePartsBuilder(core.Core):
         source_msh, dest_meshes = self._check_uv_geometies()
         self.delete_history = True
         uvs.transferUV(
-            source_shape=self.get_source_shape(source_msh),
-            dest_shapes=self.controller.get_destination_shapes(dest_meshes),
+            source_transform=self.get_source_shape(source_msh),
+            dest_transforms=self.controller.get_destination_shapes(dest_meshes),
             transferUVs=transfer_uvs,
             sample_space=sample_space,
             delete_history=self.delete_history)

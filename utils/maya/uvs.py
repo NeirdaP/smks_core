@@ -2,9 +2,18 @@ import sys
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.python import list_tools
-from smks_core.utils.maya import pymel_tools
+from smks_core.utils.maya import pymel_tools, PM_TRANSFORM_TYPES
 from . import shapes as maya_shapes
 from . import exceptions
+from .shapes import MayaShapes
+
+
+class SampleSpaceEnum:
+    WORLD = 0
+    LOCAL = 1
+    UV = 3
+    COMPONENT = 4
+    TOPOLOGY = 5
 
 
 def get_sorted_shapes_dict(item, shape_type='all'):
@@ -206,95 +215,103 @@ def get_valid_dest_shape(dest_msh):
     return valid_dest_shape
 
 
-def get_intermediate_states(item):
-    shape_states = {}
-    # shapes = get_sorted_shapes_dict(item)
-    for shape in item.getShapes():
-        # shape_short = shape.split('|')[-1]
-        # intermediate_attr = '{}.intermediateObject'.format(shape)
-        # shape_states[shape_short] = mc.getAttr(intermediate_attr)
-        shape_states[shape] = shape.intermediateObject.get()
-    return shape_states
+def get_intermediate_states(shapes):
+    return {shape: shape.intermediateObject.get() for shape in shapes}
 
 
 def set_intermediate_state(shape, state):
-    # _shape = pm.PyNode(shape)
-    # intermediate_attr = '{}.intermediateObject'.format(shape)
     intermediate_attr = shape.intermediateObject
     if intermediate_attr.get() != state:
-        LOGGER.info('Setting {} state to: {}'.format(
-            intermediate_attr, state))
+        LOGGER.info(f'Setting {intermediate_attr} state to: {state}')
         intermediate_attr.set(state)
-        # mc.setAttr(intermediate_attr, state)
 
 
 def transfert_shape_uvs(
-        source_shape,
-        dest_shape,
-        transferUVs=1,
-        sample_space=0,
+        source_transform,
+        destination_transform,
+        transfer_uvs=1,
+        sample_space=SampleSpaceEnum.WORLD,
         delete_history=True,
         relock=False):
-    """transfert Uvs from a specific source shape to a destination shape."""
+    """
+    transfer Uvs from a specific source shape to a destination shape.
+    :param source_transform:
+    :type source_transform: PM_TRANSFORM_TYPES
+    :param destination_transform:
+    :type destination_transform: PM_TRANSFORM_TYPES
+    :param transfer_uvs:
+    :type transfer_uvs: int
+    :param sample_space:
+    :type sample_space: int
+    :param delete_history:
+    :type delete_history: bool
+    :param relock:
+    :type relock: bool
+    :return:
+    :rtype:
+    """
+    ind = Indent(0)
+    LOGGER.info(f'source_transform: {source_transform}')
+    LOGGER.info(f'destination_transform: {destination_transform}')
+    if not isinstance(source_transform, PM_TRANSFORM_TYPES):
+        raise TypeError(f'Expected a {PM_TRANSFORM_TYPES} node, got '
+                        f'{type(source_transform)}.')
+    if not isinstance(destination_transform, PM_TRANSFORM_TYPES):
+        raise TypeError(f'Expected a {PM_TRANSFORM_TYPES} node, got '
+                        f'{type(destination_transform)}.')
+
     default_uv_channel = 'UVChannel_1'
 
-    if not source_shape:
-        raise exceptions.NoShapeError(
-            'Expected a source_shape, got: "{} ({})"'.format(
-                source_shape, type(source_shape)))
+    source_shapes = source_transform.getShapes(type=MayaShapes.MESH)
+    dest_shapes = destination_transform.getShapes(type=MayaShapes.MESH)
 
-    if not dest_shape:
-        raise exceptions.NoShapeError(
-            'Expected a dest_shape, got: "{} ({})"'.format(
-                dest_shape, type(dest_shape)))
+    for source_shape in source_shapes:
+        if not isinstance(source_shape, pm.nt.Mesh):
+            raise TypeError(f'Expected a source_shape of type mesh shape, got: '
+                            f'{source_shape} ({type(source_shape)})".')
 
-    LOGGER.info('Getting source_shape from {} ({})'.format(
-        source_shape, type(source_shape)))
-    source_shape = pymel_tools.get_pymel_item(source_shape)
-    LOGGER.info('source_shape {}'.format(source_shape))
+    for dest_shape in dest_shapes:
+        if not isinstance(dest_shape, pm.nt.Mesh):
+            raise TypeError(f'Expected a dest_shape of type mesh shape, got: '
+                            f'{dest_shape} ({type(dest_shape)})".')
 
-    LOGGER.info('Getting dest_shape from {} ({})'.format(
-        dest_shape, type(dest_shape)))
-    dest_shape = pymel_tools.get_pymel_item(dest_shape)
-    LOGGER.info('dest_shape {}'.format(dest_shape))
+    LOGGER.info(f'source_shapes {source_shapes}')
+    if len(source_shapes) > 1:
+        raise IndexError(f'Expected only 1 source shape, got '
+                         f'{len(source_shapes)}')
+
+    LOGGER.info(f'dest_shapes {dest_shapes}')
 
     # set shape states
-    LOGGER.info('Getting relatives from source_shape: {} ({})...'.format(
-        source_shape, type(source_shape)))
-    source_item = pm.listRelatives(source_shape, p=True, fullPath=True)[0]
-    dest_item = pm.listRelatives(dest_shape, p=True, fullPath=True)[0]
-    shape_states = get_intermediate_states(dest_item)
+    LOGGER.info(f'Getting relatives from source_shape: {source_shape} '
+                f'({type(source_shape)})...')
+
+    shape_states = get_intermediate_states(dest_shapes)
     for shape, state in shape_states.items():
-        # shape = pm.PyNode(shape)
-        LOGGER.info('{}shape {}'.format(SPACE, shape))
-        # shape_full = '|'.join([dest_item.name(), shape])
-        # LOGGER.debug('{}shape_full {}'.format(SPACE * 2, shape_full))
-        # LOGGER.debug('{}dest_shape {}'.format(SPACE * 2, dest_shape))
+        LOGGER.info(f'{SPACE}shape {shape}')
         state = (shape.name() != dest_shape.name())
-        LOGGER.debug('{}state: {}'.format(SPACE * 2, state))
-        LOGGER.debug('{}Setting {} state to {}'.format(
-            SPACE * 3, shape, state))
+        LOGGER.info(f'{ind.nt(2)}state: {state}')
+        LOGGER.info(f'{ind.nt(3)}Setting {shape} state to {state}')
         set_intermediate_state(shape, state)
 
-    # transfert uvs
-
-    LOGGER.debug('{}Transferring attributes from {} to {}...'.format(
-        SPACE * 2, source_shape, dest_shape))
+    # transfer uvs
+    LOGGER.debug(f'{ind.nt(2)}Transferring attributes from {source_shape} to '
+                 f'{dest_shape}...')
     lock_state = pm.lockNode(dest_shape, query=True)[0]
-    LOGGER.debug('{}lock_state: {}'.format(SPACE * 3, lock_state))
+    LOGGER.debug(f'{ind.nt(3)}lock_state: {lock_state}')
     if lock_state:
-        LOGGER.warning('{}{} is locked.'.format(SPACE * 4, dest_shape))
-        LOGGER.warning('{}Unlocking {}...'.format(SPACE * 5, dest_shape))
+        LOGGER.warning(f'{ind.nt(4)}{dest_shape} is locked.')
+        LOGGER.warning(f'{ind.nt(5)}Unlocking {dest_shape}...')
         pm.lockNode(dest_shape, lock=False)
-    LOGGER.debug('source_item: {}'.format(source_item))
-    LOGGER.debug('dest_item: {}'.format(dest_item))
+    LOGGER.debug(f'source_item: {source_transform}')
+    LOGGER.debug(f'dest_item: {destination_transform}')
     # mc.select(source_item, dest_item, replace=True)
-    transfert_node = pm.transferAttributes(
-        source_item,
-        dest_item,
+    transfer_node = pm.transferAttributes(
+        source_transform,
+        destination_transform,
         transferPositions=0,
         transferNormals=0,
-        transferUVs=transferUVs,
+        transferUVs=transfer_uvs,
         transferColors=2,
         sampleSpace=sample_space,
         sourceUvSpace=default_uv_channel,
@@ -302,10 +319,12 @@ def transfert_shape_uvs(
         searchMethod=3,
         flipUVs=0,
         colorBorders=1)
-    LOGGER.info('{}created transfert_node: {}'.format(
-        SPACE * 6, transfert_node))
+    LOGGER.info(f'{ind.nt(6)}created transfer_node: {transfer_node}')
     if delete_history:
-        pm.delete(dest_item, ch=True)
+        LOGGER.info('Deleting history')
+        pm.delete(destination_transform, ch=True)
+    else:
+        LOGGER.info('Leaving history there')
 
     # re-set shape states back to normal
     for shape, state in shape_states.items():
@@ -317,10 +336,10 @@ def transfert_shape_uvs(
 
 
 def transferUV(
-        source_shape, dest_shapes, transferUVs=1,
-        sample_space=0, delete_history=True, relock=False):
+        source_transform, dest_transforms, transferUVs=1,
+        sample_space=SampleSpaceEnum.WORLD, delete_history=True, relock=False):
     """
-    Transfert UVs from source_msh to dest_meshes list.
+    Transfer UVs from source_msh to dest_meshes list.
 
     transferUVs: Controls UV set transfer.
         0 means no UV sets are transferred,
@@ -335,35 +354,34 @@ def transferUV(
         5 is topology-based.
 
         The default is world space.
-    :param source_shape: source shape holding desired UVs (shape)
+    :param source_transform: source shape holding desired UVs (shape)
     :param dest_shape: destination shapes to update UVs for (shape)
     """
-    if not source_shape:
-        raise ValueError('Expected source_shape input, got: {} ({})'.format(
-            source_shape, type(source_shape)))
+    if not isinstance(source_transform, PM_TRANSFORM_TYPES):
+        raise TypeError(f'Expected a transform or joint node, got '
+                        f'{type(source_transform)}.')
 
-    if not dest_shapes:
-        raise ValueError('Expected dest_shapes input, got: {} ({})'.format(
-            dest_shapes, type(dest_shapes)))
-    if type(dest_shapes) not in (list, tuple):
-        raise ValueError('Expected list input for dest_shapes, got {}'.format(
-            type(dest_shapes)))
+    if not dest_transforms:
+        raise ValueError(f'Expected dest_shapes input, got: {dest_transforms} '
+                         f'({type(dest_transforms)})')
+    if type(dest_transforms) not in (list, tuple):
+        raise ValueError(f'Expected {(list, tuple)} input for dest_shapes, got '
+                         f'{type(dest_transforms)}')
 
     if sample_space not in (0, 4):
-        raise RuntimeError(
-            'sample_space should be either 0 (World) or 4 (Component) '
-            '(Given Value: {})'.format(sample_space))
+        raise RuntimeError(f'sample_space should be either 0 (World) or 4 '
+                           f'(Component) (Given Value: {sample_space})')
 
-    LOGGER.info('source_shape: {}'.format(source_shape))
+    LOGGER.info(f'source_shape: {source_transform}')
 
     LOGGER.info('dest_shapes:')
-    for dest_shape in dest_shapes:
+    for dest_shape in dest_transforms:
         LOGGER.info('{}dest_shape: {}'.format(SPACE, dest_shape))
 
         transfert_shape_uvs(
-            source_shape=source_shape,
-            dest_shape=dest_shape,
-            transferUVs=transferUVs,
+            source_transform,
+            dest_shape,
+            transfer_uvs=transferUVs,
             sample_space=sample_space,
             delete_history=delete_history,
             relock=relock)
