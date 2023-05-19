@@ -2,7 +2,8 @@ from smks_core.utils.maya import display
 
 from smks_core.utils.maya.dialogs import file_dialog
 from smks_core.utils.maya.exceptions import SelectionError
-from smks_core.utils.maya.selection import get_selected_curves
+from smks_core.utils.maya.selection import get_selected_curves, \
+    track_select_order
 from smks_core.utils.maya.selection import get_selected_deformables
 from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
@@ -20,6 +21,7 @@ class MayaSceneController(object):
     """
     def __init__(self):
         super(MayaSceneController, self).__init__()
+        self.ordered = False
 
     @property
     def selected_items(self):
@@ -79,7 +81,7 @@ class MayaSceneController(object):
 
     @property
     def selected_deformables(self):
-        return get_selected_deformables()
+        return get_selected_deformables(ordered_selection=self.ordered)
 
     @staticmethod
     def select_items(items):
@@ -97,3 +99,7 @@ class MayaSceneController(object):
         :rtype: str
         """
         return file_dialog(load=load, default_path=default_path)[0]
+
+    def track_select_order(self):
+        track_select_order()
+        self.ordered = True
