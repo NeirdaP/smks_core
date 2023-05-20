@@ -54,8 +54,18 @@ class PymonkMayaController(MayaSceneController):
             guides.append(self.is_guide_lock(guide_lock))
         return guides
 
+    def set_maya_to_limbs_mode(self):
+        """
+        Disable Maya selection of all types except for nurbsSurface
+        :return:
+        :rtype:
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(joint=True)
+
+
     @staticmethod
-    def set_maya_to_guide_mode():
+    def set_maya_to_guides_mode():
         """
         Disable Maya selection of all types except for nurbsSurface
         :return:
@@ -65,9 +75,17 @@ class PymonkMayaController(MayaSceneController):
         pm.selectType(nurbsCurve=True)
 
     @staticmethod
-    def set_maya_to_anim_mode():
+    def set_maya_to_animation_mode():
         """
         Disable Maya selection of all types except for nurbsCurves
         """
         pm.selectType(allObjects=False)
         pm.selectType(nurbsCurve=True)
+
+    @staticmethod
+    def show_hidden(*args, **kwargs):
+        pm.showHidden(*args, **kwargs)
+
+    @staticmethod
+    def hide(*args, **kwargs):
+        pm.hide(*args, **kwargs)

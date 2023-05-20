@@ -164,9 +164,6 @@ class AbstractBuilder(ABC):
         name = self.naming_convention.get_name(item_type=item_type,
                                                extra_part=extra_part,
                                                **self.name_args)
-        if item_type in MayaShapes.get_all_types() \
-                and not name.endswith('Shape'):
-            name = f'{name}Shape'
         return name
 
     def _create_node(self, item_type, extra_part='', parent=None,
@@ -185,6 +182,10 @@ class AbstractBuilder(ABC):
         :rtype:
         """
         node_name = self._get_name(item_type, extra_part)
+        if item_type in MayaShapes.get_all_types() \
+                and not node_name.endswith('Shape'):
+            node_name = f'{node_name}Shape'
+
         if pm.objExists(node_name):
             raise NameError(f'A node named {node_name} already exists.')
         transform_type = RigElements.transform_type(item_type)

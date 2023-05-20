@@ -353,7 +353,7 @@ class NamingConvention(object):
             side = self.get_side(core_name)
         except EmptyNameError:
             side = 'center'
-        side_prefix = '{}_'.format(side)
+        side_prefix = f'{side}_'
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
 
