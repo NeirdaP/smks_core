@@ -27,7 +27,7 @@ class Eye(BaseSideLimb):
     def __init__(self, indent=0):
         super(Eye, self).__init__()
         self._eye_loc = None
-        self.graph_offset = [60, -60]
+        self.graph_offset = [70, 0]
         self._controller = None
 
         self.direction = (0, 0, 1)

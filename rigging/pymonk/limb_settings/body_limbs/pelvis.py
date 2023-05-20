@@ -6,7 +6,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 class Pelvis(BaseCenterLimb):
     def __init__(self):
         super(Pelvis, self).__init__()
-        self.graph_offset = [0, 30]
+        self.graph_offset = [0, 40]
         self.offset = (0, -1, 0)
         # self.color = 'green'
         self.direction = (0, -1, 0)

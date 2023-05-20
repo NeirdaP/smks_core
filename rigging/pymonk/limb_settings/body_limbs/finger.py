@@ -5,7 +5,7 @@ from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
 class Finger(BaseSideLimb):
     def __init__(self):
         super(Finger, self).__init__()
-        self.graph_offset = [70, 0]
+        self.graph_offset = [0, 40]
         self.offset = (0, 0, 0)
         self.up_direction = (0, 1, 0)
         self.segments = 3
