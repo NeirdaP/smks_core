@@ -1,7 +1,11 @@
 from .root import Root
+from .chest import Chest
 from .spine import Spine
 from .neck import Neck
 from .head import Head
+from .lower_teeth import LowerTeeth
+from .tongue import Tongue
+from .upper_teeth import UpperTeeth
 from .eye import Eye
 from .eyes import Eyes
 from .clavicle import Clavicle
@@ -23,19 +27,24 @@ from .toes import Toes
 from .sole import Sole
 from .cog import Cog
 from .pelvis import Pelvis
+from .hip import Hip
 
 # Limbs involved in Body Rigging
 BODY_LIMB_TYPES = (
     Eye,
     Eyes,
+    UpperTeeth,
+    Tongue,
+    LowerTeeth,
     Head,
     Neck,
     Clavicle,
+    Chest,
     Arm,
     Spine,
     Cog,
     Pelvis,
-    Root,
+    Hip,
     Leg,
     Hand,
     # ThumbMetacarpal,
@@ -51,4 +60,5 @@ BODY_LIMB_TYPES = (
     Foot,
     Toes,
     Sole,
+    Root,
 )

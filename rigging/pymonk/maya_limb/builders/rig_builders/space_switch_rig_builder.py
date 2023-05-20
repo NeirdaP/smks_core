@@ -41,7 +41,7 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         return leaders_list
 
     def _create_fk_space_switch(self):
-        switch_holder = self.fk_controllers[0]
+        switch_holder = self.fk_anims[0]
         constrained_null = switch_holder.getParent()
         LOGGER.debug(f'switch_holder: {switch_holder}')
         LOGGER.debug(f'constrained_null: {constrained_null}')

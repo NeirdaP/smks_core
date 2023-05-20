@@ -27,7 +27,7 @@ class SkinRigBuilder(BaseRigBuilder):
             joints = self.fk_joints
         except pm.MayaAttributeError:
             joints = self.skin_joints
-        for fk_controller, joint in zip(self.fk_controllers, joints):
+        for fk_controller, joint in zip(self.fk_anims, joints):
             pm.parentConstraint(fk_controller, joint)
             pm.connectAttr(fk_controller.sx, joint.sx)
             pm.connectAttr(fk_controller.sy, joint.sy)
@@ -37,7 +37,7 @@ class SkinRigBuilder(BaseRigBuilder):
     def build(self):
         self._pre_build()
         try:
-            first_fk_controller = self.fk_controllers[0]
+            first_fk_controller = self.fk_anims[0]
             scale_null = self.skin_global_scale_null
             LOGGER.info(f'Trying to apply scale constraint from '
                         f'{first_fk_controller} to {scale_null}...')

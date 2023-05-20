@@ -50,7 +50,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         return self.pymel_limb.get_anims()
 
     @property
-    def fk_controllers(self):
+    def fk_anims(self):
         return self.pymel_limb.get_fk_anims()
 
     @property

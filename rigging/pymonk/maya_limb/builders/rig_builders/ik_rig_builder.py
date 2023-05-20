@@ -389,6 +389,18 @@ class IkRigBuilder(BaseRigBuilder):
                 zip(self.ik_joints, self.fk_joints, self.extended_skin_joints)):
             self._ik_fk_blend(ik, fk, skin, i)
 
+    def _rig_visibility(self):
+        """
+        Connect the ik and fk attributes to the corresponding controllers shapes
+        visibility attribute.
+        :return:
+        :rtype:
+        """
+        for ik_anim in self.ik_anims:
+            self.pymel_limb.connect_attr('ik', ik_anim.getShape().visibility)
+        for fk_anim in self.fk_anims:
+            self.pymel_limb.connect_attr('fk', fk_anim.getShape().visibility)
+
     def _create_children_anims_anchor(self):
         """
         Create a null that follows the last skin joint, so that controllers
@@ -856,6 +868,7 @@ class IkRigBuilder(BaseRigBuilder):
             LOGGER.debug(str(e))
 
         self._blend_joint_chains()
+        self._rig_visiblity()
 
         self._add_stretch_and_squash()
 
