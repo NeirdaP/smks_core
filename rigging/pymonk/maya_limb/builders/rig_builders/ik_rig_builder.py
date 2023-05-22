@@ -97,7 +97,7 @@ class IkRigBuilder(BaseRigBuilder):
     system_grp = item_limb_property('system_grp', None)
     ik_anim_grp = item_limb_property('ik_anim_grp', None)
     ik_handle_null = item_limb_property(AttributesEnum.IK_HANDLE_NULL, None)
-    switch_anim = item_limb_property('switch_anim', None)
+    switch_anim = item_limb_property(AttributesEnum.SWITCH_ANIM, None)
     fk_pv = item_limb_property('fk_pv', None)
     children_anims_anchor = item_limb_property('children_anims_anchor', None)
     root_null = item_limb_property(AttributesEnum.IK_ROOT_NULL, None)
@@ -397,7 +397,14 @@ class IkRigBuilder(BaseRigBuilder):
         :rtype:
         """
         for ik_anim in self.ik_anims:
-            self.pymel_limb.connect_attr('ik', ik_anim.getShape().visibility)
+            try:
+                if ik_anim == self.switch_anim:
+                    continue
+            except (pm.MayaAttributeError, ConnectionError) as e:
+                LOGGER.warning(str(e))
+            self.pymel_limb.connect_attr('ik',
+                                         ik_anim.getShape().visibility)
+
         for fk_anim in self.fk_anims:
             self.pymel_limb.connect_attr('fk', fk_anim.getShape().visibility)
 
@@ -839,6 +846,48 @@ class IkRigBuilder(BaseRigBuilder):
                     LOGGER.debug(f'{e} Connecting existing attribute {attr}.')
                 follower.connect_attr(attr, attr_name)
 
+    def _get_switch_anim_recursive(self, pymel_limb, return_limb=False):
+        """
+        Return item connected into given pymel_limb's switch_anim attribute, or
+        recursively returns parent limb's switch_anim.
+        :param pymel_limb: pymel_limb instance
+        :type pymel_limb: PymelLimb
+        :param return_limb: set to True if you want to return the first
+        pymel_limb with a switch_anim instead of the switch_anim itself.
+        :type return_limb: bool
+        :return: switch anim controller
+        :rtype: pm.nt.Transform
+        """
+        LOGGER.info(f'Trying to get switch_anim from {pymel_limb}...')
+        try:
+            switch_anim = pymel_limb.get_connected_element(
+                AttributesEnum.SWITCH_ANIM)
+            if return_limb:
+                return pymel_limb
+            else:
+                return switch_anim
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(str(e))
+            return self._get_switch_anim_recursive(pymel_limb.getParent(),
+                                                   return_limb=return_limb)
+
+    def _connect_ik_state(self):
+        """
+        Identify the ik_leader_limb (first parent limb with a switch anim), and
+        connects ik state from it.
+        """
+        LOGGER.info(f'Connecting ik_state from {self.pymel_limb}...')
+        ik_leader_limb = self._get_switch_anim_recursive(self.pymel_limb,
+                                                         return_limb=True)
+        LOGGER.info(f'ik_leader_limb: {ik_leader_limb}')
+        if ik_leader_limb == self.pymel_limb:
+            raise RuntimeError('ik_leader_limb should always be different from '
+                               f'self.pymel_limb {self.pymel_limb}.')
+        try:
+            self.pymel_limb.connect_attr('ik', ik_leader_limb.ik)
+        except RuntimeError as e:
+            LOGGER.warning(str(e))
+
     def build(self):
         """
         create the whole rig of this limb
@@ -868,7 +917,7 @@ class IkRigBuilder(BaseRigBuilder):
             LOGGER.debug(str(e))
 
         self._blend_joint_chains()
-        self._rig_visiblity()
+        self._rig_visibility()
 
         self._add_stretch_and_squash()
 

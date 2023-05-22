@@ -23,7 +23,7 @@ class Leg(BaseSideLimb):
         super(Leg, self).__init__()
         self.graph_offset = [0, 40]
         self.segments = 2
-        self.offset = (5, -5, 0)
+        self.offset = (0, -4, 0)
         self.direction = (0, -1, 0)
         self.up_direction = (0, 0, 1)
         self.length = 42.5

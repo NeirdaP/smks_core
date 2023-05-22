@@ -168,7 +168,7 @@ class RootGuideBuilder(BaseGuideBuilder):
             guide.t.set(lock=True)
             guide.r.set(lock=True)
             # guide.s.set(lock=True)
-            if guide != self.tip_guide:
+            if guide != self.base_guide:
                 guide.v.set(False)
 
     def build(self):

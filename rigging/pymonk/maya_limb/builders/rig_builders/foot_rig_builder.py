@@ -64,6 +64,10 @@ class FootRigBuilder(IkRigBuilder):
         self._blend_joint_chains()
         self._parent_followers_ik_handles()
         self._create_children_anims_anchor()
+
+        self._rig_visibility()
+        self._connect_ik_state()
+
         self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
 
         self._connect_stretch_attributes()

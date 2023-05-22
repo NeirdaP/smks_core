@@ -83,6 +83,7 @@ class AttributesEnum:
     IK_JOINTS_MIRROR = 'ik_joints_mirror'  # check if still needed
     IK_MIRROR = 'ik_mirror'  # check if still needed
     IK_SNAP = 'ik_snap'  # check if still needed
+    SWITCH_ANIM = 'switch_anim'
     # IK_SNAP_MIRROR = 'ik_snap_mirror'  # check if still needed
     # CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
 

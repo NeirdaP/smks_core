@@ -24,10 +24,10 @@ class Hip(BaseSideLimb):
         self.graph_offset = [80, 0]
         self.segments = 1
         self.auto_follow = True
-        self.offset = (5, -5, 0)
-        self.direction = (0, -1, 0)
-        self.up_direction = (0, 0, 1)
-        self.length = 5
+        self.offset = (1, 0, 0)
+        self.direction = (1, 0, 0)
+        self.up_direction = (0, 1, 0)
+        self.length = 2
         self.add_ik = False
         self.orient_switch = False
         self.ribbon = False

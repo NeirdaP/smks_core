@@ -84,6 +84,8 @@ class PymonkMayaController(MayaSceneController):
 
     @staticmethod
     def show_hidden(*args, **kwargs):
+        LOGGER.info(f'args: {args}')
+        LOGGER.info(f'kwargs: {kwargs}')
         pm.showHidden(*args, **kwargs)
 
     @staticmethod
