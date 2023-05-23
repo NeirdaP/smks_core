@@ -48,7 +48,8 @@ class InfluenceAssociationsEnum:
     ONE_TO_ONE = "oneToOne"
 
 
-INFLUENCE_ASSOCIATIONS = (InfluenceAssociationsEnum.CLOSEST_JOINT,
+INFLUENCE_ASSOCIATIONS = (None,
+                          InfluenceAssociationsEnum.CLOSEST_JOINT,
                           InfluenceAssociationsEnum.CLOSEST_BONE,
                           InfluenceAssociationsEnum.LABEL,
                           InfluenceAssociationsEnum.NAME,
@@ -222,7 +223,13 @@ def copy_skin(source_geo, destination_geo, component_selection=(),
                          f"{pm.ls(sl=True)}...")
             LOGGER.debug('Copying skinWeights...')
             copy_weights_dict['noMirror'] = True
-            pm.copySkinWeights(**copy_weights_dict)
+            LOGGER.info(f'selection: {pm.ls(sl=True)}')
+            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
+            LOGGER.info(f'copy_weights_dict: {copy_weights_dict}')
+            pm.copySkinWeights(sourceSkin=source_skin_cluster,
+                               # destinationSkin=dest_skin_cluster,
+                               **copy_weights_dict)
             pm.select(current_selection, replace=True)
         else:
             LOGGER.debug(f"{ind.nt(3)}Copying skin weights from "
