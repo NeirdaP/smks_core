@@ -104,14 +104,12 @@ class SkinProxyBuilder(AbstractRigBuilder):
             orient = pm.xform(curve_item, q=True, ws=True, ro=True)
             LOGGER.debug(f'{curve_item}: {orient}')
 
-    def move_item(self, item, aim_vector, inter, sign):
+    def move_item(self, item, inter, sign):
         """
         Move given item along a vector calculated from aim_vector, inter and sign
         values.
         :param item:
         :type item:
-        :param aim_vector:
-        :type aim_vector:
         :param inter:
         :type inter:
         :param sign:
@@ -119,8 +117,13 @@ class SkinProxyBuilder(AbstractRigBuilder):
         :return:
         :rtype:
         """
-
-        move_vector = [_ * inter * sign for _ in aim_vector]
+        LOGGER.info(f'inter: {inter}')
+        LOGGER.info(f'sign: {sign}')
+        LOGGER.info(f'self.aim_vector: {self.aim_vector} (type: '
+                    f'{type(self.aim_vector)})')
+        move_vector = [float(_) * float(inter) * sign for _ in self.aim_vector]
+        LOGGER.info(f'move_vector: {move_vector}')
+        LOGGER.info(f'item: {item}')
         pm.move(*move_vector, item, objectSpace=True, relative=True)
 
     def _get_curve_items(self):
@@ -130,31 +133,25 @@ class SkinProxyBuilder(AbstractRigBuilder):
         :rtype: list
         """
         items = self.items
-        shape_preset = self.shape_preset
-        aim_vector = self.aim_vector
-        pre_inter = self.pre_inter
-        post_inter = self.post_inter
         name = self.name
 
         curve_items = []
-        base_args = [shape_preset, aim_vector]
         count = 0
         for i, item in enumerate(items):
-            args = [item, ] + base_args
-            for option, sign in ((pre_inter, -1), (None, None), (post_inter, 1)):
+            for option, sign in ((self.pre_inter, -1),
+                         (None, None),
+                         (self.post_inter, 1)):
+                _name = f'{name}_{count}'
                 if option and sign == -1:
-                    _name = f'{name}_{count}_pre'
+                    _name = f'{_name}_pre'
                 elif option and sign == 1:
-                    _name = f'{name}_{count}_post'
-                else:
-                    _name = f'{name}_{count}'
-                if option or option is None:
-                    curve_item = self._create_proxy_curve_item(item, i)
-                    count += 1
-                    if option and sign:
-                        self.move_item(curve_item, aim_vector, pre_inter,
-                                       sign=sign)
-                    curve_items.append(curve_item)
+                    _name = f'{_name}_post'
+                curve_item = self._create_proxy_curve_item(item, i)
+                LOGGER.info(f'curve_item: {curve_item}')
+                count += 1
+                if option and sign:
+                    self.move_item(curve_item, inter=option, sign=sign)
+                curve_items.append(curve_item)
         LOGGER.debug(f'curve_items: {curve_items}')
         return curve_items
 

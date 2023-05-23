@@ -29,6 +29,32 @@ SKIN_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('skin')
 LOGGER.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
 
 
+class SurfaceAssociationsEnum:
+    CLOSEST_POINT = "closestPoint"
+    RAY_CAST = "rayCast"
+    CLOSEST_COMPONENT = "closestComponent"
+
+
+SURFACE_ASSOCIATIONS = (SurfaceAssociationsEnum.CLOSEST_POINT,
+                        SurfaceAssociationsEnum.RAY_CAST,
+                        SurfaceAssociationsEnum.CLOSEST_COMPONENT)
+
+
+class InfluenceAssociationsEnum:
+    CLOSEST_JOINT = "closestJoint"
+    CLOSEST_BONE = "closestBone"
+    LABEL = "label"
+    NAME = "name"
+    ONE_TO_ONE = "oneToOne"
+
+
+INFLUENCE_ASSOCIATIONS = (InfluenceAssociationsEnum.CLOSEST_JOINT,
+                          InfluenceAssociationsEnum.CLOSEST_BONE,
+                          InfluenceAssociationsEnum.LABEL,
+                          InfluenceAssociationsEnum.NAME,
+                          InfluenceAssociationsEnum.ONE_TO_ONE)
+
+
 def _check_geo(geo, indent=0):
     ind = Indent(indent)
     if not pm.objExists(geo):
@@ -72,7 +98,8 @@ def _get_skin_cluster_config_dict(source_skin_cluster, indent=0):
 
 @decorators.undoable
 def copy_skin(source_geo, destination_geo, component_selection=(),
-              mirror=None, surface_association='closestPoint',
+              mirror=None,
+              surface_association=SurfaceAssociationsEnum.CLOSEST_POINT,
               influence_association=('closestJoint', 'oneToOne')):
     """
     Copy Skin form source geometry to destination geometry.
@@ -81,10 +108,17 @@ def copy_skin(source_geo, destination_geo, component_selection=(),
     :param component_selection: optional destination geometry components to
     copy skin weights onto.
     :param mirror: Tuple or List of (search, replace) strings
-    :param surface_association:
-    :type surface_association:
-    :param influence_association:
-    :type influence_association:
+    :param surface_association: The surfaceAssociation flag controls how the
+    weights are transferred between the surfaces: "closestPoint", "rayCast",
+    or "closestComponent". The default is closestComponent.
+    :type surface_association: str
+    :param influence_association: The influenceAssociation flag controls how the
+    influences on the source and target skins are matched up. The flag can be
+    included multiple times to specify multiple association schemes that will be
+    invoked one after the other until all influences have been matched up.
+    Supported values are "closestJoint", "closestBone", "label", "name",
+    "oneToOne". The default is closestJoint.
+    :type influence_association: tuple
     :return: None
     """
     ind = Indent(0)

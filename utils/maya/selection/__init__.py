@@ -405,11 +405,12 @@ def get_selected_deformers():
 
 def get_selected_joints():
     """Return selected items of type joint."""
-    selected_joints = []
-    for item in get_selected_items():
-        if type(item) is pm.nt.Joint:
-            selected_joints.append(item)
-    return selected_joints
+    # selected_joints = []
+    # for item in get_selected_items():
+    #     if type(item) is pm.nt.Joint:
+    #         selected_joints.append(item)
+    return pm.ls(sl=True, type='joint')
+    # return selected_joints
 
 
 def get_selected_items_of_type(item_type, ordered_selection=False):

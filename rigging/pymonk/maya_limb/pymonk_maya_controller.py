@@ -1,5 +1,7 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
@@ -37,6 +39,18 @@ class PymonkMayaController(MayaSceneController):
                                 f'guide!')
                     return connection
         return False
+
+    @property
+    def selected_pymel_limbs(self):
+        selected_pymel_limbs = pm.ls(self.selected_joints, type=PymelLimb)
+        print(f'selected_pymel_limbs: {selected_pymel_limbs}')
+        return selected_pymel_limbs
+
+    @staticmethod
+    def get_limb_settings_from_pymel_limb(pymel_limb):
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        LOGGER.info(f'limb_settings: {limb_settings}')
+        return limb_settings
 
     @property
     def selected_guides(self):

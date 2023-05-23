@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property
 
@@ -37,6 +38,13 @@ class AbstractBuilder(ABC):
 
     def __init__(self, pymel_limb, limb_settings) -> object:
         super(AbstractBuilder, self).__init__()
+        if not isinstance(pymel_limb, PymelLimb):
+            raise TypeError(f'Expected a pymel_limb of type PymelLimb, got: '
+                            f'{type(pymel_limb)}.')
+        # if not isinstance(limb_settings, LimbSettings):
+        #     raise TypeError(f'Expected a limb_settings of type LimbSettings, '
+        #                     f'got: {type(limb_settings)}.')
+
         self._pymel_limb = pymel_limb
         self._limb_settings = limb_settings
 
