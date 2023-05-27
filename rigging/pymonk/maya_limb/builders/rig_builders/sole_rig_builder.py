@@ -860,6 +860,7 @@ class SoleRigBuilder(IkRigBuilder):
         self._create_sole_anims()
         self._parent_followers_ik_handles()
         self._rig_foot_ik_anim()
+        self._connect_ik_state()
         self._connect_all_parent_ik_controllers()
         self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
         self._post_build()

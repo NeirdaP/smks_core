@@ -50,11 +50,6 @@ class BaseGuideBuilder(AbstractGuideBuilder):
     def shape_preset(self):
         return PymonkEnum.DEFAULT_FK_CONTROLLER
 
-    # guides_root_grp = item_root_limb_property('guides_root_grp', None)
-    # guides_grp = item_root_limb_property('guides_grp', None)
-    # guide_helpers_grp = item_root_limb_property('guide_helpers_grp', None)
-    # guide_joints_grp = item_root_limb_property('guide_joints_grp', None)
-
     @abstractmethod
     def _create_guide_joints(self):
         pass

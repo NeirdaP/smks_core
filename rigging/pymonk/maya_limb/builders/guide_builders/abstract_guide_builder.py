@@ -27,7 +27,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import\
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingGuidesError, FollowerError
+    ExistingGuidesError, FollowerError, TipGuideError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuideParentError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -264,6 +264,9 @@ class AbstractGuideBuilder(AbstractBuilder):
         :param parent_tip_guide:
         :type parent_tip_guide:
         """
+        if not hasattr(parent_tip_guide, 'tip'):
+            raise TipGuideError(f'Expected a tip guide, got: '
+                                f'{parent_tip_guide}')
         initial_value = parent_tip_guide.radius.get()
         parent_tip_guide.radius.set(initial_value * .5)
         for shape in parent_tip_guide.getShapes():
@@ -286,13 +289,17 @@ class AbstractGuideBuilder(AbstractBuilder):
                         f'{self.parent_pymel_limb.auto_follow.get()})')
             if len(self.parent_pymel_limb.get_children()) == 1 and \
                     self.parent_pymel_limb.auto_follow.get():
-                self._set_follower_display(parent_guide)
+                parent_tip_guide = self.parent_tip_guide
                 try:
+                    LOGGER.info(f'Adding parent_pymel_limb follower '
+                                f'{self.parent_pymel_limb}...')
                     self.pymel_limb.add_follower(self.parent_pymel_limb)
                 except FollowerError as e:
                     LOGGER.warning(str(e))
+                LOGGER.info(f'Setting follower display on {parent_tip_guide}')
+                self._set_follower_display(parent_tip_guide)
                 # parent leader_base_guide to follower_base_guide
-                parent_guide = parent_guide.getParent()
+                # parent_guide = parent_guide.getParent()
         return parent_guide
 
     def _create_guide_node(self, extra_part, parent=None):

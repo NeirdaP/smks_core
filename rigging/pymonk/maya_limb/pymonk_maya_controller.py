@@ -5,11 +5,11 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
-from smks_core.shared_controllers.maya_scene_controller import \
-    MayaSceneController
+from smks_core.shared_controllers.maya_rigging_controller import \
+    MayaRiggingController
 
 
-class PymonkMayaController(MayaSceneController):
+class PymonkMayaController(MayaRiggingController):
     def __init__(self):
         super(PymonkMayaController, self).__init__()
 
@@ -68,7 +68,8 @@ class PymonkMayaController(MayaSceneController):
             guides.append(self.is_guide_lock(guide_lock))
         return guides
 
-    def set_maya_to_limbs_mode(self):
+    @staticmethod
+    def set_maya_to_limbs_mode():
         """
         Disable Maya selection of all types except for nurbsSurface
         :return:
@@ -86,7 +87,7 @@ class PymonkMayaController(MayaSceneController):
         :rtype:
         """
         pm.selectType(allObjects=False)
-        pm.selectType(nurbsCurve=True)
+        pm.selectType(nurbsSurface=True)
 
     @staticmethod
     def set_maya_to_animation_mode():
@@ -100,8 +101,12 @@ class PymonkMayaController(MayaSceneController):
     def show_hidden(*args, **kwargs):
         LOGGER.info(f'args: {args}')
         LOGGER.info(f'kwargs: {kwargs}')
+        LOGGER.info(f'Showing {args} {kwargs}...')
         pm.showHidden(*args, **kwargs)
 
     @staticmethod
     def hide(*args, **kwargs):
+        LOGGER.info(f'args: {args}')
+        LOGGER.info(f'kwargs: {kwargs}')
+        LOGGER.info(f'Hiding {args} {kwargs}...')
         pm.hide(*args, **kwargs)

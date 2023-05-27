@@ -402,6 +402,7 @@ class IkRigBuilder(BaseRigBuilder):
                     continue
             except (pm.MayaAttributeError, ConnectionError) as e:
                 LOGGER.warning(str(e))
+            LOGGER.info('Connecting ik attributes...')
             self.pymel_limb.connect_attr('ik',
                                          ik_anim.getShape().visibility)
 
@@ -884,7 +885,10 @@ class IkRigBuilder(BaseRigBuilder):
             raise RuntimeError('ik_leader_limb should always be different from '
                                f'self.pymel_limb {self.pymel_limb}.')
         try:
+            LOGGER.info('Connecting ik attributes 2...')
             self.pymel_limb.connect_attr('ik', ik_leader_limb.ik)
+            LOGGER.info('Connecting fk attributes...')
+            self.pymel_limb.connect_attr('fk', ik_leader_limb.fk)
         except RuntimeError as e:
             LOGGER.warning(str(e))
 

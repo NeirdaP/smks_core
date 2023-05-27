@@ -1,0 +1,36 @@
+from smks_core.logging import LOGGER
+from smks_core.rigging.rig_tools import add_nulls, add_cancel_nulls
+
+from smks_core.shared_controllers.maya_scene_controller import \
+    MayaSceneController
+from smks_core.utils.python.list_tools import plural
+from supa.lib.py_tools.qt.decorators import notify_user
+
+
+class MayaRiggingController(MayaSceneController):
+    """
+    Maya Scene Controller that adds rigging functions such as null creation
+    methods.
+    """
+
+    @notify_user
+    def create_nulls(self):
+        """Create nulls above selected transforms."""
+        selected_transforms = self.selected_transforms
+        nulls = add_nulls(selected_transforms)
+        LOGGER.info(f"Created {len(nulls)} null{plural(nulls)} from"
+                    f" {len(selected_transforms)} selected transforms.")
+        self.select_items(selected_transforms)
+
+    @notify_user
+    def create_cancel_nulls(self):
+        """
+        Create cancel nulls, that nullifies the item's transformation above
+        selected transforms.
+        """
+        selected_transforms = self.selected_transforms
+        nulls = add_cancel_nulls(selected_transforms)
+        LOGGER.info(f"Created {len(nulls)} cancel_null"
+                    f"{plural(nulls)} from "
+                    f"{len(selected_transforms)} selected_transforms")
+        self.select_items(selected_transforms)

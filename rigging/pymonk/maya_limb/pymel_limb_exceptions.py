@@ -73,6 +73,11 @@ class GuidesMismatchError(PymonkException):
         super(GuidesMismatchError, self).__init__(message)
 
 
+class TipGuideError(PymonkException):
+    def __init__(self, message):
+        super(TipGuideError, self).__init__(message)
+
+
 class JointChainTooShortError(PymonkException):
     def __init__(self, message):
         super(JointChainTooShortError, self).__init__(message)

@@ -60,6 +60,7 @@ class ToesRigBuilder(IkRigBuilder):
         self._create_reverse_ik_tip_anim()
         self._blend_joint_chains()
         self._parent_followers_ik_handles()
+        self._connect_ik_state()
         # self._create_children_controllers_anchor()
         self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
         self._post_build()

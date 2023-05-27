@@ -881,8 +881,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             self.get_attribute(follower_attribute_name)
         except pm.MayaAttributeError:
             self.add_attr('multi', follower_attribute_name)
-            # self.add_attr(multi, follower_attribute_name)
-            # self.addAttr(follower_attribute_name, multi=True)
         if self.is_follower(follower):
             raise FollowerError(f'Limb {follower} is already a follower of '
                                 f'{self}.')
