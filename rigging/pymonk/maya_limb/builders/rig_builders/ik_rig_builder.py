@@ -878,17 +878,20 @@ class IkRigBuilder(BaseRigBuilder):
         connects ik state from it.
         """
         LOGGER.info(f'Connecting ik_state from {self.pymel_limb}...')
-        ik_leader_limb = self._get_switch_anim_recursive(self.pymel_limb,
-                                                         return_limb=True)
-        LOGGER.info(f'ik_leader_limb: {ik_leader_limb}')
-        if ik_leader_limb == self.pymel_limb:
+        switch_anim = self._get_switch_anim_recursive(self.pymel_limb,
+                                                      return_limb=False)
+        LOGGER.info(f'ik_leader_limb: {switch_anim}')
+        if switch_anim == self.pymel_limb:
             raise RuntimeError('ik_leader_limb should always be different from '
                                f'self.pymel_limb {self.pymel_limb}.')
         try:
             LOGGER.info('Connecting ik attributes 2...')
-            self.pymel_limb.connect_attr('ik', ik_leader_limb.ik)
+            self.pymel_limb.connect_attr(switch_anim.ik, 'ik')
+        except RuntimeError as e:
+            LOGGER.warning(str(e))
+        try:
             LOGGER.info('Connecting fk attributes...')
-            self.pymel_limb.connect_attr('fk', ik_leader_limb.fk)
+            self.pymel_limb.connect_attr(switch_anim.fk, 'fk')
         except RuntimeError as e:
             LOGGER.warning(str(e))
 
