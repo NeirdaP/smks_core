@@ -175,15 +175,15 @@ class SkinProxyBuilder(AbstractRigBuilder):
         start = 0
         end = 0
         for i, joint in enumerate(self.items):
-            LOGGER.debug(f'{ind.nt(1)}joint [{i}]: {joint}')
+            LOGGER.info(f'{ind.nt(1)}joint [{i}]: {joint}')
             if end:
                 start = end + 1
             end = start + 4
-            LOGGER.debug(f'{ind.nt(2)}start: {start}')
-            LOGGER.debug(f'{ind.nt(2)}end: {end}')
+            LOGGER.info(f'{ind.nt(2)}start: {start}')
+            LOGGER.info(f'{ind.nt(2)}end: {end}')
             loop = vertices[start:end + 1]
-            LOGGER.debug(f'{ind.nt(2)}loop: {loop}')
-            LOGGER.debug(f'{ind.nt(2)}Setting skinPercent for loop: {loop} on '
+            LOGGER.info(f'{ind.nt(2)}loop: {loop}')
+            LOGGER.info(f'{ind.nt(2)}Setting skinPercent for loop: {loop} on '
                         f'joint: '
                         f'{joint}')
             pm.skinPercent(skin_cluster, loop, transformValue=[(joint, 1), ])

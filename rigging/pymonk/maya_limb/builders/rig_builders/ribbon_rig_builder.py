@@ -53,6 +53,7 @@ class RibbonRigBuilder(BaseRigBuilder):
         self.curves = []
         self.follicles = []
         self.constraint_nulls = []
+        self.radii = []
 
         self.u_joints = 1
         self.v_joints = int(self.sections)
@@ -96,12 +97,12 @@ class RibbonRigBuilder(BaseRigBuilder):
             AttributesEnum.RIBBON_LEADER_ANIM_NULLS)
 
     @property
-    def leader_controllers(self):
+    def leader_anims(self):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.RIBBON_LEADER_ANIMS)
 
     @property
-    def follower_controllers(self):
+    def follower_anims(self):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.RIBBON_FOLLOWER_ANIMS)
 
@@ -117,7 +118,17 @@ class RibbonRigBuilder(BaseRigBuilder):
         LOGGER.debug(f'mid_joint: {mid_joint}')
         self.ribbon_width = mid_joint.radius.get() * .5
         controllers = self.extended_skin_joints
-        self.controls = len(controllers)  # start, mid, end
+        radius = 1.0
+
+        for i, jnt in enumerate(self.extended_skin_joints):
+            LOGGER.info(f'i: {i}')
+            radius = jnt.radius.get()
+            LOGGER.info(f'    appending radius: {radius}...')
+            self.radii.append((radius, jnt))
+            if i != len(self.extended_skin_joints) - 1:
+                LOGGER.info(f'    appending radius: {radius}...')
+                self.radii.append((radius, None))
+        self.controls = len(controllers) * 2 - 1  # start, mid, end
         LOGGER.debug('self.skin_joints:')
         for i, joint in enumerate(self.skin_joints):
             LOGGER.debug(f'    - [{i}] {joint}')
@@ -149,7 +160,8 @@ class RibbonRigBuilder(BaseRigBuilder):
                         (self.length / (self.splits - 1)) * i)
             curve = pm.curve(
                 d=1,
-                p=[(0, 0, self.ribbon_width * .5), (0, 0, -self.ribbon_width * .5)],
+                p=[(0, 0, self.ribbon_width * .5),
+                   (0, 0, -self.ribbon_width * .5)],
                 k=[0, 1],
                 name='_'.join([self.base_name, str(i), 'build', 'crv']))
             position = [a * offset for a in self.aim_vector]
@@ -660,7 +672,9 @@ class RibbonRigBuilder(BaseRigBuilder):
             # pos = [float(n) * -self.length * .5 for n in self.aim_vector]
             pos = [((-length * .5) + (i * (length / (controls - 1)))) * aim
                    for aim in aim_vector]
-            radius = self.extended_skin_joints[i].radius.get()
+            # radius = self.extended_skin_joints[i].radius.get()
+            LOGGER.info(f'Getting index {i} / {controls}...')
+            radius, jnt = self.radii[i]
             joint = self._create_leader_joint(f'ribbon_leader_{str(i + 1)}',
                                               parent=self.system_grp,
                                               radius=radius)
@@ -678,10 +692,21 @@ class RibbonRigBuilder(BaseRigBuilder):
 
     def _attach_ribbon(self):
         """Constrain Ribbon."""
-        for i, (joint, anim_null) in enumerate(
-                zip(self.extended_skin_joints, self.leader_anim_nulls)):
-            LOGGER.info(f'[{i}] Constraining {joint} > {anim_null}...')
-            pm.parentConstraint(joint, anim_null, mo=False)
+        for i, ((radius, jnt), anim_null) in enumerate(
+                zip(self.radii, self.leader_anim_nulls)):
+            if jnt:
+                LOGGER.info(f'[{i}] Constraining jnt {jnt} > anim_null '
+                            f'{anim_null}...')
+                pm.parentConstraint(jnt, anim_null, mo=False)
+            else:
+                prev_leader_anim = self.leader_anims[i - 1]
+                next_leader_anim = self.leader_anims[i + 1]
+                pm.parentConstraint(prev_leader_anim, next_leader_anim,
+                                    anim_null, mo=False)
+                LOGGER.info(f'[{i}] Constraining prev_leader_anim'
+                            f'next_leader_anim '
+                            f'{prev_leader_anim}, {next_leader_anim} > '
+                            f'anim_null {anim_null}...')
 
     def build(self):
         """
