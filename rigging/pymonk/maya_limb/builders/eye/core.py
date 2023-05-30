@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.rigging.smart_create import get_matrix_from_position
 
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
@@ -180,9 +181,9 @@ class Core(EyeAbstractBuilder):
         # self.aim_anim, self.aim_anim_node = pm.circle(
         #     normal=self.aim_vector,
         #     n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
-        self.aim_anim = self._create_anim(
-            'aim', shape_preset=ShapePresets.SQUARE,
-            shape_direction=self.aim_vector)
+        self.aim_anim = self._create_anim('aim',
+                                          shape_preset=ShapePresets.SQUARE,
+                                          shape_direction=self.aim_vector)
         # self.pymel_limb.connect_multi_element(
         #     self.aim_anim, AttributesEnum.CONTROLLERS)
         set_color(self.aim_anim, self.color)
@@ -197,8 +198,10 @@ class Core(EyeAbstractBuilder):
 
         self.guide_joint_matrix = pm.xform(
             self.guide_joint, ws=True, m=True, q=True)
-        
-        pm.xform(self.anim_null, ws=True, m=self.guide_joint_matrix)
+
+        position_matrix = get_matrix_from_position(
+            pm.xform(self.guide_joint, t=True, m=True, q=True))
+        pm.xform(self.anim_null, ws=True, m=position_matrix)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
         # Place aim_anim_null

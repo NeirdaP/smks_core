@@ -1,9 +1,12 @@
-from smks_core.utils.maya import display
+from smks_core.logging import LOGGER
 
+from smks_core.utils.maya.display import message
 from smks_core.utils.maya.dialogs import file_dialog
+
 from smks_core.utils.maya.exceptions import SelectionError
-from smks_core.utils.maya.selection import get_selected_curves, \
-    track_select_order
+
+from smks_core.utils.maya.selection import get_selected_curves
+from smks_core.utils.maya.selection import track_select_order
 from smks_core.utils.maya.selection import get_selected_deformables
 from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
@@ -74,7 +77,7 @@ class MayaSceneController(object):
         selected_ffd = get_selected_items_of_shape_type('lattice')
         if selected_ffd:
             if len(selected_ffd) > 1:
-                display.message('Using only the last selected ffd')
+                self.message('Using only the last selected ffd')
             return selected_ffd[-1]
         else:
             raise RuntimeError('Please select a ffd first.')
@@ -103,3 +106,9 @@ class MayaSceneController(object):
     def track_select_order(self):
         track_select_order()
         self.ordered = True
+
+    @staticmethod
+    def message(message_text):
+        LOGGER.info(message_text)
+        print(message_text)
+        message(message_text)

@@ -23,6 +23,7 @@ class Ear(BaseSideLimb):
         super(Ear, self).__init__()
         self.graph_offset = [140, 0]
         self.offset = (8, 0, 0)
+        self.up_direction = (0, 0, -1)
         self.segments = 1
         self.length = 5
         self.add_ik = False

@@ -1,3 +1,4 @@
+from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.display import MayaColorNames
 
 
@@ -25,10 +26,11 @@ class PymonkEnum:
     # PymelLimb relative
     MEMBERS_ATTRIBUTE = 'pymonk_component'
     ASSET_NAME = 'asset_name'
-    DEFAULT_FK_CONTROLLER = 'Circle'
-    DEFAULT_IK_CONTROLLER = 'Square'
-    DEFAULT_PV_CONTROLLER = 'Sphere'
-    DEFAULT_EYES_CONTROLLER = 'Eyes'
+    DEFAULT_FK_CONTROLLER = ShapePresets.CIRCLE
+    DEFAULT_IK_CONTROLLER = ShapePresets.SQUARE
+    DEFAULT_PV_CONTROLLER = ShapePresets.SPHERE
+    DEFAULT_EYES_CONTROLLER = ShapePresets.EYES
+    DEFAULT_HEAD_CONTROLLER = ShapePresets.SHIFTEDCIRCLE
     CONTROLLER_SCALE_RATIO = 1.2
     CONTROLLER_WIDTH = 2.5
     RIBBON_LEADER_CONTROLLER_WIDTH = 1.5

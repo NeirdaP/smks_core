@@ -100,9 +100,9 @@ def sorted_colors():
         LOGGER.debug('{}- {}'.format(SPACE, color))
 
 
-def message(message, time=3.0):
+def message(message_text, time=3.0):
     """Display given message as a HeadsUp Message."""
-    mc.headsUpMessage(message, time=time)
+    mc.headsUpMessage(message_text, time=time)
 
 
 def get_color_index(queried_color):

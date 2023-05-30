@@ -3,6 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
 
 from smks_core.utils.maya import XFORM_ATTRIBUTES
 
@@ -59,15 +60,18 @@ class BaseGuideBuilder(AbstractGuideBuilder):
                     f'controllers...')
         for i, guide_joint in enumerate(self.guide_joints):
             size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
-            shapes = create_shape(
-                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
-                transform=guide_joint,
-                shape_preset=self.shape_preset,
-                shape_direction=self.aim_vector,
-                scale=(size, ) * 3,
-                name=guide_joint,
-                line_width=PymonkEnum.CONTROLLER_WIDTH)
-
+            # shapes = create_shape(
+            #     shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+            #     transform=guide_joint,
+            #     shape_preset=self.shape_preset,
+            #     shape_direction=self.aim_vector,
+            #     scale=(size, ) * 3,
+            #     name=guide_joint,
+            #     line_width=PymonkEnum.CONTROLLER_WIDTH)
+            shapes = self._create_joint_shape(joint=guide_joint,
+                                              shape_preset=self.shape_preset,
+                                              color=self.color)
+            LOGGER.info(f'shapes: {shapes}')
             for j, shape in enumerate(shapes):
                 LOGGER.info(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'
                             f' {PymonkEnum.DEFAULT_FK_CONTROLLER}')
@@ -82,7 +86,19 @@ class BaseGuideBuilder(AbstractGuideBuilder):
                     if not i:
                         self.pymel_limb.connect_attr(make_circle_node.radius,
                                                      'radius')
-                set_color(shape, self.color)
+                else:
+                    scale_factor_attribute = add_shape_scale_factor_attribute(
+                        shape)
+                    LOGGER.info(f'scale_factor_attribute: '
+                                f'{scale_factor_attribute}')
+                    for axis in pm.listAttr(scale_factor_attribute)[1:]:
+                        destination_attribute = \
+                            f'{scale_factor_attribute.node()}.{axis}'
+                        LOGGER.info(f'destination_attribute: '
+                                    f'{destination_attribute}')
+                        pm.connectAttr(guide_joint.radius,
+                                       destination_attribute)
+                # set_color(shape, self.color)
 
     @staticmethod
     def _lock_item_xforms(item):
