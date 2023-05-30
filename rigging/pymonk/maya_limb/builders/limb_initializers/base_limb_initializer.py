@@ -26,6 +26,10 @@ class BaseLimbInitializer(object):
         self.set_graph_position(limb_settings.graph_position)
         for attr_name in AttributesEnum.LIMB_SETTINGS:
             value = limb_settings.__dict__.get(attr_name)
+            if value is None:
+                raise ValueError(f'Expected a value from '
+                                 f'limb_settings.__dict__.get({attr_name}), '
+                                 f'got: {value}.')
             self.set_attribute(attr_name, value)
         self.set_radius(limb_settings.radius)
         # pymel_limb.set_name()

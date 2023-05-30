@@ -3,6 +3,7 @@ from .chest import Chest
 from .spine import Spine
 from .neck import Neck
 from .head import Head
+from .ear import Ear
 from .lower_teeth import LowerTeeth
 from .tongue import Tongue
 from .upper_teeth import UpperTeeth
@@ -37,6 +38,7 @@ BODY_LIMB_TYPES = (
     Tongue,
     LowerTeeth,
     Head,
+    Ear,
     Neck,
     Clavicle,
     Chest,

@@ -51,6 +51,7 @@ class AbstractLimb(object):
         self.orient_switch = False
         self.ribbon = False
         self.ribbon_sections = 5
+        self.add_mid_anims = False
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 
         self.length = 10

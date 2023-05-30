@@ -10,4 +10,5 @@ class Spine(BaseCenterLimb):
         self.length = 20
         self.ribbon = True
         self.ribbon_sections = 5
+        self.add_mid_anims = False
         self.auto_follow = True

@@ -49,6 +49,7 @@ class RibbonRigBuilder(BaseRigBuilder):
 
         self.base_name = self.pymel_limb.label
         self._controls = None
+        self.add_mid_anims = self.pymel_limb.add_mid_anims
 
         self.curves = []
         self.follicles = []
@@ -125,10 +126,15 @@ class RibbonRigBuilder(BaseRigBuilder):
             radius = jnt.radius.get()
             LOGGER.info(f'    appending radius: {radius}...')
             self.radii.append((radius, jnt))
-            if i != len(self.extended_skin_joints) - 1:
+            if self.add_mid_anims and i != len(self.extended_skin_joints) - 1:
                 LOGGER.info(f'    appending radius: {radius}...')
                 self.radii.append((radius, None))
-        self.controls = len(controllers) * 2 - 1  # start, mid, end
+
+        if self.add_mid_anims:
+            self.controls = len(controllers) * 2 - 1  # start, mid, end
+        else:
+            self.controls = len(controllers)
+
         LOGGER.debug('self.skin_joints:')
         for i, joint in enumerate(self.skin_joints):
             LOGGER.debug(f'    - [{i}] {joint}')

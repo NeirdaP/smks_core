@@ -8,6 +8,7 @@ class AttributesEnum:
     SPACE_SWITCH = 'orient_switch'
     RIBBON = 'ribbon'
     RIBBON_SECTIONS = 'ribbon_sections'
+    ADD_MID_ANIMS = 'add_mid_anims'
     # Graph Attributes (2D)
     GRAPH_POSITION = 'graph_position'
     GRAPH_OFFSET = 'graph_offset'
@@ -119,7 +120,8 @@ class AttributesEnum:
     # Attribute Types
     BOOL_ATTRIBUTES = (AUTO_FOLLOW, AUTO_MIRROR, ADD_FK, ADD_IK,
                        SPACE_SWITCH, RIBBON)
-    SHORT_ATTRIBUTES = (GLOBAL_INDEX, INCREMENT, SEGMENTS, RIBBON_SECTIONS)
+    SHORT_ATTRIBUTES = (GLOBAL_INDEX, INCREMENT, SEGMENTS, RIBBON_SECTIONS,
+                        ADD_MID_ANIMS)
     SHORT3_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
     DOUBLE_ATTRIBUTES = (LENGTH, FK, IK,)
     DOUBLE2_ATTRIBUTES = (GRAPH_POSITION,
@@ -154,6 +156,7 @@ class AttributesEnum:
         SPACE_SWITCH,
         RIBBON,
         RIBBON_SECTIONS,
+        ADD_MID_ANIMS,
         AIM_VECTOR,
         UP_VECTOR,
     )
@@ -197,4 +200,5 @@ class AttributesEnum:
 
     TYPES = {
         RIBBON_SECTIONS: 'short',
+        ADD_MID_ANIMS: 'short',
     }
