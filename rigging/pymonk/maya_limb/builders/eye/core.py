@@ -10,6 +10,7 @@ from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.attributes import report_attributes
 from smks_core.utils.maya.shapes import MayaShapes
+from smks_core.utils.maya.xforms import get_intersection_coordinates
 
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
@@ -200,17 +201,12 @@ class Core(EyeAbstractBuilder):
             self.guide_joint, ws=True, m=True, q=True)
 
         eyes_anim = self._get_first_anim_parent()
-        eyes_anim_position = pm.xform(eyes_anim, q=True, ws=True, t=True)
-        aim_anim_position = pm.xform(self.aim_anim, q=True, ws=True, t=True)
-        position = (aim_anim_position[0], aim_anim_position[1],
-                    eyes_anim_position[2])
+        position = get_intersection_coordinates(eyes_anim, self.pymel_limb)
+        print(f"position: {position}")
+
         position_matrix = get_matrix_from_position(position)
         pm.xform(self.anim_null, ws=True, m=position_matrix)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
-
-        # Place aim_anim_null
-        self.aim_anim_null.translate.set([axis * 4 * self.radius
-                                          for axis in self.aim_vector])
 
     def _create_aim_anim_loc(self):
         """

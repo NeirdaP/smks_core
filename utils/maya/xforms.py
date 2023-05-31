@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 import math
 import maya.cmds as mc
 import pymel.core as pm
@@ -7,7 +7,7 @@ from smks_core.utils.python.list_tools import as_list
 from . import scene
 from .pymel_tools import get_pm_types
 from ..python.math_tools import get_distance_between_positions, \
-    get_normalized_vector
+    get_normalized_vector, subtract_vectors, get_dot_product
 from ..python.math_tools import get_coordinates_average
 from ..python.math_tools import get_max_distance
 
@@ -325,20 +325,20 @@ def get_local_vector(source_item, destination_item):
     :return:
     :rtype:
     """
-    LOGGER.info('Getting local vector from...')
-    LOGGER.info(f'source_item: {source_item}')
-    LOGGER.info(f'destination_item: {destination_item}')
+    ind = Indent(0)
+    LOGGER.debug(f'{ind.nt()}Getting local vector from...')
+    LOGGER.debug(f'{ind.nt(1)}source_item: {source_item}')
+    LOGGER.debug(f'{ind.nt(1)}destination_item: {destination_item}')
     if any([not source_item, not destination_item]):
         raise ValueError(f'Expected both a source and a destination items, '
                          f'got: \'{source_item}\', \'{destination_item}\'.')
     kwargs = {'q': True, 'ws': True, 't': True}
     source_position = pm.xform(source_item, **kwargs)
-    LOGGER.info(f'source_position: {source_position}')
+    LOGGER.debug(f'{ind.nt(2)}source_position: {source_position}')
     destination_position = pm.xform(destination_item, **kwargs)
-    LOGGER.info(f'destination_position: {destination_position}')
-    result = [destination - source for destination, source in zip(
-        destination_position, source_position)]
-    LOGGER.info(f'result: {result}')
+    LOGGER.debug(f'{ind.nt(2)}destination_position: {destination_position}')
+    result = subtract_vectors(destination_position, source_position)
+    LOGGER.debug(f'{ind.nt(1)}result: {result}')
     return result
 
 
@@ -364,3 +364,31 @@ def get_local_normalized_vector(source_item, destination_item):
     local_position = get_local_vector(source_item, destination_item)
     local_vector = get_normalized_vector(local_position)
     return local_vector
+
+
+def get_intersection_coordinates(vector1_item, vector2_item):
+    """
+    Project vector 1 onto vector 2 and return the dotProduct value
+    :param vector1_item:  vector long which the intersection point should be
+    found.
+    :type vector1_item: maya transform
+    :param vector2_item: projected vector toward vector 1
+    :type vector2_item: maya transform
+    :return: 3d coordinate for intersection point
+    :rtype: list
+    """
+    kwargs = {'q': True, 'ws': True, 't': True}
+
+    vector1 = pm.xform(vector1_item, **kwargs)
+    LOGGER.info(f'vector1: {vector1}')
+
+    vector2 = pm.xform(vector2_item, **kwargs)
+    LOGGER.info(f'vector2: {vector2}')
+
+    normalized_vector1 = get_normalized_vector(vector1)
+
+    dot_product = get_dot_product(normalized_vector1, vector2)
+
+    intersection_point = [_ * dot_product for _ in normalized_vector1]
+    LOGGER.info(f'intersection_point: {intersection_point}')
+    return intersection_point

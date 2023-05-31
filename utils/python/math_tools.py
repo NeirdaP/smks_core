@@ -225,3 +225,14 @@ def perpendicular_vector(v1, v2):
                          perpendicular_vec[1]/perpendicular_mag,
                          perpendicular_vec[2]/perpendicular_mag]
     return perpendicular_vec  # Output: [1.0, 0.0, 0.0]
+
+
+def get_dot_product(coord1, coord2):
+    dot_product = 0
+    for i in range(3):
+        dot_product += coord1[i] * coord2[i]
+    return dot_product
+
+
+def subtract_vectors(start_position, end_position):
+    return [end - start for end, start in zip(end_position, start_position)]
