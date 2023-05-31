@@ -158,6 +158,10 @@ class AbstractBuilder(ABC):
     def third_controller_name(self):
         return self.naming_convention.get_third_controller_name()
 
+    @property
+    def shape_direction(self):
+        return self.aim_vector
+
     def _get_name(self, item_type, extra_part=''):
         """
         Return a name base on pymel_limb's naming_convention, side and item_type
@@ -306,7 +310,7 @@ class AbstractBuilder(ABC):
             shape_type=RigElements.shape_type(RigElements.CONTROLLER),
             transform=joint,
             shape_preset=shape_preset,
-            shape_direction=self.aim_vector,
+            shape_direction=self.shape_direction,
             scale=(size,) * 3,
             name=joint,
             line_width=PymonkEnum.CONTROLLER_WIDTH)

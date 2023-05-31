@@ -68,9 +68,9 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             #     scale=(size, ) * 3,
             #     name=guide_joint,
             #     line_width=PymonkEnum.CONTROLLER_WIDTH)
-            shapes = self._create_joint_shape(joint=guide_joint,
-                                              shape_preset=self.shape_preset,
-                                              color=self.color)
+            shapes = self._create_joint_shape(
+                joint=guide_joint, shape_preset=self.shape_preset,
+                color=self.color)
             LOGGER.info(f'shapes: {shapes}')
             for j, shape in enumerate(shapes):
                 LOGGER.info(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'

@@ -199,8 +199,12 @@ class Core(EyeAbstractBuilder):
         self.guide_joint_matrix = pm.xform(
             self.guide_joint, ws=True, m=True, q=True)
 
-        position_matrix = get_matrix_from_position(
-            pm.xform(self.guide_joint, t=True, m=True, q=True))
+        eyes_anim = self._get_first_anim_parent()
+        eyes_anim_position = pm.xform(eyes_anim, q=True, ws=True, t=True)
+        aim_anim_position = pm.xform(self.aim_anim, q=True, ws=True, t=True)
+        position = (aim_anim_position[0], aim_anim_position[1],
+                    eyes_anim_position[2])
+        position_matrix = get_matrix_from_position(position)
         pm.xform(self.anim_null, ws=True, m=position_matrix)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
