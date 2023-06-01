@@ -10,11 +10,13 @@ from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.attributes import report_attributes
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.utils.maya.xforms import get_intersection_coordinates
+from smks_core.utils.maya.xforms import get_lines_intersection_point, \
+    get_distance_between_items
 
 from smks_core.rigging import axes
 from smks_core.rigging import blendshape_tools
 from smks_core.rigging.elements import RigElements
+from smks_core.utils.python.math_tools import get_distance_between_positions
 from .eye_abstract_builder import EyeAbstractBuilder
 
 from .eye_builder_exceptions import EditUvAlreadyActiveError
@@ -40,6 +42,8 @@ class Core(EyeAbstractBuilder):
 
         self._system_msh = None
         self._global_builder = global_builder
+
+        self._eye_ray_length = None
 
     @property
     def global_builder(self):
@@ -76,6 +80,10 @@ class Core(EyeAbstractBuilder):
     @property
     def guide_joint(self):
         return self.guide_joints[0]
+
+    @property
+    def eye_ray_length(self):
+        return self._eye_ray_length
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -176,17 +184,25 @@ class Core(EyeAbstractBuilder):
             LOGGER.debug(f'{SPACE}- {attr}')
         report_attributes(self.pymel_limb, self.aim_anim, attrs)
 
-    def _create_aim_anim(self):
-        # self._create_anim_grp()
+    def calculate_eye_ray_length(self):
+        eyes_anim = self._get_first_anim_parent()
 
-        # self.aim_anim, self.aim_anim_node = pm.circle(
-        #     normal=self.aim_vector,
-        #     n=self._get_name(RigElements.CONTROLLER, 'eye_aim'))
+        kwargs = {'q': True, 'ws': True, 't': True}
+        eye_center = pm.xform(self.pymel_limb, **kwargs)
+        eyes_center = pm.xform(eyes_anim, **kwargs)
+        eye_tip = pm.xform(self.tip_guide, **kwargs)
+        eyes_x_offset = [origin + offset for origin, offset
+                         in zip(eyes_center, [1, 0, 0])]
+        intersection = get_lines_intersection_point(eye_center, eye_tip,
+                                                    eyes_center, eyes_x_offset)
+        self._eye_ray_length = get_distance_between_positions(eye_center,
+                                                              intersection)
+        print(f"intersection: {intersection}")
+
+    def _create_aim_anim(self):
         self.aim_anim = self._create_anim('aim',
                                           shape_preset=ShapePresets.SQUARE,
                                           shape_direction=self.aim_vector)
-        # self.pymel_limb.connect_multi_element(
-        #     self.aim_anim, AttributesEnum.CONTROLLERS)
         set_color(self.aim_anim, self.color)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
@@ -197,16 +213,17 @@ class Core(EyeAbstractBuilder):
         parent = self._get_first_anim_parent()
         pm.parent(self.anim_null, parent)
 
-        self.guide_joint_matrix = pm.xform(
-            self.guide_joint, ws=True, m=True, q=True)
+        self.guide_joint_matrix = pm.xform(self.guide_joint, ws=True, m=True,
+                                           q=True)
 
-        eyes_anim = self._get_first_anim_parent()
-        position = get_intersection_coordinates(eyes_anim, self.pymel_limb)
-        print(f"position: {position}")
-
-        position_matrix = get_matrix_from_position(position)
-        pm.xform(self.anim_null, ws=True, m=position_matrix)
+        pm.xform(self.anim_null, ws=True, m=self.guide_joint_matrix)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
+
+        self.calculate_eye_ray_length()
+
+        # Place aim_anim_null
+        self.aim_anim_null.translate.set([axis * self.eye_ray_length
+                                          for axis in self.aim_vector])
 
     def _create_aim_anim_loc(self):
         """
@@ -249,7 +266,7 @@ class Core(EyeAbstractBuilder):
 
     def _create_aim_loc(self):
         self.aim_loc = self._create_locator('eye_aim')
-        LOGGER.debug('self.aim_loc: {}'.format(self.aim_loc))
+        LOGGER.debug(f'self.aim_loc: {self.aim_loc}')
 
         offset = (0, ) * 3
         LOGGER.debug('self.pymel_limb: {}'.format(self.pymel_limb))
@@ -259,7 +276,15 @@ class Core(EyeAbstractBuilder):
         pm.parent(self.aim_loc, self.aim_loc_null)
         pm.parent(self.aim_loc_null, self.aim_system_grp)
 
-        offset = [a + b * self.radius for a, b in zip(offset, self.aim_vector)]
+        old_offset = [a + b * self.radius for a, b in zip(offset, self.aim_vector)]
+        LOGGER.info(f'Comparing old offset: {old_offset}')
+
+        LOGGER.info(f'Multiplying self.eye_ray_length with self.aim_vector '
+                    f'components...')
+        LOGGER.info(f'self.eye_ray_length: {self.eye_ray_length}')
+        LOGGER.info(f'self.aim_vector: {self.aim_vector}')
+        offset = [_ * self.eye_ray_length for _ in self.aim_vector]
+        LOGGER.info(f'Comparing new offset: {offset}')
 
         pm.move(*offset, self.aim_loc_null, objectSpace=True, relative=True)
         pm.connectAttr(self.aim_anim_loc.t, self.aim_loc.t)

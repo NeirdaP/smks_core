@@ -58,10 +58,14 @@ def get_distance_between_positions(position_a, position_b):
     if len(position_a) != 3 or len(position_b) != 3:
         raise RuntimeError(
             'positions must be 3 floats lists [float, float, float].')
-    result = 0
-    for a, b in zip(position_a, position_b):
-        result += math.pow(a - b, 2)
-    return math.sqrt(result)
+    # result = 0
+    # for a, b in zip(position_a, position_b):
+    #     result += math.pow(a - b, 2)
+    # return math.sqrt(result)
+    distance = math.sqrt((position_b[0] - position_a[0]) ** 2
+                         + (position_b[1] - position_a[1]) ** 2
+                         + (position_b[2] - position_a[2]) ** 2)
+    return distance
 
 
 def is_close(a, b, rel_tol=1e-09, abs_tol=0.0):

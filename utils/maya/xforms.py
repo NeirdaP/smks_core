@@ -3,8 +3,10 @@ import math
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
+
 from smks_core.utils.python.list_tools import as_list
 from . import scene
+from .exceptions import ParallelError
 from .pymel_tools import get_pm_types
 from ..python.math_tools import get_distance_between_positions, \
     get_normalized_vector, subtract_vectors, get_dot_product
@@ -42,7 +44,18 @@ ROTATE_ORDERS = [
 def get_distance_between_items(item_a, item_b):
     position_a = pm.xform(item_a, q=True, t=True, ws=True)
     position_b = pm.xform(item_b, q=True, t=True, ws=True)
-    return get_distance_between_positions(position_a, position_b)
+    # return get_distance_between_positions(position_a, position_b)
+
+    # Create two 3D coordinates (vertices)
+    vector_a = pm.datatypes.Vector(*position_a)
+    vector_b = pm.datatypes.Vector(*position_b)
+
+    # Calculate the distance between the two vertices
+    distance = vector_a.distanceTo(vector_b)
+
+    # Print the result
+    print("Distance:", distance)
+    return distance
 
 
 def get_item_position(item):
@@ -366,10 +379,13 @@ def get_local_normalized_vector(source_item, destination_item):
     return local_vector
 
 
-def get_intersection_coordinates(vector1_item, vector2_item):
+def get_intersection_coordinates(origin_item, vector1_item, vector2_item):
     """
+    WARNING - Does not work as first expected since it uses the dot product.
     Project vector 1 onto vector 2 and return the dotProduct value
-    :param vector1_item:  vector long which the intersection point should be
+    :param origin_item: item which center will be used at.
+    :type origin_item: maya transform
+    :param vector1_item: vector along which the intersection point should be
     found.
     :type vector1_item: maya transform
     :param vector2_item: projected vector toward vector 1
@@ -379,16 +395,66 @@ def get_intersection_coordinates(vector1_item, vector2_item):
     """
     kwargs = {'q': True, 'ws': True, 't': True}
 
-    vector1 = pm.xform(vector1_item, **kwargs)
-    LOGGER.info(f'vector1: {vector1}')
+    origin_vector = pm.xform(origin_item, **kwargs)
+    LOGGER.info(f'origin_vector: {origin_vector}')
 
-    vector2 = pm.xform(vector2_item, **kwargs)
-    LOGGER.info(f'vector2: {vector2}')
+    vector1_item_world_pos = pm.xform(vector1_item, **kwargs)
+    LOGGER.info(f'vector1_item_world_pos: {vector1_item_world_pos}')
+
+    vector2_item_world_pos = pm.xform(vector2_item, **kwargs)
+    LOGGER.info(f'vector2_item_world_pos: {vector2_item_world_pos}')
+
+    vector1 = [a - b for a, b in zip(vector1_item_world_pos, origin_vector)]
+    vector2 = [a - b for a, b in zip(vector2_item_world_pos, origin_vector)]
 
     normalized_vector1 = get_normalized_vector(vector1)
 
     dot_product = get_dot_product(normalized_vector1, vector2)
 
-    intersection_point = [_ * dot_product for _ in normalized_vector1]
+    intersection_point = [(v1 * dot_product) + origin
+                          for v1, origin in zip(normalized_vector1, origin_vector)]
     LOGGER.info(f'intersection_point: {intersection_point}')
     return intersection_point
+
+
+def get_lines_intersection_point(a1, a2, b1, b2):
+    """
+    Find the intersection point of 2 non-parallel lines.
+    line_a is defined by points a1 and a2.
+    line_b is defined by points b1 and b2.
+    Note: the intersection point may be outside the range of the given segments.
+    :param a1: first point coordinates of line a
+    :type a1: tuple, list
+    :param a2: second point coordinates of line a
+    :type a2: tuple, list
+    :param b1: first point coordinates of line b
+    :type b1: tuple, list
+    :param b2: second point coordinates of line b
+    :type b2: tuple, list
+    :return: intersection point coordinates
+    :rtype: tuple, list
+    """
+    # Create Maya vectors for the lines
+    vector_a_start = om.MVector(*a1)
+    vector_a_end = om.MVector(*a2)
+
+    vector_b_start = om.MVector(*b1)
+    vector_b_end = om.MVector(*b2)
+
+    # Calculate the direction vectors of the lines
+    direction_a = vector_a_end - vector_a_start
+    direction_b = vector_b_end - vector_b_start
+
+    # Check if the lines are parallel
+    cross_product = direction_a ^ direction_b
+    if cross_product.length() < 1e-6:
+        raise ParallelError('Lines are parallel, no intersection')
+
+    # Calculate the parameter values for the intersection point
+    t = (vector_b_start - vector_a_start) * (direction_b ^ cross_product) / (cross_product * cross_product)
+    u = (vector_b_start - vector_a_start) * (direction_a ^ cross_product) / (cross_product * cross_product)
+
+    # Calculate the intersection point
+    intersection_point = vector_a_start + (t * direction_a)
+
+    return [intersection_point.x, intersection_point.y, intersection_point.z]
