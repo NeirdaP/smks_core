@@ -85,14 +85,13 @@ def connect_mult(
         output = input1 ^ input 2
     """
     if type(output) is not pm.general.Attribute:
-        raise TypeError(
-            'output ({}) should always be a Pymel.Attribute().'.format(
-                type(output)))
+        raise TypeError(f'output ({type(output)}) should always be a '
+                        f'Pymel.Attribute().')
 
     name = naming_convention.get_name(
         output.split('.')[-1], 'multiplyDivide', side=None)
 
-    LOGGER.debug('Creating a multiplyDivide node nammed {}'.format(name))
+    LOGGER.debug(f'Creating a multiplyDivide node named {name}')
     mult = pm.createNode('multiplyDivide', n=name)
     mult.operation.set(operation)
 

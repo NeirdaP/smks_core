@@ -87,14 +87,14 @@ class Pupil(EyePartsBuilder):
                                      dv=default_value, **shared_kwargs)
 
     def _create_system_attributes(self):
-        self.pupil_system_radius_attr = attributes.add_attr(
-            self.system_grp, 'double', 'pupil_radius')
+        pupil_system_radius_attr = attributes.add_attr(self.system_grp,
+                                                       'double', 'pupil_radius')
 
     def _connect_pupil_attributes(self):
         """Connect pupil control attributes."""
         # Revolve Curve Set Range
-        self.pupil_revolve_crv_set_range = self._create_node('setRange',
-                                                            'pupil_revolve_crv')
+        self.pupil_revolve_crv_set_range = self._create_node(
+            'setRange', 'pupil_revolve_crv')
 
         # negate_mdl = self._create_node(
         #     'pupil_revolve_crv_negate', node_type='multDoubleLinear')
@@ -192,22 +192,23 @@ class Pupil(EyePartsBuilder):
             name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
         pm.parent(self.system_msh, self.system_msh_grp)
 
-    def _create_anim(self):
-        self.anim, self.anim_node = pm.circle(
-            normal=self.aim_vector,
-            n=self._get_name(RigElements.CONTROLLER, self.name))
-        pm.parent(self.anim, self.aim_anim, relative=True)
-        pm.connectAttr(
-            self.pupil_system_radius_attr, self.anim_node.radius)
-
-        self.anim.overrideEnabled.set(True)
-        self.anim.overrideDisplayType.set(2)
-
     def _unfold_uvs(self):
 
         pm.polyProjection(
             self.system_msh.faces, ch=False, type='Planar', ibd=True,
             md=self.aim_vector_name)
+
+    def _create_part_anim(self):
+        self.anim, self.anim_node = pm.circle(
+            normal=self.aim_vector,
+            n=self._get_name('controller', self.name))
+        pm.parent(self.anim, self.aim_anim, relative=True)
+        pm.connectAttr(self.pupil_system_radius_attr, self.anim_node.radius)
+        self.anim.overrideEnabled.set(True)
+        # self.anim.overrideDisplayType.set(1)
+        self.anim.overrideDisplayType.set(2)
+
+        self.default_specular_hoffset
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

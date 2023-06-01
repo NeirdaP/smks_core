@@ -274,7 +274,7 @@ class Iris(EyePartsBuilder):
             output=self.iris_fade_crv_node.isoparmValue,
             naming_convention=self.naming_convention)
 
-    def _create_anim(self):
+    def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(
             normal=self.aim_vector,
             n=self._get_name('controller', self.name))

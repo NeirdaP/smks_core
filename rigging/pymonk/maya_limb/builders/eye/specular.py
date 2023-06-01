@@ -65,6 +65,8 @@ class Specular(EyePartsBuilder):
     def _create_system_attributes(self):
         specular_depth_attr = add_attr(self.system_grp, 'double',
                                        'specular_depth')
+        specular_system_radius_attr = add_attr(self.system_grp, 'double',
+                                               'specular_radius')
 
     def _connect_system_attributes(self):
         rig_tools.connect_mult(
@@ -78,8 +80,6 @@ class Specular(EyePartsBuilder):
             input2=0.1,
             output=self.specular_revolve_crv_node.radius,
             naming_convention=self.naming_convention)
-        # pm.connectAttr(
-        #     self.specular_depth_attr, self.specular_revolve_crv_node.radius)
 
     def _create_revolve_surface(self):
         """Create nurbs geometry"""
@@ -95,6 +95,17 @@ class Specular(EyePartsBuilder):
         pm.reverseSurface(self.specular_revolve_surf, d=0, ch=True, rpo=1)
 
         pm.parent(self.specular_revolve_surf, self.revolved_surf_grp)
+
+    def _connect_specular_system_radius_attr(self):
+        crv_from_surf = self._create_node('curveFromSurfaceIso',
+                                          'system_radius')
+
+        pm.connectAttr(self.specular_revolve_surf.getShape().worldSpace[0],
+                       crv_from_surf.inputSurface)
+        arc_length = self._create_node('arcLengthDimension', 'system_radius')
+        arc_length.uParamValue.set(self.default_eyeball_sections * .5)
+        pm.connectAttr(crv_from_surf.outputCurve, arc_length.nurbsGeometry)
+        pm.connectAttr(arc_length.arcLength, self.specular_system_radius_attr)
 
     def _connect_control_attributes(self):
         self.specular_set_range = self._create_node('setRange', self.name)
@@ -117,14 +128,12 @@ class Specular(EyePartsBuilder):
         self.specular_set_range.oldMaxX.set(10)
         self.specular_set_range.minX.set(0)
         self.specular_set_range.maxX.set(45)
-        pm.connectAttr(
-            self.specular_set_range.outValueX,
-            self.specular_revolve_crv_node.sweep)
+        pm.connectAttr(self.specular_set_range.outValueX,
+                       self.specular_revolve_crv_node.sweep)
 
         # Specular Horizontal Offset (Y Channel)
-        pm.connectAttr(
-            self.inverted_specular_hoffset_attr,
-            self.specular_set_range.valueY)
+        pm.connectAttr(self.inverted_specular_hoffset_attr,
+                       self.specular_set_range.valueY)
         self.specular_set_range.oldMinY.set(-10)
         self.specular_set_range.oldMaxY.set(10)
         self.specular_set_range.minY.set(-45)
@@ -134,27 +143,42 @@ class Specular(EyePartsBuilder):
                                        self.abs_up_vector_name))
 
         # Specular Vertical Offset (Z Channel)
-        pm.connectAttr(
-            self.inverted_specular_voffset_attr,
-            self.specular_set_range.valueZ)
+        pm.connectAttr(self.inverted_specular_voffset_attr,
+                       self.specular_set_range.valueZ)
         self.specular_set_range.oldMinZ.set(-10)
         self.specular_set_range.oldMaxZ.set(10)
         self.specular_set_range.minZ.set(-45)
         self.specular_set_range.maxZ.set(45)
         pm.connectAttr(self.specular_set_range.outValueZ,
-                       '{}.r{}'.format(self.specular_revolve_surf,
-                                       self.width_axis_name))
+                       f'{self.specular_revolve_surf}.r{self.width_axis_name}')
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
         self.system_msh = convert_nurbs_to_poly(
             self.specular_revolve_surf,
-            name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
+            name=self._get_name(MayaShapes.MESH, f'{self.name}_system'))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
 
         pm.polyAutoProjection(self.system_msh, ch=False)
+
+    def _create_part_anim(self):
+        matrix = pm.xform(q=True, ws=True, matrix=True)
+        anim_null = self._create_null('specular_offset_anim',
+                                      parent=self.aim_anim,
+                                      matrix=matrix)
+        self.anim, self.anim_node = pm.circle(
+            normal=self.aim_vector,
+            n=self._get_name('controller', self.name))
+        pm.parent(self.anim, anim_null, relative=True)
+        pm.parent(anim_null, self.aim_anim, relative=True)
+        pm.connectAttr(self.specular_system_radius_attr, self.anim_node.radius)
+        self.anim.overrideEnabled.set(True)
+        self.anim.overrideDisplayType.set(1)
+
+        pm.connectAttr(self.specular_hoffset_attr, anim_null.tx)
+        pm.connectAttr(self.specular_voffset_attr, anim_null.tz)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -164,6 +188,7 @@ class Specular(EyePartsBuilder):
         self._create_system_attributes()
         self._connect_system_attributes()
         self._create_revolve_surface()
+        self._connect_specular_system_radius_attr()
         self._connect_control_attributes()
         self._create_system_msh()
         self._unfold_uvs()

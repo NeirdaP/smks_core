@@ -91,8 +91,16 @@ class EyePartsBuilder(core.Core):
             'eyeball_loft_build_crvs')
 
     @property
+    def pupil_system_radius_attr(self):
+        return self.system_grp.pupil_radius
+
+    @property
     def specular_depth_attr(self):
         return self.system_grp.specular_depth
+
+    @property
+    def specular_system_radius_attr(self):
+        return self.system_grp.specular_radius
 
     @property
     def specular_radius_attr(self):
@@ -147,6 +155,7 @@ class EyePartsBuilder(core.Core):
     def create_rig(self):
         LOGGER.debug('Creating rig {}'.format(self.name))
         self._bind_skin()
+        self._create_part_anim()
 
     def add_ffd(self):
         LOGGER.debug('Adding Ffd {}'.format(self.name))
@@ -177,3 +186,12 @@ class EyePartsBuilder(core.Core):
             LOGGER.info('{} uv_msh deleted.'.format(self.name))
         finally:
             self.uv_msh = ''
+
+    def _create_part_anim(self):
+        self.anim, self.anim_node = pm.circle(
+            normal=self.aim_vector,
+            n=self._get_name('controller', self.name))
+        pm.parent(self.anim, self.aim_anim, relative=True)
+        pm.connectAttr(self.eyeball_aperture_attr, self.anim_node.radius)
+        self.anim.overrideEnabled.set(True)
+        self.anim.overrideDisplayType.set(1)

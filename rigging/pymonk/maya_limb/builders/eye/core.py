@@ -200,8 +200,10 @@ class Core(EyeAbstractBuilder):
         print(f"intersection: {intersection}")
 
     def _create_aim_anim(self):
+        shape_scale = [self.radius, ] * 3
         self.aim_anim = self._create_anim('aim',
                                           shape_preset=ShapePresets.SQUARE,
+                                          scale=shape_scale,
                                           shape_direction=self.aim_vector)
         set_color(self.aim_anim, self.color)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')

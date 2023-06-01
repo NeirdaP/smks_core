@@ -11,6 +11,7 @@ from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.display import set_color
 
+from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import create
 from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging import DEFAULT_AIM_AXIS
@@ -391,6 +392,7 @@ class AbstractBuilder(ABC):
     def _create_anim(
             self, name, shape_direction=DEFAULT_AIM_AXIS,
             shape_preset=DEFAULT_FK_CONTROLLER,
+            scale=DEFAULT_SCALE,
             line_width=PymonkEnum.CONTROLLER_WIDTH,
             parent=None,
             parent_controller=None,
@@ -422,6 +424,7 @@ class AbstractBuilder(ABC):
             extra_part=name,
             shape_direction=shape_direction,
             shape_preset=shape_preset,
+            scale=scale,
             parent=parent,
             matrix=matrix,
             line_width=line_width,
