@@ -97,15 +97,15 @@ class Eyeball(EyePartsBuilder):
                 ch=True,
                 rn=0,
                 local=0,
-                n=self._get_name(
-                    MayaShapes.NURBS_CURVE,
-                    'eyeball_loft{}'.format(u + 1)))
+                n=self._get_name(MayaShapes.NURBS_CURVE,
+                                 f'eyeball_loft{u + 1}'))
             crv = pm.PyNode(crv)
             node = pm.PyNode(node)
             pm.parent(crv, self.loft_build_crv_grp)
-            pm.setAttr('{}.relativeValue'.format(node), True)
+            pm.setAttr(f'{node}.relativeValue', True)
             # _eyeball_loft_build_crvs.append(crv)
-            self.pymel_limb.connect_multi_element(crv, 'eyeball_loft_build_crvs')
+            self.pymel_limb.connect_multi_element(crv,
+                                                  'eyeball_loft_build_crvs')
             # _eyeball_nodes.append(node)
         # self.eyeball_loft_build_crvs = _eyeball_loft_build_crvs
         # self.eyeball_nodes = _eyeball_nodes
@@ -114,73 +114,67 @@ class Eyeball(EyePartsBuilder):
         """
         Add the 3 following attributes to self.system_grp:
             - eyeball_radius
-            - eyeball.aperture
+            - eyeball_aperture
             - eyeball_tip on system_grp
         """
-        # locators = []
-        for _ in ('radius', 'aperture', 'tip'):
-            base_name = '_'.join([self.name, _])
-            # locators.append(self.create_locator(base_name))
+        for base_name in (f'real_{self.name}_radius',
+                          f'{self.name}_aperture',
+                          f'{self.name}_tip'):
             attributes.add_attr(self.system_grp, 'double', base_name)
-        # self.radius_locator = locators[0]
-        # self.aperture_locator = locators[1]
-        # self.tip_locator = locators[2]
 
     def _connect_system_attributes(self):
+        system_grp_eye_radius_attr = self._add_clone_attrs(
+            self.pymel_limb.eye_radius)
+        system_grp_eyeball_ratio_attr = self._add_clone_attrs(
+            self.pymel_limb.eyeball_ratio)
+
         # Eyeball Radius Attribute
-        #   Input
-        rig_tools.connect_mult(
-            input1=self.eye_radius_attr,
-            input2=self.eyeball_ratio_pymel_limb_attr,
-            output=self.real_eyeball_radius_system_grp_attr,
-            naming_convention=self.naming_convention)
-        #   Output
-        pm.connectAttr(
-            self.real_eyeball_radius_system_grp_attr,
-            self.eyeball_revolve_crv_node.radius)
+        real_eyeball_radius_mdl = self._create_node('multDoubleLinear',
+                                                    'real_eyeball_radius')
+        pm.connectAttr(self.system_grp.eye_radius,
+                       real_eyeball_radius_mdl.input1)
+        pm.connectAttr(self.system_grp.eyeball_ratio,
+                       real_eyeball_radius_mdl.input2)
+        pm.connectAttr(real_eyeball_radius_mdl.output,
+                       self.system_grp.real_eyeball_radius)
+
+        # Output
+        pm.connectAttr(self.system_grp.real_eyeball_radius,
+                       self.eyeball_revolve_crv_node.radius)
         self.eyeball_revolve_crv_info = self._create_node('curveInfo',
-                                                         'eyeball_revolve_crv')
-        pm.connectAttr(
-            self.eyeball_revolve_crv.getShape().worldSpace[0],
-            self.eyeball_revolve_crv_info.inputCurve)
-        LOGGER.debug('self.aim_vector_name: {}'.format(self.aim_vector_name))
-        LOGGER.debug('self.abs_aim_vector_name: {}'.format(
-            self.abs_aim_vector_name))
-        pm.connectAttr(
-            '{}.controlPoints[10].{}Value'.format(
-                self.eyeball_revolve_crv_info, self.abs_aim_vector_name),
-            self.eyeball_tip_system_grp_attr)
+                                                          'eyeball_revolve_crv')
+        pm.connectAttr(self.eyeball_revolve_crv.getShape().worldSpace[0],
+                       self.eyeball_revolve_crv_info.inputCurve)
+        LOGGER.debug(f'self.aim_vector_name: {self.aim_vector_name}')
+        LOGGER.debug(f'self.abs_aim_vector_name: {self.abs_aim_vector_name}')
+        pm.connectAttr(f'{self.eyeball_revolve_crv_info}.controlPoints[10].'
+                       f'{self.abs_aim_vector_name}Value',
+                       self.system_grp.eyeball_tip)
 
-        pm.connectAttr(
-            '{}.controlPoints[10].{}Value'.format(
-                self.eyeball_revolve_crv_info, self.width_axis_name),
-            self.eyeball_aperture_system_grp_attr)
-
-        # pm.connectAttr(
-        #     self.eyeball_revolve_crv_info.controlPoints[10],
-        #     self.aperture_locator.t)
+        pm.connectAttr(f'{self.eyeball_revolve_crv_info}.controlPoints[10].'
+                       f'{self.width_axis_name}Value',
+                       self.system_grp.eyeball_aperture)
 
     def _create_lofted_surface(self):
-        loft_nodes = pm.loft(
-            self.eyeball_loft_build_crvs,
-            d=1, ch=True,
-            n=self._get_name(MayaShapes.NURBS_SURFACE, 'eyeball_lofted'))
+        loft_nodes = pm.loft(self.eyeball_loft_build_crvs, d=1, ch=True,
+                             n=self._get_name(MayaShapes.NURBS_SURFACE,
+                                              'eyeball_lofted'))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
 
         if not self.lofted_surf_grp:
-            raise RuntimeError('self.lofted_surf_grp not found ({})'.format(
-                self.lofted_surf_grp))
+            raise RuntimeError(f'self.lofted_surf_grp not found ('
+                               f'{self.lofted_surf_grp})')
         pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):
         # generate poly geometry
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.eyeball_lofted_surf,
-            name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
+            name=self._get_name(MayaShapes.MESH, f'{self.name}_system'))
         pm.parent(self.system_msh, self.system_msh_grp)
-        LOGGER.debug('self.system_msh: {} ({})'.format(
-            self.system_msh, repr(self.system_msh)))
+        LOGGER.debug(f'self.system_msh: {self.system_msh} '
+                     f'({repr(self.system_msh)})')
 
     def _create_transparency_ramp(self):
         """
@@ -188,7 +182,7 @@ class Eyeball(EyePartsBuilder):
         the iris.
         """
         self.eyeball_ramp = self._create_node('ramp', self.name)
-        pm.setAttr('{}.type'.format(self.eyeball_ramp), 4)
+        pm.setAttr(f'{self.eyeball_ramp}.type', 4)
         self.eyeball_ramp.interpolation.set(4)
         self.eyeball_ramp.colorEntryList[0].position.set(0.242)
         self.eyeball_ramp.colorEntryList[1].position.set(0.2)
@@ -202,8 +196,8 @@ class Eyeball(EyePartsBuilder):
         self.eyeball_p2t.translateFrameV.set(0.445)
 
         pm.connectAttr(self.eyeball_p2t.outUV, self.eyeball_ramp.uv)
-        pm.connectAttr(
-            self.eyeball_p2t.outUvFilterSize, self.eyeball_ramp.uvFilterSize)
+        pm.connectAttr(self.eyeball_p2t.outUvFilterSize,
+                       self.eyeball_ramp.uvFilterSize)
 
     def _create_offset_ramps(self):
         """
@@ -212,12 +206,11 @@ class Eyeball(EyePartsBuilder):
         ramp
         """
         ramps = []
-        for i, (channel, values) in enumerate((
-                ('v', [0.445, 0.934]), ('u', [0.462, 0.967066]))):
-            ramp = self._create_node('ramp', '{}_{}_offset'.format(
-                self.name, channel))
+        for i, (channel, values) in enumerate((('v', [0.445, 0.934]),
+                                               ('u', [0.462, 0.967066]))):
+            ramp = self._create_node('ramp', f'{self.name}_{channel}_offset')
             ramp.interpolation.set(0)
-            pm.setAttr('{}.type'.format(ramp), i)
+            pm.setAttr(f'{ramp}.type', i)
             values.insert(0, 0.0)
             for i, val in enumerate(values):
                 ramp.colorEntryList[i].position.set(val)
@@ -229,62 +222,53 @@ class Eyeball(EyePartsBuilder):
             pm.connectAttr(a.outColor, b.colorEntryList[1].color)
 
     def _connect_ramps_to_shader(self):
-        LOGGER.debug(
-            'self.shader ({}): {}'.format(type(self.shader), self.shader))
+        LOGGER.debug(f'self.shader ({type(self.shader)}): {self.shader}')
         pm.connectAttr(self.u_offset_ramp.outColor, self.shader.transparency)
 
     def _unfold_uvs(self):
-        LOGGER.debug('self.abs_aim_vector_name: {}'.format(
-            self.abs_aim_vector_name))
-        pm.polyProjection(
-            self.system_msh.faces, ch=False, type='Planar', ibd=True,
-            md=self.abs_aim_vector_name)
-        pm.polyMapCut(
-            self.system_msh.e[369], self.system_msh.e[371],
-            self.system_msh.e[373], self.system_msh.e[375],
-            self.system_msh.e[377], self.system_msh.e[379],
-            self.system_msh.e[381], self.system_msh.e[383],
-            self.system_msh.e[385], self.system_msh.e[387],
-            self.system_msh.e[389], self.system_msh.e[391],
-            self.system_msh.e[393], self.system_msh.e[395],
-            self.system_msh.e[397], self.system_msh.e[399],
-            ch=True)
-        pm.polyEditUV(
-            self.system_msh.map[0:191],
-            self.system_msh.map[352:367],
-            u=0, v=-1.0)
+        LOGGER.debug(f'self.abs_aim_vector_name: {self.abs_aim_vector_name}')
+        pm.polyProjection(self.system_msh.faces, ch=False, type='Planar',
+                          ibd=True, md=self.abs_aim_vector_name)
+        pm.polyMapCut(self.system_msh.e[369], self.system_msh.e[371],
+                      self.system_msh.e[373], self.system_msh.e[375],
+                      self.system_msh.e[377], self.system_msh.e[379],
+                      self.system_msh.e[381], self.system_msh.e[383],
+                      self.system_msh.e[389], self.system_msh.e[391],
+                      self.system_msh.e[393], self.system_msh.e[395],
+                      self.system_msh.e[397], self.system_msh.e[399],
+                      ch=True)
+        pm.polyEditUV(self.system_msh.map[0:191], self.system_msh.map[352:364],
+                      u=0, v=-1.0)
 
         # l: 192:351 front
         # l: 0:191 + 352:367 back
 
         # Unfold
         scene.load_plugin('Unfold3D')
-        shells = [
-            [self.system_msh.map[192:351], ],
-            [self.system_msh.map[0:191], self.system_msh.map[352:367]]
-        ]
+        shells = [[self.system_msh.map[192:351], ],
+                  [self.system_msh.map[0:191], self.system_msh.map[352:364]]]
         shell = shells[1] if sum(self.aim_vector) > 0 else shells[0]
-        pm.polyFlipUV(
-            shell, flipType=0, local=True, usePivot=True, pivotU=0.5,
-            pivotV=-0.5, cutUV=1)
+        pm.polyFlipUV(shell, flipType=0, local=True, usePivot=True, pivotU=0.5,
+                      pivotV=-0.5, cutUV=1)
 
         # raise RuntimeError('stop')
         for shell in shells:
-            pm.u3dOptimize(
-                shell, iterations=8, power=1, surfangle=1,
-                borderintersection=False, triangleflip=True, mapsize=1024,
-                roomspace=0)
+            pm.u3dOptimize(shell, iterations=8, power=1, surfangle=1,
+                           borderintersection=False, triangleflip=True,
+                           mapsize=1024, roomspace=0)
 
         pm.polyEditUV(shells[1], u=-0.738093, v=0.32150171)
-        pm.polyNormalizeUV(
-            self.system_msh.map[0:367], normalizeType=1,
-            preserveAspectRatio=True, centerOnTile=True, normalizeDirection=0)
+        pm.polyNormalizeUV(self.system_msh.map[0:364], normalizeType=1,
+                           preserveAspectRatio=True, centerOnTile=True,
+                           normalizeDirection=0)
 
     def _create_part_anim(self):
-        self.anim, self.anim_node = pm.circle(
-            normal=self.aim_vector, n=self._get_name('controller', self.name))
+        self.anim, self.anim_node = pm.circle(normal=self.aim_vector,
+                                              n=self._get_name('controller',
+                                                               self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
-        pm.connectAttr(self.real_eyeball_radius_system_grp_attr, self.anim_node.radius)
+        pm.connectAttr(self.system_grp.real_eyeball_radius,
+                       self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
 

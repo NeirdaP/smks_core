@@ -131,11 +131,25 @@ class Core(EyeAbstractBuilder):
             _.visibility.set(False)
 
     def _add_clone_attrs(self, pymel_limb_attr):
+        """
+        Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
+        self.system_grp.
+        original pymel_limb_attr and anim_offset_attr's values are then
+        connected to an addDoubleLinear node to sum up their values and then
+        connected into the system_grp_attr
+        :param pymel_limb_attr:
+        :type pymel_limb_attr:
+        :return: system_grp_attr
+        :rtype: pm.Attribute
+        """
         ind = Indent(0)
         LOGGER.info(f'{ind.nt(1)}pymel_limb_attr: {pymel_limb_attr}')
         ln = pymel_limb_attr.attrName()
+        kwargs_override = {'hasMinValue': False, 'hasMaxValue': False, 'dv': 0}
         anim_offset_attr = duplicate_attribute(pymel_limb_attr,
-                                               self.anim_offset_grp, prefix='')
+                                               self.anim_offset_grp, prefix='',
+                                               kwargs_override=kwargs_override)
+        anim_offset_attr.set(0)
         system_grp_attr = duplicate_attribute(pymel_limb_attr,
                                               self.system_grp, prefix='')
         LOGGER.info(f'{ind.nt(1)}anim_offset_attr: {anim_offset_attr}')

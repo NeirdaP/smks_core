@@ -112,7 +112,7 @@ def add_kwarg_attribute(dest_item, **kwargs):
     if pm.objExists(new_full_attr_name):
         raise AttributeNameError(f'An attribute named: \'{new_full_attr_name}\''
                                  f' already exists.')
-    LOGGER.debug(f'pm.addAttr(\'{dest_item}\', **{kwargs})')
+    LOGGER.info(f'pm.addAttr(\'{dest_item}\', **{kwargs})')
     pm.addAttr(dest_item, **kwargs)
     new_attr = pm.Attribute(new_full_attr_name)
     LOGGER.debug(f'Returning new_attr \'{new_attr}\' ({type(new_attr)}))')
