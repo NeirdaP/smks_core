@@ -1,6 +1,7 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.utils.maya.attributes import add_attr
 
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging.pymonk.maya_limb.builders.eye\
@@ -87,8 +88,8 @@ class Pupil(EyePartsBuilder):
                                      dv=default_value, **shared_kwargs)
 
     def _create_system_attributes(self):
-        pupil_system_radius_attr = attributes.add_attr(self.system_grp,
-                                                       'double', 'pupil_radius')
+        pupil_system_radius_attr = add_attr(self.system_grp, 'double',
+                                            'pupil_radius')
 
     def _connect_pupil_attributes(self):
         """Connect pupil control attributes."""
@@ -103,7 +104,7 @@ class Pupil(EyePartsBuilder):
         # Iris Depth (X Channel)
         # new_min = 10 if self.reverse else -10
         pm.connectAttr(
-            self.iris_inner_depth_attr,
+            self.iris_inner_depth_pymel_limb_attr,
             self.pupil_revolve_crv_set_range.valueX)
         self.pupil_revolve_crv_set_range.oldMinX.set(-10)
         self.pupil_revolve_crv_set_range.oldMaxX.set(10)
@@ -111,10 +112,10 @@ class Pupil(EyePartsBuilder):
         # reverse = sum(self.aim_vector) < 0
         reverse = False
         pm.connectAttr(
-            self.iris_depth_max_attr if reverse else self.iris_depth_min_attr,
+            self.iris_depth_max__system_grp_attr if reverse else self.iris_depth_min_system_grp_attr,
             self.pupil_revolve_crv_set_range.minX)
         pm.connectAttr(
-            self.iris_depth_min_attr if reverse else self.iris_depth_max_attr,
+            self.iris_depth_min_system_grp_attr if reverse else self.iris_depth_max__system_grp_attr,
             self.pupil_revolve_crv_set_range.maxX)
 
         # pm.connectAttr(self.pupil_revolve_crv_set_range.outValueX,
@@ -135,22 +136,22 @@ class Pupil(EyePartsBuilder):
 
         # Pupil Radius (Y channel)
         pm.connectAttr(
-            self.pupil_radius_attr, self.pupil_revolve_crv_set_range.valueY)
+            self.pupil_radius_pymel_limb_attr, self.pupil_revolve_crv_set_range.valueY)
         self.pupil_revolve_crv_set_range.oldMinY.set(0.0)
         self.pupil_revolve_crv_set_range.oldMaxY.set(10)
         self.pupil_revolve_crv_set_range.minY.set(0.0)
         pm.connectAttr(
-            self.eyeball_aperture_attr, self.pupil_revolve_crv_set_range.maxY)
+            self.eyeball_aperture_system_grp_attr, self.pupil_revolve_crv_set_range.maxY)
         pm.connectAttr(
             self.pupil_revolve_crv_set_range.outValueY,
-            self.pupil_system_radius_attr)
+            self.real_pupil_radius_system_grp_attr)
         pm.connectAttr(
-            self.pupil_system_radius_attr,
+            self.real_pupil_radius_system_grp_attr,
             self.pupil_revolve_crv_node.radius)
 
         # Pupil Depth (Z channel)
         pm.connectAttr(
-            self.pupil_depth_attr, self.pupil_revolve_crv_set_range.valueZ)
+            self.pupil_depth_pymel_limb_attr, self.pupil_revolve_crv_set_range.valueZ)
         self.pupil_revolve_crv_set_range.oldMinZ.set(-10)
         self.pupil_revolve_crv_set_range.oldMaxZ.set(10)
         self.pupil_revolve_crv_set_range.minZ.set(-1)
@@ -165,7 +166,7 @@ class Pupil(EyePartsBuilder):
 
         # Pupil Height (Y channel)
         pm.connectAttr(
-            self.pupil_height_attr, self.pupil_revolve_surf_set_range.valueY)
+            self.pupil_height_pymel_limb_attr, self.pupil_revolve_surf_set_range.valueY)
         self.pupil_revolve_surf_set_range.oldMinY.set(0)
         self.pupil_revolve_surf_set_range.oldMaxY.set(10)
         self.pupil_revolve_surf_set_range.minY.set(0.0)
@@ -176,7 +177,7 @@ class Pupil(EyePartsBuilder):
 
         # Pupil Width (X channel)
         pm.connectAttr(
-            self.pupil_width_attr, self.pupil_revolve_surf_set_range.valueX)
+            self.pupil_width_pymel_limb_attr, self.pupil_revolve_surf_set_range.valueX)
         self.pupil_revolve_surf_set_range.oldMinX.set(0)
         self.pupil_revolve_surf_set_range.oldMaxX.set(10)
         self.pupil_revolve_surf_set_range.minX.set(0.0)
@@ -193,22 +194,17 @@ class Pupil(EyePartsBuilder):
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
-
-        pm.polyProjection(
-            self.system_msh.faces, ch=False, type='Planar', ibd=True,
-            md=self.aim_vector_name)
+        pm.polyProjection(self.system_msh.faces, ch=False, type='Planar',
+                          ibd=True, md=self.aim_vector_name)
 
     def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(
             normal=self.aim_vector,
             n=self._get_name('controller', self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
-        pm.connectAttr(self.pupil_system_radius_attr, self.anim_node.radius)
-        self.anim.overrideEnabled.set(True)
-        # self.anim.overrideDisplayType.set(1)
-        self.anim.overrideDisplayType.set(2)
-
-        self.default_specular_hoffset
+        pm.connectAttr(self.real_pupil_radius_system_grp_attr, self.anim_node.radius)
+        self.anim.t.set(lock=True)
+        self.anim.r.set(lock=True)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

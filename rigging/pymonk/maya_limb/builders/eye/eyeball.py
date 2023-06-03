@@ -131,12 +131,12 @@ class Eyeball(EyePartsBuilder):
         #   Input
         rig_tools.connect_mult(
             input1=self.eye_radius_attr,
-            input2=self.eyeball_ratio_attr,
-            output=self.eyeball_radius_attr,
+            input2=self.eyeball_ratio_pymel_limb_attr,
+            output=self.real_eyeball_radius_system_grp_attr,
             naming_convention=self.naming_convention)
         #   Output
         pm.connectAttr(
-            self.eyeball_radius_attr,
+            self.real_eyeball_radius_system_grp_attr,
             self.eyeball_revolve_crv_node.radius)
         self.eyeball_revolve_crv_info = self._create_node('curveInfo',
                                                          'eyeball_revolve_crv')
@@ -149,12 +149,12 @@ class Eyeball(EyePartsBuilder):
         pm.connectAttr(
             '{}.controlPoints[10].{}Value'.format(
                 self.eyeball_revolve_crv_info, self.abs_aim_vector_name),
-            self.eyeball_tip_attr)
+            self.eyeball_tip_system_grp_attr)
 
         pm.connectAttr(
             '{}.controlPoints[10].{}Value'.format(
                 self.eyeball_revolve_crv_info, self.width_axis_name),
-            self.eyeball_aperture_attr)
+            self.eyeball_aperture_system_grp_attr)
 
         # pm.connectAttr(
         #     self.eyeball_revolve_crv_info.controlPoints[10],
@@ -279,6 +279,14 @@ class Eyeball(EyePartsBuilder):
         pm.polyNormalizeUV(
             self.system_msh.map[0:367], normalizeType=1,
             preserveAspectRatio=True, centerOnTile=True, normalizeDirection=0)
+
+    def _create_part_anim(self):
+        self.anim, self.anim_node = pm.circle(
+            normal=self.aim_vector, n=self._get_name('controller', self.name))
+        pm.parent(self.anim, self.aim_anim, relative=True)
+        pm.connectAttr(self.real_eyeball_radius_system_grp_attr, self.anim_node.radius)
+        self.anim.t.set(lock=True)
+        self.anim.r.set(lock=True)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

@@ -71,12 +71,12 @@ class Specular(EyePartsBuilder):
     def _connect_system_attributes(self):
         rig_tools.connect_mult(
             input1=self.eye_radius_attr,
-            input2=self.specular_depth_ratio_attr,
-            output=self.specular_depth_attr,
+            input2=self.specular_depth_ratio_pymel_limb_attr,
+            output=self.specular_depth_system_grp_attr,
             naming_convention=self.naming_convention)
 
         rig_tools.connect_mult(
-            input1=self.specular_depth_attr,
+            input1=self.specular_depth_system_grp_attr,
             input2=0.1,
             output=self.specular_revolve_crv_node.radius,
             naming_convention=self.naming_convention)
@@ -105,7 +105,7 @@ class Specular(EyePartsBuilder):
         arc_length = self._create_node('arcLengthDimension', 'system_radius')
         arc_length.uParamValue.set(self.default_eyeball_sections * .5)
         pm.connectAttr(crv_from_surf.outputCurve, arc_length.nurbsGeometry)
-        pm.connectAttr(arc_length.arcLength, self.specular_system_radius_attr)
+        pm.connectAttr(arc_length.arcLength, self.real_specular_radius_system_grp_attr)
 
     def _connect_control_attributes(self):
         self.specular_set_range = self._create_node('setRange', self.name)
@@ -122,7 +122,7 @@ class Specular(EyePartsBuilder):
 
         # Specular Radius (X Channel)
         pm.connectAttr(
-            self.specular_radius_attr,
+            self.specular_radius_pymel_limb_attr,
             self.specular_set_range.valueX)
         self.specular_set_range.oldMinX.set(0)
         self.specular_set_range.oldMaxX.set(10)
@@ -163,22 +163,58 @@ class Specular(EyePartsBuilder):
 
         pm.polyAutoProjection(self.system_msh, ch=False)
 
-    def _create_part_anim(self):
-        matrix = pm.xform(q=True, ws=True, matrix=True)
-        anim_null = self._create_null('specular_offset_anim',
-                                      parent=self.aim_anim,
-                                      matrix=matrix)
-        self.anim, self.anim_node = pm.circle(
-            normal=self.aim_vector,
-            n=self._get_name('controller', self.name))
-        pm.parent(self.anim, anim_null, relative=True)
-        pm.parent(anim_null, self.aim_anim, relative=True)
-        pm.connectAttr(self.specular_system_radius_attr, self.anim_node.radius)
-        self.anim.overrideEnabled.set(True)
-        self.anim.overrideDisplayType.set(1)
+    def _get_negated_attr(self, attr_to_negate):
+        negate_mdl = self._create_node('multDoubleLinear',
+                                       f'{attr_to_negate}_negate')
+        pm.connectAttr(attr_to_negate, negate_mdl.input1)
+        negate_mdl.input2.set(-1)
+        return negate_mdl.output
 
-        pm.connectAttr(self.specular_hoffset_attr, anim_null.tx)
-        pm.connectAttr(self.specular_voffset_attr, anim_null.tz)
+    def _connect_specular_offset_null(self):
+        # get negated radius value
+        negated_radius = self._get_negated_attr(self.eye_radius_attr)
+
+        specular_offset_set_range = self._create_node('setRange',
+                                                      'specular_offset')
+        vertical_offset_attr = self._get_negated_attr(
+            self.specular_voffset_attr)
+
+        # Specular Horizontal Offset (X Channel)
+        pm.connectAttr(self.specular_hoffset_attr,
+                       specular_offset_set_range.valueX)
+        pm.connectAttr(self.specular_voffset_attr,
+                       specular_offset_set_range.valueZ)
+
+        old_min = -10
+        old_max = 10
+
+        specular_offset_set_range.oldMinX.set(old_min)
+        specular_offset_set_range.oldMaxX.set(old_max)
+        specular_offset_set_range.oldMinZ.set(old_min)
+        specular_offset_set_range.oldMaxZ.set(old_max)
+
+        pm.connectAttr(negated_radius, specular_offset_set_range.minX)
+        pm.connectAttr(negated_radius, specular_offset_set_range.minZ)
+
+        pm.connectAttr(self.eye_radius_attr, specular_offset_set_range.maxX)
+        pm.connectAttr(self.eye_radius_attr, specular_offset_set_range.maxZ)
+
+        pm.connectAttr(specular_offset_set_range.outValueX, self.anim_null.tx)
+        negated_out_value_z = self._get_negated_attr(
+            specular_offset_set_range.outValueZ)
+        pm.connectAttr(negated_out_value_z, self.anim_null.tz)
+
+    def _create_part_anim(self):
+        matrix = pm.xform(self.aim_anim, q=True, ws=True, matrix=True)
+        self.anim_null = self._create_null('specular_offset_anim',
+                                           parent=self.aim_anim,
+                                           matrix=matrix)
+        self.anim, self.anim_node = pm.circle(
+            normal=self.aim_vector, n=self._get_name('controller', self.name))
+        pm.parent(self.anim, self.anim_null, relative=True)
+        pm.connectAttr(self.real_specular_radius_system_grp_attr, self.anim_node.radius)
+        self._connect_specular_offset_null()
+        self.anim.r.set(lock=True)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

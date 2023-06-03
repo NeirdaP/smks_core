@@ -1,6 +1,6 @@
-from smks_core.logging import LOGGER
 import pymel.core as pm
-from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.utils.maya import convert_geometries
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging import tools as rig_tools
 from smks_core.rigging.pymonk.maya_limb.builders.eye\
@@ -79,15 +79,17 @@ class Iris(EyePartsBuilder):
         )
         for label, default_value, (min_value, max_value) in settings:
             self.pymel_limb.add_attr('double', f'{self._name}_{label}',
-                                     dv=default_value, min_value=min_value,
-                                     max_value=max_value)
+                                  dv=default_value, min_value=min_value,
+                                  max_value=max_value)
 
     def _connect_control_attributes(self):
+        system_iris_radius_attr = self._add_clone_attrs(self.iris_radius_pymel_limb_attr)
+
         # connect attributes
         set_range = self._create_node('setRange', 'iris_revolve')
 
         # Iris Radius (X channel)
-        pm.connectAttr(self.iris_radius_attr, set_range.valueX)
+        pm.connectAttr(system_iris_radius_attr, set_range.valueX)
         set_range.oldMinX.set(0)
         set_range.oldMaxX.set(10)
         set_range.minX.set(180)
@@ -95,40 +97,40 @@ class Iris(EyePartsBuilder):
         pm.connectAttr(set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
 
     def _create_system_attributes(self):
-        iris_system_radius_attr = attributes.add_attr(
-            self.system_grp, 'double', 'iris_radius')
-        iris_depth_min_attr = attributes.add_attr(
-            self.system_grp, 'double', 'iris_depth_min')
-        iris_depth_max_attr = attributes.add_attr(
-            self.system_grp, 'double', 'iris_depth_max')
+        real_iris_radius_attr = add_attr(self.system_grp, 'double',
+                                         'real_iris_radius')
+        iris_depth_min_attr = add_attr(self.system_grp, 'double',
+                                       'iris_depth_min')
+        iris_depth_max_attr = add_attr(self.system_grp, 'double',
+                                       'iris_depth_max')
 
     def _connect_system_attributes(self):
         # Min
         iris_depth_min_add = self._create_node('addDoubleLinear',
-                                              'iris_depth_min')
-        iris_depth_min_mult = self._create_node('multDoubleLinear',
                                                'iris_depth_min')
+        iris_depth_min_mult = self._create_node('multDoubleLinear',
+                                                'iris_depth_min')
 
-        pm.connectAttr(self.eyeball_tip_attr, iris_depth_min_add.input1)
+        pm.connectAttr(self.eyeball_tip_system_grp_attr, iris_depth_min_add.input1)
         iris_depth_min_mult.input1.set(-.5)
-        pm.connectAttr(self.eyeball_radius_attr, iris_depth_min_mult.input2)
+        pm.connectAttr(self.real_eyeball_radius_system_grp_attr, iris_depth_min_mult.input2)
         pm.connectAttr(iris_depth_min_mult.output, iris_depth_min_add.input2)
-        pm.connectAttr(iris_depth_min_add.output, self.iris_depth_min_attr)
+        pm.connectAttr(iris_depth_min_add.output, self.iris_depth_min_system_grp_attr)
 
         # Max
         iris_depth_max_add = self._create_node('addDoubleLinear',
-                                              'iris_depth_max')
-        iris_depth_max_mult = self._create_node('multDoubleLinear',
                                                'iris_depth_max')
-        pm.connectAttr(self.eyeball_tip_attr, iris_depth_max_add.input1)
+        iris_depth_max_mult = self._create_node('multDoubleLinear',
+                                                'iris_depth_max')
+        pm.connectAttr(self.eyeball_tip_system_grp_attr, iris_depth_max_add.input1)
 
         iris_depth_max_mult.input1.set(.5)
-        pm.connectAttr(self.eyeball_radius_attr, iris_depth_max_mult.input2)
+        pm.connectAttr(self.real_eyeball_radius_system_grp_attr, iris_depth_max_mult.input2)
         pm.connectAttr(iris_depth_max_mult.output, iris_depth_max_add.input2)
-        pm.connectAttr(iris_depth_max_add.output, self.iris_depth_max_attr)
+        pm.connectAttr(iris_depth_max_add.output, self.iris_depth_max__system_grp_attr)
 
     def _create_iris_system_outer_loft_build_curve(self):
-        """Create iris outer curve so that a loft can be applyied on it."""
+        """Create iris outer curve so that a loft can be applied on it."""
         crv, node = pm.duplicateCurve(
             self.eyeball_revolve_surf.u[0.0], ch=True, rn=0, local=0,
             n=self._get_name(
@@ -209,7 +211,7 @@ class Iris(EyePartsBuilder):
         set_range = self._create_node('setRange', 'iris_outer')
 
         # Iris Outer Depth (X channel)
-        pm.connectAttr(self.iris_outer_depth_attr, set_range.valueX)
+        pm.connectAttr(self.iris_outer_depth_pymel_limb_attr, set_range.valueX)
         set_range.oldMinX.set(-10)
         set_range.oldMaxX.set(0)
         set_range.minX.set(0.9)
@@ -219,7 +221,7 @@ class Iris(EyePartsBuilder):
             self.iris_system_outer_loft_build_crv_node.isoparmValue)
 
         # Iris Height (Y channel)
-        pm.connectAttr(self.iris_radius_offset_attr, set_range.valueY)
+        pm.connectAttr(self.iris_radius_offset_pymel_limb_attr, set_range.valueY)
         set_range.oldMinY.set(0)
         set_range.oldMaxY.set(10)
         set_range.minY.set(0.0)
@@ -231,7 +233,7 @@ class Iris(EyePartsBuilder):
         set_range = self._create_node('setRange', 'iris_width_height')
 
         # Iris Height (Y channel)
-        pm.connectAttr(self.iris_height_attr, set_range.valueY)
+        pm.connectAttr(self.iris_height_pymel_limb_attr, set_range.valueY)
         set_range.oldMinY.set(0)
         set_range.oldMaxY.set(10)
         set_range.minY.set(0.0)
@@ -242,7 +244,7 @@ class Iris(EyePartsBuilder):
 
         # Iris Width (X channel)
         pm.connectAttr(
-            self.iris_width_attr, set_range.valueX)
+            self.iris_width_pymel_limb_attr, set_range.valueX)
         set_range.oldMinX.set(0)
         set_range.oldMaxX.set(10)
         set_range.minX.set(0.0)
@@ -269,7 +271,7 @@ class Iris(EyePartsBuilder):
 
     def _connect_iris_fade_attribute(self):
         rig_tools.connect_mult(
-            input1=self.iris_fade_attr,
+            input1=self.iris_fade_pymel_limb_attr,
             input2=0.1,
             output=self.iris_fade_crv_node.isoparmValue,
             naming_convention=self.naming_convention)
@@ -279,9 +281,9 @@ class Iris(EyePartsBuilder):
             normal=self.aim_vector,
             n=self._get_name('controller', self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
-        pm.connectAttr(self.eyeball_aperture_attr, self.anim_node.radius)
-        self.anim.overrideEnabled.set(True)
-        self.anim.overrideDisplayType.set(1)
+        pm.connectAttr(self.eyeball_aperture_system_grp_attr, self.anim_node.radius)
+        self.anim.t.set(lock=True)
+        self.anim.r.set(lock=True)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

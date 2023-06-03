@@ -46,6 +46,9 @@ class Cornea(EyePartsBuilder):
         super(Cornea, self)._assign_shader()
         self.shader.transparency.set(self.cornea_transparency)
 
+    def _create_part_anim(self):
+        pass
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/

@@ -1,14 +1,15 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.smart_create import get_matrix_from_position
 
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
+from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.attributes import report_attributes
+from smks_core.utils.maya.attributes import report_attributes, add_attr
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.xforms import get_lines_intersection_point, \
     get_distance_between_items
@@ -108,6 +109,7 @@ class Core(EyeAbstractBuilder):
         self.lofted_surf_grp = self._create_group('lofted_surf')
         self.msh_grp = self._create_group('msh')
         self.system_msh_grp = self._create_group('system_msh')
+        self.anim_offset_grp = self._create_group('anim_offset')
 
     def _parent_msh_system_groups(self):
         pm.parent(self.build_grp, self.system_grp)
@@ -118,6 +120,7 @@ class Core(EyeAbstractBuilder):
         pm.parent(self.revolved_surf_grp, self.build_surf_grp)
         pm.parent(self.lofted_surf_grp, self.build_surf_grp)
         pm.parent(self.system_msh_grp, self.system_grp)
+        pm.parent(self.anim_offset_grp, self.system_grp)
 
         # Parent to global groups
         pm.parent(self.system_grp, self.global_system_grp)
@@ -127,6 +130,23 @@ class Core(EyeAbstractBuilder):
         for _ in (self.system_grp, self.global_system_grp,):
             _.visibility.set(False)
 
+    def _add_clone_attrs(self, pymel_limb_attr):
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt(1)}pymel_limb_attr: {pymel_limb_attr}')
+        ln = pymel_limb_attr.attrName()
+        anim_offset_attr = duplicate_attribute(pymel_limb_attr,
+                                               self.anim_offset_grp, prefix='')
+        system_grp_attr = duplicate_attribute(pymel_limb_attr,
+                                              self.system_grp, prefix='')
+        LOGGER.info(f'{ind.nt(1)}anim_offset_attr: {anim_offset_attr}')
+        LOGGER.info(f'{ind.nt(1)}system_grp_attr: {system_grp_attr}')
+
+        add = self._create_node('addDoubleLinear', ln)
+        pm.connectAttr(pymel_limb_attr, add.input1)
+        pm.connectAttr(anim_offset_attr, add.input2)
+        pm.connectAttr(add.output, system_grp_attr)
+        return system_grp_attr
+
     def create_control_attributes(self):
         """
         Create eye radius and locator size control attributes on eye_loc
@@ -134,16 +154,15 @@ class Core(EyeAbstractBuilder):
         self.pymel_limb.add_attr('separator', 'eye_controls')
         LOGGER.debug(f'self.radius: {self.radius}')
         eye_radius_attr = self.pymel_limb.add_attr('double', 'eye_radius',
-                                                   min_value=0.01,
-                                                   max_value=None,
-                                                   dv=self.radius)
+                                                min_value=0.01, max_value=None,
+                                                dv=self.radius)
         if eye_radius_attr != self.pymel_limb.eye_radius:
             raise AttributeError(
                 f'Expected {eye_radius_attr} as self.pymel_limb.eye_radius, '
                 f'got {self.pymel_limb.eye_radius}')
         pm.connectAttr(self.pymel_limb.radius, self.eye_radius_attr)
         self.pymel_limb.add_attr('double', 'loc_size', min_value=0.01,
-                                 max_value=None, dv=2)
+                              max_value=None, dv=2)
 
     def _create_render_msh(self):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(
@@ -340,11 +359,8 @@ class Core(EyeAbstractBuilder):
         pm.select(clear=True)
         name = self.naming_convention.get_name(self.limb_name, 'lattice',
                                                side=self.side_name)
-        lattice_nodes = pm.lattice(
-            divisions=(3, ) * 3,
-            ldivisions=(3, ) * 3,
-            name=name
-        )
+        lattice_nodes = pm.lattice(divisions=(3, ) * 3, ldivisions=(3, ) * 3,
+                                   name=name)
         LOGGER.debug(f'lattice_nodes: {lattice_nodes}')
         ffd = lattice_nodes[0]
         LOGGER.debug(f'ffd: {ffd}')

@@ -64,6 +64,7 @@ class EyeAbstractBuilder(AbstractRigBuilder):
     loft_build_crv_grp = item_limb_property('loft_build_crv_grp', None)
     system_grp = item_limb_property('system_grp', None)
     system_msh_grp = item_limb_property('system_msh_grp', None)
+    anim_offset_grp = item_limb_property('anim_offset_grp', None)
     msh_grp = item_limb_property('msh_grp', None)
     eye_placement_null = item_limb_property('eye_placement_null', None)
 

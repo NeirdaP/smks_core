@@ -1,3 +1,5 @@
+from abc import abstractmethod
+
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging.pymonk.maya_limb.builders.eye import core
 import pymel.core as pm
@@ -9,79 +11,59 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
 
 class EyePartsBuilder(core.Core):
     @property
-    def eyeball_ratio_attr(self):
+    def eyeball_ratio_pymel_limb_attr(self):
         return self.pymel_limb.eyeball_ratio
 
     @property
-    def eyeball_radius_attr(self):
-        return self.system_grp.eyeball_radius
-
-    @property
-    def eyeball_tip_attr(self):
-        return self.system_grp.eyeball_tip
-
-    @property
-    def eyeball_aperture_attr(self):
-        return self.system_grp.eyeball_aperture
-
-    @property
-    def pupil_radius_attr(self):
+    def pupil_radius_pymel_limb_attr(self):
         return self.pymel_limb.pupil_radius
 
     @property
-    def pupil_depth_attr(self):
+    def pupil_depth_pymel_limb_attr(self):
         return self.pymel_limb.pupil_depth
 
     @property
-    def pupil_width_attr(self):
+    def pupil_width_pymel_limb_attr(self):
         return self.pymel_limb.pupil_width
 
     @property
-    def pupil_height_attr(self):
+    def pupil_height_pymel_limb_attr(self):
         return self.pymel_limb.pupil_height
 
     @property
-    def iris_radius_attr(self):
+    def iris_radius_pymel_limb_attr(self):
         return self.pymel_limb.iris_radius
 
     @property
-    def iris_fade_attr(self):
+    def iris_fade_pymel_limb_attr(self):
         return self.pymel_limb.iris_fade
 
     @property
-    def iris_radius_offset_attr(self):
+    def iris_radius_offset_pymel_limb_attr(self):
         return self.pymel_limb.iris_radius_offset
 
     @property
-    def iris_inner_depth_attr(self):
+    def iris_inner_depth_pymel_limb_attr(self):
         return self.pymel_limb.iris_inner_depth
 
     @property
-    def iris_outer_depth_attr(self):
+    def iris_outer_depth_pymel_limb_attr(self):
         return self.pymel_limb.iris_outer_depth
 
     @property
-    def iris_width_attr(self):
+    def iris_width_pymel_limb_attr(self):
         return self.pymel_limb.iris_width
 
     @property
-    def iris_height_attr(self):
+    def iris_height_pymel_limb_attr(self):
         return self.pymel_limb.iris_height
 
     @property
-    def iris_system_radius_attr(self):
-        return self.system_grp.iris_system_radius
+    def specular_radius_pymel_limb_attr(self):
+        return self.pymel_limb.specular_radius
 
     @property
-    def iris_depth_min_attr(self):
-        return self.system_grp.iris_depth_min
-
-    @property
-    def iris_depth_max_attr(self):
-        return self.system_grp.iris_depth_max
-
-    @property
-    def specular_depth_ratio_attr(self):
+    def specular_depth_ratio_pymel_limb_attr(self):
         return self.pymel_limb.specular_depth_ratio
 
     # multiple items properties
@@ -91,20 +73,40 @@ class EyePartsBuilder(core.Core):
             'eyeball_loft_build_crvs')
 
     @property
-    def pupil_system_radius_attr(self):
+    def real_iris_radius_system_grp_attr(self):
+        return self.system_grp.iris_system_radius
+
+    @property
+    def real_eyeball_radius_system_grp_attr(self):
+        return self.system_grp.eyeball_radius
+
+    @property
+    def eyeball_tip_system_grp_attr(self):
+        return self.system_grp.eyeball_tip
+
+    @property
+    def eyeball_aperture_system_grp_attr(self):
+        return self.system_grp.eyeball_aperture
+
+    @property
+    def iris_depth_min_system_grp_attr(self):
+        return self.system_grp.iris_depth_min
+
+    @property
+    def iris_depth_max__system_grp_attr(self):
+        return self.system_grp.iris_depth_max
+
+    @property
+    def real_pupil_radius_system_grp_attr(self):
         return self.system_grp.pupil_radius
 
     @property
-    def specular_depth_attr(self):
+    def specular_depth_system_grp_attr(self):
         return self.system_grp.specular_depth
 
     @property
-    def specular_system_radius_attr(self):
+    def real_specular_radius_system_grp_attr(self):
         return self.system_grp.specular_radius
-
-    @property
-    def specular_radius_attr(self):
-        return self.pymel_limb.specular_radius
 
     eyeball_revolve_crv = item_limb_property('eyeball_revolve_crv', None)
     eyeball_revolve_crv_node = item_limb_property(
@@ -187,11 +189,12 @@ class EyePartsBuilder(core.Core):
         finally:
             self.uv_msh = ''
 
+    @abstractmethod
     def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(
             normal=self.aim_vector,
             n=self._get_name('controller', self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
-        pm.connectAttr(self.eyeball_aperture_attr, self.anim_node.radius)
-        self.anim.overrideEnabled.set(True)
-        self.anim.overrideDisplayType.set(1)
+        pm.connectAttr(self.eyeball_aperture_system_grp_attr, self.anim_node.radius)
+        # self.anim.overrideEnabled.set(True)
+        # self.anim.overrideDisplayType.set(1)
