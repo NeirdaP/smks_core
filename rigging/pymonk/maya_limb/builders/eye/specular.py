@@ -236,6 +236,14 @@ class Specular(EyePartsBuilder):
         self._connect_specular_offset_null()
         self.anim.r.set(lock=True)
 
+        pm.connectAttr(self.anim.translateX,
+                       self.anim_offset_grp.specular_horizontal_offset)
+        negated_translate_z = self._get_negated_attr(self.anim.translateZ)
+        pm.connectAttr(negated_translate_z,
+                       self.anim_offset_grp.specular_vertical_offset)
+        pm.connectAttr(self.anim.scaleX,
+                       self.anim_offset_grp.specular_radius)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/

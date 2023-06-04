@@ -62,18 +62,6 @@ class EyePartsBuilder(core.Core):
         return self.system_grp.eyeball_aperture
 
     @property
-    def iris_depth_min_system_grp_attr(self):
-        return self.system_grp.iris_depth_min
-
-    @property
-    def iris_depth_max__system_grp_attr(self):
-        return self.system_grp.iris_depth_max
-
-    @property
-    def real_pupil_radius_system_grp_attr(self):
-        return self.system_grp.pupil_radius
-
-    @property
     def real_specular_radius_system_grp_attr(self):
         return self.system_grp.specular_radius
 

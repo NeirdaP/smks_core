@@ -73,8 +73,8 @@ class Iris(EyePartsBuilder):
         pm.connectAttr(set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
 
     def _create_system_attributes(self):
-        real_iris_radius_attr = add_attr(self.system_grp, 'double',
-                                         'real_iris_radius')
+        # real_iris_radius_attr = add_attr(self.system_grp, 'double',
+        #                                  'real_iris_radius')
         iris_depth_min_attr = add_attr(self.system_grp, 'double',
                                        'iris_depth_min')
         iris_depth_max_attr = add_attr(self.system_grp, 'double',
@@ -276,6 +276,8 @@ class Iris(EyePartsBuilder):
                        self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
+
+        pm.connectAttr(self.anim.scaleX, self.anim_offset_grp.iris_radius)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
