@@ -1,143 +1,117 @@
-class PymonkException(Exception):
-    def __init__(self, message):
-        super(PymonkException, self).__init__(message)
+from smks_core.utils.maya.exceptions import SupaException
+
+
+class PymonkException(SupaException):
+    pass
 
 
 class ExistingRootError(PymonkException):
-    def __init__(self, message):
-        super(ExistingRootError, self).__init__(message)
+    pass
 
 
 class MissingRootError(PymonkException):
-    def __init__(self, message):
-        super(MissingRootError, self).__init__(message)
+    pass
 
 
 class MultipleRootsError(PymonkException):
-    def __init__(self, message):
-        super(MultipleRootsError, self).__init__(message)
+    pass
 
 
 class ParentingError(PymonkException):
-    def __init__(self, message):
-        super(ParentingError, self).__init__(message)
+    pass
 
 
 class MultipleChildrenLimbsError(PymonkException):
-    def __init__(self, message):
-        super(MultipleChildrenLimbsError, self).__init__(message)
+    pass
 
 
 class NoMirrorLimbError(PymonkException):
-    def __init__(self, message):
-        super(NoMirrorLimbError, self).__init__(message)
+    pass
 
 
 class NotDeletedError(PymonkException):
-    def __init__(self, message):
-        super(NotDeletedError, self).__init__(message)
+    pass
 
 
 class MissingRootGuidesError(PymonkException):
-    def __init__(self, message):
-        super(MissingRootGuidesError, self).__init__(message)
+    pass
 
 
 class ExistingGuidesError(PymonkException):
-    def __init__(self, message):
-        super(ExistingGuidesError, self).__init__(message)
+    pass
 
 
 class ExistingModError(PymonkException):
-    def __init__(self, message):
-        super(ExistingModError, self).__init__(message)
+    pass
 
 
 class SegmentsError(PymonkException):
-    def __init__(self, message):
-        super(SegmentsError, self).__init__(message)
+    pass
 
 
 class ExistingRigError(PymonkException):
-    def __init__(self, message):
-        super(ExistingRigError, self).__init__(message)
+    pass
 
 
 class NoGuidesError(PymonkException):
-    def __init__(self, message):
-        super(NoGuidesError, self).__init__(message)
+    pass
 
 
 class GuidesMismatchError(PymonkException):
-    def __init__(self, message):
-        super(GuidesMismatchError, self).__init__(message)
-
-
-class TipGuideError(PymonkException):
-    def __init__(self, message):
-        super(TipGuideError, self).__init__(message)
+    pass
 
 
 class JointChainTooShortError(PymonkException):
-    def __init__(self, message):
-        super(JointChainTooShortError, self).__init__(message)
+    pass
 
 
 class TipGuideError(PymonkException):
-    def __init__(self, message):
-        super(TipGuideError, self).__init__(message)
+    pass
 
 
 class UpGuideError(PymonkException):
-    def __init__(self, message):
-        super(UpGuideError, self).__init__(message)
+    pass
 
 
 class MissingGuideParentError(PymonkException):
-    def __init__(self, message):
-        super(MissingGuideParentError, self).__init__(message)
+    pass
 
 
 class MirrorPymelLimbError(PymonkException):
-    def __init__(self, message):
-        super(MirrorPymelLimbError, self).__init__(message)
+    pass
 
 
 class ExistingTipJointError(PymonkException):
-    def __init__(self, message):
-        super(ExistingTipJointError, self).__init__(message)
+    pass
 
 
 class ExistingGlobalGroupError(PymonkException):
-    def __init__(self, message):
-        super(ExistingGlobalGroupError, self).__init__(message)
+    pass
 
 
 class SolePlacementError(PymonkException):
-    def __init__(self, message):
-        super(SolePlacementError, self).__init__(message)
+    pass
 
 
 class FollowerError(PymonkException):
-    def __init__(self, message):
-        super(FollowerError, self).__init__(message)
+    pass
 
 
 class SpaceSwitchCompatibilityError(PymonkException):
-    def __init__(self, message):
-        super(SpaceSwitchCompatibilityError, self).__init__(message)
+    pass
 
 
 class LimbTypeError(PymonkException):
-    def __init__(self, message):
-        super(LimbTypeError, self).__init__(message)
+    pass
 
 
 class ShapePresetError(PymonkException):
-    def __init__(self, message):
-        super(ShapePresetError, self).__init__(message)
+    pass
 
 
 class ShapeTypeError(PymonkException):
-    def __init__(self, message):
-        super(ShapeTypeError, self).__init__(message)
+    pass
+
+
+class NodeOperationError(PymonkException):
+    pass

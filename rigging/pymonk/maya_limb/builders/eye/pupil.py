@@ -15,9 +15,9 @@ class Pupil(EyePartsBuilder):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # # Local properties
-    msh = item_limb_property('{}_msh'.format(_name), None)
-    system_msh = item_limb_property('{}_system_msh'.format(_name), None)
-    uv_msh = item_limb_property('{}_uv_msh'.format(_name), None)
+    msh = item_limb_property(f'{_name}_msh', None)
+    system_msh = item_limb_property(f'{_name}_system_msh', None)
+    uv_msh = item_limb_property(f'{_name}_uv_msh', None)
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -83,9 +83,9 @@ class Pupil(EyePartsBuilder):
         pupil_depth_system_grp_attr = self._add_clone_attrs(
             self.pymel_limb.pupil_depth)
         pupil_height_system_grp_attr = self._add_clone_attrs(
-            self.pymel_limb.pupil_height)
+            self.pymel_limb.pupil_height, operation='*')
         pupil_width_system_grp_attr = self._add_clone_attrs(
-            self.pymel_limb.pupil_width)
+            self.pymel_limb.pupil_width, operation='*')
 
         # Revolve Curve Set Range
         self.pupil_revolve_crv_set_range = self._create_node(
@@ -141,15 +141,15 @@ class Pupil(EyePartsBuilder):
         self.pupil_revolve_surf_set_range = self._create_node(
             'setRange', 'pupil_revolve_surf')
 
-        # Pupil Height (Y channel)
+        # Pupil Height (Z channel)
         pm.connectAttr(self.system_grp.pupil_height,
-                       self.pupil_revolve_surf_set_range.valueY)
-        self.pupil_revolve_surf_set_range.oldMinY.set(0)
-        self.pupil_revolve_surf_set_range.oldMaxY.set(10)
-        self.pupil_revolve_surf_set_range.minY.set(0.0)
-        self.pupil_revolve_surf_set_range.maxY.set(1.0)
-        pm.connectAttr(self.pupil_revolve_surf_set_range.outValueY,
-                       self.pupil_revolve_surf.scaleY)
+                       self.pupil_revolve_surf_set_range.valueZ)
+        self.pupil_revolve_surf_set_range.oldMinZ.set(0)
+        self.pupil_revolve_surf_set_range.oldMaxZ.set(10)
+        self.pupil_revolve_surf_set_range.minZ.set(0.0)
+        self.pupil_revolve_surf_set_range.maxZ.set(1.0)
+        pm.connectAttr(self.pupil_revolve_surf_set_range.outValueZ,
+                       self.pupil_revolve_surf.scaleZ)
 
         # Pupil Width (X channel)
         pm.connectAttr(self.system_grp.pupil_width,
@@ -165,7 +165,7 @@ class Pupil(EyePartsBuilder):
         """Create polygon mesh geometry."""
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
             self.pupil_revolve_surf,
-            name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
+            name=self._get_name(MayaShapes.MESH, f'{self.name}_system'))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
@@ -180,6 +180,26 @@ class Pupil(EyePartsBuilder):
         pm.connectAttr(self.system_grp.real_pupil_radius, self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
+
+        settings = (('width', self.anim.scaleX,
+                     self.anim_offset_grp.pupil_width),
+                    ('height', self.anim.scaleZ,
+                     self.anim_offset_grp.pupil_height))
+        for label, anim_attr, offset_grp_attr in settings:
+            # ratio_mdl = self._create_node('multDoubleLinear',
+            #                               f'pupil_{label}_ratio')
+            # pm.connectAttr(anim_attr, ratio_mdl.input1)
+            # ratio_mdl.input2.set(10)
+            # pm.connectAttr(ratio_mdl.output, offset_grp_attr)
+            pm.connectAttr(anim_attr, offset_grp_attr)
+
+        pm.transformLimits(self.anim, enableScaleX=(True, True), sx=(0, 1),
+                           enableScaleZ=(True, True), sz=(0, 1))
+
+        pupil_radius_attr = add_attr(self.anim, 'double', 'radius', min_value=0)
+        pupil_depth_attr = add_attr(self.anim, 'double', 'depth')
+        pm.connectAttr(pupil_radius_attr, self.anim_offset_grp.pupil_radius)
+        pm.connectAttr(pupil_depth_attr, self.anim_offset_grp.pupil_depth)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

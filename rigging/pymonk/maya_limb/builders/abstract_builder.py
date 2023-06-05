@@ -3,9 +3,6 @@ from abc import ABC, abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_root_limb_property
 
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -17,13 +14,21 @@ from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_FK_CONTROLLER
 from smks_core.rigging.elements import RigElements
+from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_root_limb_property
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MultipleChildrenLimbsError, ExistingGlobalGroupError
+    MultipleChildrenLimbsError, ExistingGlobalGroupError, NodeOperationError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.shapes import DEFORMABLE_TYPES, MayaShapes
+from smks_core.utils.maya.shapes import MayaShapes
+
+
+class NodeOperations:
+    ADD = 'add'
+    MULT = 'mult'
 
 
 class AbstractBuilder(ABC):
@@ -339,8 +344,8 @@ class AbstractBuilder(ABC):
             set_color(shape, color if color else self.color)
         return shapes
 
-    def _create_locator(
-            self, name, parent=None, pymonk_type=AttributesEnum.SYSTEM_NODES):
+    def _create_locator(self, name, parent=None,
+                        pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a locator named after self.limb_name and self.side
         :param name: extra string to be added to the name after side and
@@ -354,8 +359,8 @@ class AbstractBuilder(ABC):
         :return: transform node
         :rtype: pm.nt.Transform
         """
-        locator = create.locator(
-            extra_part=name, parent=parent, **self.naming_args)
+        locator = create.locator(extra_part=name, parent=parent,
+                                 **self.naming_args)
         self.pymel_limb.connect_multi_element(locator, pymonk_type)
         return locator
 
@@ -389,16 +394,11 @@ class AbstractBuilder(ABC):
         self.pymel_limb.connect_multi_element(nurbs_curve, pymonk_type)
         return nurbs_curve
 
-    def _create_anim(
-            self, name, shape_direction=DEFAULT_AIM_AXIS,
-            shape_preset=DEFAULT_FK_CONTROLLER,
-            scale=DEFAULT_SCALE,
-            line_width=PymonkEnum.CONTROLLER_WIDTH,
-            parent=None,
-            parent_controller=None,
-            matrix=IDENTITY,
-            pymonk_type=AttributesEnum.FK_ANIMS,
-            **kwargs):
+    def _create_anim(self, name, shape_direction=DEFAULT_AIM_AXIS,
+                     shape_preset=DEFAULT_FK_CONTROLLER, scale=DEFAULT_SCALE,
+                     line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
+                     parent_controller=None, matrix=IDENTITY,
+                     pymonk_type=AttributesEnum.FK_ANIMS, **kwargs):
         """
         Create a locator named after self.limb_name and self.side
         :param name: extra string to be added to the name after side and
@@ -420,15 +420,12 @@ class AbstractBuilder(ABC):
         :rtype: pm.nt.Transform
         """
         self.naming_args.update(kwargs)
-        controller = create.controller(
-            extra_part=name,
-            shape_direction=shape_direction,
-            shape_preset=shape_preset,
-            scale=scale,
-            parent=parent,
-            matrix=matrix,
-            line_width=line_width,
-            **self.naming_args)
+        controller = create.controller(extra_part=name,
+                                       shape_direction=shape_direction,
+                                       shape_preset=shape_preset, scale=scale,
+                                       parent=parent, matrix=matrix,
+                                       line_width=line_width,
+                                       **self.naming_args)
         self.pymel_limb.connect_multi_element(controller, pymonk_type)
         pm.select(clear=True)
 
@@ -443,13 +440,10 @@ class AbstractBuilder(ABC):
                     controller_tag, AttributesEnum.SYSTEM_NODES)
         return controller
 
-    def _create_preset_curve(
-            self, name, shape_direction=DEFAULT_AIM_AXIS,
-            shape_preset=DEFAULT_FK_CONTROLLER,
-            parent=None,
-            matrix=IDENTITY,
-            pymonk_type=AttributesEnum.SYSTEM_NODES,
-            **kwargs):
+    def _create_preset_curve(self, name, shape_direction=DEFAULT_AIM_AXIS,
+                             shape_preset=DEFAULT_FK_CONTROLLER, parent=None,
+                             matrix=IDENTITY,
+                             pymonk_type=AttributesEnum.SYSTEM_NODES, **kwargs):
         """
         Create a locator named after self.limb_name and self.side
         :param name: extra string to be added to the name after side and
@@ -469,13 +463,11 @@ class AbstractBuilder(ABC):
         :rtype: pm.nt.Transform
         """
         self.naming_args.update(kwargs)
-        preset_curve = create.preset_curve(
-            extra_part=name,
-            shape_direction=shape_direction,
-            shape_preset=shape_preset,
-            parent=parent,
-            matrix=matrix,
-            **self.naming_args)
+        preset_curve = create.preset_curve(extra_part=name,
+                                           shape_direction=shape_direction,
+                                           shape_preset=shape_preset,
+                                           parent=parent, matrix=matrix,
+                                           **self.naming_args)
         self.pymel_limb.connect_multi_element(preset_curve, pymonk_type)
         pm.select(clear=True)
         return preset_curve
@@ -645,6 +637,55 @@ class AbstractBuilder(ABC):
             all_skin_set_name = self.naming_convention.get_name('all_skin',
                                                                 'set')
             self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
+
+    @staticmethod
+    def _get_operation_name(operation):
+        if operation.startswith('+'):
+            return NodeOperations.ADD
+        elif operation.startswith('*'):
+            return NodeOperations.MULT
+        else:
+            raise NodeOperationError(f'Expected + or * operation, got '
+                                     f'{operation}.')
+
+    @staticmethod
+    def _get_operation_value(operation):
+        offset_string = operation[1:]
+        LOGGER.info(f'offset_string: {offset_string}')
+        return float(offset_string) if offset_string else None
+
+    def _operate_two_attributes(self, attribute1, attribute2, extra_part,
+                                operation='+'):
+        """
+        Create a multDoubleLinear node and connects the two given attributes as
+        inputs, then returns the output result attribute.
+        :param attribute1: first attribute to multiply
+        :type attribute1: pm.Attribute
+        :param attribute2: second attribute to multiply
+        :type attribute2: pm.Attribute
+        :param extra_part: name string to identify the node
+        :type extra_part: str
+        :param operation:
+        :type operation: str
+        :return: multDoubleLinear output attribute
+        :rtype: pm.Attribute
+        """
+        operation_name = self._get_operation_name(operation)
+        operation_value = self._get_operation_value(operation)
+
+        node_type = f'{operation_name}DoubleLinear'
+        operator_node = self._create_node(node_type, extra_part)
+        pm.connectAttr(attribute1, operator_node.input1)
+        if operation_value:
+            offset_operator_node = self._create_node(node_type,
+                                                     f'{extra_part}_offset')
+            pm.connectAttr(attribute2, offset_operator_node.input1)
+            LOGGER.info('Setting offset_value...')
+            offset_operator_node.input2.set(float(operation_value))
+            pm.connectAttr(offset_operator_node.output, operator_node.input2)
+        else:
+            pm.connectAttr(attribute2, operator_node.input2)
+        return operator_node.output
 
     @abstractmethod
     def build(self):

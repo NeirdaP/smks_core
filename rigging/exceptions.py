@@ -1,56 +1,48 @@
+from smks_core.utils.maya.exceptions import SupaException
 
 
-class MayaVersionError(Exception):
-    def __init__(self, message):
-        super(MayaVersionError, self).__init__(message)
+class MayaVersionError(SupaException):
+    pass
 
 
-class TransformError(Exception):
-    def __init__(self, message):
-        super(TransformError, self).__init__(message)
+class TransformError(SupaException):
+    pass
 
 
-class InputError(Exception):
-    def __init__(self, message):
-        super(InputError, self).__init__(message)
+class InputError(SupaException):
+    pass
 
 
-class HistoryError(Exception):
-    def __init__(self, message):
-        super(HistoryError, self).__init__(message)
+class HistoryError(SupaException):
+    pass
 
 
-class HierarchyError(Exception):
-    def __init__(self, message):
-        super(HierarchyError, self).__init__(message)
+class HierarchyError(SupaException):
+    pass
 
 
-class ResetAttrTypeError(Exception):
-    def __init__(self, message):
-        super(ResetAttrTypeError, self).__init__(message)
+class ResetAttrTypeError(SupaException):
+    pass
 
 
 #  __        __   __             __   __             ___
 # / _` |    /  \ |__)  /\  |    /__` /  `  /\  |    |__
 # \__> |___ \__/ |__) /~~\ |___ .__/ \__, /~~\ |___ |___
-class GlobalScaleError(Exception):
-    def __init__(self, message):
-        super(GlobalScaleError, self).__init__(message)
+class GlobalScaleError(SupaException):
+    pass
 
 
-class MissingResetAttributeError(Exception):
-    def __init__(self, message):
-        super(MissingResetAttributeError, self).__init__(message)
+class MissingResetAttributeError(SupaException):
+    pass
 
 
-class MatrixSpaceError(Exception):
-    def __init__(self, message):
-        super(MatrixSpaceError, self).__init__(message)
+class MatrixSpaceError(SupaException):
+    pass
 
 
-class SnapTargetError(Exception):
+class SnapTargetError(SupaException):
     def __init__(self, snap_targets):
         message = 'Some snap targets are missing:\n'
         for item, snap_target in snap_targets:
-            message += '{} -> {}\n'.format(item, snap_target)
+            message += f'{item} -> {snap_target}\n'
         super(SnapTargetError, self).__init__(message)

@@ -20,8 +20,9 @@ from smks_core.rigging.elements import RigElements
 from smks_core.utils.python.math_tools import get_distance_between_positions
 from .eye_abstract_builder import EyeAbstractBuilder
 
-from .eye_builder_exceptions import EditUvAlreadyActiveError
+from .eye_builder_exceptions import EditUvAlreadyActiveError, MayaNodeTypeError
 from ...pymel_limb_decorators import unlock_pymel_limb
+from ...pymel_limb_exceptions import NodeOperationError
 
 
 class Core(EyeAbstractBuilder):
@@ -130,35 +131,81 @@ class Core(EyeAbstractBuilder):
         for _ in (self.system_grp, self.global_system_grp,):
             _.visibility.set(False)
 
-    def _add_clone_attrs(self, pymel_limb_attr):
+    def _add_two_attributes(self, attribute1, attribute2, extra_part):
+        """
+        Create an addDoubleLinear node and connects the two given attributes as
+        inputs, then returns the output result attribute.
+        :param attribute1: first attribute to multiply
+        :type attribute1: pm.Attribute
+        :param attribute2: second attribute to multiply
+        :type attribute2: pm.Attribute
+        :param extra_part: name string to identify the node
+        :type extra_part: str
+        :return: addDoubleLinear output attribute
+        :rtype: pm.Attribute
+        """
+        add = self._create_node('addDoubleLinear', extra_part)
+        pm.connectAttr(attribute1, add.input1)
+        pm.connectAttr(attribute2, add.input2)
+        return add.output
+
+    def _get_dv(self, operation):
+        if operation.startswith('+'):
+            return 0
+        elif operation.startswith('*'):
+            factor = self._get_operation_value(operation)
+            if factor:
+                return 1/factor
+            return 1
+        else:
+            raise NodeOperationError(f'Expected + or * as an operator, got '
+                                     f'{operation[0]}')
+
+    @staticmethod
+    def _get_has_min_value(operation):
+        if operation.startswith('+'):
+            return False
+        elif operation.startswith('*'):
+            return True
+        else:
+            raise NodeOperationError(f'Expected + or * as an operator, got '
+                                     f'{operation[0]}')
+
+    def _add_clone_attrs(self, pymel_limb_attr, operation='+'):
         """
         Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
         self.system_grp.
         original pymel_limb_attr and anim_offset_attr's values are then
         connected to an addDoubleLinear node to sum up their values and then
         connected into the system_grp_attr
-        :param pymel_limb_attr:
-        :type pymel_limb_attr:
+        :param pymel_limb_attr: PymelLimb attribute to clone and connect.
+        :type pymel_limb_attr: pm.Attribute
+        :param operation: add or mult depending on the desired operation.
+        :type operation: str
         :return: system_grp_attr
         :rtype: pm.Attribute
         """
         ind = Indent(0)
         LOGGER.info(f'{ind.nt(1)}pymel_limb_attr: {pymel_limb_attr}')
         ln = pymel_limb_attr.attrName()
-        kwargs_override = {'hasMinValue': False, 'hasMaxValue': False, 'dv': 0}
+
+        dv = self._get_dv(operation)
+        kwargs_override = {'hasMinValue': self._get_has_min_value(operation),
+                           'hasMaxValue': False, 'dv': dv}
+
         anim_offset_attr = duplicate_attribute(pymel_limb_attr,
                                                self.anim_offset_grp, prefix='',
                                                kwargs_override=kwargs_override)
-        anim_offset_attr.set(0)
-        system_grp_attr = duplicate_attribute(pymel_limb_attr,
-                                              self.system_grp, prefix='')
+        anim_offset_attr.set(dv)
+        system_grp_attr = duplicate_attribute(pymel_limb_attr, self.system_grp,
+                                              prefix='')
         LOGGER.info(f'{ind.nt(1)}anim_offset_attr: {anim_offset_attr}')
         LOGGER.info(f'{ind.nt(1)}system_grp_attr: {system_grp_attr}')
 
-        add = self._create_node('addDoubleLinear', ln)
-        pm.connectAttr(pymel_limb_attr, add.input1)
-        pm.connectAttr(anim_offset_attr, add.input2)
-        pm.connectAttr(add.output, system_grp_attr)
+        output_attr = self._operate_two_attributes(pymel_limb_attr,
+                                                   anim_offset_attr, ln,
+                                                   operation=operation)
+        pm.connectAttr(output_attr, system_grp_attr)
         return system_grp_attr
 
     def create_control_attributes(self):
@@ -168,8 +215,9 @@ class Core(EyeAbstractBuilder):
         self.pymel_limb.add_attr('separator', 'eye_controls')
         LOGGER.debug(f'self.radius: {self.radius}')
         eye_radius_attr = self.pymel_limb.add_attr('double', 'eye_radius',
-                                                min_value=0.01, max_value=None,
-                                                dv=self.radius)
+                                                   min_value=0.01,
+                                                   max_value=None,
+                                                   dv=self.radius)
         if eye_radius_attr != self.pymel_limb.eye_radius:
             raise AttributeError(
                 f'Expected {eye_radius_attr} as self.pymel_limb.eye_radius, '

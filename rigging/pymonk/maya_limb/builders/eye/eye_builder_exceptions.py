@@ -1,28 +1,30 @@
-class EyeLocSelectionError(Exception):
-    def __init__(self, message):
-        super(EyeLocSelectionError, self).__init__(message)
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    PymonkException
 
 
-class ModelError(Exception):
-    def __init__(self, message):
-        super(ModelError, self).__init__(message)
+class EyeLocSelectionError(PymonkException):
+    pass
 
 
-class EditUvInactiveError(Exception):
-    def __init__(self, message):
-        super(EditUvInactiveError, self).__init__(message)
+class ModelError(PymonkException):
+    pass
 
 
-class EditUvAlreadyActiveError(Exception):
-    def __init__(self, message):
-        super(EditUvAlreadyActiveError, self).__init__(message)
+class EditUvInactiveError(PymonkException):
+    pass
 
 
-class ReferencedGeometryError(Exception):
-    def __init__(self, message):
-        super(ReferencedGeometryError, self).__init__(message)
+class EditUvAlreadyActiveError(PymonkException):
+    pass
 
 
-class NoEyeMeshesError(Exception):
-    def __init__(self, message):
-        super(NoEyeMeshesError, self).__init__(message)
+class MayaNodeTypeError(PymonkException):
+    pass
+
+
+class ReferencedGeometryError(PymonkException):
+    pass
+
+
+class NoEyeMeshesError(PymonkException):
+    pass
