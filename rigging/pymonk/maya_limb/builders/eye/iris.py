@@ -197,9 +197,9 @@ class Iris(EyePartsBuilder):
         iris_radius_offset_system_grp_attr = self._add_clone_attrs(
             self.iris_radius_offset_pymel_limb_attr)
         iris_height_system_grp_attr = self._add_clone_attrs(
-            self.iris_height_pymel_limb_attr)
+            self.iris_height_pymel_limb_attr, operation='*')
         iris_width_system_grp_attr = self._add_clone_attrs(
-            self.iris_width_pymel_limb_attr)
+            self.iris_width_pymel_limb_attr, operation='*')
 
         set_range = self._create_node('setRange', 'iris_outer')
 
@@ -223,15 +223,6 @@ class Iris(EyePartsBuilder):
 
         set_range = self._create_node('setRange', 'iris_width_height')
 
-        # Iris Height (Y channel)
-        pm.connectAttr(self.system_grp.iris_height, set_range.valueY)
-        set_range.oldMinY.set(0)
-        set_range.oldMaxY.set(10)
-        set_range.minY.set(0.0)
-        set_range.maxY.set(1.0)
-        pm.connectAttr(set_range.outValueY,
-                       self.iris_outer_loft_build_crv.scaleY)
-
         # Iris Width (X channel)
         pm.connectAttr(self.system_grp.iris_width, set_range.valueX)
         set_range.oldMinX.set(0)
@@ -240,6 +231,15 @@ class Iris(EyePartsBuilder):
         set_range.maxX.set(1.0)
         pm.connectAttr(set_range.outValueX,
                        self.iris_outer_loft_build_crv.scaleX)
+
+        # Iris Height (Z channel)
+        pm.connectAttr(self.system_grp.iris_height, set_range.valueZ)
+        set_range.oldMinZ.set(0)
+        set_range.oldMaxZ.set(10)
+        set_range.minZ.set(0.0)
+        set_range.maxZ.set(1.0)
+        pm.connectAttr(set_range.outValueZ,
+                       self.iris_outer_loft_build_crv.scaleZ)
 
     def _create_iris_fade_curve(self):
         iris_fade_crv, self.iris_fade_crv_node = pm.duplicateCurve(
@@ -277,7 +277,18 @@ class Iris(EyePartsBuilder):
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
 
-        pm.connectAttr(self.anim.scaleX, self.anim_offset_grp.iris_radius)
+        settings = (('width', self.anim.scaleX,
+                     self.anim_offset_grp.iris_width),
+                    ('height', self.anim.scaleZ,
+                     self.anim_offset_grp.iris_height))
+        for label, anim_attr, offset_grp_attr in settings:
+            pm.connectAttr(anim_attr, offset_grp_attr)
+
+        pm.transformLimits(self.anim, enableScaleX=(True, True), sx=(0, 1),
+                           enableScaleZ=(True, True), sz=(0, 1))
+
+        iris_radius_attr = add_attr(self.anim, 'double', 'radius')
+        pm.connectAttr(iris_radius_attr, self.anim_offset_grp.iris_radius)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

@@ -7,6 +7,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_parts_builder import\
     EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
 
 
@@ -271,6 +272,10 @@ class Eyeball(EyePartsBuilder):
                        self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
+
+        eyeball_ratio_offset_attr = add_attr(self.anim, 'double', 'radius')
+        pm.connectAttr(eyeball_ratio_offset_attr,
+                       self.anim_offset_grp.eyeball_ratio)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

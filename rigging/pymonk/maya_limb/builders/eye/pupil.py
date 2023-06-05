@@ -135,7 +135,7 @@ class Pupil(EyePartsBuilder):
         self.pupil_revolve_crv_set_range.minZ.set(-1)
         self.pupil_revolve_crv_set_range.maxZ.set(1)
         pm.connectAttr(self.pupil_revolve_crv_set_range.outValueZ,
-                       self.pupil_revolve_crv.scaleZ)
+                       self.pupil_revolve_crv.scaleY)
 
         # Revolve Surf Set Range
         self.pupil_revolve_surf_set_range = self._create_node(
@@ -164,8 +164,8 @@ class Pupil(EyePartsBuilder):
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
         self.system_msh = convert_geometries.convert_nurbs_to_poly(
-            self.pupil_revolve_surf,
-            name=self._get_name(MayaShapes.MESH, f'{self.name}_system'))
+            self.pupil_revolve_surf, name=self._get_name(MayaShapes.MESH,
+                                                         f'{self.name}_system'))
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
@@ -196,7 +196,7 @@ class Pupil(EyePartsBuilder):
         pm.transformLimits(self.anim, enableScaleX=(True, True), sx=(0, 1),
                            enableScaleZ=(True, True), sz=(0, 1))
 
-        pupil_radius_attr = add_attr(self.anim, 'double', 'radius', min_value=0)
+        pupil_radius_attr = add_attr(self.anim, 'double', 'radius')
         pupil_depth_attr = add_attr(self.anim, 'double', 'depth')
         pm.connectAttr(pupil_radius_attr, self.anim_offset_grp.pupil_radius)
         pm.connectAttr(pupil_depth_attr, self.anim_offset_grp.pupil_depth)
