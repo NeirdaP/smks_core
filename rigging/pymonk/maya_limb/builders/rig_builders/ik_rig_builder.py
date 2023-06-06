@@ -282,6 +282,15 @@ class IkRigBuilder(BaseRigBuilder):
 
         self._connect_switch_attributes()
 
+    def _connect_switch_attribute_to_root_switch_anim(self):
+        add_attr(self.display_anim, 'separator', ln=f'{self.limb_name}_ik_ctrl')
+        remote_ik_attr = add_attr(self.display_anim, 'double', ln=IK,
+                                  min_value=0, max_value=1)
+        switch_anim_ik_attr = pm.Attribute(f'{self.switch_anim}.{IK}')
+        switch_anim_ik_attr.set(lock=False)
+        pm.connectAttr(remote_ik_attr, switch_anim_ik_attr)
+        switch_anim_ik_attr.set(lock=True)
+
     def _create_ik_tip_anim(self):
         """
         Create a controller for last ik_joint and parent all the limb's ik
@@ -305,7 +314,9 @@ class IkRigBuilder(BaseRigBuilder):
         """
         reverse = self._create_node('reverse', extra_part='ik')
         pm.connectAttr(self.ik_attr, reverse.inputX)
-        unlocked_connect_attr(reverse.outputX, f'{self.switch_anim}.{FK}')
+        switch_anim_fk_attr = pm.Attribute(f'{self.switch_anim}.{FK}')
+        unlocked_connect_attr(reverse.outputX, switch_anim_fk_attr)
+        switch_anim_fk_attr.set(lock=True)
 
     def _get_solver_type(self):
         ik_joints_amount = len(self.ik_joints)
@@ -403,11 +414,11 @@ class IkRigBuilder(BaseRigBuilder):
             except (pm.MayaAttributeError, ConnectionError) as e:
                 LOGGER.warning(str(e))
             LOGGER.info('Connecting ik attributes...')
-            self.pymel_limb.connect_attr('ik',
-                                         ik_anim.getShape().visibility)
+            self.pymel_limb.connect_attr('ik', ik_anim.getShape().visibility)
 
         for fk_anim in self.fk_anims:
-            self.pymel_limb.connect_attr('fk', fk_anim.getShape().visibility)
+            self.pymel_limb.connect_attr('fk', fk_anim.getShape().visibility,
+                                         lock_source=True)
 
     def _create_children_anims_anchor(self):
         """
@@ -913,6 +924,7 @@ class IkRigBuilder(BaseRigBuilder):
             for _ in fk, ik:
                 LOGGER.debug(f'{ind.nt(2)}- {i} {_} (radius: {_.radius.get()})')
         self._create_switch_anim()
+        self._connect_switch_attribute_to_root_switch_anim()
 
         self._rig_fk_attr()
 

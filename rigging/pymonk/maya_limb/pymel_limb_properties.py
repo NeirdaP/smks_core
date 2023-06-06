@@ -4,11 +4,14 @@ from smks_core.logging import LOGGER
 def item_limb_property(attribute_name, item=None):
     """
     Create a settable property, linked to pymel_limb instance.
-
-    :return: class property
-    :rtype: property
+    :param attribute_name:
+    :type attribute_name:
+    :param item:
+    :type item:
+    :return:
+    :rtype:
     """
-    LOGGER.debug('Adding limb property: {}...'.format(attribute_name))
+    LOGGER.debug(f'Adding limb property: {attribute_name}...')
 
     @property
     def pro(self):
@@ -23,22 +26,25 @@ def item_limb_property(attribute_name, item=None):
         else:
             self.pymel_limb.connect_single_element(item, attribute_name)
 
-    LOGGER.debug('Returning pro: {}'.format(pro))
+    LOGGER.debug(f'Returning pro: {pro}')
     return pro
 
 
 def item_root_limb_property(attribute_name, item=None):
     """
     Create a settable property, linked to pymel_limb instance.
-
-    :return: class property
-    :rtype: property
+    :param attribute_name:
+    :type attribute_name:
+    :param item:
+    :type item:
+    :return:
+    :rtype:
     """
-    LOGGER.debug('Adding limb property: {}...'.format(attribute_name))
+    LOGGER.debug(f'Adding limb property: {attribute_name}...')
 
     @property
     def pro(self):
-        LOGGER.debug('self.root: {}'.format(self.root))
+        LOGGER.debug(f'self.root: {self.root}')
         if self.root != 'root_limb':
             raise RuntimeError('Unexpected root pymel limb')
         return self.root.get_connected_element(attribute_name)
@@ -52,5 +58,5 @@ def item_root_limb_property(attribute_name, item=None):
         else:
             self.root.connect_single_element(item, attribute_name)
 
-    LOGGER.debug('Returning pro: {}'.format(pro))
+    LOGGER.debug(f'Returning pro: {pro}')
     return pro

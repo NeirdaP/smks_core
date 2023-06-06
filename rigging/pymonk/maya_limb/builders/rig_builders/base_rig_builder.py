@@ -54,6 +54,14 @@ class BaseRigBuilder(AbstractRigBuilder):
         return self.pymel_limb.get_fk_anims()
 
     @property
+    def root_fk_anims(self):
+        return self.root.get_fk_anims()
+
+    @property
+    def display_anim(self):
+        return self.root_fk_anims[0]
+
+    @property
     def fk_attr(self):
         if not self._fk_attr:
             self._fk_attr = self.pymel_limb.get_attribute(AttributesEnum.FK)
