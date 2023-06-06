@@ -180,6 +180,7 @@ class Pupil(EyePartsBuilder):
         pm.connectAttr(self.system_grp.real_pupil_radius, self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
+        self.anim.sy.set(lock=True)
 
         settings = (('width', self.anim.scaleX,
                      self.anim_offset_grp.pupil_width),

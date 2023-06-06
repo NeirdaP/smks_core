@@ -222,9 +222,9 @@ class Core(EyeAbstractBuilder):
             raise AttributeError(
                 f'Expected {eye_radius_attr} as self.pymel_limb.eye_radius, '
                 f'got {self.pymel_limb.eye_radius}')
-        pm.connectAttr(self.pymel_limb.radius, self.eye_radius_attr)
+        pm.connectAttr(self.pymel_limb.radius, self.pymel_limb.eye_radius)
         self.pymel_limb.add_attr('double', 'loc_size', min_value=0.01,
-                              max_value=None, dv=2)
+                                 max_value=None, dv=2)
 
     def _create_render_msh(self):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(

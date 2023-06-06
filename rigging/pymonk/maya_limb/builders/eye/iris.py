@@ -276,6 +276,7 @@ class Iris(EyePartsBuilder):
                        self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
+        self.anim.sy.set(lock=True)
 
         settings = (('width', self.anim.scaleX,
                      self.anim_offset_grp.iris_width),
@@ -288,7 +289,19 @@ class Iris(EyePartsBuilder):
                            enableScaleZ=(True, True), sz=(0, 1))
 
         iris_radius_attr = add_attr(self.anim, 'double', 'radius')
+        iris_radius_offset_attr = add_attr(self.anim, 'double', 'radius_offset')
+        iris_inner_depth_attr = add_attr(self.anim, 'double', 'inner_depth')
+        iris_outer_depth_attr = add_attr(self.anim, 'double', 'outer_depth')
+        iris_fade_attr = add_attr(self.anim, 'double', 'fade')
+
         pm.connectAttr(iris_radius_attr, self.anim_offset_grp.iris_radius)
+        pm.connectAttr(iris_radius_offset_attr,
+                       self.anim_offset_grp.iris_radius_offset)
+        pm.connectAttr(iris_inner_depth_attr,
+                       self.anim_offset_grp.iris_inner_depth)
+        pm.connectAttr(iris_outer_depth_attr,
+                       self.anim_offset_grp.iris_outer_depth)
+        pm.connectAttr(iris_fade_attr, self.anim_offset_grp.iris_fade)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

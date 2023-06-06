@@ -40,7 +40,8 @@ class Cornea(EyePartsBuilder):
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _connect_control_attributes(self):
-        pm.connectAttr(self.eye_radius_attr, self.surf_node.radius)
+        self._add_clone_attrs(self.pymel_limb.eye_radius)
+        pm.connectAttr(self.system_grp.eye_radius, self.surf_node.radius)
 
     def _assign_shader(self):
         super(Cornea, self)._assign_shader()

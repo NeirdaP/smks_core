@@ -8,6 +8,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_parts_builder import\
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.exceptions import AttributeNameError
 from smks_core.utils.maya.shapes import MayaShapes
 
 
@@ -124,8 +125,11 @@ class Eyeball(EyePartsBuilder):
             attributes.add_attr(self.system_grp, 'double', base_name)
 
     def _connect_system_attributes(self):
-        system_grp_eye_radius_attr = self._add_clone_attrs(
-            self.pymel_limb.eye_radius)
+        try:
+            system_grp_eye_radius_attr = self._add_clone_attrs(
+                self.pymel_limb.eye_radius)
+        except AttributeNameError as e:
+            LOGGER.warning(str(e))
         system_grp_eyeball_ratio_attr = self._add_clone_attrs(
             self.pymel_limb.eyeball_ratio)
 

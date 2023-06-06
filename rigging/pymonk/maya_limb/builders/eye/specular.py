@@ -26,8 +26,6 @@ class Specular(EyePartsBuilder):
     def specular_voffset_attr(self):
         return pm.Attribute(f'{self.pymel_limb}.{self._name}_vertical_offset')
 
-
-
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -51,7 +49,7 @@ class Specular(EyePartsBuilder):
         # create control attribute
         self.pymel_limb.add_attr('separator', f'{self._name}_controls')
         settings = (
-            ('radius', self.default_specular_radius, (0, 10)),
+            ('radius', self.default_specular_radius, (0.001, 10)),
             ('depth_ratio', self.default_specular_depth_ratio, (-10, 10)),
             ('vertical_offset', self.default_specular_voffset, (-10, 10)),
             ('horizontal_offset', self.default_specular_hoffset, (-10, 10)),
@@ -236,13 +234,56 @@ class Specular(EyePartsBuilder):
         self._connect_specular_offset_null()
         self.anim.r.set(lock=True)
 
-        pm.connectAttr(self.anim.translateX,
-                       self.anim_offset_grp.specular_horizontal_offset)
         negated_translate_z = self._get_negated_attr(self.anim.translateZ)
+
+        # pm.connectAttr(self.anim.translateX,
+        #                self.anim_offset_grp.specular_horizontal_offset)
+        # pm.connectAttr(negated_translate_z,
+        #                self.anim_offset_grp.specular_vertical_offset)
+
+        # ---
+
+        specular_anim_offset_set_range = self._create_node('setRange',
+                                                      'specular_anim_offset')
+
+        # Specular Horizontal Offset (X Channel)
+        pm.connectAttr(self.anim.translateX,
+                       specular_anim_offset_set_range.valueX)
         pm.connectAttr(negated_translate_z,
+                       specular_anim_offset_set_range.valueZ)
+
+        min_value = -10
+        max_value = 10
+
+        negated_eye_radius_attr = self._get_negated_attr(self.eye_radius_attr)
+        pm.connectAttr(negated_eye_radius_attr,
+                       specular_anim_offset_set_range.oldMinX)
+        pm.connectAttr(negated_eye_radius_attr,
+                       specular_anim_offset_set_range.oldMinZ)
+        pm.connectAttr(self.system_grp.eye_radius,
+                       specular_anim_offset_set_range.oldMaxX)
+        pm.connectAttr(self.system_grp.eye_radius,
+                       specular_anim_offset_set_range.oldMaxZ)
+
+        specular_anim_offset_set_range.minX.set(min_value)
+        specular_anim_offset_set_range.maxX.set(max_value)
+        specular_anim_offset_set_range.minZ.set(min_value)
+        specular_anim_offset_set_range.maxZ.set(max_value)
+
+        pm.connectAttr(specular_anim_offset_set_range.outValueX,
+                       self.anim_offset_grp.specular_horizontal_offset)
+        pm.connectAttr(specular_anim_offset_set_range.outValueZ,
                        self.anim_offset_grp.specular_vertical_offset)
-        pm.connectAttr(self.anim.scaleX,
+        # ---
+
+        specular_radius_attr = add_attr(self.anim, 'double', 'radius')
+        pm.connectAttr(specular_radius_attr,
                        self.anim_offset_grp.specular_radius)
+        specular_depth_attr = add_attr(self.anim, 'double', 'depth')
+        pm.connectAttr(specular_depth_attr,
+                       self.anim_offset_grp.specular_depth_ratio)
+        specular_display_attr = add_attr(self.anim, 'bool', 'display', dv=True)
+        pm.connectAttr(specular_display_attr, self.msh.v)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
