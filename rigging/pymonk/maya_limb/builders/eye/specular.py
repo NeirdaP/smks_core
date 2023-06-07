@@ -175,13 +175,6 @@ class Specular(EyePartsBuilder):
 
         pm.polyAutoProjection(self.system_msh, ch=False)
 
-    def _get_negated_attr(self, attr_to_negate):
-        negate_mdl = self._create_node('multDoubleLinear',
-                                       f'{attr_to_negate}_negate')
-        pm.connectAttr(attr_to_negate, negate_mdl.input1)
-        negate_mdl.input2.set(-1)
-        return negate_mdl.output
-
     def _connect_specular_offset_null(self):
         """
         Connect the PymelLimb's specular offset attributes into the anim_null's

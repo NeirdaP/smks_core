@@ -19,7 +19,7 @@ class HandIkRigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(HandIkRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    ik_anim = item_limb_property('ik_anim', None)
+    # ik_tip_anim = item_limb_property('ik_tip_anim', None)
 
     def _create_ik_handle(self):
         """
@@ -57,7 +57,7 @@ class HandIkRigBuilder(IkRigBuilder):
         self._create_groups()
         for ik in (False, True):
             self._create_kinematics_joints(ik=ik)
-        self.ik_anim = self._create_ik_tip_anim()
+        self._create_ik_base_anim()
         self._blend_joint_chains()
         self._parent_followers_ik_handles()
         self._create_children_anims_anchor()

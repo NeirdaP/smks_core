@@ -17,11 +17,8 @@ class FootRigBuilder(IkRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(FootRigBuilder, self).__init__(pymel_limb, limb_settings)
 
-    @property
-    def ik_anim(self):
-        return self.foot_ik_anim
-
-    foot_ik_anim = item_limb_property(AttributesEnum.FOOT_IK_ANIM, None)
+    ik_tip_anim = item_limb_property(AttributesEnum.IK_TIP_ANIM, None)
+    ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
     foot_reverse_ik_anim = item_limb_property(
         AttributesEnum.FOOT_REVERSE_IK_ANIM, None)
     # foot_reverse_ik_anim_offset_null = item_limb_property(
@@ -40,7 +37,7 @@ class FootRigBuilder(IkRigBuilder):
         scale = self._get_default_foot_ik_anim_scale(guide_jnt)
         kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
         null = self._create_null('ik', parent=self.ik_anim_grp, **kwargs)
-        self.foot_ik_anim = self._create_ik_anim(
+        self.ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.CUBE, parent=null, scale=scale,
             **kwargs)
         null.r.set(0, 0, 0)

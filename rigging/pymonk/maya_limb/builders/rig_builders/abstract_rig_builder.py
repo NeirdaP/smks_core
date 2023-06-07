@@ -133,6 +133,37 @@ class AbstractRigBuilder(AbstractModBuilder):
         finally:
             pm.sets(self.all_anim_set, addElement=self.limb_anim_set)
 
+    def _get_negated_attr(self, attr_to_negate):
+        """
+        Return an attribute which value is equal to: -1 * attr_to_negate.
+        :param attr_to_negate: numeric attribute which value you wish to value
+        negated.
+        :type attr_to_negate: pm.Attribute
+        :return: new node output attribute which value is equal to -1 * given
+        attr_to_negate
+        :rtype: pm.Attribute
+        """
+        negate_mdl = self._create_node('multDoubleLinear',
+                                       extra_part=f'{attr_to_negate}_negate')
+        pm.connectAttr(attr_to_negate, negate_mdl.input1)
+        negate_mdl.input2.set(-1)
+        return negate_mdl.output
+
+    def _get_reversed_attr(self, attr_to_reverse):
+        """
+        Return an attribute which value is equal to: 1 - attr_to_reverse.
+        :param attr_to_reverse: numeric attribute which value you wish to value
+        reversed.
+        :type attr_to_reverse: pm.Attribute
+        :return: new node output attribute which value is equal to:
+        1 - attr_to_reverse
+        :rtype: pm.Attribute
+        """
+        reverse = self._create_node('reverse',
+                                    extra_part=f'{attr_to_reverse}_negate')
+        pm.connectAttr(attr_to_reverse, reverse.inputX)
+        return reverse.outputX
+
     @abstractmethod
     def build(self):
         pass

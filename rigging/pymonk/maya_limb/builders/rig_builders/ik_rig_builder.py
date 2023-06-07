@@ -2,9 +2,9 @@ from maya import mel
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.smart_create import get_matrix_from_position
 
 from smks_core.utils.maya import AXES
-from smks_core.rigging.connections import unlocked_connect_attr
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import \
     unlock_pymel_limb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -44,7 +44,9 @@ class IkRigBuilder(BaseRigBuilder):
         super(IkRigBuilder, self).__init__(pymel_limb, limb_settings)
         self._ik_attr = None
 
-    ik_pv_anim = item_limb_property('ik_pv_anim', None)
+    ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
+    ik_pv_anim = item_limb_property(AttributesEnum.IK_PV_ANIM, None)
+    ik_tip_anim = item_limb_property(AttributesEnum.IK_TIP_ANIM, None)
     ik_root_null = item_limb_property('ik_root_null', None)
     ik_offset_null = item_limb_property('ik_offset_null', None)
 
@@ -258,6 +260,9 @@ class IkRigBuilder(BaseRigBuilder):
                                          lock_destination=lock)
 
     def _create_switch_anim(self):
+        """
+        Create a controller that allows to switch between ik and fk
+        """
         base_skin_joint = self.skin_joints[0]
 
         base_skin_joint_radius = base_skin_joint.radius.get()
@@ -283,6 +288,10 @@ class IkRigBuilder(BaseRigBuilder):
         self._connect_switch_attributes()
 
     def _connect_switch_attribute_to_root_switch_anim(self):
+        """
+        Add a new attribute to the root's self.display_anim controller and
+        connect it into the self.switch_anim.ik attribute
+        """
         add_attr(self.display_anim, 'separator', ln=f'{self.limb_name}_ik_ctrl')
         remote_ik_attr = add_attr(self.display_anim, 'double', ln=IK,
                                   min_value=0, max_value=1)
@@ -290,6 +299,22 @@ class IkRigBuilder(BaseRigBuilder):
         switch_anim_ik_attr.set(lock=False)
         pm.connectAttr(remote_ik_attr, switch_anim_ik_attr)
         switch_anim_ik_attr.set(lock=True)
+
+    def _create_ik_base_anim(self):
+        """
+        Create an anim controller that allows to offset the ik chain's root
+        joint position.
+        """
+        root_ik_jnt = self.ik_joints[0]
+        radius = root_ik_jnt.radius.get()
+        root_ik_position = pm.xform(root_ik_jnt, q=True, ws=True, t=True)
+        kwargs = {'matrix': get_matrix_from_position(root_ik_position)}
+        null = self._create_null('ik_base_anim', parent=self.ik_anim_grp,
+                                 **kwargs)
+        scale = (radius, ) * 3
+        self.ik_base_anim = self._create_ik_anim(
+            'ik_base', shape_preset=ShapePresets.SQUARE, parent=null,
+            scale=scale, **kwargs)
 
     def _create_ik_tip_anim(self):
         """
@@ -299,24 +324,25 @@ class IkRigBuilder(BaseRigBuilder):
         joint = self.ik_joints[-1]
         radius = joint.radius.get()
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-        ik_tip_anim_null = self._create_null('ik',
+        ik_tip_anim_null = self._create_null('ik_tip',
                                              parent=self.fly_controller,
                                              matrix=matrix)
-        ik_tip_anim = self._create_ik_anim(
+        self.ik_tip_anim = self._create_ik_anim(
             'ik', shape_preset='Square', parent=ik_tip_anim_null,
             scale=[radius, ] * 3, matrix=matrix)
-        pm.parentConstraint(ik_tip_anim, joint)
-        return ik_tip_anim
+        pm.parentConstraint(self.ik_tip_anim, joint)
 
     def _rig_fk_attr(self):
         """
-        Add an "fk" attribute that reverses the ik attribute
+        Connect the "fk" attribute that reverses the ik attribute
         """
-        reverse = self._create_node('reverse', extra_part='ik')
-        pm.connectAttr(self.ik_attr, reverse.inputX)
-        switch_anim_fk_attr = pm.Attribute(f'{self.switch_anim}.{FK}')
-        unlocked_connect_attr(reverse.outputX, switch_anim_fk_attr)
-        switch_anim_fk_attr.set(lock=True)
+        reversed_ik_attr = self._get_reversed_attr(self.ik_attr)
+        self.pymel_limb.connect_attr(reversed_ik_attr, FK)
+        # reverse = self._create_node('reverse', extra_part='ik')
+        # pm.connectAttr(self.ik_attr, reverse.inputX)
+        # switch_anim_fk_attr = pm.Attribute(f'{self.switch_anim}.{FK}')
+        # unlocked_connect_attr(reverse.outputX, switch_anim_fk_attr)
+        # switch_anim_fk_attr.set(lock=True)
 
     def _get_solver_type(self):
         ik_joints_amount = len(self.ik_joints)
@@ -371,16 +397,16 @@ class IkRigBuilder(BaseRigBuilder):
 
     def _create_ik_handle_anim(self):
         """
-        Create a controller to drive the ikHandle.
+        Create a controller to drive the ikHandle. DEPRECATED
         """
         matrix = pm.xform(self.ik_handle, q=True, ws=True, matrix=True)
         ik_anim_null = self._create_null(name='ik', matrix=matrix,
                                          parent=self.ik_anim_grp)
-        self.ik_anim = self._create_ik_anim(name='ik', matrix=matrix,
-                                            parent=ik_anim_null,
-                                            shape_preset='Square')
-        ik_anim = self.ik_anim
-        pm.pointConstraint(ik_anim, self.ik_handle)
+        self.ik_tip_anim = self._create_ik_anim(name='ik', matrix=matrix,
+                                                parent=ik_anim_null,
+                                                shape_preset='Square')
+        ik_tip_anim = self.ik_tip_anim
+        pm.pointConstraint(ik_tip_anim, self.ik_handle)
 
     def _ik_fk_blend(self, ik_jnt, fk_jnt, skin_jnt, i):
         """
@@ -396,16 +422,18 @@ class IkRigBuilder(BaseRigBuilder):
             pm.connectAttr(self.ik_attr, blend.blender)
 
     def _blend_joint_chains(self):
-        for i, (ik, fk, skin) in enumerate(
-                zip(self.ik_joints, self.fk_joints, self.extended_skin_joints)):
+        """
+        Run the _ik_fk_blend method on each joints along ik, fk and
+        extended_skin_joints chains.
+        """
+        for i, (ik, fk, skin) in enumerate(zip(self.ik_joints, self.fk_joints,
+                                               self.extended_skin_joints)):
             self._ik_fk_blend(ik, fk, skin, i)
 
     def _rig_visibility(self):
         """
         Connect the ik and fk attributes to the corresponding controllers shapes
         visibility attribute.
-        :return:
-        :rtype:
         """
         for ik_anim in self.ik_anims:
             try:
@@ -464,7 +492,6 @@ class IkRigBuilder(BaseRigBuilder):
         offset_null = self._create_null(f'{base_name}_anim_offset',
                                         parent=self.ik_root_null, matrix=matrix)
         self.ik_offset_null = offset_null
-        # self.foot_reverse_ik_anim_offset_null = offset_null
 
         self.foot_reverse_ik_anim = self._create_ik_anim(
             base_name, shape_preset='Square', parent=self.ik_offset_null,
@@ -766,7 +793,7 @@ class IkRigBuilder(BaseRigBuilder):
                              f'{ik_handles_amount}.')
         ik_handle = self.ik_handles[0]
         ik_handle_null = self.ik_handle_null
-        switch_anim = self.switch_anim
+        ik_root_position_transform = self.ik_base_anim
         chain_length = len(ik_joints)
         ik_pv_anim = self.ik_pv_anim
         if len(ik_joints) > 3:
@@ -798,11 +825,12 @@ class IkRigBuilder(BaseRigBuilder):
                                                         default_length_attr2)
 
         # get stretch length (length to match for full stretch)
-        stretch_length_attr = self._get_length_attr(switch_anim, ik_handle_null,
-                                                    -1)
+        stretch_length_attr = self._get_length_attr(ik_root_position_transform,
+                                                    ik_handle_null, -1)
 
         # get pin lengths (lengths to match for full pin)
-        pin1_length_attr = self._get_length_attr(switch_anim, ik_pv_anim, 1)
+        pin1_length_attr = self._get_length_attr(ik_root_position_transform,
+                                                 ik_pv_anim, 1)
         pin2_length_attr = self._get_length_attr(ik_pv_anim, ik_handle_null, 2)
 
         stretch_ratio_attr = self._get_stretch_ratio_attr(
@@ -843,10 +871,10 @@ class IkRigBuilder(BaseRigBuilder):
         from self.ik_anim.attr to follower.attr.
         """
         ind = Indent(0)
-        ik_anim = self.ik_anim
+        ik_anim = self.ik_base_anim
         LOGGER.debug('Connecting followers...')
         for i, follower in enumerate(self.pymel_limb.get_followers()):
-            add_attr(self.ik_anim, 'separator', follower.otherType.get())
+            add_attr(ik_anim, 'separator', follower.otherType.get())
             LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
             for attr_name in AttributesEnum.STRETCH_ATTRIBUTES:
                 LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
@@ -883,26 +911,60 @@ class IkRigBuilder(BaseRigBuilder):
             return self._get_switch_anim_recursive(pymel_limb.getParent(),
                                                    return_limb=return_limb)
 
+    def _get_leader_ik_attr_recursive(self, pymel_limb, return_limb=False):
+        """
+        Recursively seek, bottom up, and return the top ik chain leader limb or
+        ik attribute which is identified as the first PymelLimb with a True,
+        add_ik attribute value, and a parent with a False add_ik attribute
+        value.
+        :param pymel_limb: pymel_limb instance
+        :type pymel_limb: PymelLimb
+        :param return_limb: set to True if you want to return the pymel_limb
+        itself.
+        :type return_limb: bool
+        :return: leader_ik_attr or leader_ik PymelLimb
+        :rtype: pm.nt.Transform, PymelLimb
+        """
+        LOGGER.info(f'Trying to get leader_ik_attr from {pymel_limb}...')
+        parent_pymel_limb = pymel_limb.getParent()
+        try:
+            add_ik_attr = pymel_limb.get_attribute(AttributesEnum.ADD_IK)
+            parent_add_ik_attr = parent_pymel_limb.get_attribute(
+                AttributesEnum.ADD_IK)
+            if not parent_add_ik_attr.get() and add_ik_attr.get():
+                if return_limb:
+                    return pymel_limb
+                else:
+                    return add_ik_attr
+            else:
+                return self._get_leader_ik_attr_recursive(
+                    parent_pymel_limb, return_limb=return_limb)
+
+        except (pm.MayaAttributeError, ConnectionError) as e:
+            LOGGER.warning(str(e))
+            return self._get_switch_anim_recursive(parent_pymel_limb,
+                                                   return_limb=return_limb)
+
     def _connect_ik_state(self):
         """
         Identify the ik_leader_limb (first parent limb with a switch anim), and
         connects ik state from it.
         """
-        LOGGER.info(f'Connecting ik_state from {self.pymel_limb}...')
-        switch_anim = self._get_switch_anim_recursive(self.pymel_limb,
-                                                      return_limb=False)
-        LOGGER.info(f'ik_leader_limb: {switch_anim}')
-        if switch_anim == self.pymel_limb:
+        LOGGER.info(f'Connecting ik_state of: {self.pymel_limb}...')
+        leader_ik_limb = self._get_leader_ik_attr_recursive(self.pymel_limb,
+                                                            return_limb=True)
+        LOGGER.info(f'ik_leader_ik_limb: {leader_ik_limb}')
+        if leader_ik_limb == self.pymel_limb:
             raise RuntimeError('ik_leader_limb should always be different from '
                                f'self.pymel_limb {self.pymel_limb}.')
         try:
             LOGGER.info('Connecting ik attributes 2...')
-            self.pymel_limb.connect_attr(switch_anim.ik, 'ik')
+            self.pymel_limb.connect_attr(leader_ik_limb.ik, 'ik')
         except RuntimeError as e:
             LOGGER.warning(str(e))
         try:
             LOGGER.info('Connecting fk attributes...')
-            self.pymel_limb.connect_attr(switch_anim.fk, 'fk')
+            self.pymel_limb.connect_attr(leader_ik_limb.fk, 'fk')
         except RuntimeError as e:
             LOGGER.warning(str(e))
 
@@ -917,17 +979,18 @@ class IkRigBuilder(BaseRigBuilder):
         self._init_global_groups()
         self._create_groups()
         self._create_tip_joint()
-        for ik in (False, True):
-            self._create_kinematics_joints(ik=ik)
-        for i, (fk, ik) in enumerate(zip(self.fk_joints, self.ik_joints)):
-            LOGGER.debug(f'{ind.nt(1)}- {i}:')
-            for _ in fk, ik:
-                LOGGER.debug(f'{ind.nt(2)}- {i} {_} (radius: {_.radius.get()})')
-        self._create_switch_anim()
-        self._connect_switch_attribute_to_root_switch_anim()
+
+        self._create_kinematics_joints(ik=False)
+        self._create_kinematics_joints(ik=True)
+
+        # self._create_switch_anim()
+
+        # Poor code design? (breaks modularity) -> try to have all visibility
+        # controls on each PymelLimb?
+        # self._connect_switch_attribute_to_root_switch_anim()
 
         self._rig_fk_attr()
-
+        self._create_ik_base_anim()
         self._create_ik_handle()
 
         try:

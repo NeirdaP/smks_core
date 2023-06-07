@@ -78,7 +78,9 @@ class AttributesEnum:
     IK_ROOT_NULL = 'ik_root_null'
     IK_OFFSET_NULL = 'ik_offset_null'
     IK_ANIM_GRP = 'ik_anim_grp'
-    FOOT_IK_ANIM = 'foot_ik_anim'
+    IK_BASE_ANIM = 'ik_base_anim'
+    IK_PV_ANIM = 'ik_pv_anim'
+    IK_TIP_ANIM = 'ik_tip_anim'
     FOOT_REVERSE_IK_ANIM = 'foot_reverse_ik_anim'
     FOOT_REVERSE_IK_ANIM_OFFSET = 'foot_reverse_ik_anim_offset'
     IK_JOINTS_MIRROR = 'ik_joints_mirror'  # check if still needed

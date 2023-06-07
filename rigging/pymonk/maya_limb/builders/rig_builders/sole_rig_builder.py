@@ -202,15 +202,24 @@ class SoleRigBuilder(IkRigBuilder):
     @classmethod
     def _recursive_get_foot_ik_anim(cls, pymel_limb):
         """
-        Recursively return the first foot_ik_anim controller found from given
+        Recursively return the first ik_tip_anim controller found from given
         pymel_limb, up to every parent.
         :param pymel_limb: starting pymel_limb
         :type pymel_limb: PymelLimb
         :return: list of ik_handles for given PymelLimb of it's parents, is any
         :rtype: pm.nt.Transform
         """
-        return cls._recursive_get_label_connected_item(
-            pymel_limb, AttributesEnum.FOOT_IK_ANIM)
+        ind = Indent(0)
+        LOGGER.info(f'Looking for {pymel_limb}\'s other type...')
+        if pymel_limb.otherType.get() == PymonkEnum.FOOT:
+            LOGGER.info(f'{ind.nt(1)}{pymel_limb} is a Foot!')
+            LOGGER.info(f'{ind.nt(2)}getting ik base anim from {pymel_limb}...')
+            ik_base_anim = pymel_limb.get_connected_element(
+                AttributesEnum.IK_BASE_ANIM)
+            LOGGER.info(f'{ind.nt(2)}ik_base_anim: {ik_base_anim}')
+            return ik_base_anim
+        else:
+            return cls._recursive_get_foot_ik_anim(pymel_limb.getParent())
 
     @classmethod
     def _recursive_get_foot_reverse_ik_anim(cls, pymel_limb):
@@ -529,8 +538,10 @@ class SoleRigBuilder(IkRigBuilder):
             self._assign_to_variable(name, offset_null, root_null)
 
     def _update_foot_ik_anim_shape(self):
+        foot_ik_anim = self.foot_ik_anim
+        LOGGER.info(f'foot_ik_anim: {foot_ik_anim}')
         guide_transforms = self.guide_transforms
-        guide_transforms.append(self.foot_ik_anim)
+        guide_transforms.append(foot_ik_anim)
         bbox = [-1, -1, -1, 1, 1, 1]
         LOGGER.debug(f'bbox: {bbox} (before)')
         bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
@@ -548,7 +559,7 @@ class SoleRigBuilder(IkRigBuilder):
             ((1, 11), (maxx, maxy, maxz)),
         )
         for indexes, position in coordinates:
-            vertices = [f'{self.foot_ik_anim}.cv[{i}]' for i in indexes]
+            vertices = [f'{foot_ik_anim}.cv[{i}]' for i in indexes]
             pm.xform(vertices, ws=True, t=position)
 
     def _create_and_connect_set_range(self, name, old_range, new_range, attr):

@@ -26,9 +26,9 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         returns all the elements we need for a constraint switch (parent
         controllers + World) through a recursive method.
         :param pymel_limb:
-        :type pymel_limb:
-        :return: list
-        :rtype: list
+        :type pymel_limb: PymelLimb
+        :return: list of leaders
+        :rtype: list, tuple
         """
         if pymel_limb == self.root:
             leaders_list = pymel_limb.get_fk_anims()

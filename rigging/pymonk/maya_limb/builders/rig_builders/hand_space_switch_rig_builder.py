@@ -13,4 +13,5 @@ class HandSpaceSwitchRigBuilder(SpaceSwitchRigBuilder):
 
     @property
     def ik_switch_holder(self):
-        return self.ik_anims[0]
+        # return self.ik_anims[0]
+        return self.ik_tip_anim
