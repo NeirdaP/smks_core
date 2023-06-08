@@ -308,13 +308,14 @@ class IkRigBuilder(BaseRigBuilder):
         root_ik_jnt = self.ik_joints[0]
         radius = root_ik_jnt.radius.get()
         root_ik_position = pm.xform(root_ik_jnt, q=True, ws=True, t=True)
-        kwargs = {'matrix': get_matrix_from_position(root_ik_position)}
-        null = self._create_null('ik_base_anim', parent=self.ik_anim_grp,
-                                 **kwargs)
-        scale = (radius, ) * 3
+        matrix = get_matrix_from_position(root_ik_position)
+        null = self._create_null('ik_anim', parent=self.ik_anim_grp,
+                                 matrix=matrix)
+        scale = (radius,) * 3
+        matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
         self.ik_base_anim = self._create_ik_anim(
-            'ik_base', shape_preset=ShapePresets.SQUARE, parent=null,
-            scale=scale, **kwargs)
+            'ik', shape_preset=ShapePresets.SQUARE, parent=null,
+            scale=scale, matrix=matrix)
 
     def _create_ik_tip_anim(self):
         """

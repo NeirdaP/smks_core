@@ -8,6 +8,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     JointChainTooShortError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
+from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.rigging.smart_create import get_matrix_from_position
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -47,6 +49,27 @@ class HandIkRigBuilder(IkRigBuilder):
                                                solver=solver, n=name)
         pm.hide(self.ik_handle)
         self.pymel_limb.connect_multi_element(self.ik_handle, SYSTEM_NODES)
+
+    def _create_ik_base_anim(self):
+        """
+        Create an anim controller that allows to offset the ik chain's root
+        joint position.
+        """
+        root_ik_jnt = self.ik_joints[0]
+        radius = root_ik_jnt.radius.get()
+        root_ik_position = pm.xform(root_ik_jnt, q=True, ws=True, t=True)
+        matrix = get_matrix_from_position(root_ik_position)
+        null = self._create_null('ik_anim', parent=self.ik_anim_grp,
+                                 matrix=matrix)
+        scale = (radius, ) * 3
+        matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
+        self.ik_base_anim = self._create_ik_anim(
+            'ik', shape_preset=ShapePresets.SQUARE, parent=null,
+            scale=scale, matrix=matrix)
+
+        self.ik_offset_anim = self._create_ik_anim(
+            'ik_offset', shape_preset=ShapePresets.CIRCLE,
+            parent=self.ik_base_anim, scale=scale, matrix=matrix)
 
     def build(self):
         """
