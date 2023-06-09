@@ -306,16 +306,16 @@ class IkRigBuilder(BaseRigBuilder):
         joint position.
         """
         root_ik_jnt = self.ik_joints[0]
-        radius = root_ik_jnt.radius.get()
-        root_ik_position = pm.xform(root_ik_jnt, q=True, ws=True, t=True)
-        matrix = get_matrix_from_position(root_ik_position)
-        null = self._create_null('ik_anim', parent=self.ik_anim_grp,
-                                 matrix=matrix)
-        scale = (radius,) * 3
+        parent = self.pymel_limb.get_best_fk_anim_parent()
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
+        null = self._create_null('ik_anim', parent=parent,
+                                 matrix=matrix)
+
+        scale = (root_ik_jnt.radius.get(),) * 3
         self.ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.SQUARE, parent=null,
             scale=scale, matrix=matrix)
+        pm.pointConstraint(self.ik_base_anim, root_ik_jnt)
 
     def _create_ik_tip_anim(self):
         """
@@ -339,11 +339,7 @@ class IkRigBuilder(BaseRigBuilder):
         """
         reversed_ik_attr = self._get_reversed_attr(self.ik_attr)
         self.pymel_limb.connect_attr(reversed_ik_attr, FK)
-        # reverse = self._create_node('reverse', extra_part='ik')
-        # pm.connectAttr(self.ik_attr, reverse.inputX)
-        # switch_anim_fk_attr = pm.Attribute(f'{self.switch_anim}.{FK}')
-        # unlocked_connect_attr(reverse.outputX, switch_anim_fk_attr)
-        # switch_anim_fk_attr.set(lock=True)
+        self.ik_attr.set(0)
 
     def _get_solver_type(self):
         ik_joints_amount = len(self.ik_joints)
@@ -385,7 +381,9 @@ class IkRigBuilder(BaseRigBuilder):
         """
         Create an ik pole vector controller base on FK PoleVector (self.fk_pv).
         """
-        matrix = pm.xform(self.fk_pv, q=True, ws=True, matrix=True)
+        # matrix = pm.xform(self.fk_pv, q=True, ws=True, matrix=True)
+        fk_pv_position = pm.xform(self.fk_pv, q=True, ws=True, t=True)
+        matrix = get_matrix_from_position(fk_pv_position)
         radius = self.ik_joints[1].radius.get()
         LOGGER.debug(f'Getting radius {radius} from self.ik_joints[1] '
                      f'{self.ik_joints[1]}.')

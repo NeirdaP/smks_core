@@ -8,5 +8,6 @@ class LegRigBuilder(IkRigBuilder):
 
     def build(self):
         super(LegRigBuilder, self).build()
+        self.ik_attr.set(1)
         # self.switch_anim.ik.set(lock=False)
         # self.switch_anim.ik.set(True, lock=True)

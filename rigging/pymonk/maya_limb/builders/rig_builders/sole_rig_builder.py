@@ -21,6 +21,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
+from smks_core.utils.maya.node_types import NodeTypes
 
 
 class SoleRigBuilder(IkRigBuilder):
@@ -42,7 +43,12 @@ class SoleRigBuilder(IkRigBuilder):
                                  self.SubPartsNames.IN,
                                  self.SubPartsNames.OUT,
                                  self.SubPartsNames.TIP)
-        self.foot_ik_anim = self._recursive_get_foot_ik_anim(self.pymel_limb)
+        self.foot_parent_limb = self._recursive_get_foot_parent_limb(
+            self.pymel_limb)
+        self.foot_ik_anim = self._get_foot_ik_base_anim(
+            self.pymel_limb)
+        self.foot_ik_offset_anim = self._get_foot_ik_offset_anim(
+            self.pymel_limb)
         self.guide_transforms = list(self.guide_joints)
         self.guide_transforms.append(self.tip_guide)
         self.guide_transforms.reverse()
@@ -200,10 +206,10 @@ class SoleRigBuilder(IkRigBuilder):
                 pymel_limb.getParent(), label_attribute)
 
     @classmethod
-    def _recursive_get_foot_ik_anim(cls, pymel_limb):
+    def _recursive_get_foot_parent_limb(cls, pymel_limb):
         """
-        Recursively return the first ik_tip_anim controller found from given
-        pymel_limb, up to every parent.
+        Recursively return the first foot limb found from given pymel_limb, up
+        to every parent in the asset_structure.
         :param pymel_limb: starting pymel_limb
         :type pymel_limb: PymelLimb
         :return: list of ik_handles for given PymelLimb of it's parents, is any
@@ -213,13 +219,42 @@ class SoleRigBuilder(IkRigBuilder):
         LOGGER.info(f'Looking for {pymel_limb}\'s other type...')
         if pymel_limb.otherType.get() == PymonkEnum.FOOT:
             LOGGER.info(f'{ind.nt(1)}{pymel_limb} is a Foot!')
-            LOGGER.info(f'{ind.nt(2)}getting ik base anim from {pymel_limb}...')
-            ik_base_anim = pymel_limb.get_connected_element(
-                AttributesEnum.IK_BASE_ANIM)
-            LOGGER.info(f'{ind.nt(2)}ik_base_anim: {ik_base_anim}')
-            return ik_base_anim
-        else:
-            return cls._recursive_get_foot_ik_anim(pymel_limb.getParent())
+            return pymel_limb
+        return cls._recursive_get_foot_parent_limb(pymel_limb.getParent())
+
+    def _get_foot_ik_base_anim(self, pymel_limb):
+        """
+        Recursively return the first ik_tip_anim controller found from given
+        pymel_limb, up to every parent.
+        :param pymel_limb: starting pymel_limb
+        :type pymel_limb: PymelLimb
+        :return: ik_base_anim connected to the first foot parent limb.
+        :rtype: pm.nt.Transform
+        """
+        ind = Indent(0)
+        foot_parent_limb = self.foot_parent_limb
+        LOGGER.info(f'{ind.nt(2)}getting ik base anim from {foot_parent_limb}...')
+        ik_base_anim = foot_parent_limb.get_connected_element(
+            AttributesEnum.IK_BASE_ANIM)
+        LOGGER.info(f'{ind.nt(2)}ik_base_anim: {ik_base_anim}')
+        return ik_base_anim
+
+    def _get_foot_ik_offset_anim(self, pymel_limb):
+        """
+        Recursively return the first ik_tip_anim controller found from given
+        pymel_limb, up to every parent.
+        :param pymel_limb: starting pymel_limb
+        :type pymel_limb: PymelLimb
+        :return: ik_offset_anim connected to the first foot parent limb.
+        :rtype: pm.nt.Transform
+        """
+        ind = Indent(0)
+        foot_parent_limb = self.foot_parent_limb
+        LOGGER.info(f'{ind.nt(2)}getting ik base anim from {foot_parent_limb}...')
+        ik_offset_anim = foot_parent_limb.get_connected_element(
+            AttributesEnum.IK_OFFSET_ANIM)
+        LOGGER.info(f'{ind.nt(2)}ik_offset_anim: {ik_offset_anim}')
+        return ik_offset_anim
 
     @classmethod
     def _recursive_get_foot_reverse_ik_anim(cls, pymel_limb):
@@ -565,7 +600,7 @@ class SoleRigBuilder(IkRigBuilder):
     def _create_and_connect_set_range(self, name, old_range, new_range, attr):
         old_min, old_max = old_range
         new_min, new_max = new_range
-        set_range = self._create_node('setRange', extra_part=name)
+        set_range = self._create_node(NodeTypes.SET_RANGE, extra_part=name)
         set_range.oldMinX.set(old_min)
         set_range.oldMaxX.set(old_max)
         set_range.minX.set(new_min)
@@ -590,7 +625,7 @@ class SoleRigBuilder(IkRigBuilder):
         LOGGER.debug(f'positive: {positive}')
         LOGGER.debug(f'target: {target}')
         sign = 'posi' if positive else 'nega'
-        condition = self._create_node('condition',
+        condition = self._create_node(NodeTypes.CONDITION,
                                       extra_part=f'{attr_name}_{sign}tive')
         pm.connectAttr(input_angle_attr, condition.firstTerm)
         condition.secondTerm.set(0)
@@ -613,7 +648,7 @@ class SoleRigBuilder(IkRigBuilder):
         attr_name = input_attr.attrName()
         LOGGER.debug(f'positive: {positive}')
         sign = 'posi' if positive else 'nega'
-        condition = self._create_node('condition',
+        condition = self._create_node(NodeTypes.CONDITION,
                                       extra_part=f'{attr_name}_{sign}tive')
         pm.connectAttr(input_attr, condition.firstTerm)
         condition.secondTerm.set(0)
@@ -654,7 +689,7 @@ class SoleRigBuilder(IkRigBuilder):
         :return: -1 * break angle
         :rtype: pm.Attribute
         """
-        mdl = self._create_node('multDoubleLinear',
+        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
                                 extra_part='negate_break_angle')
         mdl.input1.set(-1)
         pm.connectAttr(self.roll_break_angle_attr, mdl.input2)
@@ -666,7 +701,7 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype: pm.Attribute
         """
         attr_name = input_attr.attrName()
-        mdl = self._create_node('multDoubleLinear',
+        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
                                 extra_part=f'negated_{attr_name}')
         mdl.input1.set(-1)
         pm.connectAttr(input_attr, mdl.input2)
@@ -674,7 +709,7 @@ class SoleRigBuilder(IkRigBuilder):
 
     def _get_roll_minus_break_angle_attr(self):
         negate_break_angle_attr = self._get_negate_break_angle_attr()
-        add = self._create_node('addDoubleLinear',
+        add = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
                                 extra_part='foot_roll_minus_break_angle')
         pm.connectAttr(self.roll_attr, add.input1)
         pm.connectAttr(negate_break_angle_attr, add.input2)
@@ -684,7 +719,7 @@ class SoleRigBuilder(IkRigBuilder):
         roll_attr = self.roll_attr
         roll_break_angle_attr = self.roll_break_angle_attr
         roll_break_decrease_limit_attr = self.roll_break_decrease_limit_attr
-        remap = self._create_node('remapValue',
+        remap = self._create_node(NodeTypes.REMAP_VALUE,
                                   extra_part='roll_break_decrease')
         pm.connectAttr(roll_attr, remap.inputValue)
         pm.connectAttr(roll_break_angle_attr, remap.inputMin)
@@ -803,17 +838,17 @@ class SoleRigBuilder(IkRigBuilder):
         Parent the first of ik sole controllers to foot_ik_anim controller.
         """
         null = self.ik_anims[0].getParent().getParent()
-        null.setParent(self.foot_ik_anim)
+        null.setParent(self.foot_ik_offset_anim)
 
-    @staticmethod
-    def _get_toes_parent_limb(pymel_limb):
-        parent_pymel_limb = pymel_limb.getParent()
-        parent_limb_type = parent_pymel_limb.otherType.get()
-        if parent_limb_type != PymonkEnum.TOES:
-            raise LimbTypeError(f'expected a {PymonkEnum.TOES} parent limb, got'
-                                f' {parent_pymel_limb} of type '
-                                f'{parent_limb_type}.')
-        return parent_pymel_limb
+    # @staticmethod
+    # def _get_toes_parent_limb(pymel_limb):
+    #     parent_pymel_limb = pymel_limb.getParent()
+    #     parent_limb_type = parent_pymel_limb.otherType.get()
+    #     if parent_limb_type != PymonkEnum.TOES:
+    #         raise LimbTypeError(f'expected a {PymonkEnum.TOES} parent limb, got'
+    #                             f' {parent_pymel_limb} of type '
+    #                             f'{parent_limb_type}.')
+    #     return parent_pymel_limb
 
     @staticmethod
     def _get_foot_parent_limb(pymel_limb):

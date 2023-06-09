@@ -1,0 +1,42 @@
+
+
+class NodeTypes:
+    # Transforms
+    TRANSFORM = 'transform'
+    JOINT = 'joint'
+    IK_HANDLE = 'ikHandle'
+    # Shapes
+    LOCATOR = 'locator'
+    CAMERA = 'camera'
+    MESH = 'mesh'
+    NURBS_SURFACE = 'nurbsSurface'
+    NURBS_CURVE = 'nurbsCurve'
+    FOLLICLE = 'follicle'
+    # Tags
+    CONTROLLER = 'controller'
+    # Graph Nodes
+    SET_RANGE = 'setRange'
+    MULTIPLY_DIVIDE = 'multiplyDivide'
+    ADD_DOUBLE_LINEAR = 'addDoubleLinear'
+    MULT_DOUBLE_LINEAR = 'multDoubleLinear'
+    DISTANCE_BETWEEN = 'distanceBetween'
+    BLEND_COLORS = 'blendColors'
+    PLUS_MINUS_AVERAGE = 'plusMinusAverage'
+    POINT_ON_CURVE_NFO = 'pointOnCurveInfo'
+    CURVE_INFO = 'curveInfo'
+    RAMP = 'ramp'
+    PLACED_2D_TEXTURE = 'place2dTexture'
+    MAKE_NURB_CIRCLE = 'makeNurbCircle'
+    BLENDSHAPE = 'blendShape'
+    LOFT = 'loft'
+    LATTICE = 'lattice'
+    REVERSE = 'reverse'
+    SET = 'set'
+    ARC_LENGTH_DIMENSION = 'arcLengthDimension'
+    CONDITION = 'condition'
+    CURVE_FROM_SURFACE_ISO = 'curveFromSurfaceIso'
+    REVERSE_CURVE = 'reverseCurve'
+    REBUILD_CURVE = 'rebuildCurve'
+    REVERSE_SURFACE = 'reverseSurface'
+    REMAP_VALUE = 'remapValue'
+    SKIN_CLUSTER = 'skinCluster'

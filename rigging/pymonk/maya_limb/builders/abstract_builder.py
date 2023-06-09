@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -23,6 +24,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError, ExistingGlobalGroupError, NodeOperationError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes
 
 
@@ -344,6 +346,14 @@ class AbstractBuilder(ABC):
             set_color(shape, color if color else self.color)
         return shapes
 
+    def _create_circle_anim(self, name, *args, **kwargs):
+        kwargs.update({'shape_preset': ShapePresets.CIRCLE})
+        anim = self._create_anim(name, *args, **kwargs)
+        circle_node = self._create_node(NodeTypes.MAKE_NURB_CIRCLE,
+                                        extra_part=f'{name}_anim')
+        pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
+        return anim, circle_node
+
     def _create_locator(self, name, parent=None,
                         pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
@@ -414,8 +424,8 @@ class AbstractBuilder(ABC):
         :type parent: pm.nt.Transform
         :param matrix: optional transform matrix
         :type matrix: tuple, list
-        :param pymonk_type:
-        :type pymonk_type:
+        :param pymonk_type: optional pymonk item type. Default is fk_anims
+        :type pymonk_type: str
         :return: transform node
         :rtype: pm.nt.Transform
         """
@@ -438,6 +448,7 @@ class AbstractBuilder(ABC):
             for controller_tag in controller_tags:
                 self.pymel_limb.connect_multi_element(
                     controller_tag, AttributesEnum.SYSTEM_NODES)
+        controller.visibility.set(lock=True)
         return controller
 
     def _create_preset_curve(self, name, shape_direction=DEFAULT_AIM_AXIS,

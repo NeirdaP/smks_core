@@ -613,7 +613,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     def get_best_ik_anim_parent(self):
         """
-        :return: children_plug null if any, or the last fk controller.
+        :return: children_plug null if any, or the last ik controller.
         :rtype: pm.nt.Transform
         """
         return self.get_ik_anims()[-1]

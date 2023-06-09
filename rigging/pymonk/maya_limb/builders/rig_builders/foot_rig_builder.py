@@ -6,6 +6,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.rigging.smart_create import get_matrix_from_position
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -21,6 +22,7 @@ class FootRigBuilder(IkRigBuilder):
     ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
     foot_reverse_ik_anim = item_limb_property(
         AttributesEnum.FOOT_REVERSE_IK_ANIM, None)
+    ik_offset_anim = item_limb_property('ik_offset_anim', None)
     # foot_reverse_ik_anim_offset_null = item_limb_property(
     #     AttributesEnum.FOOT_REVERSE_IK_ANIM_OFFSET, None)
 
@@ -35,12 +37,17 @@ class FootRigBuilder(IkRigBuilder):
         """
         guide_jnt = self.guide_joints[0]
         scale = self._get_default_foot_ik_anim_scale(guide_jnt)
-        kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
+        foot_position = pm.xform(guide_jnt, q=True, ws=True, t=True)
+        matrix = get_matrix_from_position(foot_position)
+        kwargs = {'matrix': matrix}
         null = self._create_null('ik', parent=self.ik_anim_grp, **kwargs)
         self.ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.CUBE, parent=null, scale=scale,
             **kwargs)
-        null.r.set(0, 0, 0)
+        # null.r.set(0, 0, 0)  # not necessary anymore since using get_matrix_from_position
+        self.ik_offset_anim = self._create_ik_anim(
+            'ik_offset', shape_preset=ShapePresets.FOCUS,
+            parent=self.ik_base_anim, scale=scale, matrix=matrix)
 
     def build(self):
         """

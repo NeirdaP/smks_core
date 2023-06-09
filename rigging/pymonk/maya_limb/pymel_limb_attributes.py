@@ -79,6 +79,7 @@ class AttributesEnum:
     IK_OFFSET_NULL = 'ik_offset_null'
     IK_ANIM_GRP = 'ik_anim_grp'
     IK_BASE_ANIM = 'ik_base_anim'
+    IK_OFFSET_ANIM = 'ik_offset_anim'
     IK_PV_ANIM = 'ik_pv_anim'
     IK_TIP_ANIM = 'ik_tip_anim'
     FOOT_REVERSE_IK_ANIM = 'foot_reverse_ik_anim'

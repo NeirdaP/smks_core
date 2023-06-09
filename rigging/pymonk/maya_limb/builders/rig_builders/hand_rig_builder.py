@@ -22,6 +22,8 @@ class HandIkRigBuilder(IkRigBuilder):
         super(HandIkRigBuilder, self).__init__(pymel_limb, limb_settings)
 
     # ik_tip_anim = item_limb_property('ik_tip_anim', None)
+    ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
+    ik_offset_anim = item_limb_property(AttributesEnum.IK_OFFSET_ANIM, None)
 
     def _create_ik_handle(self):
         """
@@ -52,7 +54,8 @@ class HandIkRigBuilder(IkRigBuilder):
 
     def _create_ik_base_anim(self):
         """
-        Create an anim controller that allows to offset the ik chain's root
+        Create an ik_anim and a child ik_offset_anim controller that allow the
+        animation of the hand's ik chain root joint.
         joint position.
         """
         root_ik_jnt = self.ik_joints[0]
@@ -68,8 +71,9 @@ class HandIkRigBuilder(IkRigBuilder):
             scale=scale, matrix=matrix)
 
         self.ik_offset_anim = self._create_ik_anim(
-            'ik_offset', shape_preset=ShapePresets.CIRCLE,
+            'ik_offset', shape_preset=ShapePresets.FOCUS,
             parent=self.ik_base_anim, scale=scale, matrix=matrix)
+        pm.parentConstraint(self.ik_offset_anim, root_ik_jnt)
 
     def build(self):
         """

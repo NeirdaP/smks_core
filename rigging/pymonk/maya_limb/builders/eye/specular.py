@@ -6,10 +6,10 @@ from smks_core.utils.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.exceptions import AttributeNameError
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_parts_builder import\
-    EyePartsBuilder
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_limb_property
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_parts_builder \
+    import EyePartsBuilder
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties \
+    import item_limb_property
 
 
 class Specular(EyePartsBuilder):
@@ -219,9 +219,12 @@ class Specular(EyePartsBuilder):
         self.anim_null = self._create_null('specular_offset_anim',
                                            parent=self.aim_anim,
                                            matrix=matrix)
-        self.anim, self.anim_node = pm.circle(
-            normal=self.aim_vector, n=self._get_name('controller', self.name))
-        pm.parent(self.anim, self.anim_null, relative=True)
+        # self.anim, self.anim_node = pm.circle(
+        #     normal=self.aim_vector, n=self._get_name('controller', self.name))
+        self.anim, self.anim_node = self._create_circle_anim(
+            self.name, shape_direction=self.aim_vector,
+            parent=self.anim_null, parent_controller=self.aim_anim,
+            matrix=matrix)
         pm.connectAttr(self.system_grp.real_specular_radius,
                        self.anim_node.radius)
         self._connect_specular_offset_null()
@@ -229,15 +232,8 @@ class Specular(EyePartsBuilder):
 
         negated_translate_z = self._get_negated_attr(self.anim.translateZ)
 
-        # pm.connectAttr(self.anim.translateX,
-        #                self.anim_offset_grp.specular_horizontal_offset)
-        # pm.connectAttr(negated_translate_z,
-        #                self.anim_offset_grp.specular_vertical_offset)
-
-        # ---
-
-        specular_anim_offset_set_range = self._create_node('setRange',
-                                                      'specular_anim_offset')
+        specular_anim_offset_set_range = self._create_node(
+            'setRange', 'specular_anim_offset')
 
         # Specular Horizontal Offset (X Channel)
         pm.connectAttr(self.anim.translateX,
