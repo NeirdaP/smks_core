@@ -98,8 +98,6 @@ class CustomPymelJoint(pm.nt.Joint):
         return False
 
 
-# virtualClasses.register(CustomPymelTransform, nameRequired=False)
-
 #  __   ___  __   __   __       ___  __   __   __
 # |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
 # |__/ |___ \__, \__/ |  \ /~~\  |  \__/ |  \ .__/

@@ -1,0 +1,22 @@
+import pymel.core as pm
+from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.asset_controller import AssetController
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    TipGuideError
+
+
+def run():
+    proper_tip_guides = []
+    for limb in AssetController.get_pymel_limbs():
+        try:
+            proper_tip_guides.append(limb.get_tip_guide())
+        except TipGuideError as e:
+            guides = limb.get_guides()
+            for guide in guides:
+                try:
+                    if pm.objExists(guide.tip):
+                        attribute_name = 'tip_guide'
+                        limb.add_attribute(attribute_name, multi=False)
+                        limb.connect_single_element(guide, attribute_name)
+                except (pm.MayaAttributeError, AttributeError) as e:
+                    LOGGER.warning(str(e))

@@ -1,13 +1,8 @@
-from abc import abstractmethod
-
-from smks_core.rigging.pymonk.maya_limb.builders.mod_builders\
-    .abstract_mod_builder import \
-    AbstractModBuilder
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_root_limb_property
+from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import \
+    AbstractBuilder
 
 
-class BaseModBuilder(AbstractModBuilder):
+class BaseModBuilder(AbstractBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(BaseModBuilder, self).__init__(pymel_limb, limb_settings)

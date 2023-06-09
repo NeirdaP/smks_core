@@ -47,6 +47,11 @@ class AttributesEnum:
     # Guides Attributes
     GUIDES_GRP = 'guides_grp'
     GUIDES = 'guides'
+    BASE_GUIDE = 'base_guide'
+    SPLIT_GUIDES = 'split_guides'
+    TIP_GUIDE = 'tip_guide'
+    UP_GUIDE = 'up_guide'
+    BASE_GUIDE_JOINT = 'base_guide_joint'
     GUIDE_HELPERS_GRP = 'guide_helpers_grp'
     GUIDE_JOINTS_GRP = 'guide_joints_grp'
     GUIDE_JOINTS = 'guide_joints'
@@ -137,32 +142,28 @@ class AttributesEnum:
                         GUIDE_SYSTEM_NODES,
                         SKIN_JOINTS,
                         SYSTEM_NODES)
-    STRING_ATTRIBUTES = (COLOR,
-                         NAMING_CONVENTION_NAME)
+    STRING_ATTRIBUTES = (COLOR, NAMING_CONVENTION_NAME)
 
     # Attribute Lists
-    SYSTEM_SETTINGS = (
-        INCREMENT,
-        GRAPH_POSITION,
-        GRAPH_OFFSET,
-        LENGTH,
-        DIRECTION,
-        UP_DIRECTION)
+    SYSTEM_SETTINGS = (INCREMENT,
+                       GRAPH_POSITION,
+                       GRAPH_OFFSET,
+                       LENGTH,
+                       DIRECTION,
+                       UP_DIRECTION)
 
-    USER_SETTINGS = (
-        SIDE,
-        SEGMENTS,
-        AUTO_FOLLOW,
-        AUTO_MIRROR,
-        ADD_FK,
-        ADD_IK,
-        SPACE_SWITCH,
-        RIBBON,
-        RIBBON_SECTIONS,
-        ADD_MID_ANIMS,
-        AIM_VECTOR,
-        UP_VECTOR,
-    )
+    USER_SETTINGS = (SIDE,
+                     SEGMENTS,
+                     AUTO_FOLLOW,
+                     AUTO_MIRROR,
+                     ADD_FK,
+                     ADD_IK,
+                     SPACE_SWITCH,
+                     RIBBON,
+                     RIBBON_SECTIONS,
+                     ADD_MID_ANIMS,
+                     AIM_VECTOR,
+                     UP_VECTOR)
     ALL_ANIMS = (FK_ANIMS, IK_ANIMS, RIBBON_LEADER_ANIMS, RIBBON_FOLLOWER_ANIMS)
 
     SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, GRAPH_POSITION, DIRECTION)
@@ -170,38 +171,28 @@ class AttributesEnum:
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
 
-    GUIDES_DELETE_ATTRIBUTES = (
-        GUIDES,
-        GUIDE_JOINTS,
-        GUIDE_SYSTEM_NODES,
-    )
+    GUIDES_DELETE_ATTRIBUTES = (GUIDES, GUIDE_JOINTS, GUIDE_SYSTEM_NODES)
 
-    MOD_DELETE_ATTRIBUTES = (
-        SYSTEM_NODES,
-    )
+    MOD_DELETE_ATTRIBUTES = (SYSTEM_NODES, )
 
-    RIG_DELETE_ATTRIBUTES = (
-        SKIN_JOINTS,
-        RIBBON_LEADER_SKIN_JOINTS,
-        RIBBON_FOLLOWER_SKIN_JOINTS,
-        RIBBON_LEADER_ANIM_NULLS,
-        RIBBON_LEADER_ANIMS,
-        RIBBON_FOLLOWER_ANIMS,
-        IK_SNAP,
-        IK_JOINTS,
-        IK_HANDLES,
-        FK_JOINTS,
-        FK_ANIMS,
-        IK_ANIMS,
-        SYSTEM_NODES,
-        ANIM_SETS,
-        'fk_controllers',
-    )
+    RIG_DELETE_ATTRIBUTES = (SKIN_JOINTS,
+                             RIBBON_LEADER_SKIN_JOINTS,
+                             RIBBON_FOLLOWER_SKIN_JOINTS,
+                             RIBBON_LEADER_ANIM_NULLS,
+                             RIBBON_LEADER_ANIMS,
+                             RIBBON_FOLLOWER_ANIMS,
+                             IK_SNAP,
+                             IK_JOINTS,
+                             IK_HANDLES,
+                             FK_JOINTS,
+                             FK_ANIMS,
+                             IK_ANIMS,
+                             SYSTEM_NODES,
+                             ANIM_SETS,
+                             'fk_controllers',)
 
     STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)
 
-    TYPES = {
-        RIBBON_SECTIONS: 'short',
-        ADD_MID_ANIMS: 'short',
-    }
+    TYPES = {RIBBON_SECTIONS: 'short',
+             ADD_MID_ANIMS: 'short'}

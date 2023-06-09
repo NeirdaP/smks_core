@@ -1,13 +1,15 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.guide_builder import \
+    GuideBuilder
 
 from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_root_limb_property
+    item_root_limb_property, item_limb_property
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
@@ -16,7 +18,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
 
 
-class RootGuideBuilder(BaseGuideBuilder):
+class RootGuideBuilder(GuideBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(RootGuideBuilder, self).__init__(pymel_limb, limb_settings)
@@ -40,8 +42,11 @@ class RootGuideBuilder(BaseGuideBuilder):
     def fly_guide(self):
         return self.guides[2]
 
+    # item root
     global_guides_root_grp = item_root_limb_property('guides_root_grp', None)
     guide_locks_grp = item_root_limb_property('guide_locks_grp', None)
+    # item limb
+    base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
 
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.guide_joints):
@@ -71,9 +76,9 @@ class RootGuideBuilder(BaseGuideBuilder):
     #     self.guide_locks_grp = self._create_global_group('guide_locks')
     #     self._create_guide_helpers_grp()
 
-    def _create_guide_node(self, extra_part, parent=None):
-        return super(RootGuideBuilder, self)._create_guide_node(
-            extra_part, parent=self.guides_grp)
+    def _create_guide_node(self, extra_part, parent):
+        return super(RootGuideBuilder, self)._create_guide_node(extra_part,
+                                                                self.guides_grp)
 
     def _create_base_or_split_node(self, i):
         """
@@ -83,7 +88,9 @@ class RootGuideBuilder(BaseGuideBuilder):
         """
         extra_part = self.controller_names[i]
         ctrl_dict = self.controller_settings.get(extra_part)
-        guide = self._create_guide_node(extra_part=extra_part)
+        guide = self._create_guide_node(extra_part, parent=None)
+        if not i:
+            self.base_guide = guide
         color = ctrl_dict.get('color', 'yellow')
         set_color(guide, color)
 
@@ -128,39 +135,17 @@ class RootGuideBuilder(BaseGuideBuilder):
     def _create_guides(self):
         """
         Create guides for as many segments as limb has + 1 for the tip guide
-        :return:
-        :rtype:
         """
-        pymel_limb = self.pymel_limb
-        length = self.length
-        limb_segments = self.limb_segments
-        limb_type = self.limb_type
-
-        self._create_base_and_split_guides(limb_segments)
-        base_guide = self.base_guide
-
+        self._create_base_and_split_guides()
         self._constrain_pymel_limb()
-
-        self._create_tip_and_up_guides(base_guide)
-        # if self.limb_type != PymonkEnum.FOOT:
-        #     self._create_reverse_foot_guides(
+        self._create_tip_and_up_guides()
         self._set_guides_color()
         self._place_base_guide()
 
-        guides = self.guides
-        base_guide = self.base_guide
-
-        if not len(guides) > 1:
+        if not len(self.guides) > 1:
             return
-
         self._place_tip_and_up_guides()
-
-        splits = self.split_guides
-        tip_guide = self.tip_guide
-        up_guide = self.up_guide
-
-        self._check_distance_between_guides(base_guide, tip_guide, up_guide,
-                                            length, pymel_limb)
+        self._check_distance_between_guides()
 
     def _lock_guides(self):
         guides = [guide for guide in self.guides if guide != self.fly_guide]

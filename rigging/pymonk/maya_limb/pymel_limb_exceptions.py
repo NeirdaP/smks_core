@@ -65,11 +65,19 @@ class JointChainTooShortError(PymonkException):
     pass
 
 
-class TipGuideError(PymonkException):
+class SpecialGuideError(PymonkException):
     pass
 
 
-class UpGuideError(PymonkException):
+class BaseGuideError(SpecialGuideError):
+    pass
+
+
+class TipGuideError(SpecialGuideError):
+    pass
+
+
+class UpGuideError(SpecialGuideError):
     pass
 
 

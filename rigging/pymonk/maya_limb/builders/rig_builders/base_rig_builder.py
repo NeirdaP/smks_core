@@ -5,6 +5,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.create import base_joint, fk_joint, ik_joint
 from smks_core.rigging.curve_tools import copy_curve_shape
+from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import \
+    AbstractBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .abstract_rig_builder import AbstractRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -308,7 +310,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         :rtype:
         """
         LOGGER.info(f'Successfully ran {self.builder_type} on'
-                   f' {self.pymel_limb}.')
+                    f' {self.pymel_limb}.')
         print('')
 
     @staticmethod

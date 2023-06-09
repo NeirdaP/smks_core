@@ -2,6 +2,8 @@ from abc import abstractmethod
 
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import \
+    AbstractBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.mod_builders\
     .abstract_mod_builder import AbstractModBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -10,7 +12,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property, item_limb_property
 
 
-class AbstractRigBuilder(AbstractModBuilder):
+class AbstractRigBuilder(AbstractBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(AbstractRigBuilder, self).__init__(pymel_limb, limb_settings)

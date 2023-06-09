@@ -104,6 +104,12 @@ class AbstractBuilder(ABC):
     global_anim_grp = item_root_limb_property('anim_grp', None)
     all_skin_set = item_root_limb_property('all_skin_set', None)
 
+    global_guides_root_grp = item_root_limb_property('guides_root_grp', None)
+    guides_grp = item_root_limb_property('guides_grp', None)
+    guide_helpers_grp = item_root_limb_property('guide_helpers_grp', None)
+    guide_joints_grp = item_root_limb_property('guide_joints_grp', None)
+    guide_locks_grp = item_root_limb_property('guide_locks_grp', None)
+
     @property
     def builder_type(self):
         return self.__class__.__name__
@@ -115,6 +121,42 @@ class AbstractBuilder(ABC):
     @property
     def root(self):
         return self.pymel_limb.root
+
+    @property
+    def guides(self):
+        return self.pymel_limb.get_guides()
+
+    @property
+    def base_guide(self):
+        return self.pymel_limb.get_base_guide()
+
+    @property
+    def split_guides(self):
+        return self.pymel_limb.get_split_guides()
+
+    @property
+    def tip_guide(self):
+        return self.pymel_limb.get_tip_guide()
+
+    @property
+    def up_guide(self):
+        return self.pymel_limb.get_up_guide()
+
+    @property
+    def guide_joints(self):
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.GUIDE_JOINTS)
+
+    @property
+    def split_guide_joints(self):
+        try:
+            return self.pymel_limb.get_split_guide_joints()
+        except pm.MayaAttributeError as e:
+            return []
+
+    @property
+    def fly_controller(self):
+        return self.root.get_anims()[-1]
 
     @property
     def aim_vector_name(self):

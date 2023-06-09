@@ -11,7 +11,7 @@ from smks_core.utils.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.utils.python.math_tools import is_close
 from .pymel_limb_exceptions import NoGuidesError, ExistingModError, \
-    NotDeletedError
+    NotDeletedError, TipGuideError, UpGuideError, BaseGuideError
 
 from ..limb_settings import LimbSettings
 from .pymel_limb_attributes import AttributesEnum
@@ -159,28 +159,6 @@ class PymelLimbController(object):
         for pymel_limb in pymel_limbs:
             if pymel_limb.name() == name:
                 return pymel_limb
-
-    # @classmethod
-    # def get_selected_pymel_limbs(cls):
-    #     """
-    #     Return a list of selected pymel_limbs
-    #     :return: selected pymel_limbs
-    #     :rtype: list
-    #     """
-    #     pymel_limbs = cls.get_pymel_limbs()
-    #     return pm.ls(pymel_limbs, sl=True)
-
-    # @classmethod
-    # def get_selected_pymel_limbs_of_type(cls, limb_type):
-    #     """
-    #     Return a list of selected pymel_limbs with specific limb_type
-    #     :param limb_type: specific desired limb_type name
-    #     :rtype limb_type: str
-    #     :return: selected pymel_limbs
-    #     :rtype: list
-    #     """
-    #     type_specific_pymel_limbs = cls.get_pymel_limbs_of_type(limb_type)
-    #     return pm.ls(type_specific_pymel_limbs, sl=True)
 
     @staticmethod
     def parent_limb(pymel_limb, new_parent_pymel_limb):
@@ -360,11 +338,11 @@ class PymelLimbController(object):
         children_pymel_limbs = pymel_limb.get_children(ad=False)
         guides_grp = pymel_limb.get_guides_grp()
         for child in children_pymel_limbs:
-            LOGGER.debug('Getting base guide from {}...'.format(child))
+            LOGGER.debug(f'Getting base guide from {child}...')
             try:
                 child_base_guide = child.get_base_guide()
                 pm.parent(child_base_guide, guides_grp)
-            except NoGuidesError as e:
+            except (NoGuidesError, BaseGuideError) as e:
                 LOGGER.warning(str(e))
         LOGGER.debug(f'{ind.nt()}Unparenting children limbs from pymel_limb'
                     f' {pymel_limb} done.')
@@ -381,17 +359,18 @@ class PymelLimbController(object):
             raise TypeError(f'Expected a PymelLimb, got {pymel_limb} (type: '
                             f'{type(pymel_limb)})')
         base_guide = pymel_limb.get_base_guide()
-        tip_guide = pymel_limb.get_tip_guide()
-        up_guide = pymel_limb.get_up_guide()
-        if tip_guide and up_guide:
-            try:
-                direction = get_local_normalized_vector(base_guide, tip_guide)
-                LOGGER.debug(f'direction: {direction}')
-                pymel_limb.set_locked_attribute(AttributesEnum.DIRECTION,
-                                                direction)
-            except ZeroDivisionError as e:
-                LOGGER.warning(str(e))
 
+        try:
+            tip_guide = pymel_limb.get_tip_guide()
+        except TipGuideError:
+            tip_guide = None
+
+        try:
+            up_guide = pymel_limb.get_up_guide()
+        except UpGuideError:
+            up_guide = None
+
+        if up_guide:
             try:
                 up_direction = get_local_normalized_vector(base_guide, up_guide)
                 LOGGER.debug(f'up_direction: {up_direction}')
@@ -400,10 +379,18 @@ class PymelLimbController(object):
             except ZeroDivisionError as e:
                 LOGGER.warning(str(e))
 
+        if tip_guide:
+            try:
+                direction = get_local_normalized_vector(base_guide, tip_guide)
+                LOGGER.debug(f'direction: {direction}')
+                pymel_limb.set_locked_attribute(AttributesEnum.DIRECTION,
+                                                direction)
+            except ZeroDivisionError as e:
+                LOGGER.warning(str(e))
+
             length = get_distance_between_items(base_guide, tip_guide)
             LOGGER.debug(f'length: {length}')
             pymel_limb.set_locked_attribute(AttributesEnum.LENGTH, length)
-            # raise RuntimeError('TMP')
 
     @classmethod
     def delete_limb_guides(cls, pymel_limb, indent=0):
@@ -422,7 +409,7 @@ class PymelLimbController(object):
         cls.unparent_child_limbs(pymel_limb)
 
         LOGGER.debug(f'{ind.nt(1)}Storing matrix from pymel_limb'
-                    f' {pymel_limb}...')
+                     f' {pymel_limb}...')
         stored_matrix = pm.xform(pymel_limb, q=True, ws=True, m=True)
         LOGGER.debug(f'{ind.nt(1)}stored_matrix: {stored_matrix}')
 
@@ -441,7 +428,7 @@ class PymelLimbController(object):
         cls.store_limb_directions(pymel_limb)
 
         LOGGER.debug(f'Getting guides delete attributes: {pymel_limb}...')
-        for attribute_name in pymel_limb.get_guides_delete_attributes():
+        for attribute_name in AttributesEnum.GUIDES_DELETE_ATTRIBUTES:
             # if attribute_name in (AttributesEnum.FOLLOWER_GUIDES, ):
             #     LOGGER.info(f'Skipping attribute_name {attribute_name}.')
             #     continue
@@ -466,10 +453,7 @@ class PymelLimbController(object):
     def delete_limb_rig(pymel_limb, indent=0):
         ind = Indent(indent)
         LOGGER.debug(f'{ind.nt()}Deleting limb {pymel_limb} rig...')
-        for attribute_name in pymel_limb.get_rig_delete_attributes():
-            # if attribute_name in (AttributesEnum.FOLLOWER_GUIDES, ):
-            #     LOGGER.info(f'Skipping attribute_name {attribute_name}.')
-            #     continue
+        for attribute_name in AttributesEnum.RIG_DELETE_ATTRIBUTES:
             LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
             try:
                 LOGGER.debug(f'{ind.nt(2)}Trying to delete {attribute_name} '
@@ -478,12 +462,6 @@ class PymelLimbController(object):
                 LOGGER.debug(f'{ind.nt(3)}Deleted {count} elements.')
             except pm.MayaAttributeError as e:
                 LOGGER.warning(f'{ind.nt(3)}{str(e)}')
-        # pm.delete(
-        #     pymel_limb.get_connected_elements(AttributesEnum.SYSTEM_NODES))
-        # # if pymel_limb.otherType.get() == PymonkEnum.ROOT:
-        # #     rig_grp = pymel_limb.get_system_nodes()[0]
-        # #     pm.delete(rig_grp)
-        # pymel_limb.reset_multi_attributes()
 
     @classmethod
     def get_limb_user_settings_attributes(cls, pymel_limb):

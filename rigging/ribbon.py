@@ -10,6 +10,9 @@ from smks_core.rigging import create
 
 
 class Ribbon(object):
+    """
+    DEPRECATED - Use RibbonRigBuilder instead
+    """
 
     @staticmethod
     def _get_string_axis(axis):

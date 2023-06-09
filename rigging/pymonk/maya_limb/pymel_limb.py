@@ -1,12 +1,8 @@
-import traceback
-
-from six import string_types
-
 import pymel.core as pm
+
 from pymel.internal.factories import virtualClasses
 
 from smks_core.logging import SPACE, Indent
-from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.exceptions import AttributeNameError
 from smks_core.utils.maya.joints import get_joint_type_index
@@ -14,26 +10,24 @@ from smks_core.logging import LOGGER
 from smks_core.naming_conventions import get_convention
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    TipGuideError, NoGuidesError, FollowerError
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    UpGuideError
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MissingRootError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
+    import FollowerError, BaseGuideError, UpGuideError, TipGuideError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
+    import MissingRootError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import unlock
+from .abstract_pymel_limb import AbstractPymelLimb
 
-from .pymel_limb_attributes import AttributesEnum as ae, AttributesEnum
-from ...connections import unlocked_connect_attr
+from .pymel_limb_attributes import AttributesEnum as ae
 
 
-class PymelLimb(pymel_tools.CustomPymelJoint):
+class PymelLimb(AbstractPymelLimb):
     """
     Pymel Virtual Instance that stores every important data necessary during
     the guiding and building process of any limb.
     Also stores the Graph 2d direction and position of the Limb for picker
     representation.
     """
-    # PymelLim specific
+    # PymelLimb specific
     _jointClassID = 'pymel_limb'
 
     @classmethod
@@ -110,7 +104,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     @property
     def label(self):
-        # core_name = self.naming_convention.get_core_name(self.nodeName())
         core_name = self.otherType.get()
         increment = str(self.increment.get()) if self.increment.get() else ''
 
@@ -156,14 +149,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     @staticmethod
     def is_valid_type(_type):
         """
-        Check if the _type exists in the list of possible types
+        Check if the given _type exists in the list of possible types
         :param _type: string
         :return: boolean
         """
-        if _type not in PymelLimb.AttributesEnum.MULTI_ATTRIBUTES:
-            return False
-        else:
-            return True
+        return _type in ae.MULTI_ATTRIBUTES
 
     def set_maya_joint_type_label(self, new_type):
         """
@@ -175,8 +165,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :type new_type: str
         """
         if new_type[0].isupper():
-            raise NameError('Expected lower case new_type, got {}.'.format(
-                new_type))
+            raise NameError(f'Expected lower case new_type, got {new_type}.')
         index = get_joint_type_index(new_type)
         self.setAttr('type', index)
         if index == 18:
@@ -271,20 +260,17 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
 
     @unlock
     def set_asset_name(self, asset_name):
-        if not isinstance(asset_name, string_types):
-            raise TypeError(
-                'Expected an asset_name of type {}, got {}'.format(
-                    string_types, type(asset_name)))
+        if not isinstance(asset_name, str):
+            raise TypeError(f'Expected an asset_name of type {str}, got '
+                            f'{type(asset_name)}')
 
         if self.otherType.get() != PymonkEnum.ROOT:
-            raise TypeError(
-                'Expected a \'{0}\', got {1}. Asset name can only be set on'
-                'PymelLimbs of type \'{0}\''.format(
-                    PymonkEnum.ROOT, self.otherType.get()))
+            raise TypeError(f'Expected a \'{PymonkEnum.ROOT}\', got '
+                            f'{self.otherType.get()}. Asset name can only be '
+                            f'set on PymelLimbs of type \'{PymonkEnum.ROOT}\'')
         LOGGER.debug(f'Adding {PymonkEnum.ASSET_NAME} string attribute to self'
                      f' {self}...')
         self.add_attr('string', PymonkEnum.ASSET_NAME)
-        # self.addAttr(PymonkEnum.ASSET_NAME, dataType="string")
         self.asset_name.set(asset_name)
 
     @unlock
@@ -337,8 +323,8 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if not parent_relatives:
             return None
         if len(parent_relatives) > 1:
-            raise IndexError('Expected only one parent relative for {}, '
-                             'got {}'.format(self, parent_relatives))
+            raise IndexError(f'Expected only one parent relative for {self}, '
+                             f'got {parent_relatives}')
         return parent_relatives[0]
 
     @unlock
@@ -358,31 +344,9 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :rtype: list
         :raise IndexError: if no connection is found from given attribute
         """
-        # try:
         attribute = self.get_attribute(attribute_name)
-        LOGGER.debug('Getting connected elements from attribute: {}'.format(
-            attribute))
+        LOGGER.debug(f'Getting connected elements from attribute: {attribute}')
         return pm.listConnections(attribute, d=True, s=False)
-        # except pm.MayaAttributeError as e:
-        #     LOGGER.error(str(e))
-        #     return None
-
-        # if pm.hasAttr(self, attribute_name):
-        #     return pm.listConnections(attribute, d=True, s=False)
-        # else:
-        #     return None
-        # connections = pm.listConnections(attribute, d=True, s=False)
-        # if not connections:
-        #     raise IndexError('Expected a connected guides_grp, '
-        #                      'got {}'.format(connections))
-        # return connections
-
-    # def get_connections(self, attribute_name):
-    #     if pm.hasAttr(self, attribute_name):
-    #         return pm.listConnections(
-    #             self.get_attribute(self, attribute_name), d=True, s=False)
-    #     else:
-    #         return None
 
     def get_connected_element(self, attribute_name):
         """
@@ -394,14 +358,11 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         connections = self.get_connected_elements(attribute_name)
         if not connections:
-            raise ConnectionError(
-                'No connection found from attribute named \'{}\''.format(
-                    attribute_name))
+            raise ConnectionError(f'No connection found from attribute named '
+                                  f'\'{attribute_name}\'')
         if len(connections) > 1:
-            raise IndexError(
-                'Expected a single connection in attribute named \'{}\', '
-                'got {}'.format(
-                    attribute_name, len(connections)))
+            raise IndexError(f'Expected a single connection in attribute named '
+                             f'\'{attribute_name}\', got {len(connections)}')
         return connections[0]
 
     def get_guides_grp(self):
@@ -477,40 +438,58 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         if not leaders:
             return None
         if len(leaders) > 1:
-            raise IndexError('Expected a single leader, got {}'.format(leaders))
+            raise IndexError(f'Expected a single leader, got {leaders}')
         return leaders[0]
 
     def get_base_guide(self):
         try:
-            return self.get_guides()[0]
-        except IndexError:
-            raise NoGuidesError(f'{self} has no guide built yet.')
-
-    def get_split_guides(self):
-        return self.get_guides()[1:-2]
-
-    def get_split_guide_joints(self):
-        return self.get_guide_joints()[1:]
+            return self.get_connected_element(ae.BASE_GUIDE)
+        except pm.MayaAttributeError as e:
+            raise BaseGuideError(str(e))
 
     def get_up_guide(self):
-        guides = self.get_guides()
-        if len(guides) < 2:
-            return None
-        up_guide = guides[-1]
-        if not pm.objExists(up_guide.up):
-            raise UpGuideError('Up guide {} has no up attribute'.format(
-                up_guide))
-        return up_guide
+        """
+        Return the up guide if the limb has any and None if the limb has only
+        1 single guide.
+        :return: up guide
+        :rtype: pm.nt.Transform, None
+        :raises:
+            UpGuideError: if no guide has any "up" attribute
+        """
+        try:
+            return self.get_connected_element(ae.UP_GUIDE)
+        except pm.MayaAttributeError as e:
+            raise UpGuideError(str(e))
 
     def get_tip_guide(self):
+        """
+        Return the tip guide if the limb has any and None if the limb has only
+        1 single guide.
+        :return: tip guide
+        :rtype: pm.nt.Transform, None
+        :raises:
+            TipGuideError: if no guide has any "tip" attribute
+        """
         try:
-            tip_guide = self.get_guides()[-2]
-        except IndexError:
-            return None
-        if not pm.objExists(tip_guide.tip):
-            raise TipGuideError('Tip guide {} has no tip attribute'.format(
-                tip_guide))
-        return tip_guide
+            return self.get_connected_element(ae.TIP_GUIDE)
+        except pm.MayaAttributeError as e:
+            raise TipGuideError(str(e))
+
+    def get_split_guides(self):
+        return [guide for guide in self.get_guides() if guide not in (
+            self.get_base_guide(), self.get_tip_guide(), self.get_up_guide())]
+
+    def get_base_guide_joint(self):
+        return self.get_connected_element(ae.BASE_GUIDE_JOINT)
+
+    def get_split_guide_joints(self):
+        try:
+            guide_joints = self.get_base_guide_joint()
+            base_guide_joint = self.get_base_guide_joint()
+        except pm.MayaAttributeError:
+            return
+        return [guide_joint for guide_joint in guide_joints
+                if guide_joint not in (base_guide_joint, )]
 
     def get_follower_guides(self):
         return self.get_connected_elements(ae.FOLLOWER_GUIDES)
@@ -617,12 +596,12 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         :rtype: pm.nt.Transform
         """
         return self.get_ik_anims()[-1]
-        # try:
-        #     # return self.get_connected_element(ae.CHILDREN_CONTROLLERS_ANCHOR)
-        # except (pm.MayaAttributeError, ConnectionError):
-        #     return self.get_ik_controllers()[-1]
 
     def get_multi_attributes(self):
+        """
+        :return: list of all user defined multi attributes.
+        :rtype: list
+        """
         multi_attributes = []
         for attr in pm.listAttr(self, ud=True):
             LOGGER.debug(attr)
@@ -636,18 +615,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
     def reset_multi_attributes(self):
         for attr in self.get_multi_attributes():
             self.reset_multi_attr(attr)
-
-    @staticmethod
-    def get_guides_delete_attributes():
-        return ae.GUIDES_DELETE_ATTRIBUTES
-
-    @staticmethod
-    def get_mod_delete_attributes():
-        return ae.MOD_DELETE_ATTRIBUTES
-
-    @staticmethod
-    def get_rig_delete_attributes():
-        return ae.RIG_DELETE_ATTRIBUTES
 
     def delete_attr(self, attr):
         """
@@ -699,7 +666,6 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         LOGGER.debug(f'Deleting {self.name()}.{attribute_name}...')
         self.delete_attr(attribute_name)
         self.add_attr('multi', attribute_name)
-        # self.addAttr(attribute_name, multi=True)
 
     def delete_limb_elements(self, attribute_name):
         """
@@ -728,57 +694,29 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         self.reset_multi_attr(attribute_name)
         return elements_amount
 
-    # def add_label_attr(self, label):
-    #     self.addAttr(label, at='bool')
-    #
-    # def connect_label_element(self, element, label):
-    #     if not element:
-    #         raise ValueError('Expected a Maya node element, got {}'.format(
-    #             element))
-    #     if not label:
-    #         raise ValueError('Expected an attribute_name, got {}'.format(
-    #             label))
-    #     if not isinstance(label, string_types):
-    #         raise ValueError(
-    #             'Expected an attribute_name of type {}, got {}'.format(
-    #                 type(label), string_types))
-    #
-    #     try:
-    #         pymel_attr = self.get_attribute(attribute_name)
-
     def add_attribute(self, attribute_name, multi=True):
         """
         Add a new multi attribute for element connection to PymelLimb
         :return: pymel instance of an attribute
         :rtype: pm.Attribute
         """
-        # LOGGER.info(f'Adding attribute {attribute_name}...')
-        # try:
-        #     raise RuntimeError('TMP')
-        # except:
-        #     traceback.print_exc()
         if multi:
             self.add_attr('multi', ln=attribute_name)
-            # self.addAttr(attribute_name, multi=multi)
         else:
             self.add_attr('bool', ln=attribute_name)
-            # self.addAttr(attribute_name, at='bool')
         return self.get_attribute(attribute_name)
 
-    def _connect_element(
-            self, element, attribute_name,
-            element_plug_attribute_name=ae.LIMB_PART_TYPE,
-            multi=False):
+    def _connect_element(self, element, attribute_name,
+                         element_plug_attribute_name=ae.LIMB_PART_TYPE,
+                         multi=False):
         if not element:
-            raise ValueError('Expected a Maya node element, got {}'.format(
-                element))
+            raise ValueError(f'Expected a Maya node element, got {element}')
         if not attribute_name:
-            raise ValueError('Expected an attribute_name, got {}'.format(
-                attribute_name))
-        if not isinstance(attribute_name, string_types):
-            raise ValueError(
-                'Expected an attribute_name of type {}, got {}'.format(
-                    type(attribute_name), string_types))
+            raise ValueError(f'Expected an attribute_name, got '
+                             f'{attribute_name}')
+        if not isinstance(attribute_name, str):
+            raise ValueError(f'Expected an attribute_name of type '
+                             f'{type(attribute_name)}, got {str}')
         # source attribute (PymelLimb)
         ind = Indent(0)
         LOGGER.debug('Connecting element...')
@@ -944,7 +882,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
         """
         ind = Indent(0)
         LOGGER.info(f'{ind.nt()}Symmetrising self {self} from {pymel_limb}...')
-        for attr in AttributesEnum.SYMMETRIC_ATTRIBUTES:
+        for attr in ae.SYMMETRIC_ATTRIBUTES:
             LOGGER.info(f'{ind.nt(1)}mirroring attribute {attr}...')
             source_attr = pymel_limb.get_attribute(attr)
             LOGGER.info(f'{ind.nt(1)}source_attr: {source_attr}...')
@@ -955,7 +893,7 @@ class PymelLimb(pymel_tools.CustomPymelJoint):
             LOGGER.info(f'{ind.nt(1)}destination_value: {destination_value}...')
             self.set_locked_attribute(attr, destination_value)
 
-        for attr in AttributesEnum.SIGNED_ATTRIBUTES:
+        for attr in ae.SIGNED_ATTRIBUTES:
             LOGGER.info(f'{ind.nt(1)}mirroring attribute {attr}...')
             source_attr = pymel_limb.get_attribute(attr)
             LOGGER.info(f'{ind.nt(1)}source_attr: {source_attr}...')
