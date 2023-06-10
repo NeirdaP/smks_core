@@ -24,7 +24,7 @@ from smks_core.rigging.xforms import position_to_matrix
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingTipJointError
+    ExistingTipJointError, TipGuideError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -49,7 +49,7 @@ class RibbonRigBuilder(BaseRibbonRigBuilder):
 
         try:
             self._create_tip_joint()
-        except ExistingTipJointError as e:
+        except (ExistingTipJointError, TipGuideError) as e:
             LOGGER.warning(str(e))
 
         self._initialize_parameters()
