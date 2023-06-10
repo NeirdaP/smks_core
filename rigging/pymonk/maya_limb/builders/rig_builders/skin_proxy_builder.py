@@ -137,19 +137,21 @@ class SkinProxyBuilder(AbstractRigBuilder):
 
         curve_items = []
         count = 0
+
         for i, item in enumerate(items):
-            for option, sign in ((self.pre_inter, -1),
-                         (None, None),
-                         (self.post_inter, 1)):
+            for option, sign in ((self.pre_inter, -1), (True, None),
+                                 (self.post_inter, 1)):
+                if not option:
+                    continue
                 _name = f'{name}_{count}'
-                if option and sign == -1:
+                if sign == -1:
                     _name = f'{_name}_pre'
-                elif option and sign == 1:
+                elif sign == 1:
                     _name = f'{_name}_post'
                 curve_item = self._create_proxy_curve_item(item, i)
                 LOGGER.info(f'curve_item: {curve_item}')
                 count += 1
-                if option and sign:
+                if sign:
                     self.move_item(curve_item, inter=option, sign=sign)
                 curve_items.append(curve_item)
         LOGGER.debug(f'curve_items: {curve_items}')
@@ -176,6 +178,9 @@ class SkinProxyBuilder(AbstractRigBuilder):
         end = 0
         for i, joint in enumerate(self.items):
             LOGGER.info(f'{ind.nt(1)}joint [{i}]: {joint}')
+            LOGGER.info(f'{ind.nt(1)}self.pre_inter [{i}]: {self.pre_inter}')
+            LOGGER.info(f'{ind.nt(1)}self.post_inter [{i}]: {self.post_inter}')
+
             if end:
                 start = end + 1
             end = start + 4
