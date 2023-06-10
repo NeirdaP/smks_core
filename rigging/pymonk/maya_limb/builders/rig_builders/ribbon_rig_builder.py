@@ -3,6 +3,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_ribbon_rig_builder import \
     BaseRibbonRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_proxy_builder import \
+    SkinProxyBuilder
 
 from smks_core.utils.python.math_tools import perpendicular_vector
 

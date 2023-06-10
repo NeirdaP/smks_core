@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.math_tools import perpendicular_vector
 
@@ -141,13 +142,25 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         for i, joint in enumerate(self.skin_joints):
             LOGGER.debug(f'    - [{i}] {joint}')
 
+    def _add_attr(self, *args, **kwargs):
+        """
+        Add a new attribute to self.system_grp
+        :param args:
+        :type args:
+        :param kwargs:
+        :type kwargs:
+        :return: new attr
+        :rtype: pm.Attribute
+        """
+        return add_attr(self.system_grp, *args, **kwargs)
+
     def _create_system_grp(self):
         # self.system_grp = pm.createNode(
         #     'transform', name='.'.join([self.base_name, 'system', 'grp']))
         self.system_grp = self._create_group('system',
                                              parent=self.global_system_grp)
-        ribbon_attr = add_attr(self.system_grp, attr_type='string', ln='ribbon',
-                               dv=str(self.__dict__))
+        ribbon_attr = self._add_attr(attr_type='string', ln='ribbon',
+                                     dv=str(self.__dict__))
         pm.setAttr(ribbon_attr, str(self.__dict__), type='string')
         if not self.system_grp:
             raise RuntimeError('No system_grp were created.')
@@ -363,8 +376,9 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         #                                      name=f'{self.base_name}_crvFromSurf')
         # curve_info_node = pm.createNode('curveInfo',
         #                                 name=f'{self.base_name}_curveInfo')
-        curve_from_surf_node = self._create_node('curveFromSurfaceIso')
-        curve_info_node = self._create_node('curveInfo')
+        curve_from_surf_node = self._create_node(
+            NodeTypes.CURVE_FROM_SURFACE_ISO)
+        curve_info_node = self._create_node(NodeTypes.CURVE_INFO)
 
         LOGGER.debug(f'{ind.nt(1)}curve_from_surf_node: {curve_from_surf_node}')
         LOGGER.debug(f'{ind.nt(1)}curve_info_node: {curve_info_node}')
@@ -385,20 +399,14 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         pm.connectAttr(curve_from_surf_node.outputCurve,
                        curve_info_node.inputCurve)
 
-        add_attr(
-            self.system_grp, attr_type='separator', ln='length_info',
-            nn='[LENGTH INFO]')
-        rest_length_attr = add_attr(
-            self.system_grp, 'double', 'rest_length', dv=self.length)
-        current_length_attr = add_attr(
-            self.system_grp, 'double', 'current_length', dv=self.length)
-        add_attr(
-            self.system_grp, attr_type='separator', ln='stretch_info',
-            nn='[STRETCH INFO]')
-        stretch_ratio_attr = add_attr(
-            self.system_grp, 'double', 'stretch_ratio', dv=1.0)
-        mass_comp_attr = add_attr(
-            self.system_grp, 'double', 'mass_compensation', dv=1.0)
+        self._add_attr('separator', ln='length_info', nn='[LENGTH INFO]')
+        rest_length_attr = self._add_attr('double', 'rest_length',
+                                          dv=self.length)
+        current_length_attr = self._add_attr('double', 'current_length',
+                                             dv=self.length)
+        self._add_attr('separator', ln='stretch_info', nn='[STRETCH INFO]')
+        stretch_ratio_attr = self._add_attr('double', 'stretch_ratio', dv=1.0)
+        mass_comp_attr = self._add_attr('double', 'mass_compensation', dv=1.0)
 
         pm.connectAttr(curve_info_node.arcLength, current_length_attr)
         # divide to get stretch ratio
@@ -750,9 +758,8 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
 
-        self._create_anim_set(
-            attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,
-                        AttributesEnum.RIBBON_FOLLOWER_ANIMS))
+        self._create_anim_set(attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,
+                                          AttributesEnum.RIBBON_FOLLOWER_ANIMS))
         self._post_build()
 
     def delete(self):

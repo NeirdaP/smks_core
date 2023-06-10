@@ -1,3 +1,4 @@
+import logging
 from abc import abstractmethod
 
 import pymel.core as pm
@@ -249,10 +250,12 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         self._delete_memory_locators()
         split_guides = self.split_guides
         split_guide_joints = self.split_guide_joints
+        LOGGER.info(f'split_guides: {split_guides}')
+        LOGGER.info(f'split_guide_joints: {split_guide_joints}')
         LOGGER.info(f'Storing matrices from {len(split_guides)} split_guides '
                     f'...')
-        for i, (guide, guide_joint) in enumerate(
-                zip(split_guides, split_guide_joints)):
+        for i, (guide, guide_joint) in enumerate(zip(split_guides,
+                                                     split_guide_joints)):
             LOGGER.info(f'guide: {guide}')
             matrix = pm.xform(guide, q=True, ws=True, m=True)
             LOGGER.info(f'matrix: {matrix}')

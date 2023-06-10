@@ -132,7 +132,10 @@ class AbstractBuilder(ABC):
 
     @property
     def split_guides(self):
-        return self.pymel_limb.get_split_guides()
+        try:
+            return self.pymel_limb.get_split_guides()
+        except pm.MayaAttributeError as e:
+            return []
 
     @property
     def tip_guide(self):
@@ -283,9 +286,8 @@ class AbstractBuilder(ABC):
     #     self.pymel_limb.connect_multi_element(node, pymonk_type)
     #     return node
 
-    def _create_guide_joint(
-            self, name, parent=None,
-            matrix=IDENTITY, pymonk_type=AttributesEnum.GUIDE_JOINTS):
+    def _create_guide_joint(self, name, parent=None, matrix=IDENTITY,
+                            pymonk_type=AttributesEnum.GUIDE_JOINTS):
         """
         Create a joint named after self.limb_name and self.side
         :param name: extra string to be added to the name after side and
@@ -302,9 +304,8 @@ class AbstractBuilder(ABC):
         :return: joint node
         :rtype: pm.nt.Joint
         """
-        guide_joint = create.base_joint(
-            matrix=matrix,
-            extra_part=name, parent=parent, **self.naming_args)
+        guide_joint = create.base_joint(matrix=matrix, extra_part=name,
+                                        parent=parent, **self.naming_args)
         self.pymel_limb.connect_multi_element(guide_joint, pymonk_type)
         return guide_joint
 

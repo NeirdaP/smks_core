@@ -133,17 +133,17 @@ class GuideBuilder(SimpleGuideBuilder):
     def _create_guide_joints(self):
         guides = self.split_guides
         guides.insert(0, self.base_guide)
-        LOGGER.info('Creating joints for guides: {}'.format(guides))
+        LOGGER.info(f'Creating joints for guides: {guides}')
         for i, guide in enumerate(guides):
-            LOGGER.info('{}'.format(guide))
+            LOGGER.info(f'{guide}')
             if i:
                 parent = self.guide_joints[-1]
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
-            joint = self._create_guide_joint(
-                str(i + 1), parent=parent,
-                pymonk_type=AttributesEnum.GUIDE_JOINTS)
+            joint = self._create_guide_joint(str(i + 1), parent=parent)
+            if not i:
+                self.base_guide_joint = guide
             joint.radius.set(self.pymel_limb.radius.get())
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)

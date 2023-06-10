@@ -109,9 +109,9 @@ class RootGuideBuilder(GuideBuilder):
             guide = self.guides[i]
             # self._create_base_or_split_node(i)
             extra_part = self.controller_names[i]
-            guide_joint = self._create_guide_joint(
-                extra_part, parent=parent,
-                pymonk_type=AttributesEnum.GUIDE_JOINTS)
+            guide_joint = self._create_guide_joint(extra_part, parent=parent)
+            if not i:
+                self.base_guide_joint = guide_joint
             pm.parentConstraint(guide, guide_joint)
             parent = guide_joint
 

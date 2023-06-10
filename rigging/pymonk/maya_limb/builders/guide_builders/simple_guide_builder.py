@@ -174,7 +174,7 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         length = self.length
         limb_segments = self.limb_segments
 
-        self._create_base_and_split_guides(limb_segments)
+        self._create_base_and_split_guides()
         base_guide = self.base_guide
 
         self._constrain_pymel_limb()
@@ -187,7 +187,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         if not len(guides) > 1:
             return
 
-        self._place_tip_and_up_guides()
         self._create_guide_curve()
         for i, split_guide in enumerate(self.split_guides):
             split_guide.radius.set(0.75)

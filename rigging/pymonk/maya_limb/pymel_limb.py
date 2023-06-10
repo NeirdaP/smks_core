@@ -11,7 +11,8 @@ from smks_core.naming_conventions import get_convention
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
-    import FollowerError, BaseGuideError, UpGuideError, TipGuideError
+    import FollowerError, BaseGuideError, UpGuideError, TipGuideError, \
+    NoGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import MissingRootError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import unlock
@@ -444,7 +445,7 @@ class PymelLimb(AbstractPymelLimb):
     def get_base_guide(self):
         try:
             return self.get_connected_element(ae.BASE_GUIDE)
-        except pm.MayaAttributeError as e:
+        except (pm.MayaAttributeError, ConnectionError) as e:
             raise BaseGuideError(str(e))
 
     def get_up_guide(self):
@@ -458,7 +459,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         try:
             return self.get_connected_element(ae.UP_GUIDE)
-        except pm.MayaAttributeError as e:
+        except (pm.MayaAttributeError, ConnectionError) as e:
             raise UpGuideError(str(e))
 
     def get_tip_guide(self):
@@ -472,22 +473,37 @@ class PymelLimb(AbstractPymelLimb):
         """
         try:
             return self.get_connected_element(ae.TIP_GUIDE)
-        except pm.MayaAttributeError as e:
+        except (pm.MayaAttributeError, ConnectionError) as e:
             raise TipGuideError(str(e))
 
     def get_split_guides(self):
-        return [guide for guide in self.get_guides() if guide not in (
-            self.get_base_guide(), self.get_tip_guide(), self.get_up_guide())]
+        base_guide = self.get_base_guide()
+        try:
+            tip_guide = self.get_tip_guide()
+        except TipGuideError as e:
+            LOGGER.warning(str(e))
+            tip_guide = None
+        try:
+            up_guide = self.get_up_guide()
+        except UpGuideError as e:
+            LOGGER.warning(str(e))
+            up_guide = None
+
+        return [guide for guide in self.get_guides()
+                if guide not in (base_guide, tip_guide, up_guide)]
 
     def get_base_guide_joint(self):
         return self.get_connected_element(ae.BASE_GUIDE_JOINT)
 
     def get_split_guide_joints(self):
         try:
-            guide_joints = self.get_base_guide_joint()
+            guide_joints = self.get_guide_joints()
+        except pm.MayaAttributeError:
+            raise NoGuidesError(f'Limb {self} has no guides.')
+        try:
             base_guide_joint = self.get_base_guide_joint()
         except pm.MayaAttributeError:
-            return
+            raise BaseGuideError(f'Limb {self} has no base_guide.')
         return [guide_joint for guide_joint in guide_joints
                 if guide_joint not in (base_guide_joint, )]
 

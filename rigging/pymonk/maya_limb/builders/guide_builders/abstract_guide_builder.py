@@ -38,6 +38,13 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
 
 
 class AbstractGuideBuilder(AbstractBuilder):
+
+    class GuideTypes:
+        BASE = 'base'
+        SPLIT = 'split'
+        TIP = 'tip'
+        UP = 'up'
+
     class GuideColors:
         BASE = 'green'
         SPLIT = 'light blue'
@@ -346,29 +353,75 @@ class AbstractGuideBuilder(AbstractBuilder):
         self._create_tip_guide()
         self._create_up_guide()
 
-    def _get_guide_color(self, guide):
-        if guide == self.base_guide:
-            return self.GuideColors.BASE
-        elif guide == self.tip_guide:
-            return self.GuideColors.TIP
-        elif guide == self.up_guide:
-            return self.GuideColors.UP
-        else:
-            return self.GuideColors.SPLIT
+    def _get_guide_type(self, guide):
+        """
+        Get a guide color based on guide's function in the guide hierarchy
+        (base, tip, up or split)
+        :param guide: guide transform
+        :type guide: pm.Transform
+        :return: color name
+        :rtype: str
+        """
+        if not guide:
+            raise ValueError(f'Expected a guide, got: {guide}')
+        try:
+            base_guide = self.base_guide
+        except pm.MayaAttributeError:
+            base_guide = None
 
-    def _get_guide_shader(self, guide):
-        if guide == self.base_guide:
-            return self.base_guides_shader
-        elif guide == self.tip_guide:
-            return self.tip_guides_shader
-        elif guide == self.up_guide:
-            return self.up_guides_shader
+        try:
+            tip_guide = self.tip_guide
+        except pm.MayaAttributeError:
+            tip_guide = None
+
+        try:
+            up_guide = self.up_guide
+        except pm.MayaAttributeError:
+            up_guide = None
+
+        if guide == base_guide:
+            return self.GuideTypes.BASE
+        elif guide == tip_guide:
+            return self.GuideTypes.TIP
+        elif guide == up_guide:
+            return self.GuideTypes.UP
         else:
-            return self.split_guides_shader
+            return self.GuideTypes.SPLIT
+
+    def _get_guide_color(self, guide_type):
+        """
+        Get a guide color based on guide's function in the guide hierarchy
+        (base, tip, up or split)
+        :param guide_type: guide type name (base, split, up or tip)
+        :type guide_type: str
+        :return: color name
+        :rtype: str
+        """
+        guide_colors = {self.GuideTypes.BASE: self.GuideColors.BASE,
+                        self.GuideTypes.TIP: self.GuideColors.TIP,
+                        self.GuideTypes.UP: self.GuideColors.UP,
+                        self.GuideTypes.SPLIT: self.GuideColors.SPLIT}
+        return guide_colors.get(guide_type)
+
+    def _get_guide_shader(self, guide_type):
+        """
+        Get a guide shader base on guide_type
+        :param guide_type: guide type name (base, split, up or tip)
+        :type guide_type: str
+        :return: guide shader
+        :rtype: pm.Shader
+        """
+        guide_shaders = {self.GuideTypes.BASE: self.base_guides_shader,
+                         self.GuideTypes.TIP: self.tip_guides_shader,
+                         self.GuideTypes.UP: self.tip_guides_shader,
+                         self.GuideTypes.SPLIT: self.split_guides_shader}
+        return guide_shaders.get(guide_type)
 
     def _set_guide_color(self, guide):
-        set_color(guide, color=self._get_guide_color(guide))
-        assign_lambert(guide, self._get_guide_shader(guide), use_existing=True)
+        guide_type = self._get_guide_type(guide)
+        set_color(guide, color=self._get_guide_color(guide_type))
+        assign_lambert(guide, self._get_guide_shader(guide_type),
+                       use_existing=True)
 
     def _set_guides_color(self):
         """
