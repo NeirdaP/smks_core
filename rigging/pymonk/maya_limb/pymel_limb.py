@@ -32,7 +32,7 @@ class PymelLimb(AbstractPymelLimb):
     _jointClassID = 'pymel_limb'
 
     @classmethod
-    def _postCreateVirtual(cls, new_node, **kwargs):
+    def _postCreateVirtual(cls, new_node, LIMB_SIDES_ENUM_LIST=None, **kwargs):
         """
         Mimics ModelLoc's _postCreateVirtual and add more attributes
         :param new_node: New Virtual Instance node
@@ -314,6 +314,22 @@ class PymelLimb(AbstractPymelLimb):
         current_index = self.side.get()
         side_name = enum_dict.get(current_index)
         return side_name.lower() if side_name != 'None' else None
+
+    def get_side_names(self):
+        limb_sides = self.limb_sides.get()
+        if limb_sides == 1:
+            side_names = (self.get_side_name(), )
+        elif limb_sides == 3:
+            side_names = (PymonkEnum.LEFT, PymonkEnum.EXPLICIT_CENTER,
+                          PymonkEnum.RIGHT)
+        else:
+            raise ValueError(f'Expected either a limb_sides value of 1 or 3, '
+                             f'got {limb_sides}.')
+        LOGGER.info(f'Returning side_names: {side_names}')
+        return side_names
+
+    def get_limb_sides(self):
+        return self.limb_sides.get()
 
     @property
     def is_sided(self):

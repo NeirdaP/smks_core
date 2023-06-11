@@ -1,6 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.rigging.ribbon_tools import attach_ribbon
+from smks_core.rigging.ribbon_tools import add_mass_compensation
 from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.math_tools import perpendicular_vector
@@ -366,8 +368,9 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
-    def add_mass_compensation(self):
+    def _add_mass_compensation(self):
         """Add Mass Compensation."""
+        add_mass_compensation()
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Adding mass compensation on {self.pymel_limb} '
                     f'ribbon...')
@@ -458,7 +461,7 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
             half_stretch_ratio_attr = self._get_half_stretch_ratio_attr(
                 curve_from_surf_node, curve_info_node, half=i)
 
-    def add_skin_proxy(self):
+    def _add_skin_proxy(self):
         """Add Skin Proxy."""
         if not self.follower_skin_joints:
             LOGGER.error('No follower_joints created yet.')
@@ -707,22 +710,24 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         self._create_leader_skin_joints(width)
 
     def _attach_ribbon(self):
-        """Constrain Ribbon."""
-        for i, ((radius, jnt), anim_null) in enumerate(
-                zip(self.radii, self.leader_anim_nulls)):
-            if jnt:
-                LOGGER.info(f'[{i}] Constraining jnt {jnt} > anim_null '
-                            f'{anim_null}...')
-                pm.parentConstraint(jnt, anim_null, mo=False)
-            else:
-                prev_leader_anim = self.leader_anims[i - 1]
-                next_leader_anim = self.leader_anims[i + 1]
-                pm.parentConstraint(prev_leader_anim, next_leader_anim,
-                                    anim_null, mo=False)
-                LOGGER.info(f'[{i}] Constraining prev_leader_anim'
-                            f'next_leader_anim '
-                            f'{prev_leader_anim}, {next_leader_anim} > '
-                            f'anim_null {anim_null}...')
+        joints = [jnt for radius, jnt in self.radii]
+        attach_ribbon(joints, self.leader_anim_nulls, self.leader_anims)
+        # """Constrain Ribbon."""
+        # for i, ((radius, jnt), anim_null) in enumerate(
+        #         zip(self.radii, self.leader_anim_nulls)):
+        #     if jnt:
+        #         LOGGER.info(f'[{i}] Constraining jnt {jnt} > anim_null '
+        #                     f'{anim_null}...')
+        #         pm.parentConstraint(jnt, anim_null, mo=False)
+        #     else:
+        #         prev_leader_anim = self.leader_anims[i - 1]
+        #         next_leader_anim = self.leader_anims[i + 1]
+        #         pm.parentConstraint(prev_leader_anim, next_leader_anim,
+        #                             anim_null, mo=False)
+        #         LOGGER.info(f'[{i}] Constraining prev_leader_anim'
+        #                     f'next_leader_anim '
+        #                     f'{prev_leader_anim}, {next_leader_anim} > '
+        #                     f'anim_null {anim_null}...')
 
     def build(self):
         """
@@ -753,8 +758,8 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
 
         self._create_anims()
 
-        self.add_mass_compensation()
-        self.add_skin_proxy()
+        self._add_mass_compensation()
+        self._add_skin_proxy()
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
 

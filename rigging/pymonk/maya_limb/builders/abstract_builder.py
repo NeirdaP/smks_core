@@ -65,6 +65,8 @@ class AbstractBuilder(ABC):
         self.limb_segments = self.pymel_limb.segments.get()
         self.naming_convention = self.pymel_limb.naming_convention
         self.side_name = self.pymel_limb.get_side_name()
+        self.limb_sides = self.pymel_limb.get_limb_sides()
+        self.limb_side_names = self.pymel_limb.get_side_names()
         # self.ik_fk = self.pymel_limb.ik_fk.get()
         self.color = self.pymel_limb.color.get()
         self.auto_follow = self.pymel_limb.auto_follow.get()

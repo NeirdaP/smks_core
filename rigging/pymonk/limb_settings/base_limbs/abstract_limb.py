@@ -33,6 +33,7 @@ class AbstractLimb(object):
         self.side = PymonkEnum.CENTER
         # self.color = PymonkEnum.YELLOW
         self.increment = 0
+        self.limb_sides = 1
         self.graph_offset = [0, 0]
         self.graph_position = [0, 0]
 

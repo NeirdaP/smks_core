@@ -23,6 +23,7 @@ class BaseLimbInitializer(object):
         self.set_limb_type(limb_settings.limb_type)
         self.set_draw_style(self.limb_draw_style)
         self.set_global_index(global_index)
+        self.set_limb_sides(limb_settings.limb_sides)
         self.set_graph_position(limb_settings.graph_position)
         for attr_name in AttributesEnum.LIMB_SETTINGS:
             value = limb_settings.__dict__.get(attr_name)
@@ -114,6 +115,14 @@ class BaseLimbInitializer(object):
             raise ValueError(f'Expected a global_index of type int, got '
                              f'{global_index}')
         self.set_attribute(AttributesEnum.GLOBAL_INDEX, global_index)
+
+    def set_limb_sides(self, limb_sides):
+        LOGGER.debug(f'Setting limb_sides {limb_sides} to self.pymel_limb '
+                     f'{self.pymel_limb}...')
+        if limb_sides not in (1, 3):
+            raise ValueError(f'Expected a limb_sides of either 1 or 3, got '
+                             f'{limb_sides}')
+        self.set_attribute(AttributesEnum.LIMB_SIDES, limb_sides)
 
     def set_radius(self, radius):
         self.set_attribute('radius', radius)

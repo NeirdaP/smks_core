@@ -70,8 +70,8 @@ class RibbonRigBuilder(BaseRibbonRigBuilder):
 
         self._create_anims()
 
-        self.add_mass_compensation()
-        self.add_skin_proxy()
+        self._add_mass_compensation()
+        self._add_skin_proxy()
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
 

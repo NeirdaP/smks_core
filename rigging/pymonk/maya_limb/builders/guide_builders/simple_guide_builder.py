@@ -170,26 +170,12 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         """
         Create guides for as many segments as limb has + 1 for the tip guide
         """
-        pymel_limb = self.pymel_limb
-        length = self.length
-        limb_segments = self.limb_segments
-
-        self._create_base_and_split_guides()
-        base_guide = self.base_guide
-
-        self._constrain_pymel_limb()
-
+        super(SimpleGuideBuilder, self)._create_guides()
         self._set_guides_color()
         self._place_base_guide()
-
-        guides = self.guides
-
-        if not len(guides) > 1:
+        if not len(self.guides) > 1:
             return
-
         self._create_guide_curve()
-        for i, split_guide in enumerate(self.split_guides):
-            split_guide.radius.set(0.75)
 
     def build(self):
         """

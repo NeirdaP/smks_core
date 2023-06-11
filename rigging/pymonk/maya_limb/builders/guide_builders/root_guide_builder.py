@@ -76,11 +76,13 @@ class RootGuideBuilder(GuideBuilder):
     #     self.guide_locks_grp = self._create_global_group('guide_locks')
     #     self._create_guide_helpers_grp()
 
-    def _create_guide_node(self, extra_part, parent):
-        return super(RootGuideBuilder, self)._create_guide_node(extra_part,
-                                                                self.guides_grp)
+    def _create_guide_node(self, extra_part, parent, radius=1.0,
+                           side_override=None):
+        return super(RootGuideBuilder, self)._create_guide_node(
+            extra_part, self.guides_grp, radius=radius,
+            side_override=side_override)
 
-    def _create_base_or_split_node(self, i):
+    def _create_base_or_split_node(self, i, side_override=None):
         """
         Create either a base or a split guide node
         (to create tip node, use _create_tip_node method)
@@ -141,7 +143,6 @@ class RootGuideBuilder(GuideBuilder):
         self._create_tip_and_up_guides()
         self._set_guides_color()
         self._place_base_guide()
-
         if not len(self.guides) > 1:
             return
         self._place_tip_and_up_guides()

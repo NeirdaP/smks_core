@@ -3,6 +3,7 @@ class AttributesEnum:
     GLOBAL_INDEX = 'global_index'
     INCREMENT = 'increment'
     SEGMENTS = 'segments'
+    LIMB_SIDES = 'limb_sides'
     AUTO_FOLLOW = 'auto_follow'
     AUTO_MIRROR = 'auto_mirror'
     SPACE_SWITCH = 'orient_switch'
@@ -128,8 +129,8 @@ class AttributesEnum:
     # Attribute Types
     BOOL_ATTRIBUTES = (AUTO_FOLLOW, AUTO_MIRROR, ADD_FK, ADD_IK,
                        SPACE_SWITCH, RIBBON)
-    SHORT_ATTRIBUTES = (GLOBAL_INDEX, INCREMENT, SEGMENTS, RIBBON_SECTIONS,
-                        ADD_MID_ANIMS)
+    SHORT_ATTRIBUTES = (GLOBAL_INDEX, INCREMENT, LIMB_SIDES, SEGMENTS,
+                        RIBBON_SECTIONS, ADD_MID_ANIMS)
     SHORT3_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
     DOUBLE_ATTRIBUTES = (LENGTH, FK, IK,)
     DOUBLE2_ATTRIBUTES = (GRAPH_POSITION,

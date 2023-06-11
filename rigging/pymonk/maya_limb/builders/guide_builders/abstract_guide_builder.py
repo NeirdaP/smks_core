@@ -1,3 +1,4 @@
+import traceback
 from abc import abstractmethod
 
 import pymel.core as pm
@@ -18,10 +19,8 @@ from smks_core.utils.maya.xforms import get_distance_between_items
 from smks_core.utils.maya.xforms import get_end_position
 
 from smks_core.rigging import create
-from smks_core.rigging.elements import RigElements
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import\
     AbstractBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -34,7 +33,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     SegmentsError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
-    item_root_limb_property, item_limb_property
+    item_limb_property
 
 
 class AbstractGuideBuilder(AbstractBuilder):
@@ -63,6 +62,19 @@ class AbstractGuideBuilder(AbstractBuilder):
         self.GUIDE_SHADER_NAME = 'guides_lambert'
         self.GUIDE_SHADER_ALPHA = (.922078,) * 3
         self.GUIDE_SHADER_INCANDESCENCE = (0.0324675, 0.0112143, 0)
+
+        LOGGER.info(f'self.limb_side_names: {self.limb_side_names}')
+        self.side_overrides = []
+        if len(self.limb_side_names) > 1:
+
+            middle_index = self.limb_segments // 2
+            side_index = 0
+            for i in range(self.limb_segments):
+                if i == middle_index:
+                    side_index = 1
+                self.side_overrides.append(self.limb_side_names[side_index])
+                if side_index == 1:
+                    side_index += 1
 
     base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
     tip_guide = item_limb_property(AttributesEnum.TIP_GUIDE, None)
@@ -290,7 +302,8 @@ class AbstractGuideBuilder(AbstractBuilder):
                 # parent_guide = parent_guide.getParent()
         return parent_guide
 
-    def _create_guide_node(self, extra_part, parent):
+    def _create_guide_node(self, extra_part, parent, radius=1.0,
+                           side_override=None):
         """
         Create a single guide node and connect it to the pymel_Limb
         Return an appropriate name for specific guide_node, based on the
@@ -298,29 +311,59 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         if not parent:
             raise MissingGuideParentError(f'Expected a parent, got {parent}.')
+        LOGGER.info(f'Creating guide node from {self.pymel_limb}')
+        LOGGER.info(f'extra_part: {extra_part}')
+        LOGGER.info(f'parent: {parent}')
+        LOGGER.info(f'radius: {radius}')
+        print(traceback.print_exc())
         name_kwargs = self.name_args.copy()
         name_kwargs['extra_part'] = extra_part
+        if side_override:
+            name_kwargs['side'] = side_override
         guide = create.guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
+        guide.radius.set(radius)
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
         return guide
 
-    def _create_base_or_split_node(self, i):
+    def _get_base_pr_split_node_extra_part(self, i, side_override):
+        limb_segments = self.limb_segments
+        half = limb_segments // 2
+        if limb_segments == 1:
+            return ''
+        if not side_override:
+            return str(i + 1)
+        if i == half:
+            return ''
+        if limb_segments == 3:
+            return ''
+        elif i > half:
+            return str(half - (i - half) + 1)
+        else:
+            return str(i + 1)
+
+    def _create_base_or_split_node(self, i, side_override=None):
         """
         Create either a base or a split guide node
         (to create tip node, use _create_tip_node method)
         :param i: node index
         """
         parent = self.guides[0] if i else self._get_parent_limb_guide()
-        extra_part = str(i + 1) if self.limb_segments > 1 else ''
-        guide = self._create_guide_node(extra_part=extra_part, parent=parent)
+        guide = self._create_guide_node(
+            extra_part=self._get_base_pr_split_node_extra_part(i,
+                                                               side_override),
+            parent=parent,
+            radius=0.75 if i else 1,
+            side_override=side_override)
         if not i:
             self.base_guide = guide
 
     def _create_base_and_split_guides(self):
-        limb_segments = self.limb_segments
-        for i in range(limb_segments):
-            self._create_base_or_split_node(i)
+        side_override = None
+        for i in range(self.limb_segments):
+            if self.side_overrides:
+                side_override = self.side_overrides[i]
+            self._create_base_or_split_node(i, side_override=side_override)
 
     def _constrain_pymel_limb(self):
         # matrix_constraint(self.base_guide, self.pymel_limb)
@@ -342,7 +385,8 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         Create an up guide node
         """
-        guide = self._create_guide_node(extra_part='up', parent=self.base_guide)
+        guide = self._create_guide_node(extra_part='up', parent=self.base_guide,
+                                        radius=0.25)
         self.up_guide = guide
         # guide.addAttr('up', at='bool')
         return guide
@@ -366,17 +410,17 @@ class AbstractGuideBuilder(AbstractBuilder):
             raise ValueError(f'Expected a guide, got: {guide}')
         try:
             base_guide = self.base_guide
-        except pm.MayaAttributeError:
+        except (pm.MayaAttributeError, ConnectionError):
             base_guide = None
 
         try:
             tip_guide = self.tip_guide
-        except pm.MayaAttributeError:
+        except (pm.MayaAttributeError, ConnectionError):
             tip_guide = None
 
         try:
             up_guide = self.up_guide
-        except pm.MayaAttributeError:
+        except (pm.MayaAttributeError, ConnectionError):
             up_guide = None
 
         if guide == base_guide:
@@ -654,7 +698,8 @@ class AbstractGuideBuilder(AbstractBuilder):
 
     @abstractmethod
     def _create_guides(self):
-        pass
+        self._create_base_and_split_guides()
+        self._constrain_pymel_limb()
 
     @abstractmethod
     def build(self):

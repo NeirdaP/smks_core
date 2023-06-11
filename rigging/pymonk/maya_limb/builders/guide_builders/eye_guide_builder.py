@@ -18,7 +18,7 @@ class EyeGuideBuilder(GuideBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(EyeGuideBuilder, self).__init__(pymel_limb, limb_settings)
 
-    def _create_guide_node(self, extra_part, parent=None):
+    def _create_guide_node(self, extra_part, parent=None, radius=1.0):
         """
         Create a single guide node and connect it ti the pymel_Limb
         Return an appropriate name for specific guide_node, based on the

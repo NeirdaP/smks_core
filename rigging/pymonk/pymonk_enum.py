@@ -10,6 +10,7 @@ class PymonkEnum:
     TOES = 'toes'
     SOLE = 'sole'
     CENTER = 'center'
+    EXPLICIT_CENTER = 'explicit_center'
     LEFT = 'left'
     RIGHT = 'right'
     SPECIAL = 'special'
@@ -17,6 +18,8 @@ class PymonkEnum:
     BLUE = MayaColorNames.BLUE
     GREEN = MayaColorNames.GREEN
     RED = MayaColorNames.RED
+
+    LIMB_SIDES_ENUM_LIST = (LEFT, CENTER, RIGHT)
 
     GREY = MayaColorNames.GREY
     LIGHT_YELLOW = MayaColorNames.LIGHT_YELLOW

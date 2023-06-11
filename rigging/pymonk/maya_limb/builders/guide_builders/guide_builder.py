@@ -209,8 +209,7 @@ class GuideBuilder(SimpleGuideBuilder):
         """
         Create guides for as many segments as limb has + 1 for the tip guide
         """
-        self._create_base_and_split_guides()
-        self._constrain_pymel_limb()
+        super(GuideBuilder, self)._create_guides()
         self._create_tip_and_up_guides()
         self._set_guides_color()
         self._place_base_guide()
@@ -223,9 +222,7 @@ class GuideBuilder(SimpleGuideBuilder):
             poly_plane = self._create_plane(vertices=4)
         else:
             poly_plane = self._create_plane()
-        self.up_guide.radius.set(0.25)
         for i, split_guide in enumerate(self.split_guides):
-            split_guide.radius.set(0.75)
             pm.geometryConstraint(poly_plane, split_guide)
 
     def build(self):

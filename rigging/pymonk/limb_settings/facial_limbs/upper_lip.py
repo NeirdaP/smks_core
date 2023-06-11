@@ -1,11 +1,13 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_center_limb import \
     BaseCenterLimb
+from smks_core.rigging.pymonk.limb_settings.base_limbs.three_sides_limb import \
+    ThreeSidesLimb
 
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.\
     simple_guide_builder import SimpleGuideBuilder
 
 
-class UpperLip(BaseCenterLimb):
+class UpperLip(ThreeSidesLimb):
     def __init__(self):
         super(UpperLip, self).__init__()
         self.graph_offset = [0, -80]
