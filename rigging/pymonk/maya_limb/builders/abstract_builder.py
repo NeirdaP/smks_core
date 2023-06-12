@@ -97,7 +97,9 @@ class AbstractBuilder(ABC):
 
         self.controller_names = [self.first_controller_name,
                                  self.second_controller_name,
-                                 self.third_controller_name]
+                                 self.third_controller_name,
+                                 'tip',
+                                 'up']
 
     global_rig_root_grp = item_root_limb_property('rig_root_grp', None)
     global_msh_grp = item_root_limb_property('msh_grp', None)
@@ -287,29 +289,6 @@ class AbstractBuilder(ABC):
     #     node = pm.createNode(item_type, n=node_name, parent=parent)
     #     self.pymel_limb.connect_multi_element(node, pymonk_type)
     #     return node
-
-    def _create_guide_joint(self, name, parent=None, matrix=IDENTITY,
-                            pymonk_type=AttributesEnum.GUIDE_JOINTS):
-        """
-        Create a joint named after self.limb_name and self.side
-        :param name: extra string to be added to the name after side and
-        limb_name
-        :type name: str
-        :param parent: optional transform parent (optional)
-        :type parent: pm.Transform
-        :param matrix: optional matrix so the item is created with a specific
-        transformation
-        :type matrix: list, tuple
-        :param pymonk_type: type of PymelLimb element to be connected
-        to. Default is AttributesEnum.SKIN_JOINTS (optional)
-        :type pymonk_type: str
-        :return: joint node
-        :rtype: pm.nt.Joint
-        """
-        guide_joint = create.base_joint(matrix=matrix, extra_part=name,
-                                        parent=parent, **self.naming_args)
-        self.pymel_limb.connect_multi_element(guide_joint, pymonk_type)
-        return guide_joint
 
     def _initialize_joint_from_pymel_limb(self, joint):
         if not isinstance(joint, pm.nt.Joint):

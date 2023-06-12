@@ -15,7 +15,7 @@ from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.shaders import assign_lambert
 from smks_core.utils.maya.shaders import create_shader
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.utils.maya.xforms import get_distance_between_items
+from smks_core.utils.maya.xforms import get_distance_between_items, IDENTITY
 from smks_core.utils.maya.xforms import get_end_position
 
 from smks_core.rigging import create
@@ -79,6 +79,7 @@ class AbstractGuideBuilder(AbstractBuilder):
     base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
     tip_guide = item_limb_property(AttributesEnum.TIP_GUIDE, None)
     up_guide = item_limb_property(AttributesEnum.UP_GUIDE, None)
+    base_guide_joint = item_limb_property(AttributesEnum.BASE_GUIDE_JOINT, None)
 
     @property
     def parent_guides(self):
@@ -231,13 +232,11 @@ class AbstractGuideBuilder(AbstractBuilder):
 
     def _pre_create(self):
         """
-        Check if some guides connected to limb_loc already exist
-        :return:
-        :rtype:
+        Check if some guides connected to PymelLimb already exist.
         :raises:
             ExistingGuidesError: if some guides already exist for Limb.
         """
-        if self.pymel_limb.get_guides():
+        if self.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb'
                                       f' {self.limb_name}.')
 
@@ -302,8 +301,7 @@ class AbstractGuideBuilder(AbstractBuilder):
                 # parent_guide = parent_guide.getParent()
         return parent_guide
 
-    def _create_guide_node(self, extra_part, parent, radius=1.0,
-                           side_override=None):
+    def _create_guide_node(self, i, parent, radius=1.0):
         """
         Create a single guide node and connect it to the pymel_Limb
         Return an appropriate name for specific guide_node, based on the
@@ -312,9 +310,18 @@ class AbstractGuideBuilder(AbstractBuilder):
         if not parent:
             raise MissingGuideParentError(f'Expected a parent, got {parent}.')
         LOGGER.info(f'Creating guide node from {self.pymel_limb}')
-        LOGGER.info(f'extra_part: {extra_part}')
+        LOGGER.info(f'i: {i}')
         LOGGER.info(f'parent: {parent}')
         LOGGER.info(f'radius: {radius}')
+
+        side_overrides = self.side_overrides
+        try:
+            side_override = side_overrides[i] if side_overrides else None
+        except IndexError as e:
+            LOGGER.warning(str(e))
+            side_override = None
+        extra_part = self._get_base_or_split_node_extra_part(i, side_override)
+        LOGGER.info(f'extra_part: {extra_part}')
         print(traceback.print_exc())
         name_kwargs = self.name_args.copy()
         name_kwargs['extra_part'] = extra_part
@@ -324,13 +331,30 @@ class AbstractGuideBuilder(AbstractBuilder):
         guide.radius.set(radius)
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
+        self._set_guide_color(guide)
+        if not i:
+            self.base_guide = guide
+            self._place_base_guide()
         return guide
 
-    def _get_base_pr_split_node_extra_part(self, i, side_override):
+    def _get_base_or_split_node_extra_part(self, i, side_override):
+        """
+
+        :param i:
+        :type i: int
+        :param side_override:
+        :type side_override: str
+        :return:
+        :rtype: str
+        """
         limb_segments = self.limb_segments
         half = limb_segments // 2
         if limb_segments == 1:
             return ''
+        if i == self.limb_segments:
+            return 'tip'
+        elif i == self.limb_segments + 1:
+            return 'up'
         if not side_override:
             return str(i + 1)
         if i == half:
@@ -342,60 +366,51 @@ class AbstractGuideBuilder(AbstractBuilder):
         else:
             return str(i + 1)
 
-    def _create_base_or_split_node(self, i, side_override=None):
-        """
-        Create either a base or a split guide node
-        (to create tip node, use _create_tip_node method)
-        :param i: node index
-        """
-        parent = self.guides[0] if i else self._get_parent_limb_guide()
-        guide = self._create_guide_node(
-            extra_part=self._get_base_pr_split_node_extra_part(i,
-                                                               side_override),
-            parent=parent,
-            radius=0.75 if i else 1,
-            side_override=side_override)
-        if not i:
-            self.base_guide = guide
+    def _create_guides(self):
+        limb_segments = self.limb_segments
+        guides_range = limb_segments + 2  # add 2 for tip and up
+        for i in range(guides_range):
+            parent = self.guides[0] if i else self._get_parent_limb_guide()
+            if i >= limb_segments:
+                parent = self.base_guide
+            self._create_guide_node(i, parent, radius=0.75 if i else 1)
 
-    def _create_base_and_split_guides(self):
-        side_override = None
-        for i in range(self.limb_segments):
-            if self.side_overrides:
-                side_override = self.side_overrides[i]
-            self._create_base_or_split_node(i, side_override=side_override)
+    def _create_guide_joint(self, i, parent=None, matrix=IDENTITY,
+                            pymonk_type=AttributesEnum.GUIDE_JOINTS):
+        """
+        Create a joint named after self.limb_name and self.side
+        :param i: extra string to be added to the name after side and
+        limb_name
+        :type i: int
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param matrix: optional matrix so the item is created with a specific
+        transformation
+        :type matrix: list, tuple
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SKIN_JOINTS (optional)
+        :type pymonk_type: str
+        :return: joint node
+        :rtype: pm.nt.Joint
+        """
+        try:
+            side_override = self.side_overrides[i] if self.side_overrides \
+                else None
+        except IndexError as e:
+            LOGGER.warning(str(e))
+            side_override = None
+        extra_part = self._get_base_or_split_node_extra_part(
+            i, side_override=side_override)
+        guide_joint = create.base_joint(matrix=matrix, extra_part=extra_part,
+                                        parent=parent, **self.naming_args)
+        self.pymel_limb.connect_multi_element(guide_joint, pymonk_type)
+        if not i:
+            self.base_guide_joint = guide_joint
+        return guide_joint
 
     def _constrain_pymel_limb(self):
         # matrix_constraint(self.base_guide, self.pymel_limb)
         pm.parentConstraint(self.base_guide, self.pymel_limb)
-
-    def _create_tip_guide(self):
-        """
-        Create a tip guide node
-        """
-        LOGGER.info(f'Creating tip guide for pymel_limb {self.pymel_limb}...')
-        guide = self._create_guide_node(extra_part='tip',
-                                        parent=self.base_guide)
-        self.tip_guide = guide
-        # guide.addAttr('tip', at='bool')
-        # LOGGER.info(f'tip_guide: {guide}')
-        return guide
-
-    def _create_up_guide(self):
-        """
-        Create an up guide node
-        """
-        guide = self._create_guide_node(extra_part='up', parent=self.base_guide,
-                                        radius=0.25)
-        self.up_guide = guide
-        # guide.addAttr('up', at='bool')
-        return guide
-
-    def _create_tip_and_up_guides(self):
-        LOGGER.info(f'Creating tip and up guides for pymel_limb '
-                    f'{self.pymel_limb}...')
-        self._create_tip_guide()
-        self._create_up_guide()
 
     def _get_guide_type(self, guide):
         """
@@ -432,6 +447,10 @@ class AbstractGuideBuilder(AbstractBuilder):
         else:
             return self.GuideTypes.SPLIT
 
+    @abstractmethod
+    def _create_guide_joints(self):
+        pass
+
     def _get_guide_color(self, guide_type):
         """
         Get a guide color based on guide's function in the guide hierarchy
@@ -466,13 +485,6 @@ class AbstractGuideBuilder(AbstractBuilder):
         set_color(guide, color=self._get_guide_color(guide_type))
         assign_lambert(guide, self._get_guide_shader(guide_type),
                        use_existing=True)
-
-    def _set_guides_color(self):
-        """
-        Set color for each guide node, based on their position in the limb
-        """
-        for guide in self.guides:
-            self._set_guide_color(guide)
 
     def _place_base_guide(self):
         """
@@ -695,11 +707,6 @@ class AbstractGuideBuilder(AbstractBuilder):
                                               AttributesEnum.GUIDE_SYSTEM_NODES)
 
         return poly_plane
-
-    @abstractmethod
-    def _create_guides(self):
-        self._create_base_and_split_guides()
-        self._constrain_pymel_limb()
 
     @abstractmethod
     def build(self):

@@ -76,13 +76,11 @@ class RootGuideBuilder(GuideBuilder):
     #     self.guide_locks_grp = self._create_global_group('guide_locks')
     #     self._create_guide_helpers_grp()
 
-    def _create_guide_node(self, extra_part, parent, radius=1.0,
-                           side_override=None):
+    def _create_guide_node(self, i, parent, radius=1.0):
         return super(RootGuideBuilder, self)._create_guide_node(
-            extra_part, self.guides_grp, radius=radius,
-            side_override=side_override)
+            i, self.guides_grp, radius=radius)
 
-    def _create_base_or_split_node(self, i, side_override=None):
+    def _create_base_or_split_node(self, i):
         """
         Create either a base or a split guide node
         (to create tip node, use _create_tip_node method)
@@ -90,30 +88,25 @@ class RootGuideBuilder(GuideBuilder):
         """
         extra_part = self.controller_names[i]
         ctrl_dict = self.controller_settings.get(extra_part)
-        guide = self._create_guide_node(extra_part, parent=None)
+        guide = self._create_guide_node(i, parent=None)
         if not i:
             self.base_guide = guide
         color = ctrl_dict.get('color', 'yellow')
         set_color(guide, color)
 
-    # def _create_guides(self):
-    #     """
-    #     Create guides for as many segments as limb has + 1 for the tip guide
-    #     :return:
-    #     :rtype:
-    #     """
-    #     for i in range(self.limb_segments):
-    #         self._create_base_or_split_node(i)
+    def _get_base_or_split_node_extra_part(self, i, side_override):
+        if side_override:
+            raise ValueError(f'Unexpected side_override {side_override} for '
+                             f'RootGuideBuilder.')
+        return self.controller_names[i]
 
     def _create_guide_joints(self):
         parent = self.guide_joints_grp
         for i in range(self.limb_segments):
             guide = self.guides[i]
             # self._create_base_or_split_node(i)
-            extra_part = self.controller_names[i]
-            guide_joint = self._create_guide_joint(extra_part, parent=parent)
-            if not i:
-                self.base_guide_joint = guide_joint
+
+            guide_joint = self._create_guide_joint(i, parent=parent)
             pm.parentConstraint(guide, guide_joint)
             parent = guide_joint
 
@@ -122,54 +115,22 @@ class RootGuideBuilder(GuideBuilder):
             guide_joint.s.set(lock=True)
             guide_joint.v.set(lock=True)
 
-    # def _get_node_position(self, start_position, direction_vector):
-    #     return get_end_position(start_position, direction_vector, 1.0)
-    #
-    # def _place_tip_and_up_guides(self):
-    #     """
-    #     Place tip and up guides.
-    #     """
-    #     base_p = self.base_position
-    #     for guide, direc in ((self.tip_guide, (0, 1, 0)),
-    #                          (self.up_guide, (0, 0, -1))):
-    #         pm.xform(guide, ws=True, t=self._get_node_position(base_p, direc))
-
-    def _create_guides(self):
-        """
-        Create guides for as many segments as limb has + 1 for the tip guide
-        """
-        self._create_base_and_split_guides()
-        self._constrain_pymel_limb()
-        self._create_tip_and_up_guides()
-        self._set_guides_color()
-        self._place_base_guide()
-        if not len(self.guides) > 1:
-            return
-        self._place_tip_and_up_guides()
-        self._check_distance_between_guides()
-
     def _lock_guides(self):
         guides = [guide for guide in self.guides if guide != self.fly_guide]
         for guide in guides:
             guide.t.set(lock=True)
             guide.r.set(lock=True)
-            # guide.s.set(lock=True)
             if guide != self.base_guide:
                 guide.v.set(False)
 
     def build(self):
         """
-                Create one or more guides from limb_loc stored data
-                """
-        # Check if some guides connected to limb_loc already exist
-        if self.guides:
-            # raise an error to avoid the creation of guides on top of previous
-            # guides
-            raise ExistingGuidesError(
-                'Some guides already exist for Limb {}'.format(self.limb_name))
-        self._init_guides_global_groups()
-        # self._init_global_groups()
+        Create one or more guides from limb_loc stored data
+        """
+        self._pre_create()
+        self._init_guides_global_groups()  # root specific
         self._create_guides()
+        self._constrain_pymel_limb()
         self._create_guide_joints()
         self._create_guide_controllers()
         self._set_guides_display_mode()

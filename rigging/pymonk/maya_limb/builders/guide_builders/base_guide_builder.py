@@ -1,21 +1,18 @@
-import logging
-from abc import abstractmethod
-
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
+    item_limb_property
 
 from smks_core.utils.maya import XFORM_ATTRIBUTES
 
 from smks_core.utils.maya.attributes import lock_attributes
+from smks_core.utils.maya.axes import show_local_axes
 
 from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging import create, DEFAULT_TRANSFORM_TYPE
-from smks_core.rigging.create.shape import create_shape
-from smks_core.rigging.elements import RigElements
-
 
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
     .abstract_guide_builder import AbstractGuideBuilder
@@ -29,14 +26,6 @@ from smks_core.rigging.shapes_lib import ShapePresets
 
 
 class BaseGuideBuilder(AbstractGuideBuilder):
-    # class GuideColors:
-    #     BASE = 'green'
-    #     SPLIT = 'light blue'
-    #     TIP = 'yellow'
-    #     UP = 'orange'
-    #     LOCKED = 'light grey'
-    #     LOCK_LOC = 'red'
-
     def __init__(self, pymel_limb, limb_settings):
         super(BaseGuideBuilder, self).__init__(pymel_limb, limb_settings)
 
@@ -52,9 +41,33 @@ class BaseGuideBuilder(AbstractGuideBuilder):
     def shape_preset(self):
         return PymonkEnum.DEFAULT_FK_CONTROLLER
 
-    @abstractmethod
     def _create_guide_joints(self):
-        pass
+        guides = self.split_guides
+        guides.insert(0, self.base_guide)
+        LOGGER.info(f'Creating joints for guides: {guides}')
+        for i, guide in enumerate(guides):
+            LOGGER.info(f'{guide}')
+            if i:
+                parent = self.guide_joints[-1]
+            else:
+                parent = self._get_parent_limb_guide_joint()
+            pm.select(parent, replace=True)
+            joint = self._create_guide_joint(i, parent=parent)
+            joint.radius.set(self.pymel_limb.radius.get())
+            show_local_axes(joint)
+            pm.pointConstraint(guide, joint)
+
+            # orient guide_joint
+            sign = -1 if guide == self.tip_guide else 1
+            pm.aimConstraint(self.guides[i + sign], joint,
+                             aimVector=[sign * _ for _ in self.aim_vector],
+                             upVector=self.up_vector,
+                             worldUpType='object',
+                             worldUpObject=self.up_guide)
+            joint.t.set(lock=True)
+            joint.r.set(lock=True)
+            joint.s.set(lock=True)
+            joint.v.set(lock=True)
 
     def _create_guide_controllers(self):
         LOGGER.info(f'Using shape preset {self.shape_preset} for {self} guide '
@@ -267,10 +280,19 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             for shape in memory_locator.getShapes():
                 shape.localScale.set(*[radius, ] * 3)
 
-    @abstractmethod
-    def build(self):
+    def _restore_guides_position(self):
         pass
 
-    @abstractmethod
+    def build(self):
+        self._pre_create()
+        self._create_guides()
+        self._constrain_pymel_limb()
+        self._create_guide_joints()
+        self._create_guide_controllers()
+        self._restore_guides_position()
+        if not len(self.guides) > 1:
+            return
+        self._create_guide_curve()
+
     def delete(self):
         pass

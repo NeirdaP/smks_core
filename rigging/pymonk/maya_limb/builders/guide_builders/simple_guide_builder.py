@@ -28,7 +28,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         # coordinates.
 
     base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
-    base_guide_joint = item_limb_property(AttributesEnum.BASE_GUIDE_JOINT, None)
 
     @property
     def root_guides(self):
@@ -128,10 +127,7 @@ class SimpleGuideBuilder(BaseGuideBuilder):
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
             joint = self._create_guide_joint(
-                str(i + 1), parent=parent,
-                pymonk_type=AttributesEnum.GUIDE_JOINTS)
-            if not i:
-                self.base_guide_joint = joint
+                i, parent=parent, pymonk_type=AttributesEnum.GUIDE_JOINTS)
             joint.radius.set(self.pymel_limb.radius.get())
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
@@ -166,26 +162,12 @@ class SimpleGuideBuilder(BaseGuideBuilder):
                     guide_memory_shape = guide_memory.getShape()
                     split_joint.radius.set(guide_memory_shape.localScaleX.get())
 
-    def _create_guides(self):
-        """
-        Create guides for as many segments as limb has + 1 for the tip guide
-        """
-        super(SimpleGuideBuilder, self)._create_guides()
-        self._set_guides_color()
-        self._place_base_guide()
-        if not len(self.guides) > 1:
-            return
-        self._create_guide_curve()
-
     def build(self):
         """
         Create one or more guides from limb_loc stored data
         """
-        self._pre_create()
-        self._create_guides()
-        self._create_guide_joints()
-        self._create_guide_controllers()
-        self._restore_guides_position()
+        super(SimpleGuideBuilder, self).build()
+
 
     def delete(self):
         pass

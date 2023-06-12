@@ -54,6 +54,7 @@ class EyeGuideBuilder(GuideBuilder):
     def build(self):
         self._pre_create()
         self._create_guides()
+        self._constrain_pymel_limb()
         self._create_guide_joints()
         # self._create_guide_controllers()
         # make eye radius dynamic, based on distance between base and tip guides
