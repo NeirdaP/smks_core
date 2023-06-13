@@ -19,7 +19,8 @@ from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MirrorPymelLimbError, NoGuidesError, GuidesMismatchError
+    MirrorPymelLimbError, NoGuidesError, GuidesMismatchError, \
+    PymelLimbAttributeError
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.shapes_lib import ShapePresets
@@ -34,12 +35,33 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         try:
             return self.pymel_limb.get_connected_elements(
                 AttributesEnum.GUIDES_MEMORY)
-        except (pm.MayaAttributeError, ConnectionError):
+        except PymelLimbAttributeError as e:
             return []
 
     @property
     def shape_preset(self):
         return PymonkEnum.DEFAULT_FK_CONTROLLER
+
+    @property
+    def parent_guide_joints(self):
+        return self.parent_pymel_limb.get_guide_joints()
+
+    @property
+    def parent_last_guide_joint(self):
+        parent_last_guide_joint = self.parent_guide_joints[-1]
+        return parent_last_guide_joint
+
+    def _get_parent_limb_guide_joint(self):
+        """
+        :return: best parent's guide_joint, usually, last_guide_joint
+        :rtype: Pymel instance of parent limb guide_joint node
+        """
+        if not self.parent_pymel_limb:
+            return None
+        if self.parent_pymel_limb.otherType.get() == PymonkEnum.ROOT:
+            return self.guide_joints_grp
+        else:
+            return self.parent_last_guide_joint
 
     def _create_guide_joints(self):
         guides = self.split_guides

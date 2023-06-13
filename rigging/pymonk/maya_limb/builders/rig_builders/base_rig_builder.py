@@ -10,7 +10,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import \
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .abstract_rig_builder import AbstractRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingTipJointError
+    ExistingTipJointError, PymelLimbAttributeError
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya import IDENTITY
 from smks_core.utils.maya.display import set_color_index
@@ -178,7 +178,7 @@ class BaseRigBuilder(AbstractRigBuilder):
                 if pm.objExists(self.tip_joint):
                     raise ExistingTipJointError(f'A Tip joint already exists '
                                                 f'for {self.pymel_limb}.')
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
 
         LOGGER.debug(f'Creating tip_joint for limb {self.pymel_limb}...')
@@ -251,7 +251,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         first_controller_parent = self._get_first_anim_parent()
         try:
             parent = self.fk_anim_grp
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
             parent = first_controller_parent
 
@@ -291,7 +291,7 @@ class BaseRigBuilder(AbstractRigBuilder):
                 if child_fk_controllers:
                     pm.parent(child_fk_controllers[0],
                               self.pymel_limb.get_best_fk_anim_parent())
-            except pm.MayaAttributeError:
+            except PymelLimbAttributeError:
                 continue
 
     def _parent_children_elements(self):

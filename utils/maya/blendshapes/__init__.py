@@ -1,10 +1,9 @@
-from smks_core.logging import LOGGER, SPACE, Indent
 import maya.cmds as mc
 import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.exceptions import InvalidBlendshapeNodeError
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core import naming_conventions
 from smks_core.utils.maya.pymel_tools import get_pm_types
 
 BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
@@ -189,66 +188,6 @@ def get_input_blendshapes_from_node(blendshape_node=''):
     input_targets = mc.listConnections(
         blendshape_node_inputTarget_attribute)
     return input_targets
-
-
-def add_input_blendshape(
-        target_geo, base_geo, front_of_chain=True, prefix='',
-        topology_check=False, naming_convention=None, indent=0):
-    """
-    Add last selected item as blendshape target of every other selected item.
-    """
-    ind = Indent(indent)
-
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
-    naming_conventions.check_convention(naming_convention)
-
-    # target_geo = pm.PyNode(target_geo)
-    if not pm.objExists(target_geo):
-        raise RuntimeError(f'Expected a target_geo, got: {target_geo}.')
-
-    # base_geo = pm.PyNode(base_geo)
-    if not pm.objExists(base_geo):
-        raise RuntimeError(f'Expected a base_geo, got: {base_geo}.')
-
-    if type(target_geo) != type(base_geo):
-        raise TypeError(
-            f'Unable to connect items of different types:\n'
-            f'{SPACE}target_shape: \'{target_geo}\' ({target_geo.type()})\n'
-            f'{SPACE}initial_base_shape: \'{base_geo}\' ({base_geo.type()})')
-
-    LOGGER.debug(f'prefix: {prefix}')
-    LOGGER.debug(f'base_geo.nodeName: {base_geo.nodeName(stripNamespace=True)}')
-
-    bs_node_name = naming_convention.get_name(
-        f'{prefix}{base_geo.nodeName(stripNamespace=True)}', 'blendShape')
-    LOGGER.debug(f'bs_node_name: {bs_node_name}')
-    if pm.objExists(bs_node_name):
-        LOGGER.warning(f'Name {bs_node_name} already exists')
-        bs_node = pm.PyNode(bs_node_name)
-        bs_node = pm.blendShape(bs_node, e=True,
-                                t=(base_geo, 1, target_geo, 1.0))
-    else:
-        pm.select(clear=True)
-        LOGGER.debug(f'target_geo: {target_geo}')
-        LOGGER.debug(f'base_geo: {base_geo}')
-        LOGGER.debug(f'pm.blendShape({target_geo}, {base_geo}, '
-                     f'frontOfChain={front_of_chain}, '
-                     f'topologyCheck={topology_check}, name={bs_node_name})')
-        bs_node = pm.blendShape(target_geo, base_geo, frontOfChain=front_of_chain,
-                                topologyCheck=topology_check,
-                                name=bs_node_name)[0]
-
-    # for target in pm.blendShape(bs_node, q=True, target=True):
-    for weight in pm.listAttr(bs_node.w, m=True):
-        # target = target.split(':')[-1]
-        LOGGER.debug(f'{ind.nt(1)}bs_node: {bs_node}')
-        LOGGER.debug(f'{ind.nt(1)}weight: {weight}')
-        bs = pm.Attribute(f'{str(bs_node)}.{weight}')
-        LOGGER.debug(f'{ind.nt(2)}Setting weight {weight} value to 1...')
-        # pm.setAttr(bs, 1)
-        bs.set(1)
-    return bs_node
 
 
 def add_input_blendshapes(items, frontOfChain=True, prefix='',

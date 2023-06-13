@@ -2,19 +2,14 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.rigging.create import controller
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    SolePlacementError, LimbTypeError
+    SolePlacementError, LimbTypeError, PymelLimbAttributeError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.bounding_boxes import get_dimensions_from_joints, \
     get_items_bounding_box
-from smks_core.rigging.update_item_shape import _set_shape_scale
-from smks_core.rigging.update_item_shape import update_items_shape
-from smks_core.rigging.display import set_auto_color
-from smks_core.rigging.rig_tools import add_null
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes \
     import AttributesEnum
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -116,7 +111,7 @@ class SoleRigBuilder(IkRigBuilder):
             ik_handles = pymel_limb.get_ik_handles()
             LOGGER.debug(f'ik_handles: {ik_handles}')
             return ik_handles
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.error(str(e))
             return []
 
@@ -134,7 +129,7 @@ class SoleRigBuilder(IkRigBuilder):
             ik_handle_null = pymel_limb.get_ik_handle_null()[0]
             LOGGER.debug(f'ik_handle_null: {ik_handle_null}')
             return ik_handle_null
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.error(str(e))
             return None
 
@@ -311,7 +306,7 @@ class SoleRigBuilder(IkRigBuilder):
             ik_controller = pymel_limb.get_ik_anims()[-1]
             if not ik_controller:
                 return None
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
             return None
 
@@ -340,7 +335,7 @@ class SoleRigBuilder(IkRigBuilder):
             ik_root_null = pymel_limb.get_ik_root_null()
             if not ik_root_null:
                 return None
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
             return None
 
@@ -369,7 +364,7 @@ class SoleRigBuilder(IkRigBuilder):
             ik_offset_null = pymel_limb.get_ik_offset_null()
             if not ik_offset_null:
                 return None
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
             return None
 

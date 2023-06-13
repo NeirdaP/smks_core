@@ -9,7 +9,7 @@ from smks_core.utils.python.math_tools import perpendicular_vector
 
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.skinning import copy_skin
-from smks_core.utils.maya.blendshapes import add_input_blendshape
+from smks_core.rigging.blendshape_tools import add_input_blendshape
 
 from smks_core.utils.python.math_tools import similar_float_lists, \
     compare_list_values
@@ -23,7 +23,7 @@ from smks_core.rigging.xforms import position_to_matrix
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingTipJointError
+    ExistingTipJointError, PymelLimbAttributeError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -46,7 +46,8 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
 
         try:
             self.sections = self.pymel_limb.ribbon_sections.get()
-        except (pm.MayaAttributeError, AttributeError) as e:
+        except PymelLimbAttributeError as e:
+            # TO REMOVE LATER
             LOGGER.warning(f'{e}. Forcing 5 sections.')
             self.sections = 5
 

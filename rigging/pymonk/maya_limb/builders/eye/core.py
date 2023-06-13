@@ -93,7 +93,7 @@ class Core(EyeAbstractBuilder):
     # def _create_anim_grp(self):
     #     try:
     #         return self.anim_grp
-    #     except (pm.MayaAttributeError, ConnectionError) as e:
+    #     except PymelLimbAttributeError as e:
     #         LOGGER.warning(str(e))
     #         LOGGER.debug('Creating anim groups...')
     #         self.anim_grp = self._create_group('anim')

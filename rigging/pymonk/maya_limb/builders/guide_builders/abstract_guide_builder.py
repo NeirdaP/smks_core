@@ -27,7 +27,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError, \
-    BaseGuideError
+    BaseGuideError, PymelLimbAttributeError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuideParentError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -154,7 +154,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         visible = []
         try:
             visible.append(self.global_guides_root_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         for grp in visible:
             grp.v.set(True)
@@ -162,15 +162,15 @@ class AbstractGuideBuilder(AbstractBuilder):
         hidden = []
         try:
             hidden.append(self.global_anim_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         try:
             hidden.append(self.global_msh_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         try:
             hidden.append(self.global_system_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         for grp in hidden:
             grp.v.set(False)
@@ -178,7 +178,7 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guides_root_grp(self):
         try:
             pm.objExists(self.global_guides_root_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.global_guides_root_grp = self._create_global_group(
                 'guides_root', parent=self.global_rig_root_grp)
@@ -187,7 +187,7 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guide_helpers_grp(self):
         try:
             pm.objExists(self.guide_helpers_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.guide_helpers_grp = self._create_global_group(
                 'guide_helpers', parent=self.global_guides_root_grp)
@@ -198,7 +198,7 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guides_grp(self):
         try:
             pm.objExists(self.guides_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.guides_grp = self._create_global_group(
                 'guides', parent=self.global_guides_root_grp)
@@ -207,7 +207,7 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guide_joints_grp(self):
         try:
             pm.objExists(self.guide_joints_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.guide_joints_grp = self._create_global_group(
                 'guide_joints', parent=self.global_guides_root_grp)
@@ -216,7 +216,7 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guide_locks_grp(self):
         try:
             pm.objExists(self.guide_locks_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.guide_locks_grp = self._create_global_group(
                 'guide_locks', parent=self.global_guides_root_grp)
@@ -278,10 +278,16 @@ class AbstractGuideBuilder(AbstractBuilder):
         :rtype: Pymel instance of parent limb guide node
         """
         if not self.parent_pymel_limb:
-            return None
+            guides_grp = self.guides_grp
+            LOGGER.info(f'Returning guides_grp: {guides_grp} because '
+                        f'self.parent_pymel_limb is: {self.parent_pymel_limb}')
+            return guides_grp
         parent_guide = self.parent_base_guide
+        LOGGER.info(f'parent_guide: {parent_guide}')
         if parent_guide is None:
+            LOGGER.info(f'    parent_guide is None.')
             parent_guide = self.parent_base_guide
+            LOGGER.info(f'    parent_guide: {parent_guide}')
         else:
             # if parent has only one child, then set it to follow mode
             LOGGER.info(f'self.parent_pymel_limb.auto_follow.get(): '
@@ -308,12 +314,14 @@ class AbstractGuideBuilder(AbstractBuilder):
         current segment value (i) and the total amount of segments the limb has.
         """
         if not parent:
-            raise MissingGuideParentError(f'Expected a parent, got {parent}.')
+            raise MissingGuideParentError(f'Expected a parent guide, for new '
+                                          f'{self.pymel_limb} guide, got: '
+                                          f'{parent}.')
         LOGGER.info(f'Creating guide node from {self.pymel_limb}')
         LOGGER.info(f'i: {i}')
         LOGGER.info(f'parent: {parent}')
         LOGGER.info(f'radius: {radius}')
-
+        limb_segments = self.limb_segments
         side_overrides = self.side_overrides
         try:
             side_override = side_overrides[i] if side_overrides else None
@@ -335,6 +343,15 @@ class AbstractGuideBuilder(AbstractBuilder):
         if not i:
             self.base_guide = guide
             self._place_base_guide()
+            LOGGER.info(f'Created self.base_guide: {self.base_guide}')
+        elif i == limb_segments:
+            self.tip_guide = guide
+            LOGGER.info(f'Created self.tip_guide: {self.tip_guide}')
+        elif i == limb_segments + 1:
+            self.up_guide = guide
+            LOGGER.info(f'Created self.up_guide: {self.up_guide}')
+        else:
+            LOGGER.info(f'Created split_guide: {guide}')
         return guide
 
     def _get_base_or_split_node_extra_part(self, i, side_override):
@@ -370,9 +387,18 @@ class AbstractGuideBuilder(AbstractBuilder):
         limb_segments = self.limb_segments
         guides_range = limb_segments + 2  # add 2 for tip and up
         for i in range(guides_range):
+            LOGGER.info('Getting parent from self._get_parent_limb_guide()...')
             parent = self.guides[0] if i else self._get_parent_limb_guide()
+            LOGGER.info(f'parent: {parent}')
             if i >= limb_segments:
+                LOGGER.info('Getting parent from self.base_guide...')
+                LOGGER.info(f'self.base_guide: {self.base_guide}')
                 parent = self.base_guide
+                LOGGER.info(f'parent: {parent}')
+            if not parent:
+                raise MissingGuideParentError(f'Expected a parent guide, for '
+                                              f'new {self.pymel_limb} guide, '
+                                              f'got: {parent}.')
             self._create_guide_node(i, parent, radius=0.75 if i else 1)
 
     def _create_guide_joint(self, i, parent=None, matrix=IDENTITY,
@@ -425,17 +451,17 @@ class AbstractGuideBuilder(AbstractBuilder):
             raise ValueError(f'Expected a guide, got: {guide}')
         try:
             base_guide = self.base_guide
-        except (pm.MayaAttributeError, ConnectionError):
+        except PymelLimbAttributeError as e:
             base_guide = None
 
         try:
             tip_guide = self.tip_guide
-        except (pm.MayaAttributeError, ConnectionError):
+        except PymelLimbAttributeError as e:
             tip_guide = None
 
         try:
             up_guide = self.up_guide
-        except (pm.MayaAttributeError, ConnectionError):
+        except PymelLimbAttributeError as e:
             up_guide = None
 
         if guide == base_guide:
@@ -738,7 +764,7 @@ class AbstractGuideBuilder(AbstractBuilder):
                     LOGGER.info('Adding parent constraint...')
                     pm.parentConstraint(self.pymel_limb, follower_tip_guide)
                     # matrix_constraint(self.pymel_limb, follower_tip_guide)
-        except pm.MayaAttributeError as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
 
         self.root.v.set(0)

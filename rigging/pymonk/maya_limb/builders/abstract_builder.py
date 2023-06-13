@@ -22,7 +22,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    MultipleChildrenLimbsError, ExistingGlobalGroupError, NodeOperationError
+    MultipleChildrenLimbsError, ExistingGlobalGroupError, NodeOperationError, \
+    PymelLimbAttributeError, NoGuidesJointsError, BaseGuideJointError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes
@@ -73,6 +74,22 @@ class AbstractBuilder(ABC):
         LOGGER.debug(f'self.pymel_limb: {self.pymel_limb} (auto_follow: '
                     f'{self.auto_follow})')
 
+        self.first_controller_name = \
+            self.naming_convention.get_first_controller_name()
+        self.second_controller_name = \
+            self.naming_convention.get_second_controller_name()
+        self.third_controller_name = \
+            self.naming_convention.get_third_controller_name()
+        self.controller_settings = {
+            self.first_controller_name: {'color': 'green'},
+            self.second_controller_name: {'shape': 'Arrow4'},
+            self.third_controller_name: {'shape': 'Fly'}}
+        self.controller_names = [self.first_controller_name,
+                                 self.second_controller_name,
+                                 self.third_controller_name,
+                                 'tip',
+                                 'up']
+
         self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
 
         self.aim_vector = self.pymel_limb.aim_vector.get()
@@ -94,12 +111,6 @@ class AbstractBuilder(ABC):
         self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
         self.naming_args = dict(self.name_args)
         self.naming_args['naming_convention'] = self.naming_convention
-
-        self.controller_names = [self.first_controller_name,
-                                 self.second_controller_name,
-                                 self.third_controller_name,
-                                 'tip',
-                                 'up']
 
     global_rig_root_grp = item_root_limb_property('rig_root_grp', None)
     global_msh_grp = item_root_limb_property('msh_grp', None)
@@ -138,7 +149,7 @@ class AbstractBuilder(ABC):
     def split_guides(self):
         try:
             return self.pymel_limb.get_split_guides()
-        except pm.MayaAttributeError as e:
+        except PymelLimbAttributeError as e:
             return []
 
     @property
@@ -158,7 +169,7 @@ class AbstractBuilder(ABC):
     def split_guide_joints(self):
         try:
             return self.pymel_limb.get_split_guide_joints()
-        except pm.MayaAttributeError as e:
+        except (NoGuidesJointsError, BaseGuideJointError) as e:
             return []
 
     @property
@@ -202,18 +213,6 @@ class AbstractBuilder(ABC):
     @property
     def parent_controllers(self):
         return self.parent_pymel_limb.get_anims()
-
-    @property
-    def first_controller_name(self):
-        return self.naming_convention.get_first_controller_name()
-
-    @property
-    def second_controller_name(self):
-        return self.naming_convention.get_second_controller_name()
-
-    @property
-    def third_controller_name(self):
-        return self.naming_convention.get_third_controller_name()
 
     @property
     def shape_direction(self):
@@ -607,7 +606,7 @@ class AbstractBuilder(ABC):
     def _init_global_rig_root_grp(self):
         try:
             pm.objExists(self.global_rig_root_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.global_rig_root_grp = self._create_global_group('rig_root')
             pm.lockNode(self.global_rig_root_grp, lock=True)
@@ -615,7 +614,7 @@ class AbstractBuilder(ABC):
     def _init_global_msh_grp(self):
         try:
             pm.objExists(self.global_msh_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.global_msh_grp = self._create_global_group(
                 'msh', parent=self.global_rig_root_grp)
@@ -624,7 +623,7 @@ class AbstractBuilder(ABC):
     def _init_global_system_grp(self):
         try:
             pm.objExists(self.global_system_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.global_system_grp = self._create_global_group(
                 'system', parent=self.global_rig_root_grp)
@@ -634,7 +633,7 @@ class AbstractBuilder(ABC):
     def _init_global_skin_grp(self):
         try:
             pm.objExists(self.global_skin_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.global_skin_grp = self._create_global_group(
                 'skin', parent=self.global_system_grp)
@@ -643,7 +642,7 @@ class AbstractBuilder(ABC):
     def _init_global_anim_grp(self):
         try:
             pm.objExists(self.global_anim_grp)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(f'{e}. Creating it.')
             self.global_anim_grp = self._create_global_group(
                 'anim', parent=self.global_rig_root_grp)
@@ -667,7 +666,7 @@ class AbstractBuilder(ABC):
         """
         try:
             pm.sets(self.all_skin_set, addElement=geometries)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
             all_skin_set_name = self.naming_convention.get_name('all_skin',
                                                                 'set')

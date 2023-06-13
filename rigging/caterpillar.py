@@ -1,4 +1,5 @@
 import maya.cmds
+import smks_core.rigging.blendshape_tools
 from smks_core.utils.maya import attributes, blendshapes
 from smks_core.logging import SPACE
 
@@ -19,7 +20,7 @@ def create_aligned_duplicates(number, model, length_ref_attr, instance=True):
             transform = maya.cmds.duplicate(model, rr=True)[0]
         print(('{}transform: {}').format(SPACE, transform))
 
-        blendshapes.add_input_blendshape([transform, model], front_of_chain=True)
+        smks_core.rigging.blendshape_tools.add_input_blendshape([transform, model], front_of_chain=True)
 
         # Offset instance
         mult = maya.cmds.createNode(

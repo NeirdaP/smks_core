@@ -8,7 +8,7 @@ def run():
 
 def create_test_node(test_type):
     """
-    Create an attribute holder test node of type transform
+    Create an attribute holder tests node of type transform
     :return:
     :rtype:
     """
@@ -24,7 +24,7 @@ def create_test_node(test_type):
 
 def add_test_attr(test_item, attr_type, attr_name):
     """
-    Add a user defined test attribute
+    Add a user defined tests attribute
     :param test_item:
     :type test_item:
     :param attr_type:
@@ -166,7 +166,7 @@ def test_proxy_attribute():
 
         else:
             raise RuntimeError(
-                'Unexpected test: input_state: {}, output_state: {}'.format(
+                'Unexpected tests: input_state: {}, output_state: {}'.format(
                     input_state, output_state))
 
         proxy_input_connections = get_input_connections(proxy_attribute)

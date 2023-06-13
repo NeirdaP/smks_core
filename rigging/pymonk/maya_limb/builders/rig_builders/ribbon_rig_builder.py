@@ -10,7 +10,7 @@ from smks_core.utils.python.math_tools import perpendicular_vector
 
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.skinning import copy_skin
-from smks_core.utils.maya.blendshapes import add_input_blendshape
+from smks_core.rigging.blendshape_tools import add_input_blendshape
 
 from smks_core.utils.python.math_tools import similar_float_lists, \
     compare_list_values

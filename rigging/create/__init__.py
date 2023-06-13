@@ -16,6 +16,7 @@ from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_GUIDE_RADIUS
 from . import abstract
 from . import shape
+from ...utils.maya.node_types import NodeTypes
 
 
 #  ____  _             _
@@ -334,20 +335,21 @@ def guide(
     shape.create_axes_locator_shape(new_guide)
 
     # Create leader radius attribute
-    radius_attr = add_attr(
-        new_guide, 'double', 'radius', min_value=MIN_RADIUS, dv=DEFAULT_GUIDE_RADIUS)
+    radius_attr = add_attr(new_guide, 'double', 'radius', min_value=MIN_RADIUS,
+                           dv=DEFAULT_GUIDE_RADIUS)
     # Connect new leader radius attribute in the shapes size attributes
     shapes = new_guide.getShapes()
     for _shape in shapes:
-        connections = list(set(_shape.listConnections(_shape, type='makeNurbSphere')))
+        connections = list(set(_shape.listConnections(_shape,
+                                                      type='makeNurbSphere')))
         if connections:
             for make_nurbs_sphere_node in connections:
                 pm.connectAttr(radius_attr, make_nurbs_sphere_node.radius)
         else:
             for axis in [_.upper() for _ in AXES]:
-                attribute_name = 'localScale{}'.format(axis)
+                attribute_name = f'localScale{axis}'
                 # check if shape has required attribute
-                attr_full_name = '{}.{}'.format(_shape, attribute_name)
+                attr_full_name = f'{_shape}.{attribute_name}'
                 attr_exists = pm.objExists(attr_full_name)
                 if attr_exists:
                     shape_attr = pm.Attribute(attr_full_name)
@@ -358,43 +360,37 @@ def guide(
     return new_guide
 
 
-def eye_guide(
-    core_name='new_guide_node#',
-    matrix=IDENTITY,
-    naming_convention=DEFAULT_NAMING_CONVENTION,
-    parent=None,
-    side=None,
-    extra_part='',
-    scale=DEFAULT_SCALE,
-    # shape_type=None,
-    shape_direction=DEFAULT_AIM_AXIS,
-    # shape_preset=DEFAULT_CONTROLLER,
-    transform_type=DEFAULT_TRANSFORM_TYPE
-):
+def eye_guide(core_name='new_guide_node#', matrix=IDENTITY,
+              naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
+              side=None, extra_part='', scale=DEFAULT_SCALE,
+              # shape_type=None,
+              shape_direction=DEFAULT_AIM_AXIS,
+              # shape_preset=DEFAULT_CONTROLLER,
+              transform_type=DEFAULT_TRANSFORM_TYPE):
     ind = Indent(0)
     _rig_element = RigElements.GUIDE
     new_guide = abstract.dag_node(
-        name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, side=side,
-            extra_part=extra_part),
+        name=naming_convention.get_name(core_name=core_name,
+                                        item_type=_rig_element, side=side,
+                                        extra_part=extra_part),
         parent=parent,
         shape_type=RigElements.NURBS_CURVE,
         matrix=matrix,
         scale=scale,
         shape_direction=shape_direction,
         shape_preset='Cube',
-        transform_type=transform_type if transform_type else RigElements.transform_type(
-            _rig_element)
-    )
+        transform_type=transform_type if transform_type
+        else RigElements.transform_type(_rig_element))
     shape.create_axes_locator_shape(new_guide)
 
     # Create leader radius attribute
-    radius_attr = add_attr(
-        new_guide, 'double', 'radius', min_value=MIN_RADIUS, dv=DEFAULT_GUIDE_RADIUS)
+    radius_attr = add_attr(new_guide, 'double', 'radius', min_value=MIN_RADIUS,
+                           dv=DEFAULT_GUIDE_RADIUS)
     # Connect new leader radius attribute in the shapes size attributes
     shapes = new_guide.getShapes()
     for _shape in shapes:
-        connections = list(set(_shape.listConnections(_shape, type='makeNurbSphere')))
+        connections = list(set(_shape.listConnections(_shape,
+                                                      type='makeNurbSphere')))
         if connections:
             for make_nurbs_sphere_node in connections:
                 pm.connectAttr(radius_attr, make_nurbs_sphere_node.radius)
@@ -413,25 +409,14 @@ def eye_guide(
     return new_guide
 
 
-def rig_node(
-        rig_node_type,
-        core_name='new_rig_node#',
-        matrix=IDENTITY,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        side=None,
-        scale=DEFAULT_SCALE,
-        # shape_type=None,
-        shape_direction=DEFAULT_AIM_AXIS,
-        shape_preset=DEFAULT_CONTROLLER,
-        transform_type=DEFAULT_TRANSFORM_TYPE
-):
+def rig_node(rig_node_type, core_name='new_rig_node#', matrix=IDENTITY,
+             naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
+             side=None, scale=DEFAULT_SCALE, # shape_type=None,
+             shape_direction=DEFAULT_AIM_AXIS, shape_preset=DEFAULT_CONTROLLER,
+             transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
     """
-    # rig_node_shape_type = FUNCTIONAL_SHAPES.get(rig_node_type, None)
-    # rig_node_transform_type = FUNCTIONAL_TRANSFORMS.get(
-    #     rig_node_type, transform_type)
     new_controller = abstract.dag_node(
         name=naming_convention.get_name(
             core_name=core_name, item_type=rig_node_type, side=side),
@@ -442,14 +427,13 @@ def rig_node(
         scale=scale,
         shape_direction=shape_direction,
         shape_preset=shape_preset,
-        transform_type=transform_type if transform_type else RigElements.transform_type(
-            rig_node_type)
-    )
+        transform_type=transform_type if transform_type
+        else RigElements.transform_type(rig_node_type))
     return new_controller
 
 
-def add_double_linear(
-        core_name, side=None, naming_convention=DEFAULT_NAMING_CONVENTION):
+def add_double_linear(core_name, side=None,
+                      naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Create and return a new addDoubleLinear dg node
     :param core_name: core name used with the naming convention
@@ -461,8 +445,8 @@ def add_double_linear(
     :return: new addDoubleLinear node pymel instance
     :rtype: pm.AddDoubleLinear
     """
-    item_type = 'addDoubleLinear'
-    name = naming_convention.get_name(
-        core_name=core_name, item_type=item_type, side=side)
+    item_type = NodeTypes.ADD_DOUBLE_LINEAR
+    name = naming_convention.get_name(core_name=core_name, item_type=item_type,
+                                      side=side)
     new_node = abstract.dg_node(item_type, name=name)
     return new_node

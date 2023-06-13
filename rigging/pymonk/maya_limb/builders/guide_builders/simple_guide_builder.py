@@ -42,15 +42,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         return root_guides[0]
 
     @property
-    def parent_guide_joints(self):
-        return self.parent_pymel_limb.get_guide_joints()
-
-    @property
-    def parent_last_guide_joint(self):
-        parent_last_guide_joint = self.parent_guide_joints[-1]
-        return parent_last_guide_joint
-
-    @property
     def guide_joints(self):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.GUIDE_JOINTS)
@@ -62,18 +53,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
     @property
     def parent_radius(self):
         return self.parent_pymel_limb.radius.get()
-
-    def _get_parent_limb_guide_joint(self):
-        """
-        :return: best parent's guide_joint, usually, last_guide_joint
-        :rtype: Pymel instance of parent limb guide_joint node
-        """
-        if not self.parent_pymel_limb:
-            return None
-        if self.parent_pymel_limb.otherType.get() == PymonkEnum.ROOT:
-            return self.guide_joints_grp
-        else:
-            return self.parent_last_guide_joint
 
     def _get_default_split_position(self, i, splits_amount):
         """
@@ -167,7 +146,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         Create one or more guides from limb_loc stored data
         """
         super(SimpleGuideBuilder, self).build()
-
 
     def delete(self):
         pass

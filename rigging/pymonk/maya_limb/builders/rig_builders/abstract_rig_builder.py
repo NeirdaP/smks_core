@@ -8,6 +8,8 @@ from smks_core.rigging.pymonk.maya_limb.builders.mod_builders\
     .abstract_mod_builder import AbstractModBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    PymelLimbAttributeError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property, item_limb_property
 
@@ -44,7 +46,7 @@ class AbstractRigBuilder(AbstractBuilder):
             else:
                 raise ValueError(f'Expected a tip_joint from limb {limb}, '
                                  f'got {limb.get_tip_joint()}.')
-        except (pm.MayaAttributeError, AttributeError, IndexError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         LOGGER.debug(f'{limb} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints
@@ -62,11 +64,11 @@ class AbstractRigBuilder(AbstractBuilder):
             return self.global_skin_grp
         try:
             return self.get_limb_extended_skin_joints(parent_pymel_limb)[-1]
-        except (pm.MayaAttributeError, IndexError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         try:
             return parent_pymel_limb.get_skin_joints()[-1]
-        except (pm.MayaAttributeError, IndexError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         return self.global_skin_grp
 
@@ -83,7 +85,7 @@ class AbstractRigBuilder(AbstractBuilder):
             return self.global_skin_grp
         try:
             return parent_pymel_limb.get_fk_joints()[-1]
-        except pm.MayaAttributeError as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         return self._get_best_skin_joint_parent()
 
@@ -122,11 +124,11 @@ class AbstractRigBuilder(AbstractBuilder):
             LOGGER.debug(f'{ind.nt(1)}- {attr_name}')
             try:
                 controller_sets.append(self._create_controller_set(attr_name))
-            except (pm.MayaAttributeError, ConnectionError) as e:
+            except PymelLimbAttributeError as e:
                 LOGGER.debug(str(e))
         try:
             pm.sets(self.limb_anim_set, addElement=controller_sets)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
             name = self.naming_convention.get_name(self.pymel_limb.label,
                                                    'set', self.side_name,

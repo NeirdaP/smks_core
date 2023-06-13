@@ -62,7 +62,7 @@ class RootRigBuilder(BaseRigBuilder):
         pm.scaleConstraint(self.controllers[0], self.global_scale_null)
 
     def _pre_build(self):
-        LOGGER.info('Rigging {}...'.format(self.pymel_limb))
+        LOGGER.info(f'Rigging {self.pymel_limb}...')
 
     def _post_build(self):
         for child in self.pymel_limb.get_children():
@@ -80,7 +80,7 @@ class RootRigBuilder(BaseRigBuilder):
             LOGGER.debug(f'{ind.nt(1)}- {attr_name}')
             try:
                 controller_sets.append(self._create_controller_set(attr_name))
-            except (pm.MayaAttributeError, ConnectionError) as e:
+            except PymelLimbAttributeError as e:
                 LOGGER.debug(str(e))
 
         all_anim_set = pm.sets(controller_sets, n=AttributesEnum.ALL_ANIM_SET)

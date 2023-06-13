@@ -1,7 +1,9 @@
 """BlendShape Tools Module."""
-from smks_core.logging import LOGGER, SPACE
-# import maya.cmds as mc
 import pymel.core as pm
+
+from smks_core import naming_conventions
+from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.utils.maya import attributes, blendshapes, decorators, deformers
 from smks_core.utils.maya import naming as maya_name
 from smks_core.rigging import add_grouped_blendshapes, naming
@@ -185,7 +187,7 @@ def add_smart_input_blendshape(item):
     # LOGGER.debug('{}input_bs: {}'.format(SPACE, input_bs))
     pm.select(clear=True)
     input_bs = safe_duplicate.safe_duplicate(item, 'input_bs')
-    bs_node = blendshapes.add_input_blendshape(input_bs, item)
+    bs_node = add_input_blendshape(input_bs, item)
     # for attr in envelope_attrs:
     #     pm.setAttr(attr, 1)
     return input_bs, bs_node
@@ -204,7 +206,7 @@ def add_output_blendshape(item, naming_convention=None):
     pm.rename(output_bs, naming_convention.get_name(item, 'output_bs'))
     LOGGER.debug('output_bs: {}'.format(output_bs))
     LOGGER.debug('item: {}'.format(item))
-    bs_node = blendshapes.add_input_blendshape(item, output_bs)
+    bs_node = add_input_blendshape(item, output_bs)
     LOGGER.debug('bs_node: {}'.format(bs_node))
     return output_bs, bs_node
 
@@ -275,3 +277,63 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
         pm.blendShape(bsNode, e=True, weight=(i, weight))
 
     return correctiv_bs
+
+
+def add_input_blendshape(
+        target_geo, base_geo, front_of_chain=True, prefix='',
+        topology_check=False, naming_convention=None, indent=0):
+    """
+    Add last selected item as blendshape target of every other selected item.
+    """
+    ind = Indent(indent)
+
+    if naming_convention is None:
+        naming_convention = DEFAULT_NAMING_CONVENTION
+    naming_conventions.check_convention(naming_convention)
+
+    # target_geo = pm.PyNode(target_geo)
+    if not pm.objExists(target_geo):
+        raise RuntimeError(f'Expected a target_geo, got: {target_geo}.')
+
+    # base_geo = pm.PyNode(base_geo)
+    if not pm.objExists(base_geo):
+        raise RuntimeError(f'Expected a base_geo, got: {base_geo}.')
+
+    if type(target_geo) != type(base_geo):
+        raise TypeError(
+            f'Unable to connect items of different types:\n'
+            f'{SPACE}target_shape: \'{target_geo}\' ({target_geo.type()})\n'
+            f'{SPACE}initial_base_shape: \'{base_geo}\' ({base_geo.type()})')
+
+    LOGGER.debug(f'prefix: {prefix}')
+    LOGGER.debug(f'base_geo.nodeName: {base_geo.nodeName(stripNamespace=True)}')
+
+    bs_node_name = naming_convention.get_name(
+        f'{prefix}{base_geo.nodeName(stripNamespace=True)}', 'blendShape')
+    LOGGER.debug(f'bs_node_name: {bs_node_name}')
+    if pm.objExists(bs_node_name):
+        LOGGER.warning(f'Name {bs_node_name} already exists')
+        bs_node = pm.PyNode(bs_node_name)
+        bs_node = pm.blendShape(bs_node, e=True,
+                                t=(base_geo, 1, target_geo, 1.0))
+    else:
+        pm.select(clear=True)
+        LOGGER.debug(f'target_geo: {target_geo}')
+        LOGGER.debug(f'base_geo: {base_geo}')
+        LOGGER.debug(f'pm.blendShape({target_geo}, {base_geo}, '
+                     f'frontOfChain={front_of_chain}, '
+                     f'topologyCheck={topology_check}, name={bs_node_name})')
+        bs_node = pm.blendShape(target_geo, base_geo, frontOfChain=front_of_chain,
+                                topologyCheck=topology_check,
+                                name=bs_node_name)[0]
+
+    # for target in pm.blendShape(bs_node, q=True, target=True):
+    for weight in pm.listAttr(bs_node.w, m=True):
+        # target = target.split(':')[-1]
+        LOGGER.debug(f'{ind.nt(1)}bs_node: {bs_node}')
+        LOGGER.debug(f'{ind.nt(1)}weight: {weight}')
+        bs = pm.Attribute(f'{str(bs_node)}.{weight}')
+        LOGGER.debug(f'{ind.nt(2)}Setting weight {weight} value to 1...')
+        # pm.setAttr(bs, 1)
+        bs.set(1)
+    return bs_node

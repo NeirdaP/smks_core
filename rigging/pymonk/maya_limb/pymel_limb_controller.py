@@ -3,15 +3,16 @@ import pymel.core as pm
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
 
-from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
-    ConfirmDialog
-
 from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 from smks_core.utils.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.utils.python.math_tools import is_close
-from .pymel_limb_exceptions import NoGuidesError, ExistingModError, \
-    NotDeletedError, TipGuideError, UpGuideError, BaseGuideError
+from .pymel_limb_exceptions import NoGuidesError
+from .pymel_limb_exceptions import NotDeletedError
+from .pymel_limb_exceptions import TipGuideError
+from .pymel_limb_exceptions import UpGuideError
+from .pymel_limb_exceptions import BaseGuideError
+from .pymel_limb_exceptions import PymelLimbAttributeError
 
 from ..limb_settings import LimbSettings
 from .pymel_limb_attributes import AttributesEnum
@@ -336,16 +337,21 @@ class PymelLimbController(object):
         LOGGER.debug(f'{ind.nt()}Unparenting children limbs from pymel_limb'
                     f' {pymel_limb}...')
         children_pymel_limbs = pymel_limb.get_children(ad=False)
+        LOGGER.info(f'children_pymel_limbs: {children_pymel_limbs}')
         guides_grp = pymel_limb.get_guides_grp()
+        LOGGER.info(f'guides_grp: {guides_grp}')
         for child in children_pymel_limbs:
             LOGGER.debug(f'Getting base guide from {child}...')
             try:
+                LOGGER.info(f'Getting child_base_guide...')
                 child_base_guide = child.get_base_guide()
+                LOGGER.info(f'child_base_guide: {child_base_guide}')
                 pm.parent(child_base_guide, guides_grp)
             except (NoGuidesError, BaseGuideError) as e:
+                LOGGER.info(f'Catching exception: {e}.')
                 LOGGER.warning(str(e))
         LOGGER.debug(f'{ind.nt()}Unparenting children limbs from pymel_limb'
-                    f' {pymel_limb} done.')
+                     f' {pymel_limb} done.')
 
     @staticmethod
     def store_limb_directions(pymel_limb):
@@ -436,7 +442,7 @@ class PymelLimbController(object):
                         f'{attribute_name}')
             try:
                 pymel_limb.delete_limb_elements(attribute_name)
-            except pm.MayaAttributeError as e:
+            except PymelLimbAttributeError as e:
                 LOGGER.warning(str(e))
 
         # matrix restore
@@ -460,7 +466,7 @@ class PymelLimbController(object):
                              f'limb elements...')
                 count = pymel_limb.delete_limb_elements(attribute_name)
                 LOGGER.debug(f'{ind.nt(3)}Deleted {count} elements.')
-            except pm.MayaAttributeError as e:
+            except PymelLimbAttributeError as e:
                 LOGGER.warning(f'{ind.nt(3)}{str(e)}')
 
     @classmethod
@@ -486,7 +492,7 @@ class PymelLimbController(object):
                 try:
                     user_setting_dict[attribute_name] = \
                         pymel_limb.get_attribute(attribute_name).get()
-                except pm.MayaAttributeError as e:
+                except PymelLimbAttributeError as e:
                     LOGGER.warning(f'{str(e)}. Adding it as a new attribute '
                                    f'to {pymel_limb}...')
                     attr_type = AttributesEnum.TYPES.get(attribute_name)

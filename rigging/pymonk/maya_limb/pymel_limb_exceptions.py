@@ -65,7 +65,41 @@ class JointChainTooShortError(PymonkException):
     pass
 
 
-class SpecialGuideError(PymonkException):
+class MissingGuideParentError(PymonkException):
+    pass
+
+
+class MirrorPymelLimbError(PymonkException):
+    pass
+
+
+class PymelLimbAttributeError(PymonkException):
+    """
+    Exception raised when a Maya attribute does not exist on a PymelLimb, when
+    querying its value.
+
+    Attributes:
+        message -- Explanation of the error.
+    """
+    pass
+
+
+class PymelLimbMultiAttributeError(PymelLimbAttributeError):
+    """
+    Exception raised when a Maya attribute on a PymelLimb is used as a multi
+    attribute but is not.
+
+    Attributes:
+        message -- Explanation of the error.
+    """
+    pass
+
+
+class SpecialGuideError(PymelLimbMultiAttributeError):
+    pass
+
+
+class NoGuidesJointsError(PymonkException):
     pass
 
 
@@ -81,11 +115,7 @@ class UpGuideError(SpecialGuideError):
     pass
 
 
-class MissingGuideParentError(PymonkException):
-    pass
-
-
-class MirrorPymelLimbError(PymonkException):
+class BaseGuideJointError(SpecialGuideError):
     pass
 
 

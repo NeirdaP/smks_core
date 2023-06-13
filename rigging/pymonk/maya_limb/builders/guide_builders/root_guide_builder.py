@@ -12,10 +12,6 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property, item_limb_property
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
-    .base_guide_builder import BaseGuideBuilder
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingGuidesError
 
 
 class RootGuideBuilder(GuideBuilder):
@@ -24,15 +20,9 @@ class RootGuideBuilder(GuideBuilder):
         super(RootGuideBuilder, self).__init__(pymel_limb, limb_settings)
         self.name_args['core_name'] = ''
 
-        self.controller_settings = {
-            self.first_controller_name: {'color': 'green'},
-            self.second_controller_name: {'shape': 'Arrow4'},
-            self.third_controller_name: {'shape': 'Fly'},
-        }
-
     @property
     def position_guide(self):
-        return self.guides[0]
+        return self.base_guide
 
     @property
     def traj_guide(self):
@@ -50,8 +40,11 @@ class RootGuideBuilder(GuideBuilder):
 
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.guide_joints):
-            extra_part = self.controller_names[i]
-            ctrl_dict = self.controller_settings.get(extra_part)
+            extra_part_name = self.controller_names[i]
+            ctrl_dict = self.controller_settings.get(extra_part_name)
+            if ctrl_dict is None:
+                raise NameError(f'Expected a valid extra_part_name, got: '
+                                f'{extra_part_name}.')
             color = ctrl_dict.get('color', 'yellow')
             shape_preset = ctrl_dict.get('shape', 'Square')
             shapes = self._create_joint_shape(joint=guide_joint,
@@ -77,8 +70,12 @@ class RootGuideBuilder(GuideBuilder):
     #     self._create_guide_helpers_grp()
 
     def _create_guide_node(self, i, parent, radius=1.0):
+        guides_grp = self.guides_grp
+        LOGGER.info(f'guides_grp: {guides_grp}')
+        if not guides_grp:
+            raise ValueError(f'Expected a guides_grp, got {guides_grp}')
         return super(RootGuideBuilder, self)._create_guide_node(
-            i, self.guides_grp, radius=radius)
+            i, guides_grp, radius=radius)
 
     def _create_base_or_split_node(self, i):
         """

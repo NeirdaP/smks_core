@@ -1,5 +1,3 @@
-from smks_core.logging import LOGGER
-
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder import \
     BaseRigBuilder
 

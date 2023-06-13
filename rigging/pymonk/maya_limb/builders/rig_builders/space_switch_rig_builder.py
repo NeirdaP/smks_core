@@ -6,7 +6,7 @@ from smks_core.rigging.constraint_switches import add_constraint_switch
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    SpaceSwitchCompatibilityError
+    SpaceSwitchCompatibilityError, PymelLimbAttributeError
 
 
 class SpaceSwitchRigBuilder(IkRigBuilder):
@@ -77,9 +77,7 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         self._create_fk_space_switch()
         try:
             self._create_ik_space_switch()
-        except (pm.MayaAttributeError,
-                ConnectionError,
-                SpaceSwitchCompatibilityError) as e:
+        except (PymelLimbAttributeError, SpaceSwitchCompatibilityError) as e:
             LOGGER.warning(str(e))
         self._post_build()
 

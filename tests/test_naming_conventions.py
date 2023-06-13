@@ -46,7 +46,7 @@ def test_default_naming_convention(
             LOGGER.error('{}!! {} !!'.format(ind.nt(1), e))
 
     LOGGER.info('')
-    LOGGER.info('test Ended with {}/{} successes and {} fails'.format(
+    LOGGER.info('tests Ended with {}/{} successes and {} fails'.format(
         len(successes), runned + 1, len(fails)))
 
     if successes:

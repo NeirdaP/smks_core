@@ -4,7 +4,7 @@ from smks_core.pipe import RESULTS_SET_NAME
 from smks_core.pipe import NoResultSetError, EmptyResultSetError
 from smks_core.pipe import SceneTypeError
 from smks_core.pipe import kabaret_tools as kbt
-from smks_core.test import AbstractTest
+from smks_core.tests import AbstractTest
 
 
 def test_scene_name(valid_facial_scene_types=('facial', )):

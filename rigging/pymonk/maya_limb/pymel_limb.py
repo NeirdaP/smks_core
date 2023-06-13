@@ -12,7 +12,8 @@ from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import FollowerError, BaseGuideError, UpGuideError, TipGuideError, \
-    NoGuidesError
+    NoGuidesError, PymelLimbMultiAttributeError, PymelLimbAttributeError, \
+    BaseGuideJointError, NoGuidesJointsError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import MissingRootError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import unlock
@@ -128,8 +129,14 @@ class PymelLimb(AbstractPymelLimb):
         :type attribute_name: str
         :return: a Pymel Attribute of self
         :rtype: pm.Attribute
+        :raises:
+            PymelLimbAttributeError: if attribute does not exist
         """
-        return self.get_any_attribute(self, attribute_name)
+        try:
+            return self.get_any_attribute(self, attribute_name)
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
+            raise PymelLimbAttributeError(str(e))
 
     def get_root_attribute(self, attribute_name):
         """
@@ -141,11 +148,7 @@ class PymelLimb(AbstractPymelLimb):
         return self.get_any_attribute(self.root, attribute_name)
 
     def get_tip_joint(self):
-        tip_joints = self.get_connected_elements(ae.TIP_JOINT)
-        if len(tip_joints) != 1:
-            raise IndexError(f'Expected only one tip_joint for pymel_limb: '
-                             f'{self}, got {tip_joints}.')
-        return tip_joints[0]
+        return self.get_connected_element(ae.TIP_JOINT)
 
     @staticmethod
     def is_valid_type(_type):
@@ -160,10 +163,12 @@ class PymelLimb(AbstractPymelLimb):
         """
         Synchronize maya joint type label built in attribute's value with
         given new limb_type and update otherType attribute if given new_type
-        does not exist in the built in enum list and get_joint_type_index
+        does not exist in the builtin enum list and get_joint_type_index
         function returns index 18.
         :param new_type: Pymonk limb type (in lower snake case).
         :type new_type: str
+        :raises:
+            NameError: if the first character of new_type is not lower case.
         """
         if new_type[0].isupper():
             raise NameError(f'Expected lower case new_type, got {new_type}.')
@@ -359,11 +364,26 @@ class PymelLimb(AbstractPymelLimb):
         :type attribute_name: str
         :return: all connections from given attribute or None
         :rtype: list
-        :raise IndexError: if no connection is found from given attribute
+        :raises:
+            PymelLimbAttributeError: if self has no attribute named like
+            attribute_name's value.
+            PymelLimbMultiAttributeError: if no connection is found from given
+            attribute.
         """
-        attribute = self.get_attribute(attribute_name)
-        LOGGER.debug(f'Getting connected elements from attribute: {attribute}')
-        return pm.listConnections(attribute, d=True, s=False)
+        LOGGER.info(f'Getting connected_elements from {self}.{attribute_name}')
+        try:
+            attribute = self.get_attribute(attribute_name)
+            LOGGER.info(f'attribute: {attribute}')
+        except PymelLimbAttributeError as e:
+            LOGGER.warning(str(e))
+            raise PymelLimbMultiAttributeError(str(e))
+        try:
+            connections =  pm.listConnections(attribute, d=True, s=False)
+            LOGGER.info(f'connections: {connections}')
+            return connections
+        except pm.MayaAttributeError as e:
+            LOGGER.warning(str(e))
+            raise PymelLimbMultiAttributeError(str(e))
 
     def get_connected_element(self, attribute_name):
         """
@@ -371,15 +391,24 @@ class PymelLimb(AbstractPymelLimb):
         :type attribute_name: str
         :return: first and unique connection found from given attribute
         :rtype: Pymel Maya Node
-        :raise IndexError: if given attribute has more than one node connected
+        :raises:
+            PymelLimbMultiAttributeError: if given attribute has more than one
+            node connected
         """
+        LOGGER.info(f'Getting connected_element from {self}.{attribute_name}')
         connections = self.get_connected_elements(attribute_name)
+        LOGGER.info(f'connections: {connections}')
         if not connections:
-            raise ConnectionError(f'No connection found from attribute named '
-                                  f'\'{attribute_name}\'')
+            LOGGER.warning(f'No connection found from attribute named: '
+                           f'\'{attribute_name}\'.')
+            LOGGER.info('Returning None.')
+            return None
         if len(connections) > 1:
-            raise IndexError(f'Expected a single connection in attribute named '
-                             f'\'{attribute_name}\', got {len(connections)}')
+            raise PymelLimbMultiAttributeError(f'Expected a single connection '
+                                               f'in attribute named '
+                                               f'\'{attribute_name}\', got '
+                                               f'{len(connections)}.')
+        LOGGER.info(f'Returning connections[0]: {connections[0]}')
         return connections[0]
 
     def get_guides_grp(self):
@@ -434,7 +463,7 @@ class PymelLimb(AbstractPymelLimb):
                              f'follower of pymel_limb {self}.')
                 return True
             return False
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbMultiAttributeError as e:
             LOGGER.debug(str(e))
             return False
 
@@ -448,7 +477,7 @@ class PymelLimb(AbstractPymelLimb):
     def get_leader(self):
         try:
             attribute = self.get_attribute(ae.FOLLOWER_PLUG)
-        except pm.MayaAttributeError as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
             return None
         leaders = pm.listConnections(attribute, s=True, d=False)
@@ -460,8 +489,14 @@ class PymelLimb(AbstractPymelLimb):
 
     def get_base_guide(self):
         try:
-            return self.get_connected_element(ae.BASE_GUIDE)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+            base_guide = self.get_connected_element(ae.BASE_GUIDE)
+            if not base_guide:
+                raise BaseGuideError(f'Limb {self} does not have any base '
+                                     f'guide.')
+            return base_guide
+        except PymelLimbAttributeError as e:
+            LOGGER.warning(str(e))
+            LOGGER.info('Raising BaseGuideError...')
             raise BaseGuideError(str(e))
 
     def get_up_guide(self):
@@ -475,7 +510,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         try:
             return self.get_connected_element(ae.UP_GUIDE)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbMultiAttributeError as e:
             raise UpGuideError(str(e))
 
     def get_tip_guide(self):
@@ -489,7 +524,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         try:
             return self.get_connected_element(ae.TIP_GUIDE)
-        except (pm.MayaAttributeError, ConnectionError) as e:
+        except PymelLimbMultiAttributeError as e:
             raise TipGuideError(str(e))
 
     def get_split_guides(self):
@@ -514,12 +549,12 @@ class PymelLimb(AbstractPymelLimb):
     def get_split_guide_joints(self):
         try:
             guide_joints = self.get_guide_joints()
-        except pm.MayaAttributeError:
-            raise NoGuidesError(f'Limb {self} has no guides.')
+        except PymelLimbMultiAttributeError:
+            raise NoGuidesJointsError(f'Limb {self} has no guide joints.')
         try:
             base_guide_joint = self.get_base_guide_joint()
-        except pm.MayaAttributeError:
-            raise BaseGuideError(f'Limb {self} has no base_guide.')
+        except PymelLimbMultiAttributeError:
+            raise BaseGuideJointError(f'Limb {self} has no base_guide_joint.')
         return [guide_joint for guide_joint in guide_joints
                 if guide_joint not in (base_guide_joint, )]
 
@@ -537,7 +572,7 @@ class PymelLimb(AbstractPymelLimb):
         for _ in ae.ALL_ANIMS:
             try:
                 controllers.extend(self.get_connected_elements(_))
-            except pm.MayaAttributeError:
+            except PymelLimbAttributeError:
                 continue
         return controllers
 
@@ -619,7 +654,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         try:
             return self.get_connected_element(ae.CHILDREN_ANIMS_ANCHOR)
-        except (pm.MayaAttributeError, ConnectionError):
+        except PymelLimbMultiAttributeError:
             return self.get_fk_anims()[-1]
 
     def get_best_ik_anim_parent(self):
@@ -704,16 +739,19 @@ class PymelLimb(AbstractPymelLimb):
         Delete limb elements connected to an attribute with given attribute_name
         :param attribute_name: name of the attribute to delete connections from
         :type attribute_name: str
+        :raises:
+            PymelLimbMultiAttributeError: if the attribute is not multi.
         """
         full_attribute_name = f'{self}.{attribute_name}'
         LOGGER.info(f'Deleting limb_elements from {full_attribute_name}...')
-        attribute = pm.Attribute(f'{full_attribute_name}')
+        attribute = self.get_attribute(attribute_name)
         LOGGER.info(f'attribute: {attribute}')
         is_multi = pm.addAttr(attribute, q=True, multi=True)
         LOGGER.info(f'is_multi: {is_multi}')
         if not is_multi:
-            raise AttributeError(f'Only attributes of type multi should be '
-                                 f'deleted. {attribute} should be skipped.')
+            raise PymelLimbMultiAttributeError(f'Only attributes of type multi '
+                                               f'should be deleted. {attribute}'
+                                               f' should be skipped.')
         elements = self.get_connected_elements(attribute_name)
         LOGGER.info(f'Deleting {len(elements)} limb_elements from '
                     f'{self}.{attribute_name} '
@@ -766,7 +804,7 @@ class PymelLimb(AbstractPymelLimb):
                              f'attribute_name...')
                 LOGGER.debug(f'pymel_attr.get(): {pymel_attr.get()}')
                 index = len(pymel_attr.get())
-        except pm.MayaAttributeError as e:
+        except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
 
             pymel_attr = self.add_attribute(attribute_name, multi=multi)
@@ -813,25 +851,23 @@ class PymelLimb(AbstractPymelLimb):
             if index is None:
                 raise IndexError(f'Expected an index got {index}.')
             if not is_multi:
-                raise AttributeError(f'Cannot connect {pymel_attr} >'
-                                     f' {element_plug_attribute}.\n'
-                                     f'({pymel_attr} is non-multi)')
+                raise PymelLimbMultiAttributeError(
+                    f'Cannot connect {pymel_attr} > {element_plug_attribute}.\n'
+                    f'({pymel_attr} is non-multi)')
             # pm.connectAttr(pymel_attr[index], element_plug_attribute)
             self.connect_attr(pymel_attr[index], element_plug_attribute,
                               lock_destination=True)
             # element_plug_attribute.set(lock=True)
         else:
             if is_multi:
-                raise AttributeError(f'Cannot connect {pymel_attr} >'
-                                     f' {element_plug_attribute}.\n'
-                                     f'({pymel_attr} is multi)')
+                raise PymelLimbMultiAttributeError(
+                    f'Cannot connect {pymel_attr} > {element_plug_attribute}.\n'
+                    f'({pymel_attr} is multi)')
             self.connect_attr(pymel_attr, element_plug_attribute)
             # unlocked_connect_attr(pymel_attr, element_plug_attribute)
 
-    def connect_multi_element(
-            self, element, attribute_name,
-            element_plug_attribute_name=ae.LIMB_PART_TYPE
-    ):
+    def connect_multi_element(self, element, attribute_name,
+                              element_plug_attribute_name=ae.LIMB_PART_TYPE):
         self._connect_element(element, attribute_name,
                               element_plug_attribute_name, multi=True)
 
@@ -843,13 +879,23 @@ class PymelLimb(AbstractPymelLimb):
 
     @unlock
     def add_follower(self, follower):
+        """
+
+        :param follower:
+        :type follower:
+        :return:
+        :rtype:
+        :raises
+            FollowerError: if self is already a follower or follower, or if
+            follower is already a follower of self
+        """
         if not isinstance(follower, PymelLimb):
             raise TypeError(f'Expected a follower of type {PymelLimb}, '
                             f'got {follower} ({type(follower)}).')
         follower_attribute_name = ae.FOLLOWERS
         try:
             self.get_attribute(follower_attribute_name)
-        except pm.MayaAttributeError:
+        except PymelLimbAttributeError:
             self.add_attr('multi', follower_attribute_name)
         if self.is_follower(follower):
             raise FollowerError(f'Limb {follower} is already a follower of '
@@ -906,11 +952,13 @@ class PymelLimb(AbstractPymelLimb):
 
     def symmetries(self, pymel_limb, mirror_vector=(-1, 1, 1)):
         """
-        Symmetries sided values based on given pymel_limb
+        Set self SYMMETRIC_ATTRIBUTES values the same as given pymel_limb, but
+        negated through the mirror_vector.
         :param pymel_limb:
-        :type pymel_limb:
-        :return:
-        :rtype:
+        :type pymel_limb: PymelLimb
+        :param mirror_vector: mirror vector to negate coordinates from.
+        Default is: (-1, 1, 1).
+        :type mirror_vector: tuple, list
         """
         ind = Indent(0)
         LOGGER.info(f'{ind.nt()}Symmetrising self {self} from {pymel_limb}...')
