@@ -366,7 +366,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         limb_segments = self.limb_segments
         half = limb_segments // 2
-        if limb_segments == 1:
+        if i == 0 and limb_segments == 1:
             return ''
         if i == self.limb_segments:
             return 'tip'

@@ -1,0 +1,108 @@
+# Import necessary modules
+import sys
+import pytest
+
+from PySide2 import QtCore, QtWidgets
+
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
+
+smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
+if smks_core_path not in sys.path:
+    sys.path.append(smks_core_path)
+
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.rigging.pymonk.asset_controller import AssetController
+
+if __name__ == '__main__':
+    QtCore.QCoreApplication.setAttribute(QtCore.Qt.AA_ShareOpenGLContexts)
+    qt_app = QtWidgets.QApplication(sys.argv)
+
+import maya.standalone
+maya.standalone.initialize()
+
+
+@pytest.fixture(scope='session')
+def maya_scene():
+    import maya.cmds as cmds
+
+    # Create a new Maya scene
+    cmds.file(new=True, force=True)
+
+    # Set up the scene with some objects
+    asset_controller = AssetController()
+    root_limb = asset_controller.create_asset(
+        asset_name='TestAsset',
+        naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
+    valid_type = 'cog'
+    child_limb_settings = LimbSettings.get_from_name(valid_type)
+    asset_controller.add_child_limb_of_type(root_limb, child_limb_settings)
+    asset_controller.recursive_build_limb_guides(root_limb)
+
+    yield
+
+    # Clean up the scene after the tests
+    cmds.file(new=True, force=True)
+
+
+def test_root_guide0_name(maya_scene):
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    root_guides = root_limb.get_guides()
+    exp_name = 'position_guide'
+    assert str(root_guides[0]) == exp_name, \
+        f'expected root_guide[0] named : \'{exp_name}\', ' \
+        f'got: \'{root_guides[0]}\'.'
+
+
+def test_root_guide1_name(maya_scene):
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    root_guides = root_limb.get_guides()
+    exp_name = 'traj_guide'
+    assert str(root_guides[1]) == exp_name, \
+        f'expected root_guide[1] named : \'{exp_name}\', ' \
+        f'got: \'{root_guides[1]}\'.'
+
+
+def test_root_guide2_name(maya_scene):
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    root_guides = root_limb.get_guides()
+    exp_name = 'fly_guide'
+    assert str(root_guides[2]) == exp_name, \
+        f'expected root_guide[2] named : \'{exp_name}\', ' \
+        f'got: \'{root_guides[2]}\'.'
+
+
+def test_root_has_children(maya_scene):
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    assert root_limb.get_children()
+
+
+def test_child_type_is_cog(maya_scene):
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    for child in root_limb.get_children():
+        assert child.otherType.get() == 'cog'
+
+
+def test_cog_guide0_name():
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    cog_limb = root_limb.get_children()[0]
+    assert str(cog_limb.get_guides()[0]) == 'cog_guide'
+
+
+def test_cog_guide1_name():
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    cog_limb = root_limb.get_children()[0]
+    assert str(cog_limb.get_guides()[1]) == 'cog_tip_guide'
+
+
+def test_cog_guide2_name():
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    cog_limb = root_limb.get_children()[0]
+    assert str(cog_limb.get_guides()[2]) == 'cog_up_guide'
