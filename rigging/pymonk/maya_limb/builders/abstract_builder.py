@@ -141,9 +141,9 @@ class AbstractBuilder(ABC):
     def guides(self):
         return self.pymel_limb.get_guides()
 
-    @property
-    def base_guide(self):
-        return self.pymel_limb.get_base_guide()
+    # @property
+    # def base_guide(self):
+    #     return self.pymel_limb.get_base_guide()
 
     @property
     def split_guides(self):
@@ -151,14 +151,6 @@ class AbstractBuilder(ABC):
             return self.pymel_limb.get_split_guides()
         except PymelLimbAttributeError as e:
             return []
-
-    @property
-    def tip_guide(self):
-        return self.pymel_limb.get_tip_guide()
-
-    @property
-    def up_guide(self):
-        return self.pymel_limb.get_up_guide()
 
     @property
     def guide_joints(self):

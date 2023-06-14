@@ -11,6 +11,7 @@ class Eyes(BaseCenterLimb):
         self.graph_offset = [0, -40]
         self.orient_switch = True
         self.auto_follow = False
+        self.length = 2
 
     @property
     def color(self):

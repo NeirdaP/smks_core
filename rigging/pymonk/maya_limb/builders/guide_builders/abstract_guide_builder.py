@@ -307,11 +307,34 @@ class AbstractGuideBuilder(AbstractBuilder):
                 # parent_guide = parent_guide.getParent()
         return parent_guide
 
+    def _get_side_override(self, i):
+        """
+        Get side override base on guide index i
+        :param i: guide index (position of the guide in the creation)
+        :type i: int
+        :return: either a side name, or None
+        :rtype: str, None
+        """
+        side_overrides = self.side_overrides
+        try:
+            return side_overrides[i] if side_overrides else None
+        except IndexError as e:
+            LOGGER.warning(str(e))
+            return None
+
     def _create_guide_node(self, i, parent, radius=1.0):
         """
         Create a single guide node and connect it to the pymel_Limb
         Return an appropriate name for specific guide_node, based on the
         current segment value (i) and the total amount of segments the limb has.
+        :param i: new guide's index (e.g.: 0 for base guide)
+        :type i: int
+        :param parent: new guide's parent transform
+        :type parent: pm.Transform
+        :param radius: new guide radius value
+        :type radius: float
+        :return: newly created guide node's transform
+        :rtype: pm.Transform
         """
         if not parent:
             raise MissingGuideParentError(f'Expected a parent guide, for new '
@@ -322,12 +345,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         LOGGER.info(f'parent: {parent}')
         LOGGER.info(f'radius: {radius}')
         limb_segments = self.limb_segments
-        side_overrides = self.side_overrides
-        try:
-            side_override = side_overrides[i] if side_overrides else None
-        except IndexError as e:
-            LOGGER.warning(str(e))
-            side_override = None
+        side_override = self._get_side_override(i)
         extra_part = self._get_base_or_split_node_extra_part(i, side_override)
         LOGGER.info(f'extra_part: {extra_part}')
         print(traceback.print_exc())

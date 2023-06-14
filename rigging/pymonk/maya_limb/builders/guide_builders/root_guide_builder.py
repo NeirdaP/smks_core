@@ -70,12 +70,9 @@ class RootGuideBuilder(GuideBuilder):
     #     self._create_guide_helpers_grp()
 
     def _create_guide_node(self, i, parent, radius=1.0):
-        guides_grp = self.guides_grp
-        LOGGER.info(f'guides_grp: {guides_grp}')
-        if not guides_grp:
-            raise ValueError(f'Expected a guides_grp, got {guides_grp}')
-        return super(RootGuideBuilder, self)._create_guide_node(
-            i, guides_grp, radius=radius)
+        return super(RootGuideBuilder, self)._create_guide_node(i,
+                                                                self.guides_grp,
+                                                                radius=radius)
 
     def _create_base_or_split_node(self, i):
         """

@@ -6,7 +6,6 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
 
 from smks_core.utils.maya.axes import show_local_axes
 
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders\
@@ -20,7 +19,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
         self.naming_args = dict(self.name_args)
         self.naming_args['naming_convention'] = self.naming_convention
-
         self._guides = []
 
         # if True, the created curve will be periodic (closed curve).periodic
