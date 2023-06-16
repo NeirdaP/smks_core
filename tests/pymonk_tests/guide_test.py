@@ -106,3 +106,21 @@ def test_cog_guide2_name():
     root_limb = asset_controller.root_pymel_limb
     cog_limb = root_limb.get_children()[0]
     assert str(cog_limb.get_guides()[2]) == 'cog_up_guide'
+
+
+def test_rebuild_guide():
+    import pymel.core as pm
+    asset_controller = AssetController()
+    root_limb = asset_controller.root_pymel_limb
+    cog_limb = root_limb.get_children()[0]
+    guides = cog_limb.get_guides()
+    stored_positions = [pm.xform(_, q=True, ws=True, t=True) for _ in guides]
+
+    asset_controller.recursive_delete_limb_guides(root_limb)
+    asset_controller.recursive_build_limb_guides(root_limb)
+    cog_limb = root_limb.get_children()[0]
+    guides = cog_limb.get_guides()
+    for guide, stored_position in zip(guides, stored_positions):
+        current_position = pm.xform(guide, q=True, ws=True, t=True)
+        assert current_position == stored_position
+        

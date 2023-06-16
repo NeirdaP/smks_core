@@ -200,14 +200,20 @@ class PymelLimb(AbstractPymelLimb):
 
     @unlock
     def connect_attr(self, source_attr, destination_attr, lock_source=False,
-                     lock_destination=False):
+                     lock_destination=False, force=False):
         """
         Unlock PymelLimb and connect given source_attr to given destination
         attr.
         :param source_attr:
-        :type source_attr:
+        :type source_attr: pm.Attribute
         :param destination_attr:
-        :type destination_attr:
+        :type destination_attr: pm.Attribute
+        :param lock_source:
+        :type lock_source: bool
+        :param lock_destination:
+        :type lock_destination: bool
+        :param force:
+        :type force: bool
         :return:
         :rtype:
         """
@@ -251,7 +257,7 @@ class PymelLimb(AbstractPymelLimb):
                 attr.set(lock=False)
 
         LOGGER.debug(f'Connecting {source_attr} -> {destination_attr} 2...')
-        pm.connectAttr(source_attr, destination_attr, lock=False)
+        pm.connectAttr(source_attr, destination_attr, lock=False, force=force)
 
         for attr, lock_node, lock_attr in zip(attrs, lock_nodes, lock_attrs):
             node = attr.node()
