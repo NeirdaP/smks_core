@@ -387,8 +387,10 @@ class PymelLimbController(object):
 
         if tip_guide:
             try:
+                LOGGER.info(f'Getting direction from base_guide ({base_guide}) '
+                            f'and tip_guide ({tip_guide})...')
                 direction = get_local_normalized_vector(base_guide, tip_guide)
-                LOGGER.debug(f'direction: {direction}')
+                LOGGER.info(f'direction: {direction}')
                 pymel_limb.set_locked_attribute(AttributesEnum.DIRECTION,
                                                 direction)
             except ZeroDivisionError as e:

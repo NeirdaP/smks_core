@@ -230,7 +230,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         self._init_guide_helpers_grp()
         self._init_guide_locks_grp()
 
-    def _pre_create(self):
+    def _check_existing_guides(self):
         """
         Check if some guides connected to PymelLimb already exist.
         :raises:

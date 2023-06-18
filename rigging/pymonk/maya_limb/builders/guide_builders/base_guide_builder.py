@@ -305,13 +305,19 @@ class BaseGuideBuilder(AbstractGuideBuilder):
     def _restore_guides_position(self):
         pass
 
-    def build(self):
-        self._pre_create()
+    def _create_and_constrain_guides_and_guide_joints(self):
+        """
+        Create the limb guides, constraint pymel_limb with root_guide,
+        create_guide_joints and guide_controllers .
+        """
         self._create_guides()
         self._constrain_pymel_limb()
         self._create_guide_joints()
         self._create_guide_controllers()
-        self._restore_guides_position()
+
+    def build(self):
+        self._check_existing_guides()
+        self._create_and_constrain_guides_and_guide_joints()
         if not len(self.guides) > 1:
             return
         self._create_guide_curve()

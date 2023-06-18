@@ -144,6 +144,8 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         Create one or more guides from limb_loc stored data
         """
         super(SimpleGuideBuilder, self).build()
+        self._restore_guides_position()
+        # self._check_distance_between_guides()
 
     def delete(self):
         pass

@@ -121,12 +121,15 @@ class RootGuideBuilder(GuideBuilder):
         """
         Create one or more guides from limb_loc stored data
         """
-        self._pre_create()
+        self._check_existing_guides()
         self._init_guides_global_groups()  # root specific
-        self._create_guides()
-        self._constrain_pymel_limb()
-        self._create_guide_joints()
-        self._create_guide_controllers()
+        self._create_and_constrain_guides_and_guide_joints()
+        if not len(self.guides) > 1:
+            return
+        self._create_guide_curve()
+        self._place_tip_and_up_guides()
+        self._restore_guides_position()
+        # self._check_distance_between_guides()
         self._set_guides_display_mode()
         self._lock_guides()
 

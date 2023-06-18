@@ -238,5 +238,15 @@ def get_dot_product(coord1, coord2):
     return dot_product
 
 
-def subtract_vectors(start_position, end_position):
-    return [end - start for end, start in zip(end_position, start_position)]
+def get_difference_vector(initial_point, terminal_point):
+    """
+    Calculate the 3D vector originating from initial_point and terminating at
+    terminal_point.
+    :param initial_point: location in space from which the vector originates.
+    :type initial_point: (float, float, float)
+    :param terminal_point: location in space where the vector terminates.
+    :type terminal_point: (float, float, float)
+    :return: difference vector.
+    :rtype: (float, float, float)
+    """
+    return [end - start for end, start in zip(terminal_point, initial_point)]
