@@ -51,15 +51,10 @@ def test_apply_biped_asset_structure(maya_scene, asset_controller):
 
 
 def test_biped_rig_build(maya_scene, asset_controller):
-    import pymel.core as pm
     asset_controller.apply_preset(Biped.dict)
     root_limb = asset_controller.root_pymel_limb
     asset_controller.recursive_mirror_limbs(root_limb)
     asset_controller.recursive_build_limb_guides(root_limb)
-    pm.select('l_sole_2_guide', r=True)
-    pm.move(1.5, 0, 0, r=True, os=True, wd=True)
-    pm.select('l_sole_3_guide', r=True)
-    pm.move(-1.5, 0, 0, r=True, os=True, wd=True)
     asset_controller.recursive_mirror_limb_guides(root_limb)
     asset_controller.recursive_build_limb_mod(root_limb)
     asset_controller.recursive_build_limb_rig(root_limb)

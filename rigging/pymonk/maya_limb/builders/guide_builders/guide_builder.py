@@ -62,10 +62,7 @@ class GuideBuilder(BaseGuideBuilder):
         """
         super(GuideBuilder, self).build()
         self._place_tip_and_up_guides()
-        if self.limb_type == PymonkEnum.SOLE:
-            poly_plane = self._create_plane(vertices=4)
-        else:
-            poly_plane = self._create_plane()
+        poly_plane = self._create_plane()
         for i, split_guide in enumerate(self.split_guides):
             pm.geometryConstraint(poly_plane, split_guide)
         self._restore_guides_position()

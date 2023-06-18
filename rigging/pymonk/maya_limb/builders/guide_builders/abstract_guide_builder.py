@@ -59,6 +59,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         self._tip_guides_shader = None
         self._up_guides_shader = None
         self.periodic = False
+        self.plane_vertices = 3
         self.GUIDE_SHADER_NAME = 'guides_lambert'
         self.GUIDE_SHADER_ALPHA = (.922078,) * 3
         self.GUIDE_SHADER_INCANDESCENCE = (0.0324675, 0.0112143, 0)
@@ -666,10 +667,11 @@ class AbstractGuideBuilder(AbstractBuilder):
         # create nurbs curve with 1 point for each guide
         self._create_curve_from_guides(guides=guides)
 
-    def _create_plane(self, side=None, extra_part='', vertices=3):
+    def _create_plane(self, side=None, extra_part=''):
         base_guide = self.base_guide
         tip_guide = self.tip_guide
         up_guide = self.up_guide
+        vertices = self.plane_vertices
         if not base_guide:
             raise BaseGuideError(f'Expected a base_guide, got: {base_guide}.')
         if not tip_guide:
