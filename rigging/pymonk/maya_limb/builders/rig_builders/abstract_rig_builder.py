@@ -27,6 +27,10 @@ class AbstractRigBuilder(AbstractBuilder):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.ANIM_SETS)
 
+    @property
+    def tip_guide(self):
+        return self.pymel_limb.get_tip_guide()
+
     @staticmethod
     def get_limb_extended_skin_joints(limb):
         """
@@ -41,11 +45,7 @@ class AbstractRigBuilder(AbstractBuilder):
         LOGGER.debug(f'Getting limb {limb}\'s extended_skin_joints...')
         extended_skin_joints = list(limb.get_skin_joints())
         try:
-            if limb.get_tip_joint():
-                extended_skin_joints.append(limb.get_tip_joint())
-            else:
-                raise ValueError(f'Expected a tip_joint from limb {limb}, '
-                                 f'got {limb.get_tip_joint()}.')
+            extended_skin_joints.append(limb.get_tip_joint())
         except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         LOGGER.debug(f'{limb} extended_skin_joints: {extended_skin_joints}')
@@ -64,11 +64,11 @@ class AbstractRigBuilder(AbstractBuilder):
             return self.global_skin_grp
         try:
             return self.get_limb_extended_skin_joints(parent_pymel_limb)[-1]
-        except PymelLimbAttributeError as e:
+        except (PymelLimbAttributeError, IndexError) as e:
             LOGGER.debug(str(e))
         try:
             return parent_pymel_limb.get_skin_joints()[-1]
-        except PymelLimbAttributeError as e:
+        except (PymelLimbAttributeError, IndexError) as e:
             LOGGER.debug(str(e))
         return self.global_skin_grp
 

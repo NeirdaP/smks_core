@@ -376,16 +376,16 @@ class PymelLimb(AbstractPymelLimb):
             PymelLimbMultiAttributeError: if no connection is found from given
             attribute.
         """
-        LOGGER.info(f'Getting connected_elements from {self}.{attribute_name}')
+        LOGGER.debug(f'Getting connected_elements from {self}.{attribute_name}')
         try:
             attribute = self.get_attribute(attribute_name)
-            LOGGER.info(f'attribute: {attribute}')
+            LOGGER.debug(f'attribute: {attribute}')
         except PymelLimbAttributeError as e:
             LOGGER.warning(str(e))
             raise PymelLimbMultiAttributeError(str(e))
         try:
             connections =  pm.listConnections(attribute, d=True, s=False)
-            LOGGER.info(f'connections: {connections}')
+            LOGGER.debug(f'connections: {connections}')
             return connections
         except pm.MayaAttributeError as e:
             LOGGER.warning(str(e))
@@ -401,20 +401,20 @@ class PymelLimb(AbstractPymelLimb):
             PymelLimbMultiAttributeError: if given attribute has more than one
             node connected
         """
-        LOGGER.info(f'Getting connected_element from {self}.{attribute_name}')
+        LOGGER.debug(f'Getting connected_element from {self}.{attribute_name}')
         connections = self.get_connected_elements(attribute_name)
-        LOGGER.info(f'connections: {connections}')
+        LOGGER.debug(f'connections: {connections}')
         if not connections:
             LOGGER.warning(f'No connection found from attribute named: '
                            f'\'{attribute_name}\'.')
-            LOGGER.info('Returning None.')
+            LOGGER.debug('Returning None.')
             return None
         if len(connections) > 1:
             raise PymelLimbMultiAttributeError(f'Expected a single connection '
                                                f'in attribute named '
                                                f'\'{attribute_name}\', got '
                                                f'{len(connections)}.')
-        LOGGER.info(f'Returning connections[0]: {connections[0]}')
+        LOGGER.debug(f'Returning connections[0]: {connections[0]}')
         return connections[0]
 
     def get_guides_grp(self):

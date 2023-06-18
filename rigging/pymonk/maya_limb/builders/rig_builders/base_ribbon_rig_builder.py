@@ -2,7 +2,6 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.rigging.ribbon_tools import attach_ribbon
-from smks_core.rigging.ribbon_tools import add_mass_compensation
 from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.math_tools import perpendicular_vector
@@ -371,7 +370,6 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
 
     def _add_mass_compensation(self):
         """Add Mass Compensation."""
-        add_mass_compensation()
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Adding mass compensation on {self.pymel_limb} '
                     f'ribbon...')
@@ -713,22 +711,6 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
     def _attach_ribbon(self):
         joints = [jnt for radius, jnt in self.radii]
         attach_ribbon(joints, self.leader_anim_nulls, self.leader_anims)
-        # """Constrain Ribbon."""
-        # for i, ((radius, jnt), anim_null) in enumerate(
-        #         zip(self.radii, self.leader_anim_nulls)):
-        #     if jnt:
-        #         LOGGER.info(f'[{i}] Constraining jnt {jnt} > anim_null '
-        #                     f'{anim_null}...')
-        #         pm.parentConstraint(jnt, anim_null, mo=False)
-        #     else:
-        #         prev_leader_anim = self.leader_anims[i - 1]
-        #         next_leader_anim = self.leader_anims[i + 1]
-        #         pm.parentConstraint(prev_leader_anim, next_leader_anim,
-        #                             anim_null, mo=False)
-        #         LOGGER.info(f'[{i}] Constraining prev_leader_anim'
-        #                     f'next_leader_anim '
-        #                     f'{prev_leader_anim}, {next_leader_anim} > '
-        #                     f'anim_null {anim_null}...')
 
     def build(self):
         """
