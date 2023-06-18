@@ -2,12 +2,12 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.\
-    simple_guide_builder import SimpleGuideBuilder
+    base_guide_builder import BaseGuideBuilder
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 
-class GuideBuilder(SimpleGuideBuilder):
+class GuideBuilder(BaseGuideBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(GuideBuilder, self).__init__(pymel_limb, limb_settings)

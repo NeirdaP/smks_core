@@ -52,48 +52,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
     def parent_radius(self):
         return self.parent_pymel_limb.radius.get()
 
-    def _get_default_split_position(self, i, splits_amount):
-        """
-        Calculate split position base on guide index, splits amount on the
-        limb, limb direction, limb up direction and base limb position.
-        :return: split 3d position
-        :rtype: list
-        """
-        split_position = [
-            (dir_ * self.length * (i + 1) / splits_amount) + _base +
-            (up_ * .02 * self.length)
-            for dir_, up_, _base
-            in zip(self.direction, self.up_direction,
-                   self.base_position)]
-        return split_position
-
-    @staticmethod
-    def _get_guide_memory(guides_memory, i):
-        try:
-            return guides_memory[i]
-        except IndexError as e:
-            LOGGER.warning(str(e))
-            return None
-
-    def _get_split_position(self, i, splits_amount, guide_memory=None):
-        """
-        Get split guide position either from optional guide_memory's world
-        position, or based on the split guide index and the amount of splits in
-        the limb.
-        :param i: split index
-        :type i: int
-        :param splits_amount: amount of splits in the limb
-        :type splits_amount: int
-        :param guide_memory: optional maya transform node
-        :type guide_memory: pm.nt.Transform, pm.nt.Joint
-        :return: 3d vector
-        :rtype: list
-        """
-        if guide_memory:
-            return pm.xform(guide_memory, q=True, ws=True, t=True)
-        else:
-            return self._get_default_split_position(i, splits_amount)
-
     def _create_guide_joints(self):
         guides = self.split_guides
         guides.insert(0, self.base_guide)
@@ -103,8 +61,7 @@ class SimpleGuideBuilder(BaseGuideBuilder):
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
-            joint = self._create_guide_joint(
-                i, parent=parent, pymonk_type=AttributesEnum.GUIDE_JOINTS)
+            joint = self._create_guide_joint(i, parent=parent)
             joint.radius.set(self.pymel_limb.radius.get())
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
