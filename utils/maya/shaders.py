@@ -223,10 +223,10 @@ def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
 
 
 def assign_lambert(meshes, shader_base_name, use_existing=False):
-    """Assign a lamber shader to given meshes."""
-    shader = assign_shader(
-        meshes, 'lambert', shader_base_name, use_existing=use_existing)
-    LOGGER.debug('shader ({}): {}'.format(type(shader), shader))
+    """Assign a lambert shader to given meshes."""
+    shader = assign_shader(meshes, 'lambert', shader_base_name,
+                           use_existing=use_existing)
+    LOGGER.debug(f'shader ({type(shader)}): {shader}')
     return shader
 
 
@@ -237,24 +237,22 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
 
     # check if shader exists
     LOGGER.debug(
-        "{}Checking if shader '{}' exists...".format(SPACE, shader))
+        f"{SPACE}Checking if shader '{shader}' exists...")
     if not mc.objExists(shader):
-        raise RuntimeError(
-            "Given shader '{}' doesn't exist. Aborting file connection."
-            .format(shader))
-    LOGGER.debug("{}Given shader '{}' exists.".format(SPACE, shader))
+        raise RuntimeError(f"Given shader '{shader}' doesn't exist. Aborting "
+                           f"file connection.")
+    LOGGER.debug(f"{SPACE}Given shader '{shader}' exists.")
 
     # check if texture file exists
-    LOGGER.debug(
-        "{}Checking if texture_file '{}' exists..."
-        .format(SPACE, texture_file_path))
+    LOGGER.debug(f"{SPACE}Checking if texture_file '{texture_file_path}' "
+                 f"exists...")
 
     if not os.path.isfile(texture_file_path):
         raise RuntimeError(
             "{}Given texture_file could not be found at: '{}'. "
             "Aborting file connection.".format(SPACE * 2, texture_file_path))
 
-    LOGGER.debug("{}Given texture_file exists.".format(SPACE))
+    LOGGER.debug(f"{SPACE}Given texture_file exists.")
 
     file_name = asset_name + "_file"
     file = mc.shadingNode('file', asTexture=True, name=file_name)

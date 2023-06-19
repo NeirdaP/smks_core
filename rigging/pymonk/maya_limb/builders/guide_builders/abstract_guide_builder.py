@@ -358,7 +358,6 @@ class AbstractGuideBuilder(AbstractBuilder):
         guide.radius.set(radius)
         # Connect new guide to limb_loc specific attribute
         self.pymel_limb.connect_multi_element(guide, AttributesEnum.GUIDES)
-        self._set_guide_color(guide)
         if not i:
             self.base_guide = guide
             self._place_base_guide()
@@ -371,6 +370,7 @@ class AbstractGuideBuilder(AbstractBuilder):
             LOGGER.info(f'Created self.up_guide: {self.up_guide}')
         else:
             LOGGER.info(f'Created split_guide: {guide}')
+        self._set_guide_color(guide)
         return guide
 
     def _get_base_or_split_node_extra_part(self, i, side_override):
@@ -468,29 +468,20 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         if not guide:
             raise ValueError(f'Expected a guide, got: {guide}')
-        try:
-            base_guide = self.base_guide
-        except PymelLimbAttributeError as e:
-            base_guide = None
-
-        try:
-            tip_guide = self.tip_guide
-        except PymelLimbAttributeError as e:
-            tip_guide = None
-
-        try:
-            up_guide = self.up_guide
-        except PymelLimbAttributeError as e:
-            up_guide = None
-
-        if guide == base_guide:
+        if guide.name() == self.base_guide.name():
             return self.GuideTypes.BASE
-        elif guide == tip_guide:
-            return self.GuideTypes.TIP
-        elif guide == up_guide:
-            return self.GuideTypes.UP
-        else:
-            return self.GuideTypes.SPLIT
+        try:
+            if guide.name() == self.tip_guide.name():
+                return self.GuideTypes.TIP
+        except PymelLimbAttributeError as e:
+            LOGGER.debug(str(e))
+        try:
+            if guide.name() == self.up_guide.name():
+                return self.GuideTypes.UP
+        except PymelLimbAttributeError as e:
+            LOGGER.debug(str(e))
+
+        return self.GuideTypes.SPLIT
 
     @abstractmethod
     def _create_guide_joints(self):
@@ -527,9 +518,13 @@ class AbstractGuideBuilder(AbstractBuilder):
 
     def _set_guide_color(self, guide):
         guide_type = self._get_guide_type(guide)
-        set_color(guide, color=self._get_guide_color(guide_type))
-        assign_lambert(guide, self._get_guide_shader(guide_type),
-                       use_existing=True)
+        LOGGER.info(f'guide_type: {guide_type}')
+        color = self._get_guide_color(guide_type)
+        LOGGER.info(f'color: {color}')
+        shader = self._get_guide_shader(guide_type)
+        LOGGER.info(f'shader: {shader}')
+        set_color(guide, color=color)
+        assign_lambert(guide, shader, use_existing=True)
 
     def _place_base_guide(self):
         """

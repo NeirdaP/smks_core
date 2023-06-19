@@ -278,11 +278,12 @@ def set_color_index(item, color_index):
 
 
 def set_color(item, color):
-    LOGGER.debug(f'Setting {item} color to {color}')
+    LOGGER.info(f'Setting {item} color to {color}')
+    color_index = get_color_index(color)
+    LOGGER.info(f'color_index: {color_index}')
     color_targets = get_color_targets(item)
-    LOGGER.debug(f'color_targets: {color_targets}')
+    LOGGER.info(f'color_targets: {color_targets}')
     for target in color_targets:
-        color_index = get_color_index(color)
         set_color_index(target, color_index)
 
 

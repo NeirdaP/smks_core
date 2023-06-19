@@ -138,14 +138,6 @@ class BaseGuideBuilder(AbstractGuideBuilder):
                     f'controllers...')
         for i, guide_joint in enumerate(self.guide_joints):
             size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
-            # shapes = create_shape(
-            #     shape_type=RigElements.shape_type(RigElements.CONTROLLER),
-            #     transform=guide_joint,
-            #     shape_preset=self.shape_preset,
-            #     shape_direction=self.aim_vector,
-            #     scale=(size, ) * 3,
-            #     name=guide_joint,
-            #     line_width=PymonkEnum.CONTROLLER_WIDTH)
             shapes = self._create_joint_shape(joint=guide_joint,
                                               shape_preset=self.shape_preset,
                                               color=self.color)
