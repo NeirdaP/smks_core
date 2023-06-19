@@ -341,6 +341,7 @@ class AbstractGuideBuilder(AbstractBuilder):
             raise MissingGuideParentError(f'Expected a parent guide, for new '
                                           f'{self.pymel_limb} guide, got: '
                                           f'{parent}.')
+
         LOGGER.info(f'Creating guide node from {self.pymel_limb}')
         LOGGER.info(f'i: {i}')
         LOGGER.info(f'parent: {parent}')
@@ -468,19 +469,36 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         if not guide:
             raise ValueError(f'Expected a guide, got: {guide}')
+
+        LOGGER.info(f'Checking if guide {guide} is self.base_guide '
+                    f'{self.base_guide}...')
         if guide.name() == self.base_guide.name():
+            LOGGER.info(f'{guide} == {self.base_guide}, '
+                        f'returning self.GuideTypes.BASE '
+                        f'{self.GuideTypes.BASE}')
             return self.GuideTypes.BASE
         try:
+            LOGGER.info(f'Checking if guide {guide} is self.tip_guide '
+                        f'{self.tip_guide}...')
             if guide.name() == self.tip_guide.name():
+                LOGGER.info(f'{guide} == {self.tip_guide}, '
+                            f'returning self.GuideTypes.TIP '
+                            f'{self.GuideTypes.TIP}')
                 return self.GuideTypes.TIP
         except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         try:
+            LOGGER.info(f'Checking if guide {guide} is self.up_guide '
+                        f'{self.up_guide}...')
             if guide.name() == self.up_guide.name():
+                LOGGER.info(f'{guide} == {self.up_guide}, '
+                            f'returning self.GuideTypes.UP '
+                            f'{self.GuideTypes.UP}')
                 return self.GuideTypes.UP
         except PymelLimbAttributeError as e:
             LOGGER.debug(str(e))
 
+        LOGGER.info(f'Assuming guide {guide} is a split_guide.')
         return self.GuideTypes.SPLIT
 
     @abstractmethod
@@ -512,7 +530,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         """
         guide_shaders = {self.GuideTypes.BASE: self.base_guides_shader,
                          self.GuideTypes.TIP: self.tip_guides_shader,
-                         self.GuideTypes.UP: self.tip_guides_shader,
+                         self.GuideTypes.UP: self.up_guides_shader,
                          self.GuideTypes.SPLIT: self.split_guides_shader}
         return guide_shaders.get(guide_type)
 
