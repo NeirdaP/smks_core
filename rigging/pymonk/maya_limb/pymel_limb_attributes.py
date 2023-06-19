@@ -132,7 +132,9 @@ class AttributesEnum:
     SHORT_ATTRIBUTES = (GLOBAL_INDEX, INCREMENT, LIMB_SIDES, SEGMENTS,
                         RIBBON_SECTIONS, ADD_MID_ANIMS)
     SHORT3_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
-    DOUBLE_ATTRIBUTES = (LENGTH, FK, IK,)
+    DOUBLE_ATTRIBUTES = (LENGTH,
+                         # FK, IK,
+                         )
     DOUBLE2_ATTRIBUTES = (GRAPH_POSITION,
                           GRAPH_OFFSET,
                           GRAPH_SIZE,

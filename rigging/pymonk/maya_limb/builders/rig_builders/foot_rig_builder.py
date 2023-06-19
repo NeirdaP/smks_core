@@ -56,7 +56,7 @@ class FootRigBuilder(IkRigBuilder):
         :rtype:
         """
         self._pre_build()
-
+        self._init_attributes()
         self._create_groups()
         self._create_tip_joint()
         for ik in (False, True):

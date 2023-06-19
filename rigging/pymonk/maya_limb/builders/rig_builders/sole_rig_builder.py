@@ -217,6 +217,10 @@ class SoleRigBuilder(IkRigBuilder):
             return pymel_limb
         return cls._recursive_get_foot_parent_limb(pymel_limb.getParent())
 
+    def _init_attributes(self):
+        self.pymel_limb.add_attr('double', AttributesEnum.FK, keyable=False)
+        self.pymel_limb.add_attr('double', AttributesEnum.IK, keyable=True)
+
     def _get_foot_ik_base_anim(self, pymel_limb):
         """
         Recursively return the first ik_tip_anim controller found from given
@@ -898,6 +902,7 @@ class SoleRigBuilder(IkRigBuilder):
 
     def build(self):
         self._pre_build()
+        self._init_attributes()
         self._create_sole_anims()
         self._parent_followers_ik_handles()
         self._rig_foot_ik_anim()

@@ -33,7 +33,7 @@ class PymelLimb(AbstractPymelLimb):
     _jointClassID = 'pymel_limb'
 
     @classmethod
-    def _postCreateVirtual(cls, new_node, LIMB_SIDES_ENUM_LIST=None, **kwargs):
+    def _postCreateVirtual(cls, new_node, **kwargs):
         """
         Mimics ModelLoc's _postCreateVirtual and add more attributes
         :param new_node: New Virtual Instance node
@@ -135,7 +135,7 @@ class PymelLimb(AbstractPymelLimb):
         try:
             return self.get_any_attribute(self, attribute_name)
         except pm.MayaAttributeError as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             raise PymelLimbAttributeError(str(e))
 
     def get_root_attribute(self, attribute_name):
@@ -197,6 +197,19 @@ class PymelLimb(AbstractPymelLimb):
             return add_attr(*new_args, **kwargs)
         except AttributeNameError as e:
             raise e
+
+    def add_enum_attr(self, attr_name):
+        """
+        Factorize attribute creation bu delegating type and kwargs to a single
+        source.
+        WIP
+        :param attr_name:
+        :type attr_name: str
+        """
+        attr_type = ae.get_attr_type(attr_name)
+        kwargs = ae.get_attr_kwargs(attr_name)
+        self.pymel_limb.add_attr(attr_type, attr_name, **kwargs)
+
 
     @unlock
     def connect_attr(self, source_attr, destination_attr, lock_source=False,
@@ -381,14 +394,14 @@ class PymelLimb(AbstractPymelLimb):
             attribute = self.get_attribute(attribute_name)
             LOGGER.debug(f'attribute: {attribute}')
         except PymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             raise PymelLimbMultiAttributeError(str(e))
         try:
             connections =  pm.listConnections(attribute, d=True, s=False)
             LOGGER.debug(f'connections: {connections}')
             return connections
         except pm.MayaAttributeError as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             raise PymelLimbMultiAttributeError(str(e))
 
     def get_connected_element(self, attribute_name):
@@ -777,9 +790,9 @@ class PymelLimb(AbstractPymelLimb):
         :rtype: pm.Attribute
         """
         if multi:
-            self.add_attr('multi', ln=attribute_name)
+            self.add_attr('multi', ln=attribute_name, keyable=False)
         else:
-            self.add_attr('bool', ln=attribute_name)
+            self.add_attr('bool', ln=attribute_name, keyable=False)
         return self.get_attribute(attribute_name)
 
     def _connect_element(self, element, attribute_name,

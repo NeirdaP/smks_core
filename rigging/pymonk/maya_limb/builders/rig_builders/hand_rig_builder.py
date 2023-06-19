@@ -80,7 +80,7 @@ class HandIkRigBuilder(IkRigBuilder):
         create the whole rig of this limb
         """
         self._pre_build()
-
+        self._init_attributes()
         self._create_groups()
         for ik in (False, True):
             self._create_kinematics_joints(ik=ik)

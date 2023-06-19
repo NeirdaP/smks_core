@@ -113,6 +113,8 @@ def add_attr(
     :type parent: Maya attribute
     :param children: list of children attributes
     :type children: list
+    :param keyable: make attribute keyable
+    :type keyable: bool
     :param indent: amount of 4 spaces block to add to logging
     :type indent: int
     :raise NameError: if item already has an attribute named ln

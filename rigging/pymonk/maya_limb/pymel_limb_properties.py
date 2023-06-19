@@ -7,7 +7,7 @@ def item_limb_property(attribute_name, item=None):
     :param attribute_name:
     :type attribute_name:
     :param item:
-    :type item:
+    :type item: pm.Transform
     :return:
     :rtype:
     """

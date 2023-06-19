@@ -640,6 +640,10 @@ class AbstractBuilder(ABC):
                 'anim', parent=self.global_rig_root_grp)
             pm.lockNode(self.global_anim_grp, lock=True)
 
+    def _init_attributes(self):
+        # self.pymel_limb.add_enum_attr(AttributesEnum.IK)
+        self.pymel_limb.add_attr('double', AttributesEnum.IK, keyable=True)
+
     def _init_global_groups(self):
         """
         Create and connect (if not already) msh_grp, anim_grp, system_grp and

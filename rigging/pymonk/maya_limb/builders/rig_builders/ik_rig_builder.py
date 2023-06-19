@@ -975,6 +975,7 @@ class IkRigBuilder(BaseRigBuilder):
         """
         ind = Indent(0)
         self._pre_build()
+        self._init_attributes()
         self._init_global_groups()
         self._create_groups()
         self._create_tip_joint()
