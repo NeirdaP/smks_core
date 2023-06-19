@@ -472,7 +472,7 @@ class AbstractGuideBuilder(AbstractBuilder):
 
         LOGGER.info(f'Checking if guide {guide} is self.base_guide '
                     f'{self.base_guide}...')
-        if guide.name() == self.base_guide.name():
+        if guide == self.base_guide:
             LOGGER.info(f'{guide} == {self.base_guide}, '
                         f'returning self.GuideTypes.BASE '
                         f'{self.GuideTypes.BASE}')
@@ -480,7 +480,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         try:
             LOGGER.info(f'Checking if guide {guide} is self.tip_guide '
                         f'{self.tip_guide}...')
-            if guide.name() == self.tip_guide.name():
+            if guide == self.tip_guide:
                 LOGGER.info(f'{guide} == {self.tip_guide}, '
                             f'returning self.GuideTypes.TIP '
                             f'{self.GuideTypes.TIP}')
@@ -490,7 +490,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         try:
             LOGGER.info(f'Checking if guide {guide} is self.up_guide '
                         f'{self.up_guide}...')
-            if guide.name() == self.up_guide.name():
+            if guide == self.up_guide:
                 LOGGER.info(f'{guide} == {self.up_guide}, '
                             f'returning self.GuideTypes.UP '
                             f'{self.GuideTypes.UP}')
