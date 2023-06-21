@@ -1,11 +1,13 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_orient_switch_rig_builder import \
+    FkOrientSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.hand_rig_builder \
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.hand_ik_rig_builder \
     import HandIkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .hand_space_switch_rig_builder import HandSpaceSwitchRigBuilder
+    .hand_ik_parent_switch_rig_builder import HandIkParentSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
     import PostRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
@@ -24,7 +26,7 @@ class Hand(BaseSideLimb):
         self.segments = 1
         self.length = 1
         self.add_ik = True
-        self.orient_switch = True
+        self.ik_parent_switch = True
 
     @property
     def conditional_rig_builders(self):
@@ -33,7 +35,7 @@ class Hand(BaseSideLimb):
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, HandIkRigBuilder),
             (None, SkinRigBuilder),
-            (AttributesEnum.SPACE_SWITCH, HandSpaceSwitchRigBuilder),
-            # (AttributesEnum.RIBBON, RibbonRigBuilder)
+            (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
+            (AttributesEnum.IK_PARENT_SWITCH, HandIkParentSwitchRigBuilder),
             (None, PostRigBuilder),
         )

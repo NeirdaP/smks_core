@@ -5,8 +5,14 @@ from smks_core.rigging.pymonk.maya_limb.builders.limb_initializers\
     .limb_initializer import LimbInitializer
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.guide_builder\
     import GuideBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_orient_switch_rig_builder import \
+    FkOrientSwitchRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_parent_switch_rig_builder import \
+    FkParentSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_parent_switch_rig_builder import \
+    IkParentSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
@@ -39,7 +45,9 @@ class BaseLimb(AbstractLimb):
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, IkRigBuilder),
             (None, SkinRigBuilder),
-            (AttributesEnum.SPACE_SWITCH, SpaceSwitchRigBuilder),
+            (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
+            (AttributesEnum.FK_PARENT_SWITCH, FkParentSwitchRigBuilder),
+            (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
             (AttributesEnum.RIBBON, RibbonRigBuilder),
             (None, PostRigBuilder),
         )

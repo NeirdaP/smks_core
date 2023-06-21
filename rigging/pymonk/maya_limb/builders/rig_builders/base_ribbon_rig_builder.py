@@ -112,6 +112,16 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         return self.pymel_limb.get_connected_elements(
             AttributesEnum.RIBBON_FOLLOWER_ANIMS)
 
+    @property
+    def ribbon_leaders_display_attr(self):
+        return self.pymel_limb.get_attribute(
+            AttributesEnum.RIBBON_LEADERS_DISPLAY)
+
+    @property
+    def ribbon_followers_display_attr(self):
+        return self.pymel_limb.get_attribute(
+            AttributesEnum.RIBBON_FOLLOWERS_DISPLAY)
+
     @controls.setter
     def controls(self, controls):
         if controls < 2:
@@ -578,22 +588,33 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
     def _create_follower_controller(
             self, *args, pymonk_type=AttributesEnum.RIBBON_FOLLOWER_ANIMS,
             **kwargs):
-        return self._create_anim(
+        follower_anim = self._create_anim(
             *args, line_width=PymonkEnum.RIBBON_FOLLOWER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
+        pm.connectAttr(self.ribbon_followers_display_attr,
+                       follower_anim.lodVisibility)
+        return follower_anim
 
     def _create_leader_controller(
             self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIMS,
             **kwargs):
-        return self._create_anim(
+        leader_anim = self._create_anim(
             *args, line_width=PymonkEnum.RIBBON_LEADER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
+        pm.connectAttr(self.ribbon_leaders_display_attr,
+                       leader_anim.lodVisibility)
+        return leader_anim
 
     def _create_anims(self):
         """Create Ribbon Controllers for both follower and leader joints."""
         self.create_anim_grp()
         if not self.anim_grp:
             raise RuntimeError('No anim_grp could be created')
+
+        for attribute_name in (AttributesEnum.RIBBON_LEADERS_DISPLAY,
+                               AttributesEnum.RIBBON_FOLLOWERS_DISPLAY):
+            self.pymel_limb.add_attr('bool', attribute_name)
+
         settings = (
             (self.follower_skin_joints,
              ShapePresets.SQUARE, (1,) * 3, 'follower'),
@@ -712,12 +733,23 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         joints = [jnt for radius, jnt in self.radii]
         attach_ribbon(joints, self.leader_anim_nulls, self.leader_anims)
 
+    def _tmp_check_display_attributes(self):
+        for attribute_name in (AttributesEnum.RIBBON_LEADERS_DISPLAY,
+                               AttributesEnum.RIBBON_FOLLOWERS_DISPLAY):
+            try:
+                if pm.objExists(self.pymel_limb.get_attribute(attribute_name)):
+                    raise RuntimeError(f'{self.pymel_limb} should not have any '
+                                       f'{attribute_name} attribute at this '
+                                       f'point.')
+            except MissingPymelLimbAttributeError as e:
+                LOGGER.info(str(e))
+
     def build(self):
         """
         Create a n subdivisions nurbs plane with sticky joints on it.
         """
         self._pre_build()
-
+        self._tmp_check_display_attributes()
         try:
             self._create_tip_joint()
         except ExistingTipJointError as e:
@@ -739,6 +771,7 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         else:
             self.skin_geometry()
 
+        self._tmp_check_display_attributes()
         self._create_anims()
 
         self._add_mass_compensation()

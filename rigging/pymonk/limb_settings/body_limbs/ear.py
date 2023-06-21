@@ -1,7 +1,11 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_orient_switch_rig_builder import \
+    FkOrientSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_parent_switch_rig_builder import \
+    IkParentSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
@@ -27,7 +31,7 @@ class Ear(BaseSideLimb):
         self.segments = 2
         self.length = 5
         self.add_ik = False
-        self.orient_switch = False
+        self.fk_orient_switch = False
         self.ribbon = False
         self.ribbon_sections = 5
 
@@ -38,7 +42,8 @@ class Ear(BaseSideLimb):
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, IkRigBuilder),
             (None, SkinRigBuilder),
-            (AttributesEnum.SPACE_SWITCH, SpaceSwitchRigBuilder),
+            (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
+            (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
             (AttributesEnum.RIBBON, RibbonRigBuilder),
             (None, PostRigBuilder),
         )

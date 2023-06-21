@@ -6,7 +6,9 @@ class AttributesEnum:
     LIMB_SIDES = 'limb_sides'
     AUTO_FOLLOW = 'auto_follow'
     AUTO_MIRROR = 'auto_mirror'
-    SPACE_SWITCH = 'orient_switch'
+    FK_ORIENT_SWITCH = 'fk_orient_switch'
+    FK_PARENT_SWITCH = 'fk_parent_switch'
+    IK_PARENT_SWITCH = 'ik_parent_switch'
     RIBBON = 'ribbon'
     RIBBON_SECTIONS = 'ribbon_sections'
     ADD_MID_ANIMS = 'add_mid_anims'
@@ -126,6 +128,9 @@ class AttributesEnum:
     RIBBON_LEADER_ANIMS = 'ribbon_leader_anims'
     RIBBON_FOLLOWER_ANIMS = 'ribbon_follower_anims'
 
+    RIBBON_LEADERS_DISPLAY = 'ribbon_leaders_display'
+    RIBBON_FOLLOWERS_DISPLAY = 'ribbon_followers_display'
+
     # Anim Sets
     ALL_ANIM_SET = 'all_anim_set'
     LIMB_ANIM_SET = 'limb_anim_set'
@@ -134,7 +139,7 @@ class AttributesEnum:
     # ----------------------------------------------------------------------
     # Attribute Types
     BOOL_ATTRIBUTES = (AUTO_FOLLOW, AUTO_MIRROR, ADD_FK, ADD_IK,
-                       SPACE_SWITCH, RIBBON)
+                       FK_ORIENT_SWITCH, FK_PARENT_SWITCH, IK_PARENT_SWITCH, RIBBON)
     SHORT_ATTRIBUTES = (GLOBAL_INDEX, INCREMENT, LIMB_SIDES, SEGMENTS,
                         RIBBON_SECTIONS, ADD_MID_ANIMS)
     SHORT3_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
@@ -154,7 +159,10 @@ class AttributesEnum:
     STRING_ATTRIBUTES = (COLOR, NAMING_CONVENTION_NAME)
 
     # Attributes that should be protected from deletion during delete_attr
-    DELETABLE_ATTRIBUTES = (FK, IK)
+    DELETABLE_ATTRIBUTES = (FK,
+                            IK,
+                            RIBBON_LEADERS_DISPLAY,
+                            RIBBON_FOLLOWERS_DISPLAY)
 
     # Attribute Lists
     SYSTEM_SETTINGS = (INCREMENT,
@@ -170,7 +178,9 @@ class AttributesEnum:
                      AUTO_MIRROR,
                      ADD_FK,
                      ADD_IK,
-                     SPACE_SWITCH,
+                     FK_ORIENT_SWITCH,
+                     FK_PARENT_SWITCH,
+                     IK_PARENT_SWITCH,
                      RIBBON,
                      RIBBON_SECTIONS,
                      ADD_MID_ANIMS,
@@ -203,6 +213,9 @@ class AttributesEnum:
                              ANIM_SETS,
                              FK,
                              IK,
+                             RIBBON_LEADERS_DISPLAY,
+                             RIBBON_FOLLOWERS_DISPLAY,
+                             'orient_switch',  # TO REMOVE LATER
                              'fk_controllers',  # TO REMOVE LATER
                              )
 

@@ -1,7 +1,11 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
+    fk_orient_switch_rig_builder import FkOrientSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
+    ik_parent_switch_rig_builder import IkParentSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
@@ -12,8 +16,6 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
     .ribbon_rig_builder import RibbonRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder \
     import SkinRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .space_switch_rig_builder import SpaceSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 
@@ -26,7 +28,8 @@ class Arm(BaseSideLimb):
         self.segments = 2
         self.length = 30
         self.add_ik = True
-        self.orient_switch = True
+        self.fk_orient_switch = True
+        self.ik_parent_switch = True
         self.ribbon = True
         self.ribbon_sections = 10
         self.add_mid_anims = True
@@ -38,7 +41,8 @@ class Arm(BaseSideLimb):
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, IkRigBuilder),
             (None, SkinRigBuilder),
-            (AttributesEnum.SPACE_SWITCH, SpaceSwitchRigBuilder),
+            (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
+            (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
             (AttributesEnum.RIBBON, RibbonRigBuilder),
             (None, PostRigBuilder),
         )

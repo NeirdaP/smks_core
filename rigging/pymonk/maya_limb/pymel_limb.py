@@ -397,7 +397,7 @@ class PymelLimb(AbstractPymelLimb):
             LOGGER.debug(str(e))
             raise PymelLimbMultiAttributeError(str(e))
         try:
-            connections =  pm.listConnections(attribute, d=True, s=False)
+            connections = pm.listConnections(attribute, d=True, s=False)
             LOGGER.debug(f'connections: {connections}')
             return connections
         except pm.MayaAttributeError as e:

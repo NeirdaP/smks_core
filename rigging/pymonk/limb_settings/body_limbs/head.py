@@ -10,7 +10,7 @@ class Head(BaseCenterLimb):
         super(Head, self).__init__()
         self.graph_offset = [0, -220]
         # self.color = 'green'
-        self.orient_switch = True
+        self.fk_orient_switch = True
         self.auto_follow = False
 
     @property

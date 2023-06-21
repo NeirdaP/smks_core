@@ -1,13 +1,17 @@
 from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_orient_switch_rig_builder import \
+    FkOrientSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .foot_space_switch_rig_builder import FootSpaceSwitchRigBuilder
+    .foot_ik_parent_space_switch_rig_builder import FootIkParentSpaceSwitchRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_parent_switch_rig_builder import \
+    IkParentSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
     import PreRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder\
     import FkRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.foot_rig_builder \
-    import FootRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.foot_ik_rig_builder \
+    import FootIkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder\
     import SkinRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder\
@@ -28,16 +32,18 @@ class Foot(BaseSideLimb):
         self.up_direction = (0, 1, 0)
         self.width = self.length * .66
         self.add_ik = True
-        self.orient_switch = True
+        self.ik_parent_switch = True
 
     @property
     def conditional_rig_builders(self):
         return (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
-            (AttributesEnum.ADD_IK, FootRigBuilder),
+            (AttributesEnum.ADD_IK, FootIkRigBuilder),
             (None, SkinRigBuilder),
-            (AttributesEnum.SPACE_SWITCH, FootSpaceSwitchRigBuilder),
+            (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
+            (AttributesEnum.IK_PARENT_SWITCH,
+             FootIkParentSpaceSwitchRigBuilder),
             # (AttributesEnum.RIBBON, RibbonRigBuilder)
             (None, PostRigBuilder),
         )

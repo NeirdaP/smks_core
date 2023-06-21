@@ -25,6 +25,10 @@ class HandIkRigBuilder(IkRigBuilder):
     ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
     ik_offset_anim = item_limb_property(AttributesEnum.IK_OFFSET_ANIM, None)
 
+    @property
+    def default_leader_index(self):
+        return 1
+
     def _create_ik_handle(self):
         """
         Create an ikHandle on self.ik_joints

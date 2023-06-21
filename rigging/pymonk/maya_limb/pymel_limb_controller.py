@@ -460,10 +460,11 @@ class PymelLimbController(object):
     @staticmethod
     def delete_limb_rig(pymel_limb):
         for attribute_name in AttributesEnum.RIG_DELETE_ATTRIBUTES:
+            LOGGER.info(f'Trying to delete attribute: {attribute_name}...')
             try:
                 pymel_limb.delete_limb_elements(attribute_name)
             except MissingPymelLimbAttributeError as e:
-                LOGGER.debug(str(e))
+                LOGGER.warning(str(e))
 
     @classmethod
     def get_limb_user_settings_attributes(cls, pymel_limb):

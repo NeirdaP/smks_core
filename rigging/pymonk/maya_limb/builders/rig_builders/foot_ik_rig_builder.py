@@ -11,12 +11,12 @@ from smks_core.rigging.smart_create import get_matrix_from_position
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
 
-class FootRigBuilder(IkRigBuilder):
+class FootIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
     def __init__(self, pymel_limb, limb_settings):
-        super(FootRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super(FootIkRigBuilder, self).__init__(pymel_limb, limb_settings)
 
     ik_tip_anim = item_limb_property(AttributesEnum.IK_TIP_ANIM, None)
     ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)

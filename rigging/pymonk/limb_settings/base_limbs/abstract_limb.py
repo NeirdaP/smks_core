@@ -49,7 +49,9 @@ class AbstractLimb(object):
         self.radius = 1.0
         self.add_fk = True
         self.add_ik = False
-        self.orient_switch = False
+        self.fk_orient_switch = False
+        self.fk_parent_switch = False
+        self.ik_parent_switch = False
         self.ribbon = False
         self.ribbon_sections = 5
         self.add_mid_anims = False

@@ -9,7 +9,9 @@ class Eyes(BaseCenterLimb):
     def __init__(self):
         super(Eyes, self).__init__()
         self.graph_offset = [0, -40]
-        self.orient_switch = True
+        self.fk_orient_switch = False
+        self.fk_parent_switch = True
+        self.ik_parent_switch = False
         self.auto_follow = False
         self.length = 2
 

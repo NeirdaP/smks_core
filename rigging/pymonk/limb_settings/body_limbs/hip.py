@@ -2,8 +2,8 @@ from smks_core.rigging.pymonk.limb_settings.base_limbs.base_side_limb import \
     BaseSideLimb
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.fk_rig_builder \
     import FkRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.leg_rig_builder\
-    import LegRigBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.leg_ik_rig_builder\
+    import LegIkRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.post_rig_builder \
     import PostRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
@@ -29,6 +29,6 @@ class Hip(BaseSideLimb):
         self.up_direction = (0, 1, 0)
         self.length = 2
         self.add_ik = False
-        self.orient_switch = False
+        self.fk_orient_switch = False
         self.ribbon = False
         self.ribbon_sections = 5
