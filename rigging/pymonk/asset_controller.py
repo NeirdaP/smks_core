@@ -149,29 +149,25 @@ class AssetController(AssetProperties):
         :type ignore_increment: bool
         :return: mirror pymel limb
         :rtype: PymelLimb
+        :raises
+            NoMirrorLimbError: if no mirror PymelLimb could be found.
+            IndexError: if more than 1 mirror PymelLimb has been found.
         """
-        ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Getting mirror pymel limbs...')
-        LOGGER.info(f'{ind.nt(1)}pymel_limb: {pymel_limb}')
         limb_type = pymel_limb.otherType.get()
-        LOGGER.info(f'{ind.nt(1)}limb_type: {limb_type}')
         mirror_side_name = cls.get_mirror_side(pymel_limb)
         limb_increment = pymel_limb.increment.get()
-        LOGGER.info(f'{ind.nt(1)}mirror_side_name: {mirror_side_name}')
-        LOGGER.info(f'{ind.nt(1)}limb_increment: {limb_increment}')
         if ignore_increment:
             mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
                 limb_type, side=mirror_side_name, increment=None)
         else:
             mirror_pymel_limbs = cls.get_pymel_limbs_of_type(
                 limb_type, side=mirror_side_name, increment=limb_increment)
-        LOGGER.info(f'{ind.nt(2)}mirror_pymel_limbs: {mirror_pymel_limbs}')
         if not mirror_pymel_limbs:
-            raise NoMirrorLimbError(f'{ind.nt(3)}Could not find any mirror '
-                                    f'pymel_limb from {pymel_limb}.')
+            raise NoMirrorLimbError(f'Could not find any mirror pymel_limb '
+                                    f'from {pymel_limb}.')
         if len(mirror_pymel_limbs) > 1:
-            raise IndexError(f'{ind.nt(3)}Expected only 1 mirror pymel_limb, '
-                             f'got {len(mirror_pymel_limbs)}')
+            raise IndexError(f'Expected only 1 mirror pymel_limb, got '
+                             f'{len(mirror_pymel_limbs)}')
         return mirror_pymel_limbs[0]
 
     @classmethod
@@ -233,30 +229,11 @@ class AssetController(AssetProperties):
         :param indent: logging indent
         :type indent: int
         """
-        ind = Indent(indent)
-        LOGGER.info(f'{ind.nt()}Adding child limb of type...')
-        LOGGER.info(f'{ind.nt(1)}parent_pymel_limb: {parent_pymel_limb}')
-        LOGGER.info(f'{ind.nt(1)}child_limb_settings.limb_type:'
-                    f' {child_limb_settings.limb_type}')
-        LOGGER.info(f'{ind.nt(1)}child_limb_settings: {child_limb_settings}')
-        LOGGER.debug(f'{ind.nt(1)}position: {position}')
-        LOGGER.info(f'{ind.nt(1)}child_limb_settings.side: '
-                     f'{child_limb_settings.side}')
-
-        # LOGGER.debug(f'{ind.nt(1)}indent: {indent}')
-        # LOGGER.info(f'{ind.nt(1)}increment: {increment}')
-
         child_pymel_limb = self.get_initialized_pymel_limb(
             limb_type=child_limb_settings.limb_type,
             limb_settings=child_limb_settings)
-        LOGGER.debug(f'{ind.nt(2)}child_pymel_limb: {child_pymel_limb}')
-        LOGGER.info(f'{ind.nt(3)}child_pymel_limb.get_side_name(): '
-                     f'{child_pymel_limb.get_side_name()}')
-        # Make new_child_limb an actual child of limb
         if parent_pymel_limb:
             child_pymel_limb.setParent(parent_pymel_limb)
-
-        # Place new child_pymel_limb at position
         self.set_pymel_limb_position(
             child_pymel_limb, parent_pymel_limb, position=position)
         return child_pymel_limb
@@ -302,22 +279,22 @@ class AssetController(AssetProperties):
         :raise TypeError: if given children_structure_dict is not a dict
         :raise TypeError: if child_limb_type key of children_structure_dict is
         not a string
-        :raise TypeError: if grand_children_dicts_list value of
-        children_structure_dict is not a list
+        :raises
+            TypeError: if grand_children_dicts_list value of
+            children_structure_dict is not a list
         """
         ind = Indent(indent)
 
-        LOGGER.info(f'{ind.nt()}pymel_limb: {pymel_limb}')
         if not isinstance(pymel_dict, (dict, OrderedDict)):
             raise TypeError(f'Expected {(dict, OrderedDict)}, got'
                             f' {type(pymel_dict)}.')
-        LOGGER.info(f'{ind.nt(1)}pymel_dict: {pymel_dict}')
+        LOGGER.debug(f'{ind.nt(1)}pymel_dict: {pymel_dict}')
 
         children_limbs_list = pymel_dict.get('children')
-        LOGGER.info(f'{ind.nt(1)}children_limbs_list: {children_limbs_list}')
+        LOGGER.debug(f'{ind.nt(1)}children_limbs_list: {children_limbs_list}')
 
         side = pymel_dict.get('side')
-        LOGGER.info(f'{ind.nt()}side: {side}')
+        LOGGER.debug(f'{ind.nt()}side: {side}')
 
         if not isinstance(children_limbs_list, list):
             raise TypeError(f'Expected a children_limbs_list of type {list}, '
@@ -401,15 +378,12 @@ class AssetController(AssetProperties):
         parent_limb = pymel_limb.get_parent()
         mirror_parent = self.get_mirror_parent(parent_limb)
         mirror_side = self.get_mirror_side(pymel_limb)
-        mirror_position = get_mirror_position(
-            item=pymel_limb, parent=mirror_parent,
-            mirror_vector=mirror_vector)
+        mirror_position = get_mirror_position(item=pymel_limb,
+                                              parent=mirror_parent,
+                                              mirror_vector=mirror_vector)
         self.add_child_mirror_limb_from_pymel_limb(
-            pymel_limb,
-            mirror_parent,
-            mirror_side=mirror_side,
-            mirror_position=mirror_position,
-            mirror_vector=mirror_vector)
+            pymel_limb, mirror_parent, mirror_side=mirror_side,
+            mirror_position=mirror_position)
 
     def recursive_mirror_limb_guides(self, pymel_limb,
                                      from_side=PymonkEnum.LEFT,
@@ -503,46 +477,24 @@ class AssetController(AssetProperties):
         :param indent: logging indent depth
         :type indent: int
         """
-        ind = Indent(indent)
-        LOGGER.info('mirroring pymel_limb: {} ...'.format(pymel_limb))
-        # get mirror parent
         mirror_parent = self.get_mirror_parent(pymel_limb)
-        LOGGER.info('{}mirror_parent: {}'.format(ind.nt(1), mirror_parent))
-
-        # get list of children
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
-            # get each child side
             child_side_name = child_limb.get_side_name()
-            # if child is sided
             if child_side_name in PymonkEnum.SIDES:
-                # get mirror side
                 mirror_side = self.get_mirror_side(child_limb)
-                LOGGER.info('mirror_side: {}'.format(mirror_side))
-
-                # get mirror position
                 mirror_position = get_mirror_position(
                     item=child_limb, parent=mirror_parent,
                     mirror_vector=mirror_vector)
-                LOGGER.info('{}mirror_position: {}'.format(ind.nt(2),
-                            mirror_position))
-
-                # try to get the mirror child limb
                 try:
-                    # Mirror child pymel_limb already exists
                     mirror_child_limb = self.get_mirror_pymel_limb(child_limb)
-                    LOGGER.info(f'mirror_child_limb: {mirror_child_limb}')
                 except NoMirrorLimbError as e:
-                    # mirror child pymel_limb_exists does not exist yet
-                    LOGGER.info('{}, adding a new one...'.format(str(e)))
                     mirror_child_limb = \
                         self.add_child_mirror_limb_from_pymel_limb(
                             child_limb,
                             mirror_parent,
                             mirror_side=mirror_side,
-                            mirror_position=mirror_position,
-                            mirror_vector=mirror_vector)
-
+                            mirror_position=mirror_position)
                 mirror_child_limb.symmetries(child_limb)
                 self._check_mirrored_aim_vector(child_limb, mirror_child_limb)
                 self._check_mirrored_up_vector(child_limb, mirror_child_limb)
@@ -575,17 +527,16 @@ class AssetController(AssetProperties):
             limb_settings=root_limb_settings,
             pymel_limb=None,
             asset_name=asset_name,
-            naming_convention_name=naming_convention_name,
-        )
-        if not self.root_pymel_limb:
-            raise RuntimeError('Missing Root Pymel Limb after creating asset.')
+            naming_convention_name=naming_convention_name)
         return root_limb
 
     def apply_preset(self, asset_structure_dict):
         """
         Apply an asset preset on self.root_pymel_limb
-        :param asset_structure_dict: asset structure dict
+        :param asset_structure_dict: asset structure model
         :type asset_structure_dict: dict
+        :raises
+            MissingRootError: if self.root_pymel_limb is False
         """
         if not self.root_pymel_limb:
             raise MissingRootError('Cannot import an asset structure. Please '
@@ -617,9 +568,9 @@ class AssetController(AssetProperties):
         for child in limb.get_children():
             self.recursive_set_guides_matrix(child, matrix_dict)
 
-    def add_child_mirror_limb_from_pymel_limb(
-            self, child_limb, parent_pymel_limb, mirror_side,
-            mirror_position, mirror_vector=None, indent=0):
+    def add_child_mirror_limb_from_pymel_limb(self, child_limb,
+                                              parent_pymel_limb, mirror_side,
+                                              mirror_position):
         """
         Create a new PymelLimb with mirrored features from given PymelLimb
         :param child_limb:
@@ -630,38 +581,18 @@ class AssetController(AssetProperties):
         :type mirror_side: str
         :param mirror_position: 3D vector position
         :type mirror_position: tuple, list
-        :param mirror_vector: 3D mirror vector
-        :type mirror_vector: tuple, list
-        :param indent: logging indent
-        :type indent: int
         """
-        ind = Indent(indent)
-
-        # create a mirror child
-        LOGGER.debug(f'{ind.nt(2)}Creating a mirror child...')
         child_limb_type = child_limb.otherType.get()
         child_limb_settings = self.get_limb_settings(child_limb_type)
         child_limb_settings.set_side(mirror_side)
-
-        LOGGER.info(f'child_limb_settings: {child_limb_settings}')
-
         mirror_child_limb = self.add_child_limb_of_type(
             parent_pymel_limb=parent_pymel_limb,
             child_limb_settings=child_limb_settings,
-            position=mirror_position,
-            # side=mirror_side,
-            # mirror_vector=mirror_vector,
-            # increment=child_limb.increment.get()
-        )
-        LOGGER.debug(f'{ind.nt(2)}mirror_child_limb: {mirror_child_limb}')
-
-        # # Place new child_pymel_limb at position
-        # self.set_pymel_limb_position(
-        #     mirror_child_limb, parent_pymel_limb, position=mirror_position)
+            position=mirror_position)
         return mirror_child_limb
 
     def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1),
-                           custom_shapes=False, indent=0):
+                           custom_shapes=False):
         """
         Get the mirror_pymel_limb from given pymel_limb and mirror the
         guide's position
@@ -673,9 +604,6 @@ class AssetController(AssetProperties):
         position, False to keep the makeNurbCircle.radius attribute connected.
         :type custom_shapes: bool
         """
-        ind = Indent(indent)
-        LOGGER.debug(f'{ind.nt()}Mirroring limb_guides from {pymel_limb} '
-                     f'through mirror_vector {mirror_vector}...')
         # Create an instance of GuideBuilder
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)

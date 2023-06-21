@@ -2,7 +2,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    TipGuideError, PymelLimbAttributeError
+    TipGuideError, MissingPymelLimbAttributeError
 
 
 def run():
@@ -18,5 +18,5 @@ def run():
                         attribute_name = 'tip_guide'
                         limb.add_attribute(attribute_name, multi=False)
                         limb.connect_single_element(guide, attribute_name)
-                except PymelLimbAttributeError as e:
+                except MissingPymelLimbAttributeError as e:
                     LOGGER.warning(str(e))

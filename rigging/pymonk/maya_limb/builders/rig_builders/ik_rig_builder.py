@@ -8,7 +8,7 @@ from smks_core.utils.maya import AXES
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_decorators import \
     unlock_pymel_limb
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    JointChainTooShortError, PymelLimbAttributeError
+    JointChainTooShortError, MissingPymelLimbAttributeError
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
@@ -118,7 +118,7 @@ class IkRigBuilder(BaseRigBuilder):
             return self.global_system_grp
         try:
             return parent_pymel_limb.get_ik_joints()[-1]
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         return self._get_best_skin_joint_parent()
 
@@ -438,7 +438,7 @@ class IkRigBuilder(BaseRigBuilder):
             try:
                 if ik_anim == self.switch_anim:
                     continue
-            except PymelLimbAttributeError as e:
+            except MissingPymelLimbAttributeError as e:
                 LOGGER.warning(str(e))
             LOGGER.info('Connecting ik attributes...')
             self.pymel_limb.connect_attr('ik', ik_anim.getShape().visibility)
@@ -457,7 +457,7 @@ class IkRigBuilder(BaseRigBuilder):
         try:
             if self.tip_joint:
                 tip_joint = self.tip_joint
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_anims_anchor = self._create_null(
@@ -905,7 +905,7 @@ class IkRigBuilder(BaseRigBuilder):
                 return pymel_limb
             else:
                 return switch_anim
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
             return self._get_switch_anim_recursive(pymel_limb.getParent(),
                                                    return_limb=return_limb)
@@ -939,7 +939,7 @@ class IkRigBuilder(BaseRigBuilder):
                 return self._get_leader_ik_attr_recursive(
                     parent_pymel_limb, return_limb=return_limb)
 
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
             return self._get_switch_anim_recursive(parent_pymel_limb,
                                                    return_limb=return_limb)
@@ -1003,7 +1003,7 @@ class IkRigBuilder(BaseRigBuilder):
 
         self._add_stretch_and_squash()
 
-        self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
+        self._create_or_update_limb_anim_set(anim_type_attributes=(AttributesEnum.IK_ANIMS,))
         self._post_build()
 
     def delete(self):

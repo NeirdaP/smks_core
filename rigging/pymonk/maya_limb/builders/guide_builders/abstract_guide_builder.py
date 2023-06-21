@@ -27,7 +27,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError, \
-    BaseGuideError, PymelLimbAttributeError
+    BaseGuideError, MissingPymelLimbAttributeError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MissingGuideParentError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -64,7 +64,6 @@ class AbstractGuideBuilder(AbstractBuilder):
         self.GUIDE_SHADER_ALPHA = (.922078,) * 3
         self.GUIDE_SHADER_INCANDESCENCE = (0.0324675, 0.0112143, 0)
 
-        LOGGER.info(f'self.limb_side_names: {self.limb_side_names}')
         self.side_overrides = []
         if len(self.limb_side_names) > 1:
 
@@ -155,7 +154,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         visible = []
         try:
             visible.append(self.global_guides_root_grp)
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         for grp in visible:
             grp.v.set(True)
@@ -163,15 +162,15 @@ class AbstractGuideBuilder(AbstractBuilder):
         hidden = []
         try:
             hidden.append(self.global_anim_grp)
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         try:
             hidden.append(self.global_msh_grp)
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         try:
             hidden.append(self.global_system_grp)
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         for grp in hidden:
             grp.v.set(False)
@@ -179,8 +178,8 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guides_root_grp(self):
         try:
             pm.objExists(self.global_guides_root_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.global_guides_root_grp = self._create_global_group(
                 'guides_root', parent=self.global_rig_root_grp)
             pm.lockNode(self.global_guides_root_grp, lock=True)
@@ -188,8 +187,8 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guide_helpers_grp(self):
         try:
             pm.objExists(self.guide_helpers_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.guide_helpers_grp = self._create_global_group(
                 'guide_helpers', parent=self.global_guides_root_grp)
             self.guide_helpers_grp.overrideEnabled.set(1)
@@ -199,8 +198,8 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guides_grp(self):
         try:
             pm.objExists(self.guides_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.guides_grp = self._create_global_group(
                 'guides', parent=self.global_guides_root_grp)
             pm.lockNode(self.guides_grp, lock=True)
@@ -208,8 +207,8 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guide_joints_grp(self):
         try:
             pm.objExists(self.guide_joints_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.guide_joints_grp = self._create_global_group(
                 'guide_joints', parent=self.global_guides_root_grp)
             pm.lockNode(self.guide_joints_grp, lock=True)
@@ -217,8 +216,8 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _init_guide_locks_grp(self):
         try:
             pm.objExists(self.guide_locks_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.guide_locks_grp = self._create_global_group(
                 'guide_locks', parent=self.global_guides_root_grp)
             pm.lockNode(self.guide_locks_grp, lock=True)
@@ -237,6 +236,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         :raises:
             ExistingGuidesError: if some guides already exist for Limb.
         """
+        LOGGER.info('Checking existing guides...')
         if self.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb'
                                       f' {self.limb_name}.')
@@ -278,10 +278,11 @@ class AbstractGuideBuilder(AbstractBuilder):
         :return: best parent's guide tip_guide if exists, else, last_guide
         :rtype: Pymel instance of parent limb guide node
         """
+        LOGGER.info('Getting parent limb guide...')
         if not self.parent_pymel_limb:
             guides_grp = self.guides_grp
             LOGGER.info(f'Returning guides_grp: {guides_grp} because '
-                        f'self.parent_pymel_limb is: {self.parent_pymel_limb}')
+                         f'self.parent_pymel_limb is: {self.parent_pymel_limb}')
             return guides_grp
         parent_guide = self.parent_base_guide
         LOGGER.info(f'parent_guide: {parent_guide}')
@@ -298,7 +299,7 @@ class AbstractGuideBuilder(AbstractBuilder):
                 parent_tip_guide = self.parent_tip_guide
                 try:
                     LOGGER.info(f'Adding parent_pymel_limb follower '
-                                f'{self.parent_pymel_limb}...')
+                                 f'{self.parent_pymel_limb}...')
                     self.pymel_limb.add_follower(self.parent_pymel_limb)
                 except FollowerError as e:
                     LOGGER.warning(str(e))
@@ -342,14 +343,14 @@ class AbstractGuideBuilder(AbstractBuilder):
                                           f'{self.pymel_limb} guide, got: '
                                           f'{parent}.')
 
-        LOGGER.info(f'Creating guide node from {self.pymel_limb}')
-        LOGGER.info(f'i: {i}')
-        LOGGER.info(f'parent: {parent}')
-        LOGGER.info(f'radius: {radius}')
+        LOGGER.debug(f'Creating guide node from {self.pymel_limb}')
+        LOGGER.debug(f'i: {i}')
+        LOGGER.debug(f'parent: {parent}')
+        LOGGER.debug(f'radius: {radius}')
         limb_segments = self.limb_segments
         side_override = self._get_side_override(i)
         extra_part = self._get_base_or_split_node_extra_part(i, side_override)
-        LOGGER.info(f'extra_part: {extra_part}')
+        LOGGER.debug(f'extra_part: {extra_part}')
         print(traceback.print_exc())
         name_kwargs = self.name_args.copy()
         name_kwargs['extra_part'] = extra_part
@@ -362,15 +363,15 @@ class AbstractGuideBuilder(AbstractBuilder):
         if not i:
             self.base_guide = guide
             self._place_base_guide()
-            LOGGER.info(f'Created self.base_guide: {self.base_guide}')
+            LOGGER.debug(f'Created self.base_guide: {self.base_guide}')
         elif i == limb_segments:
             self.tip_guide = guide
-            LOGGER.info(f'Created self.tip_guide: {self.tip_guide}')
+            LOGGER.debug(f'Created self.tip_guide: {self.tip_guide}')
         elif i == limb_segments + 1:
             self.up_guide = guide
-            LOGGER.info(f'Created self.up_guide: {self.up_guide}')
+            LOGGER.debug(f'Created self.up_guide: {self.up_guide}')
         else:
-            LOGGER.info(f'Created split_guide: {guide}')
+            LOGGER.debug(f'Created split_guide: {guide}')
         self._set_guide_color(guide)
         return guide
 
@@ -404,10 +405,10 @@ class AbstractGuideBuilder(AbstractBuilder):
             return str(i + 1)
 
     def _create_guides(self):
+        LOGGER.info(f'Creating guides for {self}...')
         limb_segments = self.limb_segments
         guides_range = limb_segments + 2  # add 2 for tip and up
         for i in range(guides_range):
-            LOGGER.info('Getting parent from self._get_parent_limb_guide()...')
             parent = self.guides[0] if i else self._get_parent_limb_guide()
             LOGGER.info(f'parent: {parent}')
             if i >= limb_segments:
@@ -455,6 +456,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         return guide_joint
 
     def _constrain_pymel_limb(self):
+        LOGGER.info('Constraint PymelLimb...')
         # matrix_constraint(self.base_guide, self.pymel_limb)
         pm.parentConstraint(self.base_guide, self.pymel_limb)
 
@@ -470,35 +472,35 @@ class AbstractGuideBuilder(AbstractBuilder):
         if not guide:
             raise ValueError(f'Expected a guide, got: {guide}')
 
-        LOGGER.info(f'Checking if guide {guide} is self.base_guide '
-                    f'{self.base_guide}...')
+        LOGGER.debug(f'Checking if guide {guide} is self.base_guide '
+                     f'{self.base_guide}...')
         if guide == self.base_guide:
-            LOGGER.info(f'{guide} == {self.base_guide}, '
-                        f'returning self.GuideTypes.BASE '
-                        f'{self.GuideTypes.BASE}')
+            LOGGER.debug(f'{guide} == {self.base_guide}, '
+                         f'returning self.GuideTypes.BASE '
+                         f'{self.GuideTypes.BASE}')
             return self.GuideTypes.BASE
         try:
-            LOGGER.info(f'Checking if guide {guide} is self.tip_guide '
-                        f'{self.tip_guide}...')
+            LOGGER.debug(f'Checking if guide {guide} is self.tip_guide '
+                         f'{self.tip_guide}...')
             if guide == self.tip_guide:
-                LOGGER.info(f'{guide} == {self.tip_guide}, '
-                            f'returning self.GuideTypes.TIP '
-                            f'{self.GuideTypes.TIP}')
+                LOGGER.debug(f'{guide} == {self.tip_guide}, '
+                             f'returning self.GuideTypes.TIP '
+                             f'{self.GuideTypes.TIP}')
                 return self.GuideTypes.TIP
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         try:
-            LOGGER.info(f'Checking if guide {guide} is self.up_guide '
-                        f'{self.up_guide}...')
+            LOGGER.debug(f'Checking if guide {guide} is self.up_guide '
+                         f'{self.up_guide}...')
             if guide == self.up_guide:
-                LOGGER.info(f'{guide} == {self.up_guide}, '
-                            f'returning self.GuideTypes.UP '
-                            f'{self.GuideTypes.UP}')
+                LOGGER.debug(f'{guide} == {self.up_guide}, '
+                             f'returning self.GuideTypes.UP '
+                             f'{self.GuideTypes.UP}')
                 return self.GuideTypes.UP
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
 
-        LOGGER.info(f'Assuming guide {guide} is a split_guide.')
+        LOGGER.debug(f'Assuming guide {guide} is a split_guide.')
         return self.GuideTypes.SPLIT
 
     @abstractmethod
@@ -536,11 +538,11 @@ class AbstractGuideBuilder(AbstractBuilder):
 
     def _set_guide_color(self, guide):
         guide_type = self._get_guide_type(guide)
-        LOGGER.info(f'guide_type: {guide_type}')
+        LOGGER.debug(f'guide_type: {guide_type}')
         color = self._get_guide_color(guide_type)
-        LOGGER.info(f'color: {color}')
+        LOGGER.debug(f'color: {color}')
         shader = self._get_guide_shader(guide_type)
-        LOGGER.info(f'shader: {shader}')
+        LOGGER.debug(f'shader: {shader}')
         set_color(guide, color=color)
         assign_lambert(guide, shader, use_existing=True)
 
@@ -551,12 +553,12 @@ class AbstractGuideBuilder(AbstractBuilder):
         pm.xform(self.base_guide, ws=True, t=self.base_position)
 
     def _get_node_position(self, start_position, direction_vector):
-        LOGGER.info('Getting node position...')
-        LOGGER.info(f'start_position: {start_position}')
-        LOGGER.info(f'direction_vector: {direction_vector}')
+        LOGGER.debug('Getting node position...')
+        LOGGER.debug(f'start_position: {start_position}')
+        LOGGER.debug(f'direction_vector: {direction_vector}')
         end_position = get_end_position(
             start_position, direction_vector, self.length)
-        LOGGER.info(f'end_position: {end_position}')
+        LOGGER.debug(f'end_position: {end_position}')
         return end_position
 
     def _place_tip_and_up_guides(self):
@@ -597,9 +599,9 @@ class AbstractGuideBuilder(AbstractBuilder):
         :return: Arc length dimension node
         :rtype: pm.ArcLengthDimension
         """
-        LOGGER.info(f'Creating arcLengthDimension {i}...')
-        LOGGER.info(f'curve_transform {curve_transform}')
-        LOGGER.info(f'curve_shape {curve_shape}')
+        LOGGER.debug(f'Creating arcLengthDimension {i}...')
+        LOGGER.debug(f'curve_transform {curve_transform}')
+        LOGGER.debug(f'curve_shape {curve_shape}')
         arc_length = self._create_node(
             'arcLengthDimension', extra_part=f'{i}', parent=curve_transform,
             pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
@@ -667,6 +669,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         :rtype: pn.nt.Transform
         :raise LimbLengthError: if self.limb_segments is not at least equals 2
         """
+        LOGGER.info('Creating guide_curve...')
         if len(self.guides) < 2:
             raise SegmentsError('Guide curve can only be created on limb '
                                 'guide with 2 or more nodes.')
@@ -772,14 +775,15 @@ class AbstractGuideBuilder(AbstractBuilder):
         pass
 
     def post_create(self):
+        LOGGER.info('post_create...')
         # restore leader connections
         leader_pymel_limb = self.pymel_limb.get_leader()
         if leader_pymel_limb and self.tip_guide:
-            LOGGER.info(f'{self.pymel_limb} has a leader: {leader_pymel_limb}.')
+            LOGGER.debug(f'{self.pymel_limb} has a leader: {leader_pymel_limb}.')
             new_best_parent = self.base_guide
             pm.parent(self.tip_guide, new_best_parent)
-            LOGGER.info(f'Adding parent constraint from {leader_pymel_limb} to '
-                        f'{self.tip_guide}.')
+            LOGGER.debug(f'Adding parent constraint from {leader_pymel_limb} to '
+                         f'{self.tip_guide}.')
             pm.parentConstraint(leader_pymel_limb, self.tip_guide)
             if leader_pymel_limb.get_guides():
                 self._set_follower_display(self.tip_guide)
@@ -790,14 +794,14 @@ class AbstractGuideBuilder(AbstractBuilder):
         try:
             followers = self.pymel_limb.get_followers()
             if followers:
-                LOGGER.info(f'{self} has followers:')
+                LOGGER.debug(f'{self} has followers:')
                 for follower in followers:
-                    LOGGER.info(f'    - {follower}')
+                    LOGGER.debug(f'    - {follower}')
                     follower_tip_guide = follower.get_tip_guide()
-                    LOGGER.info('Adding parent constraint...')
+                    LOGGER.debug('Adding parent constraint...')
                     pm.parentConstraint(self.pymel_limb, follower_tip_guide)
                     # matrix_constraint(self.pymel_limb, follower_tip_guide)
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
 
         self.root.v.set(0)

@@ -40,7 +40,7 @@ class Root(BaseCenterLimb):
         return PymonkEnum.GREEN
 
     def initialize(self, pymel_limb, asset_name):
-        LOGGER.info(f'self.side: {self.side}')
+        LOGGER.debug(f'self.side: {self.side}')
         RootLimbInitializer(pymel_limb, self, asset_name)
 
     def get_guide_builder(self, pymel_limb):

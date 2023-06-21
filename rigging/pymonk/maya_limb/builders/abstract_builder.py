@@ -23,7 +23,8 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MultipleChildrenLimbsError, ExistingGlobalGroupError, NodeOperationError, \
-    PymelLimbAttributeError, NoGuidesJointsError, BaseGuideJointError
+    MissingPymelLimbAttributeError, NoGuidesJointsError, BaseGuideJointError, \
+    NoAllSkinSetError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes
@@ -149,7 +150,7 @@ class AbstractBuilder(ABC):
     def split_guides(self):
         try:
             return self.pymel_limb.get_split_guides()
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             return []
 
     @property
@@ -369,7 +370,7 @@ class AbstractBuilder(ABC):
         pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
         return anim, circle_node
 
-    def _create_locator(self, name, parent=None,
+    def _create_locator(self, name, parent=None, matrix=IDENTITY,
                         pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a locator named after self.limb_name and self.side
@@ -384,7 +385,7 @@ class AbstractBuilder(ABC):
         :return: transform node
         :rtype: pm.nt.Transform
         """
-        locator = create.locator(extra_part=name, parent=parent,
+        locator = create.locator(extra_part=name, parent=parent, matrix=matrix,
                                  **self.naming_args)
         self.pymel_limb.connect_multi_element(locator, pymonk_type)
         return locator
@@ -576,38 +577,37 @@ class AbstractBuilder(ABC):
         pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
 
-    def _create_controller_set(self, attr_name,
-                               pymonk_type=AttributesEnum.ANIM_SETS):
+    def _create_anim_type_set(self, attr_name,
+                              pymonk_type=AttributesEnum.ANIM_SETS):
         """
         Create a selection set based on given pymonk_type
         :param pymonk_type: PymelLimb multi attribute name
         :type pymonk_type: str
         """
         ind = Indent(0)
-        LOGGER.debug(f'Creating {attr_name} controller set...')
         core_name = self.pymel_limb.label
-        name = self.naming_convention.get_name(
-            core_name, 'set',
-            side=self.name_args.get('side'), extra_part=attr_name)
-        controllers = self.pymel_limb.get_connected_elements(attr_name)
-        LOGGER.debug(f'{ind.nt(1)}{len(controllers)} controllers found.')
-        controller_set = pm.sets(controllers, n=name)
-        self.pymel_limb.connect_multi_element(controller_set, pymonk_type)
-        return controller_set
+        side = self.name_args.get('side')
+        name = self.naming_convention.get_name(core_name, NodeTypes.SET,
+                                               side=side,
+                                               extra_part=attr_name)
+        anims = self.pymel_limb.get_connected_elements(attr_name)
+        anim_set = pm.sets(anims, n=name)
+        self.pymel_limb.connect_multi_element(anim_set, pymonk_type)
+        return anim_set
 
     def _init_global_rig_root_grp(self):
         try:
             pm.objExists(self.global_rig_root_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.global_rig_root_grp = self._create_global_group('rig_root')
             pm.lockNode(self.global_rig_root_grp, lock=True)
 
     def _init_global_msh_grp(self):
         try:
             pm.objExists(self.global_msh_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.global_msh_grp = self._create_global_group(
                 'msh', parent=self.global_rig_root_grp)
             pm.lockNode(self.global_msh_grp, lock=True)
@@ -615,8 +615,8 @@ class AbstractBuilder(ABC):
     def _init_global_system_grp(self):
         try:
             pm.objExists(self.global_system_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.global_system_grp = self._create_global_group(
                 'system', parent=self.global_rig_root_grp)
             pm.hide(self.global_system_grp)
@@ -625,8 +625,8 @@ class AbstractBuilder(ABC):
     def _init_global_skin_grp(self):
         try:
             pm.objExists(self.global_skin_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.global_skin_grp = self._create_global_group(
                 'skin', parent=self.global_system_grp)
             pm.lockNode(self.global_skin_grp, lock=True)
@@ -634,8 +634,8 @@ class AbstractBuilder(ABC):
     def _init_global_anim_grp(self):
         try:
             pm.objExists(self.global_anim_grp)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
             self.global_anim_grp = self._create_global_group(
                 'anim', parent=self.global_rig_root_grp)
             pm.lockNode(self.global_anim_grp, lock=True)
@@ -656,14 +656,22 @@ class AbstractBuilder(ABC):
         self._init_global_system_grp()
         self._init_global_skin_grp()
 
+    def _update_all_skin_set(self, geometries):
+        all_skin_set = self.all_skin_set
+        LOGGER.info(f'all_skin_set: {all_skin_set}')
+        if all_skin_set is None:
+            raise NoAllSkinSetError(f'Expected a limb_anim_set, got: '
+                                    f'{all_skin_set}')
+        pm.sets(all_skin_set, addElement=geometries)
+
     def _add_geometries_to_skin_set(self, geometries):
         """
         Create all_skin_set or update it's content.
         """
         try:
-            pm.sets(self.all_skin_set, addElement=geometries)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
+            self._update_all_skin_set(geometries)
+        except (MissingPymelLimbAttributeError, NoAllSkinSetError) as e:
+            LOGGER.debug(str(e))
             all_skin_set_name = self.naming_convention.get_name('all_skin',
                                                                 'set')
             self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)

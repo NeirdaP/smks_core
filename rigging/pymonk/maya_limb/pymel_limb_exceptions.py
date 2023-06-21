@@ -73,10 +73,21 @@ class MirrorPymelLimbError(PymonkException):
     pass
 
 
-class PymelLimbAttributeError(PymonkException):
+class PymonkSetException(PymonkException):
+    pass
+
+
+class NoLimbAnimSetError(PymonkSetException):
+    pass
+
+
+class NoAllSkinSetError(PymonkSetException):
+    pass
+
+
+class MissingPymelLimbAttributeError(PymonkException):
     """
-    Exception raised when a Maya attribute does not exist on a PymelLimb, when
-    querying its value.
+    Exception raised when a Maya attribute does not exist on a PymelLimb.
 
     Attributes:
         message -- Explanation of the error.
@@ -84,7 +95,7 @@ class PymelLimbAttributeError(PymonkException):
     pass
 
 
-class PymelLimbMultiAttributeError(PymelLimbAttributeError):
+class PymelLimbMultiAttributeError(MissingPymelLimbAttributeError):
     """
     Exception raised when a Maya attribute on a PymelLimb is used as a multi
     attribute but is not.

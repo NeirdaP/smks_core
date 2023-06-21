@@ -101,6 +101,12 @@ class AttributesEnum:
     ROLL = 'roll'
     ROLL_BREAK_ANGLE = 'roll_break_angle'
     ROLL_BREAK_DECREASE_LIMIT = 'roll_break_decrease_limit'
+    TOES_FLEX = 'toes_flex'
+    TOES_TWIST = 'toes_twist'
+    TIP_FLEX = 'tip_flex'
+    TIP_SWING = 'tip_swing'
+    FOOT_FLEX = 'foot_flex'
+    HEEL_SWING = 'heel_swing'
     BANK = 'bank'
 
     # Ik-Fk Switch Attributes
@@ -147,6 +153,9 @@ class AttributesEnum:
                         SYSTEM_NODES)
     STRING_ATTRIBUTES = (COLOR, NAMING_CONVENTION_NAME)
 
+    # Attributes that should be protected from deletion during delete_attr
+    DELETABLE_ATTRIBUTES = (FK, IK)
+
     # Attribute Lists
     SYSTEM_SETTINGS = (INCREMENT,
                        GRAPH_POSITION,
@@ -192,7 +201,10 @@ class AttributesEnum:
                              IK_ANIMS,
                              SYSTEM_NODES,
                              ANIM_SETS,
-                             'fk_controllers',)
+                             FK,
+                             IK,
+                             'fk_controllers',  # TO REMOVE LATER
+                             )
 
     STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)

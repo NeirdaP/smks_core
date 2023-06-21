@@ -21,7 +21,6 @@ class EyeLimbInitializer(BaseLimbInitializer):
     def _set_definition(self, definition):
         new_attr = self.pymel_limb.add_attr('short', AttributesEnum.DEFINITION,
                                             min_value=1, dv=definition)
-        print(f'new_attr: {new_attr}')
         assert new_attr
         assert new_attr.get() == definition
         # self.pymel_limb.addAttr(
@@ -73,5 +72,5 @@ class EyeLimbInitializer(BaseLimbInitializer):
         }
 
         for part in self.buildable_parts:
-            LOGGER.info(f'Creating control attribute for part {part}')
+            LOGGER.debug(f'Creating control attribute for part {part}')
             part.create_control_attributes()

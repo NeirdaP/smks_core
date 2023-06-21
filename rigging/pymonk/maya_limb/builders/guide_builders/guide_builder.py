@@ -24,9 +24,6 @@ class GuideBuilder(BaseGuideBuilder):
         split_joints = self.split_guide_joints
         if not split_joints:
             return
-        LOGGER.info(f'split_joints: {split_joints} (type: '
-                    f'{type(split_joints)})')
-
         splits_amount = len(splits)
         split_joints_amount = len(split_joints)
         if splits_amount != split_joints_amount:
@@ -40,9 +37,8 @@ class GuideBuilder(BaseGuideBuilder):
             LOGGER.warning(str(e))
             guides_memory = []
 
-        LOGGER.info('Restoring guide position and guide_joint radius...')
-        for i, (split_guide, split_joint) in enumerate(
-                zip(splits, split_joints)):
+        for i, (split_guide, split_joint) in enumerate(zip(splits,
+                                                           split_joints)):
             split_guide.radius.set(0.75)
 
             guide_memory = self._get_guide_memory(guides_memory, i)
@@ -52,8 +48,8 @@ class GuideBuilder(BaseGuideBuilder):
             pm.xform(split_guide, ws=True, t=split_position)
             if guide_memory:
                 guide_memory_shape = guide_memory.getShape()
-                LOGGER.info(f'Restoring split_joint {split_joint} radius from '
-                            f'guide_memory shape {guide_memory_shape}.')
+                LOGGER.debug(f'Restoring split_joint {split_joint} radius from '
+                             f'guide_memory shape {guide_memory_shape}.')
                 split_joint.radius.set(guide_memory_shape.localScaleX.get())
 
     def build(self):

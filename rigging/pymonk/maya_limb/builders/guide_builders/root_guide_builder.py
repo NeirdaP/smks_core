@@ -50,16 +50,17 @@ class RootGuideBuilder(GuideBuilder):
             shapes = self._create_joint_shape(joint=guide_joint,
                                               shape_preset=shape_preset,
                                               color=color)
-            LOGGER.info(f'shapes: {shapes}')
+            LOGGER.debug(f'shapes: {shapes}')
             for shape in shapes:
                 scale_factor_attribute = add_shape_scale_factor_attribute(
                     shape)
-                LOGGER.info(f'scale_factor_attribute: {scale_factor_attribute}')
+                LOGGER.debug(f'scale_factor_attribute: '
+                             f'{scale_factor_attribute}')
                 for axis in pm.listAttr(scale_factor_attribute)[1:]:
                     destination_attribute = f'{scale_factor_attribute.node()}.'\
                                             f'{axis}'
-                    LOGGER.info(
-                        f'destination_attributes: {destination_attribute}')
+                    LOGGER.debug(f'destination_attributes: '
+                                 f'{destination_attribute}')
                     pm.connectAttr(guide_joint.radius, destination_attribute)
 
     # def _create_groups(self):

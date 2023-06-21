@@ -63,3 +63,25 @@ def test_biped_rig_build(maya_scene, asset_controller):
     l_eye_controllers = l_eye_limb.get_anims()
     assert l_eye_controllers, f'Expected anim controllers for left eye, got: ' \
                               f'{l_eye_controllers}'
+
+
+def test_biped_rig_rebuild(maya_scene, asset_controller):
+    asset_controller.apply_preset(Biped.dict)
+    root_limb = asset_controller.root_pymel_limb
+    asset_controller.recursive_mirror_limbs(root_limb)
+    asset_controller.recursive_build_limb_guides(root_limb)
+    asset_controller.recursive_mirror_limb_guides(root_limb)
+    asset_controller.recursive_build_limb_mod(root_limb)
+    asset_controller.recursive_build_limb_rig(root_limb)
+    l_eye_limb = asset_controller.get_pymel_limbs_of_type('eye', side='left',
+                                                          increment=None)
+    amount_before = len(l_eye_limb.listAttr())
+    asset_controller.recursive_delete_limb_rig(root_limb)
+    asset_controller.recursive_build_limb_mod(root_limb)
+    asset_controller.recursive_build_limb_rig(root_limb)
+    amount_after = len(l_eye_limb.listAttr())
+
+    assert amount_before == amount_after, f'Expected as many attributes before'\
+                                          f' and after rebuild, got ' \
+                                          f'respectively {amount_before} and ' \
+                                          f'{amount_after}.'

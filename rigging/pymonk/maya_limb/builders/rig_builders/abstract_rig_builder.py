@@ -4,12 +4,10 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.maya_limb.builders.abstract_builder import \
     AbstractBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.mod_builders\
-    .abstract_mod_builder import AbstractModBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    PymelLimbAttributeError
+    MissingPymelLimbAttributeError, NoLimbAnimSetError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_root_limb_property, item_limb_property
 
@@ -46,7 +44,7 @@ class AbstractRigBuilder(AbstractBuilder):
         extended_skin_joints = list(limb.get_skin_joints())
         try:
             extended_skin_joints.append(limb.get_tip_joint())
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         LOGGER.debug(f'{limb} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints
@@ -64,11 +62,11 @@ class AbstractRigBuilder(AbstractBuilder):
             return self.global_skin_grp
         try:
             return self.get_limb_extended_skin_joints(parent_pymel_limb)[-1]
-        except (PymelLimbAttributeError, IndexError) as e:
+        except (MissingPymelLimbAttributeError, IndexError) as e:
             LOGGER.debug(str(e))
         try:
             return parent_pymel_limb.get_skin_joints()[-1]
-        except (PymelLimbAttributeError, IndexError) as e:
+        except (MissingPymelLimbAttributeError, IndexError) as e:
             LOGGER.debug(str(e))
         return self.global_skin_grp
 
@@ -85,7 +83,7 @@ class AbstractRigBuilder(AbstractBuilder):
             return self.global_skin_grp
         try:
             return parent_pymel_limb.get_fk_joints()[-1]
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         return self._get_best_skin_joint_parent()
 
@@ -115,25 +113,65 @@ class AbstractRigBuilder(AbstractBuilder):
         for grp in hidden:
             grp.v.set(False)
 
-    def _create_anim_set(self, attributes=(AttributesEnum.FK_ANIMS,)):
+    def _create_anim_type_sets(self, anim_type_attributes):
+        """
+        Return a list of sets, created from a list of given anim_controller
+        types such as fk_anim, ik_anim, etc...
+        :return: list of anim controllers sets (one for each anim_type_attribute)
+        :rtype: list
+        """
         ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}Creating {self.pymel_limb} '
-                     f'{self.builder_type} anim sets...')
-        controller_sets = []
-        for attr_name in attributes:
-            LOGGER.debug(f'{ind.nt(1)}- {attr_name}')
+        anim_type_sets = []
+        for anim_type_attribute in anim_type_attributes:
+            LOGGER.info(f'{ind.nt(1)}- {anim_type_attribute}')
             try:
-                controller_sets.append(self._create_controller_set(attr_name))
-            except PymelLimbAttributeError as e:
-                LOGGER.debug(str(e))
+                anim_type_set = self._create_anim_type_set(anim_type_attribute)
+                anim_type_sets.append(anim_type_set)
+            except MissingPymelLimbAttributeError as e:
+                LOGGER.info(str(e))
+        return anim_type_sets
+
+    def _create_limb_anim_set(self, anim_type_sets):
+        """
+        Create a set for the entire limb, including all sets in anim_type_sets.
+        :param anim_type_sets: list of selectionSets
+        :type anim_type_sets: list, tuple
+        :return: limb objectSet
+        :rtype: pm.ObjectSet
+        """
+        for anim_type_set in anim_type_sets:
+            if not isinstance(anim_type_set, pm.nt.ObjectSet):
+                raise TypeError(f'Expected an ObjectSet, got: '
+                                f'{type(anim_type_set)}')
+        name = self.naming_convention.get_name(self.pymel_limb.label,
+                                               'set', self.side_name,
+                                               extra_part='anim')
+        self.limb_anim_set = pm.sets(anim_type_sets, n=name)
+
+    def _update_limb_anim_set(self, anim_type_sets):
+        limb_anim_set = self.limb_anim_set
+        LOGGER.info(f'limb_anim_set: {limb_anim_set}')
+        if limb_anim_set is None:
+            raise NoLimbAnimSetError(f'Expected a limb_anim_set, got: '
+                                     f'{limb_anim_set}')
+        pm.sets(limb_anim_set, addElement=anim_type_sets)
+
+    def _create_or_update_limb_anim_set(
+            self, anim_type_attributes=(AttributesEnum.FK_ANIMS,)):
+        """
+        Create or update an existing limb animation controllers sets regrouping
+        sets of animation controllers for each of given anim_type_attributes.
+        :param anim_type_attributes: list of anim type names ('fk_anims',
+        'ik_anims', etc...).
+        :type anim_type_attributes: tuple, list
+        """
+        ind = Indent(0)
+        anim_type_sets = self._create_anim_type_sets(anim_type_attributes)
         try:
-            pm.sets(self.limb_anim_set, addElement=controller_sets)
-        except PymelLimbAttributeError as e:
-            LOGGER.debug(str(e))
-            name = self.naming_convention.get_name(self.pymel_limb.label,
-                                                   'set', self.side_name,
-                                                   extra_part='anim')
-            self.limb_anim_set = pm.sets(controller_sets, n=name)
+            self._update_limb_anim_set(anim_type_sets)
+        except (MissingPymelLimbAttributeError, NoLimbAnimSetError) as e:
+            LOGGER.info(str(e))
+            self._create_limb_anim_set(anim_type_sets)
         finally:
             pm.sets(self.all_anim_set, addElement=self.limb_anim_set)
 

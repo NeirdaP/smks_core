@@ -64,26 +64,16 @@ class AbstractLimb(object):
 
     def set_side(self, side):
         side = side.lower()
-        LOGGER.info(f'Initial self.side is {self.side}')
-        LOGGER.info(f'{SPACE}side: {side} ({type(side)})')
-        LOGGER.info(f'{SPACE}side: {self.side} ({type(self.side)})')
-        LOGGER.info(f'{SPACE}PymonkEnum.SIDES: {PymonkEnum.SIDES}')
-        LOGGER.info(f'{SPACE}self.side in PymonkEnum.SIDES: '
-                    f'{self.side in PymonkEnum.SIDES}')
         tests = [side in PymonkEnum.SIDES, side in PymonkEnum.SIDES,
                  side != self.side]
         secondary_tests = [side in PymonkEnum.SIDES, self.side not in
                          PymonkEnum.SIDES, side != self.side]
-        LOGGER.info(f'{SPACE}tests: {tests}')
         if all(tests) or all(secondary_tests):
-            LOGGER.info(f'Mirroring from self.side ({self.side}) to side '
-                        f'({side})...')
             self.mirror_side()
         else:
-            LOGGER.info(f'No need to mirror (self.side: {self.side}, side: '
-                        f'{side}.')
+            LOGGER.debug(f'No need to mirror (self.side: {self.side}, side: '
+                         f'{side}.')
         self.side = side
-        LOGGER.info(f'self.side is now: {self.side}')
 
     @property
     def color(self):
@@ -97,35 +87,17 @@ class AbstractLimb(object):
 
     def mirror_side(self, mirror_vector=(-1, 1, 1)):
         """
-        mirror the LimbSettings according to given mirror_vector
+        Mirror both direction and up direction of the LimbSettings, according
+        to the given mirror_vector.
         :param mirror_vector: 3d vector with one negative axis, default is
         negative x
-        :type mirror_vector: tuple, list
-        :return:
-        :rtype:
+        :type mirror_vector: (int, int, int), [int, int, int]
         """
-        LOGGER.info(f'self.direction: {self.direction}')
-        LOGGER.info(f'self.up_direction: {self.up_direction}')
-        LOGGER.info(f'self.aim_vector: {self.aim_vector}')
-        LOGGER.info(f'self.up_vector: {self.up_vector}')
-        LOGGER.info(f'self.graph_offset: {self.graph_offset}')
-        LOGGER.info(f'self.graph_position: {self.graph_position}')
-
         self.mirror_vector = mirror_vector
-        LOGGER.info(f'self.mirror_vector: {self.mirror_vector}')
 
-        LOGGER.info(f'Mirroring {self} side...')
-        # Mirror both direction and up direction
         self.direction = self.apply_mirror_vector(self.direction)
         self.up_direction = self.apply_mirror_vector(self.up_direction)
         self.aim_vector = [-1 * _ for _ in self.aim_vector]
         self.up_vector = [-1 * _ for _ in self.up_vector]
         self.graph_offset = self.apply_mirror_vector(self.graph_offset)
         self.graph_position = self.apply_mirror_vector(self.graph_position)
-
-        LOGGER.info(f'self.direction: {self.direction}')
-        LOGGER.info(f'self.up_direction: {self.up_direction}')
-        LOGGER.info(f'self.aim_vector: {self.aim_vector}')
-        LOGGER.info(f'self.up_vector: {self.up_vector}')
-        LOGGER.info(f'self.graph_offset: {self.graph_offset}')
-        LOGGER.info(f'self.graph_position: {self.graph_position}')

@@ -20,7 +20,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     MirrorPymelLimbError, NoGuidesError, GuidesMismatchError, \
-    PymelLimbAttributeError
+    MissingPymelLimbAttributeError
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.shapes_lib import ShapePresets
@@ -35,7 +35,7 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         try:
             return self.pymel_limb.get_connected_elements(
                 AttributesEnum.GUIDES_MEMORY)
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             return []
 
     @staticmethod
@@ -43,7 +43,7 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         try:
             return guides_memory[i]
         except IndexError as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return None
 
     def _get_default_split_position(self, i, splits_amount):
@@ -106,11 +106,12 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             return self.parent_last_guide_joint
 
     def _create_guide_joints(self):
+        LOGGER.info('Create guide_joints...')
         guides = self.split_guides
         guides.insert(0, self.base_guide)
-        LOGGER.info(f'Creating joints for guides: {guides}')
+        LOGGER.debug(f'Creating joints for guides: {guides}')
         for i, guide in enumerate(guides):
-            LOGGER.info(f'{guide}')
+            LOGGER.debug(f'{guide}')
             if i:
                 parent = self.guide_joints[-1]
             else:
@@ -134,16 +135,17 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             joint.v.set(lock=True)
 
     def _create_guide_controllers(self):
-        LOGGER.info(f'Using shape preset {self.shape_preset} for {self} guide '
-                    f'controllers...')
+        LOGGER.info('Creating guide_controllers...')
+        LOGGER.debug(f'Using shape preset {self.shape_preset} for {self} guide '
+                     f'controllers...')
         for i, guide_joint in enumerate(self.guide_joints):
             size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
             shapes = self._create_joint_shape(joint=guide_joint,
                                               shape_preset=self.shape_preset,
                                               color=self.color)
-            LOGGER.info(f'shapes: {shapes}')
+            LOGGER.debug(f'shapes: {shapes}')
             for j, shape in enumerate(shapes):
-                LOGGER.info(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'
+                LOGGER.debug(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'
                             f' {PymonkEnum.DEFAULT_FK_CONTROLLER}')
                 if self.shape_preset == ShapePresets.CIRCLE:
                     make_circle_node = self._create_node(
@@ -159,12 +161,12 @@ class BaseGuideBuilder(AbstractGuideBuilder):
                 else:
                     scale_factor_attribute = add_shape_scale_factor_attribute(
                         shape)
-                    LOGGER.info(f'scale_factor_attribute: '
+                    LOGGER.debug(f'scale_factor_attribute: '
                                 f'{scale_factor_attribute}')
                     for axis in pm.listAttr(scale_factor_attribute)[1:]:
                         destination_attribute = \
                             f'{scale_factor_attribute.node()}.{axis}'
-                        LOGGER.info(f'destination_attribute: '
+                        LOGGER.debug(f'destination_attribute: '
                                     f'{destination_attribute}')
                         pm.connectAttr(guide_joint.radius,
                                        destination_attribute)
@@ -336,18 +338,42 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             for shape in memory_locator.getShapes():
                 shape.localScale.set(*[radius, ] * 3)
 
-    def _restore_guides_position(self):
-        pass
-
     def _create_and_constrain_guides_and_guide_joints(self):
         """
         Create the limb guides, constraint pymel_limb with root_guide,
         create_guide_joints and guide_controllers .
         """
+        LOGGER.info('Create and constraint guides and guide_joints...')
         self._create_guides()
         self._constrain_pymel_limb()
         self._create_guide_joints()
         self._create_guide_controllers()
+
+    def _restore_guides_position(self):
+        splits = self.split_guides
+        split_joints = self.split_guide_joints
+
+        if len(self.guides) > 1:
+
+            splits_amount = len(splits) + 1
+            try:
+                guides_memory = self.guides_memory
+            except AttributeError as e:
+                LOGGER.debug(str(e))
+                guides_memory = []
+
+            for i, (split_guide, split_joint) in enumerate(zip(splits,
+                                                               split_joints)):
+                split_guide.radius.set(0.75)
+
+                guide_memory = self._get_guide_memory(guides_memory, i)
+                split_position = self._get_split_position(i, splits_amount,
+                                                          guide_memory)
+
+                pm.xform(split_guide, ws=True, t=split_position)
+                if guide_memory:
+                    guide_memory_shape = guide_memory.getShape()
+                    split_joint.radius.set(guide_memory_shape.localScaleX.get())
 
     def build(self):
         self._check_existing_guides()

@@ -22,7 +22,7 @@ from smks_core.rigging.xforms import position_to_matrix
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingTipJointError, PymelLimbAttributeError
+    ExistingTipJointError, MissingPymelLimbAttributeError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
@@ -45,7 +45,7 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
 
         try:
             self.sections = self.pymel_limb.ribbon_sections.get()
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             # TO REMOVE LATER
             LOGGER.warning(f'{e}. Forcing 5 sections.')
             self.sections = 5
@@ -746,8 +746,9 @@ class BaseRibbonRigBuilder(BaseRigBuilder):
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
 
-        self._create_anim_set(attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,
-                                          AttributesEnum.RIBBON_FOLLOWER_ANIMS))
+        self._create_or_update_limb_anim_set(
+            anim_type_attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,
+                                  AttributesEnum.RIBBON_FOLLOWER_ANIMS))
         self._post_build()
 
     def delete(self):

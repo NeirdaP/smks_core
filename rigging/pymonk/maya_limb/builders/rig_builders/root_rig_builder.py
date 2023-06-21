@@ -9,6 +9,8 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder i
     BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    MissingPymelLimbAttributeError
 
 
 class RootRigBuilder(BaseRigBuilder):
@@ -72,15 +74,15 @@ class RootRigBuilder(BaseRigBuilder):
         LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
         print('')
 
-    def _create_anim_set(self, attributes=(AttributesEnum.FK_ANIMS,)):
+    def _create_or_update_limb_anim_set(self, anim_type_attributes=(AttributesEnum.FK_ANIMS,)):
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Creating root controllers selection set...')
         controller_sets = []
-        for attr_name in attributes:
+        for attr_name in anim_type_attributes:
             LOGGER.debug(f'{ind.nt(1)}- {attr_name}')
             try:
-                controller_sets.append(self._create_controller_set(attr_name))
-            except PymelLimbAttributeError as e:
+                controller_sets.append(self._create_anim_type_set(attr_name))
+            except MissingPymelLimbAttributeError as e:
                 LOGGER.debug(str(e))
 
         all_anim_set = pm.sets(controller_sets, n=AttributesEnum.ALL_ANIM_SET)
@@ -96,7 +98,7 @@ class RootRigBuilder(BaseRigBuilder):
         add_scale_attributes(self.controllers[0])
         self._create_global_scale_null()
         self._set_anim_display_mode()
-        self._create_anim_set()
+        self._create_or_update_limb_anim_set()
         self._post_build()
 
     def delete(self):

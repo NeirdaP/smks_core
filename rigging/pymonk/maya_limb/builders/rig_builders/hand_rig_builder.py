@@ -5,7 +5,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ik_rig_builder \
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    JointChainTooShortError, PymelLimbAttributeError
+    JointChainTooShortError, MissingPymelLimbAttributeError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
@@ -33,7 +33,7 @@ class HandIkRigBuilder(IkRigBuilder):
         try:
             if self.tip_joint:
                 joints.append(self.tip_joint)
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
         joints_amount = len(joints)
         if joints_amount == 1:
@@ -92,7 +92,7 @@ class HandIkRigBuilder(IkRigBuilder):
         self._rig_visibility()
         self._connect_ik_state()
 
-        self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
+        self._create_or_update_limb_anim_set(anim_type_attributes=(AttributesEnum.IK_ANIMS,))
 
         self._connect_stretch_attributes()
 

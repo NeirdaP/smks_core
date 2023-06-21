@@ -109,7 +109,7 @@ class AssetProperties(PymelLimbController):
         """
         ind = Indent(0)
         LOGGER.debug(f'Renaming existing pymel_limbs of type {limb_type} ('
-                    f'optional side: {side})...')
+                     f'optional side: {side})...')
         renamed_pymel_limbs = []
         for ordered_side in cls._get_ordered_sides(side):
             LOGGER.debug(f'{ind.nt(1)}Renaming side: {ordered_side}...')
@@ -130,11 +130,11 @@ class AssetProperties(PymelLimbController):
                     renamed = pymel_limb.set_name()
                     if renamed:
                         old_new_names = (old_pymel_limb_name, pymel_limb.name())
-                        LOGGER.info(
-                            f'{ind.nt(2)}old_new_names: {old_new_names}')
+                        LOGGER.debug(f'{ind.nt(2)}old_new_names: '
+                                     f'{old_new_names}')
                         renamed_pymel_limbs.append(old_new_names)
 
-        LOGGER.info(f'Renamed {len(renamed_pymel_limbs)} pymel_limbs.')
+        LOGGER.debug(f'Renamed {len(renamed_pymel_limbs)} pymel_limbs.')
         return renamed_pymel_limbs
 
     def _make_sure_root_is_unique(self, is_root):
@@ -181,11 +181,11 @@ class AssetProperties(PymelLimbController):
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
-        LOGGER.info(f'core_name: {core_name}')
-        LOGGER.info(f'global_index: {global_index}')
-        LOGGER.info(f'limb_settings: {limb_settings}')
+        LOGGER.debug(f'core_name: {core_name}')
+        LOGGER.debug(f'global_index: {global_index}')
+        LOGGER.debug(f'limb_settings: {limb_settings}')
         is_limb_settings = isinstance(limb_settings, BaseLimb)
-        LOGGER.info(f'isinstance(limb_settings, BaseLimb): {is_limb_settings}')
+        LOGGER.debug(f'isinstance(limb_settings, BaseLimb): {is_limb_settings}')
         if not isinstance(limb_settings, BaseLimb):
             raise TypeError(f'Expected limb_settings inheriting from '
                             f'{BaseLimb}, got: {type(limb_settings)} '
@@ -277,7 +277,7 @@ class AssetProperties(PymelLimbController):
         :rtype: AbstractLimb
         """
         limb_settings = LimbSettings.get_from_name(limb_type)
-        LOGGER.info(f'limb_settings.side: {limb_settings.side}')
+        LOGGER.debug(f'limb_settings.side: {limb_settings.side}')
         if limb_settings is None:
             raise TypeError(
                 'Expected a valid limb_type string ({}), got {}'.format(

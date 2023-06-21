@@ -13,8 +13,8 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 class BaseLimbInitializer(object):
     def __init__(self, pymel_limb, limb_settings, global_index):
         super(BaseLimbInitializer, self).__init__()
-        LOGGER.info(f'limb_settings.aim_vector: {limb_settings.aim_vector}')
-        LOGGER.info(f'limb_settings.up_vector: {limb_settings.up_vector}')
+        LOGGER.debug(f'limb_settings.aim_vector: {limb_settings.aim_vector}')
+        LOGGER.debug(f'limb_settings.up_vector: {limb_settings.up_vector}')
         self._pymel_limb = pymel_limb
         self._limb_settings = limb_settings
 
@@ -54,7 +54,7 @@ class BaseLimbInitializer(object):
         self.pymel_limb.side.set(str(side).capitalize(), lock=lock)
 
     def set_color(self, color):
-        LOGGER.info(f'Setting color {color}...')
+        LOGGER.debug(f'Setting color {color}...')
         if not color:
             raise ColorError(f'Expected a color name of type str, got {color}'
                              f' {type(color)}.')

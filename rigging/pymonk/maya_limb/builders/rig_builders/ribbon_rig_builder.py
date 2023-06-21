@@ -75,9 +75,9 @@ class RibbonRigBuilder(BaseRibbonRigBuilder):
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
 
-        self._create_anim_set(
-            attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,
-                        AttributesEnum.RIBBON_FOLLOWER_ANIMS))
+        self._create_or_update_limb_anim_set(
+            anim_type_attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,
+                                  AttributesEnum.RIBBON_FOLLOWER_ANIMS))
         self._post_build()
 
     def delete(self):

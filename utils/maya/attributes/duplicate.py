@@ -56,16 +56,16 @@ def duplicate_attribute(source_attribute, destination_item, prefix='',
     if source_attr_value is None and source_attribute.type() == 'string':
         source_attr_value = ''
     LOGGER.debug(f'source_attr_value: {source_attr_value}')
-    LOGGER.info(f'kwargs: {kwargs}')
+    LOGGER.debug(f'kwargs: {kwargs}')
     if kwargs_override:
-        LOGGER.info(f'kwargs_override: {kwargs_override}')
+        LOGGER.debug(f'kwargs_override: {kwargs_override}')
         kwargs.update(kwargs_override)
         for hasLimit, limit in (('hasMinValue', 'minValue'),
                                 ('hasMaxValue', 'maxValue')):
             if hasLimit in kwargs_override.keys():
                 if kwargs_override.get(hasLimit) is False:
                     kwargs.pop(limit, None)
-        LOGGER.info(f'kwargs: {kwargs}')
+        LOGGER.debug(f'kwargs: {kwargs}')
 
     # Create identical duplicated_attribute from kwargs and set it's value
     duplicated_attribute = add_kwarg_attribute(destination_item, **kwargs)

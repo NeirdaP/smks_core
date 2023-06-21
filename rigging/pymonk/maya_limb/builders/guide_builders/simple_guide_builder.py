@@ -70,32 +70,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
             joint.s.set(lock=True)
             joint.v.set(lock=True)
 
-    def _restore_guides_position(self):
-        splits = self.split_guides
-        split_joints = self.split_guide_joints
-
-        if len(self.guides) > 1:
-
-            splits_amount = len(splits) + 1
-            try:
-                guides_memory = self.guides_memory
-            except AttributeError as e:
-                LOGGER.warning(str(e))
-                guides_memory = []
-
-            for i, (split_guide, split_joint) in enumerate(zip(splits,
-                                                               split_joints)):
-                split_guide.radius.set(0.75)
-
-                guide_memory = self._get_guide_memory(guides_memory, i)
-                split_position = self._get_split_position(i, splits_amount,
-                                                          guide_memory)
-
-                pm.xform(split_guide, ws=True, t=split_position)
-                if guide_memory:
-                    guide_memory_shape = guide_memory.getShape()
-                    split_joint.radius.set(guide_memory_shape.localScaleX.get())
-
     def build(self):
         """
         Create one or more guides from limb_loc stored data

@@ -12,7 +12,7 @@ from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import FollowerError, BaseGuideError, UpGuideError, TipGuideError, \
-    NoGuidesError, PymelLimbMultiAttributeError, PymelLimbAttributeError, \
+    PymelLimbMultiAttributeError, MissingPymelLimbAttributeError, \
     BaseGuideJointError, NoGuidesJointsError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import MissingRootError
@@ -136,7 +136,7 @@ class PymelLimb(AbstractPymelLimb):
             return self.get_any_attribute(self, attribute_name)
         except pm.MayaAttributeError as e:
             LOGGER.debug(str(e))
-            raise PymelLimbAttributeError(str(e))
+            raise MissingPymelLimbAttributeError(str(e))
 
     def get_root_attribute(self, attribute_name):
         """
@@ -349,7 +349,7 @@ class PymelLimb(AbstractPymelLimb):
         else:
             raise ValueError(f'Expected either a limb_sides value of 1 or 3, '
                              f'got {limb_sides}.')
-        LOGGER.info(f'Returning side_names: {side_names}')
+        LOGGER.debug(f'Returning side_names: {side_names}')
         return side_names
 
     def get_limb_sides(self):
@@ -393,7 +393,7 @@ class PymelLimb(AbstractPymelLimb):
         try:
             attribute = self.get_attribute(attribute_name)
             LOGGER.debug(f'attribute: {attribute}')
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
             raise PymelLimbMultiAttributeError(str(e))
         try:
@@ -418,7 +418,7 @@ class PymelLimb(AbstractPymelLimb):
         connections = self.get_connected_elements(attribute_name)
         LOGGER.debug(f'connections: {connections}')
         if not connections:
-            LOGGER.warning(f'No connection found from attribute named: '
+            LOGGER.debug(f'No connection found from attribute named: '
                            f'\'{attribute_name}\'.')
             LOGGER.debug('Returning None.')
             return None
@@ -494,10 +494,16 @@ class PymelLimb(AbstractPymelLimb):
         return edge_color
 
     def get_leader(self):
+        """
+        :return: leader PymelLimb, if any is connected, or None otherwise.
+        :rtype: None, PymelLimb
+        :raises
+            IndexError: if more than one leader is found.
+        """
         try:
             attribute = self.get_attribute(ae.FOLLOWER_PLUG)
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(str(e))
             return None
         leaders = pm.listConnections(attribute, s=True, d=False)
         if not leaders:
@@ -513,7 +519,7 @@ class PymelLimb(AbstractPymelLimb):
                 raise BaseGuideError(f'Limb {self} does not have any base '
                                      f'guide.')
             return base_guide
-        except PymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
             LOGGER.info('Raising BaseGuideError...')
             raise BaseGuideError(str(e))
@@ -591,7 +597,7 @@ class PymelLimb(AbstractPymelLimb):
         for _ in ae.ALL_ANIMS:
             try:
                 controllers.extend(self.get_connected_elements(_))
-            except PymelLimbAttributeError:
+            except MissingPymelLimbAttributeError:
                 continue
         return controllers
 
@@ -702,6 +708,18 @@ class PymelLimb(AbstractPymelLimb):
         for attr in self.get_multi_attributes():
             self.reset_multi_attr(attr)
 
+    def _unparent_connected_child_pymel_limbs(self, connected_elements):
+            connected_node = connected_elements[-1]
+            children = pm.listRelatives(connected_node)
+            for child in children:
+                if pm.hasAttr(child, ae.LIMB_PART_TYPE):
+                    connections = pm.listConnections(
+                        f'{child}.{ae.LIMB_PART_TYPE}', s=True)
+                    if connections:
+                        child_limb = connections[0]
+                        if child_limb != self:
+                            pm.parent(child, w=True)
+
     def delete_attr(self, attr):
         """
         delete given attribute
@@ -713,36 +731,42 @@ class PymelLimb(AbstractPymelLimb):
         if pm.objExists(attribute):
             connected_elements = self.get_connected_elements(attr)
             if connected_elements:
-                connected_node = connected_elements[-1]
-                children = pm.listRelatives(connected_node)
-                for child in children:
-                    if pm.hasAttr(child, ae.LIMB_PART_TYPE):
-                        connections = pm.listConnections(
-                                f'{child}.{ae.LIMB_PART_TYPE}',
-                                s=True)
-                        if connections:
-                            child_limb = connections[0]
-                            if child_limb != self:
-                                pm.parent(child, w=True)
+                self._unparent_connected_child_pymel_limbs(connected_elements)
 
-            if pm.getAttr(attribute, mi=True) is not None:
-                for i, multi_indice in enumerate(
-                        pm.getAttr(attribute, multiIndices=True)):
+            indices = pm.getAttr(attribute, mi=True)
+            if indices:
+                for i, index in enumerate(indices):
                     connections = pm.listConnections(attribute[i])
                     if connections:
                         connected_nodes = pm.listConnections(connections)
                         if isinstance(connected_nodes, (list, tuple)):
                             if system_grp in connected_nodes:
-                                connected_nodes.pop(
-                                    connected_nodes.index(system_grp))
+                                connected_nodes.pop(connected_nodes.index(
+                                    system_grp))
                                 pm.delete(connected_nodes)
                             elif connected_nodes == system_grp:
                                 continue
-
             self.deleteAttr(attr)
 
     @unlock
-    def reset_multi_attr(self, node_type):
+    def reset_multi_attr(self, attribute_name):
+        """
+        reset an attribute from a limb loc. Deletes all the connections and
+        reset the list
+        :param attribute_name: name of the attribute to reset
+        :type attribute_name: str
+        """
+
+        attribute = self.get_attribute(attribute_name)
+        if not pm.addAttr(attribute, q=True, multi=True):
+            raise PymelLimbMultiAttributeError(f'Cannot reset non-multi '
+                                               f'attribute {attribute}.')
+        LOGGER.debug(f'Deleting {self.name()}.{attribute_name}...')
+        self.delete_attr(attribute_name)
+        self.add_attr('multi', attribute_name)
+
+    @unlock
+    def delete_simple_attr(self, node_type):
         """
         reset an attribute from a limb loc. Deletes all the connections and
         reset the list
@@ -751,7 +775,6 @@ class PymelLimb(AbstractPymelLimb):
         attribute_name = node_type
         LOGGER.debug(f'Deleting {self.name()}.{attribute_name}...')
         self.delete_attr(attribute_name)
-        self.add_attr('multi', attribute_name)
 
     def delete_limb_elements(self, attribute_name):
         """
@@ -761,26 +784,19 @@ class PymelLimb(AbstractPymelLimb):
         :raises:
             PymelLimbMultiAttributeError: if the attribute is not multi.
         """
-        full_attribute_name = f'{self}.{attribute_name}'
-        LOGGER.info(f'Deleting limb_elements from {full_attribute_name}...')
         attribute = self.get_attribute(attribute_name)
-        LOGGER.info(f'attribute: {attribute}')
         is_multi = pm.addAttr(attribute, q=True, multi=True)
-        LOGGER.info(f'is_multi: {is_multi}')
+        if attribute_name in ae.DELETABLE_ATTRIBUTES:
+            self.delete_simple_attr(attribute_name)
         if not is_multi:
             raise PymelLimbMultiAttributeError(f'Only attributes of type multi '
                                                f'should be deleted. {attribute}'
                                                f' should be skipped.')
         elements = self.get_connected_elements(attribute_name)
-        LOGGER.info(f'Deleting {len(elements)} limb_elements from '
-                    f'{self}.{attribute_name} '
-                    f'({pm.getAttr(attribute, type=True)})...')
-        for element in elements:
-            LOGGER.info(f'{SPACE}- {element}')
         elements_amount = len(elements)
         pm.delete(elements)
-        LOGGER.info(f'Resetting multi_attr {full_attribute_name}...')
         self.reset_multi_attr(attribute_name)
+
         return elements_amount
 
     def add_attribute(self, attribute_name, multi=True):
@@ -795,26 +811,8 @@ class PymelLimb(AbstractPymelLimb):
             self.add_attr('bool', ln=attribute_name, keyable=False)
         return self.get_attribute(attribute_name)
 
-    def _connect_element(self, element, attribute_name,
-                         element_plug_attribute_name=ae.LIMB_PART_TYPE,
-                         multi=False):
-        if not element:
-            raise ValueError(f'Expected a Maya node element, got {element}')
-        if not attribute_name:
-            raise ValueError(f'Expected an attribute_name, got '
-                             f'{attribute_name}')
-        if not isinstance(attribute_name, str):
-            raise ValueError(f'Expected an attribute_name of type '
-                             f'{type(attribute_name)}, got {str}')
-        # source attribute (PymelLimb)
+    def _get_source_attribute_for_connection(self, attribute_name, multi):
         ind = Indent(0)
-        LOGGER.debug('Connecting element...')
-        LOGGER.debug(f'{ind.nt(1)}element: {element}')
-        LOGGER.debug(f'{ind.nt(1)}attribute_name: {attribute_name}')
-        LOGGER.debug(f'{ind.nt(1)}element_plug_attribute_name: '
-                     f'{element_plug_attribute_name}')
-        LOGGER.debug(f'{ind.nt(1)}multi: {multi}')
-
         index = None
         try:
             pymel_attr = self.get_attribute(attribute_name)
@@ -823,67 +821,112 @@ class PymelLimb(AbstractPymelLimb):
                              f'attribute_name...')
                 LOGGER.debug(f'pymel_attr.get(): {pymel_attr.get()}')
                 index = len(pymel_attr.get())
-        except PymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(str(e))
 
             pymel_attr = self.add_attribute(attribute_name, multi=multi)
             if multi:
                 LOGGER.debug(f'{ind.nt(1)}Setting index to default 0.')
                 index = 0
         LOGGER.debug(f'{ind.nt(2)}index: {index}')
+        return pymel_attr, index
+
+    @staticmethod
+    def _get_element_plug_attribute(element, element_plug_attribute_name):
+        """
+        Add an attribute
+        :param element:
+        :type element:
+        :param element_plug_attribute_name:
+        :type element_plug_attribute_name:
+        :return:
+        :rtype: pm.Attribute
+        """
+        if isinstance(element, PymelLimb):
+            element_plug_attribute = element.add_attr(
+                'bool', element_plug_attribute_name, **{'keyable': False})
+        else:
+            LOGGER.debug(f'Adding element_plug_attribute to element '
+                         f'{element}...')
+            LOGGER.debug(f'element: {element}')
+            element_locked = pm.lockNode(element, q=True, lock=True)
+            LOGGER.debug(f'pm.lockNode(element, q=True, lock=True): '
+                         f'{element_locked}')
+            if True in element_locked:
+                pm.lockNode(element, lock=False)
+            element_plug_attribute = add_attr(
+                element, attr_type='bool',
+                ln=element_plug_attribute_name, keyable=False)
+            if True in element_locked:
+                pm.lockNode(element, lock=True)
+        return element_plug_attribute
+
+    def _connect_element(self, element, attribute_name,
+                         element_plug_attribute_name=ae.LIMB_PART_TYPE,
+                         multi=False):
+        """
+        Connect:
+        self.pymel_limb.attribute_name > element.element_plug_attribute_name.
+        :param element:
+        :type element:
+        :param attribute_name:
+        :type attribute_name:
+        :param element_plug_attribute_name:
+        :type element_plug_attribute_name:
+        :param multi:
+        :type multi:
+        :raises
+            IndexError: if multi is True, but index is None.
+            PymelLimbMultiAttributeError: if pymel_attr multi state is different
+            from given multi argument.
+        """
+        if not element:
+            raise ValueError(f'Expected a Maya node element, got {element}')
+        if not attribute_name:
+            raise ValueError(f'Expected an attribute_name, got '
+                             f'{attribute_name}')
+        if not isinstance(attribute_name, str):
+            raise ValueError(f'Expected an attribute_name of type '
+                             f'{type(attribute_name)}, got {str}')
+        ind = Indent(0)
+        LOGGER.debug('Connecting element...')
+        LOGGER.debug(f'{ind.nt(1)}element: {element}')
+        LOGGER.debug(f'{ind.nt(1)}attribute_name: {attribute_name}')
+        LOGGER.debug(f'{ind.nt(1)}element_plug_attribute_name: '
+                     f'{element_plug_attribute_name}')
+        LOGGER.debug(f'{ind.nt(1)}multi: {multi}')
+
+        # source attribute (PymelLimb)
+        pymel_attr, index = self._get_source_attribute_for_connection(
+            attribute_name, multi)
 
         # destination attribute (element)
+        args = (element, element_plug_attribute_name)
         try:
-            element_plug_attribute = self.get_any_attribute(
-                element, element_plug_attribute_name)
             existing_connections = self.get_connected_elements(attribute_name)
             LOGGER.debug(f'element: {element}')
             LOGGER.debug(f'existing_connections: {existing_connections}')
             if element in existing_connections:
-                message = (
-                    f'element {element} is already connected to {pymel_attr}.'
-                    'Skipping connection.')
-                # raise RuntimeError(message)
-                LOGGER.warning(message)
-                return
-        except pm.MayaAttributeError:
-            if isinstance(element, PymelLimb):
-                element_plug_attribute = element.add_attr(
-                    'bool', element_plug_attribute_name, **{'keyable': False})
-            else:
-                LOGGER.debug(f'Adding element_plug_attribute to element '
-                            f'{element}...')
-                LOGGER.debug(f'element: {element}')
-                element_locked = pm.lockNode(element, q=True, lock=True)
-                LOGGER.debug(f'pm.lockNode(element, q=True, lock=True): '
-                            f'{element_locked}')
-                if True in element_locked:
-                    pm.lockNode(element, lock=False)
-                element_plug_attribute = add_attr(
-                    element, attr_type='bool',
-                    ln=element_plug_attribute_name, keyable=False)
-                if True in element_locked:
-                    pm.lockNode(element, lock=True)
+                message = (f'element {element} is already connected to '
+                           f'{pymel_attr}. Skipping connection.')
+                raise ConnectionError(message)
+            element_plug_attribute = self.get_any_attribute(*args)
+        except (MissingPymelLimbAttributeError, pm.MayaAttributeError):
+            element_plug_attribute = self._get_element_plug_attribute(*args)
 
         is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
+        if is_multi != multi:
+            non = 'non-' * is_multi
+            raise PymelLimbMultiAttributeError(
+                f'Cannot connect {pymel_attr} > {element_plug_attribute}.\n'
+                f'({pymel_attr} is {non}multi).')
         if multi:
             if index is None:
                 raise IndexError(f'Expected an index got {index}.')
-            if not is_multi:
-                raise PymelLimbMultiAttributeError(
-                    f'Cannot connect {pymel_attr} > {element_plug_attribute}.\n'
-                    f'({pymel_attr} is non-multi)')
-            # pm.connectAttr(pymel_attr[index], element_plug_attribute)
             self.connect_attr(pymel_attr[index], element_plug_attribute,
                               lock_destination=True)
-            # element_plug_attribute.set(lock=True)
         else:
-            if is_multi:
-                raise PymelLimbMultiAttributeError(
-                    f'Cannot connect {pymel_attr} > {element_plug_attribute}.\n'
-                    f'({pymel_attr} is multi)')
             self.connect_attr(pymel_attr, element_plug_attribute)
-            # unlocked_connect_attr(pymel_attr, element_plug_attribute)
 
     def connect_multi_element(self, element, attribute_name,
                               element_plug_attribute_name=ae.LIMB_PART_TYPE):
@@ -905,27 +948,25 @@ class PymelLimb(AbstractPymelLimb):
         :return:
         :rtype:
         :raises
+            TypeError: if given follower is not a PymelLimb.
             FollowerError: if self is already a follower or follower, or if
             follower is already a follower of self
         """
         if not isinstance(follower, PymelLimb):
             raise TypeError(f'Expected a follower of type {PymelLimb}, '
                             f'got {follower} ({type(follower)}).')
-        follower_attribute_name = ae.FOLLOWERS
         try:
-            self.get_attribute(follower_attribute_name)
-        except PymelLimbAttributeError:
-            self.add_attr('multi', follower_attribute_name)
+            self.get_attribute(ae.FOLLOWERS)
+        except MissingPymelLimbAttributeError:
+            self.add_attr('multi', ae.FOLLOWERS)
         if self.is_follower(follower):
             raise FollowerError(f'Limb {follower} is already a follower of '
                                 f'{self}.')
         if follower.is_follower(self):
             raise FollowerError(f'Limb {self} is already a follower of '
                                 f'{follower}.')
-        LOGGER.info(f'Adding follower {follower} to {self}')
-        self.connect_multi_element(
-            follower, follower_attribute_name,
-            element_plug_attribute_name=ae.FOLLOWER_PLUG)
+        self.connect_multi_element(follower, ae.FOLLOWERS,
+                                   element_plug_attribute_name=ae.FOLLOWER_PLUG)
 
     @unlock
     def set_locked_attribute(self, attribute_name, value):
@@ -980,26 +1021,17 @@ class PymelLimb(AbstractPymelLimb):
         :type mirror_vector: tuple, list
         """
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Symmetrising self {self} from {pymel_limb}...')
         for attr in ae.SYMMETRIC_ATTRIBUTES:
-            LOGGER.info(f'{ind.nt(1)}mirroring attribute {attr}...')
             source_attr = pymel_limb.get_attribute(attr)
-            LOGGER.info(f'{ind.nt(1)}source_attr: {source_attr}...')
             source_value = source_attr.get()
-            LOGGER.info(f'{ind.nt(1)}source_value: {source_value}...')
-            destination_value = [
-                a * b for a, b in zip(source_value, mirror_vector)]
-            LOGGER.info(f'{ind.nt(1)}destination_value: {destination_value}...')
+            destination_value = [a * b for a, b in zip(source_value,
+                                                       mirror_vector)]
             self.set_locked_attribute(attr, destination_value)
 
         for attr in ae.SIGNED_ATTRIBUTES:
-            LOGGER.info(f'{ind.nt(1)}mirroring attribute {attr}...')
             source_attr = pymel_limb.get_attribute(attr)
-            LOGGER.info(f'{ind.nt(1)}source_attr: {source_attr}...')
             source_value = source_attr.get()
-            LOGGER.info(f'{ind.nt(1)}source_value: {source_value}...')
             destination_value = [-1 * a for a in source_value]
-            LOGGER.info(f'{ind.nt(1)}destination_value: {destination_value}...')
             self.set_locked_attribute(attr, destination_value)
 
 

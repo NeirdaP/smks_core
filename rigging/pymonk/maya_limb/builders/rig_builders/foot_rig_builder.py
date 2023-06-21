@@ -72,7 +72,7 @@ class FootRigBuilder(IkRigBuilder):
         self._rig_visibility()
         self._connect_ik_state()
 
-        self._create_anim_set(attributes=(AttributesEnum.IK_ANIMS,))
+        self._create_or_update_limb_anim_set(anim_type_attributes=(AttributesEnum.IK_ANIMS,))
 
         self._connect_stretch_attributes()
 

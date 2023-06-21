@@ -12,7 +12,7 @@ from .pymel_limb_exceptions import NotDeletedError
 from .pymel_limb_exceptions import TipGuideError
 from .pymel_limb_exceptions import UpGuideError
 from .pymel_limb_exceptions import BaseGuideError
-from .pymel_limb_exceptions import PymelLimbAttributeError
+from .pymel_limb_exceptions import MissingPymelLimbAttributeError
 
 from ..limb_settings import LimbSettings
 from .pymel_limb_attributes import AttributesEnum
@@ -42,7 +42,7 @@ class PymelLimbController(object):
 
     @staticmethod
     def get_new_or_existing_pymel_limb(pymel_limb_name):
-        LOGGER.info(f'Getting new or existing pymel_limb from name'
+        LOGGER.debug(f'Getting new or existing pymel_limb from name'
                     f' {pymel_limb_name}...')
         return pymel_tools.get_virtual_instance_from_name(
             pymel_limb_name, PymelLimb)
@@ -444,7 +444,7 @@ class PymelLimbController(object):
                         f'{attribute_name}')
             try:
                 pymel_limb.delete_limb_elements(attribute_name)
-            except PymelLimbAttributeError as e:
+            except MissingPymelLimbAttributeError as e:
                 LOGGER.warning(str(e))
 
         # matrix restore
@@ -458,18 +458,12 @@ class PymelLimbController(object):
         raise NotImplementedError('TMP')
 
     @staticmethod
-    def delete_limb_rig(pymel_limb, indent=0):
-        ind = Indent(indent)
-        LOGGER.debug(f'{ind.nt()}Deleting limb {pymel_limb} rig...')
+    def delete_limb_rig(pymel_limb):
         for attribute_name in AttributesEnum.RIG_DELETE_ATTRIBUTES:
-            LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
             try:
-                LOGGER.debug(f'{ind.nt(2)}Trying to delete {attribute_name} '
-                             f'limb elements...')
-                count = pymel_limb.delete_limb_elements(attribute_name)
-                LOGGER.debug(f'{ind.nt(3)}Deleted {count} elements.')
-            except PymelLimbAttributeError as e:
-                LOGGER.warning(f'{ind.nt(3)}{str(e)}')
+                pymel_limb.delete_limb_elements(attribute_name)
+            except MissingPymelLimbAttributeError as e:
+                LOGGER.debug(str(e))
 
     @classmethod
     def get_limb_user_settings_attributes(cls, pymel_limb):
@@ -494,7 +488,7 @@ class PymelLimbController(object):
                 try:
                     user_setting_dict[attribute_name] = \
                         pymel_limb.get_attribute(attribute_name).get()
-                except PymelLimbAttributeError as e:
+                except MissingPymelLimbAttributeError as e:
                     LOGGER.warning(f'{str(e)}. Adding it as a new attribute '
                                    f'to {pymel_limb}...')
                     attr_type = AttributesEnum.TYPES.get(attribute_name)

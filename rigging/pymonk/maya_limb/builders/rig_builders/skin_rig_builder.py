@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder \
     import BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    PymelLimbAttributeError
+    MissingPymelLimbAttributeError
 
 
 class SkinRigBuilder(BaseRigBuilder):
@@ -27,7 +27,7 @@ class SkinRigBuilder(BaseRigBuilder):
         """
         try:
             joints = self.fk_joints
-        except PymelLimbAttributeError:
+        except MissingPymelLimbAttributeError:
             joints = self.skin_joints
         for fk_controller, joint in zip(self.fk_anims, joints):
             pm.parentConstraint(fk_controller, joint)

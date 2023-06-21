@@ -22,7 +22,7 @@ class FkRigBuilder(BaseRigBuilder):
         self._create_groups()
         self._create_skin_joints()
         self._create_anims()
-        self._create_anim_set()
+        self._create_or_update_limb_anim_set()
         self._post_build()
 
     def delete(self):
