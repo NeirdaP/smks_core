@@ -13,10 +13,13 @@ def run():
         except TipGuideError as e:
             guides = limb.get_guides()
             for guide in guides:
+                attribute_name = 'tip_guide'
                 try:
                     if pm.objExists(guide.tip):
-                        attribute_name = 'tip_guide'
                         limb.add_attribute(attribute_name, multi=False)
                         limb.connect_single_element(guide, attribute_name)
-                except MissingPymelLimbAttributeError as e:
+                except (MissingPymelLimbAttributeError, AttributeError) as e:
                     LOGGER.warning(str(e))
+                    if guide.endswith('_tip_guide'):
+                        limb.add_attribute(attribute_name, multi=False)
+                        limb.connect_single_element(guide, attribute_name)
