@@ -4,7 +4,26 @@ from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 # from . import lib
 
-AXES = tuple('xyz')
+
+# 2D -------------------------------------------------------------------------
+AXES_2D = tuple('xy')
+NEG_AXES_2D = ['-' + a for a in AXES_2D]
+ALL_AXES_2D = tuple(list(AXES_2D) + list(NEG_AXES_2D))
+AXES_VEC_2D = []
+NEG_AXES_VEC_2D = []
+for i, a in enumerate(AXES_2D):
+    LOGGER.info(f'{i}{a}')
+    str_repr = '{0:02b}'.format(2 >> i)
+    axis = tuple([int(x) for x in list(str_repr)])
+    neg_axis = tuple([x * -1 for x in axis])
+    AXES_VEC_2D.append(axis)
+    NEG_AXES_VEC_2D.append(neg_axis)
+ALL_AXES_VEC_2D = AXES_VEC_2D + NEG_AXES_VEC_2D
+
+# 3D -------------------------------------------------------------------------
+AXES = list(AXES_2D)
+AXES.append('z')
+AXES = tuple(AXES)
 NEG_AXES = ['-' + a for a in AXES]
 ALL_AXES = tuple(list(AXES) + list(NEG_AXES))
 AXES_VEC = []
@@ -16,6 +35,7 @@ for i, a in enumerate(AXES):
     AXES_VEC.append(axis)
     NEG_AXES_VEC.append(neg_axis)
 ALL_AXES_VEC = AXES_VEC + NEG_AXES_VEC
+
 MIRROR_PLANES = tuple(['xy', 'xz', 'yz'])
 
 
@@ -73,6 +93,8 @@ def get_axis_from_vector(vector_axis):
     # except Exception:
     #     raise ValueError(
     #         '{} is not a valid vector axis value'.format(vector_axis))
+    if len(vector_axis) != 3:
+        raise ValueError(f'Expected 3D vector, got: {vector_axis}')
     matching_indexes = []
     for i, ref_axis in enumerate(ALL_AXES_VEC):
         matching = True
@@ -88,6 +110,43 @@ def get_axis_from_vector(vector_axis):
             'More than one ({}) reference axis matches input axis {}'.format(
                 len(matching_indexes), vector_axis))
     return ALL_AXES[matching_indexes[0]]
+
+
+def get_axis_from_vector_2d(vector_axis):
+    """
+    Return an axis name from 2D axis vector
+    :param vector_axis: £d vector axis
+    :type vector_axis: tuple, list
+    :return: axis name
+    :rtype: str
+    """
+    # try:
+    #     return lib.ALL_AXES[lib.ALL_AXES_VEC.index(vector_axis)]
+    # except Exception:
+    #     raise ValueError(
+    #         '{} is not a valid vector axis value'.format(vector_axis))
+    if len(vector_axis) != 2:
+        raise ValueError(f'Expected 2D vector, got: {vector_axis}')
+    matching_indexes = []
+    for i, ref_axis in enumerate(ALL_AXES_VEC_2D):
+        matching = True
+        for test_value, ref_value in zip(vector_axis, ref_axis):
+            if not test_value == ref_value:
+                matching = False
+        if matching:
+            LOGGER.debug('Found matching axis: {}'.format(ref_axis))
+            matching_indexes.append(i)
+        else:
+            LOGGER.info(f'ref_axis: {ref_axis} does not match vector_axis: '
+                        f'{vector_axis}')
+
+    if len(matching_indexes) > 1:
+        raise ValueError(
+            'More than one ({}) reference axis matches input axis {}'.format(
+                len(matching_indexes), vector_axis))
+    matching_index = matching_indexes[0]
+    LOGGER.info(f'matching_index: {matching_index}')
+    return ALL_AXES_2D[matching_index]
 
 
 def get_axis_from_name(axis_name):

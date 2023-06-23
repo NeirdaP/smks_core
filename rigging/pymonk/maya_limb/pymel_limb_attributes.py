@@ -185,7 +185,8 @@ class AttributesEnum:
                      RIBBON_SECTIONS,
                      ADD_MID_ANIMS,
                      AIM_VECTOR,
-                     UP_VECTOR)
+                     UP_VECTOR,
+                     GRAPH_DIRECTION)
     ALL_ANIMS = (FK_ANIMS, IK_ANIMS, RIBBON_LEADER_ANIMS, RIBBON_FOLLOWER_ANIMS)
 
     SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, GRAPH_POSITION, DIRECTION)
@@ -223,4 +224,8 @@ class AttributesEnum:
                           LENGTH1_OFFSET, LENGTH2_OFFSET)
 
     TYPES = {RIBBON_SECTIONS: 'short',
-             ADD_MID_ANIMS: 'short'}
+             ADD_MID_ANIMS: 'short',
+             FK_ORIENT_SWITCH: 'bool',
+             FK_PARENT_SWITCH: 'bool',
+             IK_PARENT_SWITCH: 'bool',
+             GRAPH_DIRECTION: 'double2'}

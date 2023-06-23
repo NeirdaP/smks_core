@@ -126,6 +126,9 @@ def add_attr(
     :rtype: pm.nt.Attribute
     """
     ind = Indent(indent)
+
+    if not attr_type:
+        raise TypeError(f'Expected an attribute type, got: {attr_type}.')
     if not item:
         raise ValueError(f'Expected an item, got: {item}')
     if not isinstance(item, pm.PyNode):

@@ -36,6 +36,7 @@ class AbstractLimb(object):
         self.limb_sides = 1
         self.graph_offset = [0, 0]
         self.graph_position = [0, 0]
+        self.graph_direction = [1, 0]
 
         self.direction = (0, 1, 0)
         self.up_direction = (0, 0, -1)

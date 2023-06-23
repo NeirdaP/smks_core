@@ -493,6 +493,9 @@ class PymelLimbController(object):
                     LOGGER.warning(f'{str(e)}. Adding it as a new attribute '
                                    f'to {pymel_limb}...')
                     attr_type = AttributesEnum.TYPES.get(attribute_name)
+                    if not attr_type:
+                        raise TypeError(f'Expected an attr_type, got: '
+                                        f'{attr_type}.')
                     limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
                     LOGGER.info(f'Getting default value from limb_settings '
                                 f'{limb_settings}...')

@@ -23,9 +23,6 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.ribbon_rig_builder
     import RibbonRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder \
     import SkinRigBuilder
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .space_switch_rig_builder import \
-    SpaceSwitchRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 
