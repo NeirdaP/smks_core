@@ -8,8 +8,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.pre_rig_builder\
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.skin_rig_builder\
     import SkinRigBuilder
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders\
-    .toes_rig_builder import \
-    ToesRigBuilder
+    .toes_rig_builder import ToesRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import\
     AttributesEnum
 
@@ -17,7 +16,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import\
 class Toes(Fingers):
     def __init__(self):
         super(Toes, self).__init__()
-        self.graph_offset = [0, 40]
+        self.graph_offset = [0, 1.5]
         # self.offset = (0, 0, 0)
         # self.up_direction = (0, 1, 0)
         self.direction = (0, -.5, 1)

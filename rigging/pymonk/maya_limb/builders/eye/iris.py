@@ -2,7 +2,6 @@ import pymel.core as pm
 from smks_core.utils.maya import convert_geometries
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.rigging import tools as rig_tools
 from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
@@ -73,8 +72,6 @@ class Iris(EyePartsBuilder):
         pm.connectAttr(set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
 
     def _create_system_attributes(self):
-        # real_iris_radius_attr = add_attr(self.system_grp, 'double',
-        #                                  'real_iris_radius')
         iris_depth_min_attr = add_attr(self.system_grp, 'double',
                                        'iris_depth_min')
         iris_depth_max_attr = add_attr(self.system_grp, 'double',

@@ -6,7 +6,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 class Cog(BaseCenterLimb):
     def __init__(self):
         super(Cog, self).__init__()
-        self.graph_offset = [0, -200]
+        self.graph_offset = [0, -7.5]
         self.offset = (0, 49, 0)
         # self.color = 'green'
         self.length = 1

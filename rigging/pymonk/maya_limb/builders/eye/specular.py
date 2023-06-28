@@ -56,10 +56,11 @@ class Specular(EyePartsBuilder):
         )
         attributes = []
         for label, default_value, (min_value, max_value) in settings:
-            attributes.append(
-                self.pymel_limb.add_attr('double', f'{self._name}_{label}',
-                                         dv=default_value, min_value=min_value,
-                                         max_value=max_value))
+            attributes.append(self.pymel_limb.add_attr('double',
+                                                       f'{self._name}_{label}',
+                                                       dv=default_value,
+                                                       min_value=min_value,
+                                                       max_value=max_value))
 
     def _create_system_attributes(self):
         specular_depth_attr = add_attr(self.system_grp, 'double',

@@ -23,9 +23,9 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
 class Arm(BaseSideLimb):
     def __init__(self):
         super(Arm, self).__init__()
-        self.graph_offset = [220, 0]
-        self.offset = (0, 0, 0)
         self.segments = 2
+        self.graph_offset = [self.segments, 0]
+        self.offset = (0, 0, 0)
         self.length = 30
         self.add_ik = True
         self.fk_orient_switch = True

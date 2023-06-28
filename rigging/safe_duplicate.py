@@ -4,7 +4,7 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.maya import shapes
 from smks_core.rigging import deformers
-from smks_core.utils.maya import XFORM_ATTS_EXTENDED
+from smks_core.utils.maya.attributes import XFORM_ATTS_EXTENDED
 
 
 @decorators.undoable

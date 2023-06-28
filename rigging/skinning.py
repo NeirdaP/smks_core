@@ -1,6 +1,8 @@
 """Skin Tools Module."""
 import os
 import pprint
+
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE, BALISE, Indent
 import maya.cmds as mc
 import pymel.core as pm
@@ -282,7 +284,7 @@ def get_skin_dict(skin_backup):
 
 def set_skin_dict(skin_backup, value):
     """Set Skin dict as new string attribute's value."""
-    return attributes.add_attr(
+    return smks_core.utils.maya.attributes.add.add_attr(
         skin_backup, 'string', ln=SKIN_ATTR_NAME, dv=value)
 
 

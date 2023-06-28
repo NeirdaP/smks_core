@@ -1,5 +1,6 @@
 """BlendShape Tools Module."""
 import pymel.core as pm
+import smks_core.utils.maya.attributes.add
 
 from smks_core import naming_conventions
 from smks_core.logging import LOGGER, SPACE, Indent
@@ -84,13 +85,13 @@ def add_grouped_attrs(base_item, attrs_hierarchy_dict, search_replace={}):
             for search, replace in search_replace.items():
                 nice_name = attr_name.replace(search, replace)
             separators.append(
-                attributes.add_attr(
+                smks_core.utils.maya.attributes.add.add_attr(
                     base_item, 'separator', attr_name, nn=nice_name))
             add_grouped_attrs(
                 base_item, children_dict, search_replace=search_replace)
         else:
             attrs.append(
-                attributes.add_attr(
+                smks_core.utils.maya.attributes.add.add_attr(
                     base_item, 'double', attr_name,
                     min_value=0, max_value=10))
     return attrs

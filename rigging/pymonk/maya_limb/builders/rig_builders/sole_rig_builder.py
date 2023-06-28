@@ -1,4 +1,5 @@
 import pymel.core as pm
+import smks_core.utils.maya.attributes.add
 
 from smks_core.logging import LOGGER, Indent
 

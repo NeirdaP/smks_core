@@ -1,3 +1,4 @@
+import smks_core.utils.maya.attributes.add
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.base_rig_builder import \
     BaseRigBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \

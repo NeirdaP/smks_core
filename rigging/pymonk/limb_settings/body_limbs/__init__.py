@@ -9,6 +9,7 @@ from .tongue import Tongue
 from .upper_teeth import UpperTeeth
 from .eye import Eye
 from .eyes import Eyes
+from .squint import Squint
 from .clavicle import Clavicle
 from .arm import Arm
 from .hand import Hand
@@ -34,6 +35,7 @@ from .hip import Hip
 BODY_LIMB_TYPES = (
     Eye,
     Eyes,
+    Squint,
     UpperTeeth,
     Tongue,
     LowerTeeth,

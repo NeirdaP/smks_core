@@ -1,4 +1,5 @@
 """Module regrouping tools to create constraint_switches."""
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE, Indent
 import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators
@@ -398,8 +399,8 @@ def _create_constraint(
     #         SPACE * 2, constrained_item_short))
 
     # Create control attr on control object
-    attributes.add_attr(control_object, attr_type='separator',
-                        ln=f'{constraint_type}_switch')
+    smks_core.utils.maya.attributes.add.add_attr(control_object, attr_type='separator',
+                                                 ln=f'{constraint_type}_switch')
     if not enum_labels:
         enum_labels = get_nice_names(leader_items)
     else:
@@ -408,7 +409,7 @@ def _create_constraint(
     for name in enum_labels:
         LOGGER.debug(f'{ind.nt(1)}- {name}')
     en = ':'.join(enum_labels)
-    control_attr = attributes.add_attr(
+    control_attr = smks_core.utils.maya.attributes.add.add_attr(
         control_object, 'enum', f'{constraint_type}_leader', en=en,
         dv=default_leader_index)
     LOGGER.debug(f'default_leader_index: {default_leader_index}')

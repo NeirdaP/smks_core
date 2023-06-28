@@ -5,9 +5,7 @@ from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
     item_limb_property
 
-from smks_core.utils.maya import XFORM_ATTRIBUTES
-
-from smks_core.utils.maya.attributes import lock_attributes
+from smks_core.utils.maya.attributes import lock_attributes, XFORM_ATTRIBUTES
 from smks_core.utils.maya.axes import show_local_axes
 
 from smks_core.utils.maya.display import set_color

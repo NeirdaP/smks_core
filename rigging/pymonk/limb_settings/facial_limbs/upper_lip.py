@@ -10,7 +10,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.guide_builders.\
 class UpperLip(ThreeSidesLimb):
     def __init__(self):
         super(UpperLip, self).__init__()
-        self.graph_offset = [0, -80]
+        self.graph_offset = [0, -2]
         self.shape_preset = 'sphere'
         self.shape_direction = (0, 0, 1)
         self.segments = 3

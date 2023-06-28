@@ -1,0 +1,264 @@
+from maya import cmds as mc
+from pymel import core as pm
+
+from smks_core.utils.maya.axes import AXES
+from smks_core.logging import Indent, LOGGER, SPACE
+from smks_core.utils.maya.attributes.attribute_types \
+    import MULTI_ATTRIBUTE_TYPES, MULTI_TO_SIMPLE_TYPES
+from smks_core.utils.maya.exceptions import AttributeNameError
+
+
+def add_attr(
+        item, attr_type, ln, nn=None, en=None, min_value=None, max_value=None,
+        dv=None, parent=None, children=[], keyable=True, indent=0):
+    """
+    Add a new Maya custom attr to given item.
+    :param item: maya item
+    :param attr_type: maya attribute type
+    :param ln: long name of the new attribute
+    :param nn: nice name of the new attribute (optional)
+    :param en: enum sequence string (using ':' separators)
+    :param min_value: minimum value (optional)
+    :param max_value: maximum value (optional)
+    :param dv: default value (optional)
+    :type dv: attr_type
+    :param parent: parent attribute
+    :type parent: Maya attribute
+    :param children: list of children attributes
+    :type children: list
+    :param keyable: make attribute keyable
+    :type keyable: bool
+    :param indent: amount of 4 spaces block to add to logging
+    :type indent: int
+    :raise NameError: if item already has an attribute named ln
+    argument is empty
+    :raise NameError: if given ln argument is empty
+    :raise TypeError: if given ln argument is not of string_types
+
+    :return: new custom attribute
+    :rtype: pm.nt.Attribute
+    """
+    ind = Indent(indent)
+
+    if not attr_type:
+        raise TypeError(f'Expected an attribute type, got: {attr_type}.')
+    if not item:
+        raise ValueError(f'Expected an item, got: {item}')
+    if not isinstance(item, pm.PyNode):
+        raise TypeError(f'Expected an item of type PyNode, got: {type(item)}')
+    attr_name = f'{item}.{ln}'
+    if pm.objExists(attr_name):
+        raise AttributeNameError(f'An attribute named {attr_name} already '
+                                 f'exists.')
+    if not ln:
+        raise NameError(f'Expected an attribute long name, got {ln}.')
+    if not isinstance(ln, str):
+        raise TypeError(f'Expected a string long name, got {type(ln)}.')
+
+    for forbidden_character in '.|':
+        if forbidden_character in ln:
+            raise NameError(f"Attribute long name '{ln}' contains forbidden "
+                            f"character '{forbidden_character}'")
+
+    smart_types = [attr_type]
+    smart_lns = [ln]
+    smart_nns = [nn] if nn else []
+    smart_dvs = []
+
+    # Multi Attributes --------------------------------------------------------
+    attr_length = 1
+    if attr_type in MULTI_ATTRIBUTE_TYPES:
+        # attr_type needs to change for children
+        # simple_type = 'double'
+        simple_type = MULTI_TO_SIMPLE_TYPES.get(attr_type)
+        if attr_type[-1].isdigit():
+            attr_length = int(attr_type[-1])
+        if simple_type in attr_type:
+            for i in range(attr_length):
+                smart_types.append(simple_type)
+        else:
+            default_type = 'bool'
+            for child in children:
+                smart_types.append(default_type)
+
+        # ln needs to change for children -------------------------------------
+        if not children:
+            for i in range(attr_length):
+                axis = AXES[i]
+                smart_lns.append(f'{ln}{axis}')
+                if nn:
+                    smart_nns.append(f'{nn}{axis}')
+        else:
+            for child in children:
+                # smart_lns.append('{}{}'.format(ln, child))
+                smart_lns.append(f'{child}')
+                if nn:
+                    # smart_nns.append('{}{}'.format(nn, child))
+                    smart_nns.append(f'{child}')
+
+        if len(smart_lns) != len(smart_types):
+            LOGGER.warning('smart_lns:')
+            for smart_ln in smart_lns:
+                LOGGER.warning(f'{ind.nt(1)}- {smart_ln}')
+            LOGGER.warning('smart_types:')
+            for smart_type in smart_types:
+                LOGGER.warning(f'{ind.nt(1)}- {smart_type}')
+            raise RuntimeError(f'Amounts of longs names ({len(smart_lns)}) and '
+                               f'types ({len(smart_types)}) do not match!')
+        smart_dvs = _get_multi_smart_dv(dv) if dv else []
+    else:
+        # string attributes
+        if dv is not None:
+            smart_dvs.append(_format_dv(attr_type, dv))
+
+    # Define new attributes arguments list ------------------------------------
+    attrs_args = []
+    smart_parent = parent
+    lock = False
+    for n, (smart_type, smart_ln) in enumerate(zip(smart_types, smart_lns)):
+        args = {'ln': smart_ln, 'keyable': keyable}
+
+        if smart_nns:
+            args['nn'] = smart_nns[n]
+
+        if smart_type in ('bool',
+                          'short', 'short2', 'short3',
+                          'long', 'long2', 'long3',
+                          'float', 'float2', 'float3',
+                          'double', 'double2', 'double3',
+                          'enum'):
+            args['at'] = smart_type
+            if smart_parent:
+                args['p'] = smart_parent
+
+            if min_value is not None:
+                args['min'] = min_value
+            if max_value is not None:
+                args['max'] = max_value
+            if dv is not None:
+                args['dv'] = dv
+
+            if smart_type in MULTI_ATTRIBUTE_TYPES:
+                smart_parent = smart_ln
+            else:
+                if len(smart_dvs):
+                    # Need to ignore first smart_type which is multi
+                    args['dv'] = smart_dvs[n - 1]
+                if smart_type == 'enum':
+                    args['en'] = en
+                    args['minValue'] = 0
+                    args['maxValue'] = len(en.split(':'))
+                    args['hasMinValue'] = False
+                    args['hasMaxValue'] = False
+        elif smart_type in ('string', ):
+            args['dt'] = smart_type
+        elif smart_type in ('multi', ):
+            args['multi'] = True
+            # args['dt'] = dt
+        elif smart_type == 'separator':
+            args['at'] = 'enum'
+            args['en'] = ' '
+            args['nn'] = '[{}]{}'.format(
+                ' '.join([_.capitalize() for _ in ln.split('_')]), ' ' * 10)
+            lock = True
+        elif smart_type in ('compound', ):
+            args['at'] = 'bool'
+        else:
+            raise TypeError(f"Unrecognized smart_type '{smart_type}'.")
+        attrs_args.append(args)
+
+    # Create all Attributes in a row (because of maya API) and list them all --
+    attr_names = _get_attr_names(item, attrs_args)
+    LOGGER.debug(f'attr_names: {attr_names}')
+
+    # Check attributes and set default value and lock state -------------------
+    new_attrs = []
+    for attr_name in attr_names:
+        new_attr = pm.Attribute(attr_name)
+        new_attrs.append(new_attr)
+
+    for new_attr in new_attrs:
+        if not pm.objExists(new_attr):
+            raise RuntimeError(f'Could not create attribute {new_attr}')
+
+    # Default Value -------------------------------------------------
+    if smart_dvs:
+        new_attrs[0].set(*smart_dvs)
+
+    # Lock state ----------------------------------------------
+    kwargs = {'lock': lock}
+    for new_attr in new_attrs:
+        if not pm.objExists(new_attr):
+            raise RuntimeError(f'Could not create attribute {new_attr}')
+        new_attr.set(**kwargs)
+    if not new_attrs:
+        raise RuntimeError('No attribute was created.')
+    new_attr = new_attrs[0]
+    return new_attr
+
+
+def add_separator(item, name):
+    """Add a Separator Attribute to given item."""
+    return add_attr(item, attr_type='separator', ln=name)
+
+
+def _format_dv(attr_type, dv):
+    """
+    Return given dv value of the appropriate python type based on given maya
+    attr_type and pymel mapped types.
+    """
+    LOGGER.debug(f'Formatting dv "{dv}" of type "{type(dv)}"...')
+    mapped_types = {
+        'bool': bool,
+        'short': int,
+        'long': int,
+        'enum': int,
+        'double': float,
+        'string': str,
+        'stringArray': [str],
+        # 'double3': Vector,
+        # 'matrix': Matrix,
+    }
+    if attr_type not in mapped_types:
+        raise RuntimeError(f"attr_type '{attr_type}' is not in mapped_types"
+                           f" {list(mapped_types.keys())}")
+    python_type = mapped_types.get(attr_type)
+    return python_type if python_type is None else python_type(dv)
+
+
+def _get_attr_names(item, attrs_args):
+    """
+    Given a list of attr_args (Maya Args), adds attributes to given item
+    """
+    attr_names = []
+    for args in attrs_args:
+        LOGGER.debug(f"{SPACE * 2}mc.addAttr('{item}', **{args})")
+        mc.addAttr(item.name(), **args)
+        ln = args.get('ln')
+        attr_name = f'{item}.{ln}'
+        LOGGER.debug(f'{SPACE * 2}Added attr: {attr_name} '
+                     f'({mc.objExists(attr_name)})')
+        attr_names.append(attr_name)
+
+    for _ in attr_names:
+        LOGGER.debug(f'{SPACE}- {_}')
+    return attr_names
+
+
+def _get_multi_smart_dv(dv):
+    """
+    :return: return a 3 list of three times given dv if it's a float and dv
+    otherwise
+    :rtype: list
+    """
+    smart_dvs = []
+    if isinstance(dv, (list, tuple)):
+        if len(dv) not in range(1, 4):
+            raise ValueError(f'Length of default values list should be in '
+                             f'range(1, 4), got: {len(dv)}.')
+        # smart_dvs.append(list(dv))
+        for value in dv:
+            smart_dvs.append(value)
+    elif isinstance(dv, (float, int)):
+        smart_dvs = [dv] * 3
+    return smart_dvs

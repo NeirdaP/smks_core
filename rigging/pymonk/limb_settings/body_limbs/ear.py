@@ -25,7 +25,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
 class Ear(BaseSideLimb):
     def __init__(self):
         super(Ear, self).__init__()
-        self.graph_offset = [140, 0]
+        self.graph_offset = [2, 0]
         self.offset = (8, 0, 0)
         self.up_direction = (0, 0, -1)
         self.segments = 2

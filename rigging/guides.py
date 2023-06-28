@@ -1,3 +1,4 @@
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes, constraint, decorators, display
@@ -72,7 +73,7 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
         root_ratio = i * (1.0 / segments_amount)
         # tip_ratio = (segments_amount - i) * (1.0 / segments_amount)
 
-    slide_attr = attributes.add_attr(
+    slide_attr = smks_core.utils.maya.attributes.add.add_attr(
         guide,
         attr_type='double', ln='slide', min_value=0,
         max_value=10, dv=root_ratio * 10)
@@ -94,7 +95,7 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     # pm.connectAttr(slide_out_attr, '{}.tx'.format(guide))
 
     for attr_name, axis in (['offset', 'Y'], ['break_offset', 'Z']):
-        offset_attr = attributes.add_attr(
+        offset_attr = smks_core.utils.maya.attributes.add.add_attr(
             guide, attr_type='double', ln=attr_name)
         attr = '{}.offset{}'.format(pt_const, axis)
         pm.connectAttr(offset_attr, attr)

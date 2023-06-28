@@ -5,7 +5,8 @@ from smks_core.rigging.pymonk.limb_settings.base_limbs.base_center_limb import \
 class Spine(BaseCenterLimb):
     def __init__(self):
         super(Spine, self).__init__()
-        self.graph_offset = [0, -70]
+        self.graph_offset = [0, -2]
+        self.graph_direction = (0, 1)
         self.segments = 2
         self.length = 20
         self.ribbon = True

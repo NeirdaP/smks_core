@@ -1,4 +1,5 @@
 """Attributes."""
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER
 import pymel.core as pm
 
@@ -29,18 +30,18 @@ def add_scale_attributes(item, use_existing_attributes=False,
     global_scale_attr_name = 'globalScale'
     lineup_size_attr_name = 'lineupSize'
     try:
-        global_scale_attr = attributes.add_attr(item, attr_type='double',
-                                                ln=global_scale_attr_name,
-                                                min_value=0.001, dv=1.0)
+        global_scale_attr = smks_core.utils.maya.attributes.add.add_attr(item, attr_type='double',
+                                                                         ln=global_scale_attr_name,
+                                                                         min_value=0.001, dv=1.0)
     except AttributeNameError as e:
         if use_existing_attributes:
             global_scale_attr = pm.Attribute(f'{item}.{global_scale_attr_name}')
         else:
             raise e
     try:
-        lineup_size_attr = attributes.add_attr(item, attr_type='double',
-                                               ln=lineup_size_attr_name,
-                                               min_value=0.001, dv=1.0)
+        lineup_size_attr = smks_core.utils.maya.attributes.add.add_attr(item, attr_type='double',
+                                                                        ln=lineup_size_attr_name,
+                                                                        min_value=0.001, dv=1.0)
     except AttributeNameError as e:
         if use_existing_attributes:
             lineup_size_attr = pm.Attribute(f'{item}.{lineup_size_attr_name}')

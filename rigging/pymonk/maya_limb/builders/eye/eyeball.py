@@ -1,8 +1,6 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
-from smks_core.utils.maya import attributes, convert_geometries, scene
-from smks_core.rigging import tools as rig_tools
-# from smks_core.utils.python.properties import ctrl_property
+from smks_core.utils.maya import convert_geometries, scene
 from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_parts_builder import\
     EyePartsBuilder
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_properties import \
@@ -14,28 +12,6 @@ from smks_core.utils.maya.shapes import MayaShapes
 
 class Eyeball(EyePartsBuilder):
     _name = 'eyeball'
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    # # Distant properties
-    # default_eyeball_ratio = ctrl_property('default_eyeball_ratio')
-    # default_eyeball_sections = ctrl_property('default_eyeball_sections')
-    # naming_convention = ctrl_property('naming_convention')
-    # eyeball_color = ctrl_property('eyeball_color')
-    # primary_axis = ctrl_property('primary_axis')
-    # iris_fade_crv = ctrl_property('iris_fade_crv')
-    # primary_axis_name = ctrl_property('primary_axis_name')
-    # abs_primary_axis_name = ctrl_property('abs_primary_axis_name')
-    #
-    # # Local properties
-
-    # @property
-    # def system_msh(self):
-    #     return self.eye_builder.eyeball_system_msh
-    #
-    # @system_msh.setter
-    # def system_msh(self, system_msh):
-    #     self.eye_builder.eyeball_system_msh = system_msh
 
     msh = item_limb_property('{}_msh'.format(_name), None)
     system_msh = item_limb_property('{}_system_msh'.format(_name), None)
@@ -52,12 +28,12 @@ class Eyeball(EyePartsBuilder):
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def create_control_attributes(self):
         """
-        Create Eyeball control attributes
+        Create Eyeball control attributes on PymelLimb
         """
         self.pymel_limb.add_attr('separator', f'{self._name}_controls')
         self.pymel_limb.add_attr('double', f'{self._name}_ratio',
-                                 min_value=0.01, max_value=1.0,
-                                 dv=self.default_eyeball_ratio)
+                                                     min_value=0.01, max_value=1.0,
+                                                     dv=self.default_eyeball_ratio)
 
     def _create_build_curves(self):
         # create circle arc curve
@@ -73,14 +49,13 @@ class Eyeball(EyePartsBuilder):
         # self.eyeball_revolve_crv.rotate.set(90, 90, 0)
 
         pm.parent(self.eyeball_revolve_crv, self.revolve_build_crv_grp)
-        LOGGER.debug('self.eyeball_revolve_crv: {}'.format(
-            self.eyeball_revolve_crv))
+        LOGGER.debug('self.eyeball_revolve_crv: {self.eyeball_revolve_crv}')
 
     def _create_nurbs_geometry(self):
         # generate nurbs geometry
-        LOGGER.debug('self.aim_vector : {}'.format(self.aim_vector))
-        LOGGER.debug('self.default_eyeball_sections : {}'.format(
-            self.default_eyeball_sections))
+        LOGGER.debug(f'self.aim_vector : {self.aim_vector}')
+        LOGGER.debug(f'self.default_eyeball_sections : '
+                     f'{self.default_eyeball_sections}')
         revolve_nodes = pm.revolve(
             self.eyeball_revolve_crv, axis=self.aim_vector,
             sections=self.default_eyeball_sections,
@@ -92,7 +67,6 @@ class Eyeball(EyePartsBuilder):
 
     def _create_loft_build_curves(self):
         _eyeball_loft_build_crvs = []
-        # _eyeball_nodes = []
         for u in range(21):
             crv, node = pm.duplicateCurve(
                 self.eyeball_revolve_surf.u[float(u) / 20],
@@ -105,12 +79,8 @@ class Eyeball(EyePartsBuilder):
             node = pm.PyNode(node)
             pm.parent(crv, self.loft_build_crv_grp)
             pm.setAttr(f'{node}.relativeValue', True)
-            # _eyeball_loft_build_crvs.append(crv)
             self.pymel_limb.connect_multi_element(crv,
                                                   'eyeball_loft_build_crvs')
-            # _eyeball_nodes.append(node)
-        # self.eyeball_loft_build_crvs = _eyeball_loft_build_crvs
-        # self.eyeball_nodes = _eyeball_nodes
 
     def _create_system_attributes(self):
         """
@@ -122,7 +92,7 @@ class Eyeball(EyePartsBuilder):
         for base_name in (f'real_{self.name}_radius',
                           f'{self.name}_aperture',
                           f'{self.name}_tip'):
-            attributes.add_attr(self.system_grp, 'double', base_name)
+            add_attr(self.system_grp, 'double', base_name)
 
     def _connect_system_attributes(self):
         try:

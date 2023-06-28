@@ -1,3 +1,4 @@
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds
 import pymel.core as pm
@@ -62,12 +63,12 @@ def create_switch_attribute(
 
     # Create switch_attr
     en = ':'.join(name_particles)
-    switch_attr = attributes.add_attr(master_item, 'enum', '_'.join(
+    switch_attr = smks_core.utils.maya.attributes.add.add_attr(master_item, 'enum', '_'.join(
         (attr_name, 'switch')), en=en, dv=None)
     LOGGER.debug('Created switch_attr: {}'.format(switch_attr))
 
     # Create output attr
-    output_attr = attributes.add_attr(
+    output_attr = smks_core.utils.maya.attributes.add.add_attr(
         master_item, 'double', '_'.join((attr_name, 'output')))
     LOGGER.debug('Created output_attr: {}'.format(output_attr))
 
@@ -172,7 +173,7 @@ def create_unswitch_attribute(
 
     # Create switch_attr
     en = ':'.join(labels)
-    switch_attr = attributes.add_attr(
+    switch_attr = smks_core.utils.maya.attributes.add.add_attr(
         master_item, 'enum', '_'.join((attr_name, 'unswitch')), en=en, dv=None)
 
     cnds = []
@@ -214,7 +215,7 @@ def create_unswitch_attribute(
         index += 1
 
     # Create output attr
-    output_attrs = attributes.add_attr(
+    output_attrs = smks_core.utils.maya.attributes.add.add_attr(
         master_item, 'double3', '_'.join((attr_name, 'output')), children=AXES)
     sub_attrs = list(output_attrs[1:])
     for attr, color in zip(sub_attrs, COLORS):

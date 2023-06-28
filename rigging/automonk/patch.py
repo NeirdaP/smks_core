@@ -1,6 +1,7 @@
 import maya.cmds as mc
 from six import string_types
 import pymel.core as pm
+import smks_core.utils.maya.attributes.add
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import constraint
 from smks_core.utils.maya import decorators
@@ -326,7 +327,7 @@ def eyeball_fade_limit(side, dv=0.01):
         crv = pm.PyNode(crv_name)
 
         attr_name = 'eyeballFadeLimitOffset'
-        ctrl_attr = attributes.add_attr(
+        ctrl_attr = smks_core.utils.maya.attributes.add.add_attr(
             anim, 'double', attr_name, min_value=0.0, max_value=1.0, dv=dv)
 
         pm.connectAttr(ctrl_attr, crv.tz)

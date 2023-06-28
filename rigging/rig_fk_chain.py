@@ -1,4 +1,5 @@
 """Rig Fk Chain Module."""
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 # import pprint
 import pymel.core as pm
@@ -377,12 +378,12 @@ class RigFkChain(maya_abstract.MayaAbstract):
         LOGGER.info('{}creating custom attributes...'.format(
             SPACE * (1 + indent)))
         LOGGER.info('{}Adding separator...'.format(SPACE * (2 + indent)))
-        attributes.add_separator(
+        smks_core.utils.maya.attributes.add.add_separator(
             item_short, '_'.join([self.MULT_ATTR, str(attr), 'ctrl']))
 
         LOGGER.info('{}Adding mult_ratio_attr...'.format(
             SPACE * (2 + indent)))
-        mult_ratio_attr = attributes.add_attr(
+        mult_ratio_attr = smks_core.utils.maya.attributes.add.add_attr(
             item,
             'double',
             self._get_mult_ratio_attr(attr),
@@ -397,7 +398,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         LOGGER.info(
             "attributes.add_attr('{}', 'double3', '{}', children={})".format(
                 item, attr_name, caps_axes))
-        mult_attr = attributes.add_attr(
+        mult_attr = smks_core.utils.maya.attributes.add.add_attr(
             item, 'double3', attr_name, children=caps_axes)
         LOGGER.info('{}mult_attr: {}'.format(
             SPACE * (1 + indent), mult_attr))

@@ -1,4 +1,5 @@
 import pymel.core as pm
+import smks_core.utils.maya.attributes.add
 
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.rigging.ribbon_tools import attach_ribbon

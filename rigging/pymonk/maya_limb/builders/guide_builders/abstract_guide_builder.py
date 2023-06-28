@@ -7,8 +7,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.utils.python.math_tools import is_close
 
-from smks_core.utils.maya import XFORM_ATTRIBUTES
-from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.attributes import add_attr, XFORM_ATTRIBUTES
 from smks_core.utils.maya.attributes import lock_attributes
 from smks_core.utils.maya.display import get_rgb_code_from_name
 from smks_core.utils.maya.display import set_color

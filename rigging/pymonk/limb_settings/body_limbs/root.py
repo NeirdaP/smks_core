@@ -21,6 +21,7 @@ class Root(BaseCenterLimb):
     def __init__(self):
         super(Root, self).__init__()
         self.graph_offset = (0, 0)
+        self.graph_direction = (0, 1)
         self.offset = (0, 0, 0)
         # self.color = 'green'
         self.length = 1

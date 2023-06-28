@@ -11,6 +11,7 @@ class AbstractLimb(object):
     """
     Provide default settings base on each limb type
     """
+
     @abstractmethod
     def initialize(self, pymel_limb, global_index):
         pass

@@ -1,140 +1,150 @@
+from .attribute_model import AttributeModel
+
+
 class AttributesEnum:
     # Short integer  attributes
-    GLOBAL_INDEX = 'global_index'
-    INCREMENT = 'increment'
-    SEGMENTS = 'segments'
-    LIMB_SIDES = 'limb_sides'
-    AUTO_FOLLOW = 'auto_follow'
-    AUTO_MIRROR = 'auto_mirror'
-    FK_ORIENT_SWITCH = 'fk_orient_switch'
-    FK_PARENT_SWITCH = 'fk_parent_switch'
-    IK_PARENT_SWITCH = 'ik_parent_switch'
-    RIBBON = 'ribbon'
-    RIBBON_SECTIONS = 'ribbon_sections'
-    ADD_MID_ANIMS = 'add_mid_anims'
+    GLOBAL_INDEX = AttributeModel('global_index')
+    INCREMENT = AttributeModel('increment')
+    SEGMENTS = AttributeModel('segments')
+    LIMB_SIDES = AttributeModel('limb_sides')
+    AUTO_FOLLOW = AttributeModel('auto_follow')
+    AUTO_MIRROR = AttributeModel('auto_mirror')
+    FK_ORIENT_SWITCH = AttributeModel('fk_orient_switch')
+    FK_PARENT_SWITCH = AttributeModel('fk_parent_switch')
+    IK_PARENT_SWITCH = AttributeModel('ik_parent_switch')
+    RIBBON = AttributeModel('ribbon')
+    RIBBON.tooltip = 'Add Forward Kinematics to the Limb during build.'
+    RIBBON_SECTIONS = AttributeModel('ribbon_sections')
+    RIBBON_SECTIONS.tooltip = 'Amount of follower joints the limb Ribbon ' \
+                              'should have.'
+    ADD_MID_ANIMS = AttributeModel('add_mid_anims')
+    ADD_MID_ANIMS.tooltip = 'Wether or not the Ribbon should have extra ' \
+                            'middle controllers in between main controllers.'
     # Graph Attributes (2D)
-    GRAPH_POSITION = 'graph_position'
-    GRAPH_OFFSET = 'graph_offset'
-    GRAPH_SIZE = 'graph_size'
-    GRAPH_DIRECTION = 'graph_direction'
-    DIRECTION = 'direction'
-    UP_DIRECTION = 'up_direction'
-    OFFSET = 'offset'
-    LENGTH = 'length'
+    GRAPH_POSITION = AttributeModel('graph_position')
+    GRAPH_OFFSET = AttributeModel('graph_offset')
+    GRAPH_SIZE = AttributeModel('graph_size')
+    GRAPH_DIRECTION = AttributeModel('graph_direction')
+    DIRECTION = AttributeModel('direction')
+    UP_DIRECTION = AttributeModel('up_direction')
+    OFFSET = AttributeModel('offset')
+    LENGTH = AttributeModel('length')
 
     # 3d Attributes
-    AIM_VECTOR = 'aim_vector'
-    UP_VECTOR = 'up_vector'
+    AIM_VECTOR = AttributeModel('aim_vector')
+    UP_VECTOR = AttributeModel('up_vector')
 
     # String attributes
-    SIDE = 'side'
-    COLOR = 'color'
-    NAMING_CONVENTION_NAME = 'naming_convention_name'
-    # CONTROLLERS = 'controllers'
+    SIDE = AttributeModel('side')
+    COLOR = AttributeModel('color')
+    NAMING_CONVENTION_NAME = AttributeModel('naming_convention_name')
+    # CONTROLLERS = AttributeModel('controllers')
 
-    TIP_JOINT = 'tip_joint'
-    SYSTEM_NODES_MIRROR = 'system_nodes_mirror'  # check if still needed
-    # CONTROLLERS_MIRROR = 'controllers_mirror'  # check if still needed
+    TIP_JOINT = AttributeModel('tip_joint')
+    SYSTEM_NODES_MIRROR = AttributeModel('system_nodes_mirror')  # check if still needed
+    # CONTROLLERS_MIRROR = AttributeModel('controllers_mirror')  # check if still needed
 
     # Asset Structure Attributes
-    FOLLOWERS = 'followers'
-    FOLLOWER_PLUG = 'follower_plug'
+    FOLLOWERS = AttributeModel('followers')
+    FOLLOWER_PLUG = AttributeModel('follower_plug')
 
     # Limb Builder Attributes
-    GLOBAL_GROUPS = 'global_groups'
-    LIMB_PART_LABEL = 'limb_part_label'
-    LIMB_PART_TYPE = 'limb_part_type'
-    SYSTEM_GRP = 'system_grp'
-    SYSTEM_NODES = 'system_nodes'
+    GLOBAL_GROUPS = AttributeModel('global_groups')
+    LIMB_PART_LABEL = AttributeModel('limb_part_label')
+    LIMB_PART_TYPE = AttributeModel('limb_part_type')
+    SYSTEM_GRP = AttributeModel('system_grp')
+    SYSTEM_NODES = AttributeModel('system_nodes')
 
     # Guides Attributes
-    GUIDES_GRP = 'guides_grp'
-    GUIDES = 'guides'
-    BASE_GUIDE = 'base_guide'
-    SPLIT_GUIDES = 'split_guides'
-    TIP_GUIDE = 'tip_guide'
-    UP_GUIDE = 'up_guide'
-    BASE_GUIDE_JOINT = 'base_guide_joint'
-    GUIDE_HELPERS_GRP = 'guide_helpers_grp'
-    GUIDE_JOINTS_GRP = 'guide_joints_grp'
-    GUIDE_JOINTS = 'guide_joints'
-    GUIDE_SYSTEM_NODES = 'guide_system_nodes'
-    GUIDES_MEMORY = 'guides_memory'
-    FOLLOWER_GUIDES = 'follower_guides'
+    GUIDES_GRP = AttributeModel('guides_grp')
+    GUIDES = AttributeModel('guides')
+    BASE_GUIDE = AttributeModel('base_guide')
+    SPLIT_GUIDES = AttributeModel('split_guides')
+    TIP_GUIDE = AttributeModel('tip_guide')
+    UP_GUIDE = AttributeModel('up_guide')
+    BASE_GUIDE_JOINT = AttributeModel('base_guide_joint')
+    GUIDE_HELPERS_GRP = AttributeModel('guide_helpers_grp')
+    GUIDE_JOINTS_GRP = AttributeModel('guide_joints_grp')
+    GUIDE_JOINTS = AttributeModel('guide_joints')
+    GUIDE_SYSTEM_NODES = AttributeModel('guide_system_nodes')
+    GUIDES_MEMORY = AttributeModel('guides_memory')
+    FOLLOWER_GUIDES = AttributeModel('follower_guides')
 
     # Skin Attributes
-    SKIN_JOINTS = 'skin_joints'
-    SKIN_JOINTS_MIRROR = 'skin_joints_mirror'  # check if still needed
-    RIBBON_LEADER_SKIN_JOINTS = 'ribbon_leader_skin_joints'
-    RIBBON_FOLLOWER_SKIN_JOINTS = 'ribbon_follower_skin_joints'
+    SKIN_JOINTS = AttributeModel('skin_joints')
+    SKIN_JOINTS_MIRROR = AttributeModel('skin_joints_mirror')  # check if still needed
+    RIBBON_LEADER_SKIN_JOINTS = AttributeModel('ribbon_leader_skin_joints')
+    RIBBON_FOLLOWER_SKIN_JOINTS = AttributeModel('ribbon_follower_skin_joints')
 
     # Fk Attributes
-    ADD_FK = 'add_fk'
-    FK = 'fk'
-    FK_JOINTS = 'fk_joints'
-    FK_ANIMS = 'fk_anims'
-    FK_MIRROR = 'fk_mirror'  # check if still needed
-    # CONTROLLERS_MIRROR_FK = 'controllers_FK_mirror'  # check if still needed
+    ADD_FK = AttributeModel('add_fk')
+    ADD_FK.tooltip = 'Add Forward Kinematics to the Limb during build.'
+    FK = AttributeModel('fk')
+    FK_JOINTS = AttributeModel('fk_joints')
+    FK_ANIMS = AttributeModel('fk_anims')
+    FK_MIRROR = AttributeModel('fk_mirror')  # check if still needed
+    # CONTROLLERS_MIRROR_FK = AttributeModel('controllers_FK_mirror')  # check if still needed
 
     # Ik Attributes
-    ADD_IK = 'add_ik'
-    IK = 'ik'
-    IK_JOINTS = 'ik_joints'
-    IK_ANIMS = 'ik_anims'
-    IK_HANDLES = 'ik_handles'
-    IK_HANDLE_NULL = 'ik_handle_null'
-    IK_ROOT_NULL = 'ik_root_null'
-    IK_OFFSET_NULL = 'ik_offset_null'
-    IK_ANIM_GRP = 'ik_anim_grp'
-    IK_BASE_ANIM = 'ik_base_anim'
-    IK_OFFSET_ANIM = 'ik_offset_anim'
-    IK_PV_ANIM = 'ik_pv_anim'
-    IK_TIP_ANIM = 'ik_tip_anim'
-    FOOT_REVERSE_IK_ANIM = 'foot_reverse_ik_anim'
-    FOOT_REVERSE_IK_ANIM_OFFSET = 'foot_reverse_ik_anim_offset'
-    IK_JOINTS_MIRROR = 'ik_joints_mirror'  # check if still needed
-    IK_MIRROR = 'ik_mirror'  # check if still needed
-    IK_SNAP = 'ik_snap'  # check if still needed
-    SWITCH_ANIM = 'switch_anim'
-    # IK_SNAP_MIRROR = 'ik_snap_mirror'  # check if still needed
-    # CONTROLLERS_MIRROR_IK = 'controllers_IK_mirror'
+    ADD_IK = AttributeModel('add_ik')
+    ADD_IK.tooltip = 'Add Inverse Kinematics to the Limb during build.'
+    IK = AttributeModel('ik')
+    IK_JOINTS = AttributeModel('ik_joints')
+    IK_ANIMS = AttributeModel('ik_anims')
+    IK_HANDLES = AttributeModel('ik_handles')
+    IK_HANDLE_NULL = AttributeModel('ik_handle_null')
+    IK_ROOT_NULL = AttributeModel('ik_root_null')
+    IK_OFFSET_NULL = AttributeModel('ik_offset_null')
+    IK_ANIM_GRP = AttributeModel('ik_anim_grp')
+    IK_BASE_ANIM = AttributeModel('ik_base_anim')
+    IK_OFFSET_ANIM = AttributeModel('ik_offset_anim')
+    IK_PV_ANIM = AttributeModel('ik_pv_anim')
+    IK_TIP_ANIM = AttributeModel('ik_tip_anim')
+    FOOT_REVERSE_IK_ANIM = AttributeModel('foot_reverse_ik_anim')
+    FOOT_REVERSE_IK_ANIM_OFFSET = AttributeModel('foot_reverse_ik_anim_offset')
+    IK_JOINTS_MIRROR = AttributeModel('ik_joints_mirror')  # check if still needed
+    IK_MIRROR = AttributeModel('ik_mirror')  # check if still needed
+    IK_SNAP = AttributeModel('ik_snap')  # check if still needed
+    SWITCH_ANIM = AttributeModel('switch_anim')
+    # IK_SNAP_MIRROR = AttributeModel('ik_snap_mirror'  # check if still needed
+    # CONTROLLERS_MIRROR_IK = AttributeModel('controllers_IK_mirror'
 
     # Reverse Foot Attributes
-    ROLL = 'roll'
-    ROLL_BREAK_ANGLE = 'roll_break_angle'
-    ROLL_BREAK_DECREASE_LIMIT = 'roll_break_decrease_limit'
-    TOES_FLEX = 'toes_flex'
-    TOES_TWIST = 'toes_twist'
-    TIP_FLEX = 'tip_flex'
-    TIP_SWING = 'tip_swing'
-    FOOT_FLEX = 'foot_flex'
-    HEEL_SWING = 'heel_swing'
-    BANK = 'bank'
+    ROLL = AttributeModel('roll')
+    ROLL_BREAK_ANGLE = AttributeModel('roll_break_angle')
+    ROLL_BREAK_DECREASE_LIMIT = AttributeModel('roll_break_decrease_limit')
+    TOES_FLEX = AttributeModel('toes_flex')
+    TOES_TWIST = AttributeModel('toes_twist')
+    TIP_FLEX = AttributeModel('tip_flex')
+    TIP_SWING = AttributeModel('tip_swing')
+    FOOT_FLEX = AttributeModel('foot_flex')
+    HEEL_SWING = AttributeModel('heel_swing')
+    BANK = AttributeModel('bank')
 
     # Ik-Fk Switch Attributes
-    CHILDREN_ANIMS_ANCHOR = 'children_anims_anchor'
+    CHILDREN_ANIMS_ANCHOR = AttributeModel('children_anims_anchor')
 
     # Ik Stretch Attributes
-    STRETCH_AMOUNT = 'stretch_amount'
-    PIN_AMOUNT = 'pin_amount'
-    LENGTH1_OFFSET = 'length1_offset'
-    LENGTH2_OFFSET = 'length2_offset'
+    STRETCH_AMOUNT = AttributeModel('stretch_amount')
+    PIN_AMOUNT = AttributeModel('pin_amount')
+    LENGTH1_OFFSET = AttributeModel('length1_offset')
+    LENGTH2_OFFSET = AttributeModel('length2_offset')
 
     # Eye Attributes
-    DEFINITION = 'definition'
+    DEFINITION = AttributeModel('definition')
 
     # Ribbon Attributes
-    RIBBON_LEADER_ANIM_NULLS = 'ribbon_leader_anim_nulls'
-    RIBBON_LEADER_ANIMS = 'ribbon_leader_anims'
-    RIBBON_FOLLOWER_ANIMS = 'ribbon_follower_anims'
+    RIBBON_LEADER_ANIM_NULLS = AttributeModel('ribbon_leader_anim_nulls')
+    RIBBON_LEADER_ANIMS = AttributeModel('ribbon_leader_anims')
+    RIBBON_FOLLOWER_ANIMS = AttributeModel('ribbon_follower_anims')
 
-    RIBBON_LEADERS_DISPLAY = 'ribbon_leaders_display'
-    RIBBON_FOLLOWERS_DISPLAY = 'ribbon_followers_display'
+    RIBBON_LEADERS_DISPLAY = AttributeModel('ribbon_leaders_display')
+    RIBBON_FOLLOWERS_DISPLAY = AttributeModel('ribbon_followers_display')
 
     # Anim Sets
-    ALL_ANIM_SET = 'all_anim_set'
-    LIMB_ANIM_SET = 'limb_anim_set'
-    ANIM_SETS = 'anim_sets'
+    ALL_ANIM_SET = AttributeModel('all_anim_set')
+    LIMB_ANIM_SET = AttributeModel('limb_anim_set')
+    ANIM_SETS = AttributeModel('anim_sets')
 
     # ----------------------------------------------------------------------
     # Attribute Types

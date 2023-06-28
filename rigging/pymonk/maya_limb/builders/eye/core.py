@@ -1,4 +1,5 @@
 import pymel.core as pm
+import smks_core.utils.maya.attributes.add
 
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.rigging.shapes_lib import ShapePresets
@@ -9,7 +10,8 @@ from smks_core.utils.maya import xforms
 from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.attributes import report_attributes, add_attr
+from smks_core.utils.maya.attributes import report_attributes
+from smks_core.utils.maya.attributes.add import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.xforms import get_lines_intersection_point, \
     get_distance_between_items
@@ -224,7 +226,7 @@ class Core(EyeAbstractBuilder):
                 f'got {self.pymel_limb.eye_radius}')
         pm.connectAttr(self.pymel_limb.radius, self.pymel_limb.eye_radius)
         self.pymel_limb.add_attr('double', 'loc_size', min_value=0.01,
-                                 max_value=None, dv=2)
+                                                     max_value=None, dv=2)
 
     def _create_render_msh(self):
         self.msh, bs_node = blendshape_tools.add_output_blendshape(

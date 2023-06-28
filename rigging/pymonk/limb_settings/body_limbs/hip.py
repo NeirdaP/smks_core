@@ -21,7 +21,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
 class Hip(BaseSideLimb):
     def __init__(self):
         super(Hip, self).__init__()
-        self.graph_offset = [80, 0]
+        self.graph_offset = [2.5, 0]
         self.segments = 1
         self.auto_follow = True
         self.offset = (1, 0, 0)

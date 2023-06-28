@@ -1,4 +1,5 @@
 """Ribbon Module."""
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes, axes
@@ -59,7 +60,7 @@ class Ribbon(object):
     def _create_system_grp(self):
         self.system_grp = pm.createNode(
             'transform', name='.'.join([self.base_name, 'system', 'grp']))
-        ribbon_attr = attributes.add_attr(
+        ribbon_attr = smks_core.utils.maya.attributes.add.add_attr(
             self.system_grp, attr_type='string', ln='ribbon',
             dv=str(self.__dict__))
         pm.setAttr(ribbon_attr, str(self.__dict__), type='string')
@@ -247,19 +248,19 @@ class Ribbon(object):
         pm.connectAttr(curve_from_surf_node.outputCurve,
                        curve_info_node.inputCurve)
 
-        attributes.add_attr(
+        smks_core.utils.maya.attributes.add.add_attr(
             self.system_grp, attr_type='separator', ln='length_info',
             nn='[LENGTH INFO]')
-        rest_length_attr = attributes.add_attr(
+        rest_length_attr = smks_core.utils.maya.attributes.add.add_attr(
             self.system_grp, 'double', 'rest_length', dv=self.length)
-        current_length_attr = attributes.add_attr(
+        current_length_attr = smks_core.utils.maya.attributes.add.add_attr(
             self.system_grp, 'double', 'current_length', dv=self.length)
-        attributes.add_attr(
+        smks_core.utils.maya.attributes.add.add_attr(
             self.system_grp, attr_type='separator', ln='stretch_info',
             nn='[STRETCH INFO]')
-        stretch_ratio_attr = attributes.add_attr(
+        stretch_ratio_attr = smks_core.utils.maya.attributes.add.add_attr(
             self.system_grp, 'double', 'stretch_ratio', dv=1.0)
-        mass_comp_attr = attributes.add_attr(
+        mass_comp_attr = smks_core.utils.maya.attributes.add.add_attr(
             self.system_grp, 'double', 'mass_compensation', dv=1.0)
 
         pm.connectAttr(f'{curve_info_node}.arcLength',

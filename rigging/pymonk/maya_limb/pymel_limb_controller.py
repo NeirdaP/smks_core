@@ -1,4 +1,5 @@
 import pymel.core as pm
+import smks_core.utils.maya.attributes.add
 
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
@@ -501,7 +502,7 @@ class PymelLimbController(object):
                                 f'{limb_settings}...')
                     dv = getattr(limb_settings, attribute_name)
                     LOGGER.info(f'dv: {dv}')
-                    pymel_limb.add_attr(attr_type, attribute_name, dv=dv)
+                    smks_core.utils.maya.attributes.add.add_attr(attr_type, attribute_name, dv=dv)
                     user_setting_dict[attribute_name] = \
                         pymel_limb.get_attribute(attribute_name).get()
         return user_setting_dict

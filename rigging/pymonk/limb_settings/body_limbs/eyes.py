@@ -8,7 +8,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 class Eyes(BaseCenterLimb):
     def __init__(self):
         super(Eyes, self).__init__()
-        self.graph_offset = [0, -40]
+        self.graph_offset = [0, -1.5]
         self.fk_orient_switch = False
         self.fk_parent_switch = True
         self.ik_parent_switch = False

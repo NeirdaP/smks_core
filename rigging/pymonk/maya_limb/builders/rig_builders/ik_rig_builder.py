@@ -1,3 +1,4 @@
+import smks_core.utils.maya.attributes.add
 from maya import mel
 import pymel.core as pm
 
@@ -11,8 +12,7 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     JointChainTooShortError, MissingPymelLimbAttributeError
 from smks_core.rigging.shapes_lib import ShapePresets
 
-from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
-from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
 from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.exceptions import AttributeNameError
 from smks_core.utils.maya.xforms import get_distance_between_items
@@ -806,8 +806,8 @@ class IkRigBuilder(BaseRigBuilder):
         for attr_name, min_value, max_value in settings:
             try:
                 self.pymel_limb.add_attr('double', attr_name,
-                                         min_value=min_value,
-                                         max_value=max_value, dv=0.0)
+                                                             min_value=min_value,
+                                                             max_value=max_value, dv=0.0)
             except AttributeNameError as e:
                 LOGGER.debug(str(e))
 

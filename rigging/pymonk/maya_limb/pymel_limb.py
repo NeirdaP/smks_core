@@ -1,4 +1,5 @@
 import pymel.core as pm
+import smks_core.utils.maya.attributes.add
 
 from pymel.internal.factories import virtualClasses
 
@@ -52,30 +53,38 @@ class PymelLimb(AbstractPymelLimb):
                 new_node.addAttr(_, attributeType='short')
             new_node.setAttr(_, lock=True)
         for _ in ae.BOOL_ATTRIBUTES:
-            new_node.addAttr(_, attributeType='bool', dv=False)
-            new_node.setAttr(_, lock=True)
+            attribute_type = 'bool'
+            add_attr(new_node, attribute_type, _)
+            # new_node.addAttr(_, attributeType='bool', dv=False)
+            # new_node.setAttr(_, lock=True)
         for _ in ae.STRING_ATTRIBUTES:
-            new_node.addAttr(_, dataType="string")
+            attribute_type = 'string'
+            add_attr(new_node, attribute_type, _)
+            # new_node.addAttr(_, dataType="string")
         for _ in ae.DOUBLE2_ATTRIBUTES:
             attribute_type = 'double2'
-            new_node.addAttr(_, at=attribute_type)
-            new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
-            new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+            add_attr(new_node, attribute_type, _)
+            # new_node.addAttr(_, at=attribute_type)
+            # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+            # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
         for _ in ae.SHORT3_ATTRIBUTES:
             attribute_type = 'short3'
-            new_node.addAttr(_, at=attribute_type)
-            new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
-            new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
-            new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
+            add_attr(new_node, attribute_type, _)
+            # new_node.addAttr(_, at=attribute_type)
+            # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+            # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+            # new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
         for _ in ae.DOUBLE_ATTRIBUTES:
             attribute_type = 'double'
-            new_node.addAttr(_, attributeType=attribute_type)
+            add_attr(new_node, attribute_type, _)
+            # new_node.addAttr(_, attributeType=attribute_type)
         for _ in ae.DOUBLE3_ATTRIBUTES:
             attribute_type = 'double3'
-            new_node.addAttr(_, at=attribute_type)
-            new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
-            new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
-            new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
+            add_attr(new_node, attribute_type, _)
+            # new_node.addAttr(_, at=attribute_type)
+            # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+            # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+            # new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
         for _ in ae.MULTI_ATTRIBUTES:
             new_node.addAttr(_, multi=True)
         # pm.lockNode(new_node, lock=True)
@@ -208,7 +217,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         attr_type = ae.get_attr_type(attr_name)
         kwargs = ae.get_attr_kwargs(attr_name)
-        self.pymel_limb.add_attr(attr_type, attr_name, **kwargs)
+        smks_core.utils.maya.attributes.add.add_attr(attr_type, attr_name, **kwargs)
 
 
     @unlock
