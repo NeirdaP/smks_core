@@ -45,48 +45,49 @@ class PymelLimb(AbstractPymelLimb):
         # CustomPymelJoint ID attribute creation
         new_node.addAttr(cls._jointClassID, at='bool', dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
-        for _ in ae.SHORT_ATTRIBUTES:
-            if _ == ae.SEGMENTS:
-                new_node.addAttr(_, attributeType='short',
-                                 hasMinValue=True, minValue=1)
-            else:
-                new_node.addAttr(_, attributeType='short')
-            new_node.setAttr(_, lock=True)
-        for _ in ae.BOOL_ATTRIBUTES:
-            attribute_type = 'bool'
-            add_attr(new_node, attribute_type, _)
-            # new_node.addAttr(_, attributeType='bool', dv=False)
-            # new_node.setAttr(_, lock=True)
-        for _ in ae.STRING_ATTRIBUTES:
-            attribute_type = 'string'
-            add_attr(new_node, attribute_type, _)
-            # new_node.addAttr(_, dataType="string")
-        for _ in ae.DOUBLE2_ATTRIBUTES:
-            attribute_type = 'double2'
-            add_attr(new_node, attribute_type, _)
-            # new_node.addAttr(_, at=attribute_type)
-            # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
-            # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
-        for _ in ae.SHORT3_ATTRIBUTES:
-            attribute_type = 'short3'
-            add_attr(new_node, attribute_type, _)
-            # new_node.addAttr(_, at=attribute_type)
-            # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
-            # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
-            # new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
-        for _ in ae.DOUBLE_ATTRIBUTES:
-            attribute_type = 'double'
-            add_attr(new_node, attribute_type, _)
-            # new_node.addAttr(_, attributeType=attribute_type)
-        for _ in ae.DOUBLE3_ATTRIBUTES:
-            attribute_type = 'double3'
-            add_attr(new_node, attribute_type, _)
-            # new_node.addAttr(_, at=attribute_type)
-            # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
-            # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
-            # new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
-        for _ in ae.MULTI_ATTRIBUTES:
-            new_node.addAttr(_, multi=True)
+        for attr_name in ae.CREATION_ATTRIBUTES:
+            attribute_type = attr_name.attribute_type
+            min_value = attr_name.min_value
+            max_value = attr_name.max_value
+            new_attr = add_attr(new_node, attribute_type, attr_name,
+                                min_value=min_value, max_value=max_value)
+            # new_attr.set(lock=True)
+
+        # for _ in ae.BOOL_ATTRIBUTES:
+        #     attribute_type = 'bool'
+        #     add_attr(new_node, attribute_type, _)
+        #     # new_node.addAttr(_, attributeType='bool', dv=False)
+        #     # new_node.setAttr(_, lock=True)
+        # for _ in ae.STRING_ATTRIBUTES:
+        #     attribute_type = 'string'
+        #     add_attr(new_node, attribute_type, _)
+        #     # new_node.addAttr(_, dataType="string")
+        # for _ in ae.DOUBLE2_ATTRIBUTES:
+        #     attribute_type = 'double2'
+        #     add_attr(new_node, attribute_type, _)
+        #     # new_node.addAttr(_, at=attribute_type)
+        #     # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+        #     # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+        # for _ in ae.SHORT3_ATTRIBUTES:
+        #     attribute_type = 'short3'
+        #     add_attr(new_node, attribute_type, _)
+        #     # new_node.addAttr(_, at=attribute_type)
+        #     # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+        #     # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+        #     # new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
+        # for _ in ae.DOUBLE_ATTRIBUTES:
+        #     attribute_type = 'double'
+        #     add_attr(new_node, attribute_type, _)
+        #     # new_node.addAttr(_, attributeType=attribute_type)
+        # for _ in ae.DOUBLE3_ATTRIBUTES:
+        #     attribute_type = 'double3'
+        #     add_attr(new_node, attribute_type, _)
+        #     # new_node.addAttr(_, at=attribute_type)
+        #     # new_node.addAttr(f'{_}_x', at=attribute_type[:-1], parent=_)
+        #     # new_node.addAttr(f'{_}_y', at=attribute_type[:-1], parent=_)
+        #     # new_node.addAttr(f'{_}_z', at=attribute_type[:-1], parent=_)
+        # for _ in ae.MULTI_ATTRIBUTES:
+        #     new_node.addAttr(_, multi=True)
         # pm.lockNode(new_node, lock=True)
 
     #  __             __   __            ___ ___       __   __   __

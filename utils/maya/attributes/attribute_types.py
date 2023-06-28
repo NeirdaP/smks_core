@@ -18,6 +18,8 @@ class MayaAttributeTypes:
     DOUBLE2 = 'double2'
     DOUBLE3 = 'double3'
     COMPOUND = 'compound'
+    MULTI = 'multi'
+    STRING = 'string'
 
 
 MULTI_ATTRIBUTE_TYPES = (MayaAttributeTypes.SHORT2,
