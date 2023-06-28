@@ -6,29 +6,59 @@ class AttributeModel(str):
     it's name, type, and tooltip.
 
     This class extends the functionality of the built-in str class
-    and allows for additional customization. It inherits all the
-    properties and methods of str while providing its own custom methods.
+    and adds extra properties such as tooltip, attribute_type,
+    min_value, and max_value.
 
-    Properties:
-        tooltip: allows to set or get the tooltip of the Attribute
+    Attributes:
+        tooltip (str): Tooltip text associated with the string.
+        attribute_type (str): Type of the attribute.
+        min_value (int or float): Minimum allowed value.
+        max_value (int or float): Maximum allowed value.
 
     Methods:
-        custom_method(): Returns the length of the string.
+        No additional methods.
 
     Example usage:
-        my_attribute_model = AttributeModel("skin_joints")
-        my_attribute_model.tooltip = 'my_tooltip'
-        print(my_attribute_model)           # Output: skin_joints
-        print(my_attribute_model.tooltip)   # Output: 'my_tooltip'
+        my_string = CustomString("Hello, world!")
+        print(my_string)                      # Output: Hello, world!
+        print(my_string.tooltip)              # Output: None
+        print(my_string.attribute_type)       # Output: None
+        print(my_string.min_value)            # Output: None
+        print(my_string.max_value)            # Output: None
+
+        my_string_with_props = CustomString("Example",
+                                            tooltip="This is an example",
+                                            attribute_type="text",
+                                            min_value=None,
+                                            max_value=None)
+        print(my_string_with_props)           # Output: Example
+        print(my_string_with_props.tooltip)   # Output: This is an example
+        print(my_string_with_props.attribute_type)  # Output: text
+        print(my_string_with_props.min_value)  # Output: None
+        print(my_string_with_props.max_value)  # Output: None
     """
-    _tooltip = None
+
+    def __new__(cls, value, attribute_type=None, min_value=None, max_value=None,
+                tooltip=None):
+        instance = super().__new__(cls, value)
+        instance._tooltip = tooltip
+        instance._attribute_type = attribute_type
+        instance._min_value = min_value
+        instance._max_value = max_value
+        return instance
 
     @property
     def tooltip(self):
         return self._tooltip
 
-    @tooltip.setter
-    def tooltip(self, text):
-        if not isinstance(text, str):
-            raise TypeError(f'Expected a text of type str, got: {type(text)}')
-        self._tooltip = text
+    @property
+    def attribute_type(self):
+        return self._attribute_type
+
+    @property
+    def min_value(self):
+        return self._min_value
+
+    @property
+    def max_value(self):
+        return self._max_value

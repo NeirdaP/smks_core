@@ -1,3 +1,4 @@
+from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 from .attribute_model import AttributeModel
 
 
@@ -5,21 +6,25 @@ class AttributesEnum:
     # Short integer  attributes
     GLOBAL_INDEX = AttributeModel('global_index')
     INCREMENT = AttributeModel('increment')
-    SEGMENTS = AttributeModel('segments')
+    SEGMENTS = AttributeModel(
+        'segments', attribute_type=MayaAttributeTypes.SHORT,
+        tooltip='Amount of sub-parts the limb should have.')
     LIMB_SIDES = AttributeModel('limb_sides')
     AUTO_FOLLOW = AttributeModel('auto_follow')
     AUTO_MIRROR = AttributeModel('auto_mirror')
     FK_ORIENT_SWITCH = AttributeModel('fk_orient_switch')
     FK_PARENT_SWITCH = AttributeModel('fk_parent_switch')
     IK_PARENT_SWITCH = AttributeModel('ik_parent_switch')
-    RIBBON = AttributeModel('ribbon')
-    RIBBON.tooltip = 'Add Forward Kinematics to the Limb during build.'
-    RIBBON_SECTIONS = AttributeModel('ribbon_sections')
-    RIBBON_SECTIONS.tooltip = 'Amount of follower joints the limb Ribbon ' \
-                              'should have.'
-    ADD_MID_ANIMS = AttributeModel('add_mid_anims')
-    ADD_MID_ANIMS.tooltip = 'Wether or not the Ribbon should have extra ' \
-                            'middle controllers in between main controllers.'
+    RIBBON = AttributeModel(
+        'ribbon',  attribute_type=MayaAttributeTypes.BOOL,
+        tooltip='Add Forward Kinematics to the Limb during build.')
+    RIBBON_SECTIONS = AttributeModel(
+        'ribbon_sections', attribute_type=MayaAttributeTypes.SHORT,
+        tooltip='Amount of follower joints the limb Ribbon should have.')
+    ADD_MID_ANIMS = AttributeModel(
+        'add_mid_anims',
+        tooltip='Whether or not the Ribbon should have extra middle '
+                'controllers in between main controllers.')
     # Graph Attributes (2D)
     GRAPH_POSITION = AttributeModel('graph_position')
     GRAPH_OFFSET = AttributeModel('graph_offset')
@@ -77,8 +82,8 @@ class AttributesEnum:
     RIBBON_FOLLOWER_SKIN_JOINTS = AttributeModel('ribbon_follower_skin_joints')
 
     # Fk Attributes
-    ADD_FK = AttributeModel('add_fk')
-    ADD_FK.tooltip = 'Add Forward Kinematics to the Limb during build.'
+    ADD_FK = AttributeModel(
+        'add_fk', tooltip='Add Forward Kinematics to the Limb during build.')
     FK = AttributeModel('fk')
     FK_JOINTS = AttributeModel('fk_joints')
     FK_ANIMS = AttributeModel('fk_anims')
@@ -86,8 +91,8 @@ class AttributesEnum:
     # CONTROLLERS_MIRROR_FK = AttributeModel('controllers_FK_mirror')  # check if still needed
 
     # Ik Attributes
-    ADD_IK = AttributeModel('add_ik')
-    ADD_IK.tooltip = 'Add Inverse Kinematics to the Limb during build.'
+    ADD_IK = AttributeModel(
+        'add_ik', tooltip='Add Inverse Kinematics to the Limb during build.')
     IK = AttributeModel('ik')
     IK_JOINTS = AttributeModel('ik_joints')
     IK_ANIMS = AttributeModel('ik_anims')
