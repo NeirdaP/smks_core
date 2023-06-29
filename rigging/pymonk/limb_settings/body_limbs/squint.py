@@ -8,7 +8,7 @@ class Squint(BaseCenterLimb):
         self.graph_offset = [0, -1.5]
         self.segments = 1
         self.length = 5
-        self.ribbon = False
+        self.add_ribbon = True
         self.ribbon_sections = 5
         self.add_mid_anims = False
         self.auto_follow = False

@@ -19,8 +19,8 @@ class AttributesEnum:
     FK_ORIENT_SWITCH = BoolAttr('fk_orient_switch')
     FK_PARENT_SWITCH = BoolAttr('fk_parent_switch')
     IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
-    RIBBON = BoolAttr('ribbon', tooltip='Add Forward Kinematics to the Limb '
-                                        'during build.')
+    ADD_RIBBON = BoolAttr('add_ribbon', tooltip='Add Forward Kinematics to the '
+                                                'Limb during build.')
     ADD_MID_ANIMS = BoolAttr('add_mid_anims',
                              tooltip='Whether or not the Ribbon should have '
                                      'extra middle controllers in between main '
@@ -206,7 +206,7 @@ class AttributesEnum:
                            FK_ORIENT_SWITCH,
                            FK_PARENT_SWITCH,
                            IK_PARENT_SWITCH,
-                           RIBBON,
+                           ADD_RIBBON,
                            COLOR,
                            NAMING_CONVENTION_NAME,
                            GRAPH_POSITION,
@@ -248,7 +248,7 @@ class AttributesEnum:
                      FK_ORIENT_SWITCH,
                      FK_PARENT_SWITCH,
                      IK_PARENT_SWITCH,
-                     RIBBON,
+                     ADD_RIBBON,
                      RIBBON_SECTIONS,
                      ADD_MID_ANIMS,
                      AIM_VECTOR,

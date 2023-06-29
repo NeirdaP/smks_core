@@ -32,7 +32,7 @@ class Ear(BaseSideLimb):
         self.length = 5
         self.add_ik = False
         self.fk_orient_switch = False
-        self.ribbon = False
+        self.add_ribbon = True
         self.ribbon_sections = 5
 
     @property
@@ -44,6 +44,6 @@ class Ear(BaseSideLimb):
             (None, SkinRigBuilder),
             (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
             (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
-            (AttributesEnum.RIBBON, RibbonRigBuilder),
+            (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
             (None, PostRigBuilder),
         )

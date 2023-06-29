@@ -45,7 +45,7 @@ class BaseLimb(AbstractLimb):
             (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
             (AttributesEnum.FK_PARENT_SWITCH, FkParentSwitchRigBuilder),
             (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
-            (AttributesEnum.RIBBON, RibbonRigBuilder),
+            (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
             (None, PostRigBuilder),
         )
 

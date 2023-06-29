@@ -46,6 +46,6 @@ class Leg(BaseSideLimb):
             (None, SkinRigBuilder),
             (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
             (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
-            (AttributesEnum.RIBBON, RibbonRigBuilder),
+            (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
             (None, PostRigBuilder),
         )

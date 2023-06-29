@@ -11,5 +11,5 @@ class UpperTeeth(BaseCenterLimb):
         self.length = 2
         self.direction = (0, 1, 0)
         self.up_direction = (0, 0, -1)
-        self.ribbon = False
+        self.add_ribbon = True
         self.ribbon_sections = 5

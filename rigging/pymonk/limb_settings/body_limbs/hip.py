@@ -30,5 +30,5 @@ class Hip(BaseSideLimb):
         self.length = 2
         self.add_ik = False
         self.fk_orient_switch = False
-        self.ribbon = False
+        self.add_ribbon = True
         self.ribbon_sections = 5

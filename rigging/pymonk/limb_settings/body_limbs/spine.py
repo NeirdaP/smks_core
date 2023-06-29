@@ -9,7 +9,7 @@ class Spine(BaseCenterLimb):
         self.graph_direction = (0, 1)
         self.segments = 2
         self.length = 20
-        self.ribbon = True
+        self.add_ribbon = True
         self.ribbon_sections = 5
         self.add_mid_anims = False
         self.auto_follow = True

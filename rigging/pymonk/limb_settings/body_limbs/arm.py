@@ -30,7 +30,7 @@ class Arm(BaseSideLimb):
         self.add_ik = True
         self.fk_orient_switch = True
         self.ik_parent_switch = True
-        self.ribbon = True
+        self.add_ribbon = True
         self.ribbon_sections = 10
         self.add_mid_anims = True
 
@@ -43,6 +43,6 @@ class Arm(BaseSideLimb):
             (None, SkinRigBuilder),
             (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
             (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
-            (AttributesEnum.RIBBON, RibbonRigBuilder),
+            (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
             (None, PostRigBuilder),
         )

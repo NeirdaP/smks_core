@@ -9,4 +9,4 @@ class Chest(BaseCenterLimb):
         # self.offset = (0, 5, 0)
         self.segments = 1
         self.length = 5
-        self.ribbon = False
+        self.add_ribbon = True
