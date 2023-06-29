@@ -1,5 +1,8 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
+
+from smks_core.utils.maya import display
+
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
 
@@ -12,6 +15,17 @@ from smks_core.shared_controllers.maya_rigging_controller import \
 class PymonkMayaController(MayaRiggingController):
     def __init__(self):
         super(PymonkMayaController, self).__init__()
+
+    @staticmethod
+    def message(message):
+        """
+        Display given message in the Maya viewport
+        :param message:
+        :type message:
+        """
+        LOGGER.info(message)
+        print(message)
+        display.message(message)
 
     @staticmethod
     def is_guide(item):

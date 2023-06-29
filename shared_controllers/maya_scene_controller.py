@@ -93,7 +93,7 @@ class MayaSceneController(object):
     @staticmethod
     def get_json_file_path(load=False, default_path=''):
         """
-        Open a json file dialog to get a json file path from user.
+        Open a maya file dialog to get a json file path from user.
         :param load: True for load/open mode, False for write/save mode.
         :type load: bool
         :param default_path: optional starting directory when opening dialog.

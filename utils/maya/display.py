@@ -102,6 +102,8 @@ def sorted_colors():
 
 def message(message_text, time=3.0):
     """Display given message as a HeadsUp Message."""
+    assert isinstance(message_text, str), f'Expected a message of type str, ' \
+                                     f'got: {type(message_text)}'
     mc.headsUpMessage(message_text, time=time)
 
 
