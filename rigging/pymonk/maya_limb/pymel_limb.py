@@ -160,15 +160,6 @@ class PymelLimb(AbstractPymelLimb):
     def get_tip_joint(self):
         return self.get_connected_element(ae.TIP_JOINT)
 
-    @staticmethod
-    def is_valid_type(_type):
-        """
-        Check if the given _type exists in the list of possible types
-        :param _type: string
-        :return: boolean
-        """
-        return _type in ae.MULTI_ATTRIBUTES
-
     def set_maya_joint_type_label(self, new_type):
         """
         Synchronize maya joint type label built in attribute's value with

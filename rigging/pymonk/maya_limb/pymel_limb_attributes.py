@@ -1,7 +1,7 @@
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 from .attribute_model import AttributeModel
 from .typed_attributes import BoolAttr, ShortAttr, Double2Attr, Double3Attr, \
-    DoubleAttr, Short3Attr, MultiAttr, StringAttr
+    DoubleAttr, Short3Attr, MultiAttr, StringAttr, Short2Attr
 
 
 class AttributesEnum:
@@ -39,6 +39,14 @@ class AttributesEnum:
                                 tooltip='Amount of follower joints the limb '
                                         'Ribbon should have.')
 
+#  __        __   __  ___    ___       __          ___ ___  __
+# /__` |__| /  \ |__)  |      |  |  | /  \     /\   |   |  |__)
+# .__/ |  | \__/ |  \  |      |  |/\| \__/    /~~\  |   |  |  \
+#
+    GRAPH_POSITION = Short2Attr('graph_position')
+    GRAPH_OFFSET = Short2Attr('graph_offset')
+    GRAPH_SIZE = Short2Attr('graph_size')
+    GRAPH_DIRECTION = Short2Attr('graph_direction')
 #  __   __        __        ___         ___ ___  __
 # |  \ /  \ |  | |__) |    |__      /\   |   |  |__)
 # |__/ \__/ \__/ |__) |___ |___    /~~\  |   |  |  \
@@ -49,10 +57,7 @@ class AttributesEnum:
 # |  \ /  \ |  | |__) |    |__      |  |  | /  \     /\   |   |  |__)
 # |__/ \__/ \__/ |__) |___ |___     |  |/\| \__/    /~~\  |   |  |  \
 #
-    GRAPH_POSITION = Double2Attr('graph_position')
-    GRAPH_OFFSET = Double2Attr('graph_offset')
-    GRAPH_SIZE = Double2Attr('graph_size')
-    GRAPH_DIRECTION = Double2Attr('graph_direction')
+
 
 #  __   __        __        ___    ___       __   ___  ___         ___ ___  __
 # |  \ /  \ |  | |__) |    |__      |  |__| |__) |__  |__      /\   |   |  |__)
@@ -188,26 +193,6 @@ class AttributesEnum:
 
     # ----------------------------------------------------------------------
     # Attribute Types
-    # BOOL_ATTRIBUTES = (AUTO_FOLLOW, AUTO_MIRROR, ADD_FK, ADD_IK,
-    #                    FK_ORIENT_SWITCH, FK_PARENT_SWITCH, IK_PARENT_SWITCH, RIBBON)
-    # SHORT_ATTRIBUTES = (GLOBAL_INDEX, INCREMENT, LIMB_SIDES, SEGMENTS,
-    #                     RIBBON_SECTIONS, ADD_MID_ANIMS)
-    # SHORT3_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
-    # DOUBLE_ATTRIBUTES = (LENGTH,
-    #                      # FK, IK,
-    #                      )
-    # DOUBLE2_ATTRIBUTES = (GRAPH_POSITION,
-    #                       GRAPH_OFFSET,
-    #                       GRAPH_SIZE,
-    #                       GRAPH_DIRECTION)
-    # DOUBLE3_ATTRIBUTES = (DIRECTION, UP_DIRECTION)
-    # MULTI_ATTRIBUTES = (GUIDES,
-    #                     GUIDE_JOINTS,
-    #                     GUIDE_SYSTEM_NODES,
-    #                     SKIN_JOINTS,
-    #                     SYSTEM_NODES)
-    # STRING_ATTRIBUTES = (COLOR, NAMING_CONVENTION_NAME)
-
     CREATION_ATTRIBUTES = (GLOBAL_INDEX,
                            INCREMENT,
                            LIMB_SIDES,
