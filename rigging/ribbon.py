@@ -2,10 +2,10 @@
 import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.utils.maya import attributes, axes
+from smks_core.utils.maya import axes
 from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging import mass_conservation
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders import \
+from smks_core.rigging.pymonk.builders.rig_builders import \
     skin_proxy_builder as skin_proxy_tools
 from smks_core.rigging import create
 

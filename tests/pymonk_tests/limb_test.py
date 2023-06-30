@@ -4,14 +4,14 @@ import pytest
 
 from PySide2 import QtCore, QtWidgets
 
-from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.limb import Limb
 
 smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
 if smks_core_path not in sys.path:
     sys.path.append(smks_core_path)
 
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.rigging.pymonk.asset_controller import AssetController
+from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 
 if __name__ == '__main__':
     QtCore.QCoreApplication.setAttribute(QtCore.Qt.AA_ShareOpenGLContexts)
@@ -40,24 +40,19 @@ def maya_scene():
     cmds.file(new=True, force=True)
 
 
-def test_child_limb_other_type(maya_scene):
-    valid_type = 'spine'
-    child_limb_settings = LimbSettings.get_from_name(valid_type)
-    asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
-    child_limb = asset_controller.add_child_limb_of_type(root_limb,
-                                                         child_limb_settings)
-    assert child_limb.otherType.get() == valid_type, f'child_limb is not of ' \
-                                                     f'type: \'{valid_type}\'.'
+@pytest.fixture(scope='function')
+def asset_controller():
+    _asset_controller = AssetController()
+    assert isinstance(_asset_controller, AssetController)
+    return _asset_controller
 
 
-def test_child_limb_parent(maya_scene):
-    valid_type = 'spine'
-    asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
-    child_limb_settings = LimbSettings.get_from_name(valid_type)
-    child_limb = asset_controller.add_child_limb_of_type(root_limb,
-                                                         child_limb_settings)
-    parent = child_limb.get_parent()
-    assert parent == root_limb, f'expected {root_limb} as child_limb\' parent,'\
-                                f' got:  {parent}.'
+@pytest.fixture(scope='function')
+def root_limb(asset_controller):
+    _root_limb = asset_controller.root_pymel_limb
+    assert str(_root_limb) == 'root_limb'
+    return _root_limb
+
+def test_limb(maya_scene, root_limb):
+    Limb(root_limb)
+

@@ -2,9 +2,9 @@ import pytest
 import maya.standalone
 maya.standalone.initialize()
 
-from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.rigging.pymonk.asset_controller import AssetController
+from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 
 
 @pytest.fixture(scope='session')
@@ -84,7 +84,7 @@ def abstract_check_limb_direction_after_guide_delete(maya_scene, cog_limb,
                                                      asset_controller,
                                                      limb_attr):
     """
-    Test if the limb.direction and limb.up_direction are properly updated after
+    Test if the limbs.direction and limbs.up_direction are properly updated after
     the recursive_delete_limb_guides function
     :param maya_scene:
     :type maya_scene:
@@ -106,8 +106,8 @@ def abstract_check_limb_direction_after_guide_delete(maya_scene, cog_limb,
     new_direction = pymel_limb_attr.get()
 
     assert new_direction == original_value, \
-        f'Expected {limb_attr} {original_value} after delete limb'\
-        f' guide on limb {cog_limb}, got: {new_direction}.'
+        f'Expected {limb_attr} {original_value} after delete limbs'\
+        f' guide on limbs {cog_limb}, got: {new_direction}.'
 
 
 def test_check_limb_direction_after_guide_delete(maya_scene, cog_limb,

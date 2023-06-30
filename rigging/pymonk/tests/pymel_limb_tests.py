@@ -1,14 +1,14 @@
 import pymel.core as pm
 
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.rigging.pymonk.asset_controller import AssetController
-from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.assets.asset_controller import AssetController
+from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
 
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs.pymel_limbs import \
     PymelLimbController
-from smks_core.rigging.pymonk.maya_limb.pymel_limb import PymelLimb
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb import PymelLimb
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions \
     import ExistingRootError
 
 TEST_ASSET_NAME = 'Test_asset_name'
@@ -78,7 +78,7 @@ def delete_pymel_limb(pymel_limb):
     :return:
     :rtype:
     """
-    print('Deleting pymel_limb {}...'.format(pymel_limb))
+    print('Deleting pymel_limbs {}...'.format(pymel_limb))
     pm.delete(pymel_limb)
 
 

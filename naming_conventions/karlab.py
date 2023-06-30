@@ -1,10 +1,10 @@
 from collections import OrderedDict
 from smks_core.logging import LOGGER
-from ._abstract_naming_convention import NamingConvention
+from ._abstract_naming_convention import _AbstractNamingConvention
 
 
 # @NamingConventionsManager.register_convention
-class Karlab(NamingConvention):
+class Karlab(_AbstractNamingConvention):
 
     def __init__(self):
         super(Karlab, self).__init__()

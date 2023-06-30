@@ -194,7 +194,7 @@ def guide_items(
             display.set_color(guide_up, 'orange')
             up_offset = [_ * length for _ in up_axis]
             pm.setAttr('{}.t'.format(guide_up), *up_offset)
-            # Share the same up for entire limb
+            # Share the same up for entire limbs
             for sub_item in items:
                 guide_ups[sub_item] = guide_up
         # if nulls:

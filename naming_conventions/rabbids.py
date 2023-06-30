@@ -1,11 +1,11 @@
 from collections import OrderedDict
 from smks_core.logging import LOGGER
-from ._abstract_naming_convention import NamingConvention
+from ._abstract_naming_convention import _AbstractNamingConvention
 # from . import NamingConventionsManager
 
 
 # @NamingConventionsManager.register_convention
-class Rabbids(NamingConvention):
+class Rabbids(_AbstractNamingConvention):
 
     def __init__(self):
         super(Rabbids, self).__init__()

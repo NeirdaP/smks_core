@@ -9,7 +9,7 @@ if smks_core_path not in sys.path:
     sys.path.append(smks_core_path)
 
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.rigging.pymonk.asset_controller import AssetController
+from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 
 if __name__ == '__main__':
     QtCore.QCoreApplication.setAttribute(QtCore.Qt.AA_ShareOpenGLContexts)

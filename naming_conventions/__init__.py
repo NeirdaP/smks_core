@@ -43,7 +43,7 @@
 #     'Supamonks')
 # RABBIDS_NAMING_CONVENTION = NAMING_CONVENTION_MANAGER.get_convention('Rabbids')
 
-from ._abstract_naming_convention import NamingConvention
+from ._abstract_naming_convention import _AbstractNamingConvention
 from .supamonks import Supamonks
 from .rabbids import Rabbids
 from .karlab import Karlab
@@ -180,10 +180,10 @@ def check_convention(naming_convention):
     # print(
     #     '{}isinstance(naming_convention, NamingConvention): {}'
     #     .format(SPACE, isinstance(naming_convention, NamingConvention)))
-    if not isinstance(naming_convention, NamingConvention):
+    if not isinstance(naming_convention, _AbstractNamingConvention):
         raise TypeError(
             '{}naming_convention {} is not of a valid type.\n'
             'Please use a naming convention that inherits from class:\n{}'
             .format(
-                naming_convention, NamingConvention.name, NamingConvention))
+                naming_convention, _AbstractNamingConvention.name, _AbstractNamingConvention))
     return True

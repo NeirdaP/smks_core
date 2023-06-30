@@ -1,12 +1,12 @@
-from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
 
 
 def test_limb_loc_types():
-    from smks_core.rigging.pymonk.asset_controller import AssetController
+    from smks_core.rigging.pymonk.assets.asset_controller import AssetController
     test_controller = AssetController()
     for side in ('left', 'right', 'center'):
         for test_limb_type in ('eye', ):
-            # Create a new limb loc of test_limb_type
+            # Create a new limbs loc of test_limb_type
             limb_settings = LimbSettings.get_from_name(test_limb_type)
             pymel_limb = test_controller.get_initialized_pymel_limb(
                 limb_type=test_limb_type, limb_settings=limb_settings)
@@ -21,12 +21,12 @@ def test_limb_loc_types():
 
             pymel_limbs = test_controller.get_pymel_limbs()
             if not pymel_limbs:
-                RuntimeError('No limb locs were created')
+                RuntimeError('No limbs locs were created')
 
             pymel_limbs_of_type = test_controller.get_pymel_limbs_of_type(
                 test_limb_type)
             if not pymel_limbs_of_type:
-                RuntimeError('No limb locs of type {} were created'.format(
+                RuntimeError('No limbs locs of type {} were created'.format(
                     test_limb_type))
     print('Success!')
 

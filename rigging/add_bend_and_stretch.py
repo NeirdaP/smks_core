@@ -2,10 +2,9 @@ import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes, decorators, joints
+from smks_core.utils.maya import decorators, joints
 from smks_core.rigging import create, rig_tools
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders import \
-    skin_proxy_builder
+from smks_core.rigging.pymonk.builders.rig_builders import skin_proxy_builder
 from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 

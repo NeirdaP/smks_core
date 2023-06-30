@@ -1,12 +1,15 @@
 from abc import abstractmethod
 
-from six import string_types
-from .exceptions import EmptyNameError
-from .exceptions import MultipleSidesError
-from ..utils.maya.node_types import NodeTypes
+from smks_core.rigging.rigging_node_types import RiggingNodeTypes
+from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.utils.maya.animation import FRAME
+
+from .naming_exceptions import EmptyNameError, ItemTypeError, \
+    AttributeTypeError, SpecialCoreNameError, SetTypeError
+from .naming_exceptions import MultipleSidesError
 
 
-class NamingConvention(object):
+class _AbstractNamingConvention(object):
 
     class CoreElement:
         """
@@ -26,10 +29,10 @@ class NamingConvention(object):
         # print('NamingConvention: {}'.format(NamingConvention))
         if self is None:
             RuntimeError('Self is None')
-        if NamingConvention is None:
+        if _AbstractNamingConvention is None:
             RuntimeError('NamingConvention ({}) is None'.format(
-                NamingConvention))
-        super(NamingConvention, self).__init__()
+                _AbstractNamingConvention))
+        super(_AbstractNamingConvention, self).__init__()
         self.verbose = False
         # self.name = 'abstract'
         self.default_type_particle = 'item'
@@ -75,64 +78,61 @@ class NamingConvention(object):
         :return: mapping dict of item type based name particle
         :rtype: dict
         """
-        return {
-            NodeTypes.TRANSFORM: '',
-            NodeTypes.LOCATOR: 'loc',
-            'loc_up': 'loc_up',
-            'pole_vector': 'pv',
-            NodeTypes.JOINT: 'skin',
-            NodeTypes.CAMERA: 'camera',
-            'skin_joint': 'skin',
-            'base_joint': 'jnt',
-            'fk_joint': 'fk',
-            'ik_joint': 'ik',
-            NodeTypes.MESH: 'msh',
-            'system_mesh': 'geo',
-            NodeTypes.NURBS_SURFACE: 'surf',
-            NodeTypes.NURBS_CURVE: 'crv',
-            'group': 'grp',
-            'guide': 'guide',
-            'null': 'null',
-            NodeTypes.CONTROLLER: 'anim',
-            'frame': 'frame',
-            NodeTypes.SET_RANGE: 'sr',
-            NodeTypes.REVERSE_SURFACE: 'rs',
-            NodeTypes.MULTIPLY_DIVIDE: 'md',
-            'rivet': 'rvt',
-            NodeTypes.ADD_DOUBLE_LINEAR: 'adl',
-            NodeTypes.MULT_DOUBLE_LINEAR: 'mdl',
-            NodeTypes.DISTANCE_BETWEEN: 'dist',
-            NodeTypes.BLEND_COLORS: 'bc',
-            NodeTypes.PLUS_MINUS_AVERAGE: 'pma',
-            NodeTypes.POINT_ON_CURVE_NFO: 'poci',
-            NodeTypes.CURVE_INFO: 'ci',
-            NodeTypes.RAMP: 'ramp',
-            NodeTypes.PLACED_2D_TEXTURE: 'p2t',
-            NodeTypes.BLENDSHAPE: 'bs',
-            'blendShape_node': 'bsNode',
-            'bcs_node': 'bcs_node',
-            'input_bs': 'input_bs',
-            'output_bs': 'output_bs',
-            NodeTypes.LOFT: 'loft',
-            NodeTypes.LATTICE: 'ffd',
-            NodeTypes.REVERSE: 'rvs',
-            'model_loc': 'mloc',
-            'selection_set': 'set',
-            'object_set': 'set',
-            'limb': 'limb',
-            NodeTypes.ARC_LENGTH_DIMENSION: 'ald',
-            NodeTypes.IK_HANDLE: 'ik',
-            NodeTypes.MAKE_NURB_CIRCLE: 'mnc',
-            NodeTypes.CONDITION: 'cnd',
-            NodeTypes.FOLLICLE: 'folShape',
-            NodeTypes.CURVE_FROM_SURFACE_ISO: 'cfsi',
-            NodeTypes.REVERSE_CURVE: 'rcrv',
-            NodeTypes.SET: 'set',
-            NodeTypes.REMAP_VALUE: 'rv',
-            NodeTypes.SKIN_CLUSTER: 'sc',
-            NodeTypes.REBUILD_CURVE: 'rc',
-            # 'root': 'root',
-        }
+        return {FRAME: 'frame',
+                NodeTypes.ADD_DOUBLE_LINEAR: 'adl',
+                NodeTypes.ARC_LENGTH_DIMENSION: 'ald',
+                NodeTypes.BLEND_COLORS: 'bc',
+                NodeTypes.BLENDSHAPE: 'bs',
+                NodeTypes.CAMERA: 'camera',
+                NodeTypes.CONDITION: 'cnd',
+                NodeTypes.CONTROLLER: 'anim',
+                NodeTypes.CURVE_FROM_SURFACE_ISO: 'cfsi',
+                NodeTypes.CURVE_INFO: 'ci',
+                NodeTypes.DISTANCE_BETWEEN: 'dist',
+                NodeTypes.FOLLICLE: 'folShape',
+                NodeTypes.IK_HANDLE: 'ik',
+                NodeTypes.JOINT: 'skin',
+                NodeTypes.LATTICE: 'ffd',
+                NodeTypes.LOCATOR: 'loc',
+                NodeTypes.LOFT: 'loft',
+                NodeTypes.MAKE_NURB_CIRCLE: 'mnc',
+                NodeTypes.MESH: 'msh',
+                NodeTypes.MULT_DOUBLE_LINEAR: 'mdl',
+                NodeTypes.MULTIPLY_DIVIDE: 'md',
+                NodeTypes.NURBS_CURVE: 'crv',
+                NodeTypes.NURBS_SURFACE: 'surf',
+                NodeTypes.PLACED_2D_TEXTURE: 'p2t',
+                NodeTypes.PLUS_MINUS_AVERAGE: 'pma',
+                NodeTypes.POINT_ON_CURVE_NFO: 'poci',
+                NodeTypes.RAMP: 'ramp',
+                NodeTypes.REVERSE_CURVE: 'rcrv',
+                NodeTypes.REBUILD_CURVE: 'rc',
+                NodeTypes.REMAP_VALUE: 'rv',
+                NodeTypes.REVERSE: 'rvs',
+                NodeTypes.REVERSE_SURFACE: 'rs',
+                NodeTypes.SET: 'set',
+                NodeTypes.SET_RANGE: 'sr',
+                NodeTypes.SKIN_CLUSTER: 'sc',
+                NodeTypes.TRANSFORM: '',
+                RiggingNodeTypes.BASE_JOINT: 'jnt',
+                RiggingNodeTypes.BCS_NODE: 'bcs_node',
+                RiggingNodeTypes.BLENDSHAPE_NODE: 'bsNode',
+                RiggingNodeTypes.FK_JOINT: 'fk',
+                RiggingNodeTypes.GROUP: 'grp',
+                RiggingNodeTypes.GUIDE: 'guide',
+                RiggingNodeTypes.INPUT_BS: 'input_bs',
+                RiggingNodeTypes.IK_JOINT: 'ik',
+                RiggingNodeTypes.LIMB: 'limb',
+                RiggingNodeTypes.LOC_UP: 'loc_up',
+                RiggingNodeTypes.MODEL_LOC: 'mloc',
+                RiggingNodeTypes.NULL: 'null',
+                RiggingNodeTypes.OBJECT_SET: 'set',
+                RiggingNodeTypes.OUTPUT_BS: 'output_bs',
+                RiggingNodeTypes.POLE_VECTOR: 'pv',
+                RiggingNodeTypes.RIVET: 'rvt',
+                RiggingNodeTypes.SELECTION_SET: 'set',
+                RiggingNodeTypes.SKIN_JOINT: 'skin',
+                RiggingNodeTypes.SYSTEM_MSH: 'geo'}
 
     @property
     @abstractmethod
@@ -311,7 +311,7 @@ class NamingConvention(object):
         """
         if side == 'None':
             side = None
-        if isinstance(side, string_types):
+        if isinstance(side, str):
             side = side.lower()
         else:
             side = None
@@ -324,22 +324,35 @@ class NamingConvention(object):
         :return: special_core_name if defined, otherwise core_name
         :rtype: str
         """
-        return self.special_core_names.get(core_name, core_name)
+        try:
+            return self.special_core_names.get(core_name, core_name)
+        except KeyError:
+            raise SpecialCoreNameError(f'Special core name: {core_name} is not '
+                                       f'valid.')
 
     def get_item_type_particle(self, item_type):
-        return self.get_dict_value(
-            'item_type', item_type, self.types,
-            self.get_printable_valid_types())
+        try:
+            return self.get_dict_value(
+                'item_type', item_type, self.types,
+                self.get_printable_valid_types())
+        except KeyError:
+            raise ItemTypeError(f'Item type: {item_type} is not valid.')
 
     def get_attr_type_particle(self, attr_type):
-        return self.get_dict_value(
-            'atribute_type', attr_type, self.attributes,
-            self.get_printable_valid_attributes())
+        try:
+            return self.get_dict_value(
+                'attribute_type', attr_type, self.attributes,
+                self.get_printable_valid_attributes())
+        except KeyError:
+            raise AttributeTypeError(f'Attribute type: {attr_type} is not '
+                                     f'valid.')
 
     def get_set_type_particle(self, set_type):
-        return self.get_dict_value(
-            'set_type', set_type, self.sets,
-            self.get_printable_valid_sets())
+        try:
+            return self.get_dict_value('set_type', set_type, self.sets,
+                                       self.get_printable_valid_sets())
+        except KeyError:
+            raise SetTypeError(f'Set Type: {set_type} is not valid.')
 
     @abstractmethod
     def get_name(self, core_name, item_type, side=None, extra_part=''):
@@ -357,12 +370,6 @@ class NamingConvention(object):
         side_prefix = f'{side}_'
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
-
-        # print('core_name: {}'.format(core_name))
-        # print('side_particle: {}'.format(side_particle))
-        # print('type_particle: {}'.format(type_particle))
-        # print('side: {}'.format(side))
-        # print('side_prefix: {}'.format(side_prefix))
 
         result_name = '_'.join([_f for _f in [
             side_particle, core_name, extra_part, type_particle] if _f])
@@ -386,39 +393,34 @@ class NamingConvention(object):
 
     def get_side(self, name):
         """
-        Return side name part from given name string
-        :param name: string
-        :return: side part
-        :rtype: string
+        Return a guessed side from given name.
+        :param name: name from which guess the side from
+        :type name: str
+        :return: side name
+        :rtype: str
         """
-        if not isinstance(name, string_types):
-            raise TypeError(
-                'Expected a name argument of type string, got: {}'.format(
-                    type(name)))
+        if not isinstance(name, str):
+            raise TypeError(f'Expected a name argument of type str, got: '
+                            f'{type(name)}.')
         if not name:
-            raise EmptyNameError('Expected a name argument, got: {}'.format(
-                name))
-        # print('name: {} ({})'.format(name, type(name)))
+            raise EmptyNameError(f'Expected a name argument, got: {name}')
         names = name.split('_')
         sides = []
         for n in names:
-            sides.extend(
-                [key for key, value in list(self.sides.items()) if n == value]
-            )
-        # if sides:
-
-        # print('sides: {}'.format(sides))
+            sides.extend([key for key, value in list(self.sides.items())
+                          if n == value])
         if len(sides) > 1:
-            raise MultipleSidesError(
-                'More than one side has been found from name "{}"'.format(name)
-            )
+            raise MultipleSidesError('More than one side has been found from '
+                                     'name "{name}".')
         return sides[0] if sides else None
 
     def get_core_name(self, name):
         """
         Return core name parts as a string, joined by _
-        :return: core name
-        :rtype: string
+        :param name:
+        :type name: str
+        :return:
+        :rtype: str
         """
         core_parts = []
         for _ in name.split('_'):
@@ -427,10 +429,8 @@ class NamingConvention(object):
                 core_parts.append(_)
 
         if not core_parts:
-            raise RuntimeError(
-                "Unable to get anything else than side or type parts from name"
-                ": '{}'".format(name)
-            )
+            raise RuntimeError(f"Unable to get anything else than side or type "
+                               f"parts from name: '{name}'")
         return '_'.join(core_parts)
 
     def get_type_part(self, name):
@@ -446,21 +446,17 @@ class NamingConvention(object):
                 type_parts.append(part)
 
         if not type_parts:
-            # self.print_valid_type_parts()
             raise NameError(
-                'No valid type part could be found from name \'{}\'.\n{}'
-                .format(
-                    name, self.verbose * self.get_printable_valid_type_parts()))
+                f'No valid type part could be found from name \'{name}\'.\n'
+                f'{self.verbose * self.get_printable_valid_type_parts()}')
 
         if len(type_parts) > 1:
-            print((
-                'Expected a single Type Part, got: {}. Using the last one only'
-                .format(type_parts)))
+            print(f'Expected a single Type Part, got: {type_parts}. Using the '
+                  f'last one only')
             type_parts = type_parts[-1:]
 
         return '_'.join(type_parts)
 
     def get_rf_attributes(self):
-        return [
-            self.attributes.get(_) for _ in self.attributes
-            if _.startswith('rf_')]
+        return [self.attributes.get(_) for _ in self.attributes
+                if _.startswith('rf_')]

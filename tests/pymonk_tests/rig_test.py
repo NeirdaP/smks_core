@@ -3,8 +3,8 @@ import maya.standalone
 maya.standalone.initialize()
 
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.rigging.pymonk.asset_controller import AssetController
-from smks_core.rigging.pymonk.asset_structures.biped import Biped
+from smks_core.rigging.pymonk.assets.asset_controller import AssetController
+from smks_core.rigging.pymonk.assets.asset_structures import Biped
 
 
 @pytest.fixture(scope='session')
