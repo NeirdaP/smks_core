@@ -396,8 +396,7 @@ class AssetController(AssetProperties):
                 LOGGER.debug(f'{ind.nt()}{pymel_limb} is from side {from_side} '
                              f'and will be mirrored...')
                 self.mirror_limb_guides(pymel_limb, mirror_vector=mirror_vector,
-                                        custom_shapes=custom_shapes,
-                                        indent=indent + 1)
+                                        custom_shapes=custom_shapes)
             else:
                 LOGGER.debug(f'{ind.nt()}{pymel_limb}is not from side'
                              f' {from_side} and will be ignored...')

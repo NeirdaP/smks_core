@@ -30,7 +30,7 @@ class PymelLimb(AbstractPymelLimb):
     representation.
     """
     # PymelLimb specific
-    _jointClassID = 'pymel_limbs'
+    _jointClassID = 'pymel_limb'
 
     @classmethod
     def _postCreateVirtual(cls, new_node, **kwargs):

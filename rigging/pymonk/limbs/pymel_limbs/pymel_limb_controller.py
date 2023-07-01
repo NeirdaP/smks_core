@@ -38,8 +38,7 @@ class PymelLimbController(object):
         :raise TypeError: if given item is not a PymelLimb instance
         """
         if not isinstance(item, PymelLimb):
-            raise TypeError('Expected PymelLimb instance, got {}'.format(
-                type(item)))
+            raise TypeError('Expected PymelLimb instance, got {type(item)}')
 
     @staticmethod
     def get_new_or_existing_pymel_limb(pymel_limb_name):
@@ -98,11 +97,12 @@ class PymelLimbController(object):
         :return: list of PymelLimb instances
         :rtype: list
         """
-        LOGGER.debug('limb_type: {}'.format(limb_type))
-        LOGGER.debug('side: {}'.format(side))
-        LOGGER.debug('increment: {}'.format(increment))
+        LOGGER.info('limb_type: {}'.format(limb_type))
+        LOGGER.info('side: {}'.format(side))
+        LOGGER.info('increment: {}'.format(increment))
         pymel_limbs_of_type = set()
         for pymel_limb in cls.get_pymel_limbs():
+            LOGGER.info(f'pymel_limb: {pymel_limb}')
             pymel_limb_type = pymel_limb.otherType.get()
             if pymel_limb_type == limb_type:
                 if side is None and increment is None:

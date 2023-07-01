@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs.pymel_limbs import MayaLimb
+from smks_core.rigging.pymonk.limbs.maya_limb import MayaLimb
 
 
 class Limb(MayaLimb):

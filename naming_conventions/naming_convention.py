@@ -9,7 +9,7 @@ from .naming_exceptions import EmptyNameError, ItemTypeError, \
 from .naming_exceptions import MultipleSidesError
 
 
-class _AbstractNamingConvention(object):
+class NamingConvention(object):
 
     class CoreElement:
         """
@@ -29,10 +29,10 @@ class _AbstractNamingConvention(object):
         # print('NamingConvention: {}'.format(NamingConvention))
         if self is None:
             RuntimeError('Self is None')
-        if _AbstractNamingConvention is None:
+        if NamingConvention is None:
             RuntimeError('NamingConvention ({}) is None'.format(
-                _AbstractNamingConvention))
-        super(_AbstractNamingConvention, self).__init__()
+                NamingConvention))
+        super(NamingConvention, self).__init__()
         self.verbose = False
         # self.name = 'abstract'
         self.default_type_particle = 'item'
