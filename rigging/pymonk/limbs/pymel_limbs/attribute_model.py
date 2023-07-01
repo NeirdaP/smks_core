@@ -16,7 +16,9 @@ class AttributeModel(str):
         max_value (int or float): Maximum allowed value.
 
     Methods:
-        No additional methods.
+        - get_args: provides necessary arguments tu use with add_attr function.
+        - get_kwargs: provides optional arguments dict to use with add_attr
+        function.
 
     Example usage:
         my_string = CustomString("Hello, world!")
@@ -62,3 +64,11 @@ class AttributeModel(str):
     @property
     def max_value(self):
         return self._max_value
+
+    def get_args(self):
+        return tuple(self.attribute_type, )
+
+    def get_kwargs(self):
+        settings = (('min_value', self.min_value),
+                    ('max_value', self.max_value))
+        return {key: value for (key, value) in settings if value is not None}

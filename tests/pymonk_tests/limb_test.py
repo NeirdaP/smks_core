@@ -83,18 +83,17 @@ def test_root_limb_pymel_limb_type(maya_scene, root_limb):
         f'Expected a root_limb with a pymel_limb, got: {root_limb.pymel_limb}.'
 
 
-def test_root_limb_root_property(maya_scene, root_limb):
-    LOGGER.info(f'root_limb: {root_limb} (type: {type(root_limb)})')
-    LOGGER.info(f'root_limb.root: {root_limb.root} (type: '
-                f'{type(root_limb.root)})')
-    LOGGER.info(f'root_limb.root.pymel_limb: {root_limb.root.pymel_limb} (type: '
-                f'{type(root_limb.root.pymel_limb)})')
-    LOGGER.info(f'root_limb_pymel_limb: {root_limb_pymel_limb} (type: '
-                f'{type(root_limb_pymel_limb)})')
-    assert root_limb.root.pymel_limb == root_limb_pymel_limb
+def test_root_limb_root_property(maya_scene, root_limb, root_limb_pymel_limb):
+    assert root_limb.root.pymel_limb == root_limb_pymel_limb, \
+        f'Expected that root property return a Limb instance, and that it\'s ' \
+        f'pymel_limb property returns root_limb_pymel_limb ' \
+        f'{root_limb_pymel_limb}, got: {root_limb.root.pymel_limb}.'
 
 
 def test_naming_convention_property(maya_scene, root_limb_pymel_limb):
     from smks_core.rigging.pymonk.limbs.limb import Limb
     root_limb = Limb(root_limb_pymel_limb)
-    assert isinstance(root_limb.naming_convention, NamingConvention)
+    assert isinstance(root_limb.naming_convention, NamingConvention), \
+        f'Expected that root_limb\'s naming_convention property returns an ' \
+        f'instance of type NamingConvention, got: ' \
+        f'{type(root_limb.naming_convention)}.'

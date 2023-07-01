@@ -75,6 +75,8 @@ class PymelLimb(AbstractPymelLimb):
 
     @property
     def naming_convention(self):
+        LOGGER.warning('DEPRECATED: Please use Limb.naming_convention property '
+                       'instead')
         return get_convention(self.naming_convention_name.get())
 
     @property
@@ -84,7 +86,7 @@ class PymelLimb(AbstractPymelLimb):
         :return:
         :rtype:
         """
-        LOGGER.warning('DEPRECATED: Please use Limb.root method instead')
+        LOGGER.warning('DEPRECATED: Please use Limb.label method instead')
         core_name = self.otherType.get()
         increment = str(self.increment.get()) if self.increment.get() else ''
 
@@ -100,6 +102,8 @@ class PymelLimb(AbstractPymelLimb):
         :return: Pymel Attribute
         :rtype: pm.Attribute
         """
+        # LOGGER.warning('DEPRECATED: Please use Limb.get_any_attribute method '
+        #                'instead')
         return pm.Attribute(f'{node}.{attribute_name}')
 
     def get_attribute(self, attribute_name):
@@ -109,7 +113,7 @@ class PymelLimb(AbstractPymelLimb):
         :return: a Pymel Attribute of self
         :rtype: pm.Attribute
         :raises:
-            PymelLimbAttributeError: if attribute does not exist
+            MissingPymelLimbAttributeError: if attribute does not exist
         """
         try:
             return self.get_any_attribute(self, attribute_name)
@@ -117,24 +121,25 @@ class PymelLimb(AbstractPymelLimb):
             LOGGER.debug(str(e))
             raise MissingPymelLimbAttributeError(str(e))
 
-    def get_root_attribute(self, attribute_name):
-        """
-        :param attribute_name: attribute name
-        :type attribute_name: str
-        :return: a Pymel Attribute of self.root
-        :rtype: pm.Attribute
-        """
-        return self.get_any_attribute(self.root, attribute_name)
+    # def get_root_attribute(self, attribute_name):
+    #     """
+    #     :param attribute_name: attribute name
+    #     :type attribute_name: str
+    #     :return: a Pymel Attribute of self.root
+    #     :rtype: pm.Attribute
+    #     """
+    #     return self.get_any_attribute(self.root, attribute_name)
 
-    def get_attribute_value(self, attribute_name):
-        try:
-            attribute = self.get_attribute(attribute_name)
-            return attribute.get()
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
-            return None
+    # def get_attribute_value(self, attribute_name):
+    #     try:
+    #         attribute = self.get_attribute(attribute_name)
+    #         return attribute.get()
+    #     except MissingPymelLimbAttributeError as e:
+    #         LOGGER.warning(str(e))
+    #         return None
 
     def get_tip_joint(self):
+        LOGGER.warning('DEPRECATED: Please use Limb.tip_joint property instead')
         return self.get_connected_element(ae.TIP_JOINT)
 
     def set_maya_joint_type_label(self, new_type):
@@ -167,6 +172,8 @@ class PymelLimb(AbstractPymelLimb):
         :return: newly created Pymel attribute.
         :rtype: pm.Attribute
         """
+        LOGGER.warning('DEPRECATED please use Limb.add_limb_attribute method '
+                       'instead')
         new_args = list(args)
         new_args.insert(0, self)
         LOGGER.debug(f'args: {args}')
@@ -366,6 +373,8 @@ class PymelLimb(AbstractPymelLimb):
             PymelLimbMultiAttributeError: if no connection is found from given
             attribute.
         """
+        LOGGER.warning('DEPRECATED: Please use Limb.get_connected_elements '
+                       'method instead.')
         LOGGER.debug(f'Getting connected_elements from {self}.{attribute_name}')
         try:
             attribute = self.get_attribute(attribute_name)
@@ -391,6 +400,8 @@ class PymelLimb(AbstractPymelLimb):
             PymelLimbMultiAttributeError: if given attribute has more than one
             node connected
         """
+        LOGGER.warning('DEPRECATED: Please use Limb.get_connected_element '
+                       'method instead.')
         LOGGER.debug(f'Getting connected_element from {self}.{attribute_name}')
         connections = self.get_connected_elements(attribute_name)
         LOGGER.debug(f'connections: {connections}')
@@ -413,25 +424,32 @@ class PymelLimb(AbstractPymelLimb):
         :return: list of maya nodes connected to the guides_grp attribute
         :rtype: list
         """
+        LOGGER.warning('DEPRECATED: Please use Limb.guides_grp property '
+                       'instead.')
         return self.root.get_connected_element(ae.GUIDES_GRP)
 
-    def get_guide_joints_grp(self):
-        """
-        root only
-        :return: single maya node connected to the guides_grp attribute
-        :rtype: Pymel Maya Node
-        """
-        return self.root.get_connected_element(ae.GUIDE_JOINTS_GRP)
+    # def get_guide_joints_grp(self):
+    #     """
+    #     root only
+    #     :return: single maya node connected to the guides_grp attribute
+    #     :rtype: Pymel Maya Node
+    #     """
+    #     LOGGER.warning('DEPRECATED: Please use Limb.guide_joints_grp property '
+    #                    'instead.')
+    #     return self.root.get_connected_element(ae.GUIDE_JOINTS_GRP)
 
-    def get_guide_helpers_grp(self):
-        """
-        root only
-        :return: single maya node connected to the guides_grp attribute
-        :rtype: Pymel Maya Node
-        """
-        return self.root.get_connected_element(ae.GUIDE_HELPERS_GRP)
+    # def get_guide_helpers_grp(self):
+    #     """
+    #     root only
+    #     :return: single maya node connected to the guides_grp attribute
+    #     :rtype: Pymel Maya Node
+    #     """
+    #     LOGGER.warning('DEPRECATED: Please use Limb.guide_joints_grp property '
+    #                    'instead.')
+    #     return self.root.get_connected_element(ae.GUIDE_HELPERS_GRP)
 
     def get_guides(self):
+        LOGGER.warning('DEPRECATED: Please use Limb.guides property instead.')
         return self.get_connected_elements(ae.GUIDES)
 
     def get_guides_for_placement(self):
@@ -443,6 +461,7 @@ class PymelLimb(AbstractPymelLimb):
         split_guides if any.
         :rtype: list
         """
+        LOGGER.warning('DEPRECATED: Please use Limb.guides property instead.')
         return [self.get_base_guide(), self.get_tip_guide(),
                 self.get_up_guide()] + self.get_split_guides()
 

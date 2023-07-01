@@ -483,28 +483,28 @@ class PymelLimbController(object):
         :rtype: dict
         """
         user_setting_dict = {}
-        for attribute_name in AttributesEnum.USER_SETTINGS:
-            if attribute_name == AttributesEnum.SIDE:
-                user_setting_dict[attribute_name] = pymel_limb.get_side_name()
+        for attribute_model in AttributesEnum.USER_SETTINGS:
+            if attribute_model == AttributesEnum.SIDE:
+                user_setting_dict[attribute_model] = pymel_limb.get_side_name()
             else:
                 try:
-                    user_setting_dict[attribute_name] = \
-                        pymel_limb.get_attribute(attribute_name).get()
+                    user_setting_dict[attribute_model] = \
+                        pymel_limb.get_attribute(attribute_model).get()
                 except MissingPymelLimbAttributeError as e:
                     LOGGER.warning(f'{str(e)}. Adding it as a new attribute '
                                    f'to {pymel_limb}...')
-                    attr_type = AttributesEnum.TYPES.get(attribute_name)
+                    attr_type = attribute_model.attribute_type
                     if not attr_type:
                         raise TypeError(f'Expected an attr_type, got: '
                                         f'{attr_type}.')
                     limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
                     LOGGER.info(f'Getting default value from limb_settings '
                                 f'{limb_settings}...')
-                    dv = getattr(limb_settings, attribute_name)
+                    dv = getattr(limb_settings, attribute_model)
                     LOGGER.info(f'dv: {dv}')
-                    smks_core.utils.maya.attributes.add.add_attr(attr_type, attribute_name, dv=dv)
-                    user_setting_dict[attribute_name] = \
-                        pymel_limb.get_attribute(attribute_name).get()
+                    pymel_limb.add_attr(attr_type, attribute_model, dv=dv)
+                    user_setting_dict[attribute_model] = \
+                        pymel_limb.get_attribute(attribute_model).get()
         return user_setting_dict
 
     def recursive_delete_limb_guides(self, pymel_limb, indent=0):
