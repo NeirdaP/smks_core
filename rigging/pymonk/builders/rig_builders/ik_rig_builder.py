@@ -5,10 +5,11 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.smart_create import get_matrix_from_position
 
 from smks_core.utils.maya import AXES
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_decorators import \
-    unlock_pymel_limb
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    JointChainTooShortError, MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_decorators import unlock_pymel_limb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import JointChainTooShortError, \
+    MissingPymelLimbAttributeError
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
@@ -16,10 +17,10 @@ from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.exceptions import AttributeNameError
 from smks_core.utils.maya.xforms import get_distance_between_items
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
-    import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
     import BaseRigBuilder
 

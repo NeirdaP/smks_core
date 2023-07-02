@@ -10,12 +10,13 @@ from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging import create, DEFAULT_TRANSFORM_TYPE
 
-from smks_core.rigging.pymonk.builders.guide_builders.abstract_guide_builder import AbstractGuideBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    MirrorPymelLimbError, NoGuidesError, GuidesMismatchError, \
-    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.builders.guide_builders.abstract_guide_builder \
+    import AbstractGuideBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MirrorPymelLimbError, NoGuidesError, \
+    GuidesMismatchError, MissingPymelLimbAttributeError
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.shapes_lib import ShapePresets

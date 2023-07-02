@@ -1,4 +1,5 @@
-from smks_core.rigging.pymonk.builders.rig_builders.space_switch_rig_builder import SpaceSwitchRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.space_switch_rig_builder \
+    import SpaceSwitchRigBuilder
 
 
 class IkParentSwitchRigBuilder(SpaceSwitchRigBuilder):

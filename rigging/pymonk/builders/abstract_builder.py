@@ -15,16 +15,17 @@ from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_FK_CONTROLLER
 from smks_core.rigging.elements import RigElements
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb import PymelLimb
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_root_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb \
+    import PymelLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_root_limb_property
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    MultipleChildrenLimbsError, ExistingGlobalGroupError, NodeOperationError, \
-    MissingPymelLimbAttributeError, NoGuidesJointsError, BaseGuideJointError, \
-    NoAllSkinSetError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MultipleChildrenLimbsError, NoAllSkinSetError,\
+    ExistingGlobalGroupError, NodeOperationError, NoGuidesJointsError, \
+    MissingPymelLimbAttributeError, BaseGuideJointError
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes

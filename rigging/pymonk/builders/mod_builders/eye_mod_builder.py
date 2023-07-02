@@ -3,10 +3,10 @@ from smks_core.rigging.pymonk.builders.eye.eye_base_builder \
     import EyeBaseBuilder
 from smks_core.utils.maya.uvs import layout_uvs
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
-    import AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions \
-    import ExistingModError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import ExistingModError
 
 
 class EyeModBuilder(EyeBaseBuilder):

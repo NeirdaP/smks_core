@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging.create.shape import create_axes_locator_shape
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.builders.limb_initializers.base_limb_initializer \
     import BaseLimbInitializer
 from smks_core.rigging.pymonk.builders.eye.core import Core

@@ -8,10 +8,10 @@ from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_root_limb_property, item_limb_property
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_root_limb_property, item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 
 
 class RootGuideBuilder(GuideBuilder):

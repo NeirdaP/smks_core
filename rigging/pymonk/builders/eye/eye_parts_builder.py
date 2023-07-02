@@ -5,8 +5,8 @@ from smks_core.rigging.pymonk.builders.eye import core
 import pymel.core as pm
 from smks_core.utils.maya import uvs
 from smks_core.rigging import safe_duplicate
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
 
 
 class EyePartsBuilder(core.Core):

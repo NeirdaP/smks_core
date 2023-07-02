@@ -2,12 +2,13 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    JointChainTooShortError, MissingPymelLimbAttributeError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import JointChainTooShortError, \
+    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.smart_create import get_matrix_from_position
 

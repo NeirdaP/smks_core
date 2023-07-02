@@ -24,17 +24,14 @@ from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.rigging.pymonk.builders.abstract_builder import\
     AbstractBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    ExistingGuidesError, FollowerError, TipGuideError, UpGuideError, \
-    BaseGuideError, MissingPymelLimbAttributeError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    MissingGuideParentError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    SegmentsError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import ExistingGuidesError, FollowerError, \
+    TipGuideError, UpGuideError, BaseGuideError, \
+    MissingPymelLimbAttributeError, MissingGuideParentError, SegmentsError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
 
 
 class AbstractGuideBuilder(AbstractBuilder):

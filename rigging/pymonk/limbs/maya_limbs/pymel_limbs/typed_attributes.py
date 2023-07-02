@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs.pymel_limbs.attribute_model import AttributeModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model import AttributeModel
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
 

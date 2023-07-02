@@ -2,15 +2,16 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    SolePlacementError, LimbTypeError, MissingPymelLimbAttributeError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import SolePlacementError, LimbTypeError, \
+    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.bounding_boxes import get_items_bounding_box
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
-    import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \

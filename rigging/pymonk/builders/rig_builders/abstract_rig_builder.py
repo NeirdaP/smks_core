@@ -4,12 +4,13 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.builders.abstract_builder import \
     AbstractBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    MissingPymelLimbAttributeError, NoLimbAnimSetError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_root_limb_property, item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MissingPymelLimbAttributeError, \
+    NoLimbAnimSetError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_root_limb_property, item_limb_property
 
 
 class AbstractRigBuilder(AbstractBuilder):

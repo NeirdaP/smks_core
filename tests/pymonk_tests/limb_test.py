@@ -3,8 +3,6 @@ import sys
 import pytest
 
 from PySide2 import QtCore, QtWidgets
-from smks_core.logging import LOGGER
-
 
 smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
 if smks_core_path not in sys.path:
@@ -78,7 +76,8 @@ def test_root_limb_type(maya_scene, root_limb):
 
 
 def test_root_limb_pymel_limb_type(maya_scene, root_limb):
-    from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb import PymelLimb
+    from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb \
+        import PymelLimb
     assert isinstance(root_limb.pymel_limb, PymelLimb), \
         f'Expected a root_limb with a pymel_limb, got: {root_limb.pymel_limb}.'
 

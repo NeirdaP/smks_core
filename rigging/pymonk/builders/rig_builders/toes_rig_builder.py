@@ -1,7 +1,7 @@
 from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -59,5 +59,6 @@ class ToesRigBuilder(IkRigBuilder):
         self._rig_visibility()
         self._connect_ik_state()
         # self._create_children_controllers_anchor()
-        self._create_or_update_limb_anim_set(anim_type_attributes=(AttributesEnum.IK_ANIMS,))
+        self._create_or_update_limb_anim_set(
+            anim_type_attributes=(AttributesEnum.IK_ANIMS,))
         self._post_build()

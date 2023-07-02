@@ -12,11 +12,11 @@ from smks_core.logging import LOGGER
 from smks_core.naming_conventions import get_convention
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions \
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions \
     import FollowerError, BaseGuideError, UpGuideError, TipGuideError, \
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError, \
     BaseGuideJointError, NoGuidesJointsError, MissingRootError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_decorators import unlock
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import unlock
 from .abstract_pymel_limb import AbstractPymelLimb
 
 from .pymel_limb_attributes import AttributesEnum as ae
@@ -215,6 +215,8 @@ class PymelLimb(AbstractPymelLimb):
         :return:
         :rtype:
         """
+        LOGGER.warning('DEPRECATED - Please use Limb.connect_attr method '
+                       'instead.')
         LOGGER.debug(f'Connecting {source_attr} -> {destination_attr} 1...')
         LOGGER.debug(f'lock_source: {lock_source}')
         LOGGER.debug(f'lock_destination: {lock_destination}')
@@ -266,6 +268,7 @@ class PymelLimb(AbstractPymelLimb):
 
     @unlock
     def setParent(self, *args, **kwargs):
+        LOGGER.warning('DEPRECATED - Use Limb.set_parent method instead.')
         super(PymelLimb, self).setParent(*args, **kwargs)
 
     @unlock
@@ -801,6 +804,8 @@ class PymelLimb(AbstractPymelLimb):
         :return: pymel instance of an attribute
         :rtype: pm.Attribute
         """
+        LOGGER.warning('DEPRECATED, please use Limb.add_attribute method '
+                       'instead.')
         if multi:
             self.add_attr('multi', ln=attribute_name, keyable=False)
         else:
@@ -808,6 +813,9 @@ class PymelLimb(AbstractPymelLimb):
         return self.get_attribute(attribute_name)
 
     def _get_source_attribute_for_connection(self, attribute_name, multi):
+        LOGGER.warning('DEPRECATED, please use '
+                       'Limb._get_source_attribute_for_connection method'
+                       ' instead.')
         ind = Indent(0)
         index = None
         try:
@@ -838,6 +846,8 @@ class PymelLimb(AbstractPymelLimb):
         :return:
         :rtype: pm.Attribute
         """
+        LOGGER.warning('DEPRECATED, please use '
+                       'Limb._get_element_plug_attribute method instead.')
         if isinstance(element, PymelLimb):
             element_plug_attribute = element.add_attr(
                 'bool', element_plug_attribute_name, **{'keyable': False})
@@ -926,12 +936,16 @@ class PymelLimb(AbstractPymelLimb):
 
     def connect_multi_element(self, element, attribute_name,
                               element_plug_attribute_name=ae.LIMB_PART_TYPE):
+        LOGGER.warning('DEPRECATED, please use Limb.connect_multi_element '
+                       'method instead.')
         self._connect_element(element, attribute_name,
                               element_plug_attribute_name, multi=True)
 
     def connect_single_element(
             self, element, attribute_name,
             element_plug_attribute_name=ae.LIMB_PART_LABEL):
+        LOGGER.warning('DEPRECATED, please use Limb.connect_single_element '
+                       'method instead.')
         self._connect_element(element, attribute_name,
                               element_plug_attribute_name, multi=False)
 

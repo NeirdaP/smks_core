@@ -21,15 +21,17 @@ from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.xforms import position_to_matrix
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    ExistingTipJointError, MissingPymelLimbAttributeError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import ExistingTipJointError, \
+    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
     import BaseRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import SkinProxyBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
+    import SkinProxyBuilder
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 

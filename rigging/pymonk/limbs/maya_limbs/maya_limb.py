@@ -2,47 +2,31 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import get_convention
-from smks_core.rigging.pymonk.limbs.limb_exceptions import PymelLimbTypeError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb import PymelLimb
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.attributes import add_attr
-from .limb_settings import LimbSettings
-from .pymel_limbs.attribute_model import AttributeModel
-from .pymel_limbs.pymel_limb_attributes import AttributesEnum as ae, \
-    AttributesEnum
-from .pymel_limbs.pymel_limb_decorators import unlock_pymel_limb
-from .pymel_limbs.pymel_limb_exceptions import MissingPymelLimbAttributeError, \
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_exceptions \
+    import PymelLimbTypeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb \
+    import PymelLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_connection_manager \
+    import MayaLimbConnectionManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model \
+    import AttributeModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum as ae
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MissingPymelLimbAttributeError, \
     PymelLimbMultiAttributeError
 
 
-class MayaLimb(object):
+class MayaLimb(MayaLimbConnectionManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
-
-    @classmethod
-    def recursively_get_root_limb(cls, limb):
-        """
-        Recursively return the highest limbs of type root of the chain
-        (Bottom-up method)
-        :param limb:
-        :type limb:
-        :return:
-        :rtype:
-        """
-        if limb.parent_limb is None and limb.type == PymonkEnum.ROOT:
-            return limb
-        else:
-            return cls.recursively_get_root_limb(limb.parent_limb)
-
     def __init__(self, pymel_limb):
-        super(MayaLimb, self).__init__()
-        self._pymel_limb = None
-        self.pymel_limb = pymel_limb
+        super(MayaLimb, self).__init__(pymel_limb)
 
     @property
     def pymel_limb(self):
-        LOGGER.info(f'Getting pymel_limb from self: {self}...')
+        LOGGER.debug(f'Getting pymel_limb from self: {self}...')
         return self._pymel_limb
 
     @pymel_limb.setter
@@ -67,8 +51,8 @@ class MayaLimb(object):
     def type(self):
         if self.pymel_limb is None:
             return None
-        LOGGER.info(f'Getting type from self: {self}...')
-        LOGGER.info(f'self._pymel_limb: {self.pymel_limb}')
+        LOGGER.debug(f'Getting type from self: {self}...')
+        LOGGER.debug(f'self._pymel_limb: {self.pymel_limb}')
         return self.pymel_limb.otherType.get()
 
     @property
@@ -98,10 +82,6 @@ class MayaLimb(object):
     def naming_convention(self):
         return get_convention(self.naming_convention_name)
 
-    @property
-    def limb_settings(self):
-        return LimbSettings.get_from_pymel_limb(self.pymel_limb)
-
     @staticmethod
     def get_any_attribute(node, attribute_name):
         """
@@ -114,55 +94,15 @@ class MayaLimb(object):
         """
         return pm.Attribute(f'{node}.{attribute_name}')
 
-    def get_attribute(self, attribute_name):
-        """
-        :param attribute_name: attribute name
-        :type attribute_name: str
-        :return: a Maya Attribute of self.pymel_limb
-        :rtype: pm.Attribute
-        :raises:
-            PymelLimbAttributeError: if attribute does not exist
-        """
-        return self.pymel_limb.get_attribute(attribute_name)
-
     def get_attribute_value(self, attribute_model):
         assert(isinstance(attribute_model, AttributeModel)), \
             f'Expected an AttributeModel, got: {attribute_model} (type: ' \
             f'{type(attribute_model)})'
-        if attribute_model == AttributesEnum.SIDE:
+        if attribute_model == ae.SIDE:
             return self.pymel_limb.get_side_name()
         else:
             attribute = self.get_attribute(attribute_model)
             return attribute.get()
-
-    @unlock_pymel_limb
-    def add_limb_attribute(self, attribute_model):
-        """
-        Add a new attribute to self (PymelLimb).
-        :param args: packed arguments
-        :type args: list, tuple
-        :param kwargs: keyword arguments
-        :type kwargs: dict
-        :return: newly created Pymel attribute.
-        :rtype: pm.Attribute
-        """
-        assert (isinstance(attribute_model, AttributeModel)), \
-            f'Expected an AttributeModel, got: {attribute_model} (type: ' \
-            f'{type(attribute_model)})'
-        attr_type = attribute_model.attribute_type
-        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-        # args = list(attribute_model.get_args())
-        # LOGGER.debug(f'args: {args}')
-        kwargs = attribute_model.get_kwargs()
-        LOGGER.debug(f'kwargs: {kwargs}')
-        limb_settings = self.limb_settings
-        LOGGER.info(f'Getting default value from limb_settings '
-                    f'{limb_settings}...')
-        dv = getattr(limb_settings, attribute_model)
-        LOGGER.info(f'dv: {dv}')
-        kwargs['dv'] = dv
-        return add_attr(self.pymel_limb, attr_type, str(attribute_model),
-                        **kwargs)
 
     def get_attribute_or_default_value(self, attribute_model):
         """
@@ -190,7 +130,7 @@ class MayaLimb(object):
         :rtype: dict
         """
         user_setting_dict = {}
-        for attribute_model in AttributesEnum.USER_SETTINGS:
+        for attribute_model in ae.USER_SETTINGS:
             value = self.get_attribute_or_default_value(attribute_model)
             user_setting_dict[attribute_model] = value
         return user_setting_dict
@@ -258,6 +198,13 @@ class MayaLimb(object):
     def guides_grp(self):
         return self.root.pymel_limb.get_connected_element(ae.GUIDES_GRP)
 
+    def up_guide(self):
+        return self.get_connected_element(ae.UP_GUIDE)
+
+    @property
+    def tip_guide(self):
+        return self.get_connected_element(ae.TIP_GUIDE)
+
     # def guide_joints_grp(self):
     #     """
     #     root only
@@ -274,6 +221,7 @@ class MayaLimb(object):
     #     """
     #     return self.root.pymel_limb.get_connected_element(ae.GUIDE_HELPERS_GRP)
 
+    @property
     def guides(self):
         return self.pymel_limb.get_connected_elements(ae.GUIDES)
 

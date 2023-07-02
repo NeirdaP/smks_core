@@ -1,6 +1,7 @@
-from smks_core.rigging.pymonk.builders.rig_builders.abstract_rig_builder import AbstractRigBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
+from smks_core.rigging.pymonk.builders.rig_builders.abstract_rig_builder \
+    import AbstractRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
 
 
 class EyeAbstractBuilder(AbstractRigBuilder):

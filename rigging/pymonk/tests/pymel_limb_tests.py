@@ -5,11 +5,12 @@ from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs import \
-    PymelLimbController
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb import PymelLimb
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions \
-    import ExistingRootError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_controller import PymelLimbController
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb \
+    import PymelLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import ExistingRootError
 
 TEST_ASSET_NAME = 'Test_asset_name'
 

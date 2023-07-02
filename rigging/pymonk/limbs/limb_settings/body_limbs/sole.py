@@ -7,9 +7,10 @@ from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder \
     import PostRigBuilder
 from smks_core.rigging.pymonk.builders.rig_builders.pre_rig_builder \
     import PreRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.sole_rig_builder import SoleRigBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
-    import AttributesEnum
+from smks_core.rigging.pymonk.builders.rig_builders.sole_rig_builder \
+    import SoleRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 
 
 class Sole(BaseSideLimb):

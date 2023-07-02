@@ -1,10 +1,9 @@
 import pymel.core as pm
-import smks_core.utils.maya.attributes.add
 
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb import PymelLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb import PymelLimb
 from smks_core.utils.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.utils.python.math_tools import is_close
@@ -17,7 +16,6 @@ from .pymel_limb_exceptions import MissingPymelLimbAttributeError
 
 from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
 from .pymel_limb_attributes import AttributesEnum
-from ..limb import Limb
 
 
 class PymelLimbController(object):

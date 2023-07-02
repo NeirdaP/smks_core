@@ -3,8 +3,8 @@ from smks_core.utils.maya import convert_geometries
 from smks_core.utils.maya.shapes import MayaShapes
 # from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.builders.eye.eye_parts_builder import EyePartsBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
 
 
 class Cornea(EyePartsBuilder):

@@ -12,8 +12,8 @@ from smks_core.utils.maya.xforms import get_world_matrix
 from smks_core.rigging.pymonk.assets.asset_properties import AssetProperties
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    NoMirrorLimbError, MissingRootError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import NoMirrorLimbError, MissingRootError
 from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
 
 

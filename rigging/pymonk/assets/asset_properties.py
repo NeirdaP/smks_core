@@ -2,13 +2,14 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import get_convention, \
     DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.limbs.limb_settings.base_limbs.base_limb import BaseLimb
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_controller import \
-    PymelLimbController
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    MultipleRootsError, ExistingRootError
+from smks_core.rigging.pymonk.limbs.limb_settings.base_limbs.base_limb \
+    import BaseLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_controller import PymelLimbController
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MultipleRootsError, ExistingRootError
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 

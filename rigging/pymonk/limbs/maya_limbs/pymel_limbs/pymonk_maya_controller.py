@@ -4,9 +4,9 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import display
 
 from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb import PymelLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb import PymelLimb
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.shared_controllers.maya_rigging_controller import \
     MayaRiggingController

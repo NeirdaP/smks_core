@@ -9,8 +9,7 @@ class EyeRigBuilder(EyeBaseBuilder):
 
     def build(self):
         ind = Indent(0)
-        LOGGER.info('{}Creating rig for: {} ...'.format(
-            ind.nt(1), self.pymel_limb))
+        LOGGER.info(f'{ind.nt(1)}Creating rig for: {self.pymel_limb} ...')
         # self.check_naming_convention()
         for part in self.buildable_parts:
             part.create_rig()

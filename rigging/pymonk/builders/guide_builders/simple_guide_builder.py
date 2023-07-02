@@ -1,13 +1,14 @@
 import pymel.core as pm
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
 
 from smks_core.utils.maya.axes import show_local_axes
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder import BaseGuideBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder \
+    import BaseGuideBuilder
 
 
 class SimpleGuideBuilder(BaseGuideBuilder):

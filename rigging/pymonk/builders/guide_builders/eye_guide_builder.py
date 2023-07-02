@@ -4,14 +4,14 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging import create
 from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
-from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder import \
-    BaseGuideBuilder
+from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder \
+    import BaseGuideBuilder
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
-    import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    MissingGuideParentError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MissingGuideParentError
 
 
 class EyeGuideBuilder(BaseGuideBuilder):

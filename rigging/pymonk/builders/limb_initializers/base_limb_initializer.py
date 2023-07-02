@@ -6,10 +6,10 @@ from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
 from smks_core.rigging.pymonk.limbs.limb_settings.limb_exceptions \
     import ColorError
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
-    import AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_decorators \
-    import unlock_pymel_limb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_decorators import unlock_pymel_limb
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 

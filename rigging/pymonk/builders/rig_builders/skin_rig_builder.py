@@ -2,8 +2,8 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
     import BaseRigBuilder
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MissingPymelLimbAttributeError
 
 
 class SkinRigBuilder(BaseRigBuilder):
