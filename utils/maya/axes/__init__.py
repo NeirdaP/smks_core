@@ -139,11 +139,11 @@ def get_axis_from_vector_2d(vector_axis):
         else:
             LOGGER.info(f'ref_axis: {ref_axis} does not match vector_axis: '
                         f'{vector_axis}')
-
+    if not matching_indexes:
+        return None
     if len(matching_indexes) > 1:
-        raise ValueError(
-            'More than one ({}) reference axis matches input axis {}'.format(
-                len(matching_indexes), vector_axis))
+        raise ValueError(f'More than one ({len(matching_indexes)}) reference '
+                         f'axis matches input axis {vector_axis}')
     matching_index = matching_indexes[0]
     LOGGER.info(f'matching_index: {matching_index}')
     return ALL_AXES_2D[matching_index]

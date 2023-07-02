@@ -17,6 +17,7 @@ from .pymel_limb_exceptions import MissingPymelLimbAttributeError
 
 from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
 from .pymel_limb_attributes import AttributesEnum
+from ..limb import Limb
 
 
 class PymelLimbController(object):
@@ -473,39 +474,39 @@ class PymelLimbController(object):
         at_names = AttributesEnum.USER_SETTINGS
         return (pymel_limb.get_attribute(at_name) for at_name in at_names)
 
-    @classmethod
-    def get_limb_user_setting_attributes_dict(cls, pymel_limb):
-        """
-        Get a dict with the names of every settable attribute of a
-        PymelLimb as keys, and their current corresponding value.
-        :return: dict of every settable attribute of a
-        PymelLimb
-        :rtype: dict
-        """
-        user_setting_dict = {}
-        for attribute_model in AttributesEnum.USER_SETTINGS:
-            if attribute_model == AttributesEnum.SIDE:
-                user_setting_dict[attribute_model] = pymel_limb.get_side_name()
-            else:
-                try:
-                    user_setting_dict[attribute_model] = \
-                        pymel_limb.get_attribute(attribute_model).get()
-                except MissingPymelLimbAttributeError as e:
-                    LOGGER.warning(f'{str(e)}. Adding it as a new attribute '
-                                   f'to {pymel_limb}...')
-                    attr_type = attribute_model.attribute_type
-                    if not attr_type:
-                        raise TypeError(f'Expected an attr_type, got: '
-                                        f'{attr_type}.')
-                    limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
-                    LOGGER.info(f'Getting default value from limb_settings '
-                                f'{limb_settings}...')
-                    dv = getattr(limb_settings, attribute_model)
-                    LOGGER.info(f'dv: {dv}')
-                    pymel_limb.add_attr(attr_type, attribute_model, dv=dv)
-                    user_setting_dict[attribute_model] = \
-                        pymel_limb.get_attribute(attribute_model).get()
-        return user_setting_dict
+    # @classmethod
+    # def get_limb_user_setting_attributes_dict(cls, pymel_limb):
+    #     """
+    #     Get a dict with the names of every settable attribute of a
+    #     PymelLimb as keys, and their current corresponding value.
+    #     :return: dict of every settable attribute of a
+    #     PymelLimb
+    #     :rtype: dict
+    #     """
+    #     user_setting_dict = {}
+    #     for attribute_model in AttributesEnum.USER_SETTINGS:
+    #         if attribute_model == AttributesEnum.SIDE:
+    #             user_setting_dict[attribute_model] = pymel_limb.get_side_name()
+    #         else:
+    #             try:
+    #                 user_setting_dict[attribute_model] = \
+    #                     pymel_limb.get_attribute(attribute_model).get()
+    #             except MissingPymelLimbAttributeError as e:
+    #                 LOGGER.warning(f'{str(e)}. Adding it as a new attribute '
+    #                                f'to {pymel_limb}...')
+    #                 attr_type = attribute_model.attribute_type
+    #                 if not attr_type:
+    #                     raise TypeError(f'Expected an attr_type, got: '
+    #                                     f'{attr_type}.')
+    #                 limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+    #                 LOGGER.info(f'Getting default value from limb_settings '
+    #                             f'{limb_settings}...')
+    #                 dv = getattr(limb_settings, attribute_model)
+    #                 LOGGER.info(f'dv: {dv}')
+    #                 pymel_limb.add_attr(attr_type, attribute_model, dv=dv)
+    #                 user_setting_dict[attribute_model] = \
+    #                     pymel_limb.get_attribute(attribute_model).get()
+    #     return user_setting_dict
 
     def recursive_delete_limb_guides(self, pymel_limb, indent=0):
         """

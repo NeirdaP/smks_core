@@ -66,7 +66,7 @@ class AttributeModel(str):
         return self._max_value
 
     def get_args(self):
-        return tuple(self.attribute_type, )
+        return (self.attribute_type, )
 
     def get_kwargs(self):
         settings = (('min_value', self.min_value),

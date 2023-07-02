@@ -151,8 +151,8 @@ class MayaLimb(object):
             f'{type(attribute_model)})'
         attr_type = attribute_model.attribute_type
         assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-        args = attribute_model.get_args()
-        LOGGER.debug(f'args: {args}')
+        # args = list(attribute_model.get_args())
+        # LOGGER.debug(f'args: {args}')
         kwargs = attribute_model.get_kwargs()
         LOGGER.debug(f'kwargs: {kwargs}')
         limb_settings = self.limb_settings
@@ -161,7 +161,8 @@ class MayaLimb(object):
         dv = getattr(limb_settings, attribute_model)
         LOGGER.info(f'dv: {dv}')
         kwargs['dv'] = dv
-        return add_attr(self.pymel_limb, *args, **kwargs)
+        return add_attr(self.pymel_limb, attr_type, str(attribute_model),
+                        **kwargs)
 
     def get_attribute_or_default_value(self, attribute_model):
         """
@@ -180,6 +181,19 @@ class MayaLimb(object):
                            f'to {self.pymel_limb}...')
             self.add_limb_attribute(attribute_model)
 
+    def get_user_settings_attributes_dict(self):
+        """
+        Get a dict with the names of every settable attribute of a
+        PymelLimb as keys, and either their current corresponding value if not
+        None, or their default value from self.limb_settings.
+        :return: dict of every settable attribute of self.pymel_limb
+        :rtype: dict
+        """
+        user_setting_dict = {}
+        for attribute_model in AttributesEnum.USER_SETTINGS:
+            value = self.get_attribute_or_default_value(attribute_model)
+            user_setting_dict[attribute_model] = value
+        return user_setting_dict
 
     def get_connected_elements(self, attribute_name):
         """
