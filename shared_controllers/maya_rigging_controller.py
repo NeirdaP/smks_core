@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER
+from smks_core.rigging import squash
 from smks_core.rigging.rig_tools import add_nulls, add_cancel_nulls
 
 from smks_core.shared_controllers.maya_scene_controller import \
@@ -34,3 +35,9 @@ class MayaRiggingController(MayaSceneController):
                     f"{plural(nulls)} from "
                     f"{len(selected_transforms)} selected_transforms")
         self.select_items(selected_transforms)
+
+    @notify_user
+    def add_squash(self):
+        """Add Squash controller above selected item."""
+        for transform in self.selected_transforms:
+            squash.create_squash(transform)
