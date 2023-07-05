@@ -111,8 +111,6 @@ class AbstractBuilder(ABC):
             self.width = None
 
         self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
-        self.naming_args = dict(self.name_args)
-        self.naming_args['naming_convention'] = self.naming_convention
 
     global_rig_root_grp = item_root_limb_property('rig_root_grp', None)
     global_msh_grp = item_root_limb_property('msh_grp', None)
@@ -130,6 +128,12 @@ class AbstractBuilder(ABC):
     @property
     def builder_type(self):
         return self.__class__.__name__
+
+    @property
+    def naming_args(self):
+        naming_args = dict(self.name_args)
+        naming_args['naming_convention'] = self.naming_convention
+        return naming_args
 
     @property
     def pymel_limb(self):

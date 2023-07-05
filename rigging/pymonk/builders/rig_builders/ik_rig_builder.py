@@ -306,11 +306,9 @@ class IkRigBuilder(BaseRigBuilder):
         joint position.
         """
         root_ik_jnt = self.ik_joints[0]
-        parent = self.pymel_limb.get_best_fk_anim_parent()
+        parent = self.parent_pymel_limb.get_best_fk_anim_parent()
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
-        null = self._create_null('ik_anim', parent=parent,
-                                 matrix=matrix)
-
+        null = self._create_null('ik_anim', parent=parent, matrix=matrix)
         scale = (root_ik_jnt.radius.get(),) * 3
         self.ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.SQUARE, parent=null,

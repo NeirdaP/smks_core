@@ -115,6 +115,11 @@ class AttributesEnum:
     GUIDE_SYSTEM_NODES = MultiAttr('guide_system_nodes')
     GUIDES_MEMORY = MultiAttr('guides_memory')
     FOLLOWER_GUIDES = MultiAttr('follower_guides')
+    BEND_SYSTEM_GROUPS = MultiAttr('bend_system_groups')
+
+    # Ik Spline
+    IK_SPLINE_LEADER_SKIN_JOINTS = MultiAttr('ik_spline_leader_skin_joints')
+    IK_SPLINE_FOLLOWER_SKIN_JOINTS = MultiAttr('ik_spline_follower_skin_joints')
 
     # Skin Attributes
     SKIN_JOINTS = MultiAttr('skin_joints')

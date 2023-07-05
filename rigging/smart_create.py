@@ -13,6 +13,8 @@ DEFAULT_CREATION_MODE = 1
 
 
 def get_matrix_from_position(position):
+    assert len(position) == 3, f'Expected a 3 dimensional vector position, ' \
+                               f'got: {position} of type: {type(position)}.'
     matrix = list(IDENTITY)
     matrix[12:15] = position
     length = len(matrix)
@@ -22,9 +24,13 @@ def get_matrix_from_position(position):
 
 
 def get_ignore_selection_matrices(selected_items):
-    '''
-        Return single matrix at the world's identity
-    '''
+    """
+    Return single matrix at the world's identity
+    :param selected_items:
+    :type selected_items:
+    :return:
+    :rtype:
+    """
     return list(DEFAULT_MATRICES)
 
 

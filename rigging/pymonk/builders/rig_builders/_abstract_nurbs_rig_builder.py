@@ -1,0 +1,458 @@
+from abc import abstractmethod
+
+import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.rigging.ribbon_tools import attach_ribbon
+from smks_core.utils.maya.node_types import NodeTypes
+
+from smks_core.utils.python.math_tools import perpendicular_vector
+
+from smks_core.rigging.script_curve import get_curve_dict_from_transforms
+from smks_core.rigging.skinning import copy_skin
+from smks_core.rigging.blendshape_tools import add_input_blendshape
+
+from smks_core.utils.python.math_tools import similar_float_lists, \
+    compare_list_values
+from smks_core.utils.maya import axes
+from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.display import set_color
+
+from smks_core.rigging import mass_conservation
+from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.rigging.xforms import position_to_matrix
+
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import ExistingTipJointError, \
+    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
+    import BaseRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
+    import SkinProxyBuilder
+
+SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
+
+
+class _AbstractNurbsRigBuilder(BaseRigBuilder):
+    """
+    Base Ik Spline Rig builder that creates and Ik Spline Chain from skin_joints.
+    """
+
+    def __init__(self, pymel_limb, limb_settings):
+        super(_AbstractNurbsRigBuilder, self).__init__(pymel_limb, limb_settings)
+
+        try:
+            self.sections = self.pymel_limb.ribbon_sections.get()
+        except MissingPymelLimbAttributeError as e:
+            # TO REMOVE LATER
+            LOGGER.warning(f'{e}. Forcing 5 sections.')
+            self.sections = 5
+
+        self.base_name = self.pymel_limb.label
+        self._controls = None
+        self.add_mid_anims = self.pymel_limb.add_mid_anims
+
+        self._length_curve = None
+        # self._length_attr = None
+
+        self.curves = []
+        self.follicles = []
+        self.constraint_nulls = []
+        self.radii = []
+
+        self.periodic = False
+        self.width = 1.0
+
+        # self.u_joints = 1
+        # self.v_joints = int(self.sections)
+
+        # self.use_history = True
+        self.name_args['core_name'] = f'{self.limb_name}_nurbs'
+
+        self._skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
+
+    # Properties for items to be created
+    anim_grp = item_limb_property('anim_grp', None)
+    # ribbon_geometry = item_limb_property('ribbon_geometry', None)
+
+    @property
+    def skin_proxy_builder(self):
+        return self._skin_proxy_builder
+
+    @property
+    @abstractmethod
+    def leader_skin_joints(self):
+        pass
+
+    @property
+    @abstractmethod
+    def follower_skin_joints(self):
+        pass
+
+    @property
+    def mid_skin_joint(self):
+        return self.skin_joints[-1]
+
+    @property
+    def controls(self):
+        return self._controls
+
+    @controls.setter
+    def controls(self, controls):
+        if controls < 2:
+            raise ValueError('controls should be at minimum 2.')
+        self._controls = controls
+
+    @property
+    def length_curve(self):
+        return self._length_curve
+
+    # @property
+    # def length_attr(self):
+    #     return self._length_attr
+
+    def create_anim_grp(self):
+        self.anim_grp = self._create_group('anim', parent=self.global_anim_grp)
+
+    def _create_system_grp(self):
+        self.system_grp = self._create_group('system',
+                                             parent=self.global_system_grp)
+        if not self.system_grp:
+            raise RuntimeError('No system_grp were created.')
+
+    def _add_attr(self, *args, **kwargs):
+        """
+        Add a new attribute to self.system_grp
+        :param args:
+        :type args:
+        :param kwargs:
+        :type kwargs:
+        :return: new attr
+        :rtype: pm.Attribute
+        """
+        return add_attr(self.system_grp, *args, **kwargs)
+
+    def _create_width_curves(self):
+        """
+        DEPRECATED - Create width curves (at each desired control point)
+        """
+        self.curves = []
+        for i in range(self.splits):
+            offset = -self.length * .5 + (
+                        (self.length / (self.splits - 1)) * i)
+            curve = pm.curve(
+                d=1,
+                p=[(0, 0, self.width * .5),
+                   (0, 0, -self.width * .5)],
+                k=[0, 1],
+                name='_'.join([self.base_name, str(i), 'build', 'crv']))
+            position = [a * offset for a in self.aim_vector]
+            pm.xform(curve, ws=True, t=position)
+            self.curves.append(curve)
+        pm.parent(self.curves, self.system_grp)
+
+    def _create_curve(self, *args, pymonk_type=AttributesEnum.SYSTEM_NODES,
+                      **kwargs):
+        return super(_AbstractNurbsRigBuilder, self)._create_curve(
+            *args, pymonk_type=pymonk_type, **kwargs)
+
+    def _get_degree_to_cvs_amount(self, degree):
+        """
+        :param degree: 3 for cubic
+        :type degree: int
+        :return: amount of points based on self.controls and given degree.
+        :rtype: int
+        """
+        if degree != 3:
+            raise NotImplementedError('non cubic curves are not yet supported.')
+        return (self.controls * degree) - 2
+
+    def _create_length_curves(self, input_name='', degree=1):
+        """
+        Create in and out length curves base on given degree and input_name.
+        :param input_name: optional name. Default is ''
+        :type input_name: str
+        :param degree: optional degree value. 1 for linear, 3 for cubic.
+        Default is 1
+        :type degree: int
+        :return: list of curve transforms
+        :rtype: list
+        """
+        width = self.width  # width of each split
+        length = self.length  # length of each split
+        aim_vector = self.aim_vector
+        up_vector = perpendicular_vector(aim_vector, self.up_vector)
+        controls = self.controls
+
+        if degree == 1:
+            points_amount = int(controls)
+        elif degree == 3:
+            points_amount = self._get_degree_to_cvs_amount(degree)
+        else:
+            raise ValueError(f'Expected either a degree value of 1 or 3, got '
+                             f'{degree}.')
+
+        length_step = float(length) / (points_amount - 1)
+
+        curves = []
+        # create in and out curves
+        for i, _width in enumerate([-1, 1]):
+            particle = 'out' if i else 'in'
+            if input_name:
+                name = f'{particle}_{input_name}'
+            else:
+                name = particle
+            # Create a list to hold the coordinates of all curve points
+            points = []
+            for j in range(points_amount):
+                point = [(-length * .5 + j * length_step) * aim + _width * up
+                         for aim, up in zip(aim_vector, up_vector)]
+                LOGGER.debug(f'{SPACE}- {j} {point}')
+                points.append(point)
+            # Print the list of all 2D points
+            LOGGER.debug(f'points {len(points)}: ')
+            for point in points:
+                LOGGER.debug(f'{SPACE}- {point}')
+            curve = self._create_curve(name=name, periodic=self.periodic,
+                                       **{'p': points})
+            pm.parent(curve, self.system_grp)
+            curves.append(curve)
+        return curves
+
+    def _create_build_curves(self):
+        """
+        Create NurbsCurves that will help creating a NurbsSurface with a loft.
+        """
+        # self._create_width_curves()
+        self.straight_curves = self._create_length_curves('straight_low',
+                                                          degree=1)
+        self.curves = self._create_length_curves('', degree=3)
+
+    def _get_half_stretch_ratio_attr(self, curve_info_node, half=0):
+        """
+        Add a half stretch ratio system to calculate the stretch & squash
+        ratio on required half of a NurbsCurve.
+        :return: stretch_ratio attribute
+        """
+        length_curve = self.length_curve
+        assert length_curve is not None, f'Expected a length_curve, got: ' \
+                                         f'{length_curve} of type: ' \
+                                         f'{type(length_curve)}.'
+        # get upper/lower stretch amounts
+        num_cvs = pm.getAttr(f'{curve_info_node}.controlPoints', size=True)
+
+        half_name = ('start', 'end')[half]
+        arclen = self._create_node('arcLengthDimension',
+                                   extra_part=half_name, parent=self.system_grp)
+        # arclen.uParamValue.set((num_cvs - 1) * .5)
+        pm.setAttr(f'{arclen}.uParamValue', (num_cvs - 1) * .5)
+
+        if half:
+            # reverseCurve if in end mode (half = 1)
+            reverse_curve = self._create_node(
+                'reverseCurve', extra_part=f'{self.base_name}_'
+                                           f'{half_name[half]}')
+            pm.connectAttr(length_curve,
+                           reverse_curve.inputCurve)
+            signed_curve = reverse_curve.outputCurve
+        else:
+            # use given curve_from_surf as curve for start mode (half = 0)
+            signed_curve = length_curve
+
+        pm.connectAttr(signed_curve, arclen.nurbsGeometry)
+
+        # divide arcLength value to compare them
+        stretch_ratio_md = self._create_node(
+            'multiplyDivide', extra_part=f'{half_name}_stretch_ratio')
+        stretch_ratio_md.operation.set(2)
+        pm.connectAttr(arclen.arcLength, stretch_ratio_md.input1X)
+        stretch_ratio_md.input2X.set(arclen.arcLength.get())
+
+        return stretch_ratio_md.outputX
+
+    def _get_length_attr(self, length_curve):
+        ind = Indent(0)
+        LOGGER.debug(f'{ind.nt()}Adding mass compensation on {self.pymel_limb} '
+                     f'ribbon...')
+        # length_curve = self.length_curve
+        assert length_curve is not None, f'Expected a length_curve, got: ' \
+                                         f'{length_curve} of type: ' \
+                                         f'{type(length_curve)}'
+
+        curve_info_node = self._create_node(NodeTypes.CURVE_INFO)
+        LOGGER.info(f'{ind.nt(1)}curve_info_node: {curve_info_node}')
+
+        pm.connectAttr(length_curve.worldSpace[0], curve_info_node.inputCurve)
+
+        current_length = curve_info_node.arcLength.get()
+        LOGGER.info(f'{ind.nt(1)}current_length: {current_length}')
+
+        self._add_attr('separator', ln='length_info', nn='[LENGTH INFO]')
+        rest_length_attr = self._add_attr('double', 'rest_length',
+                                          dv=current_length)
+        assert rest_length_attr.get() > 0, 'Rest Length should not be equal ' \
+                                           'to 0 to avoid divisions y 0.'
+        # rest_length_attr.set(current_length)
+        current_length_attr = self._add_attr('double', 'current_length',
+                                             dv=current_length)
+        # self._add_attr('separator', ln='stretch_info', nn='[STRETCH INFO]')
+        # stretch_ratio_attr = self._add_attr('double', 'stretch_ratio', dv=1.0)
+        # mass_comp_attr = self._add_attr('double', 'mass_compensation', dv=1.0)
+
+        # for i in range(2):
+        #     half_stretch_ratio_attr = self._get_half_stretch_ratio_attr(
+        #         curve_info_node, half=i)
+
+        # self._length_attr = curve_info_node.arcLength
+        pm.connectAttr(curve_info_node.arcLength, current_length_attr)
+        self.current_length_attr = current_length_attr
+        self.rest_length_attr = rest_length_attr
+
+    def _add_mass_compensation(self):
+        """Add Mass Compensation."""
+        ind = Indent(0)
+        # length_attr = self.length_attr
+        assert isinstance(self.current_length_attr, pm.Attribute), \
+            f'Expected a Pymel Attribute, got: {self.current_length_attr} of ' \
+            f'type: {type(self.current_length_attr)}.'
+
+        # Add attributes
+        # rest_length_attr = self._add_attr('double', 'rest_length',
+        #                                   dv=self.length)
+        # current_length_attr = self._add_attr('double', 'current_length',
+        #                                      dv=self.length)
+        self._add_attr('separator', ln='stretch_info', nn='[STRETCH INFO]')
+        stretch_ratio_attr = self._add_attr('double', 'stretch_ratio', dv=1.0)
+        mass_comp_attr = self._add_attr('double', 'mass_compensation', dv=1.0)
+
+        # Connect attributes
+        # pm.connectAttr(length_attr, current_length_attr)
+        # divide to get stretch ratio
+        stretch_ratio_md = self._create_node('multiplyDivide',
+                                             extra_part='stretch_ratio')
+        stretch_ratio_md.operation.set(2)
+        pm.connectAttr(self.current_length_attr, stretch_ratio_md.input1X)
+        pm.connectAttr(self.rest_length_attr, stretch_ratio_md.input2X)
+        pm.connectAttr(stretch_ratio_md.outputX, stretch_ratio_attr)
+
+        mass_comp_output = mass_conservation.add_mass_conservation(
+            stretch_ratio_attr, core_name=self.base_name, side=self.side_name)
+        pm.connectAttr(mass_comp_output, mass_comp_attr)
+
+        for joint in self.follower_skin_joints:
+            LOGGER.debug(f'{ind.nt(2)}joint: {joint}')
+            for axis in 'xyz':
+                LOGGER.debug(f'{ind.nt(3)}axis: {axis}')
+                if axis == axes.get_axis_from_vector(self.aim_vector):
+                    source = stretch_ratio_attr
+                else:
+                    source = mass_comp_attr
+                LOGGER.debug(f'{ind.nt(3)}source: {source}')
+                destination = f'{joint}.s{axis}'
+                connections = set(pm.listConnections(destination, p=True))
+                if connections:
+                    LOGGER.debug(
+                        f'{ind.nt(3)}Found {len(connections)} already existing '
+                        f'connection on destination attr {destination}')
+                    for i, connection in enumerate(connections):
+                        LOGGER.debug(f'{ind.nt(4)}- {connection}')
+
+                        name = f'{joint}{i + 1}_scale{axis}_mass_comp'
+                        LOGGER.debug(f'{ind.nt(5)}Creating multDoubleLinear '
+                                     f'node with name {name}')
+                        mult = self._create_node('multDoubleLinear',
+                                                 extra_part=name)
+                        pm.connectAttr(connection, f'{mult}.input1')
+                        pm.connectAttr(f'{mult}.output', destination,
+                                       force=True)
+                        destination = f'{mult}.input2'
+                pm.connectAttr(source, destination)
+
+    def _add_skin_proxy_on_joints(self, joints_list):
+        """Add Skin Proxy on given joints."""
+        self.skin_proxy_builder.items = joints_list
+        self.skin_proxy_builder.name = self.limb_name
+        self.skin_proxy_builder.build()
+        if self.system_grp:
+            pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
+
+    @staticmethod
+    def _set_skin_weights(curve):
+        """
+        Set skinWeights of the given curve based on the actual distance
+        between CV and the two nearest joints.
+        :param curve:
+        :type curve:
+        :return:
+        :rtype:
+        """
+        # get the number of CVs in the curve
+        num_cvs = curve.numCVs()
+        # loop through each CV and print its position
+        for i in range(num_cvs):
+            cv_pos = curve.getCV(i)
+            print(f"CV {i}: {cv_pos}")
+
+    def _create_skin_proxy_curve(self):
+        joints = self.leader_skin_joints
+
+        curve_kwargs = get_curve_dict_from_transforms(joints)
+        self.skin_proxy_curve = self._create_curve(name='skin_proxy',
+                                                   periodic=False,
+                                                   **curve_kwargs)
+        skin_cluster = pm.skinCluster(self.skin_proxy_curve, joints, tsb=True,
+                                      bindMethod=0, maximumInfluences=1,
+                                      obeyMaxInfluences=True,
+                                      n=f'{self.skin_proxy_curve}_skinCluster')
+        pm.parent(self.skin_proxy_curve, self.system_grp)
+        pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
+
+    def _rebuild_straight_curves(self):
+        for i, curve in enumerate(self.straight_curves):
+            particle = 'out' if i else 'in'
+            name = f'straight_{particle}'
+            shape = self._create_node('nurbsCurve', extra_part=name,
+                                      parent=self.system_grp)
+            rebuild_node = self._create_node('rebuildCurve', extra_part=name)
+            pm.connectAttr(curve.getShape().worldSpace[0],
+                           rebuild_node.inputCurve)
+            spans = self._get_degree_to_cvs_amount(3) - 1
+            rebuild_node.spans.set(spans)
+            rebuild_node.degree.set(1)
+            rebuild_node.rebuildType.set(0)
+            rebuild_node.keepEndPoints.set(1)
+            rebuild_node.keepTangents.set(1)
+            rebuild_node.keepRange.set(1)
+            pm.connectAttr(rebuild_node.outputCurve, shape.create)
+            transform = shape.getTransform()
+            pm.parent(transform, self.system_grp)
+            self.straight_curves[i] = transform
+
+    def _blendshape_curves(self):
+        """
+        Create a blendshape node to deform main_crv to follow straight_crv
+        and/or round_crv.
+        :return:
+        :rtype:
+        """
+        blend_shape_nodes = []
+        for curves in zip(self.straight_curves, self.curves):
+            LOGGER.info(f'curves: {curves}')
+            # node = pm.blendShape(*curves, topologyCheck=True)
+            node = add_input_blendshape(
+                *curves, front_of_chain=False, prefix='', topology_check=True,
+                naming_convention=self.naming_convention)
+            blend_shape_nodes.append(node)
+        return blend_shape_nodes
+
+    @abstractmethod
+    def build(self):
+        pass
+
+    def delete(self):
+        pass
