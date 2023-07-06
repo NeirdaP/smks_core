@@ -112,6 +112,16 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
     def length_curve(self):
         return self._length_curve
 
+    @property
+    def leaders_display_attr(self):
+        return self.pymel_limb.get_attribute(
+            AttributesEnum.LEADERS_DISPLAY)
+
+    @property
+    def followers_display_attr(self):
+        return self.pymel_limb.get_attribute(
+            AttributesEnum.FOLLOWERS_DISPLAY)
+
     # @property
     # def length_attr(self):
     #     return self._length_attr
@@ -275,6 +285,26 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
+    def _create_follower_controller(
+            self, *args, pymonk_type=AttributesEnum.FOLLOWER_ANIMS,
+            **kwargs):
+        follower_anim = self._create_anim(
+            *args, line_width=PymonkEnum.FOLLOWER_CONTROLLER_WIDTH,
+            pymonk_type=pymonk_type, **kwargs)
+        pm.connectAttr(self.followers_display_attr,
+                       follower_anim.lodVisibility)
+        return follower_anim
+
+    def _create_leader_controller(
+            self, *args, pymonk_type=AttributesEnum.LEADER_ANIMS,
+            **kwargs):
+        leader_anim = self._create_anim(
+            *args, line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
+            pymonk_type=pymonk_type, **kwargs)
+        pm.connectAttr(self.leaders_display_attr,
+                       leader_anim.lodVisibility)
+        return leader_anim
+
     def _get_length_attr(self, length_curve):
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Adding mass compensation on {self.pymel_limb} '
@@ -411,6 +441,16 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
                                       n=f'{self.skin_proxy_curve}_skinCluster')
         pm.parent(self.skin_proxy_curve, self.system_grp)
         pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
+
+    def _create_leader_anim_null(
+            self, *args, pymonk_type=AttributesEnum.LEADER_ANIM_NULLS,
+            **kwargs):
+        LOGGER.debug('Creating leader_anim_null...')
+        LOGGER.debug(f'args: {args}')
+        LOGGER.debug(f'kwargs: {kwargs}')
+        LOGGER.debug(f'pymonk_type: {pymonk_type}')
+        null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
+        return null
 
     def _rebuild_straight_curves(self):
         for i, curve in enumerate(self.straight_curves):

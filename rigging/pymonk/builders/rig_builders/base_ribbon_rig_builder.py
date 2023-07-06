@@ -76,39 +76,29 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     @property
     def leader_skin_joints(self):
         return self.pymel_limb.get_connected_elements(
-            AttributesEnum.RIBBON_LEADER_SKIN_JOINTS)
+            AttributesEnum.LEADER_SKIN_JOINTS)
 
     @property
     def follower_skin_joints(self):
         follower_skin_joints = self.pymel_limb.get_connected_elements(
-            AttributesEnum.RIBBON_FOLLOWER_SKIN_JOINTS)
+            AttributesEnum.FOLLOWER_SKIN_JOINTS)
         LOGGER.debug(f'follower_skin_joints: {follower_skin_joints}')
         return follower_skin_joints
 
     @property
     def leader_anim_nulls(self):
         return self.pymel_limb.get_connected_elements(
-            AttributesEnum.RIBBON_LEADER_ANIM_NULLS)
+            AttributesEnum.LEADER_ANIM_NULLS)
 
     @property
     def leader_anims(self):
         return self.pymel_limb.get_connected_elements(
-            AttributesEnum.RIBBON_LEADER_ANIMS)
+            AttributesEnum.LEADER_ANIMS)
 
     @property
     def follower_anims(self):
         return self.pymel_limb.get_connected_elements(
-            AttributesEnum.RIBBON_FOLLOWER_ANIMS)
-
-    @property
-    def ribbon_leaders_display_attr(self):
-        return self.pymel_limb.get_attribute(
-            AttributesEnum.RIBBON_LEADERS_DISPLAY)
-
-    @property
-    def ribbon_followers_display_attr(self):
-        return self.pymel_limb.get_attribute(
-            AttributesEnum.RIBBON_FOLLOWERS_DISPLAY)
+            AttributesEnum.FOLLOWER_ANIMS)
 
     def _initialize_parameters(self):
         LOGGER.debug(f'skin_joints: {self.skin_joints}')
@@ -244,7 +234,7 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         pm.skinCluster(self.ribbon_geometry, self.leader_skin_joints, tsb=True)
 
     def _create_leader_anim_null(
-            self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIM_NULLS,
+            self, *args, pymonk_type=AttributesEnum.LEADER_ANIM_NULLS,
             **kwargs):
         LOGGER.debug('Creating leader_anim_null...')
         LOGGER.debug(f'args: {args}')
@@ -253,34 +243,14 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
         return null
 
-    def _create_follower_controller(
-            self, *args, pymonk_type=AttributesEnum.RIBBON_FOLLOWER_ANIMS,
-            **kwargs):
-        follower_anim = self._create_anim(
-            *args, line_width=PymonkEnum.RIBBON_FOLLOWER_CONTROLLER_WIDTH,
-            pymonk_type=pymonk_type, **kwargs)
-        pm.connectAttr(self.ribbon_followers_display_attr,
-                       follower_anim.lodVisibility)
-        return follower_anim
-
-    def _create_leader_controller(
-            self, *args, pymonk_type=AttributesEnum.RIBBON_LEADER_ANIMS,
-            **kwargs):
-        leader_anim = self._create_anim(
-            *args, line_width=PymonkEnum.RIBBON_LEADER_CONTROLLER_WIDTH,
-            pymonk_type=pymonk_type, **kwargs)
-        pm.connectAttr(self.ribbon_leaders_display_attr,
-                       leader_anim.lodVisibility)
-        return leader_anim
-
     def _create_anims(self):
         """Create Ribbon Controllers for both follower and leader joints."""
         self.create_anim_grp()
         if not self.anim_grp:
             raise RuntimeError('No anim_grp could be created')
 
-        for attribute_name in (AttributesEnum.RIBBON_LEADERS_DISPLAY,
-                               AttributesEnum.RIBBON_FOLLOWERS_DISPLAY):
+        for attribute_name in (AttributesEnum.LEADERS_DISPLAY,
+                               AttributesEnum.FOLLOWERS_DISPLAY):
             self.pymel_limb.add_attr('bool', attribute_name)
 
         settings = (
@@ -338,11 +308,11 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                     pm.scaleConstraint(controller, joint)
 
     def _create_leader_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = AttributesEnum.RIBBON_LEADER_SKIN_JOINTS
+        kwargs['pymonk_type'] = AttributesEnum.LEADER_SKIN_JOINTS
         return super(BaseRibbonRigBuilder, self)._create_joint(*args, **kwargs)
 
     def _create_follower_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = AttributesEnum.RIBBON_FOLLOWER_SKIN_JOINTS
+        kwargs['pymonk_type'] = AttributesEnum.FOLLOWER_SKIN_JOINTS
         return super(BaseRibbonRigBuilder, self)._create_joint(*args, **kwargs)
 
     def _create_follower_skin_joints(self, width):
@@ -402,8 +372,8 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         attach_ribbon(joints, self.leader_anim_nulls, self.leader_anims)
 
     def _tmp_check_display_attributes(self):
-        for attribute_name in (AttributesEnum.RIBBON_LEADERS_DISPLAY,
-                               AttributesEnum.RIBBON_FOLLOWERS_DISPLAY):
+        for attribute_name in (AttributesEnum.LEADERS_DISPLAY,
+                               AttributesEnum.FOLLOWERS_DISPLAY):
             try:
                 if pm.objExists(self.pymel_limb.get_attribute(attribute_name)):
                     raise RuntimeError(f'{self.pymel_limb} should not have any '
@@ -449,8 +419,8 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._attach_ribbon()
 
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(AttributesEnum.RIBBON_LEADER_ANIMS,
-                                  AttributesEnum.RIBBON_FOLLOWER_ANIMS))
+            anim_type_attributes=(AttributesEnum.LEADER_ANIMS,
+                                  AttributesEnum.FOLLOWER_ANIMS))
         self._post_build()
 
     def delete(self):

@@ -35,9 +35,8 @@ class AttributesEnum:
     SEGMENTS = ShortAttr('segments',
                          tooltip='Amount of sub-parts the limbs should have.')
     LIMB_SIDES = ShortAttr('limb_sides')
-    RIBBON_SECTIONS = ShortAttr('ribbon_sections',
-                                tooltip='Amount of follower joints the limbs '
-                                        'Ribbon should have.')
+    SECTIONS = ShortAttr('sections', tooltip='Amount of follower joints the '
+                                             'limbs Ribbon should have.')
 
 #  __        __   __  ___    ___       __          ___ ___  __
 # /__` |__| /  \ |__)  |      |  |  | /  \     /\   |   |  |__)
@@ -118,17 +117,14 @@ class AttributesEnum:
     BEND_SYSTEM_GROUPS = MultiAttr('bend_system_groups')
 
     # Ik Spline
-    IK_SPLINE_LEADER_SKIN_JOINTS = MultiAttr('ik_spline_leader_skin_joints')
-    IK_SPLINE_FOLLOWER_SKIN_JOINTS = MultiAttr('ik_spline_follower_skin_joints')
 
     # Skin Attributes
     SKIN_JOINTS = MultiAttr('skin_joints')
+    LEADER_SKIN_JOINTS = MultiAttr('leader_skin_joints')
+    FOLLOWER_SKIN_JOINTS = MultiAttr('follower_skin_joints')
     SKIN_JOINTS_MIRROR = AttributeModel('skin_joints_mirror')  # check if still needed
-    RIBBON_LEADER_SKIN_JOINTS = MultiAttr('ribbon_leader_skin_joints')
-    RIBBON_FOLLOWER_SKIN_JOINTS = MultiAttr('ribbon_follower_skin_joints')
 
     # Fk Attributes
-
     FK = AttributeModel('fk')
     FK_JOINTS = AttributeModel('fk_joints')
     FK_ANIMS = AttributeModel('fk_anims')
@@ -184,12 +180,12 @@ class AttributesEnum:
     DEFINITION = ShortAttr('definition')
 
     # Ribbon Attributes
-    RIBBON_LEADER_ANIM_NULLS = MultiAttr('ribbon_leader_anim_nulls')
-    RIBBON_LEADER_ANIMS = MultiAttr('ribbon_leader_anims')
-    RIBBON_FOLLOWER_ANIMS = MultiAttr('ribbon_follower_anims')
+    LEADER_ANIM_NULLS = MultiAttr('leader_anim_nulls')
+    LEADER_ANIMS = MultiAttr('leader_anims')
+    FOLLOWER_ANIMS = MultiAttr('follower_anims')
 
-    RIBBON_LEADERS_DISPLAY = BoolAttr('ribbon_leaders_display')
-    RIBBON_FOLLOWERS_DISPLAY = BoolAttr('ribbon_followers_display')
+    LEADERS_DISPLAY = BoolAttr('leaders_display')
+    FOLLOWERS_DISPLAY = BoolAttr('followers_display')
 
     # Anim Sets
     ALL_ANIM_SET = BoolAttr('all_anim_set')
@@ -202,7 +198,7 @@ class AttributesEnum:
                            INCREMENT,
                            LIMB_SIDES,
                            SEGMENTS,
-                           RIBBON_SECTIONS,
+                           SECTIONS,
                            ADD_MID_ANIMS,
                            AUTO_FOLLOW,
                            AUTO_MIRROR,
@@ -233,8 +229,8 @@ class AttributesEnum:
     # Attributes that should be protected from deletion during delete_attr
     DELETABLE_ATTRIBUTES = (FK,
                             IK,
-                            RIBBON_LEADERS_DISPLAY,
-                            RIBBON_FOLLOWERS_DISPLAY)
+                            LEADERS_DISPLAY,
+                            FOLLOWERS_DISPLAY)
 
     # Attribute Lists
     SYSTEM_SETTINGS = (INCREMENT,
@@ -254,12 +250,12 @@ class AttributesEnum:
                      FK_PARENT_SWITCH,
                      IK_PARENT_SWITCH,
                      ADD_RIBBON,
-                     RIBBON_SECTIONS,
+                     SECTIONS,
                      ADD_MID_ANIMS,
                      AIM_VECTOR,
                      UP_VECTOR,
                      GRAPH_DIRECTION)
-    ALL_ANIMS = (FK_ANIMS, IK_ANIMS, RIBBON_LEADER_ANIMS, RIBBON_FOLLOWER_ANIMS)
+    ALL_ANIMS = (FK_ANIMS, IK_ANIMS, LEADER_ANIMS, FOLLOWER_ANIMS)
 
     SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, GRAPH_POSITION, DIRECTION)
     SIGNED_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
@@ -271,11 +267,11 @@ class AttributesEnum:
     MOD_DELETE_ATTRIBUTES = (SYSTEM_NODES, )
 
     RIG_DELETE_ATTRIBUTES = (SKIN_JOINTS,
-                             RIBBON_LEADER_SKIN_JOINTS,
-                             RIBBON_FOLLOWER_SKIN_JOINTS,
-                             RIBBON_LEADER_ANIM_NULLS,
-                             RIBBON_LEADER_ANIMS,
-                             RIBBON_FOLLOWER_ANIMS,
+                             LEADER_SKIN_JOINTS,
+                             FOLLOWER_SKIN_JOINTS,
+                             LEADER_ANIM_NULLS,
+                             LEADER_ANIMS,
+                             FOLLOWER_ANIMS,
                              IK_SNAP,
                              IK_JOINTS,
                              IK_HANDLES,
@@ -286,18 +282,8 @@ class AttributesEnum:
                              ANIM_SETS,
                              FK,
                              IK,
-                             RIBBON_LEADERS_DISPLAY,
-                             RIBBON_FOLLOWERS_DISPLAY,
-                             'orient_switch',  # TO REMOVE LATER
-                             'fk_controllers',  # TO REMOVE LATER
-                             )
+                             LEADERS_DISPLAY,
+                             FOLLOWERS_DISPLAY)
 
     STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)
-
-    TYPES = {RIBBON_SECTIONS: 'short',
-             ADD_MID_ANIMS: 'short',
-             FK_ORIENT_SWITCH: 'bool',
-             FK_PARENT_SWITCH: 'bool',
-             IK_PARENT_SWITCH: 'bool',
-             GRAPH_DIRECTION: 'double2'}

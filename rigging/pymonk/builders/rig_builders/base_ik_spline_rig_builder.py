@@ -1,9 +1,11 @@
 import pymel.core as pm
 
+from smks_core.utils.maya.axes import AXES
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
 from smks_core.rigging.smart_create import get_matrix_from_position
+from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import update_matrix_position, IDENTITY
 
@@ -96,12 +98,12 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     @property
     def leader_skin_joints(self):
         return self.pymel_limb.get_connected_elements(
-            AttributesEnum.IK_SPLINE_LEADER_SKIN_JOINTS)
+            AttributesEnum.LEADER_SKIN_JOINTS)
 
     @property
     def follower_skin_joints(self):
         follower_skin_joints = self.pymel_limb.get_connected_elements(
-            AttributesEnum.IK_SPLINE_FOLLOWER_SKIN_JOINTS)
+            AttributesEnum.FOLLOWER_SKIN_JOINTS)
         LOGGER.debug(f'follower_skin_joints: {follower_skin_joints}')
         return follower_skin_joints
 
@@ -154,8 +156,8 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         if not self.anim_grp:
             raise RuntimeError('No anim_grp could be created')
 
-        for attribute_name in (AttributesEnum.RIBBON_LEADERS_DISPLAY,
-                               AttributesEnum.RIBBON_FOLLOWERS_DISPLAY):
+        for attribute_name in (AttributesEnum.LEADERS_DISPLAY,
+                               AttributesEnum.FOLLOWERS_DISPLAY):
             self.pymel_limb.add_attr('bool', attribute_name)
 
         settings = ((self.follower_skin_joints,
@@ -210,7 +212,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                     pm.parentConstraint(controller, joint)
                     pm.scaleConstraint(controller, joint)
 
-    def _create_curve_between_joints(self, start_joint, end_joint):
+    def _create_curve_between_joints(self, start_joint, end_joint, parent=None):
         """
         Create a straight curve between two given transform centers.
         :param start_joint:
@@ -220,9 +222,11 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         :return: curve transform
         :rtype: pm.nt.Transform
         """
+        if not parent:
+            parent = self.bend_system_grp
         curve_kwargs = get_curve_dict_from_transforms([start_joint, end_joint])
         linear_build_curve = self._create_curve(name=f'build', **curve_kwargs)
-        shape = self._create_node('nurbsCurve', parent=self.bend_system_grp)
+        shape = self._create_node('nurbsCurve', parent=parent)
         rebuild_node = self._create_node('rebuildCurve')
         pm.connectAttr(linear_build_curve.getShape().worldSpace[0],
                        rebuild_node.inputCurve)
@@ -241,7 +245,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return transform
 
     def _create_follower_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = AttributesEnum.IK_SPLINE_FOLLOWER_SKIN_JOINTS
+        kwargs['pymonk_type'] = AttributesEnum.FOLLOWER_SKIN_JOINTS
         return super(BaseIkSplineRigBuilder, self)._create_joint(*args,
                                                                  **kwargs)
 
@@ -274,9 +278,9 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         # Iterate through the points and get their coordinates
         matrices = []
-        for n in range(amount):
+        for i in range(amount):
             # Calculate the parameter value for the current point
-            parameter = n * param_interval / curve_length
+            parameter = i * param_interval / curve_length
 
             # Get the position of the point on the curve at the given parameter
             point = pm.pointOnCurve(curve, parameter=parameter,
@@ -306,7 +310,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return matrices
 
     def _create_leader_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = AttributesEnum.IK_SPLINE_LEADER_SKIN_JOINTS
+        kwargs['pymonk_type'] = AttributesEnum.LEADER_SKIN_JOINTS
         return super(BaseIkSplineRigBuilder, self)._create_joint(*args, **kwargs)
 
     def _get_ik_spline_forward_axis(self):
@@ -350,8 +354,8 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                side=side,
                                                extra_part='')
         ik_handle, effector = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],
-                                          sol='ikSplineSolver',
-                                          createCurve=False, curve=curve,
+                                          sol='ikSplineSolver', curve=curve,
+                                          createCurve=False, parentCurve=False,
                                           n=name)
         pm.parent(ik_handle, self.bend_system_grp)
         if start_twist_item and end_twist_item:
@@ -367,13 +371,13 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             pm.connectAttr(end_twist_item.worldMatrix[0],
                            ik_handle.dWorldUpMatrixEnd)
 
-    def _create_leader_skin_joints(self, leader_matrices, radius):
+    def _create_leader_skin_joints(self, leader_matrices, radius, parent=None):
+        if not parent:
+            parent = self.bend_system_grp
         leader_joints = []
         for i, matrix in enumerate(leader_matrices):
-            joint = self._create_leader_joint(f'leader_{i + 1}',
-                                              parent=self.bend_system_grp,
-                                              radius=radius,
-                                              matrix=matrix)
+            joint = self._create_leader_joint(f'leader_{i + 1}', parent=parent,
+                                              radius=radius, matrix=matrix)
             leader_joints.append(joint)
 
         pm.parent(leader_joints[1], leader_joints[0])
@@ -398,8 +402,10 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         #                                       radius=radius)
         #     pm.xform(joint, ws=True, t=pos)
 
-    def _create_follower_joints(self, follower_matrices, radius):
-        parent = self.bend_system_grp
+    def _create_follower_joints(self, follower_matrices, radius, parent=None):
+        if not parent:
+            parent = self.bend_system_grp
+
         follower_joints = []
         for i, matrix in enumerate(follower_matrices):
             joint = self._create_follower_joint(f'follower_{i + 1}',
@@ -417,26 +423,36 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         LOGGER.info('Building segment_bend_system...')
         self._create_bend_system_grp()
 
-        leader_curve = self._create_curve_between_joints(start_joint, end_joint)
+        leader_curve = self._create_curve_between_joints(start_joint, end_joint,
+                                                         parent=None)
 
         # Followers
         follower_matrices = self._get_evenly_spaced_matrices_along_curve(
-            self.sections, leader_curve, ref_joint=end_joint)
-        radius = end_joint.radius.get()
+            self.sections, leader_curve, ref_joint=start_joint)
+        radius = end_joint.radius.get() * .6
         follower_joints = self._create_follower_joints(follower_matrices,
-                                                       radius)
+                                                       radius,
+                                                       parent=start_joint)
 
         # Leaders
-        leader_matrices = self._get_cv_matrices_along_curve(self.controls,
-                                                            leader_curve,
-                                                            ref_joint=end_joint)
-        radius = start_joint.radius.get()
+        leader_matrices = self._get_cv_matrices_along_curve(
+            self.controls, leader_curve, ref_joint=start_joint)
+        radius = start_joint.radius.get() * .9
         leader_joints = self._create_leader_skin_joints(leader_matrices,
-                                                        radius)
+                                                        radius,
+                                                        parent=start_joint)
+        aim_vector_name = self.aim_vector_name
+        assert aim_vector_name in AXES, \
+            f'Expected a self.aim_vector_name in {AXES}, got: ' \
+            f'{aim_vector_name}.'
+        skip_axes = [axis for axis in AXES if axis != aim_vector_name]
+        pm.orientConstraint(end_joint, leader_joints[-1], mo=True,
+                            skip=skip_axes)
         name = self._get_name(NodeTypes.SKIN_CLUSTER, 'leader_crv')
         skin_cluster = pm.skinCluster(leader_curve, leader_joints, tsb=True,
                                       bindMethod=0, maximumInfluences=1,
                                       obeyMaxInfluences=True, n=name)
+        self._set_skin_weights(leader_curve)
 
         # Ik Spline
         self._get_length_attr(leader_curve)
@@ -447,9 +463,13 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         # Mass Compensation
         self._add_mass_compensation()
 
+        self._create_anims()
+
+        self._add_skin_proxy()
+
     def _tmp_check_display_attributes(self):
-        for attribute_name in (AttributesEnum.RIBBON_LEADERS_DISPLAY,
-                               AttributesEnum.RIBBON_FOLLOWERS_DISPLAY):
+        for attribute_name in (AttributesEnum.LEADERS_DISPLAY,
+                               AttributesEnum.FOLLOWERS_DISPLAY):
             try:
                 if pm.objExists(self.pymel_limb.get_attribute(attribute_name)):
                     raise RuntimeError(f'{self.pymel_limb} should not have any '
@@ -471,8 +491,14 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         joints_list = list(self.follower_skin_joints)
         joints_list.insert(0, self.leader_skin_joints[0])
         joints_list.append(self.leader_skin_joints[-1])
-        super(BaseIkSplineRigBuilder, self)._add_skin_proxy_on_joints(
-            joints_list)
+        # super(BaseIkSplineRigBuilder, self)._add_skin_proxy_on_joints(
+        #     joints_list)
+        self.skin_proxy_builder.items = joints_list
+        self.skin_proxy_builder.name = self.limb_name
+        self.skin_proxy_builder.name_args = self.name_args
+        self.skin_proxy_builder.build()
+        if self.system_grp:
+            pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
 
     def build(self):
         """
