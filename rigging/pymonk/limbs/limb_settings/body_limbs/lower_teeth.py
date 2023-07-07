@@ -12,4 +12,4 @@ class LowerTeeth(BaseCenterLimb):
         self.direction = (0, 1, 0)
         self.up_direction = (0, 0, -1)
         self.add_ribbon = False
-        self.ribbon_sections = 5
+        self.sections = 5

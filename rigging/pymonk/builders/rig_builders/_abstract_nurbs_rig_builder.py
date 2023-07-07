@@ -47,7 +47,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         super(_AbstractNurbsRigBuilder, self).__init__(pymel_limb, limb_settings)
 
         try:
-            self.sections = self.pymel_limb.ribbon_sections.get()
+            self.sections = self.pymel_limb.sections.get()
         except MissingPymelLimbAttributeError as e:
             # TO REMOVE LATER
             LOGGER.warning(f'{e}. Forcing 5 sections.')
@@ -285,6 +285,34 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
+    def _create_anims_from_nulls(self, nulls, scale, radius,
+                                 shape_type=ShapePresets.CIRCLE):
+        """
+        Create anim controllers from given nulls
+        :param nulls: list of nulls
+        :type nulls: tuple, list
+        :param scale: 3-dimensional scale value for the controller's shape.
+        :type scale: [float, float, float], (float, float, float)
+        :param radius:
+        :type radius: float
+        :param shape_type: shape preset type (default is CIRCLE from
+        ShapePresets).
+        :type shape_type: str
+        :return: list of created controllers
+        :rtype: list
+        """
+        anims = []
+        for i, null in enumerate(nulls):
+            leader_anim = self._create_leader_controller(
+                **{'name': f'leader_{i + 1}',
+                   'parent': null,
+                   'shape_direction': self.aim_vector,
+                   'shape_preset': shape_type,
+                   'scale': [_ * radius for _ in scale],
+                   'matrix': pm.xform(null, q=True, ws=True, matrix=True)})
+            anims.append(leader_anim)
+        return anims
+
     def _create_follower_controller(
             self, *args, pymonk_type=AttributesEnum.FOLLOWER_ANIMS,
             **kwargs):
@@ -343,7 +371,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         self.current_length_attr = current_length_attr
         self.rest_length_attr = rest_length_attr
 
-    def _add_mass_compensation(self):
+    def _add_mass_compensation(self, follower_skin_joints):
         """Add Mass Compensation."""
         ind = Indent(0)
         # length_attr = self.length_attr
@@ -374,7 +402,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
             stretch_ratio_attr, core_name=self.base_name, side=self.side_name)
         pm.connectAttr(mass_comp_output, mass_comp_attr)
 
-        for joint in self.follower_skin_joints:
+        for joint in follower_skin_joints:
             LOGGER.debug(f'{ind.nt(2)}joint: {joint}')
             for axis in 'xyz':
                 LOGGER.debug(f'{ind.nt(3)}axis: {axis}')
@@ -445,6 +473,17 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
     def _create_leader_anim_null(
             self, *args, pymonk_type=AttributesEnum.LEADER_ANIM_NULLS,
             **kwargs):
+        """
+        Create a null of pymonk_type LEADER_ANIM_NULLS
+        :param args:
+        :type args:
+        :param pymonk_type:
+        :type pymonk_type:
+        :param kwargs:
+        :type kwargs:
+        :return: null transform node
+        :rtype: pm.nt.Transform
+        """
         LOGGER.debug('Creating leader_anim_null...')
         LOGGER.debug(f'args: {args}')
         LOGGER.debug(f'kwargs: {kwargs}')

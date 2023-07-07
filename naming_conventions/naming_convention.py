@@ -295,13 +295,9 @@ class NamingConvention(object):
         from collections import OrderedDict
         controllers = OrderedDict()
         for key, value in list(self.special_core_names.items()):
-            # controllers[key] = '_'.join([
-            #     self.sides.get('center'), value, self.types.get('controller')
-            # ])
-            controllers[key] = self.get_name(
-                core_name=value, item_type='controller',
-                side='center',
-                extra_part='')
+            controllers[key] = self.get_name(core_name=value,
+                                             item_type='controller',
+                                             side='center', extra_part='')
         return controllers
 
     def get_side_particle(self, side):
@@ -315,9 +311,8 @@ class NamingConvention(object):
             side = side.lower()
         else:
             side = None
-
-        return self.get_dict_value(
-            'side', side, self.sides, self.get_printable_valid_sides())
+        return self.get_dict_value('side', side, self.sides,
+                                   self.get_printable_valid_sides())
 
     def get_special_core_name(self, core_name):
         """
@@ -371,8 +366,14 @@ class NamingConvention(object):
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
 
-        result_name = '_'.join([_f for _f in [
-            side_particle, core_name, extra_part, type_particle] if _f])
+        name_parts = [_f for _f in [side_particle, core_name, extra_part,
+                                    type_particle] if _f]
+        for part in name_parts:
+            print(f'- part: {part} (type: {type(part)})')
+            assert isinstance(part, str), f'Expected part of type str, ' \
+                                          f'got: {part} of type: ' \
+                                          f'{type(part)}.'
+        result_name = '_'.join(name_parts)
         return result_name
 
     def get_attr_name(self, att_type):

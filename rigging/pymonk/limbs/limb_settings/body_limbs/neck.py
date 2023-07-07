@@ -9,4 +9,4 @@ class Neck(BaseCenterLimb):
         self.offset = (0, 5, 0)
         self.length = 5
         self.add_ribbon = False
-        self.ribbon_sections = 5
+        self.sections = 5

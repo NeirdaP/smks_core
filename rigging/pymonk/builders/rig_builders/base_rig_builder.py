@@ -22,7 +22,8 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.utils.python.math_tools import compare_list_values
+from smks_core.utils.python.math_tools import compare_list_values, \
+    similar_float_lists
 
 
 class BaseRigBuilder(AbstractRigBuilder):
@@ -339,6 +340,24 @@ class BaseRigBuilder(AbstractRigBuilder):
                 LOGGER.debug(f'{i1} {i2}')
             raise ValueError(f'Some values do not match between {matrix1} and '
                              f'{matrix2}.')
+
+    @staticmethod
+    def _check_item_matrix(item, ref_matrix):
+        """
+        Check that given item's world matrix is equal to ref_matrix.
+        :param item: item to check
+        :type item: pm.nt.Transform
+        :param ref_matrix: tuple or list of 16 values
+        :type ref_matrix: list, tuple
+        :return: True if items' world matrix is equal to ref_matrix.
+        :rtype: bool
+        """
+        bend_anim_matrix = pm.xform(item, q=True, ws=True, matrix=True)
+        if not similar_float_lists(bend_anim_matrix, ref_matrix):
+            raise ValueError(f'Expected matrix:\n{ref_matrix}\nfor new '
+                             f'bend_anim {item}, got:\n'
+                             f'{bend_anim_matrix}')
+        return True
 
     @abstractmethod
     def build(self):

@@ -45,7 +45,7 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         super(BaseRibbonRigBuilder, self).__init__(pymel_limb, limb_settings)
 
         try:
-            self.sections = self.pymel_limb.ribbon_sections.get()
+            self.sections = self.pymel_limb.sections.get()
         except MissingPymelLimbAttributeError as e:
             # TO REMOVE LATER
             LOGGER.warning(f'{e}. Forcing 5 sections.')

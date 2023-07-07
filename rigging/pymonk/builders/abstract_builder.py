@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER, Indent, SPACE
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya import IDENTITY
@@ -314,6 +314,8 @@ class AbstractBuilder(ABC):
         :return: joint node
         :rtype: pm.nt.Joint
         """
+        for k, v in self.naming_args.items():
+            LOGGER.info(f'{SPACE}- k: {k}, v: {v}')
         joint = create.joint(matrix=matrix, extra_part=name, parent=parent,
                              radius=radius, **self.naming_args)
         try:

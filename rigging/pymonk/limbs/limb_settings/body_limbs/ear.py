@@ -31,7 +31,7 @@ class Ear(BaseSideLimb):
         self.add_ik = False
         self.fk_orient_switch = False
         self.add_ribbon = False
-        self.ribbon_sections = 5
+        self.sections = 5
 
     @property
     def conditional_rig_builders(self):

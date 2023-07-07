@@ -31,7 +31,7 @@ class Leg(BaseSideLimb):
         self.fk_orient_switch = True
         self.ik_parent_switch = True
         self.add_ribbon = True
-        self.ribbon_sections = 10
+        self.sections = 10
         self.add_mid_anims = True
 
     @property

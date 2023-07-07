@@ -48,8 +48,10 @@ class PymelLimb(AbstractPymelLimb):
             attribute_type = attr_name.attribute_type
             min_value = attr_name.min_value
             max_value = attr_name.max_value
+            keyable = attr_name.keyable
             new_attr = add_attr(new_node, attribute_type, attr_name,
-                                min_value=min_value, max_value=max_value)
+                                min_value=min_value, max_value=max_value,
+                                keyable=keyable)
 
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`

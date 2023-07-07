@@ -12,7 +12,7 @@ class UpperLip(ThreeSidesLimb):
         self.shape_direction = (0, 0, 1)
         self.segments = 3
         self.add_ribbon = True
-        self.ribbon_sections = 5
+        self.sections = 5
 
     def get_guide_builder(self, pymel_limb):
         return SimpleGuideBuilder(pymel_limb, self)

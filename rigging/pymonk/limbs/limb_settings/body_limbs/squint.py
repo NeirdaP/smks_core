@@ -9,6 +9,6 @@ class Squint(BaseCenterLimb):
         self.segments = 1
         self.length = 5
         self.add_ribbon = False
-        self.ribbon_sections = 5
+        self.sections = 5
         self.add_mid_anims = False
         self.auto_follow = False

@@ -136,6 +136,7 @@ class AttributesEnum:
         'add_ik', tooltip='Add Inverse Kinematics to the Limb during build.')
     IK = AttributeModel('ik')
     IK_JOINTS = MultiAttr('ik_joints')
+    IK_SPLINE_JOINTS = MultiAttr('ik_spline_joints')
     IK_ANIMS = MultiAttr('ik_anims')
     IK_HANDLES = MultiAttr('ik_handles')
     IK_HANDLE_NULL = BoolAttr('ik_handle_null')

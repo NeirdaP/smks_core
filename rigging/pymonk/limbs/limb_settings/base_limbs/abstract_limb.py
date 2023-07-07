@@ -55,7 +55,7 @@ class AbstractLimb(object):
         self.fk_parent_switch = False
         self.ik_parent_switch = False
         self.add_ribbon = False
-        self.ribbon_sections = 5
+        self.sections = 5
         self.add_mid_anims = False
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 

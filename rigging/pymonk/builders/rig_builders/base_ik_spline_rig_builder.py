@@ -1,30 +1,28 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.axes import AXES
-from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.builders.rig_builders._abstract_nurbs_rig_builder\
-    import _AbstractNurbsRigBuilder
-from smks_core.rigging.smart_create import get_matrix_from_position
-from smks_core.utils.maya.axes import get_axis_from_vector
+from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import update_matrix_position, IDENTITY
-
+from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.python.math_tools import perpendicular_vector
-
-from smks_core.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.rigging.skinning import copy_skin
-from smks_core.rigging.blendshape_tools import add_input_blendshape
-
 from smks_core.utils.python.math_tools import similar_float_lists, \
     compare_list_values
 from smks_core.utils.maya import axes
-from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.display import set_color
 
-from smks_core.rigging import mass_conservation
+from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.rigging.smart_create import get_matrix_from_position
+from smks_core.rigging.skinning import copy_skin
+from smks_core.rigging.blendshape_tools import add_input_blendshape
+from smks_core.rigging import mass_conservation
 from smks_core.rigging.xforms import position_to_matrix
 
+from smks_core.rigging.pymonk.builders.rig_builders._abstract_nurbs_rig_builder\
+    import _AbstractNurbsRigBuilder
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingTipJointError, \
@@ -35,6 +33,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
     import SkinProxyBuilder
+
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -48,7 +47,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         super(BaseIkSplineRigBuilder, self).__init__(pymel_limb, limb_settings)
 
         try:
-            self.sections = self.pymel_limb.ribbon_sections.get()
+            self.sections = self.pymel_limb.sections.get()
         except MissingPymelLimbAttributeError as e:
             # TO REMOVE LATER
             LOGGER.warning(f'{e}. Forcing 5 sections.')
@@ -150,67 +149,198 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         """
         return add_attr(self.bend_system_grp, *args, **kwargs)
 
-    def _create_anims(self):
-        """Create Ribbon Controllers for both follower and leader joints."""
-        self.create_anim_grp()
-        if not self.anim_grp:
-            raise RuntimeError('No anim_grp could be created')
+    # def _create_bend_anims(self, joints, shape_type, scale, label):
+    #     """Create bend anim controllers either for follower or leader joints."""
+    #     valid_labels = ('leader', 'follower')
+    #     assert pm.objExists(self.anim_grp), f'Expected anim_grp, got: ' \
+    #                                         f'{self.anim_grp}.'
+    #     assert label in valid_labels, f'Expected a label from {valid_labels}, '\
+    #                                   f'got: {label}.'
+    #
+    #     aim_vector = self.aim_vector
+    #     anim_grp = self.anim_grp
+    #
+    #     sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
+    #     bend_anims = []
+    #     for i, joint in enumerate(joints):
+    #         increment = i + 1
+    #         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+    #         kwargs = {'name': f'{label}_{increment}', 'parent': sub_anim_grp,
+    #                   'matrix': matrix}
+    #         if label == 'leader':
+    #             null = self._create_leader_anim_null(**kwargs)
+    #         else:
+    #             null = self._create_null(**kwargs)
+    #         radius = joint.radius.get()
+    #         kwargs.update({'shape_direction': aim_vector,
+    #                        'shape_preset': shape_type,
+    #                        'parent': null,
+    #                        'scale': [_ * radius for _ in scale]})
+    #         if label == 'follower':
+    #             bend_anim = self._create_follower_controller(**kwargs)
+    #             joint_to_constrain = self._create_follower_joint(
+    #                 label, matrix=matrix, radius=radius, parent=bend_anim)
+    #             # To remove later
+    #             self._check_item_matrix(joint_to_constrain, ref_matrix=matrix)
+    #         elif label == 'leader':
+    #             bend_anim = self._create_leader_controller(**kwargs)
+    #             joint_to_constrain = joint
+    #         else:
+    #             raise RuntimeError(f'Unexpected label: {label}.')
+    #
+    #         # Check controller matrix - to remove later
+    #         self._check_item_matrix(bend_anim, ref_matrix=matrix)  # remove
+    #
+    #         pm.parentConstraint(bend_anim, joint_to_constrain)
+    #         pm.scaleConstraint(bend_anim, joint_to_constrain)
+    #
+    #         ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side_name)
+    #         set_color(bend_anim, ik_color)
+    #         bend_anims.append(bend_anim)
+    #     return bend_anims
 
-        for attribute_name in (AttributesEnum.LEADERS_DISPLAY,
-                               AttributesEnum.FOLLOWERS_DISPLAY):
-            self.pymel_limb.add_attr('bool', attribute_name)
+    def _create_leader_anim_nulls(self, leader_skin_joints, parent=None):
+        """
+        Create leader_anim_nulls for every given joint in the
+        leader_skin_joints list.
+        :param leader_skin_joints:
+        :type leader_skin_joints: list, tuple
+        :param parent: optional parent node
+        :type parent:
+        :return: created leader_anim_nulls
+        :rtype: list, tuple
+        """
+        leader_anim_nulls = []
+        for i, joint in enumerate(leader_skin_joints):
+            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+            null = self._create_leader_anim_null(**{'name': f'leader_{i + 1}',
+                                                    'parent': parent,
+                                                    'matrix': matrix})
+            leader_anim_nulls.append(null)
+        return leader_anim_nulls
 
-        settings = ((self.follower_skin_joints,
-                     ShapePresets.SQUARE, (1,) * 3, 'follower'),
-                    (self.leader_skin_joints,
-                     ShapePresets.ROUNDARROW, (1, ) * 3, 'leader'))
-        follicles = self.follicles
-        aim_vector = self.aim_vector
+    def _create_follower_anim_nulls(self, ik_spline_joints, parent=None):
+        """
+        Create a null for each joint in ik_spline_joints list, and apply parent
+        and scale constraint between them.
+        :param ik_spline_joints: list of joints
+        :type ik_spline_joints: tuple, list
+        :param parent: optional parent for every created null
+        :type parent: pm.nt.Transform, pm.nt.Joint
+        :return: newly created follower_anim_nulls
+        :rtype: list, tuple
+        """
+        leader_anim_nulls = []
+        for i, joint in enumerate(ik_spline_joints):
+            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+            null = self._create_null(**{'name': f'follower_{i + 1}',
+                                        'parent': parent, 'matrix': matrix})
+            pm.parentConstraint(joint, null)
+            pm.scaleConstraint(joint, null)
+            leader_anim_nulls.append(null)
+        return leader_anim_nulls
+
+    @staticmethod
+    def _parent_leader_anims(leader_anims, leader_anim_nulls):
+        amount = len(leader_anim_nulls)
+        assert amount == 5, f'Expected 5 leader_anim_nulls, got: {amount}.'
+        pm.parent(leader_anim_nulls[1], leader_anims[0])
+        pm.parent(leader_anim_nulls[-2], leader_anims[-1])
+
+    def _mass_constrain_items(self, leader_items, follower_items):
+        for leader_item, follower_item in zip(leader_items, follower_items):
+            pm.parentConstraint(leader_item, follower_item)
+            pm.scaleConstraint(leader_item, follower_item)
+
+    def _create_leader_anims_from_nulls(self, leader_anim_nulls, scale, radius,
+                                        shape_type=ShapePresets.ROUNDARROW):
+        return self._create_anims_from_nulls(leader_anim_nulls, scale, radius,
+                                      shape_type=shape_type)
+
+    def _create_follower_anims_from_nulls(self, follower_anim_nulls, radius,
+                                          scale=(1,) * 3,
+                                          shape_type=ShapePresets.SQUARE):
+        return self._create_anims_from_nulls(follower_anim_nulls, scale, radius,
+                                             shape_type=shape_type)
+
+    def _create_follower_skin_joints_from_anims(self, anims):
+        """
+        Create anim controllers from given nulls
+        :param anims: list of anim controllers
+        :type anims: tuple, list
+        :return: list of created controllers
+        :rtype: list
+        """
+        follower_skin_joints = []
+        for i, anim in enumerate(anims):
+            follower_skin_joint = self._create_follower_skin_joint(
+                **{'name': f'leader_{i + 1}', 'parent': anim,
+                   'matrix': pm.xform(anim, q=True, ws=True, matrix=True)})
+            follower_skin_joints.append(follower_skin_joint)
+        return follower_skin_joints
+
+    def _create_leader_anims_system_from_leader_joints(self,
+                                                       leader_skin_joints,
+                                                       start_joint,
+                                                       end_joint):
+        label = 'leader'
+        assert pm.objExists(self.anim_grp), f'Expected anim_grp, got: ' \
+                                            f'{self.anim_grp}.'
+        anim_grp = self.anim_grp
+        sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
+
+        anim_null = self._create_null(
+            f'{label}_anim',
+            parent=sub_anim_grp,
+            matrix=pm.xform(start_joint, q=True, ws=True, matrix=True))
+        pm.parentConstraint(start_joint, anim_null)
+        pm.connectAttr(start_joint.sx, anim_null.sx)
+        pm.connectAttr(start_joint.sy, anim_null.sy)
+        pm.connectAttr(start_joint.sz, anim_null.sz)
+        # pm.scaleConstraint(start_joint, anim_null)
+
+        leader_anim_nulls = self._create_leader_anim_nulls(leader_skin_joints,
+                                                           parent=anim_null)
+        radius = leader_skin_joints[0].radius.get()
+        leader_anims = self._create_leader_anims_from_nulls(
+            leader_anim_nulls,
+            scale=(1,) * 3,
+            radius=radius)
+        self._parent_leader_anims(leader_anims, leader_anim_nulls)
+        self._mass_constrain_items(leader_anims, leader_skin_joints)
+        self._constraint_leader_anim_null_twist_axis(end_joint,
+                                                     leader_anim_nulls[-1])
+
+    def _constraint_leader_anim_null_twist_axis(self, leader_joint,
+                                                constrained_null):
+        """
+        Apply an orient constraint on twist axis only (self.aim_vector)
+        :param leader_joint:
+        :type leader_joint: pm.nt.Joint
+        :param constrained_null:
+        :type constrained_null: pm.nt.Transform
+        """
+        aim_vector_name = self.aim_vector_name
+        assert aim_vector_name in AXES, f'Expected a self.aim_vector_name in ' \
+                                        f'{AXES}, got: {aim_vector_name}.'
+        skip_axes = [axis for axis in AXES if axis != aim_vector_name]
+        pm.orientConstraint(leader_joint, constrained_null, mo=True,
+                            skip=skip_axes)
+
+    def _create_follower_anims_and_joints(self, ik_spline_joints):
+        label = 'follower'
+        assert pm.objExists(self.anim_grp), f'Expected anim_grp, got: ' \
+                                            f'{self.anim_grp}.'
         anim_grp = self.anim_grp
 
-        for joints, shape_type, scale, label in settings:
-            sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
-            for i, joint in enumerate(joints):
-                increment = i + 1
-                matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-                kwargs = {'name': f'{label}_{increment}',
-                          'parent': sub_anim_grp,
-                          'matrix': matrix}
-                if label == 'leader':
-                    null = self._create_leader_anim_null(**kwargs)
-                else:
-                    null = self._create_null(**kwargs)
-                kwargs.update({'shape_direction': aim_vector,
-                               'shape_preset': shape_type,
-                               'parent': null,
-                               'scale': [_ * joint.radius.get() for _ in scale]
-                               })
-                if label == 'follower':
-                    controller = self._create_follower_controller(**kwargs)
-                elif label == 'leader':
-                    controller = self._create_leader_controller(**kwargs)
-                else:
-                    raise NameError(f'Unrecognized label \'{label}\'.')
+        sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
 
-                # Check controller matrix
-                controller_matrix = pm.xform(controller, q=True, ws=True,
-                                             matrix=True)
-                if not similar_float_lists(controller_matrix, matrix):
-                    raise ValueError(f'Expected matrix:\n{matrix}\nfor new '
-                                     f'controller {controller}, got:\n'
-                                     f'{controller_matrix}')
-
-                ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side_name)
-                set_color(controller, ik_color)
-                if label == 'follower':
-                    pm.parentConstraint(follicles[i], null, mo=True)
-                    constraint_null = self.constraint_nulls[i]
-                    pm.parentConstraint(controller, constraint_null)
-                    pm.scaleConstraint(controller, constraint_null)
-
-                else:
-                    pm.parentConstraint(controller, joint)
-                    pm.scaleConstraint(controller, joint)
+        follower_anim_nulls = self._create_follower_anim_nulls(
+            ik_spline_joints, parent=sub_anim_grp)
+        radius = ik_spline_joints[0].radius.get()
+        follower_anims = self._create_follower_anims_from_nulls(
+            follower_anim_nulls, radius=radius)
+        self._create_follower_skin_joints_from_anims(follower_anims)
 
     def _create_curve_between_joints(self, start_joint, end_joint, parent=None):
         """
@@ -244,8 +374,15 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         pm.parent(transform, self.bend_system_grp)
         return transform
 
-    def _create_follower_joint(self, *args, **kwargs):
+    def _create_ik_spline_joint(self, *args, **kwargs):
+        kwargs['pymonk_type'] = AttributesEnum.IK_SPLINE_JOINTS
+        return super(BaseIkSplineRigBuilder, self)._create_joint(*args,
+                                                                 **kwargs)
+
+    def _create_follower_skin_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = AttributesEnum.FOLLOWER_SKIN_JOINTS
+        for k, v in kwargs.items():
+            LOGGER.info(f'{SPACE}- k: {k}, v: {v}')
         return super(BaseIkSplineRigBuilder, self)._create_joint(*args,
                                                                  **kwargs)
 
@@ -380,8 +517,8 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                               radius=radius, matrix=matrix)
             leader_joints.append(joint)
 
-        pm.parent(leader_joints[1], leader_joints[0])
-        pm.parent(leader_joints[-2], leader_joints[-1])
+        # pm.parent(leader_joints[1], leader_joints[0])
+        # pm.parent(leader_joints[-2], leader_joints[-1])
         return leader_joints
 
         # length = self.length
@@ -402,18 +539,18 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         #                                       radius=radius)
         #     pm.xform(joint, ws=True, t=pos)
 
-    def _create_follower_joints(self, follower_matrices, radius, parent=None):
+    def _create_ik_spline_joints(self, follower_matrices, radius, parent=None):
         if not parent:
             parent = self.bend_system_grp
 
-        follower_joints = []
+        ik_spline_joints = []
         for i, matrix in enumerate(follower_matrices):
-            joint = self._create_follower_joint(f'follower_{i + 1}',
-                                                parent=parent, radius=radius,
-                                                matrix=matrix)
+            joint = self._create_ik_spline_joint(f'follower_{i + 1}',
+                                                 parent=parent, radius=radius,
+                                                 matrix=matrix)
             parent = joint
-            follower_joints.append(joint)
-        return follower_joints
+            ik_spline_joints.append(joint)
+        return ik_spline_joints
 
     def _build_segment_bend_system(self, start_joint, end_joint):
         """
@@ -430,9 +567,9 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         follower_matrices = self._get_evenly_spaced_matrices_along_curve(
             self.sections, leader_curve, ref_joint=start_joint)
         radius = end_joint.radius.get() * .6
-        follower_joints = self._create_follower_joints(follower_matrices,
-                                                       radius,
-                                                       parent=start_joint)
+        ik_spline_joints = self._create_ik_spline_joints(follower_matrices,
+                                                         radius,
+                                                         parent=start_joint)
 
         # Leaders
         leader_matrices = self._get_cv_matrices_along_curve(
@@ -441,13 +578,6 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_joints = self._create_leader_skin_joints(leader_matrices,
                                                         radius,
                                                         parent=start_joint)
-        aim_vector_name = self.aim_vector_name
-        assert aim_vector_name in AXES, \
-            f'Expected a self.aim_vector_name in {AXES}, got: ' \
-            f'{aim_vector_name}.'
-        skip_axes = [axis for axis in AXES if axis != aim_vector_name]
-        pm.orientConstraint(end_joint, leader_joints[-1], mo=True,
-                            skip=skip_axes)
         name = self._get_name(NodeTypes.SKIN_CLUSTER, 'leader_crv')
         skin_cluster = pm.skinCluster(leader_curve, leader_joints, tsb=True,
                                       bindMethod=0, maximumInfluences=1,
@@ -456,15 +586,16 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         # Ik Spline
         self._get_length_attr(leader_curve)
-        self._create_ik_spline(follower_joints, leader_curve,
+        self._create_ik_spline(ik_spline_joints, leader_curve,
                                start_twist_item=leader_joints[0],
                                end_twist_item=leader_joints[-1])
+        self._create_leader_anims_system_from_leader_joints(leader_joints,
+                                                            start_joint,
+                                                            end_joint)
+        self._create_follower_anims_and_joints(ik_spline_joints)
 
         # Mass Compensation
-        self._add_mass_compensation()
-
-        self._create_anims()
-
+        self._add_mass_compensation(ik_spline_joints)
         self._add_skin_proxy()
 
     def _tmp_check_display_attributes(self):
@@ -512,6 +643,10 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             LOGGER.warning(str(e))
         #
         self._initialize_parameters()
+        self.create_anim_grp()
+        for attribute_name in (AttributesEnum.LEADERS_DISPLAY,
+                               AttributesEnum.FOLLOWERS_DISPLAY):
+            self.pymel_limb.add_attr('bool', attribute_name)
         #
         last_joint = None
         settings = []
