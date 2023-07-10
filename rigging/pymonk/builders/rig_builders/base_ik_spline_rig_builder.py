@@ -126,28 +126,17 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         for i, joint in enumerate(self.skin_joints):
             LOGGER.debug(f'    - [{i}] {joint}')
 
-    def _create_bend_system_grp(self):
-        """
-        Create a self.bend_system_grp that will receive all necessary attribute to
-        modify the bend settings.
-        """
-        self.bend_system_grp = self._create_group(
-            'system', parent=self.system_grp,
-            pymonk_type=AttributesEnum.BEND_SYSTEM_GROUPS)
-        if not self.bend_system_grp:
-            raise RuntimeError('No system_grp were created.')
-
-    def _add_attr(self, *args, **kwargs):
-        """
-        Add a new attribute to self.system_grp
-        :param args:
-        :type args:
-        :param kwargs:
-        :type kwargs:
-        :return: new attr
-        :rtype: pm.Attribute
-        """
-        return add_attr(self.bend_system_grp, *args, **kwargs)
+    # def _add_attr(self, *args, **kwargs):
+    #     """
+    #     Add a new attribute to self.system_grp
+    #     :param args:
+    #     :type args:
+    #     :param kwargs:
+    #     :type kwargs:
+    #     :return: new attr
+    #     :rtype: pm.Attribute
+    #     """
+    #     return add_attr(self.bend_system_grp, *args, **kwargs)
 
     # def _create_bend_anims(self, joints, shape_type, scale, label):
     #     """Create bend anim controllers either for follower or leader joints."""
@@ -320,10 +309,12 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         :param constrained_null:
         :type constrained_null: pm.nt.Transform
         """
-        aim_vector_name = self.aim_vector_name
-        assert aim_vector_name in AXES, f'Expected a self.aim_vector_name in ' \
-                                        f'{AXES}, got: {aim_vector_name}.'
-        skip_axes = [axis for axis in AXES if axis != aim_vector_name]
+        abs_aim_vector_name = self.abs_aim_vector_name
+        assert abs_aim_vector_name in AXES, f'Expected a ' \
+                                            f'self.abs_aim_vector_name in ' \
+                                            f'{AXES}, got: ' \
+                                            f'{abs_aim_vector_name}.'
+        skip_axes = [axis for axis in AXES if axis != abs_aim_vector_name]
         pm.orientConstraint(leader_joint, constrained_null, mo=True,
                             skip=skip_axes)
 
@@ -585,7 +576,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._set_skin_weights(leader_curve)
 
         # Ik Spline
-        self._get_length_attr(leader_curve)
+        self._get_length_attr(leader_curve.worldSpace[0])
         self._create_ik_spline(ik_spline_joints, leader_curve,
                                start_twist_item=leader_joints[0],
                                end_twist_item=leader_joints[-1])
@@ -628,8 +619,8 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.skin_proxy_builder.name = self.limb_name
         self.skin_proxy_builder.name_args = self.name_args
         self.skin_proxy_builder.build()
-        if self.system_grp:
-            pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
+        # if self.system_grp:
+        #     pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
 
     def build(self):
         """

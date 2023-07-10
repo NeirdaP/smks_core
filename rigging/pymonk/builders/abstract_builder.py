@@ -218,7 +218,8 @@ class AbstractBuilder(ABC):
 
     def _get_name(self, item_type, extra_part=''):
         """
-        Return a name base on pymel_limbs's naming_convention, side and item_type
+        Return a name base on pymel_limbs's naming_convention, side and
+        item_type.
         :param item_type: item type that will define the name suffix
         :type item_type: str
         :param extra_part: optional extra string to add to the end of the name
@@ -233,6 +234,7 @@ class AbstractBuilder(ABC):
         return name
 
     def _create_node(self, item_type, extra_part='', parent=None,
+                     name_override=None,
                      pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Creates a transform node with the given name and type.
@@ -242,12 +244,22 @@ class AbstractBuilder(ABC):
         :type extra_part: str
         :param parent: optional parent transform
         :type parent: pm.nt.Transform
+        :param name_override: optional name_override to bypass the
+        self.name_args.
+        :type name_override: None, str
         :param pymonk_type:
         :type pymonk_type: str
         :return: newly created node.
         :rtype:
         """
-        node_name = self._get_name(item_type, extra_part)
+        if name_override:
+            assert isinstance(name_override, str), f'Expected a name override '\
+                                                   f'of type str, got: ' \
+                                                   f'{type(name_override)}.'
+            node_name = name_override
+        else:
+            node_name = self._get_name(item_type, extra_part)
+
         if item_type in MayaShapes.get_all_types() \
                 and not node_name.endswith('Shape'):
             node_name = f'{node_name}Shape'
@@ -543,7 +555,7 @@ class AbstractBuilder(ABC):
         self.root.connect_multi_element(global_group, pymonk_type)
         return global_group
 
-    def _create_group(self, name, parent=None,
+    def _create_group(self, name, parent=None, name_override=None,
                       pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Create a group named after self.side and self.limb_name with given
@@ -556,11 +568,16 @@ class AbstractBuilder(ABC):
         :type pymonk_type: str
         :param parent: optional parent transform
         :type parent: pm.nt.Transform
+        :param name_override: optional name_override to bypass the
+        self.name_args.
+        :type name_override: None, str
         :return: transform node
         :rtype: pm.nt.Transform
         """
         new_group = self._create_node(item_type='group', extra_part=name,
-                                      parent=parent, pymonk_type=pymonk_type)
+                                      parent=parent,
+                                      name_override=name_override,
+                                      pymonk_type=pymonk_type)
         return new_group
 
     def _create_null(self, name, parent=None, matrix=IDENTITY,

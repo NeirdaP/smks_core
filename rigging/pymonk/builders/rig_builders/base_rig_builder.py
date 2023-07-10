@@ -34,7 +34,6 @@ class BaseRigBuilder(AbstractRigBuilder):
     global_scale_null = item_root_limb_property('global_scale_null', None)
     skin_global_scale_null = item_limb_property('skin_global_scale_null', None)
     tip_joint = item_limb_property(AttributesEnum.TIP_JOINT, None)
-    system_grp = item_limb_property(AttributesEnum.SYSTEM_GRP, None)
     fk_anim_grp = item_limb_property('fk_anim_grp', None)
 
     @property
@@ -78,14 +77,6 @@ class BaseRigBuilder(AbstractRigBuilder):
     @property
     def extended_skin_joints(self):
         return self.get_limb_extended_skin_joints(self.pymel_limb)
-
-    def _initialize_limb_system_grp(self):
-        try:
-            pm.objExists(self.system_grp)
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
-            self.system_grp = self._create_group(f'{self.limb_name}_system',
-                                                 parent=self.global_system_grp)
 
     def _create_groups(self):
         """

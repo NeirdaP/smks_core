@@ -23,9 +23,9 @@ from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.xforms import position_to_matrix
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
     pymel_limb_exceptions import ExistingTipJointError, \
-    MissingPymelLimbAttributeError
+    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -40,11 +40,13 @@ SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
 class _AbstractNurbsRigBuilder(BaseRigBuilder):
     """
-    Base Ik Spline Rig builder that creates and Ik Spline Chain from skin_joints.
+    Abstract Nurbs Rig Builder that holds useful methods to create Ribbons or
+    IkSpline rigs.
     """
 
     def __init__(self, pymel_limb, limb_settings):
-        super(_AbstractNurbsRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super(_AbstractNurbsRigBuilder, self).__init__(pymel_limb,
+                                                       limb_settings)
 
         try:
             self.sections = self.pymel_limb.sections.get()
@@ -60,10 +62,10 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         self._length_curve = None
         # self._length_attr = None
 
-        self.curves = []
-        self.follicles = []
-        self.constraint_nulls = []
-        self.radii = []
+        # self.curves = []
+        # self.follicles = []
+        # self.constraint_nulls = []
+        # self.radii = []
 
         self.periodic = False
         self.width = 1.0
@@ -135,6 +137,22 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         if not self.system_grp:
             raise RuntimeError('No system_grp were created.')
 
+    def _create_bend_system_grp(self):
+        """
+        Create a self.bend_system_grp that will receive all necessary attribute to
+        modify the bend settings.
+        """
+        try:
+            system_grp = self.system_grp
+        except PymelLimbMultiAttributeError as e:
+            LOGGER.warning(f'{e}. Creating it.')
+            self.system_grp = self._create_system_grp()
+        self.bend_system_grp = self._create_group(
+            'bend_system', parent=self.system_grp,
+            pymonk_type=AttributesEnum.BEND_SYSTEM_GROUPS)
+        if not self.bend_system_grp:
+            raise RuntimeError('No bend_system_grp were created.')
+
     def _add_attr(self, *args, **kwargs):
         """
         Add a new attribute to self.system_grp
@@ -145,7 +163,9 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         :return: new attr
         :rtype: pm.Attribute
         """
-        return add_attr(self.system_grp, *args, **kwargs)
+        assert self.bend_system_grp, f'Expected a bend_system_grp, got: ' \
+                                     f'{self.bend_system_grp}'
+        return add_attr(self.bend_system_grp, *args, **kwargs)
 
     def _create_width_curves(self):
         """
@@ -164,7 +184,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
             position = [a * offset for a in self.aim_vector]
             pm.xform(curve, ws=True, t=position)
             self.curves.append(curve)
-        pm.parent(self.curves, self.system_grp)
+        pm.parent(self.curves, self.bend_system_grp)
 
     def _create_curve(self, *args, pymonk_type=AttributesEnum.SYSTEM_NODES,
                       **kwargs):
@@ -230,7 +250,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
                 LOGGER.debug(f'{SPACE}- {point}')
             curve = self._create_curve(name=name, periodic=self.periodic,
                                        **{'p': points})
-            pm.parent(curve, self.system_grp)
+            pm.parent(curve, self.bend_system_grp)
             curves.append(curve)
         return curves
 
@@ -257,8 +277,8 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         num_cvs = pm.getAttr(f'{curve_info_node}.controlPoints', size=True)
 
         half_name = ('start', 'end')[half]
-        arclen = self._create_node('arcLengthDimension',
-                                   extra_part=half_name, parent=self.system_grp)
+        arclen = self._create_node('arcLengthDimension', extra_part=half_name,
+                                   parent=self.bend_system_grp)
         # arclen.uParamValue.set((num_cvs - 1) * .5)
         pm.setAttr(f'{arclen}.uParamValue', (num_cvs - 1) * .5)
 
@@ -345,7 +365,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         curve_info_node = self._create_node(NodeTypes.CURVE_INFO)
         LOGGER.info(f'{ind.nt(1)}curve_info_node: {curve_info_node}')
 
-        pm.connectAttr(length_curve.worldSpace[0], curve_info_node.inputCurve)
+        pm.connectAttr(length_curve, curve_info_node.inputCurve)
 
         current_length = curve_info_node.arcLength.get()
         LOGGER.info(f'{ind.nt(1)}current_length: {current_length}')
@@ -436,8 +456,8 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         self.skin_proxy_builder.items = joints_list
         self.skin_proxy_builder.name = self.limb_name
         self.skin_proxy_builder.build()
-        if self.system_grp:
-            pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
+        # if self.system_grp:
+        #     pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
 
     @staticmethod
     def _set_skin_weights(curve):
@@ -467,7 +487,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
                                       bindMethod=0, maximumInfluences=1,
                                       obeyMaxInfluences=True,
                                       n=f'{self.skin_proxy_curve}_skinCluster')
-        pm.parent(self.skin_proxy_curve, self.system_grp)
+        pm.parent(self.skin_proxy_curve, self.bend_system_grp)
         pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
 
     def _create_leader_anim_null(
@@ -496,7 +516,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
             particle = 'out' if i else 'in'
             name = f'straight_{particle}'
             shape = self._create_node('nurbsCurve', extra_part=name,
-                                      parent=self.system_grp)
+                                      parent=self.bend_system_grp)
             rebuild_node = self._create_node('rebuildCurve', extra_part=name)
             pm.connectAttr(curve.getShape().worldSpace[0],
                            rebuild_node.inputCurve)
@@ -509,7 +529,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
             rebuild_node.keepRange.set(1)
             pm.connectAttr(rebuild_node.outputCurve, shape.create)
             transform = shape.getTransform()
-            pm.parent(transform, self.system_grp)
+            pm.parent(transform, self.bend_system_grp)
             self.straight_curves[i] = transform
 
     def _blendshape_curves(self):

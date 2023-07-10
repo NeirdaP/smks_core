@@ -66,9 +66,10 @@ class SkinProxyBuilder(AbstractRigBuilder):
         self._name = name
 
     def _create_groups(self):
-        self.system_grp = self._create_group('skin_proxy_system',
-                                             self.global_system_grp)
-        self.build_grp = self._create_group('build', self.system_grp)
+        self._initialize_limb_system_grp()
+        self.skin_proxy_system_grp = self._create_group('skin_proxy_system',
+                                                        self.system_grp)
+        self.build_grp = self._create_group('build', self.skin_proxy_system_grp)
 
     def _create_proxy_curve_item(self, joint, i):
         LOGGER.debug(f'Creating proxy_curve_item from {joint}...')
@@ -230,7 +231,7 @@ class SkinProxyBuilder(AbstractRigBuilder):
                                                  type='nurbsTessellate')
                 for nurbs_tessellate in connections:
                     pm.setAttr(f'{nurbs_tessellate}.format', 3)
-        pm.parent(self.skin_proxy, self.system_grp)
+        pm.parent(self.skin_proxy, self.skin_proxy_system_grp)
 
     @decorators.undoable
     def build(self):

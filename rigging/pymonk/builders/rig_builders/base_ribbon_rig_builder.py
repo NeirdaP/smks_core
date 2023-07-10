@@ -23,9 +23,9 @@ from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.xforms import position_to_matrix
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
     pymel_limb_exceptions import ExistingTipJointError, \
-    MissingPymelLimbAttributeError
+    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -126,18 +126,12 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         for i, joint in enumerate(self.skin_joints):
             LOGGER.debug(f'    - [{i}] {joint}')
 
-    def _create_system_grp(self):
-        super(BaseRibbonRigBuilder, self)._create_system_grp()
-        # ribbon_attr = self._add_attr(attr_type='string', ln='ribbon',
-        #                              dv=str(self.__dict__))
-        # pm.setAttr(ribbon_attr, str(self.__dict__), type='string')
-
     def _create_loft_surface(self):
         """
         Create a loft surface
         """
         name = self.naming_convention.get_name(self.name_args.get('core_name'),
-                                               'loft',
+                                               NodeTypes.LOFT,
                                                side=self.name_args.get('side'))
         self.ribbon_geometry, loft_node = pm.loft(self.curves, degree=1,
                                                   autoReverse=False, name=name)
@@ -149,7 +143,8 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         LOGGER.debug(f'ribbon_geometry: {ribbon_geometry} '
                      f'({type(ribbon_geometry)})')
         pm.select(clear=True)
-        pm.parent(ribbon_geometry, self.system_grp)
+        assert self.system_grp, f'Expected a system_grp, got: {self.system_grp}'
+        pm.parent(ribbon_geometry, self.bend_system_grp)
         if not self.ribbon_geometry:
             raise RuntimeError('No geometry were created.')
 
@@ -158,7 +153,8 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         # Créez un nouveau follicle pour chaque point de surface sur la
         # surface NURBS
         self.follicles = []
-        follicles_grp = self._create_group('follicles', parent=self.system_grp)
+        follicles_grp = self._create_group('follicles',
+                                           parent=self.bend_system_grp)
         for u in range(self.u_joints):  # Pour chaque point en U
             u_step = 1.0 / self.u_joints
             for v in range(self.v_joints):  # Pour chaque point en V
@@ -353,7 +349,7 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             LOGGER.info(f'Getting index {i} / {controls}...')
             radius, jnt = self.radii[i]
             joint = self._create_leader_joint(f'ribbon_leader_{str(i + 1)}',
-                                              parent=self.system_grp,
+                                              parent=self.bend_system_grp,
                                               radius=radius)
             pm.xform(joint, ws=True, t=pos)
             self.leader_skin_joints.append(joint)
@@ -388,14 +384,16 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         """
         self._pre_build()
         self._tmp_check_display_attributes()
+        LOGGER.info('self.objExist()')
         try:
             self._create_tip_joint()
         except ExistingTipJointError as e:
             LOGGER.warning(str(e))
 
         self._initialize_parameters()
+        self._initialize_limb_system_grp()
 
-        self._create_system_grp()
+        self._create_bend_system_grp()
         self._create_nurbs_surface_geometry()
         self._create_follicles()
         self._create_joints()
@@ -412,8 +410,9 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._tmp_check_display_attributes()
         self._create_anims()
 
-        length_attr = self._get_length_attr(length_curve)
-        self._add_mass_compensation(length_attr)
+        self._get_length_curve_from_ribbon_geometry()
+        self._get_length_attr(self.length_curve)
+        self._add_mass_compensation(self.follower_skin_joints)
         self._add_skin_proxy()
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
