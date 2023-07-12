@@ -285,7 +285,8 @@ class AttributesEnum:
                              FK,
                              IK,
                              LEADERS_DISPLAY,
-                             FOLLOWERS_DISPLAY)
+                             FOLLOWERS_DISPLAY,
+                             )
 
     STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)

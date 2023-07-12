@@ -263,7 +263,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         follower_skin_joints = []
         for i, anim in enumerate(anims):
             follower_skin_joint = self._create_follower_skin_joint(
-                **{'name': f'leader_{i + 1}', 'parent': anim,
+                **{'name': f'follower_{i + 1}', 'parent': anim,
                    'matrix': pm.xform(anim, q=True, ws=True, matrix=True)})
             follower_skin_joints.append(follower_skin_joint)
         return follower_skin_joints

@@ -139,11 +139,14 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     def _create_nurbs_surface_geometry(self):
         self._create_build_curves()
         self._create_loft_surface()
-        ribbon_geometry = self.ribbon_geometry
-        LOGGER.debug(f'ribbon_geometry: {ribbon_geometry} '
-                     f'({type(ribbon_geometry)})')
-        pm.select(clear=True)
+
         assert self.system_grp, f'Expected a system_grp, got: {self.system_grp}'
+        assert self.ribbon_geometry, f'Expected a ribbon_geometry, got: ' \
+                                     f'{self.ribbon_geometry}'
+
+        ribbon_geometry = self.ribbon_geometry
+        pm.select(clear=True)
+
         pm.parent(ribbon_geometry, self.bend_system_grp)
         if not self.ribbon_geometry:
             raise RuntimeError('No geometry were created.')
@@ -201,10 +204,12 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def _add_skin_proxy(self):
         """Add Skin Proxy."""
+        assert self.follower_skin_joints, f'Expected self.follower_skin_joints'\
+                                          f', got: {self.follower_skin_joints}.'
         if not self.follower_skin_joints:
             LOGGER.error('No follower_joints created yet.')
-        if not self.leader_skin_joints:
-            LOGGER.error('No leader_skin_joints created yet.')
+        assert self.leader_skin_joints, f'Expected self.leader_skin_joints, ' \
+                                        f'got: {self.leader_skin_joints}.'
         amount = len(self.leader_skin_joints)
         # if amount != 2:
         #     LOGGER.warning(f'Expected 2 leader_skin_joints, got: {amount}.')
@@ -264,7 +269,9 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             for i, joint in enumerate(joints):
                 increment = i + 1
                 matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-                kwargs = {'name': f'{label}_{increment}',
+                name = f'{label}_{increment}'
+                null_name = f'{name}_anim'
+                kwargs = {'name': null_name,
                           'parent': sub_anim_grp,
                           'matrix': matrix}
                 if label == 'leader':
@@ -272,6 +279,7 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                 else:
                     null = self._create_null(**kwargs)
                 kwargs.update({'shape_direction': aim_vector,
+                               'name': name,
                                'shape_preset': shape_type,
                                'parent': null,
                                'scale': [_ * joint.radius.get() for _ in scale]
@@ -313,7 +321,7 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def _create_follower_skin_joints(self, width):
         for i, follicle in enumerate(self.follicles):
-            name = f'ribbon_follower_{str(i + 1)}'
+            name = f'follower_{str(i + 1)}'
             follicle_position = pm.xform(follicle, q=True, ws=True, t=True)
             LOGGER.debug(f'follicle_position: {follicle_position}')
             matrix = position_to_matrix(follicle_position)
@@ -348,7 +356,7 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             # radius = self.extended_skin_joints[i].radius.get()
             LOGGER.info(f'Getting index {i} / {controls}...')
             radius, jnt = self.radii[i]
-            joint = self._create_leader_joint(f'ribbon_leader_{str(i + 1)}',
+            joint = self._create_leader_joint(f'leader_{str(i + 1)}',
                                               parent=self.bend_system_grp,
                                               radius=radius)
             pm.xform(joint, ws=True, t=pos)

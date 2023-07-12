@@ -8,7 +8,8 @@ import maya.cmds as mc
 import pymel.core as pm
 import ast
 
-from smks_core.utils.maya.exceptions import MissingInfluenceError
+from smks_core.utils.maya.exceptions import MissingInfluenceError, \
+    MissingInfluencesError
 from smks_core.utils.python import json_tools
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
@@ -409,12 +410,9 @@ def restore_skin(item, file_path, ignore_missing=False):
     LOGGER.debug(f'{ind.nt(1)}skin_influences {len(skin_influences)}: '
                  f'{skin_influences}')
     if not skin_cluster:
-        try:
-            skin_cluster = create_skin_cluster(item, skin_influences,
-                                               ignore_missing=ignore_missing)
-        except MissingInfluenceError as e:
-            LOGGER.error(str(e))
-            raise e
+        skin_cluster = create_skin_cluster(item, skin_influences,
+                                           ignore_missing=ignore_missing)
+
     LOGGER.debug(f'skin_cluster: {skin_cluster}')
 
     result = import_skin(item, file_path)

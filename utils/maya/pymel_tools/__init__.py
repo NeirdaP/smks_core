@@ -288,12 +288,7 @@ def get_pymel_item(item):
     """
     if item is None:
         raise NameError('Expected a string or a Pymel item, got \'None\'')
-    try:
-        return pm.PyNode(item)
-    except Exception as e:
-        # LOGGER.warning(e)
-        raise e
-        # return item
+    return pm.PyNode(item)
 
 
 def get_pymel_attribute(item, attribute_name):
