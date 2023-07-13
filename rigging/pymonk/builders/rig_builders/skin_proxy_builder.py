@@ -161,7 +161,7 @@ class SkinProxyBuilder(AbstractRigBuilder):
         """
         Apply skinCluster deformation to self.skin_proxy.
         """
-        name = self.naming_convention.get_name(self.limb_name, 'skinCluster',
+        name = self.naming_convention.get_name(self.label, 'skinCluster',
                                                side=self.side_name)
         return pm.skinCluster(self.items, self.skin_proxy, tsb=True,
                               maximumInfluences=1, n=name)
@@ -216,7 +216,7 @@ class SkinProxyBuilder(AbstractRigBuilder):
         LOGGER.debug(f'Creating loft from {len(curve_items)} curve_items: '
                     f'{curve_items}')
         self.check_curve_items(curve_items)
-        name = self.naming_convention.get_name(self.limb_name, 'loft',
+        name = self.naming_convention.get_name(self.label, 'loft',
                                                extra_part='skin_proxy',
                                                side=self.side_name)
         nodes = pm.loft(curve_items, degree=1, sectionSpans=1, polygon=1,

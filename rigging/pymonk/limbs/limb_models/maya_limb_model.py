@@ -16,13 +16,16 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions
     import FollowerError, BaseGuideError, UpGuideError, TipGuideError, \
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError, \
     BaseGuideJointError, NoGuidesJointsError, MissingRootError
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import unlock
-from .abstract_pymel_limb import AbstractPymelLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_decorators import unlock
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    abstract_pymel_limb import AbstractPymelLimb
 
-from .pymel_limb_attributes import AttributesEnum as ae
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum as Ae
 
 
-class PymelLimb(AbstractPymelLimb):
+class MayaLimbModel(AbstractPymelLimb):
     """
     Pymel Virtual Instance that stores every important data necessary during
     the guiding and building process of any limbs.
@@ -37,14 +40,14 @@ class PymelLimb(AbstractPymelLimb):
         """
         Mimics ModelLoc's _postCreateVirtual and add more attributes
         :param new_node: New Virtual Instance node
-        :type new_node: PymelLimb
+        :type new_node: MayaLimbModel
         :param kwargs: keyword arguments to be passed on to the Pymel creation
         :type kwargs: dict
         """
         # CustomPymelJoint ID attribute creation
         new_node.addAttr(cls._jointClassID, at='bool', dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
-        for attr_name in ae.CREATION_ATTRIBUTES:
+        for attr_name in Ae.CREATION_ATTRIBUTES:
             attribute_type = attr_name.attribute_type
             min_value = attr_name.min_value
             max_value = attr_name.max_value
@@ -56,24 +59,24 @@ class PymelLimb(AbstractPymelLimb):
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
     # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
-    @property
-    def root(self):
-        """
-        DEPRECATED
-        Recursively return the root element of the chain (Bottom-up method)
-        :return: root PymelLimb
-        :rtype: PymelLimb
-        """
-        LOGGER.warning('DEPRECATED: Please use Limb.root method instead')
-        parent = self.getParent()
-        if isinstance(parent, PymelLimb):
-            return parent.root
-        else:
-            if self.otherType.get() == PymonkEnum.ROOT:
-                return self
-            else:
-                raise MissingRootError(f'{self} seem to be the top limb but '
-                                       f'is not of type {PymonkEnum.ROOT}.')
+    # @property
+    # def root(self):
+    #     """
+    #     DEPRECATED
+    #     Recursively return the root element of the chain (Bottom-up method)
+    #     :return: root PymelLimb
+    #     :rtype: MayaLimbModel
+    #     """
+    #     LOGGER.warning('DEPRECATED: Please use Limb.root method instead')
+    #     parent = self.getParent()
+    #     if isinstance(parent, MayaLimbModel):
+    #         return parent.root
+    #     else:
+    #         if self.otherType.get() == PymonkEnum.ROOT:
+    #             return self
+    #         else:
+    #             raise MissingRootError(f'{self} seem to be the top limb but '
+    #                                    f'is not of type {PymonkEnum.ROOT}.')
 
     @property
     def naming_convention(self):
@@ -142,7 +145,7 @@ class PymelLimb(AbstractPymelLimb):
 
     def get_tip_joint(self):
         LOGGER.warning('DEPRECATED: Please use Limb.tip_joint property instead')
-        return self.get_connected_element(ae.TIP_JOINT)
+        return self.get_connected_element(Ae.TIP_JOINT)
 
     def set_maya_joint_type_label(self, new_type):
         """
@@ -193,8 +196,8 @@ class PymelLimb(AbstractPymelLimb):
         :param attr_name:
         :type attr_name: str
         """
-        attr_type = ae.get_attr_type(attr_name)
-        kwargs = ae.get_attr_kwargs(attr_name)
+        attr_type = Ae.get_attr_type(attr_name)
+        kwargs = Ae.get_attr_kwargs(attr_name)
         smks_core.utils.maya.attributes.add.add_attr(attr_type, attr_name, **kwargs)
 
 
@@ -271,7 +274,7 @@ class PymelLimb(AbstractPymelLimb):
     @unlock
     def setParent(self, *args, **kwargs):
         LOGGER.warning('DEPRECATED - Use Limb.set_parent method instead.')
-        super(PymelLimb, self).setParent(*args, **kwargs)
+        super(MayaLimbModel, self).setParent(*args, **kwargs)
 
     @unlock
     def set_asset_name(self, asset_name):
@@ -349,7 +352,7 @@ class PymelLimb(AbstractPymelLimb):
         return self.side.get() in (1, 2)
 
     def get_parent(self):
-        parent_relatives = pm.listRelatives(self, type=PymelLimb, p=True)
+        parent_relatives = pm.listRelatives(self, type=MayaLimbModel, p=True)
         if not parent_relatives:
             return None
         if len(parent_relatives) > 1:
@@ -363,7 +366,7 @@ class PymelLimb(AbstractPymelLimb):
         self.setParent(new_parent)
 
     def get_children(self, ad=False):
-        relatives = pm.listRelatives(self, type=PymelLimb, allDescendents=ad)
+        relatives = pm.listRelatives(self, type=MayaLimbModel, allDescendents=ad)
         return relatives
 
     def get_connected_elements(self, attribute_name):
@@ -431,7 +434,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         LOGGER.warning('DEPRECATED: Please use Limb.guides_grp property '
                        'instead.')
-        return self.root.get_connected_element(ae.GUIDES_GRP)
+        return self.root.get_connected_element(Ae.GUIDES_GRP)
 
     # def get_guide_joints_grp(self):
     #     """
@@ -441,7 +444,7 @@ class PymelLimb(AbstractPymelLimb):
     #     """
     #     LOGGER.warning('DEPRECATED: Please use Limb.guide_joints_grp property '
     #                    'instead.')
-    #     return self.root.get_connected_element(ae.GUIDE_JOINTS_GRP)
+    #     return self.root.get_connected_element(Ae.GUIDE_JOINTS_GRP)
 
     # def get_guide_helpers_grp(self):
     #     """
@@ -451,11 +454,11 @@ class PymelLimb(AbstractPymelLimb):
     #     """
     #     LOGGER.warning('DEPRECATED: Please use Limb.guide_joints_grp property '
     #                    'instead.')
-    #     return self.root.get_connected_element(ae.GUIDE_HELPERS_GRP)
+    #     return self.root.get_connected_element(Ae.GUIDE_HELPERS_GRP)
 
     def get_guides(self):
         LOGGER.warning('DEPRECATED: Please use Limb.guides property instead.')
-        return self.get_connected_elements(ae.GUIDES)
+        return self.get_connected_elements(Ae.GUIDES)
 
     def get_guides_for_placement(self):
         """
@@ -471,10 +474,10 @@ class PymelLimb(AbstractPymelLimb):
                 self.get_up_guide()] + self.get_split_guides()
 
     def get_guide_joints(self):
-        return self.get_connected_elements(ae.GUIDE_JOINTS)
+        return self.get_connected_elements(Ae.GUIDE_JOINTS)
 
     def get_followers(self):
-        return self.get_connected_elements(ae.FOLLOWERS)
+        return self.get_connected_elements(Ae.FOLLOWERS)
 
     def is_follower(self, potential_follower):
         try:
@@ -502,7 +505,7 @@ class PymelLimb(AbstractPymelLimb):
             IndexError: if more than one leader is found.
         """
         try:
-            attribute = self.get_attribute(ae.FOLLOWER_PLUG)
+            attribute = self.get_attribute(Ae.FOLLOWER_PLUG)
         except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
             return None
@@ -515,7 +518,7 @@ class PymelLimb(AbstractPymelLimb):
 
     def get_base_guide(self):
         try:
-            base_guide = self.get_connected_element(ae.BASE_GUIDE)
+            base_guide = self.get_connected_element(Ae.BASE_GUIDE)
             if not base_guide:
                 raise BaseGuideError(f'Limb {self} does not have any base '
                                      f'guide.')
@@ -535,7 +538,7 @@ class PymelLimb(AbstractPymelLimb):
             UpGuideError: if no guide has any "up" attribute
         """
         try:
-            return self.get_connected_element(ae.UP_GUIDE)
+            return self.get_connected_element(Ae.UP_GUIDE)
         except PymelLimbMultiAttributeError as e:
             raise UpGuideError(str(e))
 
@@ -549,7 +552,7 @@ class PymelLimb(AbstractPymelLimb):
             TipGuideError: if no guide has any "tip" attribute
         """
         try:
-            return self.get_connected_element(ae.TIP_GUIDE)
+            return self.get_connected_element(Ae.TIP_GUIDE)
         except PymelLimbMultiAttributeError as e:
             raise TipGuideError(str(e))
 
@@ -570,7 +573,7 @@ class PymelLimb(AbstractPymelLimb):
                 if guide not in (base_guide, tip_guide, up_guide)]
 
     def get_base_guide_joint(self):
-        return self.get_connected_element(ae.BASE_GUIDE_JOINT)
+        return self.get_connected_element(Ae.BASE_GUIDE_JOINT)
 
     def get_split_guide_joints(self):
         try:
@@ -585,17 +588,17 @@ class PymelLimb(AbstractPymelLimb):
                 if guide_joint not in (base_guide_joint, )]
 
     def get_follower_guides(self):
-        return self.get_connected_elements(ae.FOLLOWER_GUIDES)
+        return self.get_connected_elements(Ae.FOLLOWER_GUIDES)
 
     def get_system_nodes(self):
-        return self.get_connected_elements(ae.SYSTEM_NODES)
+        return self.get_connected_elements(Ae.SYSTEM_NODES)
 
     def get_guide_system_nodes(self):
-        return self.get_connected_elements(ae.GUIDE_SYSTEM_NODES)
+        return self.get_connected_elements(Ae.GUIDE_SYSTEM_NODES)
 
     def get_anims(self):
         controllers = []
-        for _ in ae.ALL_ANIMS:
+        for _ in Ae.ALL_ANIMS:
             try:
                 controllers.extend(self.get_connected_elements(_))
             except MissingPymelLimbAttributeError:
@@ -603,75 +606,75 @@ class PymelLimb(AbstractPymelLimb):
         return controllers
 
     def get_controllers_mirror(self):
-        return self.get_connected_elements(ae.CONTROLLERS_MIRROR)
+        return self.get_connected_elements(Ae.CONTROLLERS_MIRROR)
 
     def get_skin_joints(self):
-        return self.get_connected_elements(ae.SKIN_JOINTS)
+        return self.get_connected_elements(Ae.SKIN_JOINTS)
 
     def get_skin_joints_mirror(self):
-        return self.get_connected_elements(ae.SKIN_JOINTS_MIRROR)
+        return self.get_connected_elements(Ae.SKIN_JOINTS_MIRROR)
 
     def get_fk_joints(self):
-        return self.get_connected_elements(ae.FK_JOINTS)
+        return self.get_connected_elements(Ae.FK_JOINTS)
 
     def get_fk_anims(self):
-        return self.get_connected_elements(ae.FK_ANIMS)
+        return self.get_connected_elements(Ae.FK_ANIMS)
 
     def get_fk_controllers_mirror(self):
-        return self.get_connected_elements(ae.CONTROLLERS_MIRROR_FK)
+        return self.get_connected_elements(Ae.CONTROLLERS_MIRROR_FK)
 
     def get_ik_joints_mirror(self):
-        return self.get_connected_elements(ae.IK_JOINTS_MIRROR)
+        return self.get_connected_elements(Ae.IK_JOINTS_MIRROR)
 
     def get_ik_joints(self):
-        return self.get_connected_elements(ae.IK_JOINTS)
+        return self.get_connected_elements(Ae.IK_JOINTS)
 
     def get_ik_anims(self):
-        return self.get_connected_elements(ae.IK_ANIMS)
+        return self.get_connected_elements(Ae.IK_ANIMS)
 
     def get_ik_root_null(self):
-        elements = self.get_connected_elements(ae.IK_ROOT_NULL)
+        elements = self.get_connected_elements(Ae.IK_ROOT_NULL)
         amount = len(elements)
         if amount > 1:
             raise IndexError(f'Expected a single ik_root_null, got {amount}')
         return elements[0]
 
     def get_ik_offset_null(self):
-        elements = self.get_connected_elements(ae.IK_OFFSET_NULL)
+        elements = self.get_connected_elements(Ae.IK_OFFSET_NULL)
         amount = len(elements)
         if amount > 1:
             raise IndexError(f'Expected a single ik_offset_null, got {amount}')
         return elements[0]
 
     def get_ik_handles(self):
-        return self.get_connected_elements(ae.IK_HANDLES)
+        return self.get_connected_elements(Ae.IK_HANDLES)
 
     def get_ik_handle_null(self):
-        return self.get_connected_elements(ae.IK_HANDLE_NULL)
+        return self.get_connected_elements(Ae.IK_HANDLE_NULL)
 
     def get_ik_controllers_mirror(self):
-        return self.get_connected_elements(ae.CONTROLLERS_MIRROR_IK)
+        return self.get_connected_elements(Ae.CONTROLLERS_MIRROR_IK)
 
     def get_system_nodes_mirror(self):
-        return self.get_connected_elements(ae.SYSTEM_NODES_MIRROR)
+        return self.get_connected_elements(Ae.SYSTEM_NODES_MIRROR)
 
     def get_ik_snap(self):
-        return self.get_connected_elements(ae.IK_SNAP)
+        return self.get_connected_elements(Ae.IK_SNAP)
 
     def get_ik_snap_mirror(self):
-        return self.get_connected_elements(ae.IK_SNAP_MIRROR)
+        return self.get_connected_elements(Ae.IK_SNAP_MIRROR)
 
     def get_ik(self):
-        return self.get_connected_elements(ae.IK)
+        return self.get_connected_elements(Ae.IK)
 
     def get_fk(self):
-        return self.get_connected_elements(ae.FK)
+        return self.get_connected_elements(Ae.FK)
 
     def get_fk_mirror(self):
-        return self.get_connected_elements(ae.FK_MIRROR)
+        return self.get_connected_elements(Ae.FK_MIRROR)
 
     def get_ik_mirror(self):
-        return self.get_connected_elements(ae.IK_MIRROR)
+        return self.get_connected_elements(Ae.IK_MIRROR)
 
     def get_best_fk_anim_parent(self):
         """
@@ -679,7 +682,7 @@ class PymelLimb(AbstractPymelLimb):
         :rtype: pm.nt.Transform
         """
         try:
-            return self.get_connected_element(ae.CHILDREN_ANIMS_ANCHOR)
+            return self.get_connected_element(Ae.CHILDREN_ANIMS_ANCHOR)
         except PymelLimbMultiAttributeError:
             return self.get_fk_anims()[-1]
 
@@ -713,9 +716,9 @@ class PymelLimb(AbstractPymelLimb):
             connected_node = connected_elements[-1]
             children = pm.listRelatives(connected_node)
             for child in children:
-                if pm.hasAttr(child, ae.LIMB_PART_TYPE):
+                if pm.hasAttr(child, Ae.LIMB_PART_TYPE):
                     connections = pm.listConnections(
-                        f'{child}.{ae.LIMB_PART_TYPE}', s=True)
+                        f'{child}.{Ae.LIMB_PART_TYPE}', s=True)
                     if connections:
                         child_limb = connections[0]
                         if child_limb != self:
@@ -728,7 +731,7 @@ class PymelLimb(AbstractPymelLimb):
         :type attr: str
         """
         attribute = pm.Attribute(f'{self}.{attr}')
-        system_grp = self.root.get_connected_element(ae.SYSTEM_GRP)
+        system_grp = self.root.get_connected_element(Ae.SYSTEM_GRP)
         if pm.objExists(attribute):
             connected_elements = self.get_connected_elements(attr)
             if connected_elements:
@@ -787,7 +790,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         attribute = self.get_attribute(attribute_name)
         is_multi = pm.addAttr(attribute, q=True, multi=True)
-        if attribute_name in ae.DELETABLE_ATTRIBUTES:
+        if attribute_name in Ae.DELETABLE_ATTRIBUTES:
             self.delete_simple_attr(attribute_name)
         if not is_multi:
             raise PymelLimbMultiAttributeError(f'Only attributes of type multi '
@@ -850,7 +853,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         LOGGER.warning('DEPRECATED, please use '
                        'Limb._get_element_plug_attribute method instead.')
-        if isinstance(element, PymelLimb):
+        if isinstance(element, MayaLimbModel):
             element_plug_attribute = element.add_attr(
                 'bool', element_plug_attribute_name, **{'keyable': False})
         else:
@@ -870,7 +873,7 @@ class PymelLimb(AbstractPymelLimb):
         return element_plug_attribute
 
     def _connect_element(self, element, attribute_name,
-                         element_plug_attribute_name=ae.LIMB_PART_TYPE,
+                         element_plug_attribute_name=Ae.LIMB_PART_TYPE,
                          multi=False):
         """
         Connect:
@@ -937,7 +940,7 @@ class PymelLimb(AbstractPymelLimb):
             self.connect_attr(pymel_attr, element_plug_attribute)
 
     def connect_multi_element(self, element, attribute_name,
-                              element_plug_attribute_name=ae.LIMB_PART_TYPE):
+                              element_plug_attribute_name=Ae.LIMB_PART_TYPE):
         LOGGER.warning('DEPRECATED, please use Limb.connect_multi_element '
                        'method instead.')
         self._connect_element(element, attribute_name,
@@ -945,7 +948,7 @@ class PymelLimb(AbstractPymelLimb):
 
     def connect_single_element(
             self, element, attribute_name,
-            element_plug_attribute_name=ae.LIMB_PART_LABEL):
+            element_plug_attribute_name=Ae.LIMB_PART_LABEL):
         LOGGER.warning('DEPRECATED, please use Limb.connect_single_element '
                        'method instead.')
         self._connect_element(element, attribute_name,
@@ -964,21 +967,21 @@ class PymelLimb(AbstractPymelLimb):
             FollowerError: if self is already a follower or follower, or if
             follower is already a follower of self
         """
-        if not isinstance(follower, PymelLimb):
-            raise TypeError(f'Expected a follower of type {PymelLimb}, '
+        if not isinstance(follower, MayaLimbModel):
+            raise TypeError(f'Expected a follower of type {MayaLimbModel}, '
                             f'got {follower} ({type(follower)}).')
         try:
-            self.get_attribute(ae.FOLLOWERS)
+            self.get_attribute(Ae.FOLLOWERS)
         except MissingPymelLimbAttributeError:
-            self.add_attr('multi', ae.FOLLOWERS)
+            self.add_attr('multi', Ae.FOLLOWERS)
         if self.is_follower(follower):
             raise FollowerError(f'Limb {follower} is already a follower of '
                                 f'{self}.')
         if follower.is_follower(self):
             raise FollowerError(f'Limb {self} is already a follower of '
                                 f'{follower}.')
-        self.connect_multi_element(follower, ae.FOLLOWERS,
-                                   element_plug_attribute_name=ae.FOLLOWER_PLUG)
+        self.connect_multi_element(follower, Ae.FOLLOWERS,
+                                   element_plug_attribute_name=Ae.FOLLOWER_PLUG)
 
     @unlock
     def set_locked_attribute(self, attribute_name, value):
@@ -991,7 +994,7 @@ class PymelLimb(AbstractPymelLimb):
         """
         attribute = self.get_attribute(attribute_name)
         attribute.set(lock=False)
-        if attribute_name == ae.SIDE:
+        if attribute_name == Ae.SIDE:
             value = value.capitalize()
         attribute.set(value, lock=True)
 
@@ -1008,7 +1011,7 @@ class PymelLimb(AbstractPymelLimb):
 
     def get_limb_config(self):
         limb_settings_dict = {}
-        for attr_name in ae.LIMB_SETTINGS:
+        for attr_name in Ae.LIMB_SETTINGS:
             try:
                 value = self.get_attribute(attr_name).get()
                 # Filter Vector class returned by Pymel on get float3 attributes
@@ -1027,24 +1030,24 @@ class PymelLimb(AbstractPymelLimb):
         Set self SYMMETRIC_ATTRIBUTES values the same as given pymel_limbs, but
         negated through the mirror_vector.
         :param pymel_limb:
-        :type pymel_limb: PymelLimb
+        :type pymel_limb: MayaLimbModel
         :param mirror_vector: mirror vector to negate coordinates from.
         Default is: (-1, 1, 1).
         :type mirror_vector: tuple, list
         """
         ind = Indent(0)
-        for attr in ae.SYMMETRIC_ATTRIBUTES:
+        for attr in Ae.SYMMETRIC_ATTRIBUTES:
             source_attr = pymel_limb.get_attribute(attr)
             source_value = source_attr.get()
             destination_value = [a * b for a, b in zip(source_value,
                                                        mirror_vector)]
             self.set_locked_attribute(attr, destination_value)
 
-        for attr in ae.SIGNED_ATTRIBUTES:
+        for attr in Ae.SIGNED_ATTRIBUTES:
             source_attr = pymel_limb.get_attribute(attr)
             source_value = source_attr.get()
             destination_value = [-1 * a for a in source_value]
             self.set_locked_attribute(attr, destination_value)
 
 
-virtualClasses.register(PymelLimb, nameRequired=False)
+virtualClasses.register(MayaLimbModel, nameRequired=False)

@@ -93,7 +93,7 @@ class BaseRigBuilder(AbstractRigBuilder):
     def _create_fk_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=AttributesEnum.FK_JOINTS):
         """
-        Create a joint named after self.limb_name and self.side
+        Create a joint named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -117,7 +117,7 @@ class BaseRigBuilder(AbstractRigBuilder):
     def _create_ik_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=AttributesEnum.IK_JOINTS):
         """
-        Create a joint named after self.limb_name and self.side
+        Create a joint named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -146,7 +146,7 @@ class BaseRigBuilder(AbstractRigBuilder):
     def _create_base_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                            pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
-        Create a joint named after self.limb_name and self.side
+        Create a joint named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str

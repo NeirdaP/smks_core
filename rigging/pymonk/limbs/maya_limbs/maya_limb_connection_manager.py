@@ -1,11 +1,11 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.limbs.maya_limbs._abstract_maya_limb \
-    import _AbstractMayaLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_attribute_manager \
+    import MayaLimbAttributeManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model \
     import AttributeModel
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb import \
-    PymelLimb
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
+    MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as ae
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -16,12 +16,13 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.utils.maya.attributes import add_attr
 
 
-class MayaLimbConnectionManager(_AbstractMayaLimb):
+class MayaLimbConnectionManager(MayaLimbAttributeManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
-    def __init__(self, pymel_limb):
-        super(MayaLimbConnectionManager, self).__init__(pymel_limb)
+    def __init__(self,  model=None, limb_settings=None):
+        super(MayaLimbConnectionManager, self).__init__(
+            model=model, limb_settings=limb_settings)
 
     def _get_source_attribute_for_connection(self, attribute_name, multi):
         ind = Indent(0)
@@ -125,8 +126,8 @@ class MayaLimbConnectionManager(_AbstractMayaLimb):
         assert isinstance(element_plug_attribute_name, AttributeModel), \
             f'Expected an AttributeModel, got: {element_plug_attribute_name} ' \
             f'of type: {type(element_plug_attribute_name)}.'
-        if isinstance(element, PymelLimb):
-            limb = _AbstractMayaLimb(element)
+        if isinstance(element, MayaLimbModel):
+            limb = MayaLimbAttributeManager(element)
             element_plug_attribute = limb.add_limb_attribute(
                 element_plug_attribute_name)
         else:
@@ -146,6 +147,61 @@ class MayaLimbConnectionManager(_AbstractMayaLimb):
             if True in element_locked:
                 pm.lockNode(element, lock=True)
         return element_plug_attribute
+
+    def get_connected_elements(self, attribute_name):
+        """
+        :param attribute_name: attribute name to search connections from
+        :type attribute_name: str
+        :return: all connections from given attribute or None
+        :rtype: list
+        :raises:
+            PymelLimbAttributeError: if self has no attribute named like
+            attribute_name's value.
+            PymelLimbMultiAttributeError: if no connection is found from given
+            attribute.
+        """
+        LOGGER.debug(f'Getting connected_elements from '
+                     f'{self.pymel_limb}.{attribute_name}...')
+        try:
+            attribute = self.get_attribute(attribute_name)
+            LOGGER.debug(f'attribute: {attribute}')
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(str(e))
+            raise PymelLimbMultiAttributeError(str(e))
+        try:
+            connections = pm.listConnections(attribute, d=True, s=False)
+            LOGGER.debug(f'connections: {connections}')
+            return connections
+        except pm.MayaAttributeError as e:
+            LOGGER.debug(str(e))
+            raise PymelLimbMultiAttributeError(str(e))
+
+    def get_connected_element(self, attribute_name):
+        """
+        :param attribute_name: attribute name to search a connection from
+        :type attribute_name: str
+        :return: first and unique connection found from given attribute
+        :rtype: Pymel Maya Node
+        :raises:
+            PymelLimbMultiAttributeError: if given attribute has more than one
+            node connected
+        """
+        LOGGER.debug(f'Getting connected_element from '
+                     f'{self.pymel_limb}.{attribute_name}...')
+        connections = self.get_connected_elements(attribute_name)
+        LOGGER.debug(f'connections: {connections}')
+        if not connections:
+            LOGGER.debug(f'No connection found from attribute named: '
+                           f'\'{attribute_name}\'.')
+            LOGGER.debug('Returning None.')
+            return None
+        if len(connections) > 1:
+            raise PymelLimbMultiAttributeError(f'Expected a single connection '
+                                               f'in attribute named '
+                                               f'\'{attribute_name}\', got '
+                                               f'{len(connections)}.')
+        LOGGER.debug(f'Returning connections[0]: {connections[0]}')
+        return connections[0]
 
     def _connect_element(self, element, attribute_name,
                          element_plug_attribute_name=ae.LIMB_PART_TYPE,

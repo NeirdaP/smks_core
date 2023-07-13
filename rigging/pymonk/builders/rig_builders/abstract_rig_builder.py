@@ -209,7 +209,7 @@ class AbstractRigBuilder(AbstractBuilder):
         return reverse.outputX
 
     def _initialize_limb_system_grp(self):
-        limb_system_grp_name = f'{self.limb_name}_system_grp'
+        limb_system_grp_name = f'{self.label}_system_grp'
         try:
             LOGGER.info(f'self.system_grp: {self.system_grp}')
             if not self.system_grp:

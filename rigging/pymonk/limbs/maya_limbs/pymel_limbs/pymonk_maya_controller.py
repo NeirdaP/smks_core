@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import display
 
 from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb import PymelLimb
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import MayaLimbModel
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
     AttributesEnum
@@ -56,7 +56,7 @@ class PymonkMayaController(MayaRiggingController):
 
     @property
     def selected_pymel_limbs(self):
-        selected_pymel_limbs = pm.ls(self.selected_joints, type=PymelLimb)
+        selected_pymel_limbs = pm.ls(self.selected_joints, type=MayaLimbModel)
         print(f'selected_pymel_limbs: {selected_pymel_limbs}')
         return selected_pymel_limbs
 

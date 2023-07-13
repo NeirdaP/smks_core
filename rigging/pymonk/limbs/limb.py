@@ -1,10 +1,15 @@
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+from abc import abstractmethod
+from smks_core.rigging.pymonk.limbs._abstract_limb import _AbstractLimb
 
 
-class Limb(MayaLimb):
+class Limb(_AbstractLimb):
     """
     Class that controls a Limb (considered a model)
     """
 
-    def __init__(self, pymel_limb):
-        super(Limb, self).__init__(pymel_limb)
+    @abstractmethod
+    def initialize_limb_model(self):
+        pass
+
+    def __init__(self):
+        super(Limb, self).__init__()

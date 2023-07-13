@@ -74,7 +74,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         # self.v_joints = int(self.sections)
 
         # self.use_history = True
-        self.name_args['core_name'] = f'{self.limb_name}_nurbs'
+        self.name_args['core_name'] = f'{self.label}_nurbs'
 
         self._skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
 
@@ -454,7 +454,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
     def _add_skin_proxy_on_joints(self, joints_list):
         """Add Skin Proxy on given joints."""
         self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.limb_name
+        self.skin_proxy_builder.name = self.label
         self.skin_proxy_builder.build()
         # if self.system_grp:
         #     pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)

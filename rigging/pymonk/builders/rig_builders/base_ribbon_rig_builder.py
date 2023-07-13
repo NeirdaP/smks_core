@@ -66,7 +66,7 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.v_joints = int(self.sections)
 
         self.use_history = True
-        self.name_args['core_name'] = f'{self.limb_name}_ribbon'
+        self.name_args['core_name'] = f'{self.label}_ribbon'
 
         self._skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
 

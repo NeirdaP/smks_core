@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb import PymelLimb
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import MayaLimbModel
 from smks_core.utils.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.utils.python.math_tools import is_close
@@ -36,7 +36,7 @@ class PymelLimbController(object):
         :type item: any type
         :raise TypeError: if given item is not a PymelLimb instance
         """
-        if not isinstance(item, PymelLimb):
+        if not isinstance(item, MayaLimbModel):
             raise TypeError('Expected PymelLimb instance, got {type(item)}')
 
     @staticmethod
@@ -44,7 +44,7 @@ class PymelLimbController(object):
         LOGGER.debug(f'Getting new or existing pymel_limbs from name'
                     f' {pymel_limb_name}...')
         return pymel_tools.get_virtual_instance_from_name(
-            pymel_limb_name, PymelLimb)
+            pymel_limb_name, MayaLimbModel)
 
     # Get methods
     @staticmethod
@@ -54,7 +54,7 @@ class PymelLimbController(object):
         :return: All instances of PymelLimb in the scene.
         :rtype: list
         """
-        return pymel_tools.list_virtual_instances(PymelLimb)
+        return pymel_tools.list_virtual_instances(MayaLimbModel)
 
     @classmethod
     def get_pymel_limb_from_element(cls, element):
@@ -63,7 +63,7 @@ class PymelLimbController(object):
         :param element: item to get connections from.
         :type element: pm.nt.Transform, pm.nt.Joint
         :return: related PymelLimb
-        :rtype: PymelLimb
+        :rtype: MayaLimbModel
         """
         connections = pm.listConnections(
             f'{element}.{AttributesEnum.LIMB_PART_TYPE}', d=False, s=True)
@@ -154,7 +154,7 @@ class PymelLimbController(object):
         :param name: name that the sought pymel_limbs should have
         :type name: str
         :return: PymelLimb instance with given name
-        :rtype: PymelLimb
+        :rtype: MayaLimbModel
         """
         pymel_limbs = cls.get_pymel_limbs()
         for pymel_limb in pymel_limbs:
@@ -181,7 +181,7 @@ class PymelLimbController(object):
         """
         Create given pymel_limbs's guides
         :param pymel_limb: PymelLimb instance
-        :type pymel_limb: PymelLimb
+        :type pymel_limb: MayaLimbModel
         """
         # Create an instance of GuideBuilder
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
@@ -242,7 +242,7 @@ class PymelLimbController(object):
         Get the appropriate builder to build specific geometries necessary
         for given pymel limbs
         :param pymel_limb: pymel_limbs to build geometry for
-        :type pymel_limb: PymelLimb
+        :type pymel_limb: MayaLimbModel
         """
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
 
@@ -261,7 +261,7 @@ class PymelLimbController(object):
         Get limb_Settings from given PymelLimb and get a RigBuilder from it.
         Then ask the RigBuilder to create the rig.
         :param pymel_limb: PymelLimb to build
-        :type pymel_limb: PymelLimb
+        :type pymel_limb: MayaLimbModel
         """
         limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
         for rig_builder in limb_settings.get_rig_builders(pymel_limb):
@@ -359,9 +359,9 @@ class PymelLimbController(object):
         Calculate current direction and up_direction normalized vectors and
         store them in their respective PymelLimb attributes
         :param pymel_limb: pymel_limbs
-        :type pymel_limb: PymelLimb
+        :type pymel_limb: MayaLimbModel
         """
-        if not isinstance(pymel_limb, PymelLimb):
+        if not isinstance(pymel_limb, MayaLimbModel):
             raise TypeError(f'Expected a PymelLimb, got {pymel_limb} (type: '
                             f'{type(pymel_limb)})')
         base_guide = pymel_limb.get_base_guide()

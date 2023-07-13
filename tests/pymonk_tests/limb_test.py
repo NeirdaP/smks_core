@@ -29,7 +29,7 @@ def maya_scene():
 
     # Set up the scene with some objects
     asset_controller = AssetController()
-    root_limb = asset_controller.create_asset(
+    root_limb_model = asset_controller.create_asset(
         asset_name='TestAsset',
         naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
 
@@ -47,51 +47,55 @@ def asset_controller():
 
 
 @pytest.fixture(scope='function')
-def root_limb_pymel_limb(asset_controller):
-    _root_limb_pymel_limb = asset_controller.root_pymel_limb
-    assert str(_root_limb_pymel_limb) == 'root_limb'
-    print(f'_root_limb_pymel_limb: {_root_limb_pymel_limb}')
-    return _root_limb_pymel_limb
+def root_limb_model(asset_controller):
+    _root_limb_model = asset_controller.root_pymel_limb
+    assert str(_root_limb_model) == 'root_limb'
+    print(f'_root_limb_pymel_limb: {_root_limb_model}')
+    return _root_limb_model
 
 
 @pytest.fixture(scope='function')
-def root_limb(root_limb_pymel_limb):
+def root_limb(root_limb_model):
     """
     Initialize and root_limb from root_pymel_limb.
-    :param root_limb_pymel_limb:
-    :type root_limb_pymel_limb: PymelLimb
+    :param root_limb_model:
+    :type root_limb_model: MayaLimbModel
     :return: limb instance.
     :rtype: Limb
     """
-    from smks_core.rigging.pymonk.limbs.limb import Limb
-    root_limb = Limb(root_limb_pymel_limb)
-
+    from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+    root_limb = MayaLimb(root_limb_model)
     return root_limb
 
 
 def test_root_limb_type(maya_scene, root_limb):
-    from smks_core.rigging.pymonk.limbs.limb import Limb
-    assert isinstance(root_limb, Limb), f'Expected a root_limb of type Limb, ' \
-                                        f'got: {type(root_limb)}'
+    from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+    assert isinstance(root_limb, MayaLimb), f'Expected a root_limb of type ' \
+                                            f'MayaLimb, got: {root_limb} of ' \
+                                            f'type: {type(root_limb)}.'
 
 
 def test_root_limb_pymel_limb_type(maya_scene, root_limb):
-    from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb \
-        import PymelLimb
-    assert isinstance(root_limb.pymel_limb, PymelLimb), \
-        f'Expected a root_limb with a pymel_limb, got: {root_limb.pymel_limb}.'
+    from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model \
+        import MayaLimbModel
+    model = root_limb.model
+    assert isinstance(model, MayaLimbModel), f'Expected a root_limb with a ' \
+                                             f'model of type MayaLimbModel, ' \
+                                             f'got: {model} of type ' \
+                                             f'{type(model)}.'
 
 
-def test_root_limb_root_property(maya_scene, root_limb, root_limb_pymel_limb):
-    assert root_limb.root.pymel_limb == root_limb_pymel_limb, \
-        f'Expected that root property return a Limb instance, and that it\'s ' \
-        f'pymel_limb property returns root_limb_pymel_limb ' \
-        f'{root_limb_pymel_limb}, got: {root_limb.root.pymel_limb}.'
+def test_root_limb_root_property(maya_scene, root_limb, root_limb_model):
+    model = root_limb.model
+    assert model == root_limb_model, \
+        f'Expected that root property return a MayaLimb instance, and that ' \
+        f'its \'model\' property returns root_limb_model {root_limb_model}, ' \
+        f'got: {model}.'
 
 
-def test_naming_convention_property(maya_scene, root_limb_pymel_limb):
-    from smks_core.rigging.pymonk.limbs.limb import Limb
-    root_limb = Limb(root_limb_pymel_limb)
+def test_naming_convention_property(maya_scene, root_limb_model):
+    from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+    root_limb = MayaLimb(root_limb_model)
     assert isinstance(root_limb.naming_convention, NamingConvention), \
         f'Expected that root_limb\'s naming_convention property returns an ' \
         f'instance of type NamingConvention, got: ' \

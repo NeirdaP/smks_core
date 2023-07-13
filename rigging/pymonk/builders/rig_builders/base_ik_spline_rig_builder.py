@@ -68,7 +68,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         # self.v_joints = int(self.sections)
 
         # self.use_history = True
-        self.name_args['core_name'] = f'{self.limb_name}_ik_spline'
+        self.name_args['core_name'] = f'{self.label}_ik_spline'
 
         self._skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
 
@@ -616,7 +616,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         # super(BaseIkSplineRigBuilder, self)._add_skin_proxy_on_joints(
         #     joints_list)
         self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.limb_name
+        self.skin_proxy_builder.name = self.label
         self.skin_proxy_builder.name_args = self.name_args
         self.skin_proxy_builder.build()
         # if self.system_grp:
@@ -648,7 +648,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         for i, (start_joint, end_joint) in enumerate(settings):
             increment = i + 1 if len(settings) > 1 else ''
-            self.name_args['core_name'] = f'{self.limb_name}_bend{increment}'
+            self.name_args['core_name'] = f'{self.label}_bend{increment}'
             self._build_segment_bend_system(start_joint, end_joint)
         #
         # self._create_skin_proxy_curve()

@@ -7,8 +7,8 @@ from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_controller import PymelLimbController
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb \
-    import PymelLimb
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model \
+    import MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingRootError
 
@@ -75,7 +75,7 @@ def delete_pymel_limb(pymel_limb):
     """
     cleanup function to run in the finally block
     :param pymel_limb: PymelLimb instance
-    :type pymel_limb: PymelLimb
+    :type pymel_limb: MayaLimbModel
     :return:
     :rtype:
     """
@@ -92,10 +92,10 @@ def get_root_limb_return():
         asset_name=TEST_ASSET_NAME
     )
     try:
-        if not isinstance(root_pymel_limb, PymelLimb):
+        if not isinstance(root_pymel_limb, MayaLimbModel):
             raise TypeError(
                 'Expected a root_limb of type {}, got {}'.format(
-                    PymelLimb, type(root_pymel_limb)))
+                    MayaLimbModel, type(root_pymel_limb)))
     except Exception as e:
         raise e
     finally:
