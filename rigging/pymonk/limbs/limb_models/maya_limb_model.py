@@ -59,24 +59,24 @@ class MayaLimbModel(AbstractPymelLimb):
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
     # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
-    # @property
-    # def root(self):
-    #     """
-    #     DEPRECATED
-    #     Recursively return the root element of the chain (Bottom-up method)
-    #     :return: root PymelLimb
-    #     :rtype: MayaLimbModel
-    #     """
-    #     LOGGER.warning('DEPRECATED: Please use Limb.root method instead')
-    #     parent = self.getParent()
-    #     if isinstance(parent, MayaLimbModel):
-    #         return parent.root
-    #     else:
-    #         if self.otherType.get() == PymonkEnum.ROOT:
-    #             return self
-    #         else:
-    #             raise MissingRootError(f'{self} seem to be the top limb but '
-    #                                    f'is not of type {PymonkEnum.ROOT}.')
+    @property
+    def root(self):
+        """
+        DEPRECATED
+        Recursively return the root element of the chain (Bottom-up method)
+        :return: root PymelLimb
+        :rtype: MayaLimbModel
+        """
+        LOGGER.warning('DEPRECATED: Please use Limb.root method instead')
+        parent = self.getParent()
+        if isinstance(parent, MayaLimbModel):
+            return parent.root
+        else:
+            if self.otherType.get() == PymonkEnum.ROOT:
+                return self
+            else:
+                raise MissingRootError(f'{self} seem to be the top limb but '
+                                       f'is not of type {PymonkEnum.ROOT}.')
 
     @property
     def naming_convention(self):

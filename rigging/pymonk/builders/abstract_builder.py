@@ -657,8 +657,8 @@ class AbstractBuilder(ABC):
 
     def _init_attributes(self):
         # self.pymel_limbs.add_enum_attr(AttributesEnum.IK)
-        # self.pymel_limb.add_attr('double', AttributesEnum.IK, keyable=True)
-        self.add_limb_attribute(AttributesEnum.IK)
+        self.pymel_limb.add_attr('double', AttributesEnum.IK, keyable=True)
+        # self.add_limb_attribute(AttributesEnum.IK)
 
     def _init_global_groups(self):
         """

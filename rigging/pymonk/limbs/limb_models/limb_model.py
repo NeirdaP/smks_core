@@ -1,4 +1,0 @@
-
-
-class LimbModel(object):
-    pass
