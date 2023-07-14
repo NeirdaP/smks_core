@@ -1,9 +1,9 @@
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import get_convention, \
     DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.limbs.limb_settings.base_limbs.base_limb \
-    import BaseLimb
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.rigging.pymonk.limbs.settings.limb_settings \
+    import LimbSettings
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -184,12 +184,12 @@ class AssetProperties(PymelLimbController):
         """
         LOGGER.debug(f'core_name: {core_name}')
         LOGGER.debug(f'global_index: {global_index}')
-        LOGGER.debug(f'limb_settings: {limb_settings}')
-        is_limb_settings = isinstance(limb_settings, BaseLimb)
-        LOGGER.debug(f'isinstance(limb_settings, BaseLimb): {is_limb_settings}')
-        if not isinstance(limb_settings, BaseLimb):
-            raise TypeError(f'Expected limb_settings inheriting from '
-                            f'{BaseLimb}, got: {type(limb_settings)} '
+        LOGGER.debug(f'settings: {limb_settings}')
+        is_limb_settings = isinstance(limb_settings, LimbSettings)
+        LOGGER.debug(f'isinstance(settings, BaseLimb): {is_limb_settings}')
+        if not isinstance(limb_settings, LimbSettings):
+            raise TypeError(f'Expected settings inheriting from '
+                            f'{LimbSettings}, got: {type(limb_settings)} '
                             f'inheriting from {super(limb_settings)}.')
         naming_convention = get_convention(naming_convention_name)
         limb_type = core_name
@@ -197,7 +197,7 @@ class AssetProperties(PymelLimbController):
         # self._check_new_global_index(global_index)
         self.rename_existing_pymel_limbs_of_same_type(limb_type, side,
                                                       adding=True)
-        # override limb_settings increment with next available increment for
+        # override settings increment with next available increment for
         # this limb_type and side
         limb_settings.increment = self._get_limb_type_next_increment(
             limb_type=limb_type, side=side)
@@ -229,6 +229,8 @@ class AssetProperties(PymelLimbController):
         :return: highest global_index found in limbs and all of its children.
         :rtype: int
         """
+        LOGGER.warning('DEPRECATED, please use '
+                       'MayaLimb._recursive_get_highest_index() instead.')
         ind = Indent(indent)
         LOGGER.debug(f'{ind.nt()}Getting highest index from {limb}...')
         global_index = limb.global_index.get()
@@ -241,6 +243,8 @@ class AssetProperties(PymelLimbController):
         return max(indexes)
 
     def _get_max_global_index(self):
+        LOGGER.warning('DEPRECATED, please use '
+                       'MayaLimb._get_max_global_index() instead.')
         root_limb = self.root_pymel_limb
         LOGGER.debug(f'root_limb: {root_limb}')
         if root_limb:
@@ -251,6 +255,8 @@ class AssetProperties(PymelLimbController):
             return 0
 
     def _get_next_global_index(self):
+        LOGGER.warning('DEPRECATED, please use '
+                       'MayaLimb._get_next_global_index() instead.')
         root = self.root_pymel_limb
         if root:
             children = root.get_children(ad=True)
@@ -277,10 +283,10 @@ class AssetProperties(PymelLimbController):
         :return: BaseLimb instance, based on given limb_type name
         :rtype: AbstractLimb
         """
-        limb_settings = LimbSettings.get_from_name(limb_type)
-        LOGGER.debug(f'limb_settings.side: {limb_settings.side}')
+        limb_settings = LimbSettingsManager.get_from_name(limb_type)
+        LOGGER.debug(f'settings.side: {limb_settings.side}')
         if limb_settings is None:
             raise TypeError(
                 'Expected a valid limb_type string ({}), got {}'.format(
-                    LimbSettings.get_names(), limb_type))
+                    LimbSettingsManager.get_names(), limb_type))
         return limb_settings

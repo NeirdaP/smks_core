@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
-from smks_core.rigging.pymonk.limbs.limb_settings.limb_exceptions \
+from smks_core.rigging.pymonk.limbs.settings.limb_exceptions \
     import ColorError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum

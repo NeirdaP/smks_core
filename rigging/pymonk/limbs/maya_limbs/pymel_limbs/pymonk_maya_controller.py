@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.utils.maya import display
 
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import MayaLimbModel
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
@@ -62,7 +62,7 @@ class PymonkMayaController(MayaRiggingController):
 
     @staticmethod
     def get_limb_settings_from_pymel_limb(pymel_limb):
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         LOGGER.info(f'limb_settings: {limb_settings}')
         return limb_settings
 

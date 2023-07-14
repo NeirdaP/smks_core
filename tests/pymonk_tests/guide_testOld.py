@@ -4,7 +4,7 @@ import pytest
 
 from PySide2 import QtCore, QtWidgets
 
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
 if smks_core_path not in sys.path:
@@ -34,7 +34,7 @@ def maya_scene():
         asset_name='TestAsset',
         naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
     valid_type = 'cog'
-    child_limb_settings = LimbSettings.get_from_name(valid_type)
+    child_limb_settings = LimbSettingsManager.get_from_name(valid_type)
     asset_controller.add_child_limb_of_type(root_limb, child_limb_settings)
     asset_controller.recursive_build_limb_guides(root_limb)
 

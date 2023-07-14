@@ -1,0 +1,15 @@
+from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
+    CenterLimbSettings
+
+
+class Spine(CenterLimbSettings):
+    def __init__(self):
+        super(Spine, self).__init__()
+        self.graph_offset = [0, -2]
+        self.graph_direction = (0, 1)
+        self.segments = 2
+        self.length = 20
+        self.add_ribbon = True
+        self.sections = 5
+        self.add_mid_anims = False
+        self.auto_follow = True

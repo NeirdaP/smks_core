@@ -95,7 +95,7 @@ class AbstractBuilder(ABC):
         self.up_direction = self.pymel_limb.up_direction.get()
         self.length = self.pymel_limb.length.get()
 
-        # from limb_settings
+        # from settings
         if hasattr(limb_settings, 'width'):
             self.width = limb_settings.width
         else:

@@ -14,7 +14,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import NoMirrorLimbError, MissingRootError
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 
 class AssetController(AssetProperties):
@@ -38,7 +38,7 @@ class AssetController(AssetProperties):
         :param limb_type: required limbs type
         :type limb_type: str
         :param limb_settings: required limbs settings
-        :type limb_settings: LimbSettings
+        :type limb_settings: LimbSettingsManager
         :param pymel_limb: pymel_limbs instance (optional)
         :type pymel_limb: PymelLimb
         :param asset_name: asset_name, for Root limbs only (optional)
@@ -49,15 +49,18 @@ class AssetController(AssetProperties):
         :return: Limb instance
         :rtype: Limb
         """
+        LOGGER.warning('DEPRECATED, use '
+                       'MayaLimbConnectionManager.initialize_limb_model() '
+                       'instead.')
         if pymel_limb is None:
-            # limb_settings = self._get_limb_settings(limb_type)
+            # settings = self._get_limb_settings(limb_type)
 
             global_index = self._get_next_global_index()
             # new_limb_increment = rename_limbs_of_type(limb_type)
 
             if limb_settings is None:
-                limb_settings = LimbSettings.get_from_name(limb_type)
-            LOGGER.debug(f'limb_settings: {limb_settings}')
+                limb_settings = LimbSettingsManager.get_from_name(limb_type)
+            LOGGER.debug(f'settings: {limb_settings}')
             # Get a new pymel_limbs
             pymel_limb = self._get_pymel_limb(
                 global_index=global_index,
@@ -93,10 +96,10 @@ class AssetController(AssetProperties):
         child_limb_settings = cls.get_limb_settings(child_pymel_limb_type)
         # Place new child_pymel_limb
         offset = child_limb_settings.offset
-        # get parent limb_settings from pymel_limbs
+        # get parent settings from pymel_limbs
         if parent_pymel_limb:
             LOGGER.debug(f'parent_pymel_limb: {parent_pymel_limb}')
-            parent_limb_settings = LimbSettings.get_from_pymel_limb(
+            parent_limb_settings = LimbSettingsManager.get_from_pymel_limb(
                 parent_pymel_limb)
             LOGGER.debug(f'parent_limb_settings: {parent_limb_settings}')
             parent_length = parent_limb_settings.length
@@ -214,9 +217,8 @@ class AssetController(AssetProperties):
         child_pymel_limb.t.set(*local_position)
         return local_position
 
-    def add_child_limb_of_type(
-            self, parent_pymel_limb, child_limb_settings,
-            position=None, indent=0):
+    def add_child_limb_of_type(self, parent_pymel_limb, child_limb_settings,
+                               position=None, indent=0):
         """
         Create a new child_pymel_limb and parent it as a child of given limbs
         :param parent_pymel_limb: PymelLimb instance to be parent of the new
@@ -520,7 +522,7 @@ class AssetController(AssetProperties):
         Triggers character representation in the graph view as well.
         """
         limb_type = PymonkEnum.ROOT
-        root_limb_settings = LimbSettings.get_from_name(limb_type=limb_type)
+        root_limb_settings = LimbSettingsManager.get_from_name(limb_type=limb_type)
         root_limb = self.get_initialized_pymel_limb(
             limb_type=limb_type,
             limb_settings=root_limb_settings,
@@ -604,7 +606,7 @@ class AssetController(AssetProperties):
         :type custom_shapes: bool
         """
         # Create an instance of GuideBuilder
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
         # Ask the guide_builder to create the guides

@@ -17,9 +17,9 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
     """
     Class that controls a Maya PymelLimb's hierarchy (considered a model)
     """
-    def __init__(self, model=None, limb_settings=None):
+    def __init__(self, model=None, limb_settings=None, parent=None):
         super(MayaLimbAttributeManager, self).__init__(
-            model=model, limb_settings=limb_settings)
+            model=model, limb_settings=limb_settings, parent=parent)
 
     def get_attribute(self, attribute_name):
         """

@@ -14,7 +14,7 @@ from .pymel_limb_exceptions import UpGuideError
 from .pymel_limb_exceptions import BaseGuideError
 from .pymel_limb_exceptions import MissingPymelLimbAttributeError
 
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from .pymel_limb_attributes import AttributesEnum
 
 
@@ -184,7 +184,7 @@ class PymelLimbController(object):
         :type pymel_limb: MayaLimbModel
         """
         # Create an instance of GuideBuilder
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
         # Ask the guide_builder to create the guides
@@ -213,7 +213,7 @@ class PymelLimbController(object):
         pymel_limb = cls.get_pymel_limb_from_guide(limb_guide)
 
         # Create an instance of GuideBuilder
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
         # Ask the guide_builder to create the guides
@@ -229,7 +229,7 @@ class PymelLimbController(object):
         pymel_limb = cls.get_pymel_limb_from_guide(limb_guide)
 
         # Create an instance of GuideBuilder
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
         # Ask the guide_builder to create the guides
@@ -244,7 +244,7 @@ class PymelLimbController(object):
         :param pymel_limb: pymel_limbs to build geometry for
         :type pymel_limb: MayaLimbModel
         """
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
 
         # Create an instance of ModBuilder
         mod_builders = limb_settings.get_mod_builders(pymel_limb)
@@ -263,7 +263,7 @@ class PymelLimbController(object):
         :param pymel_limb: PymelLimb to build
         :type pymel_limb: MayaLimbModel
         """
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         for rig_builder in limb_settings.get_rig_builders(pymel_limb):
             LOGGER.debug(f'rig_builder: {rig_builder}')
             rig_builder.build()
@@ -423,7 +423,7 @@ class PymelLimbController(object):
 
         # store split guide's matrices
         # Create an instance of GuideBuilder
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
         guide_builder.store_split_guides_matrices()
 
@@ -496,10 +496,10 @@ class PymelLimbController(object):
     #                 if not attr_type:
     #                     raise TypeError(f'Expected an attr_type, got: '
     #                                     f'{attr_type}.')
-    #                 limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
-    #                 LOGGER.info(f'Getting default value from limb_settings '
-    #                             f'{limb_settings}...')
-    #                 dv = getattr(limb_settings, attribute_model)
+    #                 settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+    #                 LOGGER.info(f'Getting default value from settings '
+    #                             f'{settings}...')
+    #                 dv = getattr(settings, attribute_model)
     #                 LOGGER.info(f'dv: {dv}')
     #                 pymel_limb.add_attr(attr_type, attribute_model, dv=dv)
     #                 user_setting_dict[attribute_model] = \

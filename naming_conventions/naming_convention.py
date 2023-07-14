@@ -1,5 +1,7 @@
 from abc import abstractmethod
 
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.animation import FRAME
@@ -369,7 +371,7 @@ class NamingConvention(object):
         name_parts = [_f for _f in [side_particle, core_name, extra_part,
                                     type_particle] if _f]
         for part in name_parts:
-            print(f'- part: {part} (type: {type(part)})')
+            LOGGER.info(f'- part: {part} (type: {type(part)})')
             assert isinstance(part, str), f'Expected part of type str, ' \
                                           f'got: {part} of type: ' \
                                           f'{type(part)}.'

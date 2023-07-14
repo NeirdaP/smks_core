@@ -2,7 +2,7 @@ import pytest
 import maya.standalone
 maya.standalone.initialize()
 
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 
@@ -20,7 +20,7 @@ def maya_scene():
         asset_name='TestAsset',
         naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
     valid_type = 'cog'
-    child_limb_settings = LimbSettings.get_from_name(valid_type)
+    child_limb_settings = LimbSettingsManager.get_from_name(valid_type)
     asset_controller.add_child_limb_of_type(root_limb, child_limb_settings)
     asset_controller.recursive_build_limb_guides(root_limb)
 

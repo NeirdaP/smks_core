@@ -12,9 +12,10 @@ class MayaLimb(MayaLimbConnectionManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
-    def __init__(self, model=None, limb_settings=None):
+    def __init__(self, model=None, limb_settings=None, parent=None):
         super(MayaLimb, self).__init__(model=model,
-                                       limb_settings=limb_settings)
+                                       limb_settings=limb_settings,
+                                       parent=parent)
 
     @property
     def parent_limb(self):
@@ -28,33 +29,6 @@ class MayaLimb(MayaLimbConnectionManager):
             return None
 
     @property
-    def type(self):
-        if self.model is None:
-            return None
-        LOGGER.debug(f'Getting type from self: {self}...')
-        LOGGER.debug(f'self.model: {self.model}')
-        return self.model.otherType.get()
-
-    @property
-    def increment(self):
-        return self.model.increment.get()
-
-    @property
-    def label(self):
-        core_name = self.model.otherType.get()
-        increment = self.increment
-        increment = str(increment) if increment else ''
-        return f'{core_name}{increment}'
-
-    @property
-    def root(self):
-        """
-        :return: root maya limbs
-        :rtype: MayaLimb
-        """
-        return self.recursively_get_root_limb(self)
-
-    @property
     def naming_convention_name(self):
         return self.model.naming_convention_name.get()
 
@@ -66,7 +40,7 @@ class MayaLimb(MayaLimbConnectionManager):
         """
         Get a dict with the names of every settable attribute of a
         PymelLimb as keys, and either their current corresponding value if not
-        None, or their default value from self.limb_settings.
+        None, or their default value from self.settings.
         :return: dict of every settable attribute of self.pymel_limb
         :rtype: dict
         """
@@ -84,6 +58,7 @@ class MayaLimb(MayaLimbConnectionManager):
     def guides_grp(self):
         return self.root.model.get_connected_element(ae.GUIDES_GRP)
 
+    @property
     def up_guide(self):
         return self.get_connected_element(ae.UP_GUIDE)
 
@@ -110,6 +85,10 @@ class MayaLimb(MayaLimbConnectionManager):
     @property
     def guides(self):
         return self.model.get_connected_elements(ae.GUIDES)
+
+    def add_child_of_type(self, limb_settings):
+        child_limb = MayaLimb(limb_settings=limb_settings, parent=self)
+
 
     def get_guides_for_placement(self):
         """
