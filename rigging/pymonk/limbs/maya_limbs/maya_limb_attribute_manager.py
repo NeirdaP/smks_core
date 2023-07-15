@@ -6,8 +6,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model \
     import AttributeModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
     AttributesEnum as Ae
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_decorators import unlock_pymel_limb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
+    pymel_limb_decorators import unlock_pymel_limb, unlock_model
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
     MissingPymelLimbAttributeError
 from smks_core.utils.maya.attributes import add_attr
@@ -32,7 +32,7 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
         """
         return self.model.get_attribute(attribute_name)
 
-    @unlock_pymel_limb
+    @unlock_model
     def add_limb_attribute(self, attribute_model):
         """
         Add a new attribute to self (PymelLimb) and set its default value.
@@ -86,14 +86,19 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
         return pm.Attribute(f'{node}.{attribute_name}')
 
     def get_attribute_value(self, attribute_model):
+        model = self.model
+        LOGGER.info(f'Getting value from model attribute: '
+                    f'{model}.{attribute_model}...')
         assert (isinstance(attribute_model, AttributeModel)), \
             f'Expected an AttributeModel, got: {attribute_model} (type: ' \
             f'{type(attribute_model)})'
         if attribute_model == Ae.SIDE:
-            return self.model.get_side_name()
+            value = model.get_side_name()
         else:
             attribute = self.get_attribute(attribute_model)
-            return attribute.get()
+            value = attribute.get()
+        LOGGER.info(f'Returning value: {value} from {model}.{attribute_model}.')
+        return value
 
     def get_attribute_or_default_value(self, attribute_model):
         """
@@ -106,8 +111,11 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
         :rtype: Any
         """
         try:
+            LOGGER.info('Trying to return value from attribute'
+                        f' {attribute_model}...')
             return self.get_attribute_value(attribute_model)
         except MissingPymelLimbAttributeError as e:
             LOGGER.warning(f'{str(e)}. Adding it as a new attribute '
                            f'to {self.model}...')
             self.add_limb_attribute(attribute_model)
+            return self.get_attribute_value(attribute_model)

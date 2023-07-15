@@ -21,6 +21,10 @@ class AttributesEnum:
     IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
     ADD_RIBBON = BoolAttr('add_ribbon', tooltip='Add Forward Kinematics to the '
                                                 'Limb during build.')
+
+    ADD_IK_SPLINE = BoolAttr('add_ik_spline', tooltip='Add an IkSpline Bend '
+                                                      'System to the Limb '
+                                                      'during build.')
     ADD_MID_ANIMS = BoolAttr('add_mid_anims',
                              tooltip='Whether or not the Ribbon should have '
                                      'extra middle controllers in between main '

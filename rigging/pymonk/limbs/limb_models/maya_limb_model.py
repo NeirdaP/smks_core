@@ -480,6 +480,7 @@ class MayaLimbModel(AbstractPymelLimb):
         return self.get_connected_elements(Ae.FOLLOWERS)
 
     def is_follower(self, potential_follower):
+        LOGGER.warning('DEPRECATED, use MayaLimb.is_follower.')
         try:
             if potential_follower in self.get_followers():
                 LOGGER.debug(f'Limb {potential_follower} is a '
@@ -491,6 +492,7 @@ class MayaLimbModel(AbstractPymelLimb):
             return False
 
     def get_edge_color(self, parent_pymel_limb):
+        LOGGER.warning('DEPRECATED, use MayaLimb.edge_color.')
         edge_color = PymonkEnum.GREY
         if self.is_follower(parent_pymel_limb):
             edge_color = PymonkEnum.YELLOW

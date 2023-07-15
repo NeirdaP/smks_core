@@ -1,6 +1,5 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_attribute_manager \
     import MayaLimbAttributeManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model \
@@ -8,7 +7,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model \
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
     MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum as ae
+    pymel_limb_attributes import AttributesEnum as Ae
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_decorators import unlock_pymel_limb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -200,7 +199,7 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
             attribute.
         """
         LOGGER.debug(f'Getting connected_elements from '
-                     f'{self.pymel_limb}.{attribute_name}...')
+                     f'{self.model}.{attribute_name}...')
         try:
             attribute = self.get_attribute(attribute_name)
             LOGGER.debug(f'attribute: {attribute}')
@@ -226,12 +225,12 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
             node connected
         """
         LOGGER.debug(f'Getting connected_element from '
-                     f'{self.pymel_limb}.{attribute_name}...')
+                     f'{self.model}.{attribute_name}...')
         connections = self.get_connected_elements(attribute_name)
         LOGGER.debug(f'connections: {connections}')
         if not connections:
             LOGGER.debug(f'No connection found from attribute named: '
-                           f'\'{attribute_name}\'.')
+                         f'\'{attribute_name}\'.')
             LOGGER.debug('Returning None.')
             return None
         if len(connections) > 1:
@@ -243,11 +242,11 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
         return connections[0]
 
     def _connect_element(self, element, attribute_name,
-                         element_plug_attribute_name=ae.LIMB_PART_TYPE,
+                         element_plug_attribute_name=Ae.LIMB_PART_TYPE,
                          multi=False):
         """
         Connect:
-        self.pymel_limbs.attribute_name > element.element_plug_attribute_name.
+        self.model.attribute_name > element.element_plug_attribute_name.
         :param element:
         :type element:
         :param attribute_name:
@@ -310,11 +309,11 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
             self.connect_attr(pymel_attr, element_plug_attribute)
 
     def connect_single_element(self, element, attribute_model,
-                               element_plug_attribute_name=ae.LIMB_PART_LABEL):
+                               element_plug_attribute_name=Ae.LIMB_PART_LABEL):
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=False)
 
     def connect_multi_element(self, element, attribute_model,
-                              element_plug_attribute_name=ae.LIMB_PART_TYPE):
+                              element_plug_attribute_name=Ae.LIMB_PART_TYPE):
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=True)

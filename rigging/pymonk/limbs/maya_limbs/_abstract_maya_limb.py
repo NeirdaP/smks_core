@@ -43,8 +43,8 @@ class _AbstractMayaLimb(Limb):
 
     @property
     def limb_settings(self):
-        if not self._limb_settings:
-            raise LimbModelError(f'Please specify settings for {self}.')
+        # if not self._limb_settings:
+        #     raise LimbModelError(f'Please specify settings for {self}.')
         return self._limb_settings
 
     @limb_settings.setter
@@ -72,3 +72,7 @@ class _AbstractMayaLimb(Limb):
         increment = self.increment
         increment = str(increment) if increment else ''
         return f'{core_name}{increment}'
+
+    @property
+    def color(self):
+        return self.model.color.get()
