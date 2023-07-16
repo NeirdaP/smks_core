@@ -138,6 +138,14 @@ class MayaLimb(MayaLimbConnectionManager):
         return MayaLimb(parent_model)
 
     @property
+    def graph_position(self):
+        return self.get_attribute_or_default_value(Ae.GRAPH_POSITION)
+
+    @property
+    def graph_offset(self):
+        return self.get_attribute_or_default_value(Ae.GRAPH_OFFSET)
+
+    @property
     def add_fk(self):
         return self.get_attribute_or_default_value(Ae.ADD_FK)
 
