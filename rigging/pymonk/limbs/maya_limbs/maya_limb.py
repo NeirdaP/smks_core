@@ -19,8 +19,7 @@ class MayaLimb(MayaLimbConnectionManager):
     Class that controls a Maya PymelLimb (considered a model)
     """
     def __init__(self, model=None, limb_settings=None, parent=None):
-        super(MayaLimb, self).__init__(model=model,
-                                       limb_settings=limb_settings,
+        super(MayaLimb, self).__init__(model=model, limb_settings=limb_settings,
                                        parent=parent)
 
     @property

@@ -10,11 +10,6 @@ smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
 if smks_core_path not in sys.path:
     sys.path.append(smks_core_path)
 
-
-if __name__ == '__main__':
-    QtCore.QCoreApplication.setAttribute(QtCore.Qt.AA_ShareOpenGLContexts)
-    qt_app = QtWidgets.QApplication(sys.argv)
-
 import maya.standalone
 maya.standalone.initialize()
 
