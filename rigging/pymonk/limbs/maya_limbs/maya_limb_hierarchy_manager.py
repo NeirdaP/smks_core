@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.limbs.maya_limbs._abstract_maya_limb import \
     _AbstractMayaLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
-    unlock_pymel_limb, unlock_model
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_decorators import unlock_model
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
@@ -23,7 +23,7 @@ class MayaLimbHierarchyManager(_AbstractMayaLimb):
         if limb.model is None and limb.type == PymonkEnum.ROOT:
             return limb
         else:
-            return cls._recursively_get_root_limb(limb.parent_limb)
+            return cls._recursively_get_root_limb(limb.parent)
 
     def __init__(self, model=None, limb_settings=None, parent=None):
         super(MayaLimbHierarchyManager, self).__init__(
