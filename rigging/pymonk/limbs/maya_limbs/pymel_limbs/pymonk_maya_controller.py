@@ -55,10 +55,10 @@ class PymonkMayaController(MayaRiggingController):
         return False
 
     @property
-    def selected_pymel_limbs(self):
-        selected_pymel_limbs = pm.ls(self.selected_joints, type=MayaLimbModel)
-        print(f'selected_pymel_limbs: {selected_pymel_limbs}')
-        return selected_pymel_limbs
+    def selected_limb_models(self):
+        selected_limb_models = pm.ls(self.selected_joints, type=MayaLimbModel)
+        print(f'selected_limb_models: {selected_limb_models}')
+        return selected_limb_models
 
     @staticmethod
     def get_limb_settings_from_pymel_limb(pymel_limb):
