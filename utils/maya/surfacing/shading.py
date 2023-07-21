@@ -36,9 +36,9 @@ def get_shaders_assignations(maya_objects=None):
             connections = cmds.ls(cmds.listConnections(shading, d=False, s=True), materials=True)
             if connections:
                 shaders.update(connections)
-    for shader in shaders:
-        if shader not in result:
-            result[shader] = get_assigned_to_shader(shader)
+            for shader in shaders:
+                if shader not in result:
+                    result[shader] = get_assigned_to_shader(shading)
     return result, dependencies_of(shaders)
 
 
@@ -70,9 +70,8 @@ def reassign_shading_engines(assignations):
         assign_shading_group(shading_group, cmds.ls(all_namespace_msh))
 
 
-def get_assigned_to_shader(shader):
-    cmds.hyperShade(objects=shader)
-    objects = cmds.ls(selection=True, long=True)
+def get_assigned_to_shader(shading):
+    objects = cmds.sets(shading, q = True)
     return objects or []
 
 
