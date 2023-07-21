@@ -1,16 +1,15 @@
+from collections import OrderedDict
+
 from smks_core.logging import LOGGER
 
 from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_connection_manager \
     import MayaLimbConnectionManager
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_exceptions \
-    import MayaLimbModelTypeError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError, \
     BaseGuideError, TipGuideError, UpGuideError
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class MayaLimbProperties(MayaLimbConnectionManager):
@@ -66,33 +65,51 @@ class MayaLimbProperties(MayaLimbConnectionManager):
     @property
     def followers(self):
         try:
-            return self.get_connected_elements(Ae.FOLLOWERS)
+            return self.get_elements(Ae.FOLLOWERS)
         except PymelLimbMultiAttributeError as e:
             return []
+
+    @property
+    def options_table(self):
+        return OrderedDict([('fk', self.add_fk),
+                            ('ik', self.add_ik),
+                            ('ribbon', self.add_ribbon),
+                            ('ik_spline', self.add_ik_spline)])
+
+    @property
+    def options(self):
+        return self.options_table.values()
+
+    @property
+    def true_options(self):
+        true_options = {key: value for key, value
+                        in self.options_table.items() if value is True}
+        LOGGER.info(f'true_options: {true_options}')
+        return true_options
 
     #  __          __   ___  __
     # / _` |  | | |  \ |__  /__`
     # \__> \__/ | |__/ |___ .__/
     @property
     def guides_grp(self):
-        return self.root.model.get_connected_element(Ae.GUIDES_GRP)
+        return self.root.get_element(Ae.GUIDES_GRP)
 
     @property
     def up_guide(self):
-        return self.get_connected_element(Ae.UP_GUIDE)
+        return self.get_element(Ae.UP_GUIDE)
 
     @property
     def tip_guide(self):
-        return self.get_connected_element(Ae.TIP_GUIDE)
+        return self.get_element(Ae.TIP_GUIDE)
 
     @property
     def guides(self):
-        return self.model.get_connected_elements(Ae.GUIDES)
+        return self.get_elements(Ae.GUIDES)
 
     @property
     def base_guide(self):
         try:
-            base_guide = self.model.get_connected_element(Ae.BASE_GUIDE)
+            base_guide = self.get_element(Ae.BASE_GUIDE)
             if not base_guide:
                 raise BaseGuideError(f'Limb {self} does not have any base '
                                      f'guide.')
@@ -124,4 +141,68 @@ class MayaLimbProperties(MayaLimbConnectionManager):
     # |  \ | \__>
     @property
     def tip_joint(self):
-        return self.root.model.get_connected_element(Ae.TIP_JOINT)
+        return self.root.get_element(Ae.TIP_JOINT)
+
+    @property
+    def anims(self):
+        return [_ for _ in (self.fk_anims,
+                            self.ik_anims,
+                            self.leader_anims,
+                            self.follower_anims)
+                if _]
+
+    @property
+    def fk_anims(self):
+        return self.get_elements(Ae.FK_ANIMS)
+
+    @property
+    def ik_anims(self):
+        return self.get_elements(Ae.IK_ANIMS)
+
+    @property
+    def leader_anims(self):
+        return self.get_elements(Ae.LEADER_ANIMS)
+
+    @property
+    def follower_anims(self):
+        return self.get_elements(Ae.FOLLOWER_ANIMS)
+
+    @property
+    def graph_direction_x(self):
+        return self.graph_direction[0]
+
+    @property
+    def graph_direction_y(self):
+        return self.graph_direction[1]
+
+    def get_axis_units(self, graph_direction):
+        """
+        :param graph_direction: 1 for graph direction, 0 if not.
+        :type graph_direction: int
+        :return: amount of units based on limb settings such as amount of anim
+        controllers, guides, or segments.
+        :rtype: int
+        """
+        assert graph_direction in (0, 1), 'Expected either 0 or 1 as ' \
+                                          'graph_direction.'
+        if graph_direction:
+            if self.anims:
+                anims_amount = max(len(self.fk_anims), len(self.ik_anims),
+                                   len(self.leader_anims),
+                                   len(self.follower_anims))
+                return anims_amount
+
+            if self.guides:
+                guides_amount = len(self.guides)
+                return guides_amount
+
+            return self.segments
+        else:
+            options_sum = max(sum(self.options), 1)
+            return options_sum
+
+    def get_x_units(self):
+        return self.get_axis_units(self.graph_direction_x)
+
+    def get_y_units(self):
+        return self.get_axis_units(self.graph_direction_y)

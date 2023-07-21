@@ -2,8 +2,6 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
     MayaLimbModel
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_exceptions import \
-    MayaLimbModelTypeError
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_properties import \
     MayaLimbProperties
@@ -11,7 +9,6 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
     PymelLimbMultiAttributeError
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class MayaLimb(MayaLimbProperties):
