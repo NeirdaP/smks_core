@@ -1,9 +1,9 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from ..utils.maya.attributes import add_attr, lock_attributes
+from ..utils.maya.attributes import add_attr, lock_attributes, XFORM_ATTRIBUTES
 from smks_core.utils.maya.attributes.connections import break_connections
 from ..utils.maya.decorators import undoable
-from ..utils.maya import TRANSFORM_TYPES, XFORM_ATTRIBUTES
+from ..utils.maya import TRANSFORM_TYPES
 from ..utils.maya.display import set_color
 from ..pipe import tools
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE

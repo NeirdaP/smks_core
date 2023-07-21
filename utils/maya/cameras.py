@@ -1,4 +1,6 @@
 import maya.cmds
+import maya.cmds as mc
+import maya.OpenMaya as om
 
 
 def get_scene_image_planes(shape_only=False):
@@ -68,3 +70,31 @@ def create_default_camera(name):
     # rename here because camera() add an id at the end of the name
     cameras[0] = cmds.rename(cameras[0], name)
     return cameras
+
+
+def worldSpaceToScreenSpace(camera, worldPoint):
+    # get current resolution
+    resWidth = mc.getAttr('defaultResolution.width')
+    resHeight = mc.getAttr('defaultResolution.height')
+
+    # get the dagPath to the camera shape node to get the world inverse matrix
+    selList = om.MSelectionList()
+    selList.add(camera)
+    dagPath = om.MDagPath()
+    selList.getDagPath(0, dagPath)
+    dagPath.extendToShape()
+    camInvMtx = dagPath.inclusiveMatrix().inverse()
+
+    # use a camera function set to get projection matrix, convert the MFloatMatrix
+    # into a MMatrix for multiplication compatibility
+    fnCam = om.MFnCamera(dagPath)
+    mFloatMtx = fnCam.projectionMatrix()
+    projMtx = om.MMatrix(mFloatMtx.matrix)
+
+    # multiply all together and do the normalisation
+    mPoint = om.MPoint(worldPoint[0], worldPoint[1],
+                       worldPoint[2]) * camInvMtx * projMtx;
+    x = (mPoint[0] / mPoint[3] / 2 + .5) * resWidth
+    y = (mPoint[1] / mPoint[3] / 2 + .5) * resHeight
+
+    return [x, y]

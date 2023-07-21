@@ -1,3 +1,4 @@
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER
 import maya.cmds
 from smks_core.utils.maya import attributes
@@ -118,9 +119,9 @@ def _create_system_grp(system):
     system_grp_name = '_'.join((system.base_name, 'avg', 'system', 'grp'))
     system_grp = maya.cmds.group(em=True, n=system_grp_name)
 
-    attributes.add_attr(
+    smks_core.utils.maya.attributes.add.add_attr(
         system_grp, attr_type='separator', ln='rotation_settings')
-    rotation_factor_attrs = attributes.add_attr(
+    rotation_factor_attrs = smks_core.utils.maya.attributes.add.add_attr(
         system_grp, attr_type='double3', ln='rotation_factor',
         dv=(0.5, 0.5, 0.5), children=AXES)
     rotation_factor_attr = rotation_factor_attrs[0]
@@ -130,7 +131,7 @@ def _create_system_grp(system):
     master_axis_switch_attr, master_axis_switch_output_attr = \
         rot_axis_switch_attrs
 
-    attributes.add_attr(
+    smks_core.utils.maya.attributes.add.add_attr(
         system_grp, attr_type='separator', ln='translation_settings')
 
     translate_axis_switch_attrs = _create_translate_master_axis_switch(

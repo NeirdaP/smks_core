@@ -1,13 +1,16 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 import math
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
+
 from smks_core.utils.python.list_tools import as_list
 from . import scene
+from .exceptions import ParallelError
 from .pymel_tools import get_pm_types
-from ..python.math_tools import get_distance_between_positions, \
-    get_normalized_vector
+from ..python.math_tools import get_normalized_vector
+from ..python.math_tools import get_difference_vector
+from ..python.math_tools import get_dot_product
 from ..python.math_tools import get_coordinates_average
 from ..python.math_tools import get_max_distance
 
@@ -22,32 +25,39 @@ TRANSFORM_TYPES = (MayaXforms.TRANSFORM, MayaXforms.JOINT)
 PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
 
 # IDENTITY MATRIX
-IDENTITY = [
-    1.0, 0.0, 0.0, 0.0,
-    0.0, 1.0, 0.0, 0.0,
-    0.0, 0.0, 1.0, 0.0,
-    0.0, 0.0, 0.0, 1.0
-]
+IDENTITY = [1.0, 0.0, 0.0, 0.0,
+            0.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0,
+            0.0, 0.0, 0.0, 1.0]
 DEFAULT_SCALE = (1,) * 3
-ROTATE_ORDERS = [
-    'xyz',
-    'yzx',
-    'zxy',
-    'xzy',
-    'yxz',
-    'zyx',
-]
+ROTATE_ORDERS = ['xyz',
+                 'yzx',
+                 'zxy',
+                 'xzy',
+                 'yxz',
+                 'zyx']
 
 
 def get_distance_between_items(item_a, item_b):
     position_a = pm.xform(item_a, q=True, t=True, ws=True)
     position_b = pm.xform(item_b, q=True, t=True, ws=True)
-    return get_distance_between_positions(position_a, position_b)
+    # return get_distance_between_positions(position_a, position_b)
+
+    # Create two 3D coordinates (vertices)
+    vector_a = pm.datatypes.Vector(*position_a)
+    vector_b = pm.datatypes.Vector(*position_b)
+
+    # Calculate the distance between the two vertices
+    distance = vector_a.distanceTo(vector_b)
+
+    # Print the result
+    print("Distance:", distance)
+    return distance
 
 
 def get_item_position(item):
     if len(mc.ls(item, fl=True)) != 1:
-        raise RuntimeError('Pleave provide only a single item')
+        raise RuntimeError('Please provide only a single item')
     return mc.xform(item, q=True, ws=True, t=True)
 
 
@@ -313,54 +323,141 @@ def set_world_matrix(transform, matrix):
     # pm.refresh()
 
 
-def get_local_vector(source_item, destination_item):
+def get_difference_vector_from_items(initial_item, terminal_item):
     """
-    Return the local vector by calculating the local position of
-    destination_item from local position of source_item
-    :param source_item: source item which position will be source world position
-    :type source_item: pm.nt.Transform, pm.nt.Joint
-    :param destination_item: destination item which position will be
-    destination world position
-    :type destination_item: pm.nt.Transform, pm.nt.Joint
-    :return:
-    :rtype:
+    Return the displacement or change in position from initial_item to
+    terminal_item.
+    :param initial_item: item which position will be the origin of the
+    calculated vector.
+    :type initial_item: pm.nt.Transform, pm.nt.Joint
+    :param terminal_item: item which position will be the end point of the
+    calculated vector.
+    :type terminal_item: pm.nt.Transform, pm.nt.Joint
+    :return: difference_vector
+    :rtype: (float, float, float)
     """
-    LOGGER.info('Getting local vector from...')
-    LOGGER.info(f'source_item: {source_item}')
-    LOGGER.info(f'destination_item: {destination_item}')
-    if any([not source_item, not destination_item]):
+    ind = Indent(0)
+    LOGGER.debug(f'{ind.nt()}Getting local vector from...')
+    LOGGER.debug(f'{ind.nt(1)}initial_item: {initial_item}')
+    LOGGER.debug(f'{ind.nt(1)}terminal_item: {terminal_item}')
+    if any([not initial_item, not terminal_item]):
         raise ValueError(f'Expected both a source and a destination items, '
-                         f'got: \'{source_item}\', \'{destination_item}\'.')
+                         f'got: \'{initial_item}\', \'{terminal_item}\'.')
     kwargs = {'q': True, 'ws': True, 't': True}
-    source_position = pm.xform(source_item, **kwargs)
-    LOGGER.info(f'source_position: {source_position}')
-    destination_position = pm.xform(destination_item, **kwargs)
-    LOGGER.info(f'destination_position: {destination_position}')
-    result = [destination - source for destination, source in zip(
-        destination_position, source_position)]
-    LOGGER.info(f'result: {result}')
-    return result
+    initial_point = pm.xform(initial_item, **kwargs)
+    LOGGER.debug(f'{ind.nt(2)}initial_point: {initial_point}')
+    terminal_point = pm.xform(terminal_item, **kwargs)
+    LOGGER.debug(f'{ind.nt(2)}terminal_point: {terminal_point}')
+    difference_vector = get_difference_vector(initial_point, terminal_point)
+    LOGGER.debug(f'{ind.nt(1)}difference_vector: {difference_vector}')
+    return difference_vector
 
 
-def get_local_normalized_vector(source_item, destination_item):
+def get_local_normalized_vector(initial_item, terminal_item):
     """
-    Return the local vector by calculating the local position of
-    destination_item from world position of source_item and dividing each
-    local position component value by their sum.
-    :param source_item: source item which position will be the vector
-    starting point
-    :type source_item: pm.nt.Transform, pm.nt.Joint
-    :param destination_item: destination item which position will be the vector
-    end point
-    :type destination_item: pm.nt.Transform, pm.nt.Joint
+    Get the difference or displacement vector from initial_item to
+    terminal_item and return it normalized.
+    :param initial_item: source item which position will be the vector's
+    starting point.
+    :type initial_item: pm.nt.Transform, pm.nt.Joint
+    :param terminal_item: destination item which position will be the vector's
+    end point.
+    :type terminal_item: pm.nt.Transform, pm.nt.Joint
     :return: local 3d vector
     :rtype: tuple, list
     """
-    LOGGER.info(f'source_item: {source_item}')
-    LOGGER.info(f'destination_item: {destination_item}')
-    if any([not source_item, not destination_item]):
+    LOGGER.info('Getting local_normalized_vector...')
+    LOGGER.info(f'item1: {initial_item}')
+    LOGGER.info(f'item2: {terminal_item}')
+    if any([not initial_item, not terminal_item]):
         raise ValueError(f'Expected both a source and a destination items, '
-                         f'got: \'{source_item}\', \'{destination_item}\'.')
-    local_position = get_local_vector(source_item, destination_item)
+                         f'got: \'{initial_item}\', \'{terminal_item}\'.')
+    local_position = get_difference_vector_from_items(initial_item,
+                                                      terminal_item)
+    LOGGER.info(f'local_position: {local_position}')
     local_vector = get_normalized_vector(local_position)
+    LOGGER.info(f'local_vector: {local_vector}')
     return local_vector
+
+
+def get_dot_projection(origin_item, vector1_item, vector2_item):
+    """
+    Calculate the intersection of vector1 and vector2, originating from the
+    same origin item.
+    :param origin_item: origin point item.
+    :type origin_item: pm.nt.Transform, pm.nt.Joint
+    :param vector1_item: end point of the vector1.
+    :type vector1_item: pm.nt.Transform, pm.nt.Joint
+    :param vector2_item: end point of the vector 2.
+    :type vector2_item: pm.nt.Transform, pm.nt.Joint
+    :return: intersection point of vector1, projected perpendicularly onto
+    vector2
+    :rtype: (float, float, float)
+    """
+    kwargs = {'q': True, 'ws': True, 't': True}
+
+    origin_vector = pm.xform(origin_item, **kwargs)
+    LOGGER.info(f'origin_vector: {origin_vector}')
+
+    vector1_item_world_pos = pm.xform(vector1_item, **kwargs)
+    LOGGER.info(f'vector1_item_world_pos: {vector1_item_world_pos}')
+
+    vector2_item_world_pos = pm.xform(vector2_item, **kwargs)
+    LOGGER.info(f'vector2_item_world_pos: {vector2_item_world_pos}')
+
+    vector1 = [a - b for a, b in zip(vector1_item_world_pos, origin_vector)]
+    vector2 = [a - b for a, b in zip(vector2_item_world_pos, origin_vector)]
+
+    normalized_vector1 = get_normalized_vector(vector1)
+
+    dot_product = get_dot_product(normalized_vector1, vector2)
+
+    intersection_point = [(v1 * dot_product) + origin for v1, origin
+                          in zip(normalized_vector1, origin_vector)]
+    LOGGER.info(f'intersection_point: {intersection_point}')
+    return intersection_point
+
+
+def get_lines_intersection_point(a1, a2, b1, b2):
+    """
+    Find the intersection point of 2 non-parallel lines.
+    line_a is defined by points a1 and a2.
+    line_b is defined by points b1 and b2.
+    Note: the intersection point may be outside the range of the given segments.
+    :param a1: first point coordinates of line a
+    :type a1: tuple, list
+    :param a2: second point coordinates of line a
+    :type a2: tuple, list
+    :param b1: first point coordinates of line b
+    :type b1: tuple, list
+    :param b2: second point coordinates of line b
+    :type b2: tuple, list
+    :return: intersection point coordinates
+    :rtype: tuple, list
+    """
+    # Create Maya vectors for the lines
+    vector_a_start = om.MVector(*a1)
+    vector_a_end = om.MVector(*a2)
+
+    vector_b_start = om.MVector(*b1)
+    vector_b_end = om.MVector(*b2)
+
+    # Calculate the direction vectors of the lines
+    direction_a = vector_a_end - vector_a_start
+    direction_b = vector_b_end - vector_b_start
+
+    # Check if the lines are parallel
+    cross_product = direction_a ^ direction_b
+    if cross_product.length() < 1e-6:
+        raise ParallelError('Lines are parallel, no intersection')
+
+    # Calculate the parameter values for the intersection point
+    t = (vector_b_start - vector_a_start) * (direction_b ^ cross_product) / \
+        (cross_product * cross_product)
+    u = (vector_b_start - vector_a_start) * (direction_a ^ cross_product) / \
+        (cross_product * cross_product)
+
+    # Calculate the intersection point
+    intersection_point = vector_a_start + (t * direction_a)
+
+    return [intersection_point.x, intersection_point.y, intersection_point.z]

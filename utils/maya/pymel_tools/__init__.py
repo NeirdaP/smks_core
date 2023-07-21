@@ -98,8 +98,6 @@ class CustomPymelJoint(pm.nt.Joint):
         return False
 
 
-# virtualClasses.register(CustomPymelTransform, nameRequired=False)
-
 #  __   ___  __   __   __       ___  __   __   __
 # |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
 # |__/ |___ \__, \__/ |  \ /~~\  |  \__/ |  \ .__/
@@ -172,7 +170,9 @@ def list_virtual_instances(class_type, node_type='transform', indent=0):
     :rtype:
     """
     virtual_instances = []
+    LOGGER.debug(f'Listing virtual instances of type: {node_type}...')
     for item in pm.ls(type=node_type):
+        LOGGER.debug(f'item: {item}')
         if isinstance(item, class_type):
             virtual_instances.append(item)
     return virtual_instances

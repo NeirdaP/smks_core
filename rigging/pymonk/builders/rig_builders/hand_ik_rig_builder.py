@@ -1,0 +1,104 @@
+import pymel.core as pm
+from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
+    import IkRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import JointChainTooShortError, \
+    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
+from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.rigging.smart_create import get_matrix_from_position
+
+SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
+
+
+class HandIkRigBuilder(IkRigBuilder):
+    """
+    Rig builder that creates ik rigging system with Ik-Fk switch.
+    """
+    def __init__(self, pymel_limb, limb_settings):
+        super(HandIkRigBuilder, self).__init__(pymel_limb, limb_settings)
+
+    # ik_tip_anim = item_limb_property('ik_tip_anim', None)
+    ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
+    ik_offset_anim = item_limb_property(AttributesEnum.IK_OFFSET_ANIM, None)
+
+    @property
+    def default_leader_index(self):
+        return 1
+
+    def _create_ik_handle(self):
+        """
+        Create an ikHandle on self.ik_joints
+        """
+        joints = list(self.skin_joints)
+        try:
+            if self.tip_joint:
+                joints.append(self.tip_joint)
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.warning(str(e))
+        joints_amount = len(joints)
+        if joints_amount == 1:
+            raise JointChainTooShortError(f'Expecting at least 2 joints to '
+                                          f'create an Ik SC Solver, got '
+                                          f'{joints_amount}.')
+        # create the IK
+        name = self._get_name('ikHandle')
+        solver = 'ikSCsolver'
+
+        LOGGER.info(f'pm.ikHandle(sj={self.skin_joints[0]}, '
+                    f'ee={self.skin_joints[-1]}, solver={solver}, '
+                    f'n=\'{name}\')')
+        self.ik_handle, effector = pm.ikHandle(sj=joints[0], ee=joints[-1],
+                                               solver=solver, n=name)
+        pm.hide(self.ik_handle)
+        self.pymel_limb.connect_multi_element(self.ik_handle, SYSTEM_NODES)
+
+    def _create_ik_base_anim(self):
+        """
+        Create an ik_anim and a child ik_offset_anim controller that allow the
+        animation of the hand's ik chain root joint.
+        joint position.
+        """
+        root_ik_jnt = self.ik_joints[0]
+        radius = root_ik_jnt.radius.get()
+        root_ik_position = pm.xform(root_ik_jnt, q=True, ws=True, t=True)
+        matrix = get_matrix_from_position(root_ik_position)
+        null = self._create_null('ik_anim', parent=self.ik_anim_grp,
+                                 matrix=matrix)
+        scale = (radius, ) * 3
+        matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
+        self.ik_base_anim = self._create_ik_anim(
+            'ik', shape_preset=ShapePresets.SQUARE, parent=null,
+            scale=scale, matrix=matrix)
+
+        self.ik_offset_anim = self._create_ik_anim(
+            'ik_offset', shape_preset=ShapePresets.FOCUS,
+            parent=self.ik_base_anim, scale=scale, matrix=matrix)
+        pm.parentConstraint(self.ik_offset_anim, root_ik_jnt)
+
+    def build(self):
+        """
+        create the whole rig of this limbs
+        """
+        self._pre_build()
+        self._init_attributes()
+        self._create_groups()
+        for ik in (False, True):
+            self._create_kinematics_joints(ik=ik)
+        self._create_ik_base_anim()
+        self._blend_joint_chains()
+        self._parent_followers_ik_handles()
+        self._create_children_anims_anchor()
+
+        self._rig_visibility()
+        self._connect_ik_state()
+
+        self._create_or_update_limb_anim_set(anim_type_attributes=(AttributesEnum.IK_ANIMS,))
+
+        self._connect_stretch_attributes()
+
+        self._post_build()

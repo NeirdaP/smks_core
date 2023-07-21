@@ -161,16 +161,22 @@ def select_replaced_items(items, search='', replace=''):
 
 
 def select_items(items, replace=True):
-    """Select Specified items in a replace fashion (by default)."""
+    """
+    Select Specified items in a replace fashion (by default).
+    :param items: list of Maya nodes to select.
+    :type items: list, tuple
+    :param replace: optional argument to replace the current selection default
+    is True.
+    :type replace: bool
+    """
     valid_items_types = list, tuple
     if not isinstance(items, valid_items_types):
-        raise TypeError('Expected items of type {}, got {}'.format(
-            valid_items_types, type(items)))
-    LOGGER.debug('Items ({}):'.format(len(items)))
+        raise TypeError(f'Expected items argument of type {valid_items_types}, '
+                        f'got {type(items)}')
+    LOGGER.debug(f'Items ({len(items)}):')
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
-    LOGGER.info('pm.select({}, replace={})'.format(
-        [_.name() for _ in items], replace))
+        LOGGER.debug(f'{SPACE}- {item}')
+    LOGGER.info(f'pm.select({[_.name() for _ in items]}, replace={replace})')
     pm.select(items, replace=replace)
 
 
@@ -399,11 +405,12 @@ def get_selected_deformers():
 
 def get_selected_joints():
     """Return selected items of type joint."""
-    selected_joints = []
-    for item in get_selected_items():
-        if type(item) is pm.nt.Joint:
-            selected_joints.append(item)
-    return selected_joints
+    # selected_joints = []
+    # for item in get_selected_items():
+    #     if type(item) is pm.nt.Joint:
+    #         selected_joints.append(item)
+    return pm.ls(sl=True, type='joint')
+    # return selected_joints
 
 
 def get_selected_items_of_type(item_type, ordered_selection=False):

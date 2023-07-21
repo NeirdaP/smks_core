@@ -279,7 +279,7 @@ def get_joint_type_index(type_name):
     """
     Return the most appropriate index for given type_name based on maya
     joint type label built in enum attribute
-    :param type_name: Pymonk limb type (in lower snake case)
+    :param type_name: Pymonk limbs type (in lower snake case)
     :type type_name: str
     :return: index within the range(0:29)
     :rtype: int
@@ -291,7 +291,7 @@ def get_joint_type_index(type_name):
 #     """
 #     Return the most appropriate index for given type_name based on maya
 #     joint type label built in enum attribute
-#     :param type_name: Pymonk limb type (in lower snake case)
+#     :param type_name: Pymonk limbs type (in lower snake case)
 #     :type type_name: str
 #     :return: index within the range(0:29)
 #     :rtype: int

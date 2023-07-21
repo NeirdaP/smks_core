@@ -1,10 +1,10 @@
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes, decorators, joints
+from smks_core.utils.maya import decorators, joints
 from smks_core.rigging import create, rig_tools
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders import \
-    skin_proxy_builder
+from smks_core.rigging.pymonk.builders.rig_builders import skin_proxy_builder
 from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
@@ -119,8 +119,8 @@ def _create_ratio_nodes(
         controller, null, core_name, side,
         naming_convention=DEFAULT_NAMING_CONVENTION):
     ratio_nodes = {}
-    bend_ratio_attr = attributes.add_attr(null, 'double', 'bendRatio', dv=1)
-    twist_ratio_attr = attributes.add_attr(null, 'double', 'twistRatio', dv=1)
+    bend_ratio_attr = smks_core.utils.maya.attributes.add.add_attr(null, 'double', 'bendRatio', dv=1)
+    twist_ratio_attr = smks_core.utils.maya.attributes.add.add_attr(null, 'double', 'twistRatio', dv=1)
     for channel in 'xyz':
         ratio_mult = pm.createNode(
             'multDoubleLinear',
@@ -200,7 +200,7 @@ def _connect_chain_items(
         )
         LOGGER.info('mass_comp_output: {}'.format(mass_comp_output))
 
-        mass_comb_blend_attr = attributes.add_attr(
+        mass_comb_blend_attr = smks_core.utils.maya.attributes.add.add_attr(
             controller, 'double', 'mass_conservation', dv=1, min_value=0,
             max_value=1)
         mass_comp_blend = pm.createNode(

@@ -28,7 +28,8 @@ def check_duplicate_attribute(source_attribute, duplicated_attribute):
                 duplicated_attribute_type))
 
 
-def duplicate_attribute(source_attribute, destination_item, prefix=''):
+def duplicate_attribute(source_attribute, destination_item, prefix='',
+                        kwargs_override=None):
     """
     Duplicate source attribute to destination item with same type, value and
     parameters
@@ -38,9 +39,13 @@ def duplicate_attribute(source_attribute, destination_item, prefix=''):
     :type destination_item: pm.Transform
     :param prefix: can be used to any text before attribute's name
     :type prefix: str
+    :param kwargs_override: optional dict to override certain keyword arguments.
+    :type kwargs_override: dict
     :return: new duplicate attribute on destination item
     :rtype:
     """
+    if kwargs_override is None:
+        kwargs_override = dict()
     if not isinstance(prefix, string_types):
         raise TypeError('Expected a prefix of type {}, got {}'.format(
             string_types, type(prefix)))
@@ -50,11 +55,22 @@ def duplicate_attribute(source_attribute, destination_item, prefix=''):
     source_attr_value = source_attribute.get()
     if source_attr_value is None and source_attribute.type() == 'string':
         source_attr_value = ''
-    LOGGER.debug('source_attr_value: {}'.format(source_attr_value))
+    LOGGER.debug(f'source_attr_value: {source_attr_value}')
+    LOGGER.debug(f'kwargs: {kwargs}')
+    if kwargs_override:
+        LOGGER.debug(f'kwargs_override: {kwargs_override}')
+        kwargs.update(kwargs_override)
+        for hasLimit, limit in (('hasMinValue', 'minValue'),
+                                ('hasMaxValue', 'maxValue')):
+            if hasLimit in kwargs_override.keys():
+                if kwargs_override.get(hasLimit) is False:
+                    kwargs.pop(limit, None)
+        LOGGER.debug(f'kwargs: {kwargs}')
 
     # Create identical duplicated_attribute from kwargs and set it's value
     duplicated_attribute = add_kwarg_attribute(destination_item, **kwargs)
-    check_duplicate_attribute(source_attribute, duplicated_attribute)
+    if not kwargs_override:
+        check_duplicate_attribute(source_attribute, duplicated_attribute)
 
     duplicated_attribute.set(source_attr_value)
 

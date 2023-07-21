@@ -56,30 +56,62 @@ def is_burrow_asset(asset):
 #   | |/ _` / __| |/ /
 #   | | (_| \__ \   <
 #   |_|\__,_|___/_|\_\
-def get_current_task():
-    """
-    Return the current_task instance when in a maya scene open with Kabaret.
-    """
-    from smks_studio.flow.common.dcc_scripts.maya.process.startup \
-        import _SESSION
-    kabaret_parent = _SESSION.kabaret_context._mng.parent
-    try:
-        task = kabaret_parent.get_task()
-        LOGGER.debug('Trying to identify burrow task...')
-        if is_burrow_task(task):
-            LOGGER.debug('Returning Burrow Task...')
-            return task
-        else:
-            LOGGER.debug('kabaret_parent')
-    except Exception:
-        LOGGER.debug('Trying to identify organ task...')
-        if is_organ_task(kabaret_parent):
-            LOGGER.debug('Returning Organ Task...')
-            return kabaret_parent
-        else:
-            LOGGER.debug('Not organ task')
+# def get_current_task():
+#     """
+#     Return the current_task instance when in a maya scene open with Kabaret.
+#     """
+#     from smks_studio.flow.common.dcc_scripts.maya.process.startup \
+#         import _SESSION
+#     kabaret_parent = _SESSION.kabaret_context._mng.parent
+#     try:
+#         task = kabaret_parent.get_task()
+#         LOGGER.debug('Trying to identify burrow task...')
+#         if is_burrow_task(task):
+#             LOGGER.debug('Returning Burrow Task...')
+#             return task
+#         else:
+#             LOGGER.debug('kabaret_parent')
+#     except Exception:
+#         LOGGER.debug('Trying to identify organ task...')
+#         if is_organ_task(kabaret_parent):
+#             LOGGER.debug('Returning Organ Task...')
+#             return kabaret_parent
+#         else:
+#             LOGGER.debug('Not organ task')
+#
+#     raise PipeTaskTypeError(kabaret_parent)
 
-    raise PipeTaskTypeError(kabaret_parent)
+
+def find_closest_parent_of_type(child, object_types):
+    """
+    Recursively finds the closest parent of the specified type in the flow hierarchy
+    Useful to reuse components in different depth so that you can still get the same parent
+
+    object_types can be a single type or a tuple of types
+
+    :param flow.Object child:
+    :param Iterable[T]|type[T] object_types:
+    :rtype: T
+    """
+    parent = child._mng.parent
+    LOGGER.debug(f'parent: {parent}')
+
+    if parent:
+        if isinstance(parent, object_types):
+            LOGGER.debug(f'Returning parent: {parent}')
+            return parent
+        return find_closest_parent_of_type(parent, object_types)
+
+    return None
+
+
+def get_current_task():
+    from smks_studio.flow.common.dcc_scripts.maya.process.startup import \
+        _SESSION
+    from smks_studio.flow.common.task import Task
+    task = find_closest_parent_of_type(_SESSION.kabaret_context, Task)
+    LOGGER.debug(task)
+    return task
 
 
 def get_project_from_task(task):

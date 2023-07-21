@@ -1,4 +1,4 @@
-from ._abstract_naming_convention import NamingConvention
+from .naming_convention import NamingConvention
 # from . import NamingConventionsManager
 
 

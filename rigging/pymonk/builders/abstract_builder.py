@@ -1,0 +1,735 @@
+from abc import ABC, abstractmethod
+
+import pymel.core as pm
+
+from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.shapes_lib import ShapePresets
+
+from smks_core.utils.maya import IDENTITY
+from smks_core.utils.maya.axes import get_axis_from_vector
+from smks_core.utils.maya.display import set_color
+
+from smks_core.rigging import DEFAULT_SCALE
+from smks_core.rigging import create
+from smks_core.rigging.create.shape import create_shape
+from smks_core.rigging import DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_FK_CONTROLLER
+from smks_core.rigging.elements import RigElements
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb \
+    import PymelLimb
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_root_limb_property
+
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MultipleChildrenLimbsError, NoAllSkinSetError,\
+    ExistingGlobalGroupError, NodeOperationError, NoGuidesJointsError, \
+    MissingPymelLimbAttributeError, BaseGuideJointError
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.utils.maya.shapes import MayaShapes
+
+
+class NodeOperations:
+    ADD = 'add'
+    MULT = 'mult'
+
+
+class AbstractBuilder(ABC):
+    """
+    Common maya items creation methods such as:
+    - create_node
+    - create_locator
+    - create_pole_vector
+    Every builder should at least inherit from BaseBuilder if it's
+    related to a
+    PymelLimb
+    """
+
+    def __init__(self, pymel_limb, limb_settings) -> object:
+        super(AbstractBuilder, self).__init__()
+        if not isinstance(pymel_limb, PymelLimb):
+            raise TypeError(f'Expected a pymel_limbs of type PymelLimb, got: '
+                            f'{type(pymel_limb)}.')
+        # if not isinstance(limb_settings, LimbSettings):
+        #     raise TypeError(f'Expected a limb_settings of type LimbSettings, '
+        #                     f'got: {type(limb_settings)}.')
+
+        self._pymel_limb = pymel_limb
+        self._limb_settings = limb_settings
+
+        # Get every necessary information from given limb_loc
+        # self._root = self.pymel_limbs.root
+        self.parent_pymel_limb = self.pymel_limb.get_parent()
+        self.children_pymel_limbs = self.pymel_limb.get_children()
+        self.limb_name = self.pymel_limb.label
+        self.limb_type = self.pymel_limb.otherType.get()
+        self.limb_segments = self.pymel_limb.segments.get()
+        self.naming_convention = self.pymel_limb.naming_convention
+        self.side_name = self.pymel_limb.get_side_name()
+        self.limb_sides = self.pymel_limb.get_limb_sides()
+        self.limb_side_names = self.pymel_limb.get_side_names()
+        # self.ik_fk = self.pymel_limbs.ik_fk.get()
+        self.color = self.pymel_limb.color.get()
+        self.auto_follow = self.pymel_limb.auto_follow.get()
+        LOGGER.debug(f'self.pymel_limbs: {self.pymel_limb} (auto_follow: '
+                    f'{self.auto_follow})')
+
+        self.first_controller_name = \
+            self.naming_convention.get_first_controller_name()
+        self.second_controller_name = \
+            self.naming_convention.get_second_controller_name()
+        self.third_controller_name = \
+            self.naming_convention.get_third_controller_name()
+        self.controller_settings = {
+            self.first_controller_name: {'color': 'green'},
+            self.second_controller_name: {'shape': 'Arrow4'},
+            self.third_controller_name: {'shape': 'Fly'}}
+        self.controller_names = [self.first_controller_name,
+                                 self.second_controller_name,
+                                 self.third_controller_name,
+                                 'tip',
+                                 'up']
+
+        self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
+
+        self.aim_vector = self.pymel_limb.aim_vector.get()
+        self.up_vector = self.pymel_limb.up_vector.get()
+
+        self.abs_aim_vector = [abs(_) for _ in self.aim_vector]
+        self.abs_up_vector = [abs(_) for _ in self.up_vector]
+
+        self.direction = self.pymel_limb.direction.get()
+        self.up_direction = self.pymel_limb.up_direction.get()
+        self.length = self.pymel_limb.length.get()
+
+        # from limb_settings
+        if hasattr(limb_settings, 'width'):
+            self.width = limb_settings.width
+        else:
+            self.width = None
+
+        self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
+        self.naming_args = dict(self.name_args)
+        self.naming_args['naming_convention'] = self.naming_convention
+
+    global_rig_root_grp = item_root_limb_property('rig_root_grp', None)
+    global_msh_grp = item_root_limb_property('msh_grp', None)
+    global_system_grp = item_root_limb_property('system_grp', None)
+    global_skin_grp = item_root_limb_property('skin_grp', None)
+    global_anim_grp = item_root_limb_property('anim_grp', None)
+    all_skin_set = item_root_limb_property('all_skin_set', None)
+
+    global_guides_root_grp = item_root_limb_property('guides_root_grp', None)
+    guides_grp = item_root_limb_property('guides_grp', None)
+    guide_helpers_grp = item_root_limb_property('guide_helpers_grp', None)
+    guide_joints_grp = item_root_limb_property('guide_joints_grp', None)
+    guide_locks_grp = item_root_limb_property('guide_locks_grp', None)
+
+    @property
+    def builder_type(self):
+        return self.__class__.__name__
+
+    @property
+    def pymel_limb(self):
+        return self._pymel_limb
+
+    @property
+    def root(self):
+        return self.pymel_limb.root
+
+    @property
+    def guides(self):
+        return self.pymel_limb.get_guides()
+
+    # @property
+    # def base_guide(self):
+    #     return self.pymel_limbs.get_base_guide()
+
+    @property
+    def split_guides(self):
+        try:
+            return self.pymel_limb.get_split_guides()
+        except MissingPymelLimbAttributeError as e:
+            return []
+
+    @property
+    def guide_joints(self):
+        return self.pymel_limb.get_connected_elements(
+            AttributesEnum.GUIDE_JOINTS)
+
+    @property
+    def split_guide_joints(self):
+        try:
+            return self.pymel_limb.get_split_guide_joints()
+        except (NoGuidesJointsError, BaseGuideJointError) as e:
+            return []
+
+    @property
+    def fly_controller(self):
+        return self.root.get_anims()[-1]
+
+    @property
+    def aim_vector_name(self):
+        return get_axis_from_vector(self.aim_vector)
+
+    @property
+    def abs_aim_vector_name(self):
+        return get_axis_from_vector(self.abs_aim_vector)
+
+    @property
+    def up_vector_name(self):
+        return get_axis_from_vector(self.up_vector)
+
+    @property
+    def abs_up_vector_name(self):
+        return get_axis_from_vector(self.abs_up_vector)
+
+    @property
+    def limb_settings(self):
+        return self._limb_settings
+
+    @property
+    def child_pymel_limb(self):
+        if not self.children_pymel_limbs:
+            return None
+        if len(self.children_pymel_limbs) > 1:
+            raise MultipleChildrenLimbsError(
+                f'{self.pymel_limb} has more than one child.')
+
+        return self.children_pymel_limbs[0]
+
+    @property
+    def parent_skin_joints(self):
+        return self.parent_pymel_limb.get_skin_joints()
+
+    @property
+    def parent_controllers(self):
+        return self.parent_pymel_limb.get_anims()
+
+    @property
+    def shape_direction(self):
+        return self.aim_vector
+
+    def _get_name(self, item_type, extra_part=''):
+        """
+        Return a name base on pymel_limbs's naming_convention, side and item_type
+        :param item_type: item type that will define the name suffix
+        :type item_type: str
+        :param extra_part: optional extra string to add to the end of the name
+        :type extra_part: str
+        :return: naming_convention ready name
+        :rtype: str
+        """
+        LOGGER.debug(f'self.name_args: {self.name_args}')
+        name = self.naming_convention.get_name(item_type=item_type,
+                                               extra_part=extra_part,
+                                               **self.name_args)
+        return name
+
+    def _create_node(self, item_type, extra_part='', parent=None,
+                     pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+        Creates a transform node with the given name and type.
+        :param item_type: type of node to create.
+        :type item_type: str
+        :param extra_part: optional extra string to add to the node name.
+        :type extra_part: str
+        :param parent: optional parent transform
+        :type parent: pm.nt.Transform
+        :param pymonk_type:
+        :type pymonk_type: str
+        :return: newly created node.
+        :rtype:
+        """
+        node_name = self._get_name(item_type, extra_part)
+        if item_type in MayaShapes.get_all_types() \
+                and not node_name.endswith('Shape'):
+            node_name = f'{node_name}Shape'
+
+        if pm.objExists(node_name):
+            raise NameError(f'A node named {node_name} already exists.')
+        transform_type = RigElements.transform_type(item_type)
+        if transform_type:
+            node = pm.createNode(transform_type, n=node_name, parent=parent)
+        else:
+            if item_type not in ('arcLengthDimension', 'follicle'):
+                parent = None
+            node = pm.createNode(item_type, n=node_name, parent=parent)
+        self.pymel_limb.connect_multi_element(node, pymonk_type)
+        return node
+
+    # def _create_transform(self, extra_part='', parent=None,
+    #                       pymonk_type=AttributesEnum.SYSTEM_NODES):
+    #     """
+    #     Creates a transform node with the given name and type.
+    #     :param extra_part: optional extra string to add to the node
+    #     name.
+    #     :type extra_part: str
+    #     :param parent: optional parent transform
+    #     :type parent: pm.nt.Transform
+    #     :param pymonk_type: PymelLimb pymonk type attribute name to plug new
+    #     transform to.
+    #     :type pymonk_type: str
+    #     :return: newly created transform.
+    #     :rtype: pm.nt.Transform
+    #     """
+    #     item_type = 'transform'
+    #     node_name = self._get_name(item_type, extra_part)
+    #     if pm.objExists(node_name):
+    #         raise NameError(f'A node named {node_name} already exists.')
+    #     node = pm.createNode(item_type, n=node_name, parent=parent)
+    #     self.pymel_limbs.connect_multi_element(node, pymonk_type)
+    #     return node
+
+    def _initialize_joint_from_pymel_limb(self, joint):
+        if not isinstance(joint, pm.nt.Joint):
+            raise TypeError(f'Expected an input joint of type {pm.nt.Joint}, '
+                            f'got {type(joint)}')
+        for attr_name in ('side', 'type', 'otherType'):
+            source_attr = self.pymel_limb.get_attribute(attr_name)
+            destination_attr = pm.Attribute(f'{joint}.{attr_name}')
+            destination_attr.set(source_attr.get())
+
+    def _create_joint(self, name, parent=None, radius=1.0, matrix=IDENTITY,
+                      pymonk_type=AttributesEnum.SKIN_JOINTS):
+        """
+        Create a joint named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param matrix: optional matrix so the item is created with a specific
+        transformation
+        :type matrix: list, tuple
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SKIN_JOINTS (optional)
+        :type pymonk_type: str
+        :return: joint node
+        :rtype: pm.nt.Joint
+        """
+        joint = create.joint(matrix=matrix, extra_part=name, parent=parent,
+                             radius=radius, **self.naming_args)
+        try:
+            pm.connectAttr(parent.scale, joint.inverseScale)
+        except Exception as e:
+            LOGGER.debug(str(e))
+        self._initialize_joint_from_pymel_limb(joint)
+        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        return joint
+
+    def _create_joint_shape(
+            self, joint, shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+            color=None):
+        """
+        Create a nurbsCurve shape and add it as shape to given joint
+        :param joint:
+        :type joint: pm.nt.Joint
+        :return:
+        :rtype:
+        """
+        size = joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
+        shapes = create_shape(
+            shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+            transform=joint,
+            shape_preset=shape_preset,
+            shape_direction=self.shape_direction,
+            scale=(size,) * 3,
+            name=joint,
+            line_width=PymonkEnum.CONTROLLER_WIDTH)
+        for shape in shapes:
+            set_color(shape, color if color else self.color)
+        return shapes
+
+    def _create_controller_shape(
+            self, transform, shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+            color=None):
+        """
+        Create a nurbsCurve shape and add it as shape to given transform
+        :param transform:
+        :type transform: pm.nt.Transform
+
+        """
+        shapes = create_shape(
+            shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+            transform=transform,
+            shape_preset=shape_preset,
+            shape_direction=self.aim_vector,
+            name=transform,
+            line_width=PymonkEnum.CONTROLLER_WIDTH)
+        for shape in shapes:
+            set_color(shape, color if color else self.color)
+        return shapes
+
+    def _create_circle_anim(self, name, *args, **kwargs):
+        kwargs.update({'shape_preset': ShapePresets.CIRCLE})
+        anim = self._create_anim(name, *args, **kwargs)
+        circle_node = self._create_node(NodeTypes.MAKE_NURB_CIRCLE,
+                                        extra_part=f'{name}_anim')
+        pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
+        return anim, circle_node
+
+    def _create_locator(self, name, parent=None, matrix=IDENTITY,
+                        pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+        Create a locator named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.Transform
+        :param pymonk_type: type of PymelLimb element to be connected
+        to. Default is AttributesEnum.SYSTEM_NODES (optional)
+        :type pymonk_type: str
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        locator = create.locator(extra_part=name, parent=parent, matrix=matrix,
+                                 **self.naming_args)
+        self.pymel_limb.connect_multi_element(locator, pymonk_type)
+        return locator
+
+    def _create_pole_vector(self, name, parent=None,
+                            pymonk_type=AttributesEnum.SYSTEM_NODES):
+        pole_vector = create.pole_vector(extra_part=name, parent=parent,
+                                         **self.naming_args)
+        self.pymel_limb.connect_multi_element(pole_vector, pymonk_type)
+        return pole_vector
+
+    def _create_curve(self, name, periodic=False,
+                      pymonk_type=AttributesEnum.SYSTEM_NODES,
+                      **curve_kwargs):
+        """
+        Create a nurbs curve and connects it in the pymel_limbs's system_nodes
+        :param name: name extra part
+        :type name: str
+        :param periodic: True for closed curve, False for open curve. Default
+        is False.
+        :type periodic: bool
+        :param curve_kwargs:
+        :type curve_kwargs:
+        :return:
+        :rtype:
+        """
+        curve_name = self.naming_convention.get_name(
+            self.name_args.get('core_name'), RigElements.NURBS_CURVE,
+            side=self.name_args.get('side'), extra_part=name)
+        nurbs_curve = pm.curve(n=curve_name, d=1, periodic=periodic,
+                               **curve_kwargs)
+        self.pymel_limb.connect_multi_element(nurbs_curve, pymonk_type)
+        return nurbs_curve
+
+    def _create_anim(self, name, shape_direction=DEFAULT_AIM_AXIS,
+                     shape_preset=DEFAULT_FK_CONTROLLER, scale=DEFAULT_SCALE,
+                     line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
+                     parent_controller=None, matrix=IDENTITY,
+                     pymonk_type=AttributesEnum.FK_ANIMS, **kwargs):
+        """
+        Create a locator named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param shape_direction:
+        :type shape_direction: tuple, list
+        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :type shape_preset: str
+        :param line_width: thickness of the nurbs lines
+        :type line_width: float
+        :param parent: optional transform parent (optional)
+        :type parent: pm.nt.Transform
+        :param matrix: optional transform matrix
+        :type matrix: tuple, list
+        :param pymonk_type: optional pymonk item type. Default is fk_anims
+        :type pymonk_type: str
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        self.naming_args.update(kwargs)
+        controller = create.controller(extra_part=name,
+                                       shape_direction=shape_direction,
+                                       shape_preset=shape_preset, scale=scale,
+                                       parent=parent, matrix=matrix,
+                                       line_width=line_width,
+                                       **self.naming_args)
+        self.pymel_limb.connect_multi_element(controller, pymonk_type)
+        pm.select(clear=True)
+
+        # controller tags
+        pm.controller(controller)
+        if parent_controller:
+            pm.controller(controller, parent_controller, parent=True)
+            controller_tags = set(pm.listConnections(controller,
+                                                     type='controller'))
+            for controller_tag in controller_tags:
+                self.pymel_limb.connect_multi_element(
+                    controller_tag, AttributesEnum.SYSTEM_NODES)
+        controller.visibility.set(lock=True)
+        return controller
+
+    def _create_preset_curve(self, name, shape_direction=DEFAULT_AIM_AXIS,
+                             shape_preset=DEFAULT_FK_CONTROLLER, parent=None,
+                             matrix=IDENTITY,
+                             pymonk_type=AttributesEnum.SYSTEM_NODES, **kwargs):
+        """
+        Create a locator named after self.limb_name and self.side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param shape_direction:
+        :type shape_direction: tuple, list
+        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :type shape_preset: str
+        :param parent: optional transform parent (optional)
+        :type parent: pm.nt.Transform
+        :param matrix: optional transform matrix
+        :type matrix: tuple, list
+        :param pymonk_type:
+        :type pymonk_type:
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        self.naming_args.update(kwargs)
+        preset_curve = create.preset_curve(extra_part=name,
+                                           shape_direction=shape_direction,
+                                           shape_preset=shape_preset,
+                                           parent=parent, matrix=matrix,
+                                           **self.naming_args)
+        self.pymel_limb.connect_multi_element(preset_curve, pymonk_type)
+        pm.select(clear=True)
+        return preset_curve
+
+    def _create_global_group(self, name, extra_part=None, parent=None,
+                             pymonk_type=AttributesEnum.GLOBAL_GROUPS):
+        """
+        Create a single group that does not automatically hold the
+        limbs name
+        :param name: core name of the new group
+        :type name: str
+        :param extra_part:
+        :type extra_part: str
+        :param pymonk_type: type of RootPymelLimb element to be connected
+        to. Default is AttributesEnum.SYSTEM_NODES (optional)
+        :type pymonk_type: str
+        :return: new group
+        :rtype: pm.nt.Transform
+        """
+        # group_name = self._get_name(name, 'group')
+        group_name = self.naming_convention.get_name(
+            core_name=name,
+            item_type='group',
+            extra_part=extra_part)
+        global_group = None
+        try:
+            global_group = pm.PyNode(group_name)
+            raise ExistingGlobalGroupError(f'A node named {group_name} already '
+                                           f'exists: {global_group} '
+                                           f'({type(global_group)}).')
+        except pm.MayaNodeError:
+            global_group = pm.createNode('transform', n=group_name,
+                                         parent=parent)
+        except ExistingGlobalGroupError as e:
+            LOGGER.warning(str(e))
+        except Exception:
+            raise
+        LOGGER.debug(f'global_group: {global_group}')
+        self.root.connect_multi_element(global_group, pymonk_type)
+        return global_group
+
+    def _create_group(self, name, parent=None,
+                      pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+        Create a group named after self.side and self.limb_name with given
+        name as extra_part string.
+        :param name: name of the group. This string will be added after the
+        side and limb_name, but before group suffix.
+        :type name: str
+        :param pymonk_type: type of RootPymelLimb element to be connected
+        to. Default is AttributesEnum.SYSTEM_NODES (optional)
+        :type pymonk_type: str
+        :param parent: optional parent transform
+        :type parent: pm.nt.Transform
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        new_group = self._create_node(item_type='group', extra_part=name,
+                                      parent=parent, pymonk_type=pymonk_type)
+        return new_group
+
+    def _create_null(self, name, parent=None, matrix=IDENTITY,
+                     pymonk_type=AttributesEnum.SYSTEM_NODES):
+        """
+        Create a null named after self.side and self.limb_name with given
+        name as extra_part string.
+        :param name: name of the group. This string will be added after the
+        side and limb_name, but before group suffix.
+        :type name: str
+        :param pymonk_type: type of RootPymelLimb element to be connected
+        to. Default is AttributesEnum.SYSTEM_NODES (optional)
+        :type pymonk_type: str
+        :param parent: optional parent transform
+        :type parent: pm.nt.Transform
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        new_null = self._create_node(item_type='null', extra_part=name,
+                                     parent=parent, pymonk_type=pymonk_type)
+        pm.xform(new_null, ws=True, matrix=matrix)
+        return new_null
+
+    def _create_anim_type_set(self, attr_name,
+                              pymonk_type=AttributesEnum.ANIM_SETS):
+        """
+        Create a selection set based on given pymonk_type
+        :param pymonk_type: PymelLimb multi attribute name
+        :type pymonk_type: str
+        """
+        ind = Indent(0)
+        core_name = self.pymel_limb.label
+        side = self.name_args.get('side')
+        name = self.naming_convention.get_name(core_name, NodeTypes.SET,
+                                               side=side,
+                                               extra_part=attr_name)
+        anims = self.pymel_limb.get_connected_elements(attr_name)
+        anim_set = pm.sets(anims, n=name)
+        self.pymel_limb.connect_multi_element(anim_set, pymonk_type)
+        return anim_set
+
+    def _init_global_rig_root_grp(self):
+        try:
+            pm.objExists(self.global_rig_root_grp)
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
+            self.global_rig_root_grp = self._create_global_group('rig_root')
+            pm.lockNode(self.global_rig_root_grp, lock=True)
+
+    def _init_global_msh_grp(self):
+        try:
+            pm.objExists(self.global_msh_grp)
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
+            self.global_msh_grp = self._create_global_group(
+                'msh', parent=self.global_rig_root_grp)
+            pm.lockNode(self.global_msh_grp, lock=True)
+
+    def _init_global_system_grp(self):
+        try:
+            pm.objExists(self.global_system_grp)
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
+            self.global_system_grp = self._create_global_group(
+                'system', parent=self.global_rig_root_grp)
+            pm.hide(self.global_system_grp)
+            pm.lockNode(self.global_system_grp, lock=True)
+
+    def _init_global_skin_grp(self):
+        try:
+            pm.objExists(self.global_skin_grp)
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
+            self.global_skin_grp = self._create_global_group(
+                'skin', parent=self.global_system_grp)
+            pm.lockNode(self.global_skin_grp, lock=True)
+
+    def _init_global_anim_grp(self):
+        try:
+            pm.objExists(self.global_anim_grp)
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.debug(f'{e}. Creating it.')
+            self.global_anim_grp = self._create_global_group(
+                'anim', parent=self.global_rig_root_grp)
+            pm.lockNode(self.global_anim_grp, lock=True)
+
+    def _init_attributes(self):
+        # self.pymel_limbs.add_enum_attr(AttributesEnum.IK)
+        self.pymel_limb.add_attr('double', AttributesEnum.IK, keyable=True)
+
+    def _init_global_groups(self):
+        """
+        Create and connect (if not already) msh_grp, anim_grp, system_grp and
+        skin_grp to root_limb.
+        :return:
+        :rtype:
+        """
+        self._init_global_msh_grp()
+        self._init_global_anim_grp()
+        self._init_global_system_grp()
+        self._init_global_skin_grp()
+
+    def _update_all_skin_set(self, geometries):
+        all_skin_set = self.all_skin_set
+        LOGGER.info(f'all_skin_set: {all_skin_set}')
+        if all_skin_set is None:
+            raise NoAllSkinSetError(f'Expected a limb_anim_set, got: '
+                                    f'{all_skin_set}')
+        pm.sets(all_skin_set, addElement=geometries)
+
+    def _add_geometries_to_skin_set(self, geometries):
+        """
+        Create all_skin_set or update it's content.
+        """
+        try:
+            self._update_all_skin_set(geometries)
+        except (MissingPymelLimbAttributeError, NoAllSkinSetError) as e:
+            LOGGER.debug(str(e))
+            all_skin_set_name = self.naming_convention.get_name('all_skin',
+                                                                'set')
+            self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
+
+    @staticmethod
+    def _get_operation_name(operation):
+        if operation.startswith('+'):
+            return NodeOperations.ADD
+        elif operation.startswith('*'):
+            return NodeOperations.MULT
+        else:
+            raise NodeOperationError(f'Expected + or * operation, got '
+                                     f'{operation}.')
+
+    @staticmethod
+    def _get_operation_value(operation):
+        offset_string = operation[1:]
+        LOGGER.info(f'offset_string: {offset_string}')
+        return float(offset_string) if offset_string else None
+
+    def _operate_two_attributes(self, attribute1, attribute2, extra_part,
+                                operation='+'):
+        """
+        Create a multDoubleLinear node and connects the two given attributes as
+        inputs, then returns the output result attribute.
+        :param attribute1: first attribute to multiply
+        :type attribute1: pm.Attribute
+        :param attribute2: second attribute to multiply
+        :type attribute2: pm.Attribute
+        :param extra_part: name string to identify the node
+        :type extra_part: str
+        :param operation:
+        :type operation: str
+        :return: multDoubleLinear output attribute
+        :rtype: pm.Attribute
+        """
+        operation_name = self._get_operation_name(operation)
+        operation_value = self._get_operation_value(operation)
+
+        node_type = f'{operation_name}DoubleLinear'
+        operator_node = self._create_node(node_type, extra_part)
+        pm.connectAttr(attribute1, operator_node.input1)
+        if operation_value:
+            offset_operator_node = self._create_node(node_type,
+                                                     f'{extra_part}_offset')
+            pm.connectAttr(attribute2, offset_operator_node.input1)
+            LOGGER.info('Setting offset_value...')
+            offset_operator_node.input2.set(float(operation_value))
+            pm.connectAttr(offset_operator_node.output, operator_node.input2)
+        else:
+            pm.connectAttr(attribute2, operator_node.input2)
+        return operator_node.output
+
+    @abstractmethod
+    def build(self):
+        pass
+
+    @abstractmethod
+    def delete(self):
+        pass

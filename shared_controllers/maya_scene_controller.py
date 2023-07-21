@@ -1,14 +1,19 @@
-from smks_core.utils.maya import display
+from smks_core.logging import LOGGER
 
+from smks_core.utils.maya.display import message
 from smks_core.utils.maya.dialogs import file_dialog
+
 from smks_core.utils.maya.exceptions import SelectionError
+
 from smks_core.utils.maya.selection import get_selected_curves
+from smks_core.utils.maya.selection import track_select_order
 from smks_core.utils.maya.selection import get_selected_deformables
 from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
 from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.utils.maya.selection import get_selected_joints
 from smks_core.utils.maya.selection import get_selected_transforms
+from smks_core.utils.maya.selection import select_items
 
 
 class MayaSceneController(object):
@@ -19,6 +24,7 @@ class MayaSceneController(object):
     """
     def __init__(self):
         super(MayaSceneController, self).__init__()
+        self.ordered = False
 
     @property
     def selected_items(self):
@@ -26,6 +32,15 @@ class MayaSceneController(object):
         if not selected_items:
             raise SelectionError('Please select at least one item node.')
         return selected_items
+
+    @property
+    def selected_item(self):
+        selected_items = self.selected_items
+        items_amount = len(selected_items)
+        if items_amount > 1:
+            raise SelectionError(f'Expected only one item selected, got '
+                                 f'{items_amount}')
+        return selected_items[0]
 
     @property
     def ordered_selected_items(self):
@@ -62,19 +77,23 @@ class MayaSceneController(object):
         selected_ffd = get_selected_items_of_shape_type('lattice')
         if selected_ffd:
             if len(selected_ffd) > 1:
-                display.message('Using only the last selected ffd')
+                self.message('Using only the last selected ffd')
             return selected_ffd[-1]
         else:
             raise RuntimeError('Please select a ffd first.')
 
     @property
     def selected_deformables(self):
-        return get_selected_deformables()
+        return get_selected_deformables(ordered_selection=self.ordered)
+
+    @staticmethod
+    def select_items(items):
+        select_items(items)
 
     @staticmethod
     def get_json_file_path(load=False, default_path=''):
         """
-        Open a json file dialog to get a json file path from user.
+        Open a maya file dialog to get a json file path from user.
         :param load: True for load/open mode, False for write/save mode.
         :type load: bool
         :param default_path: optional starting directory when opening dialog.
@@ -83,3 +102,13 @@ class MayaSceneController(object):
         :rtype: str
         """
         return file_dialog(load=load, default_path=default_path)[0]
+
+    def track_select_order(self):
+        track_select_order()
+        self.ordered = True
+
+    @staticmethod
+    def message(message_text):
+        LOGGER.info(message_text)
+        print(message_text)
+        message(message_text)

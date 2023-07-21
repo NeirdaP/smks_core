@@ -43,7 +43,7 @@
 #     'Supamonks')
 # RABBIDS_NAMING_CONVENTION = NAMING_CONVENTION_MANAGER.get_convention('Rabbids')
 
-from ._abstract_naming_convention import NamingConvention
+from .naming_convention import NamingConvention
 from .supamonks import Supamonks
 from .rabbids import Rabbids
 from .karlab import Karlab

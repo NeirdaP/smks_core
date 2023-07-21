@@ -1,7 +1,7 @@
 """Rigging Lib."""
 # import copy
 from smks_core.utils.maya import ALL_AXES_VEC
-from smks_core.utils.maya import MULTI_ATTRIBUTE_TYPES
+from smks_core.utils.maya.attributes import MULTI_ATTRIBUTE_TYPES
 from smks_core.utils.maya import TRANSFORM_TYPES
 from smks_core.utils.maya import PYMEL_TYPE_DICT
 

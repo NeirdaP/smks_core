@@ -1,4 +1,5 @@
 """Reset Attributes."""
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, Indent
 import traceback
 import maya.cmds as mc
@@ -6,7 +7,7 @@ import pymel.core as pm
 import ast
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import XFORM_ATTRIBUTES
+from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
 from smks_core.utils.maya.animation import ANIM_CURVE_TYPES
 from smks_core.rigging import NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.rigging import PM_NON_RESETABLE_ATTRIBUTE_TYPES
@@ -312,7 +313,7 @@ def get_reset_attr_data(
 
 
 def add_reset_data_attr(item, reset_attr_name):
-    reset_data_attr = attributes.add_attr(item, 'string', ln=reset_attr_name)
+    reset_data_attr = smks_core.utils.maya.attributes.add.add_attr(item, 'string', ln=reset_attr_name)
     reset_data_attr.set(lock=False)
     return reset_data_attr
 

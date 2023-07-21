@@ -418,11 +418,15 @@ def add_shape_scale_factor_attribute(shape):
     :return: new shape_factor attribute
     :rtype: pm.Attribute
     """
-    scale_factor_attr = add_attr(shape, attr_type='float3',
-                                 ln='scale_factor', children=list(AXES))
+    attr = 'scale'
+    children_attrs = [f'{attr}{axis.upper()}' for axis in AXES]
+    scale_factor_attr = add_attr(shape, attr_type='double3', ln=attr,
+                                 children=children_attrs, dv=1)
+    all_points = [point.get() for point in shape.controlPoints]
     for i, point in enumerate(shape.controlPoints):
-        point_coordinates = point.get()
+        point_coordinates = all_points[i]
         LOGGER.info(f'point {i}: {point_coordinates}')
+        all_points.append(point_coordinates)
         md = pm.createNode('multiplyDivide', n=f'{shape}_pt{i}_scale_md')
         md.input1.set(point_coordinates)
         pm.connectAttr(scale_factor_attr, md.input2)

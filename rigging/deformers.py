@@ -1,4 +1,5 @@
 """Deformers Module."""
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, Indent
 # import maya.cmds as mc
 import pymel.core as pm
@@ -99,7 +100,7 @@ def report_deformer_attributes(
         len(deformer_attributes)))
 
     # Adding Separator attribute
-    attributes.add_attr(dest_transform, 'separator', handle_shape.upper())
+    smks_core.utils.maya.attributes.add.add_attr(dest_transform, 'separator', handle_shape.upper())
 
     for deformer_attribute in deformer_attributes:
         LOGGER.info('{}- {}'.format(ind.nt(1), deformer_attribute))

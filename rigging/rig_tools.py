@@ -228,11 +228,10 @@ def parent_items(item, controller):
     for attr in ('r', 'jo'):
         for axis in 'xyz':
             try:
-                full_attr = pm.Attribute('{}.{}{}'.format(item, attr, axis))
+                full_attr = pm.Attribute(f'{item}.{attr}{axis}')
                 full_attr.set(0)
             except pm.MayaAttributeError as e:
                 LOGGER.warning(e)
-            # pm.setAttr('{}.{}{}'.format(item, attr, axis), 0)
 
 
 def connect_items(item, controller, tolerance=0.0001):

@@ -1,7 +1,8 @@
 import math
-import copy
 from smks_core.logging import LOGGER, SPACE
 from .exceptions import ListSizeError
+
+PI = math.pi
 
 
 def get_higher_val(values):
@@ -58,10 +59,14 @@ def get_distance_between_positions(position_a, position_b):
     if len(position_a) != 3 or len(position_b) != 3:
         raise RuntimeError(
             'positions must be 3 floats lists [float, float, float].')
-    result = 0
-    for a, b in zip(position_a, position_b):
-        result += math.pow(a - b, 2)
-    return math.sqrt(result)
+    # result = 0
+    # for a, b in zip(position_a, position_b):
+    #     result += math.pow(a - b, 2)
+    # return math.sqrt(result)
+    distance = math.sqrt((position_b[0] - position_a[0]) ** 2
+                         + (position_b[1] - position_a[1]) ** 2
+                         + (position_b[2] - position_a[2]) ** 2)
+    return distance
 
 
 def is_close(a, b, rel_tol=1e-09, abs_tol=0.0):
@@ -75,9 +80,11 @@ def check_lists(list_a, list_b):
 
 
 def compare_list_values(list_a, list_b, tolerance=0.0001):
+    LOGGER.info('Comparing 2 lists...')
     check_lists(list_a, list_b)
     values_are_close = []
     for a, b in zip(list_a, list_b):
+        LOGGER.info(f'{a}, {b}')
         values_are_close.append(compare_values(a, b, tolerance=tolerance))
     return values_are_close
 
@@ -199,3 +206,48 @@ def get_normalized_vector(vector_3d):
     result = tuple((float(component) / abs_sum for component in vector_3d))
     LOGGER.info(f'result: {result}')
     return result
+
+
+def perpendicular_vector(v1, v2):
+    """
+    Get a perpendicular 3D vector from 2 non parallel given 3D vectors.
+    :param v1: first 3D vector
+    :type v1: (int, int, int), [int, int, int]
+    :param v2: second 3D vector
+    :type v2: (int, int, int), [int, int, int]
+    :return: perpendicular 3D vector
+    :rtype: [int, int, int]
+    """
+    # Find the cross product of the two vectors
+    perpendicular_vec = [v1[1] * v2[2] - v1[2] * v2[1],
+                         v1[2] * v2[0] - v1[0] * v2[2],
+                         v1[0] * v2[1] - v1[1] * v2[0]]
+    # Normalize the resulting vector
+    perpendicular_mag = (perpendicular_vec[0]**2 +
+                         perpendicular_vec[1]**2 +
+                         perpendicular_vec[2]**2)**0.5
+    perpendicular_vec = [perpendicular_vec[0]/perpendicular_mag,
+                         perpendicular_vec[1]/perpendicular_mag,
+                         perpendicular_vec[2]/perpendicular_mag]
+    return perpendicular_vec  # Output: [1.0, 0.0, 0.0]
+
+
+def get_dot_product(coord1, coord2):
+    dot_product = 0
+    for i in range(3):
+        dot_product += coord1[i] * coord2[i]
+    return dot_product
+
+
+def get_difference_vector(initial_point, terminal_point):
+    """
+    Calculate the 3D vector originating from initial_point and terminating at
+    terminal_point.
+    :param initial_point: location in space from which the vector originates.
+    :type initial_point: (float, float, float)
+    :param terminal_point: location in space where the vector terminates.
+    :type terminal_point: (float, float, float)
+    :return: difference vector.
+    :rtype: (float, float, float)
+    """
+    return [end - start for end, start in zip(terminal_point, initial_point)]

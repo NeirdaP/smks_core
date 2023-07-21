@@ -5,11 +5,22 @@ from smks_core.rigging import switch_kinematics as sk
 from smks_core.rigging import reset_attributes
 
 FACIAL_NS = 'facial:'
+ABX_SUFFIX = '_PIKR'
+ABX_NODE_TYPE = 'geometryVarGroup'
 
 
 def display_selection():
     cmds.headsUpMessage(
         'Selected {} controllers'.format(len(cmds.ls(sl=True))), time=2)
+
+
+def get_scene_pickers():
+    """
+    :return: list of abx_picker nodes in the scene.
+    :rtype: list
+    """
+    return [node for node in cmds.ls(type=ABX_NODE_TYPE)
+            if node.endswith(ABX_SUFFIX)]
 
 
 #  ____                           _

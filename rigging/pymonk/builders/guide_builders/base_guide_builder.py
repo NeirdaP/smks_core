@@ -1,0 +1,382 @@
+import pymel.core as pm
+
+from smks_core.logging import LOGGER
+from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
+
+from smks_core.utils.maya.attributes import lock_attributes, XFORM_ATTRIBUTES
+from smks_core.utils.maya.axes import show_local_axes
+
+from smks_core.utils.maya.display import set_color
+
+from smks_core.rigging import create, DEFAULT_TRANSFORM_TYPE
+
+from smks_core.rigging.pymonk.builders.guide_builders.abstract_guide_builder \
+    import AbstractGuideBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MirrorPymelLimbError, NoGuidesError, \
+    GuidesMismatchError, MissingPymelLimbAttributeError
+
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.rigging.shapes_lib import ShapePresets
+
+
+class BaseGuideBuilder(AbstractGuideBuilder):
+    def __init__(self, pymel_limb, limb_settings):
+        super(BaseGuideBuilder, self).__init__(pymel_limb, limb_settings)
+
+    @property
+    def guides_memory(self):
+        try:
+            return self.pymel_limb.get_connected_elements(
+                AttributesEnum.GUIDES_MEMORY)
+        except MissingPymelLimbAttributeError as e:
+            return []
+
+    @staticmethod
+    def _get_guide_memory(guides_memory, i):
+        try:
+            return guides_memory[i]
+        except IndexError as e:
+            LOGGER.debug(str(e))
+            return None
+
+    def _get_default_split_position(self, i, splits_amount):
+        """
+        Calculate split position base on guide index, splits amount on the
+        limbs, limbs direction, limbs up direction and base limbs position.
+        :return: split 3d position
+        :rtype: list
+        """
+        split_position = [
+            (dir_ * self.length * (i + 1) / splits_amount) + _base +
+            (up_ * .02 * self.length)
+            for dir_, up_, _base
+            in zip(self.direction, self.up_direction,
+                   self.base_position)]
+        return split_position
+
+    def _get_split_position(self, i, splits_amount, guide_memory=None):
+        """
+        Get split guide position either from optional guide_memory's world
+        position, or based on the split guide index and the amount of splits in
+        the limbs.
+        :param i: split index
+        :type i: int
+        :param splits_amount: amount of splits in the limbs
+        :type splits_amount: int
+        :param guide_memory: optional maya transform node
+        :type guide_memory: pm.nt.Transform, pm.nt.Joint
+        :return: 3d vector
+        :rtype: list
+        """
+        if guide_memory:
+            return pm.xform(guide_memory, q=True, ws=True, t=True)
+        else:
+            return self._get_default_split_position(i, splits_amount)
+
+    @property
+    def shape_preset(self):
+        return PymonkEnum.DEFAULT_FK_CONTROLLER
+
+    @property
+    def parent_guide_joints(self):
+        return self.parent_pymel_limb.get_guide_joints()
+
+    @property
+    def parent_last_guide_joint(self):
+        parent_last_guide_joint = self.parent_guide_joints[-1]
+        return parent_last_guide_joint
+
+    def _get_parent_limb_guide_joint(self):
+        """
+        :return: best parent's guide_joint, usually, last_guide_joint
+        :rtype: Pymel instance of parent limbs guide_joint node
+        """
+        if not self.parent_pymel_limb:
+            return None
+        if self.parent_pymel_limb.otherType.get() == PymonkEnum.ROOT:
+            return self.guide_joints_grp
+        else:
+            return self.parent_last_guide_joint
+
+    def _create_guide_joints(self):
+        LOGGER.info('Create guide_joints...')
+        guides = self.split_guides
+        guides.insert(0, self.base_guide)
+        LOGGER.debug(f'Creating joints for guides: {guides}')
+        for i, guide in enumerate(guides):
+            LOGGER.debug(f'{guide}')
+            if i:
+                parent = self.guide_joints[-1]
+            else:
+                parent = self._get_parent_limb_guide_joint()
+            pm.select(parent, replace=True)
+            joint = self._create_guide_joint(i, parent=parent)
+            joint.radius.set(self.pymel_limb.radius.get())
+            show_local_axes(joint)
+            pm.pointConstraint(guide, joint)
+
+            # orient guide_joint
+            sign = -1 if guide == self.tip_guide else 1
+            pm.aimConstraint(self.guides[i + sign], joint,
+                             aimVector=[sign * _ for _ in self.aim_vector],
+                             upVector=self.up_vector,
+                             worldUpType='object',
+                             worldUpObject=self.up_guide)
+            joint.t.set(lock=True)
+            joint.r.set(lock=True)
+            joint.s.set(lock=True)
+            joint.v.set(lock=True)
+
+    def _create_guide_controllers(self):
+        LOGGER.info('Creating guide_controllers...')
+        LOGGER.debug(f'Using shape preset {self.shape_preset} for {self} guide '
+                     f'controllers...')
+        for i, guide_joint in enumerate(self.guide_joints):
+            size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
+            shapes = self._create_joint_shape(joint=guide_joint,
+                                              shape_preset=self.shape_preset,
+                                              color=self.color)
+            LOGGER.debug(f'shapes: {shapes}')
+            for j, shape in enumerate(shapes):
+                LOGGER.debug(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'
+                            f' {PymonkEnum.DEFAULT_FK_CONTROLLER}')
+                if self.shape_preset == ShapePresets.CIRCLE:
+                    make_circle_node = self._create_node(
+                        'makeNurbCircle', extra_part=f'{i + 1}_jntShape{j}',
+                        pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
+                    pm.connectAttr(make_circle_node.outputCurve, shape.create)
+                    pm.connectAttr(guide_joint.radius, make_circle_node.radius)
+                    pm.connectAttr(self.pymel_limb.aim_vector,
+                                   make_circle_node.normal)
+                    if not i:
+                        self.pymel_limb.connect_attr(make_circle_node.radius,
+                                                     'radius')
+                else:
+                    scale_factor_attribute = add_shape_scale_factor_attribute(
+                        shape)
+                    LOGGER.debug(f'scale_factor_attribute: '
+                                f'{scale_factor_attribute}')
+                    for axis in pm.listAttr(scale_factor_attribute)[1:]:
+                        destination_attribute = \
+                            f'{scale_factor_attribute.node()}.{axis}'
+                        LOGGER.debug(f'destination_attribute: '
+                                    f'{destination_attribute}')
+                        pm.connectAttr(guide_joint.radius,
+                                       destination_attribute)
+                # set_color(shape, self.color)
+
+    @staticmethod
+    def _lock_item_xforms(item):
+        xform_attrs = list(XFORM_ATTRIBUTES)
+        xform_attrs.append('v')
+        # if exception_attr:
+        #     xform_attrs.remove(exception_attr)
+        lock_attributes([f'{item}.{a}' for a in xform_attrs])
+
+    @staticmethod
+    def _unlock_item_xforms(item):
+        xform_attrs = list(XFORM_ATTRIBUTES)
+        xform_attrs.append('v')
+        # if exception_attr:
+        #     xform_attrs.remove(exception_attr)
+        lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
+
+    def lock_guide(self, guide):
+        """
+
+        :param guide:
+        :type guide:
+        :return:
+        :rtype:
+        """
+        LOGGER.info(f'Locking guide {guide}...')
+        # lock_item = create.locator(guide,
+        #                            matrix=pm.xform(guide, q=True, ws=True,
+        #                                            matrix=True),
+        #                            parent=None,
+        #                            extra_part='lock',
+        #                            transform_type=DEFAULT_TRANSFORM_TYPE)
+        lock_item = create.controller(
+            guide, matrix=pm.xform(guide, q=True, ws=True, matrix=True),
+            parent=self.guide_locks_grp,
+            extra_part='lock',
+            scale=(guide.radius.get() * .75,) * 3,
+            shape_preset=ShapePresets.AXES_CTR,
+            line_width=PymonkEnum.CONTROLLER_WIDTH,
+            transform_type=DEFAULT_TRANSFORM_TYPE)
+        pm.parentConstraint(lock_item, guide)
+
+        self._lock_item_xforms(guide)
+        set_color(lock_item, self.GuideColors.LOCK_LOC)
+        set_color(guide, self.GuideColors.LOCKED)
+
+    def unlock_guide(self, guide):
+        """
+
+        :param guide:
+        :type guide:
+        :return:
+        :rtype:
+        """
+        LOGGER.info(f'Unlocking guide {guide}...')
+        constraints = set(pm.listConnections(s=True, d=False,
+                                             type='constraint'))
+
+        source_connections = set(
+            pm.listConnections(constraints, s=True, d=False, type='transform'))
+        LOGGER.info(f'source_connections: {source_connections}')
+        dest_connections = set(
+            pm.listConnections(constraints, s=False, d=True, type='transform'))
+        LOGGER.info(f'dest_connections: {dest_connections}')
+        transform = source_connections.difference(dest_connections)
+        LOGGER.info(f'transform: {transform}')
+        if not transform:
+            raise RuntimeError('Unable to identify any lock locator '
+                               f'constraining guide {guide}')
+        matrix = pm.xform(guide, q=True, ws=True, matrix=True)
+        pm.delete(transform)
+
+        self._set_guide_color(guide)
+        self._unlock_item_xforms(guide)
+        pm.xform(guide, ws=True, matrix=matrix)
+
+    @staticmethod
+    def _mirror_nurbs_curve(source_shape, dest_shape):
+        LOGGER.debug(f'Mirroring source_shape: {source_shape} -> '
+                     f'dest_shape: {dest_shape}...')
+        source_points = pm.ls(f'{source_shape}.cv[*]', fl=True)
+        dest_points = pm.ls(f'{dest_shape}.cv[*]', fl=True)
+
+        pm.connectAttr(source_shape.worldSpace[0], dest_shape.create,
+                       force=True)
+        for source_cv, dest_cv in zip(source_points, dest_points):
+            position = source_cv.getPosition(space="world")
+            mirror_vector = [-1, 1, 1]
+            mirror_position = [a * b for a, b in zip(position, mirror_vector)]
+            dest_cv.setPosition(mirror_position, space="world")
+        pm.refresh()
+        pm.disconnectAttr(source_shape.worldSpace[0], dest_shape.create)
+
+    def mirror_limb_guides(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1),
+                           custom_shapes=False):
+        pymel_limb = self.pymel_limb
+        if mirror_pymel_limb == pymel_limb:
+            raise MirrorPymelLimbError('Expected a mirror_pymel_limb different'
+                                       f'from pymel_limbs ({pymel_limb}), '
+                                       f'got {mirror_pymel_limb}.')
+        auto_mirror = mirror_pymel_limb.auto_mirror.get()
+        if not auto_mirror:
+            LOGGER.info(f'mirror_pymel_limb {mirror_pymel_limb} has '
+                        f'auto_mirror {auto_mirror} and will be ignored.')
+            return
+        try:
+            source_guides = pymel_limb.get_guides_for_placement()
+        except NoGuidesError as e:
+            LOGGER.warning(str(e))
+            source_guides = []
+        destination_guides = mirror_pymel_limb.get_guides_for_placement()
+        source_guides_amount = len(source_guides)
+        destination_guides_amount = len(destination_guides)
+        if source_guides_amount != destination_guides_amount:
+            raise GuidesMismatchError(
+                f'source {source_guides_amount} and destination '
+                f'{destination_guides_amount} guides do not have the same '
+                f'amount.')
+        for source_guide, destination_guide in zip(source_guides,
+                                                   destination_guides):
+            LOGGER.debug(f'Mirroring source_guide: {source_guide} -> '
+                         f'destination_guide: {destination_guide}')
+
+            source_position = pm.xform(source_guide, q=True, ws=True, t=True)
+            pm.xform(destination_guide, ws=True, t=[a * b for a, b in zip(
+                source_position, mirror_vector)])
+            destination_guide.radius.set(source_guide.radius.get())
+
+        source_guide_joints = pymel_limb.get_guide_joints()
+        destination_guide_joints = mirror_pymel_limb.get_guide_joints()
+        for source_guide_joint, destination_guide_joint in zip(
+                source_guide_joints, destination_guide_joints):
+            destination_guide_joint.radius.set(source_guide_joint.radius.get())
+            if custom_shapes:
+                source_shape = source_guide_joint.getShape()
+                dest_shape = destination_guide_joint.getShape()
+                if source_shape and dest_shape:
+                    self._mirror_nurbs_curve(source_shape, dest_shape)
+
+        # message = 'Mirror limbs guides complete'
+        # return message
+
+    def _delete_memory_locators(self):
+        LOGGER.info(f'Deleting {len(self.guides_memory)} guides_memory...')
+        pm.delete(self.guides_memory)
+
+    def store_split_guides_matrices(self):
+        self._delete_memory_locators()
+        split_guides = self.split_guides
+        split_guide_joints = self.split_guide_joints
+        LOGGER.info(f'split_guides: {split_guides}')
+        LOGGER.info(f'split_guide_joints: {split_guide_joints}')
+        LOGGER.info(f'Storing matrices from {len(split_guides)} split_guides '
+                    f'...')
+        for i, (guide, guide_joint) in enumerate(zip(split_guides,
+                                                     split_guide_joints)):
+            LOGGER.info(f'guide: {guide}')
+            matrix = pm.xform(guide, q=True, ws=True, m=True)
+            LOGGER.info(f'matrix: {matrix}')
+            memory_locator = self._create_locator(
+                f'guide_{i + 2}_memory', parent=self.guide_helpers_grp,
+                pymonk_type=AttributesEnum.GUIDES_MEMORY)
+            pm.xform(memory_locator, ws=True, matrix=matrix)
+            radius = guide_joint.radius.get()
+            for shape in memory_locator.getShapes():
+                shape.localScale.set(*[radius, ] * 3)
+
+    def _create_and_constrain_guides_and_guide_joints(self):
+        """
+        Create the limbs guides, constraint pymel_limbs with root_guide,
+        create_guide_joints and guide_controllers .
+        """
+        LOGGER.info('Create and constraint guides and guide_joints...')
+        self._create_guides()
+        self._constrain_pymel_limb()
+        self._create_guide_joints()
+        self._create_guide_controllers()
+
+    def _restore_guides_position(self):
+        splits = self.split_guides
+        split_joints = self.split_guide_joints
+
+        if len(self.guides) > 1:
+
+            splits_amount = len(splits) + 1
+            try:
+                guides_memory = self.guides_memory
+            except AttributeError as e:
+                LOGGER.debug(str(e))
+                guides_memory = []
+
+            for i, (split_guide, split_joint) in enumerate(zip(splits,
+                                                               split_joints)):
+                split_guide.radius.set(0.75)
+
+                guide_memory = self._get_guide_memory(guides_memory, i)
+                split_position = self._get_split_position(i, splits_amount,
+                                                          guide_memory)
+
+                pm.xform(split_guide, ws=True, t=split_position)
+                if guide_memory:
+                    guide_memory_shape = guide_memory.getShape()
+                    split_joint.radius.set(guide_memory_shape.localScaleX.get())
+
+    def build(self):
+        self._check_existing_guides()
+        self._create_and_constrain_guides_and_guide_joints()
+        if not len(self.guides) > 1:
+            return
+        self._create_guide_curve()
+
+    def delete(self):
+        pass

@@ -72,7 +72,7 @@ def get_limb(
     ind = Indent(indent)
     core_name = naming_convention.get_core_name(
         switch_anim.shortName(stripNamespace=True))
-    # limb = '_'.join(_ for _ in core_name.split('_') if _ not in exceptions)
+    # limbs = '_'.join(_ for _ in core_name.split('_') if _ not in exceptions)
     limb = core_name.split('_')[0]
     LOGGER.debug('{}limb: {}'.format(ind.nt(), limb))
     return limb
@@ -141,12 +141,12 @@ def set_value(switch_attr, indent=0):
 
 def get_fk_items_to_snap(namespace, side, limb, limb_increment, indent=0):
     """
-    Get items to snap from namespace, side, limb and lim_increment base on name
+    Get items to snap from namespace, side, limbs and lim_increment base on name
     pattern
     :param namespace: character_namespace (str)
-    :param side: limb side (str)
-    :param limb: limb name (str)
-    :limb_increment: limb increment if several occurences exist (int)
+    :param side: limbs side (str)
+    :param limb: limbs name (str)
+    :limb_increment: limbs increment if several occurences exist (int)
     :param indent: for logging only
     :return:
     :rtype:
@@ -181,7 +181,7 @@ def get_fk_items_to_snap(namespace, side, limb, limb_increment, indent=0):
                 label='hand_items_to_snap', indent=5))
     else:
         raise NameError(
-            'Expected a limb nammed "Arm" or "Leg", got "{}"'.format(limb))
+            'Expected a limbs nammed "Arm" or "Leg", got "{}"'.format(limb))
     return items_to_snap
 
 
@@ -206,7 +206,7 @@ def get_ik_items_to_snap(namespace, side, limb, limb_increment, indent=0):
             label='hand_items_to_snap', indent=2)
     else:
         raise NameError(
-            'Expected a limb nammed "arm" or "leg", got "{}"'.format(limb))
+            'Expected a limbs nammed "arm" or "leg", got "{}"'.format(limb))
 
     pv_items_to_snap = get_pattern_items(
         '{}*ik_pv_anim'.format(basename), label='pv_items_to_snap', indent=2)
@@ -371,7 +371,7 @@ def switch_kinematics(
     LOGGER.debug("{}switching kinematics on: '{}'...".format(
         ind.nt(), switch_anim))
 
-    # Get Switch attribute, namespace, side, limb and limb_increment
+    # Get Switch attribute, namespace, side, limbs and limb_increment
     switch_attr, namespace, side, limb, limb_increment = get_limb_parts(
         switch_anim, indent=2)
 
@@ -379,7 +379,7 @@ def switch_kinematics(
     items_to_snap, kinematics_mode = get_items_to_snap(
         switch_attr, namespace, side, limb, limb_increment, indent=2)
 
-    # if limb is a leg, check reverse foot attributes
+    # if limbs is a leg, check reverse foot attributes
     if 'leg' in limb:
         check_foot_attributes(
             namespace, side, limb_increment,
@@ -408,7 +408,7 @@ def get_switch_anim(item, indent=0):
 
         # side = item_short_name.split('_')[0]
         side = get_side(item)
-        # limb = item_short_name.split('_')[1]
+        # limbs = item_short_name.split('_')[1]
         limb = get_limb(item)
 
         limb_increment = ''.join(
@@ -416,7 +416,7 @@ def get_switch_anim(item, indent=0):
         limb_pure = ''.join([i for i in limb if not i.isdigit()])
 
         # LOGGER.debug('{}side: {}'.format(ind.nt(1), side))
-        # LOGGER.debug('{}limb: {}'.format(ind.nt(1), limb))
+        # LOGGER.debug('{}limbs: {}'.format(ind.nt(1), limbs))
         LOGGER.debug(
             '{}limb_increment: {}\n'.format(ind.nt(1), limb_increment))
 

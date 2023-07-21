@@ -1,4 +1,5 @@
 """Rig Wheel Module."""
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER
 # import maya.cmds
 import pymel.core as pm
@@ -36,7 +37,7 @@ def _rig_wheel(
     if not pm.objExists(blend_attr):
         LOGGER.debug('Adding blend_attr {} to blend_controller...'.format(
             blend_attr))
-        blend_attr = attributes.add_attr(
+        blend_attr = smks_core.utils.maya.attributes.add.add_attr(
             blend_controller, 'double', blend_attr_name, min_value=0,
             max_value=1, dv=1)
     else:

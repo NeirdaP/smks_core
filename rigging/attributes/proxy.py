@@ -52,26 +52,25 @@ def add_proxy_attribute(
     :return: New proxy attribute
     :rtype: pm.Attribute
     """
-
     if not isinstance(original_item, PM_TRANSFORM_TYPES):
-        raise TypeError('Expected a source_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(original_item)))
+        raise TypeError(f'Expected a source_item of type {PM_TRANSFORM_TYPES}, '
+                        f'got {type(original_item)}')
     if not isinstance(proxy_item, PM_TRANSFORM_TYPES):
-        raise TypeError('Expected a destination_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(proxy_item)))
+        raise TypeError(f'Expected a destination_item of type '
+                        f'{PM_TRANSFORM_TYPES}, got {type(proxy_item)}')
     if not isinstance(attribute_name, string_types):
-        raise TypeError('Expected an attribute_name of type {}, '
-                        'got {}'.format(string_types, type(attribute_name)))
+        raise TypeError(f'Expected an attribute_name of type {string_types}, '
+                        f'got {type(attribute_name)}')
 
     ind = Indent(indent)
-    LOGGER.debug('{}- {}'.format(ind.nt(1), attribute_name))
+    LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
 
     original_attribute = get_pymel_attribute(original_item, attribute_name)
 
     if original_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
-        LOGGER.warning(
-            'source_attr {} will be ignored because it\'s type is in {}.'
-            .format(original_attribute, REPORT_ATTRIBUTE_IGNORE_TYPES))
+        LOGGER.warning(f'source_attr {original_attribute} will be ignored '
+                       f'because it\'s type is in '
+                       f'{REPORT_ATTRIBUTE_IGNORE_TYPES}.')
         pass
 
     proxy_attribute = duplicate_attribute(
@@ -89,9 +88,9 @@ def add_proxy_attribute(
             'Found {} input_connections from original_attribute {}'.format(
                 len(input_connections), original_attribute))
         if len(input_connections) > 1:
-            raise IndexError(
-                'Expected a single input connection for attribute {}, got {}'
-                .format(original_attribute, len(input_connections)))
+            raise IndexError(f'Expected a single input connection for attribute'
+                             f' {original_attribute}, got '
+                             f'{len(input_connections)}')
         input_connection = input_connections[0]
 
         if add:
@@ -99,8 +98,7 @@ def add_proxy_attribute(
             # existing input connection as input1 and new proxy attribute as
             # input 2, then plug output attribute (the sum result) back into
             # original_attribute (input + proxy > original)
-            proxy_adl = create.add_double_linear('{}_proxy'.format(
-                attribute_name))
+            proxy_adl = create.add_double_linear(f'{attribute_name}_proxy')
             connect_attributes(input_connection, proxy_adl.input1, **kwargs)
             connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
             connect_attributes(proxy_adl.output, original_attribute)
@@ -114,13 +112,11 @@ def add_proxy_attribute(
         LOGGER.info('output mode')
         # get output_connections
         output_connections = get_output_connections(original_attribute)
-        LOGGER.info(
-            'Found {} output_connections from original_attribute {}'.format(
-                len(output_connections), original_attribute))
+        LOGGER.info(f'Found {len(output_connections)} output_connections from '
+                    f'original_attribute {original_attribute}')
 
         if add:
-            proxy_adl = create.add_double_linear('{}_proxy'.format(
-                attribute_name))
+            proxy_adl = create.add_double_linear(f'{attribute_name}_proxy')
             connect_attributes(original_attribute, proxy_adl.input1, **kwargs)
             connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
             final_proxy_attribute = proxy_adl.output
@@ -138,18 +134,9 @@ def add_proxy_attribute(
     return proxy_attribute
 
 
-def add_proxy_attributes(
-        source_item,
-        destination_item,
-        attrs,
-        prefix='',
-        lock=False,
-        force=1,
-        input=False,
-        output=True,
-        add=False,
-        indent=0
-):
+def add_proxy_attributes(source_item, destination_item, attrs, prefix='',
+                         lock=False, force=1, input=False, output=True,
+                         add=False, indent=0):
     """
     Add Proxy Attributes.
 
@@ -184,37 +171,28 @@ def add_proxy_attributes(
     :rtype: list
     """
     if not isinstance(source_item, PM_TRANSFORM_TYPES):
-        raise TypeError('Expected a source_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(source_item)))
+        raise TypeError(f'Expected a source_item of type {PM_TRANSFORM_TYPES}, '
+                        f'got {type(source_item)}')
     if not isinstance(destination_item, PM_TRANSFORM_TYPES):
-        raise TypeError('Expected a destination_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(destination_item)))
+        raise TypeError(f'Expected a destination_item of type '
+                        f'{PM_TRANSFORM_TYPES}, got {type(destination_item)}')
     if not isinstance(attrs, (list, tuple)):
-        raise TypeError('Expected a list of attrs, got {}'.format(
-            string_types, type(attrs)))
+        raise TypeError(f'Expected a list of attrs, got {string_types} '
+                        f'{type(attrs)}')
 
     ind = Indent(indent)
-    LOGGER.debug('{}attrs ({}): {}'.format(ind.nt(), attrs, len(attrs)))
-    LOGGER.debug('{}source_item: {}'.format(ind.nt(), source_item))
-    LOGGER.debug('{}destination_item: {}'.format(ind.nt(), destination_item))
+    LOGGER.debug(f'{ind.nt()}attrs ({attrs}): {len(attrs)}')
+    LOGGER.debug(f'{ind.nt()}source_item: {source_item}')
+    LOGGER.debug(f'{ind.nt()}destination_item: {destination_item}')
     proxy_attributes = []
     for attribute_name in attrs:
-        proxy_attribute = add_proxy_attribute(
-            source_item,
-            destination_item,
-            attribute_name,
-            prefix=prefix,
-            force=force,
-            lock=lock,
-            input=input,
-            output=output,
-            add=add,
-            indent=1
-        )
+        proxy_attribute = add_proxy_attribute(source_item, destination_item,
+                                              attribute_name, prefix=prefix,
+                                              force=force, lock=lock,
+                                              input=input, output=output,
+                                              add=add, indent=1)
         proxy_attributes.append(proxy_attribute)
-    LOGGER.info(
-        'Successfully added {} proxy_attribute{}.'.format(
-            len(proxy_attributes), 's' * (len(proxy_attributes) > 1)
-        )
-    )
+    plural = 's' * (len(proxy_attributes) > 1)
+    LOGGER.info(f'Successfully added {len(proxy_attributes)} '
+                f'proxy_attribute{plural}.')
     return proxy_attributes

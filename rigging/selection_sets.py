@@ -247,7 +247,7 @@ class SelectionSets(object):
 
         self.limb_sets = []
         for limb in list(self.sub_limbs.keys()):
-            LOGGER.debug('{}- limb: {}'.format(SPACE * (indent + 1), limb))
+            LOGGER.debug('{}- limbs: {}'.format(SPACE * (indent + 1), limb))
             for side in self.sides.get(limb, ['', ]):
                 LOGGER.debug('{}- side: {}'.format(
                     SPACE * (indent + 2), side))

@@ -1,0 +1,125 @@
+import pymel.core as pm
+from smks_core.logging import LOGGER, Indent
+
+from smks_core.utils.maya import display
+
+from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb import PymelLimb
+
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
+    AttributesEnum
+from smks_core.shared_controllers.maya_rigging_controller import \
+    MayaRiggingController
+
+
+class PymonkMayaController(MayaRiggingController):
+    def __init__(self):
+        super(PymonkMayaController, self).__init__()
+
+    @staticmethod
+    def message(message):
+        """
+        Display given message in the Maya viewport
+        :param message:
+        :type message:
+        """
+        LOGGER.info(message)
+        print(message)
+        display.message(message)
+
+    @staticmethod
+    def is_guide(item):
+        LOGGER.info(f'Checking if item {item} is a guide...')
+        try:
+            return any([
+                AttributesEnum.GUIDES in connection.attrName()
+                for connection in pm.listConnections(
+                    f'{item}.{AttributesEnum.LIMB_PART_TYPE}', p=True)])
+        except pm.MayaAttributeError:
+            return False
+
+    @classmethod
+    def is_guide_lock(cls, item):
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt()}Checking if item: {item} is a guide_lock...')
+        LOGGER.info(f'{ind.nt(1)}Listing constrains...')
+        for constraint in pm.listConnections(f'{item}', p=False,
+                                             type='constraint'):
+            LOGGER.info(f'{ind.nt(2)}- {constraint}')
+            for connection in pm.listConnections(constraint, p=False,
+                                                 type='transform'):
+                if cls.is_guide(connection):
+                    LOGGER.info(f'{ind.nt(3)}connection: {connection} is a '
+                                f'guide!')
+                    return connection
+        return False
+
+    @property
+    def selected_pymel_limbs(self):
+        selected_pymel_limbs = pm.ls(self.selected_joints, type=PymelLimb)
+        print(f'selected_pymel_limbs: {selected_pymel_limbs}')
+        return selected_pymel_limbs
+
+    @staticmethod
+    def get_limb_settings_from_pymel_limb(pymel_limb):
+        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        LOGGER.info(f'limb_settings: {limb_settings}')
+        return limb_settings
+
+    @property
+    def selected_guides(self):
+        return [_ for _ in self.selected_transforms if self.is_guide(_)]
+
+    @property
+    def selected_guide_locks(self):
+        return [_ for _ in self.selected_transforms if self.is_guide_lock(_)]
+
+    def get_guides_from_locks(self, guide_locks):
+        ind = Indent(0)
+        guides = []
+        LOGGER.info(f'Returning guides from {len(guide_locks)} guide_locks...')
+        for guide_lock in guide_locks:
+            guides.append(self.is_guide_lock(guide_lock))
+        return guides
+
+    @staticmethod
+    def set_maya_to_limbs_mode():
+        """
+        Disable Maya selection of all types except for nurbsSurface
+        :return:
+        :rtype:
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(joint=True)
+
+    @staticmethod
+    def set_maya_to_guides_mode():
+        """
+        Disable Maya selection of all types except for nurbsSurface
+        :return:
+        :rtype:
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(nurbsSurface=True)
+
+    @staticmethod
+    def set_maya_to_animation_mode():
+        """
+        Disable Maya selection of all types except for nurbsCurves
+        """
+        pm.selectType(allObjects=False)
+        pm.selectType(nurbsCurve=True)
+
+    @staticmethod
+    def show_hidden(*args, **kwargs):
+        LOGGER.info(f'args: {args}')
+        LOGGER.info(f'kwargs: {kwargs}')
+        LOGGER.info(f'Showing {args} {kwargs}...')
+        pm.showHidden(*args, **kwargs)
+
+    @staticmethod
+    def hide(*args, **kwargs):
+        LOGGER.info(f'args: {args}')
+        LOGGER.info(f'kwargs: {kwargs}')
+        LOGGER.info(f'Hiding {args} {kwargs}...')
+        pm.hide(*args, **kwargs)

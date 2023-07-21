@@ -7,7 +7,7 @@ from smks_core.utils.maya import xforms
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import TRANSFORM_TYPES
-from smks_core.utils.maya import XFORM_ATTRIBUTES
+from ..utils.maya.attributes import XFORM_ATTRIBUTES
 from . import DEFAULT_AIM_AXIS
 from . import DEFAULT_UP_AXIS
 

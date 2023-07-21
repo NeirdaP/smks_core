@@ -17,7 +17,7 @@ def get_matrix_from_position(position):
     matrix[12:15] = position
     length = len(matrix)
     if length != 16:
-        raise RuntimeError('matrix had invalid size {}'.format(length))
+        raise RuntimeError(f'matrix had invalid size {length}')
     return matrix
 
 

@@ -1,12 +1,12 @@
 from smks_core.logging import LOGGER, SPACE
-# import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import skinning
+from smks_core.utils.maya.skinning.get import get_skin_cluster
+from smks_core.utils.maya.skinning.get import get_single_influenced_items
 
 
 def get_single_influence_items(items):
     """Return a list of deformed by only one skin influence items."""
-    single_influenced_items = skinning.get_single_influenced_items(items)
+    single_influenced_items = get_single_influenced_items(items)
     if not single_influenced_items:
         message = "No single_influenced_item to optimize."
         LOGGER.error(message)
@@ -27,7 +27,7 @@ def skin_to_constraint(items):
     for item, influence in single_influenced_items:
         # Get related SkinClusters names
 
-        skinCluster = skinning.get_skin_cluster(item)
+        skinCluster = get_skin_cluster(item)
         LOGGER.debug("{}skinCluster: {}".format(SPACE, skinCluster))
         if skinCluster:
             LOGGER.debug(

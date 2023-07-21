@@ -12,10 +12,10 @@ def set_attr(attribute, input):
     single_value = ('double', 'float', 'doubleLinear')
     triple_value = ('double3', 'float3')
 
-    LOGGER.debug('attribute: {}'.format(attribute))
-    LOGGER.debug('input is of type {}'.format(type(input)))
+    LOGGER.debug(f'attribute: {attribute}')
+    LOGGER.debug(f'input is of type {type(input)}')
     if type(input) is pm.general.Attribute:
-        LOGGER.debug('{}Connecting it'.format(SPACE))
+        LOGGER.debug(f'{SPACE}Connecting it')
 
         in_type = input.type()
         at_type = attribute.type()
@@ -29,28 +29,24 @@ def set_attr(attribute, input):
             elif at_type in triple_value and in_type in single_value:
                 pm.connectAttr(input, attribute.children()[0])
             else:
-                raise TypeError(
-                    'input type ({}) and attribute type ({}) do not match'
-                    .format(in_type, at_type))
+                raise TypeError(f'input type ({in_type}) and attribute type '
+                                f'({at_type}) do not match')
 
     elif type(input) in (float, int):
         if type(attribute) is pm.general.Attribute:
             at_type = attribute.type()
             if at_type in single_value:
-                LOGGER.debug('{}Setting it at value: {}'.format(SPACE, input))
-                LOGGER.debug('pm.setAttr({}, {})'.format(
-                    attribute.name(), input))
+                LOGGER.debug(f'{SPACE}Setting it at value: {input}')
+                LOGGER.debug(f'pm.setAttr({attribute.name()}, {input})')
                 pm.setAttr(attribute, input)
             elif at_type in triple_value:
                 sub_attr = attribute.children()[0]
-                LOGGER.debug('{}Setting {} at value: {}'.format(
-                    SPACE, sub_attr, input))
-                LOGGER.debug(
-                    'pm.setAttr({}, {})'.format(sub_attr.name(), input))
+                LOGGER.debug(f'{SPACE}Setting {sub_attr} at value: {input}')
+                LOGGER.debug(f'pm.setAttr({sub_attr.name()}, {input})')
                 pm.setAttr(sub_attr, input)
 
     elif type(input) in (list, tuple):
-        LOGGER.debug('{}Looking for sub_type...'.format(SPACE))
+        LOGGER.debug(f'{SPACE}Looking for sub_type...')
         settable = True
         connectable = True
         for _ in input:
@@ -58,8 +54,8 @@ def set_attr(attribute, input):
                 settable = False
             if type(_) is not pm.general.Attribute:
                 connectable = False
-        LOGGER.debug('{}settable: {}'.format(SPACE * 2, settable))
-        LOGGER.debug('{}connectable: {}'.format(SPACE * 2, connectable))
+        LOGGER.debug(f'{SPACE * 2}settable: {settable}')
+        LOGGER.debug(f'{SPACE * 2}connectable: {connectable}')
 
         if settable:
             pm.setAttr(attribute, input)
@@ -67,9 +63,7 @@ def set_attr(attribute, input):
             pm.connectAttr(input, attribute)
 
 
-def connect_mult(
-        input1, input2, output, operation=1,
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+def connect_mult(input1, input2, name, operation=1):
     """
     Create a multiplyDivide node,
     If operation is set to 1 (Default), set to Multiply mode and connect given
@@ -83,27 +77,28 @@ def connect_mult(
     If operation is set to 3, set to Power mode and connect given
     arguments so that:
         output = input1 ^ input 2
+    :param input1:
+    :type input1:
+    :param input2:
+    :type input2:
+    :param name:
+    :type name:
+    :param operation:
+    :type operation:
+    :return:
+    :rtype:
     """
-    if type(output) is not pm.general.Attribute:
-        raise TypeError(
-            'output ({}) should always be a Pymel.Attribute().'.format(
-                type(output)))
-
-    name = naming_convention.get_name(
-        output.split('.')[-1], 'multiplyDivide', side=None)
-
-    LOGGER.debug('Creating a multiplyDivide node nammed {}'.format(name))
+    LOGGER.debug(f'Creating a multiplyDivide node named {name}')
     mult = pm.createNode('multiplyDivide', n=name)
     mult.operation.set(operation)
 
-    LOGGER.debug('pm.general.Attribute: {}'.format(pm.general.Attribute))
-    LOGGER.debug('type(input1): {}'.format(type(input1)))
-    LOGGER.debug('type(input2): {}'.format(type(input2)))
-    LOGGER.debug('type(output): {}'.format(type(output)))
+    LOGGER.debug(f'pm.general.Attribute: {pm.general.Attribute}')
+    LOGGER.debug(f'type(input1): {type(input1)}')
+    LOGGER.debug(f'type(input2): {type(input2)}')
 
     set_attr(attribute=mult.input1, input=input1)
     set_attr(attribute=mult.input2, input=input2)
-    set_attr(attribute=output, input=mult.output)
+    return mult.output
 
 # def parent(child, parent):
 #     return pm.parent(child, parent)[0]

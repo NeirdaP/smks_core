@@ -244,7 +244,7 @@ class AutoRig(AbstractAutorig):
             limb_ik_jnt = pm.PyNode(self.ik_jnts.get(hand_jnt.name()))
         else:
             raise RuntimeError(
-                'More than one item matches limb name {}'.format(limb))
+                'More than one item matches limbs name {}'.format(limb))
         return limb_ik_jnt
 
     def _get_base_jnts_with_ik(self):
@@ -510,7 +510,7 @@ class AutoRig(AbstractAutorig):
                             pm.PyNode(
                                 self.ik_jnts.get('{}{}'.format(side, limb)))
                             for limb in self.foot_limbs]
-                        # foot_ik_jnt = self._get_limb_ik_jnt(limb)
+                        # foot_ik_jnt = self._get_limb_ik_jnt(limbs)
                         # LOGGER.debug('{}foot_ik_jnt: {}'.format(
                         #     SPACE * 2, foot_ik_jnt))
                         LOGGER.debug('{}foot_ik_jnts: {}'.format(

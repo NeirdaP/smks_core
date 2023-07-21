@@ -100,9 +100,11 @@ def sorted_colors():
         LOGGER.debug('{}- {}'.format(SPACE, color))
 
 
-def message(message, time=3.0):
+def message(message_text, time=3.0):
     """Display given message as a HeadsUp Message."""
-    mc.headsUpMessage(message, time=time)
+    assert isinstance(message_text, str), f'Expected a message of type str, ' \
+                                          f'got: {type(message_text)}'
+    mc.headsUpMessage(message_text, time=time)
 
 
 def get_color_index(queried_color):
@@ -164,7 +166,7 @@ def get_viewport_visiblity(items, mode=0):
                     else:
                         if mc.objExists(ancestor):
                             LOGGER.debug(
-                                "Checking ancestor {}'s visiblity..."
+                                "Checking ancestor {}'s visibility..."
                                 .format(ancestor))
                             attr = '{}.v'.format(ancestor)
                             if not mc.getAttr(attr):
@@ -279,10 +281,11 @@ def set_color_index(item, color_index):
 
 def set_color(item, color):
     LOGGER.debug(f'Setting {item} color to {color}')
+    color_index = get_color_index(color)
+    LOGGER.debug(f'color_index: {color_index}')
     color_targets = get_color_targets(item)
     LOGGER.debug(f'color_targets: {color_targets}')
     for target in color_targets:
-        color_index = get_color_index(color)
         set_color_index(target, color_index)
 
 

@@ -1,4 +1,5 @@
 """Facial Tools Module."""
+import smks_core.rigging.blendshape_tools
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds
 import pymel.core as pm
@@ -11,9 +12,9 @@ def connect_facial_result(result, reciever, facial_namespace=FACIAL_NS):
     """Connect Facial Result Geometry."""
     pm.namespace(setNamespace=facial_namespace)
     try:
-        blendshapes.add_input_blendshape(
+        smks_core.rigging.blendshape_tools.add_input_blendshape(
             result, reciever, prefix='{}:'.format(facial_namespace),
-            topologyCheck=False)
+            topology_check=False)
     finally:
         pm.namespace(setNamespace=':')
 

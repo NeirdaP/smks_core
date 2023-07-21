@@ -1,6 +1,6 @@
 from collections import OrderedDict
 from smks_core.logging import LOGGER
-from ._abstract_naming_convention import NamingConvention
+from .naming_convention import NamingConvention
 
 
 # @NamingConventionsManager.register_convention

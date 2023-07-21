@@ -256,18 +256,10 @@ def prepare_directory(dirname):
     """
     Create given directory, including missing parent directories only if it
     does not already exist
-    :return: None
-    :rtype: NoneType
     """
     LOGGER.info('creating directories if necessary...')
     if not os.path.isdir(dirname):
         os.makedirs(dirname)
-
-
-def get_versions(directory_path, ext):
-    raise exceptions.DeprecatedError(
-        'DEPRECATED, USE '
-        'smks_core.rigging.kabaret_tools.get_versions() instead')
 
 
 def get_project_from_scene():

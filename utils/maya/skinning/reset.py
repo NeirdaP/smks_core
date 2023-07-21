@@ -57,7 +57,7 @@ def reset_skin(deform=None, color_mode='seq_idx', fromsel=True):
                 pass
 
         # New oddity in Maya 2016 ...
-        if maya_version >= 2016:
+        if int(maya_version) >= 2016:
             mc.skinCluster(item, e=1, rbm=True)
 
         # Refresh geometry matrix
