@@ -98,12 +98,8 @@ class PymelLimbController(object):
         """
         LOGGER.warning('DEPRECATED, use Asset.get_limb_models_of_type() method '
                        'instead.')
-        LOGGER.info('limb_type: {}'.format(limb_type))
-        LOGGER.info('side: {}'.format(side))
-        LOGGER.info('increment: {}'.format(increment))
         pymel_limbs_of_type = set()
         for pymel_limb in cls.get_pymel_limbs():
-            LOGGER.info(f'pymel_limb: {pymel_limb}')
             pymel_limb_type = pymel_limb.otherType.get()
             if pymel_limb_type == limb_type:
                 if side is None and increment is None:

@@ -84,14 +84,12 @@ class MayaLimbProperties(MayaLimbConnectionManager):
     def true_options(self):
         true_options = {key: value for key, value
                         in self.options_table.items() if value is True}
-        LOGGER.info(f'true_options: {true_options}')
         return true_options
 
     @property
     def sub_parts(self):
         sub_parts = OrderedDict()
         true_options = self.true_options
-        LOGGER.info(f'true_options: {true_options}')
         for key, value in true_options.items():
             if key in (Ae.RIBBON, Ae.IK_SPLINE):
                 if value:
@@ -101,7 +99,6 @@ class MayaLimbProperties(MayaLimbConnectionManager):
                 sub_parts[key] = self.fk_anims
             elif key == Ae.IK and value:
                 sub_parts[key] = self.ik_anims
-        LOGGER.info(f'sub_parts: {sub_parts}')
         return sub_parts
 
     #  __          __   ___  __
@@ -133,7 +130,6 @@ class MayaLimbProperties(MayaLimbConnectionManager):
             return base_guide
         except MissingPymelLimbAttributeError as e:
             LOGGER.warning(str(e))
-            LOGGER.info('Raising BaseGuideError...')
             raise BaseGuideError(str(e))
 
     @property
