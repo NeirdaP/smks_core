@@ -87,6 +87,23 @@ class MayaLimbProperties(MayaLimbConnectionManager):
         LOGGER.info(f'true_options: {true_options}')
         return true_options
 
+    @property
+    def sub_parts(self):
+        sub_parts = OrderedDict()
+        true_options = self.true_options
+        LOGGER.info(f'true_options: {true_options}')
+        for key, value in true_options.items():
+            if key in (Ae.RIBBON, Ae.IK_SPLINE):
+                if value:
+                    sub_parts[Ae.LEADER] = self.leader_anims
+                    sub_parts[Ae.FOLLOWER] = self.follower_anims
+            elif key == Ae.FK and value:
+                sub_parts[key] = self.fk_anims
+            elif key == Ae.IK and value:
+                sub_parts[key] = self.ik_anims
+        LOGGER.info(f'sub_parts: {sub_parts}')
+        return sub_parts
+
     #  __          __   ___  __
     # / _` |  | | |  \ |__  /__`
     # \__> \__/ | |__/ |___ .__/

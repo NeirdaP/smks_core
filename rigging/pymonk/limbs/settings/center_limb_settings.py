@@ -6,6 +6,5 @@ class CenterLimbSettings(LimbSettings):
     def __init__(self):
         super(CenterLimbSettings, self).__init__()
         self.side = PymonkEnum.CENTER
-        # self.color = PymonkEnum.YELLOW
 
         self.offset = self.direction

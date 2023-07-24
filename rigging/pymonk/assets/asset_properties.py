@@ -67,6 +67,8 @@ class AssetProperties(PymelLimbController):
         :return: increment value
         :rtype: int
         """
+        LOGGER.warning('DEPRECATED, use Asset._get_limb_type_next_increment() '
+                       'instead.')
         pymel_limbs_of_type = cls.get_pymel_limbs_of_type(limb_type, side=side,
                                                           increment=None)
         if pymel_limbs_of_type:
@@ -108,6 +110,9 @@ class AssetProperties(PymelLimbController):
         :return: a dict of renamed pymel limbs
         :rtype: dict
         """
+        LOGGER.warning('DEPRECATED, '
+                       'use Asset.rename_existing_limb_models_of_same_type() '
+                       'instead.')
         ind = Indent(0)
         LOGGER.debug(f'Renaming existing pymel_limbs of type {limb_type} ('
                      f'optional side: {side})...')

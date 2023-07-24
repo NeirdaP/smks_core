@@ -7,12 +7,17 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 class Eyes(CenterLimbSettings):
     def __init__(self):
         super(Eyes, self).__init__()
-        self.graph_offset = [0, -1.5]
-        self.fk_orient_switch = False
-        self.fk_parent_switch = True
-        self.ik_parent_switch = False
+        # Behavior
         self.auto_follow = False
+
+        # Rig Build Settings
+        self.fk_parent_switch = True
+
+        # Maya scene coordinates
         self.length = 2
+
+        # QGraphicsScene coordinates
+        self.graph_offset = [0, -1.5]
 
     @property
     def color(self):

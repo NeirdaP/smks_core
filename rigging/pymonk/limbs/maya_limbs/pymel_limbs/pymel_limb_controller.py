@@ -96,6 +96,8 @@ class PymelLimbController(object):
         :return: list of PymelLimb instances
         :rtype: list
         """
+        LOGGER.warning('DEPRECATED, use Asset.get_limb_models_of_type() method '
+                       'instead.')
         LOGGER.info('limb_type: {}'.format(limb_type))
         LOGGER.info('side: {}'.format(side))
         LOGGER.info('increment: {}'.format(increment))
@@ -138,6 +140,9 @@ class PymelLimbController(object):
         :return: sorted list of PymelLimbs based on their ascending global index
         :rtype: list
         """
+        LOGGER.warning('DEPRECATED, '
+                       'use Asset.sort_limb_models_with_global_index() '
+                       'instead.')
         return sorted(pymel_limbs, key=lambda x: x.global_index.get())
         # ind = Indent(0)
         # index_sorted_pymel_limbs = sorted(

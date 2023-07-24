@@ -9,7 +9,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 class _AbstractLimbSettings(object):
     """
-    Provide default settings base on each limbs type
+    Provide default settings based on each limbs type
     """
 
     @abstractmethod
@@ -31,36 +31,47 @@ class _AbstractLimbSettings(object):
     def __init__(self):
         super(_AbstractLimbSettings, self).__init__()
         # Stores the data (useful nodes, limbs settings)
+
         self.side = PymonkEnum.CENTER
-        # self.color = PymonkEnum.YELLOW
-        self.increment = 0
         self.limb_sides = 1
-        self.graph_offset = [0, 0]
-        self.graph_position = [0, 0]
-        self.graph_direction = [1, 0]
 
-        self.direction = (0, 1, 0)
-        self.up_direction = (0, 0, -1)
+        self.increment = 0
 
-        self.aim_vector = (0, 1, 0)
-        self.up_vector = (0, 0, -1)
-
+        self.radius = 1.0
         self.segments = 1
+
+        # Behavior
         self.auto_follow = True
         self.auto_mirror = True
-        self.radius = 1.0
+
+        self.mirror_vector = [-1, 1, 1]
+
+        # Rig Build Settings
         self.add_fk = True
         self.add_ik = False
         self.fk_orient_switch = False
         self.fk_parent_switch = False
         self.ik_parent_switch = False
         self.add_ribbon = False
-        self.sections = 5
         self.add_mid_anims = False
+        self.add_ik_spline = False
+
+        self.sections = 5
+
         self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 
+        # Maya scene coordinates
         self.length = 10
-        self.mirror_vector = [-1, 1, 1]
+        self.direction = (0, 1, 0)
+        self.up_direction = (0, 0, -1)
+
+        self.aim_vector = (0, 1, 0)
+        self.up_vector = (0, 0, -1)
+
+        # QGraphicsScene coordinates
+        self.graph_offset = [0, 0]
+        self.graph_position = [0, 0]
+        self.graph_direction = [1, 0]
 
     @property
     def limb_type(self):

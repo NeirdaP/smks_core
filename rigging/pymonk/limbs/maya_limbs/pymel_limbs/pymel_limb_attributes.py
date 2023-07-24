@@ -133,6 +133,11 @@ class AttributesEnum:
     FK_JOINTS = MultiAttr('fk_joints')
     FK_ANIMS = AttributeModel('fk_anims')
     FK_MIRROR = AttributeModel('fk_mirror')  # check if still needed
+
+    RIBBON = AttributeModel('ribbon')
+    IK_SPLINE = AttributeModel('ik_spline')
+    LEADER = AttributeModel('leader')
+    FOLLOWER = AttributeModel('follower')
     # CONTROLLERS_MIRROR_FK = AttributeModel('controllers_FK_mirror')  # check if still needed
 
     # Ik Attributes

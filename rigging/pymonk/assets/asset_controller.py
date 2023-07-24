@@ -221,8 +221,8 @@ class AssetController(AssetProperties):
                                position=None, indent=0):
         """
         Create a new child_pymel_limb and parent it as a child of given limbs
-        :param parent_pymel_limb: PymelLimb instance to be parent of the new
-        child_limb
+        :param parent_pymel_limb: PymelLimb instance to be the parent of the new
+        child_limb.
         :type parent_pymel_limb: PymelLimb
         :param child_limb_settings: BaseLimb instance
         :type child_limb_settings: BaseLimb

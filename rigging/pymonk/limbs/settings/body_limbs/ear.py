@@ -23,15 +23,16 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 class Ear(SideLimbSettings):
     def __init__(self):
         super(Ear, self).__init__()
-        self.graph_offset = [2, 0]
-        self.offset = (8, 0, 0)
-        self.up_direction = (0, 0, -1)
+        self.sections = 5
         self.segments = 2
         self.length = 5
-        self.add_ik = False
-        self.fk_orient_switch = False
-        self.add_ribbon = False
-        self.sections = 5
+
+        # Maya scene coordinates
+        self.offset = (8, 0, 0)
+        self.up_direction = (0, 0, -1)
+
+        # QGraphicsScene coordinates
+        self.graph_offset = [2, 0]
 
     @property
     def conditional_rig_builders(self):
