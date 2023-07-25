@@ -24,8 +24,8 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
 
     # Export item into an obj file
     pm.select(item, r=True)
-    exported_obj_file = files.export_obj(
-        os.path.join(OBJ_EXPORT_PATH, '{}.obj'.format(item_nice)))
+    exported_obj_file = files.export_obj(os.path.join(OBJ_EXPORT_PATH,
+                                                      f'{item_nice}.obj'))
     LOGGER.info('exported_obj_file: {}'.format(exported_obj_file))
     imported_nodes = files.import_file(exported_obj_file)
 

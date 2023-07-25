@@ -120,4 +120,8 @@ def print_differences(differences, indent=0):
 
 
 def get_dict_key_from_value(input_dict, value):
-    return list(input_dict.keys())[list(input_dict.values()).index(value)]
+    # # not optimized
+    # return list(input_dict.keys())[list(input_dict.values()).index(value)]
+    # optimized
+    return next(key for key, val in input_dict.items() if val == value)
+

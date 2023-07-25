@@ -6,7 +6,9 @@
 import os
 
 # Paths
-OBJ_EXPORT_PATH = os.path.join('E:', os.path.sep, 'TPS')
+# OBJ_EXPORT_PATH = os.path.join('E:', os.path.sep, 'TPS')
+USER_DIRECTORY = os.path.expanduser("~")
+OBJ_EXPORT_PATH = os.path.join(USER_DIRECTORY, 'obj_export')
 
 # Length Puppet
 LENGTH_PUPPET_NAMESPACE = 'length_puppet'
