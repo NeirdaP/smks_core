@@ -27,6 +27,7 @@ class Eye(SideLimbSettings):
         self._eye_loc = None
         self.graph_offset = [2, 0]
         self._controller = None
+        self.auto_follow = False
 
         self.direction = (0, 0, 1)
         self.up_direction = (0, 1, 0)

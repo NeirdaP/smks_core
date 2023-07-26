@@ -279,7 +279,6 @@ class Core(EyeAbstractBuilder):
                                                     eyes_center, eyes_x_offset)
         self._eye_ray_length = get_distance_between_positions(eye_center,
                                                               intersection)
-        print(f"intersection: {intersection}")
 
     def _create_aim_anim(self):
         shape_scale = [self.radius, ] * 3

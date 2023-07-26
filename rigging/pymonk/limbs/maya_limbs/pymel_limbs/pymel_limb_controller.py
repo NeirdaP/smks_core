@@ -168,13 +168,14 @@ class PymelLimbController(object):
 
     # Selection methods
     @staticmethod
-    def select_limb_model(limb_models):
+    def select_maya_nodes(maya_nodes):
         """
-        Select given limb_models in Maya Scene
-        :param limb_models: list of maya limb models
-        :type limb_models: [MayaLimbModel, etc...]
+        Select given maya_nodes in Maya Scene
+        :param maya_nodes: list of maya nodes
+        :type maya_nodes: [node, etc...]
         """
-        pm.select(limb_models, replace=True)
+        amount = len(maya_nodes)
+        pm.select(maya_nodes, replace=True)
 
     # Guides methods
     @staticmethod

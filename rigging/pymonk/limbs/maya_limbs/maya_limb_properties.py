@@ -82,12 +82,24 @@ class MayaLimbProperties(MayaLimbConnectionManager):
 
     @property
     def true_options(self):
+        """
+        :return: dict with only the limb options that are set to True.
+        :rtype: dict
+        """
         true_options = {key: value for key, value
                         in self.options_table.items() if value is True}
         return true_options
 
     @property
     def sub_parts(self):
+        """
+        Return the actual sub parts that emanates from the true_options.
+        For instance when Ribbon is True, then both leader and follower
+        controllers are to be created which represents two separated types of
+        sub parts.
+        :return: dict of sub parts, based on true_options.
+        :rtype: OrderedDict
+        """
         sub_parts = OrderedDict()
         true_options = self.true_options
         for key, value in true_options.items():
@@ -188,34 +200,34 @@ class MayaLimbProperties(MayaLimbConnectionManager):
     def graph_direction_y(self):
         return self.graph_direction[1]
 
-    def get_axis_units(self, graph_direction):
+    def get_axis_units(self, absolute_graph_direction):
         """
-        :param graph_direction: 1 for graph direction, 0 if not.
-        :type graph_direction: int
+        :param absolute_graph_direction: 1 for graph direction, 0 if not.
+        :type absolute_graph_direction: int
         :return: amount of units based on limb settings such as amount of anim
         controllers, guides, or segments.
         :rtype: int
         """
-        assert graph_direction in (0, 1), 'Expected either 0 or 1 as ' \
+        assert absolute_graph_direction in (0, 1), 'Expected either 0 or 1 as '\
                                           'graph_direction.'
-        if graph_direction:
+        if absolute_graph_direction:
             if self.anims:
                 anims_amount = max(len(self.fk_anims), len(self.ik_anims),
                                    len(self.leader_anims),
                                    len(self.follower_anims))
                 return anims_amount
 
-            if self.guides:
-                guides_amount = len(self.guides)
-                return guides_amount
+            # if self.guides:
+            #     guides_amount = len(self.guides)
+            #     return guides_amount
 
             return self.segments
         else:
-            options_sum = max(sum(self.options), 1)
+            options_sum = max(len(self.sub_parts), 1)
             return options_sum
 
     def get_x_units(self):
-        return self.get_axis_units(self.graph_direction_x)
+        return self.get_axis_units(abs(self.graph_direction_x))
 
     def get_y_units(self):
-        return self.get_axis_units(self.graph_direction_y)
+        return self.get_axis_units(abs(self.graph_direction_y))
