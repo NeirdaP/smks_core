@@ -59,12 +59,13 @@ def assignObjectListToShader(objList=None, shader=None):
     # assign selection to the shader
     if not pm.objExists(shader):
         raise NameError("No item named '{}' exists.".format(shader))
-    if type(shader) not in PM_SHADER_TYPES:
+    '''if type(shader) not in PM_SHADER_TYPES:
         raise TypeError(
             "Expected a an item of type shader ({}), got '{}'.".format(
-                PM_SHADER_TYPES, type(shader)))
+                PM_SHADER_TYPES, type(shader)))'''
 
-    shaderSG = get_shading_group(shader)
+    #shaderSG = get_shading_group(shader)
+    shaderSG = shader
     LOGGER.debug('shaderSG: {}'.format(shaderSG))
     LOGGER.debug('objList: {}'.format(objList))
     if not objList:
