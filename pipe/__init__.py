@@ -4,24 +4,25 @@
 """Pipe Lib Module."""
 
 import os
-# import tempfile
+import tempfile
 
 # Paths
-# USER_DIRECTORY = tempfile.gettempdir()
-USER_DIRECTORY = os.path.expanduser("~")
+# USER_DIRECTORY = os.path.expanduser("~")
+# C:/system/profiles/simonk/Documents
+
+USER_DIRECTORY = tempfile.gettempdir()
+# C:\system\profiles\simonk\AppData\Local\Temp
 OBJ_EXPORT_PATH = os.path.join(USER_DIRECTORY, 'obj_export')
 
 # Length Puppet
 LENGTH_PUPPET_NAMESPACE = 'length_puppet'
-LENGTH_PUPPET_REF_NODE = '{}RN'.format(LENGTH_PUPPET_NAMESPACE)
-LENGTH_PUPPET_FILE_NAME = '{}.ma'.format(LENGTH_PUPPET_NAMESPACE)
-LENGTH_PUPPET_FILE_PATH = os.path.join(
-    'L:',
-    os.path.sep,
-    'RIGBANK',
-    LENGTH_PUPPET_NAMESPACE,
-    LENGTH_PUPPET_FILE_NAME
-)
+LENGTH_PUPPET_REF_NODE = f'{LENGTH_PUPPET_NAMESPACE}RN'
+LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.ma'
+LENGTH_PUPPET_FILE_PATH = os.path.join('L:',
+                                       os.path.sep,
+                                       'RIGBANK',
+                                       LENGTH_PUPPET_NAMESPACE,
+                                       LENGTH_PUPPET_FILE_NAME)
 
 
 CLEAN_SUFFIX = 'clean_backup'
@@ -36,8 +37,8 @@ ASSET_STRUCTURE_DATA_FOLDER_NAME = 'asset_structure'
 # DEFAULT_SCENE_TYPE = 'skin'
 
 # Lighting settings
-VRAY_ATTR = 'vrayUserAttributes'
 MSH_GRP = 'msh_grp'
+VRAY_ATTR = 'vrayUserAttributes'  # OBSOLETE
 
 # Facial -> Setup settings
 RESULTS_SET_NAME = 'results_set'
@@ -46,11 +47,7 @@ HIDE_SET_NAME = 'hide_set'
 HEAD_CHILDREN_SET_NAME = 'head_children_set'
 
 # per project settings
-project_settings = {
-    'minus': {
-        'NS': ('CHARS', 'PROPS', 'CAM'),
-    },
-}
+project_settings = {'minus': {'NS': ('CHARS', 'PROPS', 'CAM'), }, }
 
 ASSET_TYPES = ('CHARS', 'PROPS', 'CAMS', 'SETS')
 

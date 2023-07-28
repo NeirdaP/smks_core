@@ -29,11 +29,14 @@ class MayaAsset(Asset):
 
     @property
     def name(self):
-        return self._name
+        LOGGER.info('Returning asset_name...')
+        asset_name = self.model.asset_name.get()
+        LOGGER.info(f'asset_name: {asset_name}')
+        return asset_name
 
     @name.setter
     def name(self, new_name):
-        self._name = new_name
+        self.model.asset_name.set(new_name)
 
     @staticmethod
     def _get_ordered_sides(side) -> list:
