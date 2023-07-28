@@ -59,13 +59,13 @@ def assignObjectListToShader(objList=None, shader=None):
     # assign selection to the shader
     if not pm.objExists(shader):
         raise NameError("No item named '{}' exists.".format(shader))
-    '''if type(shader) not in PM_SHADER_TYPES:
+    if type(shader) not in PM_SHADER_TYPES:
         raise TypeError(
             "Expected a an item of type shader ({}), got '{}'.".format(
-                PM_SHADER_TYPES, type(shader)))'''
+            PM_SHADER_TYPES, type(shader))
+        )
 
-    #shaderSG = get_shading_group(shader)
-    shaderSG = shader
+    shaderSG = get_shading_group(shader)
     LOGGER.debug('shaderSG: {}'.format(shaderSG))
     LOGGER.debug('objList: {}'.format(objList))
     if not objList:
@@ -541,5 +541,11 @@ def restore_shaders(items):
                         SPACE * 4, new_src_attr, new_dest_attr))
 
                     # pm.connectAttr(new_src_attr, new_dest_attr, f=True)
-                    assignObjectListToShader(
-                        objList=[new_src_attr], shader=new_dest_attr)
+                    shader = pm.ls(
+                        pm.listConnections(new_dest_attr, d=False, s=True),
+                        materials=True
+                    )
+                    if shader:
+                        assignObjectListToShader(
+                            objList=[new_src_attr], shader=shader[0]
+                        )
