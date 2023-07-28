@@ -12,7 +12,7 @@ ALL_AXES_2D = tuple(list(AXES_2D) + list(NEG_AXES_2D))
 AXES_VEC_2D = []
 NEG_AXES_VEC_2D = []
 for i, a in enumerate(AXES_2D):
-    LOGGER.info(f'{i}{a}')
+    LOGGER.debug(f'{i}{a}')
     str_repr = '{0:02b}'.format(2 >> i)
     axis = tuple([int(x) for x in list(str_repr)])
     neg_axis = tuple([x * -1 for x in axis])

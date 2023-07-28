@@ -46,6 +46,7 @@ class Core(EyeAbstractBuilder):
         self._global_builder = global_builder
 
         self._eye_ray_length = None
+        self.label = self.pymel_limb.label
 
     @property
     def global_builder(self):
@@ -278,7 +279,6 @@ class Core(EyeAbstractBuilder):
                                                     eyes_center, eyes_x_offset)
         self._eye_ray_length = get_distance_between_positions(eye_center,
                                                               intersection)
-        print(f"intersection: {intersection}")
 
     def _create_aim_anim(self):
         shape_scale = [self.radius, ] * 3
@@ -419,7 +419,7 @@ class Core(EyeAbstractBuilder):
         self.ffd_system_grp = self._create_group('ffd_system')
         self.ffd_null = self._create_null('ffd')
         pm.select(clear=True)
-        name = self.naming_convention.get_name(self.limb_name, 'lattice',
+        name = self.naming_convention.get_name(self.label, 'lattice',
                                                side=self.side_name)
         lattice_nodes = pm.lattice(divisions=(3, ) * 3, ldivisions=(3, ) * 3,
                                    name=name)

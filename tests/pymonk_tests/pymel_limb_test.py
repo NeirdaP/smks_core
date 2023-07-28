@@ -4,7 +4,7 @@ import pytest
 
 from PySide2 import QtCore, QtWidgets
 
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
 if smks_core_path not in sys.path:
@@ -42,9 +42,9 @@ def maya_scene():
 
 def test_child_limb_other_type(maya_scene):
     valid_type = 'spine'
-    child_limb_settings = LimbSettings.get_from_name(valid_type)
+    child_limb_settings = LimbSettingsManager.get_from_name(valid_type)
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     child_limb = asset_controller.add_child_limb_of_type(root_limb,
                                                          child_limb_settings)
     assert child_limb.otherType.get() == valid_type, f'child_limb is not of ' \
@@ -54,8 +54,8 @@ def test_child_limb_other_type(maya_scene):
 def test_child_limb_parent(maya_scene):
     valid_type = 'spine'
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
-    child_limb_settings = LimbSettings.get_from_name(valid_type)
+    root_limb = asset_controller.root_limb_model
+    child_limb_settings = LimbSettingsManager.get_from_name(valid_type)
     child_limb = asset_controller.add_child_limb_of_type(root_limb,
                                                          child_limb_settings)
     parent = child_limb.get_parent()

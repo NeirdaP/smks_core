@@ -1,3 +1,5 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER
 
 from smks_core.utils.maya.display import message
@@ -25,6 +27,10 @@ class MayaSceneController(object):
     def __init__(self):
         super(MayaSceneController, self).__init__()
         self.ordered = False
+
+    @property
+    def scene_joints(self):
+        return pm.ls(type='joint')
 
     @property
     def selected_items(self):

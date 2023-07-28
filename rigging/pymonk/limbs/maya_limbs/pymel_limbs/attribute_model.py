@@ -41,12 +41,13 @@ class AttributeModel(str):
     """
 
     def __new__(cls, value, attribute_type=None, min_value=None, max_value=None,
-                tooltip=None):
+                keyable=False, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
         instance._attribute_type = attribute_type
         instance._min_value = min_value
         instance._max_value = max_value
+        instance._keyable = keyable
         return instance
 
     @property
@@ -64,6 +65,10 @@ class AttributeModel(str):
     @property
     def max_value(self):
         return self._max_value
+
+    @property
+    def keyable(self):
+        return self._keyable
 
     def get_args(self):
         return (self.attribute_type, )

@@ -3,7 +3,7 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 
-CONSTRAINT_TYPES = ('parent', 'orient', 'point', 'aim')
+CONSTRAINT_TYPES = ('parent', 'orient', 'point', 'aim', 'scale')
 
 
 def get_constraint_leaders(constraint):
@@ -16,7 +16,7 @@ def get_constraint_leaders(constraint):
     return leaders
 
 
-def get_constraints_leaders(constraints=[]):
+def get_constraints_leaders(constraints=None):
     if not constraints:
         constraints = mc.ls(type='constraint', sl=True)
     leaders = []
@@ -24,8 +24,10 @@ def get_constraints_leaders(constraints=[]):
         leaders += get_constraint_leaders(constraint)
     lead_amnt = len(leaders)
     const_amnt = len(constraints)
-    LOGGER.info('returning {} leader{} from {} constraint{}'.format(
-        lead_amnt, 's' * (lead_amnt > 1), const_amnt, 's' * (const_amnt > 1)))
+    lead_plural = 's' * (lead_amnt > 1)
+    const_plural = 's' * (const_amnt > 1)
+    LOGGER.info(f'returning {lead_amnt} leader{lead_plural}, '
+                f'from {const_amnt} constraint{const_plural}.')
     return leaders
 
 
@@ -35,12 +37,9 @@ def select_constraint_leaders(constraints=[]):
     mc.select(get_constraints_leaders(constraints), r=True)
 
 
-def mass_constraint(
-        parentConstraint=True,
-        pointConstraint=False,
-        orientConstraint=False,
-        scaleConstraint=False,
-        maintainOffset=True):
+def mass_constraint(parentConstraint=True, pointConstraint=False,
+                    orientConstraint=False, scaleConstraint=False,
+                    maintainOffset=True):
     """
     Mass Constraint.
 
@@ -165,7 +164,6 @@ def remove_constraints(item):
 def check_constraint_types(constraint_types):
     for constraint_type in constraint_types:
         if constraint_type not in CONSTRAINT_TYPES:
-            raise TypeError(
-                "Expected constraint type '{}', got '{}'.".format(
-                    CONSTRAINT_TYPES, constraint_type))
+            raise TypeError(f"Expected constraint type '{CONSTRAINT_TYPES}', "
+                            f"got '{constraint_type}'.")
     return True

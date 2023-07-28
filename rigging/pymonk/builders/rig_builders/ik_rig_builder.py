@@ -292,7 +292,7 @@ class IkRigBuilder(BaseRigBuilder):
         Add a new attribute to the root's self.display_anim controller and
         connect it into the self.switch_anim.ik attribute
         """
-        add_attr(self.display_anim, 'separator', ln=f'{self.limb_name}_ik_ctrl')
+        add_attr(self.display_anim, 'separator', ln=f'{self.label}_ik_ctrl')
         remote_ik_attr = add_attr(self.display_anim, 'double', ln=IK,
                                   min_value=0, max_value=1)
         switch_anim_ik_attr = pm.Attribute(f'{self.switch_anim}.{IK}')
@@ -306,11 +306,9 @@ class IkRigBuilder(BaseRigBuilder):
         joint position.
         """
         root_ik_jnt = self.ik_joints[0]
-        parent = self.pymel_limb.get_best_fk_anim_parent()
+        parent = self.parent_pymel_limb.get_best_fk_anim_parent()
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
-        null = self._create_null('ik_anim', parent=parent,
-                                 matrix=matrix)
-
+        null = self._create_null('ik_anim', parent=parent, matrix=matrix)
         scale = (root_ik_jnt.radius.get(),) * 3
         self.ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.SQUARE, parent=null,

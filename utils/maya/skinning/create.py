@@ -1,6 +1,6 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from ..exceptions import MissingInfluenceError
+from ..exceptions import MissingInfluenceError, MissingInfluencesError
 from ..pymel_tools import get_pymel_item
 
 
@@ -36,21 +36,21 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
     LOGGER.debug(f'{ind.nt(1)}source_influences: {joints}')
     LOGGER.debug(f'{ind.nt(1)}destination_geo: {item}')
 
+    skin_influences = []
     ignored_influences = []
-    if ignore_missing:
-        skin_influences = []
-        for jnt in joints:
-            try:
-                skin_influences.append(get_pymel_item(jnt))
-            except pm.MayaNodeError as e:
+    missing_influences = []
+    for jnt in joints:
+        try:
+            skin_influences.append(get_pymel_item(jnt))
+        except pm.MayaNodeError as e:
+            if ignore_missing:
                 LOGGER.warning(str(e))
                 ignored_influences.append(jnt)
-    else:
-        try:
-            skin_influences = [get_pymel_item(jnt) for jnt in joints]
-        except pm.MayaNodeError as e:
-            LOGGER.error(str(e))
-            raise MissingInfluenceError(str(e))
+            else:
+                LOGGER.error(str(e))
+                missing_influences.append(jnt)
+    if missing_influences:
+        raise MissingInfluencesError(missing_influences)
 
     if not name:
         name = f'{item.nodeName()}_skinCluster'

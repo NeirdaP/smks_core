@@ -30,7 +30,7 @@ class PreRigBuilder(BaseRigBuilder):
         """
         if self.pymel_limb.get_skin_joints():
             raise ExistingRigError(
-                'Some joints already exist for Limb {}'.format(self.limb_name))
+                'Some joints already exist for Limb {}'.format(self.label))
 
     def build(self):
         self._pre_build()

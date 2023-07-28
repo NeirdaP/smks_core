@@ -45,8 +45,8 @@ def item_root_limb_property(attribute_name, item=None):
     @property
     def pro(self):
         LOGGER.debug(f'self.root: {self.root}')
-        if self.root != 'root_limb':
-            raise RuntimeError('Unexpected root pymel limbs')
+        assert self.root == 'root_limb', f'Expected self.root equal to: ' \
+                                         f'\'root_limb\', got: {self.root}.'
         return self.root.get_connected_element(attribute_name)
 
     @pro.setter

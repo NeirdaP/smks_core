@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER, SPACE
 
 
 class SupaException(Exception):
@@ -57,6 +58,18 @@ class ReferencedShadingError(SupaException):
 
 class MissingInfluenceError(SupaException):
     pass
+
+
+class MissingInfluencesError(SupaException):
+    def __init__(self, missing_influences):
+        LOGGER.error('missing_influences:')
+        for influence in missing_influences:
+            LOGGER.error(f'{SPACE}- {influence}')
+
+        super(MissingInfluencesError, self).__init__(
+            f'{len(missing_influences)} influences are missing. See script '
+            f'editor for more details.')
+        self.missing_influences = missing_influences
 
 
 class AttributeNameError(SupaException):

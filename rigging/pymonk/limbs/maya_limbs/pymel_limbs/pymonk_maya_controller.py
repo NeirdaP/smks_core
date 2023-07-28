@@ -3,8 +3,8 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.utils.maya import display
 
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb import PymelLimb
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import MayaLimbModel
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
     AttributesEnum
@@ -55,14 +55,14 @@ class PymonkMayaController(MayaRiggingController):
         return False
 
     @property
-    def selected_pymel_limbs(self):
-        selected_pymel_limbs = pm.ls(self.selected_joints, type=PymelLimb)
-        print(f'selected_pymel_limbs: {selected_pymel_limbs}')
-        return selected_pymel_limbs
+    def selected_limb_models(self):
+        selected_limb_models = pm.ls(self.selected_joints, type=MayaLimbModel)
+        print(f'selected_limb_models: {selected_limb_models}')
+        return selected_limb_models
 
     @staticmethod
     def get_limb_settings_from_pymel_limb(pymel_limb):
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         LOGGER.info(f'limb_settings: {limb_settings}')
         return limb_settings
 

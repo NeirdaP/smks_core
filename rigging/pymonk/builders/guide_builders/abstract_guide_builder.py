@@ -237,7 +237,7 @@ class AbstractGuideBuilder(AbstractBuilder):
         LOGGER.info('Checking existing guides...')
         if self.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb'
-                                      f' {self.limb_name}.')
+                                      f' {self.label}.')
 
     @staticmethod
     def _is_tip_guide(item):
@@ -423,7 +423,7 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _create_guide_joint(self, i, parent=None, matrix=IDENTITY,
                             pymonk_type=AttributesEnum.GUIDE_JOINTS):
         """
-        Create a joint named after self.limb_name and self.side
+        Create a joint named after self.label and self.side
         :param i: extra string to be added to the name after side and
         limb_name
         :type i: int
@@ -728,7 +728,7 @@ class AbstractGuideBuilder(AbstractBuilder):
                 else:
                     extra_part = f'{extra_part}square_corner{i}'
                     square_locator = create.locator(
-                        core_name=self.limb_name,
+                        core_name=self.label,
                         side=self.side_name,
                         parent=self.base_guide,
                         naming_convention=self.naming_convention,
@@ -739,7 +739,7 @@ class AbstractGuideBuilder(AbstractBuilder):
                     md_type = NodeTypes.MULTIPLY_DIVIDE
                     square_md = pm.createNode(
                         md_type, n=self.naming_convention.get_name(
-                            core_name=self.limb_name,
+                            core_name=self.label,
                             item_type=md_type,
                             side=self.side_name,
                             extra_part=extra_part)

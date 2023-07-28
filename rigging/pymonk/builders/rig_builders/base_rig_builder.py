@@ -22,7 +22,8 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.utils.python.math_tools import compare_list_values
+from smks_core.utils.python.math_tools import compare_list_values, \
+    similar_float_lists
 
 
 class BaseRigBuilder(AbstractRigBuilder):
@@ -32,7 +33,8 @@ class BaseRigBuilder(AbstractRigBuilder):
 
     global_scale_null = item_root_limb_property('global_scale_null', None)
     skin_global_scale_null = item_limb_property('skin_global_scale_null', None)
-    tip_joint = item_limb_property('tip_joint', None)
+    tip_joint = item_limb_property(AttributesEnum.TIP_JOINT, None)
+    fk_anim_grp = item_limb_property('fk_anim_grp', None)
 
     @property
     def skin_joints(self):
@@ -76,8 +78,6 @@ class BaseRigBuilder(AbstractRigBuilder):
     def extended_skin_joints(self):
         return self.get_limb_extended_skin_joints(self.pymel_limb)
 
-    fk_anim_grp = item_limb_property('fk_anim_grp', None)
-
     def _create_groups(self):
         """
         Create self.ik_anim_grp and self.system_grp.
@@ -93,7 +93,7 @@ class BaseRigBuilder(AbstractRigBuilder):
     def _create_fk_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=AttributesEnum.FK_JOINTS):
         """
-        Create a joint named after self.limb_name and self.side
+        Create a joint named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -117,7 +117,7 @@ class BaseRigBuilder(AbstractRigBuilder):
     def _create_ik_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=AttributesEnum.IK_JOINTS):
         """
-        Create a joint named after self.limb_name and self.side
+        Create a joint named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -146,7 +146,7 @@ class BaseRigBuilder(AbstractRigBuilder):
     def _create_base_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                            pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
-        Create a joint named after self.limb_name and self.side
+        Create a joint named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -331,6 +331,24 @@ class BaseRigBuilder(AbstractRigBuilder):
                 LOGGER.debug(f'{i1} {i2}')
             raise ValueError(f'Some values do not match between {matrix1} and '
                              f'{matrix2}.')
+
+    @staticmethod
+    def _check_item_matrix(item, ref_matrix):
+        """
+        Check that given item's world matrix is equal to ref_matrix.
+        :param item: item to check
+        :type item: pm.nt.Transform
+        :param ref_matrix: tuple or list of 16 values
+        :type ref_matrix: list, tuple
+        :return: True if items' world matrix is equal to ref_matrix.
+        :rtype: bool
+        """
+        bend_anim_matrix = pm.xform(item, q=True, ws=True, matrix=True)
+        if not similar_float_lists(bend_anim_matrix, ref_matrix):
+            raise ValueError(f'Expected matrix:\n{ref_matrix}\nfor new '
+                             f'bend_anim {item}, got:\n'
+                             f'{bend_anim_matrix}')
+        return True
 
     @abstractmethod
     def build(self):

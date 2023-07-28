@@ -4,7 +4,7 @@ import pytest
 
 from PySide2 import QtCore, QtWidgets
 
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
 if smks_core_path not in sys.path:
@@ -34,7 +34,7 @@ def maya_scene():
         asset_name='TestAsset',
         naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
     valid_type = 'cog'
-    child_limb_settings = LimbSettings.get_from_name(valid_type)
+    child_limb_settings = LimbSettingsManager.get_from_name(valid_type)
     asset_controller.add_child_limb_of_type(root_limb, child_limb_settings)
     asset_controller.recursive_build_limb_guides(root_limb)
 
@@ -46,7 +46,7 @@ def maya_scene():
 
 def test_root_guide0_name(maya_scene):
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     root_guides = root_limb.get_guides()
     exp_name = 'position_guide'
     assert str(root_guides[0]) == exp_name, \
@@ -56,7 +56,7 @@ def test_root_guide0_name(maya_scene):
 
 def test_root_guide1_name(maya_scene):
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     root_guides = root_limb.get_guides()
     exp_name = 'traj_guide'
     assert str(root_guides[1]) == exp_name, \
@@ -66,7 +66,7 @@ def test_root_guide1_name(maya_scene):
 
 def test_root_guide2_name(maya_scene):
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     root_guides = root_limb.get_guides()
     exp_name = 'fly_guide'
     assert str(root_guides[2]) == exp_name, \
@@ -76,34 +76,34 @@ def test_root_guide2_name(maya_scene):
 
 def test_root_has_children(maya_scene):
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     assert root_limb.get_children()
 
 
 def test_child_type_is_cog(maya_scene):
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     for child in root_limb.get_children():
         assert child.otherType.get() == 'cog'
 
 
 def test_cog_guide0_name():
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     cog_limb = root_limb.get_children()[0]
     assert str(cog_limb.get_guides()[0]) == 'cog_guide'
 
 
 def test_cog_guide1_name():
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     cog_limb = root_limb.get_children()[0]
     assert str(cog_limb.get_guides()[1]) == 'cog_tip_guide'
 
 
 def test_cog_guide2_name():
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     cog_limb = root_limb.get_children()[0]
     assert str(cog_limb.get_guides()[2]) == 'cog_up_guide'
 
@@ -111,7 +111,7 @@ def test_cog_guide2_name():
 def test_rebuild_guide():
     import pymel.core as pm
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     cog_limb = root_limb.get_children()[0]
     guides = cog_limb.get_guides()
     stored_positions = [pm.xform(_, q=True, ws=True, t=True) for _ in guides]

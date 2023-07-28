@@ -114,7 +114,7 @@ def get_deformable_items(indent=0):
     """Get Deformable Items."""
     LOGGER.debug('{}Getting deformable_items...'.format(SPACE * indent))
     deformable_items = []
-    items = pm.ls(type=DEFORMABLE_TYPES, int=True)
+    items = pm.ls(type=DEFORMABLE_TYPES, long=True)
     for item in items:
         LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), item))
         transforms = pm.listRelatives(item, parent=True, fullPath=True)

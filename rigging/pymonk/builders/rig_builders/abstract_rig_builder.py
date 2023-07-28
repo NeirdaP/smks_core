@@ -20,6 +20,7 @@ class AbstractRigBuilder(AbstractBuilder):
 
     all_anim_set = item_root_limb_property('all_anim_set', None)
     limb_anim_set = item_limb_property('limb_anim_set', None)
+    system_grp = item_limb_property(AttributesEnum.SYSTEM_GRP, None)
 
     @property
     def controller_sets(self):
@@ -206,6 +207,19 @@ class AbstractRigBuilder(AbstractBuilder):
                                     extra_part=f'{attr_to_reverse}_negate')
         pm.connectAttr(attr_to_reverse, reverse.inputX)
         return reverse.outputX
+
+    def _initialize_limb_system_grp(self):
+        limb_system_grp_name = f'{self.label}_system_grp'
+        try:
+            LOGGER.info(f'self.system_grp: {self.system_grp}')
+            if not self.system_grp:
+                self.system_grp = self._create_group(
+                    limb_system_grp_name, parent=self.global_system_grp,
+                    name_override=limb_system_grp_name)
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.warning(str(e))
+            self.system_grp = self._create_group(limb_system_grp_name,
+                                                 parent=self.global_system_grp)
 
     @abstractmethod
     def build(self):

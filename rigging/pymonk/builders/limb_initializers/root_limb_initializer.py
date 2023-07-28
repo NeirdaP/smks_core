@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs.limb_settings.limb_exceptions import \
+from smks_core.rigging.pymonk.limbs.settings.limb_exceptions import \
     AssetNameError
 from smks_core.rigging.pymonk.builders.limb_initializers.base_limb_initializer \
     import BaseLimbInitializer

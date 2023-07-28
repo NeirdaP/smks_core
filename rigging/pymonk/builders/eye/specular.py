@@ -5,6 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.exceptions import AttributeNameError
+from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging.pymonk.builders.eye.eye_parts_builder \
     import EyePartsBuilder
@@ -116,7 +117,11 @@ class Specular(EyePartsBuilder):
 
         pm.connectAttr(self.specular_revolve_surf.getShape().worldSpace[0],
                        crv_from_surf.inputSurface)
-        arc_length = self._create_node('arcLengthDimension', 'system_radius')
+        arc_length_transform = self._create_null('system_radius',
+                                                 parent=self.system_grp)
+        arc_length = self._create_node(NodeTypes.ARC_LENGTH_DIMENSION,
+                                       'system_radius',
+                                       parent=arc_length_transform)
         arc_length.uParamValue.set(self.default_eyeball_sections * .5)
         pm.connectAttr(crv_from_surf.outputCurve, arc_length.nurbsGeometry)
         pm.connectAttr(arc_length.arcLength,

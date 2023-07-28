@@ -15,9 +15,7 @@ class SimpleGuideBuilder(BaseGuideBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(SimpleGuideBuilder, self).__init__(pymel_limb, limb_settings)
-        self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
-        self.naming_args = dict(self.name_args)
-        self.naming_args['naming_convention'] = self.naming_convention
+        self.name_args = {'core_name': self.label, 'side': self.side_name}
         self._guides = []
 
         # if True, the created curve will be periodic (closed curve).periodic

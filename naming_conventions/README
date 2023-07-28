@@ -1,0 +1,10 @@
+How to use:
+
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.rigging.elements import RigElements
+
+naming_convention = DEFAULT_NAMING_CONVENTION
+core_name = naming_convention.get_first_controller_name()
+
+first_controller_name = naming_convention.get_name(core_name=core_name, item_type=RigElements.CONTROLLER, side=None, extra_part='')
+print(first_controller_name)

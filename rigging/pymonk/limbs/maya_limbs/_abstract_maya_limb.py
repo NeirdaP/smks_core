@@ -1,99 +1,78 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
-
-from smks_core.utils.maya.attributes import add_attr
-
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import \
-    AttributeModel
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_decorators import unlock_pymel_limb
-from smks_core.rigging.pymonk.limbs._abstract_limb import _AbstractLimb
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs.limb import Limb
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
+    MayaLimbModel
+from smks_core.rigging.pymonk.limbs.settings.limb_exceptions import \
+    LimbModelError
+from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 
 
-class _AbstractMayaLimb(_AbstractLimb):
+class _AbstractMayaLimb(Limb):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
 
-    @classmethod
-    def recursively_get_root_limb(cls, limb):
-        """
-        Recursively return the highest limbs of type root of the chain
-        (Bottom-up method)
-        :param limb:
-        :type limb:
-        :return:
-        :rtype:
-        """
-        if limb.parent_limb is None and limb.type == PymonkEnum.ROOT:
-            return limb
-        else:
-            return cls.recursively_get_root_limb(limb.parent_limb)
+    def __init__(self, model=None, limb_settings=None):
+        super(_AbstractMayaLimb, self).__init__()
+        self._model = None
+        self._limb_settings = None
 
-    def __init__(self, pymel_limb):
-        super(_AbstractLimb, self).__init__()
-        self._pymel_limb = None
-        self.pymel_limb = pymel_limb
-        self._limb_settings = LimbSettings.get_from_pymel_limb(self.pymel_limb)
+        if not model and not limb_settings:
+            raise ValueError('Please provide either an existing limb_model or '
+                             'settings instance.')
+        if model:
+            self.model = model
+        else:
+            self.limb_settings = limb_settings
+            self.initialize_limb_model()
+            self.model = model
+        assert self.model, f'Expected model got: {self.model}.'
+
+    @property
+    def model(self):
+        if not self._model:
+            raise LimbModelError(f'Please specify a model for {self}.')
+        return self._model
+
+    @model.setter
+    def model(self, model):
+        assert isinstance(model, MayaLimbModel), f'Expected model of type ' \
+                                                 f'LimbModel, got: {model} of '\
+                                                 f'type {type(model)}.'
+        self._model = model
 
     @property
     def limb_settings(self):
+        # if not self._limb_settings:
+        #     raise LimbModelError(f'Please specify settings for {self}.')
         return self._limb_settings
 
-    @unlock_pymel_limb
-    def set_parent(self, *args, **kwargs):
-        return self.pymel_limb.setParent(*args, **kwargs)
+    @limb_settings.setter
+    def limb_settings(self, limb_settings):
+        assert isinstance(limb_settings, LimbSettings), \
+            f'Expected settings of type LimbSettings, ' \
+            f'got: {limb_settings} of type {type(limb_settings)}.'
+        self._limb_settings = limb_settings
 
-    def get_attribute(self, attribute_name):
-        """
-        :param attribute_name: attribute name
-        :type attribute_name: str
-        :return: a Maya Attribute of self.pymel_limb
-        :rtype: pm.Attribute
-        :raises:
-            PymelLimbAttributeError: if attribute does not exist
-        """
-        return self.pymel_limb.get_attribute(attribute_name)
+    @property
+    def type(self):
+        if self.model is None:
+            return None
+        LOGGER.debug(f'Getting type from self: {self}...')
+        LOGGER.debug(f'self.model: {self.model}')
+        return self.model.otherType.get()
 
-    @unlock_pymel_limb
-    def add_limb_attribute(self, attribute_model):
-        """
-        Add a new attribute to self (PymelLimb) and set its default value.
-        :param attribute_model:
-        :type attribute_model: AttributeModel
-        :return: newly created Pymel attribute.
-        :rtype: pm.Attribute
-        """
-        assert (isinstance(attribute_model, AttributeModel)), \
-            f'Expected an AttributeModel, got: {attribute_model} (type: ' \
-            f'{type(attribute_model)})'
-        attr_type = attribute_model.attribute_type
-        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-        kwargs = attribute_model.get_kwargs()
-        LOGGER.debug(f'kwargs: {kwargs}')
-        limb_settings = self.limb_settings
-        LOGGER.debug(f'Getting default value from limb_settings '
-                     f'{limb_settings}...')
-        try:
-            dv = getattr(limb_settings, attribute_model)
-            LOGGER.debug(f'dv: {dv}')
-            kwargs['dv'] = dv
-        except AttributeError as e:
-            LOGGER.info(f'No default value for attribute {attribute_model} in '
-                        f'limb_settings: {limb_settings}.')
-        return add_attr(self.pymel_limb, attr_type, str(attribute_model),
-                        **kwargs)
+    @property
+    def increment(self):
+        return self.model.increment.get()
 
-    def add_attribute(self, attribute_model, multi=True):
-        """
-        Add a new multi attribute for element connection to PymelLimb
-        :return: pymel instance of an attribute
-        :rtype: pm.Attribute
-        """
-        if multi:
-            self.add_limb_attribute(attribute_model)
-        else:
-            self.add_limb_attribute(attribute_model)
-        return self.get_attribute(attribute_model)
+    @property
+    def label(self):
+        core_name = self.model.otherType.get()
+        increment = self.increment
+        increment = str(increment) if increment else ''
+        return f'{core_name}{increment}'
+
+    @property
+    def color(self):
+        return self.model.color.get()

@@ -14,7 +14,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import NoMirrorLimbError, MissingRootError
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 
 class AssetController(AssetProperties):
@@ -38,7 +38,7 @@ class AssetController(AssetProperties):
         :param limb_type: required limbs type
         :type limb_type: str
         :param limb_settings: required limbs settings
-        :type limb_settings: LimbSettings
+        :type limb_settings: LimbSettingsManager
         :param pymel_limb: pymel_limbs instance (optional)
         :type pymel_limb: PymelLimb
         :param asset_name: asset_name, for Root limbs only (optional)
@@ -49,15 +49,18 @@ class AssetController(AssetProperties):
         :return: Limb instance
         :rtype: Limb
         """
+        LOGGER.warning('DEPRECATED, use '
+                       'MayaLimbConnectionManager.initialize_limb_model() '
+                       'instead.')
         if pymel_limb is None:
-            # limb_settings = self._get_limb_settings(limb_type)
+            # settings = self._get_limb_settings(limb_type)
 
             global_index = self._get_next_global_index()
             # new_limb_increment = rename_limbs_of_type(limb_type)
 
             if limb_settings is None:
-                limb_settings = LimbSettings.get_from_name(limb_type)
-            LOGGER.debug(f'limb_settings: {limb_settings}')
+                limb_settings = LimbSettingsManager.get_from_name(limb_type)
+            LOGGER.debug(f'settings: {limb_settings}')
             # Get a new pymel_limbs
             pymel_limb = self._get_pymel_limb(
                 global_index=global_index,
@@ -74,7 +77,7 @@ class AssetController(AssetProperties):
         Get an asset depth by running recursive method get_depth starting from
         root_pymel_limb
         """
-        return self.recursive_get_depth(self.root_pymel_limb)
+        return self.recursive_get_depth(self.root_limb_model)
 
     @classmethod
     def get_default_pymel_limb_local_position(cls, child_pymel_limb,
@@ -93,10 +96,10 @@ class AssetController(AssetProperties):
         child_limb_settings = cls.get_limb_settings(child_pymel_limb_type)
         # Place new child_pymel_limb
         offset = child_limb_settings.offset
-        # get parent limb_settings from pymel_limbs
+        # get parent settings from pymel_limbs
         if parent_pymel_limb:
             LOGGER.debug(f'parent_pymel_limb: {parent_pymel_limb}')
-            parent_limb_settings = LimbSettings.get_from_pymel_limb(
+            parent_limb_settings = LimbSettingsManager.get_from_pymel_limb(
                 parent_pymel_limb)
             LOGGER.debug(f'parent_limb_settings: {parent_limb_settings}')
             parent_length = parent_limb_settings.length
@@ -214,13 +217,12 @@ class AssetController(AssetProperties):
         child_pymel_limb.t.set(*local_position)
         return local_position
 
-    def add_child_limb_of_type(
-            self, parent_pymel_limb, child_limb_settings,
-            position=None, indent=0):
+    def add_child_limb_of_type(self, parent_pymel_limb, child_limb_settings,
+                               position=None, indent=0):
         """
         Create a new child_pymel_limb and parent it as a child of given limbs
-        :param parent_pymel_limb: PymelLimb instance to be parent of the new
-        child_limb
+        :param parent_pymel_limb: PymelLimb instance to be the parent of the new
+        child_limb.
         :type parent_pymel_limb: PymelLimb
         :param child_limb_settings: BaseLimb instance
         :type child_limb_settings: BaseLimb
@@ -520,7 +522,7 @@ class AssetController(AssetProperties):
         Triggers character representation in the graph view as well.
         """
         limb_type = PymonkEnum.ROOT
-        root_limb_settings = LimbSettings.get_from_name(limb_type=limb_type)
+        root_limb_settings = LimbSettingsManager.get_from_name(limb_type=limb_type)
         root_limb = self.get_initialized_pymel_limb(
             limb_type=limb_type,
             limb_settings=root_limb_settings,
@@ -531,25 +533,25 @@ class AssetController(AssetProperties):
 
     def apply_preset(self, asset_structure_dict):
         """
-        Apply an asset preset on self.root_pymel_limb
+        Apply an asset preset on self.root_limb_model
         :param asset_structure_dict: asset structure model
         :type asset_structure_dict: dict
         :raises
             MissingRootError: if self.root_pymel_limb is False
         """
-        if not self.root_pymel_limb:
+        if not self.root_limb_model:
             raise MissingRootError('Cannot import an asset structure. Please '
                                    'create an asset root first.')
         root_asset_structure = asset_structure_dict.get('root')
-        self.recursive_add_structure_children_limbs(self.root_pymel_limb,
+        self.recursive_add_structure_children_limbs(self.root_limb_model,
                                                     root_asset_structure)
 
     def get_asset_structure(self, extended=True):
-        return self.recursive_get_asset_structure(self.root_pymel_limb,
+        return self.recursive_get_asset_structure(self.root_limb_model,
                                                   extended=extended)
 
     def get_guides_matrix(self):
-        return self.recursive_get_guides_matrix(self.root_pymel_limb)
+        return self.recursive_get_guides_matrix(self.root_limb_model)
 
     def recursive_set_guides_matrix(self, limb, matrix_dict):
         if not isinstance(matrix_dict, (dict, OrderedDict)):
@@ -604,7 +606,7 @@ class AssetController(AssetProperties):
         :type custom_shapes: bool
         """
         # Create an instance of GuideBuilder
-        limb_settings = LimbSettings.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
 
         # Ask the guide_builder to create the guides

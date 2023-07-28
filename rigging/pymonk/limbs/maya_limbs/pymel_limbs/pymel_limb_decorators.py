@@ -38,3 +38,22 @@ def unlock_pymel_limb(func):
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__
     return inner
+
+
+def unlock_model(func):
+    """Decorator that unlocks pymel_limbs."""
+    LOGGER.debug(f'func: {func}')
+
+    def inner(self, *args, **kwargs):
+        LOGGER.debug(f'self: {self}')
+        LOGGER.debug(f'args: {args}')
+        LOGGER.debug(f'kwargs: {kwargs}')
+        LOGGER.debug(f'Unlocking model: {self.model}, for func:'
+                     f' {func.__name__}...')
+        pm.lockNode(self.model, lock=False)
+        func(self, *args, **kwargs)
+        pm.lockNode(self.model, lock=True)
+
+    inner.__name__ = func.__name__
+    inner.__doc__ = func.__doc__
+    return inner

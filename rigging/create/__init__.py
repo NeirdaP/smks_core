@@ -35,35 +35,25 @@ class DefaultNames:
 MIN_RADIUS = 0.001
 
 
-def transform(
-        core_name=DefaultNames.TRANSFORM,
-        matrix=IDENTITY,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        side=None,
-        scale=DEFAULT_SCALE):
+def transform(core_name=DefaultNames.TRANSFORM, matrix=IDENTITY,
+              naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
+              side=None, scale=DEFAULT_SCALE):
     """
     Return a new joint item with a suffix _skin
     """
     _rig_element = RigElements.TRANSFORM
     return abstract.dag_node(
-        name=naming_convention.get_name(
-            core_name=core_name, item_type=_rig_element, side=side),
+        name=naming_convention.get_name(core_name=core_name,
+                                        item_type=_rig_element, side=side),
         matrix=matrix,
         parent=parent,
         scale=scale,
-        transform_type=RigElements.transform_type(_rig_element)
-    )
+        transform_type=RigElements.transform_type(_rig_element))
 
 
-def group(
-        core_name=DefaultNames.GROUP,
-        matrix=IDENTITY,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        extra_part='',
-        parent=None,
-        side=None,
-        scale=DEFAULT_SCALE):
+def group(core_name=DefaultNames.GROUP, matrix=IDENTITY,
+          naming_convention=DEFAULT_NAMING_CONVENTION, extra_part='',
+          parent=None, side=None, scale=DEFAULT_SCALE):
     """
     Return a new joint item with a suffix _skin
     """
@@ -75,8 +65,7 @@ def group(
         matrix=matrix,
         parent=parent,
         scale=scale,
-        transform_type=RigElements.transform_type(_rig_element)
-    )
+        transform_type=RigElements.transform_type(_rig_element))
 
 
 def joint(
@@ -95,6 +84,7 @@ def joint(
     """
     Return a new joint item with a suffix _skin
     """
+    assert isinstance(side, str), f'Expected a side of type string, got: {side}'
     new_joint = abstract.dag_node(
         name=naming_convention.get_name(
             core_name=core_name, item_type=rig_element, extra_part=extra_part,

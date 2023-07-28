@@ -3,23 +3,8 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 class _AbstractLimb(object):
     """
-    Class that controls a Maya PymelLimb (considered a model)
+    Class that wraps a LimbModel. Eventually creates and initializes it if only
+    a LimbSettings instance is passed to the constructor.
     """
-
-    @classmethod
-    def recursively_get_root_limb(cls, limb):
-        """
-        Recursively return the highest limbs of type root of the chain
-        (Bottom-up method)
-        :param limb:
-        :type limb:
-        :return:
-        :rtype:
-        """
-        if limb.parent_limb is None and limb.type == PymonkEnum.ROOT:
-            return limb
-        else:
-            return cls.recursively_get_root_limb(limb.parent_limb)
-
-    def __init__(self):
+    def __init__(self, limb_model=None, limb_settings=None):
         super(_AbstractLimb, self).__init__()

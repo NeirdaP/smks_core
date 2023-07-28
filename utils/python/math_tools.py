@@ -80,11 +80,11 @@ def check_lists(list_a, list_b):
 
 
 def compare_list_values(list_a, list_b, tolerance=0.0001):
-    LOGGER.info('Comparing 2 lists...')
+    LOGGER.debug('Comparing 2 lists...')
     check_lists(list_a, list_b)
     values_are_close = []
     for a, b in zip(list_a, list_b):
-        LOGGER.info(f'{a}, {b}')
+        LOGGER.debug(f'{a}, {b}')
         values_are_close.append(compare_values(a, b, tolerance=tolerance))
     return values_are_close
 

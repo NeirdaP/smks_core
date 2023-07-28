@@ -1,4 +1,4 @@
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 
 def test_limb_loc_types():
@@ -7,7 +7,7 @@ def test_limb_loc_types():
     for side in ('left', 'right', 'center'):
         for test_limb_type in ('eye', ):
             # Create a new limbs loc of test_limb_type
-            limb_settings = LimbSettings.get_from_name(test_limb_type)
+            limb_settings = LimbSettingsManager.get_from_name(test_limb_type)
             pymel_limb = test_controller.get_initialized_pymel_limb(
                 limb_type=test_limb_type, limb_settings=limb_settings)
             limb_type = pymel_limb.otherType.get()

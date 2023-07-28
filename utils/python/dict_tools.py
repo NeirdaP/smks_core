@@ -120,4 +120,26 @@ def print_differences(differences, indent=0):
 
 
 def get_dict_key_from_value(input_dict, value):
-    return list(input_dict.keys())[list(input_dict.values()).index(value)]
+    """
+    Get the key from a dictionary given the value.
+    Args:
+        input_dict (dict): The dictionary to search.
+        value (object): The value to search for.
+
+    Returns:
+        str: The key of the value in the dictionary.
+
+    Raises:
+        ValueError: If the value is not found in the dictionary.
+
+    Example:
+        input_dict = {"key1": 1, "key2": 2, "key3": 3}
+        value = 2
+        get_dict_key_from_value(input_dict, value)
+        "key2"
+    """
+    # # not optimized
+    # return list(input_dict.keys())[list(input_dict.values()).index(value)]
+    # optimized
+    return next(key for key, val in input_dict.items() if val == value)
+

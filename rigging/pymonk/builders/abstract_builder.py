@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER, Indent, SPACE
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya import IDENTITY
@@ -15,8 +15,6 @@ from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_FK_CONTROLLER
 from smks_core.rigging.elements import RigElements
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb \
-    import PymelLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_root_limb_property
 
@@ -47,14 +45,8 @@ class AbstractBuilder(ABC):
     PymelLimb
     """
 
-    def __init__(self, pymel_limb, limb_settings) -> object:
+    def __init__(self, pymel_limb, limb_settings):
         super(AbstractBuilder, self).__init__()
-        if not isinstance(pymel_limb, PymelLimb):
-            raise TypeError(f'Expected a pymel_limbs of type PymelLimb, got: '
-                            f'{type(pymel_limb)}.')
-        # if not isinstance(limb_settings, LimbSettings):
-        #     raise TypeError(f'Expected a limb_settings of type LimbSettings, '
-        #                     f'got: {type(limb_settings)}.')
 
         self._pymel_limb = pymel_limb
         self._limb_settings = limb_settings
@@ -63,10 +55,8 @@ class AbstractBuilder(ABC):
         # self._root = self.pymel_limbs.root
         self.parent_pymel_limb = self.pymel_limb.get_parent()
         self.children_pymel_limbs = self.pymel_limb.get_children()
-        self.limb_name = self.pymel_limb.label
         self.limb_type = self.pymel_limb.otherType.get()
         self.limb_segments = self.pymel_limb.segments.get()
-        self.naming_convention = self.pymel_limb.naming_convention
         self.side_name = self.pymel_limb.get_side_name()
         self.limb_sides = self.pymel_limb.get_limb_sides()
         self.limb_side_names = self.pymel_limb.get_side_names()
@@ -75,7 +65,8 @@ class AbstractBuilder(ABC):
         self.auto_follow = self.pymel_limb.auto_follow.get()
         LOGGER.debug(f'self.pymel_limbs: {self.pymel_limb} (auto_follow: '
                     f'{self.auto_follow})')
-
+        self.label = self.pymel_limb.label
+        self.naming_convention = self.pymel_limb.naming_convention
         self.first_controller_name = \
             self.naming_convention.get_first_controller_name()
         self.second_controller_name = \
@@ -104,15 +95,13 @@ class AbstractBuilder(ABC):
         self.up_direction = self.pymel_limb.up_direction.get()
         self.length = self.pymel_limb.length.get()
 
-        # from limb_settings
+        # from settings
         if hasattr(limb_settings, 'width'):
             self.width = limb_settings.width
         else:
             self.width = None
 
-        self.name_args = {'core_name': self.limb_name, 'side': self.side_name}
-        self.naming_args = dict(self.name_args)
-        self.naming_args['naming_convention'] = self.naming_convention
+        self.name_args = {'core_name': self.label, 'side': self.side_name}
 
     global_rig_root_grp = item_root_limb_property('rig_root_grp', None)
     global_msh_grp = item_root_limb_property('msh_grp', None)
@@ -130,6 +119,12 @@ class AbstractBuilder(ABC):
     @property
     def builder_type(self):
         return self.__class__.__name__
+
+    @property
+    def naming_args(self):
+        naming_args = dict(self.name_args)
+        naming_args['naming_convention'] = self.naming_convention
+        return naming_args
 
     @property
     def pymel_limb(self):
@@ -214,7 +209,8 @@ class AbstractBuilder(ABC):
 
     def _get_name(self, item_type, extra_part=''):
         """
-        Return a name base on pymel_limbs's naming_convention, side and item_type
+        Return a name base on pymel_limbs's naming_convention, side and
+        item_type.
         :param item_type: item type that will define the name suffix
         :type item_type: str
         :param extra_part: optional extra string to add to the end of the name
@@ -229,6 +225,7 @@ class AbstractBuilder(ABC):
         return name
 
     def _create_node(self, item_type, extra_part='', parent=None,
+                     name_override=None,
                      pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
         Creates a transform node with the given name and type.
@@ -238,12 +235,22 @@ class AbstractBuilder(ABC):
         :type extra_part: str
         :param parent: optional parent transform
         :type parent: pm.nt.Transform
+        :param name_override: optional name_override to bypass the
+        self.name_args.
+        :type name_override: None, str
         :param pymonk_type:
         :type pymonk_type: str
         :return: newly created node.
         :rtype:
         """
-        node_name = self._get_name(item_type, extra_part)
+        if name_override:
+            assert isinstance(name_override, str), f'Expected a name override '\
+                                                   f'of type str, got: ' \
+                                                   f'{type(name_override)}.'
+            node_name = name_override
+        else:
+            node_name = self._get_name(item_type, extra_part)
+
         if item_type in MayaShapes.get_all_types() \
                 and not node_name.endswith('Shape'):
             node_name = f'{node_name}Shape'
@@ -295,7 +302,7 @@ class AbstractBuilder(ABC):
     def _create_joint(self, name, parent=None, radius=1.0, matrix=IDENTITY,
                       pymonk_type=AttributesEnum.SKIN_JOINTS):
         """
-        Create a joint named after self.limb_name and self.side
+        Create a joint named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -310,6 +317,8 @@ class AbstractBuilder(ABC):
         :return: joint node
         :rtype: pm.nt.Joint
         """
+        for k, v in self.naming_args.items():
+            LOGGER.info(f'{SPACE}- k: {k}, v: {v}')
         joint = create.joint(matrix=matrix, extra_part=name, parent=parent,
                              radius=radius, **self.naming_args)
         try:
@@ -374,7 +383,7 @@ class AbstractBuilder(ABC):
     def _create_locator(self, name, parent=None, matrix=IDENTITY,
                         pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
-        Create a locator named after self.limb_name and self.side
+        Create a locator named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -427,7 +436,7 @@ class AbstractBuilder(ABC):
                      parent_controller=None, matrix=IDENTITY,
                      pymonk_type=AttributesEnum.FK_ANIMS, **kwargs):
         """
-        Create a locator named after self.limb_name and self.side
+        Create a locator named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -473,7 +482,7 @@ class AbstractBuilder(ABC):
                              matrix=IDENTITY,
                              pymonk_type=AttributesEnum.SYSTEM_NODES, **kwargs):
         """
-        Create a locator named after self.limb_name and self.side
+        Create a locator named after self.label and self.side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -537,10 +546,10 @@ class AbstractBuilder(ABC):
         self.root.connect_multi_element(global_group, pymonk_type)
         return global_group
 
-    def _create_group(self, name, parent=None,
+    def _create_group(self, name, parent=None, name_override=None,
                       pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
-        Create a group named after self.side and self.limb_name with given
+        Create a group named after self.side and self.label with given
         name as extra_part string.
         :param name: name of the group. This string will be added after the
         side and limb_name, but before group suffix.
@@ -550,17 +559,22 @@ class AbstractBuilder(ABC):
         :type pymonk_type: str
         :param parent: optional parent transform
         :type parent: pm.nt.Transform
+        :param name_override: optional name_override to bypass the
+        self.name_args.
+        :type name_override: None, str
         :return: transform node
         :rtype: pm.nt.Transform
         """
         new_group = self._create_node(item_type='group', extra_part=name,
-                                      parent=parent, pymonk_type=pymonk_type)
+                                      parent=parent,
+                                      name_override=name_override,
+                                      pymonk_type=pymonk_type)
         return new_group
 
     def _create_null(self, name, parent=None, matrix=IDENTITY,
                      pymonk_type=AttributesEnum.SYSTEM_NODES):
         """
-        Create a null named after self.side and self.limb_name with given
+        Create a null named after self.side and self.label with given
         name as extra_part string.
         :param name: name of the group. This string will be added after the
         side and limb_name, but before group suffix.
@@ -644,6 +658,7 @@ class AbstractBuilder(ABC):
     def _init_attributes(self):
         # self.pymel_limbs.add_enum_attr(AttributesEnum.IK)
         self.pymel_limb.add_attr('double', AttributesEnum.IK, keyable=True)
+        # self.add_limb_attribute(AttributesEnum.IK)
 
     def _init_global_groups(self):
         """

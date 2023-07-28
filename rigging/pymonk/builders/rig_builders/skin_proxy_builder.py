@@ -66,9 +66,10 @@ class SkinProxyBuilder(AbstractRigBuilder):
         self._name = name
 
     def _create_groups(self):
-        self.system_grp = self._create_group('skin_proxy_system',
-                                             self.global_system_grp)
-        self.build_grp = self._create_group('build', self.system_grp)
+        self._initialize_limb_system_grp()
+        self.skin_proxy_system_grp = self._create_group('skin_proxy_system',
+                                                        self.system_grp)
+        self.build_grp = self._create_group('build', self.skin_proxy_system_grp)
 
     def _create_proxy_curve_item(self, joint, i):
         LOGGER.debug(f'Creating proxy_curve_item from {joint}...')
@@ -160,7 +161,7 @@ class SkinProxyBuilder(AbstractRigBuilder):
         """
         Apply skinCluster deformation to self.skin_proxy.
         """
-        name = self.naming_convention.get_name(self.limb_name, 'skinCluster',
+        name = self.naming_convention.get_name(self.label, 'skinCluster',
                                                side=self.side_name)
         return pm.skinCluster(self.items, self.skin_proxy, tsb=True,
                               maximumInfluences=1, n=name)
@@ -215,7 +216,7 @@ class SkinProxyBuilder(AbstractRigBuilder):
         LOGGER.debug(f'Creating loft from {len(curve_items)} curve_items: '
                     f'{curve_items}')
         self.check_curve_items(curve_items)
-        name = self.naming_convention.get_name(self.limb_name, 'loft',
+        name = self.naming_convention.get_name(self.label, 'loft',
                                                extra_part='skin_proxy',
                                                side=self.side_name)
         nodes = pm.loft(curve_items, degree=1, sectionSpans=1, polygon=1,
@@ -230,7 +231,7 @@ class SkinProxyBuilder(AbstractRigBuilder):
                                                  type='nurbsTessellate')
                 for nurbs_tessellate in connections:
                     pm.setAttr(f'{nurbs_tessellate}.format', 3)
-        pm.parent(self.skin_proxy, self.system_grp)
+        pm.parent(self.skin_proxy, self.skin_proxy_system_grp)
 
     @decorators.undoable
     def build(self):
