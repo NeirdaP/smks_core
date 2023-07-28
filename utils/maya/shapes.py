@@ -131,6 +131,7 @@ def get_deformable_items(indent=0):
 
 def get_ghost_shapes(item):
     """Get Ghost Shapes."""
+    assert not isinstance(item, (list, tuple))
     item = pm.PyNode(item)
     shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
     if pm.objectType(item) in DEFORMABLE_TYPES:

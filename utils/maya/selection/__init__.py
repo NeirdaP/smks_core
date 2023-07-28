@@ -415,7 +415,10 @@ def get_selected_joints():
 
 def get_selected_items_of_type(item_type, ordered_selection=False):
     """Return a list."""
-    return pm.ls(sl=True, type=item_type, orderedSelection=ordered_selection)
+    if ordered_selection:
+        return pm.ls(type=item_type, orderedSelection=ordered_selection)
+    else:
+        return pm.ls(type=item_type, selection=True)
     # callback_dict = {
     #     'transform': get_selected_transforms,
     #     'joint': get_selected_joints,
