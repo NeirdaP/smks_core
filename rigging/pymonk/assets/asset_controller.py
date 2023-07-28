@@ -77,7 +77,7 @@ class AssetController(AssetProperties):
         Get an asset depth by running recursive method get_depth starting from
         root_pymel_limb
         """
-        return self.recursive_get_depth(self.root_pymel_limb)
+        return self.recursive_get_depth(self.root_limb_model)
 
     @classmethod
     def get_default_pymel_limb_local_position(cls, child_pymel_limb,
@@ -533,25 +533,25 @@ class AssetController(AssetProperties):
 
     def apply_preset(self, asset_structure_dict):
         """
-        Apply an asset preset on self.root_pymel_limb
+        Apply an asset preset on self.root_limb_model
         :param asset_structure_dict: asset structure model
         :type asset_structure_dict: dict
         :raises
             MissingRootError: if self.root_pymel_limb is False
         """
-        if not self.root_pymel_limb:
+        if not self.root_limb_model:
             raise MissingRootError('Cannot import an asset structure. Please '
                                    'create an asset root first.')
         root_asset_structure = asset_structure_dict.get('root')
-        self.recursive_add_structure_children_limbs(self.root_pymel_limb,
+        self.recursive_add_structure_children_limbs(self.root_limb_model,
                                                     root_asset_structure)
 
     def get_asset_structure(self, extended=True):
-        return self.recursive_get_asset_structure(self.root_pymel_limb,
+        return self.recursive_get_asset_structure(self.root_limb_model,
                                                   extended=extended)
 
     def get_guides_matrix(self):
-        return self.recursive_get_guides_matrix(self.root_pymel_limb)
+        return self.recursive_get_guides_matrix(self.root_limb_model)
 
     def recursive_set_guides_matrix(self, limb, matrix_dict):
         if not isinstance(matrix_dict, (dict, OrderedDict)):

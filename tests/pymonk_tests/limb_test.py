@@ -45,7 +45,7 @@ def asset_controller():
 
 @pytest.fixture(scope='function')
 def root_limb_model(asset_controller):
-    return asset_controller.root_pymel_limb
+    return asset_controller.root_limb_model
 
 
 @pytest.fixture(scope='function')

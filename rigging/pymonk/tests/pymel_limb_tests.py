@@ -165,14 +165,14 @@ def test_pymel_limb_delete_guides(test_type='spine'):
     # Create PymelLimb
     limb_settings = LimbSettingsManager.get_from_name(test_type)
     pymel_limb = asset_controller.add_child_limb_of_type(
-        asset_controller.root_pymel_limb, limb_settings, position=None, side=None)
+        asset_controller.root_limb_model, limb_settings, position=None, side=None)
 
     prior_nodes = get_all_nodes()
-    asset_controller.recursive_build_limb_guides(asset_controller.root_pymel_limb)
+    asset_controller.recursive_build_limb_guides(asset_controller.root_limb_model)
 
     guide_nodes = get_all_nodes()
 
-    asset_controller.recursive_delete_limb_guides(asset_controller.root_pymel_limb)
+    asset_controller.recursive_delete_limb_guides(asset_controller.root_limb_model)
 
     test_nodes = get_all_nodes()
 

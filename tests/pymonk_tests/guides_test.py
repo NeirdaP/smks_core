@@ -39,7 +39,7 @@ def asset_controller():
 
 @pytest.fixture(scope='function')
 def root_limb(asset_controller):
-    _root_limb = asset_controller.root_pymel_limb
+    _root_limb = asset_controller.root_limb_model
     assert str(_root_limb) == 'root_limb'
     return _root_limb
 

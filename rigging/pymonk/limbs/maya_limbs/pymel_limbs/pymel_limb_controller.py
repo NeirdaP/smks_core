@@ -96,8 +96,6 @@ class PymelLimbController(object):
         :return: list of PymelLimb instances
         :rtype: list
         """
-        LOGGER.warning('DEPRECATED, use Asset.get_limb_models_of_type() method '
-                       'instead.')
         pymel_limbs_of_type = set()
         for pymel_limb in cls.get_pymel_limbs():
             pymel_limb_type = pymel_limb.otherType.get()

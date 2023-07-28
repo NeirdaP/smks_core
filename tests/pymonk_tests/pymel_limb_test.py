@@ -44,7 +44,7 @@ def test_child_limb_other_type(maya_scene):
     valid_type = 'spine'
     child_limb_settings = LimbSettingsManager.get_from_name(valid_type)
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     child_limb = asset_controller.add_child_limb_of_type(root_limb,
                                                          child_limb_settings)
     assert child_limb.otherType.get() == valid_type, f'child_limb is not of ' \
@@ -54,7 +54,7 @@ def test_child_limb_other_type(maya_scene):
 def test_child_limb_parent(maya_scene):
     valid_type = 'spine'
     asset_controller = AssetController()
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     child_limb_settings = LimbSettingsManager.get_from_name(valid_type)
     child_limb = asset_controller.add_child_limb_of_type(root_limb,
                                                          child_limb_settings)

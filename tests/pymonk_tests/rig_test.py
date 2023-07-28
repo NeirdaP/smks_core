@@ -41,7 +41,7 @@ def asset_controller():
 
 @pytest.fixture(scope='function')
 def root_limb(asset_controller):
-    _root_limb = asset_controller.root_pymel_limb
+    _root_limb = asset_controller.root_limb_model
     assert str(_root_limb) == 'root_limb'
     return _root_limb
 
@@ -52,7 +52,7 @@ def test_apply_biped_asset_structure(maya_scene, asset_controller):
 
 def test_biped_rig_build(maya_scene, asset_controller):
     asset_controller.apply_preset(Biped.dict)
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     asset_controller.recursive_mirror_limbs(root_limb)
     asset_controller.recursive_build_limb_guides(root_limb)
     asset_controller.recursive_mirror_limb_guides(root_limb)
@@ -67,7 +67,7 @@ def test_biped_rig_build(maya_scene, asset_controller):
 
 def test_biped_rig_rebuild(maya_scene, asset_controller):
     asset_controller.apply_preset(Biped.dict)
-    root_limb = asset_controller.root_pymel_limb
+    root_limb = asset_controller.root_limb_model
     asset_controller.recursive_mirror_limbs(root_limb)
     asset_controller.recursive_build_limb_guides(root_limb)
     asset_controller.recursive_mirror_limb_guides(root_limb)

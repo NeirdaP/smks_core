@@ -22,7 +22,7 @@ class AssetProperties(PymelLimbController):
         super(AssetProperties, self).__init__()
 
     @property
-    def root_pymel_limb(self):
+    def root_limb_model(self):
         """
         List all existing PymelLimb instances of type PymonkEnum.ROOT
         in the Maya scene and return the first one.
@@ -45,7 +45,7 @@ class AssetProperties(PymelLimbController):
         :return: asset_name or None if no root in the scene
         :rtype: str, unicode, None
         """
-        root_pymel_limb = self.root_pymel_limb
+        root_pymel_limb = self.root_limb_model
         if root_pymel_limb is None:
             return None
         asset_name = root_pymel_limb.asset_name.get()
@@ -53,7 +53,7 @@ class AssetProperties(PymelLimbController):
 
     @asset_name.setter
     def asset_name(self, asset_name):
-        self.root_pymel_limb.asset_name.set(asset_name)
+        self.root_limb_model.asset_name.set(asset_name)
 
     @classmethod
     def _get_limb_type_next_increment(cls, limb_type, side=None):
@@ -152,7 +152,7 @@ class AssetProperties(PymelLimbController):
         :raises:
             ExistingRootError: if a root PymelLimb already exist in the scene.
         """
-        if is_root and self.root_pymel_limb:
+        if is_root and self.root_limb_model:
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')
 
@@ -250,7 +250,7 @@ class AssetProperties(PymelLimbController):
     def _get_max_global_index(self):
         LOGGER.warning('DEPRECATED, please use '
                        'MayaLimb._get_max_global_index() instead.')
-        root_limb = self.root_pymel_limb
+        root_limb = self.root_limb_model
         LOGGER.debug(f'root_limb: {root_limb}')
         if root_limb:
             max_global_index = self._recursive_get_highest_index(root_limb)
@@ -262,7 +262,7 @@ class AssetProperties(PymelLimbController):
     def _get_next_global_index(self):
         LOGGER.warning('DEPRECATED, please use '
                        'MayaLimb._get_next_global_index() instead.')
-        root = self.root_pymel_limb
+        root = self.root_limb_model
         if root:
             children = root.get_children(ad=True)
             LOGGER.debug(f'children: {children}')
