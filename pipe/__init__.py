@@ -4,9 +4,10 @@
 """Pipe Lib Module."""
 
 import os
+# import tempfile
 
 # Paths
-# OBJ_EXPORT_PATH = os.path.join('E:', os.path.sep, 'TPS')
+# USER_DIRECTORY = tempfile.gettempdir()
 USER_DIRECTORY = os.path.expanduser("~")
 OBJ_EXPORT_PATH = os.path.join(USER_DIRECTORY, 'obj_export')
 
