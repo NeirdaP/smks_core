@@ -305,8 +305,28 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
-    def _create_anims_from_nulls(self, nulls, scale, radius,
-                                 shape_type=ShapePresets.CIRCLE):
+    def _create_follower_controller(
+            self, *args, pymonk_type=AttributesEnum.FOLLOWER_ANIMS,
+            **kwargs):
+        follower_anim = self._create_anim(
+            *args, line_width=PymonkEnum.FOLLOWER_CONTROLLER_WIDTH,
+            pymonk_type=pymonk_type, **kwargs)
+        pm.connectAttr(self.followers_display_attr,
+                       follower_anim.lodVisibility)
+        return follower_anim
+
+    def _create_leader_controller(
+            self, *args, pymonk_type=AttributesEnum.LEADER_ANIMS,
+            **kwargs):
+        leader_anim = self._create_anim(
+            *args, line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
+            pymonk_type=pymonk_type, **kwargs)
+        pm.connectAttr(self.leaders_display_attr,
+                       leader_anim.lodVisibility)
+        return leader_anim
+
+    def _create_leader_anims_from_nulls(self, nulls, scale, radius,
+                                        shape_type=ShapePresets.CIRCLE):
         """
         Create anim controllers from given nulls
         :param nulls: list of nulls
@@ -333,25 +353,33 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
             anims.append(leader_anim)
         return anims
 
-    def _create_follower_controller(
-            self, *args, pymonk_type=AttributesEnum.FOLLOWER_ANIMS,
-            **kwargs):
-        follower_anim = self._create_anim(
-            *args, line_width=PymonkEnum.FOLLOWER_CONTROLLER_WIDTH,
-            pymonk_type=pymonk_type, **kwargs)
-        pm.connectAttr(self.followers_display_attr,
-                       follower_anim.lodVisibility)
-        return follower_anim
-
-    def _create_leader_controller(
-            self, *args, pymonk_type=AttributesEnum.LEADER_ANIMS,
-            **kwargs):
-        leader_anim = self._create_anim(
-            *args, line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
-            pymonk_type=pymonk_type, **kwargs)
-        pm.connectAttr(self.leaders_display_attr,
-                       leader_anim.lodVisibility)
-        return leader_anim
+    def _create_follower_anims_from_nulls(self, nulls, scale, radius,
+                                          shape_type=ShapePresets.CIRCLE):
+        """
+        Create anim controllers from given nulls
+        :param nulls: list of nulls
+        :type nulls: tuple, list
+        :param scale: 3-dimensional scale value for the controller's shape.
+        :type scale: [float, float, float], (float, float, float)
+        :param radius:
+        :type radius: float
+        :param shape_type: shape preset type (default is CIRCLE from
+        ShapePresets).
+        :type shape_type: str
+        :return: list of created controllers
+        :rtype: list
+        """
+        anims = []
+        for i, null in enumerate(nulls):
+            leader_anim = self._create_follower_controller(
+                **{'name': f'leader_{i + 1}',
+                   'parent': null,
+                   'shape_direction': self.aim_vector,
+                   'shape_preset': shape_type,
+                   'scale': [_ * radius for _ in scale],
+                   'matrix': pm.xform(null, q=True, ws=True, matrix=True)})
+            anims.append(leader_anim)
+        return anims
 
     def _get_length_attr(self, length_curve):
         ind = Indent(0)
