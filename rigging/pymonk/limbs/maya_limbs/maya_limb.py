@@ -62,6 +62,17 @@ class MayaLimb(MayaLimbProperties):
         return MayaLimb(parent_model)
 
     @property
+    def recursive_child_anims(self):
+        recursive_anims = self.anims
+        children = self.children
+        if not children:
+            return recursive_anims
+        else:
+            for child in children:
+                recursive_anims += child.recursive_child_anims
+            return recursive_anims
+
+    @property
     def children(self):
         children_relatives = pm.listRelatives(self.model, type=MayaLimbModel,
                                               children=True)

@@ -1,9 +1,11 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging import squash
 from smks_core.rigging.rig_tools import add_nulls, add_cancel_nulls
+from smks_core.rigging.reset_attributes import reset_item_attrs
 
 from smks_core.shared_controllers.maya_scene_controller import \
     MayaSceneController
+from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.python.list_tools import plural
 from supa.lib.py_tools.qt.decorators import notify_user
 
@@ -41,3 +43,9 @@ class MayaRiggingController(MayaSceneController):
         """Add Squash controller above selected item."""
         for transform in self.selected_transforms:
             squash.create_squash(transform)
+
+    @staticmethod
+    @undoable
+    @notify_user
+    def reset_anim_controller(anim_controller):
+        reset_item_attrs(anim_controller)

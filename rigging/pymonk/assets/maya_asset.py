@@ -38,13 +38,6 @@ class MayaAsset(Asset):
     def name(self, new_name):
         self.model.asset_name.set(new_name)
 
-    @property
-    def recursive_child_anims(self):
-        recursive_anims = self.anims
-        for child in self.children:
-            recursive_anims += child.recursive_anims
-        return recursive_anims
-
     @staticmethod
     def _get_ordered_sides(side) -> list:
         """
