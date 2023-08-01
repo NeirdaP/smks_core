@@ -170,11 +170,14 @@ class MayaLimbProperties(MayaLimbConnectionManager):
 
     @property
     def anims(self):
-        return [_ for _ in (self.fk_anims,
+        anims = []
+        for anim_group in (self.fk_anims,
                             self.ik_anims,
                             self.leader_anims,
-                            self.follower_anims)
-                if _]
+                            self.follower_anims):
+            if anim_group:
+                anims += anim_group
+        return anims
 
     @property
     def fk_anims(self):

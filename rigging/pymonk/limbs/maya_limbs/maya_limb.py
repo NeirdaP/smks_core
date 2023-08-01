@@ -62,6 +62,14 @@ class MayaLimb(MayaLimbProperties):
         return MayaLimb(parent_model)
 
     @property
+    def children(self):
+        children_relatives = pm.listRelatives(self.model, type=MayaLimbModel,
+                                              children=True)
+        if not children_relatives:
+            return None
+        return map(MayaLimb, children_relatives)
+
+    @property
     def is_followed(self):
         return self.is_followed_by(self.parent)
 
