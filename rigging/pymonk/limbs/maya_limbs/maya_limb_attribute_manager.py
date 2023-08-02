@@ -108,3 +108,11 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
         except MissingPymelLimbAttributeError as e:
             self.add_limb_attribute(attribute_model)
             return self.get_attribute_value(attribute_model)
+
+    @property
+    def graph_position(self):
+        return self.model.graph_position.get()
+
+    @graph_position.setter
+    def graph_position(self, new_position):
+        self.model.graph_position.set(new_position)

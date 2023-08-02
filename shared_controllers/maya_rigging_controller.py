@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging import squash
 from smks_core.rigging.rig_tools import add_nulls, add_cancel_nulls
-from smks_core.rigging.reset_attributes import reset_item_attrs
+from smks_core.rigging.reset_attributes import reset_item_attrs, \
+    reset_items_attrs
 
 from smks_core.shared_controllers.maya_scene_controller import \
     MayaSceneController
@@ -49,3 +50,9 @@ class MayaRiggingController(MayaSceneController):
     @notify_user
     def reset_anim_controller(anim_controller):
         reset_item_attrs(anim_controller)
+
+    @staticmethod
+    @undoable
+    @notify_user
+    def reset_anim_controllers(anim_controllers):
+        reset_items_attrs(anim_controllers)

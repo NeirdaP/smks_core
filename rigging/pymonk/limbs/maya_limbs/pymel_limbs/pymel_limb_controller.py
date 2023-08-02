@@ -164,17 +164,6 @@ class PymelLimbController(object):
     def parent_limb(pymel_limb, new_parent_pymel_limb):
         pm.parent(pymel_limb, new_parent_pymel_limb)
 
-    # Selection methods
-    @staticmethod
-    def select_maya_nodes(maya_nodes):
-        """
-        Select given maya_nodes in Maya Scene
-        :param maya_nodes: list of maya nodes
-        :type maya_nodes: [node, etc...]
-        """
-        amount = len(maya_nodes)
-        pm.select(maya_nodes, replace=True)
-
     # Guides methods
     @staticmethod
     def build_limb_guides(pymel_limb):
