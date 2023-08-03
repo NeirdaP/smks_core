@@ -370,11 +370,6 @@ class NamingConvention(object):
 
         name_parts = [_f for _f in [side_particle, core_name, extra_part,
                                     type_particle] if _f]
-        for part in name_parts:
-            LOGGER.info(f'- part: {part} (type: {type(part)})')
-            assert isinstance(part, str), f'Expected part of type str, ' \
-                                          f'got: {part} of type: ' \
-                                          f'{type(part)}.'
         result_name = '_'.join(name_parts)
         return result_name
 
