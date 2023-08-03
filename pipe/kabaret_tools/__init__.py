@@ -351,6 +351,8 @@ def get_bksn_name(asset):
     :return: BKSN Name from given asset
     :rtype: str
     """
+    LOGGER.warning('DEPRECATED, please use get_bake_output_name function '
+                   'instead.')
     LOGGER.debug('Getting bksn_name from scene info...')
     asset_name = get_asset_name(asset)
     LOGGER.debug('{}asset_name: {}'.format(SPACE, asset_name))
@@ -358,6 +360,10 @@ def get_bksn_name(asset):
     bksn_name = '_'.join((asset_name, 'BKSN'))
     LOGGER.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
+
+
+def get_bake_output_name(asset):
+    return asset.get_bake_output_set_name()
 
 
 def get_static_bksn_name(asset):
