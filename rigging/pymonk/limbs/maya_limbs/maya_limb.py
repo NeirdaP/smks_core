@@ -8,7 +8,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_properties import \
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    PymelLimbMultiAttributeError
+    PymelLimbMultiAttributeError, MissingPymelLimbAttributeError
 
 
 class MayaLimb(MayaLimbProperties):
@@ -128,3 +128,28 @@ class MayaLimb(MayaLimbProperties):
         """
         return [self.base_guide, self.tip_guide,
                 self.up_guide] + self.split_guides
+
+    def set_level_of_detail(self, level):
+        """
+        Set the level of detail for the display attributes of the current limb.
+
+        Args:
+            level: The level of detail.
+
+        Returns:
+            None.
+
+        Raises:
+            ValueError: If the level is not between 1 and 3.
+        """
+        assert -1 < level < 3, f'Expected a level of 1, 2 or 3, got: {level}.'
+        all_lod_attributes = (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY)
+        visible_attributes = ((None, ),
+                              (Ae.LEADERS_DISPLAY, ),
+                              all_lod_attributes)[level]
+        for attribute_name in all_lod_attributes:
+            try:
+                attribute = self.get_attribute(attribute_name)
+                attribute.set(attribute_name in visible_attributes)
+            except MissingPymelLimbAttributeError:
+                pass

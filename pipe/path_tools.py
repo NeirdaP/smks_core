@@ -1,6 +1,5 @@
 import os
 from smks_core.logging import LOGGER
-from smks_core import exceptions
 from smks_core.pipe import kabaret_tools as kbt, GUIDES_DATA_FOLDER_NAME, \
     GUIDES_DATA_EXT, ASSET_STRUCTURE_DATA_EXT, ASSET_STRUCTURE_DATA_FOLDER_NAME
 from smks_core.pipe import tools
