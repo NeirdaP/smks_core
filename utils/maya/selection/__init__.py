@@ -173,10 +173,6 @@ def select_items(items, replace=True):
     if not isinstance(items, valid_items_types):
         raise TypeError(f'Expected items argument of type {valid_items_types}, '
                         f'got {type(items)}')
-    LOGGER.debug(f'Items ({len(items)}):')
-    for item in items:
-        LOGGER.debug(f'{SPACE}- {item}')
-    LOGGER.info(f'pm.select({[_.name() for _ in items]}, replace={replace})')
     pm.select(items, replace=replace)
 
 
