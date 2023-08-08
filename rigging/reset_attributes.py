@@ -5,50 +5,44 @@ import traceback
 import maya.cmds as mc
 import pymel.core as pm
 
-import smks_core.exceptions
 from smks_core.logging import LOGGER, Indent
+from smks_core.exceptions import MissingResetAttributeError
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
+from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.attributes.add import add_attr
-
-from smks_core.rigging import naming
-from smks_core.utils.maya import attributes
-from smks_core.utils.maya import decorators
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, get_item_attrs
 from smks_core.utils.maya.animation import ANIM_CURVE_TYPES
+from smks_core.utils.maya.pymel_tools import get_pymel_item
+
+from smks_core.rigging import naming
 from smks_core.rigging import NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.rigging import PM_NON_RESETABLE_ATTRIBUTE_TYPES
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import connections as rig_connections
-from smks_core.utils.maya import pymel_tools
 
 
-# DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 RESET_ATTR_NAME = naming.get_reset_attr_name()
 
 
-STORE_TABLE = {
-    'translateX': 'tx',
-    'translateY': 'ty',
-    'translateZ': 'tz',
-    'rotateX': 'rx',
-    'rotateY': 'ry',
-    'rotateZ': 'rz',
-    'scaleX': 'sx',
-    'scaleY': 'sy',
-    'scaleZ': 'sz',
-}
-DV_TABLE = {
-    'tx': 0.0,
-    'ty': 0.0,
-    'tz': 0.0,
-    'rx': 0.0,
-    'ry': 0.0,
-    'rz': 0.0,
-    'sx': 1.0,
-    'sy': 1.0,
-    'sz': 1.0,
-    'v': True,
-}
+STORE_TABLE = {'translateX': 'tx',
+               'translateY': 'ty',
+               'translateZ': 'tz',
+               'rotateX': 'rx',
+               'rotateY': 'ry',
+               'rotateZ': 'rz',
+               'scaleX': 'sx',
+               'scaleY': 'sy',
+               'scaleZ': 'sz'}
+DV_TABLE = {'tx': 0.0,
+            'ty': 0.0,
+            'tz': 0.0,
+            'rx': 0.0,
+            'ry': 0.0,
+            'rz': 0.0,
+            'sx': 1.0,
+            'sy': 1.0,
+            'sz': 1.0,
+            'v': True}
 
 
 def add_resetAttribut(listObj=[], indent=0):
@@ -62,76 +56,40 @@ def add_resetAttribut(listObj=[], indent=0):
         listObj = mc.ls(sl=True)
 
     for obj in listObj:
-        LOGGER.debug('{}Object: {}'.format(ind.nt(3), obj))
 
         # List all keyable attributs
-        LOGGER.debug('{}List all keyable attributes...'.format(ind.nt(3)))
         all_attr = mc.listAttr(obj, k=True, u=True, se=True)
         if all_attr:
-            for attr in all_attr:
-                LOGGER.debug('{}{}'.format(ind.nt(5), attr))
-
             # Remove attribut in use and vector attributs
-            LOGGER.debug('{}Looking for attributes to ignore...'.format(
-                ind.nt(4)))
             valid_attrs = []
             ignored_types = ['double3', 'string', 'float3']
             for attribut in all_attr:
                 full_attr = '{}.{}'.format(obj, attribut)
                 try:
                     # get attribut's input connections
-                    input_connections = mc.listConnections(
-                        full_attr, d=False, s=True)
+                    input_connections = mc.listConnections(full_attr, d=False,
+                                                           s=True)
                     connections_amount = 0
                     if input_connections:
                         connections_amount = len(input_connections)
                     # get attribute's type
                     typeAt = mc.getAttr(full_attr, type=True)
 
-                    LOGGER.debug(
-                        '{}Attribute: {} (type: {}) (connections: {})'.format(
-                            ind.nt(6), attribut, typeAt, connections_amount))
-                    if input_connections:
-                        LOGGER.debug(
-                            '{}has input connections and will be ignored'
-                            .format(ind.nt(7), attribut))
-                    if typeAt in ignored_types:
-                        LOGGER.debug(
-                            '{}is a {} attribute and will be ignored'.format(
-                                ind.nt(7), attribut, typeAt))
-
                     if input_connections or typeAt in ignored_types:
-                        LOGGER.debug(
-                            '{}Ignoring {}.'.format(ind.nt(7), attribut))
+                        continue
                     else:
-                        LOGGER.debug(
-                            '{}is a valid attribute.'
-                            .format(ind.nt(7), attribut))
                         valid_attrs.append(attribut)
                 except Exception:
                     traceback.print_exc()
 
             if not valid_attrs:
-                LOGGER.debug(
-                    '{}No valid attribute could be found on {}.'.format(
-                        ind.nt(5), obj))
                 return
 
-            LOGGER.debug('{}List of valid attributes of {}...'.format(
-                ind.nt(4), obj))
-            for valid_attr in valid_attrs:
-                LOGGER.debug('{}'.format(ind.nt(5), valid_attr))
-
             # Create dictionnary
-            LOGGER.debug('{}Creating dictionnary...'.format(ind.nt(4)))
             d_attr = {}
             for attr in valid_attrs:
-                LOGGER.debug('{}attr: {}'.format(ind.nt(5), attr))
 
                 full_attr_name = '{}.{}'.format(obj, attr)
-                LOGGER.debug(
-                    '{}full_attr_name: {}'
-                    .format(ind.nt(5), full_attr_name))
 
                 value_rst = round(mc.getAttr(full_attr_name), 4)
                 d_attr[attr] = value_rst
@@ -143,16 +101,10 @@ def add_resetAttribut(listObj=[], indent=0):
             if mc.objExists(reset_attr):
                 mc.setAttr(reset_attr, lock=False)
                 mc.setAttr(reset_attr, rstAt_val, lock=True, type='string')
-                LOGGER.debug('{}Reset value updated on: {}'.format(
-                    ind.nt(5), obj))
             else:
                 mc.addAttr(obj, ln='resetAttr', dt='string')
-                mc.setAttr(
-                    (obj + '.resetAttr'), rstAt_val,
-                    lock=True, type='string')
-                LOGGER.debug(
-                    '{}Reset attribut created on: {}'
-                    .format(ind.nt(5), obj))
+                mc.setAttr((obj + '.resetAttr'), rstAt_val, lock=True,
+                           type='string')
 
 
 def store_default_values(anim_controllers=[], indent=0):
@@ -163,12 +115,7 @@ def store_default_values(anim_controllers=[], indent=0):
         raise RuntimeError('No anim_controller was provided.')
 
     # Store Every Attribute's Default Value ###
-    LOGGER.debug("{}Storing Every Attribute's Default Value...".format(
-        ind.nt(1)))
-
-    LOGGER.debug('{}anim_controllers: {}'.format(ind.nt(1), anim_controllers))
     add_resetAttribut(listObj=anim_controllers)
-    LOGGER.debug("{}Done.".format(ind.nt(1)))
 
 
 def get_stored_reset_attr_data(
@@ -178,59 +125,35 @@ def get_stored_reset_attr_data(
     :rtype: dict
     """
     ind = Indent(indent)
-    LOGGER.debug('Getting stored_reset_attr_data...')
-    LOGGER.debug('{}item: {}'.format(ind.nt(1), item))
     reset_attr_name = naming.get_reset_attr_name(naming_convention)
-    LOGGER.debug('{}reset_attr_name: {}'.format(ind.nt(1), reset_attr_name))
     result = {}
     full_name_attr = '{}.{}'.format(item, reset_attr_name)
     if not pm.objExists(full_name_attr):
-        raise smks_core.exceptions.MissingResetAttributeError(
-            'Item \'{}\' has no \'{}\' attribute'.format(
-                item, reset_attr_name))
+        raise MissingResetAttributeError(f'Item \'{item}\' has no '
+                                         f'\'{reset_attr_name}\' attribute.')
     reset_data_attr = pm.Attribute(full_name_attr)
-    LOGGER.debug('{}reset_data_attr: {}'.format(ind.nt(1), reset_data_attr))
     result = ast.literal_eval(reset_data_attr.get())
-    LOGGER.debug('{}result: {}'.format(ind.nt(1), result))
     return result
 
 
 def get_single_attr_data(item, attr, type_exceptions=('string',), indent=0):
     ind = Indent(indent)
-    LOGGER.debug('{}- attr: {}'.format(ind.nt(2), attr))
-
     full_attr_name = str(item) + '.' + attr
-    LOGGER.debug('{}full_attr_name: {}'.format(ind.nt(3), full_attr_name))
-
     full_attr = pm.Attribute(full_attr_name)
-    LOGGER.debug('{}full_attr: {}'.format(ind.nt(3), full_attr))
-
     attr_type = full_attr.get(type=True)
-    LOGGER.debug('{}attr_type: {}'.format(ind.nt(3), attr_type))
 
     tolerance = 0.00001
 
     if attr_type not in PM_NON_RESETABLE_ATTRIBUTE_TYPES:
-        LOGGER.debug('{}item: {} ({})'.format(ind.nt(4), item, type(item)))
-        LOGGER.debug('{}full_attr: {} ({})'.format(
-            ind.nt(4), full_attr, type(full_attr)))
         current_value = full_attr.get()
 
         user_defined = pm.listAttr(
             full_attr, m=False, v=True, k=True, shortNames=True, ud=True)
         if user_defined:
-            LOGGER.debug('{}is user_defined.'.format(ind.nt(5)))
-
             if full_attr.type() in type_exceptions:
-                LOGGER.debug(
-                    'Attribute {} is of exception type: {} and will be '
-                    'skipped.'.format(full_attr, full_attr.type()))
-                raise TypeError(
-                    'User Defined attribute {} is of type {} and will be '
-                    'ignored.'.format(full_attr, full_attr.type()))
+                raise TypeError(f'User Defined attribute {full_attr} is of '
+                                f'type {full_attr.type()} and will be ignored.')
             default_value = pm.addAttr(full_attr, q=True, dv=True)
-            LOGGER.debug('{}default_value: {}'.format(
-                ind.nt(6), default_value))
             if default_value is None:
                 raise ValueError(
                     'User Defined attribute\'s Default value is None.')
@@ -238,44 +161,25 @@ def get_single_attr_data(item, attr, type_exceptions=('string',), indent=0):
             low_default = default_value - tolerance
             high_default = default_value + tolerance
             if not low_default < current_value < high_default:
-                LOGGER.debug(
-                    '{}Updating default value ({}) with current value: {}'
-                    '...'.format(ind.nt(7), default_value, current_value))
                 pm.addAttr(full_attr, e=True, dv=current_value)
                 default_value = pm.addAttr(full_attr, q=True, dv=True)
-                LOGGER.debug('{}new default_value: {}'.format(
-                    ind.nt(8), default_value))
-            else:
-                LOGGER.debug(
-                    '{}default value ({}) is already the same as current '
-                    'value: {}...'.format(
-                        ind.nt(7), default_value, current_value))
         else:
             default_value = DV_TABLE.get(attr, None)
-            LOGGER.debug('{}default_value: {}'.format(
-                ind.nt(5), default_value))
             if default_value is None:
-                raise ValueError(
-                    'Unable to get a proper default_Value for attr {}'
-                    .format(attr))
+                raise ValueError(f'Unable to get a proper default_Value for '
+                                 f'attr {attr}')
 
             low_default = default_value - tolerance
             high_default = default_value + tolerance
             if not low_default < current_value < high_default:
-                LOGGER.debug(
-                    '{}current_value ({}) is different from default_value'
-                    ' ({})'.format(
-                        ind.nt(6), current_value, default_value))
                 value = full_attr.get()
-                LOGGER.debug('value: {}'.format(value))
                 return value
     raise RuntimeError('Unable to define reset_attr_data for {}'.format(
         full_attr))
 
 
-def get_reset_attr_data(
-        item, type_exceptions=('string',),
-        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+def get_reset_attr_data(item, type_exceptions=('string',),
+                        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     """Get Reset Attribut Data.
     :param item: item to get reset_attr_data from
     :param naming_convention: naming convention (default Supamonks)
@@ -284,8 +188,6 @@ def get_reset_attr_data(
     :rtype: dict
     """
     ind = Indent(indent)
-    LOGGER.debug('{}Getting reset_attr_data...'.format(ind.nt()))
-    LOGGER.debug('{}item: {}'.format(ind.nt(1), item))
 
     reset_attr_data = {}
 
@@ -302,17 +204,13 @@ def get_reset_attr_data(
         attrs.remove(reset_attr_name)
 
     # Fill reset_attr dict
-    LOGGER.debug('{}Getting reset attr values...'.format(ind.nt(1)))
     for attr in attrs:
         try:
             value = get_single_attr_data(
                 item, attr, type_exceptions=type_exceptions)
-            LOGGER.debug('value: {}'.format(value))
             reset_attr_data[attr] = value
-        except Exception as e:
-            LOGGER.debug(e)
-
-    LOGGER.debug('{}reset_attr_data: {}'.format(ind.nt(), reset_attr_data))
+        except Exception:
+            pass
     return reset_attr_data
 
 
@@ -323,15 +221,10 @@ def add_reset_data_attr(item, reset_attr_name):
 
 
 def unlock_reset_data_attr(reset_data_attr):
-    LOGGER.debug(
-        "reset_data_attr '{}' is locked. Unlocking it to update it...".format(
-            reset_data_attr))
     reset_data_attr.set(lock=True)
 
 
 def relock_reset_data_attr(reset_data_attr):
-    LOGGER.debug("Re-locking reset_data_attr '{}'...".format(
-        reset_data_attr))
     reset_data_attr.set(lock=True)
 
 
@@ -339,23 +232,17 @@ def get_reset_data_attr(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     reset_attr_name = naming.get_reset_attr_name(naming_convention)
     reset_data_attr_name = '{}.{}'.format(item.name(), reset_attr_name)
     if not mc.objExists(reset_data_attr_name):
-        LOGGER.debug(
-            "Item '{}' has no {} attribute yet. Creating it..."
-            .format(item, reset_data_attr_name))
         reset_data_attr = add_reset_data_attr(item, reset_attr_name)
     else:
         reset_data_attr = pm.Attribute(reset_data_attr_name)
-    LOGGER.debug('reset_data_attr: {}'.format(reset_data_attr))
     return reset_data_attr
 
 
 def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """Store Reset Attribute Data."""
-    LOGGER.debug('Setting reset_attr_data...')
-    LOGGER.debug('item: {} ({})'.format(item, type(item)))
     if not pm.objExists(item):
         raise RuntimeError("item: {} doesn't exist.".format(str(item)))
-    item = pymel_tools.get_pymel_item(item)
+    item = get_pymel_item(item)
 
     try:
         # Get reset data dictionnary
@@ -366,7 +253,6 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
 
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
-    LOGGER.debug('str_reset_attr_data: {}'.format(str_reset_attr_data))
 
     reset_data_attr = get_reset_data_attr(
         item, naming_convention=naming_convention)
@@ -378,9 +264,6 @@ def store_reset_attr_data(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     reset_data_attr.set(str_reset_attr_data)
     if locked:
         relock_reset_data_attr(reset_data_attr)
-
-    LOGGER.debug('reset_attr_data: {}'.format(reset_data_attr.get()))
-    LOGGER.debug("Successfully stored reset data.")
     return True
 
 
@@ -437,10 +320,7 @@ def apply_resetAttribut(listObj=[], indent=0):
                         try:
                             mc.setAttr(ctrl_attr, value)
                         except Exception:
-                            LOGGER.debug(
-                                '{}Could not set attribut: {}'
-                                .format(ind.nt(8), ctrl_attr)
-                            )
+                            pass
         else:
             attrs = mc.listAttr(anim, u=True, k=True)
             for at in attrs:
@@ -492,42 +372,23 @@ def get_reset_value(
         raise TypeError('Attribute {} is of exception type: {}.'.format(
             full_attr, full_attr.type()))
     else:
-        LOGGER.debug('{}Getting reset value for {}...'.format(
-            ind.nt(), full_attr))
-
         attr_name = full_attr.attrName()
-        LOGGER.debug('{}attr_name: {}'.format(ind.nt(1), attr_name))
 
         if is_user_defined:
-            LOGGER.debug(
-                '{}Getting reset value from user_defined default_value...'
-                .format(ind.nt(2)))
             reset_value = pm.addAttr(full_attr, q=True, dv=True)
         else:
-            LOGGER.debug(
-                '{}Getting reset value from reset_attr_data...'
-                .format(ind.nt(2)))
             reset_value = reset_attr_data.get(attr_name, None)
             if reset_value is None:
-                LOGGER.debug(
-                    '{}No reset_value could be found from reset_attr_data for '
-                    'attr: {}'.format(ind.nt(1), full_attr))
-
                 if attr_name in XFORM_ATTRIBUTES:
-                    LOGGER.debug(
-                        '{}attr_name \'{}\' is in XFORM_ATTRIBUTES.'.format(
-                            ind.nt(1), attr_name))
                     reset_value = get_xform_default_value(attr_name)
                 else:
                     raise RuntimeError(
                         'Unable to define reset_value for attribute \'{}\' '
                         'type ({}).'.format(attr_name, full_attr.type()))
-
-    LOGGER.debug('{}reset_value: {}'.format(ind.nt(1), reset_value))
     return reset_value
 
 
-@decorators.undoable
+@undoable
 def reset_item_attrs(
         item, attr_exceptions=[], type_exceptions=('string',), indent=0):
     """Reset given item's attributes."""
@@ -545,7 +406,7 @@ def reset_item_attrs(
 
     try:
         reset_attr_data = get_stored_reset_attr_data(item)
-    except smks_core.exceptions.MissingResetAttributeError as e:
+    except MissingResetAttributeError as e:
         reset_attr_data = {}
         LOGGER.warning(e)
 
@@ -624,7 +485,7 @@ def check_anim_controllers_list(anim_controllers=[], indent=0):
     return 1
 
 
-@decorators.undoable
+@undoable
 def reset_items_attrs(items, attr_exceptions=[]):
     """Reset given items' attributes."""
     if not items:

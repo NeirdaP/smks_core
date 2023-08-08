@@ -3,7 +3,7 @@ import sys
 
 import pymel.core as pm
 
-import smks_core.exceptions
+from smks_core.exceptions import InputError
 
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
@@ -38,7 +38,7 @@ def get_size_from_items(items):
     """
 
     if not items:
-        raise smks_core.exceptions.InputError('Expected an items list with at '
+        raise InputError('Expected an items list with at '
                                               'least one item to get size from,'
                                               ' got \'{}\''.format(items))
     # this value should be 3, for x, y, z
