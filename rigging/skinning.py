@@ -1,17 +1,17 @@
 """Skin Tools Module."""
 import os
-import pprint
-
-import smks_core.utils.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE, BALISE, Indent
-import maya.cmds as mc
-import pymel.core as pm
 import ast
 
-from smks_core.utils.maya.exceptions import MissingInfluenceError, \
-    MissingInfluencesError
+import maya.cmds as mc
+import pymel.core as pm
+
+
+from smks_core.logging import LOGGER, SPACE, BALISE, Indent
+from smks_core.exceptions import HistoryError, MayaVersionError
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+
+from smks_core.utils.maya.attributes.add import add_attr
 from smks_core.utils.python import json_tools
-from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import files
 from smks_core.utils.maya import scene
@@ -21,8 +21,7 @@ from smks_core.utils.maya.skinning.get import get_skin_data
 from smks_core.utils.maya.skinning.get import get_skin_cluster
 from smks_core.utils.maya.skinning.skin_weights import normalize_weights
 from smks_core.utils.maya.skinning.skin_weights import set_skin_data_from_dict
-from smks_core.rigging import exceptions
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.pipe import path_tools
 from smks_core.pipe import SKIN_DATA_EXT
@@ -285,25 +284,19 @@ def get_skin_dict(skin_backup):
 
 def set_skin_dict(skin_backup, value):
     """Set Skin dict as new string attribute's value."""
-    return smks_core.utils.maya.attributes.add.add_attr(
-        skin_backup, 'string', ln=SKIN_ATTR_NAME, dv=value)
+    return add_attr(skin_backup, 'string', ln=SKIN_ATTR_NAME, dv=value)
 
 
 def store_skin(geometry):
     """Store geometry's skin data."""
-    LOGGER.debug('geometry: {}'.format(geometry))
 
     skin_data = get_skin_data(geometry)
-    LOGGER.debug('skin_data: {}'.format(skin_data))
 
     nice_name = geometry
     for separator in '|:':
         nice_name = nice_name.split(separator)[-1]
-    LOGGER.debug('nice_name: {}'.format(nice_name))
 
-    skin_backup = mc.createNode(
-        'transform', name='{}_skin_data'.format(nice_name))
-    LOGGER.debug(skin_backup)
+    skin_backup = mc.createNode('transform', name=f'{nice_name}_skin_data')
 
     set_skin_dict(skin_backup, skin_data)
     return skin_backup
@@ -343,7 +336,7 @@ def check_file_format_compatibility(file_format):
     """
     Check given file format and raise an error if given file_format doesn't
     match the maya_Version requirements.
-    :param file_format: file extention (string, unicode)
+    :param file_format: file extension (string, unicode)
     :rtype: bool
     """
     ind = Indent(0)
@@ -354,7 +347,7 @@ def check_file_format_compatibility(file_format):
     maya_version = scene.maya_version()
     LOGGER.debug(f'{ind.nt(1)}maya_version: {maya_version}')
     if file_format.lower() != 'xml' and maya_version < 2020:
-        raise exceptions.MayaVersionError(f'{file_format} file format for '
+        raise MayaVersionError(f'{file_format} file format for '
                                           f'deformerWeights function is only '
                                           f'supported in Maya version 2020 and '
                                           f'above.\nYour current version of '
@@ -479,7 +472,7 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     """
     skin_cluster = get_skin_cluster(item)
     if not skin_cluster:
-        raise exceptions.HistoryError('Given item has no skinCluster input.')
+        raise HistoryError('Given item has no skinCluster input.')
 
     LOGGER.debug('Importing skin_cluster: {}'.format(skin_cluster))
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))

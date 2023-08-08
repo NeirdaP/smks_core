@@ -1,16 +1,20 @@
 """actor.py."""
 import sys
+
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
+import smks_core.exceptions
+
+from smks_core.logging import LOGGER
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import pymel_tools
+
 from smks_core.rigging import attributes
 from smks_core.rigging import create
-from smks_core.rigging import exceptions
 from smks_core.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import rig_tools
 # try:
 #     from smks_core.pipe import kabaret_tools as kbt
@@ -34,38 +38,23 @@ def get_size_from_items(items):
     """
 
     if not items:
-        raise exceptions.InputError(
-            'Expected an items list with at least one item to get size from, '
-            'got \'{}\''.format(items))
-
+        raise smks_core.exceptions.InputError('Expected an items list with at '
+                                              'least one item to get size from,'
+                                              ' got \'{}\''.format(items))
     # this value should be 3, for x, y, z
     vector_length = 3
 
-    LOGGER.info('{}Detecting size...'.format(SPACE))
     bbox = pm.exactWorldBoundingBox(items)
-    LOGGER.info('{}bbox: {}'.format(SPACE * 2, bbox))
-
-    # raise RuntimeError('tmp')
-
-    sizes = [
-        extreme[1] - extreme[0]
-        for extreme in [
-            bbox[axis_index:len(bbox):vector_length]
-            for axis_index in range(vector_length)]]
-    LOGGER.info('{}sizes: {}'.format(SPACE * 2, sizes))
-    LOGGER.info('{}Using the greatest of xyz dimensions as size'.format(
-        SPACE))
-    size = max(sizes)
-
+    size = max([extreme[1] - extreme[0]
+                for extreme in [bbox[axis_index:len(bbox):vector_length]
+                                for axis_index in range(vector_length)]])
     if not sys.float_info.min < abs(size) < sys.float_info.max:
         raise ValueError('abs(size) is out of valid range'.format(abs(size)))
-
-    LOGGER.info('size: {}'.format(size))
     return size
 
 
-def get_grp(
-        core_name, parent=None, naming_convention=DEFAULT_NAMING_CONVENTION):
+def get_grp(core_name, parent=None,
+            naming_convention=DEFAULT_NAMING_CONVENTION):
     grp_name = naming_convention.get_name(core_name, 'group')
     if pm.objExists(grp_name):
         homonyms = pm.ls(grp_name)
@@ -77,9 +66,8 @@ def get_grp(
             pm.parent(grp, parent)
         return grp
     else:
-        return create.group(
-            core_name=core_name, parent=parent,
-            naming_convention=naming_convention)
+        return create.group(core_name=core_name, parent=parent,
+                            naming_convention=naming_convention)
 
 
 def get_settings(add_fly, naming_convention):
@@ -112,7 +100,6 @@ def actorize(items,
              naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create a position and traj anim controllers from selected items."""
     items = list(map(pm.PyNode, items))
-    print(f'items: {items}')
 
     # if size is set to -1 (Auto) or 0, define appropriate size
     if size <= 0:
@@ -184,7 +171,6 @@ def actorize(items,
                 from smks_core.pipe.kabaret_tools import get_asset
                 asset = get_asset()
                 asset_name = get_asset_name(asset)
-                LOGGER.debug(f'{SPACE * 2}asset_name: {asset_name}')
                 if not asset_name and raise_error:
                     raise NameError('Unable to get asset name from scene.')
             except Exception as e:

@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.utils.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.exceptions import AttributeNameError
+from smks_core.exceptions import AttributeNameError
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.rigging.pymonk.builders.eye.eye_parts_builder \

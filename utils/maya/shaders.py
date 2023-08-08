@@ -1,11 +1,14 @@
 """Shaders Module."""
 import os
-from smks_core.logging import LOGGER, SPACE
+
 import maya.cmds as mc
 import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.python import list_tools
-from . import exceptions, scene
 from smks_core.utils.maya.pymel_tools import get_pm_types
+
+from . import scene
 
 
 SHADER_TYPES = ('lambert', 'blinn', 'phong')
@@ -81,7 +84,7 @@ def assignObjectListToShader(objList=None, shader=None):
                     LOGGER.debug('{}connection is of type: {}'.format(
                         SPACE * 2, connection.type()))
                     scene.mPrint(shape)
-                    raise exceptions.ReferencedShadingError(
+                    raise smks_core.ReferencedShadingError(
                         'shape "{}" is connected to a referenced shader that '
                         'seem to no longer exist.\nPlease remove "failed '
                         'connectAttr" reference edits concerning that shape '

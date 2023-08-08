@@ -1,68 +1,57 @@
 """Rig Tools Module."""
 from six import string_types
 import pymel.core as pm
-from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import axes
 from smks_core.utils.maya import create_items
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
-from smks_core.utils.maya import rotate_orders
-from smks_core.utils.maya import joints
-from smks_core.utils.maya import DEFAULT_SCALE, TRANSFORM_TYPES
-from smks_core.utils.maya import JOINT_DISPLAY_NONE
+from smks_core.utils.maya.rotate_orders \
+    import set_rotate_orders as _set_rotate_orders
+from smks_core.utils.maya.attributes import JOINT_DISPLAY_NONE
+from smks_core.utils.maya.joints import set_draw_style
+from smks_core.utils.maya.xforms import DEFAULT_SCALE, TRANSFORM_TYPES
 from smks_core.utils.maya import naming
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.rigging import attributes as rig_attributes
 from smks_core.rigging import create
 from smks_core.rigging import display as rig_display
-from smks_core.rigging import DEFAULT_SIZE, RIG_MODES, DEFAULT_TRANSFORM_TYPE
+from smks_core.rigging import RIG_MODES, DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import curve_tools
 from smks_core.rigging import shapes_lib
-from smks_core.utils.python.list_tools import plural
 
 
-def create_controller(
-        shape_type,
-        name='new_controller',
-        suffix='anim',
-        direction=(0, 1, 0),
-        scale=(1, 1, 1),
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+def create_controller(shape_type, name='new_controller', suffix='anim',
+                      direction=(0, 1, 0), scale=(1, 1, 1),
+                      naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create Controller."""
     shapes_dicts = shapes_lib.get_shape_dicts(shape_type)
 
-    curve_item = curve_tools.build_curve(
-        {shape_type: shapes_dicts}, direction=direction, scale=scale,
-        name=naming_convention.get_name(
-            core_name=name,
-            item_type='controller',
-            side=naming_convention.get_side(name),
-        ),
-        suffix=suffix)
-
-    LOGGER.debug('curve_item ({}): {}'.format(type(curve_item), curve_item))
+    name = naming_convention.get_name(core_name=name, item_type='controller',
+                                      side=naming_convention.get_side(name))
+    curve_item = curve_tools.build_curve({shape_type: shapes_dicts},
+                                         direction=direction,
+                                         scale=scale,
+                                         name=name,
+                                         suffix=suffix)
     return curve_item
 
 
-def add_null(
-        item, naming_convention=DEFAULT_NAMING_CONVENTION,
-        extra_part=''):
+def add_null( item, naming_convention=DEFAULT_NAMING_CONVENTION, extra_part=''):
     """Add a null as a parent of the given item."""
-    LOGGER.debug('item: {}'.format(item))
 
     valid_types = (pm.nt.Transform, pm.nt.Joint)
     if type(item) not in valid_types:
         # item = pm.PyNode(item)
-        raise TypeError("Expected item of type {}, got '{}'".format(
-            [_.__name__ for _ in valid_types], type(item)))
+        raise TypeError(f"Expected item of type "
+                        f"{[_.__name__ for _ in valid_types]}, "
+                        f"got '{type(item)}'.")
     valid_types = (pm.nt.Transform, pm.nt.Joint)
-    LOGGER.debug('valid_types: {}'.format(valid_types))
     if type(item) not in valid_types:
-        raise RuntimeError('Expected item of type {}, got {}.'.format(
-            valid_types, type(item)))
-    LOGGER.debug('item: {}'.format(item))
+        raise RuntimeError(f'Expected item of type {valid_types}, got '
+                           f'{type(item)}.')
 
     # Get parent_name ---------------------------------------------------------
     # parent_name = ''
@@ -197,33 +186,27 @@ def get_item_scale(item, scale=None, min_scale_value=0.1):
     :return: strictly positive and uniform three axes scale value
     :rtype: (float, float, float)
     """
-    LOGGER.info('Getting scale from {}...'.format(item))
     try:
         scale = item.radius.get() * pm.jointDisplayScale(q=True)
     except AttributeError as e:
         LOGGER.warning(str(e))
         if scale is None:
-            LOGGER.warning('Using DEFAULT_SCALE: {}'.format(DEFAULT_SCALE))
             scale = DEFAULT_SCALE
         else:
-            LOGGER.warning('Using given optional scale value: {}'.format(scale))
+            LOGGER.warning(f'Using given optional scale value: {scale}')
 
     if scale <= min_scale_value:
-        LOGGER.warning(
-            'Expected a scale value superior to {}, got {}.'.format(
-                min_scale_value, scale))
+        LOGGER.warning(f'Expected a scale value superior to {min_scale_value}, '
+                       f'got {scale}.')
         scale = min_scale_value
     return (scale, ) * 3
 
 
 def parent_items(item, controller):
-    LOGGER.debug("{}parenting item '{}' to controller '{}'...".format(
-        SPACE * 3, item, controller))
     if type(item) in (tuple, list,):
         valid_types = string_types.extend([pm.nt.Transform, pm.nt.Joint])
-        raise TypeError(
-            'Got item of unexpected type {}. Valid types are: {}'.format(
-                type(item), valid_types))
+        raise TypeError(f'Got item of unexpected type {type(item)}. Valid '
+                        f'types are: {valid_types}')
     pm.parent(item, controller)
     for attr in ('r', 'jo'):
         for axis in 'xyz':
@@ -242,114 +225,60 @@ def connect_items(item, controller, tolerance=0.0001):
     reset_item = False
     for channel in 'trs':
         for axis in 'xyz':
-            attr = pm.Attribute('{}.{}{}'.format(item, channel, axis))
-            LOGGER.info('attr ({}): {}'.format(type(attr), attr))
+            attr = pm.Attribute(f'{item}.{channel}{axis}')
             value = attr.get()
-            LOGGER.info('value ({}): {}'.format(type(value), value))
-            LOGGER.info('tolerance ({}): {}'.format(type(tolerance), tolerance))
             if not -tolerance <= value <= tolerance:
-                LOGGER.debug(
-                    "{}attr '{}' is not null ({}) and will be reset.".format(
-                        SPACE * 4, attr, value))
                 reset_item = True
     if reset_item:
-        LOGGER.debug("Adding null to item '{}'...".format(item))
-        item_null = add_null(item)
-        LOGGER.debug("{}Added item_null: '{}'".format(SPACE, item_null))
-    # -------------------------------------------------------------
+        add_null(item)
 
-    # Connect Attributes ------------------------------------------
-    LOGGER.debug("Connecting attributes...")
     for attr in 'trs':
-        # translate, rotate, scale
         for axis in 'xyz':
-            pm.connectAttr(
-                '{}.{}{}'.format(controller.nodeName(), attr, axis),
-                '{}.{}{}'.format(item.nodeName(), attr, axis))
-    # -------------------------------------------------------------
+            pm.connectAttr(f'{controller.nodeName()}.{attr}{axis}',
+                           f'{item.nodeName()}.{attr}{axis}')
 
 
 def get_parent(item, last_item, items, last_controller, indent=0):
-    ind = Indent(indent)
-
-    LOGGER.info('{}item: {}'.format(ind.nt(), item))
-    LOGGER.info('{}last_item: {}'.format(ind.nt(), last_item))
-    LOGGER.info('{}last_controller: {}'.format(ind.nt(), last_controller))
-
     item_parent = item.getParent()
-    LOGGER.info("{}item_parent: '{}'".format(ind.nt(), item_parent))
-
     if last_controller and item_parent == last_item:
-        LOGGER.info('last_controller: {}'.format(last_controller))
         parent = last_controller
-        log = 'last_controller'
     elif item_parent not in items:
         parent = item_parent
-        log = 'item_parent'
     elif item_parent is None:
         parent = None
-        log = 'None'
     else:
-        raise NameError('Unable to define proper parent for {}'.format(item))
-
-    LOGGER.info("{}Using {} '{}' as parent...".format(ind.nt(), log, parent))
+        raise NameError(f'Unable to define proper parent for {item}')
     return parent
 
 
 @decorators.undoable
-def rig_items(
-        items,
-        shape_preset=DEFAULT_CONTROLLER,
-        add_nulls=True,
-        # base_name='',
-        direction=DEFAULT_AIM_AXIS,
-        scale=None,
-        rig_mode=RIG_MODES[0],
-        # force_parent=None,
-        auto_color=True,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        reparent=True):
+def rig_items(items,
+              shape_preset=DEFAULT_CONTROLLER,
+              add_nulls=True,
+              direction=DEFAULT_AIM_AXIS,
+              scale=None,
+              rig_mode=RIG_MODES[0],
+              auto_color=True,
+              naming_convention=DEFAULT_NAMING_CONVENTION,
+              reparent=True):
     """Add a controller on given item."""
     if rig_mode not in RIG_MODES:
-        raise RuntimeError("'{}' is not a valid rig_mode.".format(rig_mode))
+        raise RuntimeError(f"'{rig_mode}' is not a valid rig_mode.")
     if not items:
-        raise RuntimeError('Expected a list of items to rig, got {}'.format(
-            items))
-
-    items_amount = len(items)
-    LOGGER.debug('rigging {} item{}...'.format(items_amount, plural(items)))
+        raise RuntimeError(f'Expected a list of items to rig, got {items}')
 
     controllers = []
     followers = []
     parents = []
-    LOGGER.debug("{}items: '{}'".format(SPACE, items))
-    for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE * 2, item))
-    LOGGER.debug("{}direction: '{}'".format(SPACE, direction))
 
     # return controllers
-    LOGGER.debug('{}Creating controllers...'.format(SPACE))
     for i, item in enumerate(items):
-        LOGGER.debug('{}- {}'.format(SPACE, item))
-
-        # Get Matrix ------------------------------------------------------
         matrix = pm.xform(item, query=True, ws=True, matrix=True)
-        LOGGER.debug("{}matrix: '{}'".format(SPACE * 2, matrix))
-        # -----------------------------------------------------------------
-
-        # Get Controller shape scale size ---------------------------------
         scale = get_item_scale(item, scale=scale)
-        LOGGER.info('scale: {}'.format(scale))
 
         # Define core_name
         item_name = item.nodeName()
-        # if base_name:
-        #     core_name = base_name
-        # else:
-        #     # from item's name
-        #     core_name = naming_convention.get_core_name(item_name)
         core_name = naming_convention.get_core_name(item_name)
-        LOGGER.debug('core_name: {}'.format(core_name))
 
         # Get controller's parent (usually Last controller) -------------------
         parent = None
@@ -361,7 +290,6 @@ def rig_items(
 
         # Get side from item's name through naming_convention -----------------
         side = naming_convention.get_side(item_name)
-        LOGGER.debug('side: {}'.format(side))
 
         # Create controller ---------------------------------------------------
         controller = create.controller(
@@ -376,7 +304,6 @@ def rig_items(
             shape_preset=shape_preset,
             transform_type=DEFAULT_TRANSFORM_TYPE
         )
-        LOGGER.debug("{}controller: '{}'".format(SPACE * 2, controller))
         # -----------------------------------------------------------------
 
         nulls = []
@@ -410,16 +337,12 @@ def rig_items(
             pm.parentConstraint(controller, item)
         long_list = pm.ls(item.shortName(), long=True)
         if len(long_list) != 1:
-            raise RuntimeError(
-                'More than one item long name found for name: {}'.format(
-                    item.shortName()))
+            raise RuntimeError(f'More than one item long name found for name: '
+                               f'{item.shortName()}')
         item_long = long_list[0]
         followers.append(item_long)
 
-    LOGGER.debug("controllers: '{}'".format(controllers))
     if auto_color and controllers:
-        LOGGER.debug('Applying auto color on {} controllers...'.format(
-            len(controllers)))
         rig_display.set_auto_color(controllers)
 
     return controllers
@@ -432,26 +355,21 @@ def joints_from_cvs(long_name_curve, parent=False):
 
     Create a join chain with one joint per control vertex on the input crv.
     """
-    LOGGER.debug('long_name_curve: {}'.format(long_name_curve))
     if not pm.objExists(long_name_curve):
         raise RuntimeError('Given curve does not exist.')
 
     curve = long_name_curve.split('|')[-1]
-    LOGGER.debug('curve: {}'.format(curve))
 
     joints = []
-    cvs = pm.ls('{}.cv[*]'.format(curve), flatten=True)
+    cvs = pm.ls(f'{curve}.cv[*]', flatten=True)
     pm.select(clear=True)
     for i, cv in enumerate(cvs):
         position = pm.xform(cv, q=True, ws=True, t=True)
         if not parent:
             pm.select(clear=True)
-        joint = pm.joint(p=position, name='{}_{}_skin'.format(curve, i))
+        joint = pm.joint(p=position, name=f'{curve}_{i}_skin')
         joints.append(joint)
 
-    LOGGER.debug('joints:')
-    for joint in joints:
-        LOGGER.debug('{}- {}'.format(SPACE, joint))
     return joints
 
 
@@ -473,27 +391,23 @@ def rig_curve(
     """
     joints = joints_from_cvs(long_name_curve)
     if not joints:
-        raise RuntimeError(
-            'No joints could be created from long_name_curve {}'.format(
-                long_name_curve))
-    rig_items(
-        joints,
-        shape_preset=shape_preset,
-        add_nulls=add_nulls,
-        base_name=base_name,
-        direction=direction,
-        scale=scale,
-        rig_mode=rig_mode,
-        force_parent=force_parent,
-        auto_color=auto_color,
-        naming_convention=naming_convention
-    )
+        raise RuntimeError(f'No joints could be created from long_name_curve '
+                           f'{long_name_curve}.')
+    rig_items(joints,
+              shape_preset=shape_preset,
+              add_nulls=add_nulls,
+              base_name=base_name,
+              direction=direction,
+              scale=scale,
+              rig_mode=rig_mode,
+              force_parent=force_parent,
+              auto_color=auto_color,
+              naming_convention=naming_convention)
 
 
 def create_snapped_controller():
     """Create Snapped Controller."""
     locators = create_items.create_snapped_locators()
-    print(('locators: {}'.format(locators)))
     if locators:
         for locator in locators:
             controller = create_controller(
@@ -509,16 +423,10 @@ def create_snapped_controller():
 
 def clean_rig():
     """Clean Auto Rig from useless items."""
-    LOGGER.debug('Cleaning rig...')
-
-    LOGGER.debug('{}Deleting items:'.format(SPACE))
     # Remove skin1
     for part in ('arm', 'hand'):
         items_to_remove = pm.ls('?_{}_skin1'.format(part))
         try:
-            LOGGER.debug(
-                '{}- ({}) {}'.format(
-                    SPACE * 2, len(items_to_remove), items_to_remove))
             pm.delete(items_to_remove)
         except Exception as e:
             print(e)
@@ -528,43 +436,32 @@ def get_shapeless_transforms(types=(TRANSFORM_TYPES[0])):
     transforms = pm.ls(typ=types, sn=True, int=True)
     shapeless_transforms = []
     for transform in transforms:
-        if all([
-                not transform.getShapes(), transform.type() in types,
+        if all([not transform.getShapes(),
+                transform.type() in types,
                 transform not in shapeless_transforms]):
-            LOGGER.debug(
-                "Found shapeless transform: '{}'".format(transform))
             shapeless_transforms.append(transform)
-    LOGGER.debug(
-        "Found {} shapeless transforms".format(len(shapeless_transforms)))
     return shapeless_transforms
 
 
 def delete_useless_duplicates():
     useless_duplicates = pm.ls('*skin1')
     if useless_duplicates:
-        LOGGER.debug('Deleting {} useless duplicates..'.format(
-            len(useless_duplicates)))
         pm.delete(useless_duplicates)
 
 
 def get_suffix_items(suffixes=('skin', 'grp', 'null', 'ribbonJnt')):
-    return pm.ls(
-        ['*_{}'.format(_) for _ in suffixes], type=['transform', 'joint'])
+    return pm.ls([f'*_{_}' for _ in suffixes], type=['transform', 'joint'])
 
 
 def lock_items(items_to_lock):
     for item in items_to_lock:
-        LOGGER.debug('{}item: {}'.format(SPACE, item))
         for channel in ('t', 'r', 's'):
-            LOGGER.debug('{}channel: {}'.format(SPACE * 2, channel))
             for axis in ('x', 'y', 'z'):
-                full_attr = pm.PyNode('{}.{}{}'.format(item, channel, axis))
-                LOGGER.debug("{}Locking full_attr: '{}'...".format(
-                    SPACE * 3, full_attr))
+                full_attr = pm.PyNode(f'{item}.{channel}{axis}')
+
                 # if pm.lockNode(full_attr, q=True):
                 if full_attr.get(lock=True):
-                    LOGGER.debug(
-                        "{}Is already locked.".format(SPACE * 4, full_attr))
+                    continue
                 else:
                     # pm.setAttr(full_attr, lock=True)
                     full_attr.set(lock=True)
@@ -572,7 +469,6 @@ def lock_items(items_to_lock):
 
 def lock_rig(lock_by_suffix=True):
     """Lock Rig."""
-    LOGGER.debug('Locking rig...')
 
     # Clean useless duplicates
     delete_useless_duplicates()
@@ -590,24 +486,19 @@ def lock_rig(lock_by_suffix=True):
     else:
         items_to_lock = get_shapeless_transforms()
 
-    LOGGER.debug('items_to_lock:')
-    for item in items_to_lock:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
-
     # Hide Rotation Axes
     axes.hide_items_local_axes(items_to_lock)
     lock_items(items_to_lock)
 
     # Set Joint Draw Style to None
     try:
-        joints.set_draw_style(pm.ls(type='joint'), JOINT_DISPLAY_NONE)
+        set_draw_style(pm.ls(type='joint'), JOINT_DISPLAY_NONE)
     except Exception as e:
         print(e)
 
     # Hide Setup grp
     setup_grp = 'setup_grp'
     try:
-        LOGGER.debug("Setting '{}' visibility off...".format(setup_grp))
         # mc.setAttr('.'.join([setup_grp, 'v']), 0)
         setup_grp.v.set(False)
     except Exception as e:
@@ -617,12 +508,9 @@ def lock_rig(lock_by_suffix=True):
     to_delete_set = 'to_delete_set'
     try:
         items_to_delete = pm.sets(to_delete_set, q=True)
-        LOGGER.debug("Deleting member items '{}'...".format(to_delete_set))
         pm.delete(items_to_delete)
     except Exception as e:
         print(e)
-
-    LOGGER.debug('{}Rig has been successfully Locked!'.format(SPACE))
 
 
 def get_controllers():
@@ -637,9 +525,9 @@ def set_rotate_orders(items=None):
     if items is None:
         items = get_controllers()
     try:
-        rotate_orders.set_rotate_orders(items)
+        _set_rotate_orders(items)
     except Exception as e:
-        LOGGER.warning('The following exception occured: {}'.format(str(e)))
+        LOGGER.warning(f'The following exception occurred: {str(e)}')
         pass
 
 

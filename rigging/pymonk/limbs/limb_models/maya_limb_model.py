@@ -6,7 +6,7 @@ from pymel.internal.factories import virtualClasses
 from smks_core.logging import SPACE, Indent
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.exceptions import AttributeNameError
+from smks_core.exceptions import AttributeNameError
 from smks_core.utils.maya.joints import get_joint_type_index
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import get_convention

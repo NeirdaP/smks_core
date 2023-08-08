@@ -6,7 +6,7 @@ import maya.api.OpenMaya as om
 
 from smks_core.utils.python.list_tools import as_list
 from . import scene
-from .exceptions import ParallelError
+from ...exceptions import ParallelError
 from .pymel_tools import get_pm_types
 from ..python.math_tools import get_normalized_vector
 from ..python.math_tools import get_difference_vector

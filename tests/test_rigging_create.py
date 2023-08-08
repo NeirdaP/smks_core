@@ -2,11 +2,12 @@ import pymel.core as pm
 import traceback
 from smks_core.logging import LOGGER, SPACE
 from smks_core.tests import AbstractTest
-from smks_core.utils.maya import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
-from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_SCALE
+from smks_core.utils.maya.xforms import IDENTITY, TRANSFORM_TYPES
+from smks_core.utils.maya.shapes import SHAPE_TYPES
+from smks_core.rigging import DEFAULT_AIM_AXIS, DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_CONTROLLER
 from smks_core.rigging.create import abstract
-from smks_core.rigging.exceptions import HierarchyError
+from smks_core.exceptions import HierarchyError
 
 
 class RiggingCreateTest(AbstractTest):
@@ -34,7 +35,7 @@ class RiggingCreateTest(AbstractTest):
                             shape_type=None,
                             matrix=list(IDENTITY),
                             scale=DEFAULT_SCALE,
-                            shape_direction=DEFAULT_DIRECTION,
+                            shape_direction=DEFAULT_AIM_AXIS,
                             shape_preset=DEFAULT_CONTROLLER,
                             transform_type=tr_type)
                         if item.type() != tr_type:

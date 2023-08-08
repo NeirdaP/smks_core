@@ -15,7 +15,7 @@ from smks_core.rigging.automonk.lib import PROP_OFFSET_CORE_NAME
 # from smks_core.rigging.automonk.lib import PROP_OFFSET_ANIM
 from smks_core.rigging.automonk.lib import ALL_ANIM_SET_NAME
 from smks_core.rigging.automonk import mel_tools
-from smks_core.rigging.exceptions import SnapTargetError
+from smks_core.exceptions import SnapTargetError
 
 
 def reorient_template_joints(input_items):

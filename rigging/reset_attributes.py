@@ -1,19 +1,23 @@
 """Reset Attributes."""
-import smks_core.utils.maya.attributes.add
-from smks_core.logging import LOGGER, Indent
+import ast
 import traceback
+
 import maya.cmds as mc
 import pymel.core as pm
-import ast
+
+import smks_core.exceptions
+from smks_core.logging import LOGGER, Indent
+
+from smks_core.utils.maya.attributes.add import add_attr
+
+from smks_core.rigging import naming
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
+from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, get_item_attrs
 from smks_core.utils.maya.animation import ANIM_CURVE_TYPES
 from smks_core.rigging import NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.rigging import PM_NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.rigging import naming
-from smks_core.rigging import exceptions as rig_exceptions
 from smks_core.rigging import connections as rig_connections
 from smks_core.utils.maya import pymel_tools
 
@@ -181,7 +185,7 @@ def get_stored_reset_attr_data(
     result = {}
     full_name_attr = '{}.{}'.format(item, reset_attr_name)
     if not pm.objExists(full_name_attr):
-        raise rig_exceptions.MissingResetAttributeError(
+        raise smks_core.exceptions.MissingResetAttributeError(
             'Item \'{}\' has no \'{}\' attribute'.format(
                 item, reset_attr_name))
     reset_data_attr = pm.Attribute(full_name_attr)
@@ -286,7 +290,7 @@ def get_reset_attr_data(
     reset_attr_data = {}
 
     # get keyable attrs
-    attrs = attributes.get_item_attrs(item, short_names=True)
+    attrs = get_item_attrs(item, short_names=True)
     if not attrs:
         return reset_attr_data
 
@@ -313,7 +317,7 @@ def get_reset_attr_data(
 
 
 def add_reset_data_attr(item, reset_attr_name):
-    reset_data_attr = smks_core.utils.maya.attributes.add.add_attr(item, 'string', ln=reset_attr_name)
+    reset_data_attr = add_attr(item, 'string', ln=reset_attr_name)
     reset_data_attr.set(lock=False)
     return reset_data_attr
 
@@ -530,53 +534,34 @@ def reset_item_attrs(
     ind = Indent(indent)
 
     # type_exceptions = ('string',)
-    LOGGER.debug("item: '{}'".format(item))
 
     kwargs = {'short_names': True, 'unlocked': True}
 
-    all_attrs = attributes.get_item_attrs(item, **kwargs)
+    all_attrs = get_item_attrs(item, **kwargs)
     amount = len(all_attrs)
-    LOGGER.debug("{}Found {} attrs".format(ind.nt(1), amount))
 
     kwargs['user_defined'] = True
-    user_attrs = attributes.get_item_attrs(item, **kwargs)
-    LOGGER.debug("{}Found {} user defined attrs".format(
-        ind.nt(1), len(user_attrs)))
+    user_attrs = get_item_attrs(item, **kwargs)
 
     try:
         reset_attr_data = get_stored_reset_attr_data(item)
-    except rig_exceptions.MissingResetAttributeError as e:
+    except smks_core.exceptions.MissingResetAttributeError as e:
         reset_attr_data = {}
         LOGGER.warning(e)
-
-    if reset_attr_data:
-        LOGGER.debug("{}Found {} reset_attr data".format(
-            ind.nt(1), len(list(reset_attr_data.items()))))
-    else:
-        LOGGER.warning("{}Item has no reset_attr data".format(ind.nt(1)))
 
     # Adding exceptions for visibility
     for _ in ('v', 'visibility'):
         if _ not in attr_exceptions:
             attr_exceptions.append(_)
 
-    LOGGER.debug('{}attr_exceptions:'.format(ind.nt(1)))
-    for attr_exception in attr_exceptions:
-        LOGGER.warning('{}- {}'.format(ind.nt(2), attr_exception))
-
     # List user attributes
     user_attributes = pm.listAttr(item, k=True, ud=True)
-    LOGGER.debug('{}user_attributes:'.format(ind.nt()))
-    for attr in user_attributes:
-        LOGGER.debug('{}- {}'.format(ind.nt(1), attr))
 
     reset = []
     skipped = []
     for i, attr in enumerate(all_attrs):
         try:
             full_attr = pm.Attribute(str(item) + '.' + str(attr))
-            LOGGER.debug('{}- {}'.format(ind.nt(2), full_attr))
-
             # Check if type is in type exceptions
             if full_attr.type() in type_exceptions:
                 raise TypeError('{} is of a type_exception ({}).'.format(
@@ -594,26 +579,15 @@ def reset_item_attrs(
                     type_exceptions=type_exceptions)
 
                 for flag in ('lock',):
-                    LOGGER.debug('{}Getting info for flag {}...'.format(
-                        ind.nt(3), flag))
                     info = pm.getAttr(full_attr, **{flag: True})
-                    LOGGER.debug('{}info: {}...'.format(ind.nt(4), info))
                     if pm.getAttr(full_attr, **{flag: True}):
-                        LOGGER.debug('{}flag: {} is True'.format(
-                            ind.nt(3), flag))
-                        LOGGER.debug('{}is locked and will be skipped.'.format(
-                            ind.nt(3)))
                         raise RuntimeError('{} is locked.'.format(attr))
 
-                LOGGER.debug('{}Looking for input connections...'.format(
-                    ind.nt(3)))
                 # connections = pm.listConnections(full_attr)
                 connections = rig_connections.get_incoming_connections(
                     full_attr)
                 if connections:
                     for source_plug, dest_plug in connections:
-                        LOGGER.debug('{}- {} > {}'.format(
-                            ind.nt(3), source_plug, dest_plug))
                         source_type = source_plug.node().type()
                         if source_type not in ANIM_CURVE_TYPES:
                             raise RuntimeError(
@@ -645,16 +619,8 @@ def reset_item_attrs(
 
 def check_anim_controllers_list(anim_controllers=[], indent=0):
     """Check anim controllers list."""
-    ind = Indent(indent)
-    # Check given anim_controllers' list
-    if not anim_controllers:
-        LOGGER.debug(
-            "{}Error: No anim controller was provided.".format(ind.nt(2)))
-        return 0
-
-    for anim_controller in anim_controllers:
-        LOGGER.debug('{}{}'.format(ind.nt(2), anim_controller))
-
+    assert anim_controllers, f'Expected anim_controllers, got: ' \
+                             f'{anim_controllers}'
     return 1
 
 
@@ -664,9 +630,6 @@ def reset_items_attrs(items, attr_exceptions=[]):
     if not items:
         return 0
     items_amount = len(items)
-    LOGGER.info('Resetting {} item{}...'.format(
-        items_amount, 's' * (1 > items_amount)))
-    LOGGER.debug('attr_exceptions: {}'.format(attr_exceptions))
     amount = 0
 
     mc.progressWindow(
@@ -696,9 +659,4 @@ def restore_default_values(anim_controllers, indent=0):
         raise RuntimeError('No anim_controller was provided.')
 
     # Store Every Attribute's Default Value ###
-    LOGGER.debug(
-        "{}Restoring Every Attribute's Default Value...".format(ind.nt(1)))
-
-    LOGGER.debug('{}anim_controllers: {}'.format(ind.nt(1), anim_controllers))
     apply_resetAttribut(listObj=anim_controllers)
-    LOGGER.debug("{}Done.".format(ind.nt(1)))

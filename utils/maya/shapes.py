@@ -4,12 +4,12 @@ import re
 import pymel.core as pm
 from maya import mel
 
+from smks_core.exceptions import NoShapeError
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 from smks_core.utils.maya import naming
-from smks_core.utils.maya import exceptions as err
 from smks_core.utils.maya.pymel_tools import get_pm_types
 from smks_core.utils.maya.pymel_tools import get_pymel_item
 from .xforms import TRANSFORM_TYPES
@@ -81,8 +81,7 @@ def get_shape(item):
                 'item \'{}\' does not have any shape'.format(item))
         return shape
     except AttributeError:
-        raise err.NoShapeError(
-            'item \'{}\' does not have any shape'.format(item))
+        raise NoShapeError('item \'{}\' does not have any shape'.format(item))
     except Exception:
         raise
 

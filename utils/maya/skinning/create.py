@@ -1,6 +1,6 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from ..exceptions import MissingInfluenceError, MissingInfluencesError
+from smks_core.exceptions import MissingInfluenceError, MissingInfluencesError
 from ..pymel_tools import get_pymel_item
 
 

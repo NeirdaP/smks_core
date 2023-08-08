@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER, SPACE
 # import maya.cmds
 import pymel.core as pm
-from smks_core.utils.maya import SHAPE_TYPES
+from smks_core.utils.maya.shapes import SHAPE_TYPES
 
 
 def get_items_of_type(object_type, items=[]):

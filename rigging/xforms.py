@@ -1,13 +1,15 @@
-from smks_core.logging import LOGGER, SPACE, Indent
 import pprint
-import pymel.core as pm
 import maya.cmds as mc
 import maya.api.OpenMaya as om
-from smks_core.utils.maya import xforms
+import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE, Indent
+
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import TRANSFORM_TYPES
-from ..utils.maya.attributes import XFORM_ATTRIBUTES
+from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
+from smks_core.utils.maya.xforms import TRANSFORM_TYPES, get_pivots_center
+
 from . import DEFAULT_AIM_AXIS
 from . import DEFAULT_UP_AXIS
 
@@ -21,14 +23,6 @@ def snap_items(items_to_snap=[], target_items=[], indent=0):
         LOGGER.error('Check inputs')
         return False
 
-    LOGGER.debug('items_to_snap:')
-    for item in items_to_snap:
-        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
-
-    LOGGER.debug('target_items:')
-    for item in target_items:
-        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
-
     # Get target settings
     settings = {'ws': True}
     targets = []
@@ -41,39 +35,20 @@ def snap_items(items_to_snap=[], target_items=[], indent=0):
         targets = list(target_items)
     else:
         atomic_components = shapes.get_atomic_components(target_items)
-        LOGGER.info('{}atomic_components ({}):'.format(
-            ind.nt(1), len(atomic_components)))
-        for component in atomic_components:
-            LOGGER.debug('{}- {}'.format(ind.nt(1), component))
-
-        settings['translation'] = xforms.get_pivots_center(
-            atomic_components)
+        settings['translation'] = get_pivots_center(atomic_components)
         targets = list(atomic_components)
-
-    LOGGER.debug('settings:')
-    pprint.pprint(settings)
-
-    LOGGER.debug('targets:')
-    for target in targets:
-        LOGGER.debug('{}- {}'.format(ind.nt(1), target))
 
     # Snap items
     for item in items_to_snap:
-        LOGGER.debug(
-            '{}Snapping item {} at the center of {} targets...'.format(
-                ind.nt(1), item, len(targets)))
         pm.xform(item, **settings)
 
 
 def get_name_without_suffix(name, suffix):
     index = name.find(suffix)
-    LOGGER.debug('index: {}'.format(index))
     if index > -1:
-        LOGGER.debug(name[:index])
         return name[:index]
     else:
-        LOGGER.warning(
-            "Unable to find suffix '{}' in string '{}'".format(suffix, name))
+        LOGGER.warning("Unable to find suffix '{suffix}' in string '{name}'")
         return name
 
 
@@ -84,15 +59,11 @@ def constraint_snap(item_to_snap, target_item, delete_const=True):
 
 
 def get_matching_target_item(item, target_suffix='_new_loc'):
-    LOGGER.debug('{}Looking for a target_item...'.format(SPACE * 2))
     target_item = item + target_suffix
-    LOGGER.debug('{}target_item: {}'.format(SPACE * 3, target_item))
     return target_item
 
 
 def get_matching_item_to_snap(item, target_suffix='_new_loc'):
-    LOGGER.debug(
-        '{}Looking for an item_to_snap...'.format(SPACE * 2))
     item_to_snap = get_name_without_suffix(item, target_suffix)
     return item_to_snap
 
@@ -109,12 +80,10 @@ def snap_by_name_pattern(
     ind = Indent(indent)
 
     selected_items = pm.ls(sl=True)
-    LOGGER.debug('{} selected_items...'.format(len(selected_items)))
 
     snapped_couples = []
     attrs_to_relock = []
     for item in selected_items:
-        LOGGER.debug('{}- {}'.format(ind.nt(1), item))
         if selected_targets:
             target_item = str(item)
             item_to_snap = get_matching_item_to_snap(
@@ -123,8 +92,6 @@ def snap_by_name_pattern(
             item_to_snap = str(item)
             target_item = get_matching_target_item(
                 item_to_snap, target_suffix=target_suffix)
-        LOGGER.debug('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
-        LOGGER.debug('{}target_item: {}'.format(SPACE * 2, target_item))
 
         if not pm.objExists(item_to_snap):
             LOGGER.warning("item_to_snap '{}'' does not exist.")
@@ -135,7 +102,6 @@ def snap_by_name_pattern(
         for attr in XFORM_ATTRIBUTES:
             attribute = '.'.join([item_to_snap, attr])
             if pm.getAttr(attribute, lock=True):
-                LOGGER.debug('attribute {} is locked'.format(attribute))
                 if not force_unlock:
                     locked = True
                 else:
@@ -160,29 +126,18 @@ def snap_by_name_pattern(
     for item_to_snap, target_item in snapped_couples:
         m1 = pm.xform(item_to_snap, q=True, ws=True, matrix=True)
         m2 = pm.xform(target_item, q=True, ws=True, matrix=True)
-        LOGGER.debug('')
-        LOGGER.debug('-' * 80)
-        LOGGER.debug('item_to_snap: {}'.format(m1))
-        LOGGER.debug('target_item : {}'.format(m2))
-        LOGGER.debug('-' * 80)
         for i, (a, b) in enumerate(zip(m1, m2)):
             tolerance = 0.0001
             if not -tolerance < a - b < tolerance:
-                LOGGER.debug(
-                    'Snap failed on couple: {1}.{0} - {2}.{0}'.format(
-                        i, item_to_snap, target_item))
+                LOGGER.debug('Snap failed on couple: {1}.{0} - {2}.{0}'.format(
+                    i, item_to_snap, target_item))
 
     for attr in attrs_to_relock:
         pm.setAttr(attr, lock=True)
-    LOGGER.debug('Snap done.')
 
 
-def get_lookat_matrix(
-        center,
-        aim_target_position,
-        up_target_position,
-        aim_axis=DEFAULT_AIM_AXIS,
-        up_axis=DEFAULT_UP_AXIS):
+def get_lookat_matrix(center, aim_target_position, up_target_position,
+                      aim_axis=DEFAULT_AIM_AXIS, up_axis=DEFAULT_UP_AXIS):
     """
     Return a matrix from given center with a look at orientation
     :param center:
@@ -195,21 +150,15 @@ def get_lookat_matrix(
     :type aim_axis: tuple
     :param up_axis: default_up_axis
     :type up_axis: tuple
-    :return:
-    :rtype:
     """
-    LOGGER.debug('center: {}'.format(center))
-    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
-    LOGGER.debug('up_target_position: {}'.format(up_target_position))
+
     # matrix = list(IDENTITY)
     nodes = []
     if not aim_target_position:
         aim_target_position = [c + aim_axis[i] for i, c in enumerate(center)]
-    LOGGER.debug('aim_target_position: {}'.format(aim_target_position))
 
     if not up_target_position:
         up_target_position = [c + up_axis[i] for i, c in enumerate(center)]
-    LOGGER.debug('up_target_position: {}'.format(up_target_position))
 
     settings = (
         ('center', center),
@@ -222,8 +171,6 @@ def get_lookat_matrix(
         shape = mc.createNode(
             'locator', parent=node,
             name='_'.join(['lookat', name, 'tmp', 'Shape']))
-        LOGGER.debug('{}name: {}'.format(SPACE, name))
-        LOGGER.debug('{}position: {}'.format(SPACE, position))
         mc.xform(node, ws=True, t=position)
         nodes.append(node)
     center_object, aim_object, up_object = nodes

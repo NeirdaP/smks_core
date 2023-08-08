@@ -6,7 +6,7 @@ from smks_core.rigging.pymonk.builders.eye.eye_parts_builder import\
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.exceptions import AttributeNameError
+from smks_core.exceptions import AttributeNameError
 from smks_core.utils.maya.shapes import MayaShapes
 
 

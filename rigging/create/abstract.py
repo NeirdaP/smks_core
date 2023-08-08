@@ -1,21 +1,27 @@
 import pymel.core as pm
+
+
+from smks_core.exceptions import TransformError
+
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import IDENTITY, TRANSFORM_TYPES, SHAPE_TYPES
-from smks_core.utils.maya import PM_TRANSFORM_TYPES
+
+from smks_core.utils.maya.pymel_tools import get_pymel_item
+from smks_core.utils.maya.shapes import SHAPE_TYPES
+from smks_core.utils.maya.xforms import IDENTITY
+from smks_core.utils.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
+
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
-from smks_core.rigging.exceptions import TransformError
 from smks_core.rigging.create.transform import create_transform
 from smks_core.rigging.create.shape import create_shape
-from smks_core.utils.maya import pymel_tools
 
 
 def dag_node(
         name='new_item#',
         parent=None,
         shape_type=None,
-        matrix=list(IDENTITY),
+        matrix=tuple(IDENTITY),
         scale=DEFAULT_SCALE,
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
@@ -46,7 +52,7 @@ def dag_node(
                 raise ValueError(f'matrix had invalid size {length}')
             pm.xform(transform, ws=True, matrix=matrix)
     elif parent:
-        transform = pymel_tools.get_pymel_item(parent)
+        transform = get_pymel_item(parent)
         if not isinstance(transform, PM_TRANSFORM_TYPES):
             raise TypeError(f'Expected a ref_transform of type '
                             f'{TRANSFORM_TYPES}, got {transform.type()})')
@@ -67,25 +73,6 @@ def dag_node(
                 line_width=line_width))
 
     return transform
-
-
-def create_multi(
-        name='new_item#',
-        parent=None,
-        ref_transforms=[],
-        shape_type=None,
-        matrices=[list(IDENTITY), ],
-        scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        shape_preset=DEFAULT_CONTROLLER,
-        transform_type=DEFAULT_TRANSFORM_TYPE):
-    """
-    Create multiple items at the same time providing a list of matrices if
-    provided or return the raw list of provided ref_transforms is provided.
-    :return: a list of transform nodes
-    :rtype: list
-    """
-    pass
 
 
 def dg_node(node_type, name):

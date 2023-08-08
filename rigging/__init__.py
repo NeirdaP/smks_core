@@ -1,9 +1,8 @@
 """Rigging Lib."""
-# import copy
-from smks_core.utils.maya import ALL_AXES_VEC
+from smks_core.utils.maya.axes import ALL_AXES_VEC
 from smks_core.utils.maya.attributes import MULTI_ATTRIBUTE_TYPES
-from smks_core.utils.maya import TRANSFORM_TYPES
-from smks_core.utils.maya import PYMEL_TYPE_DICT
+from smks_core.utils.maya.xforms import TRANSFORM_TYPES
+from smks_core.utils.maya.pymel_tools import PYMEL_TYPE_DICT
 
 
 #  __  __                     _____
@@ -18,30 +17,18 @@ from smks_core.utils.maya import PYMEL_TYPE_DICT
 #
 SIDE_INDEX = 0
 
-RIG_MODES = [
-    'hierarchy',
-    'connection',
-    'parentConstraint',
-    'pointConstraint',
-    'orientConstraint',
-    'point and orient'
-]
+RIG_MODES = ['hierarchy',
+             'connection',
+             'parentConstraint',
+             'pointConstraint',
+             'orientConstraint',
+             'point and orient']
 
 SIDES = 'lrc'
 DEFAULT_COLOR = 'yellow'
-COLORS = {
-    'l': 'blue',
-    'r': 'red',
-    'c': DEFAULT_COLOR,
-    'f': DEFAULT_COLOR,
-    'b': DEFAULT_COLOR,
-    'special': 'green'
-}
-COLOR_SPECIALS = (
-    '_root_',
-    '_head_',
-    '_prop_'
-)
+COLORS = {'l': 'blue', 'r': 'red', 'c': DEFAULT_COLOR, 'f': DEFAULT_COLOR,
+          'b': DEFAULT_COLOR, 'special': 'green'}
+COLOR_SPECIALS = ('_root_', '_head_', '_prop_')
 
 
 #  __   ___  ___                ___                         ___  __
@@ -60,19 +47,15 @@ DEFAULT_FFD_RIG_MODE = str(RIG_MODES[1])
 DEFAULT_MAIN_AXIS_INDEX = 1
 DEFAULT_UP_AXIS_INDEX = 2
 
-# DEFAULT_DIRECTION = lib.ALL_AXES_VEC[DEFAULT_MAIN_AXIS_INDEX]
 DEFAULT_AIM_AXIS = ALL_AXES_VEC[DEFAULT_MAIN_AXIS_INDEX]
 DEFAULT_UP_AXIS = ALL_AXES_VEC[DEFAULT_UP_AXIS_INDEX]
 ACTOR_DIRECTION = DEFAULT_AIM_AXIS
-UP_DICT = {
-    ALL_AXES_VEC[0]: ALL_AXES_VEC[1],
-    ALL_AXES_VEC[1]: ALL_AXES_VEC[2],
-    ALL_AXES_VEC[2]: ALL_AXES_VEC[0],
-    ALL_AXES_VEC[3]: ALL_AXES_VEC[4],
-    ALL_AXES_VEC[4]: ALL_AXES_VEC[5],
-    ALL_AXES_VEC[5]: ALL_AXES_VEC[3],
-}
-# DEFAULT_UP_DIRECTION = UP_DICT.get(DEFAULT_DIRECTION)
+UP_DICT = {ALL_AXES_VEC[0]: ALL_AXES_VEC[1],
+           ALL_AXES_VEC[1]: ALL_AXES_VEC[2],
+           ALL_AXES_VEC[2]: ALL_AXES_VEC[0],
+           ALL_AXES_VEC[3]: ALL_AXES_VEC[4],
+           ALL_AXES_VEC[4]: ALL_AXES_VEC[5],
+           ALL_AXES_VEC[5]: ALL_AXES_VEC[3]}
 
 
 # ___      __   ___  __
@@ -100,5 +83,5 @@ DEFAULT_AUTO_COLOR_STATE = True
 # |  __/| |_| | |  | |  __/ |   | || |_| | |_) |  __/\__ \
 # |_|    \__, |_|  |_|\___|_|   |_| \__, | .__/ \___||___/
 #        |___/                      |___/|_|
-PM_NON_RESETABLE_ATTRIBUTE_TYPES = [
-    PYMEL_TYPE_DICT.get(_) for _ in NON_RESETABLE_ATTRIBUTE_TYPES]
+PM_NON_RESETABLE_ATTRIBUTE_TYPES = [PYMEL_TYPE_DICT.get(_)
+                                    for _ in NON_RESETABLE_ATTRIBUTE_TYPES]

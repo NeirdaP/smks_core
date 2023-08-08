@@ -1,12 +1,15 @@
 import traceback
 import pymel.core as pm
-from smks_core.logging import LOGGER, SPACE
+
+from smks_core.logging import LOGGER
+
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.xforms import IDENTITY
+
 from smks_core.rigging import create
 from smks_core.rigging import DEFAULT_SCALE, DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_TRANSFORM_TYPE
-from smks_core.utils.maya import IDENTITY
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.utils.maya import decorators
 
 
 #  __  __       _ _   _
@@ -26,11 +29,9 @@ def multi(func):
         for item in items:
             try:
                 result = func(item, *args, **kwargs)
-                LOGGER.debug('result {}'.format(result))
                 multi_result.append(result)
             except Exception as e:
                 LOGGER.warning(str(e))
-                LOGGER.debug("{}Closing chunk...".format(SPACE))
                 pm.undoInfo(closeChunk=True)
                 if pm.undoInfo():
                     pm.undo()
@@ -45,7 +46,7 @@ def multi(func):
         raise e
 
 
-@decorators.undoable
+@undoable
 def transform(
         core_names,
         matrices=[],
@@ -87,7 +88,7 @@ def get_core_name(i, core_names):
     LOGGER.info('returning core_name: {}'.format(core_name))
 
 
-@decorators.undoable
+@undoable
 def preset_curves(
         core_names=[],
         matrices=[],

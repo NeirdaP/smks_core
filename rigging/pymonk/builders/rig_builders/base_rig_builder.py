@@ -3,27 +3,28 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+
+from smks_core.utils.python.math_tools import compare_list_values, \
+    similar_float_lists
+
+from smks_core.utils.maya.display import set_color, set_color_index
+from smks_core.utils.maya.shapes import MayaShapes
+from smks_core.utils.maya.xforms import IDENTITY
+
 from smks_core.rigging.create import base_joint, fk_joint, ik_joint
 from smks_core.rigging.curve_tools import copy_curve_shape
+from smks_core.rigging.display import set_auto_color
+
 from smks_core.rigging.pymonk.builders.rig_builders.abstract_rig_builder \
     import AbstractRigBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import ExistingTipJointError, \
-    MissingPymelLimbAttributeError
-from smks_core.utils.maya.display import set_color
-from smks_core.utils.maya import IDENTITY
-from smks_core.utils.maya.display import set_color_index
-from smks_core.rigging.display import set_auto_color
+    pymel_limb_exceptions \
+    import ExistingTipJointError, MissingPymelLimbAttributeError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_root_limb_property, item_limb_property
-
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
-from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.utils.python.math_tools import compare_list_values, \
-    similar_float_lists
 
 
 class BaseRigBuilder(AbstractRigBuilder):

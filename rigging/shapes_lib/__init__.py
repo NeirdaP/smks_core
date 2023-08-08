@@ -6,16 +6,9 @@ from smks_core.utils.python import json_tools
 
 
 current_file_path = os.path.abspath(__file__)
-LOGGER.debug(f'current_file_path: {current_file_path}')
-
 current_file_path_parts = current_file_path.split(os.path.sep)
-LOGGER.debug(f'current_file_path_parts: {current_file_path_parts}')
-
 current_file_dir = os.path.sep.join(current_file_path_parts[:-1])
-LOGGER.debug(f'current_file_dir: {current_file_dir}')
-
 SHAPES_LIB_JSON_FILE_PATH = os.path.join(current_file_dir, 'shapes_lib.json')
-LOGGER.debug(f'SHAPES_LIB_JSON_FILE_PATH: {SHAPES_LIB_JSON_FILE_PATH}')
 
 DEFAULT_SHAPE_PRESET = 'Circle'
 
@@ -36,25 +29,17 @@ LIB_INSTANCE = Lib()
 
 def get(data):
     lib_dict = LIB_INSTANCE.__dict__
-    LOGGER.debug(f'lib_dict: {lib_dict}')
     lib_data = lib_dict.get(data)
-    LOGGER.debug(f'lib_data: {lib_data}')
     return copy.deepcopy(lib_data)
 
 
 def clashing_shape_definition(shape_name):
-    LOGGER.debug('Updating shapes lib...')
-
     # Check if file already exists
     file_dict = {}
     if os.path.isfile(SHAPES_LIB_JSON_FILE_PATH):
-        LOGGER.debug(f'A file already exists at: {SHAPES_LIB_JSON_FILE_PATH}.')
 
         # If yes get it's content
-        LOGGER.debug('Getting file content...')
-
         file_dict = json_tools.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
-        LOGGER.debug(f'file_dict: {file_dict}')
 
         # Check if shape_name already exists in file_dict
         _shape_definition = file_dict.get(shape_name, {})
@@ -68,36 +53,19 @@ def clashing_shape_definition(shape_name):
 
 
 def update_shapes_lib(shape_name, curve_script):
-    LOGGER.debug(f'curve_script: {curve_script}')
 
     shapes_dicts = []
-    for item_name, shapes_dicts in curve_script.items():
-        LOGGER.debug(f'shapes_dicts: {shapes_dicts}')
-
-    LOGGER.debug(f'shapes_dicts: {shapes_dicts}')
-
-    LOGGER.info('Updating shapes lib...')
-
     # Check if file already exists
     file_dict = {}
     if os.path.isfile(SHAPES_LIB_JSON_FILE_PATH):
-        LOGGER.debug(f'A file already exists at: {SHAPES_LIB_JSON_FILE_PATH}.')
-
-        # If yes get it's content
-        LOGGER.debug('Getting file content...')
-
         file_dict = json_tools.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
-        LOGGER.debug(f'file_dict: {file_dict}')
 
         # Check if shape_name already exists in file_dict
-        clashing_shape_definition = file_dict.get(shape_name, {})
-
-        if clashing_shape_definition:
-            LOGGER.warning("A shape named '{shape_name}' has already been "
+        if clashing_shape_definition(shape_name):
+            LOGGER.warning(f"A shape named '{shape_name}' has already been "
                            "declared. Overriding it...")
 
         # Update content with new shape
-        LOGGER.debug(f'Updating file_dict with shapes_dicts {shapes_dicts}...')
         file_dict.update({shape_name: shapes_dicts})
 
         LOGGER.info(f'writing file at {SHAPES_LIB_JSON_FILE_PATH}...')
@@ -108,16 +76,10 @@ def update_shapes_lib(shape_name, curve_script):
 def get_shapes_lib():
     # Check if file already exists
     if not os.path.isfile(SHAPES_LIB_JSON_FILE_PATH):
-        LOGGER.debug(f'No shapes_lib file could be found at: '
-                     f'{SHAPES_LIB_JSON_FILE_PATH}.')
         return {}
 
     # If yes get it's content
-    LOGGER.debug('Getting file content...')
-
-    LOGGER.debug(f'json_tools: {json_tools}')
     file_dict = json_tools.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
-    LOGGER.debug(f'file_dict: {file_dict}')
 
     return file_dict
 
@@ -130,7 +92,6 @@ def get_ordered_shapes_list(default):
                 ordered_shapes_list.insert(0, item)
             else:
                 ordered_shapes_list.append(item)
-    LOGGER.debug(ordered_shapes_list)
 
     return ordered_shapes_list
 
@@ -139,7 +100,6 @@ def get_shape_dicts(shape_name):
     if not shape_name:
         raise NameError('shape_name cannot be empty.')
     if not isinstance(shape_name, string_types):
-        LOGGER.debug(f'shape_name: {shape_name}')
         raise RuntimeError(f'shape_name input should be a of type '
                            f'{string_types}. Given {type(shape_name)}')
     shapes_lib = get_shapes_lib()
@@ -181,4 +141,3 @@ class ShapePresets:
     SQUARE = 'Square'
     TILT = 'Tilt'
     AXES_CTR = 'axes_ctr'
-

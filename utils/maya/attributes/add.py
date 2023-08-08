@@ -5,7 +5,7 @@ from smks_core.utils.maya.axes import AXES
 from smks_core.logging import Indent, LOGGER, SPACE
 from smks_core.utils.maya.attributes.attribute_types \
     import MULTI_ATTRIBUTE_TYPES, MULTI_TO_SIMPLE_TYPES
-from smks_core.utils.maya.exceptions import AttributeNameError
+from smks_core.exceptions import AttributeNameError
 
 
 def add_attr(

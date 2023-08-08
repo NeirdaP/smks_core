@@ -3,7 +3,7 @@ import pymel.core as pm
 import maya.cmds as mc
 # import pprint
 
-from smks_core.utils.maya.exceptions import AttributeNameError
+from smks_core.exceptions import AttributeNameError
 
 FORBIDDEN_ATTRIBUTE_TYPES = ('Tdata', 'typed', )
 FORBIDDEN_DATA_TYPES = ('TdataNumeric', 'double2')

@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya.display import message
 from smks_core.utils.maya.dialogs import file_dialog
 
-from smks_core.utils.maya.exceptions import SelectionError
+from smks_core.exceptions import SelectionError
 
 from smks_core.utils.maya.selection import get_selected_curves
 from smks_core.utils.maya.selection import track_select_order

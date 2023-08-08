@@ -1,4 +1,4 @@
-from smks_core.utils.maya.exceptions import SupaException
+from smks_core.exceptions import SupaException
 
 
 class MayaLimbModelTypeError(SupaException):

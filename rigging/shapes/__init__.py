@@ -4,7 +4,7 @@ from smks_core.rigging import create_multi
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.utils.maya import DEFAULT_SCALE
+from smks_core.utils.maya.xforms import DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS
 
 
