@@ -31,18 +31,15 @@ class ProgressWindowController(object):
 
     def _get_save_timestamp(self):
         timestamp = os.path.getmtime(self.file_path)
-        LOGGER.debug('timestamp: {}'.format(timestamp))
         return timestamp
 
     def _get_version(self):
         date_time = datetime.datetime.fromtimestamp(
             self._get_save_timestamp()).isoformat()
-        LOGGER.debug('date_time: {}'.format(date_time))
 
         day, hour = date_time.split('T')
         nice_hour = hour.split('.')[0]
         nice_date = '_'.join([day, nice_hour])
-        LOGGER.debug('nice_date: {}'.format(nice_date))
         return nice_date
 
     @staticmethod

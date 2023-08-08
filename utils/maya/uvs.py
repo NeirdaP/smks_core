@@ -86,9 +86,6 @@ def get_source_shapes_dict(source_msh):
         shapes = get_sorted_shapes_dict(source_msh, shape_type=shape_type)
         list_tools.print_list(shapes, 'source_{}_shapes'.format(shape_type), 2)
         source_shapes[shape_type] = shapes
-        if shape_type == 'orig' and shapes:
-            LOGGER.debug(f'{SPACE * 2}using {shape_type} shapes as source '
-                         f'shapes...')
     return source_shapes
 
 
@@ -200,7 +197,6 @@ def get_valid_source_shape(source_msh, indent=0):
 
 def get_valid_dest_shape(dest_msh):
     """Check if input meshes are valid for UV transfer."""
-    LOGGER.debug('dest_msh: {}'.format(dest_msh))
     dest_shapes = get_destination_shapes_dict(dest_msh)
     valid_dest_shapes = []
     for shape_type in ('orig', 'deformed'):

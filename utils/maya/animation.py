@@ -482,10 +482,8 @@ def select_anim_curves():
 
 
 def offset_anim_curve(anim_curve, offset):
-    """Offset a single Animation Curve.
-
-    :return: None
-    :rtype: None
+    """
+    Offset a single Animation Curve.
     """
     mc.keyframe(anim_curve, e=True, iub=True, r=True, o='move', tc=offset)
 

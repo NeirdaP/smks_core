@@ -2,7 +2,6 @@ from smks_core.logging import LOGGER
 import maya.cmds as mc
 
 
-
 # def undoable(func):
 #     """Pack the entire function exectution into a single undoChunk."""
 #     def inner(*args, **kwargs):
@@ -25,16 +24,13 @@ def warn_symmetry(func):
     decorated function.
     """
     def inner(*args, **kwargs):
-        LOGGER.debug(
-            "Applying 'warn_symmetry' decorator to func: {}...".format(
-                func.__name__))
         sym_on = mc.symmetricModelling(q=True)
         try:
             func(*args, **kwargs)
         finally:
             if sym_on:
-                LOGGER.warning(
-                    'Symmetry is active and selection may be symmetrized.')
+                LOGGER.warning('Symmetry is active and selection may be '
+                               'symmetrized.')
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__
     return inner

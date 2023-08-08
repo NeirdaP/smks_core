@@ -133,17 +133,10 @@ def get_pivots_center(items, create_loc=False):
     if not items:
         raise RuntimeError('Expected a list of items, got: {}'.format(items))
 
-    LOGGER.debug('items:')
-    for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
-
     flatten_items = pm.ls(items, flatten=True)
     positions = []
-    LOGGER.debug('flatten_items:')
     for item in flatten_items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
         raw_positions = pm.xform(item, q=True, ws=True, t=True)
-        LOGGER.debug('{}raw_positions: {}'.format(SPACE * 2, raw_positions))
         values_amount = len(raw_positions)
         if values_amount % 3:
             raise RuntimeError(
@@ -154,16 +147,10 @@ def get_pivots_center(items, create_loc=False):
                     type(raw_positions)))
         coordinates_3d = [
             raw_positions[i:i + 3] for i in range(0, len(raw_positions), 3)]
-        LOGGER.debug('{}coordinates_3d:'.format(SPACE * 3))
         for position in coordinates_3d:
-            LOGGER.debug('{}position: {}'.format(SPACE * 4, position))
             positions.append(position)
-    LOGGER.debug('positions:')
-    for position in positions:
-        LOGGER.debug('{}- {}'.format(SPACE, position))
 
     average_position = get_coordinates_average(positions)
-    LOGGER.debug('average_position: {}'.format(average_position))
     if create_loc:
         locator = pm.spaceLocator(n='average_position_loc#')[0]
         pm.xform(locator, ws=True, t=average_position)
@@ -215,12 +202,8 @@ def get_chain_length(items):
     length = 0
     for i, item in enumerate(items):
         if i:
-            LOGGER.debug(
-                'getting length between {} and {}'.format(items[i - 1], item))
             segment_length = get_distance_between_items(
                 items[i - 1], item)
-            LOGGER.debug(
-                '{}segment_length: {}'.format(SPACE, segment_length))
             length += segment_length
     return length
 
@@ -321,7 +304,6 @@ def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
     :return:
     :rtype:
     """
-    LOGGER.debug(f'Getting mirror_position from {item} (parent {parent})...')
     return [iwp * mir - pwp for iwp, pwp, mir in zip(
             pm.xform(item, q=True, ws=True, t=True),
             pm.xform(parent, q=True, ws=True, t=True),
@@ -352,19 +334,13 @@ def get_difference_vector_from_items(initial_item, terminal_item):
     :rtype: (float, float, float)
     """
     ind = Indent(0)
-    LOGGER.debug(f'{ind.nt()}Getting local vector from...')
-    LOGGER.debug(f'{ind.nt(1)}initial_item: {initial_item}')
-    LOGGER.debug(f'{ind.nt(1)}terminal_item: {terminal_item}')
     if any([not initial_item, not terminal_item]):
         raise ValueError(f'Expected both a source and a destination items, '
                          f'got: \'{initial_item}\', \'{terminal_item}\'.')
     kwargs = {'q': True, 'ws': True, 't': True}
     initial_point = pm.xform(initial_item, **kwargs)
-    LOGGER.debug(f'{ind.nt(2)}initial_point: {initial_point}')
     terminal_point = pm.xform(terminal_item, **kwargs)
-    LOGGER.debug(f'{ind.nt(2)}terminal_point: {terminal_point}')
     difference_vector = get_difference_vector(initial_point, terminal_point)
-    LOGGER.debug(f'{ind.nt(1)}difference_vector: {difference_vector}')
     return difference_vector
 
 
@@ -381,17 +357,12 @@ def get_local_normalized_vector(initial_item, terminal_item):
     :return: local 3d vector
     :rtype: tuple, list
     """
-    LOGGER.info('Getting local_normalized_vector...')
-    LOGGER.info(f'item1: {initial_item}')
-    LOGGER.info(f'item2: {terminal_item}')
     if any([not initial_item, not terminal_item]):
         raise ValueError(f'Expected both a source and a destination items, '
                          f'got: \'{initial_item}\', \'{terminal_item}\'.')
     local_position = get_difference_vector_from_items(initial_item,
                                                       terminal_item)
-    LOGGER.info(f'local_position: {local_position}')
     local_vector = get_normalized_vector(local_position)
-    LOGGER.info(f'local_vector: {local_vector}')
     return local_vector
 
 
@@ -412,24 +383,14 @@ def get_dot_projection(origin_item, vector1_item, vector2_item):
     kwargs = {'q': True, 'ws': True, 't': True}
 
     origin_vector = pm.xform(origin_item, **kwargs)
-    LOGGER.info(f'origin_vector: {origin_vector}')
-
     vector1_item_world_pos = pm.xform(vector1_item, **kwargs)
-    LOGGER.info(f'vector1_item_world_pos: {vector1_item_world_pos}')
-
     vector2_item_world_pos = pm.xform(vector2_item, **kwargs)
-    LOGGER.info(f'vector2_item_world_pos: {vector2_item_world_pos}')
-
     vector1 = [a - b for a, b in zip(vector1_item_world_pos, origin_vector)]
     vector2 = [a - b for a, b in zip(vector2_item_world_pos, origin_vector)]
-
     normalized_vector1 = get_normalized_vector(vector1)
-
     dot_product = get_dot_product(normalized_vector1, vector2)
-
     intersection_point = [(v1 * dot_product) + origin for v1, origin
                           in zip(normalized_vector1, origin_vector)]
-    LOGGER.info(f'intersection_point: {intersection_point}')
     return intersection_point
 
 

@@ -1,101 +1,82 @@
-from smks_core.logging import LOGGER, SPACE
-import maya.cmds
+import maya.cmds as mc
+
 from smks_core.rigging import rivet
 
 
 def get_closest_face(ref_item, geometry):
-    logger = LOGGER.getLogger("smks_core.maya")
-
-    if maya.cmds.objExists(ref_item) == 0:
+    if mc.objExists(ref_item) == 0:
         raise NameError("Given ref_item '{}' does not exist".format(ref_item))
 
-    locator = maya.cmds.spaceLocator(name='{}_tmp_loc'.format(ref_item))
-    maya.cmds.parentConstraint(ref_item, locator)
-    locator_shape = maya.cmds.listRelatives(locator, s=True)[0]
+    locator = mc.spaceLocator(name='{}_tmp_loc'.format(ref_item))
+    mc.parentConstraint(ref_item, locator)
+    locator_shape = mc.listRelatives(locator, s=True)[0]
 
-    poly_mesh_shape = maya.cmds.listRelatives(geometry, s=True)[0]
+    poly_mesh_shape = mc.listRelatives(geometry, s=True)[0]
 
-    closest_point_node = maya.cmds.createNode('closestPointOnMesh')
+    closest_point_node = mc.createNode('closestPointOnMesh')
 
-    maya.cmds.connectAttr(
+    mc.connectAttr(
         '{}.worldPosition[0]'.format(locator_shape),
         '{}.inPosition'.format(closest_point_node)
     )
-    maya.cmds.connectAttr(
+    mc.connectAttr(
         '{}.worldMesh[0]'.format(poly_mesh_shape),
         '{}.inMesh'.format(closest_point_node)
     )
 
-    face_index = maya.cmds.getAttr(
+    face_index = mc.getAttr(
         '{}.closestFaceIndex'.format(closest_point_node)
     )
 
     face = '{}.f[{}]'.format(geometry, face_index)
-    logger.debug('face: {}'.format(face))
 
-    maya.cmds.delete(locator, closest_point_node)
+    mc.delete(locator, closest_point_node)
 
     return face
 
-    maya.cmds.select(face, replace=True)
+    mc.select(face, replace=True)
 
-    logger.debug(maya.cmds.xform(face, q=True, ws=True, t=True))
+    logger.debug(mc.xform(face, q=True, ws=True, t=True))
 
 
 def get_closest_edges(ref_item, geometry):
-    logger = LOGGER.getLogger("smks_core.maya")
-
     face = get_closest_face(ref_item, geometry)
 
-    # vertices_collapsed = maya.cmds.polyListComponentConversion(
+    # vertices_collapsed = mc.polyListComponentConversion(
     #     face, fromFace=True, toVertex=True
     # )
-    # vertices = maya.cmds.ls(vertices_collapsed, fl=True)
+    # vertices = mc.ls(vertices_collapsed, fl=True)
     # logger.debug( 'vertices: {}'.format(vertices)
 
-    edges_collapsed = maya.cmds.polyListComponentConversion(
+    edges_collapsed = mc.polyListComponentConversion(
         face, fromFace=True, toEdge=True
     )
-    edges = maya.cmds.ls(edges_collapsed, fl=True)
-    logger.debug('edges: {}'.format(edges))
+    edges = mc.ls(edges_collapsed, fl=True)
 
     closest_edges = []
     used_vertices = []
     for edge in edges:
-        logger.debug('{}edge: {}'.format(edge))
-        vertices_collapsed = maya.cmds.polyListComponentConversion(
-            edge, fromEdge=True, toVertex=True
-        )
-        vertex1, vertex2 = maya.cmds.ls(vertices_collapsed, fl=True)
-        logger.debug('{}vertex1: {}'.format(SPACE * 2, vertex1))
-        logger.debug('{}vertex2: {}'.format(SPACE * 2, vertex2))
-        logger.debug('{}used_vertices: {}'.format(SPACE * 2, used_vertices))
+        vertices_collapsed = mc.polyListComponentConversion(
+            edge, fromEdge=True, toVertex=True)
+        vertex1, vertex2 = mc.ls(vertices_collapsed, fl=True)
         if vertex1 not in used_vertices and vertex2 not in used_vertices:
-            logger.debug(
-                '{}vertices are not yet in used_vertices.'.format(SPACE * 3))
             used_vertices.extend([vertex1, vertex2])
             closest_edges.append(edge)
-
-        logger.debug('')
-
-    logger.debug('closest_edges: {}'.format(closest_edges))
-    maya.cmds.select(closest_edges, replace=True)
+    mc.select(closest_edges, replace=True)
     return closest_edges
 
 
 def create_closest_rivet(ref_item, geometry, auto_parent=False):
-    if maya.cmds.objExists(ref_item) == 0:
-        raise NameError("Given ref_item '{}' does not exist".format(ref_item))
+    if mc.objExists(ref_item) == 0:
+        raise NameError(f"Given ref_item '{ref_item}' does not exist")
 
-    if maya.cmds.objExists(geometry) == 0:
-        raise NameError("Given geometry '{}' does not exist".format(geometry))
+    if mc.objExists(geometry) == 0:
+        raise NameError(f"Given geometry '{geometry}' does not exist")
 
     closest_edges = get_closest_edges(ref_item, geometry)
 
-    new_rivet = rivet.create(
-        closest_edges, '{}_rivet'.format(ref_item)
-    )
+    new_rivet = rivet.create(closest_edges, f'{ref_item}_rivet')
 
     auto_parent = True  # tmp
     if auto_parent:
-        maya.cmds.parent(ref_item, new_rivet)
+        mc.parent(ref_item, new_rivet)

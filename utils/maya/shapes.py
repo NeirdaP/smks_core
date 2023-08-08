@@ -102,29 +102,20 @@ def get_shapes_from_set(set_name):
         for item in set_members:
             shapes.extend(pm.listRelatives(item, ad=True, shape=True))
 
-    LOGGER.debug('shapes:')
-    for shape in shapes:
-        LOGGER.debug('    - {}'.format(shape))
-
     return shapes
 
 
 def get_deformable_items(indent=0):
     """Get Deformable Items."""
-    LOGGER.debug('{}Getting deformable_items...'.format(SPACE * indent))
     deformable_items = []
     items = pm.ls(type=DEFORMABLE_TYPES, long=True)
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), item))
         transforms = pm.listRelatives(item, parent=True, fullPath=True)
         if len(transforms) != 1:
             raise IndexError('Unexpected amount of transforms')
         transform = transforms[0]
         if transform not in deformable_items:
             deformable_items.append(transform)
-    if not deformable_items:
-        LOGGER.debug('{}No deformable item in the scene.'.format(
-            SPACE * indent))
     return deformable_items
 
 
@@ -135,56 +126,35 @@ def get_ghost_shapes(item):
     shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
     if pm.objectType(item) in DEFORMABLE_TYPES:
         shapes = [item]
-    LOGGER.debug('shapes: {}'.format(shapes))
 
     ghost_shapes = []
     for shape in shapes:
-        LOGGER.debug('{}- {}'.format(SPACE, shape))
         connections = pm.listConnections(shape)
         if connections:
-            LOGGER.debug('{}connections ({}): {}'.format(
-                SPACE * 2, len(connections), connections))
             real_connections = []
             for connection in connections:
                 if pm.objectType(connection) != 'hyperLayout':
                     real_connections.append(connection)
-            LOGGER.debug('{}real_connections ({}): {}'.format(
-                SPACE * 2, len(real_connections), real_connections))
             if not real_connections:
                 if shape.intermediateObject.get():
                     ghost_shapes.append(shape)
         else:
             if shape.intermediateObject.get():
                 ghost_shapes.append(shape)
-    if ghost_shapes:
-        LOGGER.debug('ghost_shapes:')
-        for ghost_shape in ghost_shapes:
-            LOGGER.debug('{}- {}'.format(SPACE, ghost_shape))
-    else:
-        LOGGER.debug('No ghost_shape found.')
     return ghost_shapes
 
 
 def get_items_ghost_shapes(items=[], indent=0):
     """Get Items Ghost Shapes."""
-    LOGGER.debug('{}Getting {} items ghost shapes...'.format(
-        SPACE * indent, len(items)))
     items_ghost_shapes = []
     if not items:
         items = get_deformable_items(indent=indent + 1)
-        LOGGER.debug(
-            'No item provided, using the entire scene ({} deformable items)...'
-            .format(len(items)))
         if not items:
             raise RuntimeError('No deformable item found from the scene')
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE * (indent + 1), item))
         ghost_shapes = get_ghost_shapes(item)
         if ghost_shapes:
             items_ghost_shapes.extend(ghost_shapes)
-    LOGGER.debug(
-        '{}Found {} ghost shapes from {} items.'.format(
-            SPACE * indent, len(items_ghost_shapes), len(items)))
     return items_ghost_shapes
 
 
@@ -208,15 +178,11 @@ def delete_items_ghost_shapes(items=[], force_unlock=True, indent=0):
     if ghost_shapes:
         amount = len(ghost_shapes)
         plural = 's' * (amount > 1)
-        LOGGER.debug('Deleting {} ghost shape{}...'.format(amount, plural))
         for shape in ghost_shapes:
-            LOGGER.debug('{}- {}'.format(SPACE, shape))
             locked = pm.lockNode(shape, query=True)
             if locked and force_unlock:
                 pm.lockNode(shape, lock=False)
             pm.delete(shape)
-        LOGGER.debug(
-            'Successfully deleted {} ghost shape{}.'.format(amount, plural))
     return amount
 
 
@@ -249,20 +215,17 @@ def get_ring_centers(c=True, j=True):
             # posi = pm.getAttr(clust[0] + 'HandleShape.origin')
             posi = clust[0].HandleShape.origin.get()
             position = (posi[0][0], posi[0][1], posi[0][2])
-            LOGGER.debug('position: {}'.format(position))
             if c:
                 points += ('-p {} {} {} '.format(*position))
             if j:
                 joints.append(pm.joint(p=position))
             # pm.delete(clust[0])
         if c:
-            LOGGER.debug('points: {}'.format(points))
             out.append(mel.eval(points))
         if j:
             for i in reversed(list(range(1, len(edges)))):
                 pm.parent(joints[i], joints[i - 1])
-            pm.joint(
-                joints[0], e=True, oj='xyz', sao='zup', ch=True, zso=True)
+            pm.joint(joints[0], e=True, oj='xyz', sao='zup', ch=True, zso=True)
             pm.joint(joints[-1], e=True, o=(0, 0, 0))
             out.append(joints[0])
         pm.select(out)
@@ -273,14 +236,12 @@ def get_ring_centers(c=True, j=True):
 
 def add_locator_shape(item):
     """Add a locator shape to the given item (should be a transform)."""
-    LOGGER.debug("Adding locator shape to item {}...".format(item))
     previous_shapes = pm.listRelatives(item, shapes=True)
     locator = pm.spaceLocator()
 
     locator_shape = pm.listRelatives(locator, shapes=True)
     new_name = '{}_loc_shape'.format(item)
     locator_shape = pm.rename(locator_shape, new_name)
-    LOGGER.debug('locator_shape: {}'.format(locator_shape))
     pm.parent(locator_shape, item, r=True, s=True)
 
     # Delete locator transform
@@ -309,7 +270,6 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     else:
         input_shape = input_geometry
     shape_type = pm.objectType(input_shape)
-    LOGGER.debug('shape_type: {}'.format(shape_type))
 
     # Create a closestPointOn'Geometry' node
     node_name = {
@@ -326,7 +286,6 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     # Connect input_position into closestPointOnSurface node inPosition attr
     input_world_position = pm.xform(
         item_ref_position, query=True, ws=True, t=True)
-    LOGGER.debug('input_world_position: {}'.format(input_world_position))
     closest_point_node.inPosition.set(*input_world_position)
 
     # Connect input_surface into closestPointOnSurface node inputSurface attr
@@ -343,8 +302,6 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     pm.select(clear=True)
     pm.delete(closest_point_node)
 
-    # Return the output UV values
-    LOGGER.debug('UV output: {}'.format(output))
     return output
 
 
@@ -354,13 +311,7 @@ def set_smooth_level(shape, smooth_level):
     for sub_shape in sub_shapes:
         if pm.objExists(sub_shape):
             if smooth_level > 3:
-                LOGGER.debug(
-                    "{}Warning: Smooth level is too high, clamping to 3"
-                    .format(SPACE * 4))
                 smooth_level = 3
-
-            LOGGER.debug("{}sub_shape: '{}'".format(SPACE * 3, sub_shape))
-            LOGGER.debug("{}smooth_level: {}".format(SPACE * 3, smooth_level))
 
             # mc.setAttr('{}.smoothLevel'.format(sub_shape, smooth_level))
             sub_shape.smoothLevel.set(smooth_level)
@@ -373,25 +324,14 @@ def optimize_smooth(items):
         for item in items:
             shapes = []
             if pm.objectType(item) == "transform":
-                LOGGER.debug(
-                    "{}Getting '{}' 's shapes...".format(SPACE * 4, item))
                 shapes = pm.listRelatives(item, c=True, s=True)
             else:
                 shapes = items
 
-            LOGGER.debug("shapes: ".format(SPACE * 3))
-            for shape in shapes:
-                LOGGER.debug('{}- {}'.format(SPACE * 4, shape))
-
             if shapes:
                 for shape in shapes:
                     if pm.objectType(shape) == "mesh":
-                        LOGGER.debug(
-                            "{}optimizing shape '{}'..."
-                            .format(SPACE * 6, shape))
                         set_smooth_level(shape, 1)
-    else:
-        LOGGER.debug('{}No item given.'.format(SPACE * 6))
 
 
 def get_shape_atomic_components(shape):
@@ -401,17 +341,14 @@ def get_shape_atomic_components(shape):
         return []
 
     component_name = COMPONENT_NAMES.get(pm.objectType(shape))
-    LOGGER.debug('component_name: {}'.format(component_name))
     if not component_name:
         raise TypeError(
             'No component_name could be found for pm.objectType(shape) {}'
             .format(pm.objectType(shape)))
 
     pattern = '{}.{}'.format(shape, component_name)
-    LOGGER.debug('pattern: {}'.format(pattern))
 
     atomic_components = pm.ls(pattern, fl=True)
-    LOGGER.debug('atomic_components: {}'.format(atomic_components))
     return atomic_components
 
 
@@ -496,9 +433,6 @@ def scale_shapes(item, scale=(1, 1, 1)):
     components = get_atomic_components([item])
     pm.select(clear=True)
     sx, sy, sz = scale
-    LOGGER.debug('sx: {}'.format(sx))
-    LOGGER.debug('sy: {}'.format(sy))
-    LOGGER.debug('sz: {}'.format(sz))
     pm.scale(components, scale)
 
 

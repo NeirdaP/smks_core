@@ -19,42 +19,26 @@ def node_is_referenced(node):
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
     """Return every ref node from the current scene."""
     ref_nodes = mc.ls(type='reference')
-    LOGGER.debug('{}Getting ref_nodes...'.format(SPACE * (indent)))
     if ignore_shared_ref_node:
-        LOGGER.debug(
-            '{}{} is the default ref node and will be ignored.'.format(
-                SPACE * (indent + 3), lib.SHARED_REF_NODE))
         if lib.SHARED_REF_NODE in ref_nodes:
             ref_nodes.remove(lib.SHARED_REF_NODE)
 
     if top_only:
-        LOGGER.debug('{}Top-References-Nodes-Only mode is ON'.format(
-            SPACE * (indent)))
         top_ref_nodes = []
         for ref_node in ref_nodes:
-            LOGGER.debug('{}- {}'.format(SPACE * (indent + 2), ref_node))
             if 'sharedReferenceNode' not in ref_node:
                 top_ref = mc.referenceQuery(
                     ref_node, referenceNode=True, topReference=True)
                 if ref_node == top_ref:
                     top_ref_nodes.append(ref_node)
-            else:
-                LOGGER.debug(
-                    '{}Skipping ref_node {}'.format(
-                        SPACE * (indent + 3), ref_node))
-        LOGGER.debug('{}Returning {} top_ref_nodes'.format(
-            SPACE * (indent), len(top_ref_nodes)))
         return top_ref_nodes
     else:
-        LOGGER.debug('{}Returning {} ref_nodes'.format(
-            SPACE * (indent), len(ref_nodes)))
         return ref_nodes
 
 
 def get_refEdits(file_path=''):
     """Return Reference Edits."""
     edit_nodes = mc.referenceQuery(file_path, en=True)
-    print("\n\nEdit Nodes: %d" % len(edit_nodes))
     for edit_node in edit_nodes:
         print(edit_node)
 
@@ -79,7 +63,6 @@ def get_refEdits(file_path=''):
 
 def remove_reference_editCommands(file_path='', editCommand=''):
     """Remove Reference Edit."""
-    LOGGER.debug("Make sure that reference is unloaded")
     load_state = mc.referenceQuery(file_path, il=True)
     print("\nLoad State of the Reference: %d" % load_state)
 
@@ -91,34 +74,26 @@ def remove_reference_editCommands(file_path='', editCommand=''):
 def get_references(mode=0):
     """Return every reference nodes from current scene."""
     ref_nodes = get_ref_nodes()
-    LOGGER.debug('ref_nodes:')
 
     loaded_ref_nodes = []
     namespaces = []
     for ref_node in ref_nodes:
-        LOGGER.debug('{}- {}'.format(SPACE, ref_node))
         if ref_node == lib.SHARED_REF_NODE:
-            LOGGER.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
         if mc.referenceQuery(ref_node, isNodeReferenced=True):
-            LOGGER.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
         if ref_node == '_UNKNOWN_REF_NODE_':
-            LOGGER.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
 
         load_state = False
         try:
             load_state = mc.referenceQuery(ref_node, isLoaded=True)
         except Exception:
-            LOGGER.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
 
         if not load_state:
-            LOGGER.debug('{}Not loaded.'.format(SPACE * 2))
             continue
         namespace = mc.referenceQuery(ref_node, namespace=True)
-        LOGGER.debug('{}namespace: {}'.format(SPACE * 2, namespace))
         loaded_ref_nodes.append(ref_node)
         namespaces.append(namespace)
 
@@ -142,15 +117,12 @@ def get_ref_namespace(ref_node, short_name=True):
                 ref_node, item_type))
     ref_ns = mc.referenceQuery(
         ref_node, namespace=True, shortName=short_name)
-    LOGGER.debug("Ref node '{}' namespace is: '{}'".format(ref_node, ref_ns))
     return ref_ns
 
 
 def get_ref_file_path(ref_node):
     """Return the file_path for any given reference Node."""
     file_path = mc.referenceQuery(ref_node, filename=True)
-    LOGGER.debug("Ref node '{}' file_path is: '{}'".format(
-        ref_node, file_path))
     return file_path
 
 
@@ -168,34 +140,16 @@ def import_reference(ref_node, indent=0):
     Import given reference node's content into scene
     """
     filename = mc.referenceQuery(ref_node, filename=True)
-    LOGGER.debug("{}filename: '{}'...".format(SPACE * (indent), filename))
 
     reference_namespace = mc.referenceQuery(ref_node, namespace=True)
-    LOGGER.debug("{}reference_namespace: '{}'...".format(
-        SPACE * (indent), reference_namespace))
 
     # import reference filename
-    LOGGER.debug(
-        "{}Importing reference from '{}'...".format(
-            SPACE * (indent + 1), filename))
     mc.file(filename, importReference=True)
 
-    LOGGER.debug(
-        "{}Checking current namespace...".format(SPACE * 3))
     current_namespace = mc.namespaceInfo(currentNamespace=True)
-    LOGGER.debug("{}current_namespace: '{}'".format(
-        SPACE * (indent + 2), current_namespace))
 
     if current_namespace == reference_namespace:
-        LOGGER.debug(
-            "{}current_namespace is reference_namespace :'{}'."
-            .format(SPACE * (indent + 3), reference_namespace))
-        LOGGER.debug(
-            "{}Setting current_namespace to root namespace '{}' "
-            "instead...".format(SPACE * (indent + 4), lib.ROOT_NS))
         mc.namespace(setNamespace=lib.ROOT_NS)
-        LOGGER.debug("{}current_namespace: '{}'".format(
-            SPACE * 5, mc.namespaceInfo(currentNamespace=True)))
 
     # LOGGER.debug(
     #     "{}Moving reference_namespace ({})'s content to "
@@ -214,18 +168,13 @@ def import_reference(ref_node, indent=0):
 def import_references(delete_namespace=True, max_imbrication_degree=8):
     """Import every file from reference in the scene."""
     # List all references
-
-    LOGGER.debug("Getting ref_nodes...")
     i = 0
     imported_nodes = []
     while i < max_imbrication_degree:
         ref_nodes = get_ref_nodes()
-        LOGGER.debug("{}Found {} ref_nodes.".format(SPACE, len(ref_nodes)))
         if not ref_nodes:
-            LOGGER.debug('No reference_node to import.')
             break
         if ref_nodes:
-            LOGGER.debug("Importing ref_nodes...")
             for ref_node in ref_nodes:
                 # Get file name for each reference
                 LOGGER.info("{}- {}...".format(SPACE, ref_node))
@@ -249,10 +198,7 @@ def import_references(delete_namespace=True, max_imbrication_degree=8):
 def get_ref_root_nodes(ref_node):
     """Return transform type root nodes of a given reference."""
     content_nodes = mc.referenceQuery(ref_node, nodes=True)
-    transforms = mc.ls(content_nodes[0], l=True, type='transform')
-    for transform in transforms:
-        LOGGER.debug(transform)
-    return transforms
+    return mc.ls(content_nodes[0], l=True, type='transform')
 
 
 def delete_ref_nodes():

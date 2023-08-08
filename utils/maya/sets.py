@@ -37,9 +37,7 @@ def get_containing_sets(item=None):
 
     containing_sets = []
     for selection_set in all_sets:
-        LOGGER.debug('selection_set: {}'.format(selection_set))
         if mc.sets(item, im=selection_set):
-            LOGGER.debug('{} is a member of {}'.format(item, selection_set))
             containing_sets.append(selection_set)
 
     if not containing_sets:
@@ -61,12 +59,6 @@ def get_non_set_members_by_pattern(
         containing_sets = get_containing_sets(anim)
         if not containing_sets:
             non_set_members.append(anim)
-    if non_set_members:
-        LOGGER.info('{}Found {} non set members'.format(
-            ind.nt(), non_set_members))
-        for non_set_member in non_set_members:
-            LOGGER.debug('{}- {}'.format(ind.nt(1), non_set_member))
-
     if select:
         mc.select(non_set_members, r=True)
 

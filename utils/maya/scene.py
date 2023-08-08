@@ -52,27 +52,13 @@ def load_plugin(plugin_list):
 
 
 def wipe_plugins():
-    LOGGER.debug('Looking for unknown plugins in the scene...')
     unknownPlugins = mc.unknownPlugin(q=True, list=True)
     if unknownPlugins:
-        LOGGER.debug(
-            '{}Found {} unknown plugins:'.format(SPACE, len(unknownPlugins)))
         for plugin in unknownPlugins:
-            LOGGER.debug('{}- {}'.format(SPACE * 2, plugin))
-
-        LOGGER.debug('')
-        LOGGER.debug("{}Removing plugins...".format(SPACE * 2))
-        for plugin in unknownPlugins:
-            LOGGER.debug("{}Removing '{}'...".format(SPACE * 3, plugin))
             try:
                 mc.unknownPlugin(plugin, remove=True)
             except Exception:
                 traceback.print_exc()
-        LOGGER.debug('Scene was cleaned from Unknown plugins.')
-
-    else:
-        LOGGER.debug('No Unknown plugins found in the scene.')
-
 
 #  __   ___       ___  __  ___    __
 # /__` |__  |    |__  /  `  |  | /  \ |\ |
@@ -132,14 +118,9 @@ def get_empty_layers():
     layers = mc.ls(typ='displayLayer')
     empty_layers = []
     if layers:
-        LOGGER.debug('scene has {} display layers:'.format(len(layers)))
         for layer in layers:
-            LOGGER.debug('{}- {}'.format(SPACE, layer))
             members = mc.editDisplayLayerMembers(layer, query=True)
-            if members:
-                LOGGER.debug('{}{} members'.format(SPACE * 2, len(members)))
-            else:
-                LOGGER.debug('{} no member'.format(SPACE * 2))
+            if not members:
                 empty_layers.append(layer)
     return empty_layers
 
@@ -147,11 +128,10 @@ def get_empty_layers():
 def delete_empty_layers():
     empty_layers = get_empty_layers()
     for layer in empty_layers:
-        LOGGER.debug('deleting layer: {}...'.format(layer))
         try:
             mc.delete(layer)
         except Exception as e:
-            print(('Exception: {}'.format(e)))
+            pass
 
 
 #            __   __
@@ -164,8 +144,6 @@ def open_chunk():
 
     This allows user to undo all the rigging in a single Undo command
     """
-    LOGGER.debug(
-        '\n{0}\nOpening rig_eye Undo Chunk\n{0}'.format('-' * 80))
     mc.undoInfo(openChunk=True)
 
 
@@ -175,8 +153,6 @@ def close_chunk():
 
     This allows user to undo all the rigging in a single Undo command
     """
-    LOGGER.debug(
-        '\n{0}\nClosing rig_eye Undo Chunk\n{0}'.format('-' * 80))
     mc.undoInfo(closeChunk=True)
 
 
@@ -185,16 +161,11 @@ def close_chunk():
 # |___ \__/ \__, |  \ .__/
 #
 def lock_node(item, state):
-    LOGGER.debug("setting lock state '{}' to item: {}".format(state, item))
     if not mc.objExists(item):
         raise RuntimeError('item {} does not exist.'.format(item))
     action = '{}lock'.format((1 - state) * 'un')
-    LOGGER.debug('action: {}'.format(action))
-    if mc.lockNode(item, q=True)[0] is state:
-        LOGGER.debug('item {} was already {}ed'.format(
-            item, action))
-    else:
-        LOGGER.debug('{}ing item {}...'.format(action, item))
+    node_state = mc.lockNode(item, q=True)[0]
+    if node_state != state:
         mc.lockNode(item, lock=state)
 
 
@@ -218,7 +189,6 @@ def get_all_transforms():
 
 
 def delete_unused_nodes():
-    LOGGER.debug('Looking for unused nodes in the scene...')
     maya.mel.eval('MLdeleteUnused;')
     return 0
 

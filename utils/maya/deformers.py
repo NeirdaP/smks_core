@@ -1,8 +1,7 @@
 """Deformers Module."""
-from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
-import maya.mel
+
 from smks_core.utils.python import list_tools
 
 
@@ -13,19 +12,15 @@ def get_deformer_from_handle(handle):
     """Return nonLinear deformer node connected to given handle."""
     connections = pm.listConnections(handle)
     deformers = []
-    LOGGER.debug('{} connections:'.format(handle))
     for connection in connections:
-        LOGGER.debug(
-            '{}- {} ({})'.format(SPACE, connection, connection.type()))
         if connection.type() == 'nonLinear' and connection not in deformers:
             deformers.append(connection)
     if not deformers:
-        raise RuntimeError(
-            'Unable to find a deformer from given handle {}.'.format(handle))
+        raise RuntimeError(f'Unable to find a deformer from given handle '
+                           f'{handle}.')
     if len(deformers) > 1:
-        raise RuntimeError(
-            'More than one deformer has been found from handle {}.'.format(
-                handle))
+        raise RuntimeError(f'More than one deformer has been found from handle '
+                           f'{handle}')
     return deformers[0]
 
 
@@ -38,58 +33,29 @@ def get_related_deformer(item='', deformer_type=''):
     intermediate_type = 'objectSet'
 
     if mc.objExists(item) == 0:
-        mc.headsUpMessage(
-            "Error: Give, item doesn't exist. Can only find a deformer from a "
-            "given item.")
-
-    LOGGER.debug(
-        '{}Looking for item {}" shapes (no intermediate)...'
-        .format(SPACE, item))
+        mc.headsUpMessage("Error: Give, item doesn't exist. Can only find a "
+                          "deformer from a given item.")
     shapes = mc.listRelatives(item, shapes=True, ni=True)
 
     if not shapes:
-        LOGGER.debug('No shape found on item {}"'.format(SPACE * 2, item))
         return
-
-    LOGGER.debug('{}shapes: {}'.format(SPACE, shapes))
 
     searched_items = []
     for shape in shapes:
-        LOGGER.debug(
-            '{}Looking for connections of type "{}" on shape "{}"...'
-            .format(SPACE * 2, intermediate_type, shape))
         connections = mc.listConnections(shape, s=True, t=intermediate_type)
         if not connections:
-            LOGGER.debug(
-                '{}No connection found on shape {}"'.format(SPACE * 4, shape))
-            # return
             continue
-        LOGGER.debug('{}connections: {}'.format(SPACE * 2, connections))
-
-        LOGGER.debug(
-            '{}\nLooking for sub_connections of type {}" on each connection...'
-            .format(SPACE, deformer_type))
 
         for connection in connections:
-            LOGGER.debug('{}connection: "{}"...'.format(
-                SPACE * 3, connection))
-            sub_connections = mc.listConnections(
-                connection, s=True, t=deformer_type)
+            sub_connections = mc.listConnections(connection, s=True,
+                                                 t=deformer_type)
             if not sub_connections:
-                LOGGER.debug(
-                    '{}No sub_connections found on connection "{}"'
-                    .format(SPACE * 4, connection))
+                continue
             else:
-                LOGGER.debug(
-                    '{}Found sub_connection(s) of type "{}".'
-                    .format(SPACE * 4, deformer_type))
+
                 for sub_connection in sub_connections:
-                    LOGGER.debug(
-                        'sub_connection: {}'.format(SPACE * 5, sub_connection))
                     if sub_connection not in searched_items:
                         searched_items.append(sub_connection)
-
-    LOGGER.debug('{}searched_items: {}'.format(SPACE, searched_items))
     return searched_items
 
 
@@ -107,8 +73,7 @@ def add_wrap(deformed_geo, name='new_wrap#'):
         (('cloth_wrap_geoShape', 'worldMesh[0]'), 'driverPoints[0]'),
     )
     for source_tuple, dest_attr in settings:
-        mc.connectAttr(
-            '.'.join(source_tuple), '.'.join([wrap, dest_attr]))
+        mc.connectAttr('.'.join(source_tuple), '.'.join([wrap, dest_attr]))
     return wrap
 
 
@@ -123,18 +88,16 @@ def force_eval():
 
         return 0
     total_amount = len(skinClusters)
-    mc.headsUpMessage(
-        'Reevaluating {} skinClusters...'.format(total_amount))
+    mc.headsUpMessage(f'Reevaluating {total_amount} skinClusters...')
     count = 0
     for node in skinClusters:
-        envelope_attr = '{}.envelope'.format(node)
+        envelope_attr = f'{node}.envelope'
         current_value = mc.getAttr(envelope_attr)
         if current_value:
             for value in (0, current_value):
                 mc.setAttr(envelope_attr, value)
             count += 1
-    mc.headsUpMessage(
-        'Reevaluated {}/{} skinClusters.'.format(count, total_amount))
+    mc.headsUpMessage(f'Reevaluated {count}/{total_amount} skinClusters.')
     return count
 
 
@@ -143,7 +106,7 @@ class MirrorFfd(object):
 
     @staticmethod
     def _get_max_list(lattice):
-        return [_ - 1 for _ in maya.cmds.lattice(lattice, q=True, dv=True)]
+        return [_ - 1 for _ in mc.lattice(lattice, q=True, dv=True)]
 
     def __init__(self, lattice, lattice2, mirror_axis=(1, 0, 0)):
         """Mirrors Ffd."""
@@ -153,15 +116,13 @@ class MirrorFfd(object):
         self.mirror_axis = mirror_axis
 
         self.sep = '.pt'
-        LOGGER.debug('self.lattice: {}'.format(self.lattice))
 
         self.points = self._get_lattice_points()
 
         self._run()
 
     def _get_lattice_points(self):
-        return maya.cmds.ls(
-            '{}{}{}'.format(self.lattice, self.sep, '[*]' * 3), flatten=True)
+        return mc.ls(f'{self.lattice}{self.sep}[*][*][*]', flatten=True)
 
     def _get_opposite_position(self, position):
         opposite_position = []
@@ -173,43 +134,29 @@ class MirrorFfd(object):
         return opposite_position
 
     def _get_opposite_point(self, point):
-        LOGGER.debug('point: {}'.format(point))
         digits = list_tools.extract_digits(point)
         max_list = self._get_max_list(self.lattice)
 
         mirror_digits = []
         for d, m, a in zip(digits, max_list, self.mirror_axis):
             if a:
-                LOGGER.debug('{}{} - int({})) * {}'.format(SPACE, m, d, a))
                 result = (m - int(d)) * a
-                LOGGER.debug('{}result: {}'.format(SPACE, result))
             else:
                 result = d
             mirror_digits.append(result)
-        LOGGER.debug('mirror_digits: {}'.format(mirror_digits))
 
         mirror_point = self.sep.join([
-            self.lattice2, ''.join(['[{}]'.format(_) for _ in mirror_digits])])
-        LOGGER.debug('mirror_point: {}'.format(mirror_point))
+            self.lattice2, ''.join([f'[{_}]' for _ in mirror_digits])])
         return mirror_point
 
     def _run(self):
-        maya.cmds.undoInfo(openChunk=True)
+        mc.undoInfo(openChunk=True)
         try:
             for point in self.points:
-                LOGGER.debug('{}- {}'.format(SPACE, point))
 
-                position = maya.cmds.xform(point, q=True, os=True, t=True)
-                LOGGER.debug('{}- {}'.format(SPACE, point))
-
+                position = mc.xform(point, q=True, os=True, t=True)
                 opposite_pt = self._get_opposite_point(point)
-                LOGGER.debug(
-                    '{}opposite_pt: {}'.format(SPACE * 2, opposite_pt))
-
                 opposite_pos = self._get_opposite_position(position)
-                LOGGER.debug(
-                    '{}opposite_pos: {}'.format(SPACE * 2, opposite_pos))
-
-                maya.cmds.xform(opposite_pt, os=True, t=opposite_pos)
+                mc.xform(opposite_pt, os=True, t=opposite_pos)
         finally:
-            maya.cmds.undoInfo(closeChunk=True)
+            mc.undoInfo(closeChunk=True)

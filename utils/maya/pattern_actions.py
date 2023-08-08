@@ -40,8 +40,6 @@ def lock_object_from_pattern(name_pattern):
     '''
     logger = LOGGER.getLogger("smks_core.maya")
 
-    logger.debug("Getting '{}' from current scene...".format(name_pattern))
-
     objects_to_lock = maya.cmds.ls(name_pattern, sn=True)
 
     if not objects_to_lock:
@@ -50,14 +48,9 @@ def lock_object_from_pattern(name_pattern):
             .format(name_pattern))
         return
 
-    logger.debug('objects_to_lock:')
     for null in objects_to_lock:
-        logger.debug('{}- {}'.format(SPACE, null))
-
         for attribute in XFORM_ATTRIBUTES:
             null_attribute = '.'.join(null, attribute)
-
-            logger.debug('locking {}...'.format(null_attribute))
             maya.cmds.setAttr(null_attribute, lock=True)
     logger.info(
         "Successfully locked every item from pattern '{}' in the scene."

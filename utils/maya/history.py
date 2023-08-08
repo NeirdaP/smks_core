@@ -41,21 +41,19 @@ def get_interesting_states():
 
 def make_interesting(state=True):
     items = pm.ls('*')
-    exceptions = [
-        'objectSet',
-        'groupId',
-        'groupParts',
-        'shadingEngine',
-        'clusterHandle',
-        'softModHandle',
-        'addDoubleLinear',
-        'baseLattice',
-        'animCurveUU',
-        'animCurveUL',
-        'animCurveUA',
-        'lightLinker',
-        'unitConversion'
-    ]
+    exceptions = ['objectSet',
+                  'groupId',
+                  'groupParts',
+                  'shadingEngine',
+                  'clusterHandle',
+                  'softModHandle',
+                  'addDoubleLinear',
+                  'baseLattice',
+                  'animCurveUU',
+                  'animCurveUL',
+                  'animCurveUA',
+                  'lightLinker',
+                  'unitConversion']
     tried = 0
     succeeded = 0
     for item in items:
@@ -68,8 +66,6 @@ def make_interesting(state=True):
                 succeeded += 1
             except Exception as e:
                 print(e)
-
-    print("Set {}/{} items as {}".format(tried, succeeded, state))
 
 
 def get_history(item):
@@ -84,10 +80,8 @@ def get_history_deformers(item, envelope_attributes=False):
     envelope_attrs = []
     deformers = []
     for history_node in get_history(item):
-        envelope_attr = '{}.envelope'.format(history_node)
+        envelope_attr = f'{history_node}.envelope'
         if pm.objExists(envelope_attr):
-            LOGGER.info('{}Found enveloppe_attr: {}'.format(
-                SPACE, history_node.envelope))
             envelope_attrs.append(history_node.envelope)
             deformers.append(history_node)
 
@@ -98,8 +92,8 @@ def get_history_deformers(item, envelope_attributes=False):
 
 def get_deform_history(item, indent=0):
     history_nodes = mc.listHistory(item, levels=0, allConnections=True)
-    future_history_nodes = mc.listHistory(
-        item, levels=0, future=True, allConnections=True)
+    future_history_nodes = mc.listHistory(item, levels=0, future=True,
+                                          allConnections=True)
     # input_connections = mc.listConnections(
     #     item, source=True, destination=False)
     # input_type_exceptions = ('displayLayer', )
@@ -118,8 +112,4 @@ def get_deform_history(item, indent=0):
         real_history_nodes.append(node)
     for node in future_history_nodes:
         real_history_nodes.append(node)
-    LOGGER.debug("{}item '{}' has {} real_history_nodes".format(
-        SPACE * (indent), item, len(real_history_nodes)))
-    for node in real_history_nodes:
-        LOGGER.debug("{}- {}".format(SPACE * (indent + 1), node))
     return real_history_nodes

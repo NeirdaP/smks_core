@@ -1,7 +1,9 @@
 """Names Module."""
-from smks_core.logging import LOGGER, SPACE
 from maya import cmds as mc, mel
 import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE
+
 from smks_core.utils.maya import scene
 
 
@@ -23,19 +25,12 @@ def resolve_name(name):
     """
     short_name = name.split('|')[-1]
     if not mc.objExists(short_name):
-        LOGGER.debug(
-            "short_name '{}' doesn't exist yet. No need to resolve it.".format(
-                short_name))
         return short_name
     i = 1
     resolved_name = str(short_name)
     while mc.objExists(resolved_name):
         resolved_name = '{}{}'.format(short_name, i)
         i += 1
-    LOGGER.debug(
-        "short_name '{}' already existed. Using resolved_name '{}' instead."
-        .format(short_name, resolved_name))
-
     if not resolved_name:
         raise NameError('Unable to resolve name {}'.format(name))
     return resolved_name
@@ -46,14 +41,11 @@ def get_namespaces_from_items(items):
     """Return Given Items' namespaces."""
     items_namespaces = []
     if items:
-        LOGGER.debug('items ({}):'.format(len(items)))
         for item in items:
-            LOGGER.debug('{} - {}'.format(SPACE, item))
             char_namespaces = get_namespaces_from_item(item)
             if char_namespaces:
                 if char_namespaces not in items_namespaces:
                     items_namespaces.append(char_namespaces)
-        LOGGER.debug('items_namespaces: {}:'.format(items_namespaces))
     else:
         LOGGER.error('No item provided to get namespaces from')
     return items_namespaces
@@ -138,10 +130,8 @@ def get_core_name_from_item(item=None):
 
 
 def get_pattern_from_name_parts(namespaces=[], core_name=''):
-    LOGGER.debug('namespaces: {}'.format(namespaces))
     name_parts = list(namespaces)
     name_parts.append(core_name)
-    LOGGER.debug('name_parts: {}'.format(name_parts))
 
     if name_parts:
         return ':'.join(name_parts)
@@ -155,12 +145,11 @@ def get_replaced_items(items=[], search='', replace=''):
 
     for item in items:
         if not mc.objExists(item):
-            scene.mPrint("Item: '{}' doesn't exist!".format(item))
+            scene.mPrint(f"Item: '{item}' doesn't exist!")
 
     if search == '' and replace == '':
-        scene.mPrint(
-            "Both search and replace are empty!"
-            " select_replaced_items() aborted.")
+        scene.mPrint("Both search and replace are empty! "
+                     "select_replaced_items() aborted.")
 
     replaced_items = []
     for item in items:
@@ -183,8 +172,6 @@ def swap_name_parts(
     """Swap first name particle with second one if side comes first."""
     rename = 0
     for item in items:
-        LOGGER.debug('old_name: {}'.format(item))
-
         name_parts = item.split('_')
 
         new_name_parts = []
@@ -196,20 +183,15 @@ def swap_name_parts(
             new_name_parts[swap_part] = name_parts[search_part]
 
         new_name = '_'.join(new_name_parts)
-        LOGGER.debug('new_name: {}\n'.format(new_name))
 
         if new_name != item:
             mc.rename(item, new_name)
             rename += 1
-
-    LOGGER.debug('Renamed {}/{} items'.format(rename, len(items)))
     return rename
 
 
 def get_items_from_name_pattern(name_pattern):
-    LOGGER.debug('listing items from name_pattern {}...'.format(name_pattern))
     items = mc.ls(name_pattern, sn=True)
-    LOGGER.debug('found {} items'.format(len(items)))
     return items
 
 
@@ -240,18 +222,7 @@ def get_scene_homonyms(by_type=False):
 
 
 def get_homonyms_amount(name):
-    homonyms = pm.ls(name)
-    homonyms_amount = len(homonyms)
-    if not homonyms_amount:
-        LOGGER.debug("No item named '{}' exists in the scene".format(
-            homonyms_amount))
-    if homonyms_amount > 1:
-        LOGGER.debug(
-            "{} items share the name: '{}':".format(homonyms_amount, name))
-        for homonym in homonyms:
-            LOGGER.debug('{}- {}'.format(SPACE, homonym))
-
-    return homonyms_amount
+    return len(pm.ls(name))
 
 
 def check_homonyms(name):
@@ -311,11 +282,8 @@ def filter_name(name, show_namespace=True, search_replace={}):
 
 def derivate_name(name, replace, search_list=('skin', 'jnt')):
     """Derive name."""
-    LOGGER.debug('derivating name {}'.format(name))
     for search in search_list:
-        LOGGER.debug('{}searching for {}...'.format(SPACE, search))
         replaced_name = name.replace(search, replace)
-        LOGGER.debug('{}replaced_name {}'.format(SPACE * 2, replaced_name))
         if replaced_name != name:
             return replaced_name
     return None
@@ -325,13 +293,9 @@ def remove_all_namespaces():
     mc.namespace(setNamespace=':')
     namespaces = mc.namespaceInfo(listOnlyNamespaces=True, recurse=True)
     if namespaces:
-        LOGGER.debug('Found {} namespaces'.format(len(namespaces)))
         for ns in namespaces:
-            LOGGER.debug('{}- {}'.format(SPACE, ns))
             if ns not in ('UI', 'shared'):
-                LOGGER.debug('{}Removing namespace {}...'.format(SPACE, ns))
-                mc.namespace(
-                    removeNamespace=ns, mergeNamespaceWithRoot=True)
+                mc.namespace(removeNamespace=ns, mergeNamespaceWithRoot=True)
 
 
 def split_name_to_digits(name):
@@ -346,8 +310,6 @@ def split_name_to_digits(name):
         if i:
             last_character = name[i - 1]
             if character.isdigit():
-                LOGGER.info('{}Found digit: {}!'.format(
-                    SPACE * (1), character))
                 # if last character was not a digit
                 if not last_character.isdigit():
                     # reinitialize current_part
@@ -363,7 +325,6 @@ def split_name_to_digits(name):
     if current_part:
         name_parts.append(current_part)
 
-    LOGGER.info('{}name_parts: {}'.format(SPACE * (2), name_parts))
     return name_parts
 
 

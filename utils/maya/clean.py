@@ -1,17 +1,22 @@
 import os
-from smks_core.logging import LOGGER, SPACE
+
 import pymel.core as pm
-from . import create_items, decorators, files, shaders as shader_tools, scene
+
+from smks_core.logging import LOGGER
+from smks_core.utils.maya.shapes import DEFAULT_MAYA_SHAPE_SUFFIX
 from smks_core.utils.python import time_tools
-from smks_core.utils.maya import DEFAULT_MAYA_SHAPE_SUFFIX
 from smks_core.pipe import CLEAN_BACKUP_GRP, OBJ_EXPORT_PATH
+
+from smks_core.utils.maya.create_items import create_system_grp
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.files import export_obj, import_file
+from smks_core.utils.maya.shaders import get_assigned_shaders, assign_shader
+from smks_core.utils.maya.scene import get_multiple_shaped_items
 
 
 def _check_imported_nodes(imported_nodes):
     if not imported_nodes:
         raise RuntimeError('Nothing was imported')
-    for _ in imported_nodes:
-        LOGGER.info('{}- {}'.format(SPACE, _))
     if len(imported_nodes) > 2:
         raise RuntimeError('More than 2 nodes have been imported')
 
@@ -24,15 +29,13 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
 
     # Export item into an obj file
     pm.select(item, r=True)
-    exported_obj_file = files.export_obj(os.path.join(OBJ_EXPORT_PATH,
-                                                      f'{item_nice}.obj'))
-    LOGGER.info('exported_obj_file: {}'.format(exported_obj_file))
-    imported_nodes = files.import_file(exported_obj_file)
+    exported_obj_file = export_obj(os.path.join(OBJ_EXPORT_PATH,
+                                                f'{item_nice}.obj'))
+    imported_nodes = import_file(exported_obj_file)
 
     _check_imported_nodes(imported_nodes)
 
     clean_item = pm.PyNode(imported_nodes[0])
-    LOGGER.info('clean_item: {}'.format(clean_item))
 
     # Rename
     pm.rename(item, '_'.join([item_nice, time_tools.get_timestamp()]))
@@ -44,29 +47,23 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
 
     if backup_grp_name:
         if not pm.objExists(backup_grp_name):
-            backup_grp = create_items.create_system_grp(backup_grp_name)
+            backup_grp = create_system_grp(backup_grp_name)
         else:
             backup_grp = pm.PyNode(backup_grp_name)
         pm.parent(item, backup_grp)
         backup_grp.v.set(False)
 
     if clean_item.shortName() != item_short:
-        raise RuntimeError(
-            'clean_item "{}" does not have expected short name "{}"'
-            .format(clean_item.shortName(), item_short))
+        raise RuntimeError(f'clean_item "{clean_item.shortName()}" does not '
+                           f'have expected short name "{item_short}"')
 
-    LOGGER.info(
-        'Cleaned item: "{}" and backup the original item as "{}"'.format(
-            clean_item, item))
+    LOGGER.info(f'Cleaned item: "{clean_item}" and backup the original item '
+                f'as "{item}"')
     return clean_item
 
 
-@decorators.undoable
-def clean_item(
-        item,
-        obj_export=True,
-        # backup_suffix='clean_backup',
-        backup_grp_name=CLEAN_BACKUP_GRP):
+@undoable
+def clean_item(item, obj_export=True, backup_grp_name=CLEAN_BACKUP_GRP):
     """
     Clean given item by exporting it as an obj file, re-importing it and
     re-applying its shaders.
@@ -76,40 +73,33 @@ def clean_item(
 
     items = pm.ls(item.name(), long=False)
     if not items:
-        raise RuntimeError(
-            'No item nammed "{}" exists in the scene.'.format(item))
+        raise RuntimeError(f'No item nammed "{item}" exists in the scene.')
     if len(items) > 1:
-        raise RuntimeError(
-            'More than 1 item is nammed "{}" in the scene.'.format(item))
+        raise RuntimeError(f'More than 1 item is nammed "{item}" in the scene.')
 
     # get shader
-    LOGGER.info('Getting assigned shaders...')
     assigned_shaders = []
     for shape in item.getShapes():
-        shaders = shader_tools.get_assigned_shaders(shape)
+        shaders = get_assigned_shaders(shape)
         if shaders:
             assigned_shaders.extend(shaders)
-    LOGGER.info('assigned_shaders: {}'.format(assigned_shaders))
+    LOGGER.info(f'assigned_shaders: {assigned_shaders}')
 
     assigned_shaders = list(set(assigned_shaders))
 
     assigned_shader = None
     if assigned_shaders:
         if len(assigned_shaders) > 1:
-            raise RuntimeError(
-                'More than one ({}) shaders are connected to item : {}'
-                .format(len(assigned_shaders), item))
+            raise RuntimeError(f'More than one ({len(assigned_shaders)}) '
+                               f'shaders are connected to item : {item}.')
         assigned_shader = assigned_shaders[0]
-    LOGGER.info('assigned_shader: {}'.format(assigned_shader))
     # Store item_nice name, getting rid of Maya invalid caracters
-    # clean_item = item
     if obj_export:
         export_item(item, backup_grp_name)
 
     if assigned_shader:
-        shader_tools.assign_shader(
-            [item],
-            assigned_shader.type(), assigned_shader.name(), use_existing=True)
+        assign_shader([item], assigned_shader.type(), assigned_shader.name(),
+                      use_existing=True)
 
 
 def clean_items(items):
@@ -117,27 +107,23 @@ def clean_items(items):
         raise RuntimeError('No items to clean were provided.')
     cleaned = [clean_item(_) for _ in items]
     if not cleaned:
-        raise RuntimeError(
-            'None of the {} provided items could be cleaned.'.format(
-                len(items)))
-    message = 'Succesfuly cleaned {}/{} items.'.format(
-        len(cleaned), len(items))
+        raise RuntimeError('None of the {len(items)} provided items could be '
+                           'cleaned.')
+    message = f'Successfully cleaned {len(cleaned)}/{len(items)} items.'
     LOGGER.info(message)
     return message
 
 
 def clean_shape_names(shape_suffix=DEFAULT_MAYA_SHAPE_SUFFIX):
     items = pm.ls(type='transform')
-    multiple_shaped_items = scene.get_multiple_shaped_items(items)
+    multiple_shaped_items = get_multiple_shaped_items(items)
     if multiple_shaped_items:
-        raise RuntimeError('{} items have multiple shapes'.format(
-            len(multiple_shaped_items)))
+        raise RuntimeError(f'{len(multiple_shaped_items)} items have multiple '
+                           f'shapes.')
 
     for item in items:
         for shape in item.getShapes():
-            new_shape_name = '{}{}'.format(str(item), shape_suffix)
-            LOGGER.info('{}Renaming {} into {}...'.format(
-                SPACE, str(shape), new_shape_name))
+            new_shape_name = f'{str(item)}{shape_suffix}'
             try:
                 pm.rename(shape, new_shape_name)
             except Exception as e:

@@ -1,4 +1,3 @@
-from smks_core.utils.maya import animation
 import pymel.core as pm
 
 #     _          _                 _   _
