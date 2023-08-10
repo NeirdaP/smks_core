@@ -98,7 +98,7 @@ class IkRigBuilder(BaseRigBuilder):
     ik_anim_grp = item_limb_property('ik_anim_grp', None)
     ik_handle_null = item_limb_property(AttributesEnum.IK_HANDLE_NULL, None)
     switch_anim = item_limb_property(AttributesEnum.SWITCH_ANIM, None)
-    fk_pv = item_limb_property('fk_pv', None)
+    fk_pv = item_limb_property(AttributesEnum.FK_PV, None)
     children_anims_anchor = item_limb_property('children_anims_anchor', None)
     root_null = item_limb_property(AttributesEnum.IK_ROOT_NULL, None)
     offset_null = item_limb_property(AttributesEnum.IK_OFFSET_NULL, None)

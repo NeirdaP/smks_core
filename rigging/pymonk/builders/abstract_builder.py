@@ -3,8 +3,10 @@ from abc import ABC, abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent, SPACE
+from smks_core.utils.maya.attributes import lock_attributes
 
 from smks_core.utils.maya.axes import get_axis_from_vector
+from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes
@@ -707,6 +709,18 @@ class AbstractBuilder(ABC):
         offset_string = operation[1:]
         LOGGER.info(f'offset_string: {offset_string}')
         return float(offset_string) if offset_string else None
+
+    @staticmethod
+    def _lock_item_xforms(item):
+        xform_attrs = list(XFORM_ATTRIBUTES)
+        xform_attrs.append('v')
+        lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=True)
+
+    @staticmethod
+    def _unlock_item_xforms(item):
+        xform_attrs = list(XFORM_ATTRIBUTES)
+        xform_attrs.append('v')
+        lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
 
     def _operate_two_attributes(self, attribute1, attribute2, extra_part,
                                 operation='+'):

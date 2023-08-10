@@ -132,22 +132,6 @@ class AbstractGuideBuilder(AbstractBuilder):
         guide_shader.transparency.set([1, 1, 1])
         return shader_name
 
-    @staticmethod
-    def _lock_item_xforms(item):
-        xform_attrs = list(XFORM_ATTRIBUTES)
-        xform_attrs.append('v')
-        # if exception_attr:
-        #     xform_attrs.remove(exception_attr)
-        lock_attributes([f'{item}.{a}' for a in xform_attrs])
-
-    @staticmethod
-    def _unlock_item_xforms(item):
-        xform_attrs = list(XFORM_ATTRIBUTES)
-        xform_attrs.append('v')
-        # if exception_attr:
-        #     xform_attrs.remove(exception_attr)
-        lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
-
     def _set_guides_display_mode(self):
         visible = []
         try:

@@ -128,3 +128,7 @@ class ReferencedShadingError(SupaException):
 # \__> |___ \__/ |__) /~~\ |___ .__/ \__, /~~\ |___ |___
 class GlobalScaleError(SupaException):
     pass
+
+
+class KinematicsSettingsError(SupaException):
+    pass

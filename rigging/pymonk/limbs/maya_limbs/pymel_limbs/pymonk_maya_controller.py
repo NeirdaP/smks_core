@@ -1,15 +1,17 @@
 import pymel.core as pm
+
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.utils.maya import display
 
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
-from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import MayaLimbModel
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model \
+    import MayaLimbModel
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.shared_controllers.maya_rigging_controller import \
-    MayaRiggingController
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.shared_controllers.maya_rigging_controller \
+    import MayaRiggingController
 
 
 class PymonkMayaController(MayaRiggingController):

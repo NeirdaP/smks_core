@@ -7,9 +7,9 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_connection_manager \
     import MayaLimbConnectionManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    PymelLimbMultiAttributeError, MissingPymelLimbAttributeError, \
-    BaseGuideError, TipGuideError, UpGuideError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import PymelLimbMultiAttributeError, \
+    MissingPymelLimbAttributeError, BaseGuideError, TipGuideError, UpGuideError
 
 
 class MayaLimbProperties(MayaLimbConnectionManager):
@@ -68,6 +68,14 @@ class MayaLimbProperties(MayaLimbConnectionManager):
             return self.get_elements(Ae.FOLLOWERS)
         except PymelLimbMultiAttributeError as e:
             return []
+
+    @property
+    def fk_attr(self):
+        return self.get_attribute(Ae.FK)
+
+    @property
+    def ik_attr(self):
+        return self.get_attribute(Ae.IK)
 
     @property
     def options_table(self):
@@ -234,3 +242,43 @@ class MayaLimbProperties(MayaLimbConnectionManager):
 
     def get_y_units(self):
         return self.get_axis_units(abs(self.graph_direction_y))
+
+    #
+    #  /\  |\ | |  |\/|
+    # /~~\ | \| |  |  |
+    #
+    @property
+    def fk(self):
+        return self.fk_attr.get()
+
+    @fk.setter
+    def fk(self, state):
+        self.ik_attr.set(1 - state)
+
+    @property
+    def ik(self):
+        return self.ik_attr.get()
+
+    @ik.setter
+    def ik(self, state):
+        self.ik_attr.set(state)
+
+    @property
+    def ik_joints(self):
+        return self.get_elements(Ae.IK_JOINTS)
+
+    @property
+    def ik_base_anim(self):
+        return self.get_element(Ae.IK_BASE_ANIM)
+
+    @property
+    def ik_base_snap(self):
+        return self.get_element(Ae.IK_BASE_SNAP)
+
+    @property
+    def fk_pv(self):
+        return self.get_element(Ae.FK_PV)
+
+    @property
+    def ik_pv(self):
+        return self.get_element(Ae.IK_PV_ANIM)

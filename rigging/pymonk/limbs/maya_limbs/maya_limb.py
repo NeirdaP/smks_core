@@ -7,17 +7,39 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_properties import \
     MayaLimbProperties
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    PymelLimbMultiAttributeError, MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import PymelLimbMultiAttributeError, \
+    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymonk_maya_controller import PymonkMayaController
 
 
 class MayaLimb(MayaLimbProperties):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
+    @classmethod
+    def _get_ik_leader_recursive(cls, limb):
+        """
+        Recursively seek, bottom up, and return the top ik chain leader limbs or
+        ik attribute which is identified as the first MayaLimbModel with a True,
+        add_ik attribute value, and a parent with a False add_ik attribute
+        value.
+        :param limb: pymel_limbs instance
+        :type limb: PymelLimb
+        :return: leader_limb
+        :rtype: MayaLimb
+        """
+        parent_limb = limb.parent
+        if not parent_limb.add_ik and limb.add_ik:
+            return limb
+        else:
+            return cls._get_ik_leader_recursive(parent_limb)
+
     def __init__(self, model=None, limb_settings=None, parent=None):
         super(MayaLimb, self).__init__(model=model, limb_settings=limb_settings,
                                        parent=parent)
+        self.maya_controller = PymonkMayaController()
 
     # @property
     # def parent_limb(self):
@@ -77,12 +99,16 @@ class MayaLimb(MayaLimbProperties):
         children_relatives = pm.listRelatives(self.model, type=MayaLimbModel,
                                               children=True)
         if not children_relatives:
-            return None
-        return map(MayaLimb, children_relatives)
+            return tuple()
+        return tuple(map(MayaLimb, children_relatives))
 
     @property
     def is_followed(self):
         return self.is_followed_by(self.parent)
+
+    @property
+    def ik_leader(self):
+        return self._get_ik_leader_recursive(self)
 
     def get_user_settings_attributes_dict(self):
         """

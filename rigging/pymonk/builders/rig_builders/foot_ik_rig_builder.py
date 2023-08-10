@@ -23,6 +23,7 @@ class FootIkRigBuilder(IkRigBuilder):
     foot_reverse_ik_anim = item_limb_property(
         AttributesEnum.FOOT_REVERSE_IK_ANIM, None)
     ik_offset_anim = item_limb_property('ik_offset_anim', None)
+    ik_base_snap = item_limb_property(AttributesEnum.IK_BASE_SNAP, None)
     # foot_reverse_ik_anim_offset_null = item_limb_property(
     #     AttributesEnum.FOOT_REVERSE_IK_ANIM_OFFSET, None)
 
@@ -44,7 +45,12 @@ class FootIkRigBuilder(IkRigBuilder):
         self.ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.CUBE, parent=null, scale=scale,
             **kwargs)
-        # null.r.set(0, 0, 0)  # not necessary anymore since using get_matrix_from_position
+
+        # create a 'snap target' locator for kinematics switch fk > ik
+        ik_base_snap = self._create_locator('ik_snap', parent=self.fk_anims[0],
+                                            **kwargs)
+        self._lock_item_xforms(ik_base_snap)
+        self.ik_base_snap = ik_base_snap
         self.ik_offset_anim = self._create_ik_anim(
             'ik_offset', shape_preset=ShapePresets.FOCUS,
             parent=self.ik_base_anim, scale=scale, matrix=matrix)

@@ -73,13 +73,8 @@ class LimbSettings(_AbstractLimbSettings):
         :return: list of rig builder(s)
         :rtype: list
         """
-        LOGGER.debug(f'Getting rig_builders from pymel_limbs {pymel_limb}...')
-
         rig_builders = []
         for attr_name, builder_type in self.conditional_rig_builders:
             if attr_name is None or pymel_limb.get_attribute(attr_name).get():
-                LOGGER.debug(f'Adding {builder_type} {pymel_limb}...')
                 rig_builders.append(builder_type(pymel_limb, self))
-        LOGGER.debug(f'pymel_limbs {pymel_limb} has {len(rig_builders)} '
-                     f'builders...')
         return rig_builders

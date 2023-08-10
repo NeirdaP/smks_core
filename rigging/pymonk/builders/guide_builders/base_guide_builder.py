@@ -168,22 +168,6 @@ class BaseGuideBuilder(AbstractGuideBuilder):
                                        destination_attribute)
                 # set_color(shape, self.color)
 
-    @staticmethod
-    def _lock_item_xforms(item):
-        xform_attrs = list(XFORM_ATTRIBUTES)
-        xform_attrs.append('v')
-        # if exception_attr:
-        #     xform_attrs.remove(exception_attr)
-        lock_attributes([f'{item}.{a}' for a in xform_attrs])
-
-    @staticmethod
-    def _unlock_item_xforms(item):
-        xform_attrs = list(XFORM_ATTRIBUTES)
-        xform_attrs.append('v')
-        # if exception_attr:
-        #     xform_attrs.remove(exception_attr)
-        lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
-
     def lock_guide(self, guide):
         """
 

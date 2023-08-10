@@ -105,10 +105,12 @@ def display_message(side, limb, limb_increment, kinematics_mode, indent=0):
     message = ('{} {}{} switched to {} mode'.format(
         side, limb, limb_increment, kinematics_mode))
     pm.headsUpMessage(message)
-    LOGGER.debug('{}{}\n'.format(ind.nt(1), message))
 
 
 def snap_item(item_to_snap, snap_target):
+    LOGGER.info(f'Snapping {item_to_snap} > {snap_target}...')
+    assert item_to_snap, f'Expected an item_to_snap, got: {item_to_snap}.'
+    assert snap_target, f'Expected a snap_target, got: {snap_target}.'
     pm.xform(item_to_snap, ws=True, matrix=pm.xform(
         snap_target, q=True, ws=True, matrix=True))
 

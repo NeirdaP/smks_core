@@ -153,6 +153,7 @@ class AttributesEnum:
     IK_OFFSET_NULL = BoolAttr('ik_offset_null')
     IK_ANIM_GRP = BoolAttr('ik_anim_grp')
     IK_BASE_ANIM = BoolAttr('ik_base_anim')
+    IK_BASE_SNAP = BoolAttr('ik_base_snap')
     IK_OFFSET_ANIM = BoolAttr('ik_offset_anim')
     IK_PV_ANIM = BoolAttr('ik_pv_anim')
     IK_TIP_ANIM = BoolAttr('ik_tip_anim')
@@ -162,6 +163,7 @@ class AttributesEnum:
     IK_MIRROR = AttributeModel('ik_mirror')  # check if still needed
     IK_SNAP = AttributeModel('ik_snap')  # check if still needed
     SWITCH_ANIM = AttributeModel('switch_anim')
+    FK_PV = AttributeModel('fk_pv')
     # IK_SNAP_MIRROR = AttributeModel('ik_snap_mirror'  # check if still needed
     # CONTROLLERS_MIRROR_IK = AttributeModel('controllers_IK_mirror'
 
