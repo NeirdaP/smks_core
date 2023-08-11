@@ -50,6 +50,7 @@ class AttributesEnum:
     GRAPH_OFFSET = Short2Attr('graph_offset')
     GRAPH_SIZE = Short2Attr('graph_size')
     GRAPH_DIRECTION = Short2Attr('graph_direction')
+    SECONDARY_GRAPH_DIRECTION = Short2Attr('secondary_graph_direction')
 #  __   __        __        ___         ___ ___  __
 # |  \ /  \ |  | |__) |    |__      /\   |   |  |__)
 # |__/ \__/ \__/ |__) |___ |___    /~~\  |   |  |  \
@@ -226,6 +227,7 @@ class AttributesEnum:
                            GRAPH_OFFSET,
                            GRAPH_SIZE,
                            GRAPH_DIRECTION,
+                           SECONDARY_GRAPH_DIRECTION,
                            AIM_VECTOR,
                            UP_VECTOR,
                            LENGTH,
@@ -266,10 +268,12 @@ class AttributesEnum:
                      ADD_MID_ANIMS,
                      AIM_VECTOR,
                      UP_VECTOR,
-                     GRAPH_DIRECTION)
+                     GRAPH_DIRECTION,
+                     SECONDARY_GRAPH_DIRECTION)
     ALL_ANIMS = (FK_ANIMS, IK_ANIMS, LEADER_ANIMS, FOLLOWER_ANIMS)
 
-    SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, GRAPH_POSITION, DIRECTION)
+    SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, SECONDARY_GRAPH_DIRECTION,
+                            GRAPH_POSITION, DIRECTION)
     SIGNED_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
