@@ -1,8 +1,11 @@
+import os
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.utils.maya import display
+from smks_core.utils.maya.display import display_hud_message, \
+    get_rgb_code_from_index
+
 
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model \
@@ -19,7 +22,7 @@ class PymonkMayaController(MayaRiggingController):
         super(PymonkMayaController, self).__init__()
 
     @staticmethod
-    def message(message):
+    def display_hud_message(message):
         """
         Display given message in the Maya viewport
         :param message:
@@ -27,7 +30,7 @@ class PymonkMayaController(MayaRiggingController):
         """
         LOGGER.info(message)
         print(message)
-        display.message(message)
+        display_hud_message(message)
 
     @staticmethod
     def is_guide(item):
@@ -125,3 +128,25 @@ class PymonkMayaController(MayaRiggingController):
         LOGGER.info(f'kwargs: {kwargs}')
         LOGGER.info(f'Hiding {args} {kwargs}...')
         pm.hide(*args, **kwargs)
+
+    @staticmethod
+    def get_item_color(item):
+        """
+        Get the color name based on the shape's overrideColor of given item.
+        :param item: Maya transform
+        :type item: pm.nt.Transform, pm.nt.Joint
+        :return: color name
+        :rtype: str
+        """
+        color_index = item.getShape().overrideColor.get()
+        return get_rgb_code_from_index(color_index)
+
+    @staticmethod
+    def get_file_path():
+        file_filter = "Image Files (*.jgp *.png, *.jpeg, *.gif);;" \
+                      "All Files (*.*)"
+        user_choice = pm.fileDialog2(startingDirectory='c:\\',
+                                     fileFilter=file_filter, fileMode=1)
+        if user_choice:
+            user_file_path = user_choice[0]
+            return os.path.normpath(user_file_path)

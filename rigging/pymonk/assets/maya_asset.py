@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
+    MissingPymelLimbAttributeError
 
 from smks_core.utils.maya import pymel_tools
 
@@ -37,6 +39,27 @@ class MayaAsset(Asset):
     @name.setter
     def name(self, new_name):
         self.model.asset_name.set(new_name)
+
+    @property
+    def background_path(self):
+        from maya import cmds
+        try:
+            background_path = self.get_attribute_value(
+                AttributesEnum.BACKGROUND_PATH)
+            LOGGER.info('background_path: %r.' % background_path)
+            LOGGER.info(f'background_path: \'{background_path}\'.')
+            return background_path
+        except MissingPymelLimbAttributeError:
+            return None
+
+    @background_path.setter
+    def background_path(self, path):
+        bg_attr_model = AttributesEnum.BACKGROUND_PATH
+        try:
+            attr = self.get_attribute(bg_attr_model)
+        except MissingPymelLimbAttributeError:
+            attr = self.add_limb_attribute(bg_attr_model)
+        attr.set(path)
 
     @staticmethod
     def _get_ordered_sides(side) -> list:

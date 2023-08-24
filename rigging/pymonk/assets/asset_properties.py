@@ -187,11 +187,7 @@ class AssetProperties(PymelLimbController):
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
-        LOGGER.debug(f'core_name: {core_name}')
-        LOGGER.debug(f'global_index: {global_index}')
-        LOGGER.debug(f'settings: {limb_settings}')
         is_limb_settings = isinstance(limb_settings, LimbSettings)
-        LOGGER.debug(f'isinstance(settings, BaseLimb): {is_limb_settings}')
         if not isinstance(limb_settings, LimbSettings):
             raise TypeError(f'Expected settings inheriting from '
                             f'{LimbSettings}, got: {type(limb_settings)} '
@@ -214,8 +210,9 @@ class AssetProperties(PymelLimbController):
             pymel_limb = None
         else:
             # Build pymel_limbs name
-            pymel_limb_name = naming_convention.get_name(
-                core_name, 'limb', side=side, extra_part='')
+            pymel_limb_name = naming_convention.get_name(core_name, 'limb',
+                                                         side=side,
+                                                         extra_part='')
             pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
             limb_settings.initialize(pymel_limb,
                                      asset_name if is_root else global_index)

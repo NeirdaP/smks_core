@@ -86,6 +86,8 @@ class AttributesEnum:
     # String attributes
     SIDE = StringAttr('side')
     COLOR = StringAttr('color')
+
+    BACKGROUND_PATH = StringAttr('background_path')
     NAMING_CONVENTION_NAME = StringAttr('naming_convention_name')
     # CONTROLLERS = AttributeModel('controllers')
 

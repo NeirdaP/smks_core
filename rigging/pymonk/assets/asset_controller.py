@@ -53,14 +53,9 @@ class AssetController(AssetProperties):
                        'MayaLimbConnectionManager.initialize_limb_model() '
                        'instead.')
         if pymel_limb is None:
-            # settings = self._get_limb_settings(limb_type)
-
             global_index = self._get_next_global_index()
-            # new_limb_increment = rename_limbs_of_type(limb_type)
-
             if limb_settings is None:
                 limb_settings = LimbSettingsManager.get_from_name(limb_type)
-            LOGGER.debug(f'settings: {limb_settings}')
             # Get a new pymel_limbs
             pymel_limb = self._get_pymel_limb(
                 global_index=global_index,
@@ -521,10 +516,11 @@ class AssetController(AssetProperties):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        limb_type = PymonkEnum.ROOT
-        root_limb_settings = LimbSettingsManager.get_from_name(limb_type=limb_type)
+        root_type = PymonkEnum.ROOT
+        root_limb_settings = LimbSettingsManager.get_from_name(
+            limb_type=root_type)
         root_limb = self.get_initialized_pymel_limb(
-            limb_type=limb_type,
+            limb_type=root_type,
             limb_settings=root_limb_settings,
             pymel_limb=None,
             asset_name=asset_name,

@@ -28,8 +28,6 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
         :type attribute_name: str
         :return: a Maya Attribute of self.pymel_limb
         :rtype: pm.Attribute
-        :raises:
-            PymelLimbAttributeError: if attribute does not exist
         """
         return self.model.get_attribute(attribute_name)
 

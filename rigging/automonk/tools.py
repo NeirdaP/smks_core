@@ -63,7 +63,7 @@ def reorient_template_joints(input_items):
 
     message = 'Reoriented {}'.format(joint)
     LOGGER.debug(message)
-    display.message(message)
+    display.display_hud_message(message)
     return True
 
 

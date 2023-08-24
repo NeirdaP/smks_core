@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.utils.maya.display import message
+from smks_core.utils.maya.display import display_hud_message
 from smks_core.utils.maya.dialogs import file_dialog
 
 from smks_core.exceptions import SelectionError
@@ -83,7 +83,7 @@ class MayaSceneController(object):
         selected_ffd = get_selected_items_of_shape_type('lattice')
         if selected_ffd:
             if len(selected_ffd) > 1:
-                self.message('Using only the last selected ffd')
+                self.display_hud_message('Using only the last selected ffd')
             return selected_ffd[-1]
         else:
             raise RuntimeError('Please select a ffd first.')
@@ -114,7 +114,7 @@ class MayaSceneController(object):
         self.ordered = True
 
     @staticmethod
-    def message(message_text):
+    def display_hud_message(message_text):
         LOGGER.info(message_text)
         print(message_text)
-        message(message_text)
+        display_hud_message(message_text)

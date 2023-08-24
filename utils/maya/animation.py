@@ -537,5 +537,5 @@ def toggleManipTool(mode='Move'):
     manip_command, modes = cmd_dict.get(mode)
     val = manip_command(mode, q=True, mode=True)
     val = 0 if val == 2 else val + 1
-    display.message(f'{mode} { modes[val]}')
+    display.display_hud_message(f'{mode} { modes[val]}')
     manip_command(mode, e=True, mode=val)

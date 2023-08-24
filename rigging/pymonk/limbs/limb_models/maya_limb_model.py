@@ -97,6 +97,12 @@ class MayaLimbModel(AbstractPymelLimb):
 
         return f'{core_name}{increment}'
 
+    @property
+    def is_root(self):
+        if self.otherType.get() != PymonkEnum.ROOT:
+            return False
+        return True
+
     @staticmethod
     def get_any_attribute(node, attribute_name):
         """
@@ -282,14 +288,30 @@ class MayaLimbModel(AbstractPymelLimb):
             raise TypeError(f'Expected an asset_name of type {str}, got '
                             f'{type(asset_name)}')
 
-        if self.otherType.get() != PymonkEnum.ROOT:
+        if not self.is_root:
             raise TypeError(f'Expected a \'{PymonkEnum.ROOT}\', got '
                             f'{self.otherType.get()}. Asset name can only be '
-                            f'set on PymelLimbs of type \'{PymonkEnum.ROOT}\'')
-        LOGGER.debug(f'Adding {PymonkEnum.ASSET_NAME} string attribute to self'
-                     f' {self}...')
+                            f'set on PymelLimbs of type \'{PymonkEnum.ROOT}\'.')
         self.add_attr('string', PymonkEnum.ASSET_NAME)
         self.asset_name.set(asset_name)
+
+    @unlock
+    def set_background_path(self, background_path):
+        if not isinstance(background_path, str):
+            raise TypeError(f'Expected an asset_name of type {str}, got '
+                            f'{type(background_path)}')
+
+        if not self.is_root:
+            raise TypeError(f'Expected a \'{PymonkEnum.ROOT}\', got '
+                            f'{self.otherType.get()}. Background Path name can '
+                            f'only be set on PymelLimbs of type '
+                            f'\'{PymonkEnum.ROOT}\'.')
+
+        LOGGER.info(f'Adding {Ae.BACKGROUND_PATH} string attribute to self'
+                    f' {self}...')
+        self.add_attr('string', Ae.BACKGROUND_PATH)
+        background_path_attr = self.get_attribute(Ae.BACKGROUND_PATH)
+        background_path_attr.set(background_path)
 
     @unlock
     def set_name(self):

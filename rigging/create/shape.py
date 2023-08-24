@@ -1,5 +1,7 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.shapes import SHAPE_TYPES, scale_shapes
 
@@ -11,7 +13,7 @@ from smks_core.rigging import shapes_lib
 
 
 def create_curve_shape(
-        shape_dict={},
+        shape_dict=dict(),
         transform=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_AIM_AXIS,
         scale=DEFAULT_SCALE,
@@ -32,6 +34,7 @@ def create_curve_shape(
     pm.parent(tmp_transform.getShapes(), transform, relative=True, s=True)
     for s, shape in enumerate(shapes):
         if override_color:
+            LOGGER.info(f'Overriding color with: {override_color}')
             set_color(shape, override_color)
         shapes[s] = pm.rename(shape, shape_name)
     pm.select(clear=True)
