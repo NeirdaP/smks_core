@@ -88,6 +88,9 @@ class AttributesEnum:
     COLOR = StringAttr('color')
 
     BACKGROUND_PATH = StringAttr('background_path')
+    BACKGROUND_POS = Short2Attr('background_pos')
+    BACKGROUND_SCALE = ShortAttr('background_scale')
+
     NAMING_CONVENTION_NAME = StringAttr('naming_convention_name')
     # CONTROLLERS = AttributeModel('controllers')
 
@@ -239,14 +242,10 @@ class AttributesEnum:
                            GUIDE_JOINTS,
                            GUIDE_SYSTEM_NODES,
                            SKIN_JOINTS,
-                           SYSTEM_NODES,
-                           )
+                           SYSTEM_NODES)
 
     # Attributes that should be protected from deletion during delete_attr
-    DELETABLE_ATTRIBUTES = (FK,
-                            IK,
-                            LEADERS_DISPLAY,
-                            FOLLOWERS_DISPLAY)
+    DELETABLE_ATTRIBUTES = (FK, IK, LEADERS_DISPLAY, FOLLOWERS_DISPLAY)
 
     # Attribute Lists
     SYSTEM_SETTINGS = (INCREMENT,

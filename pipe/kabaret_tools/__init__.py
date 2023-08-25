@@ -12,9 +12,8 @@ from . import burrow_tools
 
 class PipeTaskTypeError(Exception):
     def __init__(self, instance):
-        super(PipeTaskTypeError, self).__init__(
-            'Expected an Organ or Burrow task type, got: {}.'.format(
-                type(instance)))
+        super().__init__(f'Expected an Organ or Burrow task type, got: '
+                         f'{type(instance)}.')
 
 
 class KabaretFlowError(Exception):
@@ -94,11 +93,9 @@ def find_closest_parent_of_type(child, object_types):
     :rtype: T
     """
     parent = child._mng.parent
-    LOGGER.debug(f'parent: {parent}')
 
     if parent:
         if isinstance(parent, object_types):
-            LOGGER.debug(f'Returning parent: {parent}')
             return parent
         return find_closest_parent_of_type(parent, object_types)
 
@@ -157,7 +154,7 @@ def get_path_basename_from_task(task):
     elif is_organ_task(task):
         return organ_tools.get_path_basename_from_task(task)
     else:
-        LOGGER.error('Unidentified pipe task: {}'.format(task))
+        LOGGER.error(f'Unidentified pipe task: {task}')
     raise PipeTaskTypeError(task)
 
 

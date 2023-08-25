@@ -44,11 +44,7 @@ class MayaAsset(Asset):
     def background_path(self):
         from maya import cmds
         try:
-            background_path = self.get_attribute_value(
-                AttributesEnum.BACKGROUND_PATH)
-            LOGGER.info('background_path: %r.' % background_path)
-            LOGGER.info(f'background_path: \'{background_path}\'.')
-            return background_path
+            return self.get_attribute_value(AttributesEnum.BACKGROUND_PATH)
         except MissingPymelLimbAttributeError:
             return None
 
@@ -60,6 +56,40 @@ class MayaAsset(Asset):
         except MissingPymelLimbAttributeError:
             attr = self.add_limb_attribute(bg_attr_model)
         attr.set(path)
+
+    @property
+    def background_pos(self):
+        from maya import cmds
+        try:
+            return self.get_attribute_value(AttributesEnum.BACKGROUND_POS)
+        except MissingPymelLimbAttributeError:
+            return None
+
+    @background_pos.setter
+    def background_pos(self, pos):
+        bg_attr_model = AttributesEnum.BACKGROUND_POS
+        try:
+            attr = self.get_attribute(bg_attr_model)
+        except MissingPymelLimbAttributeError:
+            attr = self.add_limb_attribute(bg_attr_model)
+        attr.set(pos)
+
+    @property
+    def background_scale(self):
+        from maya import cmds
+        try:
+            return self.get_attribute_value(AttributesEnum.BACKGROUND_SCALE)
+        except MissingPymelLimbAttributeError:
+            return None
+
+    @background_scale.setter
+    def background_scale(self, scale):
+        bg_attr_model = AttributesEnum.BACKGROUND_SCALE
+        try:
+            attr = self.get_attribute(bg_attr_model)
+        except MissingPymelLimbAttributeError:
+            attr = self.add_limb_attribute(bg_attr_model)
+        attr.set(scale)
 
     @staticmethod
     def _get_ordered_sides(side) -> list:
