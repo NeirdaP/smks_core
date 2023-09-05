@@ -89,7 +89,7 @@ class AttributesEnum:
 
     BACKGROUND_PATH = StringAttr('background_path')
     BACKGROUND_POS = Short2Attr('background_pos')
-    BACKGROUND_SCALE = ShortAttr('background_scale')
+    BACKGROUND_SCALE = DoubleAttr('background_scale', min_value=0.1)
 
     NAMING_CONVENTION_NAME = StringAttr('naming_convention_name')
     # CONTROLLERS = AttributeModel('controllers')

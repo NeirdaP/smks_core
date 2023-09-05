@@ -42,7 +42,6 @@ class MayaAsset(Asset):
 
     @property
     def background_path(self):
-        from maya import cmds
         try:
             return self.get_attribute_value(AttributesEnum.BACKGROUND_PATH)
         except MissingPymelLimbAttributeError:
@@ -53,43 +52,49 @@ class MayaAsset(Asset):
         bg_attr_model = AttributesEnum.BACKGROUND_PATH
         try:
             attr = self.get_attribute(bg_attr_model)
+            LOGGER.info(f'attr1: {attr}')
         except MissingPymelLimbAttributeError:
             attr = self.add_limb_attribute(bg_attr_model)
+            LOGGER.info(f'attr2: {attr}')
+            attr = self.get_attribute(bg_attr_model)
+            LOGGER.info(f'attr3: {attr}')
         attr.set(path)
 
     @property
     def background_pos(self):
-        from maya import cmds
         try:
             return self.get_attribute_value(AttributesEnum.BACKGROUND_POS)
         except MissingPymelLimbAttributeError:
             return None
 
     @background_pos.setter
-    def background_pos(self, pos):
+    def background_pos(self, path):
         bg_attr_model = AttributesEnum.BACKGROUND_POS
         try:
             attr = self.get_attribute(bg_attr_model)
+            LOGGER.info(f'attr1: {attr}')
         except MissingPymelLimbAttributeError:
             attr = self.add_limb_attribute(bg_attr_model)
-        attr.set(pos)
+            LOGGER.info(f'attr2: {attr}')
+        attr.set(path)
 
     @property
     def background_scale(self):
-        from maya import cmds
         try:
             return self.get_attribute_value(AttributesEnum.BACKGROUND_SCALE)
         except MissingPymelLimbAttributeError:
             return None
 
     @background_scale.setter
-    def background_scale(self, scale):
+    def background_scale(self, pos):
         bg_attr_model = AttributesEnum.BACKGROUND_SCALE
         try:
             attr = self.get_attribute(bg_attr_model)
+            LOGGER.info(f'attr1: {attr}')
         except MissingPymelLimbAttributeError:
             attr = self.add_limb_attribute(bg_attr_model)
-        attr.set(scale)
+            LOGGER.info(f'attr2: {attr}')
+        attr.set(pos)
 
     @staticmethod
     def _get_ordered_sides(side) -> list:

@@ -6,6 +6,17 @@ VID_EXTS = ['.mp4', '.avi', '.mov', '.mkv', '.webm']
 AUD_EXTS = ['.mp3', '.wav', '.flac', '.aac']
 
 
+def get_list_extended(input_list):
+    extended_list = set(input_list)
+    extended_list.update([_.lower() for _ in input_list])
+    extended_list.update([_.upper() for _ in input_list])
+    extended_list.update([_.capitalize() for _ in input_list])
+    return tuple(extended_list)
+
+
+IMG_EXTS_EXTENDED = get_list_extended(IMG_EXTS)
+
+
 REPLACE_IF_EXISTS = 1
 UPDATE_IF_EXISTS = 2
 RENAME_IF_EXISTS = 3

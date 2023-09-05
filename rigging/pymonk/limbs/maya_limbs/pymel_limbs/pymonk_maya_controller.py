@@ -2,6 +2,7 @@ import os
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.utils.file import IMG_EXTS_EXTENDED
 
 from smks_core.utils.maya.display import display_hud_message, \
     get_rgb_code_from_index
@@ -143,8 +144,7 @@ class PymonkMayaController(MayaRiggingController):
 
     @staticmethod
     def get_file_path():
-        file_filter = "Image Files (*.jgp *.png, *.jpeg, *.gif);;" \
-                      "All Files (*.*)"
+        file_filter = "All Files (*.*)"
         user_choice = pm.fileDialog2(startingDirectory='c:\\',
                                      fileFilter=file_filter, fileMode=1)
         if user_choice:

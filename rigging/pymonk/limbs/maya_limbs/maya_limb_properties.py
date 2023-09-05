@@ -30,13 +30,25 @@ class MayaLimbProperties(MayaLimbConnectionManager):
     def graph_position(self):
         return self.get_attribute_or_default_value(Ae.GRAPH_POSITION)
 
+    @graph_position.setter
+    def graph_position(self, value):
+        self.model.set_locked_attribute(Ae.GRAPH_POSITION, value)
+
     @property
     def graph_offset(self):
         return self.get_attribute_or_default_value(Ae.GRAPH_OFFSET)
 
+    @graph_offset.setter
+    def graph_offset(self, value):
+        self.model.set_locked_attribute(Ae.GRAPH_OFFSET, value)
+
     @property
     def graph_direction(self):
         return self.get_attribute_or_default_value(Ae.GRAPH_DIRECTION)
+
+    @graph_direction.setter
+    def graph_direction(self, value):
+        self.model.set_locked_attribute(Ae.GRAPH_DIRECTION, value)
 
     @property
     def secondary_graph_direction(self):

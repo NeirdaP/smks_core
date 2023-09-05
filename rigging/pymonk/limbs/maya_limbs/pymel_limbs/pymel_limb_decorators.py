@@ -51,8 +51,9 @@ def unlock_model(func):
         LOGGER.debug(f'Unlocking model: {self.model}, for func:'
                      f' {func.__name__}...')
         pm.lockNode(self.model, lock=False)
-        func(self, *args, **kwargs)
+        result = func(self, *args, **kwargs)
         pm.lockNode(self.model, lock=True)
+        return result
 
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__

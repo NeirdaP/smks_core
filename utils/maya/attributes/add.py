@@ -194,6 +194,8 @@ def add_attr(
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
     new_attr = new_attrs[0]
+
+    LOGGER.info(f'Returning new_attr {new_attr} (type: {type(new_attr)})')
     return new_attr
 
 

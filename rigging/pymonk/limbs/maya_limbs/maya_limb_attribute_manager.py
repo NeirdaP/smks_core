@@ -1,5 +1,7 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+
 from smks_core.utils.maya.attributes import add_attr
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_hierarchy_manager \
@@ -52,8 +54,11 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
             kwargs['dv'] = dv
         except AttributeError:
             pass
-        return add_attr(self.model, attr_type, str(attribute_model),
+
+        new_attr = add_attr(self.model, attr_type, str(attribute_model),
                         **kwargs)
+        LOGGER.info(f'Returning new_attr {new_attr} (type: {type(new_attr)})')
+        return new_attr
 
     def add_attribute(self, attribute_model, multi=True):
         """
