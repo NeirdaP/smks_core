@@ -2,7 +2,9 @@ from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
     CenterLimbSettings
 from smks_core.rigging.pymonk.builders.guide_builders.root_guide_builder import RootGuideBuilder
-from smks_core.rigging.pymonk.builders.limb_initializers.root_limb_initializer import RootLimbInitializer
+from smks_core.rigging.pymonk.builders.limb_initializers.root_limb_initializer import \
+    RootLimbInitializer
+
 from smks_core.rigging.pymonk.builders.mod_builders.root_mod_builder \
     import RootModBuilder
 from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder \

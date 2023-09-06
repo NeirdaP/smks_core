@@ -72,6 +72,7 @@ class _AbstractLimbSettings(object):
         self.graph_offset = [0, 0]
         self.graph_position = [0, 0]
         self.graph_direction = [1, 0]
+        self.secondary_graph_direction = [0, 1]
 
     @property
     def limb_type(self):

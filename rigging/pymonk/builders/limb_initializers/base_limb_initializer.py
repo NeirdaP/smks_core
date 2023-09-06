@@ -134,6 +134,14 @@ class BaseLimbInitializer(object):
                 LOGGER.warning(f'attr has input connections: {connections}.')
 
     def set_global_index(self, global_index):
+        """
+
+        Args:
+            global_index:
+
+        Returns:
+            None
+        """
         LOGGER.debug(f'Setting global_index {global_index} to self.pymel_limbs '
                      f'{self.pymel_limb}...')
         if global_index is None:
@@ -142,6 +150,14 @@ class BaseLimbInitializer(object):
         self.set_attribute(AttributesEnum.GLOBAL_INDEX, global_index)
 
     def set_limb_sides(self, limb_sides):
+        """
+
+        Args:
+            limb_sides:
+
+        Returns:
+            None
+        """
         LOGGER.debug(f'Setting limb_sides {limb_sides} to self.pymel_limbs '
                      f'{self.pymel_limb}...')
         if limb_sides not in (1, 3):
