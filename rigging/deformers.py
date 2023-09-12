@@ -1,9 +1,14 @@
 """Deformers Module."""
-import smks_core.utils.maya.attributes.add
-from smks_core.logging import LOGGER, Indent
-# import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes, decorators, history
+
+from smks_core.logging import LOGGER, Indent
+
+from smks_core.utils.maya.attributes.add import add_attr
+from smks_core.utils.maya.attributes import report_attributes
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.deformers import PM_DEFORMER_TYPES
+from smks_core.utils.maya.history import get_history_deformers
+from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 
 
 def get_handle_shape_attributes(handle_shape, indent=0):
@@ -16,116 +21,116 @@ def get_handle_shape_attributes(handle_shape, indent=0):
     :rtype:
     """
     if not isinstance(handle_shape, (pm.nt.DeformSquash, pm.nt.DeformBend)):
-        raise TypeError(
-            'Expected a deformer handle shape, got item of type: {}'.format(
-                type(handle_shape)))
+        raise TypeError(f'Expected a deformer handle shape, got item of type: {type(handle_shape)}')
 
     ind = Indent(indent)
     non_linear_attrs = []
     LOGGER.debug(handle_shape)
-    attrs = pm.listAttr(handle_shape, m=True, c=True)
+    # attrs = pm.listAttr(handle_shape, m=True, c=True)
+    attrs = ['deformerData', ]
     if attrs:
         # print('Found {} attrs'.format(len(attrs)))
 
         for attr in attrs:
-            # print('{}- {}'.format(' ' * 4, attr))
-            connections = pm.listConnections('{}.{}'.format(handle_shape, attr),
-                                             type='nonLinear', c=True, p=True,
-                                             s=False, d=True)
+            full_attr = f'{handle_shape}.{attr}'
+            print(f'    - {full_attr}')
+            connections = pm.listConnections(full_attr, type='nonLinear', c=True, p=True, s=False,
+                                             d=True)
             for connection in connections:
-
                 src_attr, dest_attr = connection
-                LOGGER.info('dest_attr: {}'.format(dest_attr.get(cb=True)))
+                LOGGER.info(f'dest_attr: {dest_attr.get(cb=True)}')
                 if dest_attr.get(k=True):
                     non_linear_attrs.append(src_attr)
 
     if not non_linear_attrs:
-        raise AttributeError(
-            'Unable to find any nonLinear attribute from handle_shape {}.'
-                .format(handle_shape))
+        raise AttributeError(f'Unable to find any nonLinear attribute from handle_shape '
+                             f'{handle_shape}.')
     non_linear_attrs.reverse()
     for non_linear_attr in non_linear_attrs:
-        LOGGER.info('{}- {} ({})'.format(ind.nt(1), non_linear_attr,
-                                   pm.getAttr(non_linear_attr, type=True)))
+        LOGGER.info(f'{ind.nt(1)}- {non_linear_attr} ({pm.getAttr(non_linear_attr)}.')
 
     return non_linear_attrs
 
 
-@decorators.undoable
-def report_deformer_attributes(
-        handle_transform, dest_transform, custom_name='',
-        explicit_long_name=True,
-        indent=0):
+def get_deformer_attributes(deformer):
+    """
+    Return given deformer's keyable attributes.
+    Args:
+        deformer: nonLinear deformer node.
+
+    Returns: list of keyable attributes
+
+    Raises:
+        AssertionError: if given input is not a deformer.
+
+    """
+    assert isinstance(deformer, PM_DEFORMER_TYPES), (f'Expected a deformer of type: '
+                                                     f'{PM_DEFORMER_TYPES}, got: {deformer} of '
+                                                     f'type: {type(deformer)}.')
+    return pm.listAttr(deformer, m=True, c=True, k=True)
+
+
+
+@undoable
+def report_deformer_attributes(deformer, dest_transform, custom_name='', indent=0):
     """
     Report Deformer Attributes onto dest item.
-    :param handle_shape:
-    :type handle_shape: deformerHandleShape
+    :param deformer:
+    :type deformer: deformerHandleShape
     :param dest_transform: destination transform that will recieved new
     leader attributes
     :type dest_transform: transform
     :param custom_name:
     :type custom_name: str, unicode
-    :param explicit_long_name: if true, a long name for the attribute
-    including the deformer name will be used
-    :type explicit_long_name: bool
     :param indent: logger indent value
     :type indent: int
     :return: True if success
     :rtype: bool
     """
+    assert isinstance(deformer, PM_DEFORMER_TYPES), (f'Expected a deformer of type: '
+                                                     f'{PM_DEFORMER_TYPES}, got: {deformer} of '
+                                                     f'type: {type(deformer)}.')
+    assert isinstance(dest_transform, PM_TRANSFORM_TYPES), (f'Expected a dest_transform of type: '
+                                                            f'{PM_TRANSFORM_TYPES}, got: '
+                                                            f'{dest_transform} of type: '
+                                                            f'{PM_TRANSFORM_TYPES}.')
     ind = Indent(indent)
 
-    LOGGER.info('handle_transform: {}'.format(handle_transform))
-    if not pm.objExists(handle_transform):
-        raise RuntimeError('Given handle_transform {} does not exist.'.format(
-            dest_transform))
+    LOGGER.info(f'deformer: {deformer}')
 
-    LOGGER.info('dest_transform: {}'.format(dest_transform))
+    LOGGER.info(f'dest_transform: {dest_transform}')
     if not pm.objExists(dest_transform):
-        raise RuntimeError('Given dest_transform {} does not exist.'.format(
-            dest_transform))
+        raise RuntimeError(f'Given dest_transform {dest_transform} does not exist.')
 
-    LOGGER.info('explicit_long_name: {}'.format(explicit_long_name))
-    if not isinstance(explicit_long_name, bool):
-        raise TypeError('Expected an explicit_long_name value of type bool, '
-                        'got {}'.format(type(explicit_long_name)))
-
-    handle_shape = handle_transform.getShape()
-    LOGGER.info('handle_shape: {}'.format(handle_shape))
     # get attr list
-    deformer_attributes = get_handle_shape_attributes(handle_shape)
+    deformer_attributes = get_deformer_attributes(deformer)
 
     # Reporting Deformer Attributes
-    LOGGER.info('Reporting {} deformer attributes:'.format(
-        len(deformer_attributes)))
+    LOGGER.info(f'Reporting {len(deformer_attributes)} deformer attributes:')
 
     # Adding Separator attribute
-    smks_core.utils.maya.attributes.add.add_attr(dest_transform, 'separator', handle_shape.upper())
+    add_attr(dest_transform, 'separator', deformer.upper())
 
     for deformer_attribute in deformer_attributes:
-        LOGGER.info('{}- {}'.format(ind.nt(1), deformer_attribute))
+        LOGGER.info(f'{ind.nt(1)}- {deformer_attribute}')
 
-    attributes.report_attributes(
-        handle_shape,
-        deformer_attributes,
-        dest_transform,
-        custom_name=custom_name,
-        explicit_long_name=explicit_long_name)
+    report_attributes(deformer, dest_transform, deformer_attributes, prefix=custom_name)
     return True
 
 
-def add_nonLinear(
-        geometries, deformer_type, name=None, controller=None,
-        custom_name='', remove_list=[]):
+def add_nonLinear(geometries, deformer_type, name=None, controller=None, custom_name='',
+                  remove_list=[]):
     """Add Non Linear."""
-    if deformer_type not in ('wave', 'bend', 'squash'):
-        raise TypeError(
-            "Deformer type '{}' is not valid.".format(deformer_type))
+    assert geometries, f'Expected geometries, got: {geometries}'
+    valid_deformers = ('wave', 'bend', 'squash')
+    assert deformer_type in valid_deformers, (f'Expected a deformer_type of type: '
+                                              f'{valid_deformers}, got: {deformer_type}.')
 
     # Create deformer
     deformer, handle = pm.nonLinear(geometries, type=deformer_type, name=name)
+    assert deformer, f'Expected deformer, got: {deformer}'
 
-    connections = pm.listConnections('{}.message'.format(deformer))
+    connections = pm.listConnections(f'{deformer}.message')
     deformer_set = None
     for connected_node in connections:
         if connected_node.type() == 'objectSet':
@@ -133,12 +138,13 @@ def add_nonLinear(
 
     if name:
         pm.rename(deformer, name)
-        pm.rename(handle, '{}_handle'.format(name))
-        pm.rename(deformer_set, '{}_set'.format(name))
+        pm.rename(handle, f'{name}_handle')
+        if deformer_set:
+            new_name = f'{name}_set'
+            LOGGER.info(f'Renaming {deformer_set} into {new_name}')
+            pm.rename(deformer_set, new_name)
 
-    LOGGER.debug(
-        'Created deformer {} and handle {} and deformer {}'
-        .format(deformer, handle, deformer_set))
+    LOGGER.info(f'Created deformer {deformer} and handle {handle} and deformer_set {deformer_set}.')
 
     if controller:
         # Report Attributes on Controller
@@ -146,12 +152,12 @@ def add_nonLinear(
         remove_cmd = '{'
         if remove_list:
             for idx, item in enumerate(remove_list):
-                LOGGER.info('idx: {}, item: {}'.format(idx, item))
+                LOGGER.info(f'idx: {idx}, item: {item}')
                 if idx > 0:
                     remove_cmd += ', '
-                    LOGGER.info('remove_cmd: {}'.format(remove_cmd))
-                remove_cmd += '"{}"'.format(item)
-                LOGGER.info('remove_cmd: {}'.format(remove_cmd))
+                    LOGGER.info(f'remove_cmd: {remove_cmd}')
+                remove_cmd += f'"{item}"'
+                LOGGER.info(f'remove_cmd: {remove_cmd}')
 
         remove_cmd += '}'
         LOGGER.debug('remove_cmd: {}'.format(remove_cmd))
@@ -161,9 +167,7 @@ def add_nonLinear(
         # print mel_command
         # maya.mel.eval(mel_command)
 
-        report_deformer_attributes(
-            deformer, dest_transform=controller, custom_name=custom_name,
-            explicit_long_name=True)
+        report_deformer_attributes(deformer, dest_transform=controller, custom_name=custom_name)
         # attributes.report_attributes(
         #     src_item=deformer,
         #     attrs=,
@@ -173,20 +177,18 @@ def add_nonLinear(
 
 def add_wave_deformer(geometries, name=None, controller=None, remove_list=[]):
     """Add Wave Deformer."""
-    return add_nonLinear(
-        geometries, deformer_type='wave', name=name, controller=controller,
-        remove_list=remove_list)
+    return add_nonLinear(geometries, deformer_type='wave', name=name, controller=controller,
+                         remove_list=remove_list)
 
 
-# @decorators.undoable
+# @undoable
 def disable_deformers(item, exclude_types=[]):
     """Disable Deformers."""
     disabled_envelopes = []
-    envelope_attrs = history.get_history_deformers(
+    envelope_attrs = get_history_deformers(
         item, envelope_attributes=True)
     if envelope_attrs:
-        LOGGER.info('Found {} envelope_attrs: {}'.format(
-            len(envelope_attrs), envelope_attrs))
+        LOGGER.info(f'Found {len(envelope_attrs)} envelope_attrs: {envelope_attrs}')
     for envelope_attr in envelope_attrs:
         if pm.getAttr(envelope_attr):
             pm.setAttr(envelope_attr, 0)

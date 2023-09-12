@@ -31,6 +31,7 @@ PYMEL_TYPE_DICT = {
     'phong': pm.nt.Phong,
     # 'lambert': pm.nt.Lambert,
     'attribute': pm.Attribute,
+    'nonLinear': pm.nt.NonLinear,
 }
 
 

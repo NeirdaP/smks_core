@@ -51,6 +51,7 @@ def duplicate_attribute(source_attribute, destination_item, prefix='',
             string_types, type(prefix)))
 
     # Get info from source_attribute
+
     kwargs = get_attr_kwargs(source_attribute, prefix=prefix)
     source_attr_value = source_attribute.get()
     if source_attr_value is None and source_attribute.type() == 'string':

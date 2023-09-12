@@ -29,10 +29,10 @@ def report_attribute(source_item, destination_item, attribute_name,
     :return:
     :rtype:
     """
-
-    if not isinstance(source_item, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a source_item of type {PM_TRANSFORM_TYPES}, '
-                        f'got {type(source_item)}')
+    # Disabled Type check because source_item could be  a non linear (report bend attributes).
+    # if not isinstance(source_item, PM_TRANSFORM_TYPES):
+    #     raise TypeError(f'Expected a source_item of type {PM_TRANSFORM_TYPES}, '
+    #                     f'got {type(source_item)}')
     if not isinstance(destination_item, PM_TRANSFORM_TYPES):
         raise TypeError(f'Expected a destination_item of type '
                         f'{PM_TRANSFORM_TYPES}, got {type(destination_item)}')
@@ -92,10 +92,11 @@ def report_attributes(
     unlock and connection)
     :type force_locked: int
     """
-
-    if not isinstance(source_item, PM_TRANSFORM_TYPES):
-        raise TypeError('Expected a source_item of type {}, got {}'.format(
-            PM_TRANSFORM_TYPES, type(source_item)))
+    # Disabled assertion because the source item could be a non linear deformer (report bend
+    # attributes...)
+    # if not isinstance(source_item, PM_TRANSFORM_TYPES):
+    #     raise TypeError('Expected a source_item of type {}, got {}'.format(
+    #         PM_TRANSFORM_TYPES, type(source_item)))
     if not isinstance(destination_item, PM_TRANSFORM_TYPES):
         raise TypeError('Expected a destination_item of type {}, got {}'.format(
             PM_TRANSFORM_TYPES, type(destination_item)))
@@ -103,21 +104,6 @@ def report_attributes(
         raise TypeError('Expected a list of attrs, got {}'.format(
             string_types, type(attrs)))
 
-    ind = Indent(indent)
-
-    # import logging
-    # LOGGER.setLevel(logging.DEBUG)
-
-    LOGGER.debug('{}attrs ({}): {}'.format(ind.nt(), attrs, len(attrs)))
-    LOGGER.debug('{}source_item: {}'.format(ind.nt(), source_item))
-    LOGGER.debug('{}destination_item: {}'.format(ind.nt(), destination_item))
     for attribute_name in attrs:
-        report_attribute(
-            source_item,
-            destination_item,
-            attribute_name,
-            prefix=prefix,
-            force_locked=force_locked,
-            indent=1
-        )
-    # LOGGER.setLevel(logging.INFO)
+        report_attribute(source_item, destination_item, attribute_name, prefix=prefix,
+                         force_locked=force_locked, indent=1)

@@ -39,7 +39,7 @@ def create_controller(shape_type, name='new_controller', suffix='anim',
     return curve_item
 
 
-def add_null( item, naming_convention=DEFAULT_NAMING_CONVENTION, extra_part=''):
+def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION, extra_part=''):
     """Add a null as a parent of the given item."""
 
     valid_types = (pm.nt.Transform, pm.nt.Joint)
@@ -76,8 +76,7 @@ def add_null( item, naming_convention=DEFAULT_NAMING_CONVENTION, extra_part=''):
         item_type='null',
         side=naming_convention.get_side(item.nodeName()),
         # side=None,
-        extra_part=smart_extra_part,
-    )
+        extra_part=smart_extra_part)
     null_name = naming.resolve_name(null_name)
     LOGGER.debug('null_name: {}'.format(null_name))
     # -------------------------------------------------------------------------

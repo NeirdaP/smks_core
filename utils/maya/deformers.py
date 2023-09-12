@@ -2,10 +2,12 @@
 import maya.cmds as mc
 import pymel.core as pm
 
+from smks_core.utils.maya.pymel_tools import get_pm_types
 from smks_core.utils.python import list_tools
 
 
-DEFORMER_TYPES = ('nonLinear')
+DEFORMER_TYPES = ('nonLinear', )
+PM_DEFORMER_TYPES = get_pm_types(DEFORMER_TYPES)
 
 
 def get_deformer_from_handle(handle):

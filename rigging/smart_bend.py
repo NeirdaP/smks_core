@@ -1,169 +1,139 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER, SPACE
-import maya.cmds as mc
-from . import deformers, rig_tools
-from ..utils.maya import bounding_boxes, deformers as maya_deformers
+
+from smks_core.utils.maya.bounding_boxes import get_dimensions, get_items_bounding_box
+from smks_core.utils.maya.deformers import get_deformer_from_handle
+
+from smks_core.rigging.deformers import add_nonLinear
+from smks_core.rigging.rig_tools import add_null
+from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 
 
 class RigBend(object):
 
-    def __init__(
-            self, geometries, ref_transform, base_name='bendable',
-            remote=False):
-        super(RigBend, self).__init__()
+    def __init__(self, geometries, ref_transform, base_name='bendable'):
+        super().__init__()
         self.geometries = geometries
         self.ref_transform = ref_transform
         self.base_name = base_name
+        self._anim = None
 
-        self.dimensions = bounding_boxes.get_dimensions(self.geometries)
-        self.bbox = bounding_boxes.get_items_bounding_box(self.geometries)
+        self.dimensions = get_dimensions(self.geometries)
+        self.bbox = get_items_bounding_box(self.geometries)
 
         if self.ref_transform:
-            self.world_position = mc.xform(
-                self.ref_transform, q=True, ws=True, t=True)
+            self.world_position = pm.xform(self.ref_transform, q=True, ws=True, t=True)
 
-        LOGGER.debug('self.bbox[1]: {}'.format(self.bbox[1]))
+        # Items to be created
+        self.joint = None
+        self.bend = None
+        self.bend_handle = None
+        self.remote_controller = None
+        # optional
+        self.anim_null = None
 
-        LOGGER.debug('self.geometries: {}'.format(self.geometries))
-        LOGGER.debug('self.dimensions: {}'.format(self.dimensions))
-        LOGGER.debug('self.dimensions.x: {}'.format(self.dimensions[0]))
-        LOGGER.debug('self.dimensions.y: {}'.format(self.dimensions[1]))
-        LOGGER.debug('self.dimensions.z: {}'.format(self.dimensions[2]))
+    @property
+    def anim(self):
+        return self._anim
 
-        self.run()
-        if remote:
-            LOGGER.debug('remote: {}'.format(remote))
-            self.remote()
+    @anim.setter
+    def anim(self, anim_transform):
+        assert isinstance(anim_transform, PM_TRANSFORM_TYPES), (
+            f'Expected an anim_transform of type {PM_TRANSFORM_TYPES}, got: {anim_transform} of '
+            f'type: {type(anim_transform)}.')
+        self._anim = anim_transform
 
     def _create_teeth_controller(self, base_name, position):
-        controller, node = mc.circle(
-            nr=(0, 1, 0),
-            radius=max(self.dimensions[:2]) * .6,
-            centerZ=self.dimensions[2] * -.8,
-            sections=32,
-            n='_'.join([base_name, 'anim']))
-        controller_shape = mc.listRelatives(controller, fullPath=True)[0]
-        LOGGER.debug('controller_shape: {}'.format(controller_shape))
-        front_cv = '{}.cv[17]'.format(controller_shape)
-        LOGGER.debug('front_cv: {}'.format(front_cv))
+        controller, node = pm.circle(nr=(0, 1, 0),
+                                     radius=max(self.dimensions[:2]) * .6,
+                                     centerZ=self.dimensions[2] * -.8,
+                                     sections=32,
+                                     n=f'{base_name}_anim')
+        controller_shape = pm.listRelatives(controller, fullPath=True)[0]
+        front_cv = f'{controller_shape}.cv[17]'
 
-        world_cv_position = mc.xform(front_cv, q=True, ws=True, t=True)
-        LOGGER.debug('world_cv_position: {}'.format(world_cv_position))
+        world_cv_position = pm.xform(front_cv, q=True, ws=True, t=True)
 
         sign_dict = {'High': 1, 'Low': -1}
         position_sign = sign_dict.get(position, 1)
-        LOGGER.debug('position_sign: {}'.format(position_sign))
 
         offset = self.dimensions[1] * position_sign * .5
-        LOGGER.debug('offset: {}'.format(offset))
 
-        new_world_cv_position = (
-            world_cv_position[0],
-            world_cv_position[1] + offset,
-            world_cv_position[2])
-        LOGGER.debug('new_world_cv_position: {}'.format(
-            new_world_cv_position))
-        mc.xform(front_cv, ws=True, t=new_world_cv_position)
+        new_world_cv_position = (world_cv_position[0],
+                                 world_cv_position[1] + offset,
+                                 world_cv_position[2])
+        pm.xform(front_cv, ws=True, t=new_world_cv_position)
         return controller
 
     def _get_position(self):
         position = ''
-        position_dict = {
-            'high': 'High',
-            'upper': 'High',
-            'up': 'High',
-            'low': 'Low',
-            'lower': 'Low',
-            'down': 'Low'
-        }
+        position_dict = {'high': 'High',
+                         'upper': 'High',
+                         'up': 'High',
+                         'low': 'Low',
+                         'lower': 'Low',
+                         'down': 'Low'}
         for mesh in self.geometries:
             for particle in list(position_dict.keys()):
                 for part in (particle, particle.capitalize()):
                     if part in mesh:
-                        LOGGER.debug(
-                            '{}position is now: {}'.format(SPACE, position))
                         position = position_dict.get(particle)
-        LOGGER.debug('position: {}'.format(position))
-        # if not position:
-        #     raise RuntimeError('Unable to get position.')
         return position
 
-    def run(self):
+    def run(self, remote=False):
+        geometries = self.geometries
+        assert geometries, f'Expected geometries, got: {geometries}.'
 
-        orient = {
-            'v': [0, 0, 90],
-            'h': [0, 90, 90],
-        }
-
+        orient = {'v': [0, 0, 90], 'h': [0, 90, 90]}
         position = self._get_position()
-        LOGGER.debug('position: {}'.format(position))
+        position_name = f'{self.base_name}{position}'
 
-        position_name = '{}{}'.format(self.base_name, position)
-        LOGGER.debug('position_name: {}'.format(position_name))
-        # controller, node = mc.circle(
-        #     nr=(0, 1, 0),
-        #     radius=max(self.dimensions[:2]) * .6,
-        #     centerZ=self.dimensions[2] * -.8,
-        #     sections=32,
-        #     n='_'.join([base_name, 'anim']))
-        controller = self._create_teeth_controller(position_name, position)
-        self.joint = mc.joint(n='_'.join([position_name, 'skin']))
+        anim = self.anim
 
-        anim_null, controller = rig_tools.add_null(controller)
-        LOGGER.debug('controller: {}'.format(controller))
-        LOGGER.debug('anim_null: {}'.format(anim_null))
+        if anim is None:
+            anim = self._create_teeth_controller(position_name, position)
+            self.anim_null = add_null(anim)
+            self.joint = pm.joint(n='_'.join([position_name, 'skin']))
 
-        LOGGER.debug('Creating bend for each direction...')
         for direction in 'vh':
-            LOGGER.debug('{}- direction: {}'.format(SPACE, direction))
-
             if position == 'High':
                 height = self.bbox[1]
             elif position == 'Low':
                 height = self.bbox[4]
             else:
                 height = self.bbox[1] + (self.dimensions[1] * 0.5)
-            LOGGER.debug('{}height: {}'.format(SPACE, height))
 
             short_bend_name = '_'.join([direction, 'bend'])
             bend_name = '_'.join([position_name, short_bend_name])
-            LOGGER.debug('{}bend_name: {}'.format(SPACE, bend_name))
-            self.bend_handle = deformers.add_nonLinear(
-                self.geometries,
-                deformer_type='bend',
-                name=bend_name,
-                controller=controller,
-                custom_name=short_bend_name,
-                remove_list=['r', 'l', 'High' 'Low'])
-            LOGGER.debug('{}bend_handle: {}'.format(SPACE, self.bend_handle))
-            self.bend = maya_deformers.get_deformer_from_handle(
-                self.bend_handle)
-            LOGGER.debug('{}bend: {}'.format(SPACE, self.bend))
-            bend_position = mc.xform(self.bend_handle, q=True, ws=True, t=True)
+            self.bend_handle = add_nonLinear(geometries,
+                                             deformer_type='bend',
+                                             name=bend_name,
+                                             controller=anim,
+                                             custom_name=short_bend_name,
+                                             remove_list=['r', 'l', 'High' 'Low'])
+            self.bend = get_deformer_from_handle(self.bend_handle)
+            bend_position = pm.xform(self.bend_handle, q=True, ws=True, t=True)
             bend_position = (bend_position[0], height, self.bbox[5])
             if self.ref_transform:
-                bend_position = mc.xform(
-                    self.ref_transform, q=True, ws=True, t=True)
-                bend_orientation = mc.xform(
-                    self.ref_transform, q=True, ws=True, ro=True)
+                bend_position = pm.xform(self.ref_transform, q=True, ws=True, t=True)
+                bend_orientation = pm.xform(self.ref_transform, q=True, ws=True, ro=True)
 
-            for item in (self.bend_handle, anim_null):
-                mc.xform(item, ws=True, t=bend_position)
-                mc.xform(item, ws=True, ro=bend_orientation)
+            for item in [_ for _ in (self.bend_handle, self.anim_null) if _]:
+                pm.xform(item, ws=True, t=bend_position)
+                pm.xform(item, ws=True, ro=bend_orientation)
 
-            mc.parent(self.bend_handle, controller)
-            mc.setAttr(
-                '.'.join([self.bend_handle, 'r']), *orient.get(direction))
+            pm.parent(self.bend_handle, anim)
+            pm.setAttr(f'{self.bend_handle}.r', *orient.get(direction))
+        if remote:
+            self.remote()
 
     def remote(self):
-        self.remote_controller, remote_node = mc.circle(
-            n='{}_remote_anim'.format(self.base_name))
-        remote_null, self.remote_controller = rig_tools.add_null(
-            self.remote_controller)
+        self.remote_controller, remote_node = pm.circle(n=f'{self.base_name}_remote_anim')
+        remote_null = add_null(self.remote_controller)
 
         if self.ref_transform:
-            ref_matrix = mc.xform(
+            ref_matrix = pm.xform(
                 self.ref_transform, q=True, ws=True, matrix=True)
-            mc.xform(self.remote_controller, ws=True, matrix=ref_matrix)
-        mc.connectAttr(
-            '{}.translateY'.format(self.ref_transform),
-            '{}.curvature'.format(self.bend))
+            pm.xform(self.remote_controller, ws=True, matrix=ref_matrix)
+        pm.connectAttr(self.ref_transform.translateY, self.bend.curvature)
