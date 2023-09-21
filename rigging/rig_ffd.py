@@ -6,7 +6,7 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes as maya_shapes
 from smks_core.rigging import create_placed_item
 from smks_core.rigging import display
-from smks_core.rigging import rig_tools
+from smks_core.rigging.rig_tools import add_null, rig_items
 from smks_core.rigging import DEFAULT_AIM_AXIS
 from smks_core.rigging import DEFAULT_FFD_CONTROLLER
 from smks_core.rigging import DEFAULT_FFD_RIG_MODE
@@ -34,30 +34,30 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
             "More than one shape has been found from lattice_transform "
             "'{}'".format(lattice_transform))
 
-    LOGGER.debug("lattice_shapes ({}):".format(len(lattice_shapes)))
+    LOGGER.info("lattice_shapes ({}):".format(len(lattice_shapes)))
     points = {}
     for side in 'lrc':
         points[side] = []
     for shape in lattice_shapes:
-        LOGGER.debug('{}- {}'.format(SPACE, shape))
+        LOGGER.info('{}- {}'.format(SPACE, shape))
         # Get lattice points
         lattice_points = maya_shapes.get_atomic_components([shape])
         if lattice_points:
-            LOGGER.debug(
+            LOGGER.info(
                 "{}lattice_points ({}): {}".format(
                     SPACE * 2, len(lattice_points), lattice_points))
             for lattice_point in lattice_points:
-                LOGGER.debug('{}{}'.format(SPACE * 3, lattice_point))
+                LOGGER.info('{}{}'.format(SPACE * 3, lattice_point))
         ffd_relatives = set(
             pm.listConnections(lattice_shapes, type='ffd'))
         ffd_relatives = list(ffd_relatives)
-        LOGGER.debug('ffd_relatives: {}'.format(ffd_relatives))
+        LOGGER.info('ffd_relatives: {}'.format(ffd_relatives))
 
         divisions = []
         for channel in 'stu':
             divisions.append(
                 pm.getAttr('{}.{}Divisions'.format(shape, channel)))
-        LOGGER.debug("divisions: {}:".format(divisions))
+        LOGGER.info("divisions: {}:".format(divisions))
 
         # Get Axis Index and Half
         axis_index = 0
@@ -69,21 +69,22 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
         for i, ax in enumerate(axis):
             if ax:
                 divisions_amount = divisions[i]
-                LOGGER.debug('divisions_amount: {}'.format(
+                LOGGER.info('divisions_amount: {}'.format(
                     divisions_amount))
 
-                half = divisions_amount / 2
-                LOGGER.debug('half: {}'.format(half))
+                half = divisions_amount // 2
+                LOGGER.info('half: {}'.format(half))
 
                 rest = divisions_amount % 2
-                LOGGER.debug('rest: {}'.format(rest))
+                LOGGER.info('rest: {}'.format(rest))
 
-                half_amount = float(divisions_amount - rest) / 2
-                LOGGER.debug('half_amount: {}'.format(half_amount))
+                half_amount = divisions_amount // 2
+                LOGGER.info('half_amount: {}'.format(half_amount))
 
-                first_half_pattern = '[0:{}]'.format(half - rest)
-                last_half_pattern = '[{}:{}]'.format(
-                    half + rest, divisions_amount)
+                first_half_pattern = f'[0:{half - 1}]'
+                LOGGER.info(f'first_half_pattern: {first_half_pattern}')
+                last_half_pattern = f'[{half + 1}:{divisions_amount}]'
+                LOGGER.info(f'last_half_pattern: {last_half_pattern}')
 
                 axis_index = i
 
@@ -93,50 +94,45 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
                 elif ax > 0:
                     left_half_pattern = last_half_pattern
                     right_half_pattern = first_half_pattern
-        LOGGER.debug('axis_index: {}'.format(axis_index))
+        LOGGER.info('axis_index: {}'.format(axis_index))
 
-        settings = (
-            (left_half_pattern, 'l'),
-            (right_half_pattern, 'r'),
-        )
+        settings = ((left_half_pattern, 'l'), (right_half_pattern, 'r'))
         # Get Axis Pattern
         left_points = []
         right_points = []
         for side_pattern, side_prefix in settings:
-            LOGGER.debug('{}side: {}'.format(SPACE, side_prefix))
+            LOGGER.info(f'{SPACE}side: {side_prefix}')
             axis_pattern = ''
             for i, value in enumerate('***'):
                 if i == axis_index:
                     axis_pattern += side_pattern
                 else:
-                    axis_pattern += '[{}]'.format(value)
-            LOGGER.debug('{}axis_pattern: {}'.format(
-                SPACE * 2, axis_pattern))
+                    axis_pattern += f'[{value}]'
+            LOGGER.info(f'{SPACE * 2}axis_pattern: {axis_pattern}')
 
-            half_pattern = ('{}.pt{}'.format(shape, axis_pattern))
-            LOGGER.debug('{}half_pattern: {}'.format(
-                SPACE * 2, half_pattern))
+            half_pattern = f'{shape}.pt{axis_pattern}'
+            LOGGER.info(f'{SPACE * 2}half_pattern: {half_pattern}')
 
-            LOGGER.debug(
+            LOGGER.info(
                 '{}pm.ls({}, r=True)'.format(
                     SPACE * 2, half_pattern))
             side_points = pm.ls(half_pattern, flatten=True)
             if not side_points:
                 raise RuntimeError(
                     'Unable to find side_points from pattern.')
-            LOGGER.debug('{}side_points:'.format(SPACE * 2))
+            LOGGER.info('{}side_points:'.format(SPACE * 2))
             for point in side_points:
-                LOGGER.debug('{}{}'.format(SPACE * 3, point))
+                LOGGER.info('{}{}'.format(SPACE * 3, point))
             if side_prefix == 'l':
                 left_points = list(side_points)
             elif side_prefix == 'r':
                 right_points = list(side_points)
 
-        LOGGER.debug('left_points:')
+        LOGGER.info('left_points:')
         for point in left_points:
-            LOGGER.debug('{}{}'.format(SPACE, point))
+            LOGGER.info('{}{}'.format(SPACE, point))
 
-        LOGGER.debug('right_points:')
+        LOGGER.info('right_points:')
         for point in right_points:
             LOGGER.debug('{}{}'.format(SPACE, point))
 
@@ -155,8 +151,7 @@ def create_sided_joints_from_ffd(
         lattice_transform, axis=DEFAULT_AIM_AXIS, base_name='',
         naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create joints with side prefixe from given lattice and axis."""
-    lattice_points = get_sided_points_from_ffd(
-        lattice_transform, axis=axis)
+    lattice_points = get_sided_points_from_ffd(lattice_transform, axis=axis)
 
     # Create sided joints
     sided_joints = {}
@@ -252,7 +247,7 @@ def joints_from_ffd(
     root_joint = sided_joints.get('root')
     root_matrix = pm.xform(root_joint, q=True, ws=True, matrix=True)
     if add_nulls:
-        root_null = rig_tools.add_null(root_joint)
+        root_null = add_null(root_joint)
         LOGGER.debug('root_null: {}'.format(root_null))
     del sided_joints['root']
 
@@ -260,10 +255,10 @@ def joints_from_ffd(
     for side_prefix, joints in sided_joints.items():
         nulls = []
         if add_nulls:
-            nulls = [rig_tools.add_null(joint) for joint in joints]
+            nulls = [add_null(joint) for joint in joints]
         # if add_nulls:
         #     for joint in joints:
-        #         null = rig_tools.add_null(joint)
+        #         null = add_null(joint)
         #         nulls.append(null)
 
         lattice_transform_short = lattice_transform.split('|')[-1]
@@ -363,14 +358,8 @@ def rig_ffd(
         LOGGER.debug('{}scale: {}'.format(ind.nt(1), scale))
         LOGGER.debug('{}rig_mode: {}'.format(ind.nt(1), rig_mode))
 
-        controllers = rig_tools.rig_items(
-            joints,
-            shape_preset=shape_aspect,
-            add_nulls=add_nulls,
-            base_name='',
-            direction=shape_direction,
-            scale=scale,
-            rig_mode=rig_mode)
+        controllers = rig_items(joints, shape_preset=shape_aspect, add_nulls=add_nulls,
+                                direction=shape_direction, scale=scale, rig_mode=rig_mode)
 
         LOGGER.debug('controllers:')
         for controller in controllers:

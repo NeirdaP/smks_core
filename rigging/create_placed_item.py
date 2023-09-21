@@ -33,8 +33,7 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
         short_name = item.split('|')[-1]
         new_locator = pm.spaceLocator(name=short_name + suffix)[0]
         if constraint:
-            p_const = pm.parentConstraint(
-                item, new_locator, mo=False)
+            p_const = pm.parentConstraint(item, new_locator, mo=False)
             pm.select(clear=True)
             pm.delete(p_const)
         else:
@@ -43,16 +42,10 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
     pm.select(selected_items, replace=True)
 
 
-def create_item_at_center(
-        center=(0, 0, 0),
-        aim_target_position=(),
-        up_target_position=(),
-        aim_axis=DEFAULT_AIM_AXIS,
-        up_axis=DEFAULT_UP_AXIS,
-        transform_type=DEFAULT_TRANSFORM_TYPE,
-        shape_type='locator',
-        shape_preset=DEFAULT_CONTROLLER,
-        name='centered_item#'):
+def create_item_at_center(center=(0, 0, 0), aim_target_position=(), up_target_position=(),
+                          aim_axis=DEFAULT_AIM_AXIS, up_axis=DEFAULT_UP_AXIS,
+                          transform_type=DEFAULT_TRANSFORM_TYPE, shape_type='locator',
+                          shape_preset=DEFAULT_CONTROLLER, name='centered_item#'):
     """
 
     :param center:
@@ -77,19 +70,16 @@ def create_item_at_center(
     :rtype:
     """
 
-    matrix = get_lookat_matrix(
-        center,
-        aim_target_position,
-        up_target_position,
-        aim_axis=aim_axis,
-        up_axis=up_axis,
-    )
-    new_node = abstract.dag_node(
-        transform_type=transform_type,
-        shape_type=shape_type,
-        shape_preset=shape_preset,
-        matrix=matrix,
-        name=name)
+    matrix = get_lookat_matrix(center,
+                               aim_target_position,
+                               up_target_position,
+                               aim_axis=aim_axis,
+                               up_axis=up_axis)
+    new_node = abstract.dag_node(transform_type=transform_type,
+                                 shape_type=shape_type,
+                                 shape_preset=shape_preset,
+                                 matrix=matrix,
+                                 name=name)
     if transform_type not in TRANSFORM_TYPES:
         transform = new_node.getParent()
     else:
@@ -97,7 +87,7 @@ def create_item_at_center(
         jo_attr = f'{transform}.jo'
         if pm.objExists(jo_attr):
             for axis in 'xYz':
-                jo_axis_attr = pm.Attribute(f'{jo_attr}.{axis}')
+                jo_axis_attr = pm.Attribute(f'{jo_attr}{axis.lower()}')
                 jo_axis_attr.set(k=True)
     item = pm.rename(transform, name)
     pm.xform(item, ws=True, translation=center)
@@ -107,19 +97,13 @@ def create_item_at_center(
 
 
 @undoable
-def create_placed_item(
-        items,
-        transform_type=DEFAULT_TRANSFORM_TYPE,
-        shape_type='locator',
-        shape_preset=DEFAULT_TRANSFORM_TYPE,
-        aim_target_position=(),
-        up_target_position=(),
-        local_axis=True,
-        name='placed_item#',
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        item_type=DEFAULT_TRANSFORM_TYPE,
-        # suffix='',
-):
+def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE, shape_type='locator',
+                       shape_preset=DEFAULT_TRANSFORM_TYPE, aim_target_position=(),
+                       up_target_position=(), local_axis=True, name='placed_item#',
+                       naming_convention=DEFAULT_NAMING_CONVENTION,
+                       item_type=DEFAULT_TRANSFORM_TYPE,
+                       # suffix='',
+                       ):
     """
 
     :param items:
@@ -150,8 +134,7 @@ def create_placed_item(
     # Convert Items into atomic_components
     atomic_components = get_atomic_components(items)
     if not atomic_components:
-        raise RuntimeError(f'No atomic components could be found from items '
-                           f'{items}')
+        raise RuntimeError(f'No atomic components could be found from items {items}')
 
     # Get Center from atomic_components
     center = get_pivots_center(atomic_components)
