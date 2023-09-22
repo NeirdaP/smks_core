@@ -56,3 +56,21 @@ class MayaRiggingController(MayaSceneController):
     @notify_user
     def reset_anim_controllers(anim_controllers):
         reset_items_attrs(anim_controllers)
+
+    @staticmethod
+    @undoable
+    @notify_user
+    def point_switch_anim_controller(anim_controller):
+        LOGGER.info(f'anim_controller.point_leader: {anim_controller.point_leader}')
+
+    @staticmethod
+    @undoable
+    @notify_user
+    def orient_switch_anim_controller(anim_controller):
+        LOGGER.info(f'anim_controller.orient_leader: {anim_controller.orient_leader}')
+
+    @staticmethod
+    @undoable
+    @notify_user
+    def parent_switch_anim_controller(anim_controller):
+        LOGGER.info(f'anim_controller.parent_leader: {anim_controller.parent_leader}')
