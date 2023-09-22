@@ -1,15 +1,18 @@
 """Module regrouping tools to create constraint_switches."""
-import smks_core.utils.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE, Indent
 import pymel.core as pm
-from smks_core.utils.maya import attributes, constraint, decorators
+
+from smks_core.logging import LOGGER, Indent
+
+from smks_core.exceptions import MatrixSpaceError
+
+from smks_core.utils.maya.attributes.add import add_attr
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.constraint import create_constraint, get_weight_alias_list
 from smks_core.utils.maya.constraint import check_constraint_types
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 from smks_core.utils.python.math_tools import compare_list_signs
 from smks_core.utils.python.math_tools import compare_list_values
-from smks_core.exceptions import MatrixSpaceError
 
-LINE = '-' * 80
 WORLD_PARENT_GRP_NAME = 'world_parent_grp'
 WORLD_PARENT = 'World'
 
@@ -20,20 +23,12 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
     """
     nice_names = []
     for leader_item in leader_items:
-        LOGGER.debug('{}- {}'.format(SPACE, leader_item))
         name_parts = leader_item.split('_')
         for exception in exceptions:
             while exception in name_parts:
-                LOGGER.debug(
-                    '{}Removing exception {}...'.format(SPACE * 2, exception))
                 name_parts.remove(exception)
         nice_name = ' '.join(name_parts)
         nice_names.append(nice_name)
-
-    for leader_item, nice_name in zip(leader_items, nice_names):
-        LOGGER.debug('{}- leader_item: {}'.format(SPACE, leader_item))
-        LOGGER.debug('{}nice_name: {}'.format(SPACE * 2, nice_name))
-
     return nice_names
 
 
@@ -102,73 +97,44 @@ def _check_constrained_items_scales(constrained_items):
                          'got {} anomalies'.format(len(non_identical_signs)))
 
 
-def _check_leader_items(leader_items, indent=0):
+def _check_leader_items(leader_items):
     """
     Check if every given leader_item exists
     :param leader_items:
-    :type leader_items:
-    :param indent:
-    :type indent:
+    :type leader_items: tuple, list
     :raise RuntimeError: if any leader_item does not exist
-    :rtype:
+    :rtype: NoneType
     """
-    ind = Indent(indent)
-    LOGGER.debug('{}Checking leader_items...'.format(ind.nt(2)))
-
     unrecognized_leader_items = []
 
-    LOGGER.debug('{}leader_items:'.format(ind.nt(3)))
     for i, leader_item in enumerate(leader_items):
-        LOGGER.debug('{}- {}'.format(ind.nt(4), leader_item))
-
-        if leader_item == 'World':
-            LOGGER.debug(
-                "{}leader_item is 'World', looking for an existing "
-                "world_parent_grp named '{}'".format(
-                    ind.nt(5), WORLD_PARENT_GRP_NAME))
+        if leader_item == WORLD_PARENT:
             if not pm.objExists(WORLD_PARENT_GRP_NAME):
-                LOGGER.debug(
-                    "{}No world_parent_grp named '{}' could be found. "
-                    "Creating one".format(ind.nt(6), WORLD_PARENT_GRP_NAME))
-                leader_items[i] = pm.createNode(
-                    'transform', name=WORLD_PARENT_GRP_NAME)
+                leader_items[i] = pm.createNode('transform', name=WORLD_PARENT_GRP_NAME)
                 if pm.objExists('system_grp'):
                     pm.parent(WORLD_PARENT_GRP_NAME, 'system_grp')
-                LOGGER.debug("{}leader_items[{}]: '{}'".format(
-                    ind.nt(7), i, leader_items[i]))
             else:
                 leader_items[i] = pm.PyNode(WORLD_PARENT_GRP_NAME)
         else:
             if not pm.objExists(leader_item):
-                LOGGER.debug(
-                    "{}leader_item {} doesn't exist".format(
-                        SPACE * 2, leader_item))
                 unrecognized_leader_items.append(leader_item)
-    LOGGER.debug('{}leader_items checked.'.format(ind.nt(2)))
-    # ---------------------------------------------------------------------
 
     # ask user if parent must be created under the world or ignored when
     # parent could not be found
     force_creation = 0
     if unrecognized_leader_items:
-        LOGGER.debug('{}unrecognized_leader_items:'.format(ind.nt(2)))
-        for item in unrecognized_leader_items:
-            LOGGER.debug('{}- {}'.format(SPACE, item))
-        LOGGER.error(
-            '{} leader items could not be found. Do you want to ignore '
-            'them or to force the creation of a leader_null under the '
-            'world for them anyway?'.format(
-                len(unrecognized_leader_items)))
+        LOGGER.error(f'{len(unrecognized_leader_items)} leader items could not be found. Do you '
+                     f'want to ignore them or to force the creation of a leader_null under the '
+                     'world for them anyway?')
         # Choices: Ignore / Force Creation
         if force_creation:
             raise RuntimeError('forcing creation...Not Implemented Yet.')
         else:
-            raise RuntimeError(
-                'Constraint_switch aborted because of missing leader_items.')
+            raise RuntimeError('Constraint_switch aborted because of missing leader_items.')
 
 
 def _get_leader_short_name(leader_item):
-    if leader_item == 'World':
+    if leader_item == WORLD_PARENT:
         return leader_item.lower()
     else:
         return leader_item.shortName()
@@ -176,26 +142,18 @@ def _get_leader_short_name(leader_item):
 
 def _check_xforms(constrained_item, leader_null, indent=0):
     ind = Indent(indent)
-    LOGGER.debug('{}constrained_item: {}'.format(ind.nt(), constrained_item))
-    LOGGER.debug('{}leader_null: {}'.format(ind.nt(), leader_null))
 
     for channel in ('t', 'ro', 's'):
         kwargs = {'q': True, 'ws': True, channel: True}
         constrained_item_xforms = pm.xform(constrained_item, **kwargs)
         leader_null_xforms = pm.xform(leader_null, **kwargs)
-        LOGGER.debug('{}constrained_item ({}): {}'.format(
-            ind.nt(), channel, constrained_item_xforms))
-        LOGGER.debug('{}leader_null ({}): {}'.format(
-            ind.nt(), channel, leader_null_xforms))
 
-        pre_message = ('{}{}'.format(ind.nt(), channel))
-        message = (
-            'mismatch between constrained_item \'{}\' and leader_null \'{}\''
-            .format(constrained_item, leader_null)
-        )
+        pre_message = f'{ind.nt()}{channel}'
+        message = (f'mismatch between constrained_item \'{constrained_item}\' and leader_null '
+                   f'\'{leader_null}\'')
         if False in compare_list_values(
                 constrained_item_xforms, leader_null_xforms):
-            raise MatrixSpaceError('{} value {}'.format(pre_message, message))
+            raise MatrixSpaceError(f'{pre_message} value {message}')
         # if False in compare_list_signs(
         #         constrained_item_xforms, leader_null_xforms):
         #     raise ValueError('{} sign {}'.format(pre_message, message))
@@ -203,23 +161,11 @@ def _check_xforms(constrained_item, leader_null, indent=0):
 
 def _create_leader_duplicate(constrained_item, leader_item, indent=0):
     ind = Indent(indent)
-    constrained_item_matrix = pm.xform(constrained_item, q=True, ws=True,
-                                       matrix=True)
-    leader_null_name = '_'.join(
-        [
-            constrained_item.shortName(),
-            _get_leader_short_name(leader_item),
-            'parent'
-        ]
-    )
-    LOGGER.debug('{}leader_null_name: {}'.format(ind.nt(), leader_null_name))
-    # leader_null = pm.createNode('transform', parent=leader_item,
-    #                             n=leader_null_name)
-    # constrained_item_matrix = pm.xform(
-    #     constrained_item, matrix=True, q=True, ws=True)
-    # pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)
+    constrained_item_matrix = pm.xform(constrained_item, q=True, ws=True, matrix=True)
+    leader_null_name = '_'.join([constrained_item.shortName(), _get_leader_short_name(leader_item),
+                                 'parent'])
+
     leader_null = pm.duplicate(constrained_item, po=True, n=leader_null_name)[0]
-    LOGGER.debug('{}leader_null: {}'.format(ind.nt(), leader_null))
     constrained_item_parent = constrained_item.getParent()
     pm.parent(leader_null, constrained_item_parent)
     # pm.parent(leader_null, leader_item)
@@ -255,30 +201,20 @@ def _consistent_scales(leader_item, constrained_item):
     """
     leader_item_scale = pm.xform(leader_item, q=True, ws=True, s=True)
     constrained_item_scale = pm.xform(constrained_item, q=True, ws=True, s=True)
-    LOGGER.debug('Comparing:')
-    LOGGER.debug('{}leader_item: {} ({}))'.format(SPACE, leader_item,
-                                                 leader_item_scale))
-    LOGGER.debug('{}constrained_item: {} ({}))'.format(SPACE, constrained_item,
-                                                      constrained_item_scale))
+
     couple = (leader_item_scale, constrained_item_scale)
     signs = compare_list_signs(*couple)
-    LOGGER.debug('signs: {}'.format(signs))
     if False in signs:
-        LOGGER.warning('Scales {}, {} have different signs'.format(*couple))
+        LOGGER.warning(f'Scales {couple[0]}, {couple[1]} have different signs')
     values = compare_list_values(*couple)
-    LOGGER.debug('values: {}'.format(values))
     if False in values:
-        LOGGER.warning('Scales {}, {} have different values'.format(*couple))
+        LOGGER.warning(f'Scales {couple[0]}, {couple[1]} have different values')
 
     if False in signs or False in values:
         return False
 
 
-def _get_valid_leader_item(
-        leader_item,
-        constrained_item,
-        maintain_offset,
-        indent=0):
+def _get_valid_leader_item(leader_item, constrained_item, maintain_offset, indent=0):
     """
     Create a valid leader item, which is a duplicate of leader item from given
     leader_item, with the exact same
@@ -296,11 +232,7 @@ def _get_valid_leader_item(
     :return: valid leader item transform
     :rtype: pm.nt.Transform
     """
-    ind = Indent(0)
-    LOGGER.debug('{}Getting valid_leader_item from {}...'.format(
-        ind.nt(), leader_item))
-
-    if leader_item != 'World':
+    if leader_item != WORLD_PARENT:
         if not _consistent_scales(leader_item, constrained_item):
             return _create_leader_duplicate(constrained_item, leader_item)
         else:
@@ -309,12 +241,10 @@ def _get_valid_leader_item(
             else:
                 return leader_item
 
-    raise RuntimeError(
-        'Unable to return any valid_leader_item from {}.'.format(leader_item))
+    raise RuntimeError(f'Unable to return any valid_leader_item from {leader_item}.')
 
 
-def _get_valid_leader_items(leader_items, constrained_item,
-                            maintain_offset=True, indent=0):
+def _get_valid_leader_items(leader_items, constrained_item, maintain_offset=True, indent=0):
     """
     Get valid leader items from given leader items and constrained items
     which are items with the exact same world matrix as constrained item,
@@ -330,28 +260,52 @@ def _get_valid_leader_items(leader_items, constrained_item,
     :return: list of valid leader items with the same scale as constrained_item
     :rtype: list
     """
-    ind = Indent(indent)
-    LOGGER.debug('{}leader_items: {}'.format(ind.nt(1), leader_items))
-    LOGGER.debug('{}constrained_item: {}'.format(ind.nt(1), constrained_item))
-    LOGGER.debug('{}maintain_offset: {}'.format(ind.nt(1), maintain_offset))
-    LOGGER.debug('{}indent: {}'.format(ind.nt(1), indent))
-
     valid_leader_items = []
     for leader_item in leader_items:
-        valid_leader_items.append(_get_valid_leader_item(
-            leader_item, constrained_item, maintain_offset))
+        valid_leader_items.append(_get_valid_leader_item(leader_item, constrained_item,
+                                                         maintain_offset))
     return valid_leader_items
 
 
-def _create_constraint(
-        constraint_type,
-        leader_items,
-        constrained_item,
-        control_object,
-        default_leader_index=0,
-        enum_labels=(),
-        indent=0
-):
+def get_control_attr_name(constraint_type):
+    assert isinstance(constraint_type, str), (f'Expected str constraint_type, got: '
+                                              f'{constraint_type} of type: {type(constraint_type)}'
+                                              f'.')
+    return f'{constraint_type}_leader'
+
+
+def get_control_attrs(control_node):
+    """
+    Return a dict of constraint_switch system related control attributes that control_node may have.
+    Args:
+        control_node: usually a transform, but could be any Maya node that can hold a custom
+        enum attribute.
+
+    Returns:
+        dict
+    """
+    # return pm.listAttr(f'{control_node}.*_leader', type='enum')
+
+    control_attrs = {}
+    for constraint_type in ('point', 'orient', 'parent'):
+        attrs = pm.ls(f'{control_node}.{constraint_type}_leader')
+        if attrs:
+            print(f'Found: {attrs} from {constraint_type}')
+            if len(attrs) > 1:
+                raise IndexError(f'Expected a single attribute for constraint_type '
+                                 f'{constraint_type}, got: {len(control_attrs)}.')
+            print(f'Adding control_attrs[{constraint_type}] = {attrs[0]}')
+            control_attrs[constraint_type] = attrs[0]
+
+    print('control_attrs:')
+    for _, attr in control_attrs.items():
+        print(f'    - {_}: {attr}')
+
+    return control_attrs
+
+
+def _create_constraint(constraint_type, leader_items, constrained_item, control_object,
+                       default_leader_index=0, enum_labels=(), indent=0):
     """
 
     :param constraint_type:
@@ -373,17 +327,6 @@ def _create_constraint(
         leader_items' length.
     """
     ind = Indent(indent)
-    LOGGER.debug('Creating Constraints...')
-    # nice_constrained_items = get_nice_names(constrained_items)
-
-    LOGGER.debug('{}constraint_type: {}'.format(ind.nt(1), constraint_type))
-    LOGGER.debug('{}leader_items: {}'.format(ind.nt(1), leader_items))
-    LOGGER.debug('{}constrained_item: {}'.format(ind.nt(1), constrained_item))
-    LOGGER.debug('{}control_object: {}'.format(ind.nt(1), control_object))
-    LOGGER.debug('{}default_leader_index: {}'.format(
-        ind.nt(1), default_leader_index))
-    LOGGER.debug('{}indent: {}'.format(ind.nt(1), indent))
-
     if enum_labels:
         leader_length = len(leader_items)
         labels_length = len(enum_labels)
@@ -392,50 +335,30 @@ def _create_constraint(
                              f'leader_items ({leader_length}), got: '
                              f'{labels_length}.')
 
-    # constrained_item_short = constrained_item.split('|')[-1]
-    # LOGGER.debug(
-    #     '{}constrained_item_short: {}'.format(
-    #         SPACE * 2, constrained_item_short))
-
     # Create control attr on control object
-    smks_core.utils.maya.attributes.add.add_attr(control_object, attr_type='separator',
-                                                 ln=f'{constraint_type}_switch')
+    add_attr(control_object, attr_type='separator', ln=f'{constraint_type}_switch')
     if not enum_labels:
         enum_labels = get_nice_names(leader_items)
     else:
         enum_labels = get_nice_names(enum_labels)
-    LOGGER.debug('enum_labels:')
-    for name in enum_labels:
-        LOGGER.debug(f'{ind.nt(1)}- {name}')
     en = ':'.join(enum_labels)
-    control_attr = smks_core.utils.maya.attributes.add.add_attr(
-        control_object, 'enum', f'{constraint_type}_leader', en=en,
-        dv=default_leader_index)
-    LOGGER.debug(f'default_leader_index: {default_leader_index}')
-    LOGGER.debug(f'len(enum_labels): {len(enum_labels)}')
-    LOGGER.debug(f'control_attr.get(): {control_attr.get()}')
-    # pm.setAttr(control_attr, default_leader_index)
-    # control_attr.set(default_leader_index)
 
-    new_constraint = constraint.create_constraint(
-        leader_items, constrained_item, constraint_type,
-        maintainOffset=False)
-    LOGGER.debug(f"Added constraint: {new_constraint}")
+    control_attr_name = get_control_attr_name(constraint_type)
+    control_attr = add_attr(control_object, 'enum', control_attr_name, en=en,
+                            dv=default_leader_index)
 
-    weights_aliases = constraint.get_weight_alias_list(
-        new_constraint)
-    LOGGER.debug(f"weights_aliases: {weights_aliases}")
+    new_constraint = create_constraint(leader_items, constrained_item, constraint_type,
+                                       maintainOffset=False)
+    weights_aliases = get_weight_alias_list(new_constraint)
 
     for i, weight_alias in enumerate(weights_aliases):
         # Create network --------------------------------------
-        cnd_node = pm.createNode(
-            'condition',
-            name='_'.join((
-                constrained_item.shortName(),
-                constraint_type,
-                leader_items[i].shortName(),
-                'switch',
-                'cnd')))
+        node_name = '_'.join([constrained_item.shortName(),
+                              constraint_type,
+                              leader_items[i].shortName(),
+                              'switch',
+                              'cnd'])
+        cnd_node = pm.createNode('condition', name=node_name)
 
         # Set Network nodes values ----------------------------
         cnd_node.firstTerm.set(i)
@@ -445,8 +368,6 @@ def _create_constraint(
         # Connect Network input and output --------------------
         pm.connectAttr(control_attr, cnd_node.secondTerm)
         pm.connectAttr(cnd_node.outColorR, weight_alias)
-
-    LOGGER.debug('Constraints Added.\n{}'.format('-' * 80))
 
 
 def _constraint_switch(
@@ -501,7 +422,7 @@ def _constraint_switch(
                        enum_labels=leader_items)
 
 
-@decorators.undoable
+@undoable
 def add_constraint_switch(
         constraint_types,
         leader_items,
@@ -539,12 +460,10 @@ def add_constraint_switch(
 
     for constrained_item in constrained_items:
         for constraint_type in constraint_types:
-            _constraint_switch(
-                constraint_type,
-                leader_items,
-                constrained_item,
-                control_object,
-                default_leader_index=default_leader_index,
-                maintain_offset=maintain_offset,
-                ignore_namespaces=ignore_namespaces
-            )
+            _constraint_switch(constraint_type,
+                               leader_items,
+                               constrained_item,
+                               control_object,
+                               default_leader_index=default_leader_index,
+                               maintain_offset=maintain_offset,
+                               ignore_namespaces=ignore_namespaces)
