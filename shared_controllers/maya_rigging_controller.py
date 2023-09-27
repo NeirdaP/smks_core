@@ -1,5 +1,9 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER
+
 from smks_core.rigging import squash
+
 from smks_core.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.rigging.reset_attributes import reset_item_attrs, \
     reset_items_attrs
@@ -60,17 +64,24 @@ class MayaRiggingController(MayaSceneController):
     @staticmethod
     @undoable
     @notify_user
-    def point_switch_anim_controller(anim_controller):
-        LOGGER.info(f'anim_controller.point_leader: {anim_controller.point_leader}')
+    def point_switch_anim_controller(anim_controller, index):
+        matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
+        anim_controller.point_leader.set(index)
+        pm.xform(anim_controller, ws=True, matrix=matrix)
 
     @staticmethod
     @undoable
     @notify_user
-    def orient_switch_anim_controller(anim_controller):
-        LOGGER.info(f'anim_controller.orient_leader: {anim_controller.orient_leader}')
+    def orient_switch_anim_controller(anim_controller, index):
+        matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
+        anim_controller.orient_leader.set(index)
+        pm.xform(anim_controller, ws=True, matrix=matrix)
 
     @staticmethod
     @undoable
     @notify_user
-    def parent_switch_anim_controller(anim_controller):
-        LOGGER.info(f'anim_controller.parent_leader: {anim_controller.parent_leader}')
+    def parent_switch_anim_controller(anim_controller, index):
+        matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
+        anim_controller.parent_leader.set(index)
+        pm.xform(anim_controller, ws=True, matrix=matrix)
+        # pm.setKeyframe()

@@ -294,8 +294,12 @@ def get_control_attrs(control_node):
             if len(attrs) > 1:
                 raise IndexError(f'Expected a single attribute for constraint_type '
                                  f'{constraint_type}, got: {len(control_attrs)}.')
-            print(f'Adding control_attrs[{constraint_type}] = {attrs[0]}')
-            control_attrs[constraint_type] = attrs[0]
+            attr = attrs[0]
+            print(f'Adding control_attrs[{constraint_type}] = {attr}')
+            choices = dict(attr.getEnums())
+            sub_dict = {attr: choices}
+
+            control_attrs[constraint_type] = sub_dict
 
     print('control_attrs:')
     for _, attr in control_attrs.items():
