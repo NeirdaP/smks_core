@@ -18,19 +18,22 @@ def add_world_space_leader(item):
     my_circle = pm.circle(radius=size, n=f'{item}_world_space_anim')[0]
     add_attr(my_circle, 'string', ln=TARGET_ATTR, dv=item)
 
-    original_frame = pm.currentTime(query=True)
-    for frame in pm.keyframe(item, query=True, timeChange=True):
-        print(f'frame: {frame}')
-        pm.currentTime(frame)
-        pm.refresh()
+    keyframes = pm.keyframe(item, query=True, timeChange=True)
+    if not keyframes:
         matrix = pm.xform(item, q=True, ws=True, matrix=True)
-        print(f'    matrix: {matrix}')
         pm.xform(my_circle, ws=True, matrix=matrix)
+    else:
+        original_frame = pm.currentTime(query=True)
+        for frame in keyframes:
+            pm.currentTime(frame)
+            pm.refresh()
+            matrix = pm.xform(item, q=True, ws=True, matrix=True)
+            pm.xform(my_circle, ws=True, matrix=matrix)
 
-        for transform in 'trs':
-            for axis in 'xyz':
-                pm.setKeyframe(my_circle, attribute=f'{transform}{axis}')
-    pm.currentTime(original_frame)
+            for transform in 'trs':
+                for axis in 'xyz':
+                    pm.setKeyframe(my_circle, attribute=f'{transform}{axis}')
+        pm.currentTime(original_frame)
     pm.parentConstraint(my_circle, item, mo=False)
 
 
@@ -76,15 +79,21 @@ def remove_world_space_leader(item):
             attribute = f'{transform}{axis}'
             attributes.append(attribute)
 
-    original_frame = pm.currentTime(query=True)
+    keyframes = pm.keyframe(item, query=True, timeChange=True)
+    if keyframes:
+        original_frame = pm.currentTime(query=True)
+        for frame in keyframes:
+            pm.currentTime(frame)
+            pm.refresh()
 
-    for frame in pm.keyframe(item, query=True, timeChange=True):
-        pm.currentTime(frame)
-        pm.refresh()
+            for attribute in attributes:
+                full_attribute = f'{item}.{attribute}'
+                pm.setKeyframe(target, attribute=full_attribute)
 
+        pm.currentTime(original_frame)
+    else:
         for attribute in attributes:
             full_attribute = f'{item}.{attribute}'
             pm.setKeyframe(target, attribute=full_attribute)
 
-    pm.currentTime(original_frame)
     pm.delete(get_constraints(target, attributes), item)
