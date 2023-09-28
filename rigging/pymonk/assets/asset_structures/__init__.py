@@ -1,5 +1,6 @@
 from six import string_types
 from .biped import Biped
+from .facial import Facial
 from .quadruped import Quadruped
 from .test_structure import TestStructure
 
@@ -8,6 +9,7 @@ class AssetStructures():
     _VALID_STRUCTURES = [
         Biped,
         Quadruped,
+        Facial,
         # TestStructure,
     ]
     _STRUCTURES = {}

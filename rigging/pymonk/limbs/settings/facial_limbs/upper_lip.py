@@ -6,7 +6,7 @@ from smks_core.rigging.pymonk.builders.guide_builders.simple_guide_builder impor
 
 class UpperLip(ThreeSidesLimbSettings):
     def __init__(self):
-        super(UpperLip, self).__init__()
+        super().__init__()
         self.graph_offset = [0, -2]
         self.shape_preset = 'sphere'
         self.shape_direction = (0, 0, 1)
