@@ -1,10 +1,10 @@
-from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
-    CenterLimbSettings
+from smks_core.rigging.pymonk.limbs.settings.facial_limbs.orifices import CenteredOrifice
 
 
-class Mouth(CenterLimbSettings):
+class Mouth(CenteredOrifice):
     def __init__(self):
         super().__init__()
         self.graph_offset = [0, -5]
         self.shape_preset = 'Arrow4'
+        self.segments = 3
         self.shape_direction = (0, 0, 1)

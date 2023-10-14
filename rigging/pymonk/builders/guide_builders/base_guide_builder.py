@@ -14,17 +14,22 @@ from smks_core.rigging.pymonk.builders.guide_builders.abstract_guide_builder \
     import AbstractGuideBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import MirrorPymelLimbError, NoGuidesError, \
-    GuidesMismatchError, MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
+    pymel_limb_exceptions import (MirrorPymelLimbError, NoGuidesError,
+                                  GuidesMismatchError,
+                                  MissingPymelLimbAttributeError,
+                                  TipGuideError, UpGuideError, )
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.utils.maya.xforms import (check_item_matrix,
+                                         get_local_normalized_vector,
+                                         get_distance_between_items, )
 
 
 class BaseGuideBuilder(AbstractGuideBuilder):
     def __init__(self, pymel_limb, limb_settings):
-        super(BaseGuideBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
 
     @property
     def guides_memory(self):
@@ -206,8 +211,7 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         :rtype:
         """
         LOGGER.info(f'Unlocking guide {guide}...')
-        constraints = set(pm.listConnections(s=True, d=False,
-                                             type='constraint'))
+        constraints = set(pm.listConnections(s=True, d=False, type='constraint'))
 
         source_connections = set(
             pm.listConnections(constraints, s=True, d=False, type='transform'))
@@ -218,8 +222,7 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         transform = source_connections.difference(dest_connections)
         LOGGER.info(f'transform: {transform}')
         if not transform:
-            raise RuntimeError('Unable to identify any lock locator '
-                               f'constraining guide {guide}')
+            raise RuntimeError('Unable to identify any lock locator constraining guide {guide}')
         matrix = pm.xform(guide, q=True, ws=True, matrix=True)
         pm.delete(transform)
 
@@ -362,5 +365,50 @@ class BaseGuideBuilder(AbstractGuideBuilder):
             return
         self._create_guide_curve()
 
+    def store_limb_directions(self):
+        """
+        Calculate current direction and up_direction normalized vectors and
+        store them in their respective PymelLimb attributes
+        """
+        model = self.pymel_limb
+        base_guide = self.base_guide
+
+        try:
+            tip_guide = self.tip_guide
+        except TipGuideError:
+            tip_guide = None
+
+        try:
+            up_guide = self.up_guide
+        except UpGuideError:
+            up_guide = None
+
+        if up_guide:
+            try:
+                self.up_direction = get_local_normalized_vector(base_guide, up_guide)
+            except ZeroDivisionError as e:
+                LOGGER.warning(str(e))
+
+        if tip_guide:
+            try:
+                self.direction = get_local_normalized_vector(base_guide, tip_guide)
+            except ZeroDivisionError as e:
+                LOGGER.warning(str(e))
+
+            self.length = get_distance_between_items(base_guide, tip_guide)
+        
     def delete(self):
-        pass
+        model = self.pymel_limb
+        if not self.guides:
+            raise NoGuidesError(f'Limb model {model} does not have any '
+                                f'connected guide to delete.')
+        super().delete()
+
+    def restore_matrix(self, matrix):
+        model = self.pymel_limb
+        # matrix restore
+        pm.xform(model, ws=True, m=matrix)
+
+        # optimize : to remove later
+        check_item_matrix(model, matrix)
+

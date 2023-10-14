@@ -37,8 +37,3 @@ class PreRigBuilder(BaseRigBuilder):
         self._check_guides()
         self._check_skin_joints()
         self._post_build()
-
-    def delete(self):
-        pass
-
-

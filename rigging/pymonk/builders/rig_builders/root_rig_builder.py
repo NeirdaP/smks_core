@@ -98,6 +98,3 @@ class RootRigBuilder(BaseRigBuilder):
         self._set_anim_display_mode()
         self._create_or_update_limb_anim_set()
         self._post_build()
-
-    def delete(self):
-        pass

@@ -515,6 +515,3 @@ class Core(EyeAbstractBuilder):
 
     def build(self):
         pass
-
-    def delete(self):
-        pass

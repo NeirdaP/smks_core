@@ -46,6 +46,7 @@ class AbstractBuilder(ABC):
     related to a
     PymelLimb
     """
+    _DELETE_ATTRIBUTES = None
 
     def __init__(self, pymel_limb, limb_settings):
         super(AbstractBuilder, self).__init__()
@@ -65,20 +66,14 @@ class AbstractBuilder(ABC):
         # self.ik_fk = self.pymel_limbs.ik_fk.get()
         self.color = self.pymel_limb.color.get()
         self.auto_follow = self.pymel_limb.auto_follow.get()
-        LOGGER.debug(f'self.pymel_limbs: {self.pymel_limb} (auto_follow: '
-                    f'{self.auto_follow})')
         self.label = self.pymel_limb.label
         self.naming_convention = self.pymel_limb.naming_convention
-        self.first_controller_name = \
-            self.naming_convention.get_first_controller_name()
-        self.second_controller_name = \
-            self.naming_convention.get_second_controller_name()
-        self.third_controller_name = \
-            self.naming_convention.get_third_controller_name()
-        self.controller_settings = {
-            self.first_controller_name: {'color': 'green'},
-            self.second_controller_name: {'shape': 'Arrow4'},
-            self.third_controller_name: {'shape': 'Fly'}}
+        self.first_controller_name = self.naming_convention.get_first_controller_name()
+        self.second_controller_name = self.naming_convention.get_second_controller_name()
+        self.third_controller_name = self.naming_convention.get_third_controller_name()
+        self.controller_settings = {self.first_controller_name: {'color': 'green'},
+                                    self.second_controller_name: {'shape': 'Arrow4'},
+                                    self.third_controller_name: {'shape': 'Fly'}}
         self.controller_names = [self.first_controller_name,
                                  self.second_controller_name,
                                  self.third_controller_name,
@@ -476,6 +471,7 @@ class AbstractBuilder(ABC):
             for controller_tag in controller_tags:
                 self.pymel_limb.connect_multi_element(
                     controller_tag, AttributesEnum.SYSTEM_NODES)
+        controller.rotateOrder.set(k=False, cb=True, lock=False)
         controller.visibility.set(lock=True)
         return controller
 
@@ -759,6 +755,9 @@ class AbstractBuilder(ABC):
     def build(self):
         pass
 
-    @abstractmethod
     def delete(self):
-        pass
+        for attribute_name in self._DELETE_ATTRIBUTES:
+            try:
+                self.pymel_limb.delete_limb_elements(attribute_name)
+            except MissingPymelLimbAttributeError as e:
+                LOGGER.warning(str(e))

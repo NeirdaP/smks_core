@@ -1,20 +1,16 @@
 import pymel.core as pm
-from smks_core.logging import LOGGER, Indent
+
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_attribute_manager \
     import MayaLimbAttributeManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model \
     import AttributeModel
-from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
-    MayaLimbModel
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum as Ae
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_decorators import unlock_pymel_limb
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import MissingPymelLimbAttributeError, \
-    PymelLimbMultiAttributeError
-from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import MayaLimbModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import (
+    unlock_pymel_limb)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import (
+    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError)
 from smks_core.utils.maya.attributes import add_attr
 
 
@@ -22,63 +18,24 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
-    def initialize_limb_model(self):
-        limb_settings = self.limb_settings
-        naming_convention = self.naming_convention
-        global_index = self._get_next_global_index()
-        is_limb_settings = isinstance(limb_settings, LimbSettings)
-        if not isinstance(limb_settings, LimbSettings):
-            raise TypeError(f'Expected settings inheriting from '
-                            f'{LimbSettings}, got: {type(limb_settings)} '
-                            f'inheriting from {super(limb_settings)}.')
-        # naming_convention = get_convention(naming_convention_name)
-        limb_type = core_name
-        side = limb_settings.side
-        # self._check_new_global_index(global_index)
-        self.rename_existing_pymel_limbs_of_same_type(limb_type, side,
-                                                      adding=True)
-        # override settings increment with next available increment for
-        # this limb_type and side
-        limb_settings.increment = self._get_limb_type_next_increment(
-            limb_type=limb_type, side=side)
 
-        is_root = limb_type == PymonkEnum.ROOT
-        self._make_sure_root_is_unique(is_root)
-
-        if force_create:
-            pymel_limb = None
-        else:
-            # Build pymel_limbs name
-            pymel_limb_name = naming_convention.get_name(
-                core_name, 'limb', side=side, extra_part='')
-            pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
-            limb_settings.initialize(pymel_limb,
-                                     asset_name if is_root else global_index)
-            self.rename_existing_pymel_limbs_of_same_type(limb_type, side)
-        self._model = MayaLimbModel()
-
-    def __init__(self,  model=None, limb_settings=None, parent=None):
-        super(MayaLimbConnectionManager, self).__init__(
-            model=model, limb_settings=limb_settings, parent=parent)
+    def __init__(self):
+        super().__init__()
 
     def _get_source_attribute_for_connection(self, attribute_name, multi):
-        ind = Indent(0)
         index = None
         try:
             pymel_attr = self.get_attribute(attribute_name)
             if multi:
                 index = len(pymel_attr.get())
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.debug(str(e))
-
+        except MissingPymelLimbAttributeError:
             pymel_attr = self.add_attribute(attribute_name, multi=multi)
             if multi:
                 index = 0
         return pymel_attr, index
 
     @unlock_pymel_limb
-    def connect_attr(self, source_attr, destination_attr, lock_source=False,
-                     lock_destination=False, force=False):
+    def connect_attr(self, source_attr, destination_attr, force=False):
         """
         Unlock PymelLimb and connect given source_attr to given destination
         attr.
@@ -86,10 +43,6 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
         :type source_attr: pm.Attribute
         :param destination_attr:
         :type destination_attr: pm.Attribute
-        :param lock_source:
-        :type lock_source: bool
-        :param lock_destination:
-        :type lock_destination: bool
         :param force:
         :type force: bool
         :return:
@@ -177,12 +130,12 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
         """
         try:
             attribute = self.get_attribute(attribute_name)
-        except MissingPymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError:
             return []
         try:
             connections = pm.listConnections(attribute, d=True, s=False)
             return connections
-        except pm.MayaAttributeError as e:
+        except pm.MayaAttributeError:
             return []
 
     def get_element(self, attribute_name):
@@ -232,8 +185,6 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
         if not isinstance(attribute_name, str):
             raise ValueError(f'Expected an attribute_name of type '
                              f'{type(attribute_name)}, got {str}')
-        ind = Indent(0)
-
         # source attribute (PymelLimb)
         pymel_attr, index = self._get_source_attribute_for_connection(
             attribute_name, multi)

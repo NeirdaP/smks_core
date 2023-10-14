@@ -544,6 +544,3 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self._build_segment_bend_system(start_joint, end_joint)
 
         self._post_build()
-
-    def delete(self):
-        pass

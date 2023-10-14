@@ -12,6 +12,3 @@ class RootModBuilder(BaseModBuilder):
     def build(self):
         self._init_global_groups()
         self._parent_root_limb()
-
-    def delete(self):
-        pass

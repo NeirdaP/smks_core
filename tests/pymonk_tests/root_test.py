@@ -4,10 +4,6 @@ import pytest
 
 from PySide2 import QtCore, QtWidgets
 
-smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
-if smks_core_path not in sys.path:
-    sys.path.append(smks_core_path)
-
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.rigging.pymonk.assets.asset_controller import AssetController
 

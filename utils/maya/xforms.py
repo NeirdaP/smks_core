@@ -8,7 +8,7 @@ from smks_core.utils.python.list_tools import as_list
 from . import scene
 from ...exceptions import ParallelError
 from .pymel_tools import get_pm_types
-from ..python.math_tools import get_normalized_vector
+from ..python.math_tools import get_normalized_vector, similar_float_lists
 from ..python.math_tools import get_difference_vector
 from ..python.math_tools import get_dot_product
 from ..python.math_tools import get_coordinates_average
@@ -289,6 +289,23 @@ def matrix_constraint(
         rv.append([mm, dm])
 
     return rv
+
+
+def check_item_matrix(item, ref_matrix):
+    """
+    Check that given item's world matrix is equal to ref_matrix.
+    :param item: item to check
+    :type item: pm.nt.Transform
+    :param ref_matrix: tuple or list of 16 values
+    :type ref_matrix: list, tuple
+    :return: True if items' world matrix is equal to ref_matrix.
+    :rtype: bool
+    """
+    item_matrix = pm.xform(item, q=True, ws=True, matrix=True)
+    if not similar_float_lists(item_matrix, ref_matrix):
+        raise ValueError(f'Expected matrix:\n{ref_matrix}\nfor new item {item}, got:\n'
+                         f'{item_matrix}')
+    return True
 
 
 def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):

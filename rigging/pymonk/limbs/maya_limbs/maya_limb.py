@@ -1,23 +1,43 @@
-import pymel.core as pm
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
-    MayaLimbModel
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_properties import \
-    MayaLimbProperties
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum as Ae
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import PymelLimbMultiAttributeError, \
-    MissingPymelLimbAttributeError
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymonk_maya_controller import PymonkMayaController
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_rig_manager import \
+    MayaLimbRigManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import (
+    AttributesEnum as Ae)
+
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import (
+    PymelLimbMultiAttributeError, MissingPymelLimbAttributeError)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import (
+    PymonkMayaController)
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 
 
-class MayaLimb(MayaLimbProperties):
+class MayaLimb(MayaLimbRigManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
+
+    @staticmethod
+    def get_limb_settings(limb_type, global_index=None) -> LimbSettings:
+        """
+        :param limb_type: limb_type name string
+        :type limb_type: str
+        :param global_index: global index integer
+        :type global_index: None, int
+        :return: BaseLimb instance, based on given limb_type name
+        :rtype: AbstractLimb
+        """
+        limb_settings = LimbSettingsManager.get_from_name(limb_type)
+        LOGGER.debug(f'settings.side: {limb_settings.side}')
+        if limb_settings is None:
+            raise TypeError(
+                'Expected a valid limb_type string ({}), got {}'.format(
+                    LimbSettingsManager.get_names(), limb_type))
+        if global_index is not None:
+            limb_settings.global_index = global_index
+        return limb_settings
+
     @classmethod
     def _get_ik_leader_recursive(cls, limb):
         """
@@ -36,10 +56,12 @@ class MayaLimb(MayaLimbProperties):
         else:
             return cls._get_ik_leader_recursive(parent_limb)
 
-    def __init__(self, model=None, limb_settings=None, parent=None):
-        super(MayaLimb, self).__init__(model=model, limb_settings=limb_settings,
-                                       parent=parent)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.maya_controller = PymonkMayaController()
+
+    def __repr__(self):
+        return f'{self.__class__.__name__}({self.model})'
 
     # @property
     # def parent_limb(self):
@@ -72,18 +94,6 @@ class MayaLimb(MayaLimbProperties):
             return False
 
     @property
-    def parent(self):
-        parent_relatives = pm.listRelatives(self.model, type=MayaLimbModel,
-                                            p=True)
-        if not parent_relatives:
-            return None
-        if len(parent_relatives) > 1:
-            raise IndexError(f'Expected only one parent relative for {self}, '
-                             f'got {parent_relatives}')
-        parent_model = parent_relatives[0]
-        return MayaLimb(parent_model)
-
-    @property
     def recursive_child_anims(self):
         recursive_anims = self.anims
         children = self.children
@@ -93,14 +103,6 @@ class MayaLimb(MayaLimbProperties):
             for child in children:
                 recursive_anims += child.recursive_child_anims
             return recursive_anims
-
-    @property
-    def children(self):
-        children_relatives = pm.listRelatives(self.model, type=MayaLimbModel,
-                                              children=True)
-        if not children_relatives:
-            return tuple()
-        return tuple(map(MayaLimb, children_relatives))
 
     @property
     def is_followed(self):
@@ -141,7 +143,8 @@ class MayaLimb(MayaLimbProperties):
     #     return self.root.pymel_limb.get_connected_element(ae.GUIDE_HELPERS_GRP)
 
     def add_child_of_type(self, limb_settings):
-        child_limb = MayaLimb(limb_settings=limb_settings, parent=self)
+        return self.__class__(model=None, limb_settings=limb_settings,
+                              parent=self)
 
     def get_guides_for_placement(self):
         """

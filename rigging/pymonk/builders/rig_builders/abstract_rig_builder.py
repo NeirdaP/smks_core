@@ -14,6 +14,25 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 
 class AbstractRigBuilder(AbstractBuilder):
+    _DELETE_ATTRIBUTES = (AttributesEnum.SKIN_JOINTS,
+                          AttributesEnum.LEADER_SKIN_JOINTS,
+                          AttributesEnum.FOLLOWER_SKIN_JOINTS,
+                          AttributesEnum.LEADER_ANIM_NULLS,
+                          AttributesEnum.LEADER_ANIMS,
+                          AttributesEnum.FOLLOWER_ANIMS,
+                          AttributesEnum.BEND_SYSTEM_GROUPS,
+                          AttributesEnum.IK_SNAP,
+                          AttributesEnum.IK_JOINTS,
+                          AttributesEnum.IK_HANDLES,
+                          AttributesEnum.FK_JOINTS,
+                          AttributesEnum.FK_ANIMS,
+                          AttributesEnum.IK_ANIMS,
+                          AttributesEnum.SYSTEM_NODES,
+                          AttributesEnum.ANIM_SETS,
+                          AttributesEnum.FK,
+                          AttributesEnum.IK,
+                          AttributesEnum.LEADERS_DISPLAY,
+                          AttributesEnum.FOLLOWERS_DISPLAY)
 
     def __init__(self, pymel_limb, limb_settings):
         super(AbstractRigBuilder, self).__init__(pymel_limb, limb_settings)
@@ -223,8 +242,4 @@ class AbstractRigBuilder(AbstractBuilder):
 
     @abstractmethod
     def build(self):
-        pass
-
-    @abstractmethod
-    def delete(self):
         pass

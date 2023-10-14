@@ -25,7 +25,7 @@ class MayaSceneController(object):
      - naming convention selection
     """
     def __init__(self):
-        super(MayaSceneController, self).__init__()
+        super().__init__()
         self.ordered = False
 
     @property

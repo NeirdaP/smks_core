@@ -1,0 +1,453 @@
+import pymel.core as pm
+
+from smks_core.logging import LOGGER
+from smks_core.naming_conventions import (get_convention,
+                                          DEFAULT_NAMING_CONVENTION_NAME, )
+
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_properties import \
+    MayaLimbProperties
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
+    unlock_model
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
+    (NotDeletedError, NoMirrorLimbError, )
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.rigging.rigging_node_types import RiggingNodeTypes
+from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
+                                              get_virtual_instance_from_name, )
+from smks_core.utils.maya.sides import get_mirror_side_name
+from smks_core.utils.maya.xforms import get_mirror_position
+
+
+class MayaLimbModelManager(MayaLimbProperties):
+    _RIG_NODE_TYPE = RiggingNodeTypes.LIMB
+
+    @staticmethod
+    def _get_ordered_sides(side) -> list:
+        """
+        Return a list of all sides, with given side as first side always.
+        :param side: side name to put first in the list.
+        :type side: str
+        :return: list of sides with given side as first index.
+        :rtype: list
+        """
+        ordered_sides = PymonkEnum.EXTENDED_SIDES
+        ordered_sides.pop(ordered_sides.index(side))
+        ordered_sides.insert(0, side)
+        return ordered_sides
+
+    @staticmethod
+    def sort_limbs(limbs) -> list:
+        """
+        Return a sorted list of given limb_models based on their ascending
+        global_index
+        :param limbs: list of MayaLimbs to sort
+        :type limbs: list
+        :return: sorted list of PymelLimbs based on their ascending global index
+        :rtype: list
+        """
+        return sorted(limbs, key=lambda x: x.global_index)
+
+    @classmethod
+    def get_limb_models(cls) -> list:
+        """
+        List all existing instances of _LIMB_MODEL_TYPE in the scene.
+        :return: list
+        """
+        return list_virtual_instances(cls._LIMB_MODEL_TYPE)
+
+    def rename_existing_limb_models_of_same_type(self, limb_type, side,
+                                                 adding=False) -> list:
+        """
+        Rename previously existing limb_models of the same type and side to
+        avoid, based on their global_index to avoid situations like:
+        left_arm_limbs =
+            - [l_arm_limb, l_arm2_limb, l_arm3_limb, etc...]
+            or
+            - left_arm_limbs = [l_arm1_limb, l_arm4_limb, l_arm_5_limb, etc...]
+        :param limb_type: limbs type name
+        :type limb_type: str
+        :param side: side name
+        :type side: str
+        :param adding: True to force increment even when only one of his type
+        exists. Necessary when adding a second limb_models of particular type
+        for the first time.
+        :type adding: bool
+        :return: a list of tuples (before and after renamed limb models)
+        :rtype: list
+        """
+        renamed_limb_models = []
+        for ordered_side in self._get_ordered_sides(side):
+            limbs_of_type = self.filter_limbs(limb_type, side=ordered_side)
+            if limbs_of_type:
+                sorted_limbs_of_type = self.sort_limbs(limbs_of_type)
+                for i, limb in enumerate(sorted_limbs_of_type):
+                    if len(sorted_limbs_of_type) > 1 or adding:
+                        limb.increment = i + 1
+                    else:
+                        limb.increment = 0
+                    result = limb.update_model_name()
+                    if result:
+                        renamed_limb_models.append(result)
+        return renamed_limb_models
+
+    def get_default_local_position(self):
+        """
+        Get default model local position calculated from limb settings offset +
+        parent_length * parent_direction
+        :return: 3D vector for default limbs position
+        :rtype: list
+        """
+        parent = self.parent
+        offset = self.limb_settings.offset
+        parent_len = parent.length if parent else 0
+        parent_direction = parent.direction if parent else [0, 0, 0]
+        # get new child_pymel_limb position
+        return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
+
+    def create_limb_model(
+            self, limb_settings, asset_name=None,
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+        """
+        Get a limbs instance of the required limb_type
+        :param limb_settings: required limbs settings
+        :type limb_settings: LimbSettingsManager
+        :param asset_name: asset_name, for Root limbs only (optional)
+        :type asset_name: str
+        :param naming_convention_name: NamingConvention name
+        :type naming_convention_name: str
+        :raise TypeError: if limb_type argument is not a string
+        :return: Limb instance
+        :rtype: Limb
+        """
+        assert isinstance(limb_settings, LimbSettings), (
+            f'Expected limb_settings of type LimbSettings, got: {limb_settings}'
+            f' of type {type(limb_settings)}.')
+        assert limb_settings.global_index, ('Expected limb_settings with a '
+                                            'specified global_index. Please '
+                                            'set the '
+                                            'limb_settings.global_index '
+                                            'property first.')
+        # Get a new limb_models
+        return self._get_limb_model(
+            core_name=limb_settings.limb_type,
+            global_index=limb_settings.global_index,
+            limb_settings=limb_settings,
+            asset_name=asset_name,
+            naming_convention_name=naming_convention_name)
+
+    def set_model_position(self, position=None):
+        default_position = self.get_default_local_position()
+        local_position = position if position else default_position
+        self.model.t.set(*local_position)
+
+    def __init__(self, model=None, limb_settings=None, parent=None,
+                 position=None):
+        super().__init__()
+        self._model = None
+        self._limb_settings = None
+
+        self.model = model if model else self.create_limb_model(limb_settings)
+        if parent:
+            self.set_parent(parent)
+            self.set_model_position(position=position)
+        if self.limb_settings:
+            self._guide_builder = self.limb_settings.get_guide_builder(
+                self.model)
+
+
+
+    @property
+    def limb_settings(self):
+        # if not self._limb_settings:
+        #     raise LimbModelError(f'Please specify settings for {self}.')
+        # return self._limb_settings
+        return self._limb_settings
+
+    @limb_settings.setter
+    def limb_settings(self, limb_settings):
+        assert isinstance(limb_settings, LimbSettings), \
+            f'Expected settings of type LimbSettings, ' \
+            f'got: {limb_settings} of type {type(limb_settings)}.'
+        self._limb_settings = limb_settings
+
+    @property
+    def model(self):
+        # if not self._model:
+        #     raise LimbModelError(f'Please specify a model for {self}.')
+        return self._model
+
+    @model.setter
+    def model(self, model):
+        assert isinstance(model, self._LIMB_MODEL_TYPE), (
+            f'Expected model of type {self._LIMB_MODEL_TYPE}, got: {model} of '
+            f'type {type(model)}.')
+        self._model = model
+        self._init_from_model()
+
+    @classmethod
+    def get_limb_models_of_type(cls, limb_type, side=None, increment=None):
+        """
+        Return a list of PymelLimb instances with the given limb_type
+        :param limb_type: limb_type
+        :type limb_type: str, unicode
+        :param side: limbs side name
+        :type side: str, unicode
+        :param increment: limbs increment (when more than one of the same type)
+        :type increment: int, None
+        :return: list of PymelLimb instances
+        :rtype: list
+        """
+        limb_models_of_type = set()
+        for limb_model in cls.get_limb_models():
+            limb_model_type = limb_model.otherType.get()
+            if limb_model_type == limb_type:
+                if side is None and increment is None:
+                    # pymel limbs matches specified type
+                    limb_models_of_type.add(limb_model)
+                else:
+                    pymel_side_name = limb_model.get_side_name()
+                    pymel_increment = limb_model.increment.get()
+                    if all([side,
+                            increment,
+                            pymel_side_name == side,
+                            pymel_increment == increment]):
+                        limb_models_of_type.add(limb_model)
+                    elif all([side,
+                              not increment,
+                              pymel_side_name == side]):
+                        # pymel limbs matches specified type and side
+                        limb_models_of_type.add(limb_model)
+                    elif all([not side,
+                              increment,
+                              pymel_increment == increment]):
+                        # pymel limbs matches specified type and increment
+                        limb_models_of_type.add(limb_model)
+
+        return list(limb_models_of_type)
+
+    @classmethod
+    def _get_limb_type_next_increment(cls, limb_type, side=None):
+        """
+        Return the increment to create a new LimbModel of given limb_type to
+        avoid name clashes.
+        :param limb_type: Pymonk limbs type
+        :type limb_type: str
+        :param side: Pymonk side name
+        :type side: str
+        :return: increment value
+        :rtype: int
+        """
+        limb_models_of_type = cls.get_limb_models_of_type(limb_type, side=side,
+                                                          increment=None)
+        if limb_models_of_type:
+            return len(limb_models_of_type) + 1
+        return 0
+
+    @classmethod
+    def get_new_or_existing_limb_model(cls, limb_model_name):
+        LOGGER.debug(f'Getting new or existing limb_models from name'
+                     f' {limb_model_name}...')
+        return get_virtual_instance_from_name(limb_model_name,
+                                              cls._LIMB_MODEL_TYPE)
+
+    def _get_limb_model(
+            self, core_name, global_index=None, limb_settings=None,
+            asset_name=None,
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME,
+            force_create=False):
+        """
+        Return a PymelLimb from a given name, whether it exists or not. If it
+        exists, return an instance of the LimbLoc PymelNode, and if not, create
+        one and return it.
+        :param core_name: Core Name of the desired LimbLoc
+        :type core_name: str
+        :param global_index: Global Index of limb_models
+        :type global_index: int
+        :param limb_settings: Limb settings instance
+        :type limb_settings: AbstractLimb
+        :param asset_name: Asset Name of the desired PymelLimb (strictly for
+        root limbs)
+        :type asset_name: str
+        :param naming_convention_name: Name of the desired Naming Convention
+        :type naming_convention_name: str
+        :param force_create: Set to True if you want to force the creation of a
+        new PymelLimb
+        :type force_create: bool
+        :return: new or already existing LimbLoc Pymel instance
+        :rtype: PymelLimb
+        """
+        is_limb_settings = isinstance(limb_settings, LimbSettings)
+        LOGGER.debug(f'isinstance(settings, BaseLimb): {is_limb_settings}')
+        if not isinstance(limb_settings, LimbSettings):
+            raise TypeError(f'Expected settings inheriting from '
+                            f'{LimbSettings}, got: {type(limb_settings)} '
+                            f'inheriting from {super(limb_settings)}.')
+        naming_convention = get_convention(naming_convention_name)
+        limb_type = core_name
+        side = limb_settings.side
+        self.rename_existing_limb_models_of_same_type(limb_type, side, adding=True)
+        # override settings increment with next available increment for
+        # this limb_type and side
+        limb_settings.increment = self._get_limb_type_next_increment(
+            limb_type=limb_type, side=side)
+
+        is_root = limb_type == PymonkEnum.ROOT
+        self._make_sure_root_is_unique(is_root)
+
+        if force_create:
+            limb_model = None
+        else:
+            # Build limb_models name
+            limb_model_name = naming_convention.get_name(
+                core_name, 'limb', side=side, extra_part='')
+            limb_model = self.get_new_or_existing_limb_model(limb_model_name)
+            limb_settings.initialize(limb_model,
+                                     asset_name if is_root else global_index)
+            self.rename_existing_limb_models_of_same_type(limb_type, side)
+        return limb_model
+
+    def _init_from_model(self):
+        assert self.model, f'Expected model got: {self.model}.'
+        self.limb_settings = LimbSettingsManager.get_from_pymel_limb(self.model)
+
+    @unlock_model
+    def update_model_name(self):
+        """
+        Compute name based on increment attribute's value and sets self's
+        name if any different.
+        :return: New name if renamed, else None
+        :rtype: str, None
+        """
+        new_name = self.naming_convention.get_name(
+            core_name=self.label, item_type=self._RIG_NODE_TYPE,
+            side=self.side, extra_part='')
+        old_name = self.model.nodeName()
+        if old_name != new_name:
+            result = self.model.rename(new_name)
+            return old_name, result
+        return None
+
+    @unlock_model
+    def set_parent(self, parent):
+        assert self.model, (f'Expected a model, got: {self.model}. '
+                            f'Cannot set a parent without a model. Please set '
+                            'the model property before using this the '
+                            'set_parent method.')
+        return self.model.setParent(parent.model)
+
+    def delete(self):
+        """
+        Unlock, then delete given pymel limbs.
+        """
+        model = self.model
+        LOGGER.info(f'Deleting limb model: {model}')
+        pm.select(clear=True)
+        pm.lockNode(model, lock=False)
+        pm.delete(model)
+        if pm.objExists(model):
+            pm.lockNode(model, lock=True)
+            raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
+                                  'locked or read-only children.')
+
+    @property
+    def is_sided(self):
+        return self.model.side.get() in (1, 2)
+
+    # def get_limbs_of_type(self, limb_type, side=None, increment=None):
+    #     """
+    #     Return a list of MayaLimb instances with the given limb_type
+    #     :param limb_type: limb_type
+    #     :type limb_type: str, unicode
+    #     :param side: limbs side name
+    #     :type side: str, unicode
+    #     :param increment: limbs increment (when more than one of the same type)
+    #     :type increment: int, None
+    #     :return: list of PymelLimb instances
+    #     :rtype: list
+    #     """
+    #     limbs_of_type = set()
+    #     all_limbs = map(self.__class__, self.limb_models)
+    #     for limb in all_limbs:
+    #         if limb.type == limb_type:
+    #             if all([not side, not increment]):
+    #                 # limb matches specified type
+    #                 limbs_of_type.add(limb)
+    #             else:
+    #                 _side = limb.side
+    #                 _increment = limb.increment
+    #                 if all([side, increment, _side == side,
+    #                         _increment == increment]):
+    #                     limbs_of_type.add(limb)
+    #                 elif all([side, not increment, _side == side]):
+    #                     # limb matches specified type and side
+    #                     limbs_of_type.add(limb)
+    #                 elif all([not side, increment, _increment == increment]):
+    #                     # limb matches specified type and increment
+    #                     limbs_of_type.add(limb)
+    #
+    #     return list(limbs_of_type)
+
+    def filter_limbs(self, limb_type, side=None, increment=None):
+        """
+        Return a list of MayaLimb instances with the given limb_type
+        :param limb_type: limb_type
+        :type limb_type: str, unicode
+        :param side: limbs side name
+        :type side: str, unicode
+        :param increment: limbs increment (when more than one of the same type)
+        :type increment: int, None
+        :return: list of PymelLimb instances
+        :rtype: list
+        """
+        limbs_of_type = []
+        all_limbs = map(self.__class__, self.get_limb_models())
+        for limb in all_limbs:
+            if limb.type == limb_type and (
+                    side is None or limb.side == side) and (
+                    increment is None or limb.increment == increment):
+                limbs_of_type.append(limb)
+
+        return limbs_of_type
+
+    def get_mirror_limb(self, ignore_increment=False):
+        """
+        Return a limb with the same type and increment as self, but the opposite
+        side. If given pymel limbs is center sided, returns None.
+        :param ignore_increment: True if increment should matched of False.
+        :type ignore_increment: bool
+        :return: mirror pymel limbs
+        :rtype: PymelLimb
+        :raises
+            NoMirrorLimbError: if no mirror PymelLimb could be found.
+            IndexError: if more than 1 mirror PymelLimb has been found.
+        """
+        mirror_limbs = self.filter_limbs(
+            limb_type=self.type,
+            side=get_mirror_side_name(self.side),
+            increment=None if ignore_increment else self.increment)
+        if not mirror_limbs:
+            raise NoMirrorLimbError(f'Could not find any mirror limb from '
+                                    f'{self}.')
+        if len(mirror_limbs) > 1:
+            raise IndexError(f'Expected only 1 mirror limb, got '
+                             f'{len(mirror_limbs)}')
+        return mirror_limbs[0]
+
+
+    def get_mirror_parent(self):
+        """
+        Get a mirror PymelLimb with similar attribute settings but opposite
+        side.
+        :return: mirror PymelLimb with a different side
+        :rtype: PymelLimb
+        """
+        if self.is_sided:
+            try:
+                return self.get_mirror_limb()
+            except NoMirrorLimbError as e:
+                LOGGER.warning(str(e))
+                return self.get_mirror_limb(ignore_increment=True)
+        else:
+            return self

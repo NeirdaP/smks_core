@@ -85,6 +85,3 @@ class EyeAbstractBuilder(AbstractRigBuilder):
 
     def build(self):
         pass
-
-    def delete(self):
-        pass

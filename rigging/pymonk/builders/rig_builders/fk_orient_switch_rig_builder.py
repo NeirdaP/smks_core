@@ -14,6 +14,3 @@ class FkOrientSwitchRigBuilder(SpaceSwitchRigBuilder):
         self._pre_build()
         self._create_fk_orient_space_switch()
         self._post_build()
-
-    def delete(self):
-        pass

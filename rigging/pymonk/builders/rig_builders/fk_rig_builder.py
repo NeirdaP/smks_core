@@ -24,6 +24,3 @@ class FkRigBuilder(BaseRigBuilder):
         self._create_anims()
         self._create_or_update_limb_anim_set()
         self._post_build()
-
-    def delete(self):
-        pass

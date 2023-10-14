@@ -246,7 +246,7 @@ class AssetProperties(PymelLimbController):
 
     def _get_max_global_index(self):
         LOGGER.warning('DEPRECATED, please use '
-                       'MayaLimb._get_max_global_index() instead.')
+                       'MayaAsset._get_max_global_index() instead.')
         root_limb = self.root_limb_model
         LOGGER.debug(f'root_limb: {root_limb}')
         if root_limb:

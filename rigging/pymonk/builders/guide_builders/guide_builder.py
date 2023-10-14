@@ -7,7 +7,7 @@ from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder import 
 class GuideBuilder(BaseGuideBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
-        super(GuideBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
 
     def _restore_guides_position(self):
         guides = self.guides
@@ -53,7 +53,7 @@ class GuideBuilder(BaseGuideBuilder):
         """
         Create one or more guides from limb_loc stored data
         """
-        super(GuideBuilder, self).build()
+        super().build()
         self._place_tip_and_up_guides()
         poly_plane = self._create_plane()
         for i, split_guide in enumerate(self.split_guides):

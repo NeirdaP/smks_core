@@ -19,7 +19,7 @@ class LimbSettingsManager(object):
     # Limbs involved in every type of Rigging
     LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES + (Custom,)
 
-    # String representation of every limbs types
+    # String representation of all limb types
     LIMB_TYPE_NAMES = []
 
     # Dict of Singletons for every limbs type name

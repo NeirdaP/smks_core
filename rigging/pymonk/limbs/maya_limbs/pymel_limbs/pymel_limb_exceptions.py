@@ -56,6 +56,9 @@ class ExistingRigError(PymonkException):
 class NoGuidesError(PymonkException):
     pass
 
+class NoAnimsError(PymonkException):
+    pass
+
 
 class GuidesMismatchError(PymonkException):
     pass

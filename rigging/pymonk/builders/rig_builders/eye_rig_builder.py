@@ -17,6 +17,3 @@ class EyeRigBuilder(EyeBaseBuilder):
         for part in self.buildable_parts:
             part.add_ffd()
         LOGGER.info('Done creating rig for {}.\n'.format(self.pymel_limb))
-
-    def delete(self):
-        pass

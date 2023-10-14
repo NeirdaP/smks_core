@@ -279,30 +279,30 @@ class AttributesEnum:
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
 
-    GUIDES_DELETE_ATTRIBUTES = (GUIDES, GUIDE_JOINTS, GUIDE_SYSTEM_NODES)
+    # GUIDES_DELETE_ATTRIBUTES = (GUIDES, GUIDE_JOINTS, GUIDE_SYSTEM_NODES)
 
-    MOD_DELETE_ATTRIBUTES = (SYSTEM_NODES, )
+    # MOD_DELETE_ATTRIBUTES = (SYSTEM_NODES, )
 
-    RIG_DELETE_ATTRIBUTES = (SKIN_JOINTS,
-                             LEADER_SKIN_JOINTS,
-                             FOLLOWER_SKIN_JOINTS,
-                             LEADER_ANIM_NULLS,
-                             LEADER_ANIMS,
-                             FOLLOWER_ANIMS,
-                             BEND_SYSTEM_GROUPS,
-                             IK_SNAP,
-                             IK_JOINTS,
-                             IK_HANDLES,
-                             FK_JOINTS,
-                             FK_ANIMS,
-                             IK_ANIMS,
-                             SYSTEM_NODES,
-                             ANIM_SETS,
-                             FK,
-                             IK,
-                             LEADERS_DISPLAY,
-                             FOLLOWERS_DISPLAY,
-                             )
+    # RIG_DELETE_ATTRIBUTES = (SKIN_JOINTS,
+    #                          LEADER_SKIN_JOINTS,
+    #                          FOLLOWER_SKIN_JOINTS,
+    #                          LEADER_ANIM_NULLS,
+    #                          LEADER_ANIMS,
+    #                          FOLLOWER_ANIMS,
+    #                          BEND_SYSTEM_GROUPS,
+    #                          IK_SNAP,
+    #                          IK_JOINTS,
+    #                          IK_HANDLES,
+    #                          FK_JOINTS,
+    #                          FK_ANIMS,
+    #                          IK_ANIMS,
+    #                          SYSTEM_NODES,
+    #                          ANIM_SETS,
+    #                          FK,
+    #                          IK,
+    #                          LEADERS_DISPLAY,
+    #                          FOLLOWERS_DISPLAY,
+    #                          )
 
     STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)

@@ -13,6 +13,3 @@ class PostRigBuilder(BaseRigBuilder):
         self._pre_build()
         self._parent_children_elements()
         self._post_build()
-
-    def delete(self):
-        pass

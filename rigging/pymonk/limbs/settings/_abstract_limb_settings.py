@@ -32,6 +32,8 @@ class _AbstractLimbSettings(object):
         super(_AbstractLimbSettings, self).__init__()
         # Stores the data (useful nodes, limbs settings)
 
+        self._global_index = None
+
         self.side = PymonkEnum.CENTER
         self.limb_sides = 1
 
@@ -75,15 +77,25 @@ class _AbstractLimbSettings(object):
         self.secondary_graph_direction = [0, 1]
 
     @property
+    def global_index(self):
+        return self._global_index
+
+    @global_index.setter
+    def global_index(self, value):
+        assert isinstance(value, int), ('Expected a value of type int, '
+                                        f'got: {value} of type {type(value)}.')
+        self._global_index = value
+
+    @property
     def limb_type(self):
         return self.__class__.__name__.lower()
 
     def set_side(self, side):
         side = side.lower()
-        tests = [side in PymonkEnum.SIDES, side in PymonkEnum.SIDES,
+        tests = [side in PymonkEnum.MIRROR_SIDES, side in PymonkEnum.MIRROR_SIDES,
                  side != self.side]
-        secondary_tests = [side in PymonkEnum.SIDES, self.side not in
-                         PymonkEnum.SIDES, side != self.side]
+        secondary_tests = [side in PymonkEnum.MIRROR_SIDES, self.side not in
+                           PymonkEnum.MIRROR_SIDES, side != self.side]
         if all(tests) or all(secondary_tests):
             self.mirror_side()
         else:

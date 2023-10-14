@@ -41,6 +41,7 @@ class PymelLimbController(object):
 
     @staticmethod
     def get_new_or_existing_pymel_limb(pymel_limb_name):
+        LOGGER.warning('DEPRECATED - please use MayaLimb instead')
         LOGGER.debug(f'Getting new or existing pymel_limbs from name'
                     f' {pymel_limb_name}...')
         return pymel_tools.get_virtual_instance_from_name(
@@ -54,6 +55,8 @@ class PymelLimbController(object):
         :return: All instances of PymelLimb in the scene.
         :rtype: list
         """
+        LOGGER.warning('DEPRECATED - please use '
+                       'MayaLimbModelManager.get_pymel_limbs() method instead')
         return pymel_tools.list_virtual_instances(MayaLimbModel)
 
     @classmethod
@@ -96,6 +99,9 @@ class PymelLimbController(object):
         :return: list of PymelLimb instances
         :rtype: list
         """
+        LOGGER.warning('DEPRECATED - please use '
+                       'MayaLimbModelManager.get_limbs_of_type() method '
+                       'instead.')
         pymel_limbs_of_type = set()
         for pymel_limb in cls.get_pymel_limbs():
             pymel_limb_type = pymel_limb.otherType.get()
@@ -172,6 +178,7 @@ class PymelLimbController(object):
         :param pymel_limb: PymelLimb instance
         :type pymel_limb: MayaLimbModel
         """
+        LOGGER.warning('DEPRECATED - Please use MayaLimb.build_guides() method instead.')
         # Create an instance of GuideBuilder
         limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
         guide_builder = limb_settings.get_guide_builder(pymel_limb)
@@ -265,6 +272,8 @@ class PymelLimbController(object):
         :param pymel_limb:
         :type pymel_limb:
         """
+        LOGGER.warning('DEPRECATED - Please use MayaLimb.delete() method '
+                       'instead')
         LOGGER.info('Deleting pymel_limbs: {}'.format(pymel_limb))
         pm.select(clear=True)
         pm.lockNode(pymel_limb, lock=False)

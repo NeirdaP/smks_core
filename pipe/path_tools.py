@@ -103,7 +103,7 @@ def get_task_path(task=None):
     :param task: optional kabaret task
     :type task: Task
     :return: path
-    :rtype: os.path
+    :rtype: str
     """
     try:
         task = kbt.get_current_task() if task is None else task

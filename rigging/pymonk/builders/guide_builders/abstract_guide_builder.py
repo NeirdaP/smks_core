@@ -4,6 +4,8 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.joints import set_joint_side
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.node_types import NodeTypes
 
@@ -35,12 +37,20 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 
 class AbstractGuideBuilder(AbstractBuilder):
+    _DELETE_ATTRIBUTES = (AttributesEnum.GUIDES,
+                          AttributesEnum.GUIDE_JOINTS,
+                          AttributesEnum.GUIDE_SYSTEM_NODES)
 
     class GuideTypes:
         BASE = 'base'
         SPLIT = 'split'
         TIP = 'tip'
         UP = 'up'
+
+    class GuideSides:
+        CENTER = 'center'
+        LEFT = 'left'
+        RIGHT = 'right'
 
     class GuideColors:
         BASE = 'green'
@@ -49,18 +59,29 @@ class AbstractGuideBuilder(AbstractBuilder):
         UP = 'orange'
         LOCKED = 'light grey'
         LOCK_LOC = 'red'
+        CENTER = 'green'
+        LEFT = 'light_blue'
+        RIGHT = 'orange'
 
     def __init__(self, pymel_limb, limb_settings):
-        super(AbstractGuideBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
+
+        # Settings attributes
+        self.periodic = False
+        self.plane_vertices = 3
+        self.scale_ratio = 1.0
+        self.tip = True
+        self.up = True
+
+        self.GUIDE_SHADER_NAME = 'guides_lambert'
+        self.GUIDE_SHADER_ALPHA = (.922078,) * 3
+        self.GUIDE_SHADER_INCANDESCENCE = (0.0324675, 0.0112143, 0)
+
+        # property private attributes
         self._base_guides_shader = None
         self._split_guides_shader = None
         self._tip_guides_shader = None
         self._up_guides_shader = None
-        self.periodic = False
-        self.plane_vertices = 3
-        self.GUIDE_SHADER_NAME = 'guides_lambert'
-        self.GUIDE_SHADER_ALPHA = (.922078,) * 3
-        self.GUIDE_SHADER_INCANDESCENCE = (0.0324675, 0.0112143, 0)
 
         self.side_overrides = []
         if len(self.limb_side_names) > 1:
@@ -354,7 +375,7 @@ class AbstractGuideBuilder(AbstractBuilder):
             LOGGER.debug(f'Created self.up_guide: {self.up_guide}')
         else:
             LOGGER.debug(f'Created split_guide: {guide}')
-        self._set_guide_color(guide)
+        self._set_guide_color(guide, side=side_override)
         return guide
 
     def _get_base_or_split_node_extra_part(self, i, side_override):
@@ -387,9 +408,17 @@ class AbstractGuideBuilder(AbstractBuilder):
             return str(i + 1)
 
     def _create_guides(self):
+        tip = self.tip
+        up = self.up
+        assert isinstance(tip, bool), (f'Expected a boolean tip argument, got: {tip} of type '
+                                       f'{type(tip)}')
+        assert isinstance(up, bool), (f'Expected a boolean up argument, got: {up} of type '
+                                      f'{type(up)}')
+
         LOGGER.info(f'Creating guides for {self}...')
         limb_segments = self.limb_segments
-        guides_range = limb_segments + 2  # add 2 for tip and up
+
+        guides_range = limb_segments + tip + up  # add 2 for tip and up (if both are True)
         for i in range(guides_range):
             parent = self.guides[0] if i else self._get_parent_limb_guide()
             LOGGER.info(f'parent: {parent}')
@@ -399,10 +428,10 @@ class AbstractGuideBuilder(AbstractBuilder):
                 parent = self.base_guide
                 LOGGER.info(f'parent: {parent}')
             if not parent:
-                raise MissingGuideParentError(f'Expected a parent guide, for '
-                                              f'new {self.pymel_limb} guide, '
-                                              f'got: {parent}.')
-            self._create_guide_node(i, parent, radius=0.75 if i else 1)
+                raise MissingGuideParentError(f'Expected a parent guide, for new {self.pymel_limb} '
+                                              f'guide, got: {parent}.')
+            radius = (0.75 if i else 1) * self.scale_ratio
+            self._create_guide_node(i, parent, radius=radius)
 
     def _create_guide_joint(self, i, parent=None, matrix=IDENTITY,
                             pymonk_type=AttributesEnum.GUIDE_JOINTS):
@@ -422,16 +451,25 @@ class AbstractGuideBuilder(AbstractBuilder):
         :return: joint node
         :rtype: pm.nt.Joint
         """
+        _name_args = dict(self.naming_args)
         try:
             side_override = self.side_overrides[i] if self.side_overrides \
                 else None
+            if side_override:
+                _name_args['side'] = side_override
         except IndexError as e:
             LOGGER.warning(str(e))
             side_override = None
+        LOGGER.info(f'self.pymel_limb: {self.pymel_limb}')
+        LOGGER.info(f'side_override: {side_override}')
         extra_part = self._get_base_or_split_node_extra_part(
             i, side_override=side_override)
+        LOGGER.info(f'extra_part: {extra_part}')
+
         guide_joint = create.base_joint(matrix=matrix, extra_part=extra_part,
-                                        parent=parent, **self.naming_args)
+                                        parent=parent, **_name_args)
+        # set_joint_side(guide_joint, side_override)
+
         self.pymel_limb.connect_multi_element(guide_joint, pymonk_type)
         if not i:
             self.base_guide_joint = guide_joint
@@ -489,7 +527,7 @@ class AbstractGuideBuilder(AbstractBuilder):
     def _create_guide_joints(self):
         pass
 
-    def _get_guide_color(self, guide_type):
+    def _get_guide_color_from_type(self, guide_type):
         """
         Get a guide color based on guide's function in the guide hierarchy
         (base, tip, up or split)
@@ -504,6 +542,20 @@ class AbstractGuideBuilder(AbstractBuilder):
                         self.GuideTypes.SPLIT: self.GuideColors.SPLIT}
         return guide_colors.get(guide_type)
 
+    def _get_guide_color_from_side(self, guide_side):
+        """
+        Get a guide color based on guide's function in the guide hierarchy
+        (base, tip, up or split)
+        :param guide_type: guide type name (base, split, up or tip)
+        :type guide_type: str
+        :return: color name
+        :rtype: str
+        """
+        guide_colors = {self.GuideSides.CENTER: self.GuideColors.BASE,
+                        self.GuideSides.LEFT: self.GuideColors.LEFT,
+                        self.GuideSides.RIGHT: self.GuideColors.RIGHT}
+        return guide_colors.get(guide_side)
+
     def _get_guide_shader(self, guide_type):
         """
         Get a guide shader base on guide_type
@@ -515,18 +567,49 @@ class AbstractGuideBuilder(AbstractBuilder):
         guide_shaders = {self.GuideTypes.BASE: self.base_guides_shader,
                          self.GuideTypes.TIP: self.tip_guides_shader,
                          self.GuideTypes.UP: self.up_guides_shader,
-                         self.GuideTypes.SPLIT: self.split_guides_shader}
+                         self.GuideTypes.SPLIT: self.split_guides_shader,
+                         self.GuideSides.CENTER: self.base_guides_shader,
+                         self.GuideSides.RIGHT: self.up_guides_shader,
+                         self.GuideSides.LEFT: self.split_guides_shader}
         return guide_shaders.get(guide_type)
 
-    def _set_guide_color(self, guide):
+    def _set_guide_color_from_type(self, guide):
         guide_type = self._get_guide_type(guide)
         LOGGER.debug(f'guide_type: {guide_type}')
-        color = self._get_guide_color(guide_type)
+        color = self._get_guide_color_from_type(guide_type)
         LOGGER.debug(f'color: {color}')
         shader = self._get_guide_shader(guide_type)
         LOGGER.debug(f'shader: {shader}')
         set_color(guide, color=color)
         assign_lambert(guide, shader, use_existing=True)
+
+    def _set_color_from_side(self, guide, side):
+        color = self._get_guide_color_from_side(side)
+        shader = self._get_guide_shader(side)
+
+        set_color(guide, color=color)
+        assign_lambert(guide, shader, use_existing=True)
+
+    def _set_guide_color(self, guide, side=None):
+        """
+        Assign both a wireframe (shape) color and a shader to the given guide. On three sides
+        limbs a side should be provided.
+        Args:
+            guide:
+            side: this argument is mandatory on three sides limbs such as the Mouth.
+
+        Returns:
+
+        """
+        if self.limb_sides == 1:
+            # use type to color guides on single sided limbs
+            self._set_guide_color_from_type(guide)
+        elif self.limb_sides == 3:
+            # use side to color guides on three sided limbs
+            self._set_color_from_side(guide, side=side)
+        else:
+            raise NotImplementedError(f'Expected a limb with either 1 or 3 sides, '
+                                      f'got: {self.limb_sides}.')
 
     def _place_base_guide(self):
         """
@@ -595,7 +678,7 @@ class AbstractGuideBuilder(AbstractBuilder):
 
     def _create_curve(self, *args,
                       pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES, **kwargs):
-        return super(AbstractGuideBuilder, self)._create_curve(
+        return super()._create_curve(
             *args, pymonk_type=pymonk_type, **kwargs)
 
     def _create_curve_from_guides(self, guides):
@@ -788,7 +871,3 @@ class AbstractGuideBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
 
         self.root.v.set(0)
-
-    @abstractmethod
-    def delete(self):
-        pass

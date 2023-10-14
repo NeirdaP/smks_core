@@ -100,6 +100,3 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         # except (MissingPymelLimbAttributeError, SpaceSwitchCompatibilityError) as e:
         #     LOGGER.warning(str(e))
         # self._post_build()
-
-    def delete(self):
-        pass

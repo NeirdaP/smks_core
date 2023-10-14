@@ -15,6 +15,7 @@ from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_GUIDE_RADIUS
 from . import abstract
 from . import shape
+from ..joints import set_joint_side
 from ...utils.maya.node_types import NodeTypes
 
 
@@ -67,36 +68,37 @@ def group(core_name=DefaultNames.GROUP, matrix=IDENTITY,
         transform_type=RigElements.transform_type(_rig_element))
 
 
-def joint(
-        core_name=DefaultNames.JOINT,
-        matrix=IDENTITY,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        rig_element=RigElements.JOINT,
-        parent=None,
-        shape_type=None,
-        side=None,
-        radius=1.0,
-        extra_part='',
-        scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        shape_preset=DEFAULT_CONTROLLER):
+def joint(core_name=DefaultNames.JOINT,
+          matrix=IDENTITY,
+          naming_convention=DEFAULT_NAMING_CONVENTION,
+          rig_element=RigElements.JOINT,
+          parent=None,
+          shape_type=None,
+          side=None,
+          radius=1.0,
+          extra_part='',
+          scale=DEFAULT_SCALE,
+          shape_direction=DEFAULT_AIM_AXIS,
+          shape_preset=DEFAULT_CONTROLLER):
     """
     Return a new joint item with a suffix _skin
     """
     assert isinstance(side, str), f'Expected a side of type string, got: {side}'
-    new_joint = abstract.dag_node(
-        name=naming_convention.get_name(
-            core_name=core_name, item_type=rig_element, extra_part=extra_part,
-            side=side),
-        parent=parent,
-        shape_type=shape_type,
-        matrix=matrix,
-        scale=scale,
-        shape_direction=shape_direction,
-        shape_preset=shape_preset,
-        transform_type=RigElements.transform_type(rig_element)
-    )
+    LOGGER.info(f'side: {side}')
+    name = naming_convention.get_name(core_name=core_name, item_type=rig_element,
+                                      extra_part=extra_part, side=side)
+    LOGGER.info(f'name: {name}')
+    transform_type = RigElements.transform_type(rig_element)
+    new_joint = abstract.dag_node(name=name,
+                                  parent=parent,
+                                  shape_type=shape_type,
+                                  matrix=matrix,
+                                  scale=scale,
+                                  shape_direction=shape_direction,
+                                  shape_preset=shape_preset,
+                                  transform_type=transform_type)
     new_joint.radius.set(radius)
+    set_joint_side(new_joint, side)
     return new_joint
 
 
@@ -321,6 +323,7 @@ def guide(
         transform_type=transform_type if transform_type else RigElements.transform_type(
             _rig_element)
     )
+
     shape.create_axes_locator_shape(new_guide)
 
     # Create leader radius attribute

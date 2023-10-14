@@ -49,9 +49,6 @@ class AssetController(AssetProperties):
         :return: Limb instance
         :rtype: Limb
         """
-        LOGGER.warning('DEPRECATED, use '
-                       'MayaLimbConnectionManager.initialize_limb_model() '
-                       'instead.')
         if pymel_limb is None:
             global_index = self._get_next_global_index()
             if limb_settings is None:
@@ -121,10 +118,10 @@ class AssetController(AssetProperties):
         side_name = pymel_limb.get_side_name()
         LOGGER.debug(f'side_name: {side_name}')
         LOGGER.debug('PymonkEnum.SIDES:')
-        for i, _ in enumerate(PymonkEnum.SIDES):
+        for i, _ in enumerate(PymonkEnum.MIRROR_SIDES):
             LOGGER.debug('- {}: {}'.format(i, _))
         try:
-            index = PymonkEnum.SIDES.index(side_name)
+            index = PymonkEnum.MIRROR_SIDES.index(side_name)
         except ValueError as e:
             LOGGER.error(str(e))
             LOGGER.warning(f'{pymel_limb} is not sided and will be returned  '
@@ -133,7 +130,7 @@ class AssetController(AssetProperties):
         LOGGER.debug(f'index: {index}')
         mirror_index = 1 - index
         LOGGER.debug(f'mirror_index: {mirror_index}')
-        return PymonkEnum.SIDES[mirror_index]
+        return PymonkEnum.MIRROR_SIDES[mirror_index]
 
     @classmethod
     def get_mirror_pymel_limb(cls, pymel_limb, ignore_increment=False):
@@ -178,6 +175,8 @@ class AssetController(AssetProperties):
         :return: mirror PymelLimb with a different side
         :rtype: PymelLimb
         """
+        LOGGER.warning('DEPRECATED - Please use MayaLimb.get_mirror_parent() '
+                       'method instead.')
         if pymel_limb.is_sided:
             try:
                 return cls.get_mirror_pymel_limb(pymel_limb)
@@ -226,6 +225,8 @@ class AssetController(AssetProperties):
         :param indent: logging indent
         :type indent: int
         """
+        LOGGER.warning('DEPRECATED - Please use MayaLimb.add_child_of_type() '
+                       'method instead.')
         child_pymel_limb = self.get_initialized_pymel_limb(
             limb_type=child_limb_settings.limb_type,
             limb_settings=child_limb_settings)
@@ -280,6 +281,7 @@ class AssetController(AssetProperties):
             TypeError: if grand_children_dicts_list value of
             children_structure_dict is not a list
         """
+        LOGGER.warning('DEPRECATED - please use Asset.add_structure_children_limbs method instead')
         ind = Indent(indent)
 
         if not isinstance(pymel_dict, (dict, OrderedDict)):
@@ -477,7 +479,7 @@ class AssetController(AssetProperties):
         children_limbs = pymel_limb.get_children()
         for child_limb in children_limbs:
             child_side_name = child_limb.get_side_name()
-            if child_side_name in PymonkEnum.SIDES:
+            if child_side_name in PymonkEnum.MIRROR_SIDES:
                 mirror_side = self.get_mirror_side(child_limb)
                 mirror_position = get_mirror_position(
                     item=child_limb, parent=mirror_parent,
@@ -516,6 +518,8 @@ class AssetController(AssetProperties):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
+        LOGGER.warning('DEPRECATED - Please use Asset(model=None, name=<NAME>) '
+                       'instead.')
         root_type = PymonkEnum.ROOT
         root_limb_settings = LimbSettingsManager.get_from_name(
             limb_type=root_type)

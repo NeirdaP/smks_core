@@ -1,8 +1,10 @@
 """Rigging Lib."""
-from smks_core.utils.maya.axes import ALL_AXES_VEC
 from smks_core.utils.maya.attributes import MULTI_ATTRIBUTE_TYPES
-from smks_core.utils.maya.xforms import TRANSFORM_TYPES
+from smks_core.utils.maya.axes import ALL_AXES_VEC
+from smks_core.utils.maya.display import MayaColorNames
 from smks_core.utils.maya.pymel_tools import PYMEL_TYPE_DICT
+from smks_core.utils.maya.sides import SupaSides
+from smks_core.utils.maya.xforms import TRANSFORM_TYPES
 
 
 #  __  __                     _____
@@ -15,7 +17,6 @@ from smks_core.utils.maya.pymel_tools import PYMEL_TYPE_DICT
 # |__) | / _` / _` | |\ | / _`
 # |  \ | \__> \__> | | \| \__>
 #
-SIDE_INDEX = 0
 
 RIG_MODES = ['hierarchy',
              'connection',
@@ -24,10 +25,17 @@ RIG_MODES = ['hierarchy',
              'orientConstraint',
              'point and orient']
 
-SIDES = 'lrc'
-DEFAULT_COLOR = 'yellow'
-COLORS = {'l': 'blue', 'r': 'red', 'c': DEFAULT_COLOR, 'f': DEFAULT_COLOR,
-          'b': DEFAULT_COLOR, 'special': 'green'}
+DEFAULT_COLOR = MayaColorNames.YELLOW
+COLORS = {'l': MayaColorNames.BLUE,
+          'r': MayaColorNames.RED,
+          'c': DEFAULT_COLOR,
+          'f': DEFAULT_COLOR,
+          'b': DEFAULT_COLOR,
+          SupaSides.LEFT: MayaColorNames.BLUE,
+          SupaSides.RIGHT: MayaColorNames.RED,
+          SupaSides.CENTER: DEFAULT_COLOR,
+          SupaSides.EXPLICIT_CENTER: DEFAULT_COLOR,
+          SupaSides.SPECIAL_CENTER: MayaColorNames.GREEN}
 COLOR_SPECIALS = ('_root_', '_head_', '_prop_')
 
 

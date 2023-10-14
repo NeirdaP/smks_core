@@ -5,26 +5,139 @@ from smks_core.logging import LOGGER
 from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_connection_manager \
     import MayaLimbConnectionManager
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum as Ae
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import PymelLimbMultiAttributeError, \
-    MissingPymelLimbAttributeError, BaseGuideError, TipGuideError, UpGuideError
+
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import (
+    PymelLimbMultiAttributeError, MissingPymelLimbAttributeError, BaseGuideError, TipGuideError,
+    UpGuideError, ExistingRootError)
+
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class MayaLimbProperties(MayaLimbConnectionManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
+    @classmethod
+    def _recursively_get_root_limb(cls, limb):
+        """
+        Recursively return the highest limbs of type root of the chain
+        (Bottom-up method)
+        :param limb:
+        :type limb:
+        :return:
+        :rtype:
+        """
+        assert isinstance(limb, MayaLimbProperties), (f'Expected a limb of type '
+                                                      f'{MayaLimbProperties}, got : {type(limb)}.')
+        parent = limb.parent
+        if parent is None and limb.type == PymonkEnum.ROOT:
+            return limb
+        return cls._recursively_get_root_limb(parent)
 
-    def __init__(self, model=None, limb_settings=None, parent=None):
-        super(MayaLimbProperties, self).__init__(model=model,
-                                                 limb_settings=limb_settings,
-                                                 parent=parent)
+    def __init__(self):
+        super().__init__()
+
+    @property
+    def type(self):
+        if self.model is None:
+            return None
+        return self.model.otherType.get()
+
+    @property
+    def color(self):
+        return self.model.color.get()
+
+    def _make_sure_root_is_unique(self, is_root):
+        """
+        Check of required limb_models is of type root and if no other root
+        exists.
+        :param is_root: True if trying to create a new root, or False otherwise.
+        :type is_root: bool
+        :raises:
+            ExistingRootError: if a root PymelLimb already exist in the scene.
+        """
+        if is_root and self.root.model:
+            raise ExistingRootError('Only one single Asset Root can exist '
+                                    'in a scene.')
+
+    @property
+    def root(self):
+        """
+        :return: root maya limbs
+        :rtype: MayaLimb
+        """
+        return self._recursively_get_root_limb(self)
+
+    @property
+    def parent(self):
+        parent_model = self.get_parent_model()
+        return self.__class__(parent_model) if parent_model else None
+
+    @property
+    def children(self):
+        return tuple(self._LIMB_TYPE(model_child) for model_child in self.get_children_models())
+
+    @property
+    def global_index(self):
+        return self.get_attribute_value(Ae.GLOBAL_INDEX)
 
     @property
     def segments(self):
         return self.get_attribute_or_default_value(Ae.SEGMENTS)
+
+    @property
+    def side(self):
+        """
+        Return Enum label associated with current side enum index
+        :return: Side Name (Left, Right, Center, None)
+        :rtype: str, unicode or None
+        """
+        side_attr = self.model.side
+        enum_dict = side_attr.getEnums()
+        current_index = side_attr.get()
+        side_name = enum_dict.get(current_index)
+        return side_name.lower() if side_name != 'None' else None
+
+    @property
+    def increment(self):
+        return self.get_attribute_value(Ae.INCREMENT)
+
+    @increment.setter
+    def increment(self, value):
+        self.model.set_locked_attribute(Ae.INCREMENT, value)
+
+    @property
+    def label(self):
+        core_name = self.model.otherType.get()
+        increment = self.increment
+        increment = str(increment) if increment else ''
+        return f'{core_name}{increment}'
+
+    @property
+    def direction(self):
+        return self.get_attribute_or_default_value(Ae.DIRECTION)
+
+    @direction.setter
+    def direction(self, value):
+        self.model.set_locked_attribute(Ae.DIRECTION, value)
+
+    @property
+    def up_direction(self):
+        return self.get_attribute_or_default_value(Ae.UP_DIRECTION)
+
+    @up_direction.setter
+    def up_direction(self, value):
+        self.model.set_locked_attribute(Ae.UP_DIRECTION, value)
+
+    @property
+    def length(self):
+        return self.get_attribute_or_default_value(Ae.LENGTH)
+
+    @length.setter
+    def length(self, value):
+        self.model.set_locked_attribute(Ae.LENGTH, value)
 
     @property
     def graph_position(self):

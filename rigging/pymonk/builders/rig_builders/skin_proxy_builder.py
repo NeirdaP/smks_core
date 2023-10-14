@@ -244,6 +244,3 @@ class SkinProxyBuilder(AbstractRigBuilder):
         self._apply_skin_deformation()
 
         return self.skin_proxy
-
-    def delete(self):
-        pass

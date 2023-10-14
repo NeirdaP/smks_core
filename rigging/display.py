@@ -3,7 +3,8 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.utils.maya import decorators, display
 
-from smks_core.rigging import COLORS, DEFAULT_COLOR, COLOR_SPECIALS, SIDES
+from smks_core.rigging import COLORS, DEFAULT_COLOR, COLOR_SPECIALS, SupaSides
+from smks_core.utils.maya.sides import SIDES
 from smks_core.rigging import naming as rigging_name
 
 
@@ -26,7 +27,7 @@ def set_auto_color(items):
         for part in COLOR_SPECIALS:
             if part in str(item):
                 LOGGER.debug(f'{SPACE}- {item}')
-                side = 'special'
+                side = SupaSides.SPECIAL_CENTER
         LOGGER.debug(f'{SPACE * 3}side: {side}')
 
         LOGGER.debug(f"{SPACE * 2}Getting corresponding color...")

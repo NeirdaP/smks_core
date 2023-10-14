@@ -60,7 +60,3 @@ class EyeBaseBuilder(EyeAbstractBuilder):
     @abstractmethod
     def build(self):
         pass
-
-    @abstractmethod
-    def delete(self):
-        pass

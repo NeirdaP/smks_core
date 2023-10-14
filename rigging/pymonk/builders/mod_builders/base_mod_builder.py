@@ -9,6 +9,3 @@ class BaseModBuilder(AbstractBuilder):
 
     def build(self):
         pass
-
-    def delete(self):
-        pass

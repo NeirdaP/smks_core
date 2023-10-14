@@ -17,9 +17,9 @@ from smks_core.rigging.display import set_auto_color
 
 from smks_core.rigging.pymonk.builders.rig_builders.abstract_rig_builder \
     import AbstractRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions \
-    import ExistingTipJointError, MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
+    pymel_limb_exceptions import (ExistingTipJointError,
+                                  MissingPymelLimbAttributeError,)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_root_limb_property, item_limb_property
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
@@ -212,8 +212,7 @@ class BaseRigBuilder(AbstractRigBuilder):
         LOGGER.debug(f'best_joint_parent: {parent}')
 
         for i, guide_jnt in enumerate(self.guide_joints):
-            kwargs = {
-                'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
+            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
             if parent == self.global_skin_grp:
                 self.skin_global_scale_null = self._create_null(
                     f'{str(i + 1)}_skin_global_scale', parent=parent, **kwargs)
@@ -354,7 +353,3 @@ class BaseRigBuilder(AbstractRigBuilder):
     @abstractmethod
     def build(self):
         raise NotImplementedError('Please implement the method first.')
-
-    @abstractmethod
-    def delete(self):
-        pass

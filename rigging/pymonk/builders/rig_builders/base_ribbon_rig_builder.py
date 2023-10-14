@@ -429,6 +429,3 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             anim_type_attributes=(AttributesEnum.LEADER_ANIMS,
                                   AttributesEnum.FOLLOWER_ANIMS))
         self._post_build()
-
-    def delete(self):
-        pass

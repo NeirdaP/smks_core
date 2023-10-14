@@ -1,5 +1,7 @@
-from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.display import MayaColorNames
+from smks_core.utils.maya.sides import SupaSides
+
+from smks_core.rigging.shapes_lib import ShapePresets
 
 
 class PymonkEnum:
@@ -10,10 +12,10 @@ class PymonkEnum:
     TOES = 'toes'
     SOLE = 'sole'
     CENTER = 'center'
-    EXPLICIT_CENTER = 'explicit_center'
-    LEFT = 'left'
-    RIGHT = 'right'
-    SPECIAL = 'special'
+    # EXPLICIT_CENTER = 'explicit_center'
+    LEFT = SupaSides.LEFT
+    RIGHT = SupaSides.RIGHT
+    SPECIAL = SupaSides.SPECIAL_CENTER
     YELLOW = MayaColorNames.YELLOW
     BLUE = MayaColorNames.BLUE
     GREEN = MayaColorNames.GREEN
@@ -41,8 +43,8 @@ class PymonkEnum:
     LEADER_CONTROLLER_WIDTH = 1.5
     FOLLOWER_CONTROLLER_WIDTH = 1.0
 
-    SIDES = LEFT, RIGHT
-    EXTENDED_SIDES = list(SIDES) + [CENTER, ]
+    MIRROR_SIDES = SupaSides.MIRROR_SIDES
+    EXTENDED_SIDES = list(MIRROR_SIDES) + [CENTER, ]
 
     COLORS = BLUE, RED, YELLOW, GREEN
 

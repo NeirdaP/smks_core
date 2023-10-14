@@ -50,8 +50,3 @@ class SkinRigBuilder(BaseRigBuilder):
 
         self._connect_fk_controllers()
         self._post_build()
-
-    def delete(self):
-        pass
-
-

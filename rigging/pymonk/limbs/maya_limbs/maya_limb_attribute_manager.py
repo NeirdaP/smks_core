@@ -20,9 +20,8 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
     """
     Class that controls a Maya PymelLimb's hierarchy (considered a model)
     """
-    def __init__(self, model=None, limb_settings=None, parent=None):
-        super(MayaLimbAttributeManager, self).__init__(
-            model=model, limb_settings=limb_settings, parent=parent)
+    def __init__(self):
+        super().__init__()
 
     def get_attribute(self, attribute_name):
         """
@@ -55,10 +54,7 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
         except AttributeError:
             pass
 
-        new_attr = add_attr(self.model, attr_type, str(attribute_model),
-                        **kwargs)
-        LOGGER.info(f'Returning new_attr {new_attr} (type: {type(new_attr)})')
-        return new_attr
+        return add_attr(self.model, attr_type, str(attribute_model), **kwargs)
 
     def add_attribute(self, attribute_model, multi=True):
         """
@@ -108,7 +104,7 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
         """
         try:
             return self.get_attribute_value(attribute_model)
-        except MissingPymelLimbAttributeError as e:
+        except MissingPymelLimbAttributeError:
             self.add_limb_attribute(attribute_model)
             return self.get_attribute_value(attribute_model)
 

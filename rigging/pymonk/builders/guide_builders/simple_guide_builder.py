@@ -18,6 +18,9 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         self.name_args = {'core_name': self.label, 'side': self.side_name}
         self._guides = []
 
+        self.tip = False
+        self.up = False
+
         # if True, the created curve will be periodic (closed curve).periodic
         # mode may raise an error if all the given guides have the same
         # coordinates.
@@ -74,6 +77,3 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         super(SimpleGuideBuilder, self).build()
         self._restore_guides_position()
         # self._check_distance_between_guides()
-
-    def delete(self):
-        pass

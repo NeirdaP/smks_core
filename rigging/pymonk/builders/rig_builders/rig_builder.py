@@ -8,6 +8,3 @@ class RigBuilder(BaseRigBuilder):
 
     def build(self):
         raise NotImplementedError('Not yet implemented.')
-
-    def delete(self):
-        raise NotImplementedError('Not yet implemented.')

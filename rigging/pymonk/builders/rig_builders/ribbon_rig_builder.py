@@ -14,6 +14,3 @@ class RibbonRigBuilder(BaseRibbonRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super(RibbonRigBuilder, self).__init__(*args, **kwargs)
-
-    def delete(self):
-        pass

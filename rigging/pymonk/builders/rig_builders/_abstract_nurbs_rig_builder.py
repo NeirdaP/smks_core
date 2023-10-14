@@ -580,6 +580,3 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
     @abstractmethod
     def build(self):
         pass
-
-    def delete(self):
-        pass

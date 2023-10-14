@@ -24,11 +24,9 @@ from smks_core.rigging import rig_tools
 
 DEFAULT_SHAPE = 'Square'
 DEFAULT_COLOR = 'yellow'
-CONTROLLERS_DICT = {
-    DEFAULT_NAMING_CONVENTION.get_first_controller_name(): {'color': 'green'},
-    DEFAULT_NAMING_CONVENTION.get_second_controller_name(): {'shape': 'Arrow4'},
-    DEFAULT_NAMING_CONVENTION.get_third_controller_name(): {'shape': 'Fly'},
-}
+CONTROLLERS_DICT = {DEFAULT_NAMING_CONVENTION.get_first_controller_name(): {'color': 'green'},
+                    DEFAULT_NAMING_CONVENTION.get_second_controller_name(): {'shape': 'Arrow4'},
+                    DEFAULT_NAMING_CONVENTION.get_third_controller_name(): {'shape': 'Fly'}}
 
 
 def get_size_from_items(items):

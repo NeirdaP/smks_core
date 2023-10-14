@@ -1,7 +1,5 @@
 from abc import abstractmethod
 
-from smks_core.logging import LOGGER
-
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.animation import FRAME
@@ -9,6 +7,7 @@ from smks_core.utils.maya.animation import FRAME
 from .naming_exceptions import EmptyNameError, ItemTypeError, \
     AttributeTypeError, SpecialCoreNameError, SetTypeError
 from .naming_exceptions import MultipleSidesError
+from ..utils.maya.sides import SupaSides
 
 
 class NamingConvention(object):
@@ -62,15 +61,11 @@ class NamingConvention(object):
         :rtype: dict
         """
         from collections import OrderedDict
-        return OrderedDict(
-            [
-                (None, ''),
-                ('center', ''),
-                ('explicit_center', 'c'),
-                ('left', 'l'),
-                ('right', 'r'),
-            ]
-        )
+        return OrderedDict([(None, ''),
+                            (SupaSides.CENTER, ''),
+                            (SupaSides.EXPLICIT_CENTER, 'c'),
+                            (SupaSides.LEFT, 'l'),
+                            (SupaSides.RIGHT, 'r')])
 
     @property
     @abstractmethod

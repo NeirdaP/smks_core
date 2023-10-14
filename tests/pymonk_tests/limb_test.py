@@ -1,16 +1,13 @@
 # Import necessary modules
-import sys
 import pytest
-
-from PySide2 import QtCore, QtWidgets
 
 from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 
-smks_core_path = r'C:\system\profiles\simonk\Documents\_script\smks'
-if smks_core_path not in sys.path:
-    sys.path.append(smks_core_path)
-
 import maya.standalone
+
+from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller import \
+    PymonkBaseController
+
 maya.standalone.initialize()
 
 
@@ -18,16 +15,22 @@ maya.standalone.initialize()
 def maya_scene():
     import maya.cmds as cmds
     from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-    from smks_core.rigging.pymonk.assets.asset_controller import AssetController
+    # from smks_core.rigging.pymonk.assets.asset_controller import AssetController
+    from smks_core.rigging.pymonk.assets.asset import Asset
 
     # Create a new Maya scene
     cmds.file(new=True, force=True)
 
-    # Set up the scene with some objects
-    asset_controller = AssetController()
-    root_limb_model = asset_controller.create_asset(
-        asset_name='TestAsset',
-        naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
+    # Set up the scene with some objects --------------------------------------
+
+    # asset_controller = PymonkBaseController()
+    # root_limb_model = asset_controller.create_asset(
+    #     asset_name='TestAsset',
+    #     naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
+
+    asset = Asset('TestAsset',
+                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
+    # -------------------------------------------------------------------------
 
     yield
 
@@ -119,8 +122,7 @@ def test_naming_convention_property(maya_scene, root_limb_model):
     root_limb = MayaLimb(root_limb_model)
     assert isinstance(root_limb.naming_convention, NamingConvention), \
         f'Expected that root_limb\'s naming_convention property returns an ' \
-        f'instance of type NamingConvention, got: ' \
-        f'{type(root_limb.naming_convention)}.'
+        f'instance of type NamingConvention, got: {type(root_limb.naming_convention)}.'
 
 
 def test_spine_limb_settings(maya_scene, spine_limb_settings):
@@ -148,4 +150,3 @@ def test_child_limb_type(maya_scene, root_limb, spine_limb_settings):
     child = root_limb.children[0]
     assert isinstance(child, Spine), f'Expected Spine, got: {child} of type: ' \
                                      f'{type(child)}'
-

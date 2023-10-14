@@ -23,6 +23,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum as Ae
+from smks_core.utils.maya.sides import SupaSides
 
 
 class MayaLimbModel(AbstractPymelLimb):
@@ -92,6 +93,7 @@ class MayaLimbModel(AbstractPymelLimb):
         :rtype:
         """
         LOGGER.warning('DEPRECATED: Please use Limb.label method instead')
+        # raise DeprecationWarning('DEPRECATED: Please use Limb.label method instead')
         core_name = self.otherType.get()
         increment = str(self.increment.get()) if self.increment.get() else ''
 
@@ -277,10 +279,11 @@ class MayaLimbModel(AbstractPymelLimb):
             if lock_attr:
                 attr.set(lock=True)
 
-    @unlock
-    def setParent(self, *args, **kwargs):
-        LOGGER.warning('DEPRECATED - Use Limb.set_parent method instead.')
-        super(MayaLimbModel, self).setParent(*args, **kwargs)
+    # @unlock
+    # def setParent(self, *args, **kwargs):
+    #     # LOGGER.warning('DEPRECATED - Use Limb.set_parent method instead.')
+    #     raise DeprecationWarning('DEPRECATED - Use Limb.set_parent method instead.')
+    #     super().setParent(*args, **kwargs)
 
     @unlock
     def set_asset_name(self, asset_name):
@@ -358,8 +361,7 @@ class MayaLimbModel(AbstractPymelLimb):
         if limb_sides == 1:
             side_names = (self.get_side_name(), )
         elif limb_sides == 3:
-            side_names = (PymonkEnum.LEFT, PymonkEnum.EXPLICIT_CENTER,
-                          PymonkEnum.RIGHT)
+            side_names = (SupaSides.EXPLICIT_CENTER, SupaSides.LEFT, SupaSides.RIGHT)
         else:
             raise ValueError(f'Expected either a limb_sides value of 1 or 3, '
                              f'got {limb_sides}.')

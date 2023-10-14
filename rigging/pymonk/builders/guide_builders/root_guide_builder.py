@@ -17,7 +17,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 class RootGuideBuilder(GuideBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
-        super(RootGuideBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
         self.name_args['core_name'] = ''
 
     @property
@@ -33,10 +33,10 @@ class RootGuideBuilder(GuideBuilder):
         return self.guides[2]
 
     # item root
-    global_guides_root_grp = item_root_limb_property('guides_root_grp', None)
-    guide_locks_grp = item_root_limb_property('guide_locks_grp', None)
+    # global_guides_root_grp = item_root_limb_property('guides_root_grp', None)
+    # guide_locks_grp = item_root_limb_property('guide_locks_grp', None)
     # item limbs
-    base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
+    # base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
 
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.guide_joints):
@@ -71,9 +71,7 @@ class RootGuideBuilder(GuideBuilder):
     #     self._create_guide_helpers_grp()
 
     def _create_guide_node(self, i, parent, radius=1.0):
-        return super(RootGuideBuilder, self)._create_guide_node(i,
-                                                                self.guides_grp,
-                                                                radius=radius)
+        return super()._create_guide_node(i, self.guides_grp, radius=radius)
 
     def _create_base_or_split_node(self, i):
         """
@@ -133,6 +131,3 @@ class RootGuideBuilder(GuideBuilder):
         # self._check_distance_between_guides()
         self._set_guides_display_mode()
         self._lock_guides()
-
-    def delete(self):
-        pass
