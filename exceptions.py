@@ -132,3 +132,7 @@ class GlobalScaleError(SupaException):
 
 class KinematicsSettingsError(SupaException):
     pass
+
+
+class WrongAssetStructureFormatError(SupaException):
+    pass

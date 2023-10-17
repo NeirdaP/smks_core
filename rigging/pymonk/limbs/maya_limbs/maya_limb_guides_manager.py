@@ -10,7 +10,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
     unlock_model
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    NoGuidesError, BaseGuideError, TipGuideError, UpGuideError
+    (NoGuidesError, BaseGuideError, TipGuideError, UpGuideError,
+     NotDeletedError, )
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
@@ -114,6 +115,8 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
 
     def build_guide_elements(self):
         model = self.model
+        if self.progress is None:
+            self.progress = 0
         LOGGER.info(f'Building {self.label} guides...')
         # limb_settings = self.limb_settings
         limb_settings = LimbSettingsManager.get_from_pymel_limb(model)
@@ -123,12 +126,15 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
         # Ask the guide_builder to create the guides
         guide_builder.build()
         guide_builder.post_create()
-        LOGGER.info(f'    {self.label} guides building Done.')
+        self.progress += 1
+        self.progress_status = f'{self} guides building Done.'
 
     def build_guides(self, recursive=False):
         self.build_guide_elements()
-        for child in self.children:
-            child.build_guides(recursive=recursive)
+        self.emit_progress(status='Guide have been successfully built.')
+        if recursive:
+            for child in self.children:
+                child.build_guides(recursive=recursive)
 
     def delete_guides(self, recursive=False):
         """
@@ -142,3 +148,17 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
             self.delete_guide_elements()
         except NoGuidesError:
             pass
+
+    def delete(self, recursive=False):
+        """
+        Recursively delete all limb's children and self last.
+        :param recursive:
+        :type recursive:
+        :return:
+        :rtype:
+        """
+        if recursive:
+            for child in self.children:
+                child.delete(recursive=recursive)
+        self.delete_guides()
+        super().delete()

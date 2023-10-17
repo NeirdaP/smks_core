@@ -28,3 +28,11 @@ class MayaLimbRigManager(MayaLimbGuidesManager):
                 child.delete_rig(recursive=recursive)
         for builder in self.rig_builders:
             builder.delete()
+            
+    def delete(self, recursive=False):
+        if recursive:
+            for child in self.children:
+                child.delete(recursive=recursive)
+        self.delete_rig()
+        self.delete_guides()
+        self.delete_model()

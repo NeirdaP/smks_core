@@ -3,9 +3,11 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import (get_convention,
                                           DEFAULT_NAMING_CONVENTION_NAME, )
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_progress_manager import \
+    MayaLimbProgressManager
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_properties import \
-    MayaLimbProperties
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
+    AttributesEnum as Ae
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
     unlock_model
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
@@ -17,10 +19,9 @@ from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
                                               get_virtual_instance_from_name, )
 from smks_core.utils.maya.sides import get_mirror_side_name
-from smks_core.utils.maya.xforms import get_mirror_position
 
 
-class MayaLimbModelManager(MayaLimbProperties):
+class MayaLimbModelManager(MayaLimbProgressManager):
     _RIG_NODE_TYPE = RiggingNodeTypes.LIMB
 
     @staticmethod
@@ -56,6 +57,18 @@ class MayaLimbModelManager(MayaLimbProperties):
         :return: list
         """
         return list_virtual_instances(cls._LIMB_MODEL_TYPE)
+
+    def recursive_get_depth(self):
+        """
+        Recursive function that loops onto itself to ask every limbs and all
+        of their children to return their depth
+        """
+        children = self.children
+        if not children:
+            return 1
+        else:
+            depths = [child.recursive_get_depth() for child in children]
+            return max(depths) + 1
 
     def rename_existing_limb_models_of_same_type(self, limb_type, side,
                                                  adding=False) -> list:
@@ -337,7 +350,7 @@ class MayaLimbModelManager(MayaLimbProperties):
                             'set_parent method.')
         return self.model.setParent(parent.model)
 
-    def delete(self):
+    def delete_model(self):
         """
         Unlock, then delete given pymel limbs.
         """
@@ -402,7 +415,7 @@ class MayaLimbModelManager(MayaLimbProperties):
         :rtype: list
         """
         limbs_of_type = []
-        all_limbs = map(self.__class__, self.get_limb_models())
+        all_limbs = map(self._LIMB_TYPE, self.get_limb_models())
         for limb in all_limbs:
             if limb.type == limb_type and (
                     side is None or limb.side == side) and (
@@ -451,3 +464,41 @@ class MayaLimbModelManager(MayaLimbProperties):
                 return self.get_mirror_limb(ignore_increment=True)
         else:
             return self
+
+    @staticmethod
+    def get_symmetric_value(source_value, mirror_vector=(-1, 1, 1)):
+        """
+        Return the given source value multiplied by mirror vector
+        :param source_value:
+        :param mirror_vector:
+        :return: list
+        """
+        return [a * b for a, b in zip(source_value, mirror_vector)]
+
+    @staticmethod
+    def get_signed_value(source_value):
+        """
+        Return the given value multiplied by -1
+        :param source_value:
+        :return: list
+        """
+        return [-1 * a for a in source_value]
+
+    def symmetries(self, mirror_limb, mirror_vector=(-1, 1, 1)):
+        """
+        Set self SYMMETRIC_ATTRIBUTES values the same as given pymel_limbs, but
+        negated through the mirror_vector.
+        :param mirror_limb: symmetries self's attributes from given mirror_limb.
+        :type mirror_limb: MayaLimb
+        :param mirror_vector: mirror vector to negate coordinates from.
+        Default is: (-1, 1, 1).
+        :type mirror_vector: tuple, list
+        """
+        for attr_list, method, kwargs in [
+            (Ae.SYMMETRIC_ATTRIBUTES, self.get_symmetric_value,
+             {'mirror_vector': mirror_vector}),
+            (Ae.SIGNED_ATTRIBUTES, self.get_signed_value, {})]:
+            for attr in attr_list:
+                kwargs['source_value'] = mirror_limb.get_attribute_value(attr)
+                destination_value = method(**kwargs)
+                self.model.set_locked_attribute(attr, destination_value)

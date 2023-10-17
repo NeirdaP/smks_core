@@ -1,15 +1,15 @@
 """dict tools module"""
-from smks_core.logging import LOGGER, SPACE
 import ast
+
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.exceptions import WrongAssetStructureFormatError
 
 
 def string_as_dict(string_input):
-    LOGGER.debug('string_input: {} ({})'.format(
-        string_input, type(string_input)))
     if not isinstance(string_input, str):
-        raise TypeError(
-            'Expected an inputstring os type basestring, got {}'.format(
-                type(string_input)))
+        raise TypeError(f'Expected an input string os type basestring, '
+                        f'got {type(string_input)}')
     if string_input == '':
         raise ValueError('String input should not be empty')
     if not string_input.startswith('{') and not string_input.endswith('}'):
@@ -17,8 +17,6 @@ def string_as_dict(string_input):
             'Expected a string_input starting with {{ and ending with }}, '
             'got \'{}\''.format(string_input))
     clean_string = string_input.replace('null', 'None')
-    LOGGER.debug('clean_string: {} ({})'.format(
-        clean_string, type(clean_string)))
     try:
         return ast.literal_eval(clean_string)
     except Exception as e:
@@ -46,6 +44,48 @@ def get_different_values(dict_a, dict_b):
 
             different_values[key] = (a_value, b_value)
     return different_values
+
+def dict_depth(_dict, key):
+    """
+    Return the depth of an nested input dict based on a specific key.
+    :param _dict: dict to get depth from (dict)
+    :param key: specify the key that should be used to walk through the (str)
+    entire dict to determine its depth.
+    :return: depth of the dict (int)
+    """
+    if isinstance(_dict, dict):
+        if key in _dict:
+            children_dict = _dict
+        else:
+            _sub_dict = next(iter(_dict.values()), {})
+            children_dict = _sub_dict
+        results = []
+        for child in children_dict.get(key):
+            result = dict_depth(child, key)
+            LOGGER.info(f'result: {result}')
+            results.append(result)
+        max_results = 0
+        if results:
+            max_results = max(results)
+        return 1 + max_results
+    return 0
+
+def count_key_occurrences(data, target_key):
+    count = 0
+
+    if isinstance(data, dict):
+        if target_key in data:
+            count += 1
+
+        for value in data.values():
+            count += count_key_occurrences(value, target_key)
+
+    elif isinstance(data, list):
+        for item in data:
+            count += count_key_occurrences(item, target_key)
+
+    return count
+
 
 
 def compare_dicts(dict_a, dict_b):

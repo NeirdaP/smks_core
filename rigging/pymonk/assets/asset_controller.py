@@ -507,6 +507,8 @@ class AssetController(AssetProperties):
         :return:
         :rtype:
         """
+        LOGGER.warning('DEPRECATED - Please use MayaLimb.delete('
+                       'recursive=True) method instead.')
         for child in pymel_limb.get_children():
             self.recursive_delete_limbs(child)
         self.delete_limb(pymel_limb)

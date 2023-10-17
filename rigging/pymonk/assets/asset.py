@@ -55,11 +55,3 @@ class Asset(MayaLimb):
         :rtype: PymelLimb
         """
         raise NotImplementedError('Please implement this method.')
-
-    def build_all_guides(self):
-        """Build all asset guides."""
-        self.root.build_guides(recursive=True)
-
-    def delete_all_guides(self):
-        """Delete all asset guides."""
-        self.root.delete_guides(recursive=True)

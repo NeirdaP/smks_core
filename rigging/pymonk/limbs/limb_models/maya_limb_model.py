@@ -81,8 +81,8 @@ class MayaLimbModel(AbstractPymelLimb):
 
     @property
     def naming_convention(self):
-        LOGGER.warning('DEPRECATED: Please use Limb.naming_convention property '
-                       'instead')
+        # LOGGER.warning('DEPRECATED: Please use Limb.naming_convention property '
+        #                'instead')
         return get_convention(self.naming_convention_name.get())
 
     @property
@@ -92,7 +92,7 @@ class MayaLimbModel(AbstractPymelLimb):
         :return:
         :rtype:
         """
-        LOGGER.warning('DEPRECATED: Please use Limb.label method instead')
+        # LOGGER.warning('DEPRECATED: Please use Limb.label method instead')
         # raise DeprecationWarning('DEPRECATED: Please use Limb.label method instead')
         core_name = self.otherType.get()
         increment = str(self.increment.get()) if self.increment.get() else ''
