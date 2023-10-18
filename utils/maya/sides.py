@@ -42,6 +42,20 @@ class SupaSides:
                            f'has a mirror side')
             return None
 
+    @classmethod
+    def get_ordered_sides(cls, side) -> list:
+        """
+        Return a list of all sides, with given side as first side always.
+        :param side: side name to put first in the list.
+        :type side: str
+        :return: list of sides with given side as first index.
+        :rtype: list
+        """
+        ordered_sides = cls.EXTENDED_SIDES
+        ordered_sides.pop(ordered_sides.index(side))
+        ordered_sides.insert(0, side)
+        return ordered_sides
+
 
 SIDES = 'lrc'
 
@@ -55,3 +69,15 @@ def get_mirror_side_name(side):
     :rtype: str
     """
     return SupaSides.get_mirror_side_name(side)
+
+
+def get_ordered_sides(side):
+    """
+    Return a list of all sides, with given side as first side always. This
+    can be useful to deal with both sides in a specific order.
+    :param side: side name to put first in the list.
+    :type side: str
+    :return: list of sides with given side as first index.
+    :rtype: list
+    """
+    return SupaSides.get_ordered_sides(side)

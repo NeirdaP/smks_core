@@ -22,6 +22,7 @@ class PymonkEnum:
     RED = MayaColorNames.RED
 
     LIMB = 'limb'
+    CHILDREN_KEY = 'children'
 
     LIMB_SIDES_ENUM_LIST = (LEFT, CENTER, RIGHT)
 
@@ -32,7 +33,6 @@ class PymonkEnum:
     PINK = MayaColorNames.PINK
     # PymelLimb relative
     MEMBERS_ATTRIBUTE = 'pymonk_component'
-    ASSET_NAME = 'asset_name'
     DEFAULT_FK_CONTROLLER = ShapePresets.CIRCLE
     DEFAULT_IK_CONTROLLER = ShapePresets.SQUARE
     DEFAULT_PV_CONTROLLER = ShapePresets.SPHERE

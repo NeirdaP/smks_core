@@ -10,8 +10,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
     unlock_model
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    (NoGuidesError, BaseGuideError, TipGuideError, UpGuideError,
-     NotDeletedError, )
+    (NoGuidesError, BaseGuideError, TipGuideError, UpGuideError )
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes

@@ -19,8 +19,7 @@ class MayaLimbProperties(MayaLimbConnectionManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
-    @classmethod
-    def _recursively_get_root_limb(cls, limb):
+    def _recursively_get_root_limb(self, limb):
         """
         Recursively return the highest limbs of type root of the chain
         (Bottom-up method)
@@ -29,15 +28,17 @@ class MayaLimbProperties(MayaLimbConnectionManager):
         :return:
         :rtype:
         """
-        assert isinstance(limb, MayaLimbProperties), (f'Expected a limb of type '
-                                                      f'{MayaLimbProperties}, got : {type(limb)}.')
+        assert isinstance(limb, self._LIMB_TYPE), (
+            f'Expected a limb of type {self._LIMB_TYPE}, got : '
+            f'{type(limb)}.')
         parent = limb.parent
         if parent is None and limb.type == PymonkEnum.ROOT:
             return limb
-        return cls._recursively_get_root_limb(parent)
+        return self._recursively_get_root_limb(parent)
 
     def __init__(self):
         super().__init__()
+        self._LIMB_TYPE = self.__class__
 
     @property
     def type(self):
@@ -48,19 +49,6 @@ class MayaLimbProperties(MayaLimbConnectionManager):
     @property
     def color(self):
         return self.model.color.get()
-
-    def _make_sure_root_is_unique(self, is_root):
-        """
-        Check of required limb_models is of type root and if no other root
-        exists.
-        :param is_root: True if trying to create a new root, or False otherwise.
-        :type is_root: bool
-        :raises:
-            ExistingRootError: if a root PymelLimb already exist in the scene.
-        """
-        if is_root and self.root.model:
-            raise ExistingRootError('Only one single Asset Root can exist '
-                                    'in a scene.')
 
     @property
     def root(self):
@@ -77,7 +65,8 @@ class MayaLimbProperties(MayaLimbConnectionManager):
 
     @property
     def children(self):
-        return tuple(self._LIMB_TYPE(model_child) for model_child in self.get_children_models())
+        return tuple(self._LIMB_TYPE(model_child)
+                     for model_child in self.get_models_children())
 
     @property
     def global_index(self):
@@ -114,6 +103,10 @@ class MayaLimbProperties(MayaLimbConnectionManager):
         increment = self.increment
         increment = str(increment) if increment else ''
         return f'{core_name}{increment}'
+
+    @property
+    def radius(self):
+        return self.get_attribute_value(Ae.RADIUS)
 
     @property
     def direction(self):

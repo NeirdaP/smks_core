@@ -56,6 +56,7 @@ class AttributesEnum:
 # |__/ \__/ \__/ |__) |___ |___    /~~\  |   |  |  \
 #
     LENGTH = DoubleAttr('length')
+    RADIUS = DoubleAttr('radius')
 
 #  __   __        __        ___    ___       __          ___ ___  __
 # |  \ /  \ |  | |__) |    |__      |  |  | /  \     /\   |   |  |__)
@@ -86,6 +87,7 @@ class AttributesEnum:
     # String attributes
     SIDE = StringAttr('side')
     COLOR = StringAttr('color')
+    ASSET_NAME = StringAttr('asset_name')
 
     BACKGROUND_PATH = StringAttr('background_path')
     BACKGROUND_POS = Short2Attr('background_pos')

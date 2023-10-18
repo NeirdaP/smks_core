@@ -295,7 +295,7 @@ class MayaLimbModel(AbstractPymelLimb):
             raise TypeError(f'Expected a \'{PymonkEnum.ROOT}\', got '
                             f'{self.otherType.get()}. Asset name can only be '
                             f'set on PymelLimbs of type \'{PymonkEnum.ROOT}\'.')
-        self.add_attr('string', PymonkEnum.ASSET_NAME)
+        self.add_attr('string', Ae.ASSET_NAME)
         self.asset_name.set(asset_name)
 
     # @unlock
@@ -1036,6 +1036,8 @@ class MayaLimbModel(AbstractPymelLimb):
         # self.set_name()
 
     def get_limb_config(self):
+        LOGGER.warning('DEPRECATED - Please use MayaLimbModelManager.config '
+                       'property instead.')
         limb_settings_dict = {}
         for attr_name in Ae.LIMB_SETTINGS:
             try:
@@ -1061,7 +1063,8 @@ class MayaLimbModel(AbstractPymelLimb):
         Default is: (-1, 1, 1).
         :type mirror_vector: tuple, list
         """
-        ind = Indent(0)
+        LOGGER.warning('DEPRECATED - Please use '
+                       'MayaLimbModelManager.symmetries() method instead.')
         for attr in Ae.SYMMETRIC_ATTRIBUTES:
             source_attr = pymel_limb.get_attribute(attr)
             source_value = source_attr.get()

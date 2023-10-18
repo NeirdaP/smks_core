@@ -23,13 +23,6 @@ def maya_scene():
 
     # Set up the scene with some objects --------------------------------------
 
-    # asset_controller = PymonkBaseController()
-    # root_limb_model = asset_controller.create_asset(
-    #     asset_name='TestAsset',
-    #     naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
-
-    asset = Asset('TestAsset',
-                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
     # -------------------------------------------------------------------------
 
     yield
@@ -39,16 +32,16 @@ def maya_scene():
 
 
 @pytest.fixture(scope='function')
-def asset_controller():
-    from smks_core.rigging.pymonk.assets.asset_controller import AssetController
-    _asset_controller = AssetController()
-
-    return _asset_controller
+def asset():
+    from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+    from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+    return MayaAsset(model=None, name='TestAsset',
+                     naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
 
 
 @pytest.fixture(scope='function')
-def root_limb_model(asset_controller):
-    return asset_controller.root_limb_model
+def root_limb_model(asset):
+    return asset.model
 
 
 @pytest.fixture(scope='function')

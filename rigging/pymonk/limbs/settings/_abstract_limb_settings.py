@@ -129,3 +129,14 @@ class _AbstractLimbSettings(object):
         self.up_vector = [-1 * _ for _ in self.up_vector]
         self.graph_offset = self.apply_mirror_vector(self.graph_offset)
         self.graph_position = self.apply_mirror_vector(self.graph_position)
+
+    def set_config(self, config_dict):
+        """
+        Update object attributes with values from a dictionary.
+        This method updates the attributes of the object with values from the provided
+        `config_dict`. Each key in the dictionary corresponds to an attribute name, and the
+        associated value is assigned to that attribute using the `__dict__.update()` method.
+        Args:
+            config_dict (dict): A dictionary containing attribute-value pairs.
+        """
+        self.__dict__.update(config_dict)

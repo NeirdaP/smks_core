@@ -11,32 +11,20 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
     unlock_model
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    (NotDeletedError, NoMirrorLimbError, )
-from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+    (NotDeletedError, NoMirrorLimbError, ExistingRootError, )
 from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.settings.graph_settings import \
+    get_units_from_pixels
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
                                               get_virtual_instance_from_name, )
-from smks_core.utils.maya.sides import get_mirror_side_name
+from smks_core.utils.maya.sides import get_mirror_side_name, get_ordered_sides
 
 
 class MayaLimbModelManager(MayaLimbProgressManager):
     _RIG_NODE_TYPE = RiggingNodeTypes.LIMB
-
-    @staticmethod
-    def _get_ordered_sides(side) -> list:
-        """
-        Return a list of all sides, with given side as first side always.
-        :param side: side name to put first in the list.
-        :type side: str
-        :return: list of sides with given side as first index.
-        :rtype: list
-        """
-        ordered_sides = PymonkEnum.EXTENDED_SIDES
-        ordered_sides.pop(ordered_sides.index(side))
-        ordered_sides.insert(0, side)
-        return ordered_sides
+    _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
 
     @staticmethod
     def sort_limbs(limbs) -> list:
@@ -91,7 +79,7 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         :rtype: list
         """
         renamed_limb_models = []
-        for ordered_side in self._get_ordered_sides(side):
+        for ordered_side in get_ordered_sides(side):
             limbs_of_type = self.filter_limbs(limb_type, side=ordered_side)
             if limbs_of_type:
                 sorted_limbs_of_type = self.sort_limbs(limbs_of_type)
@@ -125,7 +113,7 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         """
         Get a limbs instance of the required limb_type
         :param limb_settings: required limbs settings
-        :type limb_settings: LimbSettingsManager
+        :type limb_settings: LimbSettings
         :param asset_name: asset_name, for Root limbs only (optional)
         :type asset_name: str
         :param naming_convention_name: NamingConvention name
@@ -137,11 +125,9 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         assert isinstance(limb_settings, LimbSettings), (
             f'Expected limb_settings of type LimbSettings, got: {limb_settings}'
             f' of type {type(limb_settings)}.')
-        assert limb_settings.global_index, ('Expected limb_settings with a '
-                                            'specified global_index. Please '
-                                            'set the '
-                                            'limb_settings.global_index '
-                                            'property first.')
+        assert limb_settings.global_index is not None, (
+            'Expected limb_settings with a specified global_index. Please set '
+            'the limb_settings.global_index property first.')
         # Get a new limb_models
         return self._get_limb_model(
             core_name=limb_settings.limb_type,
@@ -158,18 +144,19 @@ class MayaLimbModelManager(MayaLimbProgressManager):
     def __init__(self, model=None, limb_settings=None, parent=None,
                  position=None):
         super().__init__()
-        self._model = None
         self._limb_settings = None
+        if model:
+            self.model = model
+        else:
+            self.model = self.create_limb_model(limb_settings)
 
-        self.model = model if model else self.create_limb_model(limb_settings)
         if parent:
             self.set_parent(parent)
             self.set_model_position(position=position)
+
         if self.limb_settings:
             self._guide_builder = self.limb_settings.get_guide_builder(
                 self.model)
-
-
 
     @property
     def limb_settings(self):
@@ -180,24 +167,10 @@ class MayaLimbModelManager(MayaLimbProgressManager):
 
     @limb_settings.setter
     def limb_settings(self, limb_settings):
-        assert isinstance(limb_settings, LimbSettings), \
-            f'Expected settings of type LimbSettings, ' \
-            f'got: {limb_settings} of type {type(limb_settings)}.'
+        assert isinstance(limb_settings, LimbSettings), (
+            f'Expected settings of type LimbSettings, got: {limb_settings} of '
+            f'type {type(limb_settings)}.')
         self._limb_settings = limb_settings
-
-    @property
-    def model(self):
-        # if not self._model:
-        #     raise LimbModelError(f'Please specify a model for {self}.')
-        return self._model
-
-    @model.setter
-    def model(self, model):
-        assert isinstance(model, self._LIMB_MODEL_TYPE), (
-            f'Expected model of type {self._LIMB_MODEL_TYPE}, got: {model} of '
-            f'type {type(model)}.')
-        self._model = model
-        self._init_from_model()
 
     @classmethod
     def get_limb_models_of_type(cls, limb_type, side=None, increment=None):
@@ -265,6 +238,22 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         return get_virtual_instance_from_name(limb_model_name,
                                               cls._LIMB_MODEL_TYPE)
 
+    def _make_sure_root_is_unique(self, is_root):
+        """
+        Check of required limb_models is of type root and if no other root
+        exists.
+        :param is_root: True if trying to create a new root, or False otherwise.
+        :type is_root: bool
+        :raises:
+            ExistingRootError: if a root PymelLimb already exist in the scene.
+        """
+        existing_root_models = self.get_limb_models_of_type(PymonkEnum.ROOT)
+        LOGGER.info(f'Existing root limb models: {existing_root_models}')
+        LOGGER.info(f'is_root: {is_root}')
+        if is_root and existing_root_models:
+            raise ExistingRootError('Only one single Asset Root can exist '
+                                    'in a scene.')
+
     def _get_limb_model(
             self, core_name, global_index=None, limb_settings=None,
             asset_name=None,
@@ -291,8 +280,6 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         :return: new or already existing LimbLoc Pymel instance
         :rtype: PymelLimb
         """
-        is_limb_settings = isinstance(limb_settings, LimbSettings)
-        LOGGER.debug(f'isinstance(settings, BaseLimb): {is_limb_settings}')
         if not isinstance(limb_settings, LimbSettings):
             raise TypeError(f'Expected settings inheriting from '
                             f'{LimbSettings}, got: {type(limb_settings)} '
@@ -300,30 +287,28 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         naming_convention = get_convention(naming_convention_name)
         limb_type = core_name
         side = limb_settings.side
-        self.rename_existing_limb_models_of_same_type(limb_type, side, adding=True)
+        self.rename_existing_limb_models_of_same_type(limb_type, side,
+                                                      adding=True)
         # override settings increment with next available increment for
         # this limb_type and side
         limb_settings.increment = self._get_limb_type_next_increment(
             limb_type=limb_type, side=side)
 
         is_root = limb_type == PymonkEnum.ROOT
-        self._make_sure_root_is_unique(is_root)
+        if self.get_limb_models():
+            self._make_sure_root_is_unique(is_root)
 
         if force_create:
             limb_model = None
         else:
             # Build limb_models name
             limb_model_name = naming_convention.get_name(
-                core_name, 'limb', side=side, extra_part='')
+                core_name, RiggingNodeTypes.LIMB, side=side, extra_part='')
             limb_model = self.get_new_or_existing_limb_model(limb_model_name)
             limb_settings.initialize(limb_model,
                                      asset_name if is_root else global_index)
             self.rename_existing_limb_models_of_same_type(limb_type, side)
         return limb_model
-
-    def _init_from_model(self):
-        assert self.model, f'Expected model got: {self.model}.'
-        self.limb_settings = LimbSettingsManager.get_from_pymel_limb(self.model)
 
     @unlock_model
     def update_model_name(self):
@@ -367,6 +352,23 @@ class MayaLimbModelManager(MayaLimbProgressManager):
     @property
     def is_sided(self):
         return self.model.side.get() in (1, 2)
+
+    @property
+    def config(self):
+        config_dict = {}
+        for attr_name in Ae.LIMB_SETTINGS:
+            try:
+                value = self.get_attribute_value(attr_name)
+                if attr_name in (Ae.GRAPH_POSITION, Ae.GRAPH_OFFSET):
+                    config_dict[attr_name] = get_units_from_pixels(value)
+                else:
+                    config_dict[attr_name] = value
+            except pm.MayaAttributeError:
+                continue
+        # override side index (int) by side_name (str)
+        # config_dict['side'] = self.side
+        config_dict[Ae.RADIUS] = self.radius
+        return config_dict
 
     # def get_limbs_of_type(self, limb_type, side=None, increment=None):
     #     """
@@ -502,3 +504,13 @@ class MayaLimbModelManager(MayaLimbProgressManager):
                 kwargs['source_value'] = mirror_limb.get_attribute_value(attr)
                 destination_value = method(**kwargs)
                 self.model.set_locked_attribute(attr, destination_value)
+
+    def get_structure_dict(self, config=True, recursive=False):
+
+        limb_dict = {
+            self._CHILDREN_KEY: [child.get_structure_dict(config=config,
+                                                         recursive=recursive)
+                                 for child in self.children]}
+        if config:
+            limb_dict.update(self.config)
+        return {self.type: limb_dict}

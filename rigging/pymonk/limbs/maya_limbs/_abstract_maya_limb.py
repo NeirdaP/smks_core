@@ -16,4 +16,3 @@ class _AbstractMayaLimb(Limb):
 
     def __init__(self):
         super().__init__()
-

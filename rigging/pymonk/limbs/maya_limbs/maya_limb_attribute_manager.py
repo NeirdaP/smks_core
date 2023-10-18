@@ -86,11 +86,12 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
             f'Expected an AttributeModel, got: {attribute_model} (type: ' \
             f'{type(attribute_model)})'
         if attribute_model == Ae.SIDE:
-            value = model.get_side_name()
+            return self.side
         else:
             attribute = self.get_attribute(attribute_model)
-            value = attribute.get()
-        return value
+            output = attribute.get()
+            # Filter Vector class returned by Pymel on get float3 attributes
+            return output.get() if isinstance(output, pm.dt.Vector) else output
 
     def get_attribute_or_default_value(self, attribute_model):
         """
@@ -107,11 +108,3 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
         except MissingPymelLimbAttributeError:
             self.add_limb_attribute(attribute_model)
             return self.get_attribute_value(attribute_model)
-
-    @property
-    def graph_position(self):
-        return self.model.graph_position.get()
-
-    @graph_position.setter
-    def graph_position(self, new_position):
-        self.model.graph_position.set(new_position)

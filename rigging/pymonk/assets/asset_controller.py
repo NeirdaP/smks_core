@@ -334,6 +334,8 @@ class AssetController(AssetProperties):
         :return: asset structure dict {root: [{child1: []}, {child2_ []}]}
         :rtype: dict
         """
+        LOGGER.warning('DEPRECATED - Please use MayaAssetStructureManager.'
+                       'recursive_get_asset_structure() method instead')
         limb_settings = {
             'children': [
                 self.recursive_get_asset_structure(child, extended=extended)

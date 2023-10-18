@@ -2,7 +2,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
+from smks_core.rigging.pymonk.settings.graph_settings import (GraphSettings,
+                                                              get_pixels_from_units, )
 
 from smks_core.rigging.pymonk.limbs.settings.limb_exceptions \
     import ColorError
@@ -35,7 +36,7 @@ class BaseLimbInitializer(object):
                                  f'limb_settings.__dict__.get({attr_name}), '
                                  f'got: {value}.')
             if attr_name == AttributesEnum.GRAPH_OFFSET:
-                value = self.get_pixels_from_units(value)
+                value = get_pixels_from_units(value)
             self.set_attribute(attr_name, value)
         self.set_radius(limb_settings.radius)
         # pymel_limbs.set_name()
@@ -46,26 +47,6 @@ class BaseLimbInitializer(object):
         if limb_aim_vector != ref_aim_vector:
             raise ValueError(f'Expected ref_aim_vector {ref_aim_vector}, '
                              f'got {limb_aim_vector}')
-
-    @staticmethod
-    def get_pixels_from_units(value):
-        """
-        Multiply x, and y unit amounts by Grid Unit to get the appropriate
-        amount of pixels for both x and y.
-        :param value: tuple or list of 2 int values
-        :type value: (int, int), [int, int]
-        :return: list of two integers, for x and y pixel amounts.
-        :rtype: [int, int]
-        """
-        LOGGER.debug(f'original value: {value}')
-        if len(value) != 2:
-            raise IndexError(f'Expected a 2 components value, got: {value}.')
-        pixels = [v * GraphSettings.GRID_UNIT for v in value]
-        LOGGER.debug(f'pixels value: {pixels}')
-        if len(pixels) != 2:
-            raise IndexError(f'Expected a 2 components pixels value, got: '
-                             f'{pixels}.')
-        return pixels
 
     def set_naming_convention_name(self, naming_convention_name):
         self.pymel_limb.naming_convention_name.set(naming_convention_name)
