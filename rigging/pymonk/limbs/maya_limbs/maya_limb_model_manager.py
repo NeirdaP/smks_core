@@ -11,7 +11,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
     unlock_model
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    (NotDeletedError, NoMirrorLimbError, ExistingRootError, )
+    (NotDeletedError, NoMirrorLimbError, ExistingRootError, LimbInitError)
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.settings.graph_settings import \
     get_units_from_pixels
@@ -107,17 +108,11 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         # get new child_pymel_limb position
         return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
 
-    def create_limb_model(
-            self, limb_settings, asset_name=None,
-            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+    def create_limb_model(self, limb_settings):
         """
         Get a limbs instance of the required limb_type
         :param limb_settings: required limbs settings
         :type limb_settings: LimbSettings
-        :param asset_name: asset_name, for Root limbs only (optional)
-        :type asset_name: str
-        :param naming_convention_name: NamingConvention name
-        :type naming_convention_name: str
         :raise TypeError: if limb_type argument is not a string
         :return: Limb instance
         :rtype: Limb
@@ -129,34 +124,33 @@ class MayaLimbModelManager(MayaLimbProgressManager):
             'Expected limb_settings with a specified global_index. Please set '
             'the limb_settings.global_index property first.')
         # Get a new limb_models
-        return self._get_limb_model(
-            core_name=limb_settings.limb_type,
-            global_index=limb_settings.global_index,
-            limb_settings=limb_settings,
-            asset_name=asset_name,
-            naming_convention_name=naming_convention_name)
+        return self._get_limb_model(core_name=limb_settings.limb_type,
+                                    limb_settings=limb_settings)
 
     def set_model_position(self, position=None):
         default_position = self.get_default_local_position()
         local_position = position if position else default_position
         self.model.t.set(*local_position)
 
-    def __init__(self, model=None, limb_settings=None, parent=None,
-                 position=None):
+    def __init__(self, model=None, limb_settings=None, limb_type=None,
+                 parent=None, position=None,
+                 naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         super().__init__()
         self._limb_settings = None
         if model:
             self.model = model
         else:
-            self.model = self.create_limb_model(limb_settings)
+            if not limb_settings:
+                self.limb_settings = self.get_limb_settings(limb_type)
+            else:
+                self.limb_settings = limb_settings
+            self.limb_settings.naming_convention_name = naming_convention_name
+            self.model = self.create_limb_model(self.limb_settings)
 
+        assert isinstance(self.model, self._LIMB_MODEL_TYPE)
         if parent:
             self.set_parent(parent)
             self.set_model_position(position=position)
-
-        if self.limb_settings:
-            self._guide_builder = self.limb_settings.get_guide_builder(
-                self.model)
 
     @property
     def limb_settings(self):
@@ -254,26 +248,16 @@ class MayaLimbModelManager(MayaLimbProgressManager):
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')
 
-    def _get_limb_model(
-            self, core_name, global_index=None, limb_settings=None,
-            asset_name=None,
-            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME,
-            force_create=False):
+    def _get_limb_model(self, core_name, limb_settings=None,
+                        force_create=False):
         """
         Return a PymelLimb from a given name, whether it exists or not. If it
         exists, return an instance of the LimbLoc PymelNode, and if not, create
         one and return it.
         :param core_name: Core Name of the desired LimbLoc
         :type core_name: str
-        :param global_index: Global Index of limb_models
-        :type global_index: int
         :param limb_settings: Limb settings instance
         :type limb_settings: AbstractLimb
-        :param asset_name: Asset Name of the desired PymelLimb (strictly for
-        root limbs)
-        :type asset_name: str
-        :param naming_convention_name: Name of the desired Naming Convention
-        :type naming_convention_name: str
         :param force_create: Set to True if you want to force the creation of a
         new PymelLimb
         :type force_create: bool
@@ -284,7 +268,7 @@ class MayaLimbModelManager(MayaLimbProgressManager):
             raise TypeError(f'Expected settings inheriting from '
                             f'{LimbSettings}, got: {type(limb_settings)} '
                             f'inheriting from {super(limb_settings)}.')
-        naming_convention = get_convention(naming_convention_name)
+        naming_convention = get_convention(limb_settings.naming_convention_name)
         limb_type = core_name
         side = limb_settings.side
         self.rename_existing_limb_models_of_same_type(limb_type, side,
@@ -305,8 +289,7 @@ class MayaLimbModelManager(MayaLimbProgressManager):
             limb_model_name = naming_convention.get_name(
                 core_name, RiggingNodeTypes.LIMB, side=side, extra_part='')
             limb_model = self.get_new_or_existing_limb_model(limb_model_name)
-            limb_settings.initialize(limb_model,
-                                     asset_name if is_root else global_index)
+            limb_settings.initialize(limb_model)
             self.rename_existing_limb_models_of_same_type(limb_type, side)
         return limb_model
 
@@ -334,6 +317,21 @@ class MayaLimbModelManager(MayaLimbProgressManager):
                             'the model property before using this the '
                             'set_parent method.')
         return self.model.setParent(parent.model)
+
+    @staticmethod
+    def get_limb_settings(limb_type, global_index=None) -> LimbSettings:
+        """
+        :param limb_type: limb_type name string
+        :type limb_type: str
+        :param global_index: global index integer
+        :type global_index: None, int
+        :return: BaseLimb instance, based on given limb_type name
+        :rtype: AbstractLimb
+        """
+        limb_settings = LimbSettingsManager.get_from_name(limb_type)
+        if global_index is not None:
+            limb_settings.global_index = global_index
+        return limb_settings
 
     def delete_model(self):
         """
@@ -505,12 +503,21 @@ class MayaLimbModelManager(MayaLimbProgressManager):
                 destination_value = method(**kwargs)
                 self.model.set_locked_attribute(attr, destination_value)
 
-    def get_structure_dict(self, config=True, recursive=False):
+    def get_structure_dict(self, config=True):
+        """
+        This method generates a hierarchical structure dictionary that represents the limb
+        and its children. The structure includes a dictionary for the limb and its child
+        limbs, forming a tree-like representation.
 
-        limb_dict = {
-            self._CHILDREN_KEY: [child.get_structure_dict(config=config,
-                                                         recursive=recursive)
-                                 for child in self.children]}
+        Args:
+            config (bool, optional): Indicates whether to include limb configuration data
+                in the structure dictionary (default is True).
+
+        Returns:
+            dict: A hierarchical structure dictionary with limb and its children.
+        """
+        limb_dict = {self._CHILDREN_KEY:[child.get_structure_dict(config=config)
+                                         for child in self.children]}
         if config:
             limb_dict.update(self.config)
         return {self.type: limb_dict}

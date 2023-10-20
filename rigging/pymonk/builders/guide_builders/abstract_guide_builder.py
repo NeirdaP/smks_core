@@ -836,10 +836,6 @@ class AbstractGuideBuilder(AbstractBuilder):
 
         return poly_plane
 
-    @abstractmethod
-    def build(self):
-        pass
-
     def post_create(self):
         LOGGER.info('post_create...')
         # restore leader connections

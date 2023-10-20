@@ -1,8 +1,8 @@
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_guides_manager import \
-    MayaLimbGuidesManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_mod_manager import \
+    MayaLimbModManager
 
 
-class MayaLimbRigManager(MayaLimbGuidesManager):
+class MayaLimbRigManager(MayaLimbModManager):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -34,5 +34,6 @@ class MayaLimbRigManager(MayaLimbGuidesManager):
             for child in self.children:
                 child.delete(recursive=recursive)
         self.delete_rig()
+        self.delete_mod()
         self.delete_guides()
         self.delete_model()

@@ -11,7 +11,3 @@ class AbstractModBuilder(AbstractBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(AbstractModBuilder, self).__init__(pymel_limb, limb_settings)
-
-    @abstractmethod
-    def build(self):
-        pass

@@ -15,8 +15,8 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class BaseLimbInitializer(object):
-    def __init__(self, pymel_limb, limb_settings, global_index):
-        super(BaseLimbInitializer, self).__init__()
+    def __init__(self, pymel_limb, limb_settings):
+        super().__init__()
         LOGGER.debug(f'limb_settings.aim_vector: {limb_settings.aim_vector}')
         LOGGER.debug(f'limb_settings.up_vector: {limb_settings.up_vector}')
         self._pymel_limb = pymel_limb
@@ -26,7 +26,7 @@ class BaseLimbInitializer(object):
         self.set_color(limb_settings.color)
         self.set_limb_type(limb_settings.limb_type)
         self.set_draw_style(self.limb_draw_style)
-        self.set_global_index(global_index)
+        self.set_global_index(limb_settings.global_index)
         self.set_limb_sides(limb_settings.limb_sides)
         self.set_graph_position(limb_settings.graph_position)
         for attr_name in AttributesEnum.LIMB_SETTINGS:

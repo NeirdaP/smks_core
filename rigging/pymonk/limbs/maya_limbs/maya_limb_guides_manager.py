@@ -20,6 +20,7 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._guide_builder = self.limb_settings.get_guide_builder(self.model)
 
     @property
     def guide_builder(self):
@@ -147,17 +148,3 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
             self.delete_guide_elements()
         except NoGuidesError:
             pass
-
-    def delete(self, recursive=False):
-        """
-        Recursively delete all limb's children and self last.
-        :param recursive:
-        :type recursive:
-        :return:
-        :rtype:
-        """
-        if recursive:
-            for child in self.children:
-                child.delete(recursive=recursive)
-        self.delete_guides()
-        super().delete()

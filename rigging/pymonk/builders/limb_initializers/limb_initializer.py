@@ -2,6 +2,5 @@ from smks_core.rigging.pymonk.builders.limb_initializers.base_limb_initializer i
 
 
 class LimbInitializer(BaseLimbInitializer):
-    def __init__(self, pymel_limb, limb_settings, global_index):
-        super(LimbInitializer, self).__init__(pymel_limb, limb_settings,
-                                              global_index)
+    def __init__(self, pymel_limb, limb_settings):
+        super().__init__(pymel_limb, limb_settings)

@@ -48,8 +48,8 @@ class LimbSettings(_AbstractLimbSettings):
             (None, PostRigBuilder),
         )
 
-    def initialize(self, pymel_limb, global_index):
-        LimbInitializer(pymel_limb, self, global_index)
+    def initialize(self, pymel_limb):
+        LimbInitializer(pymel_limb, self)
 
     def get_guide_builder(self, pymel_limb):
         return GuideBuilder(pymel_limb, self)

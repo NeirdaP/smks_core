@@ -751,10 +751,6 @@ class AbstractBuilder(ABC):
             pm.connectAttr(attribute2, operator_node.input2)
         return operator_node.output
 
-    @abstractmethod
-    def build(self):
-        pass
-
     def delete(self):
         for attribute_name in self._DELETE_ATTRIBUTES:
             try:

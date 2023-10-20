@@ -2,7 +2,8 @@ from abc import abstractmethod
 
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.rigging.pymonk.limbs.settings.limb_exceptions import ColorError
+from smks_core.rigging.pymonk.limbs.settings.limb_exceptions import (
+    ColorError, LimbTypeError)
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
@@ -13,7 +14,7 @@ class _AbstractLimbSettings(object):
     """
 
     @abstractmethod
-    def initialize(self, pymel_limb, global_index):
+    def initialize(self, pymel_limb):
         pass
 
     @abstractmethod
@@ -31,7 +32,7 @@ class _AbstractLimbSettings(object):
     def __init__(self):
         super(_AbstractLimbSettings, self).__init__()
         # Stores the data (useful nodes, limbs settings)
-
+        self._asset_name = None
         self._global_index = None
 
         self.side = PymonkEnum.CENTER
@@ -109,6 +110,15 @@ class _AbstractLimbSettings(object):
         if not color:
             raise ColorError(f'Unable to get color from side {self.side}.')
         return color
+
+    @property
+    def asset_name(self):
+        return None
+
+    @asset_name.setter
+    def asset_name(self, asset_name):
+        raise LimbTypeError('Asset name can only be set for Limbs of type Root')
+
 
     def apply_mirror_vector(self, input_vector):
         return [a * b for a, b in zip(input_vector, self.mirror_vector)]

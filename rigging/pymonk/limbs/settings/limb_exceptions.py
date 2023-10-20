@@ -11,3 +11,6 @@ class LimbModelError(SupaException):
 
 class ColorError(SupaException):
     pass
+
+class LimbTypeError(SupaException):
+    pass

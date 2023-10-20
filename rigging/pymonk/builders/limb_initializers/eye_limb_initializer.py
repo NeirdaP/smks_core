@@ -36,9 +36,8 @@ class EyeLimbInitializer(BaseLimbInitializer):
         """
         return [part for part in self.parts if self.build_filter.get(part)]
 
-    def __init__(self, pymel_limb, limb_settings, global_index):
-        super(EyeLimbInitializer, self).__init__(pymel_limb, limb_settings,
-                                                 global_index)
+    def __init__(self, pymel_limb, limb_settings):
+        super(EyeLimbInitializer, self).__init__(pymel_limb, limb_settings)
 
         self._set_eye_shape()
         self._set_definition(limb_settings.definition)

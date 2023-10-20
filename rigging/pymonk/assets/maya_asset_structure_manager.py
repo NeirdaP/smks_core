@@ -8,20 +8,25 @@ from smks_core.utils.python.dict_tools import count_key_occurrences
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
-    pymel_limb_exceptions import (MissingRootError, ExistingRootError, )
+    pymel_limb_exceptions import (MissingRootError, )
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.assets.asset import Asset
 
 
 class MayaAssetStructureManager(Asset):
-    def __init__(self, model=None, name=None,
+    def __init__(self, model=None, limb_settings=None, name=None,
                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
-        super().__init__(model=model)
+        if not model and not limb_settings:
+            _limb_settings = self.get_limb_settings(PymonkEnum.ROOT,
+                                                    global_index=0)
+        else:
+            _limb_settings = limb_settings
+        if name:
+            _limb_settings.asset_name = name
+        super().__init__(model=model,
+                         limb_settings=_limb_settings,
+                         naming_convention_name=naming_convention_name)
         self._LIMB_TYPE = MayaLimb
-        if not model:
-            self._create_root_model(
-                asset_name=name, naming_convention_name=naming_convention_name)
-            LOGGER.info(f'self.model: {self.model}')
 
     @classmethod
     def _recursive_get_highest_index(cls, limb, indent=0):
@@ -43,64 +48,40 @@ class MayaAssetStructureManager(Asset):
                                                             indent=indent + 1))
         return max(indexes)
 
-    def _create_root_model(self, asset_name, naming_convention_name):
-        """
-        This method creates and initializes a root model limb for a given asset. It configures
-        the limb based on the provided asset name and naming convention.
-
-        Args:
-            asset_name (str): The name of the asset to which the root model belongs.
-            naming_convention_name (str): The naming convention for the limb.
-
-        Returns:
-            MayaLimbModel: The initialized root limb model.
-        """
-        root_limb_settings = self.get_limb_settings(PymonkEnum.ROOT,
-                                              global_index=0)
-        self.model = self.create_limb_model(
-            root_limb_settings, asset_name=asset_name,
-            naming_convention_name=naming_convention_name)
-        # return self.get_initialized_pymel_limb(
-        #     limb_type=root_type,
-        #     limb_settings=root_limb_settings,
-        #     asset_name=asset_name,
-        #     naming_convention_name=naming_convention_name)
-
     def _get_max_global_index(self):
         max_global_index = self._recursive_get_highest_index(self)
-        LOGGER.debug(f'max_global_index: {max_global_index}')
         return max_global_index
 
     def _get_next_global_index(self):
         root = self.root
         if root:
             children = root.model.get_children(ad=True)
-            LOGGER.debug(f'children: {children}')
             min_global_index = len(children)
             max_global_index = self._get_max_global_index()
-            LOGGER.debug(f'min_global_index: {min_global_index}')
-            LOGGER.debug(f'max_global_index: {max_global_index}')
             if max_global_index < min_global_index:
                 raise IndexError(f'Expected a minimum global index of '
                                  f'{min_global_index}, got {max_global_index}')
             next_global_index = max_global_index + 1
-            LOGGER.debug(f'next_global_index: {next_global_index}')
             return next_global_index
         else:
             return 0
 
-    def add_child_limb(self, child_limb_settings, parent_limb, position=None):
+    def add_child_limb(self, parent_limb, limb_settings=None,
+                       limb_type=None, position=None):
         """
         Store the next available global index value inside given
         limb_settings and add a new child limb to the given parent
         :param parent_limb: (self._LIMB_TYPE)
-        :param child_limb_settings: (LimbSettings)
+        :param limb_settings: (LimbSettings)
+        :param limb_type: (str)
         :param position: optional position override
         :return: new child limb (self._LIMB_TYPE)
         """
-        child_limb_settings.global_index = self._get_next_global_index()
-        return self._LIMB_TYPE(limb_settings=child_limb_settings,
-                               parent=parent_limb, position=position)
+        if not limb_settings:
+            limb_settings = self.get_limb_settings(limb_type)
+        limb_settings.global_index = self._get_next_global_index()
+        return self._LIMB_TYPE(limb_settings=limb_settings, parent=parent_limb,
+                               position=position)
 
     def add_recursive_children_limbs(self, hierarchy_dict, limb):
         """
@@ -143,7 +124,7 @@ class MayaAssetStructureManager(Asset):
                 child_limb_settings = self.get_limb_settings(child_limb_type)
                 child_limb_settings.set_config(limb_creation_dict)
 
-                child = self.add_child_limb(child_limb_settings, limb)
+                child = self.add_child_limb(limb, child_limb_settings)
                 # method recursively runs itself
                 self.add_recursive_children_limbs(child_limb_dict, child)
                 self.progress += 1
@@ -169,13 +150,3 @@ class MayaAssetStructureManager(Asset):
         self.add_recursive_children_limbs(root_asset_structure, root)
         self.progress = 0
         self.progress_status = 'Preset has been successfully applied.'
-        
-    def get_structure_dict(self, limb, config=True, recursive=False):
-
-        limb_dict = {
-            self._CHILDREN_KEY: [self.get_structure_dict(child, config=config,
-                                                         recursive=recursive)
-                                 for child in limb.children]}
-        if config:
-            limb_dict.update(limb.config)
-        return {limb.type: limb_dict}

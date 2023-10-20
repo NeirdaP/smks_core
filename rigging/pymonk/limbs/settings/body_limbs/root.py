@@ -27,6 +27,18 @@ class Root(CenterLimbSettings):
         self.length = 1
         self.segments = 3
         self.auto_follow = False
+        self.global_index = 0
+
+    @property
+    def asset_name(self):
+        return self._asset_name
+
+    @asset_name.setter
+    def asset_name(self, asset_name):
+        assert isinstance(asset_name, str), ('Expected an asset_name of type '
+                                             f'str, got: {asset_name} of '
+                                             f'type: {type(asset_name)}.')
+        self._asset_name = asset_name
 
     @property
     def conditional_rig_builders(self):
@@ -40,9 +52,9 @@ class Root(CenterLimbSettings):
     def color(self):
         return PymonkEnum.GREEN
 
-    def initialize(self, pymel_limb, asset_name):
+    def initialize(self, pymel_limb):
         LOGGER.debug(f'self.side: {self.side}')
-        RootLimbInitializer(pymel_limb, self, asset_name)
+        RootLimbInitializer(pymel_limb, self)
 
     def get_guide_builder(self, pymel_limb):
         return RootGuideBuilder(pymel_limb, self)

@@ -19,7 +19,7 @@ class AssetProperties(PymelLimbController):
     """
 
     def __init__(self):
-        super(AssetProperties, self).__init__()
+        super().__init__()
 
     @property
     def root_limb_model(self):
@@ -214,8 +214,7 @@ class AssetProperties(PymelLimbController):
                                                          side=side,
                                                          extra_part='')
             pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
-            limb_settings.initialize(pymel_limb,
-                                     asset_name if is_root else global_index)
+            limb_settings.initialize(pymel_limb)
             self.rename_existing_pymel_limbs_of_same_type(limb_type, side)
         return pymel_limb
 

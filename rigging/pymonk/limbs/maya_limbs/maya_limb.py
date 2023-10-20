@@ -18,26 +18,6 @@ class MayaLimb(MayaLimbRigManager):
     Class that controls a Maya PymelLimb (considered a model)
     """
 
-    @staticmethod
-    def get_limb_settings(limb_type, global_index=None) -> LimbSettings:
-        """
-        :param limb_type: limb_type name string
-        :type limb_type: str
-        :param global_index: global index integer
-        :type global_index: None, int
-        :return: BaseLimb instance, based on given limb_type name
-        :rtype: AbstractLimb
-        """
-        limb_settings = LimbSettingsManager.get_from_name(limb_type)
-        LOGGER.debug(f'settings.side: {limb_settings.side}')
-        if limb_settings is None:
-            raise TypeError(
-                'Expected a valid limb_type string ({}), got {}'.format(
-                    LimbSettingsManager.get_names(), limb_type))
-        if global_index is not None:
-            limb_settings.global_index = global_index
-        return limb_settings
-
     @classmethod
     def _get_ik_leader_recursive(cls, limb):
         """
@@ -141,10 +121,6 @@ class MayaLimb(MayaLimbRigManager):
     #     :rtype: Pymel Maya Node
     #     """
     #     return self.root.pymel_limb.get_connected_element(ae.GUIDE_HELPERS_GRP)
-
-    def add_child_of_type(self, limb_settings):
-        return self.__class__(model=None, limb_settings=limb_settings,
-                              parent=self)
 
     def get_guides_for_placement(self):
         """

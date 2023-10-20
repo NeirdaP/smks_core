@@ -175,8 +175,8 @@ class MayaAsset(MayaAssetStructureManager):
         global_index = self._get_next_global_index()
         child_limb_settings.global_index = global_index
         child_limb_settings.set_side(mirror_side)
-        new_mirror_child = self.add_child_limb(child_limb_settings,
-                                               mirror_parent,
+        new_mirror_child = self.add_child_limb(mirror_parent,
+                                               child_limb_settings,
                                                position=mirror_position)
         mirror_child = original_limb.get_mirror_limb()
         if mirror_child.model != new_mirror_child.model:
@@ -233,6 +233,18 @@ class MayaAsset(MayaAssetStructureManager):
         self.root.build_guides(recursive=True)
         self.progress_status = 'Guide have been successfully built.'
 
+    def build_all_mod(self):
+        self.emit_progress(progress=1, max_progress=self.depth,
+                           status='Initializing...')
+        self.root.build_mod(recursive=True)
+        self.progress_status = 'Mod has been successfully built.'
+
+    def build_all_rig(self):
+        self.emit_progress(progress=1, max_progress=self.depth,
+                           status='Initializing...')
+        self.root.build_rig(recursive=True)
+        self.progress_status = 'Rig has been successfully built.'
+
     def delete_all_guides(self):
         """Delete all asset guides."""
         self.emit_progress(progress=1, max_progress=self.depth,
@@ -241,4 +253,4 @@ class MayaAsset(MayaAssetStructureManager):
         self.progress_status = 'Guide have been successfully deleted.'
 
     def delete_all_limbs(self):
-        self.root.delete_limb(recursive=True)
+        self.root.delete(recursive=True)

@@ -551,6 +551,9 @@ class AssetController(AssetProperties):
                                                     root_asset_structure)
 
     def get_asset_structure(self, extended=True):
+        LOGGER.warning('DEPRECATED - Please use '
+                       'self.asset.get_structure_dict(config=bool) '
+                       'method instead.')
         return self.recursive_get_asset_structure(self.root_limb_model,
                                                   extended=extended)
 

@@ -76,8 +76,8 @@ class Eye(SideLimbSettings):
                 (None, EyeRigBuilder),
                 (None, PostRigBuilder))
 
-    def initialize(self, pymel_limb, asset_name):
-        EyeLimbInitializer(pymel_limb, self, asset_name)
+    def initialize(self, pymel_limb):
+        EyeLimbInitializer(pymel_limb, self)
 
     def get_guide_builder(self, pymel_limb):
         """

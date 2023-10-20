@@ -28,6 +28,9 @@ class MultipleChildrenLimbsError(PymonkException):
 class NoMirrorLimbError(PymonkException):
     pass
 
+class LimbInitError(PymonkException):
+    pass
+
 
 class NotDeletedError(PymonkException):
     pass

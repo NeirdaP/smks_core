@@ -1,8 +1,8 @@
-from smks_core.rigging.pymonk.builders.abstract_builder import \
-    AbstractBuilder
+from smks_core.rigging.pymonk.builders.mod_builders.abstract_mod_builder import \
+    AbstractModBuilder
 
 
-class BaseModBuilder(AbstractBuilder):
+class BaseModBuilder(AbstractModBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super(BaseModBuilder, self).__init__(pymel_limb, limb_settings)
