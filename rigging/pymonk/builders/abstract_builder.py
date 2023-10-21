@@ -24,10 +24,13 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_root_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import MultipleChildrenLimbsError, NoAllSkinSetError,\
-    ExistingGlobalGroupError, NodeOperationError, NoGuidesJointsError, \
-    MissingPymelLimbAttributeError, BaseGuideJointError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
+    pymel_limb_exceptions import (MultipleChildrenLimbsError, NoAllSkinSetError,
+                                  ExistingGlobalGroupError, NodeOperationError,
+                                  NoGuidesJointsError,
+                                  MissingPymelLimbAttributeError,
+                                  BaseGuideJointError,
+                                  PymelLimbMultiAttributeError, )
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
@@ -49,7 +52,7 @@ class AbstractBuilder(ABC):
     _DELETE_ATTRIBUTES = None
 
     def __init__(self, pymel_limb, limb_settings):
-        super(AbstractBuilder, self).__init__()
+        super().__init__()
 
         self._pymel_limb = pymel_limb
         self._limb_settings = limb_settings
@@ -755,5 +758,6 @@ class AbstractBuilder(ABC):
         for attribute_name in self._DELETE_ATTRIBUTES:
             try:
                 self.pymel_limb.delete_limb_elements(attribute_name)
-            except MissingPymelLimbAttributeError as e:
+            except (MissingPymelLimbAttributeError,
+                    PymelLimbMultiAttributeError) as e:
                 LOGGER.warning(str(e))

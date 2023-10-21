@@ -52,7 +52,7 @@ def test_naming_convention_property(maya_scene, asset):
         f'instance of type NamingConvention, got: {naming_convention} of type:'
         f'{type(naming_convention)}.')
 
-def test_build_all_guides(maya_scene, asset):
+def test_build_guides(maya_scene, asset):
     from maya import cmds
     cog = asset.add_child_limb(asset, limb_type='cog')
     asset.build_all_guides()
@@ -63,15 +63,15 @@ def test_build_rig(maya_scene, asset):
     from maya import cmds
     cog = asset.add_child_limb(asset, limb_type='cog')
     asset.build_all_guides()
-    asset.build_mod()
-    asset.build_rig()
+    asset.build_all_mod()
+    asset.build_all_rig()
     anims = cmds.ls('*anim')
     assert anims, f'Expected no anim, got {len(anims)}: {anims}.'
 
-def test_delete_all_guides(maya_scene, asset):
+def test_delete_guides(maya_scene, asset):
     asset.delete_all_guides()
 
-def test_delete_all_limbs_removes_guides(maya_scene, asset):
+def test_delete_limbs_removes_guides(maya_scene, asset):
     from maya import cmds
     cog = asset.add_child_limb(asset, limb_type='cog')
     asset.build_all_guides()
@@ -79,17 +79,17 @@ def test_delete_all_limbs_removes_guides(maya_scene, asset):
     guides = cmds.ls('*guide')
     assert not guides, f'Expected no guides, got {len(guides)}: {guides}.'
 
-def test_delete_all_limbs_removes_rig(maya_scene, asset):
+def test_delete_limbs_removes_rig(maya_scene, asset):
     from maya import cmds
     cog = asset.add_child_limb(asset, limb_type='cog')
     asset.build_all_guides()
-    asset.build_mod()
-    asset.build_rig()
+    asset.build_all_mod()
+    asset.build_all_rig()
     asset.delete_all_limbs()
     anims = cmds.ls('*anim')
     assert not anims, f'Expected no anim, got {len(anims)}: {anims}.'
 
-def test_delete_all_limbs(maya_scene, asset):
+def test_delete_limbs(maya_scene, asset):
     from maya import cmds
     cog = asset.add_child_limb(asset, limb_type='cog')
     asset.delete_all_limbs()

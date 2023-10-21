@@ -35,7 +35,7 @@ class SoleRigBuilder(IkRigBuilder):
         BREAK_DECREASE = 90
 
     def __init__(self, pymel_limb, limb_settings):
-        super(SoleRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
         self._roll_attr = None
         self._roll_break_angle_attr = None
         self._roll_break_decrease_limit_attr = None
@@ -45,10 +45,18 @@ class SoleRigBuilder(IkRigBuilder):
         self.offset_locators = []
         self.sole_tip_offset_locator = None
         self.sole_heel_offset_locator = None
+        self.foot_parent_limb = None
+        self.foot_ik_anim = None
+        self.foot_ik_offset_anim = None
+        self.guide_transforms = None
+
         self.controller_names = (self.SubPartsNames.HEEL,
                                  self.SubPartsNames.IN,
                                  self.SubPartsNames.OUT,
                                  self.SubPartsNames.TIP)
+
+
+    def _init_builder(self):
         self.foot_parent_limb = self._recursive_get_foot_parent_limb(
             self.pymel_limb)
         self.foot_ik_anim = self._get_foot_ik_base_anim(
@@ -918,6 +926,7 @@ class SoleRigBuilder(IkRigBuilder):
 
     def build(self):
         self._pre_build()
+        self._init_builder()
         self._init_attributes()
         self._create_sole_anims()
         self._parent_followers_ik_handles()

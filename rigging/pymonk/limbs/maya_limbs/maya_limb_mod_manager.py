@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_guides_manager import \
     MayaLimbGuidesManager
 
@@ -23,6 +24,7 @@ class MayaLimbModManager(MayaLimbGuidesManager):
         :param recursive: Applies to all the limb's children if True.
         :return: None
         """
+        LOGGER.info(f'Deleting: {self} mod...')
         if recursive:
             for child in self.children:
                 child.delete_mod(recursive=recursive)

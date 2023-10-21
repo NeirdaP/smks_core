@@ -242,8 +242,6 @@ class MayaLimbModelManager(MayaLimbProgressManager):
             ExistingRootError: if a root PymelLimb already exist in the scene.
         """
         existing_root_models = self.get_limb_models_of_type(PymonkEnum.ROOT)
-        LOGGER.info(f'Existing root limb models: {existing_root_models}')
-        LOGGER.info(f'is_root: {is_root}')
         if is_root and existing_root_models:
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')

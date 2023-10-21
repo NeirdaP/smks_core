@@ -96,9 +96,8 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
         self.guide_builder.delete()
         self.guide_builder.restore_matrix(stored_matrix)
 
-
     @unlock_model
-    def set_name(self):
+    def update_name(self):
         """
         Compute name based on increment attribute's value and sets self's
         name if any different.
@@ -141,6 +140,7 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
         Recursively delete the guides of the given pymel limbs and the guides
         of all its children
         """
+        LOGGER.info(f'Deleting: {self} guides...')
         if recursive:
             for child in self.children:
                 child.delete_guides(recursive=recursive)

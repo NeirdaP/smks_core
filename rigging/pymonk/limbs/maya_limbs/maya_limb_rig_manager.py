@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_mod_manager import \
     MayaLimbModManager
 
@@ -26,13 +27,16 @@ class MayaLimbRigManager(MayaLimbModManager):
         if recursive:
             for child in self.children:
                 child.delete_rig(recursive=recursive)
+        LOGGER.info(f'Deleting: {self} rig...')
         for builder in self.rig_builders:
             builder.delete()
             
     def delete(self, recursive=False):
+
         if recursive:
             for child in self.children:
                 child.delete(recursive=recursive)
+        LOGGER.info(f'Deleting: {self}')
         self.delete_rig()
         self.delete_mod()
         self.delete_guides()

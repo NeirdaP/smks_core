@@ -35,7 +35,7 @@ class AbstractRigBuilder(AbstractBuilder):
                           AttributesEnum.FOLLOWERS_DISPLAY)
 
     def __init__(self, pymel_limb, limb_settings):
-        super(AbstractRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
 
     all_anim_set = item_root_limb_property('all_anim_set', None)
     limb_anim_set = item_limb_property('limb_anim_set', None)

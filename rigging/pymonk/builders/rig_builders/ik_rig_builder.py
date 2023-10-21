@@ -39,7 +39,7 @@ class IkRigBuilder(BaseRigBuilder):
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
     def __init__(self, pymel_limb, limb_settings):
-        super(IkRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
         self._ik_attr = None
 
     ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
