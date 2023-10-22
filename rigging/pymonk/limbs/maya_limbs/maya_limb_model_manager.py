@@ -497,7 +497,8 @@ class MayaLimbModelManager(MayaLimbProgressManager):
              {'mirror_vector': mirror_vector}),
             (Ae.SIGNED_ATTRIBUTES, self.get_signed_value, {})]:
             for attr in attr_list:
-                kwargs['source_value'] = mirror_limb.get_attribute_value(attr)
+                source_value = mirror_limb.get_attribute_value(attr)
+                kwargs['source_value'] = source_value
                 destination_value = method(**kwargs)
                 self.model.set_locked_attribute(attr, destination_value)
 
