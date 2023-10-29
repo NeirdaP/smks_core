@@ -1,3 +1,5 @@
+import pymel.core as pm
+
 from smks_core.rigging.pymonk.builders.rig_builders.abstract_rig_builder \
     import AbstractRigBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\

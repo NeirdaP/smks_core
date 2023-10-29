@@ -1,7 +1,6 @@
 import pymel.core as pm
 from smks_core.utils.maya import convert_geometries
 from smks_core.utils.maya.shapes import MayaShapes
-# from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging.pymonk.builders.eye.eye_parts_builder import EyePartsBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
@@ -61,3 +60,6 @@ class Cornea(EyePartsBuilder):
         self._create_system_msh()
         self._create_render_msh()
         self._assign_shader()
+
+    def delete_mod(self):
+        pm.delete(self.msh)

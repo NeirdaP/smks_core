@@ -515,3 +515,6 @@ class Core(EyeAbstractBuilder):
 
     def build(self):
         pass
+
+    def delete_mod(self):
+        pm.delete(self.msh)

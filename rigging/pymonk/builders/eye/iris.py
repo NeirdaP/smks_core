@@ -324,3 +324,6 @@ class Iris(EyePartsBuilder):
 
         self._create_render_msh()
         self._assign_shader()
+
+    def delete_mod(self):
+        pm.delete(self.msh)

@@ -1,8 +1,11 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.builders.eye.eye_base_builder \
-    import EyeBaseBuilder
+
 from smks_core.utils.maya.uvs import layout_uvs
 
+from smks_core.rigging.pymonk.builders.eye.eye_base_builder \
+    import EyeBaseBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -10,7 +13,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 
 class EyeModBuilder(EyeBaseBuilder):
-    _DELETE_ATTRIBUTES = (AttributesEnum.SYSTEM_NODES,)
+    _DELETE_ATTRIBUTES = (AttributesEnum.SYSTEM_NODES, )
 
     def __init__(self, pymel_limb, limb_settings):
         super(EyeModBuilder, self).__init__(pymel_limb, limb_settings)
@@ -66,3 +69,14 @@ class EyeModBuilder(EyeBaseBuilder):
     def finish_iris_creation(self):
         """Callback that allows pupil class to trigger iris finish creation."""
         self.iris.finish_creation()
+
+    def delete_mod(self):
+        """
+        Runs usual delete and runs it on every part
+        :return:
+        """
+
+        LOGGER.info('Running delete mod from EyeModBuilder')
+        for part in self.parts:
+            part.delete_mod()
+        pm.delete(self.msh_grp)

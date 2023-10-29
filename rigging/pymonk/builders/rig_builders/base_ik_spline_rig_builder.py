@@ -435,7 +435,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         ik_spline_joints = []
         for i, matrix in enumerate(follower_matrices):
-            joint = self._create_ik_spline_joint(f'follower_{i + 1}',
+            joint = self._create_ik_spline_joint(f'ik_spline_{i + 1}',
                                                  parent=parent, radius=radius,
                                                  matrix=matrix)
             parent = joint

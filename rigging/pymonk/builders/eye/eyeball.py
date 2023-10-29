@@ -271,3 +271,6 @@ class Eyeball(EyePartsBuilder):
             self._create_transparency_ramp()
             self._create_offset_ramps()
             self._connect_ramps_to_shader()
+
+    def delete_mod(self):
+        pm.delete(self.msh)

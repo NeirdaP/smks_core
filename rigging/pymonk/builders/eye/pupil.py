@@ -10,6 +10,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 class Pupil(EyePartsBuilder):
     _name = 'pupil'
+
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -215,3 +216,6 @@ class Pupil(EyePartsBuilder):
         self._create_render_msh()
         self._assign_shader()
         self.global_builder.finish_iris_creation()
+
+    def delete_mod(self):
+        pm.delete(self.msh)

@@ -1,3 +1,5 @@
+from smks_core.rigging.pymonk.builders.rig_builders.ik_spline_rig_builder import \
+    IkSplineRigBuilder
 from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import \
     SideLimbSettings
 from smks_core.rigging.pymonk.builders.rig_builders.fk_orient_switch_rig_builder import FkOrientSwitchRigBuilder
@@ -43,6 +45,7 @@ class Leg(SideLimbSettings):
             (None, SkinRigBuilder),
             (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
             (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
-            (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
+            # (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
+            (AttributesEnum.ADD_RIBBON, IkSplineRigBuilder),
             (None, PostRigBuilder),
         )

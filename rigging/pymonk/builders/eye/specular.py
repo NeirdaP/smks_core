@@ -294,3 +294,6 @@ class Specular(EyePartsBuilder):
         self._unfold_uvs()
         self._create_render_msh()
         self._assign_shader()
+
+    def delete_mod(self):
+        pm.delete(self.msh)
