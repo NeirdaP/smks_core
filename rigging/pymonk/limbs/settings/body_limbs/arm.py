@@ -20,7 +20,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 class Arm(SideLimbSettings):
     def __init__(self):
-        super(Arm, self).__init__()
+        super().__init__()
         self.segments = 2
         self.graph_offset = [self.segments, 0]
         self.offset = (0, 0, 0)
@@ -29,12 +29,10 @@ class Arm(SideLimbSettings):
         self.fk_orient_switch = True
         self.ik_parent_switch = True
         self.add_ribbon = True
-        self.sections = 10
+        self.sections = 5
         self.add_mid_anims = True
 
-    @property
-    def conditional_rig_builders(self):
-        return (
+        self._conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, IkRigBuilder),
@@ -44,4 +42,5 @@ class Arm(SideLimbSettings):
             # (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
             (AttributesEnum.ADD_RIBBON, IkSplineRigBuilder),
             (None, PostRigBuilder),
+
         )

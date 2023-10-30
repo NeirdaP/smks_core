@@ -19,17 +19,14 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 class Hand(SideLimbSettings):
     def __init__(self):
-        super(Hand, self).__init__()
+        super().__init__()
         self.graph_offset = [2, 0]
         self.offset = (0, 0, 0)
         self.segments = 1
         self.length = 1
         self.add_ik = True
         self.ik_parent_switch = True
-
-    @property
-    def conditional_rig_builders(self):
-        return (
+        self._conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, HandIkRigBuilder),

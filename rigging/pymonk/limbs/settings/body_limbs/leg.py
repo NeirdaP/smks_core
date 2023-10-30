@@ -33,12 +33,11 @@ class Leg(SideLimbSettings):
         self.fk_orient_switch = True
         self.ik_parent_switch = True
         self.add_ribbon = True
-        self.sections = 10
-        self.add_mid_anims = True
 
-    @property
-    def conditional_rig_builders(self):
-        return (
+        self.sections = 5
+        # self.add_mid_anims = True
+
+        self._conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, LegIkRigBuilder),

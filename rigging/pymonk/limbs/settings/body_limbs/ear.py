@@ -17,7 +17,7 @@ from smks_core.rigging.pymonk.builders.rig_builders.ribbon_rig_builder \
 from smks_core.rigging.pymonk.builders.rig_builders.skin_rig_builder \
     import SkinRigBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+    pymel_limb_attributes import (AttributesEnum as Ae)
 
 
 class Ear(SideLimbSettings):
@@ -33,14 +33,12 @@ class Ear(SideLimbSettings):
 
         # QGraphicsScene coordinates
         self.graph_offset = [2, 0]
-
-    @property
-    def conditional_rig_builders(self):
-        return ((None, PreRigBuilder),
-                (AttributesEnum.ADD_FK, FkRigBuilder),
-                (AttributesEnum.ADD_IK, IkRigBuilder),
-                (None, SkinRigBuilder),
-                (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
-                (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
-                (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
-                (None, PostRigBuilder))
+        self._conditional_rig_builders = (
+            (None, PreRigBuilder),
+            (Ae.ADD_FK, FkRigBuilder),
+            (Ae.ADD_IK, IkRigBuilder),
+            (None, SkinRigBuilder),
+            (Ae.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
+            (Ae.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
+            (Ae.ADD_RIBBON, RibbonRigBuilder),
+            (None, PostRigBuilder))

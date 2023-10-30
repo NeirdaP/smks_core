@@ -181,7 +181,7 @@ class PymelLimbController(object):
         LOGGER.warning('DEPRECATED - Please use MayaLimb.build_guides() method instead.')
         # Create an instance of GuideBuilder
         limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
-        guide_builder = limb_settings.get_guide_builder(pymel_limb)
+        guide_builder = limb_settings.get_guide_builders(pymel_limb)
 
         # Ask the guide_builder to create the guides
         guide_builder.build()
@@ -210,7 +210,7 @@ class PymelLimbController(object):
 
         # Create an instance of GuideBuilder
         limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
-        guide_builder = limb_settings.get_guide_builder(pymel_limb)
+        guide_builder = limb_settings.get_guide_builders(pymel_limb)
 
         # Ask the guide_builder to create the guides
         guide_builder.lock_guide(limb_guide)
@@ -226,7 +226,7 @@ class PymelLimbController(object):
 
         # Create an instance of GuideBuilder
         limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
-        guide_builder = limb_settings.get_guide_builder(pymel_limb)
+        guide_builder = limb_settings.get_guide_builders(pymel_limb)
 
         # Ask the guide_builder to create the guides
         guide_builder.unlock_guide(limb_guide)
@@ -422,7 +422,7 @@ class PymelLimbController(object):
         # store split guide's matrices
         # Create an instance of GuideBuilder
         limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
-        guide_builder = limb_settings.get_guide_builder(pymel_limb)
+        guide_builder = limb_settings.get_guide_builders(pymel_limb)
         guide_builder.store_split_guides_matrices()
 
         # matrix = pm.xform(pymel_limbs, q=True, ws=True, m=True)

@@ -4,7 +4,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 class CenterLimbSettings(LimbSettings):
     def __init__(self):
-        super(CenterLimbSettings, self).__init__()
+        super().__init__()
         self.side = PymonkEnum.CENTER
 
         self.offset = self.direction

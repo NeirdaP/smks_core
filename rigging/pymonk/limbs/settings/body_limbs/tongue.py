@@ -4,7 +4,7 @@ from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
 
 class Tongue(CenterLimbSettings):
     def __init__(self):
-        super(Tongue, self).__init__()
+        super().__init__()
         self.graph_offset = [0, 4]
         self.graph_direction = (0, 1)
         self.segments = 3

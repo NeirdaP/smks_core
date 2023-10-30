@@ -20,11 +20,14 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._guide_builder = self.limb_settings.get_guide_builder(self.model)
+        self._guide_builders = self.limb_settings.get_guide_builders(self.model)
 
     @property
     def guide_builder(self):
-        return self._guide_builder
+        builders_amount = len(self._guide_builders)
+        assert builders_amount == 1, (f'Expected only one single '
+                                      f'guide_builder, got {builders_amount}.')
+        return self._guide_builders[0]
 
     def unparent_child_limbs(self):
         """
@@ -78,8 +81,6 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
         Delete all the guide elements of the given pymel limbs and reset all its
         guides attributes
         """
-        DeprecationWarning('Please use BaseGuideBuilder.delete() method '
-                           'instead.')
         model = self.model
         if not self.guides:
             raise NoGuidesError(f'Limb {model} does not have any guide to delete.')
@@ -120,11 +121,11 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
         # limb_settings = self.limb_settings
         limb_settings = LimbSettingsManager.get_from_pymel_limb(model)
         # Create an instance of GuideBuilder
-        guide_builder = limb_settings.get_guide_builder(model)
-
-        # Ask the guide_builder to create the guides
-        guide_builder.build()
-        guide_builder.post_create()
+        guide_builders = limb_settings.get_guide_builders(model)
+        for guide_builder in guide_builders:
+            # Ask the guide_builder to create the guides
+            guide_builder.build()
+            guide_builder.post_create()
         self.progress += 1
         self.progress_status = f'{self} guides building Done.'
 

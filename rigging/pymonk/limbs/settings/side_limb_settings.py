@@ -4,7 +4,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 class SideLimbSettings(LimbSettings):
     def __init__(self):
-        super(SideLimbSettings, self).__init__()
+        super().__init__()
         self.side = PymonkEnum.LEFT
         # self.color = PymonkEnum.BLUE
 

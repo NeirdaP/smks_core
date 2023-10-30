@@ -5,7 +5,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 class Cog(CenterLimbSettings):
     def __init__(self):
-        super(Cog, self).__init__()
+        super().__init__()
         self.length = 1
 
         # Maya scene coordinates

@@ -13,6 +13,4 @@ class LowerLip(ThreeSidesLimbSettings):
         self.segments = 3
         self.add_ribbon = True
         self.sections = 5
-
-    def get_guide_builder(self, pymel_limb):
-        return SimpleGuideBuilder(pymel_limb, self)
+        self._conditional_guide_builders = ((None, SimpleGuideBuilder),)

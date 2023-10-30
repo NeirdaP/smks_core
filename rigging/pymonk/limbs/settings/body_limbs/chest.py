@@ -4,7 +4,7 @@ from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
 
 class Chest(CenterLimbSettings):
     def __init__(self):
-        super(Chest, self).__init__()
+        super().__init__()
         self.graph_offset = [0, -2]
         # self.offset = (0, 5, 0)
         self.segments = 1

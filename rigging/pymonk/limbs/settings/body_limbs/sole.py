@@ -25,12 +25,8 @@ class Sole(SideLimbSettings):
         self.width = self.length * .66
         self.add_ik = True
 
-    def get_guide_builder(self, pymel_limb):
-        return SoleGuideBuilder(pymel_limb, self)
-
-    @property
-    def conditional_rig_builders(self):
-        return (
+        self._conditional_guide_builders = ((None, SoleGuideBuilder),)
+        self._conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_IK, SoleRigBuilder),
             (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),

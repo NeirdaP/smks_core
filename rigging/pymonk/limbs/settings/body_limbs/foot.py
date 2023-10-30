@@ -31,9 +31,7 @@ class Foot(SideLimbSettings):
         self.add_ik = True
         self.ik_parent_switch = True
 
-    @property
-    def conditional_rig_builders(self):
-        return (
+        self._conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, FootIkRigBuilder),

@@ -18,10 +18,8 @@ class Eyes(CenterLimbSettings):
 
         # QGraphicsScene coordinates
         self.graph_offset = [0, -1.5]
+        self._conditional_guide_builders = ((None, EyesGuideBuilder),)
 
     @property
     def color(self):
         return PymonkEnum.YELLOW
-
-    def get_guide_builder(self, pymel_limb):
-        return EyesGuideBuilder(pymel_limb, self)

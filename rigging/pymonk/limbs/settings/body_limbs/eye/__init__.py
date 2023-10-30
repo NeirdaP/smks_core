@@ -18,8 +18,7 @@ from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder \
 
 class Eye(SideLimbSettings):
     """
-    Wrapper Class that offers an easier interface api to control an eye
-    PymelLimb
+    Class that hold every default setting for an Eye limb.
     """
 
     def __init__(self, indent=0):
@@ -70,30 +69,11 @@ class Eye(SideLimbSettings):
             'cornea': [0, 0, 0],
         }
 
-    @property
-    def conditional_rig_builders(self):
-        return ((None, PreRigBuilder),
-                (None, EyeRigBuilder),
-                (None, PostRigBuilder))
+        self._conditional_guide_builders = ((None,  EyeGuideBuilder), )
+        self._conditional_mod_builders = ((None, EyeModBuilder),)
+        self._conditional_rig_builders = ((None, PreRigBuilder),
+                                          (None, EyeRigBuilder),
+                                          (None, PostRigBuilder))
 
     def initialize(self, pymel_limb):
         EyeLimbInitializer(pymel_limb, self)
-
-    def get_guide_builder(self, pymel_limb):
-        """
-        :param pymel_limb:
-        :type pymel_limb:
-        :return: EyeGuideBuilder instance
-        :rtype: GuideBuilder
-        """
-        return EyeGuideBuilder(pymel_limb, self)
-
-    def get_mod_builders(self, pymel_limb):
-        """
-        :param pymel_limb:
-        :type pymel_limb:
-        :return:
-        :rtype: tuple
-        """
-        return EyeModBuilder(pymel_limb, self),
-

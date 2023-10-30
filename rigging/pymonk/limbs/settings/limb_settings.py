@@ -32,11 +32,10 @@ class LimbSettings(_AbstractLimbSettings):
     """
 
     def __init__(self):
-        super(LimbSettings, self).__init__()
-
-    @property
-    def conditional_rig_builders(self):
-        return (
+        super().__init__()
+        self._conditional_guide_builders = ((None, GuideBuilder), )
+        self._conditional_mod_builders = ()
+        self._conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, IkRigBuilder),
@@ -48,33 +47,47 @@ class LimbSettings(_AbstractLimbSettings):
             (None, PostRigBuilder),
         )
 
+    def _get_conditional_builders(self, input_list, limb_model) -> tuple:
+        """
+        Return a tuple of every initialized builder instances depending on
+        given input_dict composed of conditions (dict key) each associated
+        with a builder class (dict value).
+        :param input_list:
+        :param limb_model:
+        :return:
+        """
+        rig_builders = []
+        for attr_name, builder_type in input_list:
+            if attr_name is None or limb_model.get_attribute(attr_name).get():
+                rig_builders.append(builder_type(limb_model, self))
+        return tuple(rig_builders)
+
     def initialize(self, pymel_limb):
         LimbInitializer(pymel_limb, self)
 
-    def get_guide_builder(self, pymel_limb):
-        return GuideBuilder(pymel_limb, self)
+    def get_guide_builders(self, limb_model) -> tuple:
+        return self._get_conditional_builders(self._conditional_guide_builders,
+                                              limb_model)
 
-    def get_mod_builders(self, pymel_limb):
+    def get_mod_builders(self, limb_model) -> tuple:
         """
         Return a tuple of necessary ModBuilders (ModBuilders should be run
         prior to Rig Builders)
-        :param pymel_limb:
-        :type pymel_limb: PymelLimb
-        :return: empty tuple
-        :rtype: tuple()
+        :param limb_model:
+        :type limb_model: MayaLimbModel
+        :return: list of mod builders
+        :rtype: tuple
         """
-        return tuple()
+        return self._get_conditional_builders(self._conditional_mod_builders,
+                                              limb_model)
 
-    def get_rig_builders(self, pymel_limb) -> list:
+    def get_rig_builders(self, limb_model) -> tuple:
         """
         Return a tuple of necessary RigBuilders
-        :param pymel_limb: PymelLimb
-        :type pymel_limb: PymelLimb
+        :param limb_model: limb model instance
+        :type limb_model: MayaLimbModel
         :return: list of rig builder(s)
-        :rtype: list
+        :rtype: tuple
         """
-        rig_builders = []
-        for attr_name, builder_type in self.conditional_rig_builders:
-            if attr_name is None or pymel_limb.get_attribute(attr_name).get():
-                rig_builders.append(builder_type(pymel_limb, self))
-        return rig_builders
+        return self._get_conditional_builders(self._conditional_rig_builders,
+                                              limb_model)

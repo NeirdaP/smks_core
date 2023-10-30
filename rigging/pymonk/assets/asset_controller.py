@@ -599,27 +599,28 @@ class AssetController(AssetProperties):
             position=mirror_position)
         return mirror_child_limb
 
-    def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1),
-                           custom_shapes=False):
-        """
-        Get the mirror_pymel_limb from given pymel_limbs and mirror the
-        guide's position
-        :param pymel_limb:
-        :type pymel_limb:
-        :param mirror_vector: optional mirror 3d vector, default is -x
-        :type mirror_vector: tuple, list
-        :param custom_shapes: True to mirror custom shapes control vertices
-        position, False to keep the makeNurbCircle.radius attribute connected.
-        :type custom_shapes: bool
-        """
-        # Create an instance of GuideBuilder
-        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
-        guide_builder = limb_settings.get_guide_builder(pymel_limb)
-
-        # Ask the guide_builder to create the guides
-        mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
-        guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector,
-                                         custom_shapes=custom_shapes)
+    # def mirror_limb_guides(self, pymel_limb, mirror_vector=(-1, 1, 1),
+    #                        custom_shapes=False):
+    #     """
+    #       DEPRECATED
+    #     Get the mirror_pymel_limb from given pymel_limbs and mirror the
+    #     guide's position
+    #     :param pymel_limb:
+    #     :type pymel_limb:
+    #     :param mirror_vector: optional mirror 3d vector, default is -x
+    #     :type mirror_vector: tuple, list
+    #     :param custom_shapes: True to mirror custom shapes control vertices
+    #     position, False to keep the makeNurbCircle.radius attribute connected.
+    #     :type custom_shapes: bool
+    #     """
+    #     # Create an instance of GuideBuilder
+    #     limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
+    #     guide_builder = limb_settings.get_guide_builder(pymel_limb)
+    #
+    #     # Ask the guide_builder to create the guides
+    #     mirror_pymel_limb = self.get_mirror_pymel_limb(pymel_limb)
+    #     guide_builder.mirror_limb_guides(mirror_pymel_limb, mirror_vector,
+    #                                      custom_shapes=custom_shapes)
 
     @staticmethod
     def delete_limb_mod(pymel_limb):

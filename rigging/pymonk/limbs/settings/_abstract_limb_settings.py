@@ -18,19 +18,19 @@ class _AbstractLimbSettings(object):
         pass
 
     @abstractmethod
-    def get_guide_builder(self, pymel_limb):
+    def get_guide_builders(self, pymel_limb) -> list:
         pass
 
     @abstractmethod
-    def get_mod_builders(self, pymel_limb):
+    def get_mod_builders(self, pymel_limb) -> list:
         pass
 
     @abstractmethod
-    def get_rig_builders(self, pymel_limb):
+    def get_rig_builders(self, pymel_limb) -> list:
         pass
 
     def __init__(self):
-        super(_AbstractLimbSettings, self).__init__()
+        super().__init__()
         # Stores the data (useful nodes, limbs settings)
         self._asset_name = None
         self._global_index = None

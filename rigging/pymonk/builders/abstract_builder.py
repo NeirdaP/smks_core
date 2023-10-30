@@ -618,6 +618,7 @@ class AbstractBuilder(ABC):
             LOGGER.debug(f'{e}. Creating it.')
             self.global_rig_root_grp = self._create_global_group('rig_root')
             pm.lockNode(self.global_rig_root_grp, lock=True)
+        LOGGER.info(f'self.global_rig_root_grp: {self.global_rig_root_grp}')
 
     def _init_global_msh_grp(self):
         try:
@@ -627,6 +628,7 @@ class AbstractBuilder(ABC):
             self.global_msh_grp = self._create_global_group(
                 'msh', parent=self.global_rig_root_grp)
             pm.lockNode(self.global_msh_grp, lock=True)
+        LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
 
     def _init_global_system_grp(self):
         try:
@@ -637,6 +639,7 @@ class AbstractBuilder(ABC):
                 'system', parent=self.global_rig_root_grp)
             pm.hide(self.global_system_grp)
             pm.lockNode(self.global_system_grp, lock=True)
+        LOGGER.info(f'self.global_system_grp: {self.global_system_grp}')
 
     def _init_global_skin_grp(self):
         try:

@@ -15,7 +15,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 class Toes(Fingers):
     def __init__(self):
-        super(Toes, self).__init__()
+        super().__init__()
         self.graph_offset = [0, 1.5]
         # self.offset = (0, 0, 0)
         # self.up_direction = (0, 1, 0)
@@ -28,9 +28,7 @@ class Toes(Fingers):
         # amount of toes required
         self.amount = 1
 
-    @property
-    def conditional_rig_builders(self):
-        return (
+        self._conditional_rig_builders = (
             (None, PreRigBuilder),
             (AttributesEnum.ADD_FK, FkRigBuilder),
             (AttributesEnum.ADD_IK, ToesRigBuilder),

@@ -29,6 +29,12 @@ class Root(CenterLimbSettings):
         self.auto_follow = False
         self.global_index = 0
 
+        self._conditional_guide_builders = ((None, RootGuideBuilder), )
+        self._conditional_mod_builders = ((None, RootModBuilder), )
+        self._conditional_rig_builders = ((None, PreRigBuilder),
+                                          (None, RootRigBuilder),
+                                          (None, PostRigBuilder))
+
     @property
     def asset_name(self):
         return self._asset_name
@@ -41,31 +47,9 @@ class Root(CenterLimbSettings):
         self._asset_name = asset_name
 
     @property
-    def conditional_rig_builders(self):
-        return (
-            (None, PreRigBuilder),
-            (None, RootRigBuilder),
-            (None, PostRigBuilder),
-        )
-
-    @property
     def color(self):
         return PymonkEnum.GREEN
 
     def initialize(self, pymel_limb):
         LOGGER.debug(f'self.side: {self.side}')
         RootLimbInitializer(pymel_limb, self)
-
-    def get_guide_builder(self, pymel_limb):
-        return RootGuideBuilder(pymel_limb, self)
-
-    def get_mod_builders(self, pymel_limb):
-        """
-        Return a tuple of necessary ModBuilders (ModBuilders should be run
-        prior to Rig Builders)
-        :param pymel_limb:
-        :type pymel_limb: PymelLimb
-        :return: tuple of mod builder(s)
-        :rtype: tuple
-        """
-        return RootModBuilder(pymel_limb, self),
