@@ -8,6 +8,7 @@ from smks_core.utils.maya.attributes import report_attributes
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.deformers import PM_DEFORMER_TYPES
 from smks_core.utils.maya.history import get_history_deformers
+from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 
 
@@ -72,14 +73,14 @@ def get_deformer_attributes(deformer):
 
 
 @undoable
-def report_deformer_attributes(deformer, dest_transform, custom_name='', indent=0):
+def report_deformer_attributes(deformer, leader_transform, custom_name='', indent=0):
     """
     Report Deformer Attributes onto dest item.
     :param deformer:
     :type deformer: deformerHandleShape
-    :param dest_transform: destination transform that will recieved new
-    leader attributes
-    :type dest_transform: transform
+    :param leader_transform: transform node that will hold the new leader
+    attributes
+    :type leader_transform: transform
     :param custom_name:
     :type custom_name: str, unicode
     :param indent: logger indent value
@@ -90,17 +91,17 @@ def report_deformer_attributes(deformer, dest_transform, custom_name='', indent=
     assert isinstance(deformer, PM_DEFORMER_TYPES), (f'Expected a deformer of type: '
                                                      f'{PM_DEFORMER_TYPES}, got: {deformer} of '
                                                      f'type: {type(deformer)}.')
-    assert isinstance(dest_transform, PM_TRANSFORM_TYPES), (f'Expected a dest_transform of type: '
+    assert isinstance(leader_transform, PM_TRANSFORM_TYPES), (f'Expected a dest_transform of type: '
                                                             f'{PM_TRANSFORM_TYPES}, got: '
-                                                            f'{dest_transform} of type: '
+                                                            f'{leader_transform} of type: '
                                                             f'{PM_TRANSFORM_TYPES}.')
     ind = Indent(indent)
 
     LOGGER.info(f'deformer: {deformer}')
 
-    LOGGER.info(f'dest_transform: {dest_transform}')
-    if not pm.objExists(dest_transform):
-        raise RuntimeError(f'Given dest_transform {dest_transform} does not exist.')
+    LOGGER.info(f'dest_transform: {leader_transform}')
+    if not pm.objExists(leader_transform):
+        raise RuntimeError(f'Given dest_transform {leader_transform} does not exist.')
 
     # get attr list
     deformer_attributes = get_deformer_attributes(deformer)
@@ -109,20 +110,23 @@ def report_deformer_attributes(deformer, dest_transform, custom_name='', indent=
     LOGGER.info(f'Reporting {len(deformer_attributes)} deformer attributes:')
 
     # Adding Separator attribute
-    add_attr(dest_transform, 'separator', deformer.upper())
+    add_attr(leader_transform, 'separator', deformer.upper())
 
     for deformer_attribute in deformer_attributes:
         LOGGER.info(f'{ind.nt(1)}- {deformer_attribute}')
 
-    report_attributes(deformer, dest_transform, deformer_attributes, prefix=custom_name)
+    report_attributes(source_item=leader_transform,
+                      destination_item=deformer,
+                      attrs=deformer_attributes,
+                      prefix=custom_name)
     return True
 
 
-def add_nonLinear(geometries, deformer_type, name=None, controller=None, custom_name='',
-                  remove_list=[]):
-    """Add Non Linear."""
+def add_non_linear(geometries, deformer_type, name=None, controller=None,
+                   custom_name='', remove_list=[]):
+    """Add Non-Linear."""
     assert geometries, f'Expected geometries, got: {geometries}'
-    valid_deformers = ('wave', 'bend', 'squash')
+    valid_deformers = (NodeTypes.WAVE, NodeTypes.BEND, NodeTypes.SQUASH)
     assert deformer_type in valid_deformers, (f'Expected a deformer_type of type: '
                                               f'{valid_deformers}, got: {deformer_type}.')
 
@@ -167,7 +171,7 @@ def add_nonLinear(geometries, deformer_type, name=None, controller=None, custom_
         # print mel_command
         # maya.mel.eval(mel_command)
 
-        report_deformer_attributes(deformer, dest_transform=controller, custom_name=custom_name)
+        report_deformer_attributes(deformer, leader_transform=controller, custom_name=custom_name)
         # attributes.report_attributes(
         #     src_item=deformer,
         #     attrs=,
@@ -177,8 +181,8 @@ def add_nonLinear(geometries, deformer_type, name=None, controller=None, custom_
 
 def add_wave_deformer(geometries, name=None, controller=None, remove_list=[]):
     """Add Wave Deformer."""
-    return add_nonLinear(geometries, deformer_type='wave', name=name, controller=controller,
-                         remove_list=remove_list)
+    return add_non_linear(geometries, deformer_type='wave', name=name, controller=controller,
+                          remove_list=remove_list)
 
 
 # @undoable

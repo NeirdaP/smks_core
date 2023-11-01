@@ -94,7 +94,12 @@ def get_bounding_box_center(item):
     return center
 
 
-def get_dimensions_from_joints(items):
+def get_dimensions_from_transforms(items):
+    """
+    Get a min-max bounding box that covers all given transform items' center.
+    :param items:
+    :return:
+    """
     x_values = []
     y_values = []
     z_values = []

@@ -80,6 +80,7 @@ class NamingConvention(object):
                 NodeTypes.ARC_LENGTH_DIMENSION: 'ald',
                 NodeTypes.BLEND_COLORS: 'bc',
                 NodeTypes.BLENDSHAPE: 'bs',
+                NodeTypes.BEND: 'bend',
                 NodeTypes.CAMERA: 'camera',
                 NodeTypes.CONDITION: 'cnd',
                 NodeTypes.CONTROLLER: 'anim',

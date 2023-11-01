@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya.bounding_boxes import get_dimensions, get_items_bounding_box
 from smks_core.utils.maya.deformers import get_deformer_from_handle
 
-from smks_core.rigging.deformers import add_nonLinear
+from smks_core.rigging.deformers import add_non_linear
 from smks_core.rigging.rig_tools import add_null
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 
@@ -106,12 +106,12 @@ class RigBend(object):
 
             short_bend_name = '_'.join([direction, 'bend'])
             bend_name = '_'.join([position_name, short_bend_name])
-            self.bend_handle = add_nonLinear(geometries,
-                                             deformer_type='bend',
-                                             name=bend_name,
-                                             controller=anim,
-                                             custom_name=short_bend_name,
-                                             remove_list=['r', 'l', 'High' 'Low'])
+            self.bend_handle = add_non_linear(geometries,
+                                              deformer_type='bend',
+                                              name=bend_name,
+                                              controller=anim,
+                                              custom_name=short_bend_name,
+                                              remove_list=['r', 'l', 'High' 'Low'])
             self.bend = get_deformer_from_handle(self.bend_handle)
             bend_position = pm.xform(self.bend_handle, q=True, ws=True, t=True)
             bend_position = (bend_position[0], height, self.bbox[5])

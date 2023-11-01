@@ -9,8 +9,8 @@ class FkRigBuilder(BaseRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
-    def __init__(self, pymel_limb, limb_settings):
-        super(FkRigBuilder, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     def _init_attributes(self):
         # self.pymel_limbs.add_enum_attr(AttributesEnum.FK)

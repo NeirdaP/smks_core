@@ -16,6 +16,21 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 
+def progress_step(message):
+    def _progress_step(func):
+        def wrapper(self, *args, **kwargs):
+            self.start_progress()
+            result = func(self, *args, **kwargs)
+            self.end_progress(message)
+            return result
+        wrapper.__name__ = func.__name__
+        wrapper.__doc__ = func.__doc__
+        return wrapper
+    progress_step.__name__ = _progress_step.__name__
+    progress_step.__doc__ = _progress_step.__doc__
+    return _progress_step
+
+
 class MayaAsset(MayaAssetStructureManager):
 
     def __init__(self, *args, **kwargs):
@@ -152,6 +167,9 @@ class MayaAsset(MayaAssetStructureManager):
             LOGGER.info(f'attr2: {attr}')
         attr.set(pos)
 
+    def start_progress(self, max_progress=None):
+        super().start_progress(self.depth)
+
     def add_mirror_limb(self, original_limb, mirror_side, original_parent,
                         mirror_vector=(-1, 1, 1)):
         """
@@ -216,57 +234,40 @@ class MayaAsset(MayaAssetStructureManager):
                             recursive=recursive)
 
     @measure_elapsed_time
+    @progress_step('Limbs have been successfully mirrored.')
     def mirror_all_limbs(self, mirror_vector=(-1, 1, 1)):
         """Mirror all asset limbs (except those with auto_mirror turned off)."""
-        self.emit_progress(progress=1, max_progress=self.depth,
-                           status='Initializing...')
         self.mirror(self.root, mirror_vector=mirror_vector, recursive=True)
-        self.progress = 0
-        self.progress_status = 'All limbs have been mirrored.'
 
-    def build_all_guides(self, recursive=True):
+    @progress_step('Guide have been successfully built.')
+    def build_all_guides(self):
         """Build all asset guides."""
-        self.emit_progress(progress=1, max_progress=self.depth,
-                           status='Initializing...')
         self.root.build_guides(recursive=True)
-        self.progress_status = 'Guide have been successfully built.'
 
-    def build_all_mod(self, recursive=True):
-        self.emit_progress(progress=1, max_progress=self.depth,
-                           status='Initializing...')
+    @progress_step('Mod has been successfully built.')
+    def build_all_mod(self):
         self.root.build_mod(recursive=True)
-        self.progress_status = 'Mod has been successfully built.'
 
-    def build_all_rig(self, recursive=True):
-        self.emit_progress(progress=1, max_progress=self.depth,
-                           status='Initializing...')
+    @progress_step('Rig has been successfully built.')
+    def build_all_rig(self):
         self.root.build_rig(recursive=True)
-        self.progress_status = 'Rig has been successfully built.'
 
-    def delete_all_guides(self, recursive=True):
+    @progress_step('Guides have been successfully deleted.')
+    def delete_all_guides(self):
         """Delete all asset guides."""
-        self.emit_progress(progress=1, max_progress=self.depth,
-                           status='Initializing...')
         self.root.delete_guides(recursive=True)
-        self.progress_status = 'Guide have been successfully deleted.'
 
-    def delete_all_mod(self, recursive=True):
-        self.emit_progress(progress=1, max_progress=self.depth,
-                           status='Initializing...')
+    @progress_step('Mod has been successfully deleted.')
+    def delete_all_mod(self):
         self.root.delete_mod(recursive=True)
-        self.progress_status = 'Mod has been successfully deleted.'
 
-    def delete_all_rig(self, recursive=True):
-        self.emit_progress(progress=1, max_progress=self.depth,
-                           status='Initializing...')
+    @progress_step('Rig has been successfully deleted.')
+    def delete_all_rig(self):
         self.root.delete_rig(recursive=True)
-        self.progress_status = 'Rig has been successfully deleted.'
 
+    @progress_step('Limbs have been successfully deleted.')
     def delete_all_limbs(self):
-        self.emit_progress(progress=1, max_progress=self.depth,
-                           status='Initializing...')
         self.root.delete_rig(recursive=True)
         self.root.delete_mod(recursive=True)
         self.root.delete_guides(recursive=True)
         self.root.delete(recursive=True)
-        self.progress_status = 'Limbs have been successfully deleted.'

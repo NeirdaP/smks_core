@@ -42,3 +42,10 @@ class MayaLimbProgressManager(MayaLimbProperties):
         self._progress_status = status if status else self.progress_status
         for handler in self.handlers:
             handler(self.progress, self.max_progress, self.progress_status)
+
+    def start_progress(self, max_progress):
+        self.emit_progress(progress=0, max_progress=max_progress,
+                           status='Initializing...')
+
+    def end_progress(self, message):
+        self.emit_progress(progress=0, max_progress=0, status=message)

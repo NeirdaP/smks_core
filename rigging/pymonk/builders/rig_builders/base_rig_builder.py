@@ -28,8 +28,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 
 class BaseRigBuilder(AbstractRigBuilder):
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self._fk_attr = None
 
     global_scale_null = item_root_limb_property('global_scale_null', None)

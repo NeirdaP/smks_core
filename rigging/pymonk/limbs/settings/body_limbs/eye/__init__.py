@@ -1,19 +1,24 @@
-from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import \
-    SideLimbSettings
+from smks_core.rigging.pymonk.builders.rig_builders.herge_eye_rig_builder import \
+    HergeEyeRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
+    AttributesEnum
+from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
 
 from smks_core.rigging.pymonk.builders.limb_initializers.eye_limb_initializer import EyeLimbInitializer
 
-from smks_core.rigging.pymonk.builders.guide_builders.eye_guide_builder import EyeGuideBuilder
+from smks_core.rigging.pymonk.builders.guide_builders.eye_guide_builder import (
+    EyeGuideBuilder)
 
-from smks_core.rigging.pymonk.builders.mod_builders.eye_mod_builder \
-    import EyeModBuilder
+from smks_core.rigging.pymonk.builders.mod_builders.eye_mod_builder import (
+    EyeModBuilder)
 
-from smks_core.rigging.pymonk.builders.rig_builders.pre_rig_builder \
-    import PreRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.eye_rig_builder \
-    import EyeRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder \
-    import PostRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.pre_rig_builder import (
+    PreRigBuilder)
+from smks_core.rigging.pymonk.builders.rig_builders.eye_rig_builder import (
+    EyeRigBuilder)
+from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder import (
+    PostRigBuilder)
 
 
 class Eye(SideLimbSettings):
@@ -61,19 +66,21 @@ class Eye(SideLimbSettings):
         self.cornea_transparency = [1, 1, 1]
 
         # Shader Colors
-        self.colors = {
-            'eyeball': [0.75, 0.75, 0.75],
-            'iris': [0, 0.34615, 0.5],
-            'pupil': [0, 0, 0],
-            'specular': [1, 1, 1],
-            'cornea': [0, 0, 0],
-        }
+        self.colors = {'eyeball': [0.75, 0.75, 0.75],
+                       'iris': [0, 0.34615, 0.5],
+                       'pupil': [0, 0, 0],
+                       'specular': [1, 1, 1],
+                       'cornea': [0, 0, 0]}
 
-        self._conditional_guide_builders = ((None,  EyeGuideBuilder), )
-        self._conditional_mod_builders = ((None, EyeModBuilder),)
-        self._conditional_rig_builders = ((None, PreRigBuilder),
-                                          (None, EyeRigBuilder),
-                                          (None, PostRigBuilder))
+        self._conditional_guide_builders = ((None, EyeGuideBuilder), )
+        self._conditional_mod_builders = ((AttributesEnum.CARTOON_STYLE,
+                                           EyeModBuilder),)
+
+        self._conditional_rig_builders = (
+            (None, PreRigBuilder),
+            (AttributesEnum.CARTOON_STYLE, EyeRigBuilder),
+            (AttributesEnum.HERGE_STYLE, HergeEyeRigBuilder),
+            (None, PostRigBuilder))
 
     def initialize(self, pymel_limb):
         EyeLimbInitializer(pymel_limb, self)

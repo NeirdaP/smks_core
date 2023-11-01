@@ -92,7 +92,7 @@ class MayaLimb(MayaLimbRigManager):
     def ik_leader(self):
         return self._get_ik_leader_recursive(self)
 
-    def get_user_settings_attributes_dict(self):
+    def get_user_settings_attributes_dict(self, attributes=Ae.USER_SETTINGS):
         """
         Get a dict with the names of every settable attribute of a
         PymelLimb as keys, and either their current corresponding value if not
@@ -101,7 +101,7 @@ class MayaLimb(MayaLimbRigManager):
         :rtype: dict
         """
         user_setting_dict = {}
-        for attribute_model in Ae.USER_SETTINGS:
+        for attribute_model in attributes:
             value = self.get_attribute_or_default_value(attribute_model)
             user_setting_dict[attribute_model] = value
         return user_setting_dict

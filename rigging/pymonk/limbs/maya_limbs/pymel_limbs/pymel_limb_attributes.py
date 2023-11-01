@@ -198,6 +198,8 @@ class AttributesEnum:
 
     # Eye Attributes
     DEFINITION = ShortAttr('definition')
+    CARTOON_STYLE = BoolAttr('cartoon_style')
+    HERGE_STYLE = BoolAttr('herge_style')
 
     # Ribbon Attributes
     LEADER_ANIM_NULLS = MultiAttr('leader_anim_nulls')
@@ -273,6 +275,7 @@ class AttributesEnum:
                      UP_VECTOR,
                      GRAPH_DIRECTION,
                      SECONDARY_GRAPH_DIRECTION)
+    EYE_USER_SETTINGS = (CARTOON_STYLE, HERGE_STYLE)
     ALL_ANIMS = (FK_ANIMS, IK_ANIMS, LEADER_ANIMS, FOLLOWER_ANIMS)
 
     SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, SECONDARY_GRAPH_DIRECTION,

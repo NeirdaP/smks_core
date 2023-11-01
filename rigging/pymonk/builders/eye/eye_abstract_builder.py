@@ -8,7 +8,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 class EyeAbstractBuilder(AbstractRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
-        super(EyeAbstractBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
 
         self.radius = self.pymel_limb.radius.get()
         self.definition = limb_settings.definition
