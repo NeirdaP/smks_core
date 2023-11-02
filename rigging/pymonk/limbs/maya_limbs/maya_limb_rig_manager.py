@@ -14,8 +14,10 @@ class MayaLimbRigManager(MayaLimbModManager):
     def build_rig(self, recursive=False):
         for rig_builder in self.rig_builders:
             rig_builder.build()
+        self.run_progress_handlers()
         if recursive:
             for child in self.children:
+                child.add_handlers(self.handlers)
                 child.build_rig(recursive=recursive)
 
     def delete_rig(self, recursive=False):
@@ -26,10 +28,12 @@ class MayaLimbRigManager(MayaLimbModManager):
         """
         if recursive:
             for child in self.children:
+                child.add_handlers(self.handlers)
                 child.delete_rig(recursive=recursive)
         LOGGER.info(f'Deleting: {self} rig...')
         for builder in self.rig_builders:
             builder.delete()
+        self.run_progress_handlers()
             
     def delete(self, recursive=False):
 

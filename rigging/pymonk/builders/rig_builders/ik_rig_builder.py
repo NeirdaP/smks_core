@@ -436,7 +436,6 @@ class IkRigBuilder(BaseRigBuilder):
                     continue
             except MissingPymelLimbAttributeError as e:
                 LOGGER.warning(str(e))
-            LOGGER.info('Connecting ik attributes...')
             self.pymel_limb.connect_attr('ik', ik_anim.getShape().visibility)
 
         for fk_anim in self.fk_anims:

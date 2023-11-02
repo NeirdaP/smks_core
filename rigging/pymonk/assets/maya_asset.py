@@ -16,21 +16,6 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 
-def progress_step(message):
-    def _progress_step(func):
-        def wrapper(self, *args, **kwargs):
-            self.start_progress()
-            result = func(self, *args, **kwargs)
-            self.end_progress(message)
-            return result
-        wrapper.__name__ = func.__name__
-        wrapper.__doc__ = func.__doc__
-        return wrapper
-    progress_step.__name__ = _progress_step.__name__
-    progress_step.__doc__ = _progress_step.__doc__
-    return _progress_step
-
-
 class MayaAsset(MayaAssetStructureManager):
 
     def __init__(self, *args, **kwargs):
@@ -81,20 +66,6 @@ class MayaAsset(MayaAssetStructureManager):
     def _check_mirrored_up_vector(cls, child_limb, mirror_child_limb):
         cls._check_mirrored_vector(child_limb, mirror_child_limb, Ae.UP_VECTOR)
 
-    def add_handler(self, handler):
-        """
-        Add a handler to the list of handlers associated with this asset.
-
-        Args:
-            handler: The handler to be added to the list.
-        """
-        self.handlers.append(handler)
-        LOGGER.info(f'asset {self} now has {len(self.handlers)} handlers:'
-                    f' {self.handlers}')
-
-    def remove_handler(self, handler):
-        self.handlers.remove(handler)
-
     @property
     def name(self):
         LOGGER.info('Returning asset_name...')
@@ -112,7 +83,11 @@ class MayaAsset(MayaAssetStructureManager):
 
     @property
     def depth(self):
-        return self.recursive_get_depth()
+        depth = self.recursive_get_depth()
+        children_sum = self.recursive_get_sum()
+        LOGGER.info(f'depth: {depth}')
+        LOGGER.info(f'children_sum: {children_sum}')
+        return children_sum
 
     @property
     def background_path(self):
@@ -166,9 +141,6 @@ class MayaAsset(MayaAssetStructureManager):
             attr = self.add_limb_attribute(bg_attr_model)
             LOGGER.info(f'attr2: {attr}')
         attr.set(pos)
-
-    def start_progress(self, max_progress=None):
-        super().start_progress(self.depth)
 
     def add_mirror_limb(self, original_limb, mirror_side, original_parent,
                         mirror_vector=(-1, 1, 1)):
@@ -234,39 +206,38 @@ class MayaAsset(MayaAssetStructureManager):
                             recursive=recursive)
 
     @measure_elapsed_time
-    @progress_step('Limbs have been successfully mirrored.')
     def mirror_all_limbs(self, mirror_vector=(-1, 1, 1)):
         """Mirror all asset limbs (except those with auto_mirror turned off)."""
         self.mirror(self.root, mirror_vector=mirror_vector, recursive=True)
 
-    @progress_step('Guide have been successfully built.')
     def build_all_guides(self):
         """Build all asset guides."""
+        self.root.add_handlers(self.handlers)
         self.root.build_guides(recursive=True)
 
-    @progress_step('Mod has been successfully built.')
-    def build_all_mod(self):
-        self.root.build_mod(recursive=True)
-
-    @progress_step('Rig has been successfully built.')
-    def build_all_rig(self):
-        self.root.build_rig(recursive=True)
-
-    @progress_step('Guides have been successfully deleted.')
     def delete_all_guides(self):
         """Delete all asset guides."""
+        self.root.add_handlers(self.handlers)
         self.root.delete_guides(recursive=True)
 
-    @progress_step('Mod has been successfully deleted.')
+    def build_all_mod(self):
+        self.root.add_handlers(self.handlers)
+        self.root.build_mod(recursive=True)
+
     def delete_all_mod(self):
+        self.root.add_handlers(self.handlers)
         self.root.delete_mod(recursive=True)
 
-    @progress_step('Rig has been successfully deleted.')
+    def build_all_rig(self):
+        self.root.add_handlers(self.handlers)
+        self.root.build_rig(recursive=True)
+
     def delete_all_rig(self):
+        self.root.add_handlers(self.handlers)
         self.root.delete_rig(recursive=True)
 
-    @progress_step('Limbs have been successfully deleted.')
     def delete_all_limbs(self):
+        self.root.add_handlers(self.handlers)
         self.root.delete_rig(recursive=True)
         self.root.delete_mod(recursive=True)
         self.root.delete_guides(recursive=True)

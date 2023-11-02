@@ -145,8 +145,4 @@ class MayaAssetStructureManager(Asset):
         root_asset_structure = asset_structure_dict.get(PymonkEnum.ROOT)
         depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
         LOGGER.info(f'depth: {depth} {type(depth)}')
-        self.emit_progress(progress=1, max_progress=depth,
-                           status='Initializing...')
         self.add_recursive_children_limbs(root_asset_structure, root)
-        self.progress = 0
-        self.progress_status = 'Preset has been successfully applied.'

@@ -317,8 +317,6 @@ class AbstractBuilder(ABC):
         :return: joint node
         :rtype: pm.nt.Joint
         """
-        for k, v in self.naming_args.items():
-            LOGGER.info(f'{SPACE}- k: {k}, v: {v}')
         joint = create.joint(matrix=matrix, extra_part=name, parent=parent,
                              radius=radius, **self.naming_args)
         try:

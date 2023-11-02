@@ -59,6 +59,19 @@ class MayaLimbModelManager(MayaLimbProgressManager):
             depths = [child.recursive_get_depth() for child in children]
             return max(depths) + 1
 
+    def recursive_get_sum(self):
+        """
+        Recursive function that loops onto itself to ask every limbs and all
+        of their children to return the sum of all nested children.
+        """
+        children = self.children
+        sum_children = 0
+        if children:
+            # Change the recursive calls to get the sum of all children
+            sum_children = sum(child.recursive_get_sum() for child in children)
+        return sum_children + 1
+
+
     def rename_existing_limb_models_of_same_type(self, limb_type, side,
                                                  adding=False) -> list:
         """

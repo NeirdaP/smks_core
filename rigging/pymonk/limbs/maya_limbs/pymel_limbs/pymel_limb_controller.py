@@ -56,7 +56,7 @@ class PymelLimbController(object):
         :rtype: list
         """
         LOGGER.warning('DEPRECATED - please use '
-                       'MayaLimbModelManager.get_pymel_limbs() method instead')
+                       'MayaLimbModelManager.get_limb_models() method instead')
         return pymel_tools.list_virtual_instances(MayaLimbModel)
 
     @classmethod

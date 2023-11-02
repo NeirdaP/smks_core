@@ -1,51 +1,45 @@
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_properties import \
-    MayaLimbProperties
+from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_properties import (
+    MayaLimbProperties)
 
 
 class MayaLimbProgressManager(MayaLimbProperties):
     def __init__(self):
         super().__init__()
-        self.handlers = []
-
-        self._progress_status = None
-        self._progress = None
-        self._max_progress = None
+        self.handlers = set()
 
     @property
-    def progress_status(self):
-        return self._progress_status
+    def children(self):
+        _children = tuple(self._LIMB_TYPE(model_child) for model_child in
+                          self.get_models_children())
+        return _children
 
-    @progress_status.setter
-    def progress_status(self, status):
-        self.emit_progress(status=status)
+    def add_handler(self, handler):
+        """
+        Add a handler to the list of handlers associated with this asset.
 
-    @property
-    def progress(self):
-        return self._progress
+        Args:
+            handler: The handler to be added to the list.
+        """
+        self.handlers.add(handler)
+        for child in self.children:
+            child.add_handler(handler)
 
-    @progress.setter
-    def progress(self, progress):
-        self.emit_progress(progress=progress)
+    def remove_handler(self, handler):
+        self.handlers.remove(handler)
 
-    @property
-    def max_progress(self):
-        return self._max_progress
+    def add_handlers(self, handlers):
+        self.handlers.update(handlers)
 
-    @max_progress.setter
-    def max_progress(self, max_progress):
-        self.emit_progress(max_progress=max_progress)
-
-    def emit_progress(self, progress=None, max_progress=None, status=None):
-        self._progress = progress if progress is not None else self.progress
-        self._max_progress = (max_progress if max_progress is not None else
-                              self.max_progress)
-        self._progress_status = status if status else self.progress_status
+    def run_progress_handlers(self):
+        """
+        Run every declared handler method (without any argument passed.)
+        This is used to notify progress of a given task.
+        """
+        if not self.handlers:
+            raise RuntimeError(f'Expected at least 1 handler, '
+                               f'got: {self.handlers}')
         for handler in self.handlers:
-            handler(self.progress, self.max_progress, self.progress_status)
-
-    def start_progress(self, max_progress):
-        self.emit_progress(progress=0, max_progress=max_progress,
-                           status='Initializing...')
-
-    def end_progress(self, message):
-        self.emit_progress(progress=0, max_progress=0, status=message)
+            LOGGER.info(f'- {self} running progress handler: {handler}'
+                        f' {type(handler)}')
+            handler()

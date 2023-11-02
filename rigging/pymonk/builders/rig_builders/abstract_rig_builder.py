@@ -144,7 +144,6 @@ class AbstractRigBuilder(AbstractBuilder):
         ind = Indent(0)
         anim_type_sets = []
         for anim_type_attribute in anim_type_attributes:
-            LOGGER.info(f'{ind.nt(1)}- {anim_type_attribute}')
             try:
                 anim_type_set = self._create_anim_type_set(anim_type_attribute)
                 anim_type_sets.append(anim_type_set)

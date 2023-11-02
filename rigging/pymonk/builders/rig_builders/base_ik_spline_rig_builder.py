@@ -82,26 +82,17 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     def follower_skin_joints(self):
         follower_skin_joints = self.pymel_limb.get_connected_elements(
             AttributesEnum.FOLLOWER_SKIN_JOINTS)
-        LOGGER.debug(f'follower_skin_joints: {follower_skin_joints}')
         return follower_skin_joints
 
     def _initialize_parameters(self):
-        LOGGER.debug(f'skin_joints: {self.skin_joints}')
         mid_joint = self.skin_joints[-1]
-        LOGGER.debug(f'mid_joint: {mid_joint}')
         controllers = self.extended_skin_joints
-
         for i, jnt in enumerate(self.extended_skin_joints):
-            LOGGER.info(f'i: {i}')
             radius = jnt.radius.get()
-            LOGGER.info(f'    appending radius: {radius}...')
             self.radii.append((radius, jnt))
             if i != len(self.extended_skin_joints) - 1:
-                LOGGER.info(f'    appending radius: {radius}...')
                 self.radii.append((radius, None))
         self.controls = len(controllers) * 2 - 1  # start, mid, end
-
-        LOGGER.debug('self.skin_joints:')
         for i, joint in enumerate(self.skin_joints):
             LOGGER.debug(f'    - [{i}] {joint}')
 

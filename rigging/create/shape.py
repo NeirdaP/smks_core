@@ -34,7 +34,6 @@ def create_curve_shape(
     pm.parent(tmp_transform.getShapes(), transform, relative=True, s=True)
     for s, shape in enumerate(shapes):
         if override_color:
-            LOGGER.info(f'Overriding color with: {override_color}')
             set_color(shape, override_color)
         shapes[s] = pm.rename(shape, shape_name)
     pm.select(clear=True)

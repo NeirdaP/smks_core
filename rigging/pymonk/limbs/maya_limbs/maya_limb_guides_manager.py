@@ -131,9 +131,10 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
 
     def build_guides(self, recursive=False):
         self.build_guide_elements()
-        self.emit_progress(status='Guide have been successfully built.')
+        self.run_progress_handlers()
         if recursive:
             for child in self.children:
+                child.add_handlers(self.handlers)
                 child.build_guides(recursive=recursive)
 
     def delete_guides(self, recursive=False):
@@ -144,6 +145,7 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
         LOGGER.info(f'Deleting: {self} guides...')
         if recursive:
             for child in self.children:
+                child.add_handlers(self.handlers)
                 child.delete_guides(recursive=recursive)
         try:
             self.delete_guide_elements()

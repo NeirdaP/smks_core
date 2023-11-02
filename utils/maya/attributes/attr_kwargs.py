@@ -23,44 +23,20 @@ def get_attr_kwargs(attr, prefix=''):
     if not isinstance(attr, pm.Attribute):
         raise TypeError(f'Expected an attribute of type ({pm.Attribute}), got: '
                         f'{type(attr)}')
-    LOGGER.info(f'Getting attr_kwargs from attr: {attr} ...')
-
-    ind = Indent(0)
     kwargs = {}
     for _ in ('ln', 'nn', 'at', 'dt', 'en', 'keyable', 'hasMinValue',
               'minValue', 'hasMaxValue', 'maxValue', 'dv', 'parent'):
-        LOGGER.info(f'{ind.nt(1)}- {_}')
-
         query_args = {_: True}
-        LOGGER.info(f'{ind.nt(2)}query_args: {query_args}')
-
-        # if _ == 'dt':
-        #     kwargs_at_value = kwargs.get('at')
-        #     LOGGER.info('kwargs_at_value: {}'.format(kwargs_at_value))
-        #     if kwargs_at_value:
-        #         LOGGER.info('attribute type has already been queried!')
-        #         if kwargs_at_value in FORBIDDEN_ATTRIBUTE_TYPES:
-        #             raise ValueError('FORBIDDEN_ATTRIBUTE_TYPES {} '
-        #                              'detected'.format(kwargs_at_value))
-        #         else:
-        #             raise RuntimeError(
-        #                 'Unexpected kwargs_at_value: {}'.format(
-        #                     kwargs_at_value))
-
         try:
-            LOGGER.info(f'{ind.nt(3)}pm.attributeQuery(\'{attr.attrName()}\', '
-                         f'n=\'{attr.node()}\', **{query_args})')
             value = pm.attributeQuery(attr.attrName(), n=attr.node(),
                                       **query_args)
-            LOGGER.info(f'{ind.nt(4)}value: {value}')
         except TypeError as e:
             LOGGER.warning(str(e))
             LOGGER.warning(f"Unable to query initial value for {_}, through "
                          "attributeQuery, using addAttr(q=True) instead")
             # value = ' '
             query_args['query'] = True
-            LOGGER.warning(f'{ind.nt(4)}pm.addAttr(\'{str(attr)}\', '
-                         f'**{query_args})')
+            LOGGER.warning(f'pm.addAttr(\'{str(attr)}\', **{query_args})')
             # Use maya.cmds instead of pymel because of error raising in pm
             try:
                 value = pm.addAttr(str(attr), **query_args)
@@ -70,12 +46,8 @@ def get_attr_kwargs(attr, prefix=''):
         # value overrides
         if _ == 'parent':
             try:
-                LOGGER.info(f'value: {value} ({type(value)})')
-                LOGGER.info(f'attr: {attr} ({type(attr)})')
                 value_name = value.attrName(includeNode=True)
                 attr_name = attr.attrName(includeNode=True)
-                LOGGER.info(f'value_name: {value_name}')
-                LOGGER.info(f'attr_name: {attr_name}')
                 value = None
             except Exception as e:
                 LOGGER.error(str(e))
@@ -89,14 +61,8 @@ def get_attr_kwargs(attr, prefix=''):
             if value in FORBIDDEN_DATA_TYPES:
                 LOGGER.info(f'Ignoring forbidden attributeType {value}.')
                 value = None
-
-        LOGGER.info(f'{ind.nt(3)}{_}: {value} ({type(value)})')
         if value is not None:
             kwargs[_] = value
-
-    LOGGER.info(f'{attr} kwargs:')
-    # pprint.pprint(kwargs)
-
     at = kwargs.get('at')
     dt = kwargs.get('dt')
     if at and dt:
