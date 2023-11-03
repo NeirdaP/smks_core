@@ -80,8 +80,10 @@ class MayaAssetStructureManager(Asset):
         if not limb_settings:
             limb_settings = self.get_limb_settings(limb_type)
         limb_settings.global_index = self._get_next_global_index()
-        return self._LIMB_TYPE(limb_settings=limb_settings, parent=parent_limb,
-                               position=position)
+        new_limb = self._LIMB_TYPE(limb_settings=limb_settings,
+                                   parent=parent_limb, position=position)
+        self.run_progress_handlers()
+        return new_limb
 
     def add_recursive_children_limbs(self, hierarchy_dict, limb):
         """
@@ -102,9 +104,6 @@ class MayaAssetStructureManager(Asset):
         if not isinstance(hierarchy_dict, (dict, OrderedDict)):
             raise TypeError(f'Expected {(dict, OrderedDict)}, got '
                             f'{type(hierarchy_dict)}.')
-
-        self.progress_status = limb.model.name()
-        LOGGER.info(f'self.progress_status: {self.progress_status}')
 
         children_limbs_list = hierarchy_dict.get(self._CHILDREN_KEY)
         side = hierarchy_dict.get('side')
@@ -127,7 +126,6 @@ class MayaAssetStructureManager(Asset):
                 child = self.add_child_limb(limb, child_limb_settings)
                 # method recursively runs itself
                 self.add_recursive_children_limbs(child_limb_dict, child)
-                self.progress += 1
 
     def apply_preset(self, asset_structure_dict):
         """
@@ -143,6 +141,4 @@ class MayaAssetStructureManager(Asset):
             raise MissingRootError('Cannot import an asset structure. Please '
                                    'create an asset root first.')
         root_asset_structure = asset_structure_dict.get(PymonkEnum.ROOT)
-        depth = count_key_occurrences(asset_structure_dict, self._CHILDREN_KEY)
-        LOGGER.info(f'depth: {depth} {type(depth)}')
         self.add_recursive_children_limbs(root_asset_structure, root)

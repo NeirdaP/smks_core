@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_mod_manager import \
     MayaLimbModManager
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class MayaLimbRigManager(MayaLimbModManager):
@@ -44,4 +45,6 @@ class MayaLimbRigManager(MayaLimbModManager):
         self.delete_rig()
         self.delete_mod()
         self.delete_guides()
+        if self.model.type == PymonkEnum.ROOT:
+            return
         self.delete_model()

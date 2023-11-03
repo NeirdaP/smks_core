@@ -115,9 +115,6 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
 
     def build_guide_elements(self):
         model = self.model
-        if self.progress is None:
-            self.progress = 0
-        LOGGER.info(f'Building {self.label} guides...')
         # limb_settings = self.limb_settings
         limb_settings = LimbSettingsManager.get_from_pymel_limb(model)
         # Create an instance of GuideBuilder
@@ -126,12 +123,10 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
             # Ask the guide_builder to create the guides
             guide_builder.build()
             guide_builder.post_create()
-        self.progress += 1
-        self.progress_status = f'{self} guides building Done.'
+        self.run_progress_handlers()
 
     def build_guides(self, recursive=False):
         self.build_guide_elements()
-        self.run_progress_handlers()
         if recursive:
             for child in self.children:
                 child.add_handlers(self.handlers)
