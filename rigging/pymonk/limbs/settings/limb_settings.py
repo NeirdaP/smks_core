@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
+    MissingPymelLimbAttributeError
 from smks_core.rigging.pymonk.limbs.settings._abstract_limb_settings import \
     _AbstractLimbSettings
 from smks_core.rigging.pymonk.builders.limb_initializers.limb_initializer import LimbInitializer
@@ -58,8 +60,12 @@ class LimbSettings(_AbstractLimbSettings):
         """
         rig_builders = []
         for attr_name, builder_type in input_list:
-            if attr_name is None or limb_model.get_attribute(attr_name).get():
-                rig_builders.append(builder_type(limb_model, self))
+            try:
+                if (attr_name is None or
+                        limb_model.get_attribute(attr_name).get()):
+                    rig_builders.append(builder_type(limb_model, self))
+            except MissingPymelLimbAttributeError:
+                continue
         return tuple(rig_builders)
 
     def initialize(self, pymel_limb):

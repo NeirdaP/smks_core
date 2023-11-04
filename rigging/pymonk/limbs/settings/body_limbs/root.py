@@ -19,7 +19,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 class Root(CenterLimbSettings):
     def __init__(self):
-        super(Root, self).__init__()
+        super().__init__()
         self.graph_offset = (0, 0)
         self.graph_direction = (0, 1)
         self.offset = (0, 0, 0)

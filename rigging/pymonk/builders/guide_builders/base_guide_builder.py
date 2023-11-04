@@ -21,6 +21,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import (check_item_matrix,
                                          get_local_normalized_vector,
                                          get_distance_between_items, )
@@ -136,20 +137,16 @@ class BaseGuideBuilder(AbstractGuideBuilder):
 
     def _create_guide_controllers(self):
         LOGGER.info('Creating guide_controllers...')
-        LOGGER.debug(f'Using shape preset {self.shape_preset} for {self} guide '
-                     f'controllers...')
         for i, guide_joint in enumerate(self.guide_joints):
             size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
             shapes = self._create_joint_shape(joint=guide_joint,
                                               shape_preset=self.shape_preset,
                                               color=self.color)
-            LOGGER.debug(f'shapes: {shapes}')
             for j, shape in enumerate(shapes):
-                LOGGER.debug(f'PymonkEnum.DEFAULT_FK_CONTROLLER:'
-                            f' {PymonkEnum.DEFAULT_FK_CONTROLLER}')
                 if self.shape_preset == ShapePresets.CIRCLE:
                     make_circle_node = self._create_node(
-                        'makeNurbCircle', extra_part=f'{i + 1}_jntShape{j}',
+                        NodeTypes.MAKE_NURB_CIRCLE,
+                        extra_part=f'{i + 1}_jntSha{j}',
                         pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)
                     pm.connectAttr(guide_joint.radius, make_circle_node.radius)
@@ -161,13 +158,9 @@ class BaseGuideBuilder(AbstractGuideBuilder):
                 else:
                     scale_factor_attribute = add_shape_scale_factor_attribute(
                         shape)
-                    LOGGER.debug(f'scale_factor_attribute: '
-                                f'{scale_factor_attribute}')
                     for axis in pm.listAttr(scale_factor_attribute)[1:]:
                         destination_attribute = \
                             f'{scale_factor_attribute.node()}.{axis}'
-                        LOGGER.debug(f'destination_attribute: '
-                                    f'{destination_attribute}')
                         pm.connectAttr(guide_joint.radius,
                                        destination_attribute)
                 # set_color(shape, self.color)
@@ -246,8 +239,15 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         pm.refresh()
         pm.disconnectAttr(source_shape.worldSpace[0], dest_shape.create)
 
-    def mirror_limb_guides(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1),
-                           custom_shapes=False):
+    def mirror(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1),
+               custom_shapes=False):
+        """
+        Mirror guides based on given mirror_pymel_limb
+        :param mirror_pymel_limb:
+        :param mirror_vector:
+        :param custom_shapes:
+        :return:
+        """
         pymel_limb = self.pymel_limb
         if mirror_pymel_limb == pymel_limb:
             raise MirrorPymelLimbError('Expected a mirror_pymel_limb different'

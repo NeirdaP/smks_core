@@ -15,7 +15,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 class Sole(SideLimbSettings):
     def __init__(self):
-        super(Sole, self).__init__()
+        super().__init__()
+
         self.graph_offset = [0, 1.5]
         self.offset = (0, 0, 0)
         self.segments = 3

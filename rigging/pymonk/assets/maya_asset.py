@@ -2,6 +2,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.assets.maya_asset_structure_manager import  (
     MayaAssetStructureManager)
+from smks_core.rigging.pymonk.builders.guide_builders.guide_builder import \
+    GuideBuilder
 
 from smks_core.utils.maya.xforms import get_mirror_position
 from smks_core.utils.maya.sides import get_mirror_side_name
@@ -172,6 +174,7 @@ class MayaAsset(MayaAssetStructureManager):
                                f'got: {mirror_child}.')
         return mirror_child
 
+
     def mirror(self, limb, mirror_vector=(-1, 1, 1), recursive=False):
         """
         Mirror the children of the given limb along the specified mirror_vector,
@@ -214,6 +217,15 @@ class MayaAsset(MayaAssetStructureManager):
         """Build all asset guides."""
         self.root.add_handlers(self.handlers)
         self.root.build_guides(recursive=True)
+
+    def mirror_all_guides(self, from_side=PymonkEnum.LEFT,
+                          mirror_vector=(-1, 1, 1), custom_shapes=False):
+        """Mirror all asset guides."""
+        self.root.add_handlers(self.handlers)
+        self.root.mirror_guides(from_side=from_side,
+                                mirror_vector=mirror_vector,
+                                custom_shapes=custom_shapes,
+                                recursive=True)
 
     def delete_all_guides(self):
         """Delete all asset guides."""

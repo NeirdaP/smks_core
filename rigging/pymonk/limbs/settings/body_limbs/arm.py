@@ -42,5 +42,4 @@ class Arm(SideLimbSettings):
             # (AttributesEnum.ADD_RIBBON, RibbonRigBuilder),
             (AttributesEnum.ADD_RIBBON, IkSplineRigBuilder),
             (None, PostRigBuilder),
-
         )

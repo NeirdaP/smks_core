@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya.xforms import (get_local_normalized_vector,
                                          get_distance_between_items)
@@ -20,14 +21,18 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._guide_builders = self.limb_settings.get_guide_builders(self.model)
 
     @property
     def guide_builder(self):
-        builders_amount = len(self._guide_builders)
+        guide_builders = self.limb_settings.get_guide_builders(self.model)
+        builders_amount = len(guide_builders)
+        assert builders_amount, (f'Expected a guide_builder for {self}, got: '
+                                 f'{builders_amount}.')
         assert builders_amount == 1, (f'Expected only one single '
-                                      f'guide_builder, got {builders_amount}.')
-        return self._guide_builders[0]
+                                      f'guide_builder for {self}, '
+                                      f'got {builders_amount}.')
+        guide_builder = guide_builders[0]
+        return guide_builder
 
     def unparent_child_limbs(self):
         """
@@ -131,6 +136,39 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
             for child in self.children:
                 child.add_handlers(self.handlers)
                 child.build_guides(recursive=recursive)
+
+    def mirror_guides(self, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+                      custom_shapes=False, recursive=False):
+        """
+        Get mirror limb, if any, and runs its guide_builder.mirror method.
+        If recursive argument is set to True, also runs on every child limb
+        with the same side as from_side
+        :param mirror_vector: (tuple)
+        :param from_side: Side name from which operate the mirror (example:
+        from Left to Right). (str)
+        :param custom_shapes: set to True to also mirror the guides shape (bool)
+        :param recursive: (bool)
+        """
+        LOGGER.info(f'Mirroring {self}...')
+        if self.is_sided and self.side == from_side:
+            mirror_limb = self.get_mirror_limb()
+            LOGGER.info(f'    mirror_limb: {mirror_limb}')
+            if mirror_limb:
+                self.guide_builder.mirror(
+                    mirror_pymel_limb=mirror_limb.model,
+                    mirror_vector=mirror_vector, custom_shapes=custom_shapes)
+                LOGGER.info(f'        {self} has been mirrored.')
+            else:
+                LOGGER.info(f'        {self} has no mirror limb and has been '
+                            f'skipped.')
+        else:
+            LOGGER.info(f'    {self} is not from side {from_side} and '
+                        f'has been skipped.')
+        self.run_progress_handlers()
+        if recursive:
+            for child in self.children:
+                child.add_handlers(self.handlers)
+                child.mirror_guides(recursive=recursive)
 
     def delete_guides(self, recursive=False):
         """
