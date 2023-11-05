@@ -8,6 +8,7 @@ class RigElements():
     """
     NURBS_CURVE = 'nurbsCurve'
     CONTROLLER = 'controller'
+    GUIDE_LOCK = 'guide_lock'
     PRESET_CURVE = 'preset_curve'
     FRAME = 'frame'
     LOCATOR = 'locator'
@@ -38,6 +39,7 @@ class RigElements():
         CONTROLLER: MayaShapes.NURBS_CURVE,
         PRESET_CURVE: MayaShapes.NURBS_CURVE,
         FRAME: MayaShapes.NURBS_CURVE,
+        GUIDE_LOCK : MayaShapes.NURBS_CURVE,
         LOCATOR: MayaShapes.LOCATOR,
         POLE_VECTOR: MayaShapes.LOCATOR,
         GUIDE: MayaShapes.NURBS_SURFACE,

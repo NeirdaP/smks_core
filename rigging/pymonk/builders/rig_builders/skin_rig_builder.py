@@ -14,7 +14,7 @@ class SkinRigBuilder(BaseRigBuilder):
     built).
     """
     def __init__(self, pymel_limb, limb_settings):
-        super(SkinRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
 
     def _connect_fk_controllers(self):
         """

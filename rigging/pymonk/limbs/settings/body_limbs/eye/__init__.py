@@ -1,5 +1,7 @@
 from smks_core.rigging.pymonk.builders.rig_builders.herge_eye_rig_builder import \
     HergeEyeRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.skin_rig_builder import \
+    SkinRigBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import (
@@ -80,6 +82,7 @@ class Eye(SideLimbSettings):
             (None, PreRigBuilder),
             (AttributesEnum.CARTOON_STYLE, EyeRigBuilder),
             (AttributesEnum.HERGE_STYLE, HergeEyeRigBuilder),
+            (AttributesEnum.HERGE_STYLE, SkinRigBuilder),
             (None, PostRigBuilder))
 
     def initialize(self, pymel_limb):

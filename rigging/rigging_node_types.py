@@ -18,6 +18,7 @@ class RiggingNodeTypes:
     # Pymonk
     LIMB = 'limb'
     GUIDE = 'guide'
+    GUIDE_LOCK = 'guide_lock'
 
     # External
     BCS_NODE = 'bcs_node'

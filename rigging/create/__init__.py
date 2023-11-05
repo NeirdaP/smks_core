@@ -185,6 +185,39 @@ def controller(
     return new_controller
 
 
+def guide_lock(
+        core_name='new_guide_lock#',
+        matrix=IDENTITY,
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        parent=None,
+        side=None,
+        extra_part='',
+        scale=DEFAULT_SCALE,
+        shape_direction=DEFAULT_AIM_AXIS,
+        shape_preset=DEFAULT_CONTROLLER,
+        line_width=-1,
+        transform_type=DEFAULT_TRANSFORM_TYPE):
+    """
+    Return a new controller item
+    """
+    _rig_element = RigElements.GUIDE_LOCK
+    new_controller = abstract.dag_node(
+        name=naming_convention.get_name(
+            core_name=core_name, item_type=_rig_element, side=side,
+            extra_part=extra_part),
+        parent=parent,
+        shape_type=RigElements.shape_type(_rig_element),
+        matrix=matrix,
+        scale=scale,
+        shape_direction=shape_direction,
+        shape_preset=shape_preset,
+        transform_type=transform_type if transform_type else
+        RigElements.transform_type(_rig_element),
+        line_width=line_width
+    )
+    return new_controller
+
+
 def frame(
         core_name='new_controller#',
         matrix=IDENTITY,

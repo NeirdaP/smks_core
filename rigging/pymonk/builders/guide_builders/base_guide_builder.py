@@ -180,10 +180,10 @@ class BaseGuideBuilder(AbstractGuideBuilder):
         #                            parent=None,
         #                            extra_part='lock',
         #                            transform_type=DEFAULT_TRANSFORM_TYPE)
-        lock_item = create.controller(
+        lock_item = create.guide_lock(
             guide, matrix=pm.xform(guide, q=True, ws=True, matrix=True),
             parent=self.guide_locks_grp,
-            extra_part='lock',
+            # extra_part='lock',
             scale=(guide.radius.get() * .75,) * 3,
             shape_preset=ShapePresets.AXES_CTR,
             line_width=PymonkEnum.CONTROLLER_WIDTH,

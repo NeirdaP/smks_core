@@ -118,6 +118,7 @@ class NamingConvention(object):
                 RiggingNodeTypes.FK_JOINT: 'fk',
                 RiggingNodeTypes.GROUP: 'grp',
                 RiggingNodeTypes.GUIDE: 'guide',
+                RiggingNodeTypes.GUIDE_LOCK : 'guide_lock',
                 RiggingNodeTypes.INPUT_BS: 'input_bs',
                 RiggingNodeTypes.IK_JOINT: 'ik',
                 RiggingNodeTypes.LIMB: 'limb',

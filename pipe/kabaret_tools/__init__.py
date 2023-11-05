@@ -22,6 +22,7 @@ class KabaretFlowError(Exception):
 
 
 def is_organ_task(task):
+    return True  # TO REMOVE LATER (when Kabaret is fixed)
     from smks_studio.flow.organ.project.bank.asset_task import AssetTask
     if isinstance(task, AssetTask):
         return True
