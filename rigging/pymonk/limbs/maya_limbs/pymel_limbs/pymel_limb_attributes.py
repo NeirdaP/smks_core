@@ -177,6 +177,7 @@ class AttributesEnum:
 
     # Reverse Foot Attributes
     ROLL = DoubleAttr('roll')
+    ROLL_OFFSET = DoubleAttr('roll_offset')
     ROLL_BREAK_ANGLE = DoubleAttr('roll_break_angle')
     ROLL_BREAK_DECREASE_LIMIT = DoubleAttr('roll_break_decrease_limit')
     TOES_FLEX = DoubleAttr('toes_flex')

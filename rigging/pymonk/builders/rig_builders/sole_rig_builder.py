@@ -36,6 +36,8 @@ class SoleRigBuilder(IkRigBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super().__init__(pymel_limb, limb_settings)
+        self._roll_anim_attr = None
+        self._roll_offset_attr = None
         self._roll_attr = None
         self._roll_break_angle_attr = None
         self._roll_break_decrease_limit_attr = None
@@ -79,6 +81,14 @@ class SoleRigBuilder(IkRigBuilder):
     @property
     def roll_attr(self):
         return self._roll_attr
+
+    @property
+    def roll_anim_attr(self):
+        return self._roll_anim_attr
+
+    @property
+    def roll_offset_attr(self):
+        return self._roll_offset_attr
 
     @property
     def roll_break_angle_attr(self):
@@ -681,39 +691,55 @@ class SoleRigBuilder(IkRigBuilder):
         """
         Create all necessary attribute for the reverse, on the foot controller.
         """
+        # Anim attributes
         foot_ik_anim = self.foot_ik_anim
         add_attr(foot_ik_anim, 'separator', 'Foot')
-        self._roll_attr = add_attr(foot_ik_anim, 'double', AttributesEnum.ROLL,
-                                   min_value=self.DefaultValues.MIN_ROT,
-                                   max_value=self.DefaultValues.MAX_ROT)
+        dv = self.DefaultValues
+        self._roll_anim_attr = add_attr(foot_ik_anim, 'double',
+                                        AttributesEnum.ROLL,
+                                        min_value=dv.MIN_ROT,
+                                        max_value=dv.MAX_ROT)
         self._roll_break_angle_attr = add_attr(foot_ik_anim, 'double',
                                                AttributesEnum.ROLL_BREAK_ANGLE,
-                                               min_value=self.DefaultValues.MIN_BREAK,
-                                               max_value=self.DefaultValues.MAX_BREAK,
-                                               dv=self.DefaultValues.BREAK)
+                                               min_value=dv.MIN_BREAK,
+                                               max_value=dv.MAX_BREAK,
+                                               dv=dv.BREAK)
+
+        self._foot_flex_attr = add_attr(foot_ik_anim, 'double',
+                                        AttributesEnum.FOOT_FLEX,
+                                        min_value=dv.MIN_ROT,
+                                        max_value=dv.MAX_ROT)
+        self._toes_flex_attr = add_attr(foot_ik_anim, 'double',
+                                        AttributesEnum.TOES_FLEX,
+                                        min_value=dv.MIN_ROT,
+                                        max_value=dv.MAX_ROT)
+        self._toes_twist_attr = add_attr(foot_ik_anim, 'double',
+                                         AttributesEnum.TOES_TWIST,
+                                         min_value=dv.MIN_ROT,
+                                         max_value=dv.MAX_ROT)
+        self._bank_attr = add_attr(foot_ik_anim, 'double',
+                                   AttributesEnum.BANK,
+                                   min_value=dv.MIN_ROT,
+                                   max_value=dv.MAX_ROT)
+
+        # ik_anim_null attributes
         foot_ik_anim_null = foot_ik_anim.getParent()
         self._roll_break_decrease_limit_attr = add_attr(
             foot_ik_anim_null, 'double',
             AttributesEnum.ROLL_BREAK_DECREASE_LIMIT,
-            min_value=self.DefaultValues.MIN_BREAK,
-            max_value=self.DefaultValues.MAX_BREAK,
-            dv=self.DefaultValues.BREAK_DECREASE)
-
-        self._foot_flex_attr = add_attr(foot_ik_anim, 'double',
-                                        AttributesEnum.FOOT_FLEX,
-                                        min_value=self.DefaultValues.MIN_ROT,
-                                        max_value=self.DefaultValues.MAX_ROT)
-        self._toes_flex_attr = add_attr(foot_ik_anim, 'double',
-                                        AttributesEnum.TOES_FLEX,
-                                        min_value=self.DefaultValues.MIN_ROT,
-                                        max_value=self.DefaultValues.MAX_ROT)
-        self._toes_twist_attr = add_attr(foot_ik_anim, 'double',
-                                         AttributesEnum.TOES_TWIST,
-                                         min_value=self.DefaultValues.MIN_ROT,
-                                         max_value=self.DefaultValues.MAX_ROT)
-        self._bank_attr = add_attr(foot_ik_anim, 'double', AttributesEnum.BANK,
-                                   min_value=self.DefaultValues.MIN_ROT,
-                                   max_value=self.DefaultValues.MAX_ROT)
+            min_value=dv.MIN_BREAK,
+            max_value=dv.MAX_BREAK,
+            dv=dv.BREAK_DECREASE)
+        self._roll_offset_attr = add_attr(
+            foot_ik_anim_null, 'double',
+            AttributesEnum.ROLL_OFFSET,
+            min_value=dv.MIN_ROT,
+            max_value=dv.MAX_ROT)
+        self._roll_attr = add_attr(
+            foot_ik_anim_null, 'double',
+            AttributesEnum.ROLL,
+            min_value=dv.MIN_ROT,
+            max_value=dv.MAX_ROT)
 
     def _get_negate_break_angle_attr(self):
         """
@@ -737,6 +763,17 @@ class SoleRigBuilder(IkRigBuilder):
         mdl.input1.set(-1)
         pm.connectAttr(input_attr, mdl.input2)
         return mdl.output
+
+    def _get_roll_compute_attr(self):
+        """Function that connects self.roll_anim_attr and
+        self.roll_offset_attr to an addDoubleLinear node to get the sum of
+        them, then connects the output value to the self.roll_attr"""
+
+        add = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+                                extra_part='foot_roll_compute')
+        pm.connectAttr(self.roll_anim_attr, add.input1)
+        pm.connectAttr(self.roll_offset_attr, add.input2)
+        return add.output
 
     def _get_roll_minus_break_angle_attr(self):
         negate_break_angle_attr = self._get_negate_break_angle_attr()
@@ -767,7 +804,7 @@ class SoleRigBuilder(IkRigBuilder):
         degrees, as roll progressively goes over the break angle value.
         :rtype: pm.Attribute
         """
-        cnd = self._create_node('condition', extra_part='toes_break_angle')
+        cnd = self._create_node(NodeTypes.CONDITION, extra_part='toes_break_angle')
         cnd.operation.set(4)  # set to Less Than
         pm.connectAttr(self.roll_attr, cnd.firstTerm)
         pm.connectAttr(self.roll_break_angle_attr, cnd.secondTerm)
@@ -782,7 +819,7 @@ class SoleRigBuilder(IkRigBuilder):
         :return: foot tip rotation value based on foot roll and break angle.
         :rtype: pm.Attribute
         """
-        cnd = self._create_node('condition', extra_part='tip_break_angle')
+        cnd = self._create_node(NodeTypes.CONDITION, extra_part='tip_break_angle')
         cnd.operation.set(2)  # set to Greater Than
         pm.connectAttr(self.roll_attr, cnd.firstTerm)
         pm.connectAttr(self.roll_break_angle_attr, cnd.secondTerm)
@@ -798,7 +835,10 @@ class SoleRigBuilder(IkRigBuilder):
         - self.tip_offset_null.rx
         - self.heel_offset_null.rx
         """
+        roll_compute_attr = self._get_roll_compute_attr()
+        pm.connectAttr(roll_compute_attr, self.roll_attr)
         roll_minus_break_angle_attr = self._get_roll_minus_break_angle_attr()
+
         roll_break_decrease_attr = self._get_roll_break_decrease_attr()
         toes_break_angle_attr = self._get_toes_break_angle_attr(
             roll_break_decrease_attr)
@@ -886,14 +926,15 @@ class SoleRigBuilder(IkRigBuilder):
         return foot_parent_limb.get_ik_offset_null()
 
     def _connect_swing_attrs(self):
+        dv = self.DefaultValues
         tip_swing_attr = add_attr(self.foot_ik_anim, 'double',
                                   AttributesEnum.TIP_SWING,
-                                  min_value=self.DefaultValues.MIN_ROT,
-                                  max_value=self.DefaultValues.MAX_ROT)
+                                  min_value=dv.MIN_ROT,
+                                  max_value=dv.MAX_ROT)
         heel_swing_attr = add_attr(self.foot_ik_anim, 'double',
                                    AttributesEnum.HEEL_SWING,
-                                   min_value=self.DefaultValues.MIN_ROT,
-                                   max_value=self.DefaultValues.MAX_ROT)
+                                   min_value=dv.MIN_ROT,
+                                   max_value=dv.MAX_ROT)
         pm.connectAttr(tip_swing_attr, self.sole_tip_offset_locator.ry)
         pm.connectAttr(heel_swing_attr, self.sole_heel_offset_locator.ry)
 
@@ -917,9 +958,10 @@ class SoleRigBuilder(IkRigBuilder):
         # self._parent_sole_controllers_to_foot_ik_anim()
         self._update_foot_ik_anim_shape()
         self._create_sole_attributes()
-        roll_attr = self.roll_attr
-        self.positive_roll_attr = self._get_sign_condition_attr(roll_attr, 1)
-        self.negative_roll_attr = self._get_sign_condition_attr(roll_attr, 0)
+        self.positive_roll_attr = self._get_sign_condition_attr(self.roll_attr,
+                                                                1)
+        self.negative_roll_attr = self._get_sign_condition_attr(
+            self.roll_anim_attr, 0)
         self._connect_roll_and_break_attrs()
         self._connect_bank_attr()
         self._connect_swing_attrs()
