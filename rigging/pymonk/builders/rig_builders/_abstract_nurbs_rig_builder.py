@@ -3,29 +3,25 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.rigging.ribbon_tools import attach_ribbon
 from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.utils.maya.axes import AXES
 
 from smks_core.utils.python.math_tools import perpendicular_vector
 
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.rigging.skinning import copy_skin
 from smks_core.rigging.blendshape_tools import add_input_blendshape
 
-from smks_core.utils.python.math_tools import similar_float_lists, \
-    compare_list_values
-from smks_core.utils.maya import axes
-from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.display import set_color
 
-from smks_core.rigging import mass_conservation
+from smks_core.utils.maya.axes import get_axis_from_vector
+from smks_core.utils.maya.attributes import add_attr
+
+from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.rigging.shapes_lib import ShapePresets
-from smks_core.rigging.xforms import position_to_matrix
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
-    pymel_limb_exceptions import ExistingTipJointError, \
-    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError
+    pymel_limb_exceptions import (MissingPymelLimbAttributeError,
+                                  PymelLimbMultiAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -44,9 +40,8 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
     IkSpline rigs.
     """
 
-    def __init__(self, pymel_limb, limb_settings):
-        super(_AbstractNurbsRigBuilder, self).__init__(pymel_limb,
-                                                       limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         try:
             self.sections = self.pymel_limb.sections.get()
@@ -76,7 +71,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         # self.use_history = True
         self.name_args['core_name'] = f'{self.label}_nurbs'
 
-        self._skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
+        self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 
     # Properties for items to be created
     anim_grp = item_limb_property('anim_grp', None)
@@ -123,6 +118,14 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
     def followers_display_attr(self):
         return self.pymel_limb.get_attribute(
             AttributesEnum.FOLLOWERS_DISPLAY)
+
+    @property
+    def limb_stretch_amount_attr(self):
+        return self.pymel_limb.get_attribute(AttributesEnum.STRETCH_AMOUNT)
+
+    @property
+    def limb_mass_comp_amount_attr(self):
+        return self.pymel_limb.get_attribute(AttributesEnum.MASS_COMP_AMOUNT)
 
     # @property
     # def length_attr(self):
@@ -419,64 +422,102 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         self.current_length_attr = current_length_attr
         self.rest_length_attr = rest_length_attr
 
+    def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr):
+        """
+        :param stretch_ratio_system_attr: attribute that always holds the value
+        of stretch ratio of the system.
+        :return: resulting attribute that is equal to:
+        - Default Value (1.0) if stretch_ratio_anim == 0.
+        - stretch_ratio_system if stretch_ratio_anim == 1.
+        """
+        default_value = 1.0
+        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
+                              extra_part='stretch_ratio')
+        pm.connectAttr(stretch_ratio_system_attr, blend_colors.color1R)
+        # pm.connectAttr(, bend_colors.color2R)
+        blend_colors.color2R.set(default_value)
+        pm.connectAttr(self.limb_stretch_amount_attr, blend_colors.blender)
+        return blend_colors.outputR
+
+    def _get_optional_mass_comp_attr(self, mass_comp_system_attr):
+        """
+        :param mass_comp_system_attr: attribute that always holds the value
+        of mass compensation of the system.
+        :return: resulting attribute that is equal to:
+        - Default Value (1.0) if mass_comp_anim == 0.
+        - mass_comp_system if mass_comp_anim == 1.
+        """
+        default_value = 1.0
+        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
+                                         extra_part='mass_comp')
+        pm.connectAttr(mass_comp_system_attr, blend_colors.color1R)
+        # pm.connectAttr(, bend_colors.color2R)
+        blend_colors.color2R.set(default_value)
+        pm.connectAttr(self.limb_mass_comp_amount_attr, blend_colors.blender)
+        return blend_colors.outputR
+
+    def _get_mass_comp_source_attr(self, axis, stretch_ratio_attr,
+                                   mass_comp_attr):
+        if axis == get_axis_from_vector(self.aim_vector):
+            return stretch_ratio_attr
+        else:
+            return mass_comp_attr
+
+    def _get_mass_comp_destination_attr(self, joint, axis):
+        destination = f'{joint}.s{axis}'
+        connections = set(pm.listConnections(destination, p=True))
+        if connections:
+            for i, connection in enumerate(connections):
+                name = f'{joint}{i + 1}_scale{axis}_mass_comp'
+                mult = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+                                         extra_part=name)
+                pm.connectAttr(connection, mult.input1)
+                pm.connectAttr(mult.output, destination,
+                               force=True)
+                destination = mult.input2
+        return destination
+
     def _add_mass_compensation(self, follower_skin_joints):
-        """Add Mass Compensation."""
-        ind = Indent(0)
-        # length_attr = self.length_attr
+        """
+        :param follower_skin_joints: list of follower skin joints (follower
+        of the bend deformation system)
+        """
         assert isinstance(self.current_length_attr, pm.Attribute), \
             f'Expected a Pymel Attribute, got: {self.current_length_attr} of ' \
             f'type: {type(self.current_length_attr)}.'
 
         # Add attributes
-        # rest_length_attr = self._add_attr('double', 'rest_length',
-        #                                   dv=self.length)
-        # current_length_attr = self._add_attr('double', 'current_length',
-        #                                      dv=self.length)
         self._add_attr('separator', ln='stretch_info', nn='[STRETCH INFO]')
-        stretch_ratio_attr = self._add_attr('double', 'stretch_ratio', dv=1.0)
-        mass_comp_attr = self._add_attr('double', 'mass_compensation', dv=1.0)
+        system_stretch_ratio_attr = self._add_attr('double', 'stretch_ratio',
+                                                   dv=1.0)
+        system_mass_comp_attr = self._add_attr('double', 'mass_compensation',
+                                               dv=1.0)
 
         # Connect attributes
         # pm.connectAttr(length_attr, current_length_attr)
         # divide to get stretch ratio
-        stretch_ratio_md = self._create_node('multiplyDivide',
+        stretch_ratio_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
                                              extra_part='stretch_ratio')
         stretch_ratio_md.operation.set(2)
         pm.connectAttr(self.current_length_attr, stretch_ratio_md.input1X)
         pm.connectAttr(self.rest_length_attr, stretch_ratio_md.input2X)
-        pm.connectAttr(stretch_ratio_md.outputX, stretch_ratio_attr)
+        pm.connectAttr(stretch_ratio_md.outputX, system_stretch_ratio_attr)
 
-        mass_comp_output = mass_conservation.add_mass_conservation(
-            stretch_ratio_attr, core_name=self.base_name, side=self.side_name)
-        pm.connectAttr(mass_comp_output, mass_comp_attr)
+        mass_comp_output = add_mass_conservation(system_stretch_ratio_attr,
+                                                 core_name=self.base_name,
+                                                 side=self.side_name)
+        pm.connectAttr(mass_comp_output, system_mass_comp_attr)
+
+        optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
+            system_stretch_ratio_attr)
+        optional_mass_comp_attr = self._get_optional_mass_comp_attr(
+            system_mass_comp_attr)
 
         for joint in follower_skin_joints:
-            LOGGER.debug(f'{ind.nt(2)}joint: {joint}')
-            for axis in 'xyz':
-                LOGGER.debug(f'{ind.nt(3)}axis: {axis}')
-                if axis == axes.get_axis_from_vector(self.aim_vector):
-                    source = stretch_ratio_attr
-                else:
-                    source = mass_comp_attr
-                LOGGER.debug(f'{ind.nt(3)}source: {source}')
-                destination = f'{joint}.s{axis}'
-                connections = set(pm.listConnections(destination, p=True))
-                if connections:
-                    LOGGER.debug(
-                        f'{ind.nt(3)}Found {len(connections)} already existing '
-                        f'connection on destination attr {destination}')
-                    for i, connection in enumerate(connections):
-                        LOGGER.debug(f'{ind.nt(4)}- {connection}')
-
-                        name = f'{joint}{i + 1}_scale{axis}_mass_comp'
-                        LOGGER.debug(f'{ind.nt(5)}Creating multDoubleLinear '
-                                     f'node with name {name}')
-                        mult = self._create_node('multDoubleLinear',
-                                                 extra_part=name)
-                        pm.connectAttr(connection, f'{mult}.input1')
-                        pm.connectAttr(f'{mult}.output', destination,
-                                       force=True)
-                        destination = f'{mult}.input2'
+            for axis in AXES:
+                source = self._get_mass_comp_source_attr(
+                    axis, optional_stretch_ratio_attr, optional_mass_comp_attr)
+                destination = self._get_mass_comp_destination_attr(joint, axis)
                 pm.connectAttr(source, destination)
 
     def _add_skin_proxy_on_joints(self, joints_list):

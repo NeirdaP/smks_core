@@ -1,8 +1,8 @@
-from abc import ABC, abstractmethod
-
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, Indent, SPACE
+from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_attribute_manager import \
+    MayaLimbAttributeManager
 from smks_core.utils.maya.attributes import lock_attributes
 
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -39,7 +39,7 @@ class NodeOperations:
     MULT = 'mult'
 
 
-class AbstractBuilder(ABC):
+class AbstractBuilder(MayaLimbAttributeManager):
     """
     Common maya items creation methods such as:
     - create_node

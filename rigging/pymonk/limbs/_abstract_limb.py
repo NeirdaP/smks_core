@@ -1,4 +1,3 @@
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class _AbstractLimb(object):

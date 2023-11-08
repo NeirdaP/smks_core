@@ -4,6 +4,8 @@ import smks_core.utils.maya.attributes.add
 from pymel.internal.factories import virtualClasses
 
 from smks_core.logging import SPACE, Indent
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model import \
+    AttributeModel
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.exceptions import AttributeNameError
@@ -195,6 +197,29 @@ class MayaLimbModel(AbstractPymelLimb):
             return add_attr(*new_args, **kwargs)
         except AttributeNameError as e:
             raise e
+
+    @unlock
+    def add_limb_attribute(self, attribute_model, dv=None):
+        """
+        Add a new attribute to self (PymelLimb) and set its default value.
+        WARNING: Duplicate of MayaLimbAttributesManager.add_limb_attribute
+        method.
+        :param attribute_model:
+        :type attribute_model: AttributeModel
+        :param dv: default value
+        :type dv: Any
+        :return: newly created Pymel attribute.
+        :rtype: pm.Attribute
+        """
+        assert (isinstance(attribute_model, AttributeModel)), \
+            f'Expected an AttributeModel, got: {attribute_model} (type: ' \
+            f'{type(attribute_model)})'
+        attr_type = attribute_model.attribute_type
+        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
+        kwargs = attribute_model.get_kwargs()
+        if dv:
+            kwargs['dv'] = dv
+        return add_attr(self, attr_type, str(attribute_model), **kwargs)
 
     def add_enum_attr(self, attr_name):
         """

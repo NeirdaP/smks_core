@@ -15,8 +15,8 @@ class FootIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    def __init__(self, pymel_limb, limb_settings):
-        super(FootIkRigBuilder, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     ik_tip_anim = item_limb_property(AttributesEnum.IK_TIP_ANIM, None)
     ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)

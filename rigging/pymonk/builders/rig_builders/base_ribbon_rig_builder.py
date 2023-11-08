@@ -420,6 +420,15 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
         self._get_length_curve_from_ribbon_geometry()
         self._get_length_attr(self.length_curve)
+
+        # TO DO - CONNECT LATER to mass compensation system
+        # self.limb_stretch_amount_attr
+        # self.limb_mass_comp_amount_attr
+        # ---------------------------
+
+        self._initialize_attribute(AttributesEnum.STRETCH_AMOUNT, dv=0)
+        self._initialize_attribute(AttributesEnum.MASS_COMP_AMOUNT, dv=0)
+
         self._add_mass_compensation(self.follower_skin_joints)
         self._add_skin_proxy()
         pm.select(self.system_grp, replace=True)

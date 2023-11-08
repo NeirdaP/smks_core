@@ -10,8 +10,8 @@ class ToesRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    def __init__(self, pymel_limb, limb_settings):
-        super(ToesRigBuilder, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     # def _create_sc_ik_handles(self):
     #     """

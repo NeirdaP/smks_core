@@ -63,6 +63,7 @@ class SwitchKinematics(object):
 
     def set_fk_mode(self):
         ik_leader = self.ik_leader
+        LOGGER.info(f'ik_leader: {ik_leader}')
         fk = ik_leader.fk
         if fk:
             return f'{ik_leader.label} is already in fk mode.'

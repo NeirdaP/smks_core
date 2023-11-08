@@ -6,9 +6,8 @@ class FkParentSwitchRigBuilder(SpaceSwitchRigBuilder):
     Space Switch Rig builder that creates space switch attributes.
     """
 
-    def __init__(self, pymel_limb, limb_settings):
-        super(FkParentSwitchRigBuilder, self).__init__(pymel_limb,
-                                                       limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     def build(self):
         self._pre_build()

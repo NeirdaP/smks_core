@@ -1,7 +1,4 @@
-from abc import abstractmethod
 from smks_core.rigging.pymonk.limbs._abstract_limb import _AbstractLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.abstract_pymel_limb import \
-    AbstractPymelLimb
 
 
 class Limb(_AbstractLimb):

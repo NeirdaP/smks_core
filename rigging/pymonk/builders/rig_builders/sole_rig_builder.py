@@ -34,8 +34,8 @@ class SoleRigBuilder(IkRigBuilder):
         BREAK = 45
         BREAK_DECREASE = 90
 
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self._roll_anim_attr = None
         self._roll_offset_attr = None
         self._roll_attr = None

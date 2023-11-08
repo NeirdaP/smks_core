@@ -70,6 +70,23 @@ class AbstractRigBuilder(AbstractBuilder):
         LOGGER.debug(f'{limb} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints
 
+    def _initialize_attribute(self, attribute_model, dv=None):
+        """
+        Check if queried attribute exists or add it.
+        :param attribute_model:
+        :param dv:
+        :return:
+        """
+        try:
+            attr = self.pymel_limb.get_attribute(attribute_model)
+            if dv:
+                _dv = attr.get(dv=True)
+                if dv != _dv:
+                    raise RuntimeError(f'Expected dv: {dv}, got: {_dv}.')
+            return attr
+        except MissingPymelLimbAttributeError:
+            return self.pymel_limb.add_limb_attribute(attribute_model, dv=dv)
+
     def _get_best_skin_joint_parent(self):
         """
         Return the best suitable joint parent from parent_pymel_limb.

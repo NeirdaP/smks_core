@@ -7,6 +7,7 @@ from smks_core.exceptions import AttributeNameError
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
 from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
 from smks_core.utils.maya.axes import AXES, get_axis_from_vector
+from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import get_distance_between_items
 
 from smks_core.rigging.smart_create import get_matrix_from_position
@@ -38,8 +39,8 @@ class IkRigBuilder(BaseRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self._ik_attr = None
 
     ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
@@ -352,7 +353,9 @@ class IkRigBuilder(BaseRigBuilder):
 
     def _create_ik_handle(self):
         """
-        Create an ikHandle on self.ik_joints
+        Create an ik_handle_null and an ikHandle parented under it, on
+        self.ik_joints. Child limb builder can then use this ik_handle_null
+        example: hand anim controller controlling arm ik handle.
         """
         # create the IK
 
@@ -578,7 +581,8 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.debug(f'{ind.nt(1)}length_attr: {length_attr}')
         LOGGER.debug(f'{ind.nt(1)}default_length_attr: {default_length_attr}')
         stretch_extra_part = self._get_extra_part('stretch_ratio', i)
-        md = self._create_node('multiplyDivide', extra_part=stretch_extra_part)
+        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+                               extra_part=stretch_extra_part)
         md.operation.set(2)  # set to divide mode
         pm.connectAttr(length_attr, md.input1X)
         pm.connectAttr(default_length_attr, md.input2X)
@@ -593,7 +597,7 @@ class IkRigBuilder(BaseRigBuilder):
         stretch_mode)
         :rtype: pm.Attribute
         """
-        cnd = self._create_node('condition', extra_part='flex_stretch')
+        cnd = self._create_node(NodeTypes.CONDITION, extra_part='flex_stretch')
         pm.connectAttr(stretch_ratio_attr, cnd.firstTerm)
         cnd.secondTerm.set(1.0)
         cnd.operation.set(3)
@@ -611,7 +615,8 @@ class IkRigBuilder(BaseRigBuilder):
         :return: blended attribute
         :rtype: pm.Attribute
         """
-        blend = self._create_node('blendColors', extra_part='flex_stretch')
+        blend = self._create_node(NodeTypes.BLEND_COLORS,
+                                  extra_part='flex_stretch')
         self.pymel_limb.connect_attr(self.stretch_amount_attr, blend.blender)
         pm.connectAttr(flex_stretch_attr, blend.color1R)
         blend.color2R.set(1.0)
@@ -631,7 +636,7 @@ class IkRigBuilder(BaseRigBuilder):
         :return: blended pin attributes
         :rtype: (pm.Attribute, pm.Attribute)
         """
-        blend = self._create_node('blendColors', extra_part='pin')
+        blend = self._create_node(NodeTypes.BLEND_COLORS, extra_part='pin')
         pm.connectAttr(self.pin_amount_attr, blend.blender)
         pm.connectAttr(pin_ratio_attrs[0], blend.color1R)
         pm.connectAttr(pin_ratio_attrs[1], blend.color1G)
@@ -651,7 +656,7 @@ class IkRigBuilder(BaseRigBuilder):
         """
         if i not in (1, 2):
             raise IndexError(f'Expected either 1 or 2, got {i}.')
-        add = self._create_node('addDoubleLinear',
+        add = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
                                 extra_part=f'length{i}_offset')
         pm.connectAttr(length_offset_attr, add.input1)
         add.input2.set(1.0)
@@ -671,7 +676,7 @@ class IkRigBuilder(BaseRigBuilder):
         :return: blended_pin_attr * length_offset_attr.
         :rtype: pm.Attribute
         """
-        mdl = self._create_node('multDoubleLinear',
+        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
                                 extra_part=f'length{i}_offset')
         pm.connectAttr(blended_pin_attr, mdl.input1)
         pm.connectAttr(length_offset_attr, mdl.input2)
@@ -742,7 +747,7 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.debug(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
         # get sqrt
         sqrt_extra_part = self._get_extra_part('sqrt', i)
-        sqrt_md = self._create_node('multiplyDivide',
+        sqrt_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
                                     extra_part=sqrt_extra_part)
         sqrt_md.operation.set(3)  # set to power
         pm.connectAttr(stretch_ratio_attr, sqrt_md.input1X)
@@ -750,7 +755,8 @@ class IkRigBuilder(BaseRigBuilder):
 
         # get inverse
         inv_extra_part = self._get_extra_part('inv', i)
-        inv_md = self._create_node('multiplyDivide', extra_part=inv_extra_part)
+        inv_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+                                   extra_part=inv_extra_part)
         inv_md.operation.set(2)  # set to divide
         inv_md.input1X.set(1)  # 1/x for inverse
         pm.connectAttr(sqrt_md.outputX, inv_md.input2X)
@@ -771,7 +777,8 @@ class IkRigBuilder(BaseRigBuilder):
         :return: sum attribute of length_attr1 + length_attr2
         :rtype: pm.Attribute
         """
-        adl = self._create_node('addDoubleLinear', extra_part='total_length')
+        adl = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+                                extra_part='total_length')
         pm.connectAttr(length_attr1, adl.input1)
         pm.connectAttr(length_attr2, adl.input2)
         return adl.output
@@ -794,15 +801,16 @@ class IkRigBuilder(BaseRigBuilder):
             raise IndexError(f'Expected a 3 joints chain, got {chain_length}.')
 
         # Create PymelLimb control attributes
-        settings = ((AttributesEnum.STRETCH_AMOUNT, 0.0, 1.0),
-                    (AttributesEnum.PIN_AMOUNT, 0.0, 1.0),
-                    (AttributesEnum.LENGTH1_OFFSET, -0.99, None),
-                    (AttributesEnum.LENGTH2_OFFSET, -0.99, None))
-        for attr_name, min_value, max_value in settings:
+        settings = (AttributesEnum.STRETCH_AMOUNT,
+                    AttributesEnum.PIN_AMOUNT,
+                    AttributesEnum.LENGTH1_OFFSET,
+                    AttributesEnum.LENGTH2_OFFSET)
+        for attr_model in settings:
             try:
-                self.pymel_limb.add_attr('double', attr_name,
-                                                             min_value=min_value,
-                                                             max_value=max_value, dv=0.0)
+                self.pymel_limb.add_attr('double', attr_model,
+                                         min_value=attr_model.min_value,
+                                         max_value=attr_model.max_value,
+                                         dv=0.0)
             except AttributeNameError as e:
                 LOGGER.debug(str(e))
 

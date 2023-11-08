@@ -7,7 +7,6 @@ from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import update_matrix_position, IDENTITY
 
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.rigging.pymonk.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
@@ -31,8 +30,8 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     Base Ik Spline Rig builder that creates and Ik Spline Chain from skin_joints.
     """
 
-    def __init__(self, pymel_limb, limb_settings):
-        super(BaseIkSplineRigBuilder, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         self.sections = self.pymel_limb.sections.get()
 
@@ -50,7 +49,7 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         # self.use_history = True
         self.name_args['core_name'] = f'{self.label}_ik_spline'
 
-        self._skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
+        self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 
     # Properties for items to be created
     anim_grp = item_limb_property('anim_grp', None)
@@ -65,6 +64,12 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     @property
     def controls(self):
+        """
+        Integer property that holds the amount of sub controls desired along
+        the bend
+        system.
+        :return:
+        """
         return self._controls
 
     @controls.setter
@@ -522,6 +527,8 @@ class BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                AttributesEnum.FOLLOWERS_DISPLAY):
             self.pymel_limb.add_attr('bool', attribute_name)
 
+        self._initialize_attribute(AttributesEnum.STRETCH_AMOUNT, dv=0)
+        self._initialize_attribute(AttributesEnum.MASS_COMP_AMOUNT, dv=0)
         last_joint = None
         settings = []
         for i, joint in enumerate(self.extended_skin_joints):

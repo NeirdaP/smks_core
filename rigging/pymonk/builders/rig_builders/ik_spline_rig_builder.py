@@ -3,5 +3,5 @@ from smks_core.rigging.pymonk.builders.rig_builders.base_ik_spline_rig_builder \
 
 
 class IkSplineRigBuilder(BaseIkSplineRigBuilder):
-    def __init__(self, pymel_limb, limb_settings):
-        super(IkSplineRigBuilder, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)

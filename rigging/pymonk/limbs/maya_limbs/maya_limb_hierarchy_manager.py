@@ -1,14 +1,7 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import MayaLimbModel
-
 from smks_core.rigging.pymonk.limbs.maya_limbs._abstract_maya_limb import \
     _AbstractMayaLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_decorators import unlock_model
-from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class MayaLimbHierarchyManager(_AbstractMayaLimb):
@@ -20,8 +13,7 @@ class MayaLimbHierarchyManager(_AbstractMayaLimb):
         self._model = None
 
     def _init_from_model(self):
-        assert self.model, f'Expected model got: {self.model}.'
-        self.limb_settings = LimbSettingsManager.get_from_pymel_limb(self.model)
+        pass
 
     @property
     def model(self):
@@ -50,8 +42,8 @@ class MayaLimbHierarchyManager(_AbstractMayaLimb):
 
         # optimize : remove later
         if len(parent_relatives) > 1:
-            raise IndexError(f'Expected only one parent relative for {model}, got '
-                             f'{parent_relatives}')
+            raise IndexError(f'Expected only one parent relative for {model}, '
+                             f'got {parent_relatives}')
         return parent_relatives[0]
 
     def get_models_children(self):

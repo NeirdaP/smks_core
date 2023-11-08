@@ -29,7 +29,8 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
             if multi:
                 index = len(pymel_attr.get())
         except MissingPymelLimbAttributeError:
-            pymel_attr = self.add_attribute(attribute_name, multi=multi)
+            # pymel_attr = self.add_attribute(attribute_name, multi=multi)
+            pymel_attr = self.add_attribute(attribute_name)
             if multi:
                 index = 0
         return pymel_attr, index

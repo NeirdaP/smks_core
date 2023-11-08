@@ -16,10 +16,12 @@ def run():
                 attribute_name = 'tip_guide'
                 try:
                     if pm.objExists(guide.tip):
-                        limb.add_attribute(attribute_name, multi=False)
+                        # limb.add_attribute(attribute_name, multi=False)
+                        limb.add_attribute(attribute_name)
                         limb.connect_single_element(guide, attribute_name)
                 except (MissingPymelLimbAttributeError, AttributeError) as e:
                     LOGGER.warning(str(e))
                     if guide.endswith('_tip_guide'):
-                        limb.add_attribute(attribute_name, multi=False)
+                        # limb.add_attribute(attribute_name, multi=False)
+                        limb.add_attribute(attribute_name)
                         limb.connect_single_element(guide, attribute_name)

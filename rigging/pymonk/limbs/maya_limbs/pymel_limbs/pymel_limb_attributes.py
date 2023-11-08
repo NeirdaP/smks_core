@@ -192,10 +192,13 @@ class AttributesEnum:
     CHILDREN_ANIMS_ANCHOR = AttributeModel('children_anims_anchor')
 
     # Ik Stretch Attributes
-    STRETCH_AMOUNT = DoubleAttr('stretch_amount')
-    PIN_AMOUNT = DoubleAttr('pin_amount')
-    LENGTH1_OFFSET = DoubleAttr('length1_offset')
-    LENGTH2_OFFSET = DoubleAttr('length2_offset')
+    STRETCH_AMOUNT = DoubleAttr('stretch_amount', min_value=0.0,
+                                max_value=1.0)
+    MASS_COMP_AMOUNT = DoubleAttr('mass_comp_amount', min_value=0.0,
+                                  max_value=1.0)
+    PIN_AMOUNT = DoubleAttr('pin_amount', min_value=0.0, max_value=1.0)
+    LENGTH1_OFFSET = DoubleAttr('length1_offset', min_value=-0.99)
+    LENGTH2_OFFSET = DoubleAttr('length2_offset', min_value=-0.99)
 
     # Eye Attributes
     DEFINITION = ShortAttr('definition')
@@ -310,5 +313,5 @@ class AttributesEnum:
     #                          FOLLOWERS_DISPLAY,
     #                          )
 
-    STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, PIN_AMOUNT,
+    STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, MASS_COMP_AMOUNT, PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)

@@ -1,7 +1,5 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
-
 from smks_core.utils.maya.attributes import add_attr
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_hierarchy_manager \
@@ -56,16 +54,13 @@ class MayaLimbAttributeManager(MayaLimbHierarchyManager):
 
         return add_attr(self.model, attr_type, str(attribute_model), **kwargs)
 
-    def add_attribute(self, attribute_model, multi=True):
+    def add_attribute(self, attribute_model):
         """
         Add a new multi attribute for element connection to PymelLimb
         :return: pymel instance of an attribute
         :rtype: pm.Attribute
         """
-        if multi:
-            self.add_limb_attribute(attribute_model)
-        else:
-            self.add_limb_attribute(attribute_model)
+        self.add_limb_attribute(attribute_model)
         return self.get_attribute(attribute_model)
 
     @staticmethod

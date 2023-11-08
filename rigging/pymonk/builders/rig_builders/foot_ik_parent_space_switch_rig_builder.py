@@ -7,9 +7,8 @@ class FootIkParentSpaceSwitchRigBuilder(IkParentSwitchRigBuilder):
     Space Switch Rig builder that creates space switch attributes.
     """
 
-    def __init__(self, pymel_limb, limb_settings):
-        super(FootIkParentSpaceSwitchRigBuilder, self).__init__(pymel_limb,
-                                                                limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     @property
     def ik_switch_holder(self):

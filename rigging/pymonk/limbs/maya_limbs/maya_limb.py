@@ -9,8 +9,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import (
     PymonkMayaController)
+
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
-from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 
 
 class MayaLimb(MayaLimbRigManager):
@@ -42,6 +42,10 @@ class MayaLimb(MayaLimbRigManager):
 
     def __repr__(self):
         return f'{self.__class__.__name__}({self.model})'
+
+    def _init_from_model(self):
+        assert self.model, f'Expected model got: {self.model}.'
+        self.limb_settings = LimbSettingsManager.get_from_pymel_limb(self.model)
 
     # @property
     # def parent_limb(self):

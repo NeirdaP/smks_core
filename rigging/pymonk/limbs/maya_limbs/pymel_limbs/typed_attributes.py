@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model import AttributeModel
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
@@ -149,6 +150,8 @@ class MultiAttr(AttributeModel):
         instance._attribute_type = MayaAttributeTypes.MULTI
         # instance._min_value = min_value
         # instance._max_value = max_value
+        LOGGER.info(f'value: {value}')
+        LOGGER.info(f'instance.keyable: {instance.keyable}')
         return instance
 
 

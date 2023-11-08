@@ -77,6 +77,9 @@ class _AbstractLimbSettings(object):
         self.graph_direction = [1, 0]
         self.secondary_graph_direction = [0, 1]
 
+        self.stretch_amount = 0
+        self.mass_comp_amount = 0
+
     @property
     def global_index(self):
         return self._global_index
