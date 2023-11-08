@@ -2,7 +2,7 @@ import os
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.utils.file import IMG_EXTS_EXTENDED
+from smks_core.shared_controllers.MayaUIController import MayaUIController
 
 from smks_core.utils.maya.display import display_hud_message, \
     get_rgb_code_from_index
@@ -14,13 +14,11 @@ from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model \
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
-from smks_core.shared_controllers.maya_rigging_controller \
-    import MayaRiggingController
 
 
-class PymonkMayaController(MayaRiggingController):
+class PymonkMayaController(MayaUIController):
     def __init__(self):
-        super(PymonkMayaController, self).__init__()
+        super().__init__()
 
     @staticmethod
     def display_hud_message(message):

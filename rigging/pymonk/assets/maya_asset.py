@@ -2,8 +2,6 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.assets.maya_asset_structure_manager import  (
     MayaAssetStructureManager)
-from smks_core.rigging.pymonk.builders.guide_builders.guide_builder import \
-    GuideBuilder
 
 from smks_core.utils.maya.xforms import get_mirror_position
 from smks_core.utils.maya.sides import get_mirror_side_name

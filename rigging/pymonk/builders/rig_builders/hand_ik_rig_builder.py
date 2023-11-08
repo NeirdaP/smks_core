@@ -75,9 +75,7 @@ class HandIkRigBuilder(IkRigBuilder):
             'ik', shape_preset=ShapePresets.SQUARE, parent=null,
             scale=scale, matrix=matrix)
 
-        self.ik_offset_anim = self._create_ik_anim(
-            'ik_offset', shape_preset=ShapePresets.FOCUS,
-            parent=self.ik_base_anim, scale=scale, matrix=matrix)
+        self._create_ik_offset_anim(scale, matrix)
         pm.parentConstraint(self.ik_offset_anim, root_ik_jnt)
 
     def build(self):

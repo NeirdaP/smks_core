@@ -7,6 +7,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.smart_create import get_matrix_from_position
+from smks_core.utils.maya.attributes import add_attr
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -51,9 +52,7 @@ class FootIkRigBuilder(IkRigBuilder):
                                             **kwargs)
         self._lock_item_xforms(ik_base_snap)
         self.ik_base_snap = ik_base_snap
-        self.ik_offset_anim = self._create_ik_anim(
-            'ik_offset', shape_preset=ShapePresets.FOCUS,
-            parent=self.ik_base_anim, scale=scale, matrix=matrix)
+        self._create_ik_offset_anim(scale, matrix)
 
     def build(self):
         """

@@ -21,6 +21,9 @@ class MayaRiggingController(MayaSceneController):
     Maya Scene Controller that adds rigging functions such as null creation
     methods.
     """
+    def __init__(self):
+        super().__init__()
+
     def create_nulls(self):
         """Create nulls above selected transforms."""
         selected_transforms = self.selected_transforms

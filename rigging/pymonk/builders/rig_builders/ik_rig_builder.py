@@ -970,9 +970,18 @@ class IkRigBuilder(BaseRigBuilder):
         except RuntimeError as e:
             LOGGER.warning(str(e))
 
+    def _create_ik_offset_anim(self, scale, matrix):
+        self.ik_offset_anim = self._create_ik_anim(
+            'ik_offset', shape_preset=ShapePresets.FOCUS,
+            parent=self.ik_base_anim, scale=scale, matrix=matrix)
+        offset_visibility_attr = add_attr(self.ik_base_anim, 'bool',
+                                          ln='offset_visibility', dv=False)
+        self._connect_attr(offset_visibility_attr, self.ik_offset_anim.v)
+        return self.ik_offset_anim
+
     def build(self):
         """
-        create the whole rig of this limbs
+        create the whole rig of this limb
         :return:
         :rtype:
         """

@@ -695,6 +695,25 @@ class AbstractBuilder(MayaLimbAttributeManager):
             self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
 
     @staticmethod
+    def _connect_attr(source_attr, destination_attr):
+        """
+        Perform a maya connectAttr function even though the destination
+        attribute's lock state is True
+        :param source_attr:
+        :param destination_attr:
+        :return: None
+        """
+        lock = destination_attr.get(lock=True)
+        if lock:
+            LOGGER.info(f'Unlocking destination_attr: {destination_attr} for '
+                        'connection...')
+            destination_attr.set(lock=False)
+        pm.connectAttr(source_attr, destination_attr)
+        if lock:
+            LOGGER.info(f'Re-locking destination_attr: {destination_attr}.')
+            destination_attr.set(lock=lock)
+
+    @staticmethod
     def _get_operation_name(operation):
         if operation.startswith('+'):
             return NodeOperations.ADD
