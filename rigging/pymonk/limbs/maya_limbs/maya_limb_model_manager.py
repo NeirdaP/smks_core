@@ -11,7 +11,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
     unlock_model
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    (NotDeletedError, NoMirrorLimbError, ExistingRootError, LimbInitError)
+    (NotDeletedError, NoMirrorLimbError, ExistingRootError)
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.settings.graph_settings import \
