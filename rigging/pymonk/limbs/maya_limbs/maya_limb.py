@@ -162,3 +162,17 @@ class MayaLimb(MayaLimbRigManager):
                 attribute.set(attribute_name in visible_attributes)
             except MissingPymelLimbAttributeError:
                 pass
+
+    def _actorize_msh_grp(self):
+        for builder in self.rig_builders:
+            try:
+                builder.actorize_msh_grp()
+            except Exception as e:
+                LOGGER.info(str(e))
+
+    def _unactorize_msh_grp(self):
+        for builder in self.rig_builders:
+            try:
+                builder.unactorize_msh_grp()
+            except Exception as e:
+                LOGGER.info(str(e))

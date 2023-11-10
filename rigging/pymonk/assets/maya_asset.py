@@ -242,13 +242,19 @@ class MayaAsset(MayaAssetStructureManager):
         self.root.add_handlers(self.handlers)
         self.root.build_rig(recursive=True)
 
+    def actorize_msh_grp(self):
+        self._actorize_msh_grp()
+
+    def unactorize_msh_grp(self):
+        self._unactorize_msh_grp()
+
     def delete_all_rig(self):
         self.root.add_handlers(self.handlers)
         self.root.delete_rig(recursive=True)
 
-    def delete_all_limbs(self):
+    def delete_all_limbs(self, memory_locs=True):
         self.root.add_handlers(self.handlers)
         self.root.delete_rig(recursive=True)
         self.root.delete_mod(recursive=True)
-        self.root.delete_guides(recursive=True)
+        self.root.delete_guides(memory_locs=memory_locs, recursive=True)
         self.root.delete(recursive=True)

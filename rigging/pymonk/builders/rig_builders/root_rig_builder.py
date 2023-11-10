@@ -96,6 +96,22 @@ class RootRigBuilder(BaseRigBuilder):
         add_selected_to_gpu_controller_set()
         pm.select(selection, r=True)
 
+    def actorize_msh_grp(self):
+        lock = pm.lockNode(self.global_msh_grp, q=True, lock=True)
+        if lock:
+            pm.lockNode(self.global_msh_grp, lock=False)
+        pm.parent(self.global_msh_grp, self.fly_controller)
+        if lock:
+            pm.lockNode(self.global_msh_grp, lock=lock)
+
+    def unactorize_msh_grp(self):
+        lock = pm.lockNode(self.global_msh_grp, q=True, lock=True)
+        if lock:
+            pm.lockNode(self.global_msh_grp, lock=False)
+        pm.parent(self.global_msh_grp, self.global_rig_root_grp)
+        if lock:
+            pm.lockNode(self.global_msh_grp, lock=lock)
+
     def build(self):
         self._pre_build()
         self._init_global_groups()

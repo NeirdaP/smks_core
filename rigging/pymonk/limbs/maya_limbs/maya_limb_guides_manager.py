@@ -82,7 +82,7 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
 
             self.length = get_distance_between_items(base_guide, tip_guide)
 
-    def delete_guide_elements(self):
+    def delete_guide_elements(self, memory_locs=True):
         """
         Delete all the guide elements of the given pymel limbs and reset all its
         guides attributes
@@ -95,8 +95,9 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
 
         stored_matrix = pm.xform(model, q=True, ws=True, m=True)
 
-        # store split guide's matrices
-        self.guide_builder.store_split_guides_matrices()
+        if memory_locs:
+            # store split guide's matrices
+            self.guide_builder.store_split_guides_matrices()
 
         self.store_limb_directions()
 
@@ -171,7 +172,7 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
                 child.add_handlers(self.handlers)
                 child.mirror_guides(recursive=recursive)
 
-    def delete_guides(self, recursive=False):
+    def delete_guides(self, memory_locs=True, recursive=False):
         """
         Recursively delete the guides of the given pymel limbs and the guides
         of all its children
@@ -180,8 +181,9 @@ class MayaLimbGuidesManager(MayaLimbModelManager):
         if recursive:
             for child in self.children:
                 child.add_handlers(self.handlers)
-                child.delete_guides(recursive=recursive)
+                child.delete_guides(memory_locs=memory_locs,
+                                    recursive=recursive)
         try:
-            self.delete_guide_elements()
+            self.delete_guide_elements(memory_locs=memory_locs)
         except NoGuidesError:
             pass
