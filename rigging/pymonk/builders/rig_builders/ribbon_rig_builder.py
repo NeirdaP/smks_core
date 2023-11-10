@@ -13,4 +13,4 @@ class RibbonRigBuilder(BaseRibbonRigBuilder):
     """
 
     def __init__(self, *args, **kwargs):
-        super(RibbonRigBuilder, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)

@@ -6,8 +6,8 @@ from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder import 
 
 class GuideBuilder(BaseGuideBuilder):
 
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     def _restore_guides_position(self):
         guides = self.guides
@@ -41,7 +41,8 @@ class GuideBuilder(BaseGuideBuilder):
             guide_memory = self._get_guide_memory(guides_memory, i)
             split_position = self._get_split_position(i, splits_amount,
                                                       guide_memory)
-
+            LOGGER.info(f'split_guide: {split_guide}')
+            LOGGER.info(f'split_position: {split_position}')
             pm.xform(split_guide, ws=True, t=split_position)
             if guide_memory:
                 guide_memory_shape = guide_memory.getShape()

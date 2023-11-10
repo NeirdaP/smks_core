@@ -14,7 +14,7 @@ class NamingConventionController(object):
      - side selection
     """
     def __init__(self, model):
-        super(NamingConventionController, self).__init__()
+        super().__init__()
         self._model = model
 
     # Properties
@@ -22,8 +22,8 @@ class NamingConventionController(object):
     def model(self):
         return self._model
 
-    ui_naming_convention_name = model_property(
-        'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
+    ui_naming_convention_name = model_property('ui_naming_convention_name',
+                                               DEFAULT_NAMING_CONVENTION_NAME)
     ui_side = model_property('ui_side', None)
 
     def set_naming_convention_name(self, naming_convention_name):
@@ -37,8 +37,8 @@ class NamingConventionController(object):
         :rtype:
         """
         if not isinstance(naming_convention_name, string_types):
-            raise TypeError('Expected a naming_convention_name, '
-                            'got {}'.format(type(naming_convention_name)))
+            raise TypeError(f'Expected a naming_convention_name, got '
+                            f'{type(naming_convention_name)}')
         self.ui_naming_convention_name = naming_convention_name
 
     @property

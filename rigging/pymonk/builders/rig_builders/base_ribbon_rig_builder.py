@@ -1,31 +1,24 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
 from smks_core.rigging.ribbon_tools import attach_ribbon
 from smks_core.utils.maya.node_types import NodeTypes
 
-from smks_core.utils.python.math_tools import perpendicular_vector
-
-from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.skinning import copy_skin
-from smks_core.rigging.blendshape_tools import add_input_blendshape
 
-from smks_core.utils.python.math_tools import similar_float_lists, \
-    compare_list_values
-from smks_core.utils.maya import axes
-from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.python.math_tools import (similar_float_lists,
+                                               compare_list_values)
 from smks_core.utils.maya.display import set_color
 
-from smks_core.rigging import mass_conservation
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.xforms import position_to_matrix
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
-    pymel_limb_exceptions import ExistingTipJointError, \
-    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError
+    pymel_limb_exceptions import (ExistingTipJointError,
+                                  MissingPymelLimbAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -33,16 +26,13 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
     import SkinProxyBuilder
 
-SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
-
-
 class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     """
     Ribbon Rig builder that creates Ribbon from skin_joints.
     """
 
-    def __init__(self, pymel_limb, limb_settings):
-        super(BaseRibbonRigBuilder, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         try:
             self.sections = self.pymel_limb.sections.get()
@@ -68,7 +58,7 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.use_history = True
         self.name_args['core_name'] = f'{self.label}_ribbon'
 
-        self._skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
+        self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 
     # Properties for items to be created
     ribbon_geometry = item_limb_property('ribbon_geometry', None)
@@ -420,11 +410,6 @@ class BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
         self._get_length_curve_from_ribbon_geometry()
         self._get_length_attr(self.length_curve)
-
-        # TO DO - CONNECT LATER to mass compensation system
-        # self.limb_stretch_amount_attr
-        # self.limb_mass_comp_amount_attr
-        # ---------------------------
 
         self._initialize_attribute(AttributesEnum.STRETCH_AMOUNT, dv=0)
         self._initialize_attribute(AttributesEnum.MASS_COMP_AMOUNT, dv=0)

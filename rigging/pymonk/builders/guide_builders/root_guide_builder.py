@@ -1,17 +1,13 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.builders.guide_builders.guide_builder import \
     GuideBuilder
 
 from smks_core.utils.maya.display import set_color
 
 from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
-
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_properties import item_root_limb_property, item_limb_property
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
 
 
 class RootGuideBuilder(GuideBuilder):
@@ -108,13 +104,37 @@ class RootGuideBuilder(GuideBuilder):
             guide_joint.s.set(lock=True)
             guide_joint.v.set(lock=True)
 
+    def _get_default_split_position(self, i, splits_amount):
+        """
+        Calculate split position base on guide index, splits amount on the
+        limbs, limbs direction, limbs up direction and base limbs position.
+        :return: split 3d position
+        :rtype: list
+        """
+        if i in (0, 1):
+            return 0, 0, 0
+        elif i in (2, 3):
+            split_position = [
+                (dir_ * self.length) + _base + (up_ * .02 * self.length)
+                for dir_, up_, _base in zip(self.direction,
+                                            self.up_direction,
+                                            self.base_position)]
+            return split_position
+        else:
+            split_position = [
+                (dir_ * self.length * (i + 1) / splits_amount) + _base +
+                (up_ * .02 * self.length)
+                for dir_, up_, _base
+                in zip(self.direction, self.up_direction, self.base_position)]
+            return split_position
+
+
     def _lock_guides(self):
         guides = [guide for guide in self.guides if guide != self.fly_guide]
         for guide in guides:
             guide.t.set(lock=True)
             guide.r.set(lock=True)
-            if guide != self.base_guide:
-                guide.v.set(False)
+            guide.v.set(False)
 
     def build(self):
         """
@@ -123,6 +143,7 @@ class RootGuideBuilder(GuideBuilder):
         self._check_existing_guides()
         self._init_guides_global_groups()  # root specific
         self._create_and_constrain_guides_and_guide_joints()
+        guide = self.guides[1]
         if not len(self.guides) > 1:
             return
         self._create_guide_curve()

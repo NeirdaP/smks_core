@@ -263,6 +263,10 @@ class MayaLimbProperties(MayaLimbConnectionManager):
         return self.get_elements(Ae.GUIDES)
 
     @property
+    def guide_joints(self):
+        return self.get_elements(Ae.GUIDE_JOINTS)
+
+    @property
     def base_guide(self):
         try:
             base_guide = self.get_element(Ae.BASE_GUIDE)

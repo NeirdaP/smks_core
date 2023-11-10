@@ -1,6 +1,8 @@
 import pymel.core as pm
 
+from smks_core.exceptions import NoSkinClusterError
 from smks_core.logging import LOGGER
+from smks_core.pipe.skinning import mass_skin_export
 
 from smks_core.rigging import squash
 from smks_core.rigging.connections import (select_in_msh, select_out_msh,
@@ -21,8 +23,59 @@ class MayaRiggingController(MayaSceneController):
     Maya Scene Controller that adds rigging functions such as null creation
     methods.
     """
+    @classmethod
+    def mass_skin_export(cls, selected_skinned_items):
+        mass_skin_export(selected_skinned_items)
+        cls.select_items(selected_skinned_items)
+        LOGGER.info('Successfully exported skin.')
+
+    @classmethod
+    def sort_skinned_and_non_skinned_items(cls, items):
+        """
+        Filter given items list to return only those who's shapes are directly
+        deformed by a skinCluster node.
+        :param items: input items list.
+        :type items: list
+        :return: list of items deformed by a skinCluster.
+        :rtype: list
+        """
+        skinned_items = []
+        non_skinned_items = []
+        for item in items:
+            try:
+                cls.is_skinned(item)
+                skinned_items.append(item)
+            except NoSkinClusterError:
+                non_skinned_items.append(item)
+        return skinned_items, non_skinned_items
+
+    @classmethod
+    def get_only_skinned_items(cls, items):
+        """
+        Filter given items list to return only those who's shapes are directly
+        deformed by a skinCluster node.
+        :param items: input items list.
+        :type items: list
+        :return: list of items deformed by a skinCluster.
+        :rtype: list
+        """
+        skinned, non_skinned = (cls.sort_skinned_and_non_skinned_items(items))
+        return skinned
+
     def __init__(self):
         super().__init__()
+
+    @property
+    def deformable_item(self):
+        return self.deformable_items[0] if self.deformable_items else ''
+
+    @property
+    def selected_skinned_items(self):
+        return self.get_only_skinned_items(self.selected_deformables)
+
+    @property
+    def skinned_item(self):
+        return self.get_only_skinned_items([self.deformable_item, ])[0]
 
     def create_nulls(self):
         """Create nulls above selected transforms."""
@@ -95,3 +148,11 @@ class MayaRiggingController(MayaSceneController):
         """
         source_msh, dest_msh = self.selected_transforms
         connect_meshes(source_msh, dest_msh)
+
+    def mass_skin_export_from_selected(self):
+        """
+        Export skin weights from all the selected deformable items into a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        self.mass_skin_export(self.selected_skinned_items)
