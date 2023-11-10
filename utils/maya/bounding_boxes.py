@@ -66,11 +66,21 @@ def get_node_dimensions(node):
     return [abs(box_max[i] - box_min[i]) for i in range(3)]
 
 
-def get_dimensions(items):
+def get_dimensions(items, recursive=False) -> list:
+    """
+    Get the total width, height and depth dimensions of the given items list.
+    :param items: list of items (list)
+    :param recursive: set to True if you want the dimensions to take into
+    account all descendants  of items (bool)
+    :return: x, y and z dimensions (width, height, depth) of the given items
+    list.
+    """
     for item in items:
         if pm.objExists(item) == 0:
             raise NameError(f"Item '{item}' doesn't exist.")
 
+    if recursive:
+        items += pm.listRelatives(items, ad=True, type='transform')
     b_box = get_items_bounding_box(items)
     dimensions = []
     for i in range(3):
@@ -112,3 +122,7 @@ def get_dimensions_from_transforms(items):
     dimensions.append(max(y_values) - min(y_values))
     dimensions.append(max(z_values) - min(z_values))
     return dimensions
+
+def get_max_bounding_size(items, recursive=False):
+    size = max(get_dimensions(items, recursive=recursive))
+    return size if size >= 0.01 else 1.0
