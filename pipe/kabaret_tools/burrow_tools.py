@@ -7,8 +7,8 @@ ERROR_MESSAGE = f'Not implemented for {FLOW}'
 
 
 def get_current_task():
-    from smks_studio.flow.common.dcc_scripts.maya.process.startup \
-        import _SESSION
+    from smks_studio.flow.common.dcc_scripts.maya.process.startup import (
+        _SESSION)
     return _SESSION.kabaret_context._mng.parent.get_task()
 
 
@@ -54,3 +54,8 @@ def get_project_from_asset(asset):
 
 def get_project_name_from_asset(asset):
     raise NotImplementedError(ERROR_MESSAGE)
+
+def add_selected_to_gpu_controller_set():
+    from smks_studio.flow.common.dcc_scripts.maya.process.startup import (
+        _SESSION)
+    _SESSION.kabaret_context.add_to_gpu_controllers.run("OK")

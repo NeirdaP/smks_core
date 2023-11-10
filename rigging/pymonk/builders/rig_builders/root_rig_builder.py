@@ -1,6 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.pipe.kabaret_tools.burrow_tools import \
+    add_selected_to_gpu_controller_set
 
 from smks_core.rigging.attributes import add_scale_attributes
 from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder import \
@@ -88,6 +90,12 @@ class RootRigBuilder(BaseRigBuilder):
                                               AttributesEnum.SYSTEM_NODES)
         self.all_anim_set = all_anim_set
 
+    def _add_fly_to_gpu_controller_set(self):
+        selection = pm.ls(sl=True)
+        pm.select(self.fly_controller, r=True)
+        add_selected_to_gpu_controller_set()
+        pm.select(selection, r=True)
+
     def build(self):
         self._pre_build()
         self._init_global_groups()
@@ -97,4 +105,8 @@ class RootRigBuilder(BaseRigBuilder):
         self._create_global_scale_null()
         self._set_anim_display_mode()
         self._create_or_update_limb_anim_set()
+        try:
+            self._add_fly_to_gpu_controller_set()
+        except Exception as e:
+            LOGGER.warning(str(e))
         self._post_build()

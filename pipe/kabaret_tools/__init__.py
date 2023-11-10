@@ -1,6 +1,6 @@
 # Kabaret Tools
 import os
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.pipe import SKIN_DATA_EXT
@@ -18,7 +18,7 @@ class PipeTaskTypeError(Exception):
 
 class KabaretFlowError(Exception):
     def __init__(self, message):
-        super(KabaretFlowError, self).__init__(message)
+        super().__init__(message)
 
 
 def is_organ_task(task):
@@ -44,7 +44,6 @@ def is_organ_asset(asset):
 
 
 def is_burrow_asset(asset):
-    # from smks_studio.flow.common.task import Task
     from smks_studio.flow.burrow.project.asset import Asset
     if isinstance(asset, Asset):
         return True
@@ -56,31 +55,6 @@ def is_burrow_asset(asset):
 #   | |/ _` / __| |/ /
 #   | | (_| \__ \   <
 #   |_|\__,_|___/_|\_\
-# def get_current_task():
-#     """
-#     Return the current_task instance when in a maya scene open with Kabaret.
-#     """
-#     from smks_studio.flow.common.dcc_scripts.maya.process.startup \
-#         import _SESSION
-#     kabaret_parent = _SESSION.kabaret_context._mng.parent
-#     try:
-#         task = kabaret_parent.get_task()
-#         LOGGER.debug('Trying to identify burrow task...')
-#         if is_burrow_task(task):
-#             LOGGER.debug('Returning Burrow Task...')
-#             return task
-#         else:
-#             LOGGER.debug('kabaret_parent')
-#     except Exception:
-#         LOGGER.debug('Trying to identify organ task...')
-#         if is_organ_task(kabaret_parent):
-#             LOGGER.debug('Returning Organ Task...')
-#             return kabaret_parent
-#         else:
-#             LOGGER.debug('Not organ task')
-#
-#     raise PipeTaskTypeError(kabaret_parent)
-
 
 def find_closest_parent_of_type(child, object_types):
     """
@@ -108,7 +82,6 @@ def get_current_task():
         _SESSION
     from smks_studio.flow.common.task import Task
     task = find_closest_parent_of_type(_SESSION.kabaret_context, Task)
-    LOGGER.debug(task)
     return task
 
 
@@ -173,7 +146,7 @@ def find_attr_in_flow(kabaret_object, attribute_name):
         except AttributeError:
             parent = kabaret_object._mng.parent
             return find_attr_in_flow(parent, attribute_name)
-        return None
+    return None
 
 
 #     _                 _
@@ -181,22 +154,11 @@ def find_attr_in_flow(kabaret_object, attribute_name):
 #   / _ \ / __/ __|/ _ \ __|
 #  / ___ \\__ \__ \  __/ |_
 # /_/   \_\___/___/\___|\__|
-'''
-Burrow
-asset.get_task_of_type(task_type)
-asset.get_task(task_name)
-'''
-
-
 def get_asset_from_task(task):
     """
     Return current asset from Maya Kabaret current_task.
     """
-    LOGGER.debug('Getting Asset instance from task ({}): {}'.format(
-        task.name(), task))
-    LOGGER.debug('task_asset: {}'.format(task.asset))
     asset = find_attr_in_flow(task, 'asset')
-    LOGGER.debug('find_attr_in_parents(task, \'asset\'): {}'.format(asset))
     return asset
 
 
@@ -205,7 +167,6 @@ def get_asset_from_flow_shad_anim(flow_shad_anim):
     Return current asset from Kabaret flow_shad_anim instance.
     """
     asset = flow_shad_anim.asset
-    LOGGER.debug('asset (hook): {}'.format(asset))
     return asset
 
 
@@ -224,7 +185,6 @@ def get_asset(flow_shad_anim=None):
     if flow_shad_anim is None:
         current_task = get_current_task()
         asset = get_asset_from_task(current_task)
-        LOGGER.debug('asset: {}'.format(asset))
     else:
         asset = get_asset_from_flow_shad_anim(flow_shad_anim)
     if asset is None:
@@ -255,11 +215,7 @@ def get_asset_name(asset):
     """
     Return a string of the given asset's name
     """
-    # asset = get_asset(flow_shad_anim)
-    LOGGER.debug('asset: {}'.format(asset))
-
     asset_name = asset.name()
-    LOGGER.debug('asset_name: {}'.format(asset_name))
     return asset_name
 
 
@@ -268,13 +224,12 @@ def get_asset_type(asset):
     Return the given asset's object type
     """
     asset_type = type(asset)
-    LOGGER.debug('asset_type: {}'.format(asset_type))
     return asset_type
 
 
 def get_asset_type_name(asset):
     """
-    Return a string of the givent asset's type
+    Return a string of the given asset's type
     """
     from smks_studio.flow.organ.project.bank.asset_task import AssetTask
     from smks_studio.flow.burrow.project.asset import Asset
@@ -300,8 +255,8 @@ def compute_vray_attr_value(asset):
     if is_organ_asset(asset):
         return asset.get_vray_user_attributes_str()
     elif is_burrow_asset(asset):
-        raise NotImplementedError(
-            'Cannot get vray_attr_value from burrow asset')
+        raise NotImplementedError('Cannot get vray_attr_value from burrow '
+                                  'asset')
 
 
 def update_vray_attr(item, asset):
@@ -314,9 +269,7 @@ def update_vray_attr(item, asset):
     vray_user_attr = pipe_attributes.get_item_vray_user_attr_name(item)
 
     # Update
-    LOGGER.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
     value = compute_vray_attr_value(asset)
-    LOGGER.debug('value: {}'.format(value))
     maya_attributes.update_attr(vray_user_attr, value)
     return vray_user_attr
 
@@ -326,16 +279,11 @@ def update_item_vray_attr_from_asset(item, asset):
     Update or Add Vray user attribute on every member of the <ASSET>_BKSN with
     value:
     'ASSETNAME={asset_name}', 'TYPENAME={asset_type}', '{asset_name}=sel'
-    :return: None
-    :rtype: None
     """
-    LOGGER.debug('Updating vrayUserAttr on {} (type: {})...'.format(
-        item, item.type()))
     # asset_name = path_tools.get_scene_info('asset').split('=')[-1]
     # asset_name = get_asset_name(asset)
     # asset_type = path_tools.get_scene_info('asset_type').split('=')[-1]
     asset_type_name = get_asset_type_name(asset)
-    LOGGER.debug('asset_type_name: {}'.format(asset_type_name))
     update_vray_attr(item, asset)
 
 
@@ -351,12 +299,8 @@ def get_bksn_name(asset):
     """
     LOGGER.warning('DEPRECATED, please use get_bake_output_name function '
                    'instead.')
-    LOGGER.debug('Getting bksn_name from scene info...')
     asset_name = get_asset_name(asset)
-    LOGGER.debug('{}asset_name: {}'.format(SPACE, asset_name))
-
     bksn_name = '_'.join((asset_name, 'BKSN'))
-    LOGGER.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
 
 
@@ -369,12 +313,8 @@ def get_static_bksn_name(asset):
     :return: STATIC BKSN Name from given asset
     :rtype: str
     """
-    LOGGER.debug('Getting bksn_name from scene info...')
     asset_name = get_asset_name(asset)
-    LOGGER.debug('{}asset_name: {}'.format(SPACE, asset_name))
-
     bksn_name = '_'.join((asset_name, 'BKSN', 'STATIC'))
-    LOGGER.debug('{}bksn_name: {}'.format(SPACE, bksn_name))
     return bksn_name
 
 
@@ -422,11 +362,7 @@ def get_asset_sources_path_from_asset(asset):
 
 def get_asset_sources_path_from_task(task):
     asset = get_asset_from_task(task)
-    LOGGER.debug('asset: {}'.format(asset))
-
     asset_sources_path = get_asset_sources_path_from_asset(asset)
-    LOGGER.debug('asset_sources_path: {}'.format(asset_sources_path))
-
     return asset_sources_path
 
 
@@ -436,10 +372,7 @@ def get_asset_skin_export_path_from_task(task):
     :rtype: str
     """
     asset_sources_path = get_asset_sources_path_from_task(task)
-
     task_name = get_maya_task_name(task)
-    LOGGER.debug('task_name: {}'.format(task_name))
-
     return os.path.join(asset_sources_path, task_name)
 
 
@@ -449,10 +382,7 @@ def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
     :rtype: str
     """
     item = pymel_tools.get_pymel_item(item)
-    LOGGER.debug('Getting item_skin_export_path_from_task...')
     asset_path = get_asset_skin_export_path_from_task(task)
-    LOGGER.debug('{}asset_path: {}'.format(SPACE, asset_path))
-
     if item is None:
         LOGGER.warning('item is None. Returning asset_path: {}'.format(
             asset_path))
@@ -460,16 +390,9 @@ def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
     else:
         node_name = item.nodeName(stripNamespace=True)
         dirname = os.path.join(asset_path, node_name)
-        LOGGER.debug('dirname: {}'.format(dirname))
-
         latest_version = versioning.get_latest_version(dirname, ext)
-        LOGGER.debug('latest_version: {}'.format(latest_version))
         if latest_version is None:
             latest_version = '{:0>3}'.format(1)
-
         basename = '.'.join([latest_version, ext])
-        LOGGER.debug('basename: {}'.format(basename))
-
         item_skin_export_path = os.path.join(dirname, basename)
-        LOGGER.debug('item_skin_export_path: {}'.format(item_skin_export_path))
         return item_skin_export_path
