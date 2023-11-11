@@ -97,17 +97,18 @@ class MayaSceneController(object):
         select_items(items)
 
     @staticmethod
-    def get_json_file_path(load=False, default_path=''):
+    def get_json_file_path(load=False, starting_directory=''):
         """
         Open a maya file dialog to get a json file path from user.
         :param load: True for load/open mode, False for write/save mode.
         :type load: bool
-        :param default_path: optional starting directory when opening dialog.
-        :type default_path: str
+        :param starting_directory: optional starting directory when opening
+        dialog.
+        :type starting_directory: str
         :return: single file path
         :rtype: str
         """
-        return file_dialog(load=load, default_path=default_path)[0]
+        return file_dialog(load=load, starting_directory=starting_directory)[0]
 
     def track_select_order(self):
         track_select_order()

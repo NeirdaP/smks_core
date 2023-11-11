@@ -265,8 +265,8 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
 def matrix_constraint(
         leader, followers, chn=(1, 1, 1, 1), mo=True, suffix='mx_const'):
     """
-    Perfrom a MatrixConstraint applyied by given leader, on each provided
-    folowers.
+    Perform a MatrixConstraint applied by given leader, on each provided
+    followers.
     """
     if type(leader) is not pm.nodetypes.Transform:
         leader = pm.PyNode(leader)
@@ -280,9 +280,7 @@ def matrix_constraint(
 
         for i, _ in enumerate(['t', 'r', 's', 'sh']):
             if chn[i] == 1:
-                pm.connectAttr(
-                    '{}.o{}'.format(dm, _), '{}.{}'.format(follower, _), f=1)
-                # pm.connectAttr('{}.o{}'.format(dm.o, _))
+                pm.connectAttr(f'{dm}.o{_}', f'{follower}.{_}', f=1)
 
         if '.JointOrient' in follower.listAttr():
             follower.jo.set([0, 0, 0])

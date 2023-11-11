@@ -18,7 +18,7 @@ def split_path(file_path):
     Return a list of split path parts whatever separator has been provided.
     """
     split_parts = []
-    for separator in ('/', '\\'):
+    for separator in (MAYA_PATH_SEPARATOR, '\\'):
         path_parts = file_path.split(separator)
         if len(path_parts) > len(split_parts):
             split_parts = list(path_parts)
@@ -136,13 +136,19 @@ def get_task_guides_file_path(task=None):
                                                   ext=GUIDES_DATA_EXT)
 
 
-def get_task_asset_structure_file_path(task=None):
-    """Get Asset Structure File Path."""
-    asset_structure_data_path = os.path.join(get_task_path(task),
-                                             ASSET_STRUCTURE_DATA_FOLDER_NAME)
-    return get_asset_guides_export_path_from_root(asset_structure_data_path,
-                                                  ext=ASSET_STRUCTURE_DATA_EXT)
-
+def get_task_asset_structure_file_path(task=None,
+                                       folder=ASSET_STRUCTURE_DATA_FOLDER_NAME,
+                                       ext=ASSET_STRUCTURE_DATA_EXT) -> str:
+    """
+    :param task: optional Kabaret task instance. If None, current task will
+    be used by default.
+    :param folder: asset structure data folder name (str).
+    :param ext: asset structure data file extension (str).
+    :return: default directory where Asset Structure data should be exported
+    based on the current Kabaret asset instance.
+    """
+    default_directory = os.path.join(get_task_path(task), folder)
+    return get_asset_guides_export_path_from_root(default_directory, ext=ext)
 
 def get_shapes_file_path(scene_type):
     """Get shapes file path."""

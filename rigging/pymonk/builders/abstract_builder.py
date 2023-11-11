@@ -1,16 +1,16 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_attribute_manager import \
-    MayaLimbAttributeManager
-from smks_core.utils.maya.attributes import lock_attributes
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_connection_manager import \
+    MayaLimbConnectionManager
 
+from smks_core.utils.maya.attributes import lock_attributes
 from smks_core.utils.maya.axes import get_axis_from_vector
 from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.utils.maya.xforms import IDENTITY
+from smks_core.utils.maya.xforms import IDENTITY, matrix_constraint
 
 from smks_core.rigging import DEFAULT_SCALE
 from smks_core.rigging import create
@@ -39,7 +39,7 @@ class NodeOperations:
     MULT = 'mult'
 
 
-class AbstractBuilder(MayaLimbAttributeManager):
+class AbstractBuilder(MayaLimbConnectionManager):
     """
     Common maya items creation methods such as:
     - create_node
@@ -54,7 +54,7 @@ class AbstractBuilder(MayaLimbAttributeManager):
     def __init__(self, pymel_limb, limb_settings):
         super().__init__()
 
-        self._pymel_limb = pymel_limb
+        self._model = pymel_limb
         self._limb_settings = limb_settings
 
         # Get every necessary information from given limb_loc
@@ -128,7 +128,7 @@ class AbstractBuilder(MayaLimbAttributeManager):
 
     @property
     def pymel_limb(self):
-        return self._pymel_limb
+        return self.model
 
     @property
     def root(self):
@@ -740,6 +740,31 @@ class AbstractBuilder(MayaLimbAttributeManager):
         xform_attrs = list(XFORM_ATTRIBUTES)
         xform_attrs.append('v')
         lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
+
+    @staticmethod
+    def _parent_transforms(child, parent, unlock=False):
+        """
+        Parent Maya transforms nodes.
+        Set unlock to True to unlock the child before parenting nodes.
+        :param child: (pm.nt.Transform, pm.nt.Joint)
+        :param parent: (pm.nt.Transform, pm.nt.Joint)
+        :param unlock: (bool)
+        """
+        LOGGER.info(f'child: {child}')
+        lock = pm.lockNode(child, q=True, lock=True)[0]
+        assert isinstance(lock, bool), f'Expected a boolean value, got: {lock}'
+        if lock and unlock:
+            pm.lockNode(child, lock=False)
+        pm.parent(child, parent)
+        if lock:
+            LOGGER.info(f'lock: {lock}')
+            pm.lockNode(child, lock=lock)
+
+    def _matrix_constraint(self, *args, **kwargs):
+        node_tuples = matrix_constraint(*args, **kwargs)
+        for node_tuple in node_tuples:
+            for node in node_tuple:
+                self.connect_multi_element(node, AttributesEnum.SYSTEM_NODES)
 
     def _operate_two_attributes(self, attribute1, attribute2, extra_part,
                                 operation='+'):

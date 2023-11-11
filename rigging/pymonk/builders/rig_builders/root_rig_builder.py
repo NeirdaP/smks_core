@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+
 from smks_core.pipe.kabaret_tools.burrow_tools import \
     add_selected_to_gpu_controller_set
 
@@ -9,35 +10,17 @@ from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder import \
     BaseRigBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
+    pymel_limb_exceptions import (MissingPymelLimbAttributeError,
+                                  PymelLimbMultiAttributeError, )
 
 
 class RootRigBuilder(BaseRigBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
-        super(RootRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
         self.name_args['core_name'] = ''
         self.naming_args['core_name'] = ''
-
-    # def _create_skin_joints(self):
-    #     """
-    #     Create skin joints for every guide_joint the limbs has
-    #     :return:
-    #     :rtype:
-    #     """
-    #     if self.parent_pymel_limb is None:
-    #         parent = None
-    #     elif not self.parent_skin_joints:
-    #         # self.init_skin_grp()
-    #         parent = self.global_skin_grp
-    #     else:
-    #         parent = self.parent_skin_joints[-1]
-    #     for i, guide_jnt in enumerate(self.guide_joints):
-    #         parent = self._create_joint(self.controller_names[i], parent=parent,
-    #                                     matrix=pm.xform(guide_jnt, q=True,
-    #                                                    ws=True, matrix=True))
-    #         parent.radius.set(guide_jnt.radius.get())
 
     def _create_anims(self):
         """
@@ -97,20 +80,18 @@ class RootRigBuilder(BaseRigBuilder):
         pm.select(selection, r=True)
 
     def actorize_msh_grp(self):
-        lock = pm.lockNode(self.global_msh_grp, q=True, lock=True)
-        if lock:
-            pm.lockNode(self.global_msh_grp, lock=False)
-        pm.parent(self.global_msh_grp, self.fly_controller)
-        if lock:
-            pm.lockNode(self.global_msh_grp, lock=lock)
+        self._matrix_constraint(self.fly_controller,
+                                [self.global_msh_grp,],
+                                mo=True)
 
     def unactorize_msh_grp(self):
-        lock = pm.lockNode(self.global_msh_grp, q=True, lock=True)
-        if lock:
-            pm.lockNode(self.global_msh_grp, lock=False)
-        pm.parent(self.global_msh_grp, self.global_rig_root_grp)
-        if lock:
-            pm.lockNode(self.global_msh_grp, lock=lock)
+        try:
+            msh_grp = self.global_msh_grp
+            rig_root_grp = self.global_rig_root_grp
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.info(str(e))
+            return
+        self._parent_transforms(msh_grp, rig_root_grp, unlock=True)
 
     def build(self):
         self._pre_build()

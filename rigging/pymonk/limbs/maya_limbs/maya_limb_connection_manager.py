@@ -211,8 +211,7 @@ class MayaLimbConnectionManager(MayaLimbAttributeManager):
         if multi:
             if index is None:
                 raise IndexError(f'Expected an index got {index}.')
-            self.connect_attr(pymel_attr[index], element_plug_attribute,
-                              lock_destination=True)
+            self.connect_attr(pymel_attr[index], element_plug_attribute)
         else:
             self.connect_attr(pymel_attr, element_plug_attribute)
 

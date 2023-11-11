@@ -3,7 +3,7 @@ import maya.cmds as mc
 import maya.api.OpenMaya as om
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.logging import LOGGER, Indent
 
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import decorators

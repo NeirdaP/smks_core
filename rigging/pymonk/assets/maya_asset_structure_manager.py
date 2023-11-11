@@ -1,10 +1,6 @@
 from collections import OrderedDict
 
-from smks_core.logging import LOGGER
-
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-
-from smks_core.utils.python.dict_tools import count_key_occurrences
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \

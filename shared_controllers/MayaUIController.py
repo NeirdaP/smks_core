@@ -1,5 +1,5 @@
-from smks_core.shared_controllers.maya_rigging_controller import \
-    MayaRiggingController
+from smks_core.shared_controllers.maya_rigging_controller import (
+    MayaRiggingController)
 from supa.lib.py_tools.qt.maya_panels import close_node_editors_windows
 
 

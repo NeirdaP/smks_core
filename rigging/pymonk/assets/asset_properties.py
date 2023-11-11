@@ -17,7 +17,6 @@ class AssetProperties(PymelLimbController):
     """
 
     """
-
     def __init__(self):
         super().__init__()
 

@@ -181,10 +181,10 @@ class MayaAsset(MayaAssetStructureManager):
         recursively on all children of the limb.
 
         :param limb: The limb to mirror (self._LIMB_TYPE)
-        :param mirror_vector: A 3D vector with one negative value and two positive
-                            values. Default is (-1, 1, 1).
-        :param recursive: A boolean indicating whether to mirror children recursively.
-                         Default is False.
+        :param mirror_vector: A 3D vector with one negative value and two
+        positive values. Default is (-1, 1, 1).
+        :param recursive: A boolean indicating whether to mirror children
+        recursively. Default is False.
         :return: None
         """
         for child in limb.children:
@@ -238,15 +238,12 @@ class MayaAsset(MayaAssetStructureManager):
         self.root.add_handlers(self.handlers)
         self.root.delete_mod(recursive=True)
 
-    def build_all_rig(self):
+    def build_all_rig(self, actorize_msh_grp=False):
         self.root.add_handlers(self.handlers)
         self.root.build_rig(recursive=True)
+        if actorize_msh_grp:
+            self.root.actorize_msh_grp()
 
-    def actorize_msh_grp(self):
-        self._actorize_msh_grp()
-
-    def unactorize_msh_grp(self):
-        self._unactorize_msh_grp()
 
     def delete_all_rig(self):
         self.root.add_handlers(self.handlers)

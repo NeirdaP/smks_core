@@ -7,8 +7,6 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import (
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError)
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller import (
-    PymonkMayaController)
 
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
@@ -38,7 +36,6 @@ class MayaLimb(MayaLimbRigManager):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.maya_controller = PymonkMayaController()
 
     def __repr__(self):
         return f'{self.__class__.__name__}({self.model})'
@@ -163,16 +160,17 @@ class MayaLimb(MayaLimbRigManager):
             except MissingPymelLimbAttributeError:
                 pass
 
-    def _actorize_msh_grp(self):
+    def actorize_msh_grp(self):
+        """
+        Find a RigBuilder holding an actorize_msn_grp attribute (usually a
+        RootRigBuilder) and execute it as a method.
+        """
         for builder in self.rig_builders:
-            try:
+            if hasattr(builder, 'actorize_msh_grp'):
                 builder.actorize_msh_grp()
-            except Exception as e:
-                LOGGER.info(str(e))
 
-    def _unactorize_msh_grp(self):
+
+    def unactorize_msh_grp(self):
         for builder in self.rig_builders:
-            try:
+            if hasattr(builder, 'actorize_msh_grp'):
                 builder.unactorize_msh_grp()
-            except Exception as e:
-                LOGGER.info(str(e))
