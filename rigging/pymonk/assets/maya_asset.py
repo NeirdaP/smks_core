@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 
-from smks_core.rigging.pymonk.assets.maya_asset_structure_manager import  (
-    MayaAssetStructureManager)
+from smks_core.rigging.pymonk.assets._maya_asset_structure_manager import  (
+    _MayaAssetStructureManager)
 
 from smks_core.utils.maya.xforms import get_mirror_position
 from smks_core.utils.maya.sides import get_mirror_side_name
@@ -16,7 +16,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 
-class MayaAsset(MayaAssetStructureManager):
+class MayaAsset(_MayaAssetStructureManager):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

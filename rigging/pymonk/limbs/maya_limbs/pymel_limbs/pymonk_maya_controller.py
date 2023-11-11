@@ -2,7 +2,7 @@ import os
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.shared_controllers.MayaUIController import MayaUIController
+from supa.lib.py_tools.shared_controllers.MayaUIController import MayaUIController
 
 from smks_core.utils.maya.display import display_hud_message, \
     get_rgb_code_from_index
@@ -17,8 +17,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 
 class PymonkMayaController(MayaUIController):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     @staticmethod
     def display_hud_message(message):

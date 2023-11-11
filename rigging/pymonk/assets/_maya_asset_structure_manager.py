@@ -9,7 +9,7 @@ from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.assets.asset import Asset
 
 
-class MayaAssetStructureManager(Asset):
+class _MayaAssetStructureManager(Asset):
     def __init__(self, model=None, limb_settings=None, name=None,
                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
         if not model and not limb_settings:
