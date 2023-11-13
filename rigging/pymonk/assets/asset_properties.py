@@ -1,15 +1,15 @@
 from smks_core.logging import LOGGER, Indent
 from smks_core.naming_conventions import get_convention, \
     DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.rigging.pymonk.builders.limb_initializers.limb_initializer import \
+    LimbInitializer
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.settings.limb_settings \
     import LimbSettings
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_controller import PymelLimbController
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import MultipleRootsError, ExistingRootError
+from smks_core.rigging.pymonk.pymonk_exceptions import MultipleRootsError, ExistingRootError
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
@@ -213,7 +213,9 @@ class AssetProperties(PymelLimbController):
                                                          side=side,
                                                          extra_part='')
             pymel_limb = self.get_new_or_existing_pymel_limb(pymel_limb_name)
-            limb_settings.initialize(pymel_limb)
+            # limb_settings.initialize(pymel_limb)
+            initializer = limb_settings.get_initializer()
+            initializer(pymel_limb, limb_settings)
             self.rename_existing_pymel_limbs_of_same_type(limb_type, side)
         return pymel_limb
 

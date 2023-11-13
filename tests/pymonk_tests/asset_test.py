@@ -11,7 +11,7 @@ def test_asset(maya_scene, asset):
 
 
 def test_asset_model(maya_scene, asset):
-    from ...rigging.pymonk.limbs.limb_models.maya_limb_model import \
+    from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
         MayaLimbModel
     # asset = _get_test_asset()
     model = asset.model
@@ -27,7 +27,7 @@ def test_root_limb_model_name(maya_scene, root_limb_model):
 
 
 def test_root_limb_model_type(maya_scene, root_limb):
-    from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model \
+    from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model \
         import MayaLimbModel
     model = root_limb.model
     assert isinstance(model, MayaLimbModel), f'Expected a root_limb with a ' \

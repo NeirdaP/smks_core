@@ -1,8 +1,8 @@
-from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
-    import BaseRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder \
+    import _BaseRigBuilder
 
 
-class RigBuilder(BaseRigBuilder):
+class RigBuilder(_BaseRigBuilder):
     def __init__(self, pymel_limb, limb_settings):
         super(RigBuilder, self).__init__(pymel_limb, limb_settings)
 

@@ -1,9 +1,9 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.attribute_model import AttributeModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import ModelAttribute
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
 
-class BoolAttr(AttributeModel):
+class BoolAttr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -13,7 +13,7 @@ class BoolAttr(AttributeModel):
         return instance
 
 
-class ShortAttr(AttributeModel):
+class ShortAttr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -23,7 +23,7 @@ class ShortAttr(AttributeModel):
         return instance
 
 
-class Short2Attr(AttributeModel):
+class Short2Attr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -33,7 +33,7 @@ class Short2Attr(AttributeModel):
         return instance
 
 
-class Short3Attr(AttributeModel):
+class Short3Attr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -43,7 +43,7 @@ class Short3Attr(AttributeModel):
         return instance
 
 
-class LongAttr(AttributeModel):
+class LongAttr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -53,7 +53,7 @@ class LongAttr(AttributeModel):
         return instance
 
 
-class Long2Attr(AttributeModel):
+class Long2Attr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -63,7 +63,7 @@ class Long2Attr(AttributeModel):
         return instance
 
 
-class Long3Attr(AttributeModel):
+class Long3Attr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -73,7 +73,7 @@ class Long3Attr(AttributeModel):
         return instance
 
 
-class FloatAttr(AttributeModel):
+class FloatAttr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -83,7 +83,7 @@ class FloatAttr(AttributeModel):
         return instance
 
 
-class Float2Attr(AttributeModel):
+class Float2Attr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -93,7 +93,7 @@ class Float2Attr(AttributeModel):
         return instance
 
 
-class Float3Attr(AttributeModel):
+class Float3Attr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -103,7 +103,7 @@ class Float3Attr(AttributeModel):
         return instance
 
 
-class DoubleAttr(AttributeModel):
+class DoubleAttr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -113,7 +113,7 @@ class DoubleAttr(AttributeModel):
         return instance
 
 
-class Double2Attr(AttributeModel):
+class Double2Attr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -123,7 +123,7 @@ class Double2Attr(AttributeModel):
         return instance
 
 
-class Double3Attr(AttributeModel):
+class Double3Attr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -133,7 +133,7 @@ class Double3Attr(AttributeModel):
         return instance
 
 
-class CompoundAttr(AttributeModel):
+class CompoundAttr(ModelAttribute):
     def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -143,7 +143,7 @@ class CompoundAttr(AttributeModel):
         return instance
 
 
-class MultiAttr(AttributeModel):
+class MultiAttr(ModelAttribute):
     def __new__(cls, value, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
@@ -155,7 +155,7 @@ class MultiAttr(AttributeModel):
         return instance
 
 
-class StringAttr(AttributeModel):
+class StringAttr(ModelAttribute):
     def __new__(cls, value, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip

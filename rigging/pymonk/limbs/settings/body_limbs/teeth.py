@@ -1,9 +1,3 @@
-from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder import \
-    PostRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.pre_rig_builder import \
-    PreRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.teeth_rig_builder import \
-    TeethRigBuilder
 from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
     CenterLimbSettings
 
@@ -20,6 +14,6 @@ class Teeth(CenterLimbSettings):
         self.add_ribbon = False
         self.sections = 5
 
-        self._conditional_rig_builders = ((None, PreRigBuilder),
-                                          (None, TeethRigBuilder),
-                                          (None, PostRigBuilder))
+        self._conditional_rig_builders = [(True, 'PreRigBuilder'),
+                                          (True, 'TeethRigBuilder'),
+                                          (True, 'PostRigBuilder')]

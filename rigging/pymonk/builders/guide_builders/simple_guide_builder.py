@@ -5,16 +5,15 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 from smks_core.utils.maya.axes import show_local_axes
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder \
-    import BaseGuideBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.builders.guide_builders._base_guide_builder \
+    import _BaseGuideBuilder
 
 
-class SimpleGuideBuilder(BaseGuideBuilder):
+class SimpleGuideBuilder(_BaseGuideBuilder):
 
-    def __init__(self, pymel_limb, limb_settings):
-        super(SimpleGuideBuilder, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.name_args = {'core_name': self.label, 'side': self.side_name}
         self._guides = []
 
@@ -39,10 +38,10 @@ class SimpleGuideBuilder(BaseGuideBuilder):
                              f'{len(root_guides)}')
         return root_guides[0]
 
-    @property
-    def guide_joints(self):
-        return self.pymel_limb.get_connected_elements(
-            AttributesEnum.GUIDE_JOINTS)
+    # @property
+    # def guide_joints(self):
+    #     return self.pymel_limb.get_connected_elements(
+    #         AttributesEnum.GUIDE_JOINTS)
 
     @property
     def radius(self):
@@ -74,6 +73,6 @@ class SimpleGuideBuilder(BaseGuideBuilder):
         """
         Create one or more guides from limb_loc stored data
         """
-        super(SimpleGuideBuilder, self).build()
+        super().build()
         self._restore_guides_position()
         # self._check_distance_between_guides()

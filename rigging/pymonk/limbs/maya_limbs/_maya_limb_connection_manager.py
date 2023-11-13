@@ -1,0 +1,226 @@
+import pymel.core as pm
+
+from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_attribute_manager \
+    import _MayaLimbAttributeManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute \
+    import ModelAttribute
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import MayaLimbModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import (
+    unlock_pymel_limb)
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError)
+from smks_core.utils.maya.attributes import add_attr
+
+
+class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
+    """
+    Class that controls a Maya PymelLimb (considered a model)
+    """
+
+    def __init__(self):
+        super().__init__()
+
+    def _get_source_attribute_for_connection(self, attribute_name, multi):
+        index = None
+        try:
+            pymel_attr = self.get_attribute(attribute_name)
+            if multi:
+                index = len(pymel_attr.get())
+        except MissingPymelLimbAttributeError:
+            # pymel_attr = self.add_attribute(attribute_name, multi=multi)
+            pymel_attr = self.add_attribute(attribute_name)
+            if multi:
+                index = 0
+        return pymel_attr, index
+
+    @unlock_pymel_limb
+    def connect_attr(self, source_attr, destination_attr, force=False):
+        """
+        Unlock PymelLimb and connect given source_attr to given destination
+        attr.
+        :param source_attr:
+        :type source_attr: pm.Attribute
+        :param destination_attr:
+        :type destination_attr: pm.Attribute
+        :param force:
+        :type force: bool
+        :return:
+        :rtype:
+        """
+        if source_attr == destination_attr:
+            raise ValueError(f'Expected different attributes for source and '
+                             f'destination, got: {source_attr},'
+                             f' {destination_attr}.')
+        try:
+            source_attr = pm.PyNode(source_attr)
+        except pm.MayaNodeError:
+            source_attr = self.get_attribute(source_attr)
+
+        try:
+            destination_attr = pm.PyNode(destination_attr)
+        except pm.MayaNodeError:
+            destination_attr = self.get_attribute(destination_attr)
+
+        attrs = (source_attr, destination_attr)
+        lock_nodes = []
+        lock_attrs = []
+        for attr in attrs:
+            node = attr.node()
+            lock_node = pm.lockNode(node, q=True, lock=True)[0]
+            lock_nodes.append(lock_node)
+            if lock_node:
+                pm.lockNode(node, lock=False)
+
+            lock_attr = attr.get(lock=True)
+            lock_attrs.append(lock_attr)
+            if lock_attr:
+                attr.set(lock=False)
+        pm.connectAttr(source_attr, destination_attr, lock=False, force=force)
+
+        for attr, lock_node, lock_attr in zip(attrs, lock_nodes, lock_attrs):
+            node = attr.node()
+            if lock_node:
+                pm.lockNode(node, lock=True)
+            if lock_attr:
+                attr.set(lock=True)
+
+    @staticmethod
+    def _get_element_plug_attribute(element, element_plug_attribute_name):
+        """
+        Add an attribute
+        :param element:
+        :type element:
+        :param element_plug_attribute_name:
+        :type element_plug_attribute_name: ModelAttribute
+        :return:
+        :rtype: pm.Attribute
+        """
+        assert isinstance(element_plug_attribute_name, ModelAttribute), \
+            f'Expected an AttributeModel, got: {element_plug_attribute_name} ' \
+            f'of type: {type(element_plug_attribute_name)}.'
+        if isinstance(element, MayaLimbModel):
+            limb = _MayaLimbAttributeManager(element)
+            element_plug_attribute = limb.add_limb_attribute(
+                element_plug_attribute_name)
+        else:
+            element_locked = pm.lockNode(element, q=True, lock=True)
+            if True in element_locked:
+                pm.lockNode(element, lock=False)
+            element_plug_attribute = add_attr(
+                element,
+                element_plug_attribute_name.attribute_type,
+                element_plug_attribute_name,
+                **element_plug_attribute_name.get_kwargs())
+            if True in element_locked:
+                pm.lockNode(element, lock=True)
+        return element_plug_attribute
+
+    def get_elements(self, attribute_name):
+        """
+        :param attribute_name: attribute name to search connections from
+        :type attribute_name: str
+        :return: all connections from given attribute or None
+        :rtype: list
+        :raises:
+            PymelLimbAttributeError: if self has no attribute named like
+            attribute_name's value.
+            PymelLimbMultiAttributeError: if no connection is found from given
+            attribute.
+        """
+        try:
+            attribute = self.get_attribute(attribute_name)
+        except MissingPymelLimbAttributeError:
+            return []
+        try:
+            connections = pm.listConnections(attribute, d=True, s=False)
+            return connections
+        except pm.MayaAttributeError:
+            return []
+
+    def get_element(self, attribute_name):
+        """
+        :param attribute_name: attribute name to search a connection from
+        :type attribute_name: str
+        :return: first and unique connection found from given attribute
+        :rtype: Pymel Maya Node
+        :raises:
+            PymelLimbMultiAttributeError: if given attribute has more than one
+            node connected
+        """
+        connections = self.get_elements(attribute_name)
+        if not connections:
+            return None
+        if len(connections) > 1:
+            raise PymelLimbMultiAttributeError(f'Expected a single connection '
+                                               f'in attribute named '
+                                               f'\'{attribute_name}\', got '
+                                               f'{len(connections)}.')
+        return connections[0]
+
+    def _connect_element(self, element, attribute_name,
+                         element_plug_attribute_name=Ae.LIMB_PART_TYPE,
+                         multi=False):
+        """
+        Connect:
+        self.model.attribute_name > element.element_plug_attribute_name.
+        :param element:
+        :type element:
+        :param attribute_name:
+        :type attribute_name:
+        :param element_plug_attribute_name:
+        :type element_plug_attribute_name: ModelAttribute
+        :param multi:
+        :type multi:
+        :raises
+            IndexError: if multi is True, but index is None.
+            PymelLimbMultiAttributeError: if pymel_attr multi state is different
+            from given multi argument.
+        """
+        if not element:
+            raise ValueError(f'Expected a Maya node element, got {element}')
+        if not attribute_name:
+            raise ValueError(f'Expected an attribute_name, got '
+                             f'{attribute_name}')
+        if not isinstance(attribute_name, str):
+            raise ValueError(f'Expected an attribute_name of type '
+                             f'{type(attribute_name)}, got {str}')
+        # source attribute (PymelLimb)
+        pymel_attr, index = self._get_source_attribute_for_connection(
+            attribute_name, multi)
+
+        # destination attribute (element)
+        args = (element, element_plug_attribute_name)
+        try:
+            existing_connections = self.get_elements(attribute_name)
+            if element in existing_connections:
+                message = (f'element {element} is already connected to '
+                           f'{pymel_attr}. Skipping connection.')
+                raise ConnectionError(message)
+            element_plug_attribute = self.get_any_attribute(*args)
+        except (MissingPymelLimbAttributeError, pm.MayaAttributeError):
+            element_plug_attribute = self._get_element_plug_attribute(*args)
+
+        is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
+        if is_multi != multi:
+            non = 'non-' * is_multi
+            raise PymelLimbMultiAttributeError(
+                f'Cannot connect {pymel_attr} > {element_plug_attribute}.\n'
+                f'({pymel_attr} is {non}multi).')
+        if multi:
+            if index is None:
+                raise IndexError(f'Expected an index got {index}.')
+            self.connect_attr(pymel_attr[index], element_plug_attribute)
+        else:
+            self.connect_attr(pymel_attr, element_plug_attribute)
+
+    def connect_single_element(self, element, attribute_model,
+                               element_plug_attribute_name=Ae.LIMB_PART_LABEL):
+        self._connect_element(element, attribute_model,
+                              element_plug_attribute_name, multi=False)
+
+    def connect_multi_element(self, element, attribute_model,
+                              element_plug_attribute_name=Ae.LIMB_PART_TYPE):
+        self._connect_element(element, attribute_model,
+                              element_plug_attribute_name, multi=True)

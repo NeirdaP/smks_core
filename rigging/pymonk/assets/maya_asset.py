@@ -8,10 +8,9 @@ from smks_core.utils.maya.sides import get_mirror_side_name
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
+from smks_core.rigging.pymonk.pymonk_exceptions import \
     (MissingPymelLimbAttributeError, NoMirrorLimbError, )
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum as Ae
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum as Ae
 
 from smks_core.utils.python.decorators import measure_elapsed_time
 

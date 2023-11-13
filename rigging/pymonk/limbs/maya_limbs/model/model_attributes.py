@@ -1,0 +1,356 @@
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import (
+    ModelAttribute)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import (BoolAttr, ShortAttr, Double3Attr, DoubleAttr, Short3Attr, MultiAttr,
+            StringAttr, Short2Attr)
+
+
+class AttributesEnum:
+
+    #  __   __   __               ___ ___  __
+    # |__) /  \ /  \ |        /\   |   |  |__)
+    # |__) \__/ \__/ |___    /~~\  |   |  |  \
+    #
+    AUTO_FOLLOW = BoolAttr('auto_follow')
+    AUTO_MIRROR = BoolAttr('auto_mirror')
+    ADD_FK = BoolAttr('add_fk', tooltip='Add Forward Kinematics to the Limb '
+                                        'during build.')
+    FK_ORIENT_SWITCH = BoolAttr('fk_orient_switch')
+    FK_PARENT_SWITCH = BoolAttr('fk_parent_switch')
+    IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
+    ADD_RIBBON = BoolAttr('add_ribbon', tooltip='Add Forward Kinematics to the '
+                                                'Limb during build.')
+
+    ADD_IK_SPLINE = BoolAttr('add_ik_spline', tooltip='Add an IkSpline Bend '
+                                                      'System to the Limb '
+                                                      'during build.')
+    ADD_MID_ANIMS = BoolAttr('add_mid_anims',
+                             tooltip='Whether or not the Ribbon should have '
+                                     'extra middle controllers in between main '
+                                     'controllers.')
+
+#  __        __   __  ___         ___ ___  __
+# /__` |__| /  \ |__)  |      /\   |   |  |__)
+# .__/ |  | \__/ |  \  |     /~~\  |   |  |  \
+#
+    GLOBAL_INDEX = ShortAttr('global_index')
+    INCREMENT = ShortAttr('increment')
+    SEGMENTS = ShortAttr('segments',
+                         tooltip='Amount of sub-parts the limbs should have.')
+    LIMB_SIDES = ShortAttr('limb_sides')
+    SECTIONS = ShortAttr('sections', tooltip='Amount of follower joints the '
+                                             'limbs Ribbon should have.')
+
+#  __        __   __  ___    ___       __          ___ ___  __
+# /__` |__| /  \ |__)  |      |  |  | /  \     /\   |   |  |__)
+# .__/ |  | \__/ |  \  |      |  |/\| \__/    /~~\  |   |  |  \
+#
+    GRAPH_POSITION = Short2Attr('graph_position')
+    GRAPH_OFFSET = Short2Attr('graph_offset')
+    GRAPH_SIZE = Short2Attr('graph_size')
+    GRAPH_DIRECTION = Short2Attr('graph_direction')
+    SECONDARY_GRAPH_DIRECTION = Short2Attr('secondary_graph_direction')
+#  __   __        __        ___         ___ ___  __
+# |  \ /  \ |  | |__) |    |__      /\   |   |  |__)
+# |__/ \__/ \__/ |__) |___ |___    /~~\  |   |  |  \
+#
+    LENGTH = DoubleAttr('length')
+    RADIUS = DoubleAttr('radius')
+
+#  __   __        __        ___    ___       __          ___ ___  __
+# |  \ /  \ |  | |__) |    |__      |  |  | /  \     /\   |   |  |__)
+# |__/ \__/ \__/ |__) |___ |___     |  |/\| \__/    /~~\  |   |  |  \
+#
+
+
+#  __   __        __        ___    ___       __   ___  ___         ___ ___  __
+# |  \ /  \ |  | |__) |    |__      |  |__| |__) |__  |__      /\   |   |  |__)
+# |__/ \__/ \__/ |__) |___ |___     |  |  | |  \ |___ |___    /~~\  |   |  |  \
+#
+    DIRECTION = Double3Attr('direction')
+    UP_DIRECTION = Double3Attr('up_direction')
+
+#  __        __   __  ___    ___       __   ___  ___         ___ ___  __
+# /__` |__| /  \ |__)  |      |  |__| |__) |__  |__      /\   |   |  |__)
+# .__/ |  | \__/ |  \  |      |  |  | |  \ |___ |___    /~~\  |   |  |  \
+#
+    # OFFSET = AttributeModel('offset')
+    # 3d Attributes
+    AIM_VECTOR = Short3Attr('aim_vector')
+    UP_VECTOR = Short3Attr('up_vector')
+
+#  __  ___  __          __          ___ ___  __
+# /__`  |  |__) | |\ | / _`     /\   |   |  |__)
+# .__/  |  |  \ | | \| \__>    /~~\  |   |  |  \
+#
+    # String attributes
+    SIDE = StringAttr('side')
+    COLOR = StringAttr('color')
+    ASSET_NAME = StringAttr('asset_name')
+
+    BACKGROUND_PATH = StringAttr('background_path')
+    BACKGROUND_POS = Short2Attr('background_pos')
+    BACKGROUND_SCALE = DoubleAttr('background_scale', min_value=0.1)
+
+    NAMING_CONVENTION_NAME = StringAttr('naming_convention_name')
+    # CONTROLLERS = AttributeModel('controllers')
+
+    GUIDE_BUILDER_NAMES = StringAttr('guide_builder_names')
+    MOD_BUILDER_NAMES = StringAttr('mod_builder_names')
+    RIG_BUILDER_NAMES = StringAttr('rig_builder_names')
+
+    # -------------------------------------------------------------------------
+    TIP_JOINT = BoolAttr('tip_joint')
+    SYSTEM_NODES_MIRROR = ModelAttribute('system_nodes_mirror')  # check if still needed
+    # CONTROLLERS_MIRROR = AttributeModel('controllers_mirror')  # check if still needed
+
+    # Asset Structure Attributes
+    FOLLOWERS = MultiAttr('followers')
+    FOLLOWER_PLUG = BoolAttr('follower_plug')
+
+    # Limb Builder Attributes
+    LIMB_PART_LABEL = BoolAttr('limb_part_label')
+    LIMB_PART_TYPE = BoolAttr('limb_part_type')
+
+    RIG_ROOT_GRP = BoolAttr('rig_root_grp')
+    MSH_GRP = BoolAttr('msh_grp')
+    GUIDES_ROOT_GRP = BoolAttr('guides_root_grp')
+    SYSTEM_GRP = BoolAttr('system_grp')
+
+    GLOBAL_GROUPS = MultiAttr('global_groups')
+    SYSTEM_NODES = MultiAttr('system_nodes')
+
+    # Guides Attributes
+    GUIDES_GRP = BoolAttr('guides_grp')
+    BASE_GUIDE = BoolAttr('base_guide')
+    TIP_GUIDE = BoolAttr('tip_guide')
+    UP_GUIDE = BoolAttr('up_guide')
+    BASE_GUIDE_JOINT = BoolAttr('base_guide_joint')
+    GUIDE_HELPERS_GRP = BoolAttr('guide_helpers_grp')
+    GUIDE_JOINTS_GRP = BoolAttr('guide_joints_grp')
+    GUIDE_LOCKS_GRP = BoolAttr('guide_locks_grp')
+
+    SPLIT_GUIDES = MultiAttr('split_guides')
+    GUIDES = MultiAttr('guides')
+    GUIDE_JOINTS = MultiAttr('guide_joints')
+    GUIDE_SYSTEM_NODES = MultiAttr('guide_system_nodes')
+    GUIDES_MEMORY = MultiAttr('guides_memory')
+    FOLLOWER_GUIDES = MultiAttr('follower_guides')
+    BEND_SYSTEM_GROUPS = MultiAttr('bend_system_groups')
+
+    # Ik Spline
+
+    # Skin Attributes
+    SKIN_GRP = BoolAttr('skin_grp')
+
+    SKIN_JOINTS = MultiAttr('skin_joints')
+    LEADER_SKIN_JOINTS = MultiAttr('leader_skin_joints')
+    FOLLOWER_SKIN_JOINTS = MultiAttr('follower_skin_joints')
+    SKIN_JOINTS_MIRROR = ModelAttribute('skin_joints_mirror')  # check if still needed
+
+    ANIM_GRP = BoolAttr('anim_grp')
+
+    GLOBAL_SCALE_NULL = BoolAttr('global_scale_null')
+    SKIN_GLOBAL_SCALE_NULL = BoolAttr('skin_global_scale_null')
+
+    # Fk Attributes
+    FK = ModelAttribute('fk')
+    FK_JOINTS = MultiAttr('fk_joints')
+    FK_ANIMS = ModelAttribute('fk_anims')
+    FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
+    FK_ANIM_GRP = BoolAttr('fk_anim_grp')
+
+    RIBBON = ModelAttribute('ribbon')
+    IK_SPLINE = ModelAttribute('ik_spline')
+    LEADER = ModelAttribute('leader')
+    FOLLOWER = ModelAttribute('follower')
+    # CONTROLLERS_MIRROR_FK = AttributeModel('controllers_FK_mirror')  # check if still needed
+
+    # Ik Attributes
+    ADD_IK = BoolAttr(
+        'add_ik', tooltip='Add Inverse Kinematics to the Limb during build.')
+    IK = ModelAttribute('ik')
+    IK_JOINTS = MultiAttr('ik_joints')
+    IK_SPLINE_JOINTS = MultiAttr('ik_spline_joints')
+    IK_ANIMS = MultiAttr('ik_anims')
+    IK_HANDLES = MultiAttr('ik_handles')
+    IK_HANDLE_NULL = BoolAttr('ik_handle_null')
+    IK_ROOT_NULL = BoolAttr('ik_root_null')
+    IK_OFFSET_NULL = BoolAttr('ik_offset_null')
+    IK_ANIM_GRP = BoolAttr('ik_anim_grp')
+    IK_BASE_ANIM = BoolAttr('ik_base_anim')
+    IK_BASE_SNAP = BoolAttr('ik_base_snap')
+    IK_OFFSET_ANIM = BoolAttr('ik_offset_anim')
+    IK_PV_ANIM = BoolAttr('ik_pv_anim')
+    IK_TIP_ANIM = BoolAttr('ik_tip_anim')
+    FOOT_REVERSE_IK_ANIM = BoolAttr('foot_reverse_ik_anim')
+    FOOT_REVERSE_IK_ANIM_OFFSET = BoolAttr('foot_reverse_ik_anim_offset')
+    IK_JOINTS_MIRROR = ModelAttribute('ik_joints_mirror')  # check if still needed
+    IK_MIRROR = ModelAttribute('ik_mirror')  # check if still needed
+    IK_SNAP = ModelAttribute('ik_snap')  # check if still needed
+    SWITCH_ANIM = ModelAttribute('switch_anim')
+    FK_PV = ModelAttribute('fk_pv')
+    # IK_SNAP_MIRROR = AttributeModel('ik_snap_mirror'  # check if still needed
+    # CONTROLLERS_MIRROR_IK = AttributeModel('controllers_IK_mirror'
+
+    # Reverse Foot Attributes
+    ROLL = DoubleAttr('roll')
+    ROLL_OFFSET = DoubleAttr('roll_offset')
+    ROLL_BREAK_ANGLE = DoubleAttr('roll_break_angle')
+    ROLL_BREAK_DECREASE_LIMIT = DoubleAttr('roll_break_decrease_limit')
+    TOES_FLEX = DoubleAttr('toes_flex')
+    TOES_TWIST = DoubleAttr('toes_twist')
+    TIP_FLEX = DoubleAttr('tip_flex')
+    TIP_SWING = DoubleAttr('tip_swing')
+    FOOT_FLEX = DoubleAttr('foot_flex')
+    HEEL_SWING = DoubleAttr('heel_swing')
+    BANK = DoubleAttr('bank')
+
+    # Ik-Fk Switch Attributes
+    CHILDREN_ANIMS_ANCHOR = ModelAttribute('children_anims_anchor')
+
+    # Ik Stretch Attributes
+    STRETCH_AMOUNT = DoubleAttr('stretch_amount', min_value=0.0,
+                                max_value=1.0)
+    MASS_COMP_AMOUNT = DoubleAttr('mass_comp_amount', min_value=0.0,
+                                  max_value=1.0)
+    PIN_AMOUNT = DoubleAttr('pin_amount', min_value=0.0, max_value=1.0)
+    LENGTH1_OFFSET = DoubleAttr('length1_offset', min_value=-0.99)
+    LENGTH2_OFFSET = DoubleAttr('length2_offset', min_value=-0.99)
+
+    # Eye Attributes
+    DEFINITION = ShortAttr('definition')
+    CARTOON_STYLE = BoolAttr('cartoon_style')
+    HERGE_STYLE = BoolAttr('herge_style')
+
+    REVOLVE_BUILD_CRV_GRP = BoolAttr('revolve_build_crv_grp')
+    REVOLVE_SURF_GRP = BoolAttr('revolved_surf_grp')
+    LOFT_BUILD_CRV_GRP = BoolAttr('loft_build_crv_grp')
+    BUILD_GRP = BoolAttr('build_grp')
+
+    BUILD_CRV_GRP = BoolAttr('build_crv_grp')
+    BUILD_SURF_GRP = BoolAttr('build_surf_grp')
+    LOFTED_SURF_GRP = BoolAttr('lofted_surf_grp')
+    UV_MSH_GRP = BoolAttr('uv_msh_grp')
+    EYE_SKIN = BoolAttr('eye_skin')
+    FFD = BoolAttr('ffd')
+
+    SYSTEM_MSH_GRP = BoolAttr('system_msh_grp')
+    SYSTEM_MSH = BoolAttr('system_msh')
+    ANIM_OFFSET_GRP = BoolAttr('anim_offset_grp')
+    EYE_PLACEMENT_NULL = BoolAttr('eye_placement_null')
+    AIM_ANIM = BoolAttr('aim_anim')
+
+    EYEBALL_REVOLVE_CRV = BoolAttr('eyeball_revolve_crv')
+    EYEBALL_REVOLVE_CRV_NODE = BoolAttr('eyeball_revolve_crv_node')
+    EYEBALL_REVOLVE_SURF = BoolAttr('eyeball_revolve_surf')
+
+    PUPIL_REVOLVE_SURF = BoolAttr('pupil_revolve_surf')
+
+    IRIS_INNER_LOFT_BUILD_CRV = BoolAttr('iris_inner_loft_build_crv')
+    IRIS_OUTER_LOFT_BUILD_CRV = BoolAttr('iris_outer_loft_build_crv')
+
+    IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV = BoolAttr(
+        'iris_system_outer_loft_build_crv')
+
+
+    # Ribbon Attributes
+    RIBBON_GEOMETRY = BoolAttr('ribbon_geometry')
+    LEADER_ANIM_NULLS = MultiAttr('leader_anim_nulls')
+    LEADER_ANIMS = MultiAttr('leader_anims')
+    FOLLOWER_ANIMS = MultiAttr('follower_anims')
+
+    LEADERS_DISPLAY = BoolAttr('leaders_display')
+    FOLLOWERS_DISPLAY = BoolAttr('followers_display')
+
+    # Anim Sets
+    ALL_ANIM_SET = BoolAttr('all_anim_set')
+    LIMB_ANIM_SET = BoolAttr('limb_anim_set')
+    ANIM_SETS = MultiAttr('anim_sets')
+    ALL_SKIN_SET = BoolAttr('all_skin_set')
+
+    # Sole Attributes
+    IN_ROOT_NULL = BoolAttr('in_root_null')
+    OUT_ROOT_NULL = BoolAttr('out_root_null')
+    HEEL_ROOT_NULL = BoolAttr('heel_root_null')
+    TIP_ROOT_NULL = BoolAttr('tip_root_null')
+    IN_OFFSET_NULL = BoolAttr('in_offset_null')
+    OUT_OFFSET_NULL = BoolAttr('out_offset_null')
+    HEEL_OFFSET_NULL = BoolAttr('heel_offset_null')
+    TIP_OFFSET_NULL = BoolAttr('tip_offset_null')
+
+    # ----------------------------------------------------------------------
+    # Attribute Types
+    CREATION_ATTRIBUTES = (GLOBAL_INDEX,
+                           INCREMENT,
+                           LIMB_SIDES,
+                           SEGMENTS,
+                           SECTIONS,
+                           ADD_MID_ANIMS,
+                           AUTO_FOLLOW,
+                           AUTO_MIRROR,
+                           ADD_FK,
+                           ADD_IK,
+                           FK_ORIENT_SWITCH,
+                           FK_PARENT_SWITCH,
+                           IK_PARENT_SWITCH,
+                           ADD_RIBBON,
+                           COLOR,
+                           NAMING_CONVENTION_NAME,
+                           GRAPH_POSITION,
+                           GRAPH_OFFSET,
+                           GRAPH_SIZE,
+                           GRAPH_DIRECTION,
+                           SECONDARY_GRAPH_DIRECTION,
+                           AIM_VECTOR,
+                           UP_VECTOR,
+                           LENGTH,
+                           DIRECTION,
+                           UP_DIRECTION,
+                           GUIDES,
+                           GUIDE_JOINTS,
+                           GUIDE_SYSTEM_NODES,
+                           SKIN_JOINTS,
+                           SYSTEM_NODES,
+                           GUIDE_BUILDER_NAMES,
+                           MOD_BUILDER_NAMES,
+                           RIG_BUILDER_NAMES)
+
+    # Attributes that should be protected from deletion during delete_attr
+    DELETABLE_ATTRIBUTES = (FK, IK, LEADERS_DISPLAY, FOLLOWERS_DISPLAY)
+
+    # Attribute Lists
+    SYSTEM_SETTINGS = (INCREMENT,
+                       GRAPH_POSITION,
+                       GRAPH_OFFSET,
+                       LENGTH,
+                       DIRECTION,
+                       UP_DIRECTION)
+
+    USER_SETTINGS = (SIDE,
+                     SEGMENTS,
+                     AUTO_FOLLOW,
+                     AUTO_MIRROR,
+                     ADD_FK,
+                     ADD_IK,
+                     FK_ORIENT_SWITCH,
+                     FK_PARENT_SWITCH,
+                     IK_PARENT_SWITCH,
+                     ADD_RIBBON,
+                     SECTIONS,
+                     ADD_MID_ANIMS,
+                     AIM_VECTOR,
+                     UP_VECTOR,
+                     GRAPH_DIRECTION,
+                     SECONDARY_GRAPH_DIRECTION)
+    EYE_USER_SETTINGS = (CARTOON_STYLE, HERGE_STYLE)
+    ALL_ANIMS = (FK_ANIMS, IK_ANIMS, LEADER_ANIMS, FOLLOWER_ANIMS)
+
+    SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, SECONDARY_GRAPH_DIRECTION,
+                            GRAPH_POSITION, GRAPH_OFFSET, DIRECTION)
+    SIGNED_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)
+
+    LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
+
+    STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, MASS_COMP_AMOUNT, PIN_AMOUNT,
+                          LENGTH1_OFFSET, LENGTH2_OFFSET)

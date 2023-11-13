@@ -9,11 +9,10 @@ from smks_core.utils.maya.display import display_hud_message, \
 
 
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
-from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model \
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model \
     import MayaLimbModel
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 
 
 class PymonkMayaController(MayaUIController):

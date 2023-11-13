@@ -4,7 +4,7 @@ from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import \
 
 class Fingers(SideLimbSettings):
     def __init__(self):
-        super(Fingers, self).__init__()
+        super().__init__()
         self.graph_offset = [0, 1]
         self.offset = (0, 0, 0)
         self.up_direction = (0, 1, 0)

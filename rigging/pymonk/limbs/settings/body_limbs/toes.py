@@ -1,16 +1,6 @@
 from smks_core.rigging.pymonk.limbs.settings.body_limbs.fingers import Fingers
-from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder \
-    import FkRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder \
-    import PostRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.pre_rig_builder \
-    import PreRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.skin_rig_builder \
-    import SkinRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.toes_rig_builder \
-    import ToesRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 
 
 class Toes(Fingers):
@@ -28,12 +18,12 @@ class Toes(Fingers):
         # amount of toes required
         self.amount = 1
 
-        self._conditional_rig_builders = (
-            (None, PreRigBuilder),
-            (AttributesEnum.ADD_FK, FkRigBuilder),
-            (AttributesEnum.ADD_IK, ToesRigBuilder),
-            (None, SkinRigBuilder),
-            # (AttributesEnum.ORIENT_SWITCH, OrientSwitchRigBuilder),
-            # (AttributesEnum.RIBBON, RibbonRigBuilder)
-            (None, PostRigBuilder),
-        )
+        self._conditional_rig_builders = [
+            (True, 'PreRigBuilder'),
+            (AttributesEnum.ADD_FK, 'FkRigBuilder'),
+            (AttributesEnum.ADD_IK, 'ToesRigBuilder'),
+            (True, 'SkinRigBuilder'),
+            # (AttributesEnum.ORIENT_SWITCH, 'OrientSwitchRigBuilder'),
+            # (AttributesEnum.RIBBON, 'RibbonRigBuilder')
+            (True, 'PostRigBuilder'),
+        ]

@@ -4,7 +4,7 @@ from smks_core.rigging.pymonk.limbs.settings.body_limbs.metacarpals import \
 
 class MiddleMetacarpal(Metacarpals):
     def __init__(self):
-        super(MiddleMetacarpal, self).__init__()
+        super().__init__()
         self.graph_offset = [2, 0]
         self.offset = (1.5, 0, 0)
         self.length = 4

@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.rigging.deformers import add_non_linear
 from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
     AttributesEnum
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.bounding_boxes import get_dimensions_from_transforms

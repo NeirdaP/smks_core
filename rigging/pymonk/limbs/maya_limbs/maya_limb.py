@@ -1,17 +1,17 @@
 from smks_core.logging import LOGGER
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_rig_manager import \
-    MayaLimbRigManager
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import (
+from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_rig_builder_manager import \
+    _MayaLimbRigBuilderManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import (
+from smks_core.rigging.pymonk.pymonk_exceptions import (
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError)
 
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 
-class MayaLimb(MayaLimbRigManager):
+class MayaLimb(_MayaLimbRigBuilderManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """

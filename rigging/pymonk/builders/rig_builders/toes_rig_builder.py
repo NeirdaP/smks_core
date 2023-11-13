@@ -1,7 +1,6 @@
 from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 

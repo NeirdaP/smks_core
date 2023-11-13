@@ -14,19 +14,7 @@ class _AbstractLimbSettings(object):
     """
 
     @abstractmethod
-    def initialize(self, pymel_limb):
-        pass
-
-    @abstractmethod
-    def get_guide_builders(self, pymel_limb) -> list:
-        pass
-
-    @abstractmethod
-    def get_mod_builders(self, pymel_limb) -> list:
-        pass
-
-    @abstractmethod
-    def get_rig_builders(self, pymel_limb) -> list:
+    def get_initializer(self):
         pass
 
     def __init__(self):

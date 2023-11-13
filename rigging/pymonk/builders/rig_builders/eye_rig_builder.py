@@ -1,19 +1,19 @@
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.builders.eye.eye_base_builder import \
-    EyeBaseBuilder
+from smks_core.rigging.pymonk.builders.abstract_eye_builder import \
+    AbstractEyeBuilder
 
 
-class EyeRigBuilder(EyeBaseBuilder):
-    def __init__(self, pymel_limb, limb_settings):
-        super(EyeRigBuilder, self).__init__(pymel_limb, limb_settings)
+class EyeRigBuilder(AbstractEyeBuilder):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     def build(self):
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt(1)}Creating rig for: {self.pymel_limb} ...')
+        LOGGER.info(f'{ind.nt(1)}Creating rig for: {self.label} ...')
         # self.check_naming_convention()
         for part in self.buildable_parts:
             part.create_rig()
 
         for part in self.buildable_parts:
             part.add_ffd()
-        LOGGER.info('Done creating rig for {}.\n'.format(self.pymel_limb))
+        LOGGER.info(f'Done creating rig for {self.label}.\n')

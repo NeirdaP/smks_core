@@ -2,17 +2,16 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import JointChainTooShortError, \
-    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    JointChainTooShortError, MissingPymelLimbAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.smart_create import get_matrix_from_position
 
-SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
+SYSTEM_NODES = Ae.SYSTEM_NODES
 
 
 class HandIkRigBuilder(IkRigBuilder):
@@ -22,9 +21,8 @@ class HandIkRigBuilder(IkRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    # ik_tip_anim = item_limb_property('ik_tip_anim', None)
-    ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
-    ik_offset_anim = item_limb_property(AttributesEnum.IK_OFFSET_ANIM, None)
+    ik_base_anim = item_limb_property(Ae.IK_BASE_ANIM, None)
+    ik_offset_anim = item_limb_property(Ae.IK_OFFSET_ANIM, None)
 
     @property
     def default_leader_index(self):
@@ -95,7 +93,8 @@ class HandIkRigBuilder(IkRigBuilder):
         self._rig_visibility()
         self._connect_ik_state()
 
-        self._create_or_update_limb_anim_set(anim_type_attributes=(AttributesEnum.IK_ANIMS,))
+        self._create_or_update_limb_anim_set(anim_type_attributes=(
+            Ae.IK_ANIMS,))
 
         self._connect_stretch_attributes()
 

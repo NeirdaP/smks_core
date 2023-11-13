@@ -1,8 +1,6 @@
 from smks_core.rigging.pymonk.limbs.settings.three_sides_limb_settings import \
     ThreeSidesLimbSettings
 
-from smks_core.rigging.pymonk.builders.guide_builders.simple_guide_builder import SimpleGuideBuilder
-
 
 class LowerLip(ThreeSidesLimbSettings):
     def __init__(self):
@@ -13,4 +11,4 @@ class LowerLip(ThreeSidesLimbSettings):
         self.segments = 3
         self.add_ribbon = True
         self.sections = 5
-        self._conditional_guide_builders = ((None, SimpleGuideBuilder),)
+        self._conditional_guide_builders = [(True, 'SimpleGuideBuilder'),]

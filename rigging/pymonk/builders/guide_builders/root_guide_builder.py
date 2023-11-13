@@ -4,6 +4,9 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.builders.guide_builders.guide_builder import \
     GuideBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
+    MayaLimbModel
+from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 
 from smks_core.utils.maya.display import set_color
 
@@ -12,8 +15,14 @@ from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
 
 class RootGuideBuilder(GuideBuilder):
 
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, model, limb_settings):
+        assert isinstance(model, MayaLimbModel), (
+            f'Expected a model of type MayaLimbModel, got: {model} of type: '
+            f'{type(model)}.')
+        assert isinstance(limb_settings, LimbSettings), (
+            f'Expected limb_settings of type LimbSettings, got: '
+            f'{limb_settings} of type: {type(limb_settings)}.')
+        super().__init__(model, limb_settings)
         self.name_args['core_name'] = ''
 
     @property
@@ -27,12 +36,6 @@ class RootGuideBuilder(GuideBuilder):
     @property
     def fly_guide(self):
         return self.guides[2]
-
-    # item root
-    # global_guides_root_grp = item_root_limb_property('guides_root_grp', None)
-    # guide_locks_grp = item_root_limb_property('guide_locks_grp', None)
-    # item limbs
-    # base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
 
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.guide_joints):

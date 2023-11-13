@@ -1,17 +1,5 @@
-import pymel.core as pm
-
-from smks_core.exceptions import KinematicsSettingsError
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder import \
-    IkRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_controller import \
-    PymelLimbController
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes \
-    import AttributesEnum
 from smks_core.rigging.switch_kinematics import snap_item
-from smks_core.rigging.switch_kinematics import set_value
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class NoSwitchError(Exception):

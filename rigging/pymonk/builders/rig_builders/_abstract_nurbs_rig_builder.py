@@ -19,22 +19,21 @@ from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
-    pymel_limb_exceptions import (MissingPymelLimbAttributeError,
-                                  PymelLimbMultiAttributeError)
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
-    import BaseRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder \
+    import _BaseRigBuilder
 from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
     import SkinProxyBuilder
 
-SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
+SYSTEM_NODES = Ae.SYSTEM_NODES
 
 
-class _AbstractNurbsRigBuilder(BaseRigBuilder):
+class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     """
     Abstract Nurbs Rig Builder that holds useful methods to create Ribbons or
     IkSpline rigs.
@@ -74,8 +73,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 
     # Properties for items to be created
-    anim_grp = item_limb_property('anim_grp', None)
-    # ribbon_geometry = item_limb_property('ribbon_geometry', None)
+    anim_grp = item_limb_property(Ae.ANIM_GRP, None)
 
     @property
     def skin_proxy_builder(self):
@@ -111,21 +109,19 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
 
     @property
     def leaders_display_attr(self):
-        return self.pymel_limb.get_attribute(
-            AttributesEnum.LEADERS_DISPLAY)
+        return self.pymel_limb.get_attribute(Ae.LEADERS_DISPLAY)
 
     @property
     def followers_display_attr(self):
-        return self.pymel_limb.get_attribute(
-            AttributesEnum.FOLLOWERS_DISPLAY)
+        return self.pymel_limb.get_attribute(Ae.FOLLOWERS_DISPLAY)
 
     @property
     def limb_stretch_amount_attr(self):
-        return self.pymel_limb.get_attribute(AttributesEnum.STRETCH_AMOUNT)
+        return self.pymel_limb.get_attribute(Ae.STRETCH_AMOUNT)
 
     @property
     def limb_mass_comp_amount_attr(self):
-        return self.pymel_limb.get_attribute(AttributesEnum.MASS_COMP_AMOUNT)
+        return self.pymel_limb.get_attribute(Ae.MASS_COMP_AMOUNT)
 
     # @property
     # def length_attr(self):
@@ -142,8 +138,8 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
 
     def _create_bend_system_grp(self):
         """
-        Create a self.bend_system_grp that will receive all necessary attribute to
-        modify the bend settings.
+        Create a self.bend_system_grp that will receive all necessary attribute
+        to modify the bend settings.
         """
         try:
             system_grp = self.system_grp
@@ -152,7 +148,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
             self.system_grp = self._create_system_grp()
         self.bend_system_grp = self._create_group(
             'bend_system', parent=self.system_grp,
-            pymonk_type=AttributesEnum.BEND_SYSTEM_GROUPS)
+            pymonk_type=Ae.BEND_SYSTEM_GROUPS)
         if not self.bend_system_grp:
             raise RuntimeError('No bend_system_grp were created.')
 
@@ -189,7 +185,7 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
             self.curves.append(curve)
         pm.parent(self.curves, self.bend_system_grp)
 
-    def _create_curve(self, *args, pymonk_type=AttributesEnum.SYSTEM_NODES,
+    def _create_curve(self, *args, pymonk_type=Ae.SYSTEM_NODES,
                       **kwargs):
         return super(_AbstractNurbsRigBuilder, self)._create_curve(
             *args, pymonk_type=pymonk_type, **kwargs)
@@ -308,19 +304,16 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
-    def _create_follower_controller(
-            self, *args, pymonk_type=AttributesEnum.FOLLOWER_ANIMS,
-            **kwargs):
+    def _create_follower_controller(self, *args, pymonk_type=Ae.FOLLOWER_ANIMS,
+                                    **kwargs):
         follower_anim = self._create_anim(
             *args, line_width=PymonkEnum.FOLLOWER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
-        pm.connectAttr(self.followers_display_attr,
-                       follower_anim.lodVisibility)
+        pm.connectAttr(self.followers_display_attr, follower_anim.lodVisibility)
         return follower_anim
 
-    def _create_leader_controller(
-            self, *args, pymonk_type=AttributesEnum.LEADER_ANIMS,
-            **kwargs):
+    def _create_leader_controller(self, *args, pymonk_type=Ae.LEADER_ANIMS,
+                                  **kwargs):
         leader_anim = self._create_anim(
             *args, line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
@@ -559,9 +552,8 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         pm.parent(self.skin_proxy_curve, self.bend_system_grp)
         pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
 
-    def _create_leader_anim_null(
-            self, *args, pymonk_type=AttributesEnum.LEADER_ANIM_NULLS,
-            **kwargs):
+    def _create_leader_anim_null(self, *args, pymonk_type=Ae.LEADER_ANIM_NULLS,
+                                 **kwargs):
         """
         Create a null of pymonk_type LEADER_ANIM_NULLS
         :param args:
@@ -573,10 +565,6 @@ class _AbstractNurbsRigBuilder(BaseRigBuilder):
         :return: null transform node
         :rtype: pm.nt.Transform
         """
-        LOGGER.debug('Creating leader_anim_null...')
-        LOGGER.debug(f'args: {args}')
-        LOGGER.debug(f'kwargs: {kwargs}')
-        LOGGER.debug(f'pymonk_type: {pymonk_type}')
         null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
         return null
 

@@ -11,7 +11,7 @@ from smks_core.rigging.pymonk.limbs.settings.custom_limb import Custom
 
 class LimbSettingsManager(object):
     def __init__(self):
-        super(LimbSettingsManager, self).__init__()
+        super().__init__()
 
     BODY_LIMB_TYPES = tuple([_ for _ in _BODY_LIMB_TYPES])
     FACIAL_LIMB_TYPES = tuple([_ for _ in _FACIAL_LIMB_TYPES])
@@ -28,7 +28,7 @@ class LimbSettingsManager(object):
         try:
             limb_type_name = _limb_type().limb_type
         except TypeError as e:
-            limb_type_name = _limb_type('custom').limb_type
+            limb_type_name = _limb_type(custom_limb_type='custom').limb_type
         LIMB_TYPE_NAMES.append(limb_type_name)
         LIMB_CLASSES[limb_type_name] = _limb_type
 
@@ -46,6 +46,10 @@ class LimbSettingsManager(object):
 
     @classmethod
     def get_from_name(cls, limb_type):
+        report = f'got: {limb_type} (type: {type(limb_type)}).'
+        assert isinstance(limb_type, str), f'Expected a limb_type, {report}'
+        assert isinstance(limb_type, str), (f'Expected a limb_Type of type '
+                                            f'str, {report}')
         limb_class = cls.LIMB_CLASSES.get(limb_type, Custom)
         try:
             return limb_class()

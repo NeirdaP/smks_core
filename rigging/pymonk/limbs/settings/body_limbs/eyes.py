@@ -1,12 +1,11 @@
 from smks_core.rigging.pymonk.limbs.settings.center_limb_settings \
     import CenterLimbSettings
-from smks_core.rigging.pymonk.builders.guide_builders.eyes_guide_builder import EyesGuideBuilder
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class Eyes(CenterLimbSettings):
     def __init__(self):
-        super(Eyes, self).__init__()
+        super().__init__()
         # Behavior
         self.auto_follow = False
 
@@ -18,7 +17,7 @@ class Eyes(CenterLimbSettings):
 
         # QGraphicsScene coordinates
         self.graph_offset = [0, -1.5]
-        self._conditional_guide_builders = ((None, EyesGuideBuilder),)
+        self._conditional_guide_builders = [(True, 'EyesGuideBuilder'),]
 
     @property
     def color(self):

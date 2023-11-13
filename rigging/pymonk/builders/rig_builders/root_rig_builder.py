@@ -6,16 +6,14 @@ from smks_core.pipe.kabaret_tools.burrow_tools import \
     add_selected_to_gpu_controller_set
 
 from smks_core.rigging.attributes import add_scale_attributes
-from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder import \
-    BaseRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
-    pymel_limb_exceptions import (MissingPymelLimbAttributeError,
-                                  PymelLimbMultiAttributeError, )
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import \
+    _BaseRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.pymonk_exceptions import (MissingPymelLimbAttributeError,
+                                                        )
 
 
-class RootRigBuilder(BaseRigBuilder):
+class RootRigBuilder(_BaseRigBuilder):
 
     def __init__(self, pymel_limb, limb_settings):
         super().__init__(pymel_limb, limb_settings)

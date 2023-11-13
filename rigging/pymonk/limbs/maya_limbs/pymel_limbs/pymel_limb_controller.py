@@ -3,19 +3,19 @@ import pymel.core as pm
 from smks_core.utils.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import MayaLimbModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import MayaLimbModel
 from smks_core.utils.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.utils.python.math_tools import is_close
-from .pymel_limb_exceptions import NoGuidesError
-from .pymel_limb_exceptions import NotDeletedError
-from .pymel_limb_exceptions import TipGuideError
-from .pymel_limb_exceptions import UpGuideError
-from .pymel_limb_exceptions import BaseGuideError
-from .pymel_limb_exceptions import MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.pymonk_exceptions import NoGuidesError
+from smks_core.rigging.pymonk.pymonk_exceptions import NotDeletedError
+from smks_core.rigging.pymonk.pymonk_exceptions import TipGuideError
+from smks_core.rigging.pymonk.pymonk_exceptions import UpGuideError
+from smks_core.rigging.pymonk.pymonk_exceptions import BaseGuideError
+from smks_core.rigging.pymonk.pymonk_exceptions import MissingPymelLimbAttributeError
 
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
-from .pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 
 
 class PymelLimbController(object):

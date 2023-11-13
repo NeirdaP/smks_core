@@ -2,20 +2,19 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import SolePlacementError, LimbTypeError, \
-    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    SolePlacementError, LimbTypeError, MissingPymelLimbAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.bounding_boxes import get_items_bounding_box
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
-from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
-    import IkRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder import (
+    IkRigBuilder)
 from smks_core.utils.maya.node_types import NodeTypes
 
 
@@ -69,14 +68,14 @@ class SoleRigBuilder(IkRigBuilder):
         self.guide_transforms.append(self.tip_guide)
         self.guide_transforms.reverse()
 
-    in_root_null = item_limb_property('in_root_null', None)
-    out_root_null = item_limb_property('out_root_null', None)
-    heel_root_null = item_limb_property('heel_root_null', None)
-    tip_root_null = item_limb_property('tip_root_null', None)
-    in_offset_null = item_limb_property('in_offset_null', None)
-    out_offset_null = item_limb_property('out_offset_null', None)
-    heel_offset_null = item_limb_property('heel_offset_null', None)
-    tip_offset_null = item_limb_property('tip_offset_null', None)
+    in_root_null = item_limb_property(Ae.IN_ROOT_NULL, None)
+    out_root_null = item_limb_property(Ae.OUT_ROOT_NULL, None)
+    heel_root_null = item_limb_property(Ae.HEEL_ROOT_NULL, None)
+    tip_root_null = item_limb_property(Ae.TIP_ROOT_NULL, None)
+    in_offset_null = item_limb_property(Ae.IN_OFFSET_NULL, None)
+    out_offset_null = item_limb_property(Ae.OUT_OFFSET_NULL, None)
+    heel_offset_null = item_limb_property(Ae.HEEL_OFFSET_NULL, None)
+    tip_offset_null = item_limb_property(Ae.TIP_OFFSET_NULL, None)
 
     @property
     def roll_attr(self):
@@ -235,8 +234,8 @@ class SoleRigBuilder(IkRigBuilder):
         return cls._recursive_get_foot_parent_limb(pymel_limb.getParent())
 
     def _init_attributes(self):
-        self.pymel_limb.add_attr('double', AttributesEnum.FK, keyable=False)
-        self.pymel_limb.add_attr('double', AttributesEnum.IK, keyable=True)
+        self.pymel_limb.add_attr('double', Ae.FK, keyable=False)
+        self.pymel_limb.add_attr('double', Ae.IK, keyable=True)
 
     def _get_foot_ik_base_anim(self, pymel_limb):
         """
@@ -250,8 +249,7 @@ class SoleRigBuilder(IkRigBuilder):
         ind = Indent(0)
         foot_parent_limb = self.foot_parent_limb
         LOGGER.info(f'{ind.nt(2)}getting ik base anim from {foot_parent_limb}...')
-        ik_base_anim = foot_parent_limb.get_connected_element(
-            AttributesEnum.IK_BASE_ANIM)
+        ik_base_anim = foot_parent_limb.get_connected_element(Ae.IK_BASE_ANIM)
         LOGGER.info(f'{ind.nt(2)}ik_base_anim: {ik_base_anim}')
         return ik_base_anim
 
@@ -266,9 +264,10 @@ class SoleRigBuilder(IkRigBuilder):
         """
         ind = Indent(0)
         foot_parent_limb = self.foot_parent_limb
-        LOGGER.info(f'{ind.nt(2)}getting ik base anim from {foot_parent_limb}...')
+        LOGGER.info(f'{ind.nt(2)}getting ik base anim from {foot_parent_limb}'
+                    f'...')
         ik_offset_anim = foot_parent_limb.get_connected_element(
-            AttributesEnum.IK_OFFSET_ANIM)
+            Ae.IK_OFFSET_ANIM)
         LOGGER.info(f'{ind.nt(2)}ik_offset_anim: {ik_offset_anim}')
         return ik_offset_anim
 
@@ -279,11 +278,11 @@ class SoleRigBuilder(IkRigBuilder):
         pymel_limbs, up to every parent.
         :param pymel_limb: starting pymel_limbs
         :type pymel_limb: PymelLimb
-        :return: list of ik_handles for given PymelLimb of it's parents, is any
+        :return: list of ik_handles for given PymelLimb of its parents, is any
         :rtype: pm.nt.Transform
         """
-        return cls._recursive_get_label_connected_item(
-            pymel_limb, AttributesEnum.FOOT_REVERSE_IK_ANIM)
+        return cls._recursive_get_label_connected_item(pymel_limb,
+                                                       Ae.FOOT_REVERSE_IK_ANIM)
 
     # @classmethod
     # def _recursive_get_foot_reverse_ik_anim_offset_null(cls, pymel_limbs):
@@ -296,7 +295,7 @@ class SoleRigBuilder(IkRigBuilder):
     #     :rtype: pm.nt.Transform
     #     """
     #     return cls._recursive_get_label_connected_item(
-    #         pymel_limbs, AttributesEnum.FOOT_REVERSE_IK_ANIM_OFFSET)
+    #         pymel_limbs, Ae.FOOT_REVERSE_IK_ANIM_OFFSET)
 
     @classmethod
     def _recursive_get_ik_offset_null(cls, pymel_limb):
@@ -309,7 +308,7 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype: pm.nt.Transform
         """
         return cls._recursive_get_label_connected_item(
-            pymel_limb, AttributesEnum.IK_OFFSET_NULL)
+            pymel_limb, Ae.IK_OFFSET_NULL)
 
     @classmethod
     def _recursive_get_parent_last_ik_anim(cls, pymel_limb):
@@ -696,29 +695,29 @@ class SoleRigBuilder(IkRigBuilder):
         add_attr(foot_ik_anim, 'separator', 'Foot')
         dv = self.DefaultValues
         self._roll_anim_attr = add_attr(foot_ik_anim, 'double',
-                                        AttributesEnum.ROLL,
+                                        Ae.ROLL,
                                         min_value=dv.MIN_ROT,
                                         max_value=dv.MAX_ROT)
         self._roll_break_angle_attr = add_attr(foot_ik_anim, 'double',
-                                               AttributesEnum.ROLL_BREAK_ANGLE,
+                                               Ae.ROLL_BREAK_ANGLE,
                                                min_value=dv.MIN_BREAK,
                                                max_value=dv.MAX_BREAK,
                                                dv=dv.BREAK)
 
         self._foot_flex_attr = add_attr(foot_ik_anim, 'double',
-                                        AttributesEnum.FOOT_FLEX,
+                                        Ae.FOOT_FLEX,
                                         min_value=dv.MIN_ROT,
                                         max_value=dv.MAX_ROT)
         self._toes_flex_attr = add_attr(foot_ik_anim, 'double',
-                                        AttributesEnum.TOES_FLEX,
+                                        Ae.TOES_FLEX,
                                         min_value=dv.MIN_ROT,
                                         max_value=dv.MAX_ROT)
         self._toes_twist_attr = add_attr(foot_ik_anim, 'double',
-                                         AttributesEnum.TOES_TWIST,
+                                         Ae.TOES_TWIST,
                                          min_value=dv.MIN_ROT,
                                          max_value=dv.MAX_ROT)
         self._bank_attr = add_attr(foot_ik_anim, 'double',
-                                   AttributesEnum.BANK,
+                                   Ae.BANK,
                                    min_value=dv.MIN_ROT,
                                    max_value=dv.MAX_ROT)
 
@@ -726,18 +725,18 @@ class SoleRigBuilder(IkRigBuilder):
         foot_ik_anim_null = foot_ik_anim.getParent()
         self._roll_break_decrease_limit_attr = add_attr(
             foot_ik_anim_null, 'double',
-            AttributesEnum.ROLL_BREAK_DECREASE_LIMIT,
+            Ae.ROLL_BREAK_DECREASE_LIMIT,
             min_value=dv.MIN_BREAK,
             max_value=dv.MAX_BREAK,
             dv=dv.BREAK_DECREASE)
         self._roll_offset_attr = add_attr(
             foot_ik_anim_null, 'double',
-            AttributesEnum.ROLL_OFFSET,
+            Ae.ROLL_OFFSET,
             min_value=dv.MIN_ROT,
             max_value=dv.MAX_ROT)
         self._roll_attr = add_attr(
             foot_ik_anim_null, 'double',
-            AttributesEnum.ROLL,
+            Ae.ROLL,
             min_value=dv.MIN_ROT,
             max_value=dv.MAX_ROT)
 
@@ -804,7 +803,8 @@ class SoleRigBuilder(IkRigBuilder):
         degrees, as roll progressively goes over the break angle value.
         :rtype: pm.Attribute
         """
-        cnd = self._create_node(NodeTypes.CONDITION, extra_part='toes_break_angle')
+        cnd = self._create_node(NodeTypes.CONDITION,
+                                extra_part='toes_break_angle')
         cnd.operation.set(4)  # set to Less Than
         pm.connectAttr(self.roll_attr, cnd.firstTerm)
         pm.connectAttr(self.roll_break_angle_attr, cnd.secondTerm)
@@ -889,8 +889,8 @@ class SoleRigBuilder(IkRigBuilder):
         parent_pymel_limb = pymel_limb.getParent()
         parent_limb_type = parent_pymel_limb.otherType.get()
         if parent_limb_type != PymonkEnum.FOOT:
-            raise LimbTypeError(f'expected a {PymonkEnum.FOOT} parent limbs, got'
-                                f' {parent_pymel_limb} of type '
+            raise LimbTypeError(f'expected a {PymonkEnum.FOOT} parent limbs, '
+                                f'got {parent_pymel_limb} of type '
                                 f'{parent_limb_type}.')
         return parent_pymel_limb
 
@@ -928,11 +928,11 @@ class SoleRigBuilder(IkRigBuilder):
     def _connect_swing_attrs(self):
         dv = self.DefaultValues
         tip_swing_attr = add_attr(self.foot_ik_anim, 'double',
-                                  AttributesEnum.TIP_SWING,
+                                  Ae.TIP_SWING,
                                   min_value=dv.MIN_ROT,
                                   max_value=dv.MAX_ROT)
         heel_swing_attr = add_attr(self.foot_ik_anim, 'double',
-                                   AttributesEnum.HEEL_SWING,
+                                   Ae.HEEL_SWING,
                                    min_value=dv.MIN_ROT,
                                    max_value=dv.MAX_ROT)
         pm.connectAttr(tip_swing_attr, self.sole_tip_offset_locator.ry)
@@ -975,5 +975,7 @@ class SoleRigBuilder(IkRigBuilder):
         self._rig_foot_ik_anim()
         self._connect_ik_state()
         self._connect_all_parent_ik_controllers()
-        self._create_or_update_limb_anim_set(anim_type_attributes=(AttributesEnum.IK_ANIMS,))
+        self._create_or_update_limb_anim_set(anim_type_attributes=(
+            Ae.IK_ANIMS,))
         self._post_build()
+

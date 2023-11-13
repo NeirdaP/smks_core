@@ -1,5 +1,8 @@
 """List Tools Module."""
+import ast
+
 from smks_core.logging import LOGGER, SPACE
+from smks_core.utils.python.json_tools import get_ast_valid_string
 
 
 def compare_attribute_lists(attr_list1, attr_list2):
@@ -205,3 +208,24 @@ def plural(input_list):
             'input_list should either be of type {} or {}, got {}'.format(
                 list, tuple, type(input_list)))
     return 's' * (len(input_list) > 1)
+
+
+def string_as_list(string_input):
+    assert isinstance(string_input, str), (f'Expected an input string of type '
+                                          f'str, got: {type(string_input)}.')
+    assert string_input, (f'Expected a non empty string input, got: '
+                          f'{string_input}')
+    valid_start = any([string_input.startswith(_) for _ in '[('])
+    assert valid_start, (f'Expected a string_input starting with either [ or ('
+                         f', got: {string_input}.')
+    valid_end = any([string_input.endswith(_) for _ in '])'])
+    assert valid_end, (f'Expected a string_input ending with either ] or ), '
+                       f'got: {string_input}.')
+    LOGGER.info(f'string_input: {string_input}')
+    clean_string = get_ast_valid_string(string_input)
+    LOGGER.info(f'clean_string: {clean_string}')
+    try:
+        return ast.literal_eval(clean_string)
+    except Exception as e:
+        LOGGER.error(e)
+        raise

@@ -1,12 +1,11 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
-from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
-    import BaseRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder \
+    import _BaseRigBuilder
+from smks_core.rigging.pymonk.pymonk_exceptions import MissingPymelLimbAttributeError
 
 
-class SkinRigBuilder(BaseRigBuilder):
+class SkinRigBuilder(_BaseRigBuilder):
     """
     Rig builder that connects fk controllers either to their corresponding
     skin_joint (if not already receiving connections), or to their
@@ -15,6 +14,13 @@ class SkinRigBuilder(BaseRigBuilder):
     """
     def __init__(self, pymel_limb, limb_settings):
         super().__init__(pymel_limb, limb_settings)
+
+    @staticmethod
+    def _constrain_transforms(leader, follower):
+        pm.parentConstraint(leader, follower)
+        pm.connectAttr(leader.sx, follower.sx)
+        pm.connectAttr(leader.sy, follower.sy)
+        pm.connectAttr(leader.sz, follower.sz)
 
     def _connect_fk_controllers(self):
         """
@@ -29,11 +35,23 @@ class SkinRigBuilder(BaseRigBuilder):
             joints = self.fk_joints
         except MissingPymelLimbAttributeError:
             joints = self.skin_joints
-        for fk_controller, joint in zip(self.fk_anims, joints):
-            pm.parentConstraint(fk_controller, joint)
-            pm.connectAttr(fk_controller.sx, joint.sx)
-            pm.connectAttr(fk_controller.sy, joint.sy)
-            pm.connectAttr(fk_controller.sz, joint.sz)
+
+        for i, (fk_controller, joint) in enumerate(zip(self.fk_anims, joints)):
+            if i == 0:
+                first_joint = joint
+                parent_limb_hook = first_joint.getParent()
+                LOGGER.info(f'parent_limb_hook: {parent_limb_hook}')
+                LOGGER.info(f'self.parent.tip_jnt: '
+                            f'{self.parent.tip_jnt}')
+                # if parent_limb_hook == self.parent_pymel_limb.tip_jnt:
+                #     LOGGER.info(
+                #         f'parent_limb_hook and self.parent_pymel_limb.tip_jnt '
+                #         f'are the same!')
+                #     LOGGER.info(f'constraining parent_limb_hook '
+                #                 f'{parent_limb_hook} by fk_controller: '
+                #                 f'{fk_controller}...')
+                #     self._constrain_transforms(fk_controller, parent_limb_hook)
+            self._constrain_transforms(fk_controller, joint)
             # pm.scaleConstraint(fk_controller, joint)
 
     def build(self):

@@ -1,15 +1,15 @@
 import pymel.core as pm
-from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
-    import IkRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+
+from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder import (
+    IkRigBuilder)
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.smart_create import get_matrix_from_position
-from smks_core.utils.maya.attributes import add_attr
 
-SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
+SYSTEM_NODES = Ae.SYSTEM_NODES
 
 
 class FootIkRigBuilder(IkRigBuilder):
@@ -19,12 +19,11 @@ class FootIkRigBuilder(IkRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    ik_tip_anim = item_limb_property(AttributesEnum.IK_TIP_ANIM, None)
-    ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
-    foot_reverse_ik_anim = item_limb_property(
-        AttributesEnum.FOOT_REVERSE_IK_ANIM, None)
-    ik_offset_anim = item_limb_property('ik_offset_anim', None)
-    ik_base_snap = item_limb_property(AttributesEnum.IK_BASE_SNAP, None)
+    ik_tip_anim = item_limb_property(Ae.IK_TIP_ANIM, None)
+    ik_base_anim = item_limb_property(Ae.IK_BASE_ANIM, None)
+    foot_reverse_ik_anim = item_limb_property(Ae.FOOT_REVERSE_IK_ANIM, None)
+    ik_offset_anim = item_limb_property(Ae.IK_OFFSET_ANIM, None)
+    ik_base_snap = item_limb_property(Ae.IK_BASE_SNAP, None)
     # foot_reverse_ik_anim_offset_null = item_limb_property(
     #     AttributesEnum.FOOT_REVERSE_IK_ANIM_OFFSET, None)
 
@@ -77,7 +76,8 @@ class FootIkRigBuilder(IkRigBuilder):
         self._rig_visibility()
         self._connect_ik_state()
 
-        self._create_or_update_limb_anim_set(anim_type_attributes=(AttributesEnum.IK_ANIMS,))
+        self._create_or_update_limb_anim_set(anim_type_attributes=(
+            Ae.IK_ANIMS,))
 
         self._connect_stretch_attributes()
 

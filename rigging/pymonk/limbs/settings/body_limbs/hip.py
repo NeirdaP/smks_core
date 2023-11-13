@@ -4,7 +4,7 @@ from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import \
 
 class Hip(SideLimbSettings):
     def __init__(self):
-        super(Hip, self).__init__()
+        super().__init__()
         self.graph_offset = [2.5, 0]
         self.segments = 1
         self.auto_follow = True

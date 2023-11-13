@@ -1,10 +1,10 @@
-from smks_core.rigging.pymonk.limbs.settings.limb_exceptions import \
-    AssetNameError
-from smks_core.rigging.pymonk.builders.limb_initializers.base_limb_initializer \
-    import BaseLimbInitializer
+from smks_core.rigging.pymonk.limbs.settings.limb_exceptions import (
+    AssetNameError)
+from smks_core.rigging.pymonk.builders.limb_initializers.\
+    _abstract_limb_initializer import _AbstractLimbInitializer
 
 
-class RootLimbInitializer(BaseLimbInitializer):
+class RootLimbInitializer(_AbstractLimbInitializer):
     def __init__(self, pymel_limb, limb_settings):
         super().__init__(pymel_limb, limb_settings)
         asset_name = limb_settings.asset_name

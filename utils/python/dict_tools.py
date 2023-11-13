@@ -3,7 +3,7 @@ import ast
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.exceptions import WrongAssetStructureFormatError
+from smks_core.utils.python.json_tools import get_ast_valid_string
 
 
 def string_as_dict(string_input):
@@ -16,7 +16,7 @@ def string_as_dict(string_input):
         raise ValueError(
             'Expected a string_input starting with {{ and ending with }}, '
             'got \'{}\''.format(string_input))
-    clean_string = string_input.replace('null', 'None')
+    clean_string = get_ast_valid_string(string_input)
     try:
         return ast.literal_eval(clean_string)
     except Exception as e:

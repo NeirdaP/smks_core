@@ -1,4 +1,4 @@
 
 
-class EyeEnum():
+class EyeEnum:
     RADIUS = 'eye_radius'

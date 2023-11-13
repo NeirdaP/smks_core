@@ -2,23 +2,32 @@ from smks_core.logging import LOGGER
 
 import pymel.core as pm
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    MirrorPymelLimbError, NoGuidesError, GuidesMismatchError
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
+    MayaLimbModel
+from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.pymonk_exceptions import (MirrorPymelLimbError,
+                                                        NoGuidesError,
+                                                        GuidesMismatchError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 
 from smks_core.utils.maya.axes import show_local_axes
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder \
-    import BaseGuideBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.builders.guide_builders._base_guide_builder \
+    import _BaseGuideBuilder
 
 
-class MouthGuideBuilder(BaseGuideBuilder):
+class MouthGuideBuilder(_BaseGuideBuilder):
 
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, model, limb_settings):
+        assert isinstance(model, MayaLimbModel), (
+            f'Expected a model of type MayaLimbModel, got: {model} of type: '
+            f'{type(model)}.')
+        assert isinstance(limb_settings, LimbSettings), (
+            f'Expected limb_settings of type LimbSettings, got: '
+            f'{limb_settings} of type: {type(limb_settings)}.')
+        super().__init__(model, limb_settings)
         self.name_args = {'core_name': self.label, 'side': self.side_name}
         self._guides = []
 
@@ -84,10 +93,10 @@ class MouthGuideBuilder(BaseGuideBuilder):
                              f'{len(root_guides)}')
         return root_guides[0]
 
-    @property
-    def guide_joints(self):
-        return self.pymel_limb.get_connected_elements(
-            AttributesEnum.GUIDE_JOINTS)
+    # @property
+    # def guide_joints(self):
+    #     return self.pymel_limb.get_connected_elements(
+    #         AttributesEnum.GUIDE_JOINTS)
 
     @property
     def radius(self):

@@ -1,6 +1,5 @@
 from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
     CenterLimbSettings
-from smks_core.rigging.pymonk.builders.guide_builders.head_guide_builder import HeadGuideBuilder
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
@@ -11,7 +10,7 @@ class Head(CenterLimbSettings):
         # self.color = 'green'
         self.fk_orient_switch = True
         self.auto_follow = False
-        self._conditional_guide_builders = ((None, HeadGuideBuilder),)
+        self._conditional_guide_builders = [(None, 'HeadGuideBuilder'),]
 
     @property
     def color(self):

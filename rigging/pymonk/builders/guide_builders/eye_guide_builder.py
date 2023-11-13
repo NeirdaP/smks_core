@@ -4,19 +4,17 @@ from smks_core.logging import LOGGER
 
 from smks_core.rigging import create
 from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
-from smks_core.rigging.pymonk.builders.guide_builders.base_guide_builder \
-    import BaseGuideBuilder
+from smks_core.rigging.pymonk.builders.guide_builders._base_guide_builder \
+    import _BaseGuideBuilder
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import MissingGuideParentError
+from smks_core.rigging.pymonk.pymonk_exceptions import MissingGuideParentError
 
 
-class EyeGuideBuilder(BaseGuideBuilder):
+class EyeGuideBuilder(_BaseGuideBuilder):
     def __init__(self, pymel_limb, limb_settings):
-        super(EyeGuideBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
 
     def _create_guide_node(self, i, parent, radius=1.0):
         """
@@ -87,7 +85,7 @@ class EyeGuideBuilder(BaseGuideBuilder):
             self._create_guide_node(i, parent, radius=0.75 if i else 1)
 
     def build(self):
-        super(EyeGuideBuilder, self).build()
+        super().build()
         self._place_tip_and_up_guides()
 
         # self._create_guide_controllers()
@@ -98,5 +96,3 @@ class EyeGuideBuilder(BaseGuideBuilder):
         for locator_shape in self.base_guide.getShapes(type='locator'):
             pm.connectAttr(scale_factor_attribute, locator_shape.localScale)
         self._guide_eye_radius(scale_factor_attribute)
-
-

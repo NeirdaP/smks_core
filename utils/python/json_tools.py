@@ -39,8 +39,8 @@ def json_load_byteified(file_handle):
         json_content = json.load(file_handle, object_hook=_byteify)
     except ValueError:
         LOGGER.error(file_handle)
-        raise FileTypeError(f'Given file\n{file_handle}\ndoest not appear to be a proper '
-                            'Json file.')
+        raise FileTypeError(f'Given file\n{file_handle}\ndoes not appear to be '
+                            f'a proper Json file.')
     return _byteify(json_content, ignore_dicts=True)
 
 
@@ -93,10 +93,10 @@ def get_key_value_fom_file(json_file_path, key, warning=True):
 
 def write_file(data_dict, json_file_path, progress_callback=None):
     """
-    :param data_dict: Python dictionnary to write as a json file (dict)
+    :param data_dict: Python dictionary to write as a json file (dict)
     :param json_file_path: path to write the json file at
     :param progress_callback: callback to interact with the progress bar
-    (optionnal)
+    (optional)
     """
     LOGGER.debug('')
 
@@ -143,3 +143,20 @@ def clean_dict(input_dict):
                               separators=(',', ': '))
     output_dict = json_loads_byteified(json_content)
     return output_dict
+
+
+def get_ast_valid_string(input_string):
+    """
+    Replace 'null' with 'None', 'true' with 'True', and 'false' with 'False' in
+    the input string.
+
+    Parameters:
+    - input_string (str): The input string to be processed.
+
+    Returns:
+    str: The input string with replacements applied.
+    """
+    replacements = {'null': 'None', 'true': 'True', 'false': 'False'}
+    for old, new in replacements.items():
+        input_string = input_string.replace(old, new)
+    return input_string

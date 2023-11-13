@@ -1,9 +1,9 @@
 # Import necessary modules
-from ._fixtures import maya_scene, asset, root_limb_model, root_limb
+from ._fixtures import maya_scene, asset
 
 
 def test_limb_model_type(maya_scene, asset):
-    from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model \
+    from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model \
         import MayaLimbModel
     limb_settings = asset.get_limb_settings('cog')
     cog_limb = asset.add_child_limb(limb_settings, asset)

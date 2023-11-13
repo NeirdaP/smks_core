@@ -1,13 +1,13 @@
-from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
-    import BaseRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
 
 
-class PostRigBuilder(BaseRigBuilder):
+class PostRigBuilder(_BaseRigBuilder):
     """
     RigBuilder that should be ran last, after every other builder.
     """
-    def __init__(self, pymel_limb, limb_settings):
-        super(PostRigBuilder, self).__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     def build(self):
         self._pre_build()

@@ -3,8 +3,7 @@ from collections import OrderedDict
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
-    pymel_limb_exceptions import (MissingRootError, )
+from smks_core.rigging.pymonk.pymonk_exceptions import (MissingRootError, )
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.assets.asset import Asset
 

@@ -40,22 +40,27 @@ def item_root_limb_property(attribute_name, item=None):
     :return:
     :rtype:
     """
-    LOGGER.debug(f'Adding limbs property: {attribute_name}...')
+    LOGGER.info(f'Adding limbs property: {attribute_name}...')
 
     @property
     def pro(self):
-        LOGGER.debug(f'self.root: {self.root}')
-        assert self.root == 'root_limb', f'Expected self.root equal to: ' \
-                                         f'\'root_limb\', got: {self.root}.'
-        return self.root.get_connected_element(attribute_name)
+        assert self.root.model == 'root_limb', (
+            f'Expected self.root equal to: \'root_limb\', got: {self.root}.')
+        # return self.root.model.get_connected_element(attribute_name)
+        element = self.root.get_element(attribute_name)
+        LOGGER.info(f'element: {element}')
+        return element
 
     @pro.setter
     def pro(self, item):
         # setattr(self.pymel_limbs, name, val)
 
         if item is None:
+            LOGGER.info(f'Adding new empty root attribute: {attribute_name}...')
             self.root.add_attribute(attribute_name, multi=False)
         else:
+            LOGGER.info(f'Connecting single element: {item} to root attribute: '
+                        f'{attribute_name}...')
             self.root.connect_single_element(item, attribute_name)
 
     LOGGER.debug(f'Returning pro: {pro}')

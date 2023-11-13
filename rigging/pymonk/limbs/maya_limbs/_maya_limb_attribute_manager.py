@@ -1,0 +1,105 @@
+import pymel.core as pm
+
+from smks_core.utils.maya.attributes import add_attr
+
+from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_hierarchy_manager \
+    import _MayaLimbHierarchyManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute \
+    import ModelAttribute
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
+    AttributesEnum as Ae
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
+    pymel_limb_decorators import unlock_model
+from smks_core.rigging.pymonk.pymonk_exceptions import \
+    MissingPymelLimbAttributeError
+
+
+class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
+    """
+    Class that controls a Maya PymelLimb's hierarchy (considered a model)
+    """
+    def __init__(self):
+        super().__init__()
+
+    def get_attribute(self, attribute_name):
+        """
+        :param attribute_name: attribute name
+        :type attribute_name: str
+        :return: a Maya Attribute of self.pymel_limb
+        :rtype: pm.Attribute
+        """
+        return self.model.get_attribute(attribute_name)
+
+    @unlock_model
+    def add_limb_attribute(self, attribute_model):
+        """
+        Add a new attribute to self (PymelLimb) and set its default value.
+        :param attribute_model:
+        :type attribute_model: ModelAttribute
+        :return: newly created Pymel attribute.
+        :rtype: pm.Attribute
+        """
+        assert (isinstance(attribute_model, ModelAttribute)), \
+            f'Expected an AttributeModel, got: {attribute_model} (type: ' \
+            f'{type(attribute_model)})'
+        attr_type = attribute_model.attribute_type
+        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
+        kwargs = attribute_model.get_kwargs()
+        limb_settings = self.limb_settings
+        try:
+            dv = getattr(limb_settings, attribute_model)
+            kwargs['dv'] = dv
+        except AttributeError:
+            pass
+
+        return add_attr(self.model, attr_type, str(attribute_model), **kwargs)
+
+    def add_attribute(self, attribute_model):
+        """
+        Add a new multi attribute for element connection to PymelLimb
+        :return: pymel instance of an attribute
+        :rtype: pm.Attribute
+        """
+        self.add_limb_attribute(attribute_model)
+        return self.get_attribute(attribute_model)
+
+    @staticmethod
+    def get_any_attribute(node, attribute_name):
+        """
+        :param node: maya node
+        :type node:
+        :param attribute_name: attribute name
+        :type attribute_name: str
+        :return: Pymel Attribute
+        :rtype: pm.Attribute
+        """
+        return pm.Attribute(f'{node}.{attribute_name}')
+
+    def get_attribute_value(self, attribute_model):
+        model = self.model
+        assert (isinstance(attribute_model, ModelAttribute)), \
+            f'Expected an AttributeModel, got: {attribute_model} (type: ' \
+            f'{type(attribute_model)})'
+        if attribute_model == Ae.SIDE:
+            return self.side
+        else:
+            attribute = self.get_attribute(attribute_model)
+            output = attribute.get()
+            # Filter Vector class returned by Pymel on get float3 attributes
+            return output.get() if isinstance(output, pm.dt.Vector) else output
+
+    def get_attribute_or_default_value(self, attribute_model):
+        """
+        Get the attribute's value from the PymelLimb, unless the attribute is
+        missing, in which case the default value from LimbSettings will be
+        returned.
+        :param attribute_model: attribute model instance.
+        :type attribute_model: ModelAttribute
+        :return: value
+        :rtype: Any
+        """
+        try:
+            return self.get_attribute_value(attribute_model)
+        except MissingPymelLimbAttributeError:
+            self.add_limb_attribute(attribute_model)
+            return self.get_attribute_value(attribute_model)

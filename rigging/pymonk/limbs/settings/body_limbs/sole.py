@@ -1,16 +1,6 @@
 from smks_core.rigging.pymonk.limbs.settings.side_limb_settings \
     import SideLimbSettings
-from smks_core.rigging.pymonk.builders.guide_builders.sole_guide_builder import SoleGuideBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.fk_orient_switch_rig_builder import FkOrientSwitchRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.ik_parent_switch_rig_builder import IkParentSwitchRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder \
-    import PostRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.pre_rig_builder \
-    import PreRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.sole_rig_builder \
-    import SoleRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 
 
 class Sole(SideLimbSettings):
@@ -26,11 +16,11 @@ class Sole(SideLimbSettings):
         self.width = self.length * .66
         self.add_ik = True
 
-        self._conditional_guide_builders = ((None, SoleGuideBuilder),)
-        self._conditional_rig_builders = (
-            (None, PreRigBuilder),
-            (AttributesEnum.ADD_IK, SoleRigBuilder),
-            (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
-            (AttributesEnum.IK_PARENT_SWITCH, IkParentSwitchRigBuilder),
-            (None, PostRigBuilder),
-        )
+        self._conditional_guide_builders = [(True, 'SoleGuideBuilder'),]
+        self._conditional_rig_builders = [
+            (True, 'PreRigBuilder'),
+            (AttributesEnum.ADD_IK, 'SoleRigBuilder'),
+            (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (True, 'PostRigBuilder'),
+        ]

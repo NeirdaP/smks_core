@@ -1,26 +1,12 @@
-from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import \
-    SideLimbSettings
-from smks_core.rigging.pymonk.builders.rig_builders.fk_orient_switch_rig_builder import \
-    FkOrientSwitchRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.foot_ik_parent_space_switch_rig_builder import FootIkParentSpaceSwitchRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.pre_rig_builder \
-    import PreRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder \
-    import FkRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.foot_ik_rig_builder \
-    import FootIkRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.skin_rig_builder \
-    import SkinRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder \
-    import PostRigBuilder
-
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 
 
 class Foot(SideLimbSettings):
     def __init__(self):
-        super(Foot, self).__init__()
+        super().__init__()
         self.graph_offset = [0, 2]
         self.offset = (0, 0, 0)
         self.segments = 1
@@ -31,14 +17,14 @@ class Foot(SideLimbSettings):
         self.add_ik = True
         self.ik_parent_switch = True
 
-        self._conditional_rig_builders = (
-            (None, PreRigBuilder),
-            (AttributesEnum.ADD_FK, FkRigBuilder),
-            (AttributesEnum.ADD_IK, FootIkRigBuilder),
-            (None, SkinRigBuilder),
-            (AttributesEnum.FK_ORIENT_SWITCH, FkOrientSwitchRigBuilder),
+        self._conditional_rig_builders = [
+            (True, 'PreRigBuilder'),
+            (AttributesEnum.ADD_FK, 'FkRigBuilder'),
+            (AttributesEnum.ADD_IK, 'FootIkRigBuilder'),
+            (True, 'SkinRigBuilder'),
+            (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (AttributesEnum.IK_PARENT_SWITCH,
-             FootIkParentSpaceSwitchRigBuilder),
-            # (AttributesEnum.RIBBON, RibbonRigBuilder)
-            (None, PostRigBuilder),
-        )
+             'FootIkParentSpaceSwitchRigBuilder'),
+            # (AttributesEnum.RIBBON, 'RibbonRigBuilder')
+            (True, 'PostRigBuilder'),
+        ]

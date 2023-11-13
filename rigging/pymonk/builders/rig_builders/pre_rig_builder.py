@@ -1,15 +1,15 @@
-from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder import \
-    BaseRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import NoGuidesError, ExistingRigError
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
+from smks_core.rigging.pymonk.pymonk_exceptions import (NoGuidesError,
+                                                        ExistingRigError)
 
 
-class PreRigBuilder(BaseRigBuilder):
+class PreRigBuilder(_BaseRigBuilder):
     """
     RigBuilder that should be run prior to any other rig builder.
     """
     def __init__(self, pymel_limb, limb_settings):
-        super(PreRigBuilder, self).__init__(pymel_limb, limb_settings)
+        super().__init__(pymel_limb, limb_settings)
 
     def _check_guides(self):
         """
@@ -37,3 +37,4 @@ class PreRigBuilder(BaseRigBuilder):
         self._check_guides()
         self._check_skin_joints()
         self._post_build()
+

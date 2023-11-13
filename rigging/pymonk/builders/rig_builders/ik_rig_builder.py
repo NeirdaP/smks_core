@@ -15,27 +15,26 @@ from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_decorators import unlock_pymel_limb
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import JointChainTooShortError, \
-    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    JointChainTooShortError, MissingPymelLimbAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.builders.rig_builders.base_rig_builder \
-    import BaseRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
 
 
-IK = AttributesEnum.IK
-IK_SNAP = AttributesEnum.IK_SNAP
-IK_JOINTS = AttributesEnum.IK_JOINTS
-IK_ANIMS = AttributesEnum.IK_ANIMS
-FK = AttributesEnum.FK
-SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
-IK_HANDLES = AttributesEnum.IK_HANDLES
+IK = Ae.IK
+IK_SNAP = Ae.IK_SNAP
+IK_JOINTS = Ae.IK_JOINTS
+IK_ANIMS = Ae.IK_ANIMS
+FK = Ae.FK
+SYSTEM_NODES = Ae.SYSTEM_NODES
+IK_HANDLES = Ae.IK_HANDLES
 
 
-class IkRigBuilder(BaseRigBuilder):
+class IkRigBuilder(_BaseRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
@@ -43,11 +42,11 @@ class IkRigBuilder(BaseRigBuilder):
         super().__init__(*args, **kwargs)
         self._ik_attr = None
 
-    ik_base_anim = item_limb_property(AttributesEnum.IK_BASE_ANIM, None)
-    ik_pv_anim = item_limb_property(AttributesEnum.IK_PV_ANIM, None)
-    ik_tip_anim = item_limb_property(AttributesEnum.IK_TIP_ANIM, None)
-    ik_root_null = item_limb_property('ik_root_null', None)
-    ik_offset_null = item_limb_property('ik_offset_null', None)
+    ik_base_anim = item_limb_property(Ae.IK_BASE_ANIM, None)
+    ik_pv_anim = item_limb_property(Ae.IK_PV_ANIM, None)
+    ik_tip_anim = item_limb_property(Ae.IK_TIP_ANIM, None)
+    ik_root_null = item_limb_property(Ae.IK_ROOT_NULL, None)
+    ik_offset_null = item_limb_property(Ae.IK_OFFSET_NULL, None)
 
     @property
     def ik_attr(self):
@@ -81,28 +80,28 @@ class IkRigBuilder(BaseRigBuilder):
 
     @property
     def stretch_amount_attr(self):
-        return self.pymel_limb.get_attribute(AttributesEnum.STRETCH_AMOUNT)
+        return self.pymel_limb.get_attribute(Ae.STRETCH_AMOUNT)
 
     @property
     def pin_amount_attr(self):
-        return self.pymel_limb.get_attribute(AttributesEnum.PIN_AMOUNT)
+        return self.pymel_limb.get_attribute(Ae.PIN_AMOUNT)
 
     @property
     def length1_offset_attr(self):
-        return self.pymel_limb.get_attribute(AttributesEnum.LENGTH1_OFFSET)
+        return self.pymel_limb.get_attribute(Ae.LENGTH1_OFFSET)
 
     @property
     def length2_offset_attr(self):
-        return self.pymel_limb.get_attribute(AttributesEnum.LENGTH2_OFFSET)
+        return self.pymel_limb.get_attribute(Ae.LENGTH2_OFFSET)
 
-    system_grp = item_limb_property('system_grp', None)
-    ik_anim_grp = item_limb_property('ik_anim_grp', None)
-    ik_handle_null = item_limb_property(AttributesEnum.IK_HANDLE_NULL, None)
-    switch_anim = item_limb_property(AttributesEnum.SWITCH_ANIM, None)
-    fk_pv = item_limb_property(AttributesEnum.FK_PV, None)
-    children_anims_anchor = item_limb_property('children_anims_anchor', None)
-    root_null = item_limb_property(AttributesEnum.IK_ROOT_NULL, None)
-    offset_null = item_limb_property(AttributesEnum.IK_OFFSET_NULL, None)
+    system_grp = item_limb_property(Ae.SYSTEM_GRP, None)
+    ik_anim_grp = item_limb_property(Ae.IK_ANIM_GRP, None)
+    ik_handle_null = item_limb_property(Ae.IK_HANDLE_NULL, None)
+    switch_anim = item_limb_property(Ae.SWITCH_ANIM, None)
+    fk_pv = item_limb_property(Ae.FK_PV, None)
+    children_anims_anchor = item_limb_property(Ae.CHILDREN_ANIMS_ANCHOR, None)
+    root_null = item_limb_property(Ae.IK_ROOT_NULL, None)
+    offset_null = item_limb_property(Ae.IK_OFFSET_NULL, None)
 
     def _get_best_ik_joint_parent(self):
         """
@@ -128,11 +127,10 @@ class IkRigBuilder(BaseRigBuilder):
         :return: first ik_anim_grp found in self.pymel_limbs's ancestors.
         :rtype: pm.nt.Transform
         """
-        LOGGER.debug(f'Getting ik_anim_grp from {self.pymel_limb}\'s parent...')
         parent_pymel_limb = self.parent_pymel_limb
         try:
             return parent_pymel_limb.get_connected_element(
-                AttributesEnum.IK_ANIM_GRP)
+                Ae.IK_ANIM_GRP)
         except Exception as e:
             LOGGER.debug(str(e))
             return self.fly_controller
@@ -459,7 +457,7 @@ class IkRigBuilder(BaseRigBuilder):
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_anims_anchor = self._create_null(
-            AttributesEnum.CHILDREN_ANIMS_ANCHOR,
+            Ae.CHILDREN_ANIMS_ANCHOR,
             parent=self.fly_controller,
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
@@ -801,10 +799,10 @@ class IkRigBuilder(BaseRigBuilder):
             raise IndexError(f'Expected a 3 joints chain, got {chain_length}.')
 
         # Create PymelLimb control attributes
-        settings = (AttributesEnum.STRETCH_AMOUNT,
-                    AttributesEnum.PIN_AMOUNT,
-                    AttributesEnum.LENGTH1_OFFSET,
-                    AttributesEnum.LENGTH2_OFFSET)
+        settings = (Ae.STRETCH_AMOUNT,
+                    Ae.PIN_AMOUNT,
+                    Ae.LENGTH1_OFFSET,
+                    Ae.LENGTH2_OFFSET)
         for attr_model in settings:
             try:
                 self.pymel_limb.add_attr('double', attr_model,
@@ -878,7 +876,7 @@ class IkRigBuilder(BaseRigBuilder):
         for i, follower in enumerate(self.pymel_limb.get_followers()):
             add_attr(ik_anim, 'separator', follower.otherType.get())
             LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
-            for attr_name in AttributesEnum.STRETCH_ATTRIBUTES:
+            for attr_name in Ae.STRETCH_ATTRIBUTES:
                 LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
                 pymel_limb_attr = follower.get_attribute(attr_name)
                 try:
@@ -903,7 +901,7 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.info(f'Trying to get switch_anim from {pymel_limb}...')
         try:
             switch_anim = pymel_limb.get_connected_element(
-                AttributesEnum.SWITCH_ANIM)
+                Ae.SWITCH_ANIM)
             if return_limb:
                 return pymel_limb
             else:
@@ -930,9 +928,9 @@ class IkRigBuilder(BaseRigBuilder):
         LOGGER.info(f'Trying to get leader_ik_attr from {pymel_limb}...')
         parent_pymel_limb = pymel_limb.getParent()
         try:
-            add_ik_attr = pymel_limb.get_attribute(AttributesEnum.ADD_IK)
+            add_ik_attr = pymel_limb.get_attribute(Ae.ADD_IK)
             parent_add_ik_attr = parent_pymel_limb.get_attribute(
-                AttributesEnum.ADD_IK)
+                Ae.ADD_IK)
             if not parent_add_ik_attr.get() and add_ik_attr.get():
                 if return_limb:
                     return pymel_limb
@@ -1016,5 +1014,5 @@ class IkRigBuilder(BaseRigBuilder):
         self._add_stretch_and_squash()
 
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(AttributesEnum.IK_ANIMS,))
+            anim_type_attributes=(Ae.IK_ANIMS,))
         self._post_build()

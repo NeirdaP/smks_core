@@ -3,19 +3,22 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import (get_convention,
                                           DEFAULT_NAMING_CONVENTION_NAME, )
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_progress_manager import \
-    MayaLimbProgressManager
+from smks_core.rigging.pymonk.builders.limb_initializers.limb_initializer import \
+    LimbInitializer
+from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_progress_manager import \
+    _MayaLimbProgressManager
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_attributes import \
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
     AttributesEnum as Ae
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
     unlock_model
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    (NotDeletedError, NoMirrorLimbError, ExistingRootError)
+from smks_core.rigging.pymonk.pymonk_exceptions import (NotDeletedError,
+                                                        NoMirrorLimbError,
+                                                        ExistingRootError)
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.settings.graph_settings import \
-    get_units_from_pixels
+from smks_core.rigging.pymonk.settings.graph_settings import (
+    get_units_from_pixels)
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
@@ -23,7 +26,7 @@ from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
 from smks_core.utils.maya.sides import get_mirror_side_name, get_ordered_sides
 
 
-class MayaLimbModelManager(MayaLimbProgressManager):
+class MayaLimbModelManager(_MayaLimbProgressManager):
     _RIG_NODE_TYPE = RiggingNodeTypes.LIMB
     _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
 
@@ -47,113 +50,22 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         """
         return list_virtual_instances(cls._LIMB_MODEL_TYPE)
 
-    def recursive_get_depth(self):
-        """
-        Recursive function that loops onto itself to ask every limbs and all
-        of their children to return their depth
-        """
-        children = self.children
-        if not children:
-            return 1
-        else:
-            depths = [child.recursive_get_depth() for child in children]
-            return max(depths) + 1
-
-    def recursive_get_sum(self):
-        """
-        Recursive function that loops onto itself to ask every limbs and all
-        of their children to return the sum of all nested children.
-        """
-        children = self.children
-        sum_children = 0
-        if children:
-            # Change the recursive calls to get the sum of all children
-            sum_children = sum(child.recursive_get_sum() for child in children)
-        return sum_children + 1
-
-
-    def rename_existing_limb_models_of_same_type(self, limb_type, side,
-                                                 adding=False) -> list:
-        """
-        Rename previously existing limb_models of the same type and side to
-        avoid, based on their global_index to avoid situations like:
-        left_arm_limbs =
-            - [l_arm_limb, l_arm2_limb, l_arm3_limb, etc...]
-            or
-            - left_arm_limbs = [l_arm1_limb, l_arm4_limb, l_arm_5_limb, etc...]
-        :param limb_type: limbs type name
-        :type limb_type: str
-        :param side: side name
-        :type side: str
-        :param adding: True to force increment even when only one of his type
-        exists. Necessary when adding a second limb_models of particular type
-        for the first time.
-        :type adding: bool
-        :return: a list of tuples (before and after renamed limb models)
-        :rtype: list
-        """
-        renamed_limb_models = []
-        for ordered_side in get_ordered_sides(side):
-            limbs_of_type = self.filter_limbs(limb_type, side=ordered_side)
-            if limbs_of_type:
-                sorted_limbs_of_type = self.sort_limbs(limbs_of_type)
-                for i, limb in enumerate(sorted_limbs_of_type):
-                    if len(sorted_limbs_of_type) > 1 or adding:
-                        limb.increment = i + 1
-                    else:
-                        limb.increment = 0
-                    result = limb.update_model_name()
-                    if result:
-                        renamed_limb_models.append(result)
-        return renamed_limb_models
-
-    def get_default_local_position(self):
-        """
-        Get default model local position calculated from limb settings offset +
-        parent_length * parent_direction
-        :return: 3D vector for default limbs position
-        :rtype: list
-        """
-        parent = self.parent
-        offset = self.limb_settings.offset
-        parent_len = parent.length if parent else 0
-        parent_direction = parent.direction if parent else [0, 0, 0]
-        # get new child_pymel_limb position
-        return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
-
-    def create_limb_model(self, limb_settings):
-        """
-        Get a limbs instance of the required limb_type
-        :param limb_settings: required limbs settings
-        :type limb_settings: LimbSettings
-        :raise TypeError: if limb_type argument is not a string
-        :return: Limb instance
-        :rtype: Limb
-        """
-        assert isinstance(limb_settings, LimbSettings), (
-            f'Expected limb_settings of type LimbSettings, got: {limb_settings}'
-            f' of type {type(limb_settings)}.')
-        assert limb_settings.global_index is not None, (
-            'Expected limb_settings with a specified global_index. Please set '
-            'the limb_settings.global_index property first.')
-        # Get a new limb_models
-        return self._get_limb_model(core_name=limb_settings.limb_type,
-                                    limb_settings=limb_settings)
-
-    def set_model_position(self, position=None):
-        default_position = self.get_default_local_position()
-        local_position = position if position else default_position
-        self.model.t.set(*local_position)
-
     def __init__(self, model=None, limb_settings=None, limb_type=None,
                  parent=None, position=None,
                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+        LOGGER.info(f'limb_type: {limb_type}.')
         super().__init__()
         self._limb_settings = None
         if model:
             self.model = model
         else:
             if not limb_settings:
+                report = f'got: {limb_type} (type: {type(limb_type)}).'
+                assert isinstance(limb_type,
+                                  str), f'Expected a limb_type, {report}'
+                assert isinstance(limb_type, str), (
+                    f'Expected a limb_Type of type '
+                    f'str, {report}')
                 self.limb_settings = self.get_limb_settings(limb_type)
             else:
                 self.limb_settings = limb_settings
@@ -300,9 +212,109 @@ class MayaLimbModelManager(MayaLimbProgressManager):
             limb_model_name = naming_convention.get_name(
                 core_name, RiggingNodeTypes.LIMB, side=side, extra_part='')
             limb_model = self.get_new_or_existing_limb_model(limb_model_name)
-            limb_settings.initialize(limb_model)
+            # limb_settings.initialize(limb_model)
+            initializer = limb_settings.get_initializer()
+            initializer(limb_model, limb_settings)
             self.rename_existing_limb_models_of_same_type(limb_type, side)
         return limb_model
+
+    def recursive_get_depth(self):
+        """
+        Recursive function that loops onto itself to ask every limbs and all
+        of their children to return their depth
+        """
+        children = self.children
+        if not children:
+            return 1
+        else:
+            depths = [child.recursive_get_depth() for child in children]
+            return max(depths) + 1
+
+    def recursive_get_sum(self):
+        """
+        Recursive function that loops onto itself to ask every limbs and all
+        of their children to return the sum of all nested children.
+        """
+        children = self.children
+        sum_children = 0
+        if children:
+            # Change the recursive calls to get the sum of all children
+            sum_children = sum(child.recursive_get_sum() for child in children)
+        return sum_children + 1
+
+
+    def rename_existing_limb_models_of_same_type(self, limb_type, side,
+                                                 adding=False) -> list:
+        """
+        Rename previously existing limb_models of the same type and side to
+        avoid, based on their global_index to avoid situations like:
+        left_arm_limbs =
+            - [l_arm_limb, l_arm2_limb, l_arm3_limb, etc...]
+            or
+            - left_arm_limbs = [l_arm1_limb, l_arm4_limb, l_arm_5_limb, etc...]
+        :param limb_type: limbs type name
+        :type limb_type: str
+        :param side: side name
+        :type side: str
+        :param adding: True to force increment even when only one of his type
+        exists. Necessary when adding a second limb_models of particular type
+        for the first time.
+        :type adding: bool
+        :return: a list of tuples (before and after renamed limb models)
+        :rtype: list
+        """
+        renamed_limb_models = []
+        for ordered_side in get_ordered_sides(side):
+            limbs_of_type = self.filter_limbs(limb_type, side=ordered_side)
+            if limbs_of_type:
+                sorted_limbs_of_type = self.sort_limbs(limbs_of_type)
+                for i, limb in enumerate(sorted_limbs_of_type):
+                    if len(sorted_limbs_of_type) > 1 or adding:
+                        limb.increment = i + 1
+                    else:
+                        limb.increment = 0
+                    result = limb.update_model_name()
+                    if result:
+                        renamed_limb_models.append(result)
+        return renamed_limb_models
+
+    def get_default_local_position(self):
+        """
+        Get default model local position calculated from limb settings offset +
+        parent_length * parent_direction
+        :return: 3D vector for default limbs position
+        :rtype: list
+        """
+        parent = self.parent
+        offset = self.limb_settings.offset
+        parent_len = parent.length if parent else 0
+        parent_direction = parent.direction if parent else [0, 0, 0]
+        # get new child_pymel_limb position
+        return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
+
+    def create_limb_model(self, limb_settings):
+        """
+        Get a limbs instance of the required limb_type
+        :param limb_settings: required limbs settings
+        :type limb_settings: LimbSettings
+        :raise TypeError: if limb_type argument is not a string
+        :return: Limb instance
+        :rtype: Limb
+        """
+        assert isinstance(limb_settings, LimbSettings), (
+            f'Expected limb_settings of type LimbSettings, got: {limb_settings}'
+            f' of type {type(limb_settings)}.')
+        assert limb_settings.global_index is not None, (
+            'Expected limb_settings with a specified global_index. Please set '
+            'the limb_settings.global_index property first.')
+        # Get a new limb_models
+        return self._get_limb_model(core_name=limb_settings.limb_type,
+                                    limb_settings=limb_settings)
+
+    def set_model_position(self, position=None):
+        default_position = self.get_default_local_position()
+        local_position = position if position else default_position
+        self.model.t.set(*local_position)
 
     @unlock_model
     def update_model_name(self):
@@ -339,7 +351,10 @@ class MayaLimbModelManager(MayaLimbProgressManager):
         :return: BaseLimb instance, based on given limb_type name
         :rtype: AbstractLimb
         """
+        LOGGER.info(f'limb_type: {limb_type}')
+        LOGGER.info(f'global_index: {global_index}')
         limb_settings = LimbSettingsManager.get_from_name(limb_type)
+        LOGGER.info(f'limb_settings: {limb_settings}')
         if global_index is not None:
             limb_settings.global_index = global_index
         return limb_settings

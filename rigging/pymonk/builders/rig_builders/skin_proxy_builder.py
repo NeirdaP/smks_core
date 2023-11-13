@@ -1,17 +1,16 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.builders.rig_builders.abstract_rig_builder import \
-    AbstractRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_exceptions import ShapePresetError, ShapeTypeError
+from smks_core.rigging.pymonk.builders.rig_builders._abstract_rig_builder \
+    import _AbstractRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.pymonk_exceptions import (ShapePresetError,
+                                                        ShapeTypeError)
 from smks_core.utils.maya import decorators
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.shapes import MayaShapes
 
 
-class SkinProxyBuilder(AbstractRigBuilder):
+class SkinProxyBuilder(_AbstractRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super(SkinProxyBuilder, self).__init__(*args, **kwargs)

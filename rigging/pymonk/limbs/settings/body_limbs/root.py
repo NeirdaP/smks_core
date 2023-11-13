@@ -1,19 +1,7 @@
 from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
     CenterLimbSettings
-from smks_core.rigging.pymonk.builders.guide_builders.root_guide_builder import RootGuideBuilder
-from smks_core.rigging.pymonk.builders.limb_initializers.root_limb_initializer import \
-    RootLimbInitializer
-
-from smks_core.rigging.pymonk.builders.mod_builders.root_mod_builder \
-    import RootModBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.post_rig_builder \
-    import PostRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.pre_rig_builder \
-    import PreRigBuilder
-
-from smks_core.rigging.pymonk.builders.rig_builders.root_rig_builder \
-    import RootRigBuilder
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
@@ -29,11 +17,11 @@ class Root(CenterLimbSettings):
         self.auto_follow = False
         self.global_index = 0
 
-        self._conditional_guide_builders = ((None, RootGuideBuilder), )
-        self._conditional_mod_builders = ((None, RootModBuilder), )
-        self._conditional_rig_builders = ((None, PreRigBuilder),
-                                          (None, RootRigBuilder),
-                                          (None, PostRigBuilder))
+        self._conditional_guide_builders = [(True, 'RootGuideBuilder'), ]
+        self._conditional_mod_builders = [(True, 'RootModBuilder'), ]
+        self._conditional_rig_builders = [(True, 'PreRigBuilder'),
+                                          (True, 'RootRigBuilder'),
+                                          (True, 'PostRigBuilder')]
 
     @property
     def asset_name(self):
@@ -50,6 +38,8 @@ class Root(CenterLimbSettings):
     def color(self):
         return PymonkEnum.GREEN
 
-    def initialize(self, pymel_limb):
+    def get_initializer(self):
         LOGGER.debug(f'self.side: {self.side}')
-        RootLimbInitializer(pymel_limb, self)
+        from smks_core.rigging.pymonk.builders.limb_initializers.root_limb_initializer \
+            import RootLimbInitializer
+        return RootLimbInitializer
