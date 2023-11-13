@@ -61,7 +61,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def parent(self):
         parent_model = self.get_parent_model()
-        return self.__class__(parent_model) if parent_model else None
+        return self._LIMB_TYPE(parent_model) if parent_model else None
 
     @property
     def children(self):

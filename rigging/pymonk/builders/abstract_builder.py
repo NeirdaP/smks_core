@@ -173,7 +173,7 @@ class AbstractBuilder(MayaLimbModelManager):
 
     @property
     def fly_controller(self):
-        return self.root.get_anims()[-1]
+        return self.root.fk_anims[-1]
 
     @property
     def aim_vector_name(self):

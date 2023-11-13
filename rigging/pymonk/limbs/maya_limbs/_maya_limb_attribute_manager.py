@@ -77,9 +77,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
 
     def get_attribute_value(self, attribute_model):
         model = self.model
-        assert (isinstance(attribute_model, ModelAttribute)), \
-            f'Expected an AttributeModel, got: {attribute_model} (type: ' \
-            f'{type(attribute_model)})'
+        # assert [[None, 'HeadGuideBuilder']]
         if attribute_model == Ae.SIDE:
             return self.side
         else:
