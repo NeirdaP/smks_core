@@ -1,4 +1,5 @@
-from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import \
+    ModelAttribute
 
 
 def item_limb_property(attribute_name, item=None):
@@ -11,22 +12,19 @@ def item_limb_property(attribute_name, item=None):
     :return:
     :rtype:
     """
-    LOGGER.debug(f'Adding limbs property: {attribute_name}...')
-
+    assert isinstance(attribute_name, ModelAttribute), (
+        f'Expected an attribute_name of type: ModelAttribute, got:'
+        f' {attribute_name} of type: {type(attribute_name)}.')
     @property
     def pro(self):
-        return self.pymel_limb.get_connected_element(attribute_name)
+        return self.get_element(attribute_name)
 
     @pro.setter
     def pro(self, item):
-        # setattr(self.pymel_limbs, name, val)
-
         if item is None:
-            self.pymel_limb.add_attribute(attribute_name, multi=False)
+            self.add_attribute(attribute_name, multi=False)
         else:
-            self.pymel_limb.connect_single_element(item, attribute_name)
-
-    LOGGER.debug(f'Returning pro: {pro}')
+            self.connect_single_element(item, attribute_name)
     return pro
 
 
@@ -40,28 +38,20 @@ def item_root_limb_property(attribute_name, item=None):
     :return:
     :rtype:
     """
-    LOGGER.info(f'Adding limbs property: {attribute_name}...')
-
+    assert isinstance(attribute_name, ModelAttribute), (
+        f'Expected an attribute_name of type: ModelAttribute, got:'
+        f' {attribute_name} of type: {type(attribute_name)}.')
     @property
     def pro(self):
         assert self.root.model == 'root_limb', (
             f'Expected self.root equal to: \'root_limb\', got: {self.root}.')
-        # return self.root.model.get_connected_element(attribute_name)
         element = self.root.get_element(attribute_name)
-        LOGGER.info(f'element: {element}')
         return element
 
     @pro.setter
     def pro(self, item):
-        # setattr(self.pymel_limbs, name, val)
-
         if item is None:
-            LOGGER.info(f'Adding new empty root attribute: {attribute_name}...')
             self.root.add_attribute(attribute_name, multi=False)
         else:
-            LOGGER.info(f'Connecting single element: {item} to root attribute: '
-                        f'{attribute_name}...')
             self.root.connect_single_element(item, attribute_name)
-
-    LOGGER.debug(f'Returning pro: {pro}')
     return pro

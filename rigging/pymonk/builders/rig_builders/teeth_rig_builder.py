@@ -3,8 +3,8 @@ import pymel.core as pm
 from smks_core.rigging.deformers import add_non_linear
 from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.bounding_boxes import get_dimensions_from_transforms
 
@@ -39,8 +39,7 @@ class TeethRigBuilder(FkRigBuilder):
                                       depth=dimensions[2],
                                       subdivisionsWidth=8,
                                       name=name)
-        self.pymel_limb.connect_multi_element(transform,
-                                              AttributesEnum.SYSTEM_NODES)
+        self.connect_multi_element(transform, Ae.SYSTEM_NODES)
         return transform
 
     def _create_bend_system(self):
@@ -60,13 +59,13 @@ class TeethRigBuilder(FkRigBuilder):
                                               name=bend_name,
                                               controller=self.fk_anims[0],
                                               custom_name=direction,
-                                              remove_list=['r', 'l', 'High' 'Low'])
+                                              remove_list=[
+                                                  'r', 'l', 'High' 'Low'])
             self.bend_handle.setParent(self.bend_system_null)
             self.bend_handle.rz.set(90)
             if direction == 'h':
                 self.bend_handle.ry.set(90)
-            self.pymel_limb.connect_multi_element(self.bend_handle,
-                                                  AttributesEnum.SYSTEM_NODES)
+            self.connect_multi_element(self.bend_handle, Ae.SYSTEM_NODES)
 
     def build(self):
         self._pre_build()

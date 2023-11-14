@@ -10,7 +10,7 @@ class Head(CenterLimbSettings):
         # self.color = 'green'
         self.fk_orient_switch = True
         self.auto_follow = False
-        self._conditional_guide_builders = [(None, 'HeadGuideBuilder'),]
+        self._conditional_guide_builders = [(True, 'HeadGuideBuilder'),]
 
     @property
     def color(self):

@@ -11,6 +11,7 @@ from smks_core.rigging.pymonk.pymonk_exceptions import (
     MissingPymelLimbAttributeError, NoLimbAnimSetError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_root_limb_property, item_limb_property
+from smks_core.utils.maya.node_types import NodeTypes
 
 
 class _AbstractRigBuilder(AbstractBuilder):
@@ -21,7 +22,6 @@ class _AbstractRigBuilder(AbstractBuilder):
                           Ae.LEADER_ANIMS,
                           Ae.FOLLOWER_ANIMS,
                           Ae.BEND_SYSTEM_GROUPS,
-                          Ae.IK_SNAP,
                           Ae.IK_JOINTS,
                           Ae.IK_HANDLES,
                           Ae.FK_JOINTS,
@@ -43,14 +43,18 @@ class _AbstractRigBuilder(AbstractBuilder):
 
     @property
     def controller_sets(self):
-        return self.pymel_limb.get_connected_elements(Ae.ANIM_SETS)
+        return self.get_elements(Ae.ANIM_SETS)
 
     @property
-    def tip_guide(self):
-        return self.pymel_limb.get_tip_guide()
+    def children_anim_anchor(self):
+        return self.get_element(Ae.CHILDREN_ANIMS_ANCHOR)
 
-    @staticmethod
-    def get_limb_extended_skin_joints(limb):
+    @property
+    def skin_joints(self):
+        return self.get_elements(Ae.SKIN_JOINTS)
+
+    @property
+    def extended_skin_joints(self):
         """
         Return an extended list of skin_joints with tip_joint (if
         any) as
@@ -60,31 +64,25 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return: (self.skin_joints + self.tip_joint)
         :rtype: list
         """
-        LOGGER.debug(f'Getting limbs {limb}\'s extended_skin_joints...')
-        extended_skin_joints = list(limb.get_skin_joints())
-        try:
-            extended_skin_joints.append(limb.get_tip_joint())
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.debug(str(e))
-        LOGGER.debug(f'{limb} extended_skin_joints: {extended_skin_joints}')
+        LOGGER.debug(f'Getting limbs {self}\'s extended_skin_joints...')
+        extended_skin_joints = list(self.skin_joints)
+        tip_joint = self.tip_joint
+        if tip_joint:
+            extended_skin_joints.append(tip_joint)
+        LOGGER.debug(f'{self} extended_skin_joints: {extended_skin_joints}')
         return extended_skin_joints
 
-    def _initialize_attribute(self, attribute_model, dv=None):
+    def _initialize_attribute(self, attribute_model):
         """
         Check if queried attribute exists or add it.
         :param attribute_model:
-        :param dv:
         :return:
         """
         try:
-            attr = self.pymel_limb.get_attribute(attribute_model)
-            if dv:
-                _dv = attr.get(dv=True)
-                if dv != _dv:
-                    raise RuntimeError(f'Expected dv: {dv}, got: {_dv}.')
+            attr = self.get_attribute(attribute_model)
             return attr
         except MissingPymelLimbAttributeError:
-            return self.pymel_limb.add_limb_attribute(attribute_model, dv=dv)
+            return self.add_attribute(attribute_model)
 
     def _get_best_skin_joint_parent(self):
         """
@@ -92,19 +90,18 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        try:
-            parent_pymel_limb = self.parent_pymel_limb
-        except Exception as e:
-            LOGGER.debug(str(e))
+        parent = self.parent
+        if not parent:
             return self.global_skin_grp
-        try:
-            return self.get_limb_extended_skin_joints(parent_pymel_limb)[-1]
-        except (MissingPymelLimbAttributeError, IndexError) as e:
-            LOGGER.debug(str(e))
-        try:
-            return parent_pymel_limb.get_skin_joints()[-1]
-        except (MissingPymelLimbAttributeError, IndexError) as e:
-            LOGGER.debug(str(e))
+
+        parent_extended_skin_joints = parent.extended_skin_joints
+        if parent_extended_skin_joints:
+            return parent_extended_skin_joints[-1]
+
+        parent_skin_joints = parent.skin_joints
+        if parent_skin_joints:
+            return parent_skin_joints[-1]
+
         return self.global_skin_grp
 
     def _get_best_fk_joint_parent(self):
@@ -113,34 +110,14 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        try:
-            parent_pymel_limb = self.parent_pymel_limb
-        except Exception as e:
-            LOGGER.debug(str(e))
+        parent = self.parent
+        if not parent:
             return self.global_skin_grp
-        try:
-            return parent_pymel_limb.get_fk_joints()[-1]
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.debug(str(e))
-        return self._get_best_skin_joint_parent()
 
-    def _get_first_anim_parent(self):
-        """
-        Return the best suitable parent for base controller
-        :return: best suitable parent for base controller
-        :rtype: pm.nt.Transform
-        """
-        parent_pymel_limb = self.parent_pymel_limb
-        if parent_pymel_limb is None:
-            return self.global_anim_grp
-        elif not self.parent_controllers:
-            # self.init_anim_grp()
-            return self.global_anim_grp
-        else:
-            best_fk_parent = parent_pymel_limb.get_best_fk_anim_parent()
-            if best_fk_parent:
-                return parent_pymel_limb.get_best_fk_anim_parent()
-        return self.fly_controller
+        if parent.fk_joints:
+            return parent.fk_joints[-1]
+
+        return self._get_best_skin_joint_parent()
 
     def _set_anim_display_mode(self):
         visible = (self.global_anim_grp, self.global_msh_grp)
@@ -154,7 +131,8 @@ class _AbstractRigBuilder(AbstractBuilder):
         """
         Return a list of sets, created from a list of given anim_controller
         types such as fk_anim, ik_anim, etc...
-        :return: list of anim controllers sets (one for each anim_type_attribute)
+        :return: list of anim controllers sets (one for
+        each anim_type_attribute)
         :rtype: list
         """
         ind = Indent(0)
@@ -179,9 +157,7 @@ class _AbstractRigBuilder(AbstractBuilder):
             if not isinstance(anim_type_set, pm.nt.ObjectSet):
                 raise TypeError(f'Expected an ObjectSet, got: '
                                 f'{type(anim_type_set)}')
-        name = self.naming_convention.get_name(self.pymel_limb.label,
-                                               'set', self.side_name,
-                                               extra_part='anim')
+        name = self._get_name(NodeTypes.SET, 'anim')
         self.limb_anim_set = pm.sets(anim_type_sets, n=name)
 
     def _update_limb_anim_set(self, anim_type_sets):
@@ -211,22 +187,6 @@ class _AbstractRigBuilder(AbstractBuilder):
         finally:
             pm.sets(self.all_anim_set, addElement=self.limb_anim_set)
 
-    def _get_negated_attr(self, attr_to_negate):
-        """
-        Return an attribute which value is equal to: -1 * attr_to_negate.
-        :param attr_to_negate: numeric attribute which value you wish to value
-        negated.
-        :type attr_to_negate: pm.Attribute
-        :return: new node output attribute which value is equal to -1 * given
-        attr_to_negate
-        :rtype: pm.Attribute
-        """
-        negate_mdl = self._create_node('multDoubleLinear',
-                                       extra_part=f'{attr_to_negate}_negate')
-        pm.connectAttr(attr_to_negate, negate_mdl.input1)
-        negate_mdl.input2.set(-1)
-        return negate_mdl.output
-
     def _get_reversed_attr(self, attr_to_reverse):
         """
         Return an attribute which value is equal to: 1 - attr_to_reverse.
@@ -254,6 +214,17 @@ class _AbstractRigBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
             self.system_grp = self._create_group(limb_system_grp_name,
                                                  parent=self.global_system_grp)
+
+    @property
+    def best_fk_anim_parent(self) -> pm.nt.Transform:
+        """
+        :return: children_anim_anchor null if any, or the last fk controller.
+        :rtype: pm.nt.Transform
+        """
+        children_anim_anchor = self.children_anim_anchor
+        if children_anim_anchor:
+            return children_anim_anchor
+        return self.fk_anims[-1]
 
     @abstractmethod
     def build(self):

@@ -4,11 +4,12 @@ from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_attribute_manager \
     import _MayaLimbAttributeManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute \
     import ModelAttribute
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import MayaLimbModel
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import (
-    unlock_pymel_limb)
+    unlock_model, )
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     MissingPymelLimbAttributeError, PymelLimbMultiAttributeError)
 from smks_core.utils.maya.attributes import add_attr
@@ -35,17 +36,24 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
                 index = 0
         return pymel_attr, index
 
-    @unlock_pymel_limb
-    def connect_attr(self, source_attr, destination_attr, force=False):
+    @unlock_model
+    def connect_attr(self, source_attr, destination_attr, force=False,
+                     lock_source=False, lock_destination=False):
         """
         Unlock PymelLimb and connect given source_attr to given destination
         attr.
         :param source_attr:
-        :type source_attr: pm.Attribute
+        :type source_attr: pm.Attribute, str
         :param destination_attr:
-        :type destination_attr: pm.Attribute
+        :type destination_attr: pm.Attribute, str
         :param force:
         :type force: bool
+        :param lock_source: set to True if you need the source attribute to
+        be locked after performing the connection.
+        :type lock_source: bool
+        :param lock_destination: set to True if you need the destination
+        attribute to be locked after performing the connection.
+        :type lock_destination: bool
         :return:
         :rtype:
         """
@@ -85,9 +93,12 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
                 pm.lockNode(node, lock=True)
             if lock_attr:
                 attr.set(lock=True)
+        if lock_source:
+            source_attr.set(lock=True)
+        if lock_destination:
+            destination_attr.set(lock=True)
 
-    @staticmethod
-    def _get_element_plug_attribute(element, element_plug_attribute_name):
+    def _get_element_plug_attribute(self, element, element_plug_attribute_name):
         """
         Add an attribute
         :param element:
@@ -101,7 +112,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
             f'Expected an AttributeModel, got: {element_plug_attribute_name} ' \
             f'of type: {type(element_plug_attribute_name)}.'
         if isinstance(element, MayaLimbModel):
-            limb = _MayaLimbAttributeManager(element)
+            limb = self._LIMB_TYPE(element)
             element_plug_attribute = limb.add_limb_attribute(
                 element_plug_attribute_name)
         else:
@@ -168,7 +179,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         :param element:
         :type element:
         :param attribute_name:
-        :type attribute_name:
+        :type attribute_name: ModelAttribute
         :param element_plug_attribute_name:
         :type element_plug_attribute_name: ModelAttribute
         :param multi:
@@ -183,9 +194,10 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         if not attribute_name:
             raise ValueError(f'Expected an attribute_name, got '
                              f'{attribute_name}')
-        if not isinstance(attribute_name, str):
+        if not isinstance(attribute_name, ModelAttribute):
             raise ValueError(f'Expected an attribute_name of type '
-                             f'{type(attribute_name)}, got {str}')
+                             f'ModelAttribute, got {attribute_name} of type:'
+                             f'{type(attribute_name)}.')
         # source attribute (PymelLimb)
         pymel_attr, index = self._get_source_attribute_for_connection(
             attribute_name, multi)

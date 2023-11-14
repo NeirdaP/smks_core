@@ -1,7 +1,7 @@
 import pymel.core as pm
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    BoolAttr
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import (BoolAttr, SeparatorAttr, DoubleAttr, )
 from smks_core.utils.maya import convert_geometries
 from smks_core.utils.maya.attributes import add_attr
 
@@ -62,7 +62,7 @@ class PupilBuilder(_EyePartsBuilder):
         """
         Create pupil control attribute
         """
-        self.pymel_limb.add_attr('separator', f'{self._name}_controls')
+        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
         shared_kwargs = {'min_value': 0.0, 'max_value': 10.0}
         settings = (
             ('radius', self.default_pupil_radius),
@@ -71,8 +71,11 @@ class PupilBuilder(_EyePartsBuilder):
             ('height', self.default_pupil_height),
         )
         for label, default_value in settings:
-            self.pymel_limb.add_attr('double', f'{self._name}_{label}',
-                                     dv=default_value, **shared_kwargs)
+            # self.pymel_limb.add_attr('double', f'{self._name}_{label}',
+            #                          dv=default_value, **shared_kwargs)
+            model_attr = DoubleAttr(f'{self._name}_{label}', dv=default_value,
+                                    **shared_kwargs)
+            self.add_attribute(model_attr)
 
     def _create_system_attributes(self):
         real_pupil_radius_system_grp_attr = add_attr(self.system_grp, 'double',
@@ -81,15 +84,15 @@ class PupilBuilder(_EyePartsBuilder):
     def _connect_pupil_attributes(self):
         """Connect pupil control attributes."""
         iris_inner_depth_system_grp_attr = self._add_clone_attrs(
-            self.pymel_limb.iris_inner_depth)
+            self.model.iris_inner_depth)
         pupil_radius_system_grp_attr = self._add_clone_attrs(
-            self.pymel_limb.pupil_radius)
+            self.model.pupil_radius)
         pupil_depth_system_grp_attr = self._add_clone_attrs(
-            self.pymel_limb.pupil_depth)
+            self.model.pupil_depth)
         pupil_height_system_grp_attr = self._add_clone_attrs(
-            self.pymel_limb.pupil_height, operation='*')
+            self.model.pupil_height, operation='*')
         pupil_width_system_grp_attr = self._add_clone_attrs(
-            self.pymel_limb.pupil_width, operation='*')
+            self.model.pupil_width, operation='*')
 
         # Revolve Curve Set Range
         self.pupil_revolve_crv_set_range = self._create_node(

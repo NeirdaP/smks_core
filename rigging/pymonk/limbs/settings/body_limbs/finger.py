@@ -13,13 +13,13 @@ class Finger(SideLimbSettings):
         self.segments = 3
         self.length = 10
         self._conditional_rig_builders = [
-            (None, 'PreRigBuilder'),
+            (True, 'PreRigBuilder'),
             (AttributesEnum.ADD_FK, 'FkRigBuilder'),
             (AttributesEnum.ADD_IK, 'FingerIkRigBuilder'),
-            (None, 'SkinRigBuilder'),
+            (True, 'SkinRigBuilder'),
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (AttributesEnum.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
             (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
-            (None, 'PostRigBuilder'),
+            (True, 'PostRigBuilder'),
         ]

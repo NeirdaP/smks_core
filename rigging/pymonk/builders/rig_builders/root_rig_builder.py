@@ -8,15 +8,16 @@ from smks_core.pipe.kabaret_tools.burrow_tools import \
 from smks_core.rigging.attributes import add_scale_attributes
 from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import \
     _BaseRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
-from smks_core.rigging.pymonk.pymonk_exceptions import (MissingPymelLimbAttributeError,
-                                                        )
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    MissingPymelLimbAttributeError,)
 
 
 class RootRigBuilder(_BaseRigBuilder):
 
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.name_args['core_name'] = ''
         self.naming_args['core_name'] = ''
 
@@ -42,20 +43,21 @@ class RootRigBuilder(_BaseRigBuilder):
     def _create_global_scale_null(self):
         self.global_scale_null = self._create_group(
             'global_scale', parent=self.global_system_grp)
-        pm.scaleConstraint(self.controllers[0], self.global_scale_null)
+        pm.scaleConstraint(self.anims[0], self.global_scale_null)
 
     def _pre_build(self):
-        LOGGER.info(f'Rigging {self.pymel_limb}...')
+        LOGGER.info(f'Rigging {self}...')
 
     def _post_build(self):
-        for child in self.pymel_limb.get_children():
-            if child.get_skin_joints():
-                self._reparent_child(child)
+        for child in self.children:
+            if child.skin_joints:
+                child.set_parent(self)
 
-        LOGGER.info('{} Rig Done.'.format(self.pymel_limb))
+        LOGGER.info(f'{self} Rig Done.')
         print('')
 
-    def _create_or_update_limb_anim_set(self, anim_type_attributes=(AttributesEnum.FK_ANIMS,)):
+    def _create_or_update_limb_anim_set(self,
+                                        anim_type_attributes=(Ae.FK_ANIMS,)):
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Creating root controllers selection set...')
         controller_sets = []
@@ -66,9 +68,8 @@ class RootRigBuilder(_BaseRigBuilder):
             except MissingPymelLimbAttributeError as e:
                 LOGGER.debug(str(e))
 
-        all_anim_set = pm.sets(controller_sets, n=AttributesEnum.ALL_ANIM_SET)
-        self.pymel_limb.connect_multi_element(all_anim_set,
-                                              AttributesEnum.SYSTEM_NODES)
+        all_anim_set = pm.sets(controller_sets, n=Ae.ALL_ANIM_SET)
+        self.connect_multi_element(all_anim_set, Ae.SYSTEM_NODES)
         self.all_anim_set = all_anim_set
 
     def _add_fly_to_gpu_controller_set(self):
@@ -78,8 +79,7 @@ class RootRigBuilder(_BaseRigBuilder):
         pm.select(selection, r=True)
 
     def actorize_msh_grp(self):
-        self._matrix_constraint(self.fly_controller,
-                                [self.global_msh_grp,],
+        self._matrix_constraint(self.fly_controller, [self.global_msh_grp,],
                                 mo=True)
 
     def unactorize_msh_grp(self):
@@ -96,7 +96,7 @@ class RootRigBuilder(_BaseRigBuilder):
         self._init_global_groups()
         # self._create_skin_joints()
         self._create_anims()
-        add_scale_attributes(self.controllers[0])
+        add_scale_attributes(self.anims[0])
         self._create_global_scale_null()
         self._set_anim_display_mode()
         self._create_or_update_limb_anim_set()

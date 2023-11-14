@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    BoolAttr
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import (BoolAttr, SeparatorAttr, DoubleAttr, )
 from smks_core.utils.maya import convert_geometries, scene
 from smks_core.rigging.pymonk.builders.eye._eye_parts_builder import (
     _EyePartsBuilder)
@@ -11,7 +11,6 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.exceptions import AttributeNameError
 from smks_core.utils.maya.shapes import MayaShapes
-
 
 class EyeballBuilder(_EyePartsBuilder):
     _name = 'eyeball'
@@ -33,10 +32,11 @@ class EyeballBuilder(_EyePartsBuilder):
         """
         Create Eyeball control attributes on PymelLimb
         """
-        self.pymel_limb.add_attr('separator', f'{self._name}_controls')
-        self.pymel_limb.add_attr('double', f'{self._name}_ratio',
-                                                     min_value=0.01, max_value=1.0,
-                                                     dv=self.default_eyeball_ratio)
+        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
+        default_eyeball_ratio_model_attr = DoubleAttr(
+            f'{self._name}_ratio', min_value=0.01, max_value=1.0,
+            dv=self.default_eyeball_ratio)
+        self.add_attribute(default_eyeball_ratio_model_attr)
 
     def _create_build_curves(self):
         # create circle arc curve
@@ -82,8 +82,7 @@ class EyeballBuilder(_EyePartsBuilder):
             node = pm.PyNode(node)
             pm.parent(crv, self.loft_build_crv_grp)
             pm.setAttr(f'{node}.relativeValue', True)
-            self.pymel_limb.connect_multi_element(crv,
-                                                  'eyeball_loft_build_crvs')
+            self.connect_multi_element(crv, 'eyeball_loft_build_crvs')
 
     def _create_system_attributes(self):
         """
@@ -100,11 +99,11 @@ class EyeballBuilder(_EyePartsBuilder):
     def _connect_system_attributes(self):
         try:
             system_grp_eye_radius_attr = self._add_clone_attrs(
-                self.pymel_limb.eye_radius)
+                self.eye_radius_attr)
         except AttributeNameError as e:
             LOGGER.warning(str(e))
         system_grp_eyeball_ratio_attr = self._add_clone_attrs(
-            self.pymel_limb.eyeball_ratio)
+            self.model.eyeball_ratio)
 
         # Eyeball Radius Attribute
         real_eyeball_radius_mdl = self._create_node('multDoubleLinear',
@@ -231,7 +230,7 @@ class EyeballBuilder(_EyePartsBuilder):
 
         # raise RuntimeError('stop')
         for shell in shells:
-            pm.u3dOptimize(shell, iterations=8, power=1, surfangle=1,
+            pm.self.default_eyeball_ratiou3dOptimize(shell, iterations=8, power=1, surfangle=1,
                            borderintersection=False, triangleflip=True,
                            mapsize=1024, roomspace=0)
 

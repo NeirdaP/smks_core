@@ -233,6 +233,10 @@ def _get_attr_names(item, attrs_args):
     attr_names = []
     for args in attrs_args:
         LOGGER.debug(f"{SPACE * 2}mc.addAttr('{item}', **{args})")
+        if 'keyable' in args:
+            keyable = args.get('keyable')
+            if keyable is None:
+                raise ValueError(f'Expected an int value, got: {keyable}')
         mc.addAttr(item.name(), **args)
         ln = args.get('ln')
         attr_name = f'{item}.{ln}'

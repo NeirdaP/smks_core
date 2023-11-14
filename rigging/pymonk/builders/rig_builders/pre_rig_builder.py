@@ -8,8 +8,8 @@ class PreRigBuilder(_BaseRigBuilder):
     """
     RigBuilder that should be run prior to any other rig builder.
     """
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     def _check_guides(self):
         """
@@ -28,13 +28,12 @@ class PreRigBuilder(_BaseRigBuilder):
         :raises:
             ExistingRigError: if self.pymel_limbs has skin_joints.
         """
-        if self.pymel_limb.get_skin_joints():
-            raise ExistingRigError(
-                'Some joints already exist for Limb {}'.format(self.label))
+        if self.skin_joints:
+            raise ExistingRigError(f'Some joints already exist for Limb '
+                                   f'{self.label}')
 
     def build(self):
         self._pre_build()
         self._check_guides()
         self._check_skin_joints()
         self._post_build()
-

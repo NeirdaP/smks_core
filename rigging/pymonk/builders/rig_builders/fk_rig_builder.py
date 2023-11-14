@@ -1,6 +1,7 @@
-from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import \
-    _BaseRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 
 
 class FkRigBuilder(_BaseRigBuilder):
@@ -12,8 +13,7 @@ class FkRigBuilder(_BaseRigBuilder):
         super().__init__(*args, **kwargs)
 
     def _init_attributes(self):
-        # self.pymel_limbs.add_enum_attr(AttributesEnum.FK)
-        self.pymel_limb.add_attr('double', AttributesEnum.FK, keyable=False)
+        self.add_attribute(AttributesEnum.FK)
 
     def build(self):
         self._pre_build()

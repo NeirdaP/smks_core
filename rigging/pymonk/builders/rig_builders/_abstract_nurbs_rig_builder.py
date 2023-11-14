@@ -19,16 +19,15 @@ from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.pymonk_exceptions import (
-    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError)
+from smks_core.rigging.pymonk.pymonk_exceptions import (PymelLimbMultiAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder \
-    import _BaseRigBuilder
-from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
-    import SkinProxyBuilder
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
+from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
+    SkinProxyBuilder)
 
 SYSTEM_NODES = Ae.SYSTEM_NODES
 
@@ -42,16 +41,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        try:
-            self.sections = self.pymel_limb.sections.get()
-        except MissingPymelLimbAttributeError as e:
-            # TO REMOVE LATER
-            LOGGER.warning(f'{e}. Forcing 5 sections.')
-            self.sections = 5
-
-        self.base_name = self.pymel_limb.label
+        self.base_name = self.label
         self._controls = None
-        self.add_mid_anims = self.pymel_limb.add_mid_anims
 
         self._length_curve = None
         # self._length_attr = None
@@ -76,18 +67,25 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     anim_grp = item_limb_property(Ae.ANIM_GRP, None)
 
     @property
+    def sections(self):
+        return self.get_attribute_value(Ae.SECTIONS)
+
+    @property
+    def add_mid_anims(self):
+        return self.get_attribute_value(Ae.ADD_MID_ANIMS)
+
+    @property
     def skin_proxy_builder(self):
         return self._skin_proxy_builder
 
     @property
     @abstractmethod
     def leader_skin_joints(self):
-        pass
+        return self.get_elements(Ae.LEADER_SKIN_JOINTS)
 
     @property
-    @abstractmethod
     def follower_skin_joints(self):
-        pass
+        return self.get_elements(Ae.FOLLOWER_SKIN_JOINTS)
 
     @property
     def mid_skin_joint(self):
@@ -109,19 +107,19 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def leaders_display_attr(self):
-        return self.pymel_limb.get_attribute(Ae.LEADERS_DISPLAY)
+        return self.get_attribute(Ae.LEADERS_DISPLAY)
 
     @property
     def followers_display_attr(self):
-        return self.pymel_limb.get_attribute(Ae.FOLLOWERS_DISPLAY)
+        return self.get_attribute(Ae.FOLLOWERS_DISPLAY)
 
     @property
     def limb_stretch_amount_attr(self):
-        return self.pymel_limb.get_attribute(Ae.STRETCH_AMOUNT)
+        return self.get_attribute(Ae.STRETCH_AMOUNT)
 
     @property
     def limb_mass_comp_amount_attr(self):
-        return self.pymel_limb.get_attribute(Ae.MASS_COMP_AMOUNT)
+        return self.get_attribute(Ae.MASS_COMP_AMOUNT)
 
     # @property
     # def length_attr(self):
@@ -141,11 +139,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         Create a self.bend_system_grp that will receive all necessary attribute
         to modify the bend settings.
         """
-        try:
-            system_grp = self.system_grp
-        except PymelLimbMultiAttributeError as e:
-            LOGGER.warning(f'{e}. Creating it.')
-            self.system_grp = self._create_system_grp()
+        if not self.system_grp:
+            self._create_system_grp()
         self.bend_system_grp = self._create_group(
             'bend_system', parent=self.system_grp,
             pymonk_type=Ae.BEND_SYSTEM_GROUPS)
@@ -171,9 +166,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         DEPRECATED - Create width curves (at each desired control point)
         """
         self.curves = []
-        for i in range(self.splits):
+        for i in range(self.split_guides):
             offset = -self.length * .5 + (
-                        (self.length / (self.splits - 1)) * i)
+                        (self.length / (self.split_guides - 1)) * i)
             curve = pm.curve(
                 d=1,
                 p=[(0, 0, self.width * .5),
@@ -379,7 +374,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _get_length_attr(self, length_curve):
         ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}Adding mass compensation on {self.pymel_limb} '
+        LOGGER.debug(f'{ind.nt()}Adding mass compensation on {self} '
                      f'ribbon...')
         # length_curve = self.length_curve
         assert length_curve is not None, f'Expected a length_curve, got: ' \
@@ -498,7 +493,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         mass_comp_output = add_mass_conservation(system_stretch_ratio_attr,
                                                  core_name=self.base_name,
-                                                 side=self.side_name)
+                                                 side=self.side)
         pm.connectAttr(mass_comp_output, system_mass_comp_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(

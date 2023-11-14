@@ -64,7 +64,7 @@ class Eye(SideLimbSettings):
             (AttributesEnum.CARTOON_STYLE, 'EyeRigBuilder'),
             (AttributesEnum.HERGE_STYLE, 'HergeEyeRigBuilder'),
             (AttributesEnum.HERGE_STYLE, 'SkinRigBuilder'),
-            (None, 'PostRigBuilder')]
+            (True, 'PostRigBuilder')]
 
     def get_initializer(self):
         from smks_core.rigging.pymonk.builders.limb_initializers.\

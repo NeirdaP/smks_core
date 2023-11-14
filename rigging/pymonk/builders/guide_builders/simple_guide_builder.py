@@ -5,7 +5,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 from smks_core.utils.maya.axes import show_local_axes
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 from smks_core.rigging.pymonk.builders.guide_builders._base_guide_builder \
     import _BaseGuideBuilder
 
@@ -37,19 +38,6 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
             raise IndexError(f'Expected a single root_guide, got '
                              f'{len(root_guides)}')
         return root_guides[0]
-
-    # @property
-    # def guide_joints(self):
-    #     return self.pymel_limb.get_connected_elements(
-    #         AttributesEnum.GUIDE_JOINTS)
-
-    @property
-    def radius(self):
-        return self.pymel_limb.radius.get()
-
-    @property
-    def parent_radius(self):
-        return self.parent_pymel_limb.radius.get()
 
     def _create_guide_joints(self):
         guides = self.split_guides

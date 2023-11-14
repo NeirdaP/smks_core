@@ -17,11 +17,11 @@ class Ear(SideLimbSettings):
         # QGraphicsScene coordinates
         self.graph_offset = [2, 0]
         self._conditional_rig_builders = [
-            (None, 'PreRigBuilder'),
+            (True, 'PreRigBuilder'),
             (Ae.ADD_FK, 'FkRigBuilder'),
             (Ae.ADD_IK, 'IkRigBuilder'),
-            (None, 'SkinRigBuilder'),
+            (True, 'SkinRigBuilder'),
             (Ae.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (Ae.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             (Ae.ADD_RIBBON, 'RibbonRigBuilder'),
-            (None, 'PostRigBuilder')]
+            (True, 'PostRigBuilder')]

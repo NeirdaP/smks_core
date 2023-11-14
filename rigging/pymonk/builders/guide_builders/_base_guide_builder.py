@@ -2,9 +2,6 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.curve_tools import add_shape_scale_factor_attribute
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
-    MayaLimbModel
-from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 
 from smks_core.utils.maya.axes import show_local_axes
 
@@ -14,11 +11,11 @@ from smks_core.rigging import create, DEFAULT_TRANSFORM_TYPE
 
 from smks_core.rigging.pymonk.builders.guide_builders._abstract_guide_builder \
     import _AbstractGuideBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
-from smks_core.rigging.pymonk.pymonk_exceptions import (MirrorPymelLimbError, NoGuidesError,
-                                                        GuidesMismatchError,
-                                                        MissingPymelLimbAttributeError,
-                                                        TipGuideError, UpGuideError, )
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    MirrorPymelLimbError, NoGuidesError, GuidesMismatchError,
+    MissingPymelLimbAttributeError, TipGuideError, UpGuideError)
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.shapes_lib import ShapePresets
@@ -29,20 +26,13 @@ from smks_core.utils.maya.xforms import (check_item_matrix,
 
 
 class _BaseGuideBuilder(_AbstractGuideBuilder):
-    def __init__(self, model, limb_settings):
-        assert isinstance(model, MayaLimbModel), (
-            f'Expected a model of type MayaLimbModel, got: {model} of type: '
-            f'{type(model)}.')
-        assert isinstance(limb_settings, LimbSettings), (
-            f'Expected limb_settings of type LimbSettings, got: '
-            f'{limb_settings} of type: {type(limb_settings)}.')
-        super().__init__(model, limb_settings)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     @property
     def guides_memory(self):
         try:
-            return self.pymel_limb.get_connected_elements(
-                AttributesEnum.GUIDES_MEMORY)
+            return self.get_elements(AttributesEnum.GUIDES_MEMORY)
         except MissingPymelLimbAttributeError as e:
             return []
 
@@ -94,7 +84,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     @property
     def parent_guide_joints(self):
-        return self.parent_pymel_limb.get_guide_joints()
+        return self.parent.guide_joints
 
     @property
     def parent_last_guide_joint(self):
@@ -106,9 +96,9 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         :return: best parent's guide_joint, usually, last_guide_joint
         :rtype: Pymel instance of parent limbs guide_joint node
         """
-        if not self.parent_pymel_limb:
+        if not self.parent:
             return None
-        if self.parent_pymel_limb.otherType.get() == PymonkEnum.ROOT:
+        if self.parent.is_root:
             return self.guide_joints_grp
         else:
             return self.parent_last_guide_joint
@@ -126,7 +116,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
             joint = self._create_guide_joint(i, parent=parent)
-            joint.radius.set(self.pymel_limb.radius.get())
+            joint.radius.set(self.radius)
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
 
@@ -157,11 +147,11 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                         pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)
                     pm.connectAttr(guide_joint.radius, make_circle_node.radius)
-                    pm.connectAttr(self.pymel_limb.aim_vector,
+                    pm.connectAttr(self.aim_vector_attr,
                                    make_circle_node.normal)
                     if not i:
-                        self.pymel_limb.connect_attr(make_circle_node.radius,
-                                                     'radius')
+                        self.connect_attr(make_circle_node.radius,
+                                          self.radius_attr)
                 else:
                     scale_factor_attribute = add_shape_scale_factor_attribute(
                         shape)
@@ -210,7 +200,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         :rtype:
         """
         LOGGER.info(f'Unlocking guide {guide}...')
-        constraints = set(pm.listConnections(s=True, d=False, type='constraint'))
+        constraints = set(pm.listConnections(s=True, d=False,
+                                             type='constraint'))
 
         source_connections = set(
             pm.listConnections(constraints, s=True, d=False, type='transform'))
@@ -221,7 +212,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         transform = source_connections.difference(dest_connections)
         LOGGER.info(f'transform: {transform}')
         if not transform:
-            raise RuntimeError('Unable to identify any lock locator constraining guide {guide}')
+            raise RuntimeError(f'Unable to identify any lock locator '
+                               f'constraining guide {guide}')
         matrix = pm.xform(guide, q=True, ws=True, matrix=True)
         pm.delete(transform)
 
@@ -246,31 +238,31 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         pm.refresh()
         pm.disconnectAttr(source_shape.worldSpace[0], dest_shape.create)
 
-    def mirror(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1),
+    def mirror(self, mirror_limb, mirror_vector=(-1, 1, 1),
                custom_shapes=False):
         """
         Mirror guides based on given mirror_pymel_limb
-        :param mirror_pymel_limb:
+        :param mirror_limb:
         :param mirror_vector:
         :param custom_shapes:
         :return:
         """
-        pymel_limb = self.pymel_limb
-        if mirror_pymel_limb == pymel_limb:
-            raise MirrorPymelLimbError('Expected a mirror_pymel_limb different'
-                                       f'from pymel_limbs ({pymel_limb}), '
-                                       f'got {mirror_pymel_limb}.')
-        auto_mirror = mirror_pymel_limb.auto_mirror.get()
+        mirror_limb_model = mirror_limb.model
+        if mirror_limb_model == self.model:
+            raise MirrorPymelLimbError('Expected a mirror_limb.model different'
+                                       f'from self.model ({self.model}), '
+                                       f'got {mirror_limb.model}.')
+        auto_mirror = mirror_limb.auto_mirror
         if not auto_mirror:
-            LOGGER.info(f'mirror_pymel_limb {mirror_pymel_limb} has '
+            LOGGER.info(f'mirror_limb.model {mirror_limb.model} has '
                         f'auto_mirror {auto_mirror} and will be ignored.')
             return
         try:
-            source_guides = pymel_limb.get_guides_for_placement()
+            source_guides = self.get_guides_for_placement()
         except NoGuidesError as e:
             LOGGER.warning(str(e))
             source_guides = []
-        destination_guides = mirror_pymel_limb.get_guides_for_placement()
+        destination_guides = mirror_limb.get_guides_for_placement()
         source_guides_amount = len(source_guides)
         destination_guides_amount = len(destination_guides)
         if source_guides_amount != destination_guides_amount:
@@ -288,8 +280,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                 source_position, mirror_vector)])
             destination_guide.radius.set(source_guide.radius.get())
 
-        source_guide_joints = pymel_limb.get_guide_joints()
-        destination_guide_joints = mirror_pymel_limb.get_guide_joints()
+        source_guide_joints = self.guide_joints
+        destination_guide_joints = mirror_limb.guide_joints
         for source_guide_joint, destination_guide_joint in zip(
                 source_guide_joints, destination_guide_joints):
             destination_guide_joint.radius.set(source_guide_joint.radius.get())
@@ -376,7 +368,6 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         Calculate current direction and up_direction normalized vectors and
         store them in their respective PymelLimb attributes
         """
-        model = self.pymel_limb
         base_guide = self.base_guide
 
         try:
@@ -391,30 +382,30 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
         if up_guide:
             try:
-                self.up_direction = get_local_normalized_vector(base_guide, up_guide)
+                self.up_direction = get_local_normalized_vector(base_guide,
+                                                                up_guide)
             except ZeroDivisionError as e:
                 LOGGER.warning(str(e))
 
         if tip_guide:
             try:
-                self.direction = get_local_normalized_vector(base_guide, tip_guide)
+                self.direction = get_local_normalized_vector(base_guide,
+                                                             tip_guide)
             except ZeroDivisionError as e:
                 LOGGER.warning(str(e))
 
             self.length = get_distance_between_items(base_guide, tip_guide)
         
     def delete(self):
-        model = self.pymel_limb
         if not self.guides:
-            raise NoGuidesError(f'Limb model {model} does not have any '
-                                f'connected guide to delete.')
+            raise NoGuidesError(f'{self} does not have any guide to delete.')
         super().delete()
 
     def restore_matrix(self, matrix):
-        model = self.pymel_limb
+        model = self.model
         # matrix restore
         pm.xform(model, ws=True, m=matrix)
 
-        # optimize : to remove later
+        # TODO : to remove later (optimize)
         check_item_matrix(model, matrix)
 

@@ -1,7 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.builders.guide_builders._base_guide_builder import _BaseGuideBuilder
+from smks_core.rigging.pymonk.builders.guide_builders._base_guide_builder \
+    import _BaseGuideBuilder
 
 
 class GuideBuilder(_BaseGuideBuilder):

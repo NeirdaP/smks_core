@@ -1,14 +1,15 @@
 import pymel.core as pm
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
-    AttributesEnum as Ae)
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    BoolAttr
 from smks_core.utils.maya import convert_geometries
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.rigging.pymonk.builders.eye._eye_parts_builder \
-    import _EyePartsBuilder
+
+from smks_core.rigging.pymonk.builders.eye._eye_parts_builder import (
+    _EyePartsBuilder)
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import (BoolAttr, SeparatorAttr, DoubleAttr, )
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 
@@ -16,6 +17,12 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 
 class IrisBuilder(_EyePartsBuilder):
     _name = 'iris'
+    #  __   __        __  ___  __        __  ___  __   __
+    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
+    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
@@ -34,12 +41,6 @@ class IrisBuilder(_EyePartsBuilder):
     system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
     uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
 
-    #  __   __        __  ___  __        __  ___  __   __
-    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
-    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
@@ -48,7 +49,7 @@ class IrisBuilder(_EyePartsBuilder):
         Create PymelLimb attributes to control the iris settings
         """
         # create control attribute
-        self.pymel_limb.add_attr('separator', f'{self._name}_controls')
+        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
         settings = (
             ('radius', self.default_iris_radius, (0, 10)),
             ('fade', self.default_iris_fade, (0, 10)),
@@ -59,9 +60,10 @@ class IrisBuilder(_EyePartsBuilder):
             ('height', self.default_iris_height, (0, 10)),
         )
         for label, default_value, (min_value, max_value) in settings:
-            self.pymel_limb.add_attr('double', f'{self._name}_{label}',
-                                     dv=default_value, min_value=min_value,
-                                     max_value=max_value)
+            model_attr = DoubleAttr(f'{self._name}_{label}',
+                                    min_value=min_value, max_value=max_value,
+                                    dv=default_value)
+            self.add_attribute(model_attr)
 
     def _connect_control_attributes(self):
         system_iris_radius_attr = self._add_clone_attrs(
@@ -257,14 +259,12 @@ class IrisBuilder(_EyePartsBuilder):
         self.iris_fade_crv_node.relativeValue.set(True)
         # self.iris_fade_crv_node.isoparmValue.set(0.5)
         # self.eyeball_loft_build_crvs.append(iris_fade_crv)
-        self.pymel_limb.connect_multi_element(iris_fade_crv,
-                                              'eyeball_loft_build_crvs')
+        self.connect_multi_element(iris_fade_crv,'eyeball_loft_build_crvs')
 
         pm.parent(iris_fade_crv, self.loft_build_crv_grp)
 
     def _connect_iris_fade_attribute(self):
-        iris_fade_system_grp_attr = self._add_clone_attrs(
-            self.pymel_limb.iris_fade)
+        iris_fade_system_grp_attr = self._add_clone_attrs(self.model.iris_fade)
         iris_fade_mdl = self._create_node('multDoubleLinear', 'iris_fade')
         pm.connectAttr(self.system_grp.iris_fade, iris_fade_mdl.input1)
         iris_fade_mdl.input2.set(0.1)

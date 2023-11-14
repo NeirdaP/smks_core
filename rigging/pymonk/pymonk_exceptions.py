@@ -141,6 +141,10 @@ class FollowerError(PymonkException):
     pass
 
 
+class FollowerCycleError(PymonkException):
+    pass
+
+
 class SpaceSwitchCompatibilityError(PymonkException):
     pass
 
@@ -194,4 +198,12 @@ class ReferencedGeometryError(PymonkException):
 
 
 class NoEyeMeshesError(PymonkException):
+    pass
+
+
+class NoFootError(PymonkException):
+    pass
+
+
+class BuilderError(PymonkException):
     pass

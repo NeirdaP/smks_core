@@ -21,6 +21,9 @@ class MayaAttributeTypes:
     MULTI = 'multi'
     STRING = 'string'
 
+class CustomAttributTypes:
+    SEPARATOR = 'separator'
+
 
 MULTI_ATTRIBUTE_TYPES = (MayaAttributeTypes.SHORT2,
                          MayaAttributeTypes.LONG2,

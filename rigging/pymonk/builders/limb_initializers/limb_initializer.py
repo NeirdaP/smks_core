@@ -3,5 +3,5 @@ from smks_core.rigging.pymonk.builders.limb_initializers.\
 
 
 class LimbInitializer(_AbstractLimbInitializer):
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
+    def __init__(self, model, limb_settings):
+        super().__init__(model, limb_settings)

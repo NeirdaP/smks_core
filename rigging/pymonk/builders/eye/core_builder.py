@@ -1,6 +1,10 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import SeparatorAttr
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya import shaders
@@ -13,15 +17,16 @@ from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.xforms import get_lines_intersection_point
 
 from smks_core.rigging import axes
-from smks_core.rigging import blendshape_tools
+from smks_core.rigging.blendshape_tools import add_output_blendshape
 from smks_core.rigging.elements import RigElements
 from smks_core.utils.python.math_tools import get_distance_between_positions
-from smks_core.rigging.pymonk.builders.abstract_eye_builder import AbstractEyeBuilder
+from smks_core.rigging.pymonk.builders.abstract_eye_builder import (
+    AbstractEyeBuilder)
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_decorators import unlock_pymel_limb
-from smks_core.rigging.pymonk.pymonk_exceptions import (NodeOperationError,
-                                                        EditUvAlreadyActiveError, )
+    pymel_limb_decorators import unlock_model
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    NodeOperationError, EditUvAlreadyActiveError, )
 
 
 class CoreEyeBuilder(AbstractEyeBuilder):
@@ -29,12 +34,11 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, global_builder, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
-        self._limb_settings = limb_settings
+    def __init__(self, global_builder, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # self._limb_settings = limb_settings
 
         # self.radius = self.pymel_limb.radius.get()
-        self.definition = self.pymel_limb.definition.get()
         self.center_item = None
 
         # get width axis that is different from aim_vector and up_vector
@@ -45,7 +49,6 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         self._global_builder = global_builder
 
         self._eye_ray_length = None
-        # self.label = self.pymel_limb.label
 
     @property
     def global_builder(self):
@@ -59,10 +62,10 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     # |__/ | .__/  |  /~~\ | \|  |
     # Attributes
     @property
-    def loc_size_attr(self): return self.pymel_limb.loc_size
+    def loc_size_attr(self): return self.model.loc_size
 
     @property
-    def eye_radius_attr(self): return self.pymel_limb.eye_radius
+    def eye_radius_attr(self): return self.model.eye_radius
 
     #       __   __
     # |    /  \ /  `  /\  |
@@ -86,6 +89,14 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     @property
     def eye_ray_length(self):
         return self._eye_ray_length
+
+    @property
+    def eye_radius_attr(self):
+        return self.get_attribute(Ae.EYE_RADIUS)
+
+    @property
+    def eye_radius(self):
+        return self.get_attribute_value(Ae.EYE_RADIUS)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -208,29 +219,32 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         pm.connectAttr(output_attr, system_grp_attr)
         return system_grp_attr
 
+    def _check_eye_radius_attr(self, eye_radius_attr):
+        """
+        TODO - Remove later
+        :param eye_radius_attr:
+        :return:
+        """
+        if eye_radius_attr != self.eye_radius_attr:
+            raise AttributeError(
+                f'Expected {eye_radius_attr} as self.pymel_limbs.eye_radius, '
+                f'got {self.eye_radius}')
+
     def create_control_attributes(self):
         """
         Create eye radius and locator size control attributes on eye_loc
         """
-        self.pymel_limb.add_attr('separator', 'eye_controls')
-        LOGGER.debug(f'self.radius: {self.radius}')
-        eye_radius_attr = self.pymel_limb.add_attr('double', 'eye_radius',
-                                                   min_value=0.01,
-                                                   max_value=None,
-                                                   dv=self.radius)
-        if eye_radius_attr != self.pymel_limb.eye_radius:
-            raise AttributeError(
-                f'Expected {eye_radius_attr} as self.pymel_limbs.eye_radius, '
-                f'got {self.pymel_limb.eye_radius}')
-        pm.connectAttr(self.pymel_limb.radius, self.pymel_limb.eye_radius)
-        self.pymel_limb.add_attr('double', 'loc_size', min_value=0.01,
-                                                     max_value=None, dv=2)
+        self.add_attribute(SeparatorAttr('eye_controls'))
+        eye_radius_model_attribute = Ae.EYE_RADIUS
+        eye_radius_model_attribute.dv = self.radius
+        eye_radius_attr = self.add_attribute(eye_radius_model_attribute)
+        self._check_eye_radius_attr(eye_radius_attr)
+        pm.connectAttr(self.radius_attr, self.eye_radius_attr)
+        self.add_attribute(Ae.LOC_SIZE)
 
     def _create_render_msh(self):
-        self.msh, bs_node = blendshape_tools.add_output_blendshape(
-            self.system_msh)
+        self.msh, bs_node = add_output_blendshape(self.system_msh)
         pm.rename(self.msh, self._get_name(MayaShapes.MESH, self.name))
-        LOGGER.debug(f'self.msh: {self.msh}')
         pm.parent(self.msh, self.msh_grp, r=True)
 
     def _assign_shader(self):
@@ -246,7 +260,7 @@ class CoreEyeBuilder(AbstractEyeBuilder):
                 self.msh, shader_name, use_existing=True)
         return False
 
-    @unlock_pymel_limb
+    @unlock_model
     def _report_pymel_limb_attributes(self):
         """
         Use report_attribute function to duplicate keyable user defined
@@ -254,22 +268,16 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         other way around so that aim_anim will be the new entry point for
         value modification of these attributes.
         """
-        LOGGER.debug(f'self.pymel_limbs: {self.pymel_limb}')
-        attrs = [
-            _.attrName() for _ in self.pymel_limb.listAttr(ud=True,
-                                                           keyable=True)
-            if _.type() != 'string' and _.attrName() != 'model_loc']
-
-        LOGGER.debug('Copying attrs:')
-        for attr in attrs:
-            LOGGER.debug(f'{SPACE}- {attr}')
-        report_attributes(self.pymel_limb, self.aim_anim, attrs)
+        attrs = [_.attrName()
+                 for _ in self.model.listAttr(ud=True, keyable=True)
+                 if _.type() != 'string' and _.attrName() != 'model_loc']
+        report_attributes(self.model, self.aim_anim, attrs)
 
     def calculate_eye_ray_length(self):
         eyes_anim = self._get_first_anim_parent()
 
         kwargs = {'q': True, 'ws': True, 't': True}
-        eye_center = pm.xform(self.pymel_limb, **kwargs)
+        eye_center = pm.xform(self.model, **kwargs)
         eyes_center = pm.xform(eyes_anim, **kwargs)
         eye_tip = pm.xform(self.tip_guide, **kwargs)
         eyes_x_offset = [origin + offset for origin, offset
@@ -351,14 +359,14 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         LOGGER.debug(f'self.aim_loc: {self.aim_loc}')
 
         offset = (0, ) * 3
-        LOGGER.debug('self.pymel_limbs: {}'.format(self.pymel_limb))
 
         self.aim_loc_null = self._create_null('aim_loc')
 
         pm.parent(self.aim_loc, self.aim_loc_null)
         pm.parent(self.aim_loc_null, self.aim_system_grp)
 
-        old_offset = [a + b * self.radius for a, b in zip(offset, self.aim_vector)]
+        old_offset = [a + b * self.radius
+                      for a, b in zip(offset, self.aim_vector)]
         LOGGER.info(f'Comparing old offset: {old_offset}')
 
         LOGGER.info(f'Multiplying self.eye_ray_length with self.aim_vector '
@@ -374,16 +382,11 @@ class CoreEyeBuilder(AbstractEyeBuilder):
 
     def _create_up_loc(self):
         self.up_loc = self._create_locator('eye_up')
-        LOGGER.debug(f'self.up_loc: {self.up_loc}')
-
         pm.parent(self.up_loc, self.aim_system_grp)
 
         offset = (0, ) * 3
-        LOGGER.debug(f'self.pymel_limbs: {self.pymel_limb}')
-        up_axis = axes.get_closest_axis(
-            self.pymel_limb, ignore_axis=self.aim_vector,
-            target_world_axis=self.up_vector)
-        LOGGER.debug(f'up_axis: {up_axis}')
+        up_axis = axes.get_closest_axis(self.model, ignore_axis=self.aim_vector,
+                                        target_world_axis=self.up_vector)
 
         offset = [a + b * self.radius for a, b in zip(offset, up_axis)]
         pm.move(*offset, self.up_loc, objectSpace=True, relative=True)
@@ -395,12 +398,11 @@ class CoreEyeBuilder(AbstractEyeBuilder):
             f"pm.aimConstraint('{self.aim_loc}', '{self.eye_skin}', "
             f"aimVector={self.aim_vector}, upVector={self.up_vector}, "
             f"worldUpType='object', worldUpObject='{self.up_loc}')")
-        pm.aimConstraint(
-            self.aim_loc, self.eye_skin,
-            aimVector=self.aim_vector,
-            upVector=self.up_vector,
-            worldUpType='object',
-            worldUpObject=self.up_loc)
+        pm.aimConstraint(self.aim_loc, self.eye_skin,
+                         aimVector=self.aim_vector,
+                         upVector=self.up_vector,
+                         worldUpType='object',
+                         worldUpObject=self.up_loc)
 
     def _add_skin_system(self):
         self._create_skin_system_grp()
@@ -419,7 +421,7 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         self.ffd_null = self._create_null('ffd')
         pm.select(clear=True)
         name = self.naming_convention.get_name(self.label, 'lattice',
-                                               side=self.side_name)
+                                               side=self.side)
         lattice_nodes = pm.lattice(divisions=(3, ) * 3, ldivisions=(3, ) * 3,
                                    name=name)
         LOGGER.debug(f'lattice_nodes: {lattice_nodes}')
@@ -459,15 +461,15 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         Connect control attributes
         """
         mdl = self._create_node('multDoubleLinear', 'guide_size')
-        pm.connectAttr(self.pymel_limb.eye_radius, f'{mdl}.i1')
+        pm.connectAttr(self.model.eye_radius, f'{mdl}.i1')
         pm.connectAttr(self.loc_size_attr, f'{mdl}.i2')
 
         for axis in 'XYZ':
-            for shape in self.pymel_limb.getShapes(type='locator'):
+            for shape in self.model.getShapes(type='locator'):
                 pm.connectAttr(f'{mdl}.o', f'{shape}.localScale{axis}')
 
     def initialize_eye_loc_hierarchy(self):
-        LOGGER.debug(f'self.side_name: {self.side_name}')
+        LOGGER.debug(f'self.side: {self.side}')
         # if self.system_grp:
         #     raise ExistingModError(f'{self.pymel_limbs} already has a built '
         #                            f'Mod system.')
@@ -475,16 +477,16 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         self._create_msh_system_groups()
         self._parent_msh_system_groups()
         self._set_groups_visibility()
-        LOGGER.debug(f'self.side_name: {self.side_name}')
+        LOGGER.debug(f'self.side: {self.side}')
         xforms.matrix_constraint(self.guide_joint, self.msh_grp, mo=False)
 
     def create_msh(self):
-        if not self.pymel_limb:
-            raise RuntimeError(f'Expected an eye_loc, got: {self.pymel_limb}.')
+        if not self.model:
+            raise RuntimeError(f'Expected an eye_loc, got: {self.model}.')
         self._connect_attributes()
 
     def create_rig(self):
-        LOGGER.debug(f'Creating rig base on self.pymel_limbs: {self.pymel_limb}')
+        LOGGER.debug(f'Creating rig base on self.model: {self.model}')
         self._add_skin_system()
         self._add_aim_system()
 
@@ -492,7 +494,7 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         self._create_ffd_system()
 
     def select(self):
-        pm.select(self.pymel_limb, replace=True)
+        pm.select(self.model, replace=True)
 
     def edit_uvs(self):
         try:

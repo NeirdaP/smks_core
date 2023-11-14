@@ -19,13 +19,13 @@ class Arm(SideLimbSettings):
         self.add_mid_anims = True
 
         self._conditional_rig_builders = [
-            (None, 'PreRigBuilder'),
+            (True, 'PreRigBuilder'),
             (AttributesEnum.ADD_FK, 'FkRigBuilder'),
             (AttributesEnum.ADD_IK, 'IkRigBuilder'),
-            (None, 'SkinRigBuilder'),
+            (True, 'SkinRigBuilder'),
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             # (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
             (AttributesEnum.ADD_RIBBON, 'IkSplineRigBuilder'),
-            (None, 'PostRigBuilder'),
+            (True, 'PostRigBuilder'),
         ]

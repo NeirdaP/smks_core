@@ -40,14 +40,15 @@ class ModelAttribute(str):
         print(my_string_with_props.max_value)  # Output: None
     """
 
-    def __new__(cls, value, attribute_type=None, min_value=None, max_value=None,
-                keyable=False, tooltip=None):
+    def __new__(cls, attribute_type, value, min_value=None, max_value=None,
+                keyable=False, dv=None, tooltip=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
         instance._attribute_type = attribute_type
         instance._min_value = min_value
         instance._max_value = max_value
         instance._keyable = keyable
+        instance.dv = dv
         return instance
 
     @property
@@ -70,10 +71,20 @@ class ModelAttribute(str):
     def keyable(self):
         return self._keyable
 
+    # @property
+    # def dv(self):
+    #     return self._dv
+    #
+    # @dv.setter
+    # def dv(self, new_dv):
+    #     self._dv = new_dv
+
     def get_args(self):
         return (self.attribute_type, )
 
     def get_kwargs(self):
         settings = (('min_value', self.min_value),
-                    ('max_value', self.max_value))
+                    ('max_value', self.max_value),
+                    ('dv', self.dv),
+                    ('keyable', self.keyable))
         return {key: value for (key, value) in settings if value is not None}

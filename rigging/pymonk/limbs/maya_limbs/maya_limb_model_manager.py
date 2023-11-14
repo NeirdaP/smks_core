@@ -3,27 +3,32 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import (get_convention,
                                           DEFAULT_NAMING_CONVENTION_NAME, )
-from smks_core.rigging.pymonk.builders.limb_initializers.limb_initializer import \
-    LimbInitializer
-from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_progress_manager import \
-    _MayaLimbProgressManager
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum as Ae
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
-    unlock_model
+from smks_core.utils.maya.sides import get_mirror_side_name, get_ordered_sides
+from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
+                                              get_virtual_instance_from_name, )
+
+from smks_core.rigging.rigging_node_types import RiggingNodeTypes
+
 from smks_core.rigging.pymonk.pymonk_exceptions import (NotDeletedError,
                                                         NoMirrorLimbError,
-                                                        ExistingRootError)
+                                                        ExistingRootError,
+                                                        MissingPymelLimbAttributeError,
+                                                        FollowerError,
+                                                        FollowerCycleError, )
+
+from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_progress_manager \
+    import _MayaLimbProgressManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_decorators  import unlock_model
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
+
 from smks_core.rigging.pymonk.settings.graph_settings import (
     get_units_from_pixels)
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.rigging_node_types import RiggingNodeTypes
-from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
-                                              get_virtual_instance_from_name, )
-from smks_core.utils.maya.sides import get_mirror_side_name, get_ordered_sides
 
 
 class MayaLimbModelManager(_MayaLimbProgressManager):
@@ -53,7 +58,6 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     def __init__(self, model=None, limb_settings=None, limb_type=None,
                  parent=None, position=None,
                  naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
-        LOGGER.info(f'limb_type: {limb_type}.')
         super().__init__()
         self._limb_settings = None
         if model:
@@ -61,11 +65,10 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         else:
             if not limb_settings:
                 report = f'got: {limb_type} (type: {type(limb_type)}).'
-                assert isinstance(limb_type,
-                                  str), f'Expected a limb_type, {report}'
-                assert isinstance(limb_type, str), (
-                    f'Expected a limb_Type of type '
-                    f'str, {report}')
+                assert isinstance(limb_type, str), (f'Expected a limb_type,'
+                                                    f' {report}')
+                assert isinstance(limb_type, str), (f'Expected a limb_Type of '
+                                                    f'type str, {report}')
                 self.limb_settings = self.get_limb_settings(limb_type)
             else:
                 self.limb_settings = limb_settings
@@ -76,6 +79,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         if parent:
             self.set_parent(parent)
             self.set_model_position(position=position)
+
+    def __repr__(self):
+        return f'{self.__class__.__name__}({self.model})'
 
     @property
     def limb_settings(self):
@@ -351,10 +357,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         :return: BaseLimb instance, based on given limb_type name
         :rtype: AbstractLimb
         """
-        LOGGER.info(f'limb_type: {limb_type}')
-        LOGGER.info(f'global_index: {global_index}')
         limb_settings = LimbSettingsManager.get_from_name(limb_type)
-        LOGGER.info(f'limb_settings: {limb_settings}')
         if global_index is not None:
             limb_settings.global_index = global_index
         return limb_settings
@@ -401,7 +404,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     #     :type limb_type: str, unicode
     #     :param side: limbs side name
     #     :type side: str, unicode
-    #     :param increment: limbs increment (when more than one of the same type)
+    #     :param increment: limbs increment (when more than one of the same
+    #     type)
     #     :type increment: int, None
     #     :return: list of PymelLimb instances
     #     :rtype: list
@@ -532,19 +536,43 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
     def get_structure_dict(self, config=True):
         """
-        This method generates a hierarchical structure dictionary that represents the limb
-        and its children. The structure includes a dictionary for the limb and its child
-        limbs, forming a tree-like representation.
+        This method generates a hierarchical structure dictionary that
+        represents the limb and its children. The structure includes a
+        dictionary for the limb and its child limbs, forming a tree-like
+        representation.
 
         Args:
-            config (bool, optional): Indicates whether to include limb configuration data
-                in the structure dictionary (default is True).
+            config (bool, optional): Indicates whether to include limb
+            configuration data in the structure dictionary (default is True).
 
         Returns:
-            dict: A hierarchical structure dictionary with limb and its children.
+            dict: A hierarchical structure dictionary with limb and its
+            children.
         """
         limb_dict = {self._CHILDREN_KEY:[child.get_structure_dict(config=config)
                                          for child in self.children]}
         if config:
             limb_dict.update(self.config)
         return {self.type: limb_dict}
+
+    @unlock_model
+    def add_follower(self, follower):
+        """
+
+        :param follower:
+        :type follower:
+        :return:
+        :rtype:
+        :raises
+            TypeError: if given follower is not a PymelLimb.
+            FollowerError: if self is already a follower or follower, or if
+            follower is already a follower of self
+        """
+        if follower.model in self.follower_models:
+            raise FollowerError(f'Limb {follower} is already a follower of '
+                                f'{self}.')
+        elif self.model in follower.follower_models:
+            raise FollowerCycleError(f'Limb {self} is already a follower of '
+                                     f'{follower}.')
+        self.connect_multi_element(follower.model, Ae.FOLLOWERS,
+                                   element_plug_attribute_name=Ae.FOLLOWER_PLUG)

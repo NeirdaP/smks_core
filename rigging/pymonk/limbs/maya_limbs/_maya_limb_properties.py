@@ -9,36 +9,32 @@ from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_connection_manager \
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.rigging.pymonk.pymonk_exceptions import (
-    PymelLimbMultiAttributeError, MissingPymelLimbAttributeError, BaseGuideError, TipGuideError,
-    UpGuideError)
+    PymelLimbMultiAttributeError, MissingPymelLimbAttributeError,
+    BaseGuideError, TipGuideError, UpGuideError)
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.sides import SupaSides
 
 
 class _MayaLimbProperties(_MayaLimbConnectionManager):
     """
     Class that controls a Maya PymelLimb (considered a model)
     """
-    def _recursively_get_root_limb(self, limb):
-        """
-        Recursively return the highest limbs of type root of the chain
-        (Bottom-up method)
-        :param limb:
-        :type limb:
-        :return:
-        :rtype:
-        """
-        assert isinstance(limb, self._LIMB_TYPE), (
-            f'Expected a limb of type {self._LIMB_TYPE}, got : '
-            f'{type(limb)}.')
-        parent = limb.parent
-        if parent is None and limb.type == PymonkEnum.ROOT:
-            return limb
-        return self._recursively_get_root_limb(parent)
-
     def __init__(self):
         super().__init__()
         self._LIMB_TYPE = self.__class__
+
+    @property
+    def is_root(self):
+        if self.parent is None and self.type == PymonkEnum.ROOT:
+            return True
+        return False
+
+    @property
+    def is_foot(self):
+        if self.type == PymonkEnum.FOOT:
+            return True
+        return False
 
     @property
     def type(self):
@@ -90,6 +86,24 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return side_name.lower() if side_name != 'None' else None
 
     @property
+    def limb_sides(self):
+        return self.get_attribute_value(Ae.LIMB_SIDES)
+
+    @property
+    def side_names(self):
+        limb_sides = self.limb_sides
+        if limb_sides == 1:
+            side_names = (self.side, )
+        elif limb_sides == 3:
+            side_names = (SupaSides.EXPLICIT_CENTER, SupaSides.LEFT,
+                          SupaSides.RIGHT)
+        else:
+            raise ValueError(f'Expected either a limb_sides value of 1 or 3, '
+                             f'got {limb_sides}.')
+        LOGGER.debug(f'Returning side_names: {side_names}')
+        return side_names
+
+    @property
     def increment(self):
         return self.get_attribute_value(Ae.INCREMENT)
 
@@ -99,14 +113,22 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @property
     def label(self):
-        core_name = self.model.otherType.get()
+        core_name = self.type
         increment = self.increment
         increment = str(increment) if increment else ''
         return f'{core_name}{increment}'
 
     @property
+    def radius_attr(self):
+        return self.get_attribute(Ae.RADIUS)
+
+    @property
     def radius(self):
         return self.get_attribute_value(Ae.RADIUS)
+
+    @property
+    def parent_radius(self):
+        return self.parent.radius
 
     @property
     def direction(self):
@@ -161,6 +183,14 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return self.get_attribute_or_default_value(Ae.SECONDARY_GRAPH_DIRECTION)
 
     @property
+    def add_fk_attr(self):
+        return self.get_attribute(Ae.ADD_FK)
+
+    @property
+    def add_ik_attr(self):
+        return self.get_attribute(Ae.ADD_IK)
+
+    @property
     def add_fk(self):
         return self.get_attribute_or_default_value(Ae.ADD_FK)
 
@@ -185,11 +215,25 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return get_convention(self.naming_convention_name)
 
     @property
-    def followers(self):
+    def follower_models(self):
         try:
-            return self.get_elements(Ae.FOLLOWERS)
+            return  self.get_elements(Ae.FOLLOWERS)
         except PymelLimbMultiAttributeError as e:
             return []
+
+    @property
+    def followers(self):
+        return list(map(self._LIMB_TYPE, self.follower_models))
+
+    @property
+    def leader_model(self):
+        return self.get_element(Ae.LEADER)
+
+    @property
+    def leader(self):
+        if self.leader_model:
+            return self._LIMB_TYPE(self.leader_model)
+        return None
 
     @property
     def fk_attr(self):
@@ -300,7 +344,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     # |  \ | \__>
     @property
     def tip_joint(self):
-        return self.root.get_element(Ae.TIP_JOINT)
+        return self.get_element(Ae.TIP_JOINT)
 
     @property
     def anims(self):
@@ -337,6 +381,22 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     def graph_direction_y(self):
         return self.graph_direction[1]
 
+    def _recursively_get_root_limb(self, limb):
+        """
+        Recursively return the highest limbs of type root of the chain
+        (Bottom-up method)
+        :param limb:
+        :type limb:
+        :return:
+        :rtype:
+        """
+        assert isinstance(limb, self._LIMB_TYPE), (f'Expected a limb of type '
+                                                   f'{self._LIMB_TYPE}, got : '
+                                                   f'{type(limb)}.')
+        if limb.is_root:
+            return limb
+        return self._recursively_get_root_limb(limb.parent)
+
     def get_axis_units(self, absolute_graph_direction):
         """
         :param absolute_graph_direction: 1 for graph direction, 0 if not.
@@ -345,8 +405,9 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         controllers, guides, or segments.
         :rtype: int
         """
-        assert absolute_graph_direction in (0, 1), 'Expected either 0 or 1 as '\
-                                          'graph_direction.'
+        assert absolute_graph_direction in (0, 1), (
+            f'Expected either 0 or 1 as graph_direction, got: '
+            f'{absolute_graph_direction}.')
         if absolute_graph_direction:
             if self.anims:
                 anims_amount = max(len(self.fk_anims), len(self.ik_anims),
@@ -408,3 +469,15 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def ik_pv(self):
         return self.get_element(Ae.IK_PV_ANIM)
+
+    def get_guides_for_placement(self):
+        """
+        Return guides in a specific order for placement accuracy (base needs
+        to be placed first, then tip, then up, so that split guide can
+        finally be placed on the proper plane).
+        :return: list containing base_guide, tip_guide, up_guide and
+        split_guides if any.
+        :rtype: list
+        """
+        return [self.base_guide, self.tip_guide,
+                self.up_guide] + self.split_guides

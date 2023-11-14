@@ -1,63 +1,70 @@
 from abc import abstractmethod
 
-from smks_core.logging import LOGGER
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+
+from smks_core.utils.maya import uvs
+
+from smks_core.rigging import safe_duplicate
 from smks_core.rigging.pymonk.builders.eye.core_builder import CoreEyeBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.utils.maya import uvs
-from smks_core.rigging import safe_duplicate
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 
+
 class _EyePartsBuilder(CoreEyeBuilder):
+    #  __   __        __  ___  __        __  ___  __   __
+    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
+    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     @property
     def pupil_radius_pymel_limb_attr(self):
-        return self.pymel_limb.pupil_radius
+        return self.model.pupil_radius
 
     @property
     def pupil_depth_pymel_limb_attr(self):
-        return self.pymel_limb.pupil_depth
+        return self.model.pupil_depth
 
     @property
     def pupil_width_pymel_limb_attr(self):
-        return self.pymel_limb.pupil_width
+        return self.model.pupil_width
 
     @property
     def pupil_height_pymel_limb_attr(self):
-        return self.pymel_limb.pupil_height
+        return self.model.pupil_height
 
     @property
     def iris_radius_pymel_limb_attr(self):
-        return self.pymel_limb.iris_radius
+        return self.model.iris_radius
 
     @property
     def iris_radius_offset_pymel_limb_attr(self):
-        return self.pymel_limb.iris_radius_offset
+        return self.model.iris_radius_offset
 
     @property
     def iris_inner_depth_pymel_limb_attr(self):
-        return self.pymel_limb.iris_inner_depth
+        return self.model.iris_inner_depth
 
     @property
     def iris_outer_depth_pymel_limb_attr(self):
-        return self.pymel_limb.iris_outer_depth
+        return self.model.iris_outer_depth
 
     @property
     def iris_width_pymel_limb_attr(self):
-        return self.pymel_limb.iris_width
+        return self.model.iris_width
 
     @property
     def iris_height_pymel_limb_attr(self):
-        return self.pymel_limb.iris_height
+        return self.model.iris_height
 
     # multiple items properties
     @property
     def eyeball_loft_build_crvs(self):
-        return self.pymel_limb.get_connected_elements(
-            'eyeball_loft_build_crvs')
+        return self.get_elements('eyeball_loft_build_crvs')
 
     @property
     def eyeball_aperture_system_grp_attr(self):
@@ -74,12 +81,6 @@ class _EyePartsBuilder(CoreEyeBuilder):
     system_msh = item_limb_property(Ae.SYSTEM_MSH, None)
 
     pupil_revolve_surf = item_limb_property(Ae.PUPIL_REVOLVE_SURF, None)
-
-    #  __   __        __  ___  __        __  ___  __   __
-    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
-    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
     def _check_uv_geometies(self):
         source_msh = self.uv_msh
@@ -120,7 +121,7 @@ class _EyePartsBuilder(CoreEyeBuilder):
         self.delete_history = True
         uvs.transferUV(
             source_transform=self.get_source_shape(source_msh),
-            dest_transforms=self.controller.get_destination_shapes(dest_meshes),
+            dest_transforms=self.anim.get_destination_shapes(dest_meshes),
             transferUVs=transfer_uvs,
             sample_space=sample_space,
             delete_history=self.delete_history)

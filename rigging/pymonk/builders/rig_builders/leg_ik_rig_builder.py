@@ -1,5 +1,5 @@
-from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
-    import IkRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder import (
+    IkRigBuilder)
 
 
 class LegIkRigBuilder(IkRigBuilder):

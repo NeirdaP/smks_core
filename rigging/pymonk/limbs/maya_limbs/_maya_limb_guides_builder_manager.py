@@ -1,26 +1,27 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.builders import BUILDERS_MANAGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    StringAttr
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+
+from smks_core.utils.python.list_tools import string_as_list
 
 from smks_core.utils.maya.xforms import (get_local_normalized_vector,
                                          get_distance_between_items)
 
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 
+from smks_core.rigging.pymonk.builders import BUILDERS_MANAGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
+    StringAttr
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    NoGuidesError, BaseGuideError, TipGuideError, UpGuideError,
+    MissingPymelLimbAttributeError, )
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
     unlock_model
-from smks_core.rigging.pymonk.pymonk_exceptions import (
-    NoGuidesError, BaseGuideError, TipGuideError, UpGuideError,
-    MissingPymelLimbAttributeError, )
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum as Ae
-from smks_core.utils.python.list_tools import string_as_list
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
@@ -44,17 +45,10 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         assert isinstance(holder_attr_name, StringAttr), (
             f'Expected an attribute name of type AttributeModel, '
             f'got: {holder_attr_name} of type: {type(holder_attr_name)}')
-
         serialized_list = self.get_attribute_value(holder_attr_name)
-        LOGGER.info(f'serialized_list: {serialized_list}.')
-
         conditional_builders_list = string_as_list(serialized_list)
-        LOGGER.info(f'conditional_builders_list: {conditional_builders_list}.')
-
         builder_names = []
         for attr_name, builder_name in conditional_builders_list:
-            LOGGER.info(f'    - attr_name: {attr_name}, builder_name: '
-                        f'{builder_name}')
             result = self._get_conditional_builder(attr_name, builder_name)
             if result:
                 assert isinstance(result, str), (
@@ -64,10 +58,6 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
                     f'Expected a builder name ending with \'Builder\', got: '
                     f'{result}.')
                 builder_names.append(result)
-
-        LOGGER.info('Returning builder_names:')
-        for builder in builder_names:
-            LOGGER.info(f'    - {builder}')
         return tuple(builder_names)
 
     def __init__(self, *args, **kwargs):

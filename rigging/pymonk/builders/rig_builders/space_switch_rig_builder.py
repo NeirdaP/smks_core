@@ -4,6 +4,8 @@ from smks_core.logging import LOGGER
 from smks_core.rigging.constraint_switches import add_constraint_switch
 from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
     import IkRigBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
+    MayaLimbModelManager
 
 
 class SpaceSwitchRigBuilder(IkRigBuilder):
@@ -22,24 +24,31 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
     def default_ik_parent_leader_index(self):
         return 1
 
-    def _recursive_get_space_switch_leaders(self, pymel_limb):
+    def _recursive_get_space_switch_leaders(self, limb):
         """
         returns all the elements we need for a constraint switch (parent
         controllers + World) through a recursive method.
-        :param pymel_limb:
-        :type pymel_limb: PymelLimb
+        :param limb:
+        :type limb: MayaLimbModelManager
         :return: list of leaders
         :rtype: list, tuple
         """
-        if pymel_limb == self.root:
-            leaders_list = pymel_limb.get_fk_anims()
+        assert isinstance(limb, MayaLimbModelManager), (
+            f'Expected a limb of type MayaLimbModelManager, got: {limb} of '
+            f'type {type(limb)}).')
+        if limb.is_root:
+            leaders_list = limb.fk_anims
             leaders_list.reverse()
             leaders_list.append('World')
             return leaders_list
         else:
-            leaders_list = [pymel_limb.get_fk_anims()[-1]]
+            LOGGER.info(f'limb: {limb}')
+            LOGGER.info(f'limb.fk_anims: {limb.fk_anims}')
+            LOGGER.info(f'limb.fk_anims[-1]: {limb.fk_anims[-1]}')
+            leaders_list = list()
+            leaders_list.append(limb.fk_anims[-1])
             leaders_list.extend(self._recursive_get_space_switch_leaders(
-                pymel_limb.get_parent()))
+                limb.parent))
         return leaders_list
 
     def _create_fk_orient_space_switch(self):
@@ -47,8 +56,7 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         constrained_null = switch_holder.getParent()
         LOGGER.debug(f'switch_holder: {switch_holder}')
         LOGGER.debug(f'constrained_null: {constrained_null}')
-        leader_items = self._recursive_get_space_switch_leaders(
-            self.parent_pymel_limb)
+        leader_items = self._recursive_get_space_switch_leaders(self.parent)
         LOGGER.debug(f'leader_items: {leader_items}')
         add_constraint_switch(constraint_types=('orient', ),
                               leader_items=leader_items,
@@ -61,8 +69,7 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         constrained_null = switch_holder.getParent()
         LOGGER.debug(f'switch_holder: {switch_holder}')
         LOGGER.debug(f'constrained_null: {constrained_null}')
-        leader_items = self._recursive_get_space_switch_leaders(
-            self.parent_pymel_limb)
+        leader_items = self._recursive_get_space_switch_leaders(self.parent)
         LOGGER.debug(f'leader_items: {leader_items}')
         add_constraint_switch(constraint_types=('parent', ),
                               leader_items=leader_items,
@@ -79,14 +86,14 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         constrained_null = switch_holder.getParent()
         LOGGER.debug(f'switch_holder: {switch_holder}')
         LOGGER.debug(f'constrained_null: {constrained_null}')
-        leader_items = self._recursive_get_space_switch_leaders(
-            self.parent_pymel_limb)
+        leader_items = self._recursive_get_space_switch_leaders(self.parent)
         LOGGER.debug(f'leader_items: {leader_items}')
-        add_constraint_switch(constraint_types=('parent',),
-                              leader_items=leader_items,
-                              constrained_items=(constrained_null,),
-                              control_object=switch_holder,
-                              default_leader_index=self.default_ik_parent_leader_index)
+        add_constraint_switch(
+            constraint_types=('parent',),
+            leader_items=leader_items,
+            constrained_items=(constrained_null,),
+            control_object=switch_holder,
+            default_leader_index=self.default_ik_parent_leader_index)
 
     @abstractmethod
     def build(self):

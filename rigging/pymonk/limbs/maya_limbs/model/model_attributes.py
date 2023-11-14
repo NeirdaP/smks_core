@@ -1,5 +1,3 @@
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import (
-    ModelAttribute)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
     import (BoolAttr, ShortAttr, Double3Attr, DoubleAttr, Short3Attr, MultiAttr,
             StringAttr, Short2Attr)
@@ -13,8 +11,6 @@ class AttributesEnum:
     #
     AUTO_FOLLOW = BoolAttr('auto_follow')
     AUTO_MIRROR = BoolAttr('auto_mirror')
-    ADD_FK = BoolAttr('add_fk', tooltip='Add Forward Kinematics to the Limb '
-                                        'during build.')
     FK_ORIENT_SWITCH = BoolAttr('fk_orient_switch')
     FK_PARENT_SWITCH = BoolAttr('fk_parent_switch')
     IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
@@ -101,7 +97,7 @@ class AttributesEnum:
 
     # -------------------------------------------------------------------------
     TIP_JOINT = BoolAttr('tip_joint')
-    SYSTEM_NODES_MIRROR = ModelAttribute('system_nodes_mirror')  # check if still needed
+    # SYSTEM_NODES_MIRROR = ModelAttribute('system_nodes_mirror')  # check if still needed
     # CONTROLLERS_MIRROR = AttributeModel('controllers_mirror')  # check if still needed
 
     # Asset Structure Attributes
@@ -131,6 +127,7 @@ class AttributesEnum:
     GUIDE_LOCKS_GRP = BoolAttr('guide_locks_grp')
 
     SPLIT_GUIDES = MultiAttr('split_guides')
+    SPLIT_GUIDE_JOINTS = MultiAttr('split_guide_joints')
     GUIDES = MultiAttr('guides')
     GUIDE_JOINTS = MultiAttr('guide_joints')
     GUIDE_SYSTEM_NODES = MultiAttr('guide_system_nodes')
@@ -146,7 +143,7 @@ class AttributesEnum:
     SKIN_JOINTS = MultiAttr('skin_joints')
     LEADER_SKIN_JOINTS = MultiAttr('leader_skin_joints')
     FOLLOWER_SKIN_JOINTS = MultiAttr('follower_skin_joints')
-    SKIN_JOINTS_MIRROR = ModelAttribute('skin_joints_mirror')  # check if still needed
+    # SKIN_JOINTS_MIRROR = ModelAttribute('skin_joints_mirror')  # check if still needed
 
     ANIM_GRP = BoolAttr('anim_grp')
 
@@ -154,22 +151,24 @@ class AttributesEnum:
     SKIN_GLOBAL_SCALE_NULL = BoolAttr('skin_global_scale_null')
 
     # Fk Attributes
-    FK = ModelAttribute('fk')
+    ADD_FK = BoolAttr('add_fk', tooltip='Add Forward Kinematics to the Limb '
+                                        'during build.')
+    FK = DoubleAttr('fk', keyable=False)
     FK_JOINTS = MultiAttr('fk_joints')
-    FK_ANIMS = ModelAttribute('fk_anims')
-    FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
+    FK_ANIMS = MultiAttr('fk_anims')
+    # FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
     FK_ANIM_GRP = BoolAttr('fk_anim_grp')
 
-    RIBBON = ModelAttribute('ribbon')
-    IK_SPLINE = ModelAttribute('ik_spline')
-    LEADER = ModelAttribute('leader')
-    FOLLOWER = ModelAttribute('follower')
+    RIBBON = BoolAttr('ribbon')
+    IK_SPLINE = BoolAttr('ik_spline')
+    LEADER = BoolAttr('leader')
+    FOLLOWER = BoolAttr('follower')
     # CONTROLLERS_MIRROR_FK = AttributeModel('controllers_FK_mirror')  # check if still needed
 
     # Ik Attributes
     ADD_IK = BoolAttr(
         'add_ik', tooltip='Add Inverse Kinematics to the Limb during build.')
-    IK = ModelAttribute('ik')
+    IK = DoubleAttr('ik', keyable=True)
     IK_JOINTS = MultiAttr('ik_joints')
     IK_SPLINE_JOINTS = MultiAttr('ik_spline_joints')
     IK_ANIMS = MultiAttr('ik_anims')
@@ -185,11 +184,10 @@ class AttributesEnum:
     IK_TIP_ANIM = BoolAttr('ik_tip_anim')
     FOOT_REVERSE_IK_ANIM = BoolAttr('foot_reverse_ik_anim')
     FOOT_REVERSE_IK_ANIM_OFFSET = BoolAttr('foot_reverse_ik_anim_offset')
-    IK_JOINTS_MIRROR = ModelAttribute('ik_joints_mirror')  # check if still needed
-    IK_MIRROR = ModelAttribute('ik_mirror')  # check if still needed
-    IK_SNAP = ModelAttribute('ik_snap')  # check if still needed
-    SWITCH_ANIM = ModelAttribute('switch_anim')
-    FK_PV = ModelAttribute('fk_pv')
+    # IK_JOINTS_MIRROR = ModelAttribute('ik_joints_mirror')  # check if still needed
+    # IK_MIRROR = ModelAttribute('ik_mirror')  # check if still needed
+    SWITCH_ANIM = BoolAttr('switch_anim')
+    FK_PV = BoolAttr('fk_pv')
     # IK_SNAP_MIRROR = AttributeModel('ik_snap_mirror'  # check if still needed
     # CONTROLLERS_MIRROR_IK = AttributeModel('controllers_IK_mirror'
 
@@ -207,19 +205,22 @@ class AttributesEnum:
     BANK = DoubleAttr('bank')
 
     # Ik-Fk Switch Attributes
-    CHILDREN_ANIMS_ANCHOR = ModelAttribute('children_anims_anchor')
+    CHILDREN_ANIMS_ANCHOR = BoolAttr('children_anims_anchor')
 
     # Ik Stretch Attributes
     STRETCH_AMOUNT = DoubleAttr('stretch_amount', min_value=0.0,
-                                max_value=1.0)
+                                max_value=1.0, dv=0)
     MASS_COMP_AMOUNT = DoubleAttr('mass_comp_amount', min_value=0.0,
-                                  max_value=1.0)
+                                  max_value=1.0, dv=0)
     PIN_AMOUNT = DoubleAttr('pin_amount', min_value=0.0, max_value=1.0)
     LENGTH1_OFFSET = DoubleAttr('length1_offset', min_value=-0.99)
     LENGTH2_OFFSET = DoubleAttr('length2_offset', min_value=-0.99)
 
     # Eye Attributes
-    DEFINITION = ShortAttr('definition')
+    DEFINITION = ShortAttr('definition', min_value=1)
+    EYE_RADIUS = DoubleAttr('eye_radius', min_value=0.01, max_value=None,
+                            dv=1.0)
+    LOC_SIZE = DoubleAttr('loc_size', min_value=0.01, max_value=None, dv=2)
     CARTOON_STYLE = BoolAttr('cartoon_style')
     HERGE_STYLE = BoolAttr('herge_style')
 
@@ -260,8 +261,8 @@ class AttributesEnum:
     LEADER_ANIMS = MultiAttr('leader_anims')
     FOLLOWER_ANIMS = MultiAttr('follower_anims')
 
-    LEADERS_DISPLAY = BoolAttr('leaders_display')
-    FOLLOWERS_DISPLAY = BoolAttr('followers_display')
+    LEADERS_DISPLAY = BoolAttr('leaders_display', dv=False)
+    FOLLOWERS_DISPLAY = BoolAttr('followers_display', dv=False)
 
     # Anim Sets
     ALL_ANIM_SET = BoolAttr('all_anim_set')

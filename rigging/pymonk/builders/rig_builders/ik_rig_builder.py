@@ -14,7 +14,7 @@ from smks_core.rigging.smart_create import get_matrix_from_position
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_decorators import unlock_pymel_limb
+    pymel_limb_decorators import unlock_model
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     JointChainTooShortError, MissingPymelLimbAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -26,7 +26,6 @@ from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
 
 
 IK = Ae.IK
-IK_SNAP = Ae.IK_SNAP
 IK_JOINTS = Ae.IK_JOINTS
 IK_ANIMS = Ae.IK_ANIMS
 FK = Ae.FK
@@ -49,50 +48,28 @@ class IkRigBuilder(_BaseRigBuilder):
     ik_offset_null = item_limb_property(Ae.IK_OFFSET_NULL, None)
 
     @property
-    def ik_attr(self):
-        if not self._ik_attr:
-            self._ik_attr = self.pymel_limb.get_attribute(IK)
-        return self._ik_attr
-
-    @property
-    def skin_joints(self):
-        return self.pymel_limb.get_skin_joints()
-
-    @property
-    def ik_joints(self):
-        return self.pymel_limb.get_ik_joints()
-
-    @property
-    def ik_anims(self):
-        return self.pymel_limb.get_ik_anims()
-
-    @property
-    def parent_ik_anims(self):
-        return self.parent_pymel_limb.get_ik_anims()
-
-    @property
-    def ik_snaps(self):
-        return self.pymel_limb.get_connected_elements(IK_SNAP)
-
-    @property
     def ik_handles(self):
-        return self.pymel_limb.get_ik_handles()
+        return self.get_elements(Ae.IK_HANDLES)
 
     @property
     def stretch_amount_attr(self):
-        return self.pymel_limb.get_attribute(Ae.STRETCH_AMOUNT)
+        return self.get_attribute(Ae.STRETCH_AMOUNT)
 
     @property
     def pin_amount_attr(self):
-        return self.pymel_limb.get_attribute(Ae.PIN_AMOUNT)
+        return self.get_attribute(Ae.PIN_AMOUNT)
 
     @property
     def length1_offset_attr(self):
-        return self.pymel_limb.get_attribute(Ae.LENGTH1_OFFSET)
+        return self.get_attribute(Ae.LENGTH1_OFFSET)
 
     @property
     def length2_offset_attr(self):
-        return self.pymel_limb.get_attribute(Ae.LENGTH2_OFFSET)
+        return self.get_attribute(Ae.LENGTH2_OFFSET)
+
+    @property
+    def ik_handle(self):
+        return self.get_elements(Ae.IK_HANDLES)[0]
 
     system_grp = item_limb_property(Ae.SYSTEM_GRP, None)
     ik_anim_grp = item_limb_property(Ae.IK_ANIM_GRP, None)
@@ -109,15 +86,12 @@ class IkRigBuilder(_BaseRigBuilder):
         :return:
         :rtype:
         """
-        try:
-            parent_pymel_limb = self.parent_pymel_limb
-        except Exception as e:
-            LOGGER.debug(str(e))
+        parent = self.parent
+        if not parent:
             return self.global_system_grp
-        try:
-            return parent_pymel_limb.get_ik_joints()[-1]
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.debug(str(e))
+        parent_ik_joints = parent.ik_joints
+        if parent_ik_joints:
+            return parent_ik_joints[-1]
         return self._get_best_skin_joint_parent()
 
     def _get_parent_ik_anim_grp(self):
@@ -127,13 +101,8 @@ class IkRigBuilder(_BaseRigBuilder):
         :return: first ik_anim_grp found in self.pymel_limbs's ancestors.
         :rtype: pm.nt.Transform
         """
-        parent_pymel_limb = self.parent_pymel_limb
-        try:
-            return parent_pymel_limb.get_connected_element(
-                Ae.IK_ANIM_GRP)
-        except Exception as e:
-            LOGGER.debug(str(e))
-            return self.fly_controller
+        parent_ik_anim_grp = self.parent.ik_anim_grp
+        return parent_ik_anim_grp if parent_ik_anim_grp else self.fly_controller
 
     def _create_groups(self):
         """
@@ -150,21 +119,21 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         Create anim controllers for every guide_joint the limbs has
         """
-        if self.parent_pymel_limb is None:
-            parent = None
+        if not self.parent:
+            parent_node = None
         elif not self.parent_controllers:
-            parent = self.global_anim_grp
+            parent_node = self.global_anim_grp
         else:
-            parent = self.parent_controllers[-1]
+            parent_node = self.parent_controllers[-1]
         for i, guide_jnt in enumerate(self.guide_joints):
-            controller = self._create_anim(
-                str(i + 1), parent=parent, matrix=pm.xform(guide_jnt, q=True,
-                                                           ws=True,
-                                                           matrix=True))
+            controller = self._create_anim(str(i + 1), parent=parent_node,
+                                           matrix=pm.xform(
+                                               guide_jnt, q=True, ws=True,
+                                               matrix=True))
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
 
             # pm.parentConstraint(controller, self.fk_joints[i])
-            parent = controller
+            parent_node = controller
 
     def _create_kinematics_joints(self, ik=False):
         """
@@ -203,7 +172,7 @@ class IkRigBuilder(_BaseRigBuilder):
     def _create_fk_pv(self):
         """Create a fake pole vector bound to an fk chain."""
         joints = self.fk_joints
-        pymel_limb = self.pymel_limb
+        pymel_limb = self.model
         aim_vector = self.aim_vector
         up_vector = self.up_vector
 
@@ -222,8 +191,12 @@ class IkRigBuilder(_BaseRigBuilder):
         scale_factor = (mid_jnt.radius.get(), ) * 3
 
         mid_loc = self._create_locator('fk_middle', parent=self.system_grp)
-        self.fk_pv = self._create_pole_vector('fk', parent=mid_loc)
-        fk_pv = self.fk_pv
+        LOGGER.info(f'self.fk_pv 1: {self.fk_pv} (type: {type(self.fk_pv)}).')
+        fk_pv = self._create_pole_vector('fk', parent=mid_loc)
+        LOGGER.info(f'fk_pv 2: {fk_pv} (type: {type(fk_pv)}).')
+        self.fk_pv = fk_pv
+        LOGGER.info(f'self.fk_pv 3: {self.fk_pv} (type: {type(self.fk_pv)}).')
+
 
         pm.xform(mid_loc, ws=True,
                  matrix=pm.xform(base_jnt, q=True, ws=True, matrix=True))
@@ -246,15 +219,15 @@ class IkRigBuilder(_BaseRigBuilder):
         for shape in fk_pv.getShapes(type='locator'):
             shape.localScale.set(*scale_factor)
 
-    @unlock_pymel_limb
+    @unlock_model
     def _connect_switch_attributes(self):
         """
         Connect the ik attribute from switch_anim to pymel_limbs's.
         """
         for attr, lock in ((IK, False), (FK, True)):
-            self.pymel_limb.connect_attr(f'{self.switch_anim}.{attr}', attr,
-                                         lock_source=lock,
-                                         lock_destination=lock)
+            self.connect_attr(f'{self.switch_anim}.{attr}', attr,
+                              lock_source=lock,
+                              lock_destination=lock)
 
     def _create_switch_anim(self):
         """
@@ -302,10 +275,11 @@ class IkRigBuilder(_BaseRigBuilder):
         Create an anim controller that allows to offset the ik chain's root
         joint position.
         """
+        parent_limb = self.parent
         root_ik_jnt = self.ik_joints[0]
-        parent = self.parent_pymel_limb.get_best_fk_anim_parent()
+        parent_node = parent_limb.best_fk_anim_parent
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
-        null = self._create_null('ik_anim', parent=parent, matrix=matrix)
+        null = self._create_null('ik_anim', parent=parent_node, matrix=matrix)
         scale = (root_ik_jnt.radius.get(),) * 3
         self.ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.SQUARE, parent=null,
@@ -333,7 +307,7 @@ class IkRigBuilder(_BaseRigBuilder):
         Connect the "fk" attribute that reverses the ik attribute
         """
         reversed_ik_attr = self._get_reversed_attr(self.ik_attr)
-        self.pymel_limb.connect_attr(reversed_ik_attr, FK)
+        self.connect_attr(reversed_ik_attr, FK)
         self.ik_attr.set(0)
 
     def _get_solver_type(self):
@@ -369,7 +343,7 @@ class IkRigBuilder(_BaseRigBuilder):
         ik_handle, effector = pm.ikHandle(sj=start_joint, ee=end_joint,
                                           solver=solver, n=name)
         pm.hide(ik_handle)
-        self.pymel_limb.connect_multi_element(ik_handle, IK_HANDLES)
+        self.connect_multi_element(ik_handle, IK_HANDLES)
 
         pm.parent(ik_handle, ik_handle_null)
         self.ik_handle_null = ik_handle_null
@@ -437,11 +411,11 @@ class IkRigBuilder(_BaseRigBuilder):
                     continue
             except MissingPymelLimbAttributeError as e:
                 LOGGER.warning(str(e))
-            self.pymel_limb.connect_attr('ik', ik_anim.getShape().visibility)
+            self.connect_attr(Ae.IK, ik_anim.getShape().visibility)
 
         for fk_anim in self.fk_anims:
-            self.pymel_limb.connect_attr('fk', fk_anim.getShape().visibility,
-                                         lock_source=True)
+            self.connect_attr(Ae.FK, fk_anim.getShape().visibility,
+                              lock_source=True)
 
     def _create_children_anims_anchor(self):
         """
@@ -462,7 +436,7 @@ class IkRigBuilder(_BaseRigBuilder):
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
 
-    @unlock_pymel_limb
+    @unlock_model
     def _connect_follower_ik_attr(self, follower):
         follower_ik_attribute = follower.get_attribute(IK)
         if self.ik_attr not in pm.listConnections(follower_ik_attribute,
@@ -497,12 +471,12 @@ class IkRigBuilder(_BaseRigBuilder):
         Look through all follower limbs and parent their ik handle (if they
         have any) to the first controller.
         """
-        for follower in self.pymel_limb.get_followers():
+        for follower in self.followers:
             try:
-                ik_handles = follower.get_ik_handle_null()
+                ik_handles = follower.ik_handle_null
             except Exception as e:
                 LOGGER.warning(str(e))
-                ik_handles = follower.get_ik_handles()
+                ik_handles = follower.ik_handles
             if ik_handles:
                 pm.select(cl=True)
                 pm.parent(ik_handles, self.ik_anims[-1])
@@ -615,7 +589,7 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         blend = self._create_node(NodeTypes.BLEND_COLORS,
                                   extra_part='flex_stretch')
-        self.pymel_limb.connect_attr(self.stretch_amount_attr, blend.blender)
+        self.connect_attr(self.stretch_amount_attr, blend.blender)
         pm.connectAttr(flex_stretch_attr, blend.color1R)
         blend.color2R.set(1.0)
         return blend.outputR
@@ -799,16 +773,11 @@ class IkRigBuilder(_BaseRigBuilder):
             raise IndexError(f'Expected a 3 joints chain, got {chain_length}.')
 
         # Create PymelLimb control attributes
-        settings = (Ae.STRETCH_AMOUNT,
-                    Ae.PIN_AMOUNT,
-                    Ae.LENGTH1_OFFSET,
+        settings = (Ae.STRETCH_AMOUNT, Ae.PIN_AMOUNT, Ae.LENGTH1_OFFSET,
                     Ae.LENGTH2_OFFSET)
         for attr_model in settings:
             try:
-                self.pymel_limb.add_attr('double', attr_model,
-                                         min_value=attr_model.min_value,
-                                         max_value=attr_model.max_value,
-                                         dv=0.0)
+                self.add_attribute(attr_model)
             except AttributeNameError as e:
                 LOGGER.debug(str(e))
 
@@ -873,8 +842,8 @@ class IkRigBuilder(_BaseRigBuilder):
         ind = Indent(0)
         ik_anim = self.ik_base_anim
         LOGGER.debug('Connecting followers...')
-        for i, follower in enumerate(self.pymel_limb.get_followers()):
-            add_attr(ik_anim, 'separator', follower.otherType.get())
+        for i, follower in enumerate(self.followers):
+            add_attr(ik_anim, 'separator', follower.type)
             LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
             for attr_name in Ae.STRETCH_ATTRIBUTES:
                 LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
@@ -886,85 +855,63 @@ class IkRigBuilder(_BaseRigBuilder):
                     LOGGER.debug(f'{e} Connecting existing attribute {attr}.')
                 follower.connect_attr(attr, attr_name)
 
-    def _get_switch_anim_recursive(self, pymel_limb, return_limb=False):
+    def get_switch_anim_recursive(self, return_limb=False):
         """
         Return item connected into given pymel_limbs's switch_anim attribute, or
-        recursively returns parent limbs's switch_anim.
-        :param pymel_limb: pymel_limbs instance
-        :type pymel_limb: PymelLimb
+        recursively returns parent limbs' switch_anim.
+
         :param return_limb: set to True if you want to return the first
         pymel_limbs with a switch_anim instead of the switch_anim itself.
         :type return_limb: bool
         :return: switch anim controller
         :rtype: pm.nt.Transform
         """
-        LOGGER.info(f'Trying to get switch_anim from {pymel_limb}...')
-        try:
-            switch_anim = pymel_limb.get_connected_element(
-                Ae.SWITCH_ANIM)
-            if return_limb:
-                return pymel_limb
-            else:
-                return switch_anim
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
-            return self._get_switch_anim_recursive(pymel_limb.getParent(),
-                                                   return_limb=return_limb)
+        LOGGER.info(f'Trying to get switch_anim from {self}...')
+        switch_anim = self.switch_anim
+        if switch_anim:
+            return self if return_limb else switch_anim
+        return self.parent.get_switch_anim_recursive(return_limb=return_limb)
 
-    def _get_leader_ik_attr_recursive(self, pymel_limb, return_limb=False):
+    def get_leader_ik_attr_recursive(self, return_limb=False):
         """
         Recursively seek, bottom up, and return the top ik chain leader limbs or
         ik attribute which is identified as the first PymelLimb with a True,
         add_ik attribute value, and a parent with a False add_ik attribute
         value.
-        :param pymel_limb: pymel_limbs instance
-        :type pymel_limb: PymelLimb
         :param return_limb: set to True if you want to return the pymel_limbs
         itself.
         :type return_limb: bool
         :return: leader_ik_attr or leader_ik PymelLimb
         :rtype: pm.nt.Transform, PymelLimb
         """
-        LOGGER.info(f'Trying to get leader_ik_attr from {pymel_limb}...')
-        parent_pymel_limb = pymel_limb.getParent()
-        try:
-            add_ik_attr = pymel_limb.get_attribute(Ae.ADD_IK)
-            parent_add_ik_attr = parent_pymel_limb.get_attribute(
-                Ae.ADD_IK)
-            if not parent_add_ik_attr.get() and add_ik_attr.get():
-                if return_limb:
-                    return pymel_limb
-                else:
-                    return add_ik_attr
-            else:
-                return self._get_leader_ik_attr_recursive(
-                    parent_pymel_limb, return_limb=return_limb)
-
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
-            return self._get_switch_anim_recursive(parent_pymel_limb,
-                                                   return_limb=return_limb)
+        LOGGER.info(f'Trying to get leader_ik_attr from {self}...')
+        parent = self.parent
+        if not parent.add_ik and self.add_ik:
+            return self if return_limb else self.add_ik_attr
+        else:
+            return parent.get_leader_ik_attr_recursive(return_limb=return_limb)
+        # return parent.get_switch_anim_recursive(return_limb=return_limb)
 
     def _connect_ik_state(self):
         """
         Identify the ik_leader_limb (first parent limbs with a switch anim), and
         connects ik state from it.
         """
-        LOGGER.info(f'Connecting ik_state of: {self.pymel_limb}...')
-        leader_ik_limb = self._get_leader_ik_attr_recursive(self.pymel_limb,
-                                                            return_limb=True)
+        model = self.model
+        LOGGER.info(f'Connecting ik_state of: {self}...')
+        leader_ik_limb = self.get_leader_ik_attr_recursive(return_limb=True)
         LOGGER.info(f'ik_leader_ik_limb: {leader_ik_limb}')
-        if leader_ik_limb == self.pymel_limb:
+        if leader_ik_limb == model:
             raise RuntimeError('ik_leader_limb should always be different from '
-                               f'self.pymel_limbs {self.pymel_limb}.')
+                               f'model: {model}.')
         try:
             LOGGER.info('Connecting ik attributes 2...')
-            self.pymel_limb.connect_attr(leader_ik_limb.ik, 'ik')
+            self.connect_attr(leader_ik_limb.ik_attr, Ae.IK)
         except RuntimeError as e:
             LOGGER.warning(str(e))
         try:
             LOGGER.info('Connecting fk attributes...')
-            self.pymel_limb.connect_attr(leader_ik_limb.fk, 'fk')
+            self.connect_attr(leader_ik_limb.fk_attr, Ae.FK)
         except RuntimeError as e:
             LOGGER.warning(str(e))
 

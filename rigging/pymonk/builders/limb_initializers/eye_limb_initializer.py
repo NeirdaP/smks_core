@@ -16,13 +16,17 @@ from smks_core.rigging.pymonk.builders.eye.specular_builder import (
 
 class EyeLimbInitializer(_AbstractLimbInitializer):
     def _set_eye_shape(self):
-        create_axes_locator_shape(self.pymel_limb)
+        create_axes_locator_shape(self.model)
 
     def _set_definition(self, definition):
-        new_attr = self.pymel_limb.add_attr('short', AttributesEnum.DEFINITION,
-                                            min_value=1, dv=definition)
-        assert new_attr
-        assert new_attr.get() == definition
+        definition_attribute_model = AttributesEnum.DEFINITION
+        definition_attribute_model.dv = definition
+        new_attr = self.add_attribute(definition_attribute_model)
+        assert new_attr, f'Expected a new_attr, got: {new_attr}.'
+        value = self.get_attribute_value(AttributesEnum.DEFINITION)
+        assert value == definition, (f'Expected that the new_attr\'s'
+                                     f'value be: {definition}, 'f'got: '
+                                     f'{value}.')
         # self.pymel_limbs.addAttr(
         #     AttributesEnum.DEFINITION, attributeType='short',
         #     hasMinValue=True, minValue=1, dv=definition)

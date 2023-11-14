@@ -2,7 +2,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.builders.rig_builders._abstract_rig_builder \
     import _AbstractRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 from smks_core.rigging.pymonk.pymonk_exceptions import (ShapePresetError,
                                                         ShapeTypeError)
 from smks_core.utils.maya import decorators
@@ -13,7 +14,7 @@ from smks_core.utils.maya.shapes import MayaShapes
 class SkinProxyBuilder(_AbstractRigBuilder):
 
     def __init__(self, *args, **kwargs):
-        super(SkinProxyBuilder, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._items = []
         self._shape_preset = ShapePresets.SQUARE
         self._pre_inter = 0
@@ -105,7 +106,8 @@ class SkinProxyBuilder(_AbstractRigBuilder):
 
     def move_item(self, item, inter, sign):
         """
-        Move given item along a vector calculated from aim_vector, inter and sign
+        Move given item along a vector calculated from aim_vector, inter and
+        sign
         values.
         :param item:
         :type item:
@@ -161,7 +163,7 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         Apply skinCluster deformation to self.skin_proxy.
         """
         name = self.naming_convention.get_name(self.label, 'skinCluster',
-                                               side=self.side_name)
+                                               side=self.side)
         return pm.skinCluster(self.items, self.skin_proxy, tsb=True,
                               maximumInfluences=1, n=name)
 
@@ -217,12 +219,11 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         self.check_curve_items(curve_items)
         name = self.naming_convention.get_name(self.label, 'loft',
                                                extra_part='skin_proxy',
-                                               side=self.side_name)
+                                               side=self.side)
         nodes = pm.loft(curve_items, degree=1, sectionSpans=1, polygon=1,
                         autoReverse=True, reverseSurfaceNormals=False, n=name)
         self.skin_proxy = nodes[0]
-        self.pymel_limb.connect_multi_element(self.skin_proxy,
-                                              AttributesEnum.SYSTEM_NODES)
+        self.connect_multi_element(self.skin_proxy, Ae.SYSTEM_NODES)
         LOGGER.debug(f'{ind.nt(2)}nodes: {nodes}')
         for node in nodes:
             if pm.objectType(node) == 'loft':

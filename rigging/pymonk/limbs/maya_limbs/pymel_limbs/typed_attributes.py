@@ -1,165 +1,107 @@
-from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import ModelAttribute
-from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import (
+    ModelAttribute)
+from smks_core.utils.maya.attributes.attribute_types import (
+    MayaAttributeTypes, CustomAttributTypes)
 
 
 class BoolAttr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.BOOL
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.BOOL
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class ShortAttr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.SHORT
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.SHORT
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Short2Attr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.SHORT2
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.SHORT2
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Short3Attr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.SHORT3
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.SHORT3
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class LongAttr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.LONG
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.LONG
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Long2Attr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.LONG2
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.LONG2
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Long3Attr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.LONG3
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.LONG3
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class FloatAttr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.FLOAT
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.FLOAT
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Float2Attr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.FLOAT2
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.FLOAT2
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Float3Attr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.FLOAT3
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.FLOAT3
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+
 
 
 class DoubleAttr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.DOUBLE
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.DOUBLE
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Double2Attr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.DOUBLE2
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.DOUBLE2
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Double3Attr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.DOUBLE3
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.DOUBLE3
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class CompoundAttr(ModelAttribute):
-    def __new__(cls, value, min_value=None, max_value=None, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.COMPOUND
-        instance._min_value = min_value
-        instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.COMPOUND
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class MultiAttr(ModelAttribute):
-    def __new__(cls, value, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.MULTI
-        # instance._min_value = min_value
-        # instance._max_value = max_value
-        LOGGER.info(f'value: {value}')
-        LOGGER.info(f'instance.keyable: {instance.keyable}')
-        return instance
+    _TYPE = MayaAttributeTypes.MULTI
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class StringAttr(ModelAttribute):
-    def __new__(cls, value, tooltip=None):
-        instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
-        instance._attribute_type = MayaAttributeTypes.STRING
-        # instance._min_value = min_value
-        # instance._max_value = max_value
-        return instance
+    _TYPE = MayaAttributeTypes.STRING
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+
+
+class SeparatorAttr(ModelAttribute):
+    _TYPE = CustomAttributTypes.SEPARATOR
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)

@@ -37,46 +37,16 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     fk_anim_grp = item_limb_property(Ae.FK_ANIM_GRP, None)
 
     @property
-    def skin_joints(self):
-        return self.pymel_limb.get_skin_joints()
-
-    @property
     def base_skin_joint(self):
         return self.skin_joints[0]
 
     @property
     def fk_joints(self):
-        return self.pymel_limb.get_fk_joints()
-
-    @property
-    def controllers(self):
-        return self.pymel_limb.get_anims()
-
-    @property
-    def fk_anims(self):
-        return self.pymel_limb.get_fk_anims()
-
-    @property
-    def root_fk_anims(self):
-        return self.root.get_fk_anims()
+        return self.get_elements(Ae.FK_JOINTS)
 
     @property
     def display_anim(self):
-        return self.root_fk_anims[0]
-
-    @property
-    def fk_attr(self):
-        if not self._fk_attr:
-            self._fk_attr = self.pymel_limb.get_attribute(Ae.FK)
-        return self._fk_attr
-
-    @property
-    def parent_fk_controllers(self):
-        return self.parent_pymel_limb.get_fk_anims()
-
-    @property
-    def extended_skin_joints(self):
-        return self.get_limb_extended_skin_joints(self.pymel_limb)
+        return self.root.fk_anims[0]
 
     def _create_groups(self):
         """
@@ -88,7 +58,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         Write a message about running current Builder.
         """
-        LOGGER.info(f'Running {self.builder_type} for {self.pymel_limb}...')
+        LOGGER.info(f'Running {self.builder_type} for {self}...')
 
     def _create_fk_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=Ae.FK_JOINTS):
@@ -111,7 +81,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         joint = fk_joint(matrix=matrix, extra_part=name, parent=parent,
                          radius=radius, **self.naming_args)
-        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        self.connect_multi_element(joint, pymonk_type)
         return joint
 
     def _create_ik_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
@@ -140,7 +110,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         self._initialize_joint_from_pymel_limb(joint)
 
-        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        self.connect_multi_element(joint, pymonk_type)
         return joint
 
     def _create_base_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
@@ -165,22 +135,18 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         joint = base_joint(matrix=matrix, extra_part=name, parent=parent,
                            radius=radius, **self.naming_args)
         self._initialize_joint_from_pymel_limb(joint)
-        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        self.connect_multi_element(joint, pymonk_type)
         return joint
 
     def _create_tip_joint(self):
         """
         Create a base tip joint based on tip_guide's position.
         """
-        try:
-            if self.tip_joint:
-                if pm.objExists(self.tip_joint):
-                    raise ExistingTipJointError(f'A Tip joint already exists '
-                                                f'for {self.pymel_limb}.')
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.debug(str(e))
+        if self.tip_joint:
+            raise ExistingTipJointError(f'A Tip joint already exists for {self}'
+                                        f'.')
 
-        LOGGER.debug(f'Creating tip_joint for limbs {self.pymel_limb}...')
+        LOGGER.debug(f'Creating tip_joint for limb {self}...')
         source_joints = self.skin_joints
         parent = source_joints[-1]
         matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
@@ -192,13 +158,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
         tip_joint.jo.set(0, 0, 0)
         tip_joint.r.set(0, 0, 0)
-        LOGGER.debug(f'{self.pymel_limb} tip_joint: {self.tip_joint}')
+        LOGGER.debug(f'{self} tip_joint: {self.tip_joint}')
 
     def _create_ik_anim(self, *args, **kwargs):
         kwargs['pymonk_type'] = Ae.IK_ANIMS
         ik_anim = self._create_anim(*args, **kwargs)
-        ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(
-            self.pymel_limb.get_side_name())
+        ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
         set_color(ik_anim, ik_color)
 
         return ik_anim
@@ -211,7 +176,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         skin_joints = []
         for i, guide_jnt in enumerate(self.guide_joints):
-            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
+            kwargs = {
+                'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
             if parent == self.global_skin_grp:
                 self.skin_global_scale_null = self._create_null(
                     f'{str(i + 1)}_skin_global_scale', parent=parent, **kwargs)
@@ -245,10 +211,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Create anim controllers for every guide_joint the limbs has
         """
         first_controller_parent = self._get_first_anim_parent()
-        try:
-            parent = self.fk_anim_grp
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.debug(str(e))
+        parent = None
+        if not self.fk_anim_grp:
             parent = first_controller_parent
 
         anims = []
@@ -273,8 +237,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Automatically parent skin joints from children PymelLimbs in case of
         single limbs rebuild.
         """
-        for child in self.pymel_limb.get_children():
-            child_skin_joints = child.get_skin_joints()
+        for child in self.children:
+            child_skin_joints = child.skin_joints
             if child_skin_joints:
                 pm.parent(child_skin_joints[0], self.skin_joints[-1])
 
@@ -282,12 +246,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         Automatically parent children PymelLimbs fk controllers in.
         """
-        for child in self.pymel_limb.get_children():
+        for child in self.children:
             try:
-                child_fk_controllers = child.get_fk_anims()
+                child_fk_controllers = child.fk_anims
                 if child_fk_controllers:
                     pm.parent(child_fk_controllers[0],
-                              self.pymel_limb.get_best_fk_anim_parent())
+                              self.best_fk_anim_parent)
             except MissingPymelLimbAttributeError:
                 continue
 
@@ -296,7 +260,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         self._parent_children_controllers()
 
     def _auto_color_controllers(self):
-        controllers = self.pymel_limb.get_anims()
+        controllers = self.anims
         if controllers:
             set_auto_color(controllers)
 
@@ -306,8 +270,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         :return:
         :rtype:
         """
-        LOGGER.info(f'Successfully ran {self.builder_type} on'
-                    f' {self.pymel_limb}.')
+        LOGGER.info(f'Successfully ran {self.builder_type} on {self}.')
         print('')
 
     @staticmethod

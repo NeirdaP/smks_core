@@ -4,6 +4,9 @@ from smks_core.rigging.pymonk.builders.abstract_eye_builder import (
 
 
 class _BaseEyeBuilder(AbstractEyeBuilder):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
     @abstractmethod
     def build(self):
         pass

@@ -1,5 +1,4 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.builders.abstract_builder import AbstractBuilder
 
 
 class BuildersManager(object):
@@ -32,16 +31,13 @@ class BuildersManager(object):
         self._rig_builders[builder_class.__name__] = builder_class
 
     def get_builder(self, builder_name):
-        LOGGER.info(f'Getting builder from builder_name: {builder_name}...')
         _builder = self.builders.get(builder_name)
-        LOGGER.info(f'_builder: {_builder}')
         return _builder
 
     def get_builders(self, builder_names):
         assert isinstance(builder_names, tuple), (
             f'Expected a list of builder_names, got: {builder_names} of type: '
             f'{type(builder_names)}.')
-        LOGGER.info(f'Getting builder from {len(builder_names)} names...')
         builders = []
         for i, name in enumerate(builder_names):
             LOGGER.info(f'   - {i}: {name}')

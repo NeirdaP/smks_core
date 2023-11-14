@@ -22,8 +22,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
-    import SkinProxyBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
+    SkinProxyBuilder)
 
 class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     """
@@ -32,17 +32,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
-        try:
-            self.sections = self.pymel_limb.sections.get()
-        except MissingPymelLimbAttributeError as e:
-            # TO REMOVE LATER
-            LOGGER.warning(f'{e}. Forcing 5 sections.')
-            self.sections = 5
-
-        self.base_name = self.pymel_limb.label
+        self.base_name = self.label
         self._controls = None
-        self.add_mid_anims = self.pymel_limb.add_mid_anims
 
         self.curves = []
         self.follicles = []
@@ -63,27 +54,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     ribbon_geometry = item_limb_property(Ae.RIBBON_GEOMETRY, None)
 
     @property
-    def leader_skin_joints(self):
-        return self.pymel_limb.get_connected_elements(Ae.LEADER_SKIN_JOINTS)
-
-    @property
-    def follower_skin_joints(self):
-        follower_skin_joints = self.pymel_limb.get_connected_elements(
-            Ae.FOLLOWER_SKIN_JOINTS)
-        LOGGER.debug(f'follower_skin_joints: {follower_skin_joints}')
-        return follower_skin_joints
-
-    @property
     def leader_anim_nulls(self):
-        return self.pymel_limb.get_connected_elements(Ae.LEADER_ANIM_NULLS)
-
-    @property
-    def leader_anims(self):
-        return self.pymel_limb.get_connected_elements(Ae.LEADER_ANIMS)
-
-    @property
-    def follower_anims(self):
-        return self.pymel_limb.get_connected_elements(Ae.FOLLOWER_ANIMS)
+        return self.get_elements(Ae.LEADER_ANIM_NULLS)
 
     def _initialize_parameters(self):
         LOGGER.debug(f'skin_joints: {self.skin_joints}')
@@ -230,8 +202,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         if not self.anim_grp:
             raise RuntimeError('No anim_grp could be created')
 
-        for attribute_name in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
-            self.pymel_limb.add_attr('bool', attribute_name)
+        for model_attribute in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
+            self.add_attribute(model_attribute)
 
         settings = ((self.follower_skin_joints,
                      ShapePresets.SQUARE, (1,) * 3, 'follower'),
@@ -276,7 +248,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                      f'controller {controller}, got:\n'
                                      f'{controller_matrix}')
 
-                ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side_name)
+                ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
                 set_color(controller, ik_color)
                 if label == 'follower':
                     pm.parentConstraint(follicles[i], null, mo=True)
@@ -355,8 +327,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     def _tmp_check_display_attributes(self):
         for attribute_name in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
             try:
-                if pm.objExists(self.pymel_limb.get_attribute(attribute_name)):
-                    raise RuntimeError(f'{self.pymel_limb} should not have any '
+                if pm.objExists(self.get_attribute(attribute_name)):
+                    raise RuntimeError(f'{self} should not have any '
                                        f'{attribute_name} attribute at this '
                                        f'point.')
             except MissingPymelLimbAttributeError as e:
@@ -397,8 +369,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._get_length_curve_from_ribbon_geometry()
         self._get_length_attr(self.length_curve)
 
-        self._initialize_attribute(Ae.STRETCH_AMOUNT, dv=0)
-        self._initialize_attribute(Ae.MASS_COMP_AMOUNT, dv=0)
+        self._initialize_attribute(Ae.STRETCH_AMOUNT)
+        self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
 
         self._add_mass_compensation(self.follower_skin_joints)
         self._add_skin_proxy()

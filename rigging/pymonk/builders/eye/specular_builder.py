@@ -1,6 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import (BoolAttr, SeparatorAttr, DoubleAttr)
 
 from smks_core.utils.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.utils.maya.attributes import add_attr
@@ -16,22 +18,23 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
 class SpecularBuilder(_EyePartsBuilder):
     _name = 'specular'
 
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    msh = item_limb_property(f'{_name}_msh', None)
-    system_msh = item_limb_property(f'{_name}_system_msh', None)
-    uv_msh = item_limb_property(f'{_name}_uv_msh', None)
-
-    @property
-    def specular_voffset_attr(self):
-        return pm.Attribute(f'{self.pymel_limb}.{self._name}_vertical_offset')
-
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
+    system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
+    uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
+
+    @property
+    def specular_voffset_attr(self):
+        return self.get_attribute(f'{self._name}_vertical_offset')
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -47,7 +50,7 @@ class SpecularBuilder(_EyePartsBuilder):
 
     def create_control_attributes(self):
         # create control attribute
-        self.pymel_limb.add_attr('separator', f'{self._name}_controls')
+        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
         settings = (
             ('radius', self.default_specular_radius, (0.001, 10)),
             ('depth_ratio', self.default_specular_depth_ratio, (-10, 10)),
@@ -56,11 +59,9 @@ class SpecularBuilder(_EyePartsBuilder):
         )
         attributes = []
         for label, default_value, (min_value, max_value) in settings:
-            attributes.append(self.pymel_limb.add_attr('double',
-                                                       f'{self._name}_{label}',
-                                                       dv=default_value,
-                                                       min_value=min_value,
-                                                       max_value=max_value))
+            model_attr = DoubleAttr(f'{self._name}_{label}', dv=default_value,
+                                    min_value=min_value, max_value=max_value)
+            attributes.append(self.add_attribute(model_attr))
 
     def _create_system_attributes(self):
         specular_depth_attr = add_attr(self.system_grp, 'double',
@@ -72,11 +73,11 @@ class SpecularBuilder(_EyePartsBuilder):
     def _connect_system_attributes(self):
         try:
             system_grp_eye_radius_attr = self._add_clone_attrs(
-                self.pymel_limb.eye_radius)
+                self.model.eye_radius)
         except AttributeNameError as e:
             LOGGER.warning(str(e))
         system_grp_specular_depth_ratio_attr = self._add_clone_attrs(
-            self.pymel_limb.specular_depth_ratio)
+            self.model.specular_depth_ratio)
 
         specular_depth_ratio_mdl = self._create_node('multDoubleLinear',
                                                      'specular_depth_ratio')
@@ -127,9 +128,9 @@ class SpecularBuilder(_EyePartsBuilder):
                        self.system_grp.real_specular_radius)
 
     def _connect_control_attributes(self):
-        self._add_clone_attrs(self.pymel_limb.specular_radius)
-        self._add_clone_attrs(self.pymel_limb.specular_horizontal_offset)
-        self._add_clone_attrs(self.pymel_limb.specular_vertical_offset)
+        self._add_clone_attrs(self.model.specular_radius)
+        self._add_clone_attrs(self.model.specular_horizontal_offset)
+        self._add_clone_attrs(self.model.specular_vertical_offset)
 
         self.specular_set_range = self._create_node('setRange', self.name)
 
@@ -193,9 +194,9 @@ class SpecularBuilder(_EyePartsBuilder):
                                                       'specular_offset')
 
         # Specular Horizontal Offset (X Channel)
-        pm.connectAttr(self.pymel_limb.specular_horizontal_offset,
+        pm.connectAttr(self.model.specular_horizontal_offset,
                        specular_offset_set_range.valueX)
-        pm.connectAttr(self.pymel_limb.specular_vertical_offset,
+        pm.connectAttr(self.model.specular_vertical_offset,
                        specular_offset_set_range.valueZ)
 
         old_min = -10
@@ -209,10 +210,8 @@ class SpecularBuilder(_EyePartsBuilder):
         pm.connectAttr(negated_radius, specular_offset_set_range.minX)
         pm.connectAttr(negated_radius, specular_offset_set_range.minZ)
 
-        pm.connectAttr(self.pymel_limb.eye_radius,
-                       specular_offset_set_range.maxX)
-        pm.connectAttr(self.pymel_limb.eye_radius,
-                       specular_offset_set_range.maxZ)
+        pm.connectAttr(self.model.eye_radius, specular_offset_set_range.maxX)
+        pm.connectAttr(self.model.eye_radius, specular_offset_set_range.maxZ)
 
         pm.connectAttr(specular_offset_set_range.outValueX, self.anim_null.tx)
         negated_out_value_z = self._get_negated_attr(

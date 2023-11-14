@@ -3,9 +3,12 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
     MayaLimbModelManager
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
-    MayaLimbModel
-from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import \
+    ModelAttribute
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
+    unlock_model
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
+    MultiAttr
 
 from smks_core.utils.maya.attributes import lock_attributes
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -52,58 +55,39 @@ class AbstractBuilder(MayaLimbModelManager):
     """
     _DELETE_ATTRIBUTES = None
 
-    def __init__(self, model, limb_settings):
-        assert isinstance(model, MayaLimbModel), (
-            f'Expected a model of type MayaLimbModel, got: {model} of type: '
-            f'{type(model)}.')
-        assert isinstance(limb_settings, LimbSettings), (
-            f'Expected limb_settings of type LimbSettings, got: '
-            f'{limb_settings} of type: {type(limb_settings)}.')
-        super().__init__(model, limb_settings)
-        self._LIMB_TYPE = MayaLimbModelManager
-
-        self._model = model
-        self._limb_settings = limb_settings
-
-        LOGGER.info(f'self.root: {self.root}.')
+    def __init__(self, model=None, limb_settings=None):
+        super().__init__(model=model, limb_settings=limb_settings)
+        self._LIMB_TYPE = self.__class__
 
         # Get every necessary information from given limb_loc
-        # self._root = self.pymel_limbs.root
-        self.parent_pymel_limb = self.pymel_limb.get_parent()
-        self.children_pymel_limbs = self.pymel_limb.get_children()
-        self.limb_type = self.pymel_limb.otherType.get()
-        self.limb_segments = self.pymel_limb.segments.get()
-        self.side_name = self.pymel_limb.get_side_name()
-        self.limb_sides = self.pymel_limb.get_limb_sides()
-        self.limb_side_names = self.pymel_limb.get_side_names()
-        # self.ik_fk = self.pymel_limbs.ik_fk.get()
-        # self.color = self.pymel_limb.color.get()
-        self.auto_follow = self.pymel_limb.auto_follow.get()
-        # self.label = self.pymel_limb.label
-        # self.naming_convention = self.pymel_limb.naming_convention
-        self.first_controller_name = self.naming_convention.get_first_controller_name()
-        self.second_controller_name = self.naming_convention.get_second_controller_name()
-        self.third_controller_name = self.naming_convention.get_third_controller_name()
-        self.controller_settings = {self.first_controller_name: {'color': 'green'},
-                                    self.second_controller_name: {'shape': 'Arrow4'},
-                                    self.third_controller_name: {'shape': 'Fly'}}
+        # self.auto_follow = self.auto_follow.get()
+
+        mc = self.naming_convention
+        self.first_controller_name = mc.get_first_controller_name()
+        self.second_controller_name = mc.get_second_controller_name()
+        self.third_controller_name = mc.get_third_controller_name()
+
+        self.controller_settings = {
+            self.first_controller_name: {'color': 'green'},
+            self.second_controller_name: {'shape': 'Arrow4'},
+            self.third_controller_name: {'shape': 'Fly'}}
         self.controller_names = [self.first_controller_name,
                                  self.second_controller_name,
                                  self.third_controller_name,
                                  'tip',
                                  'up']
 
-        self.base_position = pm.xform(self.pymel_limb, q=True, ws=True, t=True)
+        self.base_position = pm.xform(self.model, q=True, ws=True, t=True)
 
-        self.aim_vector = self.pymel_limb.aim_vector.get()
-        self.up_vector = self.pymel_limb.up_vector.get()
+        # self.aim_vector = self.aim_vector.get()
+        # self.up_vector = self.up_vector.get()
 
         self.abs_aim_vector = [abs(_) for _ in self.aim_vector]
         self.abs_up_vector = [abs(_) for _ in self.up_vector]
 
-        self.direction = self.pymel_limb.direction.get()
-        self.up_direction = self.pymel_limb.up_direction.get()
-        self.length = self.pymel_limb.length.get()
+        # self.direction = self.direction.get()
+        # self.up_direction = self.up_direction.get()
+        # self.length = self.length.get()
 
         # from settings
         if hasattr(limb_settings, 'width'):
@@ -111,7 +95,7 @@ class AbstractBuilder(MayaLimbModelManager):
         else:
             self.width = None
 
-        self.name_args = {'core_name': self.label, 'side': self.side_name}
+        self.name_args = {'core_name': self.label, 'side': self.side}
 
     global_rig_root_grp = item_root_limb_property(Ae.RIG_ROOT_GRP, None)
     global_msh_grp = item_root_limb_property(Ae.MSH_GRP, None)
@@ -131,14 +115,26 @@ class AbstractBuilder(MayaLimbModelManager):
         return self.__class__.__name__
 
     @property
+    def auto_follow(self):
+        return self.get_attribute_value(Ae.AUTO_FOLLOW)
+
+    @property
+    def aim_vector(self):
+        return self.get_attribute_value(Ae.AIM_VECTOR)
+
+    @property
+    def aim_vector_attr(self):
+        return self.get_attribute(Ae.AIM_VECTOR)
+
+    @property
+    def up_vector(self):
+        return self.get_attribute_value(Ae.UP_VECTOR)
+
+    @property
     def naming_args(self):
         naming_args = dict(self.name_args)
         naming_args['naming_convention'] = self.naming_convention
         return naming_args
-
-    @property
-    def pymel_limb(self):
-        return self.model
 
     # @property
     # def root(self):
@@ -166,10 +162,7 @@ class AbstractBuilder(MayaLimbModelManager):
 
     @property
     def split_guide_joints(self):
-        try:
-            return self.pymel_limb.get_split_guide_joints()
-        except (NoGuidesJointsError, BaseGuideJointError) as e:
-            return []
+        return self.get_elements(Ae.SPLIT_GUIDE_JOINTS)
 
     @property
     def fly_controller(self):
@@ -192,26 +185,21 @@ class AbstractBuilder(MayaLimbModelManager):
         return get_axis_from_vector(self.abs_up_vector)
 
     @property
-    def limb_settings(self):
-        return self._limb_settings
-
-    @property
-    def child_pymel_limb(self):
-        if not self.children_pymel_limbs:
+    def child(self):
+        children = self.children
+        if not children:
             return None
-        if len(self.children_pymel_limbs) > 1:
-            raise MultipleChildrenLimbsError(
-                f'{self.pymel_limb} has more than one child.')
-
-        return self.children_pymel_limbs[0]
+        if len(children) > 1:
+            raise MultipleChildrenLimbsError(f'{self} has more than one child.')
+        return children[0]
 
     @property
     def parent_skin_joints(self):
-        return self.parent_pymel_limb.get_skin_joints()
+        return self.parent.skin_joints
 
     @property
     def parent_controllers(self):
-        return self.parent_pymel_limb.get_anims()
+        return self.parent.anims
 
     @property
     def shape_direction(self):
@@ -274,7 +262,7 @@ class AbstractBuilder(MayaLimbModelManager):
             if item_type not in ('arcLengthDimension', 'follicle'):
                 parent = None
             node = pm.createNode(item_type, n=node_name, parent=parent)
-        self.pymel_limb.connect_multi_element(node, pymonk_type)
+        self.connect_multi_element(node, pymonk_type)
         return node
 
     # def _create_transform(self, extra_part='', parent=None,
@@ -305,7 +293,7 @@ class AbstractBuilder(MayaLimbModelManager):
             raise TypeError(f'Expected an input joint of type {pm.nt.Joint}, '
                             f'got {type(joint)}')
         for attr_name in ('side', 'type', 'otherType'):
-            source_attr = self.pymel_limb.get_attribute(attr_name)
+            source_attr = self.get_attribute(attr_name)
             destination_attr = pm.Attribute(f'{joint}.{attr_name}')
             destination_attr.set(source_attr.get())
 
@@ -334,7 +322,7 @@ class AbstractBuilder(MayaLimbModelManager):
         except Exception as e:
             LOGGER.debug(str(e))
         self._initialize_joint_from_pymel_limb(joint)
-        self.pymel_limb.connect_multi_element(joint, pymonk_type)
+        self.connect_multi_element(joint, pymonk_type)
         return joint
 
     def _create_joint_shape(
@@ -405,14 +393,14 @@ class AbstractBuilder(MayaLimbModelManager):
         """
         locator = create.locator(extra_part=name, parent=parent, matrix=matrix,
                                  **self.naming_args)
-        self.pymel_limb.connect_multi_element(locator, pymonk_type)
+        self.connect_multi_element(locator, pymonk_type)
         return locator
 
     def _create_pole_vector(self, name, parent=None,
                             pymonk_type=Ae.SYSTEM_NODES):
         pole_vector = create.pole_vector(extra_part=name, parent=parent,
                                          **self.naming_args)
-        self.pymel_limb.connect_multi_element(pole_vector, pymonk_type)
+        self.connect_multi_element(pole_vector, pymonk_type)
         return pole_vector
 
     def _create_curve(self, name, periodic=False,
@@ -435,7 +423,7 @@ class AbstractBuilder(MayaLimbModelManager):
             side=self.name_args.get('side'), extra_part=name)
         nurbs_curve = pm.curve(n=curve_name, d=1, periodic=periodic,
                                **curve_kwargs)
-        self.pymel_limb.connect_multi_element(nurbs_curve, pymonk_type)
+        self.connect_multi_element(nurbs_curve, pymonk_type)
         return nurbs_curve
 
     def _create_anim(self, name, shape_direction=DEFAULT_AIM_AXIS,
@@ -470,7 +458,10 @@ class AbstractBuilder(MayaLimbModelManager):
                                        parent=parent, matrix=matrix,
                                        line_width=line_width,
                                        **self.naming_args)
-        self.pymel_limb.connect_multi_element(controller, pymonk_type)
+        assert isinstance(pymonk_type, ModelAttribute), (
+            f'Expected a pymonk_type of type ModelAttribute, '
+            f'got: {pymonk_type} of type: {type(pymonk_type)}.')
+        self.connect_multi_element(controller, pymonk_type)
         pm.select(clear=True)
 
         # controller tags
@@ -480,7 +471,7 @@ class AbstractBuilder(MayaLimbModelManager):
             controller_tags = set(pm.listConnections(controller,
                                                      type='controller'))
             for controller_tag in controller_tags:
-                self.pymel_limb.connect_multi_element(
+                self.connect_multi_element(
                     controller_tag, Ae.SYSTEM_NODES)
         controller.rotateOrder.set(k=False, cb=True, lock=False)
         controller.visibility.set(lock=True)
@@ -514,7 +505,7 @@ class AbstractBuilder(MayaLimbModelManager):
                                            shape_preset=shape_preset,
                                            parent=parent, matrix=matrix,
                                            **self.naming_args)
-        self.pymel_limb.connect_multi_element(preset_curve, pymonk_type)
+        self.connect_multi_element(preset_curve, pymonk_type)
         pm.select(clear=True)
         return preset_curve
 
@@ -609,14 +600,14 @@ class AbstractBuilder(MayaLimbModelManager):
         :type pymonk_type: str
         """
         ind = Indent(0)
-        core_name = self.pymel_limb.label
+        core_name = self.label
         side = self.name_args.get('side')
         name = self.naming_convention.get_name(core_name, NodeTypes.SET,
                                                side=side,
                                                extra_part=attr_name)
-        anims = self.pymel_limb.get_connected_elements(attr_name)
+        anims = self.get_elements(attr_name)
         anim_set = pm.sets(anims, n=name)
-        self.pymel_limb.connect_multi_element(anim_set, pymonk_type)
+        self.connect_multi_element(anim_set, pymonk_type)
         return anim_set
 
     def _init_global_rig_root_grp(self):
@@ -656,9 +647,7 @@ class AbstractBuilder(MayaLimbModelManager):
             pm.lockNode(self.global_anim_grp, lock=True)
 
     def _init_attributes(self):
-        # self.pymel_limbs.add_enum_attr(Ae.IK)
-        self.pymel_limb.add_attr('double', Ae.IK, keyable=True)
-        # self.add_limb_attribute(Ae.IK)
+        self.add_attribute(Ae.IK)
 
     def _init_global_groups(self):
         """
@@ -797,10 +786,137 @@ class AbstractBuilder(MayaLimbModelManager):
             pm.connectAttr(attribute2, operator_node.input2)
         return operator_node.output
 
+    def _get_first_anim_parent(self):
+        """
+        Return the best suitable parent for base controller
+        :return: best suitable parent for base controller
+        :rtype: pm.nt.Transform
+        """
+        parent = self.parent
+        if self.is_root:
+            return self.global_anim_grp
+        elif not parent.anims:
+            # self.init_anim_grp()
+            return self.global_anim_grp
+        else:
+            best_fk_parent = parent.best_fk_anim_parent
+            if best_fk_parent:
+                return parent.best_fk_anim_parent
+        return self.fly_controller
+
+    def _get_negated_attr(self, attr_to_negate):
+        """
+        Return an attribute which value is equal to: -1 * attr_to_negate.
+        :param attr_to_negate: numeric attribute which value you wish to value
+        negated.
+        :type attr_to_negate: pm.Attribute
+        :return: new node output attribute which value is equal to -1 * given
+        attr_to_negate
+        :rtype: pm.Attribute
+        """
+        negate_mdl = self._create_node('multDoubleLinear',
+                                       extra_part=f'{attr_to_negate}_negate')
+        pm.connectAttr(attr_to_negate, negate_mdl.input1)
+        negate_mdl.input2.set(-1)
+        return negate_mdl.output
+
+    def _unparent_connected_child_pymel_limbs(self, connected_elements):
+        connected_node = connected_elements[-1]
+        children = pm.listRelatives(connected_node)
+        for child in children:
+            if pm.hasAttr(child, Ae.LIMB_PART_TYPE):
+                connections = pm.listConnections(
+                    f'{child}.{Ae.LIMB_PART_TYPE}', s=True)
+                if connections:
+                    child_limb = connections[0]
+                    if child_limb != self:
+                        pm.parent(child, w=True)
+
+    def delete_attr(self, attr):
+        """
+        delete given attribute
+        :param attr: attribute name
+        :type attr: str
+        """
+        attribute = pm.Attribute(f'{self.model}.{attr}')
+        system_grp = self.root.get_element(Ae.SYSTEM_GRP)
+        if pm.objExists(attribute):
+            connected_elements = self.get_elements(attr)
+            if connected_elements:
+                self._unparent_connected_child_pymel_limbs(connected_elements)
+
+            indices = pm.getAttr(attribute, mi=True)
+            if indices:
+                for i, index in enumerate(indices):
+                    connections = pm.listConnections(attribute[i])
+                    if connections:
+                        connected_nodes = pm.listConnections(connections)
+                        if isinstance(connected_nodes, (list, tuple)):
+                            if system_grp in connected_nodes:
+                                connected_nodes.pop(connected_nodes.index(
+                                    system_grp))
+                                pm.delete(connected_nodes)
+                            elif connected_nodes == system_grp:
+                                continue
+            model_attr = self.get_attribute(attr)
+            model_attr.set(lock=False)
+            self.model.deleteAttr(attr)
+
+    @unlock_model
+    def delete_simple_attr(self, node_type):
+        """
+        reset an attribute from a limbs loc. Deletes all the connections and
+        reset the list
+        :param node_type: string
+        """
+        attribute_name = node_type
+        LOGGER.debug(f'Deleting {self.model}.{attribute_name}...')
+        self.delete_attr(attribute_name)
+
+    @unlock_model
+    def reset_multi_attr(self, attribute_name):
+        """
+        reset an attribute from a limbs loc. Deletes all the connections and
+        reset the list
+        :param attribute_name: name of the attribute to reset
+        :type attribute_name: str
+        """
+
+        attribute = self.get_attribute(attribute_name)
+        if not pm.addAttr(attribute, q=True, multi=True):
+            raise PymelLimbMultiAttributeError(f'Cannot reset non-multi '
+                                               f'attribute {attribute}.')
+        LOGGER.debug(f'Deleting {self.model}.{attribute_name}...')
+        self.delete_attr(attribute_name)
+        self.add_attribute(MultiAttr(attribute_name, keyable=False))
+
+    def delete_limb_elements(self, attribute_name):
+        """
+        Delete limbs elements connected to an attribute with given attribute_name
+        :param attribute_name: name of the attribute to delete connections from
+        :type attribute_name: str
+        :raises:
+            PymelLimbMultiAttributeError: if the attribute is not multi.
+        """
+        attribute = self.get_attribute(attribute_name)
+        is_multi = pm.addAttr(attribute, q=True, multi=True)
+        if attribute_name in Ae.DELETABLE_ATTRIBUTES:
+            self.delete_simple_attr(attribute_name)
+        if not is_multi:
+            raise PymelLimbMultiAttributeError(f'Only attributes of type multi '
+                                               f'should be deleted. {attribute}'
+                                               f' should be skipped.')
+        elements = self.get_elements(attribute_name)
+        elements_amount = len(elements)
+        pm.delete(elements)
+        self.reset_multi_attr(attribute_name)
+
+        return elements_amount
+
     def delete(self):
         for attribute_name in self._DELETE_ATTRIBUTES:
             try:
-                self.pymel_limb.delete_limb_elements(attribute_name)
+                self.delete_limb_elements(attribute_name)
             except (MissingPymelLimbAttributeError,
                     PymelLimbMultiAttributeError) as e:
                 LOGGER.warning(str(e))

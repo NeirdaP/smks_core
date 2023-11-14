@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
 from smks_core.utils.maya.attributes import add_attr
 
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_hierarchy_manager \
@@ -28,7 +29,12 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         :return: a Maya Attribute of self.pymel_limb
         :rtype: pm.Attribute
         """
-        return self.model.get_attribute(attribute_name)
+        # return self.model.get_attribute(attribute_name)
+        try:
+            return self.get_any_attribute(self.model, attribute_name)
+        except pm.MayaAttributeError as e:
+            LOGGER.debug(str(e))
+            raise MissingPymelLimbAttributeError(str(e))
 
     @unlock_model
     def add_limb_attribute(self, attribute_model):

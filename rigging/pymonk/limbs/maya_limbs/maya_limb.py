@@ -123,18 +123,6 @@ class MayaLimb(_MayaLimbRigBuilderManager):
     #     """
     #     return self.root.pymel_limb.get_connected_element(ae.GUIDE_HELPERS_GRP)
 
-    def get_guides_for_placement(self):
-        """
-        Return guides in a specific order for placement accuracy (base needs
-        to be placed first, then tip, then up, so that split guide can
-        finally be placed on the proper plane).
-        :return: list containing base_guide, tip_guide, up_guide and
-        split_guides if any.
-        :rtype: list
-        """
-        return [self.base_guide, self.tip_guide,
-                self.up_guide] + self.split_guides
-
     def set_level_of_detail(self, level):
         """
         Set the level of detail for the display attributes of the current limb.
