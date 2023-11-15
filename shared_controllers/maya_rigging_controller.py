@@ -15,6 +15,7 @@ from smks_core.rigging.reset_attributes import reset_item_attrs, \
 from smks_core.shared_controllers.maya_scene_controller import \
     MayaSceneController
 from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.skinning.get import get_skin_cluster
 from smks_core.utils.python.list_tools import plural
 
 
@@ -23,6 +24,15 @@ class MayaRiggingController(MayaSceneController):
     Maya Scene Controller that adds rigging functions such as null creation
     methods.
     """
+    #  __  ___      ___    __            ___ ___       __   __   __
+    # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @staticmethod
+    def is_skinned(item):
+        if get_skin_cluster(item) is None:
+            raise NoSkinClusterError(f'Item \'{item}\' is not '
+                                                f'deformed by any skinCluster.')
+
     @classmethod
     def mass_skin_export(cls, selected_skinned_items):
         mass_skin_export(selected_skinned_items)
@@ -67,7 +77,8 @@ class MayaRiggingController(MayaSceneController):
 
     @property
     def deformable_item(self):
-        return self.deformable_items[0] if self.deformable_items else ''
+        selected_deformables = self.selected_deformables
+        return selected_deformables[0] if selected_deformables else ''
 
     @property
     def selected_skinned_items(self):

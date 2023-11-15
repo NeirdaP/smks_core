@@ -50,6 +50,9 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
                 LOGGER.error(str(e))
                 missing_influences.append(jnt)
     if missing_influences:
+        LOGGER.error('missing influences:')
+        for influence in missing_influences:
+            LOGGER.error(f'    - {influence}')
         raise MissingInfluencesError(missing_influences)
 
     if not name:

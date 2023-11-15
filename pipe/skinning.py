@@ -1,6 +1,9 @@
 from smks_core.logging import LOGGER, Indent
-from . import path_tools
+
 from smks_core.rigging import skinning
+
+from .path_tools import get_default_file_path
+from .versioning import increment_path
 
 
 class SkinActions:
@@ -11,13 +14,15 @@ class SkinActions:
     VALID_ACTIONS = (IMPORT, EXPORT, RESTORE)
 
 
-def mass_skin_action(items, action, **kwargs):
+def mass_skin_action(items, action, incremental_export=True, **kwargs):
     """
     mass skin action function
     :param items: list of items
     :type items: list, tuple
     :param action: action type
     :type action: str
+    :param incremental_export:
+    :type incremental_export: bool
     :param kwargs: optional keyword arguments
     :type kwargs: dict
     :raises:
@@ -44,7 +49,11 @@ def mass_skin_action(items, action, **kwargs):
         LOGGER.info(f'{ind.nt()}- {items}')
 
         LOGGER.info('Getting file_path from item...')
-        file_path = path_tools.get_default_file_path(scene_type, item=item)
+        file_path = get_default_file_path(scene_type, item=item)
+        LOGGER.info(f'file_path: {file_path}')
+        if action == SkinActions.EXPORT and incremental_export:
+            LOGGER.info('incremental_export is ON. Incrementing path...')
+            file_path = increment_path(file_path)
         LOGGER.info(f'file_path: {file_path}')
 
         result = callbacks.get(action)(item, file_path, **kwargs)

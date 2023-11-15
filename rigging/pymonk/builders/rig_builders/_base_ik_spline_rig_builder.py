@@ -535,4 +535,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self.name_args['core_name'] = f'{self.label}_bend{increment}'
             self._build_segment_bend_system(start_joint, end_joint)
 
+        self._create_or_update_limb_anim_set(
+            anim_type_attributes=(Ae.LEADER_ANIMS, Ae.FOLLOWER_ANIMS))
+
         self._post_build()

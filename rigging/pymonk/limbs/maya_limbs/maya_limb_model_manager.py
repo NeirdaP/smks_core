@@ -1,8 +1,11 @@
+from collections import OrderedDict
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import (get_convention,
                                           DEFAULT_NAMING_CONVENTION_NAME, )
+from smks_core.utils.maya.joints import get_joint_radius
 
 from smks_core.utils.maya.sides import get_mirror_side_name, get_ordered_sides
 from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
@@ -13,9 +16,9 @@ from smks_core.rigging.rigging_node_types import RiggingNodeTypes
 from smks_core.rigging.pymonk.pymonk_exceptions import (NotDeletedError,
                                                         NoMirrorLimbError,
                                                         ExistingRootError,
-                                                        MissingPymelLimbAttributeError,
                                                         FollowerError,
-                                                        FollowerCycleError, )
+                                                        FollowerCycleError,
+                                                        NoGuidesError, )
 
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_progress_manager \
     import _MayaLimbProgressManager
@@ -29,6 +32,7 @@ from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.settings.graph_settings import (
     get_units_from_pixels)
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.xforms import get_world_matrix, set_world_matrix
 
 
 class MayaLimbModelManager(_MayaLimbProgressManager):
@@ -576,3 +580,91 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                                      f'{follower}.')
         self.connect_multi_element(follower.model, Ae.FOLLOWERS,
                                    element_plug_attribute_name=Ae.FOLLOWER_PLUG)
+
+    def get_guides_matrix(self, recursive=False):
+        """
+        Retrieve a dictionary containing world matrices or joint radii for
+        guides and guide joints.
+
+        Args:
+            recursive (bool, optional): If True, include matrices for child
+            elements recursively.
+                                         Defaults to False.
+
+        Returns:
+            OrderedDict: A dictionary where keys are guide or guide_joint names,
+                         and values are corresponding world matrices or joint
+                         radii.
+
+        Example:
+            The method can be called like this:
+            result = instance_of_class.get_guides_matrix(recursive=True)
+            print(result)
+            {'guide1': matrix1, 'guide2': matrix2, 'joint1': radius1, 'joint2':
+            radius2}
+        """
+        matrices_dict = OrderedDict()
+        for guide in self.get_guides_for_placement():
+            if guide:
+                LOGGER.info(f'Getting world matrix from guide {guide}...')
+                matrices_dict[guide.name()] = get_world_matrix(guide)
+                LOGGER.info(f'    matrices_dict[guide.name()]: '
+                            f'{matrices_dict[guide.name()]}')
+        for guide_joint in self.guide_joints:
+            # if guide_joint:
+            LOGGER.info(f'Getting radius from guide_joint {guide_joint}...')
+            matrices_dict[guide_joint.name()] = get_joint_radius(guide_joint)
+        if recursive:
+            for child in self.children:
+                matrices_dict.update(child.get_guides_matrix(
+                    recursive=recursive))
+
+        return matrices_dict
+
+    def _restore_guides_placement(self, matrix_dict):
+        for guide in self.get_guides_for_placement():
+            if guide:
+                matrix = matrix_dict.get(guide.name())
+                if matrix:
+                    set_world_matrix(guide, matrix)
+
+    def _restore_guide_joints_radius(self, matrix_dict):
+        for jnt in self.guide_joints:
+            radius = matrix_dict.get(jnt.name())
+            if radius:
+                jnt.radius.set(radius)
+
+    def set_guides_matrix(self, matrix_dict, recursive=False):
+        """
+        Set the placement matrices and joint radii for guides and guide joints
+        based on the provided dictionary.
+
+        Args:
+            matrix_dict (dict or OrderedDict): A dictionary where keys are
+            guide or guide_joint names,
+                                               and values are corresponding
+                                               world matrices or joint radii.
+            recursive (bool, optional): If True, apply matrices to child
+            elements recursively.
+                                         Defaults to False.
+
+        Raises:
+            TypeError: If matrix_dict is not a dictionary or an ordered
+            dictionary.
+
+        Example:
+            The method can be called like this:
+            matrix_data = {'guide1': matrix1, 'guide2': matrix2,
+            'joint1': radius1, 'joint2': radius2}
+            instance_of_class.set_guides_matrix(matrix_data, recursive=True)
+        """
+        if not isinstance(matrix_dict, (dict, OrderedDict)):
+            raise TypeError(f'Expected a matrix_dict of type'
+                            f' {(dict, OrderedDict)}, got {type(matrix_dict)}')
+        if not self.guides:
+            raise NoGuidesError(f'{self} has no guides.')
+        self._restore_guides_placement(matrix_dict)
+        self._restore_guide_joints_radius(matrix_dict)
+        if recursive:
+            for child in self.children:
+                child.set_guides_matrix(matrix_dict, recursive=recursive)

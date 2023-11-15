@@ -345,24 +345,7 @@ class AssetController(AssetProperties):
             limb_settings.update(pymel_limb.get_limb_config())
         return {pymel_limb.otherType.get(): limb_settings}
 
-    @classmethod
-    def recursive_get_guides_matrix(cls, pymel_limb):
-        matrices_dict = OrderedDict()
-        for guide in pymel_limb.get_guides_for_placement():
-            if guide:
-                LOGGER.info(f'Getting world matrix from guide {guide}...')
-                matrices_dict[guide.name()] = get_world_matrix(guide)
-                LOGGER.info(f'    matrices_dict[guide.name()]: '
-                            f'{matrices_dict[guide.name()]}')
-        for guide_joint in pymel_limb.get_guide_joints():
-            if guide_joint:
-                LOGGER.info(f'Getting radius from guide_joint {guide_joint}...')
-                matrices_dict[guide_joint.name()] = get_joint_radius(
-                    guide_joint)
-        for child in pymel_limb.get_children():
-            matrices_dict.update(cls.recursive_get_guides_matrix(child))
 
-        return matrices_dict
 
     def recursive_build_limb_guides(self, pymel_limb):
         """
@@ -556,8 +539,12 @@ class AssetController(AssetProperties):
         return self.recursive_get_asset_structure(self.root_limb_model,
                                                   extended=extended)
 
-    def get_guides_matrix(self):
-        return self.recursive_get_guides_matrix(self.root_limb_model)
+    def _get_guides_matrix(self):
+        LOGGER.warning('DEPRECATED - please use MayaAsset or '
+                       'MayaLimbModelManager.get_guides_matrix('
+                       'recursive=bool) method instead.')
+        # return self.recursive_get_guides_matrix()
+        return
 
     def recursive_set_guides_matrix(self, limb, matrix_dict):
         if not isinstance(matrix_dict, (dict, OrderedDict)):

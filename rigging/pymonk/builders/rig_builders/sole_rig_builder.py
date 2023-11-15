@@ -903,6 +903,6 @@ class SoleRigBuilder(IkRigBuilder):
         self._connect_ik_state()
         self._connect_all_parent_ik_controllers()
         self._create_or_update_limb_anim_set(anim_type_attributes=(
-            Ae.IK_ANIMS,))
+            Ae.FK_ANIMS, Ae.IK_ANIMS,))
         self._post_build()
 
