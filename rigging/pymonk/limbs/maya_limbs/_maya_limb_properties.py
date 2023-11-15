@@ -461,6 +461,10 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     def ik_pv(self):
         return self.get_element(Ae.IK_PV_ANIM)
 
+    @property
+    def auto_mirror(self):
+        return self.get_attribute_value(Ae.AUTO_MIRROR)
+
     def get_guides_for_placement(self):
         """
         Return guides in a specific order for placement accuracy (base needs

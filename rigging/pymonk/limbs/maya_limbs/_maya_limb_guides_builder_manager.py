@@ -208,9 +208,9 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
             mirror_limb = self.get_mirror_limb()
             LOGGER.info(f'    mirror_limb: {mirror_limb}')
             if mirror_limb:
-                self.guide_builder.mirror(
-                    mirror_pymel_limb=mirror_limb.model,
-                    mirror_vector=mirror_vector, custom_shapes=custom_shapes)
+                self.guide_builder.mirror(mirror_limb=mirror_limb,
+                                          mirror_vector=mirror_vector,
+                                          custom_shapes=custom_shapes)
                 LOGGER.info(f'        {self} has been mirrored.')
             else:
                 LOGGER.info(f'        {self} has no mirror limb and has been '
