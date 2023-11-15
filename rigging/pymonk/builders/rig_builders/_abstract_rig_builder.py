@@ -80,8 +80,10 @@ class _AbstractRigBuilder(AbstractBuilder):
         """
         try:
             attr = self.get_attribute(attribute_model)
+            LOGGER.info(f'attr {attr} already exists. Returning it.')
             return attr
         except MissingPymelLimbAttributeError:
+            LOGGER.info(f'attr {attribute_model} does not exist. Adding it.')
             return self.add_attribute(attribute_model)
 
     def _get_best_skin_joint_parent(self):

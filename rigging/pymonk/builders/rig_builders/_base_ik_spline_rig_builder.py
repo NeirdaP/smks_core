@@ -508,8 +508,14 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         for attribute_name in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
             self.add_attribute(attribute_name)
 
-        self._initialize_attribute(Ae.STRETCH_AMOUNT)
-        self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
+        LOGGER.info(f'initializing {self}.{Ae.STRETCH_AMOUNT}...')
+        attr = self._initialize_attribute(Ae.STRETCH_AMOUNT)
+        LOGGER.info(f'self.stretch_amount_attr: {attr}')
+
+        LOGGER.info(f'initializing {self}.{Ae.MASS_COMP_AMOUNT}...')
+        attr = self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
+        LOGGER.info(f'self.mass_comp_amount_attr: {attr}')
+
         last_joint = None
         settings = []
         extended_skin_joints = self.extended_skin_joints

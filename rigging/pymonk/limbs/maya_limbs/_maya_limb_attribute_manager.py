@@ -57,7 +57,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             kwargs['dv'] = dv
         except AttributeError:
             pass
-
+        LOGGER.info(f'adding attribute to {self}: {kwargs}')
         return add_attr(self.model, attr_type, str(attribute_model), **kwargs)
 
     def add_attribute(self, attribute_model):

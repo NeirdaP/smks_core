@@ -325,17 +325,8 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def split_guides(self):
         base_guide = self.base_guide
-        try:
-            tip_guide = self.tip_guide
-        except TipGuideError as e:
-            LOGGER.warning(str(e))
-            tip_guide = None
-        try:
-            up_guide = self.up_guide
-        except UpGuideError as e:
-            LOGGER.warning(str(e))
-            up_guide = None
-
+        tip_guide = self.tip_guide
+        up_guide = self.up_guide
         return [guide for guide in self.guides
                 if guide not in (base_guide, tip_guide, up_guide)]
 

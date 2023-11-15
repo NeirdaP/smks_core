@@ -26,16 +26,6 @@ from smks_core.utils.maya.xforms import (check_item_matrix,
 
 
 class _BaseGuideBuilder(_AbstractGuideBuilder):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-    @property
-    def guides_memory(self):
-        try:
-            return self.get_elements(AttributesEnum.GUIDES_MEMORY)
-        except MissingPymelLimbAttributeError as e:
-            return []
-
     @staticmethod
     def _get_guide_memory(guides_memory, i):
         try:
@@ -43,6 +33,13 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         except IndexError as e:
             LOGGER.debug(str(e))
             return None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    @property
+    def guides_memory(self):
+        return self.get_elements(AttributesEnum.GUIDES_MEMORY)
 
     def _get_default_split_position(self, i, splits_amount):
         """
@@ -337,11 +334,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         if len(self.guides) > 1:
 
             splits_amount = len(splits) + 1
-            try:
-                guides_memory = self.guides_memory
-            except AttributeError as e:
-                LOGGER.debug(str(e))
-                guides_memory = []
+            guides_memory = self.guides_memory
 
             for i, (split_guide, split_joint) in enumerate(zip(splits,
                                                                split_joints)):

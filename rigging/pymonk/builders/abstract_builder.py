@@ -160,9 +160,13 @@ class AbstractBuilder(MayaLimbModelManager):
     #     return self.pymel_limb.get_connected_elements(
     #         Ae.GUIDE_JOINTS)
 
+    def base_guide_joint(self):
+        return self.get_element(Ae.BASE_GUIDE_JOINT)
+
     @property
     def split_guide_joints(self):
-        return self.get_elements(Ae.SPLIT_GUIDE_JOINTS)
+        return [guide_joint for guide_joint in self.guide_joints
+                if guide_joint not in (self.base_guide_joint,)]
 
     @property
     def fly_controller(self):

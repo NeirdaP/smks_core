@@ -86,7 +86,8 @@ class AttributesEnum:
 
     BACKGROUND_PATH = StringAttr('background_path')
     BACKGROUND_POS = Short2Attr('background_pos')
-    BACKGROUND_SCALE = DoubleAttr('background_scale', min_value=0.1)
+    BACKGROUND_SCALE = DoubleAttr('background_scale',
+                                  min_value=0.1)
 
     NAMING_CONVENTION_NAME = StringAttr('naming_convention_name')
     # CONTROLLERS = AttributeModel('controllers')
@@ -127,7 +128,7 @@ class AttributesEnum:
     GUIDE_LOCKS_GRP = BoolAttr('guide_locks_grp')
 
     SPLIT_GUIDES = MultiAttr('split_guides')
-    SPLIT_GUIDE_JOINTS = MultiAttr('split_guide_joints')
+    # SPLIT_GUIDE_JOINTS = MultiAttr('split_guide_joints')
     GUIDES = MultiAttr('guides')
     GUIDE_JOINTS = MultiAttr('guide_joints')
     GUIDE_SYSTEM_NODES = MultiAttr('guide_system_nodes')
@@ -151,9 +152,9 @@ class AttributesEnum:
     SKIN_GLOBAL_SCALE_NULL = BoolAttr('skin_global_scale_null')
 
     # Fk Attributes
-    ADD_FK = BoolAttr('add_fk', tooltip='Add Forward Kinematics to the Limb '
-                                        'during build.')
-    FK = DoubleAttr('fk', keyable=False)
+    ADD_FK = BoolAttr('add_fk',
+                      tooltip='Add Forward Kinematics to the Limb during build.')
+    FK = DoubleAttr('fk', min_value=0, max_value=1, keyable=False)
     FK_JOINTS = MultiAttr('fk_joints')
     FK_ANIMS = MultiAttr('fk_anims')
     # FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
@@ -166,9 +167,12 @@ class AttributesEnum:
     # CONTROLLERS_MIRROR_FK = AttributeModel('controllers_FK_mirror')  # check if still needed
 
     # Ik Attributes
-    ADD_IK = BoolAttr(
-        'add_ik', tooltip='Add Inverse Kinematics to the Limb during build.')
-    IK = DoubleAttr('ik', keyable=True)
+    ADD_IK = BoolAttr('add_ik',
+                      tooltip='Add Inverse Kinematics to the Limb during build.')
+    IK = DoubleAttr('ik',
+                    min_value=0,
+                    max_value=1,
+                    keyable=True)
     IK_JOINTS = MultiAttr('ik_joints')
     IK_SPLINE_JOINTS = MultiAttr('ik_spline_joints')
     IK_ANIMS = MultiAttr('ik_anims')
@@ -208,19 +212,40 @@ class AttributesEnum:
     CHILDREN_ANIMS_ANCHOR = BoolAttr('children_anims_anchor')
 
     # Ik Stretch Attributes
-    STRETCH_AMOUNT = DoubleAttr('stretch_amount', min_value=0.0,
-                                max_value=1.0, dv=0)
-    MASS_COMP_AMOUNT = DoubleAttr('mass_comp_amount', min_value=0.0,
-                                  max_value=1.0, dv=0)
-    PIN_AMOUNT = DoubleAttr('pin_amount', min_value=0.0, max_value=1.0)
-    LENGTH1_OFFSET = DoubleAttr('length1_offset', min_value=-0.99)
-    LENGTH2_OFFSET = DoubleAttr('length2_offset', min_value=-0.99)
+    STRETCH_AMOUNT = DoubleAttr('stretch_amount',
+                                min_value=0.0,
+                                max_value=1.0,
+                                dv=0,
+                                keyable=True)
+    MASS_COMP_AMOUNT = DoubleAttr('mass_comp_amount',
+                                  min_value=0.0,
+                                  max_value=1.0,
+                                  dv=0,
+                                  keyable=True)
+    PIN_AMOUNT = DoubleAttr('pin_amount',
+                            min_value=0.0,
+                            max_value=1.0,
+                            keyable=True)
+    LENGTH1_OFFSET = DoubleAttr('length1_offset',
+                                min_value=-0.99,
+                                keyable=True)
+    LENGTH2_OFFSET = DoubleAttr('length2_offset',
+                                min_value=-0.99,
+                                keyable=True)
 
     # Eye Attributes
-    DEFINITION = ShortAttr('definition', min_value=1)
-    EYE_RADIUS = DoubleAttr('eye_radius', min_value=0.01, max_value=None,
-                            dv=1.0)
-    LOC_SIZE = DoubleAttr('loc_size', min_value=0.01, max_value=None, dv=2)
+    DEFINITION = ShortAttr('definition',
+                           min_value=1,
+                           keyable=False)
+    EYE_RADIUS = DoubleAttr('eye_radius',
+                            min_value=0.01,
+                            max_value=None,
+                            dv=1.0,
+                            keyable=True)
+    LOC_SIZE = DoubleAttr('loc_size',
+                          min_value=0.01,
+                          max_value=None,
+                          dv=2)
     CARTOON_STYLE = BoolAttr('cartoon_style')
     HERGE_STYLE = BoolAttr('herge_style')
 
