@@ -3,8 +3,8 @@ import json
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
-    MayaLimbModelManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
+    MayaLimbModelManager)
 
 from smks_core.rigging.pymonk.settings.graph_settings import (
     get_pixels_from_units, )
@@ -14,14 +14,10 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
     pymel_limb_decorators import (unlock_model, )
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 class _AbstractLimbInitializer(MayaLimbModelManager):
-    @staticmethod
-    def get_serialized_builder_names(conditional_builder_tuples):
-        serialized_builder_names = json.dumps(conditional_builder_tuples)
-        return serialized_builder_names
+
 
     def __init__(self, model, limb_settings):
         super().__init__(model=model, limb_settings=limb_settings)
@@ -57,15 +53,8 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
             raise ValueError(f'Expected ref_aim_vector {ref_aim_vector}, '
                              f'got {limb_aim_vector}')
 
-
     def set_naming_convention_name(self, naming_convention_name):
         self.model.naming_convention_name.set(naming_convention_name)
-
-    def set_side(self, side, lock=False):
-        if side.lower() == 'explicit_center':
-            side = PymonkEnum.CENTER
-        self.model.side.set(lock=False)
-        self.model.side.set(str(side).capitalize(), lock=lock)
 
     def set_color(self, color):
         if not color:
@@ -86,7 +75,7 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
         self.model.drawStyle.set(draw_style)
 
     @unlock_model
-    def set_attribute(self, attr_name, value):
+    def _set_attribute(self, attr_name, value):
         """
         Set self.pymel_limbs's attribute with given attr_name to given value.
         :param attr_name: name of a PymelLimb attribute
@@ -134,24 +123,3 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
             raise ValueError(f'Expected a limb_sides of either 1 or 3, got '
                              f'{limb_sides}')
         self.set_attribute(AttributesEnum.LIMB_SIDES, limb_sides)
-
-    def set_radius(self, radius):
-        self.set_attribute('radius', radius)
-
-    def set_graph_position(self, graph_position):
-        self.set_attribute(AttributesEnum.GRAPH_POSITION, graph_position)
-
-    def set_guide_builder_names(self, names):
-        serialized_builder_names = self.get_serialized_builder_names(names)
-        self.set_attribute(AttributesEnum.GUIDE_BUILDER_NAMES,
-                           serialized_builder_names)
-
-    def set_mod_builder_names(self, names):
-        serialized_builder_names = self.get_serialized_builder_names(names)
-        self.set_attribute(AttributesEnum.MOD_BUILDER_NAMES,
-                           serialized_builder_names)
-
-    def set_rig_builder_names(self, names):
-        serialized_builder_names = self.get_serialized_builder_names(names)
-        self.set_attribute(AttributesEnum.RIG_BUILDER_NAMES,
-                           serialized_builder_names)

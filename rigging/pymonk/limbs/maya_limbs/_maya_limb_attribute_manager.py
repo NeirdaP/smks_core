@@ -1,18 +1,18 @@
+import json
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.utils.maya.attributes import add_attr
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_hierarchy_manager \
     import _MayaLimbHierarchyManager
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute \
-    import ModelAttribute
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum as Ae
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
     pymel_limb_decorators import unlock_model
-from smks_core.rigging.pymonk.pymonk_exceptions import \
-    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    MissingPymelLimbAttributeError)
 
 
 class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
@@ -21,6 +21,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
     """
     def __init__(self):
         super().__init__()
+        self._limb_settings = None
 
     def get_attribute(self, attribute_name):
         """
@@ -36,38 +37,58 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             LOGGER.debug(str(e))
             raise MissingPymelLimbAttributeError(str(e))
 
-    @unlock_model
-    def add_limb_attribute(self, attribute_model):
-        """
-        Add a new attribute to self (PymelLimb) and set its default value.
-        :param attribute_model:
-        :type attribute_model: ModelAttribute
-        :return: newly created Pymel attribute.
-        :rtype: pm.Attribute
-        """
-        assert (isinstance(attribute_model, ModelAttribute)), \
-            f'Expected an AttributeModel, got: {attribute_model} (type: ' \
-            f'{type(attribute_model)})'
-        attr_type = attribute_model.attribute_type
-        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-        kwargs = attribute_model.get_kwargs()
-        limb_settings = self.limb_settings
-        try:
-            dv = getattr(limb_settings, attribute_model)
-            kwargs['dv'] = dv
-        except AttributeError:
-            pass
-        LOGGER.info(f'adding attribute to {self}: {kwargs}')
-        return add_attr(self.model, attr_type, str(attribute_model), **kwargs)
+    def set_side(self, side, lock=False):
+        if side.lower() == 'explicit_center':
+            side = PymonkEnum.CENTER
+        self.model.side.set(lock=False)
+        self.model.side.set(str(side).capitalize(), lock=lock)
 
-    def add_attribute(self, attribute_model):
+    @unlock_model
+    def set_attribute(self, attr_name, value):
         """
-        Add a new multi attribute for element connection to PymelLimb
-        :return: pymel instance of an attribute
-        :rtype: pm.Attribute
+        Set self.pymel_limbs's attribute with given attr_name to given value.
+        :param attr_name: name of a PymelLimb attribute
+        :type attr_name: str
+        :param value: new value of the attribute
+        :type value: Any (bool, int, list, tuple)
         """
-        self.add_limb_attribute(attribute_model)
-        return self.get_attribute(attribute_model)
+        # Setting side differently than the rest
+        if attr_name == Ae.SIDE and isinstance(value, str):
+            value = value.capitalize()
+            self.set_side(value, lock=True)
+        else:
+            attr = self.get_attribute(attr_name)
+            connections = pm.listConnections(attr, d=False, s=True, p=True)
+            if not connections:
+                attr.set(lock=False)
+                attr.set(value, lock=True)
+            else:
+                LOGGER.warning(f'attr has input connections: {connections}.')
+
+    def set_radius(self, radius):
+        self.set_attribute('radius', radius)
+
+    def set_graph_position(self, graph_position):
+        self.set_attribute(Ae.GRAPH_POSITION, graph_position)
+
+    @staticmethod
+    def get_serialized_builder_names(conditional_builder_tuples):
+        serialized_builder_names = json.dumps(conditional_builder_tuples)
+        return serialized_builder_names
+
+    def set_guide_builder_names(self, names):
+        serialized_builder_names = self.get_serialized_builder_names(names)
+        self.set_attribute(Ae.GUIDE_BUILDER_NAMES, serialized_builder_names)
+
+    def set_mod_builder_names(self, names):
+        serialized_builder_names = self.get_serialized_builder_names(names)
+        self.set_attribute(Ae.MOD_BUILDER_NAMES, serialized_builder_names)
+
+    def set_rig_builder_names(self, names):
+        serialized_builder_names = self.get_serialized_builder_names(names)
+        LOGGER.info(f'Settings {self} rig builder names:'
+                    f' {serialized_builder_names}')
+        self.set_attribute(Ae.RIG_BUILDER_NAMES, serialized_builder_names)
 
     @staticmethod
     def get_any_attribute(node, attribute_name):
@@ -91,19 +112,3 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             output = attribute.get()
             # Filter Vector class returned by Pymel on get float3 attributes
             return output.get() if isinstance(output, pm.dt.Vector) else output
-
-    def get_attribute_or_default_value(self, attribute_model):
-        """
-        Get the attribute's value from the PymelLimb, unless the attribute is
-        missing, in which case the default value from LimbSettings will be
-        returned.
-        :param attribute_model: attribute model instance.
-        :type attribute_model: ModelAttribute
-        :return: value
-        :rtype: Any
-        """
-        try:
-            return self.get_attribute_value(attribute_model)
-        except MissingPymelLimbAttributeError:
-            self.add_limb_attribute(attribute_model)
-            return self.get_attribute_value(attribute_model)

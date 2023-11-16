@@ -5,14 +5,19 @@ from smks_core.logging import LOGGER
 from smks_core.naming_conventions import get_convention
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_connection_manager \
     import _MayaLimbConnectionManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import \
+    ModelAttribute
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
+    unlock_model
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError,
     BaseGuideError, TipGuideError, UpGuideError)
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.sides import SupaSides
 
 
@@ -464,6 +469,68 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def auto_mirror(self):
         return self.get_attribute_value(Ae.AUTO_MIRROR)
+
+    @property
+    def limb_settings(self):
+        # if not self._limb_settings:
+        #     raise LimbModelError(f'Please specify settings for {self}.')
+        # return self._limb_settings
+        return self._limb_settings
+
+    def _init_limb_settings(self):
+        from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+        limb_settings_manager = LimbSettingsManager()
+        self._limb_settings = limb_settings_manager.get_from_name(self.type)
+
+    @unlock_model
+    def add_limb_attribute(self, attribute_model):
+        """
+        Add a new attribute to self (PymelLimb) and set its default value.
+        :param attribute_model:
+        :type attribute_model: ModelAttribute
+        :return: newly created Pymel attribute.
+        :rtype: pm.Attribute
+        """
+        assert (isinstance(attribute_model, ModelAttribute)), \
+            f'Expected an AttributeModel, got: {attribute_model} (type: ' \
+            f'{type(attribute_model)})'
+        attr_type = attribute_model.attribute_type
+        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
+        kwargs = attribute_model.get_kwargs()
+        self._init_limb_settings()
+        limb_settings = self.limb_settings
+        try:
+            dv = getattr(limb_settings, attribute_model)
+            kwargs['dv'] = dv
+        except AttributeError:
+            pass
+        LOGGER.info(f'adding attribute to {self}: {kwargs}')
+        return add_attr(self.model, attr_type, str(attribute_model), **kwargs)
+
+    def add_attribute(self, attribute_model):
+        """
+        Add a new multi attribute for element connection to PymelLimb
+        :return: pymel instance of an attribute
+        :rtype: pm.Attribute
+        """
+        self.add_limb_attribute(attribute_model)
+        return self.get_attribute(attribute_model)
+
+    def get_attribute_or_default_value(self, attribute_model):
+        """
+        Get the attribute's value from the PymelLimb, unless the attribute is
+        missing, in which case the default value from LimbSettings will be
+        returned.
+        :param attribute_model: attribute model instance.
+        :type attribute_model: ModelAttribute
+        :return: value
+        :rtype: Any
+        """
+        try:
+            return self.get_attribute_value(attribute_model)
+        except MissingPymelLimbAttributeError:
+            self.add_limb_attribute(attribute_model)
+            return self.get_attribute_value(attribute_model)
 
     def get_guides_for_placement(self):
         """

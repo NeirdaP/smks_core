@@ -45,6 +45,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return self.get_elements(Ae.FK_JOINTS)
 
     @property
+    def fk_anim_nulls(self):
+        return self.get_elements(Ae.FK_ANIM_NULLS)
+
+    @property
     def display_anim(self):
         return self.root.fk_anims[0]
 
@@ -58,7 +62,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         Write a message about running current Builder.
         """
-        LOGGER.info(f'Running {self.builder_type} for {self}...')
+        LOGGER.info(f'Running {self}...')
 
     def _create_fk_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=Ae.FK_JOINTS):
@@ -221,6 +225,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
+            self.connect_multi_element(
+                null, Ae.FK_ANIM_NULLS,
+                element_plug_attribute_name=Ae.LIMB_PART_LABEL)
             parent_controller = anims[-1] if i else \
                 first_controller_parent
             anim = self._create_anim(
@@ -270,7 +277,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         :return:
         :rtype:
         """
-        LOGGER.info(f'Successfully ran {self.builder_type} on {self}.')
+        LOGGER.info(f'Successfully ran {self}.')
         print('')
 
     @staticmethod

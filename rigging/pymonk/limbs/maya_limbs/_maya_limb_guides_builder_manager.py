@@ -63,12 +63,16 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+    def initialize_conditional_builders(self, conditional_builders_list):
+        LOGGER.info(f'initializing conditional builders: '
+                    f'{conditional_builders_list}')
+        self.set_guide_builder_names(conditional_builders_list)
+
     @property
     def guide_builder_names(self):
-        names = self._get_conditional_builders(Ae.GUIDE_BUILDER_NAMES)
-        assert names, (f'Expected guide_builder_names, got: {names} (type: '
-                       f'{type(names)})')
-        return names
+        self.set_guide_builder_names(
+            self.limb_settings.conditional_guide_builders)
+        return self._get_conditional_builders(Ae.GUIDE_BUILDER_NAMES)
 
     def _get_builder_instances(self,  builder_names):
         builder_types = BUILDERS_MANAGER.get_builders(builder_names)

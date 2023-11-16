@@ -12,5 +12,6 @@ class Tongue(CenterLimbSettings):
         self.length = 5
         self.direction = (0, 0, 1)
         self.up_direction = (0, 1, 0)
-        self.add_ribbon = True
+        self.add_ribbon = False
+        self.is_fk_chain = True
         self.sections = 5

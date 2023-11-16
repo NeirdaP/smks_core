@@ -1,5 +1,4 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.builders import BUILDERS_MANAGER
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_guides_builder_manager import \
     _MayaLimbGuidesBuilderManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
@@ -12,6 +11,7 @@ class _MayaLimbModBuilderManager(_MayaLimbGuidesBuilderManager):
 
     @property
     def mod_builder_names(self):
+        self.set_mod_builder_names(self.limb_settings.conditional_mod_builders)
         return self._get_conditional_builders(Ae.MOD_BUILDER_NAMES)
 
     @property

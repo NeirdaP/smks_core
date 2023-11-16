@@ -154,11 +154,20 @@ class AttributesEnum:
     # Fk Attributes
     ADD_FK = BoolAttr('add_fk',
                       tooltip='Add Forward Kinematics to the Limb during build.')
+    IS_FK_CHAIN = BoolAttr('is_fk_chain',
+                           tooltip='Declare this limb as an Fk Chain. Allows '
+                                   'you to control the entire chain from a '
+                                   'super controller at the tip of the chain '
+                                   '(good for tongue, laces, hair, tails, '
+                                   'etc...).')
     FK = DoubleAttr('fk', min_value=0, max_value=1, keyable=False)
     FK_JOINTS = MultiAttr('fk_joints')
     FK_ANIMS = MultiAttr('fk_anims')
+    FK_ANIM_NULLS = MultiAttr('fk_anim_nulls')
     # FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
     FK_ANIM_GRP = BoolAttr('fk_anim_grp')
+    FK_CHAIN_ANIM = BoolAttr('fk_chain_anim')
+    FK_CHAIN_CONNECTED_NULLS = MultiAttr('fk_chain_connected_nulls')
 
     RIBBON = BoolAttr('ribbon')
     IK_SPLINE = BoolAttr('ik_spline')
@@ -358,6 +367,7 @@ class AttributesEnum:
                      AUTO_FOLLOW,
                      AUTO_MIRROR,
                      ADD_FK,
+                     IS_FK_CHAIN,
                      ADD_IK,
                      FK_ORIENT_SWITCH,
                      FK_PARENT_SWITCH,

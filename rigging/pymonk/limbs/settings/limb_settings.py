@@ -21,6 +21,7 @@ class LimbSettings(_AbstractLimbSettings):
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
             (AttributesEnum.ADD_FK, 'FkRigBuilder'),
+            (AttributesEnum.IS_FK_CHAIN, 'FkChainRigBuilder'),
             (AttributesEnum.ADD_IK, 'IkRigBuilder'),
             (True, 'SkinRigBuilder'),
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),

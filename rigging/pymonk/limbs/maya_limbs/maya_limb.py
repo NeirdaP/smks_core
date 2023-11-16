@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 
-from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_rig_builder_manager import \
-    _MayaLimbRigBuilderManager
+from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_rig_builder_manager\
+    import _MayaLimbRigBuilderManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 

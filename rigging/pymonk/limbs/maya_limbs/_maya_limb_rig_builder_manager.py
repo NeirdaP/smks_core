@@ -1,10 +1,10 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.builders import BUILDERS_MANAGER
-from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_mod_builder_manager import \
-    _MayaLimbModBuilderManager
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum as Ae
+
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_mod_builder_manager\
+    import _MayaLimbModBuilderManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 
 
 class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
@@ -13,6 +13,7 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
 
     @property
     def rig_builder_names(self):
+        self.set_rig_builder_names(self.limb_settings.conditional_rig_builders)
         return self._get_conditional_builders(Ae.RIG_BUILDER_NAMES)
 
     @property
@@ -20,7 +21,9 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
         return self._get_builder_instances(self.rig_builder_names)
 
     def build_rig(self, recursive=False):
+        LOGGER.info(f'Building {self} rig...')
         for rig_builder in self.rig_builders:
+            LOGGER.info(f'    rig_builder {rig_builder}...')
             rig_builder.build()
         self.run_progress_handlers()
         if recursive:

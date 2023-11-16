@@ -114,6 +114,19 @@ def get_end_position(start_position, direction_vector, length):
 
     return end_position
 
+def get_projected_position(item_a, item_b, length_factor=1):
+
+    start_position = pm.xform(item_a, q=True, ws=True, t=True)
+    end_position = pm.xform(item_b, q=True, ws=True, t=True)
+    direction_vector = [end - start for end, start in
+                        zip(end_position, start_position)]
+    length = get_distance_between_items(item_a, item_b)
+    target_length = length + (length_factor * length)
+
+    project_position = get_end_position(start_position, direction_vector,
+                                        target_length)
+    return project_position
+
 
 def get_facing_ratios(item, world_axis):
     world_mat = pm.xform(item, q=True, m=True, ws=True)

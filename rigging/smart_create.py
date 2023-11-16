@@ -13,10 +13,10 @@ DEFAULT_MATRICES = [list(IDENTITY), ]
 DEFAULT_CREATION_MODE = 1
 
 
-def get_matrix_from_position(position):
+def get_matrix_from_position(position, base_matrix=tuple(IDENTITY)):
     assert len(position) == 3, f'Expected a 3 dimensional vector position, ' \
                                f'got: {position} of type: {type(position)}.'
-    matrix = list(IDENTITY)
+    matrix = list(base_matrix)
     matrix[12:15] = position
     length = len(matrix)
     if length != 16:

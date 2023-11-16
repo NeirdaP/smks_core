@@ -475,8 +475,7 @@ class AbstractBuilder(MayaLimbModelManager):
             controller_tags = set(pm.listConnections(controller,
                                                      type='controller'))
             for controller_tag in controller_tags:
-                self.connect_multi_element(
-                    controller_tag, Ae.SYSTEM_NODES)
+                self.connect_multi_element(controller_tag, Ae.SYSTEM_NODES)
         controller.rotateOrder.set(k=False, cb=True, lock=False)
         controller.visibility.set(lock=True)
         return controller

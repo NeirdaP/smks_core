@@ -170,8 +170,8 @@ class _AbstractRigBuilder(AbstractBuilder):
                                      f'{limb_anim_set}')
         pm.sets(limb_anim_set, addElement=anim_type_sets)
 
-    def _create_or_update_limb_anim_set(
-            self, anim_type_attributes=(Ae.FK_ANIMS,)):
+    def _create_or_update_limb_anim_set(self,
+                                        anim_type_attributes=(Ae.FK_ANIMS,)):
         """
         Create or update an existing limbs animation controllers sets regrouping
         sets of animation controllers for each of given anim_type_attributes.

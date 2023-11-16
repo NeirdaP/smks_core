@@ -207,3 +207,6 @@ class NoFootError(PymonkException):
 
 class BuilderError(PymonkException):
     pass
+
+class UnexpectedRigStructureError(PymonkException):
+    pass
