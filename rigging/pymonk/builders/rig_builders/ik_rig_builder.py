@@ -370,9 +370,9 @@ class IkRigBuilder(_BaseRigBuilder):
         Create a controller to drive the ikHandle. DEPRECATED
         """
         matrix = pm.xform(self.ik_handle, q=True, ws=True, matrix=True)
-        ik_anim_null = self._create_null(name='ik', matrix=matrix,
+        ik_anim_null = self._create_null(name=Ae.IK, matrix=matrix,
                                          parent=self.ik_anim_grp)
-        self.ik_tip_anim = self._create_ik_anim(name='ik', matrix=matrix,
+        self.ik_tip_anim = self._create_ik_anim(name=Ae.IK, matrix=matrix,
                                                 parent=ik_anim_null,
                                                 shape_preset='Square')
         ik_tip_anim = self.ik_tip_anim
@@ -384,7 +384,7 @@ class IkRigBuilder(_BaseRigBuilder):
         drive a third item's transforms.
         """
         for attr in 'trs':
-            blend = self._create_node('blendColors',
+            blend = self._create_node(NodeTypes.BLEND_COLORS,
                                       extra_part=f'{i}_{attr}_ik_fk')
             pm.connectAttr(f'{ik_jnt}.{attr}', blend.color1)
             pm.connectAttr(f'{fk_jnt}.{attr}', blend.color2)
@@ -532,7 +532,7 @@ class IkRigBuilder(_BaseRigBuilder):
                                  extra_part=f'global_scale_{length_extra_part}')
         length_value = get_distance_between_items(start_item, end_item)
         mult.input1.set(length_value)
-        pm.connectAttr(self.global_scale_null.sy, mult.input2)
+        pm.connectAttr(self.global_scale_attr, mult.input2)
         return mult.output
 
     def _get_stretch_ratio_attr(self, length_attr, default_length_attr, i):

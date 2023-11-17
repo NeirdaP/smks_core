@@ -668,3 +668,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         if recursive:
             for child in self.children:
                 child.set_guides_matrix(matrix_dict, recursive=recursive)
+
+    def _get_builder_instances(self,  builder_names):
+        from smks_core.rigging.pymonk.builders import BUILDERS_MANAGER
+        builder_types = BUILDERS_MANAGER.get_builders(builder_names)
+        return [builder(self.model, self.limb_settings)
+                for builder in builder_types]

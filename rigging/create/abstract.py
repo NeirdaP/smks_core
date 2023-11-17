@@ -41,12 +41,10 @@ def dag_node(
                         f"{shape_type}.")
 
     # Create transform ####################################################
-    LOGGER.debug(f'transform_type: {transform_type}')
     if transform_type:
-        transform = create_transform(
-            transform_type=transform_type, name=name, parent=parent)
+        transform = create_transform(transform_type=transform_type, name=name,
+                                     parent=parent)
         if matrix:
-            LOGGER.debug(f'matrix: {matrix}')
             length = len(matrix)
             if length != 16:
                 raise ValueError(f'matrix had invalid size {length}')
@@ -62,16 +60,13 @@ def dag_node(
     # Create Shapes #######################################################
     shapes = []
     if shape_type and transform:
-        shapes.append(
-            create_shape(
-                shape_type,
-                transform=transform,
-                shape_preset=shape_preset,
-                shape_direction=shape_direction,
-                scale=scale,
-                name=transform,
-                line_width=line_width))
-
+        shapes.append(create_shape(shape_type,
+                                   transform=transform,
+                                   shape_preset=shape_preset,
+                                   shape_direction=shape_direction,
+                                   scale=scale,
+                                   name=transform,
+                                   line_width=line_width))
     return transform
 
 

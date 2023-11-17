@@ -14,6 +14,7 @@ class AttributesEnum:
     FK_ORIENT_SWITCH = BoolAttr('fk_orient_switch')
     FK_PARENT_SWITCH = BoolAttr('fk_parent_switch')
     IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
+    OFFSET_VISIBILITY = BoolAttr('offset_visibility', keyable=True)
     ADD_RIBBON = BoolAttr('add_ribbon', tooltip='Add Forward Kinematics to the '
                                                 'Limb during build.')
 
@@ -315,7 +316,9 @@ class AttributesEnum:
     TIP_OFFSET_NULL = BoolAttr('tip_offset_null')
 
     # ----------------------------------------------------------------------
-    # Attribute Types
+    # Attributes that are all created when creating a MayaLimbModel.
+    # Add to this list, any attribute that should always appear on every
+    # newly created MayaLimbModel node.
     CREATION_ATTRIBUTES = (GLOBAL_INDEX,
                            INCREMENT,
                            LIMB_SIDES,
@@ -325,6 +328,7 @@ class AttributesEnum:
                            AUTO_FOLLOW,
                            AUTO_MIRROR,
                            ADD_FK,
+                           IS_FK_CHAIN,
                            ADD_IK,
                            FK_ORIENT_SWITCH,
                            FK_PARENT_SWITCH,
@@ -362,6 +366,9 @@ class AttributesEnum:
                        DIRECTION,
                        UP_DIRECTION)
 
+    # Attributes that may be set by user from the Set Parameters Dialog.
+    # Add to this list any attribute thant User should be able to modify in
+    # order to set the asset structure limbs parameters properly.
     USER_SETTINGS = (SIDE,
                      SEGMENTS,
                      AUTO_FOLLOW,
@@ -379,9 +386,14 @@ class AttributesEnum:
                      UP_VECTOR,
                      GRAPH_DIRECTION,
                      SECONDARY_GRAPH_DIRECTION)
+    # Additional settings only for limbs of type Eye
     EYE_USER_SETTINGS = (CARTOON_STYLE, HERGE_STYLE)
+
+    # List of all attributes that are connected to any type of
+    # animation controller.
     ALL_ANIMS = (FK_ANIMS, IK_ANIMS, LEADER_ANIMS, FOLLOWER_ANIMS)
 
+    # List of all attributes that should be symmetrized when mirroring a limb.
     SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, SECONDARY_GRAPH_DIRECTION,
                             GRAPH_POSITION, GRAPH_OFFSET, DIRECTION)
     SIGNED_ATTRIBUTES = (AIM_VECTOR, UP_VECTOR)

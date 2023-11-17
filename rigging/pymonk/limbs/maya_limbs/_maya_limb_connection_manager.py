@@ -1,5 +1,7 @@
 import pymel.core as pm
 
+from smks_core.utils.maya.attributes import add_attr
+
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_attribute_manager \
     import _MayaLimbAttributeManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute \
@@ -8,11 +10,10 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import (
-    unlock_model, )
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_decorators import unlock_model
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     MissingPymelLimbAttributeError, PymelLimbMultiAttributeError)
-from smks_core.utils.maya.attributes import add_attr
 
 
 class _MayaLimbConnectionManager(_MayaLimbAttributeManager):

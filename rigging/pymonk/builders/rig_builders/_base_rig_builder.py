@@ -52,6 +52,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def display_anim(self):
         return self.root.fk_anims[0]
 
+    @property
+    def global_scale_attr(self):
+        return self.global_scale_null.sy
+
     def _create_groups(self):
         """
         Create self.ik_anim_grp and self.system_grp.

@@ -3,6 +3,8 @@ import json
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import \
+    ModelAttribute
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_hierarchy_manager \
@@ -13,6 +15,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
     pymel_limb_decorators import unlock_model
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     MissingPymelLimbAttributeError)
+from smks_core.utils.maya.attributes import add_attr
 
 
 class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
@@ -64,6 +67,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
                 attr.set(value, lock=True)
             else:
                 LOGGER.warning(f'attr has input connections: {connections}.')
+            LOGGER.info(f'attr: {attr.get()}')
 
     def set_radius(self, radius):
         self.set_attribute('radius', radius)
@@ -112,3 +116,20 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             output = attribute.get()
             # Filter Vector class returned by Pymel on get float3 attributes
             return output.get() if isinstance(output, pm.dt.Vector) else output
+
+    def _add_model_attribute(self, item, model_attribute):
+        """
+        Add a new attribute to self (PymelLimb) and set its default value.
+        :param model_attribute:
+        :type model_attribute: ModelAttribute
+        :return: newly created Pymel attribute.
+        :rtype: pm.Attribute
+        """
+        assert (isinstance(model_attribute, ModelAttribute)), \
+            f'Expected an AttributeModel, got: {model_attribute} (type: ' \
+            f'{type(model_attribute)})'
+        attr_type = model_attribute.attribute_type
+        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
+        kwargs = model_attribute.get_kwargs()
+        LOGGER.info(f'adding attribute to {self}: {kwargs}')
+        return add_attr(item, attr_type, str(model_attribute), **kwargs)

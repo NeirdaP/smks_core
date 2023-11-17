@@ -120,10 +120,7 @@ class AbstractEyeBuilder(AbstractBuilder):
         :rtype: list
         """
         names = self.buildable_part_names
-        from smks_core.rigging.pymonk.builders import BUILDERS_MANAGER
-        builder_part_classes = BUILDERS_MANAGER.get_builders(names)
-        args = (self, self.model, self.limb_settings)
-        return [builder(*args) for builder in builder_part_classes]
+        return self._get_builder_instances(names)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

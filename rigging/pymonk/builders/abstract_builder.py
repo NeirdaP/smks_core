@@ -322,7 +322,8 @@ class AbstractBuilder(MayaLimbModelManager):
         joint = create.joint(matrix=matrix, extra_part=name, parent=parent,
                              radius=radius, **self.naming_args)
         try:
-            pm.connectAttr(parent.scale, joint.inverseScale)
+            if isinstance(parent, pm.nt.Joint):
+                pm.connectAttr(parent.scale, joint.inverseScale)
         except Exception as e:
             LOGGER.debug(str(e))
         self._initialize_joint_from_pymel_limb(joint)

@@ -39,6 +39,7 @@ class _AbstractLimbSettings(object):
 
         # Rig Build Settings
         self.add_fk = True
+        self.is_fk_chain = False
         self.add_ik = False
         self.fk_orient_switch = False
         self.fk_parent_switch = False

@@ -84,10 +84,8 @@ def joint(core_name=DefaultNames.JOINT,
     Return a new joint item with a suffix _skin
     """
     assert isinstance(side, str), f'Expected a side of type string, got: {side}'
-    LOGGER.info(f'side: {side}')
     name = naming_convention.get_name(core_name=core_name, item_type=rig_element,
                                       extra_part=extra_part, side=side)
-    LOGGER.info(f'name: {name}')
     transform_type = RigElements.transform_type(rig_element)
     new_joint = abstract.dag_node(name=name,
                                   parent=parent,

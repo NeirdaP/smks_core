@@ -159,8 +159,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         label = 'leader'
         assert pm.objExists(self.anim_grp), f'Expected anim_grp, got: ' \
                                             f'{self.anim_grp}.'
-        anim_grp = self.anim_grp
-        sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
+        # parent = self.anim_grp
+        parent = self._get_best_bend_anim_grp_parent()
+        sub_anim_grp = self._create_group(f'{label}_anim', parent=parent)
 
         anim_null = self._create_null(
             f'{label}_anim',
@@ -176,10 +177,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                            parent=anim_null)
 
         radius = leader_skin_joints[0].radius.get()
-        leader_anims = self._create_leader_anims_from_nulls(
-            leader_anim_nulls,
-            scale=(1,) * 3,
-            radius=radius)
+        leader_anims = self._create_leader_anims_from_nulls(leader_anim_nulls,
+                                                            scale=(1,) * 3,
+                                                            radius=radius)
         self._parent_leader_anims(leader_anims, leader_anim_nulls)
         self._mass_constrain_items(leader_anims, leader_skin_joints)
         self._constraint_leader_anim_null_twist_axis(end_joint,
@@ -207,9 +207,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         label = 'follower'
         assert pm.objExists(self.anim_grp), f'Expected anim_grp, got: ' \
                                             f'{self.anim_grp}.'
-        anim_grp = self.anim_grp
+        parent = self._get_best_bend_anim_grp_parent()
 
-        sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
+        sub_anim_grp = self._create_group(f'{label}_anim', parent=parent)
 
         follower_anim_nulls = self._create_follower_anim_nulls(
             ik_spline_joints, parent=sub_anim_grp)

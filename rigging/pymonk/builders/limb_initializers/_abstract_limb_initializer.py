@@ -5,6 +5,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
+from smks_core.rigging.pymonk.pymonk_exceptions import \
+    MissingPymelLimbAttributeError
 
 from smks_core.rigging.pymonk.settings.graph_settings import (
     get_pixels_from_units, )
@@ -35,6 +37,7 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
         self.set_rig_builder_names(limb_settings.conditional_rig_builders)
 
         for attr_name in AttributesEnum.LIMB_SETTINGS:
+            LOGGER.info(f'attr_name: {attr_name}')
             value = limb_settings.__dict__.get(attr_name)
             if value is None:
                 raise ValueError(f'Expected a value from '
@@ -42,7 +45,14 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
                                  f'got: {value}.')
             if attr_name == AttributesEnum.GRAPH_OFFSET:
                 value = get_pixels_from_units(value)
-            self.set_attribute(attr_name, value)
+            try:
+                self.set_attribute(attr_name, value)
+            except MissingPymelLimbAttributeError as e:
+                raise MissingPymelLimbAttributeError(
+                    f'{str(e)}. Please make sure to add it to the '
+                    f'AttributesEnum.CREATION_ATTRIBUTES.')
+
+
         self.set_radius(limb_settings.radius)
         # pymel_limbs.set_name()
 

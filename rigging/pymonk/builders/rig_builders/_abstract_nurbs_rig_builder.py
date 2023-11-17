@@ -126,7 +126,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     #     return self._length_attr
 
     def create_anim_grp(self):
-        self.anim_grp = self._create_group('anim', parent=self.global_anim_grp)
+        parent = self._get_best_bend_anim_grp_parent()
+        self.anim_grp = self._create_group('anim', parent=parent)
 
     def _create_system_grp(self):
         self.system_grp = self._create_group('system',
@@ -481,14 +482,22 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         system_mass_comp_attr = self._add_attr('double', 'mass_compensation',
                                                dv=1.0)
 
+        global_scaled_length_mdl = self._create_node(
+            NodeTypes.MULT_DOUBLE_LINEAR, extra_part='global_scaled_length')
+
+        pm.connectAttr(self.rest_length_attr, global_scaled_length_mdl.input1)
+        pm.connectAttr(self.global_scale_attr, global_scaled_length_mdl.input2)
+
         # Connect attributes
         # pm.connectAttr(length_attr, current_length_attr)
         # divide to get stretch ratio
         stretch_ratio_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
                                              extra_part='stretch_ratio')
+
         stretch_ratio_md.operation.set(2)
         pm.connectAttr(self.current_length_attr, stretch_ratio_md.input1X)
-        pm.connectAttr(self.rest_length_attr, stretch_ratio_md.input2X)
+        pm.connectAttr(global_scaled_length_mdl.output,
+                       stretch_ratio_md.input2X)
         pm.connectAttr(stretch_ratio_md.outputX, system_stretch_ratio_attr)
 
         mass_comp_output = add_mass_conservation(system_stretch_ratio_attr,
@@ -600,6 +609,32 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 naming_convention=self.naming_convention)
             blend_shape_nodes.append(node)
         return blend_shape_nodes
+
+    def _get_cog_limb_from_root(self):
+        """
+        return the cog limb, assuming root hase only one child and that is
+        the cog.
+        TODO - Fix this if any other limb than cog appears to be a root child.
+        :return:
+        """
+        children_amount = len(self.root.children)
+        assert children_amount == 1, (f'Expected only 1 child to {self.root}, '
+                                      f'got: {children_amount}.')
+        return self.root.children[0]
+
+    def _get_best_bend_anim_grp_parent(self):
+        """
+        Return the best controller to parent the bend anim groups to. This
+        fixes the global scale issue occurring when those groups were parented
+        to global anim grp: self.anim_grp.
+        :return: best controller to parent the bend anim groups to and have
+        the global scale behaving normally on ribbons and ikSpine rigged limbs.
+        """
+        # parent = self.global_anim_grp
+        # parent = self.anim_grp
+        # parent = self.root.fk_anims[0]
+        cog_limb = self._get_cog_limb_from_root()
+        return cog_limb.fk_anims[0]
 
     @abstractmethod
     def build(self):
