@@ -4,8 +4,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.utils.python.math_tools import compare_list_values, \
-    similar_float_lists
+from smks_core.utils.python.math_tools import (compare_list_values,
+                                               similar_float_lists)
 
 from smks_core.utils.maya.display import set_color, set_color_index
 from smks_core.utils.maya.shapes import MayaShapes
@@ -29,6 +29,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
 class _BaseRigBuilder(_AbstractRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES.update({Ae.IK_JOINTS, Ae.IK_ANIMS})
         self._fk_attr = None
 
     global_scale_null = item_root_limb_property(Ae.GLOBAL_SCALE_NULL, None)

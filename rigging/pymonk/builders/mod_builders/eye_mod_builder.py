@@ -1,17 +1,18 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.builders.abstract_eye_builder import \
-    AbstractEyeBuilder
+from smks_core.rigging.pymonk.builders.abstract_eye_builder import (
+    AbstractEyeBuilder)
 
 from smks_core.utils.maya.uvs import layout_uvs
 
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 from smks_core.rigging.pymonk.pymonk_exceptions import ExistingModError
 
 
 class EyeModBuilder(AbstractEyeBuilder):
-    _DELETE_ATTRIBUTES = (AttributesEnum.SYSTEM_NODES, )
+    _DELETE_ATTRIBUTES = {Ae.SYSTEM_NODES, }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -30,15 +31,14 @@ class EyeModBuilder(AbstractEyeBuilder):
 
     def build(self):
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt(1)}Creating msh for: {self.pymel_limb} ...')
+        LOGGER.info(f'{ind.nt(1)}Creating msh for: {self} ...')
         LOGGER.debug(f'{ind.nt()}Initializing eye_loc_hierarchy...')
 
         try:
             self.core.initialize_eye_loc_hierarchy()
         except NameError as e:
-            raise ExistingModError(f'Mod has already been built on '
-                                   f'{self.pymel_limb}.\nWould you like to '
-                                   f'rebuild it?')
+            raise ExistingModError(f'Mod has already been built on {self}.\n'
+                                   f'Would you like to rebuild it?')
 
         for part in self.buildable_parts:
             part.create_msh()
@@ -52,13 +52,13 @@ class EyeModBuilder(AbstractEyeBuilder):
         layout_uvs(parts_to_map)
 
         LOGGER.debug(f'{ind.nt(2)}center_item: {self.center_item}')
-        if self.pymel_limb.get_guide_joints:
+        if self.guide_joints:
             LOGGER.debug(f'{ind.nt(3)}Placing eye_loc on Center Item...')
             # self.core.place_eye()
 
         LOGGER.debug(f'{ind.nt(2)}Selecting core...')
         self.core.select()
-        LOGGER.info(f'Done creating msh for {self.pymel_limb}.\n')
+        LOGGER.info(f'Done creating msh for {self}.\n')
 
     def finish_eyeball_creation(self):
         """Callback that allows pupil class to trigger iris finish creation."""

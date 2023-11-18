@@ -34,9 +34,9 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
 
 
 class _AbstractGuideBuilder(AbstractBuilder):
-    _DELETE_ATTRIBUTES = (Ae.GUIDES,
+    _DELETE_ATTRIBUTES = {Ae.GUIDES,
                           Ae.GUIDE_JOINTS,
-                          Ae.GUIDE_SYSTEM_NODES)
+                          Ae.GUIDE_SYSTEM_NODES}
 
     class GuideTypes:
         BASE = 'base'
@@ -833,3 +833,4 @@ class _AbstractGuideBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
 
         self.root.model.v.set(0)
+

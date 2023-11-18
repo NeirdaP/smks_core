@@ -118,7 +118,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         for u in range(self.u_joints):  # Pour chaque point en U
             u_step = 1.0 / self.u_joints
             for v in range(self.v_joints):  # Pour chaque point en V
-                v_step = 1.0 / self.v_joints
+                v_step = 1.0 / (self.v_joints + 1)  # 5 splits, 6 faces total.
                 name = f'{u}_{v}'
 
                 # follicle_transform = self._create_transform(
@@ -143,8 +143,10 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
                 # Définissez les paramètres du follicule en fonction des
                 # coordonnées UV de la surface NURBS
-                pm.setAttr(follicle_shape.parameterU, u_step * .5 + u * u_step)
-                pm.setAttr(follicle_shape .parameterV, v_step * .5 + v * v_step)
+                u_value = (u_step * .5) + (u * u_step)
+                v_value = (v_step * .5) + (v * v_step)
+                pm.setAttr(follicle_shape.parameterU, u_value)
+                pm.setAttr(follicle_shape .parameterV, v_value)
                 self.follicles.append(follicle_transform)
 
     def _get_length_curve_from_ribbon_geometry(self):
@@ -336,7 +338,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def build(self):
         """
-        Create a n subdivisions nurbs plane with sticky joints on it.
+        Create an n subdivisions nurbs plane with sticky joints on it.
         """
         self._pre_build()
         self._tmp_check_display_attributes()

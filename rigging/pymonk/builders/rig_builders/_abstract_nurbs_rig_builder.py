@@ -19,7 +19,6 @@ from smks_core.rigging.mass_conservation import add_mass_conservation
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.pymonk_exceptions import (PymelLimbMultiAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
@@ -28,8 +27,6 @@ from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
-
-SYSTEM_NODES = Ae.SYSTEM_NODES
 
 
 class _AbstractNurbsRigBuilder(_BaseRigBuilder):
@@ -40,6 +37,14 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES.update({Ae.BEND_SYSTEM_GROUPS,
+                                        Ae.LEADER_SKIN_JOINTS,
+                                        Ae.FOLLOWER_SKIN_JOINTS,
+                                        Ae.LEADER_ANIM_NULLS,
+                                        Ae.LEADER_ANIMS,
+                                        Ae.FOLLOWER_ANIMS,
+                                        Ae.LEADERS_DISPLAY,
+                                        Ae.FOLLOWERS_DISPLAY})
 
         self.base_name = self.label
         self._controls = None

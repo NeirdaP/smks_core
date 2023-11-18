@@ -235,5 +235,6 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
 
     def connect_multi_element(self, element, attribute_model,
                               element_plug_attribute_name=Ae.LIMB_PART_TYPE):
+        assert attribute_model in self._DELETE_ATTRIBUTES
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=True)

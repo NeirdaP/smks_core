@@ -33,13 +33,19 @@ class FkChainRigBuilder(FkRigBuilder):
         fk_anim_nulls = self.fk_anim_nulls
         fk_anims = self.fk_anims
 
+        fk_anim_nulls_amount = len(fk_anim_nulls)
+        fk_anims_amount = len(fk_anims)
+        assert fk_anim_nulls_amount == fk_anims_amount, (
+            f'Expected as many fk_anim_nulls as fk_anims, got: '
+            f'{fk_anim_nulls_amount}, {fk_anims_amount}.')
         for i, (fk_anim_null, fk_anim) in enumerate(
                 zip(fk_anim_nulls, fk_anims)):
             LOGGER.info(f'    - fk_anim_null: {fk_anim_null}')
             LOGGER.info(f'    - fk_anim: {fk_anim}')
+            fk_anim_parent = fk_anim.getParent()
             assert fk_anim.getParent() == fk_anim_null, (
-                f'Expected that fk_anim\'s parent be fk_anim null, '
-                f'got: {fk_anim_null}.')
+                f'Expected that fk_anim {fk_anim}\'s parent be fk_anim null: '
+                f'{fk_anim_null}, got: {fk_anim_parent}.')
             kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True, matrix=True),
                       'parent': fk_anim_null}
             fk_chain_connected_null = self._create_null(

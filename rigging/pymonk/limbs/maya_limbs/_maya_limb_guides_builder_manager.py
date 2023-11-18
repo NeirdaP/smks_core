@@ -228,18 +228,33 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
                 child.add_handlers(self.handlers)
                 child.mirror_guides(recursive=recursive)
 
-    def delete_guides(self, memory_locs=True, recursive=False):
+    # def delete_guides(self, memory_locs=True, recursive=False):
+    #     """
+    #     Recursively delete the guides of the given pymel limbs and the guides
+    #     of all its children
+    #     """
+    #     LOGGER.info(f'Deleting: {self} guides...')
+    #     if recursive:
+    #         for child in self.children:
+    #             child.add_handlers(self.handlers)
+    #             child.delete_guides(memory_locs=memory_locs,
+    #                                 recursive=recursive)
+    #     try:
+    #         self.delete_guide_elements(memory_locs=memory_locs)
+    #     except NoGuidesError:
+    #         pass
+
+    def delete_guides(self, recursive=False):
         """
-        Recursively delete the guides of the given pymel limbs and the guides
-        of all its children
+        Delete the rig nodes of the limb.
+        :param recursive: Applies to all the limb's children if True.
+        :return: None
         """
-        LOGGER.info(f'Deleting: {self} guides...')
         if recursive:
             for child in self.children:
                 child.add_handlers(self.handlers)
-                child.delete_guides(memory_locs=memory_locs,
-                                    recursive=recursive)
-        try:
-            self.delete_guide_elements(memory_locs=memory_locs)
-        except NoGuidesError:
-            pass
+                child.delete_rig(recursive=recursive)
+        LOGGER.info(f'Deleting: {self} guides...')
+        for builder in self.guide_builders:
+            builder.delete()
+        self.run_progress_handlers()

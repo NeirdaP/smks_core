@@ -29,6 +29,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES.add(Ae.IK_SPLINE_JOINTS)
 
         self.base_name = self.label
         self._controls = None

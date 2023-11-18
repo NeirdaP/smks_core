@@ -15,24 +15,14 @@ from smks_core.utils.maya.node_types import NodeTypes
 
 
 class _AbstractRigBuilder(AbstractBuilder):
-    _DELETE_ATTRIBUTES = (Ae.SKIN_JOINTS,
-                          Ae.LEADER_SKIN_JOINTS,
-                          Ae.FOLLOWER_SKIN_JOINTS,
-                          Ae.LEADER_ANIM_NULLS,
-                          Ae.LEADER_ANIMS,
-                          Ae.FOLLOWER_ANIMS,
-                          Ae.BEND_SYSTEM_GROUPS,
-                          Ae.IK_JOINTS,
-                          Ae.IK_HANDLES,
+    _DELETE_ATTRIBUTES = {Ae.SKIN_JOINTS,
                           Ae.FK_JOINTS,
                           Ae.FK_ANIMS,
-                          Ae.IK_ANIMS,
+                          Ae.FK_ANIM_NULLS,
                           Ae.SYSTEM_NODES,
                           Ae.ANIM_SETS,
                           Ae.FK,
-                          Ae.IK,
-                          Ae.LEADERS_DISPLAY,
-                          Ae.FOLLOWERS_DISPLAY)
+                          Ae.IK}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

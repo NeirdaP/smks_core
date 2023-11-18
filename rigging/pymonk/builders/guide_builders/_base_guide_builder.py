@@ -389,10 +389,10 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
             self.length = get_distance_between_items(base_guide, tip_guide)
         
-    def delete(self):
-        if not self.guides:
-            raise NoGuidesError(f'{self} does not have any guide to delete.')
-        super().delete()
+    # def delete(self):
+    #     if not self.guides:
+    #         raise NoGuidesError(f'{self} does not have any guide to delete.')
+    #     super().delete()
 
     def restore_matrix(self, matrix):
         model = self.model

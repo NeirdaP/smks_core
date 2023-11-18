@@ -53,7 +53,7 @@ class AbstractBuilder(MayaLimbModelManager):
     related to a
     PymelLimb
     """
-    _DELETE_ATTRIBUTES = None
+    _DELETE_ATTRIBUTES = set()
 
     def __init__(self, model=None, limb_settings=None):
         super().__init__(model=model, limb_settings=limb_settings)
@@ -917,8 +917,20 @@ class AbstractBuilder(MayaLimbModelManager):
 
         return elements_amount
 
+    def connect_multi_element(self, element, attribute_model,
+                              element_plug_attribute_name=Ae.LIMB_PART_TYPE):
+        if element_plug_attribute_name == Ae.LIMB_PART_TYPE:
+            assert attribute_model in self._DELETE_ATTRIBUTES, (
+                f'Connecting elements to the multi attribute: {attribute_model}'
+                f' might compromise the limb\'s unbuild function. Please add'
+                f' {attribute_model} to the self._DELETE_ATTRIBUTES constant '
+                f'first.')
+        self._connect_element(element, attribute_model,
+                              element_plug_attribute_name, multi=True)
+
     def delete(self):
         for attribute_name in self._DELETE_ATTRIBUTES:
+            LOGGER.info(f'Deleting {self} {attribute_name}...')
             try:
                 self.delete_limb_elements(attribute_name)
             except (MissingPymelLimbAttributeError,

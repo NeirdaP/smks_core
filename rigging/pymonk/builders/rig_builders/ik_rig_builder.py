@@ -39,6 +39,7 @@ class IkRigBuilder(_BaseRigBuilder):
     """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES.add(Ae.IK_HANDLES)
         self._ik_attr = None
 
     ik_base_anim = item_limb_property(Ae.IK_BASE_ANIM, None)
