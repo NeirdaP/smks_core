@@ -112,10 +112,17 @@ class AttributesEnum:
 
     RIG_ROOT_GRP = BoolAttr('rig_root_grp')
     MSH_GRP = BoolAttr('msh_grp')
-    GUIDES_ROOT_GRP = BoolAttr('guides_root_grp')
+    LIMBS_GRP = BoolAttr('limbs_grp')
     SYSTEM_GRP = BoolAttr('system_grp')
 
+    PROTECTED_ELEMENTS = MultiAttr('protected_elements',
+                                   keyable=False,
+                                   tooltip='Elements which should never be '
+                                           'deleted when deleting guides or '
+                                           'rig.')
     GLOBAL_GROUPS = MultiAttr('global_groups')
+    GLOBAL_GUIDE_GRPS = MultiAttr('global_guide_grps')
+    GLOBAL_MOD_GRPS = MultiAttr('global_mod_grps')
     SYSTEM_NODES = MultiAttr('system_nodes')
 
     # Guides Attributes

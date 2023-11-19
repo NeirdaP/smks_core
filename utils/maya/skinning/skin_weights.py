@@ -122,3 +122,30 @@ def set_skin_data_from_dict(item, skin_dict, ignore_missing=True):
             delta, 's' * (delta >= 2)))
 
     cmds.progressWindow(endProgress=1)
+
+
+def set_skin_weights_on_curve_by_distance(nurbs_curve, joint_list,
+                                          max_influences=2):
+    # Iterate over each point on the curve
+    for i in range(nurbs_curve.numCVs()):
+        # Get the world space position of the current point
+        cv_position = pm.pointPosition(nurbs_curve.cv[i], world=True)
+
+        # Calculate distances to each joint
+        distances = [(joint, (cv_position - joint.getTranslation(
+            space='world')).length()) for joint in joint_list]
+
+        # Sort distances and get the closest joints (up to max_influences)
+        sorted_distances = sorted(distances, key=lambda x: x[1])[
+                           :max_influences]
+
+        # Normalize distances to create weight values
+        total_distance = sum(distance[1] for distance in sorted_distances)
+        weights = [(joint, 1.0 - distance / total_distance) for
+                   joint, distance in sorted_distances]
+
+        # Set skin weights for the current point on the curve
+        # [('joint1', 0.2), ('joint3', 0.8)]
+        print(f'weights: {weights}')
+        pm.skinPercent('skinCluster1', nurbs_curve.cv[i],
+                       transformValue=weights)

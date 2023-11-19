@@ -33,8 +33,8 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
 
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     MultipleChildrenLimbsError, NoAllSkinSetError, ExistingGlobalGroupError,
-    NodeOperationError, NoGuidesJointsError, MissingPymelLimbAttributeError,
-    BaseGuideJointError, PymelLimbMultiAttributeError, )
+    NodeOperationError, MissingPymelLimbAttributeError,
+    PymelLimbMultiAttributeError, )
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
@@ -53,11 +53,12 @@ class AbstractBuilder(MayaLimbModelManager):
     related to a
     PymelLimb
     """
-    _DELETE_ATTRIBUTES = set()
+
 
     def __init__(self, model=None, limb_settings=None):
         super().__init__(model=model, limb_settings=limb_settings)
         self._LIMB_TYPE = self.__class__
+        self._DELETE_ATTRIBUTES = set()
 
         # Get every necessary information from given limb_loc
         # self.auto_follow = self.auto_follow.get()
@@ -104,7 +105,7 @@ class AbstractBuilder(MayaLimbModelManager):
     global_anim_grp = item_root_limb_property(Ae.ANIM_GRP, None)
     all_skin_set = item_root_limb_property(Ae.ALL_SKIN_SET, None)
 
-    global_guides_root_grp = item_root_limb_property(Ae.GUIDES_ROOT_GRP, None)
+    limbs_grp = item_root_limb_property(Ae.LIMBS_GRP, None)
     guides_grp = item_root_limb_property(Ae.GUIDES_GRP, None)
     guide_helpers_grp = item_root_limb_property(Ae.GUIDE_HELPERS_GRP, None)
     guide_joints_grp = item_root_limb_property(Ae.GUIDE_JOINTS_GRP, None)
@@ -408,9 +409,8 @@ class AbstractBuilder(MayaLimbModelManager):
         self.connect_multi_element(pole_vector, pymonk_type)
         return pole_vector
 
-    def _create_curve(self, name, periodic=False,
-                      pymonk_type=Ae.SYSTEM_NODES,
-                      **curve_kwargs):
+    def _create_curve(self, name, degree=1, periodic=False,
+                      pymonk_type=Ae.SYSTEM_NODES, **curve_kwargs):
         """
         Create a nurbs curve and connects it in the pymel_limbs's system_nodes
         :param name: name extra part
@@ -426,7 +426,12 @@ class AbstractBuilder(MayaLimbModelManager):
         curve_name = self.naming_convention.get_name(
             self.name_args.get('core_name'), RigElements.NURBS_CURVE,
             side=self.name_args.get('side'), extra_part=name)
-        nurbs_curve = pm.curve(n=curve_name, d=1, periodic=periodic,
+        LOGGER.info('Creating curve:')
+        LOGGER.info(f'    curve_name: {curve_name}')
+        LOGGER.info(f'    degree: {degree}')
+        LOGGER.info(f'    periodic: {periodic}')
+        LOGGER.info(f'    curve_kwargs: {curve_kwargs}')
+        nurbs_curve = pm.curve(n=curve_name, d=degree, periodic=periodic,
                                **curve_kwargs)
         self.connect_multi_element(nurbs_curve, pymonk_type)
         return nurbs_curve
@@ -614,20 +619,53 @@ class AbstractBuilder(MayaLimbModelManager):
         self.connect_multi_element(anim_set, pymonk_type)
         return anim_set
 
-    def _init_global_rig_root_grp(self):
-        if not self.global_rig_root_grp:
-            self.global_rig_root_grp = self._create_global_group('rig_root')
-            pm.lockNode(self.global_rig_root_grp, lock=True)
+    def _create_protected_group(self, name, parent=None):
+        group_name = self.naming_convention.get_name(core_name=name,
+                                                     item_type='group',
+                                                     extra_part=None)
+        protected_grp = pm.createNode('transform', n=group_name,
+                                                 parent=parent)
+        self.root.connect_multi_element(protected_grp, Ae.PROTECTED_ELEMENTS)
+        pm.lockNode(protected_grp, lock=True)
+        return protected_grp
+
+    def _init_global_rig_root_grp(self, core_name='rig_root'):
+        rig_root_grp_name = self.naming_convention.get_name(core_name=core_name,
+                                                     item_type='group',
+                                                     extra_part=None)
+        if not pm.objExists(rig_root_grp_name):
+            self.global_rig_root_grp = self._create_protected_group(core_name,
+                                                                    parent=None)
+        elif pm.objExists(rig_root_grp_name) and not self.global_rig_root_grp:
+            self.global_rig_root_grp = pm.PyNode(rig_root_grp_name)
         assert pm.objExists(self.global_rig_root_grp), (
             f'Expected an existing global_rig_root_grp, got: '
             f'{self.global_rig_root_grp}.')
         LOGGER.info(f'self.global_rig_root_grp: {self.global_rig_root_grp}')
 
+    def _init_limbs_grp(self, core_name='limbs'):
+        limbs_grp_name = self.naming_convention.get_name(core_name=core_name,
+                                                         item_type='group',
+                                                         extra_part=None)
+        if not pm.objExists(limbs_grp_name):
+            self.limbs_grp = self._create_protected_group(
+                core_name, parent=self.global_rig_root_grp)
+        elif pm.objExists(limbs_grp_name) and not self.limbs_grp:
+            self.limbs_grp = pm.PyNode(limbs_grp_name)
+        assert pm.objExists(self.limbs_grp), (f'Expected an existing limbs_grp,'
+                                              f' got: {self.limbs_grp}.')
+        LOGGER.info(f'self.limbs_grp: {self.limbs_grp}')
+
+    @unlock_model
+    def _parent_root_model(self):
+        pm.parent(self.root.model, self.limbs_grp)
+
     def _init_global_msh_grp(self):
         if not self.global_msh_grp:
             self.global_msh_grp = self._create_global_group(
-                'msh', parent=self.global_rig_root_grp)
-            pm.lockNode(self.global_msh_grp, lock=True)
+                'msh', parent=self.global_rig_root_grp,
+                pymonk_type=Ae.GLOBAL_MOD_GRPS)
+            # pm.lockNode(self.global_msh_grp, lock=True)
         LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
 
     def _init_global_system_grp(self):
@@ -635,25 +673,34 @@ class AbstractBuilder(MayaLimbModelManager):
             self.global_system_grp = self._create_global_group(
                 'system', parent=self.global_rig_root_grp)
             pm.hide(self.global_system_grp)
-            pm.lockNode(self.global_system_grp, lock=True)
+            # pm.lockNode(self.global_system_grp, lock=True)
         LOGGER.info(f'self.global_system_grp: {self.global_system_grp}')
 
     def _init_global_skin_grp(self):
         if not self.global_skin_grp:
             self.global_skin_grp = self._create_global_group(
                 'skin', parent=self.global_system_grp)
-            pm.lockNode(self.global_skin_grp, lock=True)
+            # pm.lockNode(self.global_skin_grp, lock=True)
 
     def _init_global_anim_grp(self):
         if not self.global_anim_grp:
             self.global_anim_grp = self._create_global_group(
                 'anim', parent=self.global_rig_root_grp)
-            pm.lockNode(self.global_anim_grp, lock=True)
+            # pm.lockNode(self.global_anim_grp, lock=True)
 
     def _init_attributes(self):
         self.add_attribute(Ae.IK)
 
-    def _init_global_groups(self):
+    def _init_global_guide_groups(self):
+        """
+        Create and connect (if not already) msh_grp, anim_grp, system_grp and
+        skin_grp to root_limb.
+        :return:
+        :rtype:
+        """
+        pass
+
+    def _init_global_mod_groups(self):
         """
         Create and connect (if not already) msh_grp, anim_grp, system_grp and
         skin_grp to root_limb.
@@ -661,6 +708,8 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype:
         """
         self._init_global_msh_grp()
+
+    def _init_global_rig_groups(self):
         self._init_global_anim_grp()
         self._init_global_system_grp()
         self._init_global_skin_grp()
@@ -904,6 +953,7 @@ class AbstractBuilder(MayaLimbModelManager):
         """
         attribute = self.get_attribute(attribute_name)
         is_multi = pm.addAttr(attribute, q=True, multi=True)
+
         if attribute_name in Ae.DELETABLE_ATTRIBUTES:
             self.delete_simple_attr(attribute_name)
         if not is_multi:
@@ -912,6 +962,9 @@ class AbstractBuilder(MayaLimbModelManager):
                                                f' should be skipped.')
         elements = self.get_elements(attribute_name)
         elements_amount = len(elements)
+        LOGGER.info(f'Found {elements_amount} to delete...')
+        for element in elements:
+            LOGGER.info(f'-    {element}')
         pm.delete(elements)
         self.reset_multi_attr(attribute_name)
 
@@ -919,20 +972,30 @@ class AbstractBuilder(MayaLimbModelManager):
 
     def connect_multi_element(self, element, attribute_model,
                               element_plug_attribute_name=Ae.LIMB_PART_TYPE):
-        if element_plug_attribute_name == Ae.LIMB_PART_TYPE:
-            assert attribute_model in self._DELETE_ATTRIBUTES, (
-                f'Connecting elements to the multi attribute: {attribute_model}'
-                f' might compromise the limb\'s unbuild function. Please add'
-                f' {attribute_model} to the self._DELETE_ATTRIBUTES constant '
-                f'first.')
+        if attribute_model != Ae.PROTECTED_ELEMENTS:
+            if element_plug_attribute_name == Ae.LIMB_PART_TYPE:
+                assert attribute_model in self._DELETE_ATTRIBUTES, (
+                    f'Connecting elements to the multi attribute: '
+                    f'{attribute_model} might compromise the limb\'s unbuild '
+                    f'function. Please add {attribute_model} to the '
+                    f'self._DELETE_ATTRIBUTES constant first.')
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=True)
 
     def delete(self):
+        LOGGER.info(f'Deleting {self}\'s elements...')
         for attribute_name in self._DELETE_ATTRIBUTES:
-            LOGGER.info(f'Deleting {self} {attribute_name}...')
+            LOGGER.info(f'    - {attribute_name}...')
             try:
                 self.delete_limb_elements(attribute_name)
             except (MissingPymelLimbAttributeError,
                     PymelLimbMultiAttributeError) as e:
                 LOGGER.warning(str(e))
+
+    def _set_limbs_display_mode(self):
+        visible = (self.limbs_grp, self.global_msh_grp)
+        for grp in visible:
+            grp.v.set(True)
+        hidden = (self.global_anim_grp, self.global_system_grp)
+        for grp in hidden:
+            grp.v.set(False)

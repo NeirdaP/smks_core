@@ -1,13 +1,16 @@
 """Ribbon Module."""
-import smks_core.utils.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE
+
 from smks_core.utils.maya import axes
+from smks_core.utils.maya.attributes.add import add_attr
 from smks_core.utils.maya.decorators import undoable
-from smks_core.rigging import mass_conservation
-from smks_core.rigging.pymonk.builders.rig_builders import \
-    skin_proxy_builder as skin_proxy_tools
+
 from smks_core.rigging import create
+from smks_core.rigging import mass_conservation
+from smks_core.rigging.pymonk.builders.rig_builders import (skin_proxy_builder
+                                                            as skin_proxy_tools)
 
 
 class Ribbon(object):
@@ -60,9 +63,8 @@ class Ribbon(object):
     def _create_system_grp(self):
         self.system_grp = pm.createNode(
             'transform', name='.'.join([self.base_name, 'system', 'grp']))
-        ribbon_attr = smks_core.utils.maya.attributes.add.add_attr(
-            self.system_grp, attr_type='string', ln='ribbon',
-            dv=str(self.__dict__))
+        ribbon_attr = add_attr(self.system_grp, attr_type='string', ln='ribbon',
+                               dv=str(self.__dict__))
         pm.setAttr(ribbon_attr, str(self.__dict__), type='string')
         if not self.system_grp:
             raise RuntimeError('No system_grp were created.')
@@ -247,24 +249,23 @@ class Ribbon(object):
         #     '{}.inputCurve'.format(curve_info_node))
         pm.connectAttr(curve_from_surf_node.outputCurve,
                        curve_info_node.inputCurve)
+        rest_length = curve_info_node.arcLength.get()
 
-        smks_core.utils.maya.attributes.add.add_attr(
-            self.system_grp, attr_type='separator', ln='length_info',
-            nn='[LENGTH INFO]')
-        rest_length_attr = smks_core.utils.maya.attributes.add.add_attr(
-            self.system_grp, 'double', 'rest_length', dv=self.length)
-        current_length_attr = smks_core.utils.maya.attributes.add.add_attr(
-            self.system_grp, 'double', 'current_length', dv=self.length)
-        smks_core.utils.maya.attributes.add.add_attr(
-            self.system_grp, attr_type='separator', ln='stretch_info',
-            nn='[STRETCH INFO]')
-        stretch_ratio_attr = smks_core.utils.maya.attributes.add.add_attr(
-            self.system_grp, 'double', 'stretch_ratio', dv=1.0)
-        mass_comp_attr = smks_core.utils.maya.attributes.add.add_attr(
-            self.system_grp, 'double', 'mass_compensation', dv=1.0)
+        add_attr(self.system_grp, attr_type='separator', ln='length_info',
+                 nn='[LENGTH INFO]')
+        rest_length_attr = add_attr(self.system_grp, 'double', 'rest_length',
+                                    dv=rest_length)
+        current_length_attr = add_attr(self.system_grp, 'double',
+                                       'current_length', dv=rest_length)
+        add_attr(self.system_grp, attr_type='separator', ln='stretch_info',
+                 nn='[STRETCH INFO]')
+        stretch_ratio_attr = add_attr(self.system_grp, 'double',
+                                      'stretch_ratio', dv=1.0)
+        mass_comp_attr = add_attr(self.system_grp, 'double',
+                                  'mass_compensation', dv=1.0)
 
-        pm.connectAttr(f'{curve_info_node}.arcLength',
-                       current_length_attr)
+        pm.connectAttr(curve_info_node.arcLength, current_length_attr)
+
         # divide to get stretch ratio
         stretch_ratio_md = pm.createNode('multiplyDivide',
                                          n=f'{self.base_name}_stretch_ratio_md')

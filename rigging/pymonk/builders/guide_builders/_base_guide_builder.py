@@ -12,10 +12,12 @@ from smks_core.rigging import create, DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging.pymonk.builders.guide_builders._abstract_guide_builder \
     import _AbstractGuideBuilder
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
-    AttributesEnum)
-from smks_core.rigging.pymonk.pymonk_exceptions import (
-    MirrorPymelLimbError, NoGuidesError, GuidesMismatchError,
-    MissingPymelLimbAttributeError, TipGuideError, UpGuideError)
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.pymonk_exceptions import (MirrorPymelLimbError,
+                                                        NoGuidesError,
+                                                        GuidesMismatchError,
+                                                        TipGuideError,
+                                                        UpGuideError)
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.shapes_lib import ShapePresets
@@ -39,7 +41,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     @property
     def guides_memory(self):
-        return self.get_elements(AttributesEnum.GUIDES_MEMORY)
+        return self.get_elements(Ae.GUIDES_MEMORY)
 
     def _get_default_split_position(self, i, splits_amount):
         """
@@ -141,7 +143,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                     make_circle_node = self._create_node(
                         NodeTypes.MAKE_NURB_CIRCLE,
                         extra_part=f'{i + 1}_jntSha{j}',
-                        pymonk_type=AttributesEnum.GUIDE_SYSTEM_NODES)
+                        pymonk_type=Ae.GUIDE_SYSTEM_NODES)
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)
                     pm.connectAttr(guide_joint.radius, make_circle_node.radius)
                     pm.connectAttr(self.aim_vector_attr,
@@ -308,9 +310,9 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             LOGGER.info(f'guide: {guide}')
             matrix = pm.xform(guide, q=True, ws=True, m=True)
             LOGGER.info(f'matrix: {matrix}')
-            memory_locator = self._create_locator(
-                f'guide_{i + 2}_memory', parent=self.guide_helpers_grp,
-                pymonk_type=AttributesEnum.GUIDES_MEMORY)
+            memory_locator = self._create_locator(f'guide_{i + 2}_memory',
+                                                  parent=self.guide_helpers_grp,
+                                                  pymonk_type=Ae.GUIDES_MEMORY)
             pm.xform(memory_locator, ws=True, matrix=matrix)
             radius = guide_joint.radius.get()
             for shape in memory_locator.getShapes():

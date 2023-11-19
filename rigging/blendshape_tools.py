@@ -282,7 +282,8 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
 
 def add_input_blendshape(
         target_geo, base_geo, front_of_chain=True, prefix='',
-        topology_check=False, naming_convention=None, indent=0):
+        topology_check=False, naming_convention=None,
+        blendshape_weight=1, indent=0):
     """
     Add last selected item as blendshape target of every other selected item.
     """
@@ -329,12 +330,13 @@ def add_input_blendshape(
                                 name=bs_node_name)[0]
 
     # for target in pm.blendShape(bs_node, q=True, target=True):
-    for weight in pm.listAttr(bs_node.w, m=True):
-        # target = target.split(':')[-1]
-        LOGGER.debug(f'{ind.nt(1)}bs_node: {bs_node}')
-        LOGGER.debug(f'{ind.nt(1)}weight: {weight}')
-        bs = pm.Attribute(f'{str(bs_node)}.{weight}')
-        LOGGER.debug(f'{ind.nt(2)}Setting weight {weight} value to 1...')
-        # pm.setAttr(bs, 1)
-        bs.set(1)
+    if blendshape_weight:
+        for weight in pm.listAttr(bs_node.w, m=True):
+            # target = target.split(':')[-1]
+            LOGGER.debug(f'{ind.nt(1)}bs_node: {bs_node}')
+            LOGGER.debug(f'{ind.nt(1)}weight: {weight}')
+            bs = pm.Attribute(f'{str(bs_node)}.{weight}')
+            LOGGER.debug(f'{ind.nt(2)}Setting weight {weight} value to 1...')
+            # pm.setAttr(bs, 1)
+            bs.set(blendshape_weight)
     return bs_node

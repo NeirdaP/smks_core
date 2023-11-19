@@ -142,7 +142,7 @@ class RootGuideBuilder(GuideBuilder):
         Create one or more guides from limb_loc stored data
         """
         self._check_existing_guides()
-        self._init_guides_global_groups()  # root specific
+        self._init_global_guide_groups()  # root specific
         self._create_and_constrain_guides_and_guide_joints()
         guide = self.guides[1]
         if not len(self.guides) > 1:

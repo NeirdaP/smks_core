@@ -240,10 +240,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         rebuild_node = self._create_node('rebuildCurve')
         pm.connectAttr(linear_build_curve.getShape().worldSpace[0],
                        rebuild_node.inputCurve)
-        spans = self._get_degree_to_cvs_amount(3) - 1
-        LOGGER.info(f'    spans: {spans} (UNUSED!)')
+        # spans = self._get_degree_to_cvs_amount(3) - 1
+        # TODO - FIX spans value with a method if more than 3 controls needed.
+        spans = 2
+        LOGGER.info(f'    spans: {spans}')
 
-        rebuild_node.spans.set(2)
+        rebuild_node.spans.set(spans)
         rebuild_node.degree.set(3)
         # rebuild_node.rebuildType.set(0)
         rebuild_node.keepEndPoints.set(1)
@@ -455,7 +457,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         skin_cluster = pm.skinCluster(leader_curve, leader_joints, tsb=True,
                                       bindMethod=0, maximumInfluences=1,
                                       obeyMaxInfluences=True, n=name)
-        self._set_skin_weights(leader_curve)
+        # self._set_skin_weights(leader_curve)
 
         # Ik Spline
         self._get_length_attr(leader_curve.worldSpace[0])

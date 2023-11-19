@@ -223,7 +223,7 @@ def build_curve(
             #     transform, shapes=True, fullPath=True)
             shapes = transform.getShapes()
             LOGGER.debug('{}{} shape{} found...'.format(
-                SPACE * 5, len(shapes), 's' * len(shapes) > 1))
+                SPACE * 5, len(shapes), 's' * (len(shapes) > 1)))
             if shapes:
                 if removed_index is not None:
                     for shape in shapes:
@@ -329,8 +329,8 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
     found_shape_data = 0
     for item in items:
         # item_short_name = item.split('|')[-1]
-        shape_dicts = shape_data.get(item, None)
-        LOGGER.debug('shape_dicts: {}'.format(shape_dicts))
+        shape_dicts = shape_data.get(item.nodeName(), None)
+        LOGGER.info('shape_dicts: {}'.format(shape_dicts))
         if shape_dicts:
             found_shape_data += 1
             # shape_amount = len(shape_dicts)
@@ -350,7 +350,7 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
 
             LOGGER.debug(
                 "Deleting ref_shape_item '{}'...".format(ref_shape_item))
-            mc.delete(ref_shape_item)
+            pm.delete(ref_shape_item)
         else:
             LOGGER.debug('{}Unable to find item: {}'.format(SPACE, item))
 

@@ -28,15 +28,12 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
     BaseGuideError, MissingPymelLimbAttributeError, MissingGuideParentError,
-    SegmentsError)
+    SegmentsError, PymelLimbMultiAttributeError, )
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs. \
     pymel_limb_properties import (item_limb_property, item_root_limb_property, )
 
 
 class _AbstractGuideBuilder(AbstractBuilder):
-    _DELETE_ATTRIBUTES = {Ae.GUIDES,
-                          Ae.GUIDE_JOINTS,
-                          Ae.GUIDE_SYSTEM_NODES}
 
     class GuideTypes:
         BASE = 'base'
@@ -62,6 +59,14 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES = {Ae.GLOBAL_GUIDE_GRPS,
+                                   Ae.GUIDES_GRP,
+                                   Ae.GUIDE_JOINTS_GRP,
+                                   Ae.GUIDES,
+                                   Ae.GUIDE_JOINTS,
+                                   Ae.GUIDE_HELPERS_GRP,
+                                   Ae.GUIDE_LOCKS_GRP,
+                                   Ae.GUIDE_SYSTEM_NODES}
 
         # Settings attributes
         self.periodic = False
@@ -153,49 +158,48 @@ class _AbstractGuideBuilder(AbstractBuilder):
         return shader_name
 
     def _set_guides_display_mode(self):
-        if self.global_guides_root_grp:
-            self.global_guides_root_grp.v.set(True)
+        if self.guides_grp:
+            self.guides_grp.v.set(True)
 
         hidden = [grp for grp in (self.global_anim_grp, self.global_msh_grp,
                                   self.global_system_grp) if grp]
         for grp in hidden:
             grp.v.set(False)
 
-    def _init_guides_root_grp(self):
-        if not self.global_guides_root_grp:
-            self.global_guides_root_grp = self._create_global_group(
-                'guides_root', parent=self.global_rig_root_grp)
-            pm.lockNode(self.global_guides_root_grp, lock=True)
-
     def _init_guide_helpers_grp(self):
         if not self.guide_helpers_grp:
             self.guide_helpers_grp = self._create_global_group(
-                'guide_helpers', parent=self.global_guides_root_grp)
+                'guide_helpers', parent=self.global_rig_root_grp,
+                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
             self.guide_helpers_grp.overrideEnabled.set(1)
             self.guide_helpers_grp.overrideDisplayType.set(2)
-            pm.lockNode(self.guide_helpers_grp, lock=True)
+            # pm.lockNode(self.guide_helpers_grp, lock=True)
 
     def _init_guides_grp(self):
         if not self.guides_grp:
             self.guides_grp = self._create_global_group(
-                'guides', parent=self.global_guides_root_grp)
-            pm.lockNode(self.guides_grp, lock=True)
+                'guides', parent=self.global_rig_root_grp,
+                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
+            # pm.lockNode(self.guides_grp, lock=True)
 
     def _init_guide_joints_grp(self):
         if not self.guide_joints_grp:
             self.guide_joints_grp = self._create_global_group(
-                'guide_joints', parent=self.global_guides_root_grp)
-            pm.lockNode(self.guide_joints_grp, lock=True)
+                'guide_joints', parent=self.global_rig_root_grp,
+                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
+            # pm.lockNode(self.guide_joints_grp, lock=True)
 
     def _init_guide_locks_grp(self):
         if not self.guide_locks_grp:
             self.guide_locks_grp = self._create_global_group(
-                'guide_locks', parent=self.global_guides_root_grp)
-            pm.lockNode(self.guide_locks_grp, lock=True)
+                'guide_locks', parent=self.global_rig_root_grp,
+                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
+            # pm.lockNode(self.guide_locks_grp, lock=True)
 
-    def _init_guides_global_groups(self):
+    def _init_global_guide_groups(self):
         self._init_global_rig_root_grp()
-        self._init_guides_root_grp()
+        self._init_limbs_grp()
+        self._parent_root_model()
         self._init_guides_grp()
         self._init_guide_joints_grp()
         self._init_guide_helpers_grp()
@@ -834,3 +838,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         self.root.model.v.set(0)
 
+    def delete_memory_locs(self):
+        try:
+            self.delete_limb_elements(Ae.GUIDES_MEMORY)
+        except (MissingPymelLimbAttributeError,
+                PymelLimbMultiAttributeError) as e:
+            LOGGER.warning(str(e))

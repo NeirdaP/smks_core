@@ -58,30 +58,47 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         return self.get_elements(Ae.LEADER_ANIM_NULLS)
 
     def _initialize_parameters(self):
-        LOGGER.debug(f'skin_joints: {self.skin_joints}')
+        """
+        Initializes parameters for the current instance based on the
+        configuration.
+
+        This method calculates the ribbon width based on the radius of the mid
+        joint.
+        It populates the `radii` list with tuples containing the radius and
+        corresponding joint.
+        If `add_mid_anims` is True, additional radii are inserted to accommodate
+        mid animations.
+
+        Parameters:
+        - None
+
+        Returns:
+        - None
+
+        Notes:
+        - The ribbon width is set to half of the radius of the mid joint.
+        - The `radii` list is populated with tuples of (radius, joint) for each
+        joint.
+        - If `add_mid_anims` is True, extra radii are inserted for mid
+        animations.
+        - The total number of controls calculated based on the number of
+        extended skin joints
+          and whether mid animations are added.
+        """
         mid_joint = self.skin_joints[-1]
-        LOGGER.debug(f'mid_joint: {mid_joint}')
         self.ribbon_width = mid_joint.radius.get() * .5
         controllers = self.extended_skin_joints
-        radius = 1.0
 
         for i, jnt in enumerate(self.extended_skin_joints):
-            LOGGER.info(f'i: {i}')
             radius = jnt.radius.get()
-            LOGGER.info(f'    appending radius: {radius}...')
             self.radii.append((radius, jnt))
             if self.add_mid_anims and i != len(self.extended_skin_joints) - 1:
-                LOGGER.info(f'    appending radius: {radius}...')
                 self.radii.append((radius, None))
 
         if self.add_mid_anims:
             self.controls = len(controllers) * 2 - 1  # start, mid, end
         else:
             self.controls = len(controllers)
-
-        LOGGER.debug('self.skin_joints:')
-        for i, joint in enumerate(self.skin_joints):
-            LOGGER.debug(f'    - [{i}] {joint}')
 
     def _create_loft_surface(self):
         """
@@ -109,26 +126,45 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             raise RuntimeError('No geometry were created.')
 
     def _create_follicles(self):
+        """
+        Creates follicles on the ribbon geometry for joint deformation.
+
+        This method generates follicles on a NURBS surface (assumed to be the
+        ribbon geometry).
+        Follicles are placed based on the specified number of U and V joints.
+
+        Parameters:
+        - None
+
+        Returns:
+        - None
+
+        Notes:
+        - Follicles are created and connected to the ribbon geometry for joint
+        deformation.
+        - The number of U and V joints determines the distribution of follicles
+        on the surface.
+        - Follicles are stored in the `follicles` list for further reference.
+        """
         nurbs_surface = self.ribbon_geometry
-        # Créez un nouveau follicle pour chaque point de surface sur la
-        # surface NURBS
+
         self.follicles = []
         follicles_grp = self._create_group('follicles',
                                            parent=self.bend_system_grp)
-        for u in range(self.u_joints):  # Pour chaque point en U
+        for u in range(self.u_joints):
             u_step = 1.0 / self.u_joints
-            for v in range(self.v_joints):  # Pour chaque point en V
-                v_step = 1.0 / (self.v_joints + 1)  # 5 splits, 6 faces total.
+            for v in range(self.v_joints):
+                v_step = 1.0 / (self.v_joints)
                 name = f'{u}_{v}'
 
                 # follicle_transform = self._create_transform(
                 #     extra_part=name, parent=follicles_grp)
-                follicle_transform = self._create_node(
-                    'transform', extra_part=f'{name}_fol',
-                    parent=follicles_grp)
-                follicle_shape = self._create_node(
-                    'follicle', extra_part=f'{name}',
-                    parent=follicle_transform)
+                follicle_transform = self._create_node('transform',
+                                                       extra_part=f'{name}_fol',
+                                                       parent=follicles_grp)
+                follicle_shape = self._create_node('follicle',
+                                                   extra_part=f'{name}',
+                                                   parent=follicle_transform)
 
                 # Attach follicle to NURBS surface
                 pm.connectAttr(nurbs_surface.local,
@@ -141,8 +177,6 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                 pm.connectAttr(follicle_shape.outTranslate,
                                follicle_transform.translate)
 
-                # Définissez les paramètres du follicule en fonction des
-                # coordonnées UV de la surface NURBS
                 u_value = (u_step * .5) + (u * u_step)
                 v_value = (v_step * .5) + (v * v_step)
                 pm.setAttr(follicle_shape.parameterU, u_value)
@@ -188,6 +222,12 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         for curves in (self.straight_curves, self.curves):
             for curve in curves:
                 copy_skin(self.skin_proxy_curve, curve)
+                name = self._get_name(NodeTypes.SKIN_CLUSTER, 'leader_crv')
+                # skin_cluster = pm.skinCluster(curve, leader_joints,
+                #                               tsb=True,
+                #                               bindMethod=0, maximumInfluences=1,
+                #                               obeyMaxInfluences=True, n=name)
+                # self._set_skin_weights(curve)
 
     def skin_geometry(self):
         """Skin Geometry."""
@@ -324,6 +364,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def _attach_ribbon(self):
         joints = [jnt for radius, jnt in self.radii]
+        # Disable mid joint to let mid leader anim be averaged
+        joints[len(joints) // 2] = None
         attach_ribbon(joints, self.leader_anim_nulls, self.leader_anims)
 
     def _tmp_check_display_attributes(self):
@@ -336,13 +378,20 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             except MissingPymelLimbAttributeError as e:
                 LOGGER.info(str(e))
 
+    def _update_rest_length(self):
+        """
+        Set the rest_length's value after the current_length's to avoid
+        having stretch situation by default.
+        """
+        self.rest_length_attr.set(self.current_length_attr.get())
+
+
     def build(self):
         """
         Create an n subdivisions nurbs plane with sticky joints on it.
         """
         self._pre_build()
         self._tmp_check_display_attributes()
-        LOGGER.info('self.objExist()')
         try:
             self._create_tip_joint()
         except ExistingTipJointError as e:
@@ -378,6 +427,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._add_skin_proxy()
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
+        self._update_rest_length()
 
         self._create_or_update_limb_anim_set(
             anim_type_attributes=(Ae.LEADER_ANIMS,Ae.FOLLOWER_ANIMS))

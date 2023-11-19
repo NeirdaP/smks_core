@@ -166,7 +166,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
 
         shape_dicts.append(shape_dict)
 
-    return {curve_item: shape_dicts}
+    return {curve_item.nodeName(): shape_dicts}
 
 
 def get_curve_script_from_items(

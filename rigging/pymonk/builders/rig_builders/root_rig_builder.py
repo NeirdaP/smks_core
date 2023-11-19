@@ -6,8 +6,8 @@ from smks_core.pipe.kabaret_tools.burrow_tools import \
     add_selected_to_gpu_controller_set
 
 from smks_core.rigging.attributes import add_scale_attributes
-from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import \
-    _BaseRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.rigging.pymonk.pymonk_exceptions import (
@@ -18,6 +18,7 @@ class RootRigBuilder(_BaseRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES.add(Ae.GLOBAL_GROUPS)
         self.name_args['core_name'] = ''
         self.naming_args['core_name'] = ''
 
@@ -93,7 +94,7 @@ class RootRigBuilder(_BaseRigBuilder):
 
     def build(self):
         self._pre_build()
-        self._init_global_groups()
+        self._init_global_rig_groups()
         # self._create_skin_joints()
         self._create_anims()
         add_scale_attributes(self.anims[0])

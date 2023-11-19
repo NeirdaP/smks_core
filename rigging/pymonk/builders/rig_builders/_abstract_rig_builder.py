@@ -15,17 +15,18 @@ from smks_core.utils.maya.node_types import NodeTypes
 
 
 class _AbstractRigBuilder(AbstractBuilder):
-    _DELETE_ATTRIBUTES = {Ae.SKIN_JOINTS,
-                          Ae.FK_JOINTS,
-                          Ae.FK_ANIMS,
-                          Ae.FK_ANIM_NULLS,
-                          Ae.SYSTEM_NODES,
-                          Ae.ANIM_SETS,
-                          Ae.FK,
-                          Ae.IK}
+
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES = {Ae.SKIN_JOINTS,
+                                   Ae.FK_JOINTS,
+                                   Ae.FK_ANIMS,
+                                   Ae.FK_ANIM_NULLS,
+                                   Ae.SYSTEM_NODES,
+                                   Ae.ANIM_SETS,
+                                   Ae.FK,
+                                   Ae.IK}
 
     all_anim_set = item_root_limb_property(Ae.ALL_ANIM_SET, None)
     limb_anim_set = item_limb_property(Ae.LIMB_ANIM_SET, None)
@@ -115,7 +116,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         visible = (self.global_anim_grp, self.global_msh_grp)
         for grp in visible:
             grp.v.set(True)
-        hidden = (self.global_guides_root_grp, self.global_system_grp)
+        hidden = (self.global_system_grp, )
         for grp in hidden:
             grp.v.set(False)
 
@@ -153,6 +154,27 @@ class _AbstractRigBuilder(AbstractBuilder):
         self.limb_anim_set = pm.sets(anim_type_sets, n=name)
 
     def _update_limb_anim_set(self, anim_type_sets):
+        """
+        Updates the limb animation set by adding elements from the given
+        animation type sets.
+
+        Parameters:
+        - anim_type_sets (list or set): A collection of animation type sets to
+        add to the limb animation set.
+
+        Returns:
+        - None
+
+        Raises:
+        - NoLimbAnimSetError: If the limb animation set is not initialized
+        before calling this method.
+
+        Note:
+        - If the limb animation set is not initialized (i.e., is None), a
+        NoLimbAnimSetError is raised.
+        - The method adds elements from the provided animation type sets to the
+        limb animation set.
+        """
         limb_anim_set = self.limb_anim_set
         LOGGER.info(f'limb_anim_set: {limb_anim_set}')
         if limb_anim_set is None:
@@ -195,6 +217,28 @@ class _AbstractRigBuilder(AbstractBuilder):
         return reverse.outputX
 
     def _initialize_limb_system_grp(self):
+        """
+        Initializes the limb system group for the current instance.
+
+        This method checks if the `system_grp` attribute is already set. If not,
+        it creates a new group with a name derived from the instance label,
+        and associates it with the global system group.
+
+        Parameters:
+        - None
+
+        Returns:
+        - None
+
+        Raises:
+        - MissingPymelLimbAttributeError: If there is an issue with Pymel limb
+        attributes.
+
+        Note:
+        - If the `system_grp` attribute is already set, no action is taken.
+        - If a `MissingPymelLimbAttributeError` is caught, a warning is logged,
+          and a new system group is created without specifying a parent.
+        """
         limb_system_grp_name = f'{self.label}_system_grp'
         try:
             LOGGER.info(f'self.system_grp: {self.system_grp}')

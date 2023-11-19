@@ -5,6 +5,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.axes import AXES
+from smks_core.utils.maya.skinning.get import get_skin_cluster
 
 from smks_core.utils.python.math_tools import perpendicular_vector
 
@@ -188,8 +189,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_curve(self, *args, pymonk_type=Ae.SYSTEM_NODES,
                       **kwargs):
-        return super(_AbstractNurbsRigBuilder, self)._create_curve(
-            *args, pymonk_type=pymonk_type, **kwargs)
+        return super()._create_curve(*args, pymonk_type=pymonk_type, **kwargs)
 
     def _get_degree_to_cvs_amount(self, degree):
         """
@@ -204,7 +204,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_length_curves(self, input_name='', degree=1):
         """
-        Create in and out length curves base on given degree and input_name.
+        Create in and out length curves based on given degree and input_name.
         :param input_name: optional name. Default is ''
         :type input_name: str
         :param degree: optional degree value. 1 for linear, 3 for cubic.
@@ -216,12 +216,14 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         width = self.width  # width of each split
         length = self.length  # length of each split
         aim_vector = self.aim_vector
-        up_vector = perpendicular_vector(aim_vector, self.up_vector)
+        # up_vector = perpendicular_vector(aim_vector, self.up_vector)
+        up_vector = self.up_vector
         controls = self.controls
-
+        LOGGER.info(f'degree: {degree}')
         if degree == 1:
             points_amount = int(controls)
         elif degree == 3:
+            # points_amount = int(controls) + 2
             points_amount = self._get_degree_to_cvs_amount(degree)
         else:
             raise ValueError(f'Expected either a degree value of 1 or 3, got '
@@ -242,14 +244,14 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             for j in range(points_amount):
                 point = [(-length * .5 + j * length_step) * aim + _width * up
                          for aim, up in zip(aim_vector, up_vector)]
-                LOGGER.debug(f'{SPACE}- {j} {point}')
+                LOGGER.info(f'{SPACE}- {j} {point}')
                 points.append(point)
             # Print the list of all 2D points
-            LOGGER.debug(f'points {len(points)}: ')
+            LOGGER.info(f'points {len(points)}: ')
             for point in points:
-                LOGGER.debug(f'{SPACE}- {point}')
-            curve = self._create_curve(name=name, periodic=self.periodic,
-                                       **{'p': points})
+                LOGGER.info(f'{SPACE}- {point}')
+            curve = self._create_curve(name=name, degree=degree,
+                                       periodic=self.periodic, **{'p': points})
             pm.parent(curve, self.bend_system_grp)
             curves.append(curve)
         return curves
@@ -261,6 +263,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         # self._create_width_curves()
         self.straight_curves = self._create_length_curves('straight_low',
                                                           degree=1)
+        LOGGER.info('Creating final length curves...')
         self.curves = self._create_length_curves('', degree=3)
 
     def _get_half_stretch_ratio_attr(self, curve_info_node, half=0):
@@ -542,6 +545,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         """
         # get the number of CVs in the curve
         num_cvs = curve.numCVs()
+        skin_cluster = get_skin_cluster(curve)
         # loop through each CV and print its position
         for i in range(num_cvs):
             cv_pos = curve.getCV(i)
@@ -577,7 +581,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
         return null
 
-    def _rebuild_straight_curves(self):
+    def _rebuild_straight_curves(self, degree=3):
         for i, curve in enumerate(self.straight_curves):
             particle = 'out' if i else 'in'
             name = f'straight_{particle}'
@@ -586,9 +590,13 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             rebuild_node = self._create_node('rebuildCurve', extra_part=name)
             pm.connectAttr(curve.getShape().worldSpace[0],
                            rebuild_node.inputCurve)
-            spans = self._get_degree_to_cvs_amount(3) - 1
+            LOGGER.info(f'Getting {shape} spans from degree: {degree}...')
+            cvs_amount = self._get_degree_to_cvs_amount(3) - 1
+            # TODO - Fix later if more than 3 controls needed.
+            spans = cvs_amount - degree + 1
+            LOGGER.info(f'Rebuilding {shape} with {spans} spans...')
             rebuild_node.spans.set(spans)
-            rebuild_node.degree.set(1)
+            rebuild_node.degree.set(degree)
             rebuild_node.rebuildType.set(0)
             rebuild_node.keepEndPoints.set(1)
             rebuild_node.keepTangents.set(1)
@@ -611,7 +619,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             # node = pm.blendShape(*curves, topologyCheck=True)
             node = add_input_blendshape(
                 *curves, front_of_chain=False, prefix='', topology_check=True,
-                naming_convention=self.naming_convention)
+                naming_convention=self.naming_convention, blendshape_weight=0)
             blend_shape_nodes.append(node)
         return blend_shape_nodes
 
