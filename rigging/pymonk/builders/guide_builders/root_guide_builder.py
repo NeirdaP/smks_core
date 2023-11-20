@@ -141,8 +141,18 @@ class RootGuideBuilder(GuideBuilder):
         """
         Create one or more guides from limb_loc stored data
         """
+        LOGGER.info(f'Building {self}...')
+
+        LOGGER.info(f'Parenting root_model {self.root.model}...')
+        self._init_global_rig_root_grp()
+        self._init_limbs_grp()
+        # pm.parent(self.model, self.limbs_grp)
+        self.parent_model_to_limbs_grp()
+        self._check_root_model_parent('a')
+
         self._check_existing_guides()
         self._init_global_guide_groups()  # root specific
+
         self._create_and_constrain_guides_and_guide_joints()
         guide = self.guides[1]
         if not len(self.guides) > 1:

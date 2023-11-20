@@ -1,4 +1,10 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
+    unlock_model
+
+from smks_core.rigging.pymonk.pymonk_exceptions import NotDeletedError
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_mod_builder_manager\
@@ -45,8 +51,24 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
         for builder in self.rig_builders:
             builder.delete()
         self.run_progress_handlers()
+
+    @unlock_model
+    def delete_protected_groups(self):
+        protected_groups = self.protected_groups
+        protected_groups.reverse()
+        LOGGER.info(f'Deleting protected_groups: {protected_groups}')
+        pm.select(clear=True)
+        for group in protected_groups:
+            children = pm.listRelatives(group, c=True)
+            if children:
+                pm.parent(children, world=True)
+            pm.lockNode(group, lock=False)
+            pm.delete(group)
+            if pm.objExists(group):
+                raise NotDeletedError(f' Cannot delete \'{group}\' as it has '
+                                      'locked or read-only children.')
             
-    def delete(self, recursive=False):
+    def delete(self, protected_groups=False, recursive=False):
 
         if recursive:
             for child in self.children:
@@ -55,6 +77,9 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
         self.delete_rig()
         self.delete_mod()
         self.delete_guides()
+        if protected_groups and self.protected_groups:
+            self.delete_protected_groups()
         if self.model.type == PymonkEnum.ROOT:
             return
         self.delete_model()
+

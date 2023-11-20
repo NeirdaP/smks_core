@@ -295,8 +295,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                      f'controller {controller}, got:\n'
                                      f'{controller_matrix}')
 
-                ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
-                set_color(controller, ik_color)
+                set_color(controller, self.ik_color)
                 if label == 'follower':
                     pm.parentConstraint(follicles[i], null, mo=True)
                     constraint_null = self.constraint_nulls[i]

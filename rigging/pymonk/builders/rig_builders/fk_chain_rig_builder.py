@@ -72,8 +72,7 @@ class FkChainRigBuilder(FkRigBuilder):
         self.fk_chain_anim = self._create_anim(
             'chain', parent=null, shape_preset=ShapePresets.SPHERE,
             parent_controller=parent_controller, **kwargs)
-        ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
-        set_color(self.fk_chain_anim, ik_color)
+        set_color(self.fk_chain_anim, self.ik_color)
         offset_visibility_attr = self._add_model_attribute(self.fk_chain_anim,
                                                          Ae.OFFSET_VISIBILITY)
         for fk_anim in fk_anims:

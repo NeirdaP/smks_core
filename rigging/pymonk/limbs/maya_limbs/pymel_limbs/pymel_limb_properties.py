@@ -28,7 +28,7 @@ def item_limb_property(attribute_name, item=None):
     return pro
 
 
-def item_root_limb_property(attribute_name, item=None):
+def item_root_limb_property(attribute_name: object, item: object = None) -> object:
     """
     Create a settable property, linked to pymel_limbs instance.
     :param attribute_name:

@@ -75,6 +75,10 @@ def get_dimensions(items, recursive=False) -> list:
     :return: x, y and z dimensions (width, height, depth) of the given items
     list.
     """
+    assert isinstance(items, (list, tuple, set)), ('Expected an iterable of '
+                                                   'type list, tuple pr set, '
+                                                   f'got: {items} of type '
+                                                   f'{type(items)}.')
     for item in items:
         if pm.objExists(item) == 0:
             raise NameError(f"Item '{item}' doesn't exist.")

@@ -17,6 +17,7 @@ class PreRigBuilder(_BaseRigBuilder):
         :raises:
             NoGuidesError: if self.pymel_limbs has no guides.
         """
+        self._check_root_model_parent()
         if not self.guides:
             raise NoGuidesError('No guides exist for this limbs, please create '
                                 'them first.')
@@ -32,8 +33,20 @@ class PreRigBuilder(_BaseRigBuilder):
             raise ExistingRigError(f'Some joints already exist for Limb '
                                    f'{self.label}')
 
+    def _check_anims(self):
+        """
+            Check if model (LimbModel) has anim controllers and raise an
+            error to avoid the creation of a new rig on top of a previous one.
+            :raises:
+                ExistingRigError: if self.pymel_limbs has skin_joints.
+            """
+        if self.anims:
+            raise ExistingRigError(f'Some animation controllers already exist '
+                                   f'for Limb {self.label}')
+
     def build(self):
         self._pre_build()
         self._check_guides()
         self._check_skin_joints()
+        self._check_anims()
         self._post_build()

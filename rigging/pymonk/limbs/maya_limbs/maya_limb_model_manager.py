@@ -101,6 +101,10 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             f'type {type(limb_settings)}.')
         self._limb_settings = limb_settings
 
+    @property
+    def protected_groups(self):
+        return self.get_elements(Ae.PROTECTED_ELEMENTS)
+
     @classmethod
     def get_limb_models_of_type(cls, limb_type, side=None, increment=None):
         """

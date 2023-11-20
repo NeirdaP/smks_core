@@ -143,6 +143,9 @@ class AttributesEnum:
     GUIDES_MEMORY = MultiAttr('guides_memory')
     FOLLOWER_GUIDES = MultiAttr('follower_guides')
     BEND_SYSTEM_GROUPS = MultiAttr('bend_system_groups')
+    ROUNDNESS = DoubleAttr('roundness', min_value=0, max_value=1, dv=1,
+                           keyable=True)
+    ROUNDNESS_ANIM = BoolAttr('roundness_anim')
 
     ORIENT_BLEND = DoubleAttr('orient_blend', min_value=0, max_value=1, dv=0.5,
                               keyable=True)
@@ -175,6 +178,7 @@ class AttributesEnum:
     FK = DoubleAttr('fk', min_value=0, max_value=1, keyable=False)
     FK_JOINTS = MultiAttr('fk_joints')
     FK_ANIMS = MultiAttr('fk_anims')
+    BEND_ANIMS = MultiAttr('bend_anims')
     FK_ANIM_NULLS = MultiAttr('fk_anim_nulls')
     # FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
     FK_ANIM_GRP = BoolAttr('fk_anim_grp')
@@ -402,7 +406,7 @@ class AttributesEnum:
 
     # List of all attributes that are connected to any type of
     # animation controller.
-    ALL_ANIMS = (FK_ANIMS, IK_ANIMS, LEADER_ANIMS, FOLLOWER_ANIMS)
+    ALL_ANIMS = (FK_ANIMS, IK_ANIMS, LEADER_ANIMS, FOLLOWER_ANIMS, BEND_ANIMS)
 
     # List of all attributes that should be symmetrized when mirroring a limb.
     SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, SECONDARY_GRAPH_DIRECTION,

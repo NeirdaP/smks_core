@@ -166,40 +166,33 @@ class _AbstractGuideBuilder(AbstractBuilder):
         for grp in hidden:
             grp.v.set(False)
 
-    def _init_guide_helpers_grp(self):
-        if not self.guide_helpers_grp:
-            self.guide_helpers_grp = self._create_global_group(
-                'guide_helpers', parent=self.global_rig_root_grp,
-                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
-            self.guide_helpers_grp.overrideEnabled.set(1)
-            self.guide_helpers_grp.overrideDisplayType.set(2)
-            # pm.lockNode(self.guide_helpers_grp, lock=True)
-
     def _init_guides_grp(self):
         if not self.guides_grp:
             self.guides_grp = self._create_global_group(
                 'guides', parent=self.global_rig_root_grp,
                 pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
-            # pm.lockNode(self.guides_grp, lock=True)
 
     def _init_guide_joints_grp(self):
         if not self.guide_joints_grp:
             self.guide_joints_grp = self._create_global_group(
-                'guide_joints', parent=self.global_rig_root_grp,
+                'guide_joints', parent=self.guides_grp,
                 pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
-            # pm.lockNode(self.guide_joints_grp, lock=True)
+
+    def _init_guide_helpers_grp(self):
+        if not self.guide_helpers_grp:
+            self.guide_helpers_grp = self._create_global_group(
+                'guide_helpers', parent=self.guides_grp,
+                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
+            self.guide_helpers_grp.overrideEnabled.set(1)
+            self.guide_helpers_grp.overrideDisplayType.set(2)
 
     def _init_guide_locks_grp(self):
         if not self.guide_locks_grp:
             self.guide_locks_grp = self._create_global_group(
-                'guide_locks', parent=self.global_rig_root_grp,
+                'guide_locks', parent=self.guides_grp,
                 pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
-            # pm.lockNode(self.guide_locks_grp, lock=True)
 
     def _init_global_guide_groups(self):
-        self._init_global_rig_root_grp()
-        self._init_limbs_grp()
-        self._parent_root_model()
         self._init_guides_grp()
         self._init_guide_joints_grp()
         self._init_guide_helpers_grp()

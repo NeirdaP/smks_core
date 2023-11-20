@@ -1,8 +1,11 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya.axes import AXES
+from smks_core.utils.maya.display import set_color
+from smks_core.utils.maya.bounding_boxes import get_dimensions
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import update_matrix_position, IDENTITY
 
@@ -29,7 +32,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.add(Ae.IK_SPLINE_JOINTS)
+        self._DELETE_ATTRIBUTES.update({Ae.IK_SPLINE_JOINTS, Ae.BEND_ANIMS})
 
         self.base_name = self.label
         self._controls = None
@@ -40,6 +43,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.constraint_nulls = []
         self.radii = []
         self.bend_system_grp = None
+        self.bend_anim_grp = None
 
         self.periodic = False
 
@@ -50,6 +54,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     # Properties for items to be created
     anim_grp = item_limb_property(Ae.ANIM_GRP, None)
+    roundness_anim = item_limb_property(Ae.ROUNDNESS_ANIM, None)
 
     @property
     def skin_proxy_builder(self):
@@ -73,6 +78,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         if controls < 2:
             raise ValueError('controls should be at minimum 2.')
         self._controls = controls
+
+    @property
+    def roundness_attr(self):
+        return pm.Attribute(f'{self.roundness_anim}.{Ae.ROUNDNESS}')
 
     def _initialize_parameters(self):
         mid_joint = self.skin_joints[-1]
@@ -196,14 +205,22 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._parent_leader_anims(leader_anims, leader_anim_nulls)
         self._mass_constrain_items(leader_anims, leader_skin_joints)
         # constraint start leader anim null by start_blend_joint
+        blend_locs = []
         if start_blend_joint:
-            start_blend_loc = self._create_blend_locator(start_blend_joint,
-                                                         leader_anim_nulls[-1])
+            start_blend_loc = self._create_blend_locator(start_joint,
+                                                         start_blend_joint)
             pm.parentConstraint(start_blend_loc, leader_anim_nulls[0])
+            blend_locs.append(start_blend_loc)
         if end_blend_joint:
-            end_blend_loc = self._create_blend_locator(end_blend_joint,
-                                                       leader_anim_nulls[-1])
+            end_blend_loc = self._create_blend_locator(start_joint,
+                                                       end_blend_joint)
             pm.parentConstraint(end_blend_loc, leader_anim_nulls[-1])
+            blend_locs.append(end_blend_loc)
+
+        for blend_loc in blend_locs:
+            pm.connectAttr(self.roundness_attr,
+                           f'{blend_loc}.{Ae.ORIENT_BLEND}')
+
         # self._constraint_leader_anim_null_twist_axis(end_blend_joint,
         #                                              leader_anim_nulls[-1])
 
@@ -523,6 +540,29 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.skin_proxy_builder.name_args = self.name_args
         self.skin_proxy_builder.build()
 
+    def _create_roundness_anim(self, blend_joint, scale=(1, 1, 1)):
+        """
+        Create a roundness anim controller with a roundness attribute to
+        activate the roundness feature on the elbow or knee.
+        :param blend_joint: blend_joint used as a xform matrix reference
+        :return: roundness_anim (pm.nt.Transform)
+        """
+        import pymel.core as pm
+        self._create_bend_anim_grp()
+        kwargs = {'matrix': pm.xform(blend_joint, q=True, ws=True, matrix=True)}
+        roundness_null = self._create_null('roundness',
+                                           parent=self.bend_anim_grp, **kwargs)
+        roundness_anim = self._create_anim('roundness',
+                                           parent=roundness_null,
+                                           shape_preset=ShapePresets.SPHERE,
+                                           scale=scale,
+                                           pymonk_type=Ae.BEND_ANIMS, **kwargs)
+        set_color(roundness_anim, self.ik_color)
+        pm.parentConstraint(blend_joint, roundness_null, mo=False)
+        self._add_model_attribute(roundness_anim, Ae.ROUNDNESS)
+        return roundness_anim
+
+
     def build(self):
         """
         Create an n subdivisions nurbs plane with sticky joints on it.
@@ -550,8 +590,14 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         last_blend_joint = None
         settings = []
         extended_skin_joints = self.extended_skin_joints
+        fk_anims = self.fk_anims
         blend_skin_joints = self.blend_skin_joints
         blend_skin_attrs = self.blend_skin_joint_attrs
+
+        fk_size = max(get_dimensions(fk_anims[1:2]))
+        scale = ((fk_size * 0.5 * .8), ) * 3
+        self.roundness_anim = self._create_roundness_anim(blend_skin_joints[1],
+                                                          scale=scale)
         amount = len(extended_skin_joints)
         assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
                              f'({extended_skin_joints})')
@@ -583,6 +629,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self._build_segment_bend_system(start_couple, end_couple)
 
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(Ae.LEADER_ANIMS, Ae.FOLLOWER_ANIMS))
+            anim_type_attributes=(Ae.LEADER_ANIMS, Ae.FOLLOWER_ANIMS,
+                                  Ae.BEND_ANIMS))
 
         self._post_build()

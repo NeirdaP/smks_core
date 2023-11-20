@@ -116,26 +116,6 @@ class IkRigBuilder(_BaseRigBuilder):
                                              parent=self.global_system_grp)
         pm.connectAttr(self.ik_attr, self.ik_anim_grp.visibility)
 
-    def _create_fk_controllers(self):
-        """
-        Create anim controllers for every guide_joint the limbs has
-        """
-        if not self.parent:
-            parent_node = None
-        elif not self.parent_controllers:
-            parent_node = self.global_anim_grp
-        else:
-            parent_node = self.parent_controllers[-1]
-        for i, guide_jnt in enumerate(self.guide_joints):
-            controller = self._create_anim(str(i + 1), parent=parent_node,
-                                           matrix=pm.xform(
-                                               guide_jnt, q=True, ws=True,
-                                               matrix=True))
-            self._duplicate_guide_jnt_shape(guide_jnt, controller)
-
-            # pm.parentConstraint(controller, self.fk_joints[i])
-            parent_node = controller
-
     def _create_kinematics_joints(self, ik=False):
         """
         Create both ik and fk joint chains base on skin_joints and also

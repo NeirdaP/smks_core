@@ -156,6 +156,17 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         if not self.bend_system_grp:
             raise RuntimeError('No bend_system_grp were created.')
 
+    def _create_bend_anim_grp(self):
+        """
+        Create a self.bend_anim_grp that will be the parent of the roundness
+        anim controller.
+        """
+        self.bend_anim_grp = self._create_group(
+            'bend_anim', parent=self.anim_grp,
+            pymonk_type=Ae.BEND_SYSTEM_GROUPS)
+        if not self.bend_anim_grp:
+            raise RuntimeError('No bend_anim_grp were created.')
+
     def _add_attr(self, *args, **kwargs):
         """
         Add a new attribute to self.system_grp

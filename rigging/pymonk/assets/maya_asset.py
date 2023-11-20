@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.pipe.skinning import mass_skin_import
+from smks_core.pipe.skinning import mass_skin_restore
 
 from smks_core.rigging.pymonk.assets._maya_asset_structure_manager import  (
     _MayaAssetStructureManager)
@@ -9,9 +9,10 @@ from smks_core.utils.maya.sides import get_mirror_side_name
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
-from smks_core.rigging.pymonk.pymonk_exceptions import \
-    (MissingPymelLimbAttributeError, NoMirrorLimbError, )
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum as Ae
+from smks_core.rigging.pymonk.pymonk_exceptions import (
+    MissingPymelLimbAttributeError, NoMirrorLimbError, )
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 
 from smks_core.utils.python.decorators import measure_elapsed_time
 
@@ -82,12 +83,13 @@ class MayaAsset(_MayaAssetStructureManager):
         return None
 
     @property
-    def depth(self):
-        depth = self.recursive_get_depth()
-        children_sum = self.recursive_get_sum()
-        LOGGER.info(f'depth: {depth}')
-        LOGGER.info(f'children_sum: {children_sum}')
-        return children_sum
+    def size(self):
+        """
+        return the dynamic sum of all limbs in the asset structure (for
+        progress bar mostly).
+        :return:
+        """
+        return self.recursive_get_sum()
 
     @property
     def background_path(self):
@@ -141,6 +143,10 @@ class MayaAsset(_MayaAssetStructureManager):
             attr = self.add_limb_attribute(bg_attr_model)
             LOGGER.info(f'attr2: {attr}')
         attr.set(pos)
+
+    @property
+    def msh_grp(self):
+        return self.get_element(Ae.MSH_GRP)
 
     def add_mirror_limb(self, original_limb, mirror_side, original_parent,
                         mirror_vector=(-1, 1, 1)):
@@ -248,19 +254,21 @@ class MayaAsset(_MayaAssetStructureManager):
             try:
                 all_skin_set = pm.PyNode('all_skin_set')
                 set_members = pm.sets(all_skin_set, q=True)
-                mass_skin_import(set_members)
+                mass_skin_restore(set_members)
             except Exception as e:
                 LOGGER.warning(str(e))
-
-
 
     def delete_all_rig(self):
         self.root.add_handlers(self.handlers)
         self.root.delete_rig(recursive=True)
 
-    def delete_all_limbs(self, memory_locs=True):
+    def delete_all_limbs(self, memory_locs=True, protected_groups=False):
         self.root.add_handlers(self.handlers)
         self.root.delete_rig(recursive=True)
         self.root.delete_mod(recursive=True)
         self.root.delete_guides(memory_locs=memory_locs, recursive=True)
-        self.root.delete(recursive=True)
+        self.root.delete(protected_groups=protected_groups, recursive=True)
+
+    def add_msh_grp_content(self, transforms):
+        import pymel.core as pm
+        pm.parent(transforms, self.root.msh_grp)

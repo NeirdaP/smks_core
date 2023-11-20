@@ -1,14 +1,6 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
-    MayaLimbModelManager
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import \
-    ModelAttribute
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
-    unlock_model
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    MultiAttr
 
 from smks_core.utils.maya.attributes import lock_attributes
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -26,6 +18,14 @@ from smks_core.rigging import DEFAULT_FK_CONTROLLER
 from smks_core.rigging.elements import RigElements
 from smks_core.rigging.shapes_lib import ShapePresets
 
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
+    MayaLimbModelManager
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import \
+    ModelAttribute
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_decorators import unlock_model
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import MultiAttr
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_root_limb_property
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
@@ -98,18 +98,22 @@ class AbstractBuilder(MayaLimbModelManager):
 
         self.name_args = {'core_name': self.label, 'side': self.side}
 
+    # protected elements
     global_rig_root_grp = item_root_limb_property(Ae.RIG_ROOT_GRP, None)
-    global_msh_grp = item_root_limb_property(Ae.MSH_GRP, None)
-    global_system_grp = item_root_limb_property(Ae.SYSTEM_GRP, None)
-    global_skin_grp = item_root_limb_property(Ae.SKIN_GRP, None)
-    global_anim_grp = item_root_limb_property(Ae.ANIM_GRP, None)
-    all_skin_set = item_root_limb_property(Ae.ALL_SKIN_SET, None)
-
     limbs_grp = item_root_limb_property(Ae.LIMBS_GRP, None)
+    # global guide groups
     guides_grp = item_root_limb_property(Ae.GUIDES_GRP, None)
     guide_helpers_grp = item_root_limb_property(Ae.GUIDE_HELPERS_GRP, None)
     guide_joints_grp = item_root_limb_property(Ae.GUIDE_JOINTS_GRP, None)
     guide_locks_grp = item_root_limb_property(Ae.GUIDE_LOCKS_GRP, None)
+    # global mod groups
+    global_msh_grp = item_root_limb_property(Ae.MSH_GRP, None)
+    # global rig groups
+    global_system_grp = item_root_limb_property(Ae.SYSTEM_GRP, None)
+    global_skin_grp = item_root_limb_property(Ae.SKIN_GRP, None)
+    global_anim_grp = item_root_limb_property(Ae.ANIM_GRP, None)
+    # optional set
+    all_skin_set = item_root_limb_property(Ae.ALL_SKIN_SET, None)
 
     @property
     def builder_type(self):
@@ -657,8 +661,18 @@ class AbstractBuilder(MayaLimbModelManager):
         LOGGER.info(f'self.limbs_grp: {self.limbs_grp}')
 
     @unlock_model
-    def _parent_root_model(self):
-        pm.parent(self.root.model, self.limbs_grp)
+    def parent_model_to_limbs_grp(self):
+        """
+        Parent root model as a child of limb_grp
+        """
+        assert self.is_root, (f'Invalid call to parent_root_model() method for '
+                              f'non root limb {self}.')
+        LOGGER.info(f'Parenting model {self.model} to {self.limbs_grp}...')
+        pm.parent(self.model, self.limbs_grp)
+        new_parent = self.model.getParent()
+        LOGGER.info(f'{self.model}\'s new_parent: {new_parent}')
+        assert new_parent == self.limbs_grp, (f'Expected {self.limbs_grp} to '
+                                              f'be parent, got: {new_parent}.')
 
     def _init_global_msh_grp(self):
         if not self.global_msh_grp:
@@ -993,3 +1007,10 @@ class AbstractBuilder(MayaLimbModelManager):
         hidden = (self.global_anim_grp, self.global_system_grp)
         for grp in hidden:
             grp.v.set(False)
+
+    def _check_root_model_parent(self, sign=''):
+        root_model_parent = self.root.model.getParent()
+        assert root_model_parent == self.limbs_grp, (
+            f'{sign}Expected {self.limbs_grp} to be {self.root.model}\'s '
+            f'parent, got: {root_model_parent}.')
+        LOGGER.info(f'self.root_model.parent: {root_model_parent}.')

@@ -60,6 +60,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     fk_anim_grp = item_limb_property(Ae.FK_ANIM_GRP, None)
 
     @property
+    def ik_color(self):
+        return PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
+
+    @property
     def base_skin_joint(self):
         return self.skin_joints[0]
 
@@ -203,8 +207,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def _create_ik_anim(self, *args, **kwargs):
         kwargs['pymonk_type'] = Ae.IK_ANIMS
         ik_anim = self._create_anim(*args, **kwargs)
-        ik_color = PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
-        set_color(ik_anim, ik_color)
+        set_color(ik_anim, self.ik_color)
 
         return ik_anim
 
@@ -294,8 +297,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         parent = self._get_best_skin_joint_parent()
         for i, joint in enumerate(skin_joints):
             LOGGER.info(f'[i: {i}] - Creating blended_orient_{i} for {self}')
+            blend_radius = joint.radius.get() * .95
             blend_joint = self._create_joint(f'{str(i + 1)}_blend',
                                              parent=self.global_skin_grp,
+                                             radius=blend_radius,
                                              pymonk_type=Ae.BLEND_SKIN_JOINTS)
             blend_attr = self._blend_orients(parent, joint, blend_joint, i)
             parent = joint
@@ -338,9 +343,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                 element_plug_attribute_name=Ae.LIMB_PART_LABEL)
             parent_controller = anims[-1] if i else \
                 first_controller_parent
-            anim = self._create_anim(
-                name, parent=null, parent_controller=parent_controller,
-                **kwargs)
+            anim = self._create_anim(name, parent=null,
+                                     parent_controller=parent_controller,
+                                     **kwargs)
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
