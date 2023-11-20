@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER
+from smks_core.pipe.skinning import mass_skin_import
 
 from smks_core.rigging.pymonk.assets._maya_asset_structure_manager import  (
     _MayaAssetStructureManager)
@@ -237,11 +238,20 @@ class MayaAsset(_MayaAssetStructureManager):
         self.root.add_handlers(self.handlers)
         self.root.delete_mod(recursive=True)
 
-    def build_all_rig(self, actorize_msh_grp=False):
+    def build_all_rig(self, actorize_msh_grp=False, auto_skin=True):
         self.root.add_handlers(self.handlers)
         self.root.build_rig(recursive=True)
         if actorize_msh_grp:
             self.root.actorize_msh_grp()
+        if auto_skin:
+            import pymel.core as pm
+            try:
+                all_skin_set = pm.PyNode('all_skin_set')
+                set_members = pm.sets(all_skin_set, q=True)
+                mass_skin_import(set_members)
+            except Exception as e:
+                LOGGER.warning(str(e))
+
 
 
     def delete_all_rig(self):

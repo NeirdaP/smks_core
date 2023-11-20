@@ -962,12 +962,8 @@ class AbstractBuilder(MayaLimbModelManager):
                                                f' should be skipped.')
         elements = self.get_elements(attribute_name)
         elements_amount = len(elements)
-        LOGGER.info(f'Found {elements_amount} to delete...')
-        for element in elements:
-            LOGGER.info(f'-    {element}')
         pm.delete(elements)
         self.reset_multi_attr(attribute_name)
-
         return elements_amount
 
     def connect_multi_element(self, element, attribute_model,
@@ -983,14 +979,12 @@ class AbstractBuilder(MayaLimbModelManager):
                               element_plug_attribute_name, multi=True)
 
     def delete(self):
-        LOGGER.info(f'Deleting {self}\'s elements...')
         for attribute_name in self._DELETE_ATTRIBUTES:
-            LOGGER.info(f'    - {attribute_name}...')
             try:
                 self.delete_limb_elements(attribute_name)
             except (MissingPymelLimbAttributeError,
                     PymelLimbMultiAttributeError) as e:
-                LOGGER.warning(str(e))
+                continue
 
     def _set_limbs_display_mode(self):
         visible = (self.limbs_grp, self.global_msh_grp)

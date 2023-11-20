@@ -1,7 +1,7 @@
 from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
-    AttributesEnum)
+    AttributesEnum as Ae)
 
 
 class FkRigBuilder(_BaseRigBuilder):
@@ -13,13 +13,15 @@ class FkRigBuilder(_BaseRigBuilder):
         super().__init__(*args, **kwargs)
 
     def _init_attributes(self):
-        self.add_attribute(AttributesEnum.FK)
+        self.add_attribute(Ae.FK)
 
     def build(self):
         self._pre_build()
         self._init_attributes()
         self._create_groups()
         self._create_skin_joints()
+        if len(self.skin_joints) > 1:
+            self._create_blend_skin_joints()
         self._create_anims()
         self._create_or_update_limb_anim_set()
         self._post_build()

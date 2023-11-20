@@ -33,6 +33,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         self.base_name = self.label
         self._controls = None
+        self.blend_attrs = dict()
 
         self.curves = []
         self.follicles = []
@@ -155,8 +156,17 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             follower_skin_joints.append(follower_skin_joint)
         return follower_skin_joints
 
+    def _create_blend_locator(self, item_a, item_b):
+        LOGGER.info(f'Creating blend_loc for {self}')
+        blend_loc = self._create_locator(f'blend', parent=self.bend_system_grp)
+        blend_attr = self._blend_orients(item_a, item_b, blend_loc, i=0)
+        return blend_loc
+
     def _create_leader_anims_system_from_leader_joints(self, leader_skin_joints,
-                                                       start_joint, end_joint):
+                                                       start_couple,
+                                                       end_couple):
+        start_joint, start_blend_joint = start_couple
+        end_joint, end_blend_joint = end_couple
         label = 'leader'
         assert pm.objExists(self.anim_grp), f'Expected anim_grp, got: ' \
                                             f'{self.anim_grp}.'
@@ -168,7 +178,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             f'{label}_anim',
             parent=sub_anim_grp,
             matrix=pm.xform(start_joint, q=True, ws=True, matrix=True))
+
         pm.parentConstraint(start_joint, anim_null)
+
         pm.connectAttr(start_joint.sx, anim_null.sx)
         pm.connectAttr(start_joint.sy, anim_null.sy)
         pm.connectAttr(start_joint.sz, anim_null.sz)
@@ -183,12 +195,22 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                             radius=radius)
         self._parent_leader_anims(leader_anims, leader_anim_nulls)
         self._mass_constrain_items(leader_anims, leader_skin_joints)
-        self._constraint_leader_anim_null_twist_axis(end_joint,
-                                                     leader_anim_nulls[-1])
+        # constraint start leader anim null by start_blend_joint
+        if start_blend_joint:
+            start_blend_loc = self._create_blend_locator(start_blend_joint,
+                                                         leader_anim_nulls[-1])
+            pm.parentConstraint(start_blend_loc, leader_anim_nulls[0])
+        if end_blend_joint:
+            end_blend_loc = self._create_blend_locator(end_blend_joint,
+                                                       leader_anim_nulls[-1])
+            pm.parentConstraint(end_blend_loc, leader_anim_nulls[-1])
+        # self._constraint_leader_anim_null_twist_axis(end_blend_joint,
+        #                                              leader_anim_nulls[-1])
 
     def _constraint_leader_anim_null_twist_axis(self, leader_joint,
                                                 constrained_null):
         """
+        UNUSED, replaced bu constraint with end_blend_joint
         Apply an orient constraint on twist axis only (self.aim_vector)
         :param leader_joint:
         :type leader_joint: pm.nt.Joint
@@ -201,8 +223,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                             f'{AXES}, got: ' \
                                             f'{abs_aim_vector_name}.'
         skip_axes = [axis for axis in AXES if axis != abs_aim_vector_name]
+        # TODO - Test blend_orient_null instead of orient constraint
         pm.orientConstraint(leader_joint, constrained_null, mo=True,
                             skip=skip_axes)
+        # pm.parentConstraint(blend_joint, constrained_null, mo=False)
 
     def _create_follower_anims_and_joints(self, ik_spline_joints):
         label = 'follower'
@@ -425,13 +449,16 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             ik_spline_joints.append(joint)
         return ik_spline_joints
 
-    def _build_segment_bend_system(self, start_joint, end_joint):
+    def _build_segment_bend_system(self, start_couple, end_couple):
         """
         Create follower skin joints along an ik spline and then leader
         skin joints.
         """
         LOGGER.info('Building segment_bend_system...')
         self._create_bend_system_grp()
+
+        start_joint, start_blend_joint = start_couple
+        end_joint, end_blend_joint = end_couple
 
         leader_curve = self._create_curve_between_joints(start_joint, end_joint,
                                                          parent=None)
@@ -465,8 +492,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                start_twist_item=leader_joints[0],
                                end_twist_item=leader_joints[-1])
         self._create_leader_anims_system_from_leader_joints(leader_joints,
-                                                            start_joint,
-                                                            end_joint)
+                                                            start_couple,
+                                                            end_couple)
         self._create_follower_anims_and_joints(ik_spline_joints)
 
         # Mass Compensation
@@ -520,23 +547,40 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         LOGGER.info(f'self.mass_comp_amount_attr: {attr}')
 
         last_joint = None
+        last_blend_joint = None
         settings = []
         extended_skin_joints = self.extended_skin_joints
+        blend_skin_joints = self.blend_skin_joints
+        blend_skin_attrs = self.blend_skin_joint_attrs
         amount = len(extended_skin_joints)
         assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
                              f'({extended_skin_joints})')
         for i, joint in enumerate(extended_skin_joints):
+            blend_joint = None
             if i:
-                settings.append([last_joint, joint])
+                try:
+                    blend_joint = blend_skin_joints[i]
+                except IndexError as e:
+                    LOGGER.warning('Unable to find any blend_skin_joint from '
+                                   f'index: {i}.')
+                    blend_joint = None
+                settings.append([(last_joint, last_blend_joint),
+                                 (joint, blend_joint)])
             last_joint = joint
+            last_blend_joint = blend_joint
 
         LOGGER.info('settings:')
-        for i, (start_joint, end_joint) in enumerate(settings):
-            LOGGER.info(f'    {i} start_joint: {start_joint}, end_joint:'
-                        f' {end_joint}')
+        for i, ((start_couple), (end_couple)) in enumerate(settings):
+            start_joint, start_blend_joint = start_couple
+            end_joint, end_blend_joint = end_couple
+            LOGGER.info(f'    {i} start_joint: {start_joint}, start_blend_joint:'
+                        f' {start_blend_joint}')
+            LOGGER.info(f'    {i} end_joint: {end_joint}, end_blend_joint:'
+                        f' {end_blend_joint}')
             increment = i + 1 if len(settings) > 1 else ''
             self.name_args['core_name'] = f'{self.label}_bend{increment}'
-            self._build_segment_bend_system(start_joint, end_joint)
+
+            self._build_segment_bend_system(start_couple, end_couple)
 
         self._create_or_update_limb_anim_set(
             anim_type_attributes=(Ae.LEADER_ANIMS, Ae.FOLLOWER_ANIMS))

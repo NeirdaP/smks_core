@@ -43,3 +43,6 @@ class NodeTypes:
     REVERSE_SURFACE = 'reverseSurface'
     REMAP_VALUE = 'remapValue'
     SKIN_CLUSTER = 'skinCluster'
+    COMPOSE_MATRIX = 'composeMatrix'
+    DECOMPOSE_MATRIX = 'decomposeMatrix'
+    BLEND_MATRIX = 'blendMatrix'

@@ -144,12 +144,16 @@ class AttributesEnum:
     FOLLOWER_GUIDES = MultiAttr('follower_guides')
     BEND_SYSTEM_GROUPS = MultiAttr('bend_system_groups')
 
+    ORIENT_BLEND = DoubleAttr('orient_blend', min_value=0, max_value=1, dv=0.5,
+                              keyable=True)
+
     # Ik Spline
 
     # Skin Attributes
     SKIN_GRP = BoolAttr('skin_grp')
 
     SKIN_JOINTS = MultiAttr('skin_joints')
+    BLEND_SKIN_JOINTS = MultiAttr('blend_skin_joints')
     LEADER_SKIN_JOINTS = MultiAttr('leader_skin_joints')
     FOLLOWER_SKIN_JOINTS = MultiAttr('follower_skin_joints')
     # SKIN_JOINTS_MIRROR = ModelAttribute('skin_joints_mirror')  # check if still needed

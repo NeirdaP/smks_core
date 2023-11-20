@@ -43,11 +43,10 @@ class BuildersManager(object):
             f'{type(builder_names)}.')
         builders = []
         for i, name in enumerate(builder_names):
-            LOGGER.info(f'   - {i}: {name}')
             assert name.endswith('Builder'), ('Expected a builder name ending '
                                               f'with \'Builder\', got: {name}.')
             builder = self.get_builder(name)
-            assert builder, (f'Expected builder from name {name}, '
-                             f'got: {builder}.')
+            assert builder, (f'Expected builder from name {name}, got: '
+                             f'{builder}.')
             builders.append(builder)
         return builders

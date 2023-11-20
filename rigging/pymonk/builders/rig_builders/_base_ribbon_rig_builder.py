@@ -6,7 +6,8 @@ from smks_core.rigging.pymonk.builders.rig_builders._abstract_nurbs_rig_builder\
 from smks_core.rigging.ribbon_tools import attach_ribbon
 from smks_core.utils.maya.node_types import NodeTypes
 
-from smks_core.rigging.skinning import copy_skin
+from smks_core.rigging.skinning import copy_skin, prune_skin_weights
+from smks_core.utils.maya.skinning.get import get_skin_cluster
 
 from smks_core.utils.python.math_tools import (similar_float_lists,
                                                compare_list_values)
@@ -24,6 +25,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
+
 
 class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     """
@@ -217,17 +219,20 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     #     for curve, joint in zip(self.curves, self.leader_skin_joints):
     #         pm.skinCluster(curve, joint, tsb=True)
 
-    def _skin_length_build_curves(self):
+    def _skin_length_build_curves(self, auto=False):
         """Skin Build Curves."""
         for curves in (self.straight_curves, self.curves):
             for curve in curves:
                 copy_skin(self.skin_proxy_curve, curve)
-                name = self._get_name(NodeTypes.SKIN_CLUSTER, 'leader_crv')
-                # skin_cluster = pm.skinCluster(curve, leader_joints,
-                #                               tsb=True,
-                #                               bindMethod=0, maximumInfluences=1,
-                #                               obeyMaxInfluences=True, n=name)
-                # self._set_skin_weights(curve)
+                prune_skin_weights(curve, value=0.1)
+                if auto:
+                    # name = self._get_name(NodeTypes.SKIN_CLUSTER, 'leader_crv')
+                    # skin_cluster = pm.skinCluster(curve, leader_joints,
+                    #                               tsb=True,
+                    #                               bindMethod=0, maximumInfluences=1,
+                    #                               obeyMaxInfluences=True, n=name)
+                    # self._set_skin_weights(curve)
+                    raise NotImplementedError('Please implement first.')
 
     def skin_geometry(self):
         """Skin Geometry."""
@@ -362,10 +367,26 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._create_follower_skin_joints(width)
         self._create_leader_skin_joints(width)
 
-    def _attach_ribbon(self):
+    def _attach_ribbon(self, disable_mid_joint=False):
+        """
+        Attach a ribbon to leader anim controllers.
+
+        Parameters:
+        - disable_mid_joint (bool): If True, the mid joint will be disabled to
+        allow mid leader animation to be averaged.
+
+        This method takes a list of joints and attaches a ribbon to the leader
+        animations using the provided leader animation nulls and animation
+        controllers.
+
+        Note: The length of the 'joints' list should match the length of the
+        'leader_anim_nulls' and 'leader_anims' lists.
+
+        """
         joints = [jnt for radius, jnt in self.radii]
-        # Disable mid joint to let mid leader anim be averaged
-        joints[len(joints) // 2] = None
+        if disable_mid_joint:
+            # Disable mid joint to let mid leader anim be averaged
+            joints[len(joints) // 2] = None
         attach_ribbon(joints, self.leader_anim_nulls, self.leader_anims)
 
     def _tmp_check_display_attributes(self):

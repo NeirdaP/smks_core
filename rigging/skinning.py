@@ -674,3 +674,7 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
 
     export_skin(source_geometry, skin_export_path)
     import_skin(dest_geometry, skin_export_path, remap=remap)
+
+def prune_skin_weights(curve, value=0.1):
+    source_skin_cluster = get_skin_cluster(curve)
+    pm.skinPercent(source_skin_cluster, curve, pruneWeights=value)

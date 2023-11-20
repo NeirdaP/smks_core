@@ -226,7 +226,7 @@ def get_skin_cluster(item):
                              f'got {amount} ({skin_clusters}).')
         return skin_clusters[0]
     else:
-        LOGGER.debug(f'Found {amount} skinCluster deforming {item} shapes.')
+        LOGGER.info(f'Found {amount} skinCluster deforming {item} shapes.')
         return None
 
 

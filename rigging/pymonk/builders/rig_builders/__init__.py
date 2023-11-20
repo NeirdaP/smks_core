@@ -1,3 +1,4 @@
+from .chest_rig_builder import ChestRigBuilder
 from .eye_rig_builder import EyeRigBuilder
 from .finger_ik_rig_builder import FingerIkRigBuilder
 from .fk_chain_rig_builder import FkChainRigBuilder
@@ -33,6 +34,7 @@ RIG_BUILDERS = (
     FkOrientSwitchRigBuilder,
     FkParentSwitchRigBuilder,
     FkRigBuilder,
+    ChestRigBuilder,
     FkChainRigBuilder,
     FootIkParentSpaceSwitchRigBuilder,
     FootIkRigBuilder,

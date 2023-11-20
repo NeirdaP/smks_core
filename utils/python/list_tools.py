@@ -221,9 +221,7 @@ def string_as_list(string_input):
     valid_end = any([string_input.endswith(_) for _ in '])'])
     assert valid_end, (f'Expected a string_input ending with either ] or ), '
                        f'got: {string_input}.')
-    LOGGER.info(f'string_input: {string_input}')
     clean_string = get_ast_valid_string(string_input)
-    LOGGER.info(f'clean_string: {clean_string}')
     try:
         return ast.literal_eval(clean_string)
     except Exception as e:

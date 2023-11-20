@@ -22,6 +22,23 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
     """
     Class that controls a Maya PymelLimb's hierarchy (considered a model)
     """
+    @staticmethod
+    def _add_model_attribute(item, model_attribute):
+        """
+        Add a new attribute to self (PymelLimb) and set its default value.
+        :param model_attribute:
+        :type model_attribute: ModelAttribute
+        :return: newly created Pymel attribute.
+        :rtype: pm.Attribute
+        """
+        assert (isinstance(model_attribute, ModelAttribute)), \
+            f'Expected an AttributeModel, got: {model_attribute} (type: ' \
+            f'{type(model_attribute)})'
+        attr_type = model_attribute.attribute_type
+        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
+        kwargs = model_attribute.get_kwargs()
+        return add_attr(item, attr_type, str(model_attribute), **kwargs)
+
     def __init__(self):
         super().__init__()
         self._limb_settings = None
@@ -65,9 +82,6 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             if not connections:
                 attr.set(lock=False)
                 attr.set(value, lock=True)
-            else:
-                LOGGER.warning(f'attr has input connections: {connections}.')
-            LOGGER.info(f'attr: {attr.get()}')
 
     def set_radius(self, radius):
         self.set_attribute('radius', radius)
@@ -90,8 +104,6 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
 
     def set_rig_builder_names(self, names):
         serialized_builder_names = self.get_serialized_builder_names(names)
-        LOGGER.info(f'Settings {self} rig builder names:'
-                    f' {serialized_builder_names}')
         self.set_attribute(Ae.RIG_BUILDER_NAMES, serialized_builder_names)
 
     @staticmethod
@@ -116,20 +128,3 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             output = attribute.get()
             # Filter Vector class returned by Pymel on get float3 attributes
             return output.get() if isinstance(output, pm.dt.Vector) else output
-
-    def _add_model_attribute(self, item, model_attribute):
-        """
-        Add a new attribute to self (PymelLimb) and set its default value.
-        :param model_attribute:
-        :type model_attribute: ModelAttribute
-        :return: newly created Pymel attribute.
-        :rtype: pm.Attribute
-        """
-        assert (isinstance(model_attribute, ModelAttribute)), \
-            f'Expected an AttributeModel, got: {model_attribute} (type: ' \
-            f'{type(model_attribute)})'
-        attr_type = model_attribute.attribute_type
-        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-        kwargs = model_attribute.get_kwargs()
-        LOGGER.info(f'adding attribute to {self}: {kwargs}')
-        return add_attr(item, attr_type, str(model_attribute), **kwargs)

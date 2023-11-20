@@ -3,6 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.math_tools import (compare_list_values,
                                                similar_float_lists)
@@ -29,8 +30,29 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
 class _BaseRigBuilder(_AbstractRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.update({Ae.IK_JOINTS, Ae.IK_ANIMS})
+        self._DELETE_ATTRIBUTES.update({Ae.BLEND_SKIN_JOINTS, Ae.IK_JOINTS,
+                                        Ae.IK_ANIMS})
         self._fk_attr = None
+
+    @staticmethod
+    def _add_target_to_blend_matrix_node(blend):
+        """
+        Add a new target entry to the blendMatrix node to allow connection.
+        Achieves the same result as clicking on the 'Add New Item' button from
+        the Maya Attribute Editor.
+        :param blend: pm.nt.BlendMatrix
+        :return: new added index
+        """
+        # Get the existing array indices to figure out what the next index is:
+        existing_indices = blend.target.get(mi=True)
+        if existing_indices:
+            next_idx = max(existing_indices) + 1
+        else:
+            next_idx = 0
+
+        # Read an attribute on the element to cause it to be created.
+        blend.target[next_idx].targetMatrix.get()
+        return next_idx
 
     global_scale_null = item_root_limb_property(Ae.GLOBAL_SCALE_NULL, None)
     skin_global_scale_null = item_limb_property(Ae.SKIN_GLOBAL_SCALE_NULL, None)
@@ -56,6 +78,15 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     @property
     def global_scale_attr(self):
         return self.global_scale_null.sy
+
+    @property
+    def blend_skin_joints(self):
+        return self.get_elements(Ae.BLEND_SKIN_JOINTS)
+
+    @property
+    def blend_skin_joint_attrs(self):
+        return [pm.Attribute(f'{_}.{Ae.ORIENT_BLEND}')
+                for _ in self.blend_skin_joints]
 
     def _create_groups(self):
         """
@@ -196,6 +227,78 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
             parent = joint
             skin_joints.append(joint)
+
+    def _blend_orients(self, item_a, item_b, item_c, i):
+        """
+        Get a mixed orientation of item_a and item_b, at item_b's position.
+        Can be used to blend elbows bend orientation.
+        Example usage: use it on arm_2_skin to get a blended orient of
+        arm_2_skin and arm_1_skin' orient.
+        :param item_a: pm.nt.Transform
+        :param item_b: pm.nt.Transform
+        :param item_b: int
+        :return:
+        """
+        name_a = item_a.nodeName()
+        name_b = item_b.nodeName()
+        mixed_name = f'{name_a}_{name_b}'
+        # get rotate and scale from item_a
+        dm_a = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
+                                 extra_part=f'{name_a}{i}')
+        pm.connectAttr(item_a.worldMatrix, dm_a.inputMatrix)
+
+        # get translate from item_b
+        dm_b = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
+                                 extra_part=f'{name_b}{i}')
+        pm.connectAttr(item_b.worldMatrix, dm_b.inputMatrix)
+
+        # use translate from item b and rotate scale from item a
+        cm = self._create_node(NodeTypes.COMPOSE_MATRIX,
+                               extra_part=f'mixed_{i}_{mixed_name}')
+        pm.connectAttr(dm_b.outputTranslate, cm.inputTranslate)
+        pm.connectAttr(dm_a.outputRotate, cm.inputRotate)
+        pm.connectAttr(dm_a.outputScale, cm.inputScale)
+
+        # blend matrices
+        bm = self._create_node(NodeTypes.BLEND_MATRIX,
+                               extra_part=f'blend_{i}_{mixed_name}_orient')
+        pm.connectAttr(cm.outputMatrix, bm.inputMatrix)
+        added_index = self._add_target_to_blend_matrix_node(bm)
+        LOGGER.info(f'added index: {added_index}')
+        pm.connectAttr(item_b.worldMatrix, bm.target[added_index].targetMatrix)
+
+        # decompose blended matrix to drive item_c
+        dm_c = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
+                                 extra_part=f'blend_{i}_result')
+        pm.connectAttr(bm.outputMatrix, dm_c.inputMatrix)
+        pm.connectAttr(dm_c.outputTranslate, item_c.translate)
+        pm.connectAttr(dm_c.outputRotate, item_c.rotate)
+        pm.connectAttr(dm_c.outputScale, item_c.scale)
+
+        blend_leader_attr = self._add_model_attribute(item_c, Ae.ORIENT_BLEND)
+        pm.connectAttr(blend_leader_attr, bm.envelope)
+
+        # return blend attribute
+        return blend_leader_attr
+
+    def _create_blend_skin_joints(self):
+        """
+        for each couple of skin_joints and its parent, create a new
+        blend_joint placed like the skin_join that holds an attribute to
+        switch between the skin_joint's and its parent's orientation.
+        :return:
+        """
+        skin_joints = self.skin_joints
+        assert len(skin_joints) > 1, (f'Expected at least 2 skin_joints for '
+                                      f'{self}, got: {skin_joints}.')
+        parent = self._get_best_skin_joint_parent()
+        for i, joint in enumerate(skin_joints):
+            LOGGER.info(f'[i: {i}] - Creating blended_orient_{i} for {self}')
+            blend_joint = self._create_joint(f'{str(i + 1)}_blend',
+                                             parent=self.global_skin_grp,
+                                             pymonk_type=Ae.BLEND_SKIN_JOINTS)
+            blend_attr = self._blend_orients(parent, joint, blend_joint, i)
+            parent = joint
 
     def _duplicate_guide_jnt_shape(self, guide_jnt, controller):
         LOGGER.debug(f'Duplicating shapes from {guide_jnt} to {controller}...')
