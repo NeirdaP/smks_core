@@ -167,21 +167,21 @@ class _AbstractGuideBuilder(AbstractBuilder):
             grp.v.set(False)
 
     def _init_guides_grp(self):
-        if not self.guides_grp:
-            self.guides_grp = self._create_global_group(
+        if not self.global_guides_grp:
+            self.global_guides_grp = self._create_global_group(
                 'guides', parent=self.global_rig_root_grp,
                 pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
 
     def _init_guide_joints_grp(self):
         if not self.guide_joints_grp:
             self.guide_joints_grp = self._create_global_group(
-                'guide_joints', parent=self.guides_grp,
+                'guide_joints', parent=self.global_guides_grp,
                 pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
 
     def _init_guide_helpers_grp(self):
         if not self.guide_helpers_grp:
             self.guide_helpers_grp = self._create_global_group(
-                'guide_helpers', parent=self.guides_grp,
+                'guide_helpers', parent=self.global_guides_grp,
                 pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
             self.guide_helpers_grp.overrideEnabled.set(1)
             self.guide_helpers_grp.overrideDisplayType.set(2)
@@ -189,7 +189,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _init_guide_locks_grp(self):
         if not self.guide_locks_grp:
             self.guide_locks_grp = self._create_global_group(
-                'guide_locks', parent=self.guides_grp,
+                'guide_locks', parent=self.global_guides_grp,
                 pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
 
     def _init_global_guide_groups(self):
@@ -248,7 +248,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         """
         LOGGER.info('Getting parent limbs guide...')
         if not self.parent:
-            guides_grp = self.guides_grp
+            guides_grp = self.global_guides_grp
             LOGGER.info(f'Returning guides_grp: {guides_grp} because '
                          f'self.parent is: {self.parent}')
             return guides_grp
@@ -837,3 +837,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
         except (MissingPymelLimbAttributeError,
                 PymelLimbMultiAttributeError) as e:
             LOGGER.warning(str(e))
+
+    def set_guides_mode(self):
+        self.hide_items((self.global_limbs_grp,
+                         self.global_system_grp,
+                         self.global_anim_grp))
+        self.show_item(self.global_guides_grp)

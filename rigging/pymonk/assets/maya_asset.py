@@ -244,6 +244,21 @@ class MayaAsset(_MayaAssetStructureManager):
         self.root.add_handlers(self.handlers)
         self.root.delete_mod(recursive=True)
 
+    def set_limbs_mode(self):
+        LOGGER.info(f'Setting limbs mode for {self}')
+        for builder in self.guide_builders:
+            builder.set_limbs_mode()
+
+    def set_guides_mode(self):
+        LOGGER.info(f'Setting guides mode for {self}')
+        for builder in self.guide_builders:
+            builder.set_guides_mode()
+
+    def set_animation_mode(self):
+        LOGGER.info(f'Setting animation mode for {self}')
+        for builder in self.rig_builders:
+            builder.set_animation_mode()
+
     def build_all_rig(self, actorize_msh_grp=False, auto_skin=True):
         self.root.add_handlers(self.handlers)
         self.root.build_rig(recursive=True)

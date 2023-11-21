@@ -100,9 +100,9 @@ class AbstractBuilder(MayaLimbModelManager):
 
     # protected elements
     global_rig_root_grp = item_root_limb_property(Ae.RIG_ROOT_GRP, None)
-    limbs_grp = item_root_limb_property(Ae.LIMBS_GRP, None)
+    global_limbs_grp = item_root_limb_property(Ae.LIMBS_GRP, None)
     # global guide groups
-    guides_grp = item_root_limb_property(Ae.GUIDES_GRP, None)
+    global_guides_grp = item_root_limb_property(Ae.GUIDES_GRP, None)
     guide_helpers_grp = item_root_limb_property(Ae.GUIDE_HELPERS_GRP, None)
     guide_joints_grp = item_root_limb_property(Ae.GUIDE_JOINTS_GRP, None)
     guide_locks_grp = item_root_limb_property(Ae.GUIDE_LOCKS_GRP, None)
@@ -652,13 +652,13 @@ class AbstractBuilder(MayaLimbModelManager):
                                                          item_type='group',
                                                          extra_part=None)
         if not pm.objExists(limbs_grp_name):
-            self.limbs_grp = self._create_protected_group(
+            self.global_limbs_grp = self._create_protected_group(
                 core_name, parent=self.global_rig_root_grp)
-        elif pm.objExists(limbs_grp_name) and not self.limbs_grp:
-            self.limbs_grp = pm.PyNode(limbs_grp_name)
-        assert pm.objExists(self.limbs_grp), (f'Expected an existing limbs_grp,'
-                                              f' got: {self.limbs_grp}.')
-        LOGGER.info(f'self.limbs_grp: {self.limbs_grp}')
+        elif pm.objExists(limbs_grp_name) and not self.global_limbs_grp:
+            self.global_limbs_grp = pm.PyNode(limbs_grp_name)
+        assert pm.objExists(self.global_limbs_grp), (f'Expected an existing limbs_grp,'
+                                              f' got: {self.global_limbs_grp}.')
+        LOGGER.info(f'self.global_limbs_grp: {self.global_limbs_grp}')
 
     @unlock_model
     def parent_model_to_limbs_grp(self):
@@ -667,11 +667,11 @@ class AbstractBuilder(MayaLimbModelManager):
         """
         assert self.is_root, (f'Invalid call to parent_root_model() method for '
                               f'non root limb {self}.')
-        LOGGER.info(f'Parenting model {self.model} to {self.limbs_grp}...')
-        pm.parent(self.model, self.limbs_grp)
+        LOGGER.info(f'Parenting model {self.model} to {self.global_limbs_grp}...')
+        pm.parent(self.model, self.global_limbs_grp)
         new_parent = self.model.getParent()
         LOGGER.info(f'{self.model}\'s new_parent: {new_parent}')
-        assert new_parent == self.limbs_grp, (f'Expected {self.limbs_grp} to '
+        assert new_parent == self.global_limbs_grp, (f'Expected {self.global_limbs_grp} to '
                                               f'be parent, got: {new_parent}.')
 
     def _init_global_msh_grp(self):
@@ -1000,17 +1000,39 @@ class AbstractBuilder(MayaLimbModelManager):
                     PymelLimbMultiAttributeError) as e:
                 continue
 
-    def _set_limbs_display_mode(self):
-        visible = (self.limbs_grp, self.global_msh_grp)
-        for grp in visible:
-            grp.v.set(True)
-        hidden = (self.global_anim_grp, self.global_system_grp)
-        for grp in hidden:
-            grp.v.set(False)
+    def set_limbs_mode(self):
+        self.hide_items((self.global_guides_grp,
+                         self.global_system_grp,
+                         self.global_anim_grp))
+        self.show_item(self.global_limbs_grp)
 
     def _check_root_model_parent(self, sign=''):
         root_model_parent = self.root.model.getParent()
-        assert root_model_parent == self.limbs_grp, (
-            f'{sign}Expected {self.limbs_grp} to be {self.root.model}\'s '
+        assert root_model_parent == self.global_limbs_grp, (
+            f'{sign}Expected {self.global_limbs_grp} to be {self.root.model}\'s '
             f'parent, got: {root_model_parent}.')
         LOGGER.info(f'self.root_model.parent: {root_model_parent}.')
+
+    @staticmethod
+    def hide_item(item):
+        if not item:
+            LOGGER.warning(f'{item} does not exist.')
+            return
+        item.v.set(False)
+
+    @staticmethod
+    def show_item(item):
+        if not item:
+            LOGGER.warning(f'{item} does not exist.')
+            return
+        item.v.set(True)
+
+    @classmethod
+    def hide_items(cls, items):
+        for item in items:
+            cls.hide_item(item)
+
+    @classmethod
+    def show_items(cls, items):
+        for item in items:
+            cls.show_item(item)
