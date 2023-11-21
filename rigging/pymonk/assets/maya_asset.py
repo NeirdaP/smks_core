@@ -271,4 +271,5 @@ class MayaAsset(_MayaAssetStructureManager):
 
     def add_msh_grp_content(self, transforms):
         import pymel.core as pm
+        LOGGER.info(f'parenting: {transforms} to msh_grp {self.root.msh_grp}...')
         pm.parent(transforms, self.root.msh_grp)

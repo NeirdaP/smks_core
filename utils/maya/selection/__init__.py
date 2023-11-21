@@ -240,7 +240,7 @@ def get_selected_transforms(ordered_selection=False):
     Return strictly selected transforms if from_components is set to False.
     """
     selected_transforms = pm.ls(type='transform', sl=True)
-    LOGGER.debug('selected_transforms: {}'.format(selected_transforms))
+    LOGGER.info(f'selected_transforms: {selected_transforms}')
     return selected_transforms
 
 

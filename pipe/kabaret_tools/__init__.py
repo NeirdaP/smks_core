@@ -37,10 +37,16 @@ def is_burrow_task(task):
 
 
 def is_organ_asset(asset):
-    from smks_studio.flow.organ.project.bank.asset_task import AssetTask
-    if isinstance(asset, AssetTask):
-        return True
+    """
+    Organ is deprecated thus this function always returns False.
+    :param asset:
+    :return: False
+    """
     return False
+    # from smks_studio.flow.organ.project.bank.asset_task import AssetTask
+    # if isinstance(asset, AssetTask):
+    #     return True
+    # return False
 
 
 def is_burrow_asset(asset):
