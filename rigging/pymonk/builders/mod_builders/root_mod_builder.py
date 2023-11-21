@@ -46,10 +46,11 @@ class RootModBuilder(_BaseModBuilder):
                         children = pm.listRelatives(grp, c=True)
                         LOGGER.info(f'{grp} children: {children}')
                         LOGGER.info(f'Parenting {grp} children to the world')
-                        pm.parent(children, world=True)
-                        LOGGER.info(f'Re-checking {grp} children afterwards')
-                        children = pm.listRelatives(grp, c=True)
-                        LOGGER.info(f'{grp} children: {children}')
+                        if children:
+                            pm.parent(children, world=True)
+                            LOGGER.info(f'Re-checking {grp} children afterwards')
+                            children = pm.listRelatives(grp, c=True)
+                            LOGGER.info(f'{grp} children: {children}')
                         assert not children, f'Expected no children, got: {children}.'
                         pm.delete(grp)
                 assert not pm.objExists('msh_grp'), 'msh_grp should be deleted.'

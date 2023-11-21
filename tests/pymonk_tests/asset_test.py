@@ -85,7 +85,7 @@ def test_delete_limbs_removes_rig(maya_scene, asset):
     asset.build_all_guides()
     asset.build_all_mod()
     asset.build_all_rig()
-    asset.delete_all_limbs()
+    asset.delete_all_limbs(protected_groups=True)
     anims = cmds.ls('*anim')
     assert not anims, f'Expected no anim, got {len(anims)}: {anims}.'
 
