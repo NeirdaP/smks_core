@@ -16,4 +16,5 @@ class Teeth(CenterLimbSettings):
 
         self._conditional_rig_builders = [(True, 'PreRigBuilder'),
                                           (True, 'TeethRigBuilder'),
+                                          (True, 'SkinRigBuilder'),
                                           (True, 'PostRigBuilder')]

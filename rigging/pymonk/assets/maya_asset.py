@@ -286,5 +286,14 @@ class MayaAsset(_MayaAssetStructureManager):
 
     def add_msh_grp_content(self, transforms):
         import pymel.core as pm
-        LOGGER.info(f'parenting: {transforms} to msh_grp {self.root.msh_grp}...')
-        pm.parent(transforms, self.root.msh_grp)
+        msh_grp = self.root.msh_grp
+        LOGGER.info(f'parenting: {transforms} to msh_grp {msh_grp}...')
+        transforms_set = set(transforms)
+        if msh_grp in transforms_set:
+            transforms_set.remove(msh_grp)
+        assert msh_grp, f'Expected a msh_grp, got: {msh_grp}.'
+        assert msh_grp not in transforms_set, (f'Can\'t have msh_grp {msh_grp} '
+                                               f'in the transforms to parent. ')
+        if transforms_set:
+            pm.select(cl=True)
+            pm.parent(transforms, msh_grp)

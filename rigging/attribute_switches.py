@@ -100,8 +100,8 @@ def create_switch_attribute(
         # Connect condition nodes together in cascade
 
         # attributes.connect_attribute('.'.join((cnd, 'outColorR')), input_name)
-        LOGGER.info('cnd.outColorR: {}'.format(cnd.outColorR))
-        LOGGER.info('input_name: {}'.format(input_name))
+        LOGGER.info(f'cnd.outColorR: {cnd.outColorR}')
+        LOGGER.info(f'input_name: {input_name}')
         pm.connectAttr(cnd.outColorR, input_name)
         # pm.setAttr('{}.colorIfTrue'.format(cnd), 1, 1, 1)
         cnd.colorIfTrue.set([1, 1, 1])

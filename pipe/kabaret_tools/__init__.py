@@ -171,15 +171,18 @@ def get_asset_from_task(task):
 def get_asset_from_flow_shad_anim(flow_shad_anim):
     """
     Return current asset from Kabaret flow_shad_anim instance.
+    :param flow_shad_anim: (MayaAnimActor)
+    :return:
     """
-    asset = flow_shad_anim.asset
+    # assert isinstance(flow_shad_anim, MayaAnimActor),
+    asset = flow_shad_anim.get_asset()
     return asset
 
 
 def get_asset(flow_shad_anim=None):
     """
-    Return current asset instance based on either current_task if inside of a
-    maya task scene or from the optionnal flow_shad_anim argument.
+    Return current asset instance based on either current_task if inside a
+    maya task scene or from the optional flow_shad_anim argument.
     Note: flow_shad_anim is mandatory when outside Maya (e.g.: hook script)
 
     :param [flow_shad_anim]: flow_shad_anim instance, defaults to None

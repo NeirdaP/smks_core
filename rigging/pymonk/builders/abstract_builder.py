@@ -680,6 +680,10 @@ class AbstractBuilder(MayaLimbModelManager):
                 'msh', parent=self.global_rig_root_grp,
                 pymonk_type=Ae.GLOBAL_MOD_GRPS)
             # pm.lockNode(self.global_msh_grp, lock=True)
+        msh_grp = self.global_msh_grp
+        rig_root_grp = self.global_rig_root_grp
+        if not msh_grp.getParent() == rig_root_grp:
+            pm.parent(msh_grp, rig_root_grp)
         LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
 
     def _init_global_system_grp(self):
