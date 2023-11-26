@@ -55,7 +55,16 @@ class AttributesEnum:
 #
     LENGTH = DoubleAttr('length')
     RADIUS = DoubleAttr('radius')
-    SPREAD = DoubleAttr('spread', keyable=True)
+    SPREAD = DoubleAttr('spread', keyable=True, min_value=0, max_value=10)
+    SPREAD_MIN = DoubleAttr('spread_min', keyable=True, dv=0)
+    SPREAD_MAX = DoubleAttr('spread_max', keyable=True, dv=15)
+    SPREAD_FACTOR = DoubleAttr('spread_factor', keyable=True,
+                               min_value=-1, max_value=1, dv=1)
+    CURL = DoubleAttr('curl', keyable=True, min_value=0, max_value=10)
+    CURL_MIN = DoubleAttr('curl_min', keyable=True, dv=0)
+    CURL_MAX = DoubleAttr('curl_max', keyable=True, dv=45)
+    CURL_LIMIT = DoubleAttr('curl_limit', keyable=True,
+                               min_value=-180, max_value=180, dv=45)
     CUP = DoubleAttr('cup', keyable=True)
 
 #  __   __        __        ___    ___       __          ___ ___  __
@@ -380,7 +389,8 @@ class AttributesEnum:
                            RIG_BUILDER_NAMES)
 
     # Attributes that should be protected from deletion during delete_attr
-    DELETABLE_ATTRIBUTES = (FK, IK, LEADERS_DISPLAY, FOLLOWERS_DISPLAY)
+    DELETABLE_ATTRIBUTES = (FK, IK, LEADERS_DISPLAY, FOLLOWERS_DISPLAY,
+                            SPREAD_FACTOR, CURL_LIMIT)
 
     # Attribute Lists
     SYSTEM_SETTINGS = (INCREMENT,

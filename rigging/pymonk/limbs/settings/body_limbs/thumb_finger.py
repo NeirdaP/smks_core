@@ -9,3 +9,5 @@ class ThumbFinger(Finger):
         self.up_direction = (0, -1, 0)
         self.segments = 3
         self.length = 10
+        self.curl_min = 0
+        self.curl_max = 30

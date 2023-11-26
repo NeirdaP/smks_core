@@ -12,6 +12,9 @@ class Finger(SideLimbSettings):
         self.up_direction = (0, 1, 0)
         self.segments = 3
         self.length = 10
+        self.spread_factor = 1
+        self.curl_min = 0
+        self.curl_max = 90
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
             (AttributesEnum.ADD_FK, 'FingerFkRigBuilder'),

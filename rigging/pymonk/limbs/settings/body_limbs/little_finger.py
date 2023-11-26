@@ -6,3 +6,4 @@ class LittleFinger(Finger):
         super().__init__()
         self.offset = (8.5, -1, -5)
         self.length = 10
+        self.spread_factor = -1

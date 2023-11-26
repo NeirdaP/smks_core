@@ -285,10 +285,13 @@ class AssetProperties(PymelLimbController):
         :return: BaseLimb instance, based on given limb_type name
         :rtype: AbstractLimb
         """
+        LOGGER.warning('DEPRECATED - please use '
+                       'MayaLimbModelManager.get_limb_settings() method '
+                       'instead.')
         limb_settings = LimbSettingsManager.get_from_name(limb_type)
         LOGGER.debug(f'settings.side: {limb_settings.side}')
         if limb_settings is None:
-            raise TypeError(
-                'Expected a valid limb_type string ({}), got {}'.format(
-                    LimbSettingsManager.get_names(), limb_type))
+            raise TypeError(f'Expected a valid limb_type string ('
+                            f'{LimbSettingsManager.get_names()}), got '
+                            f'{limb_type}.')
         return limb_settings

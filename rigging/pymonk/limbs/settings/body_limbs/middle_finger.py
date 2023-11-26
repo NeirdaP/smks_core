@@ -6,3 +6,4 @@ class MiddleFinger(Finger):
         super().__init__()
         self.offset = (10, 0, 0)
         self.length = 10
+        self.spread_factor = 0

@@ -13,6 +13,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.bounding_boxes import (get_dimensions_from_transforms,
                                                  get_dimensions, )
+from smks_core.utils.maya.node_types import NodeTypes
 
 
 class HandFingersRigBuilder(FkRigBuilder):
@@ -54,8 +55,23 @@ class HandFingersRigBuilder(FkRigBuilder):
                                               **kwargs)
         set_color(fingers_anim, self.ik_color)
 
-        self._add_model_attribute(fingers_anim, Ae.SPREAD)
+        spread_anim_attr = self._add_model_attribute(fingers_anim, Ae.SPREAD)
         self._add_model_attribute(fingers_anim, Ae.CUP)
+
+        spread_attr = self._add_model_attribute(fingers_null, Ae.SPREAD)
+        spread_min_attr = self._add_model_attribute(fingers_null, Ae.SPREAD_MIN)
+        spread_max_attr = self._add_model_attribute(fingers_null, Ae.SPREAD_MAX)
+
+        # Remap Value
+        rv = self._create_node(NodeTypes.REMAP_VALUE,
+                               extra_part=f'{Ae.SPREAD}_remap')
+        pm.connectAttr(spread_anim_attr, rv.inputValue)
+        rv.inputMin.set(Ae.SPREAD.min_value)
+        rv.inputMax.set(Ae.SPREAD.max_value)
+        pm.connectAttr(spread_min_attr, rv.outputMin)
+        pm.connectAttr(spread_max_attr, rv.outputMax)
+
+        pm.connectAttr(rv.outValue, spread_attr)
 
         self.fingers_anim = fingers_anim
         return self.fingers_anim

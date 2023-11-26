@@ -361,7 +361,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         """
         :param limb_type: limb_type name string
         :type limb_type: str
-        :param global_index: global index integer
+        :param global_index: optional global index integer (for creation mostly)
         :type global_index: None, int
         :return: BaseLimb instance, based on given limb_type name
         :rtype: AbstractLimb

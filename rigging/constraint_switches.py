@@ -167,6 +167,8 @@ def _create_leader_duplicate(constrained_item, leader_item, indent=0):
 
     leader_null = pm.duplicate(constrained_item, po=True, n=leader_null_name)[0]
     constrained_item_parent = constrained_item.getParent()
+    LOGGER.info(f'parenting leader_null: {leader_null} to '
+                f'constraint_item_parent: {constrained_item_parent}...')
     pm.parent(leader_null, constrained_item_parent)
     # pm.parent(leader_null, leader_item)
     pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)

@@ -6,3 +6,4 @@ class RingFinger(Finger):
         super().__init__()
         self.offset = (9.5, -.5, -2.5)
         self.length = 10
+        self.spread_factor = -0.5
