@@ -1,3 +1,5 @@
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
 from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
     CenterLimbSettings
 
@@ -17,4 +19,6 @@ class Teeth(CenterLimbSettings):
         self._conditional_rig_builders = [(True, 'PreRigBuilder'),
                                           (True, 'TeethRigBuilder'),
                                           (True, 'SkinRigBuilder'),
+                                          (Ae.GEOMETRIES_VISIBILITY_SWITCH,
+                                           'GeometriesVisibilitySwitchRigBuilder'),
                                           (True, 'PostRigBuilder')]

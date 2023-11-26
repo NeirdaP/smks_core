@@ -1,4 +1,3 @@
-from smks_core.logging import LOGGER
 
 
 class BuildersManager(object):

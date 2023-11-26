@@ -20,6 +20,7 @@ class MayaAttributeTypes:
     COMPOUND = 'compound'
     MULTI = 'multi'
     STRING = 'string'
+    ENUM = 'enum'
 
 class CustomAttributTypes:
     SEPARATOR = 'separator'

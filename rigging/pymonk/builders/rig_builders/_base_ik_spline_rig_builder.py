@@ -594,7 +594,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_skin_joints = self.blend_skin_joints
         blend_skin_attrs = self.blend_skin_joint_attrs
 
-        fk_size = max(get_dimensions(fk_anims[1:2]))
+        fk_size = max(get_dimensions(tuple(fk_anims[1:2])))
         scale = ((fk_size * 0.5 * .8), ) * 3
         self.roundness_anim = self._create_roundness_anim(blend_skin_joints[1],
                                                           scale=scale)

@@ -14,7 +14,7 @@ class Finger(SideLimbSettings):
         self.length = 10
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributesEnum.ADD_FK, 'FkRigBuilder'),
+            (AttributesEnum.ADD_FK, 'FingerFkRigBuilder'),
             (AttributesEnum.ADD_IK, 'FingerIkRigBuilder'),
             (True, 'SkinRigBuilder'),
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),

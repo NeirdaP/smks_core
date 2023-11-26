@@ -86,7 +86,7 @@ def report_deformer_attributes(deformer, leader_transform, custom_name='', inden
     :param indent: logger indent value
     :type indent: int
     :return: True if success
-    :rtype: bool
+    :rtype: list
     """
     assert isinstance(deformer, PM_DEFORMER_TYPES), (f'Expected a deformer of type: '
                                                      f'{PM_DEFORMER_TYPES}, got: {deformer} of '
@@ -115,15 +115,27 @@ def report_deformer_attributes(deformer, leader_transform, custom_name='', inden
     for deformer_attribute in deformer_attributes:
         LOGGER.info(f'{ind.nt(1)}- {deformer_attribute}')
 
-    report_attributes(source_item=leader_transform,
+    reported_attributes = report_attributes(source_item=leader_transform,
                       destination_item=deformer,
                       attrs=deformer_attributes,
                       prefix=custom_name)
-    return True
+    return reported_attributes
 
 
 def add_non_linear(geometries, deformer_type, name=None, controller=None,
-                   custom_name='', remove_list=[]):
+                   custom_name='', remove_list=tuple(),
+                   hide=('envelope', 'highBound', 'lowBound')):
+    """
+
+    :param geometries:
+    :param deformer_type:
+    :param name:
+    :param controller:
+    :param custom_name:
+    :param remove_list: (tuple)
+    :param hide: list of attribute name suffixes that should be hidden.
+    :return:
+    """
     """Add Non-Linear."""
     assert geometries, f'Expected geometries, got: {geometries}'
     valid_deformers = (NodeTypes.WAVE, NodeTypes.BEND, NodeTypes.SQUASH)
@@ -164,14 +176,20 @@ def add_non_linear(geometries, deformer_type, name=None, controller=None,
                 LOGGER.info(f'remove_cmd: {remove_cmd}')
 
         remove_cmd += '}'
-        LOGGER.debug('remove_cmd: {}'.format(remove_cmd))
+        LOGGER.debug(f'remove_cmd: {remove_cmd}')
         # mel_command = (
         #     'amReportDeformerAttrs("%s", "%s", %s);'
         #     % (deformer, controller, remove_cmd))
         # print mel_command
         # maya.mel.eval(mel_command)
 
-        report_deformer_attributes(deformer, leader_transform=controller, custom_name=custom_name)
+        reported_attributes = report_deformer_attributes(
+            deformer, leader_transform=controller, custom_name=custom_name)
+        if hide:
+            for attr in reported_attributes:
+                for suffix in hide:
+                    if attr.attrName().endswith(suffix):
+                        attr.set(keyable=False)
         # attributes.report_attributes(
         #     src_item=deformer,
         #     attrs=,

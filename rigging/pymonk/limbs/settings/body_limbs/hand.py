@@ -20,5 +20,6 @@ class Hand(SideLimbSettings):
             (True, 'SkinRigBuilder'),
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (AttributesEnum.IK_PARENT_SWITCH, 'HandIkParentSwitchRigBuilder'),
+            (True, 'HandFingersRigBuilder'),
             (True, 'PostRigBuilder'),
         ]

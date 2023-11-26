@@ -18,7 +18,8 @@ from smks_core.rigging.pymonk.pymonk_exceptions import (NotDeletedError,
                                                         ExistingRootError,
                                                         FollowerError,
                                                         FollowerCycleError,
-                                                        NoGuidesError, )
+                                                        NoGuidesError,
+                                                        MissingPymelLimbAttributeError, )
 
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_progress_manager \
     import _MayaLimbProgressManager
@@ -678,3 +679,36 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         builder_types = BUILDERS_MANAGER.get_builders(builder_names)
         return [builder(self.model, self.limb_settings)
                 for builder in builder_types]
+
+    def add_limb_geometries(self, geometries):
+        """
+        Connect the given transform nodes to the LIMB_GEOMETRIES
+        multi attribute of the model.
+        """
+        for geo in geometries:
+            assert isinstance(geo, pm.nt.Transform), ('Expected transform node'
+                                                      f', got: {geo} of type: '
+                                                      f'{type(geo)}.')
+
+        for geo in geometries:
+            self.connect_multi_element(geo, Ae.LIMB_GEOMETRIES)
+
+    @unlock_model
+    def delete_attr(self, attribute_model):
+        """
+        delete given attribute
+        :param attribute_model: attribute name
+        :type attribute_model: str
+        """
+        try:
+            attribute = self.get_attribute(attribute_model)
+            LOGGER.info(f'Found attribute: {attribute}')
+            LOGGER.info('Deleting it...')
+            pm.deleteAttr(attribute)
+            # self.model.deleteAttr(attribute)
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.info(f'{self} has no {attribute_model} attribute to delete.')
+
+    def remove_limb_geometries(self):
+        geometries = self.get_elements(Ae.LIMB_GEOMETRIES)
+        self.delete_attr(Ae.LIMB_GEOMETRIES)

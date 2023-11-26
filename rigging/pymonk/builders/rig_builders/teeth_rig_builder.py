@@ -1,12 +1,17 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.deformers import add_non_linear
 from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import \
+    item_limb_property
 from smks_core.rigging.rigging_node_types import RiggingNodeTypes
-from smks_core.utils.maya.bounding_boxes import get_dimensions_from_transforms
+from smks_core.utils.maya.bounding_boxes import (get_dimensions_from_transforms,
+                                                 get_dimensions, )
 
 
 class TeethRigBuilder(FkRigBuilder):
@@ -31,7 +36,12 @@ class TeethRigBuilder(FkRigBuilder):
         Create a system geometry meant to hold the bend deformers.
         :return:
         """
-        dimensions = get_dimensions_from_transforms(self.guides)
+        limb_geometries = self.limb_geometries
+        LOGGER.info(f'limb_geometries: {limb_geometries}')
+        if limb_geometries:
+            dimensions = get_dimensions(tuple(limb_geometries))
+        else:
+            dimensions = get_dimensions_from_transforms(self.guides)
         name = self._get_name(item_type=RiggingNodeTypes.SYSTEM_MSH,
                               extra_part='')
         transform, node = pm.polyCube(width=dimensions[0],
@@ -49,18 +59,23 @@ class TeethRigBuilder(FkRigBuilder):
         self.bend_system_null = self._create_null('bend_system',
                                                   parent=self.system_grp,
                                                   matrix=ref_matrix)
-        geometry = self._create_geometry()
-        geometry.setParent(self.bend_system_null)
-        pm.xform(geometry, ws=True, t=ref_position)
+        proxy = self._create_geometry()
+        proxy.setParent(self.bend_system_null)
+        pm.xform(proxy, ws=True, t=ref_position)
+        geometries = list(self.limb_geometries)
+        geometries.append(proxy)
         for direction in 'vh':
             bend_name = self._get_name(item_type='bend', extra_part=direction)
-            self.bend_handle = add_non_linear([geometry, ],
+            self.bend_handle = add_non_linear(geometries,
                                               deformer_type='bend',
                                               name=bend_name,
                                               controller=self.fk_anims[0],
                                               custom_name=direction,
                                               remove_list=[
-                                                  'r', 'l', 'High' 'Low'])
+                                                  'r', 'l', 'High' 'Low'],
+                                              hide=('envelope',
+                                                    'lowBound',
+                                                    'highBound'))
             self.bend_handle.setParent(self.bend_system_null)
             self.bend_handle.rz.set(90)
             if direction == 'h':

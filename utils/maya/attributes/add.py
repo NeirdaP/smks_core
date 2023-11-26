@@ -189,7 +189,8 @@ def add_attr(
     for new_attr in new_attrs:
         if not pm.objExists(new_attr):
             raise RuntimeError(f'Could not create attribute {new_attr}')
-        new_attr.set(**kwargs)
+        if lock:
+            new_attr.set(**kwargs)
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
     new_attr = new_attrs[0]

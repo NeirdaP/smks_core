@@ -34,6 +34,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                         Ae.IK_ANIMS})
         self._fk_attr = None
 
+    @property
+    def limb_geometries(self):
+        return self.get_elements(Ae.LIMB_GEOMETRIES)
+
     @staticmethod
     def _add_target_to_blend_matrix_node(blend):
         """

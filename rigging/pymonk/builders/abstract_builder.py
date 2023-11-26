@@ -58,7 +58,6 @@ class AbstractBuilder(MayaLimbModelManager):
     def __init__(self, model=None, limb_settings=None):
         super().__init__(model=model, limb_settings=limb_settings)
         self._LIMB_TYPE = self.__class__
-        self._DELETE_ATTRIBUTES = set()
 
         # Get every necessary information from given limb_loc
         # self.auto_follow = self.auto_follow.get()
@@ -863,10 +862,11 @@ class AbstractBuilder(MayaLimbModelManager):
         :return: best suitable parent for base controller
         :rtype: pm.nt.Transform
         """
-        parent = self.parent
         if self.is_root:
             return self.global_anim_grp
-        elif not parent.anims:
+
+        parent = self.parent
+        if not parent.anims:
             # self.init_anim_grp()
             return self.global_anim_grp
         else:
@@ -988,11 +988,11 @@ class AbstractBuilder(MayaLimbModelManager):
                               element_plug_attribute_name=Ae.LIMB_PART_TYPE):
         if attribute_model != Ae.PROTECTED_ELEMENTS:
             if element_plug_attribute_name == Ae.LIMB_PART_TYPE:
-                assert attribute_model in self._DELETE_ATTRIBUTES, (
+                assert attribute_model in self._valid_attributes, (
                     f'Connecting elements to the multi attribute: '
                     f'{attribute_model} might compromise the limb\'s unbuild '
                     f'function. Please add {attribute_model} to the '
-                    f'self._DELETE_ATTRIBUTES constant first.')
+                    f'self._valid_attributes property first.')
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=True)
 

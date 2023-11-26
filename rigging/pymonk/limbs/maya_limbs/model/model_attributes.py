@@ -1,6 +1,6 @@
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
     import (BoolAttr, ShortAttr, Double3Attr, DoubleAttr, Short3Attr, MultiAttr,
-            StringAttr, Short2Attr)
+            StringAttr, Short2Attr, EnumAttr, )
 
 
 class AttributesEnum:
@@ -15,6 +15,7 @@ class AttributesEnum:
     FK_PARENT_SWITCH = BoolAttr('fk_parent_switch')
     IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
     OFFSET_VISIBILITY = BoolAttr('offset_visibility', keyable=True)
+    GEOMETRY_VISIBILITY = EnumAttr('geometry_visibility', keyable=True)
     ADD_RIBBON = BoolAttr('add_ribbon', tooltip='Add Forward Kinematics to the '
                                                 'Limb during build.')
 
@@ -25,6 +26,7 @@ class AttributesEnum:
                              tooltip='Whether or not the Ribbon should have '
                                      'extra middle controllers in between main '
                                      'controllers.')
+    FINGERS_ANIM = BoolAttr('fingers_anim')
 
 #  __        __   __  ___         ___ ___  __
 # /__` |__| /  \ |__)  |      /\   |   |  |__)
@@ -53,6 +55,8 @@ class AttributesEnum:
 #
     LENGTH = DoubleAttr('length')
     RADIUS = DoubleAttr('radius')
+    SPREAD = DoubleAttr('spread', keyable=True)
+    CUP = DoubleAttr('cup', keyable=True)
 
 #  __   __        __        ___    ___       __          ___ ___  __
 # |  \ /  \ |  | |__) |    |__      |  |  | /  \     /\   |   |  |__)
@@ -114,6 +118,9 @@ class AttributesEnum:
     MSH_GRP = BoolAttr('msh_grp')
     LIMBS_GRP = BoolAttr('limbs_grp')
     SYSTEM_GRP = BoolAttr('system_grp')
+
+    LIMB_GEOMETRIES = MultiAttr('limb_geometries', keyable=False)
+    CONNECTED_NULLS = MultiAttr('connected_nulls')
 
     PROTECTED_ELEMENTS = MultiAttr('protected_elements',
                                    keyable=False,
@@ -232,6 +239,8 @@ class AttributesEnum:
     FOOT_FLEX = DoubleAttr('foot_flex')
     HEEL_SWING = DoubleAttr('heel_swing')
     BANK = DoubleAttr('bank')
+
+    GEOMETRIES_VISIBILITY_SWITCH = BoolAttr('geometries_visibility_switch')
 
     # Ik-Fk Switch Attributes
     CHILDREN_ANIMS_ANCHOR = BoolAttr('children_anims_anchor')
@@ -400,7 +409,8 @@ class AttributesEnum:
                      AIM_VECTOR,
                      UP_VECTOR,
                      GRAPH_DIRECTION,
-                     SECONDARY_GRAPH_DIRECTION)
+                     SECONDARY_GRAPH_DIRECTION,
+                     GEOMETRIES_VISIBILITY_SWITCH)
     # Additional settings only for limbs of type Eye
     EYE_USER_SETTINGS = (CARTOON_STYLE, HERGE_STYLE)
 

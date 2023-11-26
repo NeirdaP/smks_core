@@ -23,6 +23,14 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
 
     def __init__(self):
         super().__init__()
+        self._DELETE_ATTRIBUTES = set()
+        self._SETTING_ATTRIBUTES = {Ae.LIMB_GEOMETRIES, }
+
+    @property
+    def _valid_attributes(self):
+        valid_attributes = set(self._DELETE_ATTRIBUTES)
+        valid_attributes.update(self._SETTING_ATTRIBUTES)
+        return valid_attributes
 
     def _get_source_attribute_for_connection(self, attribute_name, multi):
         index = None
@@ -235,6 +243,8 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
 
     def connect_multi_element(self, element, attribute_model,
                               element_plug_attribute_name=Ae.LIMB_PART_TYPE):
-        assert attribute_model in self._DELETE_ATTRIBUTES
+        assert attribute_model in self._valid_attributes, (
+            f'{attribute_model} is not in _valid_attributes'
+            f': {self._valid_attributes}.')
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=True)

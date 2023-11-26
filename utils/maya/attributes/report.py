@@ -56,6 +56,7 @@ def report_attribute(new_leader_item, original_attribute_holder_item,
     # and unlocked
     duplicated_attribute.set(lock=False, channelBox=True)
     duplicated_attribute.set(keyable=True)
+    return duplicated_attribute
 
 
 def report_attributes(source_item, destination_item, attrs, prefix='',
@@ -80,6 +81,10 @@ def report_attributes(source_item, destination_item, attrs, prefix='',
     """
     assert isinstance(attrs, (list, tuple)), (f'Expected a list of attrs, '
                                               f'got {attrs}')
+    reported_attrs = []
     for attribute_name in attrs:
-        report_attribute(source_item, destination_item, attribute_name,
-                         prefix=prefix, force_locked=force_locked, indent=1)
+        reported_attr = report_attribute(source_item, destination_item,
+                                         attribute_name, prefix=prefix,
+                                         force_locked=force_locked, indent=1)
+        reported_attrs.append(reported_attr)
+    return reported_attrs

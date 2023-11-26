@@ -105,6 +105,15 @@ def get_bounding_box_center(item):
         center.append(bbox[i] + dimensions[i] * .5)
     return center
 
+def get_items_bounding_box_center(items):
+    # bbox = get_item_bounding_box(item)
+    bbox = get_items_bounding_box(items)
+    dimensions = get_dimensions(items)
+    center = []
+    for i in range(3):
+        center.append(bbox[i] + dimensions[i] * .5)
+    return center
+
 
 def get_dimensions_from_transforms(items):
     """

@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
-from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder \
-    import _BaseRigBuilder
-from smks_core.rigging.pymonk.pymonk_exceptions import MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
+from smks_core.utils.maya.skinning.create import create_skin_cluster
 
 
 class SkinRigBuilder(_BaseRigBuilder):
@@ -67,6 +67,10 @@ class SkinRigBuilder(_BaseRigBuilder):
 
             self._constrain_transforms(fk_controller, joint)
 
+    def auto_skin(self):
+        for geometry in self.limb_geometries:
+            skin_cluster = create_skin_cluster(geometry, self.skin_joints)
+
     def build(self):
         self._pre_build()
         try:
@@ -80,4 +84,6 @@ class SkinRigBuilder(_BaseRigBuilder):
             LOGGER.warning(str(e))
 
         self._connect_fk_controllers()
+        if self.limb_geometries:
+            self.auto_skin()
         self._post_build()

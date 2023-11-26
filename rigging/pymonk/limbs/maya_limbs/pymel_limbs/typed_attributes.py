@@ -105,3 +105,9 @@ class SeparatorAttr(ModelAttribute):
     _TYPE = CustomAttributTypes.SEPARATOR
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
+
+
+class EnumAttr(ModelAttribute):
+    _TYPE = MayaAttributeTypes.ENUM
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
