@@ -102,3 +102,4 @@ class HandFingersRigBuilder(FkRigBuilder):
         if self.children:
             if self.finger_children:
                 self._create_fingers_anim()
+                self._create_or_update_limb_anim_set((Ae.BEND_ANIMS, ))

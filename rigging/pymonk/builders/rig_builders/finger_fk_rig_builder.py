@@ -6,10 +6,8 @@ from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    (DoubleAttr, )
-from smks_core.rigging.pymonk.pymonk_exceptions import \
-    MissingPymelLimbAttributeError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import DoubleAttr
 from smks_core.utils.maya.node_types import NodeTypes
 
 
@@ -126,7 +124,7 @@ class FingerFkRigBuilder(FkRigBuilder):
         pm.connectAttr(self.spread_factor_attr, spread_mdl.input2)
         pm.connectAttr(spread_mdl.output, first_null.rz)
 
-    def _connect_cup(self):
+    def _connect_cup(self, fingers_anim):
         pass
 
     def _add_spread_factor_attr(self, to_model=False):
