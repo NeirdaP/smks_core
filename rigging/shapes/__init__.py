@@ -2,7 +2,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging import create_multi
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import shapes
+from smks_core.utils.maya.shapes import delete_items_shapes
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.utils.maya.xforms import DEFAULT_SCALE
 from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS
@@ -19,7 +19,7 @@ def update_with_nurbs(
         raise TypeError('Expected an items argument of type {}, got {}'.format(
             (list, tuple), type(items)))
     if replace:
-        shapes.delete_items_shapes(items)
+        delete_items_shapes(items)
     new_curve_transforms = create_multi.preset_curves(
         core_names=[],
         matrices=[],
@@ -32,8 +32,21 @@ def update_with_nurbs(
         transform_type=None
     )
     for item, new_curve_transform in zip(items, new_curve_transforms):
-        pm.parent(new_curve_transform.getShapes(), item, s=True, r=True)
+        shapes = new_curve_transform.getShapes()
+        pm.parent(shapes, item, s=True, r=True)
+        for i, shape in enumerate(shapes):
+            pm.rename(shape, f'{item.nodeName()}{i + 1}Shape')
 
-    LOGGER.debug('{}updated {} items.'.format(SPACE, len(items)))
-    LOGGER.debug('{}results: {}'.format(SPACE, items))
+        remaining_shapes = new_curve_transform.getShapes()
+        relatives = new_curve_transform.listRelatives(ad=True)
+        assert not remaining_shapes, (
+            f'temporary transform new_curve_transform {new_curve_transform} '
+            f'still has remaining shapes: {remaining_shapes}.')
+        assert not relatives, (f'temporary transform new_curve_transform '
+                               f'{new_curve_transform} has unexpected '
+                               f'relatives: {relatives}.')
+        pm.delete(new_curve_transform)
+
+    LOGGER.debug(f'{SPACE}updated {len(items)} items.')
+    LOGGER.debug(f'{SPACE}results: {items}')
     return items

@@ -2,8 +2,6 @@ import sys
 
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
-
 from smks_core.utils.python import math_tools
 
 from smks_core.utils.maya.shapes import get_shapes
@@ -36,7 +34,7 @@ def get_shape_world_bounding_box(shape, world_mtx):
     return box_min, box_max
 
 
-def get_items_bounding_box(items, include_shapes=True):
+def get_items_bounding_box(items, include_shapes=True) -> tuple:
     box_min = [sys.float_info.max] * 3
     box_max = [-sys.float_info.max] * 3
     for item in items:
@@ -56,7 +54,7 @@ def get_items_bounding_box(items, include_shapes=True):
                 box_min[i] = min(box_min[i], world_pos[i])
                 box_max[i] = max(box_max[i], world_pos[i])
 
-    return box_min + box_max
+    return tuple(box_min + box_max)
 
 
 def get_node_dimensions(node):
@@ -66,7 +64,15 @@ def get_node_dimensions(node):
     return [abs(box_max[i] - box_min[i]) for i in range(3)]
 
 
-def get_dimensions(items: tuple, recursive=False) -> list:
+def get_dimensions_from_b_box(b_box: tuple) -> tuple:
+    dimensions = []
+    for i in range(3):
+        j = i + 3
+        dimensions.append(b_box[j] - b_box[i])
+    return tuple(dimensions)
+
+
+def get_dimensions(items: tuple, recursive=False) -> tuple:
     """
     Get the total width, height and depth dimensions of the given items list.
     :param items: list of items (list)
@@ -84,10 +90,7 @@ def get_dimensions(items: tuple, recursive=False) -> list:
     if recursive:
         items_list += pm.listRelatives(items_list, ad=True, type='transform')
     b_box = get_items_bounding_box(items_list)
-    dimensions = []
-    for i in range(3):
-        j = i + 3
-        dimensions.append(b_box[j] - b_box[i])
+    dimensions = tuple(get_dimensions_from_b_box(b_box))
     return dimensions
 
 
@@ -114,6 +117,22 @@ def get_items_bounding_box_center(items):
         center.append(bbox[i] + dimensions[i] * .5)
     return center
 
+def get_transforms_bounding_box(transforms):
+    """
+    Function that returns the bounding box for every given transform's center.
+    :param transforms:
+    :return: list
+    """
+    x_values = []
+    y_values = []
+    z_values = []
+    for item in transforms:
+        x_values.append(pm.xform(item, q=True, ws=True, t=True)[0])
+        y_values.append(pm.xform(item, q=True, ws=True, t=True)[1])
+        z_values.append(pm.xform(item, q=True, ws=True, t=True)[2])
+    return (min(x_values), min(y_values), min(z_values),
+            max(x_values), max(y_values), max(z_values))
+
 
 def get_dimensions_from_transforms(items):
     """
@@ -121,18 +140,8 @@ def get_dimensions_from_transforms(items):
     :param items:
     :return:
     """
-    x_values = []
-    y_values = []
-    z_values = []
-    dimensions = []
-    for item in items:
-        x_values.append(pm.xform(item, q=True, ws=True, t=True)[0])
-        y_values.append(pm.xform(item, q=True, ws=True, t=True)[1])
-        z_values.append(pm.xform(item, q=True, ws=True, t=True)[2])
-    dimensions.append(max(x_values) - min(x_values))
-    dimensions.append(max(y_values) - min(y_values))
-    dimensions.append(max(z_values) - min(z_values))
-    return dimensions
+    b_box = get_transforms_bounding_box(items)
+    return get_dimensions_from_b_box(b_box)
 
 def get_max_bounding_size(items: tuple, recursive=False):
     size = max(get_dimensions(items, recursive=recursive))

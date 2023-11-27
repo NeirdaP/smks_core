@@ -377,6 +377,16 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     def graph_direction_y(self):
         return self.graph_direction[1]
 
+    def get_children(self, recursive=False):
+        children = self.children
+        if not recursive:
+            return children
+        if children:
+            for child in children:
+                children += child.get_children(recursive=recursive)
+        return children
+
+
     def _recursively_get_root_limb(self, limb):
         """
         Recursively return the highest limbs of type root of the chain

@@ -1,19 +1,22 @@
 import pymel.core as pm
 
-from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder import \
-    FkRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    (DoubleAttr, )
-from smks_core.utils.maya.display import set_color
+from smks_core.logging import LOGGER
+from smks_core.rigging.bounding_boxes import draw_bounding_box
 
+from smks_core.utils.maya.bounding_boxes import (get_dimensions_from_transforms,
+                                                 get_transforms_bounding_box,
+                                                 get_dimensions_from_b_box, )
+from smks_core.utils.maya.display import set_color
+from smks_core.utils.maya.node_types import NodeTypes
+
+from smks_core.rigging.shapes_lib import ShapePresets
+
+from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
+    FkRigBuilder)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import \
-    item_limb_property
-from smks_core.rigging.shapes_lib import ShapePresets
-from smks_core.utils.maya.bounding_boxes import (get_dimensions_from_transforms,
-                                                 get_dimensions, )
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_properties import item_limb_property
 
 
 class HandFingersRigBuilder(FkRigBuilder):
@@ -32,11 +35,15 @@ class HandFingersRigBuilder(FkRigBuilder):
         return [child.model for child in self.children]
 
     def _create_fingers_anim(self):
-        limbs = list(self.children_models)
-        limbs.insert(0, self.model)
-        fk_dimensions = get_dimensions((self.parent.fk_anims[-1], ))
-        dimensions = get_dimensions_from_transforms(limbs)
-        final_dimensions = [dimensions[0], fk_dimensions[1], dimensions[2]]
+        limbs = self.get_children(recursive=True)
+        limb_models = [limb.model for limb in limbs]
+        limb_models.insert(0, self.model)
+        LOGGER.info(f'Getting dimensions from limb_models: {limb_models}...')
+        dimensions = get_dimensions_from_transforms(limb_models)
+        LOGGER.info(f'dimensions: {dimensions}')
+        # b_box = get_transforms_bounding_box(limb_models)
+        # draw_bounding_box(b_box)
+        scale = (max(dimensions), ) * 3
 
         # TODO - Find a better parent controller (IK/FK, both?)
         parent_controller = self.fk_anims[0]
@@ -46,13 +53,13 @@ class HandFingersRigBuilder(FkRigBuilder):
         fingers_null = self._create_null('fingers',
                                            parent=parent, **kwargs)
         fingers_anim = self._create_anim(name='fingers',
-                                              shape_direction=self.aim_vector,
-                                              shape_preset=ShapePresets.SHIFTEDCUBE,
-                                              scale=dimensions,
-                                              parent=fingers_null,
-                                              parent_controller=parent_controller,
-                                              pymonk_type=Ae.BEND_ANIMS,
-                                              **kwargs)
+                                         shape_direction=self.aim_vector,
+                                         shape_preset=ShapePresets.SHIFTEDCUBE,
+                                         scale=scale,
+                                         parent=fingers_null,
+                                         parent_controller=parent_controller,
+                                         pymonk_type=Ae.BEND_ANIMS,
+                                         **kwargs)
         set_color(fingers_anim, self.ik_color)
 
         spread_anim_attr = self._add_model_attribute(fingers_anim, Ae.SPREAD)

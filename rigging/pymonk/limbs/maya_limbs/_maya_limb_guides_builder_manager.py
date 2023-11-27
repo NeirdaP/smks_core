@@ -208,10 +208,15 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         :param recursive: (bool)
         """
         LOGGER.info(f'Mirroring {self}...')
+        LOGGER.info(f'from_side: {from_side}')
+        LOGGER.info(f'mirror_vector: {mirror_vector}')
+        LOGGER.info(f'custom_shapes: {custom_shapes}')
+        LOGGER.info(f'recursive: {recursive}')
         if self.is_sided and self.side == from_side:
             mirror_limb = self.get_mirror_limb()
             LOGGER.info(f'    mirror_limb: {mirror_limb}')
             if mirror_limb:
+                LOGGER.info(f'custom_shapes: {custom_shapes}')
                 self.guide_builder.mirror(mirror_limb=mirror_limb,
                                           mirror_vector=mirror_vector,
                                           custom_shapes=custom_shapes)
@@ -226,7 +231,10 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         if recursive:
             for child in self.children:
                 child.add_handlers(self.handlers)
-                child.mirror_guides(recursive=recursive)
+                child.mirror_guides(from_side=from_side,
+                                    mirror_vector=mirror_vector,
+                                    custom_shapes=custom_shapes,
+                                    recursive=recursive)
 
     # def delete_guides(self, memory_locs=True, recursive=False):
     #     """

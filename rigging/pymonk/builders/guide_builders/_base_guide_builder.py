@@ -222,7 +222,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     @staticmethod
     def _mirror_nurbs_curve(source_shape, dest_shape):
-        LOGGER.debug(f'Mirroring source_shape: {source_shape} -> '
+        LOGGER.info(f'Mirroring source_shape: {source_shape} -> '
                      f'dest_shape: {dest_shape}...')
         source_points = pm.ls(f'{source_shape}.cv[*]', fl=True)
         dest_points = pm.ls(f'{dest_shape}.cv[*]', fl=True)
@@ -252,6 +252,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                                        f'from self.model ({self.model}), '
                                        f'got {mirror_limb.model}.')
         auto_mirror = mirror_limb.auto_mirror
+        LOGGER.info(f'mirror_limb: {mirror_limb}.auto_mirror:'
+                    f' {mirror_limb.auto_mirror}')
         if not auto_mirror:
             LOGGER.info(f'mirror_limb.model {mirror_limb.model} has '
                         f'auto_mirror {auto_mirror} and will be ignored.')
@@ -280,13 +282,19 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             destination_guide.radius.set(source_guide.radius.get())
 
         source_guide_joints = self.guide_joints
+        LOGGER.info(f'source_guide_joints: {source_guide_joints}')
         destination_guide_joints = mirror_limb.guide_joints
+        LOGGER.info(f'destination_guide_joints: {destination_guide_joints}')
+        LOGGER.info(f'custom_shapes: {custom_shapes}')
         for source_guide_joint, destination_guide_joint in zip(
                 source_guide_joints, destination_guide_joints):
             destination_guide_joint.radius.set(source_guide_joint.radius.get())
             if custom_shapes:
+                LOGGER.info('Mirroring custom_shapes...')
                 source_shape = source_guide_joint.getShape()
+                LOGGER.info(f'source_shape: {source_shape}')
                 dest_shape = destination_guide_joint.getShape()
+                LOGGER.info(f'dest_shape: {dest_shape}')
                 if source_shape and dest_shape:
                     self._mirror_nurbs_curve(source_shape, dest_shape)
 
