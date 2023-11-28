@@ -69,6 +69,8 @@ class _AbstractLimbSettings(object):
         self.stretch_amount = 0
         self.mass_comp_amount = 0
 
+        self.geometries_visibility_switch = False
+
     @property
     def global_index(self):
         return self._global_index

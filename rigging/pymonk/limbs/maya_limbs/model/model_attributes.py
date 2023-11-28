@@ -386,7 +386,8 @@ class AttributesEnum:
                            SYSTEM_NODES,
                            GUIDE_BUILDER_NAMES,
                            MOD_BUILDER_NAMES,
-                           RIG_BUILDER_NAMES)
+                           RIG_BUILDER_NAMES,
+                           GEOMETRIES_VISIBILITY_SWITCH)
 
     # Attributes that should be protected from deletion during delete_attr
     DELETABLE_ATTRIBUTES = (FK, IK, LEADERS_DISPLAY, FOLLOWERS_DISPLAY,
