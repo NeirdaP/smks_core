@@ -103,7 +103,7 @@ def _get_skin_cluster_config_dict(source_skin_cluster, indent=0):
 def copy_skin(source_geo, destination_geo, component_selection=(),
               mirror=None,
               surface_association=SurfaceAssociationsEnum.CLOSEST_POINT,
-              influence_association=('closestJoint', 'oneToOne')):
+              influence_association=('label', 'oneToOne')):
     """
     Copy Skin form source geometry to destination geometry.
     :param source_geo: Skinned geometry
@@ -125,8 +125,8 @@ def copy_skin(source_geo, destination_geo, component_selection=(),
     :return: None
     """
     ind = Indent(0)
-    LOGGER.debug(BALISE)
-    LOGGER.debug('Copying skin...')
+    LOGGER.info(BALISE)
+    LOGGER.info('Copying skin...')
 
     _check_geo(source_geo)
     _check_geo(destination_geo)
@@ -184,8 +184,8 @@ def copy_skin(source_geo, destination_geo, component_selection=(),
     # Getting destination maximumInfluences ---------------------------
     LOGGER.debug(f"{ind.nt(3)}Getting the maximumInfluences parameter from "
                  "destination_skinCluster...")
-    dest_max_influences = pm.skinCluster(
-        dest_skin_cluster, query=True, maximumInfluences=True)
+    dest_max_influences = pm.skinCluster(dest_skin_cluster, query=True,
+                                         maximumInfluences=True)
     LOGGER.debug(f"{ind.nt(4)}dest_max_influences: {dest_max_influences}")
 
     # Updating max influences if needed -------------------------------
@@ -203,8 +203,10 @@ def copy_skin(source_geo, destination_geo, component_selection=(),
                  f"({dest_skin_cluster}) weights from source_skinCluster "
                  f"({source_skin_cluster})...")
     copy_weights_dict = {'surfaceAssociation': surface_association,
-                         'influenceAssociation': influence_association}
+                         'influenceAssociation': influence_association,
+                         'noMirror': True}
     if mirror:
+        copy_weights_dict['noMirror'] = False
         if mirror == ('l', 'r'):
             copy_weights_dict['mirrorInverse'] = True
         elif mirror == ('r', 'l'):
@@ -212,7 +214,10 @@ def copy_skin(source_geo, destination_geo, component_selection=(),
         else:
             raise RuntimeError(f'Expected l, r or r, l mirror tuple, got: '
                                f'{mirror}.')
-        LOGGER.debug('Copying skinWeights in mirror mode...')
+        LOGGER.info('Copying skinWeights in mirror mode...')
+        LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+        LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
+        LOGGER.info(f'copy_weights_dict: {copy_weights_dict}')
         pm.copySkinWeights(ss=source_skin_cluster, ds=dest_skin_cluster,
                            mirrorMode='YZ', **copy_weights_dict)
     else:
@@ -224,7 +229,6 @@ def copy_skin(source_geo, destination_geo, component_selection=(),
             LOGGER.debug(f"{ind.nt(3)}Copying skin weights from selection "
                          f"{pm.ls(sl=True)}...")
             LOGGER.debug('Copying skinWeights...')
-            copy_weights_dict['noMirror'] = True
             LOGGER.info(f'selection: {pm.ls(sl=True)}')
             LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
             LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
@@ -237,7 +241,9 @@ def copy_skin(source_geo, destination_geo, component_selection=(),
             LOGGER.debug(f"{ind.nt(3)}Copying skin weights from "
                          f"source_skinCluster ({source_skin_cluster}) to "
                          f"destination_skinCluster ({dest_skin_cluster})")
-
+            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
+            LOGGER.info(f'copy_weights_dict: {copy_weights_dict}')
             pm.copySkinWeights(sourceSkin=source_skin_cluster,
                                destinationSkin=dest_skin_cluster,
                                **copy_weights_dict)
