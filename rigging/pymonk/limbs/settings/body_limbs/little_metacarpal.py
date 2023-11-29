@@ -8,3 +8,4 @@ class LittleMetacarpal(Metacarpals):
         self.graph_offset = [2, -2]
         self.offset = (.75, -1, -2.5)
         self.length = 2.5
+        self.cup_factor = 1

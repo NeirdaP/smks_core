@@ -13,6 +13,7 @@ class Finger(SideLimbSettings):
         self.segments = 3
         self.length = 10
         self.spread_factor = 1
+        self.cup_factor = 0
         self.curl_min = 0
         self.curl_max = 90
         self._conditional_rig_builders = [

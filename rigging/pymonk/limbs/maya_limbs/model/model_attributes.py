@@ -60,12 +60,16 @@ class AttributesEnum:
     SPREAD_MAX = DoubleAttr('spread_max', keyable=True, dv=15)
     SPREAD_FACTOR = DoubleAttr('spread_factor', keyable=True,
                                min_value=-1, max_value=1, dv=1)
+    CUP_FACTOR = DoubleAttr('cup_factor', keyable=True,
+                               min_value=-1, max_value=1, dv=1)
     CURL = DoubleAttr('curl', keyable=True, min_value=0, max_value=10)
     CURL_MIN = DoubleAttr('curl_min', keyable=True, dv=0)
     CURL_MAX = DoubleAttr('curl_max', keyable=True, dv=45)
     CURL_LIMIT = DoubleAttr('curl_limit', keyable=True,
                                min_value=-180, max_value=180, dv=45)
-    CUP = DoubleAttr('cup', keyable=True)
+    CUP = DoubleAttr('cup', keyable=True, min_value=0, max_value=10)
+    CUP_MIN = DoubleAttr('cup_min', keyable=True, dv=0)
+    CUP_MAX = DoubleAttr('cup_max', keyable=True, dv=15)
 
 #  __   __        __        ___    ___       __          ___ ___  __
 # |  \ /  \ |  | |__) |    |__      |  |  | /  \     /\   |   |  |__)

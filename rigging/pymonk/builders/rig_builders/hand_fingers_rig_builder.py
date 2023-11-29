@@ -34,6 +34,42 @@ class HandFingersRigBuilder(FkRigBuilder):
     def children_models(self):
         return [child.model for child in self.children]
 
+    def _add_spread_attr(self, fingers_anim, fingers_null):
+        spread_anim_attr = self._add_model_attribute(fingers_anim, Ae.SPREAD)
+
+        spread_attr = self._add_model_attribute(fingers_null, Ae.SPREAD)
+        spread_min_attr = self._add_model_attribute(fingers_null, Ae.SPREAD_MIN)
+        spread_max_attr = self._add_model_attribute(fingers_null, Ae.SPREAD_MAX)
+
+        # Remap Value
+        rv = self._create_node(NodeTypes.REMAP_VALUE,
+                               extra_part=f'{Ae.SPREAD}_remap')
+        pm.connectAttr(spread_anim_attr, rv.inputValue)
+        rv.inputMin.set(Ae.SPREAD.min_value)
+        rv.inputMax.set(Ae.SPREAD.max_value)
+        pm.connectAttr(spread_min_attr, rv.outputMin)
+        pm.connectAttr(spread_max_attr, rv.outputMax)
+
+        pm.connectAttr(rv.outValue, spread_attr)
+
+    def _add_cup_attr(self, fingers_anim, fingers_null):
+        cup_anim_attr = self._add_model_attribute(fingers_anim, Ae.CUP)
+
+        cup_attr = self._add_model_attribute(fingers_null, Ae.CUP)
+        cup_min_attr = self._add_model_attribute(fingers_null, Ae.CUP_MIN)
+        cup_max_attr = self._add_model_attribute(fingers_null, Ae.CUP_MAX)
+
+        # Remap Value
+        rv = self._create_node(NodeTypes.REMAP_VALUE,
+                               extra_part=f'{Ae.CUP}_remap')
+        pm.connectAttr(cup_anim_attr, rv.inputValue)
+        rv.inputMin.set(Ae.CUP.min_value)
+        rv.inputMax.set(Ae.CUP.max_value)
+        pm.connectAttr(cup_min_attr, rv.outputMin)
+        pm.connectAttr(cup_max_attr, rv.outputMax)
+
+        pm.connectAttr(rv.outValue, cup_attr)
+
     def _create_fingers_anim(self):
         limbs = self.get_children(recursive=True)
         limb_models = [limb.model for limb in limbs]
@@ -62,23 +98,8 @@ class HandFingersRigBuilder(FkRigBuilder):
                                          **kwargs)
         set_color(fingers_anim, self.ik_color)
 
-        spread_anim_attr = self._add_model_attribute(fingers_anim, Ae.SPREAD)
-        self._add_model_attribute(fingers_anim, Ae.CUP)
-
-        spread_attr = self._add_model_attribute(fingers_null, Ae.SPREAD)
-        spread_min_attr = self._add_model_attribute(fingers_null, Ae.SPREAD_MIN)
-        spread_max_attr = self._add_model_attribute(fingers_null, Ae.SPREAD_MAX)
-
-        # Remap Value
-        rv = self._create_node(NodeTypes.REMAP_VALUE,
-                               extra_part=f'{Ae.SPREAD}_remap')
-        pm.connectAttr(spread_anim_attr, rv.inputValue)
-        rv.inputMin.set(Ae.SPREAD.min_value)
-        rv.inputMax.set(Ae.SPREAD.max_value)
-        pm.connectAttr(spread_min_attr, rv.outputMin)
-        pm.connectAttr(spread_max_attr, rv.outputMax)
-
-        pm.connectAttr(rv.outValue, spread_attr)
+        self._add_spread_attr(fingers_anim, fingers_null)
+        self._add_cup_attr(fingers_anim, fingers_null)
 
         self.fingers_anim = fingers_anim
         return self.fingers_anim

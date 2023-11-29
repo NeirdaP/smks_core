@@ -11,3 +11,4 @@ class ThumbFinger(Finger):
         self.length = 10
         self.curl_min = 0
         self.curl_max = 30
+        self.cup_factor = 1

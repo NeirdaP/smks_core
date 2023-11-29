@@ -16,8 +16,8 @@ from .geometries_visibility_switch_rig_builder import (
     _GeometriesVisibilitySwitchRigBuilder)
 from .hand_fingers_rig_builder import (HandFingersRigBuilder as
                                        _HandFingersRigBuilder)
-from .hand_ik_parent_switch_rig_builder import (HandIkParentSwitchRigBuilder
-                                                as _HandIkParentSwitchRigBuilder)
+from .hand_ik_parent_switch_rig_builder import (
+    HandIkParentSwitchRigBuilder as _HandIkParentSwitchRigBuilder)
 from .hand_ik_rig_builder import HandIkRigBuilder as _HandIkRigBuilder
 from .herge_eye_rig_builder import HergeEyeRigBuilder as _HergeEyeRigBuilder
 from .ik_parent_switch_rig_builder import (IkParentSwitchRigBuilder as
@@ -25,6 +25,8 @@ from .ik_parent_switch_rig_builder import (IkParentSwitchRigBuilder as
 from .ik_rig_builder import IkRigBuilder as _IkRigBuilder
 from .ik_spline_rig_builder import IkSplineRigBuilder as _IkSplineRigBuilder
 from .leg_ik_rig_builder import LegIkRigBuilder as _LegIkRigBuilder
+from .metacarpal_fk_rig_builder import (MetacarpalFkRigBuilder as
+                                        _MetacarpalFkRigBuilder)
 from .post_rig_builder import PostRigBuilder as _PostRigBuilder
 from .pre_rig_builder import PreRigBuilder as _PreRigBuilder
 from .ribbon_rig_builder import RibbonRigBuilder as _RibbonRigBuilder
@@ -51,6 +53,7 @@ RIG_BUILDERS = (_EyeRigBuilder,
                 _HandIkParentSwitchRigBuilder,
                 _HandIkRigBuilder,
                 _HandFingersRigBuilder,
+                _MetacarpalFkRigBuilder,
                 _FingerFkRigBuilder,
                 _HergeEyeRigBuilder,
                 _IkParentSwitchRigBuilder,
