@@ -280,6 +280,17 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
     return correctiv_bs
 
 
+def set_blendshape_weight(bs_node, blendshape_weight):
+    assert bs_node, (f'Expected a blend shape node, got: {bs_node} of type: '
+                     f'{type(bs_node)}.')
+    # for target in pm.blendShape(bs_node, q=True, target=True):
+    for weight in pm.listAttr(bs_node.w, m=True):
+        # target = target.split(':')[-1]
+        bs = pm.Attribute(f'{str(bs_node)}.{weight}')
+        # pm.setAttr(bs, 1)
+        bs.set(blendshape_weight)
+
+
 def add_input_blendshape(
         target_geo, base_geo, front_of_chain=True, prefix='',
         topology_check=False, naming_convention=None,
@@ -316,8 +327,8 @@ def add_input_blendshape(
     if pm.objExists(bs_node_name):
         LOGGER.warning(f'Name {bs_node_name} already exists')
         bs_node = pm.PyNode(bs_node_name)
-        bs_node = pm.blendShape(bs_node, e=True,
-                                t=(base_geo, 1, target_geo, 1.0))
+        pm.blendShape(bs_node, e=True, t=(base_geo, 1, target_geo, 1.0))
+        LOGGER.info(f'bs_node: {bs_node}')
     else:
         pm.select(clear=True)
         LOGGER.debug(f'target_geo: {target_geo}')
@@ -328,15 +339,9 @@ def add_input_blendshape(
         bs_node = pm.blendShape(target_geo, base_geo, frontOfChain=front_of_chain,
                                 topologyCheck=topology_check,
                                 name=bs_node_name)[0]
+        LOGGER.info(f'bs_node: {bs_node}')
 
-    # for target in pm.blendShape(bs_node, q=True, target=True):
     if blendshape_weight:
-        for weight in pm.listAttr(bs_node.w, m=True):
-            # target = target.split(':')[-1]
-            LOGGER.debug(f'{ind.nt(1)}bs_node: {bs_node}')
-            LOGGER.debug(f'{ind.nt(1)}weight: {weight}')
-            bs = pm.Attribute(f'{str(bs_node)}.{weight}')
-            LOGGER.debug(f'{ind.nt(2)}Setting weight {weight} value to 1...')
-            # pm.setAttr(bs, 1)
-            bs.set(blendshape_weight)
+        set_blendshape_weight(bs_node, blendshape_weight)
+
     return bs_node

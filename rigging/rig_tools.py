@@ -39,8 +39,18 @@ def create_controller(shape_type, name='new_controller', suffix='anim',
     return curve_item
 
 
-def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION, extra_part=''):
-    """Add a null as a parent of the given item."""
+def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION,
+             extra_part='', ignore_connected_attrs=False):
+    """
+    Add a null as a parent of the given item.
+    :param item:
+    :param naming_convention:
+    :param extra_part:
+    :param ignore_connected_attrs: set to true if you want to ignore
+    attributes sans cannot be reset (locked or connected attributes) during the
+    function.
+    :return:
+    """
 
     valid_types = (pm.nt.Transform, pm.nt.Joint)
     if type(item) not in valid_types:
@@ -83,7 +93,7 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION, extra_part=''):
 
     # Create null -------------------------------------------------------------
     new_null = pm.createNode('transform', n=null_name)
-    LOGGER.debug('new_null: {}'.format(new_null))
+    LOGGER.debug(f'new_null: {new_null}')
     pm.xform(
         new_null, ws=True, matrix=pm.xform(item, q=True, ws=True, matrix=True))
     if item.getParent():
@@ -93,8 +103,12 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION, extra_part=''):
     if item.type() == 'joint':
         for channel in ('r', 'jo'):
             for axis in 'xyz':
-                attr = pm.Attribute(item + '.' + channel + axis)
-                attr.set(0)
+                attr = pm.Attribute(f'{item}.{channel}{axis}')
+                try:
+                    attr.set(0)
+                except RuntimeError as e:
+                    if not ignore_connected_attrs:
+                        raise e
 
     LOGGER.debug('new_null: {}'.format(new_null))
     # -------------------------------------------------------------------------
@@ -103,9 +117,9 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION, extra_part=''):
 
 
 @decorators.undoable
-def add_nulls(items):
+def add_nulls(items, *args, **kwargs):
     """Add nulls as parent of each given items."""
-    return [add_null(item) for item in items]
+    return [add_null(item, *args, **kwargs) for item in items]
 
 
 @decorators.undoable

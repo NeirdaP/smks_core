@@ -1,17 +1,91 @@
 """Rig Fk Chain Module."""
-import smks_core.utils.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE
-# import pprint
 import pymel.core as pm
 import maya.cmds as mc
-from smks_core.utils.maya import attributes
-from ..utils.maya.attributes import connections
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import AXES
-from smks_core.utils.maya import naming as maya_name
+
+from smks_core.logging import LOGGER, SPACE
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.rigging import naming
-from . import display, lib, rig_tools, maya_abstract
+from smks_core.rigging.shapes_lib import ShapePresets
+
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya.axes import AXES
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import naming as maya_name
+from smks_core.utils.maya.attributes.add import add_attr, add_separator
+from smks_core.utils.maya.attributes import connections
+
+from smks_core.rigging import (display, rig_tools, maya_abstract, naming,
+                               DEFAULT_AIM_AXIS)
+from smks_core.rigging.rig_tools import add_nulls, add_null
+from smks_core.rigging.shapes import update_with_nurbs
+
+
+def rig_fk_chain(leader=None, anims=tuple(),
+                 shape_direction=DEFAULT_AIM_AXIS,
+                 shape_preset=ShapePresets.SPHERE):
+    """
+    Grants similar results as Pymonk FkChainRigBuilder starting from an
+    already existing rigged fk chain.
+    The last controller is used as the leader and drives the rotations and
+    scales of all the parent fk controllers in the chain through an extra
+    connected null that is added between the controller and its original
+    parent null.
+    A custom attribute is also added to display or hide the parent
+    controllers' shapes.
+    :param leader: animation controller meant to drive the other anims'
+    rotations.
+    :param anims: animation controllers meant to be driven by leader's
+    rotations.
+    :param shape_direction: main axis of the fk chain (default is Y, (0, 1, 0)).
+    :param shape_preset: name of the shape preset (default is 'Sphere').
+    :return: None
+    """
+    if not leader and not anims:
+        selected_items = pm.ls(sl=True, type='transform')
+        leader = selected_items[-1]
+        anims = selected_items[:-1]
+    assert leader, (f'Expected a leader anim controller, got: {leader} of type '
+                    f'{type(leader)}.')
+    assert anims, (f'Expected anims controllers, got: {anims} of type '
+                    f'{type(anims)}.')
+    offset_visibility_attr = add_attr(leader, 'bool', ln='offset_visibility')
+    results = update_with_nurbs((leader,),  replace=True,
+                                shape_direction=shape_direction,
+                                shape_preset=shape_preset)
+
+    for anim in anims:
+        shapes = anim.getShapes()
+        for shape in shapes:
+            pm.connectAttr(offset_visibility_attr, shape.v)
+    connected_nulls = add_nulls(anims, extra_part='connected')
+    for null in connected_nulls:
+        pm.connectAttr(leader.r, null.r)
+        pm.connectAttr(leader.s, null.s)
+
+def add_remote_skin_connect_nulls(joints):
+    for joint in joints:
+        LOGGER.info(f'Creating connected null for joint: {joint}')
+        connected_null = add_null(joint, extra_part='connected',
+                                  ignore_connected_attrs=True)
+        LOGGER.info(f'connected_null: {connected_null}')
+
+        LOGGER.info(f'Getting anim_null_name from joint: {joint}...')
+        connected_null_name = connected_null.nodeName()
+        anim_null_name = connected_null_name.replace('_skin_', '_anim_')
+        LOGGER.info(f'anim_null_name: {anim_null_name}')
+        assert anim_null_name != connected_null_name, (
+            f'Expected a different name for anim_null_name and '
+            f'connected_null_name, got: {anim_null_name} '
+            f'({connected_null_name}).')
+        anim_nulls = pm.ls(anim_null_name)
+        amount = len(anim_nulls)
+        assert amount == 1, (f'Expected only one matching anim_null, '
+                             f'got {amount}: {anim_nulls}')
+        anim_null = anim_nulls[0]
+        pm.connectAttr(anim_null.t, connected_null.t)
+        pm.connectAttr(anim_null.r, connected_null.r)
+        pm.connectAttr(anim_null.s, connected_null.s)
+
+
 
 
 class RigFkChain(maya_abstract.MayaAbstract):
@@ -41,11 +115,11 @@ class RigFkChain(maya_abstract.MayaAbstract):
     def __init__(
             self, naming_convention=DEFAULT_NAMING_CONVENTION, *args, **kwargs):
         """Constructor."""
-        super(RigFkChain, self).__init__()
+        super().__init__()
 
         self.type = kwargs.get('type', self.DEFAULT_TYPE)
         self.attrs = kwargs.get('attrs', self.DEFAULT_ATTRS)
-        self.direction = kwargs.get('direction', lib.DEFAULT_DIRECTION)
+        self.direction = kwargs.get('direction', DEFAULT_AIM_AXIS)
         self.masters = kwargs.get('masters', [])
         self.root_override = kwargs.get('root_override', None)
         self.default_mult_ratio = kwargs.get('default_mult_ratio', 1.0)
@@ -378,49 +452,40 @@ class RigFkChain(maya_abstract.MayaAbstract):
         LOGGER.info('{}creating custom attributes...'.format(
             SPACE * (1 + indent)))
         LOGGER.info('{}Adding separator...'.format(SPACE * (2 + indent)))
-        smks_core.utils.maya.attributes.add.add_separator(
-            item_short, '_'.join([self.MULT_ATTR, str(attr), 'ctrl']))
+        add_separator(item_short, '_'.join([self.MULT_ATTR, str(attr), 'ctrl']))
 
-        LOGGER.info('{}Adding mult_ratio_attr...'.format(
-            SPACE * (2 + indent)))
-        mult_ratio_attr = smks_core.utils.maya.attributes.add.add_attr(
-            item,
-            'double',
-            self._get_mult_ratio_attr(attr),
-            dv=self.default_mult_ratio)
-        LOGGER.info(
-            '{}mult_ratio_attr: {}'.format(
-                SPACE * (3 + indent), mult_ratio_attr))
+        LOGGER.info('{}Adding mult_ratio_attr...'.format(SPACE * (2 + indent)))
+        mult_ratio_attr = add_attr(item, 'double',
+                                   self._get_mult_ratio_attr(attr),
+                                   dv=self.default_mult_ratio)
+        LOGGER.info('{}mult_ratio_attr: {}'.format(SPACE * (3 + indent),
+                                                   mult_ratio_attr))
 
-        LOGGER.info('{}Adding mult_attrs...'.format(SPACE))
-        attr_name = '{}_{}'.format(self.MULT_ATTR, str(attr))
-        LOGGER.info('Adding attr: {} on item {}...'.format(attr_name, item))
-        LOGGER.info(
-            "attributes.add_attr('{}', 'double3', '{}', children={})".format(
-                item, attr_name, caps_axes))
-        mult_attr = smks_core.utils.maya.attributes.add.add_attr(
-            item, 'double3', attr_name, children=caps_axes)
-        LOGGER.info('{}mult_attr: {}'.format(
-            SPACE * (1 + indent), mult_attr))
+        LOGGER.info(f'{SPACE}Adding mult_attrs...')
+        attr_name = f'{self.MULT_ATTR}_{str(attr)}'
+        LOGGER.info(f'Adding attr: {attr_name} on item {item}...')
+        LOGGER.info(f"attributes.add_attr('{item}', 'double3', '{attr_name}', "
+                    f"children={caps_axes})")
+        mult_attr = add_attr(item, 'double3', attr_name,
+                             children=caps_axes)
+        LOGGER.info(f'{SPACE * (1 + indent)}mult_attr: {mult_attr}')
 
-        LOGGER.info(
-            '{}mult_attr: {}'.format(SPACE * (1 + indent), mult_attr))
+        LOGGER.info(f'{SPACE * (1 + indent)}mult_attr: {mult_attr}')
 
         # Create Multiply Divide
         md = pm.createNode(
             'multiplyDivide', n='_'.join([item_short, attr, 'md']))
-        source_attr = pm.Attribute('{}.{}'.format(item, attr))
+        source_attr = pm.Attribute(f'{item}.{attr}')
         pm.connectAttr(source_attr, md.input1)
         for axis in caps_axes:
-            dest_attr = '{}.input2{}'.format(md, axis)
-            LOGGER.info(
-                '{}Connecting mult_attr {} -> {}'.format(
-                    SPACE * (1 + indent), mult_ratio_attr, dest_attr))
+            dest_attr = f'{md}.input2{axis}'
+            LOGGER.info(f'{SPACE * (1 + indent)}Connecting mult_attr '
+                        f'{mult_ratio_attr} -> {dest_attr}')
             pm.connectAttr(mult_ratio_attr, dest_attr)
         pm.connectAttr(md.output, mult_attr)
 
         for attr in (mult_attr, ):
-            LOGGER.info('Locking attr {} ...'.format(attr))
+            LOGGER.info(f'Locking attr {attr} ...')
             attr.set(lock=True)
 
         return mult_attr
@@ -435,26 +500,20 @@ class RigFkChain(maya_abstract.MayaAbstract):
     def _print_masters(self):
         LOGGER.info('self.masters:')
         for master in self.masters:
-            LOGGER.info('{}- {}'.format(SPACE, master))
+            LOGGER.info(f'{SPACE}- {master}')
 
     def _weight_attrs(self, item, attrs, prev_master, next_master, indent=0):
-        LOGGER.info('{}weighting attributes...'.format(SPACE * (1 + indent)))
-        LOGGER.info('{}attrs: {}'.format(SPACE * (2 + indent), attrs))
-        LOGGER.info('{}prev_master: {}'.format(
-            SPACE * (2 + indent), prev_master))
-        LOGGER.info('{}next_master: {}'.format(
-            SPACE * (2 + indent), next_master))
+        LOGGER.info(f'{SPACE * (1 + indent)}weighting attributes...')
+        LOGGER.info(f'{SPACE * (2 + indent)}attrs: {attrs}')
+        LOGGER.info(f'{SPACE * (2 + indent)}prev_master: {prev_master}')
+        LOGGER.info(f'{SPACE * (2 + indent)}next_master: {next_master}')
         if prev_master is next_master:
             raise RuntimeError(
                 'prev and next masters should not be the same ({}, {})'.format(
                     prev_master, next_master))
         for attr in attrs:
-            self._weight_attr(
-                item,
-                attr=attr,
-                prev_master=prev_master,
-                next_master=next_master,
-                indent=indent + 3)
+            self._weight_attr(item, attr=attr, prev_master=prev_master,
+                              next_master=next_master, indent=indent + 3)
 
     def _connect_attrs(self):
         step = float(1000) / len(self.items)
