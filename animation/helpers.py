@@ -1,7 +1,13 @@
 import pymel.core as pm
+
+from smks_core.logging import LOGGER
+from smks_core.rigging.connections import get_incoming_connections
+from smks_core.utils.maya.animation import ANIM_CURVE_TYPES
+
+from smks_core.utils.maya.attributes import get_item_attrs
 from smks_core.utils.maya.bounding_boxes import get_dimensions
 from smks_core.utils.maya.attributes.add import add_attr
-
+from smks_core.utils.maya.decorators import undoable
 
 TARGET_ATTR = 'ws_target'
 
@@ -97,3 +103,95 @@ def remove_world_space_leader(item):
             pm.setKeyframe(target, attribute=full_attribute)
 
     pm.delete(get_constraints(target, attributes), item)
+
+
+def get_mirror_value(attr):
+    """
+
+    :param attr: attribute to get mirror value from
+    :type attr: pm.nt.Attribute
+    :return: numeric value to get the mirrored transformation from given attr.
+    """
+    LOGGER.info(f'Getting mirror value for attribute: {attr}')
+    original_value = attr.get()
+    LOGGER.info(f'original_value: {original_value}')
+
+    mirrored_value = original_value * -1
+    LOGGER.info(f'mirrored_value: {mirrored_value}')
+    return mirrored_value
+
+
+
+def mirror_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
+    """
+    Mirror item attributes' value for animation mirror pose
+    :param item: Item to mirror
+    :type item: pm.nt.Transform
+    :param attr_exceptions: attribute name exceptions
+    :type attr_exceptions: tuple
+    :param type_exceptions: attribute type exceptions
+    :type type_exceptions: tuple
+    :return:
+    """
+    kwargs = {'short_names': True, 'unlocked': True}
+
+    all_attrs = get_item_attrs(item, **kwargs)
+
+    # List user attributes
+    user_attributes = pm.listAttr(item, k=True, ud=True)
+
+    mirrored = []
+    skipped = []
+    for i, attr in enumerate(all_attrs):
+        try:
+            full_attr = pm.Attribute(f'{item}.{attr}')
+            if full_attr.type() in type_exceptions:
+                raise TypeError(f'{attr} is of a type_exception '
+                                f'({full_attr.type()}).')
+            # check if attr is in attr_exceptions
+            elif attr in attr_exceptions:
+                raise AttributeError(f'{attr} is an attr_exception.')
+            else:
+                # get mirror value
+                mirror_value = get_mirror_value(full_attr)
+
+                for flag in ('lock',):
+                    info = pm.getAttr(full_attr, **{flag: True})
+                    if pm.getAttr(full_attr, **{flag: True}):
+                        raise RuntimeError(f'{attr} is locked.')
+
+                # connections = pm.listConnections(full_attr)
+                connections = get_incoming_connections(full_attr)
+                if connections:
+                    for source_plug, dest_plug in connections:
+                        source_type = source_plug.node().type()
+                        if source_type not in ANIM_CURVE_TYPES:
+                            raise RuntimeError(f'{attr} is connected to a node '
+                                               f'of type {source_type}. Only '
+                                               f'Animation Curve connections '
+                                               f'are allowed.')
+
+            LOGGER.info(f'Applying mirror value: {mirror_value} to attribute '
+                        f'{full_attr}.')
+            full_attr.set(mirror_value)
+            pm.setKeyframe(item, attribute=attr, t=[pm.currentTime(), ] * 2)
+            mirrored.append(attr)
+        except Exception as e:
+            LOGGER.warning(f"Skipping attr {attr} because: {e}")
+            skipped.append(attr)
+
+@undoable
+def mirror_items_attrs(items, attr_exceptions=()):
+    if not items:
+        return 0
+    items_amount = len(items)
+    amount = 0
+
+    for i, item in enumerate(items):
+        if mirror_item_attrs(item, attr_exceptions=attr_exceptions):
+            amount += 1
+    message = '{}mirrored {}/{} item{}.'.format(
+        'Successfully ' * (amount > 0),
+        amount, items_amount, 's' * (items_amount > 1))
+    LOGGER.info(message)
+    return amount

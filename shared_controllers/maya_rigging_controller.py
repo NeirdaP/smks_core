@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.animation.helpers import mirror_items_attrs
 from smks_core.exceptions import NoSkinClusterError
 from smks_core.logging import LOGGER
 from smks_core.pipe.skinning import mass_skin_export
@@ -9,8 +10,8 @@ from smks_core.rigging.connections import (select_in_msh, select_out_msh,
                                            connect_meshes, )
 
 from smks_core.rigging.rig_tools import add_nulls, add_cancel_nulls
-from smks_core.rigging.reset_attributes import reset_item_attrs, \
-    reset_items_attrs
+from smks_core.rigging.reset_attributes import (reset_item_attrs,
+                                                reset_items_attrs, )
 
 from smks_core.shared_controllers.maya_scene_controller import \
     MayaSceneController
@@ -122,6 +123,11 @@ class MayaRiggingController(MayaSceneController):
     @undoable
     def reset_anim_controllers(anim_controllers):
         reset_items_attrs(anim_controllers)
+
+    @staticmethod
+    @undoable
+    def mirror_anim_controllers(anim_controllers):
+        mirror_items_attrs(anim_controllers)
 
     @staticmethod
     @undoable

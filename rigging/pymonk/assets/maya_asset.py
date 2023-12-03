@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 from smks_core.pipe.skinning import mass_skin_restore
-
-from smks_core.rigging.pymonk.assets._maya_asset_structure_manager import  (
-    _MayaAssetStructureManager)
+from smks_core.rigging.pymonk.assets._maya_asset_animation_manager import \
+    _MayaAssetAnimationManager
+from smks_core.utils.maya.decorators import undoable
 
 from smks_core.utils.maya.xforms import get_mirror_position
 from smks_core.utils.maya.sides import get_mirror_side_name
@@ -17,7 +17,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
 from smks_core.utils.python.decorators import measure_elapsed_time
 
 
-class MayaAsset(_MayaAssetStructureManager):
+class MayaAsset(_MayaAssetAnimationManager):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

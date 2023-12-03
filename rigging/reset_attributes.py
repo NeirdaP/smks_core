@@ -390,12 +390,12 @@ def get_reset_value(
 
 @undoable
 def reset_item_attrs(
-        item, attr_exceptions=[], type_exceptions=('string',), indent=0):
+        item, attr_exceptions=(), type_exceptions=('string',), indent=0):
     """Reset given item's attributes."""
     ind = Indent(indent)
 
     # type_exceptions = ('string',)
-
+    attr_exceptions = list(attr_exceptions)
     kwargs = {'short_names': True, 'unlocked': True}
 
     all_attrs = get_item_attrs(item, **kwargs)
@@ -486,7 +486,7 @@ def check_anim_controllers_list(anim_controllers=[], indent=0):
 
 
 @undoable
-def reset_items_attrs(items, attr_exceptions=[]):
+def reset_items_attrs(items, attr_exceptions=()):
     """Reset given items' attributes."""
     if not items:
         return 0

@@ -34,6 +34,7 @@ from smks_core.rigging.pymonk.settings.graph_settings import (
     get_units_from_pixels)
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.xforms import get_world_matrix, set_world_matrix
+from smks_core.utils.python.decorators import measure_elapsed_time
 
 
 class MayaLimbModelManager(_MayaLimbProgressManager):
@@ -101,6 +102,10 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             f'Expected settings of type LimbSettings, got: {limb_settings} of '
             f'type {type(limb_settings)}.')
         self._limb_settings = limb_settings
+
+    @property
+    def namespace(self):
+        return self.model.namespace()
 
     @property
     def protected_groups(self):
@@ -441,7 +446,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     #
     #     return list(limbs_of_type)
 
-    def filter_limbs(self, limb_type, side=None, increment=None):
+    def filter_limbs(self, limb_type, side=None, increment=None,
+                     namespace=None):
         """
         Return a list of MayaLimb instances with the given limb_type
         :param limb_type: limb_type
@@ -450,35 +456,40 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         :type side: str, unicode
         :param increment: limbs increment (when more than one of the same type)
         :type increment: int, None
+        :param namespace: limbs namespace
+        :type namespace: str, None
         :return: list of PymelLimb instances
         :rtype: list
         """
         limbs_of_type = []
         all_limbs = map(self._LIMB_TYPE, self.get_limb_models())
         for limb in all_limbs:
-            if limb.type == limb_type and (
-                    side is None or limb.side == side) and (
-                    increment is None or limb.increment == increment):
+            if all([limb.type == limb_type,
+                   side is None or limb.side == side,
+                   increment is None or limb.increment == increment,
+                   namespace is None or limb.namespace == namespace]):
                 limbs_of_type.append(limb)
 
         return limbs_of_type
 
+    @measure_elapsed_time
     def get_mirror_limb(self, ignore_increment=False):
         """
         Return a limb with the same type and increment as self, but the opposite
         side. If given pymel limbs is center sided, returns None.
-        :param ignore_increment: True if increment should matched of False.
+        :param ignore_increment: True if increment should match of False.
         :type ignore_increment: bool
         :return: mirror pymel limbs
         :rtype: PymelLimb
         :raises
-            NoMirrorLimbError: if no mirror PymelLimb could be found.
-            IndexError: if more than 1 mirror PymelLimb has been found.
+            NoMirrorLimbError: if no mirror LimbModel could be found.
+            IndexError: if more than 1 mirror LimbModel has been found.
         """
         mirror_limbs = self.filter_limbs(
             limb_type=self.type,
             side=get_mirror_side_name(self.side),
-            increment=None if ignore_increment else self.increment)
+            increment=None if ignore_increment else self.increment,
+            namespace=self.namespace)
         if not mirror_limbs:
             raise NoMirrorLimbError(f'Could not find any mirror limb from '
                                     f'{self}.')
