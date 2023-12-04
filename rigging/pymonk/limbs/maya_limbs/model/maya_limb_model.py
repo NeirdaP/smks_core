@@ -60,13 +60,19 @@ class MayaLimbModel(_AbstractPymelLimb):
                                 min_value=min_value, max_value=max_value,
                                 keyable=keyable)
 
-
+    @property
+    def limb_type(self):
+        return self.otherType.get()
 
     @property
     def is_root(self):
-        if self.otherType.get() != PymonkEnum.ROOT:
+        if self.limb_type != PymonkEnum.ROOT:
             return False
         return True
+
+    @property
+    def limb_increment(self):
+        return self.increment.get()
 
     @staticmethod
     def get_any_attribute(node, attribute_name):

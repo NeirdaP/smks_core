@@ -112,7 +112,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return self.get_elements(Ae.PROTECTED_ELEMENTS)
 
     @classmethod
-    def get_limb_models_of_type(cls, limb_type, side=None, increment=None):
+    def get_limb_models_of_type(cls, limb_type, side=None, increment=None,
+                                cached_limb_models=()):
         """
         Return a list of PymelLimb instances with the given limb_type
         :param limb_type: limb_type
@@ -121,11 +122,19 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         :type side: str, unicode
         :param increment: limbs increment (when more than one of the same type)
         :type increment: int, None
+        :param cached_limb_models: limbs increment (when more than one of the
+        same type)
+        :type cached_limb_models: int, None
         :return: list of PymelLimb instances
         :rtype: list
         """
+        if not cached_limb_models:
+            limb_models = cls.get_limb_models()
+        else:
+            limb_models = cached_limb_models
+
         limb_models_of_type = set()
-        for limb_model in cls.get_limb_models():
+        for limb_model in limb_models:
             limb_model_type = limb_model.otherType.get()
             if limb_model_type == limb_type:
                 if side is None and increment is None:
@@ -446,8 +455,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     #
     #     return list(limbs_of_type)
 
+    @measure_elapsed_time
     def filter_limbs(self, limb_type, side=None, increment=None,
-                     namespace=None):
+                          namespace=None):
         """
         Return a list of MayaLimb instances with the given limb_type
         :param limb_type: limb_type
@@ -465,14 +475,13 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         all_limbs = map(self._LIMB_TYPE, self.get_limb_models())
         for limb in all_limbs:
             if all([limb.type == limb_type,
-                   side is None or limb.side == side,
-                   increment is None or limb.increment == increment,
-                   namespace is None or limb.namespace == namespace]):
+                    side is None or limb.side == side,
+                    increment is None or limb.increment == increment,
+                    namespace is None or limb.namespace == namespace]):
                 limbs_of_type.append(limb)
 
         return limbs_of_type
 
-    @measure_elapsed_time
     def get_mirror_limb(self, ignore_increment=False):
         """
         Return a limb with the same type and increment as self, but the opposite
@@ -485,11 +494,11 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             NoMirrorLimbError: if no mirror LimbModel could be found.
             IndexError: if more than 1 mirror LimbModel has been found.
         """
-        mirror_limbs = self.filter_limbs(
-            limb_type=self.type,
-            side=get_mirror_side_name(self.side),
-            increment=None if ignore_increment else self.increment,
-            namespace=self.namespace)
+        kwargs = {'limb_type': self.type,
+                  'side': get_mirror_side_name(self.side),
+                  'increment': None if ignore_increment else self.increment,
+                  'namespace': self.namespace}
+        mirror_limbs = self.filter_limbs(**kwargs)
         if not mirror_limbs:
             raise NoMirrorLimbError(f'Could not find any mirror limb from '
                                     f'{self}.')

@@ -2,7 +2,7 @@
 from maya import cmds
 from smks_core.logging import LOGGER
 from smks_core.rigging import switch_kinematics as sk
-from smks_core.rigging import reset_attributes
+from smks_core.rigging.reset_attributes import reset_items_attrs
 
 FACIAL_NS = 'facial:'
 ABX_SUFFIX = '_PIKR'
@@ -111,7 +111,7 @@ def switch_kinematics_on_selected():
 # |  _ <  __/\__ \  __/ |_   / ___ \ |_| |_| |
 # |_| \_\___||___/\___|\__| /_/   \_\__|\__|_|
 def reset_selected():
-    reset_attributes.reset_items_attrs(cmds.ls(sl=True, type='transform'))
+    reset_items_attrs(cmds.ls(sl=True, type='transform'))
 
 
 #  ____       _           _   _

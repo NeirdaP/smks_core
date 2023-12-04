@@ -17,7 +17,27 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    def get_limb_from_anim(self, anim):
+    @staticmethod
+    def filter_connection(connection, attr_filter):
+        for filter_attr in attr_filter:
+            connection_attr_name = connection.attrName()
+            LOGGER.info(f'looking if filter_attr ({filter_attr}) == '
+                        f'connection_attr_name ({connection_attr_name}).')
+            if filter_attr == connection.attrName():
+                LOGGER.info('returning True.')
+                return True
+        LOGGER.info('Connection did not pass the filter. Returning False.')
+        return False
+
+    def get_limb_from_anim(self, anim, attr_filter=()):
+        """
+        get limb from anim by following the Ae.LIMB_PART_TYPE attribute.
+        Optionally filter
+        :param anim:
+        :param attr_filter: optional filter to identify the attribute from the
+        limb side (e.g.: Ae.FK_ANIMS).
+        :return:
+        """
         attribute = f'{anim}.{Ae.LIMB_PART_TYPE}'
         connections = pm.listConnections(attribute, p=True)
         connections_amount = len(connections)
@@ -25,6 +45,10 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
                                     f'{attribute}, got {connections_amount}: '
                                     f'{connections}.')
         connection = connections[0]
+        if attr_filter:
+            valid = self.filter_connection(connection, attr_filter)
+            if not valid:
+                return None, None
         index = connection.index()
         limb_model = connection.node()
         assert isinstance(limb_model, self._LIMB_MODEL_TYPE)
@@ -67,7 +91,8 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
             pm.xform(anim, **_kwargs)
 
     @measure_elapsed_time
-    def get_mirror_table(self, anims, from_side=PymonkEnum.LEFT):
+    def get_mirror_table(self, anims, from_side=PymonkEnum.LEFT,
+                         attr_filter=(Ae.FK_ANIMS, )):
         """
         Get mirror table from given animation controllers.
         If recursive argument is set to True, also runs on every child limb
@@ -75,10 +100,19 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
         :param anims: animation controllers to mirror
         :param from_side: Side name from which operate the mirror (example:
         from Left to Right). (str)
+        :param attr_filter: LimbModel attributes names to filter. If the
+        filter is not an empty tuple, any anim that is not connected to one
+        of the attributes mentioned in the attr_filter is ignored.
         """
         mirror_table = {}
         for anim in anims:
-            limb, index = self.get_limb_from_anim(anim)
+            limb, index = self.get_limb_from_anim(anim,
+                                                  attr_filter=(Ae.FK_ANIMS, ))
+            if limb is None and index is None:
+                LOGGER.warning(f'anim controller {anim} if not in the '
+                               f'attr_filter {attr_filter} list and will be '
+                               f'ignored.')
+                continue
             assert isinstance(limb, self._LIMB_TYPE)
             if limb.is_sided:
                 if limb.side == from_side:
@@ -90,6 +124,7 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
                         mirror_table[anim] = None
             else:
                 mirror_table[anim] = anim
+            self.run_progress_handlers()
         return mirror_table
 
     def mirror_anim(self, anim, mirror_anim, mirror_t_vector=(-1, 1, 1),

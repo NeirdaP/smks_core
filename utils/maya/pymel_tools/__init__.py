@@ -4,6 +4,7 @@ import pymel.core as pm
 from pymel.internal.factories import virtualClasses
 from functools import wraps
 
+from smks_core.utils.python.decorators import measure_elapsed_time
 
 #  ____        __  __      _   _____
 # |  _ \ _   _|  \/  | ___| | |_   _|   _ _ __   ___  ___
@@ -157,26 +158,21 @@ def get_virtual_instance_from_name(name, class_type):
         raise e
 
 
-def list_virtual_instances(class_type, node_type='transform', indent=0):
+@measure_elapsed_time
+def list_virtual_instances(class_type, node_type='transform'):
     """
     List virtual instances, needs to be used with register_virtual_class
     decorator
-    :param class_type:
-    :type class_type:
-    :param node_type: class type inheriting from Pymel Transform
-    :type node_type: pymel.core.nt.Transform
-    :param indent:
-    :type indent:
-    :return:
-    :rtype:
+    :param class_type: Class type to filter instances
+    :type class_type: type
+    :param node_type: Node type to filter instances (default is 'transform')
+    :type node_type: str
+    :return: List of virtual instances
+    :rtype: list
     """
-    virtual_instances = []
-    LOGGER.debug(f'Listing virtual instances of type: {node_type}...')
-    for item in pm.ls(type=node_type):
-        LOGGER.debug(f'item: {item}')
-        if isinstance(item, class_type):
-            virtual_instances.append(item)
-    return virtual_instances
+    return [item for item in pm.ls(type=node_type)
+            if isinstance(item, class_type)]
+
 
 
 def create_new_virtual_instance(instance_name, class_type):

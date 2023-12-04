@@ -1,16 +1,22 @@
 # -*- coding: utf-8 -*-
 # import traceback
 import pymel.core as pm
+
 from ._main import ModelLoc
+
 from smks_core.logging import LOGGER, BALISE, Indent
+
 from smks_core.rigging import naming
-from smks_core.utils.maya import pymel_tools
+
+from smks_core.utils.maya.pymel_tools import (
+    list_virtual_instances, register_virtual_class,
+    create_new_unique_virtual_instance, )
 
 
 #  __        __          __      ___            __  ___    __        __
 # |__) |  | |__) |    | /  `    |__  |  | |\ | /  `  |  | /  \ |\ | /__`
 # |    \__/ |__) |___ | \__,    |    \__/ | \| \__,  |  | \__/ | \| .__/
-@pymel_tools.register_virtual_class(ModelLoc)
+@register_virtual_class(ModelLoc)
 def list_model_locs():
     """
     List all existing instances of ModelLoc in the scene.
@@ -18,10 +24,10 @@ def list_model_locs():
     :return: All instances of ModelLoc in the scene.
     :rtype: list
     """
-    return pymel_tools.list_virtual_instances(ModelLoc)
+    return list_virtual_instances(ModelLoc)
 
 
-@pymel_tools.register_virtual_class(ModelLoc)
+@register_virtual_class(ModelLoc)
 def create_new_model_loc(name):
     """
     Create a new ModelLoc Pymel instance using
@@ -30,7 +36,7 @@ def create_new_model_loc(name):
     :return: new ModelLoc instance
     :rtype: ModelLoc
     """
-    return pymel_tools.create_new_unique_virtual_instance(name, ModelLoc)
+    return create_new_unique_virtual_instance(name, ModelLoc)
 
 
 def test():

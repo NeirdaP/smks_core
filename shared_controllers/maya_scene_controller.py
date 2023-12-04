@@ -63,6 +63,26 @@ class MayaSceneController(object):
         return selected_transforms
 
     @property
+    def selected_controllers(self):
+        """
+        Return every transform from the selected_transforms that has:
+            - at least one nurbsCurve shape.
+            - a name that ends with '_anim'.
+        :return:
+        """
+        selected_controllers = []
+        for transform in self.selected_transforms:
+            shapes = transform.getShapes()
+            valid_shapes = [shape for shape in shapes if isinstance(
+                shape, pm.nt.NurbsCurve)]
+            if all([transform.name().endswith('_anim'), valid_shapes]):
+                selected_controllers.append(transform)
+        if not selected_controllers:
+            raise SelectionError('Please select at least one controller '
+                                 'transform.')
+        return selected_controllers
+
+    @property
     def selected_cameras(self):
         return get_selected_items_of_type('camera')
 
