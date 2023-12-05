@@ -252,6 +252,7 @@ def connect_items(item, controller, tolerance=0.0001):
 
 
 def get_parent(item, last_item, items, last_controller, indent=0):
+    LOGGER.info('Getting best parent for ')
     item_parent = item.getParent()
     if last_controller and item_parent == last_item:
         parent = last_controller
@@ -260,7 +261,8 @@ def get_parent(item, last_item, items, last_controller, indent=0):
     elif item_parent is None:
         parent = None
     else:
-        raise NameError(f'Unable to define proper parent for {item}')
+        raise NameError(f'Expected parent, got: {item_parent}.')
+        # raise NameError(f'Unable to define proper parent for {item}')
     return parent
 
 
@@ -282,7 +284,7 @@ def rig_items(items,
 
     controllers = []
     followers = []
-    parents = []
+    controller_parents = {}
 
     # return controllers
     for i, item in enumerate(items):
@@ -294,12 +296,17 @@ def rig_items(items,
         core_name = naming_convention.get_core_name(item_name)
 
         # Get controller's parent (usually Last controller) -------------------
-        parent = None
+        controller_parent = None
         if reparent:
-            parent = get_parent(
-                item, items[i - 1], items,
-                controllers[-1] if controllers else None)
-            parents.append(parent)
+            item_parent = item.getParent()
+            controller_parent = controller_parents.get(item_parent.name())
+            if not controller_parent:
+                controller_parent = item_parent
+            # controller_parent = get_parent(item,
+            #                     items[i - 1],
+            #                     items,
+            #                     controllers[-1] if controllers else None)
+            # controller_parents[item.name()] = controller_parent
 
         # Get side from item's name through naming_convention -----------------
         side = naming_convention.get_side(item_name)
@@ -309,7 +316,7 @@ def rig_items(items,
             core_name=core_name,
             matrix=matrix,
             naming_convention=naming_convention,
-            parent=parent,
+            parent=controller_parent,
             # ref_transform=None,
             side=side,
             scale=scale,
@@ -317,6 +324,7 @@ def rig_items(items,
             shape_preset=shape_preset,
             transform_type=DEFAULT_TRANSFORM_TYPE
         )
+        controller_parents[item.name()] = controller
         # -----------------------------------------------------------------
 
         nulls = []
