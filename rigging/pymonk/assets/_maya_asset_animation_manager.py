@@ -38,7 +38,10 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
         limb side (e.g.: Ae.FK_ANIMS).
         :return:
         """
-        attribute = f'{anim}.{Ae.LIMB_PART_TYPE}'
+        try:
+            attribute = pm.PyNode(f'{anim}.{Ae.LIMB_PART_TYPE}')
+        except pm.MayaAttributeError:
+            return None, None
         connections = pm.listConnections(attribute, p=True)
         connections_amount = len(connections)
         assert connections_amount, (f'Expected only one connection from '
@@ -60,6 +63,14 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
         mirror_matrix = pm.xform(mirror_anim, q=True, ws=False, matrix=True)
 
         pm.xform(original_anim, ws=False, matrix=mirror_matrix)
+        pm.xform(mirror_anim, ws=False, matrix=original_matrix)
+
+    @staticmethod
+    def copy_anim_xforms(original_anim, mirror_anim=None):
+        original_matrix = pm.xform(original_anim, q=True, ws=False, matrix=True)
+        # mirror_matrix = pm.xform(mirror_anim, q=True, ws=False, matrix=True)
+
+        # pm.xform(original_anim, ws=False, matrix=mirror_matrix)
         pm.xform(mirror_anim, ws=False, matrix=original_matrix)
 
 
@@ -127,7 +138,7 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
             self.run_progress_handlers()
         return mirror_table
 
-    def mirror_anim(self, anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
+    def flip_anim(self, anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
                     mirror_r_vector=(1, -1, -1)):
         if not mirror_anim:
             LOGGER.warning(f'{anim} has no mirror_anim and will be ignored.')
@@ -139,6 +150,42 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
         else:
             self.switch_anim_xforms(anim, mirror_anim)
             return 1
+
+    def mirror_anim(self, anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
+                    mirror_r_vector=(1, -1, -1)):
+        if not mirror_anim:
+            LOGGER.warning(f'{anim} has no mirror_anim and will be ignored.')
+            return 0
+        if anim == mirror_anim:
+            # self.mirror_center_anim(anim, mirror_t_vector=mirror_t_vector,
+            #                         mirror_r_vector=mirror_r_vector)
+            return 0
+        else:
+            self.copy_anim_xforms(anim, mirror_anim)
+            return 1
+
+    @measure_elapsed_time
+    def flip_anims_from_table(
+            self, mirror_table, mirror_t_vector=(-1, 1, 1),
+            mirror_r_vector=(1, -1, -1)):
+        """
+        :param mirror_table:  (dict)
+        :param mirror_t_vector: mirror_t_vector: vector to apply to centered
+        anims translations (tuple)
+        :param mirror_r_vector: mirror_r_vector: vector to apply to centered
+        anims rotations (tuple)
+        :return:
+        """
+        assert isinstance(mirror_table, dict), (
+            f'Expected a dict mirror table, got: {mirror_table} of '
+            f'type({type(mirror_table)}).')
+        result = 0
+        for anim, mirror_anim in mirror_table.items():
+            result += self.mirror_anim(anim, mirror_anim,
+                                       mirror_t_vector=mirror_t_vector,
+                                       mirror_r_vector=mirror_r_vector)
+            self.run_progress_handlers()
+        return result
 
     @measure_elapsed_time
     def mirror_anims_from_table(self, mirror_table, mirror_t_vector=(-1, 1, 1),
