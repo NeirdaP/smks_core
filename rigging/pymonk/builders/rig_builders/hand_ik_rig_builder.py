@@ -76,6 +76,15 @@ class HandIkRigBuilder(IkRigBuilder):
         self._create_ik_offset_anim(scale, matrix)
         pm.parentConstraint(self.ik_offset_anim, root_ik_jnt)
 
+    def _connect_hand_skin_rotation(self):
+        """
+        Connect hand twist rotation into parent's last leader_anim_null's
+        twist rotation (to have the hand twisting the forearm).
+        :return:
+        """
+        pm.connectAttr(self.skin_joints[0].ry,
+                       self.parent.leader_anim_nulls[-1].ry)
+
     def build(self):
         """
         create the whole rig of this limbs
@@ -87,6 +96,7 @@ class HandIkRigBuilder(IkRigBuilder):
             self._create_kinematics_joints(ik=ik)
         self._create_ik_base_anim()
         self._blend_joint_chains()
+        self._connect_hand_skin_rotation()
         self._parent_followers_ik_handles()
         self._create_children_anims_anchor()
 

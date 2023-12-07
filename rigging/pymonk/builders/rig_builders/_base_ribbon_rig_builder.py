@@ -7,7 +7,6 @@ from smks_core.rigging.ribbon_tools import attach_ribbon
 from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.rigging.skinning import copy_skin, prune_skin_weights
-from smks_core.utils.maya.skinning.get import get_skin_cluster
 
 from smks_core.utils.python.math_tools import (similar_float_lists,
                                                compare_list_values)
@@ -16,7 +15,6 @@ from smks_core.utils.maya.display import set_color
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.xforms import position_to_matrix
 
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     ExistingTipJointError, MissingPymelLimbAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -54,10 +52,6 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     # Properties for items to be created
     ribbon_geometry = item_limb_property(Ae.RIBBON_GEOMETRY, None)
-
-    @property
-    def leader_anim_nulls(self):
-        return self.get_elements(Ae.LEADER_ANIM_NULLS)
 
     def _initialize_parameters(self):
         """

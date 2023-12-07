@@ -3,13 +3,10 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    DoubleAttr
+
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.skinning.get import get_skin_cluster
-
-from smks_core.utils.python.math_tools import perpendicular_vector
 
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.blendshape_tools import add_input_blendshape

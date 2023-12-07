@@ -38,6 +38,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def limb_geometries(self):
         return self.get_elements(Ae.LIMB_GEOMETRIES)
 
+    @property
+    def leader_anim_nulls(self):
+        return self.get_elements(Ae.LEADER_ANIM_NULLS)
+
     @staticmethod
     def _add_target_to_blend_matrix_node(blend):
         """

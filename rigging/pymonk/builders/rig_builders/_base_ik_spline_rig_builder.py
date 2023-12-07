@@ -578,13 +578,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         for attribute_name in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
             self.add_attribute(attribute_name)
 
-        LOGGER.info(f'initializing {self}.{Ae.STRETCH_AMOUNT}...')
-        attr = self._initialize_attribute(Ae.STRETCH_AMOUNT)
-        LOGGER.info(f'self.stretch_amount_attr: {attr}')
+        self._initialize_attribute(Ae.STRETCH_AMOUNT)
 
-        LOGGER.info(f'initializing {self}.{Ae.MASS_COMP_AMOUNT}...')
-        attr = self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
-        LOGGER.info(f'self.mass_comp_amount_attr: {attr}')
+        self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
 
         last_joint = None
         last_blend_joint = None
@@ -615,17 +611,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             last_joint = joint
             last_blend_joint = blend_joint
 
-        LOGGER.info('settings:')
         for i, ((start_couple), (end_couple)) in enumerate(settings):
             start_joint, start_blend_joint = start_couple
             end_joint, end_blend_joint = end_couple
-            LOGGER.info(f'    {i} start_joint: {start_joint}, start_blend_joint:'
-                        f' {start_blend_joint}')
-            LOGGER.info(f'    {i} end_joint: {end_joint}, end_blend_joint:'
-                        f' {end_blend_joint}')
             increment = i + 1 if len(settings) > 1 else ''
             self.name_args['core_name'] = f'{self.label}_bend{increment}'
-
             self._build_segment_bend_system(start_couple, end_couple)
 
         self._create_or_update_limb_anim_set(
