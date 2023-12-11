@@ -873,7 +873,22 @@ class IkRigBuilder(_BaseRigBuilder):
             return parent.get_leader_ik_attr_recursive(return_limb=return_limb)
         # return parent.get_switch_anim_recursive(return_limb=return_limb)
 
-    def _connect_ik_state(self):
+    def _lock_attribute(self, destination_attr):
+        """
+        Lock either a given full attribute (node name . attribute name) or an
+        attribute from the limb model (by default if only an attribute name
+        is provided)
+        :param destination_attr: full attribute or only attribute name (str)
+        :return: None
+        """
+        LOGGER.info(f'Locking attribute {destination_attr}...')
+        try:
+            destination_attr = pm.PyNode(destination_attr)
+        except pm.MayaNodeError:
+            destination_attr = self.get_attribute(destination_attr)
+        destination_attr.set(lock=True)
+
+    def _connect_ik_state(self, lock_destination=True):
         """
         Identify the ik_leader_limb (first parent limbs with a switch anim), and
         connects ik state from it.
@@ -887,9 +902,13 @@ class IkRigBuilder(_BaseRigBuilder):
                                f'model: {model}.')
         try:
             LOGGER.info('Connecting ik attributes 2...')
-            self.connect_attr(leader_ik_limb.ik_attr, Ae.IK)
+            self.connect_attr(leader_ik_limb.ik_attr, Ae.IK,
+                              lock_destination=lock_destination)
         except RuntimeError as e:
             LOGGER.warning(str(e))
+            if lock_destination:
+                self._lock_attribute(Ae.IK)
+
         try:
             LOGGER.info('Connecting fk attributes...')
             self.connect_attr(leader_ik_limb.fk_attr, Ae.FK)
