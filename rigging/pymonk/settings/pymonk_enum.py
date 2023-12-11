@@ -55,3 +55,6 @@ class PymonkEnum:
     SIDE_TO_COLOR_IK = {CENTER: LIGHT_YELLOW,
                         LEFT: LIGHT_BLUE,
                         RIGHT: PINK}
+
+    MIRROR_FROM_SIDE = {f'{RIGHT} <- {LEFT}': LEFT,
+                        f'{RIGHT} -> {LEFT}': RIGHT}

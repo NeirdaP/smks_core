@@ -115,6 +115,7 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
         filter is not an empty tuple, any anim that is not connected to one
         of the attributes mentioned in the attr_filter is ignored.
         """
+        LOGGER.info(f'Getting mirror table from side: {from_side}...')
         mirror_table = {}
         for anim in anims:
             limb, index = self.get_limb_from_anim(anim,
@@ -181,7 +182,7 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
             f'type({type(mirror_table)}).')
         result = 0
         for anim, mirror_anim in mirror_table.items():
-            result += self.mirror_anim(anim, mirror_anim,
+            result += self.flip_anim(anim, mirror_anim,
                                        mirror_t_vector=mirror_t_vector,
                                        mirror_r_vector=mirror_r_vector)
             self.run_progress_handlers()
