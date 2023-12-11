@@ -257,13 +257,15 @@ def copy_skin_vertices(source_geo, destination_items):
     if not destination_items:
         raise ValueError('Expected a list of destination items, got {}'.format(
             destination_items))
-    LOGGER.debug('destination_items: {}'.format(destination_items))
+    LOGGER.info('destination_items:')
+    for item in destination_items:
+        LOGGER.info(f'{SPACE}- {item}')
 
     destination_components = shapes.get_atomic_components(destination_items)
     destination_geos = {}
-    LOGGER.debug('destination_components:')
+    LOGGER.info('destination_components:')
     for component in destination_components:
-        LOGGER.debug('{}- {}'.format(SPACE, component))
+        LOGGER.info(f'{SPACE}- {component}')
         geometry_name = component.split('.')[0]
         if geometry_name not in destination_geos:
             destination_geos[geometry_name] = []

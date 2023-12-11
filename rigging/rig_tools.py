@@ -299,7 +299,8 @@ def rig_items(items,
         controller_parent = None
         if reparent:
             item_parent = item.getParent()
-            controller_parent = controller_parents.get(item_parent.name())
+            if item_parent:
+                controller_parent = controller_parents.get(item_parent.name())
             if not controller_parent:
                 controller_parent = item_parent
             # controller_parent = get_parent(item,
