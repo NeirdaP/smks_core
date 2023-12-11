@@ -3,6 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.reset_attributes import store_reset_attr_data
 from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.math_tools import (compare_list_values,
@@ -383,9 +384,19 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             except MissingPymelLimbAttributeError:
                 continue
 
+    def _store_reset_attr_data(self):
+        """
+        Store reset attributes data
+        :return:
+        """
+        kwargs = {'naming_convention': self.naming_convention}
+        for anim in self.anims:
+            store_reset_attr_data(anim, **kwargs)
+
     def _parent_children_elements(self):
         self._parent_children_skin_joints()
         self._parent_children_controllers()
+        self._store_reset_attr_data()
 
     def _auto_color_controllers(self):
         controllers = self.anims
