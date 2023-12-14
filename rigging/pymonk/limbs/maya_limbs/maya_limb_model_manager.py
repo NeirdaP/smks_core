@@ -713,22 +713,6 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         for geo in geometries:
             self.connect_multi_element(geo, Ae.LIMB_GEOMETRIES)
 
-    @unlock_model
-    def delete_attr(self, attribute_model):
-        """
-        delete given attribute
-        :param attribute_model: attribute name
-        :type attribute_model: str
-        """
-        try:
-            attribute = self.get_attribute(attribute_model)
-            LOGGER.info(f'Found attribute: {attribute}')
-            LOGGER.info('Deleting it...')
-            pm.deleteAttr(attribute)
-            # self.model.deleteAttr(attribute)
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.info(f'{self} has no {attribute_model} attribute to delete.')
-
     def remove_limb_geometries(self):
         geometries = self.get_elements(Ae.LIMB_GEOMETRIES)
         self.delete_attr(Ae.LIMB_GEOMETRIES)

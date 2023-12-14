@@ -24,7 +24,9 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
     def __init__(self):
         super().__init__()
         self._DELETE_ATTRIBUTES = set()
-        self._SETTING_ATTRIBUTES = {Ae.LIMB_GEOMETRIES, }
+        self._SETTING_ATTRIBUTES = {Ae.LIMB_GEOMETRIES, Ae.FK_ANIMS,
+                                    Ae.IK_ANIMS, Ae.FOLLOWER_ANIMS,
+                                    Ae.LEADER_ANIMS}
 
     @property
     def _valid_attributes(self):

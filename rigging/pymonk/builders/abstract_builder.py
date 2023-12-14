@@ -944,23 +944,6 @@ class AbstractBuilder(MayaLimbModelManager):
         LOGGER.debug(f'Deleting {self.model}.{attribute_name}...')
         self.delete_attr(attribute_name)
 
-    @unlock_model
-    def reset_multi_attr(self, attribute_name):
-        """
-        reset an attribute from a limbs loc. Deletes all the connections and
-        reset the list
-        :param attribute_name: name of the attribute to reset
-        :type attribute_name: str
-        """
-
-        attribute = self.get_attribute(attribute_name)
-        if not pm.addAttr(attribute, q=True, multi=True):
-            raise PymelLimbMultiAttributeError(f'Cannot reset non-multi '
-                                               f'attribute {attribute}.')
-        LOGGER.debug(f'Deleting {self.model}.{attribute_name}...')
-        self.delete_attr(attribute_name)
-        self.add_attribute(MultiAttr(attribute_name, keyable=False))
-
     def delete_limb_elements(self, attribute_name):
         """
         Delete limbs elements connected to an attribute with given attribute_name

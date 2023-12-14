@@ -81,7 +81,9 @@ class MayaLimb(_MayaLimbRigBuilderManager):
         if not children:
             return recursive_anims
         else:
+            LOGGER.info(f'{self} has {len(children)} children.')
             for child in children:
+                LOGGER.info(f'    - {child}')
                 recursive_anims += child.recursive_child_anims
             return recursive_anims
 
@@ -157,8 +159,14 @@ class MayaLimb(_MayaLimbRigBuilderManager):
             if hasattr(builder, 'actorize_msh_grp'):
                 builder.actorize_msh_grp()
 
-
     def unactorize_msh_grp(self):
         for builder in self.rig_builders:
             if hasattr(builder, 'actorize_msh_grp'):
                 builder.unactorize_msh_grp()
+
+    def _connect_anims(self, anims, pymonk_type):
+        for anim in anims:
+            self.connect_multi_element(anim, pymonk_type)
+
+    def connect_anims(self, anims, pymonk_type):
+        self._connect_anims(anims, pymonk_type)

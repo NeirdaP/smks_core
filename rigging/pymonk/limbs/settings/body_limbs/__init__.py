@@ -1,3 +1,4 @@
+from .additional import Additional
 from .root import Root
 from .chest import Chest
 from .spine import Spine
@@ -30,6 +31,7 @@ from .sole import Sole
 from .cog import Cog
 from .pelvis import Pelvis
 from .hip import Hip
+
 
 # Limbs involved in Body Rigging
 BODY_LIMB_TYPES = (
@@ -65,4 +67,5 @@ BODY_LIMB_TYPES = (
     Toes,
     Sole,
     Root,
+    Additional,
 )

@@ -491,35 +491,6 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         limb_settings_manager = LimbSettingsManager()
         self._limb_settings = limb_settings_manager.get_from_name(self.type)
 
-    @unlock_model
-    def add_limb_attribute(self, model_attribute):
-        """
-        Add a new attribute to self (PymelLimb) and set its default value.
-        :param model_attribute:
-        :type model_attribute: ModelAttribute
-        :return: newly created Pymel attribute.
-        :rtype: pm.Attribute
-        """
-        # self._init_limb_settings()
-        limb_settings = self.limb_settings
-        try:
-            dv = getattr(limb_settings, model_attribute)
-            if dv is not None:
-                model_attribute.dv = dv
-        except AttributeError:
-            pass
-        return self._add_model_attribute(self.model, model_attribute)
-
-    def add_attribute(self, attribute_model):
-        """
-        Add a new attribute to the MayaLimbModel. New attribute's type
-        depends on given attribute_model's properties.
-        :return: pymel instance of an attribute
-        :rtype: pm.Attribute
-        """
-        self.add_limb_attribute(attribute_model)
-        return self.get_attribute(attribute_model)
-
     def get_attribute_or_default_value(self, attribute_model):
         """
         Get the attribute's value from the PymelLimb, unless the attribute is
