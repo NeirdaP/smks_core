@@ -431,10 +431,11 @@ class MayaLimbModel(_AbstractPymelLimb):
         attribute.set(value, lock=True)
 
     def set_attributes_from_dict(self, attributes_dict):
-        LOGGER.debug(f'setting {len(attributes_dict)} attributes from dict...')
         for attribute_name, value in attributes_dict.items():
-            LOGGER.debug(f'{attribute_name}: {value}')
-            self.set_locked_attribute(attribute_name, value)
+            try:
+                self.set_locked_attribute(attribute_name, value)
+            except MissingPymelLimbAttributeError as e:
+                LOGGER.warning(str(e))
         side = attributes_dict.get('side')
         if side:
             color = PymonkEnum.SIDE_TO_COLOR.get(side)
