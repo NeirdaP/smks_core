@@ -7,6 +7,7 @@ from smks_core.rigging.shapes_lib import ShapePresets
 class PymonkEnum:
     ROOT = 'root'
     CUSTOM = 'custom'
+    PYCOEUR = 'pycoeur'
     EYE = 'eye'
     FOOT = 'foot'
     TOES = 'toes'

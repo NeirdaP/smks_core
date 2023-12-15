@@ -5,7 +5,7 @@ from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
 class Custom(CenterLimbSettings):
     def __init__(self, custom_limb_type):
         super().__init__()
-        self.graph_offset = [60, -60]
+        self.graph_offset = [2, -2]
         self.segments = 2
         self.length = 20
         self._custom_limb_type = custom_limb_type.lower()

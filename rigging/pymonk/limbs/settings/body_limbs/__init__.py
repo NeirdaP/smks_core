@@ -1,4 +1,3 @@
-from .additional import Additional
 from .root import Root
 from .chest import Chest
 from .spine import Spine
@@ -67,5 +66,4 @@ BODY_LIMB_TYPES = (
     Toes,
     Sole,
     Root,
-    Additional,
 )

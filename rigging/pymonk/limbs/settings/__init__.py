@@ -7,6 +7,7 @@ from smks_core.rigging.pymonk.limbs.settings.body_limbs import BODY_LIMB_TYPES\
 from smks_core.rigging.pymonk.limbs.settings.facial_limbs import \
     FACIAL_LIMB_TYPES as _FACIAL_LIMB_TYPES
 from smks_core.rigging.pymonk.limbs.settings.custom_limb import Custom
+from smks_core.rigging.pymonk.limbs.settings.pycoeur_limb import Pycoeur
 
 
 class LimbSettingsManager(object):
@@ -17,7 +18,7 @@ class LimbSettingsManager(object):
     FACIAL_LIMB_TYPES = tuple([_ for _ in _FACIAL_LIMB_TYPES])
 
     # Limbs involved in every type of Rigging
-    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES + (Custom,)
+    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES + (Custom, Pycoeur)
 
     # String representation of all limb types
     LIMB_TYPE_NAMES = []

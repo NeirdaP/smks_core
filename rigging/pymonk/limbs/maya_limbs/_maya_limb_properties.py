@@ -346,9 +346,10 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     def anims(self):
         anims = []
         for anim_group in (self.fk_anims,
-                            self.ik_anims,
-                            self.leader_anims,
-                            self.follower_anims):
+                           self.ik_anims,
+                           self.leader_anims,
+                           self.follower_anims,
+                           self.bend_anims):
             if anim_group:
                 anims += anim_group
         return anims
@@ -368,6 +369,10 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def follower_anims(self):
         return self.get_elements(Ae.FOLLOWER_ANIMS)
+
+    @property
+    def bend_anims(self):
+        return self.get_elements(Ae.BEND_ANIMS)
 
     @property
     def graph_direction_x(self):

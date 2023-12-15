@@ -1,14 +1,13 @@
-from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
-    CenterLimbSettings
+from .custom_limb import Custom
 
 
-class Additional(CenterLimbSettings):
+class Pycoeur(Custom):
     """
     Limb that is defined to be a holder for additional animation controllers in
     the Pycoeur.
     """
-    def __init__(self):
-        super().__init__()
+    def __init__(self, custom_limb_type):
+        super().__init__(custom_limb_type)
 
         # self._conditional_guide_builders = [(True, 'GuideBuilder'), ]
         self._conditional_guide_builders = []
