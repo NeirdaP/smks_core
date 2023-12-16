@@ -561,7 +561,10 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 source_value = mirror_limb.get_attribute_value(attr)
                 kwargs['source_value'] = source_value
                 destination_value = method(**kwargs)
-                self.model.set_locked_attribute(attr, destination_value)
+                try:
+                    self.model.set_locked_attribute(attr, destination_value)
+                except RuntimeError as e:
+                    LOGGER.warning(str(e))
 
     def get_structure_dict(self, config=True):
         """
