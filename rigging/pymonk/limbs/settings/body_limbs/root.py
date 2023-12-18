@@ -9,7 +9,8 @@ class Root(CenterLimbSettings):
     def __init__(self):
         super().__init__()
         self.graph_offset = (0, 0)
-        self.graph_direction = (0, 1)
+        self.graph_direction = (0, -1)
+        self.secondary_graph_direction = [1, 0]
         self.offset = (0, 0, 0)
         # self.color = 'green'
         self.length = 1

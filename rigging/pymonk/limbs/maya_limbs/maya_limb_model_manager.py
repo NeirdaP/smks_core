@@ -19,7 +19,8 @@ from smks_core.rigging.pymonk.pymonk_exceptions import (NotDeletedError,
                                                         FollowerError,
                                                         FollowerCycleError,
                                                         NoGuidesError,
-                                                        MissingPymelLimbAttributeError, )
+                                                        MissingPymelLimbAttributeError,
+                                                        BaseGuideError, )
 
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_progress_manager \
     import _MayaLimbProgressManager
@@ -632,16 +633,22 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             radius2}
         """
         matrices_dict = OrderedDict()
-        for guide in self.get_guides_for_placement():
-            if guide:
-                LOGGER.info(f'Getting world matrix from guide {guide}...')
-                matrices_dict[guide.name()] = get_world_matrix(guide)
-                LOGGER.info(f'    matrices_dict[guide.name()]: '
-                            f'{matrices_dict[guide.name()]}')
-        for guide_joint in self.guide_joints:
-            # if guide_joint:
-            LOGGER.info(f'Getting radius from guide_joint {guide_joint}...')
-            matrices_dict[guide_joint.name()] = get_joint_radius(guide_joint)
+        try:
+            guides = self.get_guides_for_placement()
+            for guide in guides:
+                if guide:
+                    LOGGER.info(f'Getting world matrix from guide {guide}...')
+                    matrices_dict[guide.name()] = get_world_matrix(guide)
+                    LOGGER.info(f'    matrices_dict[guide.name()]: '
+                                f'{matrices_dict[guide.name()]}')
+            for guide_joint in self.guide_joints:
+                # if guide_joint:
+                LOGGER.info(f'Getting radius from guide_joint {guide_joint}...')
+                matrices_dict[guide_joint.name()] = get_joint_radius(
+                    guide_joint)
+        except BaseGuideError as e:
+            LOGGER.warning(str(e))
+
         if recursive:
             for child in self.children:
                 matrices_dict.update(child.get_guides_matrix(
