@@ -213,3 +213,15 @@ def get_all_parents(item, all_parents=[]):
         get_all_parents(parent, all_parents=all_parents)
 
     return all_parents
+
+def get_transforms_recursive(items, maya_type='transform'):
+    assert isinstance(items, tuple), ('Expected an iterable of type tuple, '
+                                      f'got: {items} of type {type(items)}.')
+    for item in items:
+        if pm.objExists(item) == 0:
+            raise NameError(f"Item '{item}' doesn't exist.")
+    items_recursive = list(items)
+    items_recursive += pm.listRelatives(items_recursive, ad=True,
+                                        type=maya_type)
+    return items_recursive
+

@@ -6,6 +6,7 @@ from smks_core.pipe.kabaret_tools.burrow_tools import \
     add_selected_to_gpu_controller_set
 
 from smks_core.rigging.attributes import add_scale_attributes
+from smks_core.rigging.connections import get_xform_incoming_connection_nodes
 from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
@@ -84,13 +85,22 @@ class RootRigBuilder(_BaseRigBuilder):
                                 mo=True)
 
     def unactorize_msh_grp(self):
+        """
+        Delete any incoming node connected to the global_msh_grp's xform
+        attributes (tx, ty, tz, rx, ry, rz, sx, sy, sz) to avoid geometries
+        offset (especially when the fly is not at the identity).
+        """
         try:
             msh_grp = self.global_msh_grp
             rig_root_grp = self.global_rig_root_grp
         except MissingPymelLimbAttributeError as e:
             LOGGER.info(str(e))
             return
-        self._parent_transforms(msh_grp, rig_root_grp, unlock=True)
+        # self._parent_transforms(msh_grp, rig_root_grp, unlock=True)
+
+        incoming_connection_nodes = get_xform_incoming_connection_nodes(msh_grp)
+        pm.delete(incoming_connection_nodes)
+
 
     def build(self):
         self._pre_build()

@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
-# from smks_core.logging import LOGGER as lt
+from smks_core.utils.maya.xforms import MayaXforms, PM_TRANSFORM_TYPES
 
 
 def connect_attribute(source_attr, dest_attr, force=False):
@@ -266,3 +266,20 @@ def convert_constraint_to_direct_connections(items):
             print(f'found {len(controllers)} controllers')
             for ctrl in controllers:
                 print(f'ctrl: {ctrl} ({type(ctrl)})')
+
+
+def get_xform_incoming_connection_nodes(transform):
+    assert isinstance(transform, PM_TRANSFORM_TYPES), (
+        f'Expected a transform of type: {PM_TRANSFORM_TYPES}, '
+        f'got: {transform} of type: {type(transform)}.')
+    input_connections = set()
+    for attr in 'trs':
+        connections = pm.listConnections(f'{transform}.{attr}')
+        for connection in connections:
+            input_connections.add(connection)
+        for axis in 'xyz':
+            connections = pm.listConnections(f'{transform}.{attr}{axis}')
+        for connection in connections:
+            input_connections.add(connection)
+
+        return input_connections

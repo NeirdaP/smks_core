@@ -77,6 +77,14 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     def segments(self):
         return self.get_attribute_or_default_value(Ae.SEGMENTS)
 
+    @segments.setter
+    def segments(self, value: int):
+        """
+        :param value: new segments value
+        :type value: int
+        """
+        self.model.set_locked_attribute(Ae.SEGMENTS, value)
+
     @property
     def side(self):
         """

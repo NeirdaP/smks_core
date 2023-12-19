@@ -72,12 +72,10 @@ def get_dimensions_from_b_box(b_box: tuple) -> tuple:
     return tuple(dimensions)
 
 
-def get_dimensions(items: tuple, recursive=False) -> tuple:
+def get_dimensions(items: tuple) -> tuple:
     """
     Get the total width, height and depth dimensions of the given items list.
     :param items: list of items (list)
-    :param recursive: set to True if you want the dimensions to take into
-    account all descendants  of items (bool)
     :return: x, y and z dimensions (width, height, depth) of the given items
     list.
     """
@@ -86,10 +84,7 @@ def get_dimensions(items: tuple, recursive=False) -> tuple:
     for item in items:
         if pm.objExists(item) == 0:
             raise NameError(f"Item '{item}' doesn't exist.")
-    items_list = list(items)
-    if recursive:
-        items_list += pm.listRelatives(items_list, ad=True, type='transform')
-    b_box = get_items_bounding_box(items_list)
+    b_box = get_items_bounding_box(items)
     dimensions = tuple(get_dimensions_from_b_box(b_box))
     return dimensions
 
@@ -143,6 +138,6 @@ def get_dimensions_from_transforms(items):
     b_box = get_transforms_bounding_box(items)
     return get_dimensions_from_b_box(b_box)
 
-def get_max_bounding_size(items: tuple, recursive=False):
-    size = max(get_dimensions(items, recursive=recursive))
+def get_max_bounding_size(dimensions):
+    size = max(dimensions)
     return size if size >= 0.01 else 1.0
