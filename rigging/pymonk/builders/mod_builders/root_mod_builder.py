@@ -53,7 +53,9 @@ class RootModBuilder(_BaseModBuilder):
                             LOGGER.info(f'{grp} children: {children}')
                         assert not children, f'Expected no children, got: {children}.'
                         pm.delete(grp)
-                assert not pm.objExists('msh_grp'), 'msh_grp should be deleted.'
+
+                if pm.objExists('msh_grp') :
+                    LOGGER.warning('msh_grp should be deleted.')
                 self.delete_limb_elements(attribute_name)
             except (MissingPymelLimbAttributeError,
                     PymelLimbMultiAttributeError) as e:

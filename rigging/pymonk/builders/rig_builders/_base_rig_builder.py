@@ -4,6 +4,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.reset_attributes import store_reset_attr_data
+from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.math_tools import (compare_list_values,
@@ -255,14 +257,16 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         name_b = item_b.nodeName()
         mixed_name = f'{name_a}_{name_b}'
         # get rotate and scale from item_a
-        dm_a = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
-                                 extra_part=f'{name_a}{i}')
-        pm.connectAttr(item_a.worldMatrix, dm_a.inputMatrix)
+        # dm_a = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
+        #                          extra_part=f'{name_a}{i}')
+        # pm.connectAttr(item_a.worldMatrix, dm_a.inputMatrix)
+        dm_a = self._get_decompose_matrix_node(item_a)
 
         # get translate from item_b
-        dm_b = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
-                                 extra_part=f'{name_b}{i}')
-        pm.connectAttr(item_b.worldMatrix, dm_b.inputMatrix)
+        # dm_b = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
+        #                          extra_part=f'{name_b}{i}')
+        # pm.connectAttr(item_b.worldMatrix, dm_b.inputMatrix)
+        dm_b = self._get_decompose_matrix_node(item_b)
 
         # use translate from item b and rotate scale from item a
         cm = self._create_node(NodeTypes.COMPOSE_MATRIX,
@@ -449,6 +453,154 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                              f'bend_anim {item}, got:\n'
                              f'{bend_anim_matrix}')
         return True
+
+    def _get_decompose_matrix_node(self, transform):
+        node_type = NodeTypes.DECOMPOSE_MATRIX
+        connections = pm.listConnections(transform.worldMatrix, type=node_type,
+                                         d=True, s=False)
+        if connections:
+            assert len(connections) == 1, (f'Expected only one {node_type} '
+                                           f'node, got {len(connections)}: '
+                                           f'{connections}')
+            return connections[0]
+        else:
+            world_position_dm = self._create_node(
+                item_type=node_type,
+                extra_part=f'{transform}_ws_pos')
+            pm.connectAttr(transform.worldMatrix[0],
+                           world_position_dm.inputMatrix)
+            return world_position_dm
+
+    def _get_delta_vector(self, ws_pos_a_attr, ws_pos_b_attr):
+        delta_pma = self._create_node(
+            item_type=NodeTypes.PLUS_MINUS_AVERAGE,
+            extra_part=f'{ws_pos_a_attr}_{ws_pos_b_attr}_delta')
+        delta_pma.operation.set(2)
+
+        # subtract world space position a vector, from ws position b
+        pm.connectAttr(ws_pos_b_attr, delta_pma.input3D[0])
+        pm.connectAttr(ws_pos_a_attr, delta_pma.input3D[1])
+        return delta_pma.output3D
+
+    def _blend_vector(self, delta_vector, core_name, scalar_factor=0.5,
+                     vector_blend_attr=None):
+        """
+        Blend a delta vector with a given core vector using a Multiply/Divide
+        node.
+
+        Args:
+            delta_vector (str): The input vector to be blended.
+            core_name (str): The core vector's name used for naming conventions.
+            scalar_factor (float, optional): The scalar factor for blending.
+            Defaults to 0.5.
+            vector_blend_attr (str, optional): The vector attribute for blending.
+            Defaults to None.
+
+        Returns:
+            str: The name of the output vector attribute from the Multiply/Divide
+            node.
+        """
+        blend_md = self._create_node(item_type=NodeTypes.MULTIPLY_DIVIDE,
+                                     extra_part=f'{core_name}_blend_vector')
+        pm.connectAttr(delta_vector, blend_md.input1)
+        if vector_blend_attr:
+            pm.connectAttr(vector_blend_attr, blend_md.input2X)
+            pm.connectAttr(vector_blend_attr, blend_md.input2Y)
+            pm.connectAttr(vector_blend_attr, blend_md.input2Z)
+        else:
+            blend_md.input2.set(*(scalar_factor,) * 3)
+
+        return blend_md.output
+
+    def _get_offset_vector(self, vector_a, vector_b, core_name):
+        """
+        Calculate the offset vector between two input vectors.
+
+        This function creates a PlusMinusAverage (PMA) node to calculate the
+        offset vector between two input vectors (`vector_a` and `vector_b`).
+        The result
+        represents the difference between the world space positions of the
+        vectors.
+
+        Args:
+            vector_a (str): The first input vector attribute.
+            vector_b (str): The second input vector attribute.
+
+        Returns:
+            str: The name of the output 3D vector attribute representing the offset
+                vector.
+
+        Example:
+            get_offset_vector('transformA.worldPosition',
+                              'transformB.worldPosition', 'offsetAB')
+            # Returns the name of the output 3D vector attribute representing the
+                offset
+            # between the world positions of transformA and transformB.
+        """
+        sum_pma = self._create_node(item_type=NodeTypes.PLUS_MINUS_AVERAGE,
+                                    extra_part=f'{core_name}_origin_offset')
+        sum_pma.operation.set(1)  # set to sum
+
+        # subtract world space position a vector, from ws position b
+        pm.connectAttr(vector_a, sum_pma.input3D[0])
+        pm.connectAttr(vector_b, sum_pma.input3D[1])
+
+        return sum_pma.output3D
+
+    def _blend_positions(self, transform_a, transform_b,
+                         output_transform=None, extra_part=''):
+        """
+        Blend the positions of two transforms and output the result.
+
+        This function blends the world positions of two transforms (`transform_a`
+        and `transform_b`)
+        and creates an output transform that represents the blended position.
+
+        Args:
+            transform_a (PyNode): The first transform node.
+            transform_b (PyNode): The second transform node.
+            output_transform (PyNode, optional): The output transform node. If not
+            provided, a new locator named '{transform_a}_{transform_b}_blend_loc'
+            will be created.
+
+        Returns:
+            PyNode: The output transform node containing the blended position.
+
+        Example:
+            blend_positions(transform_a, transform_b)
+            # Returns a new locator named 'transformA_transformB_blend_loc'
+            # representing the blended position of transform_a and transform_b.
+        """
+
+        LOGGER.info(f'_blend_positions: {transform_a}, {transform_b}, '
+                    f'{output_transform}')
+
+        # get world_pos_a
+        transform_a_dm = self._get_decompose_matrix_node(transform_a)
+        ws_pos_a_attr = transform_a_dm.outputTranslate
+
+        # get world pos b
+        transform_b_dm = self._get_decompose_matrix_node(transform_b)
+        ws_pos_b_attr = transform_b_dm.outputTranslate
+
+        core_name = f'{transform_a}_{transform_b}'
+        LOGGER.info(f'core_name: {core_name}')
+
+        if output_transform is None:
+            output_transform = pm.spaceLocator(n=f'{core_name}_blend_loc')
+        vector_blend_attr = add_attr(output_transform,
+                                     attr_type=MayaAttributeTypes.DOUBLE,
+                                     ln='blend_position')
+
+        delta_vector_attr = self._get_delta_vector(ws_pos_a_attr, ws_pos_b_attr)
+        mid_blended_vector_attr = self._blend_vector(
+            delta_vector_attr, core_name=f'{core_name}_mid',
+            scalar_factor=0.5, vector_blend_attr=vector_blend_attr)
+        output_position_attr = self._get_offset_vector(
+            ws_pos_a_attr, mid_blended_vector_attr,
+            core_name=transform_a.nodeName(stripNamespace=True))
+        pm.connectAttr(output_position_attr, output_transform.t)
+        return output_transform
 
     @abstractmethod
     def build(self):

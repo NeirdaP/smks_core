@@ -35,6 +35,8 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
         self.set_guide_builder_names(limb_settings.conditional_guide_builders)
         self.set_mod_builder_names(limb_settings.conditional_mod_builders)
         self.set_rig_builder_names(limb_settings.conditional_rig_builders)
+        self.set_post_rig_builder_names(
+            limb_settings.conditional_post_rig_builders)
 
         for attr_name in AttributesEnum.LIMB_SETTINGS:
             LOGGER.info(f'attr_name: {attr_name}')

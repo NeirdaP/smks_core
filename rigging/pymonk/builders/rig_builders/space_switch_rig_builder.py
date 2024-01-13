@@ -2,10 +2,10 @@ from abc import abstractmethod
 from smks_core.logging import LOGGER
 
 from smks_core.rigging.constraint_switches import add_constraint_switch
-from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
-    import IkRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
-    MayaLimbModelManager
+from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder import (
+    IkRigBuilder)
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
+    MayaLimbModelManager)
 
 
 class SpaceSwitchRigBuilder(IkRigBuilder):
@@ -86,11 +86,11 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         constrained_null = switch_holder.getParent()
         LOGGER.debug(f'switch_holder: {switch_holder}')
         LOGGER.debug(f'constrained_null: {constrained_null}')
-        leader_items = self._recursive_get_space_switch_leaders(self.parent)
-        LOGGER.debug(f'leader_items: {leader_items}')
+
+        LOGGER.info(f'self.leader_items: {self.leader_items}')
         add_constraint_switch(
             constraint_types=('parent',),
-            leader_items=leader_items,
+            leader_items=self.leader_items,
             constrained_items=(constrained_null,),
             control_object=switch_holder,
             default_leader_index=self.default_ik_parent_leader_index)

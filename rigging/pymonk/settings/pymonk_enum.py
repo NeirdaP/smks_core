@@ -8,6 +8,7 @@ class PymonkEnum:
     ROOT = 'root'
     CUSTOM = 'custom'
     PYCOEUR = 'pycoeur'
+    HEAD = 'head'
     EYE = 'eye'
     FOOT = 'foot'
     TOES = 'toes'

@@ -23,8 +23,18 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
         return self._get_conditional_builders(Ae.RIG_BUILDER_NAMES)
 
     @property
+    def post_rig_builder_names(self):
+        self.set_post_rig_builder_names(
+            self.limb_settings.conditional_post_rig_builders)
+        return self._get_conditional_builders(Ae.POST_RIG_BUILDER_NAMES)
+
+    @property
     def rig_builders(self):
         return self._get_builder_instances(self.rig_builder_names)
+
+    @property
+    def post_rig_builders(self):
+        return self._get_builder_instances(self.post_rig_builder_names)
 
     def build_rig(self, recursive=False):
         LOGGER.info(f'Building {self} rig...')
@@ -36,6 +46,26 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
             for child in self.children:
                 child.add_handlers(self.handlers)
                 child.build_rig(recursive=recursive)
+
+    def build_post_rig(self, recursive=False):
+        """
+        Run any post rig builders found from the limbs. Post rig builders are
+        optional builder that should be ran after the build rig method.
+        For instance, the Ik Hand Space Switch builder requires the head
+        controller to be generated properly.
+        :param recursive: Set to True if all children limb should run their
+        own post_rig builders (bool).
+        :return:
+        """
+        LOGGER.info(f'Building {self} post rig...')
+        for post_rig_builder in self.post_rig_builders:
+            LOGGER.info(f'    post_rig_builder {post_rig_builder}...')
+            post_rig_builder.build()
+        self.run_progress_handlers()
+        if recursive:
+            for child in self.children:
+                child.add_handlers(self.handlers)
+                child.build_post_rig(recursive=recursive)
 
     def delete_rig(self, recursive=False):
         """

@@ -1,17 +1,19 @@
-import pprint
 import maya.cmds as mc
 import maya.api.OpenMaya as om
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES
+from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
 from smks_core.utils.maya.xforms import TRANSFORM_TYPES, get_pivots_center
 
 from . import DEFAULT_AIM_AXIS
 from . import DEFAULT_UP_AXIS
+from ..utils.maya.attributes.attribute_types import MayaAttributeTypes
+from ..utils.maya.node_types import NodeTypes
 
 
 @decorators.undoable
@@ -160,28 +162,24 @@ def get_lookat_matrix(center, aim_target_position, up_target_position,
     if not up_target_position:
         up_target_position = [c + up_axis[i] for i, c in enumerate(center)]
 
-    settings = (
-        ('center', center),
-        ('aim', aim_target_position),
-        ('up', up_target_position),
-    )
+    settings = (('center', center),
+                ('aim', aim_target_position),
+                ('up', up_target_position))
     for name, position in settings:
-        node = mc.createNode(
-            'transform', name='_'.join(['lookat', name, 'tmp']))
-        shape = mc.createNode(
-            'locator', parent=node,
-            name='_'.join(['lookat', name, 'tmp', 'Shape']))
+        node = mc.createNode(NodeTypes.TRANSFORM,
+                             name='_'.join(['lookat', name, 'tmp']))
+        shape = mc.createNode(NodeTypes.LOCATOR, parent=node,
+                              name='_'.join(['lookat', name, 'tmp', 'Shape']))
         mc.xform(node, ws=True, t=position)
         nodes.append(node)
     center_object, aim_object, up_object = nodes
 
-    mc.aimConstraint(
-        aim_object,
-        center_object,
-        aimVector=aim_axis,
-        upVector=up_axis,
-        worldUpType='object',
-        worldUpObject=up_object)
+    mc.aimConstraint(aim_object,
+                     center_object,
+                     aimVector=aim_axis,
+                     upVector=up_axis,
+                     worldUpType='object',
+                     worldUpObject=up_object)
     matrix = mc.xform(center_object, q=True, ws=True, matrix=True)
 
     mc.delete(nodes)
@@ -220,3 +218,160 @@ def position_to_matrix(position_vector):
               0, 0, 1, 0,
               pos.x, pos.y, pos.z, 1]
     return matrix
+
+
+def get_world_position_attr(transform,
+                            naming_convention=DEFAULT_NAMING_CONVENTION):
+    node_type = NodeTypes.DECOMPOSE_MATRIX
+    node_name = naming_convention.get_name(f'{transform}_ws_pos',
+                                           item_type=node_type)
+    world_position_dm = pm.createNode(node_type, n=node_name)
+    pm.connectAttr(transform.worldMatrix[0], world_position_dm.inputMatrix)
+    return world_position_dm.outputTranslate
+
+
+def get_delta_vector(ws_pos_a_attr, ws_pos_b_attr, core_name,
+                     naming_convention=DEFAULT_NAMING_CONVENTION):
+
+    node_type = NodeTypes.PLUS_MINUS_AVERAGE
+    node_name = naming_convention.get_name(f'{core_name}_delta',
+                                           item_type=node_type)
+    delta_pma = pm.createNode(node_type, n=node_name)
+    delta_pma.operation.set(2)
+
+    # subtract world space position a vector, from ws position b
+    pm.connectAttr(ws_pos_b_attr, delta_pma.input3D[0])
+    pm.connectAttr(ws_pos_a_attr, delta_pma.input3D[1])
+    return delta_pma.output3D
+
+
+def blend_vector(delta_vector, core_name,
+                 scalar_factor=0.5, vector_blend_attr=None,
+                 naming_convention=DEFAULT_NAMING_CONVENTION):
+    """
+    Blend a delta vector with a given core vector using a Multiply/Divide node.
+
+    Args:
+        delta_vector (str): The input vector to be blended.
+        core_name (str): The core vector's name used for naming conventions.
+        scalar_factor (float, optional): The scalar factor for blending.
+        Defaults to 0.5.
+        vector_blend_attr (str, optional): The vector attribute for blending.
+        Defaults to None.
+        naming_convention (NamingConvention, optional): The naming convention
+        for creating node names. Defaults to DEFAULT_NAMING_CONVENTION.
+
+    Returns:
+        str: The name of the output vector attribute from the Multiply/Divide
+        node.
+    """
+    node_type = NodeTypes.MULTIPLY_DIVIDE
+    node_name = naming_convention.get_name(f'{core_name}_blend_vector',
+                                           item_type=node_type)
+    blend_md = pm.createNode(node_type, n=node_name)
+    pm.connectAttr(delta_vector, blend_md.input1)
+    if vector_blend_attr:
+        pm.connectAttr(vector_blend_attr, blend_md.input2X)
+        pm.connectAttr(vector_blend_attr, blend_md.input2Y)
+        pm.connectAttr(vector_blend_attr, blend_md.input2Z)
+    else:
+        blend_md.input2.set(*(scalar_factor, ) * 3)
+
+    return blend_md.output
+
+def get_offset_vector(vector_a, vector_b, core_name,
+                      naming_convention = DEFAULT_NAMING_CONVENTION):
+    """
+    Calculate the offset vector between two input vectors.
+
+    This function creates a PlusMinusAverage (PMA) node to calculate the offset
+    vector between two input vectors (`vector_a` and `vector_b`). The result
+    represents the difference between the world space positions of the vectors.
+
+    Args:
+        vector_a (str): The first input vector attribute.
+        vector_b (str): The second input vector attribute.
+        core_name (str): The core name used for naming conventions.
+        naming_convention (NamingConvention, optional): The naming convention
+            for creating node names. Defaults to DEFAULT_NAMING_CONVENTION.
+
+    Returns:
+        str: The name of the output 3D vector attribute representing the offset
+            vector.
+
+    Example:
+        get_offset_vector('transformA.worldPosition',
+                          'transformB.worldPosition', 'offsetAB')
+        # Returns the name of the output 3D vector attribute representing the
+            offset
+        # between the world positions of transformA and transformB.
+    """
+
+    node_type = NodeTypes.PLUS_MINUS_AVERAGE
+    node_name = naming_convention.get_name(f'{core_name}_origin_offset',
+    item_type = node_type)
+    sum_pma = pm.createNode(node_type, n=node_name)
+    sum_pma.operation.set(1)  # set to sum
+
+    # subtract world space position a vector, from ws position b
+    pm.connectAttr(vector_a, sum_pma.input3D[0])
+    pm.connectAttr(vector_b, sum_pma.input3D[1])
+
+    return sum_pma.output3D
+
+
+def blend_positions(transform_a, transform_b, output_transform=None,
+                   naming_convention=DEFAULT_NAMING_CONVENTION):
+    """
+    Blend the positions of two transforms and output the result.
+
+    This function blends the world positions of two transforms (`transform_a`
+    and `transform_b`)
+    and creates an output transform that represents the blended position.
+
+    Args:
+        transform_a (PyNode): The first transform node.
+        transform_b (PyNode): The second transform node.
+        output_transform (PyNode, optional): The output transform node. If not
+        provided, a new locator named '{transform_a}_{transform_b}_blend_loc'
+        will be created.
+        naming_convention (NamingConvention, optional): The naming convention
+        for creating node names. Defaults to DEFAULT_NAMING_CONVENTION.
+
+    Returns:
+        PyNode: The output transform node containing the blended position.
+
+    Example:
+        blend_positions(transform_a, transform_b)
+        # Returns a new locator named 'transformA_transformB_blend_loc'
+        # representing the blended position of transform_a and transform_b.
+    """
+    # get world_pos_a
+    ws_pos_a_attr = get_world_position_attr(transform_a,
+                                            naming_convention=naming_convention)
+
+    # get world pos b
+    ws_pos_b_attr = get_world_position_attr(transform_b,
+                                            naming_convention=naming_convention)
+    core_name = f'{transform_a}_{transform_b}'
+
+    if output_transform is None:
+        output_transform = pm.spaceLocator(n=f'{core_name}_blend_loc')
+    vector_blend_attr = add_attr(output_transform,
+                                 attr_type=MayaAttributeTypes.DOUBLE,
+                                 ln='blend_positio')
+
+    delta_vector_attr = get_delta_vector(ws_pos_a_attr, ws_pos_b_attr,
+                                         core_name,
+                                         naming_convention=naming_convention)
+    mid_blended_vector_attr = blend_vector(delta_vector_attr,
+                                           core_name='mid',
+                                           scalar_factor=0.5,
+                                           vector_blend_attr=vector_blend_attr,
+                                           naming_convention=naming_convention)
+    output_position_attr = get_offset_vector(ws_pos_a_attr,
+                                             mid_blended_vector_attr,
+                                             core_name=transform_a.nodeName(
+                                                 stripNamespace=True))
+    pm.connectAttr(output_position_attr, output_transform.t)
+    return output_transform

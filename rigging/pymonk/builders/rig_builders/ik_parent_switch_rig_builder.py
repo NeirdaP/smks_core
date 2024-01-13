@@ -10,6 +10,10 @@ class IkParentSwitchRigBuilder(SpaceSwitchRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+    @property
+    def leader_items(self):
+        return self._recursive_get_space_switch_leaders(self.parent)
+
     def build(self):
         self._pre_build()
         self._create_ik_parent_space_switch()

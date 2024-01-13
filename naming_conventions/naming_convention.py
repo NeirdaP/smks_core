@@ -409,7 +409,7 @@ class NamingConvention(object):
                           if n == value])
         if len(sides) > 1:
             raise MultipleSidesError('More than one side has been found from '
-                                     'name "{name}".')
+                                     f'name "{name}".')
         return sides[0] if sides else None
 
     def get_core_name(self, name):

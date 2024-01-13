@@ -19,7 +19,9 @@ class Hand(SideLimbSettings):
             (AttributesEnum.ADD_IK, 'HandIkRigBuilder'),
             (True, 'SkinRigBuilder'),
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (AttributesEnum.IK_PARENT_SWITCH, 'HandIkParentSwitchRigBuilder'),
             (True, 'HandFingersRigBuilder'),
             (True, 'PostRigBuilder'),
+        ]
+        self._conditional_post_rig_builders = [
+            (AttributesEnum.IK_PARENT_SWITCH, 'HandIkParentSwitchRigBuilder'),
         ]

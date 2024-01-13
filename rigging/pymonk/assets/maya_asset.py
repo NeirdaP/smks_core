@@ -262,6 +262,7 @@ class MayaAsset(_MayaAssetAnimationManager):
     def build_all_rig(self, actorize_msh_grp=False, auto_skin=True):
         self.root.add_handlers(self.handlers)
         self.root.build_rig(recursive=True)
+        self.root.build_post_rig(recursive=True)
         if actorize_msh_grp:
             self.root.actorize_msh_grp()
         if auto_skin:

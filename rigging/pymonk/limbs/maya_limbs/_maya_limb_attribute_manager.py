@@ -137,6 +137,10 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         serialized_builder_names = self.get_serialized_builder_names(names)
         self.set_attribute(Ae.RIG_BUILDER_NAMES, serialized_builder_names)
 
+    def set_post_rig_builder_names(self, names):
+        serialized_builder_names = self.get_serialized_builder_names(names)
+        self.set_attribute(Ae.POST_RIG_BUILDER_NAMES, serialized_builder_names)
+
     @staticmethod
     def get_any_attribute(node, attribute_name):
         """

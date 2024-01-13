@@ -30,6 +30,7 @@ class LimbSettings(_AbstractLimbSettings):
             (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
+        self._conditional_post_rig_builders = []
 
     @property
     def conditional_guide_builders(self) -> list:
@@ -42,3 +43,7 @@ class LimbSettings(_AbstractLimbSettings):
     @property
     def conditional_rig_builders(self) -> list:
         return self._conditional_rig_builders
+
+    @property
+    def conditional_post_rig_builders(self) -> list:
+        return self._conditional_post_rig_builders

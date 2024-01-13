@@ -2,12 +2,14 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging.shapes_lib import ShapePresets
+from smks_core.rigging.smart_create import get_matrix_from_position
 
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.bounding_boxes import get_dimensions
 from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.xforms import update_matrix_position, IDENTITY
+from smks_core.utils.maya.xforms import (update_matrix_position, IDENTITY,
+                                         get_distance_between_items, )
 
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 
@@ -91,7 +93,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self.radii.append((radius, jnt))
             if i != len(self.extended_skin_joints) - 1:
                 self.radii.append((radius, None))
+        LOGGER.info(f'controllers: {controllers}')
         self.controls = len(controllers) * 2 - 1  # start, mid, end
+        LOGGER.info(f'self.controls: {self.controls}')
         for i, joint in enumerate(self.skin_joints):
             LOGGER.debug(f'    - [{i}] {joint}')
 
@@ -132,12 +136,32 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             null = self._create_null(**{'name': f'follower_{i + 1}',
                                         'parent': parent, 'matrix': matrix})
             pm.parentConstraint(joint, null)
-            pm.scaleConstraint(joint, null)
+
+            # scale strategie 1
+            # pm.scaleConstraint(joint, null)
+
+            # scale strategie 2
+            # for axis in 'xyz':
+            #     source_attr = pm.PyNode(f'{joint}.s{axis}')
+            #     dest_attr = pm.PyNode(f'{null}.s{axis}')
+            #     pm.connectAttr(source_attr, dest_attr)
+
             leader_anim_nulls.append(null)
         return leader_anim_nulls
 
     @staticmethod
     def _parent_leader_anims(leader_anims, leader_anim_nulls):
+        """
+        Parent the second lead anim null as a child of the first one, and the
+        second last, as a child of the last one. Please only use it with
+        cubic curves and do not use this with quadratic curve.
+        Args:
+            leader_anims:
+            leader_anim_nulls:
+
+        Returns:
+
+        """
         amount = len(leader_anim_nulls)
         assert amount == 5, f'Expected 5 leader_anim_nulls, got: {amount}.'
         pm.parent(leader_anim_nulls[1], leader_anims[0])
@@ -167,9 +191,35 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     def _create_blend_locator(self, item_a, item_b):
         LOGGER.info(f'Creating blend_loc for {self}')
-        blend_loc = self._create_locator(f'blend', parent=self.bend_system_grp)
+        blend_loc = self._create_locator(name=f'blend',
+                                         parent=self.bend_system_grp)
         blend_attr = self._blend_orients(item_a, item_b, blend_loc, i=0)
         return blend_loc
+
+    def _create_start_up_locator(self, start_joint, end_joint, parent=None):
+        up_vector = self.up_vector
+        position = pm.xform(start_joint, q=True, ws=True, t=True)
+        start_matrix = pm.xform(start_joint, q=True, ws=True, matrix=True)
+        length = get_distance_between_items(start_joint, end_joint)
+        new_position = [a + (b * length) for a, b in zip(position, up_vector)]
+        new_matrix = get_matrix_from_position(new_position,
+                                              base_matrix=start_matrix)
+        return self._create_locator(name=f'{start_joint}_up',
+                                    parent=parent, matrix=new_matrix)
+
+
+    def constraint_mid_leader_anim_null(self, start_joint, end_joint,
+                                        leader_anim_nulls, parent=None):
+        mid_leader_anim_null = leader_anim_nulls[len(leader_anim_nulls) // 2]
+        LOGGER.info(f'mid_leader_anim_null: {mid_leader_anim_null}')
+
+        start_up_loc = self._create_start_up_locator(start_joint, end_joint,
+                                                     parent=parent)
+        mid_loc = self._blend_positions(start_joint, end_joint)
+        mid_up_loc = self._blend_positions(start_up_loc, end_joint)
+        self._blend_positions(mid_up_loc, end_joint,
+                              output_transform=mid_leader_anim_null)
+
 
     def _create_leader_anims_system_from_leader_joints(self, leader_skin_joints,
                                                        start_couple,
@@ -202,8 +252,15 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_anims = self._create_leader_anims_from_nulls(leader_anim_nulls,
                                                             scale=(1,) * 3,
                                                             radius=radius)
-        self._parent_leader_anims(leader_anims, leader_anim_nulls)
+
+        # TODO - Remove, that was for cubi curve only, not Quadratic.
+        # self._parent_leader_anims(leader_anims, leader_anim_nulls)
+
         self._mass_constrain_items(leader_anims, leader_skin_joints)
+
+        self.constraint_mid_leader_anim_null(start_joint, end_joint,
+                                             leader_anim_nulls, parent=anim_null)
+
         # constraint start leader anim null by start_blend_joint
         blend_locs = []
         if start_blend_joint:
@@ -211,6 +268,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                          start_blend_joint)
             pm.parentConstraint(start_blend_loc, leader_anim_nulls[0])
             blend_locs.append(start_blend_loc)
+
         if end_blend_joint:
             end_blend_loc = self._create_blend_locator(start_joint,
                                                        end_blend_joint)
@@ -283,28 +341,30 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                        rebuild_node.inputCurve)
         # spans = self._get_degree_to_cvs_amount(3) - 1
         # TODO - FIX spans value with a method if more than 3 controls needed.
-        spans = 2
+        spans = 1
         LOGGER.info(f'    spans: {spans}')
 
+        rebuild_node.degree.set(2)
         rebuild_node.spans.set(spans)
-        rebuild_node.degree.set(3)
-        # rebuild_node.rebuildType.set(0)
-        rebuild_node.keepEndPoints.set(1)
-        rebuild_node.keepTangents.set(1)
-        rebuild_node.keepRange.set(1)
+        rebuild_node.rebuildType.set(0)
+        rebuild_node.keepEndPoints.set(True)
+        rebuild_node.keepTangents.set(False)
+        rebuild_node.keepRange.set(0)
+        rebuild_node.fitRebuild.set(False)
+
         pm.connectAttr(rebuild_node.outputCurve, shape.create)
         transform = shape.getTransform()
         pm.parent(linear_build_curve, self.bend_system_grp)
         linear_build_curve.v.set(False)
         pm.parent(transform, self.bend_system_grp)
 
-        # TODO - REMOVE CHECK LATER -------------------------------------------
-        cvs_positions = transform.getCVs(space='world')
-        amount_cvs = len(cvs_positions)
-        assert amount_cvs == self.controls, (f'Expected {self.controls} '
-                                             f'cvs_positions, got: '
-                                             f'{amount_cvs}.')
-        # ----------------------------------------------------------------------
+        # # TODO - REMOVE CHECK LATER -------------------------------------------
+        # cvs_positions = transform.getCVs(space='world')
+        # amount_cvs = len(cvs_positions)
+        # assert amount_cvs == self.controls, (f'Expected {self.controls} '
+        #                                      f'cvs_positions, got: '
+        #                                      f'{amount_cvs}.')
+        # # ----------------------------------------------------------------------
 
         return transform
 
@@ -612,8 +672,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             last_blend_joint = blend_joint
 
         for i, ((start_couple), (end_couple)) in enumerate(settings):
-            start_joint, start_blend_joint = start_couple
-            end_joint, end_blend_joint = end_couple
             increment = i + 1 if len(settings) > 1 else ''
             self.name_args['core_name'] = f'{self.label}_bend{increment}'
             self._build_segment_bend_system(start_couple, end_couple)

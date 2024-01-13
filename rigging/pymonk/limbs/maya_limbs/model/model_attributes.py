@@ -113,6 +113,7 @@ class AttributesEnum:
     GUIDE_BUILDER_NAMES = StringAttr('guide_builder_names')
     MOD_BUILDER_NAMES = StringAttr('mod_builder_names')
     RIG_BUILDER_NAMES = StringAttr('rig_builder_names')
+    POST_RIG_BUILDER_NAMES = StringAttr('post_rig_builder_names')
 
     # -------------------------------------------------------------------------
     TIP_JOINT = BoolAttr('tip_joint')
@@ -391,6 +392,7 @@ class AttributesEnum:
                            GUIDE_BUILDER_NAMES,
                            MOD_BUILDER_NAMES,
                            RIG_BUILDER_NAMES,
+                           POST_RIG_BUILDER_NAMES,
                            GEOMETRIES_VISIBILITY_SWITCH)
 
     # Attributes that should be protected from deletion during delete_attr
