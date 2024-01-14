@@ -96,7 +96,8 @@ def get_shape_dict_from_items(
     return shape_dict
 
 
-def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
+def get_curve_script(curve_item, store_shape_name=False, suffix='scripted',
+                     return_transform_name=False):
     """
     Script Curve.
 
@@ -108,6 +109,9 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
     :type store_shape_name: bool
     :param suffix: optional curve item suffix
     :type suffix: str
+    :param return_transform_name: set to True to return a dict with
+    transforms name as the key. Defaults to False.
+    :type return_transform_name: bool
     :return:
     :rtype:
     :raises:
@@ -166,7 +170,10 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
 
         shape_dicts.append(shape_dict)
 
-    return {curve_item.nodeName(): shape_dicts}
+    if return_transform_name:
+        return {curve_item.nodeName(): shape_dicts}
+    else:
+        return shape_dicts
 
 
 def get_curve_script_from_items(
@@ -243,7 +250,7 @@ def get_curve_scripts(items):
     curve_scripts = {}
     for item in items:
         LOGGER.debug('{}- {}'.format(SPACE, item))
-        curve_script = get_curve_script(item)
+        curve_script = get_curve_script(item, return_transform_name=True)
         LOGGER.debug('{}curve_script: {}'.format(SPACE * 2, curve_script))
         curve_scripts.update(curve_script)
 

@@ -54,9 +54,7 @@ def clashing_shape_definition(shape_name):
 
 def update_shapes_lib(shape_name, curve_script):
 
-    shapes_dicts = []
     # Check if file already exists
-    file_dict = {}
     if os.path.isfile(SHAPES_LIB_JSON_FILE_PATH):
         file_dict = json_tools.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
 
@@ -66,7 +64,7 @@ def update_shapes_lib(shape_name, curve_script):
                            "declared. Overriding it...")
 
         # Update content with new shape
-        file_dict.update({shape_name: shapes_dicts})
+        file_dict.update({shape_name: curve_script})
 
         LOGGER.info(f'writing file at {SHAPES_LIB_JSON_FILE_PATH}...')
         json_tools.write_file(file_dict, SHAPES_LIB_JSON_FILE_PATH)
@@ -140,4 +138,5 @@ class ShapePresets:
     SPHERE = 'Sphere'
     SQUARE = 'Square'
     TILT = 'Tilt'
-    AXES_CTR = 'axes_ctr'
+    AXES = 'Axes'
+    KINEMATICS = 'Kinematics'

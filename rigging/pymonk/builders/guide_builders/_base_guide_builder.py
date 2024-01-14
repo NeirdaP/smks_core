@@ -181,7 +181,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             parent=self.guide_locks_grp,
             # extra_part='lock',
             scale=(guide.radius.get() * .75,) * 3,
-            shape_preset=ShapePresets.AXES_CTR,
+            shape_preset=ShapePresets.AXES,
             line_width=PymonkEnum.CONTROLLER_WIDTH,
             transform_type=DEFAULT_TRANSFORM_TYPE)
         pm.parentConstraint(lock_item, guide)

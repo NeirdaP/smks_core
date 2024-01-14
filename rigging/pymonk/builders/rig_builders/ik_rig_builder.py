@@ -75,11 +75,18 @@ class IkRigBuilder(_BaseRigBuilder):
     system_grp = item_limb_property(Ae.SYSTEM_GRP, None)
     ik_anim_grp = item_limb_property(Ae.IK_ANIM_GRP, None)
     ik_handle_null = item_limb_property(Ae.IK_HANDLE_NULL, None)
-    switch_anim = item_limb_property(Ae.SWITCH_ANIM, None)
     fk_pv = item_limb_property(Ae.FK_PV, None)
     children_anims_anchor = item_limb_property(Ae.CHILDREN_ANIMS_ANCHOR, None)
     root_null = item_limb_property(Ae.IK_ROOT_NULL, None)
     offset_null = item_limb_property(Ae.IK_OFFSET_NULL, None)
+
+    def _set_ik_state(self, value):
+        try:
+            self.ik_attr.set(value)
+        except RuntimeError as e:
+            LOGGER.warning(f'{str(e)}. Setting the switch_anim instead.')
+            LOGGER.info(f'self.switch_anim: {self.switch_anim}')
+            self.switch_anim.ik.set(value)
 
     def _get_best_ik_joint_parent(self):
         """
@@ -212,7 +219,8 @@ class IkRigBuilder(_BaseRigBuilder):
 
     def _create_switch_anim(self):
         """
-        Create a controller that allows to switch between ik and fk
+        Create a controller that allows to switch between ik and fk at the
+        base of the limb.
         """
         base_skin_joint = self.skin_joints[0]
 
@@ -285,7 +293,8 @@ class IkRigBuilder(_BaseRigBuilder):
 
     def _rig_fk_attr(self):
         """
-        Connect the "fk" attribute that reverses the ik attribute
+        Connect the MayaLimbModel's "fk" attribute that reverses the ik
+        attribute
         """
         reversed_ik_attr = self._get_reversed_attr(self.ik_attr)
         self.connect_attr(reversed_ik_attr, FK)
@@ -343,7 +352,7 @@ class IkRigBuilder(_BaseRigBuilder):
                                     parent=self.ik_anim_grp)
         self.ik_pv_anim = self._create_ik_anim(
             name='pv', matrix=matrix, parent=pv_null, scale=[radius, ] * 3,
-            shape_preset=ShapePresets.AXES_CTR)
+            shape_preset=ShapePresets.AXES)
         pm.poleVectorConstraint(self.ik_pv_anim, self.ik_handles[0])
 
     def _create_ik_handle_anim(self):
@@ -940,13 +949,16 @@ class IkRigBuilder(_BaseRigBuilder):
         self._create_kinematics_joints(ik=False)
         self._create_kinematics_joints(ik=True)
 
-        # self._create_switch_anim()
+        ik_switch_mode = 1
+        if ik_switch_mode == 1:
+            self._create_switch_anim()
+        elif ik_switch_mode == 2:
+            # Poor code design? (breaks modularity) -> try to have all visibility
+            # controls on each PymelLimb?
+            self._connect_switch_attribute_to_root_switch_anim()
+        else:
+            self._rig_fk_attr()
 
-        # Poor code design? (breaks modularity) -> try to have all visibility
-        # controls on each PymelLimb?
-        # self._connect_switch_attribute_to_root_switch_anim()
-
-        self._rig_fk_attr()
         self._create_ik_base_anim()
         self._create_ik_handle()
 

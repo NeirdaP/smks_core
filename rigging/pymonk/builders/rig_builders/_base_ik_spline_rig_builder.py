@@ -5,8 +5,8 @@ from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.smart_create import get_matrix_from_position
 
 from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.bounding_boxes import get_dimensions
+from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import (update_matrix_position, IDENTITY,
                                          get_distance_between_items, )
@@ -83,7 +83,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     @property
     def roundness_attr(self):
-        return pm.Attribute(f'{self.roundness_anim}.{Ae.ROUNDNESS}')
+        return pm.PyNode(f'{self.switch_anim}.{Ae.ROUNDNESS}')
 
     def _initialize_parameters(self):
         mid_joint = self.skin_joints[-1]
@@ -216,9 +216,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         start_up_loc = self._create_start_up_locator(start_joint, end_joint,
                                                      parent=parent)
         mid_loc = self._blend_positions(start_joint, end_joint)
-        mid_up_loc = self._blend_positions(start_up_loc, end_joint)
-        self._blend_positions(mid_up_loc, end_joint,
-                              output_transform=mid_leader_anim_null)
+        pm.pointConstraint(mid_loc, mid_leader_anim_null)
+        # mid_loc = self._blend_positions(start_joint, end_joint)
+        # mid_up_loc = self._blend_positions(start_up_loc, end_joint)
+        # self._blend_positions(mid_up_loc, end_joint,
+        #                       output_transform=mid_leader_anim_null)
 
 
     def _create_leader_anims_system_from_leader_joints(self, leader_skin_joints,
@@ -259,7 +261,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._mass_constrain_items(leader_anims, leader_skin_joints)
 
         self.constraint_mid_leader_anim_null(start_joint, end_joint,
-                                             leader_anim_nulls, parent=anim_null)
+                                             leader_anim_nulls,
+                                             parent=anim_null)
 
         # constraint start leader anim null by start_blend_joint
         blend_locs = []
@@ -526,6 +529,23 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             ik_spline_joints.append(joint)
         return ik_spline_joints
 
+    def _add_skin_proxy(self):
+        """Add Skin Proxy."""
+        # TODO - make sure the second proxy doesn't re-use the same joints.
+        if not self.follower_skin_joints:
+            LOGGER.error('No follower_joints created yet.')
+        if not self.leader_skin_joints:
+            LOGGER.error('No leader_skin_joints created yet.')
+
+        joints_list = list(self.follower_skin_joints)
+        joints_list.insert(0, self.leader_skin_joints[0])
+        joints_list.append(self.leader_skin_joints[-1])
+
+        self.skin_proxy_builder.items = joints_list
+        self.skin_proxy_builder.name = self.label
+        self.skin_proxy_builder.name_args = self.name_args
+        self.skin_proxy_builder.build()
+
     def _build_segment_bend_system(self, start_couple, end_couple):
         """
         Create follower skin joints along an ik spline and then leader
@@ -584,21 +604,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                    f'{attribute_name} attribute at this '
                                    f'point.')
 
-    def _add_skin_proxy(self):
-        """Add Skin Proxy."""
-        if not self.follower_skin_joints:
-            LOGGER.error('No follower_joints created yet.')
-        if not self.leader_skin_joints:
-            LOGGER.error('No leader_skin_joints created yet.')
-
-        joints_list = list(self.follower_skin_joints)
-        joints_list.insert(0, self.leader_skin_joints[0])
-        joints_list.append(self.leader_skin_joints[-1])
-
-        self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.label
-        self.skin_proxy_builder.name_args = self.name_args
-        self.skin_proxy_builder.build()
+    def _add_roundness_attr(self):
+        """
+        Add roundness attribute on switch_anim to activate the roundness
+        feature on the elbow or knee.
+        :return: self.switch_anim.roundness attribute (pm.nt.Attribute)
+        """
+        return self._add_model_attribute(self.switch_anim, Ae.ROUNDNESS)
 
     def _create_roundness_anim(self, blend_joint, scale=(1, 1, 1)):
         """
@@ -607,8 +619,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         :param blend_joint: blend_joint used as a xform matrix reference
         :return: roundness_anim (pm.nt.Transform)
         """
-        import pymel.core as pm
-        self._create_bend_anim_grp()
         kwargs = {'matrix': pm.xform(blend_joint, q=True, ws=True, matrix=True)}
         roundness_null = self._create_null('roundness',
                                            parent=self.bend_anim_grp, **kwargs)
@@ -620,6 +630,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         set_color(roundness_anim, self.ik_color)
         pm.parentConstraint(blend_joint, roundness_null, mo=False)
         self._add_model_attribute(roundness_anim, Ae.ROUNDNESS)
+
         return roundness_anim
 
 
@@ -652,8 +663,17 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         fk_size = max(get_dimensions(tuple(fk_anims[1:2])))
         scale = ((fk_size * 0.5 * .8), ) * 3
-        self.roundness_anim = self._create_roundness_anim(blend_skin_joints[1],
-                                                          scale=scale)
+
+        self._create_bend_anim_grp()
+
+        add_roundness_anim_sphere = False
+        if add_roundness_anim_sphere:
+            # Deprecated
+            self.roundness_anim = self._create_roundness_anim(
+                blend_skin_joints[1], scale=scale)
+        else:
+            self._add_roundness_attr()
+
         amount = len(extended_skin_joints)
         assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
                              f'({extended_skin_joints})')

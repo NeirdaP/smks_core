@@ -37,6 +37,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                         Ae.IK_ANIMS})
         self._fk_attr = None
 
+    switch_anim = item_limb_property(Ae.SWITCH_ANIM, None)
+
     @property
     def limb_geometries(self):
         return self.get_elements(Ae.LIMB_GEOMETRIES)
@@ -548,7 +550,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return sum_pma.output3D
 
     def _blend_positions(self, transform_a, transform_b,
-                         output_transform=None, extra_part=''):
+                         output_transform=None, extra_part='', blend_value=0.5):
         """
         Blend the positions of two transforms and output the result.
 
@@ -587,15 +589,22 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         LOGGER.info(f'core_name: {core_name}')
 
         if output_transform is None:
-            output_transform = pm.spaceLocator(n=f'{core_name}_blend_loc')
-        vector_blend_attr = add_attr(output_transform,
+            output_transform = self._create_locator(name=f'{core_name}_blend')
+        # vector_blend_attr = add_attr(output_transform,
+        #                              attr_type=MayaAttributeTypes.DOUBLE,
+        #                              ln='blend_position', dv=0.5)
+        core_name = self.name_args.get('core_name')
+        vector_blend_attr = add_attr(self.switch_anim,
                                      attr_type=MayaAttributeTypes.DOUBLE,
-                                     ln='blend_position')
+                                     ln=f'{core_name}_mid',
+                                     min_value=min([0, blend_value]),
+                                     max_value=max([1, blend_value]),
+                                     dv=blend_value)
 
         delta_vector_attr = self._get_delta_vector(ws_pos_a_attr, ws_pos_b_attr)
         mid_blended_vector_attr = self._blend_vector(
             delta_vector_attr, core_name=f'{core_name}_mid',
-            scalar_factor=0.5, vector_blend_attr=vector_blend_attr)
+            scalar_factor=blend_value, vector_blend_attr=vector_blend_attr)
         output_position_attr = self._get_offset_vector(
             ws_pos_a_attr, mid_blended_vector_attr,
             core_name=transform_a.nodeName(stripNamespace=True))

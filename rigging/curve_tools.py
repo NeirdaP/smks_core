@@ -4,6 +4,8 @@ import copy
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
+
+from smks_core.rigging.script_curve import get_curve_scripts
 from smks_core.utils.maya import decorators, shapes as maya_shapes
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.axes import AXES
@@ -259,7 +261,7 @@ def export_curve_scripts(
         destination_file_path=None,
         progress_callback=None):
     """Export Curve Scripts."""
-    curve_scripts_dict = script_curve.get_curve_scripts(items)
+    curve_scripts_dict = get_curve_scripts(items)
 
     # Verify that destination_file_path is not empty
     if not destination_file_path:

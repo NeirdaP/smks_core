@@ -5,17 +5,14 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
 
 from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.axes import AXES
+from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.axes import AXES, get_axis_from_vector
+from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.skinning.get import get_skin_cluster
 
-from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.blendshape_tools import add_input_blendshape
-
-
-from smks_core.utils.maya.axes import get_axis_from_vector
-from smks_core.utils.maya.attributes import add_attr
-
 from smks_core.rigging.mass_conservation import add_mass_conservation
+from smks_core.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
@@ -331,6 +328,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         leader_anim = self._create_anim(
             *args, line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
+        set_color(leader_anim, self.color)
         pm.connectAttr(self.leaders_display_attr,
                        leader_anim.lodVisibility)
         return leader_anim
