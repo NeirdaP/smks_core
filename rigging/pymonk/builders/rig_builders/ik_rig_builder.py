@@ -5,6 +5,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.exceptions import AttributeNameError
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
+from smks_core.utils.maya.attributes.add import add_separator
 from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
 from smks_core.utils.maya.axes import AXES, get_axis_from_vector
 from smks_core.utils.maya.node_types import NodeTypes
@@ -231,11 +232,9 @@ class IkRigBuilder(_BaseRigBuilder):
         switch_anim_null = self._create_null('switch',
                                              parent=self.parent_controllers[-1],
                                              matrix=matrix)
-        self.switch_anim = self._create_ik_anim('switch',
-                                                shape_preset='Square',
-                                                parent=switch_anim_null,
-                                                matrix=matrix,
-                                                scale=scale)
+        self.switch_anim = self._create_ik_anim(
+            'switch', shape_preset=ShapePresets.KINEMATICS,
+            parent=switch_anim_null, matrix=matrix, scale=scale)
         switch_anim = self.switch_anim
         # lock transform attributes
         for attr in XFORM_ATTRIBUTES:
@@ -251,10 +250,12 @@ class IkRigBuilder(_BaseRigBuilder):
         Add a new attribute to the root's self.display_anim controller and
         connect it into the self.switch_anim.ik attribute
         """
-        add_attr(self.display_anim, 'separator', ln=f'{self.label}_ik_ctrl')
-        remote_ik_attr = add_attr(self.display_anim, 'double', ln=IK,
-                                  min_value=0, max_value=1)
-        switch_anim_ik_attr = pm.Attribute(f'{self.switch_anim}.{IK}')
+        # add_attr(self.display_anim, 'separator', ln=f'{self.label}_ik_ctrl')
+        add_separator(self.display_anim, f'{self.label}_ik_ctrl')
+        # remote_ik_attr = add_attr(self.display_anim, 'double', ln=IK,
+        #                           min_value=0, max_value=1)
+        remote_ik_attr = self._add_model_attribute(self.display_anim, IK)
+        switch_anim_ik_attr = pm.PyNode(f'{self.switch_anim}.{IK}')
         switch_anim_ik_attr.set(lock=False)
         pm.connectAttr(remote_ik_attr, switch_anim_ik_attr)
         switch_anim_ik_attr.set(lock=True)
@@ -287,7 +288,7 @@ class IkRigBuilder(_BaseRigBuilder):
                                              parent=self.fly_controller,
                                              matrix=matrix)
         self.ik_tip_anim = self._create_ik_anim(
-            'ik', shape_preset='Square', parent=ik_tip_anim_null,
+            'ik', shape_preset=ShapePresets.SQUARE, parent=ik_tip_anim_null,
             scale=[radius, ] * 3, matrix=matrix)
         pm.parentConstraint(self.ik_tip_anim, joint)
 
@@ -362,9 +363,9 @@ class IkRigBuilder(_BaseRigBuilder):
         matrix = pm.xform(self.ik_handle, q=True, ws=True, matrix=True)
         ik_anim_null = self._create_null(name=Ae.IK, matrix=matrix,
                                          parent=self.ik_anim_grp)
-        self.ik_tip_anim = self._create_ik_anim(name=Ae.IK, matrix=matrix,
-                                                parent=ik_anim_null,
-                                                shape_preset='Square')
+        self.ik_tip_anim = self._create_ik_anim(
+            name=Ae.IK, matrix=matrix, parent=ik_anim_null,
+            shape_preset=ShapePresets.SQUARE)
         ik_tip_anim = self.ik_tip_anim
         pm.pointConstraint(ik_tip_anim, self.ik_handle)
 
@@ -453,8 +454,8 @@ class IkRigBuilder(_BaseRigBuilder):
         self.ik_offset_null = offset_null
 
         self.foot_reverse_ik_anim = self._create_ik_anim(
-            base_name, shape_preset='Square', parent=self.ik_offset_null,
-            matrix=matrix, scale=[radius, ] * 3)
+            base_name, shape_preset=ShapePresets.SQUARE,
+            parent=self.ik_offset_null, matrix=matrix, scale=[radius, ] * 3)
 
     def _parent_followers_ik_handles(self):
         """
