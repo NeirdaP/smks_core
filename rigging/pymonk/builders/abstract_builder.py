@@ -1001,13 +1001,15 @@ class AbstractBuilder(MayaLimbModelManager):
             f'parent, got: {root_model_parent}.')
         LOGGER.info(f'self.root_model.parent: {root_model_parent}.')
 
-    def _offset_item_along_axis(self, item, local_axis, offset_value):
+    def _offset_item_along_axis(self, item, local_axis, offset_value,
+                                offset_blend_attr=None):
         """
         offset given item along it's local axis
         Args:
             item:
             local_axis:
             offset_value:
+            offset_blend_attr:
 
         Returns:
 
@@ -1018,6 +1020,13 @@ class AbstractBuilder(MayaLimbModelManager):
 
         offset = [a * offset_value for a in local_axis]
         pm.move(*offset, item, objectSpace=True, relative=True)
+        if offset_blend_attr:
+            blend_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+                                         extra_part=f'{item}_offset_blend')
+            blend_md.input1.set(offset)
+            pm.connectAttr(offset_blend_attr, blend_md.input2X)
+            pm.connectAttr(offset_blend_attr, blend_md.input2Y)
+            pm.connectAttr(offset_blend_attr, blend_md.input2Z)
 
     @staticmethod
     def hide_item(item):

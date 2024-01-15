@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.pipe import tools
 from smks_core.logging import LOGGER, SPACE
+from smks_core.rigging.actor import add_to_bake_output_set
 
 from smks_core.utils.maya.attributes import add_attr, lock_attributes, \
     XFORM_ATTRIBUTES
@@ -56,7 +57,7 @@ class CamRigger(object):
     def __init__(
             self, asset=None, cam=None, scale=15, aim_system=False,
             naming_convention=DEFAULT_NAMING_CONVENTION, *args, **kwargs):
-        super(CamRigger, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         self._asset = asset
         nc.check_convention(naming_convention)
@@ -458,7 +459,8 @@ class CamRigger(object):
         self.add_display_attrs()
         self.lock_attrs()
         if self.asset:
-            self.add_bksn()
+            # self.add_bksn()
+            add_to_bake_output_set([self.cam, ], self.asset)
         LOGGER.info('Rig Cam Done.')
 
         return self.position_anim

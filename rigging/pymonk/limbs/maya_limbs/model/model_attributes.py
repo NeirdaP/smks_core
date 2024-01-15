@@ -166,6 +166,8 @@ class AttributesEnum:
     BEND_SYSTEM_GROUPS = MultiAttr('bend_system_groups')
     ROUNDNESS = DoubleAttr('roundness', min_value=0, max_value=1, dv=0,
                            keyable=True)
+    TENSION = DoubleAttr('tension', keyable=True)
+    REVERSED_TENSION = DoubleAttr('reversed_tension', keyable=True)
     ROUNDNESS_ANIM = BoolAttr('roundness_anim')
 
     ORIENT_BLEND = DoubleAttr('orient_blend', min_value=0, max_value=1, dv=0.5,

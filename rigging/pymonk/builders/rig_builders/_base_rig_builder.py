@@ -613,6 +613,20 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.connectAttr(output_position_attr, output_transform.t)
         return output_transform
 
+    def _drive_orientation(self, ref_transform, transform):
+        """
+        Apply the world orientation from ref_transform to transform (similar
+        to orientConstraint)
+        Args:
+            ref_transform:
+            transform:
+
+        Returns:
+
+        """
+        pm.orientConstraint(ref_transform, transform)
+
+
     @abstractmethod
     def build(self):
         raise NotImplementedError('Please implement the method first.')

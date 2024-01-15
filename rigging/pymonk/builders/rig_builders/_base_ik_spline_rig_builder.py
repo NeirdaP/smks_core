@@ -87,6 +87,15 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     def roundness_attr(self):
         return pm.PyNode(f'{self.switch_anim}.{Ae.ROUNDNESS}')
 
+    @property
+    def tension_attr(self):
+        return pm.PyNode(f'{self.system_grp}.{Ae.TENSION}')
+
+    @property
+    def reversed_tension_attr(self):
+        return pm.PyNode(f'{self.system_grp}.{Ae.REVERSED_TENSION}')
+
+
     def _initialize_parameters(self):
         mid_joint = self.skin_joints[-1]
         controllers = self.extended_skin_joints
@@ -198,10 +207,20 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_attr = self._blend_orients(item_a, item_b, blend_loc, i=0)
         return blend_loc
 
-    def _create_start_up_locator(self, start_joint, parent=None):
-        matrix = pm.xform(start_joint, q=True, ws=True, matrix=True)
-        return self._create_locator(name=f'{start_joint}_up', parent=parent,
-                                    matrix=matrix)
+    def _create_up_locator(self, ref_transform, parent=None):
+        """
+        create an up locator from ref_transform's matrix.
+        Args:
+            ref_transform: transform to get the matrix from and place new
+            locator with.
+            parent: optional parent transform.
+
+        Returns:
+
+        """
+        matrix = pm.xform(ref_transform, q=True, ws=True, matrix=True)
+        return self._create_locator(name=f'{ref_transform}_up',
+                                    parent=parent, matrix=matrix)
 
 
     def constraint_mid_leader_anim_null(self, start_joint, end_joint,
@@ -209,9 +228,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         mid_leader_anim_null = leader_anim_nulls[len(leader_anim_nulls) // 2]
         LOGGER.info(f'mid_leader_anim_null: {mid_leader_anim_null}')
 
-        start_up_loc = self._create_start_up_locator(start_joint, parent=parent)
-        length = get_distance_between_items(start_joint, end_joint)
-        self._offset_item_along_axis(start_up_loc, self.up_vector, length)
+        # start_up_loc = self._create_up_locator(start_joint, parent=parent)
 
         core_name = self.name_args.get('core_name')
         blend_value = 0.5
@@ -223,12 +240,23 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                      dv=blend_value)
         mid_loc = self._blend_positions(start_joint, end_joint,
                                         vector_blend_attr=vector_blend_attr)
+        self._drive_orientation(start_joint, mid_loc)
 
-        # mid_loc = self._blend_positions(start_joint, end_joint)
-        mid_up_loc = self._blend_positions(start_up_loc, end_joint)
-        roundness_loc = self._blend_positions(mid_loc, mid_up_loc,
-                                              vector_blend_attr=self.roundness_attr)
-        pm.pointConstraint(roundness_loc, mid_leader_anim_null)
+        mid_up_loc = self._create_up_locator(mid_loc, parent=mid_loc)
+        length = get_distance_between_items(start_joint, end_joint)
+        self._offset_item_along_axis(mid_up_loc, self.up_vector, length,
+                                     offset_blend_attr=self.tension_attr)
+
+        # multiply roundness_attr with tension_attr
+        roundness_mdl = self._create_node(
+            item_type=NodeTypes.MULT_DOUBLE_LINEAR,
+            extra_part='roundness_weight')
+        pm.connectAttr(self.roundness_attr, roundness_mdl.input1)
+        pm.connectAttr(self.reversed_tension_attr, roundness_mdl.input2)
+
+        arc_loc = self._blend_positions(mid_loc, mid_up_loc,
+                                        vector_blend_attr=roundness_mdl.output)
+        pm.pointConstraint(arc_loc, mid_leader_anim_null)
 
 
     def _create_leader_anims_system_from_leader_joints(self, leader_skin_joints,
@@ -287,8 +315,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             blend_locs.append(end_blend_loc)
 
         for blend_loc in blend_locs:
-            pm.connectAttr(self.roundness_attr,
-                           f'{blend_loc}.{Ae.ORIENT_BLEND}')
+            pm.connectAttr(self.roundness_attr,f'{blend_loc}.{Ae.ORIENT_BLEND}')
 
         # self._constraint_leader_anim_null_twist_axis(end_blend_joint,
         #                                              leader_anim_nulls[-1])
@@ -620,6 +647,54 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         """
         return self._add_model_attribute(self.switch_anim, Ae.ROUNDNESS)
 
+    def _add_tension_attr(self):
+        return self._add_model_attribute(self.system_grp, Ae.TENSION)
+
+    def _add_reversed_tension_attr(self):
+        return self._add_model_attribute(self.system_grp, Ae.REVERSED_TENSION)
+
+    def _get_distance_between_items_attr(self, start_xform, end_xform,
+                                         extra_part):
+        start_dm = self._get_decompose_matrix_node(start_xform)
+        end_dm = self._get_decompose_matrix_node(end_xform)
+
+        node_type = NodeTypes.DISTANCE_BETWEEN
+        magnitude_db = self._create_node(item_type=node_type,
+                                         extra_part=extra_part)
+        pm.connectAttr(start_dm.outputTranslate, magnitude_db.point1)
+        pm.connectAttr(end_dm.outputTranslate, magnitude_db.point2)
+        return magnitude_db.distance
+
+
+    def _get_tension_attr(self, transforms):
+        """
+        connect the tension attribute based on 3 transforms' position.
+        Args:
+            transforms:
+
+        Returns:
+
+        """
+        total_length_attr = self._get_distance_between_items_attr(
+            transforms[0], transforms[2], extra_part='total_length')
+
+        length1_attr = self._get_distance_between_items_attr(
+            transforms[0], transforms[1], extra_part='length1')
+        length2_attr = self._get_distance_between_items_attr(
+            transforms[1], transforms[2], extra_part='length2')
+
+        total_length_add = self._create_node(
+            item_type=NodeTypes.ADD_DOUBLE_LINEAR, extra_part='total_length')
+        pm.connectAttr(length1_attr, total_length_add.input1)
+        pm.connectAttr(length2_attr, total_length_add.input2)
+
+        tension_md = self._create_node(item_type=NodeTypes.MULTIPLY_DIVIDE,
+                                       extra_part='tension')
+        tension_md.operation.set(2)
+        pm.connectAttr(total_length_attr, tension_md.input1X)
+        pm.connectAttr(total_length_add.output, tension_md.input2X)
+        return tension_md.outputX
+
     def _create_roundness_anim(self, blend_joint, scale=(1, 1, 1)):
         """
         Create a roundness anim controller with a roundness attribute to
@@ -685,6 +760,15 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         amount = len(extended_skin_joints)
         assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
                              f'({extended_skin_joints})')
+
+        # tension attr
+        self._add_tension_attr()
+        self._add_reversed_tension_attr()
+        tension_attr = self._get_tension_attr(extended_skin_joints)
+        pm.connectAttr(tension_attr, self.tension_attr)
+        reversed_tension_attr = self._get_reversed_attr(self.tension_attr)
+        pm.connectAttr(reversed_tension_attr, self.reversed_tension_attr)
+
         for i, joint in enumerate(extended_skin_joints):
             blend_joint = None
             if i:
