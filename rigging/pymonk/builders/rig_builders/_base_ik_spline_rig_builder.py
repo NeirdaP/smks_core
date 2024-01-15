@@ -3,6 +3,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.smart_create import get_matrix_from_position
+from smks_core.utils.maya.attributes import add_attr
+from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.bounding_boxes import get_dimensions
@@ -196,16 +198,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_attr = self._blend_orients(item_a, item_b, blend_loc, i=0)
         return blend_loc
 
-    def _create_start_up_locator(self, start_joint, end_joint, parent=None):
-        up_vector = self.up_vector
-        position = pm.xform(start_joint, q=True, ws=True, t=True)
-        start_matrix = pm.xform(start_joint, q=True, ws=True, matrix=True)
-        length = get_distance_between_items(start_joint, end_joint)
-        new_position = [a + (b * length) for a, b in zip(position, up_vector)]
-        new_matrix = get_matrix_from_position(new_position,
-                                              base_matrix=start_matrix)
-        return self._create_locator(name=f'{start_joint}_up',
-                                    parent=parent, matrix=new_matrix)
+    def _create_start_up_locator(self, start_joint, parent=None):
+        matrix = pm.xform(start_joint, q=True, ws=True, matrix=True)
+        return self._create_locator(name=f'{start_joint}_up', parent=parent,
+                                    matrix=matrix)
 
 
     def constraint_mid_leader_anim_null(self, start_joint, end_joint,
@@ -213,14 +209,26 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         mid_leader_anim_null = leader_anim_nulls[len(leader_anim_nulls) // 2]
         LOGGER.info(f'mid_leader_anim_null: {mid_leader_anim_null}')
 
-        start_up_loc = self._create_start_up_locator(start_joint, end_joint,
-                                                     parent=parent)
-        mid_loc = self._blend_positions(start_joint, end_joint)
-        pm.pointConstraint(mid_loc, mid_leader_anim_null)
+        start_up_loc = self._create_start_up_locator(start_joint, parent=parent)
+        length = get_distance_between_items(start_joint, end_joint)
+        self._offset_item_along_axis(start_up_loc, self.up_vector, length)
+
+        core_name = self.name_args.get('core_name')
+        blend_value = 0.5
+        vector_blend_attr = add_attr(self.switch_anim,
+                                     attr_type=MayaAttributeTypes.DOUBLE,
+                                     ln=f'{core_name}_mid',
+                                     min_value=min([0, blend_value]),
+                                     max_value=max([1, blend_value]),
+                                     dv=blend_value)
+        mid_loc = self._blend_positions(start_joint, end_joint,
+                                        vector_blend_attr=vector_blend_attr)
+
         # mid_loc = self._blend_positions(start_joint, end_joint)
-        # mid_up_loc = self._blend_positions(start_up_loc, end_joint)
-        # self._blend_positions(mid_up_loc, end_joint,
-        #                       output_transform=mid_leader_anim_null)
+        mid_up_loc = self._blend_positions(start_up_loc, end_joint)
+        roundness_loc = self._blend_positions(mid_loc, mid_up_loc,
+                                              vector_blend_attr=self.roundness_attr)
+        pm.pointConstraint(roundness_loc, mid_leader_anim_null)
 
 
     def _create_leader_anims_system_from_leader_joints(self, leader_skin_joints,

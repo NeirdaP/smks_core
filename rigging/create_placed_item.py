@@ -1,7 +1,5 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
-
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.joints import mirror_joint
 from smks_core.utils.maya.shapes import get_atomic_components

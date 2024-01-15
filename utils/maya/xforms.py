@@ -465,3 +465,11 @@ def get_lines_intersection_point(a1, a2, b1, b2):
     intersection_point = vector_a_start + (t * direction_a)
 
     return [intersection_point.x, intersection_point.y, intersection_point.z]
+
+def add_world_matrix_and_translation(item, item_to_move, axis,
+                                     translation_value):
+    matrix = pm.xform(item, q=True, ws=True, matrix=True)
+    pm.xform(item_to_move, ws=True, matrix=matrix)
+    translation = [a * translation_value for a in axis]
+    pm.move(*translation, item_to_move, relative=True, objectSpace=True)
+

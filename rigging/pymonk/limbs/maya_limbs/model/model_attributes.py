@@ -164,7 +164,7 @@ class AttributesEnum:
     GUIDES_MEMORY = MultiAttr('guides_memory')
     FOLLOWER_GUIDES = MultiAttr('follower_guides')
     BEND_SYSTEM_GROUPS = MultiAttr('bend_system_groups')
-    ROUNDNESS = DoubleAttr('roundness', min_value=0, max_value=1, dv=1,
+    ROUNDNESS = DoubleAttr('roundness', min_value=0, max_value=1, dv=0,
                            keyable=True)
     ROUNDNESS_ANIM = BoolAttr('roundness_anim')
 

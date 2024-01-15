@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.rigging.axes import get_closest_axis
 
 from smks_core.utils.maya.attributes import lock_attributes
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -999,6 +1000,24 @@ class AbstractBuilder(MayaLimbModelManager):
             f'{sign}Expected {self.global_limbs_grp} to be {self.root.model}\'s '
             f'parent, got: {root_model_parent}.')
         LOGGER.info(f'self.root_model.parent: {root_model_parent}.')
+
+    def _offset_item_along_axis(self, item, local_axis, offset_value):
+        """
+        offset given item along it's local axis
+        Args:
+            item:
+            local_axis:
+            offset_value:
+
+        Returns:
+
+        """
+
+        # up_axis = get_closest_axis(self.model, ignore_axis=self.aim_vector,
+        #                            target_world_axis=self.up_vector)
+
+        offset = [a * offset_value for a in local_axis]
+        pm.move(*offset, item, objectSpace=True, relative=True)
 
     @staticmethod
     def hide_item(item):

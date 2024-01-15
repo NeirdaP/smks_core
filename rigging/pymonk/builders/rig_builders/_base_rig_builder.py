@@ -550,7 +550,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return sum_pma.output3D
 
     def _blend_positions(self, transform_a, transform_b,
-                         output_transform=None, extra_part='', blend_value=0.5):
+                         output_transform=None, vector_blend_attr=None,
+                         blend_value=0.5):
         """
         Blend the positions of two transforms and output the result.
 
@@ -593,13 +594,14 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         # vector_blend_attr = add_attr(output_transform,
         #                              attr_type=MayaAttributeTypes.DOUBLE,
         #                              ln='blend_position', dv=0.5)
-        core_name = self.name_args.get('core_name')
-        vector_blend_attr = add_attr(self.switch_anim,
-                                     attr_type=MayaAttributeTypes.DOUBLE,
-                                     ln=f'{core_name}_mid',
-                                     min_value=min([0, blend_value]),
-                                     max_value=max([1, blend_value]),
-                                     dv=blend_value)
+
+        if vector_blend_attr is None:
+            vector_blend_attr = add_attr(output_transform,
+                                         attr_type=MayaAttributeTypes.DOUBLE,
+                                         ln=f'{core_name}_mid',
+                                         min_value=min([0, blend_value]),
+                                         max_value=max([1, blend_value]),
+                                         dv=blend_value)
 
         delta_vector_attr = self._get_delta_vector(ws_pos_a_attr, ws_pos_b_attr)
         mid_blended_vector_attr = self._blend_vector(

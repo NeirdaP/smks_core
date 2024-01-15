@@ -1,3 +1,5 @@
+import pprint
+
 import maya.cmds as mc
 import maya.api.OpenMaya as om
 import pymel.core as pm
@@ -375,3 +377,50 @@ def blend_positions(transform_a, transform_b, output_transform=None,
                                                  stripNamespace=True))
     pm.connectAttr(output_position_attr, output_transform.t)
     return output_transform
+
+
+def transform_point(obj_name, point, axis, translation_amount):
+    """
+    Function to transform a point along given axis.
+    Args:
+        obj_name:
+        point:
+        axis:
+        translation_amount:
+
+    Returns:
+
+    """
+    # Get the local transformation matrix of the object
+    matrix = pm.xform(obj_name, query=True, matrix=True, worldSpace=False)
+
+    # Convert the matrix to an MMatrix
+    matrix_obj = om.MMatrix(matrix)
+    axis = om.MVector(axis)
+
+    # Create a translation matrix along the axis
+    translation_matrix = om.MMatrix()
+    translation_matrix.setElement(3, 0, translation_amount * axis.x)
+    translation_matrix.setElement(3, 1, translation_amount * axis.y)
+    translation_matrix.setElement(3, 2, translation_amount * axis.z)
+
+    # Multiply the matrices
+    result_matrix = matrix_obj * translation_matrix
+    print('matrix_obj: ')
+    pprint.pprint(matrix_obj)
+
+    print('translation_matrix: ')
+    pprint.pprint(translation_matrix)
+
+    print('result_matrix: ')
+    pprint.pprint(result_matrix)
+
+    # Extract the result as a list
+    result_matrix_list = list(result_matrix)
+    print('result_matrix_list: ')
+    pprint.pprint(result_matrix_list)
+
+    # Apply the transformation to the point
+    transformed_point = pm.pointPosition(point, world=False)
+    pm.xform(point, translation=transformed_point, matrix=result_matrix_list,
+             worldSpace=False)
