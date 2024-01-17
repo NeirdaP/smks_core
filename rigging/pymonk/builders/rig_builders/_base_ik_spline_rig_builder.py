@@ -95,6 +95,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     def reversed_tension_attr(self):
         return pm.PyNode(f'{self.system_grp}.{Ae.REVERSED_TENSION}')
 
+    @property
+    def optional_mass_comp_attr(self):
+        return self.optional_mass_comp_node.outputR
+
 
     def _initialize_parameters(self):
         mid_joint = self.skin_joints[-1]
@@ -147,6 +151,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             null = self._create_null(**{'name': f'follower_{i + 1}',
                                         'parent': parent, 'matrix': matrix})
             pm.parentConstraint(joint, null)
+
+            for axis in AXES:
+                if axis != self.aim_vector_name:
+                    pm.connectAttr(self.optional_mass_comp_attr,
+                                   pm.PyNode(f'{null}.s{axis}'))
 
             # scale strategie 1
             # pm.scaleConstraint(joint, null)
@@ -222,24 +231,54 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return self._create_locator(name=f'{ref_transform}_up',
                                     parent=parent, matrix=matrix)
 
+    def _get_arc_weight_attr(self):
+        """
+        Return the resulting attribute of the following multiplication:
+        output_attr = self.roundness_attr * self.reversed_tension_attr
+        Returns pm.Attribute: arc weight attribute.
+        """
+        arc_mdl = self._create_node(item_type=NodeTypes.MULT_DOUBLE_LINEAR,
+                                    extra_part='arc_weight')
+        pm.connectAttr(self.roundness_attr, arc_mdl.input1)
+        pm.connectAttr(self.reversed_tension_attr, arc_mdl.input2)
+        return arc_mdl.output
+
 
     def constraint_mid_leader_anim_null(self, start_joint, end_joint,
                                         leader_anim_nulls, parent=None):
-        mid_leader_anim_null = leader_anim_nulls[len(leader_anim_nulls) // 2]
-        LOGGER.info(f'mid_leader_anim_null: {mid_leader_anim_null}')
+        """
+        Creates and configures a mid-positioned leader animation null
+        constrained between the given start and end joints and along a
+        perpendicular axis for roundness arc.
 
-        # start_up_loc = self._create_up_locator(start_joint, parent=parent)
+        Args:
+            start_joint (nt.Transform): The starting leader joint.
+            end_joint (nt.Transform): The ending leader joint.
+            leader_anim_nulls (list of nt.Transform): List of leader animation
+                                                      nulls.
+            parent (nt.Transform or None): The optional parent node for the
+                                           created transforms (lerp locators).
+
+        Returns:
+            None
+
+        Raises:
+            N/A
+        """
+        mid_leader_anim_null = leader_anim_nulls[len(leader_anim_nulls) // 2]
 
         core_name = self.name_args.get('core_name')
+        core_name = f'{core_name}_mid'
+
         blend_value = 0.5
-        vector_blend_attr = add_attr(self.switch_anim,
-                                     attr_type=MayaAttributeTypes.DOUBLE,
-                                     ln=f'{core_name}_mid',
-                                     min_value=min([0, blend_value]),
-                                     max_value=max([1, blend_value]),
-                                     dv=blend_value)
-        mid_loc = self._blend_positions(start_joint, end_joint,
-                                        vector_blend_attr=vector_blend_attr)
+        lerp_attr = add_attr(self.switch_anim,
+                             attr_type=MayaAttributeTypes.DOUBLE, ln=core_name,
+                             min_value=min([0, blend_value]),
+                             max_value=max([1, blend_value]), dv=blend_value)
+
+        mid_loc = self._create_locator(name=f'{core_name}_lerp', parent=parent)
+        self._blend_positions(start_joint, end_joint, mid_loc,
+                              lerp_attr=lerp_attr)
         self._drive_orientation(start_joint, mid_loc)
 
         mid_up_loc = self._create_up_locator(mid_loc, parent=mid_loc)
@@ -247,15 +286,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._offset_item_along_axis(mid_up_loc, self.up_vector, length,
                                      offset_blend_attr=self.tension_attr)
 
-        # multiply roundness_attr with tension_attr
-        roundness_mdl = self._create_node(
-            item_type=NodeTypes.MULT_DOUBLE_LINEAR,
-            extra_part='roundness_weight')
-        pm.connectAttr(self.roundness_attr, roundness_mdl.input1)
-        pm.connectAttr(self.reversed_tension_attr, roundness_mdl.input2)
+        arc_weight_attr = self._get_arc_weight_attr()
 
-        arc_loc = self._blend_positions(mid_loc, mid_up_loc,
-                                        vector_blend_attr=roundness_mdl.output)
+        arc_loc = self._create_locator(name=f'{core_name}_arc_lerp',
+                                       parent=parent)
+        self._blend_positions(mid_loc, mid_up_loc, arc_loc,
+                              lerp_attr=arc_weight_attr)
         pm.pointConstraint(arc_loc, mid_leader_anim_null)
 
 
@@ -298,7 +334,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         self.constraint_mid_leader_anim_null(start_joint, end_joint,
                                              leader_anim_nulls,
-                                             parent=anim_null)
+                                             parent=self.bend_system_grp)
 
         # constraint start leader anim null by start_blend_joint
         blend_locs = []
@@ -626,10 +662,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._create_leader_anims_system_from_leader_joints(leader_joints,
                                                             start_couple,
                                                             end_couple)
+
+        # Mass Compensation (add it before creating follower anims and_joints)
+        self._add_mass_compensation(ik_spline_joints)
+
         self._create_follower_anims_and_joints(ik_spline_joints)
 
-        # Mass Compensation
-        self._add_mass_compensation(ik_spline_joints)
         self._add_skin_proxy()
 
     def _tmp_check_display_attributes(self):
@@ -788,8 +826,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self.name_args['core_name'] = f'{self.label}_bend{increment}'
             self._build_segment_bend_system(start_couple, end_couple)
 
-        self._create_or_update_limb_anim_set(
-            anim_type_attributes=(Ae.LEADER_ANIMS, Ae.FOLLOWER_ANIMS,
-                                  Ae.BEND_ANIMS))
+        self._create_or_update_limb_anim_set((Ae.LEADER_ANIMS,
+                                              Ae.FOLLOWER_ANIMS,
+                                              Ae.BEND_ANIMS))
 
         self._post_build()

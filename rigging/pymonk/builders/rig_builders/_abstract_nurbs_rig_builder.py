@@ -64,6 +64,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.name_args['core_name'] = f'{self.label}_nurbs'
 
         self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
+        self.optional_mass_comp_node = None
 
     # Properties for items to be created
     anim_grp = item_limb_property(Ae.ANIM_GRP, None)
@@ -441,7 +442,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(stretch_ratio_system_attr, blend_colors.color1R)
         # pm.connectAttr(, bend_colors.color2R)
         blend_colors.color2R.set(default_value)
-        pm.connectAttr(self.limb_stretch_amount_attr, blend_colors.blender)
+
+        # pm.connectAttr(self.limb_stretch_amount_attr, blend_colors.blender)
+        # Force stretch to 1 since bend doesn't work that well without it.
+        blend_colors.blender.set(1.0)
+
         return blend_colors.outputR
 
     def _get_optional_mass_comp_attr(self, mass_comp_system_attr):
@@ -459,6 +464,12 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         # pm.connectAttr(, bend_colors.color2R)
         blend_colors.color2R.set(default_value)
         pm.connectAttr(self.limb_mass_comp_amount_attr, blend_colors.blender)
+        self.optional_mass_comp_node = blend_colors
+        LOGGER.info(f'self.optional_mass_comp_node: '
+                    f'{self.optional_mass_comp_node}')
+
+        element = self.get_element(Ae.OPTIONAL_MASS_COMP_NODE)
+        LOGGER.info(f'element: {element}')
         return blend_colors.outputR
 
     def _get_mass_comp_source_attr(self, axis, stretch_ratio_attr,

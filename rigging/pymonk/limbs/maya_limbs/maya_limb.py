@@ -125,7 +125,7 @@ class MayaLimb(_MayaLimbRigBuilderManager):
     #     """
     #     return self.root.pymel_limb.get_connected_element(ae.GUIDE_HELPERS_GRP)
 
-    def set_level_of_detail(self, level):
+    def set_level_of_detail(self, level, recursive=False):
         """
         Set the level of detail for the display attributes of the current limb.
 
@@ -149,6 +149,10 @@ class MayaLimb(_MayaLimbRigBuilderManager):
                 attribute.set(attribute_name in visible_attributes)
             except MissingPymelLimbAttributeError:
                 pass
+
+        if recursive:
+            for child in self.children:
+                child.set_level_of_detail(level, recursive=recursive)
 
     def actorize_msh_grp(self):
         """

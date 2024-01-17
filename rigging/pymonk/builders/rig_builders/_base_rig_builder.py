@@ -457,6 +457,23 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return True
 
     def _get_decompose_matrix_node(self, transform):
+        """
+        Retrieves or creates a DecomposeMatrix node for the given transform.
+
+        Args:
+            transform (PyNode): The transform node for which the
+            DecomposeMatrix node is needed.
+
+        Returns:
+            nt.DecomposeMatrix: If an existing DecomposeMatrix node is found,
+                                it is returned.
+                                If not, a new DecomposeMatrix node is created
+                                and returned.
+
+        Raises:
+            AssertionError: If multiple DecomposeMatrix nodes are found for the
+                            given transform.
+        """
         node_type = NodeTypes.DECOMPOSE_MATRIX
         connections = pm.listConnections(transform.worldMatrix, type=node_type,
                                          d=True, s=False)
@@ -474,6 +491,20 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             return world_position_dm
 
     def _get_delta_vector(self, ws_pos_a_attr, ws_pos_b_attr):
+        """
+        Computes the delta vector between two world space positions.
+
+        Args:
+           ws_pos_a_attr (str): Attribute representing the first world space
+                                position.
+           ws_pos_b_attr (str): Attribute representing the second world space
+                                position.
+
+        Returns:
+           pm.Attribute: The output attribute of a PlusMinusAverage node
+                         representing the delta vector between the two world
+                         space positions.
+        """
         delta_pma = self._create_node(
             item_type=NodeTypes.PLUS_MINUS_AVERAGE,
             extra_part=f'{ws_pos_a_attr}_{ws_pos_b_attr}_delta')
@@ -484,19 +515,20 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.connectAttr(ws_pos_a_attr, delta_pma.input3D[1])
         return delta_pma.output3D
 
-    def _blend_vector(self, delta_vector, core_name, scalar_factor=0.5,
-                     vector_blend_attr=None):
+    def _scale_vector(self, delta_vector, core_name, scalar_factor=0.5,
+                      scale_attr=None):
         """
         Blend a delta vector with a given core vector using a Multiply/Divide
         node.
 
         Args:
-            delta_vector (str): The input vector to be blended.
+            delta_vector (pm.Attribute): The input vector to be blended.
             core_name (str): The core vector's name used for naming conventions.
             scalar_factor (float, optional): The scalar factor for blending.
-            Defaults to 0.5.
-            vector_blend_attr (str, optional): The vector attribute for blending.
-            Defaults to None.
+                                             Defaults to 0.5.
+            scale_attr (pm.Attribute, optional): The vector attribute
+                                                        for blending.
+                                                        Defaults to None.
 
         Returns:
             str: The name of the output vector attribute from the Multiply/Divide
@@ -505,10 +537,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         blend_md = self._create_node(item_type=NodeTypes.MULTIPLY_DIVIDE,
                                      extra_part=f'{core_name}_blend_vector')
         pm.connectAttr(delta_vector, blend_md.input1)
-        if vector_blend_attr:
-            pm.connectAttr(vector_blend_attr, blend_md.input2X)
-            pm.connectAttr(vector_blend_attr, blend_md.input2Y)
-            pm.connectAttr(vector_blend_attr, blend_md.input2Z)
+        if scale_attr:
+            pm.connectAttr(scale_attr, blend_md.input2X)
+            pm.connectAttr(scale_attr, blend_md.input2Y)
+            pm.connectAttr(scale_attr, blend_md.input2Z)
         else:
             blend_md.input2.set(*(scalar_factor,) * 3)
 
@@ -549,69 +581,56 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         return sum_pma.output3D
 
-    def _blend_positions(self, transform_a, transform_b,
-                         output_transform=None, vector_blend_attr=None,
-                         blend_value=0.5):
+    def _blend_positions(self, input_xform1, input_xform2, output_xform,
+                         lerp_attr, lerp_value=0.5):
         """
-        Blend the positions of two transforms and output the result.
+        Perform linear interpolation (lerp) between the positions of two
+        transforms and connects the resulting position into output_xform's
+        position.
 
-        This function blends the world positions of two transforms (`transform_a`
-        and `transform_b`)
-        and creates an output transform that represents the blended position.
+        This function allows the interpolation (in the range 0:1) between the
+        world positions of two transforms (`input_xform1` & `input_xform2`)
+        and drives the output_xform's position based on given lerp
+        attr's value.
 
         Args:
-            transform_a (PyNode): The first transform node.
-            transform_b (PyNode): The second transform node.
-            output_transform (PyNode, optional): The output transform node. If not
-            provided, a new locator named '{transform_a}_{transform_b}_blend_loc'
-            will be created.
+            input_xform1 (PyNode): The first transform node.
+            input_xform2 (PyNode): The second transform node.
+            output_xform (PyNode): The output transform node.
+            lerp_attr (pm.Attribute): linear interpolation attribute.
+            lerp_value (float, optional): blend_value
 
         Returns:
-            PyNode: The output transform node containing the blended position.
+            pm.Attribute: The linear interpolation (lerp) vector.
 
         Example:
-            blend_positions(transform_a, transform_b)
-            # Returns a new locator named 'transformA_transformB_blend_loc'
-            # representing the blended position of transform_a and transform_b.
+            blend_positions(transform_a, transform_b, transform_c)
+            # Returns an attribute representing the blended position of
+            transform_a and transform_b.
         """
 
-        LOGGER.info(f'_blend_positions: {transform_a}, {transform_b}, '
-                    f'{output_transform}')
+        LOGGER.info(f'_blend_positions: {input_xform1}, {input_xform2}, '
+                    f'{output_xform}')
 
         # get world_pos_a
-        transform_a_dm = self._get_decompose_matrix_node(transform_a)
+        transform_a_dm = self._get_decompose_matrix_node(input_xform1)
         ws_pos_a_attr = transform_a_dm.outputTranslate
 
+        input1_name = input_xform1.nodeName(stripNamespace=True)
+        input2_name = input_xform2.nodeName(stripNamespace=True)
+
         # get world pos b
-        transform_b_dm = self._get_decompose_matrix_node(transform_b)
+        transform_b_dm = self._get_decompose_matrix_node(input_xform2)
         ws_pos_b_attr = transform_b_dm.outputTranslate
 
-        core_name = f'{transform_a}_{transform_b}'
-        LOGGER.info(f'core_name: {core_name}')
-
-        if output_transform is None:
-            output_transform = self._create_locator(name=f'{core_name}_blend')
-        # vector_blend_attr = add_attr(output_transform,
-        #                              attr_type=MayaAttributeTypes.DOUBLE,
-        #                              ln='blend_position', dv=0.5)
-
-        if vector_blend_attr is None:
-            vector_blend_attr = add_attr(output_transform,
-                                         attr_type=MayaAttributeTypes.DOUBLE,
-                                         ln=f'{core_name}_mid',
-                                         min_value=min([0, blend_value]),
-                                         max_value=max([1, blend_value]),
-                                         dv=blend_value)
-
         delta_vector_attr = self._get_delta_vector(ws_pos_a_attr, ws_pos_b_attr)
-        mid_blended_vector_attr = self._blend_vector(
-            delta_vector_attr, core_name=f'{core_name}_mid',
-            scalar_factor=blend_value, vector_blend_attr=vector_blend_attr)
-        output_position_attr = self._get_offset_vector(
-            ws_pos_a_attr, mid_blended_vector_attr,
-            core_name=transform_a.nodeName(stripNamespace=True))
-        pm.connectAttr(output_position_attr, output_transform.t)
-        return output_transform
+        lerp_attr = self._scale_vector(
+            delta_vector_attr, core_name=f'{input1_name}_{input2_name}_lerp',
+            scalar_factor=lerp_value, scale_attr=lerp_attr)
+        output_position_attr = self._get_offset_vector(ws_pos_a_attr, lerp_attr,
+                                                       core_name=input1_name)
+        pm.connectAttr(output_position_attr, output_xform.t)
+        return lerp_attr
 
     def _drive_orientation(self, ref_transform, transform):
         """

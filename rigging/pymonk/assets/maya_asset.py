@@ -1,8 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.pipe.skinning import mass_skin_restore
-from smks_core.rigging.pymonk.assets._maya_asset_animation_manager import \
-    _MayaAssetAnimationManager
-from smks_core.utils.maya.decorators import undoable
+from smks_core.rigging.pymonk.assets._maya_asset_animation_manager import (
+    _MayaAssetAnimationManager)
 
 from smks_core.utils.maya.xforms import get_mirror_position
 from smks_core.utils.maya.sides import get_mirror_side_name
@@ -298,3 +297,6 @@ class MayaAsset(_MayaAssetAnimationManager):
         if transforms_set:
             pm.select(cl=True)
             pm.parent(transforms, msh_grp)
+
+    def set_asset_level_of_detail(self, level):
+        self.root.set_level_of_detail(level, recursive=True)

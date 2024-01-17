@@ -1,7 +1,6 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.rigging.axes import get_closest_axis
 
 from smks_core.utils.maya.attributes import lock_attributes
 from smks_core.utils.maya.axes import get_axis_from_vector
@@ -11,7 +10,7 @@ from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.xforms import IDENTITY, matrix_constraint
 
-from smks_core.rigging import DEFAULT_SCALE
+from smks_core.rigging import DEFAULT_SCALE, DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import create
 from smks_core.rigging.create.shape import create_shape
 from smks_core.rigging import DEFAULT_AIM_AXIS
@@ -444,6 +443,7 @@ class AbstractBuilder(MayaLimbModelManager):
                      shape_preset=DEFAULT_FK_CONTROLLER, scale=DEFAULT_SCALE,
                      line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
                      parent_controller=None, matrix=IDENTITY,
+                     transform_type=DEFAULT_TRANSFORM_TYPE,
                      pymonk_type=Ae.FK_ANIMS, **kwargs):
         """
         Create a locator named after self.label and self.side
@@ -471,6 +471,7 @@ class AbstractBuilder(MayaLimbModelManager):
                                        shape_preset=shape_preset, scale=scale,
                                        parent=parent, matrix=matrix,
                                        line_width=line_width,
+                                       transform_type=transform_type,
                                        **self.naming_args)
         assert isinstance(pymonk_type, ModelAttribute), (
             f'Expected a pymonk_type of type ModelAttribute, '

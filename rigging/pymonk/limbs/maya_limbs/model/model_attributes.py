@@ -172,6 +172,7 @@ class AttributesEnum:
 
     ORIENT_BLEND = DoubleAttr('orient_blend', min_value=0, max_value=1, dv=0.5,
                               keyable=True)
+    OPTIONAL_MASS_COMP_NODE = BoolAttr('optional_mass_comp_node')
 
     # Ik Spline
 
@@ -444,5 +445,6 @@ class AttributesEnum:
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
 
-    STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, MASS_COMP_AMOUNT, PIN_AMOUNT,
+    STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, MASS_COMP_AMOUNT,
+                          # PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)

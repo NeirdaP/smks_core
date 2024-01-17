@@ -209,14 +209,25 @@ class IkRigBuilder(_BaseRigBuilder):
             shape.localScale.set(*scale_factor)
 
     @unlock_model
-    def _connect_switch_attributes(self):
+    def _connect_switch_attributes(self, ik_anim_attr):
         """
         Connect the ik attribute from switch_anim to pymel_limbs's.
         """
-        for attr, lock in ((IK, False), (FK, True)):
-            self.connect_attr(f'{self.switch_anim}.{attr}', attr,
-                              lock_source=lock,
-                              lock_destination=lock)
+        self.connect_attr(ik_anim_attr, IK, lock_source=False,
+                          lock_destination=False)
+
+    @staticmethod
+    def _lock_xform_attributes(transform):
+        """
+        lock transform attributes
+        Args:
+            transform:
+
+        Returns:
+
+        """
+        for attr in XFORM_ATTRIBUTES:
+            pm.setAttr(f'{transform}.{attr}', cb=False, l=True)
 
     def _create_switch_anim(self):
         """
@@ -236,14 +247,10 @@ class IkRigBuilder(_BaseRigBuilder):
             'switch', shape_preset=ShapePresets.KINEMATICS,
             parent=switch_anim_null, matrix=matrix, scale=scale)
         switch_anim = self.switch_anim
-        # lock transform attributes
-        for attr in XFORM_ATTRIBUTES:
-            pm.setAttr(f'{switch_anim}.{attr}', cb=False, l=True)
 
-        for attr in (IK, FK):
-            add_attr(switch_anim, 'double', ln=attr, min_value=0, max_value=1)
-
-        self._connect_switch_attributes()
+        self._lock_xform_attributes(switch_anim)
+        ik_anim_attr = self._add_model_attribute(switch_anim, IK)
+        self._connect_switch_attributes(ik_anim_attr)
 
     def _connect_switch_attribute_to_root_switch_anim(self):
         """
@@ -746,6 +753,11 @@ class IkRigBuilder(_BaseRigBuilder):
         pm.connectAttr(length_attr2, adl.input2)
         return adl.output
 
+    def _connect_ik_pv_attributes(self):
+        pin_anim_attr = self._add_model_attribute(self.ik_pv_anim,
+                                                  Ae.PIN_AMOUNT)
+        pm.connectAttr(pin_anim_attr, self.pin_amount_attr)
+
     def _add_stretch_and_squash(self):
         """
         Add stretch feature on the ik limbs.
@@ -763,7 +775,7 @@ class IkRigBuilder(_BaseRigBuilder):
         if len(ik_joints) > 3:
             raise IndexError(f'Expected a 3 joints chain, got {chain_length}.')
 
-        # Create PymelLimb control attributes
+        # Create MayaLimbModel control attributes
         settings = (Ae.STRETCH_AMOUNT, Ae.PIN_AMOUNT, Ae.LENGTH1_OFFSET,
                     Ae.LENGTH2_OFFSET)
         for attr_model in settings:
@@ -823,6 +835,8 @@ class IkRigBuilder(_BaseRigBuilder):
         self._connect_ik_joint_scale(length1_offset_mult_attr, ik_joints[0])
         self._connect_ik_joint_scale(length2_offset_mult_attr, ik_joints[1])
 
+        self._connect_ik_pv_attributes()
+
     def _connect_stretch_attributes(self):
         """
         Get the list of stretch control attributes from AttributesEnum,
@@ -831,18 +845,31 @@ class IkRigBuilder(_BaseRigBuilder):
         from self.ik_anim.attr to follower.attr.
         """
         ind = Indent(0)
-        ik_anim = self.ik_base_anim
+        ik_base_anim = self.ik_base_anim
+        ik_pv_anim = self.ik_pv_anim
+        ik_anims = [ik_base_anim, ]
+        if ik_pv_anim:
+            ik_anims.append(ik_pv_anim)
         LOGGER.debug('Connecting followers...')
         for i, follower in enumerate(self.followers):
-            add_attr(ik_anim, 'separator', follower.type)
             LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
+            for ik_anim in ik_anims:
+                add_attr(ik_anim, 'separator', follower.type)
             for attr_name in Ae.STRETCH_ATTRIBUTES:
                 LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
                 pymel_limb_attr = follower.get_attribute(attr_name)
+                if attr_name == Ae.PIN_AMOUNT and ik_pv_anim:
+                    ik_anim = ik_pv_anim
+                else:
+                    ik_anim = ik_base_anim
+                if ik_anim is None:
+                    raise ValueError('ik_anim cannot be None.')
+                assert pm.objExists(ik_anim), (f'Expecting an existing '
+                                               f'ik_anim, got: {ik_anim}.')
                 try:
                     attr = duplicate_attribute(pymel_limb_attr, ik_anim)
                 except AttributeNameError as e:
-                    attr = pm.Attribute(f'{ik_anim}.{attr_name}')
+                    attr = pm.PyNode(f'{ik_anim}.{attr_name}')
                     LOGGER.debug(f'{e} Connecting existing attribute {attr}.')
                 follower.connect_attr(attr, attr_name)
 
@@ -950,6 +977,7 @@ class IkRigBuilder(_BaseRigBuilder):
         self._create_kinematics_joints(ik=False)
         self._create_kinematics_joints(ik=True)
 
+        self._rig_fk_attr()
         ik_switch_mode = 1
         if ik_switch_mode == 1:
             self._create_switch_anim()
@@ -957,8 +985,10 @@ class IkRigBuilder(_BaseRigBuilder):
             # Poor code design? (breaks modularity) -> try to have all visibility
             # controls on each PymelLimb?
             self._connect_switch_attribute_to_root_switch_anim()
-        else:
-            self._rig_fk_attr()
+
+        assert self.fk_attr.get() == 1, (f'Expected fk is reversed ik, '
+                                         f'got ik = {self.ik_attr}, '
+                                         f'fk = {self.fk_attr}.')
 
         self._create_ik_base_anim()
         self._create_ik_handle()

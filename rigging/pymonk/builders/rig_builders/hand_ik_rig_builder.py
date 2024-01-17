@@ -10,6 +10,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.rigging.smart_create import get_matrix_from_position
+from smks_core.utils.maya.xforms import MayaXforms
 
 SYSTEM_NODES = Ae.SYSTEM_NODES
 
@@ -71,7 +72,10 @@ class HandIkRigBuilder(IkRigBuilder):
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
         self.ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.SQUARE, parent=null,
-            scale=scale, matrix=matrix)
+            scale=scale, matrix=matrix, transform_type=MayaXforms.JOINT)
+        pm.makeIdentity(self.ik_base_anim, t=False, r=True, s=False, apply=True)
+        self.ik_base_anim.drawStyle.set(2)
+        self.ik_base_anim.radius.set(cb=False)
 
         self._create_ik_offset_anim(scale, matrix)
         pm.parentConstraint(self.ik_offset_anim, root_ik_jnt)
