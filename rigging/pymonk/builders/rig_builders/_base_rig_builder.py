@@ -4,8 +4,6 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.reset_attributes import store_reset_attr_data
-from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.math_tools import (compare_list_values,
@@ -165,7 +163,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         joint = ik_joint(matrix=matrix, extra_part=name, parent=parent,
                          radius=radius, **self.naming_args)
 
-        self._initialize_joint_from_pymel_limb(joint)
+        self._initialize_joint_from_maya_limb_model(joint)
 
         self.connect_multi_element(joint, pymonk_type)
         return joint
@@ -191,7 +189,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         joint = base_joint(matrix=matrix, extra_part=name, parent=parent,
                            radius=radius, **self.naming_args)
-        self._initialize_joint_from_pymel_limb(joint)
+        self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi_element(joint, pymonk_type)
         return joint
 
@@ -224,25 +222,35 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         return ik_anim
 
+    def _get_skin_joint_parent(self, name, parent, matrix=IDENTITY):
+        if parent is None:
+            parent = self._get_best_skin_joint_parent()
+        if parent == self.global_skin_grp:
+            self.skin_global_scale_null = self._create_null(
+                f'{name}_skin_global_scale', parent=parent,
+                matrix=matrix)
+            parent = self.skin_global_scale_null
+        return parent
+
+    def _create_skin_joint(self, name, radius=1.0, parent=None,
+                           matrix=IDENTITY):
+        joint = self._create_joint(name, parent=parent, matrix=matrix)
+        joint.radius.set(radius)
+        pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
+        return joint
+
     def _create_skin_joints(self):
         """
         Create skin joints for every guide_joint the limbs has
         """
-        parent = self._get_best_skin_joint_parent()
-
-        skin_joints = []
+        parent = None
         for i, guide_jnt in enumerate(self.guide_joints):
-            kwargs = {
-                'matrix': pm.xform(guide_jnt, q=True, ws=True, matrix=True)}
-            if parent == self.global_skin_grp:
-                self.skin_global_scale_null = self._create_null(
-                    f'{str(i + 1)}_skin_global_scale', parent=parent, **kwargs)
-                parent = self.skin_global_scale_null
-            joint = self._create_joint(str(i + 1), parent=parent, **kwargs)
-            joint.radius.set(guide_jnt.radius.get())
-            pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
-            parent = joint
-            skin_joints.append(joint)
+            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, m=True)}
+            name = str(i + 1)
+            radius = guide_jnt.radius.get()
+            kwargs['parent'] = self._get_skin_joint_parent(name, parent,
+                                                           **kwargs)
+            parent = self._create_skin_joint(name=name, radius=radius, **kwargs)
 
     def _blend_orients(self, item_a, item_b, item_c, i):
         """

@@ -124,6 +124,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def limb_mass_comp_amount_attr(self):
         return self.get_attribute(Ae.MASS_COMP_AMOUNT)
 
+    @property
+    def bend_color(self):
+        return self.ik_color
+
     # @property
     # def length_attr(self):
     #     return self._length_attr
@@ -316,26 +320,30 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
-    def _create_follower_controller(self, *args, pymonk_type=Ae.FOLLOWER_ANIMS,
+    def _create_follower_controller(self, *args,
+                                    shape_type=ShapePresets.OCTAGON,
+                                    pymonk_type=Ae.FOLLOWER_ANIMS,
                                     **kwargs):
         follower_anim = self._create_anim(
             *args, line_width=PymonkEnum.FOLLOWER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
+        set_color(follower_anim, self.bend_color)
         pm.connectAttr(self.followers_display_attr, follower_anim.lodVisibility)
         return follower_anim
 
     def _create_leader_controller(self, *args, pymonk_type=Ae.LEADER_ANIMS,
+                                  shape_type=ShapePresets.OCTAGON,
                                   **kwargs):
         leader_anim = self._create_anim(
             *args, line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
-        set_color(leader_anim, self.color)
+        set_color(leader_anim, self.bend_color)
         pm.connectAttr(self.leaders_display_attr,
                        leader_anim.lodVisibility)
         return leader_anim
 
     def _create_leader_anims_from_nulls(self, nulls, scale, radius,
-                                        shape_type=ShapePresets.CIRCLE):
+                                        shape_type=ShapePresets.OCTAGON):
         """
         Create anim controllers from given nulls
         :param nulls: list of nulls
@@ -363,7 +371,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return anims
 
     def _create_follower_anims_from_nulls(self, nulls, scale, radius,
-                                          shape_type=ShapePresets.CIRCLE):
+                                          shape_type=ShapePresets.OCTAGON):
         """
         Create anim controllers from given nulls
         :param nulls: list of nulls

@@ -296,13 +296,13 @@ class AbstractBuilder(MayaLimbModelManager):
     #     self.pymel_limbs.connect_multi_element(node, pymonk_type)
     #     return node
 
-    def _initialize_joint_from_pymel_limb(self, joint):
+    def _initialize_joint_from_maya_limb_model(self, joint):
         if not isinstance(joint, pm.nt.Joint):
             raise TypeError(f'Expected an input joint of type {pm.nt.Joint}, '
                             f'got {type(joint)}')
         for attr_name in ('side', 'type', 'otherType'):
             source_attr = self.get_attribute(attr_name)
-            destination_attr = pm.Attribute(f'{joint}.{attr_name}')
+            destination_attr = pm.PyNode(f'{joint}.{attr_name}')
             destination_attr.set(source_attr.get())
 
     def _create_joint(self, name, parent=None, radius=1.0, matrix=IDENTITY,
@@ -330,7 +330,7 @@ class AbstractBuilder(MayaLimbModelManager):
                 pm.connectAttr(parent.scale, joint.inverseScale)
         except Exception as e:
             LOGGER.debug(str(e))
-        self._initialize_joint_from_pymel_limb(joint)
+        self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi_element(joint, pymonk_type)
         return joint
 

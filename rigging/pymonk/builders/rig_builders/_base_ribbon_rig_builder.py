@@ -302,11 +302,11 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def _create_leader_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = Ae.LEADER_SKIN_JOINTS
-        return super()._create_joint(*args, **kwargs)
+        return self._create_joint(*args, **kwargs)
 
     def _create_follower_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = Ae.FOLLOWER_SKIN_JOINTS
-        return super()._create_joint(*args, **kwargs)
+        return self._create_joint(*args, **kwargs)
 
     def _create_follower_skin_joints(self, width):
         for i, follicle in enumerate(self.follicles):

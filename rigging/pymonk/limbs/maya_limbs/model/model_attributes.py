@@ -445,6 +445,6 @@ class AttributesEnum:
 
     LIMB_SETTINGS = tuple(set(SYSTEM_SETTINGS + USER_SETTINGS))
 
-    STRETCH_ATTRIBUTES = (STRETCH_AMOUNT, MASS_COMP_AMOUNT,
-                          # PIN_AMOUNT,
+    STRETCH_ATTRIBUTES = (STRETCH_AMOUNT,
+                          #MASS_COMP_AMOUNT, PIN_AMOUNT,
                           LENGTH1_OFFSET, LENGTH2_OFFSET)

@@ -1,8 +1,7 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 from smks_core.rigging.shapes_lib import ShapePresets
-from smks_core.rigging.smart_create import get_matrix_from_position
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
@@ -444,14 +443,33 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     def _create_ik_spline_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = Ae.IK_SPLINE_JOINTS
-        return super()._create_joint(*args, **kwargs)
+        return self._create_ik_joint(*args, **kwargs)
+
+    def _override_joint_type_with_core_name(self, joint):
+        """
+        Override the previously set otherType value from the MayaLimbModel with
+        the current core_name (arm becomes arm_bend1 or arm_bend2). This is
+        especially usefull for skin weights mirroring around the knees and
+        elbows.
+        Args:
+            joint (pm.Joint): joint transform (should have the otherType
+            attribute)
+
+        Returns: None
+        """
+        core_name = self.name_args.get('core_name')
+        LOGGER.info(f'core_name: {core_name}')
+        joint.otherType.set(core_name)
 
     def _create_follower_skin_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = Ae.FOLLOWER_SKIN_JOINTS
-        for k, v in kwargs.items():
-            LOGGER.info(f'{SPACE}- k: {k}, v: {v}')
-        return super()._create_joint(*args,
-                                                                 **kwargs)
+        follower_skin_joint = self._create_joint(*args, **kwargs)
+        old_type = follower_skin_joint.otherType.get()
+        LOGGER.info(f'old_type: {old_type}')
+        self._override_joint_type_with_core_name(follower_skin_joint)
+        new_type = follower_skin_joint.otherType.get()
+        LOGGER.info(f'new_type: {new_type}')
+        return follower_skin_joint
 
     @staticmethod
     def _get_evenly_spaced_matrices_along_curve(amount, curve, ref_joint=None):
@@ -516,7 +534,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     def _create_leader_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = Ae.LEADER_SKIN_JOINTS
-        return super()._create_joint(*args, **kwargs)
+        return self._create_joint(*args, **kwargs)
 
     def _get_ik_spline_forward_axis(self):
         forward_axes = ((1, 0, 0),
@@ -771,7 +789,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self.add_attribute(attribute_name)
 
         self._initialize_attribute(Ae.STRETCH_AMOUNT)
-
         self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
 
         last_joint = None

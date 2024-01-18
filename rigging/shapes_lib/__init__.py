@@ -126,6 +126,7 @@ class ShapePresets:
     HALFMOON = 'HalfMoon'
     HEART = 'Heart'
     LOCATORTHICK = 'LocatorThick'
+    OCTAGON = 'Octagon'
     PAN = 'Pan'
     PIN = 'Pin'
     PIN4 = 'Pin4'

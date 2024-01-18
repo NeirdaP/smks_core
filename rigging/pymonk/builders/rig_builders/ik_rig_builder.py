@@ -62,6 +62,10 @@ class IkRigBuilder(_BaseRigBuilder):
         return self.get_attribute(Ae.PIN_AMOUNT)
 
     @property
+    def limb_mass_comp_amount_attr(self):
+        return self.get_attribute(Ae.MASS_COMP_AMOUNT)
+
+    @property
     def length1_offset_attr(self):
         return self.get_attribute(Ae.LENGTH1_OFFSET)
 
@@ -211,7 +215,7 @@ class IkRigBuilder(_BaseRigBuilder):
     @unlock_model
     def _connect_switch_attributes(self, ik_anim_attr):
         """
-        Connect the ik attribute from switch_anim to pymel_limbs's.
+        Connect the ik attribute from switch_anim to MayaLimbModel's.
         """
         self.connect_attr(ik_anim_attr, IK, lock_source=False,
                           lock_destination=False)
@@ -228,6 +232,12 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         for attr in XFORM_ATTRIBUTES:
             pm.setAttr(f'{transform}.{attr}', cb=False, l=True)
+
+    def _connect_switch_anim_shapes_visibility(self, switch_anim, ik_anim_attr):
+        fk_anim_attr = self._get_reversed_attr(ik_anim_attr)
+        for i, shape in enumerate(switch_anim.getShapes()):
+            pm.connectAttr(source=ik_anim_attr if i > 2 else fk_anim_attr,
+                           destination=shape.v)
 
     def _create_switch_anim(self):
         """
@@ -250,6 +260,7 @@ class IkRigBuilder(_BaseRigBuilder):
 
         self._lock_xform_attributes(switch_anim)
         ik_anim_attr = self._add_model_attribute(switch_anim, IK)
+        self._connect_switch_anim_shapes_visibility(switch_anim, ik_anim_attr)
         self._connect_switch_attributes(ik_anim_attr)
 
     def _connect_switch_attribute_to_root_switch_anim(self):
@@ -689,14 +700,14 @@ class IkRigBuilder(_BaseRigBuilder):
         LOGGER.debug(f'{ind.nt(1)}mass_compensation_attr: '
                      f'{mass_conservation_attr}')
         axis_name = get_axis_from_vector([abs(_) for _ in self.aim_vector])
-        stretch_attr = pm.Attribute(f'{joint}.s{axis_name}')
+        stretch_attr = pm.PyNode(f'{joint}.s{axis_name}')
+        stretch_attr = pm.PyNode(f'{joint}.s{axis_name}')
         pm.connectAttr(stretch_ratio_attr, stretch_attr)
         axes_left = list(AXES)
         axes_left.pop(axes_left.index(axis_name))
         LOGGER.debug(f'axes_left: {axes_left}')
         for mass_conservation_axis in axes_left:
-            conservation_attr = pm.Attribute(
-                f'{joint}.s{mass_conservation_axis}')
+            conservation_attr = pm.PyNode(f'{joint}.s{mass_conservation_axis}')
             pm.connectAttr(mass_conservation_attr, conservation_attr)
 
     def _get_mass_conservation_attr(self, stretch_ratio_attr, i):
@@ -757,6 +768,11 @@ class IkRigBuilder(_BaseRigBuilder):
         pin_anim_attr = self._add_model_attribute(self.ik_pv_anim,
                                                   Ae.PIN_AMOUNT)
         pm.connectAttr(pin_anim_attr, self.pin_amount_attr)
+
+    def _connect_mass_comp_attribute(self):
+        mass_comp_anim_attr = self._add_model_attribute(self.switch_anim,
+                                                        Ae.MASS_COMP_AMOUNT)
+        pm.connectAttr(mass_comp_anim_attr, self.limb_mass_comp_amount_attr)
 
     def _add_stretch_and_squash(self):
         """
@@ -836,6 +852,7 @@ class IkRigBuilder(_BaseRigBuilder):
         self._connect_ik_joint_scale(length2_offset_mult_attr, ik_joints[1])
 
         self._connect_ik_pv_attributes()
+        self._connect_mass_comp_attribute()
 
     def _connect_stretch_attributes(self):
         """
@@ -847,9 +864,12 @@ class IkRigBuilder(_BaseRigBuilder):
         ind = Indent(0)
         ik_base_anim = self.ik_base_anim
         ik_pv_anim = self.ik_pv_anim
+        switch_anim = self.switch_anim
         ik_anims = [ik_base_anim, ]
         if ik_pv_anim:
             ik_anims.append(ik_pv_anim)
+        if switch_anim:
+            ik_anims.append(switch_anim)
         LOGGER.debug('Connecting followers...')
         for i, follower in enumerate(self.followers):
             LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
@@ -858,10 +878,13 @@ class IkRigBuilder(_BaseRigBuilder):
             for attr_name in Ae.STRETCH_ATTRIBUTES:
                 LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
                 pymel_limb_attr = follower.get_attribute(attr_name)
-                if attr_name == Ae.PIN_AMOUNT and ik_pv_anim:
-                    ik_anim = ik_pv_anim
-                else:
-                    ik_anim = ik_base_anim
+                # if attr_name == Ae.PIN_AMOUNT and ik_pv_anim:
+                #     ik_anim = ik_pv_anim
+                # elif attr_name == Ae.STRETCH_AMOUNT and switch_anim:
+                #     ik_anim = self.switch_anim
+                # else:
+                #     ik_anim = ik_base_anim
+                ik_anim = ik_base_anim
                 if ik_anim is None:
                     raise ValueError('ik_anim cannot be None.')
                 assert pm.objExists(ik_anim), (f'Expecting an existing '
