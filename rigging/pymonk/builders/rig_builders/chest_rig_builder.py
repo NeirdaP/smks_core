@@ -36,10 +36,12 @@ class ChestRigBuilder(FkRigBuilder):
         ind = Indent(0)
         fk_anim = self.fk_anims[0]
         LOGGER.debug('Connecting followers...')
+        attributes = list(Ae.STRETCH_ATTRIBUTES)
+        attributes.append(Ae.MASS_COMP_AMOUNT)
         for i, follower in enumerate(self.followers):
             add_attr(fk_anim, 'separator', follower.type)
             LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
-            for attr_name in Ae.STRETCH_ATTRIBUTES:
+            for attr_name in attributes:
                 LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
                 try:
                     pymel_limb_attr = follower.get_attribute(attr_name)
@@ -48,7 +50,7 @@ class ChestRigBuilder(FkRigBuilder):
                 try:
                     attr = duplicate_attribute(pymel_limb_attr, fk_anim)
                 except AttributeNameError as e:
-                    attr = pm.Attribute(f'{fk_anim}.{attr_name}')
+                    attr = pm.PyNode(f'{fk_anim}.{attr_name}')
                     LOGGER.debug(f'{e} Connecting existing attribute {attr}.')
                 follower.connect_attr(attr, attr_name)
 

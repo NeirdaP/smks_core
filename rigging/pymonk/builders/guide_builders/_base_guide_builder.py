@@ -38,6 +38,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES.update({Ae.GUIDE_SYSTEM_NODES, })
 
     @property
     def guides_memory(self):

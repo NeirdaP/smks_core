@@ -1,7 +1,9 @@
 import os
 from smks_core.logging import LOGGER
-from smks_core.pipe import kabaret_tools as kbt, GUIDES_DATA_FOLDER_NAME, \
-    GUIDES_DATA_EXT, ASSET_STRUCTURE_DATA_EXT, ASSET_STRUCTURE_DATA_FOLDER_NAME
+from smks_core.pipe import (kabaret_tools as kbt, GUIDES_DATA_FOLDER_NAME,
+                            GUIDES_DATA_EXT, ASSET_STRUCTURE_DATA_EXT,
+                            ASSET_STRUCTURE_DATA_FOLDER_NAME,
+                            SHAPES_DATA_FOLDER_NAME, SHAPES_DATA_EXT, )
 from smks_core.pipe import tools
 from smks_core.pipe import versioning
 from smks_core.pipe import SKIN_DATA_FOLDER_NAME, SKIN_DATA_EXT
@@ -87,6 +89,27 @@ def get_asset_guides_export_path_from_root(root_path, ext=GUIDES_DATA_EXT):
     return item_skin_export_path
 
 
+def get_asset_shapes_export_path_from_root(root_path, ext=SHAPES_DATA_EXT):
+    """
+    :return: shapes data export file path located in asset/sources
+    :rtype: str
+    """
+    # dirname = os.path.join(root_path, asset_name)
+    # LOGGER.info('dirname: {}'.format(dirname))
+
+    latest_version = versioning.get_latest_version(root_path, ext)
+    LOGGER.info('latest_version: {}'.format(latest_version))
+    if latest_version is None:
+        latest_version = '{:0>3}'.format(1)
+
+    basename = '.'.join([latest_version, ext])
+    LOGGER.info('basename: {}'.format(basename))
+
+    item_shape_export_path = os.path.join(root_path)
+    LOGGER.info('item_shape_export_path: {}'.format(item_shape_export_path))
+    return item_shape_export_path
+
+
 def get_task_root_path(task=None):
     LOGGER.info(task)
     task = kbt.get_current_task() if task is None else task
@@ -133,6 +156,20 @@ def get_task_guides_file_path(task=None):
     guides_data_path = os.path.join(get_task_path(task),
                                     GUIDES_DATA_FOLDER_NAME)
     return get_asset_guides_export_path_from_root(guides_data_path,
+                                                  ext=GUIDES_DATA_EXT)
+
+def get_task_shapes_file_path(task=None):
+    """
+
+    Args:
+        task:
+
+    Returns:
+
+    """
+    shapes_data_path = os.path.join(get_task_path(task),
+                                    SHAPES_DATA_FOLDER_NAME)
+    return get_asset_shapes_export_path_from_root(shapes_data_path,
                                                   ext=GUIDES_DATA_EXT)
 
 

@@ -1,6 +1,8 @@
 """Curve Tools."""
 import os
 import copy
+import pprint
+
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
@@ -129,32 +131,15 @@ def set_lib_curve_direction(transform, direction):
 
 
 @decorators.undoable
-def build_curve(
-        curve_script,
-        direction=(0, 1, 0),
-        scale=(1, 1, 1),
-        name='',
-        suffix='scripted#'):
+def build_curve(curve_script, direction=(0, 1, 0), scale=(1, 1, 1), name='',
+                suffix='scripted#'):
     """Build curve."""
-    if not curve_script:
-        raise RuntimeError("Please provide a curve_script")
+    assert curve_script, f"Expected a curve_script, got: {curve_script}."
 
     root_transform = ''
-    LOGGER.debug('{}direction: {}'.format(SPACE, direction))
-    LOGGER.debug(
-        '{}curve_script: {} ({})'
-        .format(SPACE, curve_script, type(curve_script)))
 
     for item_name, shape_dicts in curve_script.items():
-        LOGGER.debug('{}item_name: {}'.format(SPACE * 2, item_name))
-        LOGGER.debug(
-            '{}shape_dicts: {} (type: {})'
-            .format(SPACE * 2, shape_dicts, type(shape_dicts)))
         if not shape_dicts:
-            LOGGER.debug(
-                "{}Item '{}' has no shape dict associated and will be "
-                "ignored."
-                .format(SPACE * 3, item_name))
             continue
 
         # Create Root Transform
@@ -165,101 +150,59 @@ def build_curve(
         if suffix:
             root_name = '_'.join((root_name, suffix))
         root_transform = pm.createNode('transform', name=root_name)
-        LOGGER.debug(
-            '{}root_transform: {}'.format(SPACE * 2, root_transform))
         for shape_dict in shape_dicts:
-            # Create new curve from script
-            # pprint.pprint(shape_dict)
-            LOGGER.debug(
-                '{}shape_dict: {}'.format(SPACE * 3, shape_dict))
+
             fresh_dict = copy.deepcopy(shape_dict)
-            LOGGER.debug('Removing overrideColor Index from dict...')
+            LOGGER.info('fresh_dict:')
+            pprint.pprint(fresh_dict)
             removed_index = fresh_dict.pop('overrideColor', None)
-            LOGGER.debug(
-                '{}Removed index: {}'.format(SPACE, removed_index))
+            removed_line_width = fresh_dict.pop('lineWidth', 'bob')
+            assert removed_line_width != 'bob', (f'Expected a lineWidth from '
+                                                 f'fresh_dict, got: '
+                                                 f'{removed_line_width}.')
 
             # Mirror --------------------------------------------------
             if scale != (1, 1, 1):
                 points = fresh_dict.get('point')
-                LOGGER.debug(
-                    '{}points: {}'.format(SPACE * 4, points))
                 scaled_points = []
                 for point in points:
                     x, y, z = point
                     sx, sy, sz = scale
                     scaled_values = [x * sx, y * sy, z * sz]
                     scaled_points.append(scaled_values)
-                LOGGER.debug('{}scaled_points: {}'.format(
-                    SPACE * 4, scaled_points))
-
                 fresh_dict['point'] = scaled_points
-                LOGGER.debug(
-                    '{}Updated shape dict with scaled points.'
-                    .format(SPACE * 3))
-                LOGGER.debug(
-                    '{}fresh_dict: {}'.format(SPACE * 4, fresh_dict))
             # -------------------------------------------------------------
-            LOGGER.debug('pm.curve(**{})'.format(fresh_dict))
-
             transform = pm.curve(**fresh_dict)
             if name:
-                LOGGER.debug(
-                    "A 'name' argument has been provided ('{}')."
-                    .format(SPACE * 4, name))
-                LOGGER.debug(
-                    "Renaming transform ('{}'), into name ('{}')"
-                    .format(SPACE * 4, transform, name))
                 transform = pm.rename(transform, name)
-            LOGGER.debug("transform: '{}'".format(transform))
 
             if direction != (0, 0, 0):
-                LOGGER.debug('Applying curve direction...')
-                set_lib_curve_direction(
-                    transform, direction)
-            else:
-                LOGGER.debug('No direction provided')
+                set_lib_curve_direction(transform, direction)
 
             # Parent transform's shape(s) to root_transform
-            # Get shapes
-            # shapes = mc.listRelatives(
-            #     transform, shapes=True, fullPath=True)
             shapes = transform.getShapes()
-            LOGGER.debug('{}{} shape{} found...'.format(
-                SPACE * 5, len(shapes), 's' * (len(shapes) > 1)))
             if shapes:
                 if removed_index is not None:
                     for shape in shapes:
-                        LOGGER.debug(
-                            'setting shape overrideColor to {}...'
-                            .format(removed_index))
-
+                        LOGGER.info(f'- shape: {shape}')
                         shape.overrideEnabled.set(1)
                         shape.overrideColor.set(removed_index)
-
-                        # for attr, value in settings:
-                        #     try:
-                        #         LOGGER.debug(
-                        #             'Setting attr {} to value {}...'
-                        #             .format(attr, value))
-                        #         mc.setAttr(
-                        #             '.'.join([shape.name(), attr]), value)
-                        #     except Exception as e:
-                        #         LOGGER.warning(
-                        #             'Exception: {}'.format(e))
-                LOGGER.debug(
-                    '{}Parenting shapes ({}) to matching_name ({})...'
-                    .format(SPACE * 6, shapes, root_transform))
+                        shape.lineWidth.set(removed_line_width)
+                        LOGGER.info(f'shape.lineWidth.get(): '
+                                    f'{shape.lineWidth.get()}')
                 pm.parent(shapes, root_transform, s=True, r=True)
+                for shape in root_transform.getShapes():
+                    LOGGER.info(f'- shape (after parent): {shape}')
+                    LOGGER.info(f'shape.lineWidth.get(): '
+                                f'{shape.lineWidth.get()}')
                 pm.delete(transform)
 
     return root_transform
 
 
 @decorators.undoable
-def export_curve_scripts(
-        items,
-        destination_file_path=None,
-        progress_callback=None):
+def export_curve_scripts(items, destination_file_path=None,
+                         progress_callback=None):
     """Export Curve Scripts."""
     curve_scripts_dict = get_curve_scripts(items)
 

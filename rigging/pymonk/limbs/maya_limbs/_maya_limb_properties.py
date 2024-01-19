@@ -1,24 +1,24 @@
 from collections import OrderedDict
 
+import pymel.core as pm
+
 from smks_core.logging import LOGGER
 
 from smks_core.naming_conventions import get_convention
+
+from smks_core.utils.maya.sides import SupaSides
+
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_connection_manager \
     import _MayaLimbConnectionManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import \
     ModelAttribute
-
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
-    unlock_model
 from smks_core.rigging.pymonk.pymonk_exceptions import (
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError,
     BaseGuideError)
-
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.sides import SupaSides
+
 
 
 class _MayaLimbProperties(_MayaLimbConnectionManager):
@@ -257,6 +257,21 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return self.get_attribute(Ae.IK)
 
     @property
+    def ik_anim_attr(self):
+        input_connections = pm.listConnections(self.ik_attr, p=True, s=True,
+                                               d=False)
+        if not input_connections:
+            return self.ik_attr
+
+        assert len(input_connections) == 1, ('Expected only one connection, '
+                                             'got {input_connections}.')
+        leader_attr = input_connections[0]
+        LOGGER.warning(f'self.ik_attr ({self.ik_attr}) has incoming '
+                       f'connections. Returning leader_attr ({leader_attr}) '
+                       f'instead.')
+        return leader_attr
+
+    @property
     def options_table(self):
         return OrderedDict([('fk', self.add_fk),
                             ('ik', self.add_ik),
@@ -467,7 +482,18 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @ik.setter
     def ik(self, state):
-        self.ik_attr.set(state)
+        try:
+            self.ik_attr.set(state)
+        except RuntimeError as e:
+
+            input_connections = pm.listConnections(self.ik_attr, p=True,
+                                                   s=True, d=False)
+            assert len(input_connections) == 1, ('Expected only one '
+                                                 f'connection, got '
+                                                 f'{input_connections}.')
+            leader_attr = input_connections[0]
+            LOGGER.warning(f'{e}. Setting leader_attr: {leader_attr} instead.')
+            leader_attr.set(state)
 
     @property
     def ik_joints(self):

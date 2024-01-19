@@ -1,4 +1,7 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER
+
 from smks_core.rigging.switch_kinematics import snap_item
 
 
@@ -57,7 +60,11 @@ class SwitchKinematics(object):
             return f'{ik_leader.label} is already in fk mode.'
 
         self.set_fk_mode_recursive(ik_leader)
-        ik_leader.fk = True
+        ik_leader.ik = False
+        # ik_leader.fk = True  # attribute is connected and cannot be set.
+        ik_anim_attr = ik_leader.ik_anim_attr
+        current_time = pm.currentTime()
+        pm.setKeyframe(ik_anim_attr, t=(current_time, current_time), value=0)
         return f'{ik_leader.label} is now in fk mode.'
 
     def set_ik_mode(self):
@@ -67,4 +74,7 @@ class SwitchKinematics(object):
             return f'{ik_leader.label} is already in ik mode.'
         self.set_ik_mode_recursive(ik_leader)
         ik_leader.ik = True
+        ik_anim_attr = ik_leader.ik_anim_attr
+        current_time = pm.currentTime()
+        pm.setKeyframe(ik_anim_attr,t=(current_time, current_time), value=1)
         return f'{ik_leader.label} is now in ik mode.'

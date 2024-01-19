@@ -3,6 +3,8 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 
+from smks_core.utils.maya.node_types import NodeTypes
+
 
 def get_shape_dict_from_items(
         items, periodic=False, degree=1, worldSpace=False, ws=False):
@@ -118,70 +120,54 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted',
         ValueError: if given curve_item does not exist.
     """
     if not pm.objExists(curve_item):
-        raise ValueError("Expected a curve_item, got '{curve_item}'.")
+        raise ValueError(f"Expected a curve_item, got '{curve_item}'.")
 
-    # Get curve_item shapes
-    # shapes = mc.listRelatives(curve_item, shapes=True, fullPath=True)
-    shapes = curve_item.getShapes(type='nurbsCurve')
+    node_type = NodeTypes.NURBS_CURVE
+    shapes = curve_item.getShapes(type=node_type)
 
     if not shapes:
         raise RuntimeError(f"Given curve_item '{curve_item}' has no shape of "
-                           f"type 'nurbsCurve'")
-    LOGGER.debug('shapes:')
-    for shape in shapes:
-        LOGGER.debug(f'{SPACE}- {shape}')
-    # --------------------------------------------------------------------------
+                           f"type {node_type}")
 
     shape_dicts = []
     for shape in shapes:
         LOGGER.info(f'shape: {shape}')
-        # Get shape's CVs -----------------------------------------------------
-        LOGGER.debug(f'{SPACE * 2}Get shape_cvs...')
+        node_type = NodeTypes.MAKE_NURB_CIRCLE
+        make_circle_nodes = pm.listConnections(shape.create, s=True, d=False,
+                                               type=node_type)
+        LOGGER.info(f'make_circle_nodes: {make_circle_nodes}')
+        point_connections = pm.listConnections(shape.controlPoints, s=True,
+                                               d=False)
+        if make_circle_nodes or point_connections:
+            LOGGER.info(f'shape {shape} is built by a {node_type} node. '
+                        f'Ignoring it.')
+            continue
         shape_cvs = pm.ls(f'{shape}.cv[*]', sn=True, fl=True)
-        LOGGER.debug(f'{SPACE * 3}shape_cvs:')
-        for shape_cv in shape_cvs:
-            LOGGER.debug(f'{SPACE * 4}- {shape_cv}')
-        # ----------------------------------------------------------------------
-
-        # Get shape's form ----------------------------------------------------
-        LOGGER.debug(f'{SPACE * 2}Get periodic state...')
         form = pm.getAttr(f'{shape}.form')
-        LOGGER.debug(f'{SPACE * 3}form: {form}')
-
         periodic = True if form else False
-        LOGGER.debug(f'{SPACE * 3}periodic: {periodic}')
-        # ----------------------------------------------------------------------
-
-        # Get shape's degree --------------------------------------------------
-        LOGGER.debug(f'{SPACE * 2}Get degree...')
-        # degree = shape.d.get()
         degree = pm.getAttr(f'{shape}.degree')
-        LOGGER.debug(f'{SPACE * 3}degree: {degree}')
-        # ----------------------------------------------------------------------
 
         shape_dict = get_shape_dict_from_items(shape_cvs, periodic=periodic,
                                                degree=degree)
 
-        # Build name ----------------------------------------------------------
         if store_shape_name:
             shape_dict[str('name')] = f'{shape}_{suffix}'
         shape_dict['overrideColor'] = shape.overrideColor.get()
-        # ----------------------------------------------------------------------
+        shape_dict['lineWidth'] = shape.lineWidth.get()
 
         shape_dicts.append(shape_dict)
 
     if return_transform_name:
-        return {curve_item.nodeName(): shape_dicts}
+        if shape_dicts:
+            return {curve_item.nodeName(): shape_dicts}
+        else:
+            return {}
     else:
         return shape_dicts
 
 
-def get_curve_script_from_items(
-        items,
-        suffix='scripted',
-        degree=1,
-        periodic=False,
-        store_shape_name=False):
+def get_curve_script_from_items(items, suffix='scripted', degree=1,
+                                periodic=False, store_shape_name=False):
     """
     Get Curve Script From Items.
 
@@ -246,15 +232,10 @@ def get_curve_dict_from_transforms(transforms, periodic=False):
 
 def get_curve_scripts(items):
     """Get Curve Scripts from Items."""
-    LOGGER.debug('Getting curve scripts from items...')
     curve_scripts = {}
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
         curve_script = get_curve_script(item, return_transform_name=True)
-        LOGGER.debug('{}curve_script: {}'.format(SPACE * 2, curve_script))
         curve_scripts.update(curve_script)
-
-    LOGGER.debug('curve_scripts: {}'.format(curve_scripts))
     return curve_scripts
 
 

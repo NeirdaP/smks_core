@@ -31,6 +31,7 @@ CLEAN_BACKUP_GRP = '_'.join([CLEAN_SUFFIX, 'grp'])
 # Rigging
 SKIN_DATA_FOLDER_NAME = 'skin'
 GUIDES_DATA_FOLDER_NAME = 'guides'
+SHAPES_DATA_FOLDER_NAME = 'shapes'
 ASSET_STRUCTURE_DATA_FOLDER_NAME = 'asset_structure'
 
 # DEFALT_VERSION = 'valid'
@@ -59,6 +60,7 @@ MINUS_NS = project_settings.get('minus').get('NS')
 GLM_SUFFIX = 'glm'
 SKIN_DATA_EXT = 'json'
 GUIDES_DATA_EXT = 'json'
+SHAPES_DATA_EXT = 'json'
 ASSET_STRUCTURE_DATA_EXT = 'json'
 
 

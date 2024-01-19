@@ -266,7 +266,7 @@ class AttributesEnum:
     STRETCH_AMOUNT = DoubleAttr('stretch_amount',
                                 min_value=0.0,
                                 max_value=1.0,
-                                dv=0,
+                                dv=1,
                                 keyable=True)
     MASS_COMP_AMOUNT = DoubleAttr('mass_comp_amount',
                                   min_value=0.0,

@@ -5,7 +5,9 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import selection
-from smks_core.utils.maya import shapes as maya_shapes
+from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.utils.maya.shapes import (get_shape_atomic_components,
+                                         scale_shapes, get_shapes, )
 from smks_core.utils.maya.xforms import get_pivots_size
 from smks_core.rigging import DEFAULT_SIZE
 
@@ -48,7 +50,7 @@ def _set_shape_scale(ref_shape, scale, allow_rescale=True, indent=0):
     if allow_rescale:
         LOGGER.info("{}Rescaling at value: '{}'...".format(
             SPACE * indent, scale))
-        maya_shapes.scale_shapes(ref_shape, scale=scale)
+        scale_shapes(ref_shape, scale=scale)
     else:
         LOGGER.info('{}Rescale is disabled!'.format(SPACE * 4))
 
@@ -77,37 +79,26 @@ def add_shape_to_item(
         replace_shape=False,
         scale=(1, 1, 1),
         smart_resize=True,
-        line_width=-1):
+        line_width=None):
     """Add Shape To Item."""
-
-    LOGGER.debug("Adding ref_shape_item's '{}' shapes to item '{}'...".format(
-        ref_shape_item, item))
-
-    LOGGER.info("{}Getting item's shapes".format(SPACE))
-    shapes = maya_shapes.get_shapes(item)
+    shapes = get_shapes(item)
 
     # Get previous color indexes and sizes --------------------------------
     color_indexes = []
     sizes = []
     if shapes:
-        LOGGER.info("{}Found {} shape{}".format(
-            SPACE * 2, len(shapes), 's' * (len(shapes) > 1)))
         for shape in shapes:
-            LOGGER.debug('{}- {}'.format(SPACE * 3, shape))
-
             if not naming.check_homonyms(shape):
-                raise RuntimeError(
-                    'shape is not valid. Please check script editor.')
+                raise RuntimeError('shape is not valid. Please check script '
+                                   'editor.')
 
             color_index = _get_shape_color(shape, indent=4)
             if color_index not in color_indexes:
                 color_indexes.append(color_index)
 
             if smart_resize:
-                LOGGER.info('{}smart_resize is on...'.format(SPACE * 4))
                 # Get shape size
-                shape_components = maya_shapes.get_shape_atomic_components(
-                    shape)
+                shape_components = get_shape_atomic_components(shape)
                 sizes.append(get_pivots_size(shape_components))
         if replace_shape:
             pm.delete(shapes)
@@ -130,12 +121,17 @@ def add_shape_to_item(
         LOGGER.debug('No sizes could be found from shapes.')
     # ---------------------------------------------------------------------
 
+    # store line width ---------------------------------------------------
+    line_widths = [shape.lineWidth.get() for shape in
+                   ref_shape_item.getShapes(type=NodeTypes.NURBS_CURVE)]
+
     # Create ref_shapes ---------------------------------------------------
+
     ref_duplicate = pm.duplicate(ref_shape_item, rr=True, rc=True)[0]
-    ref_shapes = maya_shapes.get_shapes(ref_duplicate)
+    ref_shapes = get_shapes(ref_duplicate)
     ref_sizes = []
     for shape in ref_shapes:
-        shape_components = maya_shapes.get_shape_atomic_components(shape)
+        shape_components = get_shape_atomic_components(shape)
         ref_sizes.append(get_pivots_size(shape_components))
 
     ref_size = max(ref_sizes)
@@ -150,9 +146,13 @@ def add_shape_to_item(
         if scale != (1, 1, 1):
             _set_shape_scale(ref_shape, scale, indent=4)
 
+        line_width = line_widths[i]
+        LOGGER.info(f'line_width: {line_width}')
         ref_shape = _parent_shape(ref_shape, item, indent=4)
         ref_shape = _set_shape_nice_name(ref_shape, item, indent=4)
-        ref_shape.lineWidth.set(line_width)
+        if line_width is not None:
+            LOGGER.info(f'Setting line_width: {line_width}...')
+            ref_shape.lineWidth.set(line_width)
 
         if color_indexes:
             _set_shape_color(ref_shape, i, color_indexes, indent=5)
@@ -173,13 +173,12 @@ def update_items_shape(
         items, shape_ref_item, replace_shape=True, mirror_axis='None',
         scale=(1, 1, 1), line_width=-1):
     """Update Items Shape."""
-    LOGGER.debug('Start...')
     selected_items = selection.get_selected_items()
     for item in items:
         shape_ref_duplicate = pm.duplicate(
             shape_ref_item, rr=True, rc=True)[0]
         if scale != (1, 1, 1):
-            maya_shapes.scale_shapes(shape_ref_duplicate, scale=scale)
+            scale_shapes(shape_ref_duplicate, scale=scale)
         add_shape_to_item(
             item, shape_ref_duplicate, replace_shape=replace_shape,
             line_width=line_width)

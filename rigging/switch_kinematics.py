@@ -1,9 +1,14 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER, Indent
+
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+
 from smks_core.utils.maya import pymel_tools
 from smks_core.utils.python import math_tools
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.utils.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+
 from smks_core.rigging.automonk import tools
-import pymel.core as pm
 
 
 def get_switch_attr(
@@ -29,7 +34,7 @@ def get_switch_attr(
     LOGGER.debug('{}full_switch_attribute_name: {}'.format(
         ind.nt(1), full_switch_attribute_name))
 
-    switch_attr = pm.Attribute(full_switch_attribute_name)
+    switch_attr = pm.PyNode(full_switch_attribute_name)
     LOGGER.debug('{}switch_attr: {} ({})'.format(
         ind.nt(1), switch_attr, type(switch_attr)))
     return switch_attr
@@ -113,6 +118,11 @@ def snap_item(item_to_snap, snap_target):
     assert snap_target, f'Expected a snap_target, got: {snap_target}.'
     pm.xform(item_to_snap, ws=True, matrix=pm.xform(
         snap_target, q=True, ws=True, matrix=True))
+    current_time = pm.currentTime()
+    for attr in XFORM_ATTRIBUTES:
+        full_attr = pm.PyNode(f'{item_to_snap}.{attr}')
+        value = full_attr.get()
+        pm.setKeyframe(full_attr, time=(current_time, current_time), v=value)
 
 
 def set_value(switch_attr, indent=0):

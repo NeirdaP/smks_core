@@ -231,7 +231,7 @@ class IkRigBuilder(_BaseRigBuilder):
 
         """
         for attr in XFORM_ATTRIBUTES:
-            pm.setAttr(f'{transform}.{attr}', cb=False, l=True)
+            pm.setAttr(f'{transform}.{attr}', cb=True, keyable=False)
 
     def _connect_switch_anim_shapes_visibility(self, switch_anim, ik_anim_attr):
         fk_anim_attr = self._get_reversed_attr(ik_anim_attr)
