@@ -320,10 +320,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
-    def _create_follower_controller(self, *args,
-                                    shape_type=ShapePresets.OCTAGON,
-                                    pymonk_type=Ae.FOLLOWER_ANIMS,
-                                    **kwargs):
+    def _create_follower_anim(self, *args,
+                              shape_type=ShapePresets.OCTAGON,
+                              pymonk_type=Ae.FOLLOWER_ANIMS,
+                              **kwargs):
         follower_anim = self._create_anim(
             *args, line_width=PymonkEnum.FOLLOWER_CONTROLLER_WIDTH,
             pymonk_type=pymonk_type, **kwargs)
@@ -331,15 +331,14 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(self.followers_display_attr, follower_anim.lodVisibility)
         return follower_anim
 
-    def _create_leader_controller(self, *args, pymonk_type=Ae.LEADER_ANIMS,
-                                  shape_type=ShapePresets.OCTAGON,
-                                  **kwargs):
+    def _create_leader_anim(self, *args, pymonk_type=Ae.LEADER_ANIMS,
+                            shape_type=ShapePresets.OCTAGON,
+                            **kwargs):
         leader_anim = self._create_anim(
             *args, line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
-            pymonk_type=pymonk_type, **kwargs)
+            shape_type=shape_type, pymonk_type=pymonk_type, **kwargs)
         set_color(leader_anim, self.bend_color)
-        pm.connectAttr(self.leaders_display_attr,
-                       leader_anim.lodVisibility)
+        pm.connectAttr(self.leaders_display_attr, leader_anim.lodVisibility)
         return leader_anim
 
     def _create_leader_anims_from_nulls(self, nulls, scale, radius,
@@ -360,13 +359,15 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         """
         anims = []
         for i, null in enumerate(nulls):
-            leader_anim = self._create_leader_controller(
-                **{'name': f'leader_{i + 1}',
-                   'parent': null,
-                   'shape_direction': self.aim_vector,
-                   'shape_preset': shape_type,
-                   'scale': [_ * radius for _ in scale],
-                   'matrix': pm.xform(null, q=True, ws=True, matrix=True)})
+            kwargs = {'name': f'leader_{i + 1}', 'parent': null,
+                      'shape_direction': self.aim_vector,
+                      'shape_preset': shape_type,
+                      'scale': [_ * radius for _ in scale],
+                      'matrix': pm.xform(null, q=True, ws=True, matrix=True)}
+            if i == len(nulls) // 2:
+                leader_anim = self._create_leader_anim(**kwargs)
+            else:
+                leader_anim = self._create_follower_anim(**kwargs)
             anims.append(leader_anim)
         return anims
 
@@ -388,7 +389,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         """
         anims = []
         for i, null in enumerate(nulls):
-            leader_anim = self._create_follower_controller(
+            leader_anim = self._create_follower_anim(
                 **{'name': f'leader_{i + 1}',
                    'parent': null,
                    'shape_direction': self.aim_vector,

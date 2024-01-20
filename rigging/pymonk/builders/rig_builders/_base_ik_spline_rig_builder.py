@@ -1,6 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
+    DoubleAttr
 from smks_core.rigging.shapes_lib import ShapePresets
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
@@ -45,6 +47,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.follicles = []
         self.constraint_nulls = []
         self.radii = []
+        # self.blend_locs = []
+        self.blend_anim = None
         self.bend_system_grp = None
         self.bend_anim_grp = None
 
@@ -244,7 +248,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
 
     def constraint_mid_leader_anim_null(self, start_joint, end_joint,
-                                        leader_anim_nulls, parent=None):
+                                        leader_anim_nulls, leader_anims,
+                                        parent=None):
         """
         Creates and configures a mid-positioned leader animation null
         constrained between the given start and end joints and along a
@@ -265,16 +270,26 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             N/A
         """
         mid_leader_anim_null = leader_anim_nulls[len(leader_anim_nulls) // 2]
+        mid_leader_anim = leader_anims[len(leader_anims) // 2]
+        mid_leader_anim_parent = mid_leader_anim.getParent()
+        assert mid_leader_anim_parent == mid_leader_anim_null, (
+            f'Expected a mid_leader_anim the is child of '
+            f'mid_leader_anim_null, got: {mid_leader_anim_parent}')
+
+        blend_value = 0.5
+        # lerp_attr = add_attr(self.switch_anim,
+        #                      attr_type=MayaAttributeTypes.DOUBLE, ln=core_name,
+        #                      min_value=min([0, blend_value]),
+        #                      max_value=max([1, blend_value]), dv=blend_value)
+        model_attribute = DoubleAttr('slide', keyable=True,
+                                     min_value=min([0, blend_value]),
+                                     max_value=max([1, blend_value]),
+                                     dv=blend_value)
+        lerp_attr = self._add_model_attribute(mid_leader_anim, model_attribute)
 
         core_name = self.name_args.get('core_name')
         core_name = f'{core_name}_mid'
-
-        blend_value = 0.5
-        lerp_attr = add_attr(self.switch_anim,
-                             attr_type=MayaAttributeTypes.DOUBLE, ln=core_name,
-                             min_value=min([0, blend_value]),
-                             max_value=max([1, blend_value]), dv=blend_value)
-
+        
         mid_loc = self._create_locator(name=f'{core_name}_lerp', parent=parent)
         self._blend_positions(start_joint, end_joint, mid_loc,
                               lerp_attr=lerp_attr)
@@ -306,17 +321,15 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         parent = self._get_best_bend_anim_grp_parent()
         sub_anim_grp = self._create_group(f'{label}_anim', parent=parent)
 
-        anim_null = self._create_null(
-            f'{label}_anim',
-            parent=sub_anim_grp,
-            matrix=pm.xform(start_joint, q=True, ws=True, matrix=True))
+        kwargs = {'matrix' :pm.xform(start_joint, q=True, ws=True, matrix=True)}
+        anim_null = self._create_null(name=f'{label}_anim', parent=sub_anim_grp,
+                                      **kwargs)
 
         pm.parentConstraint(start_joint, anim_null)
 
         pm.connectAttr(start_joint.sx, anim_null.sx)
         pm.connectAttr(start_joint.sy, anim_null.sy)
         pm.connectAttr(start_joint.sz, anim_null.sz)
-        # pm.scaleConstraint(start_joint, anim_null)
 
         leader_anim_nulls = self._create_leader_anim_nulls(leader_skin_joints,
                                                            parent=anim_null)
@@ -326,31 +339,37 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                             scale=(1,) * 3,
                                                             radius=radius)
 
-        # TODO - Remove, that was for cubi curve only, not Quadratic.
-        # self._parent_leader_anims(leader_anims, leader_anim_nulls)
-
         self._mass_constrain_items(leader_anims, leader_skin_joints)
 
         self.constraint_mid_leader_anim_null(start_joint, end_joint,
-                                             leader_anim_nulls,
+                                             leader_anim_nulls, leader_anims,
                                              parent=self.bend_system_grp)
 
         # constraint start leader anim null by start_blend_joint
-        blend_locs = []
+        blend_loc = None
+        leader_anim_null = None
         if start_blend_joint:
             start_blend_loc = self._create_blend_locator(start_joint,
                                                          start_blend_joint)
-            pm.parentConstraint(start_blend_loc, leader_anim_nulls[0])
-            blend_locs.append(start_blend_loc)
+            leader_anim_null = leader_anim_nulls[0]
+            blend_loc = start_blend_loc
+
+            # self.blend_locs.append(start_blend_loc)
 
         if end_blend_joint:
             end_blend_loc = self._create_blend_locator(start_joint,
                                                        end_blend_joint)
-            pm.parentConstraint(end_blend_loc, leader_anim_nulls[-1])
-            blend_locs.append(end_blend_loc)
+            leader_anim_null = leader_anim_nulls[-1]
+            blend_loc = end_blend_loc
 
-        for blend_loc in blend_locs:
-            pm.connectAttr(self.roundness_attr,f'{blend_loc}.{Ae.ORIENT_BLEND}')
+            # self.blend_locs.append(end_blend_loc)
+
+        pm.pointConstraint(self.blend_anim, leader_anim_null)
+        pm.orientConstraint(blend_loc, leader_anim_null)
+        # pm.parentConstraint(blend_loc, leader_anim_null)
+
+        # pm.connectAttr(self.roundness_attr,
+        #                f'{self.blend_locs[-1]}.{Ae.ORIENT_BLEND}')
 
         # self._constraint_leader_anim_null_twist_axis(end_blend_joint,
         #                                              leader_anim_nulls[-1])
@@ -772,6 +791,23 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         return roundness_anim
 
+    def _create_blend_anim(self, blend_joint):
+        assert blend_joint, f'Expected a blend_joint, got: {blend_joint}.'
+        scale = (1, 1, 1)
+        radius = self.extended_skin_joints[0].radius.get()
+        # mid_blend_loc = self._create_blend_locator(*blend_locs)
+
+        kwargs = {'name': 'mid', 'matrix': pm.xform(blend_joint, q=True,
+                                                    ws=True, matrix=True)}
+        null = self._create_null(parent=self.anim_grp, **kwargs)
+        blend_anim = self._create_leader_anim(
+            parent=null, shape_direction=self.aim_vector,
+            shape_preset=ShapePresets.OCTAGON,
+            scale= [_ * radius for _ in scale], **kwargs)
+
+        pm.parentConstraint(blend_joint, null)
+        return blend_anim
+
 
     def build(self):
         """
@@ -824,11 +860,14 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         reversed_tension_attr = self._get_reversed_attr(self.tension_attr)
         pm.connectAttr(reversed_tension_attr, self.reversed_tension_attr)
 
+        mid_blend_joint = None
         for i, joint in enumerate(extended_skin_joints):
             blend_joint = None
             if i:
                 try:
                     blend_joint = blend_skin_joints[i]
+                    mid_blend_joint = blend_joint
+                    LOGGER.info(f'mid_blend_joint: {mid_blend_joint}')
                 except IndexError as e:
                     LOGGER.warning('Unable to find any blend_skin_joint from '
                                    f'index: {i}.')
@@ -837,6 +876,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                  (joint, blend_joint)])
             last_joint = joint
             last_blend_joint = blend_joint
+
+        LOGGER.info(f'mid_blend_joint: {mid_blend_joint}')
+        self.blend_anim = self._create_blend_anim(mid_blend_joint)
 
         for i, ((start_couple), (end_couple)) in enumerate(settings):
             increment = i + 1 if len(settings) > 1 else ''

@@ -275,9 +275,9 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                'scale': [_ * joint.radius.get() for _ in scale]
                                })
                 if label == 'follower':
-                    controller = self._create_follower_controller(**kwargs)
+                    controller = self._create_follower_anim(**kwargs)
                 elif label == 'leader':
-                    controller = self._create_leader_controller(**kwargs)
+                    controller = self._create_leader_anim(**kwargs)
                 else:
                     raise NameError(f'Unrecognized label \'{label}\'.')
 
