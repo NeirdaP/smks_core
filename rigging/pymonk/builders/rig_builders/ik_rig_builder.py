@@ -62,10 +62,6 @@ class IkRigBuilder(_BaseRigBuilder):
         return self.get_attribute(Ae.PIN_AMOUNT)
 
     @property
-    def limb_mass_comp_amount_attr(self):
-        return self.get_attribute(Ae.MASS_COMP_AMOUNT)
-
-    @property
     def length1_offset_attr(self):
         return self.get_attribute(Ae.LENGTH1_OFFSET)
 
@@ -77,7 +73,6 @@ class IkRigBuilder(_BaseRigBuilder):
     def ik_handle(self):
         return self.get_elements(Ae.IK_HANDLES)[0]
 
-    system_grp = item_limb_property(Ae.SYSTEM_GRP, None)
     ik_anim_grp = item_limb_property(Ae.IK_ANIM_GRP, None)
     ik_handle_null = item_limb_property(Ae.IK_HANDLE_NULL, None)
     fk_pv = item_limb_property(Ae.FK_PV, None)
@@ -772,7 +767,7 @@ class IkRigBuilder(_BaseRigBuilder):
     def _connect_mass_comp_attribute(self):
         mass_comp_anim_attr = self._add_model_attribute(self.switch_anim,
                                                         Ae.MASS_COMP_AMOUNT)
-        pm.connectAttr(mass_comp_anim_attr, self.limb_mass_comp_amount_attr)
+        pm.connectAttr(mass_comp_anim_attr, self.mass_comp_amount_attr)
 
     def _add_stretch_and_squash(self):
         """

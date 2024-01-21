@@ -37,6 +37,7 @@ class ChestRigBuilder(FkRigBuilder):
         fk_anim = self.fk_anims[0]
         LOGGER.debug('Connecting followers...')
         attributes = list(Ae.STRETCH_ATTRIBUTES)
+        attributes.remove(Ae.STRETCH_AMOUNT)
         attributes.append(Ae.MASS_COMP_AMOUNT)
         for i, follower in enumerate(self.followers):
             add_attr(fk_anim, 'separator', follower.type)

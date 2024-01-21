@@ -35,10 +35,15 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.base_name = self.label
         self._controls = None
 
+        # should the stretch ratio be active (1.0) or not (0.0) by default
+        self.default_stretch_blend_value = 0.0
+
         self.curves = []
         self.follicles = []
         self.constraint_nulls = []
         self.radii = []
+
+
 
         self.periodic = False
 

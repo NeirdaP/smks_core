@@ -100,8 +100,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @property
     def blend_skin_joint_attrs(self):
-        return [pm.Attribute(f'{_}.{Ae.ORIENT_BLEND}')
+        return [pm.PyNode(f'{_}.{Ae.ORIENT_BLEND}')
                 for _ in self.blend_skin_joints]
+
+    @property
+    def mass_comp_amount_attr(self):
+        return self.get_attribute(Ae.MASS_COMP_AMOUNT)
 
     def _create_groups(self):
         """

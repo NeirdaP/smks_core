@@ -156,7 +156,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             pm.parentConstraint(joint, null)
 
             for axis in AXES:
-                if axis != self.aim_vector_name:
+                if axis != self.abs_aim_vector_name:
                     pm.connectAttr(self.optional_mass_comp_attr,
                                    pm.PyNode(f'{null}.s{axis}'))
 
