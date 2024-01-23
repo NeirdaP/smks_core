@@ -37,6 +37,7 @@ from .skin_rig_builder import SkinRigBuilder as _SkinRigBuilder
 from .sole_rig_builder import SoleRigBuilder as _SoleRigBuilder
 from .space_switch_rig_builder import (SpaceSwitchRigBuilder as
                                        _SpaceSwitchRigBuilder)
+from .spine_skin_rig_builder import SpineSkinRigBuilder as _SpineSkinRigBuilder
 from .teeth_rig_builder import TeethRigBuilder as _TeethRigBuilder
 from .toes_rig_builder import ToesRigBuilder as _ToesRigBuilder
 
@@ -46,6 +47,7 @@ RIG_BUILDERS = (_EyeRigBuilder,
                 _FkOrientSwitchRigBuilder,
                 _FkParentSwitchRigBuilder,
                 _FkRigBuilder,
+                _SpineSkinRigBuilder,
                 _ChestRigBuilder,
                 _FkChainRigBuilder,
                 _FootIkParentSpaceSwitchRigBuilder,

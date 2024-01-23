@@ -237,30 +237,33 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         """Skin Geometry."""
         pm.skinCluster(self.ribbon_geometry, self.leader_skin_joints, tsb=True)
 
-    def _create_leader_anim_null(self, *args, pymonk_type=Ae.LEADER_ANIM_NULLS,
-                                 **kwargs):
-        null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
-        return null
-
     def _create_anims(self):
-        """Create Ribbon Controllers for both follower and leader joints."""
+        """
+        Create Ribbon Controllers for bend, bend_extremes and micro joints.
+        """
         self.create_anim_grp()
         if not self.anim_grp:
             raise RuntimeError('No anim_grp could be created')
 
-        for model_attribute in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
+        for model_attribute in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
             self.add_attribute(model_attribute)
 
-        settings = ((self.follower_skin_joints,
-                     ShapePresets.SQUARE, (1,) * 3, 'follower'),
-                    (self.leader_skin_joints,
-                     ShapePresets.ROUNDARROW, (1, ) * 3, 'leader'))
         follicles = self.follicles
         aim_vector = self.aim_vector
         anim_grp = self.anim_grp
 
+        MICRO = 'micro'
+        BEND = 'bend'
+        methods = {MICRO: self._create_micro_anim,
+                   BEND: self._create_bend_anim}
+
+        settings = ((self.follower_skin_joints,
+                     ShapePresets.OCTAGON, (1,) * 3, MICRO),
+                    (self.leader_skin_joints,
+                     ShapePresets.OCTAGON, (1, ) * 3, BEND))
         for joints, shape_type, scale, label in settings:
             sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
+            extremes = (joints[0], joints[-1])
             for i, joint in enumerate(joints):
                 increment = i + 1
                 matrix = pm.xform(joint, q=True, ws=True, matrix=True)
@@ -269,22 +272,27 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                 kwargs = {'name': null_name,
                           'parent': sub_anim_grp,
                           'matrix': matrix}
-                if label == 'leader':
-                    null = self._create_leader_anim_null(**kwargs)
+                if label == BEND:
+                    if joint in extremes:
+                        null_pymonk_type = Ae.BEND_EXTREME_ANIM_NULLS
+                        anim_pymonk_type = Ae.BEND_EXTREME_ANIMS
+                    else:
+                        null_pymonk_type = Ae.BEND_ANIM_NULLS
+                        anim_pymonk_type = Ae.BEND_ANIMS
                 else:
-                    null = self._create_null(**kwargs)
+                    null_pymonk_type = Ae.MICRO_ANIM_NULLS
+                    anim_pymonk_type = Ae.MICRO_ANIMS
+
+                null = self._create_null(pymonk_type=null_pymonk_type, **kwargs)
+
                 kwargs.update({'shape_direction': aim_vector,
                                'name': name,
                                'shape_preset': shape_type,
                                'parent': null,
                                'scale': [_ * joint.radius.get() for _ in scale]
                                })
-                if label == 'follower':
-                    controller = self._create_follower_anim(**kwargs)
-                elif label == 'leader':
-                    controller = self._create_leader_anim(**kwargs)
-                else:
-                    raise NameError(f'Unrecognized label \'{label}\'.')
+                method = methods.get(label)
+                controller = method(pymonk_type=anim_pymonk_type, **kwargs)
 
                 # Check controller matrix
                 controller_matrix = pm.xform(controller, q=True, ws=True,
@@ -295,7 +303,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                      f'{controller_matrix}')
 
                 set_color(controller, self.ik_color)
-                if label == 'follower':
+                if label == BEND:
                     pm.parentConstraint(follicles[i], null, mo=True)
                     constraint_null = self.constraint_nulls[i]
                     pm.parentConstraint(controller, constraint_null)
@@ -388,7 +396,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         attach_ribbon(joints, self.leader_anim_nulls, self.leader_anims)
 
     def _tmp_check_display_attributes(self):
-        for attribute_name in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
+        for attribute_name in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
             try:
                 if pm.objExists(self.get_attribute(attribute_name)):
                     raise RuntimeError(f'{self} should not have any '
@@ -449,5 +457,6 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._update_rest_length()
 
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(Ae.LEADER_ANIMS,Ae.FOLLOWER_ANIMS))
+            anim_type_attributes=(Ae.BEND_ANIMS, Ae.BEND_EXTREME_ANIMS,
+                                  Ae.MICRO_ANIMS))
         self._post_build()

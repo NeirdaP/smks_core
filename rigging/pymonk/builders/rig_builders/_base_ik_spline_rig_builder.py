@@ -1,11 +1,6 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    DoubleAttr
-from smks_core.rigging.shapes_lib import ShapePresets
-from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.bounding_boxes import get_dimensions
@@ -14,7 +9,10 @@ from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import (update_matrix_position, IDENTITY,
                                          get_distance_between_items, )
 
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
+    import DoubleAttr
 from smks_core.rigging.script_curve import get_curve_dict_from_transforms
+from smks_core.rigging.shapes_lib import ShapePresets
 
 from smks_core.rigging.pymonk.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
@@ -117,6 +115,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         for i, joint in enumerate(self.skin_joints):
             LOGGER.debug(f'    - [{i}] {joint}')
 
+
     def _create_leader_anim_nulls(self, leader_skin_joints, parent=None):
         """
         Create leader_anim_nulls for every given joint in the
@@ -129,15 +128,19 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         :rtype: list, tuple
         """
         leader_anim_nulls = []
+        ref_items_length = len(leader_skin_joints)
         for i, joint in enumerate(leader_skin_joints):
-            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-            null = self._create_leader_anim_null(**{'name': f'leader_{i + 1}',
-                                                    'parent': parent,
-                                                    'matrix': matrix})
+            null = self._create_bend_anim_null(
+                name=self._get_bend_anim_name(i, ref_items_length),
+                parent=parent,
+                pymonk_type=self._get_bend_null_pymonk_type(i,
+                                                            ref_items_length),
+                matrix=pm.xform(joint, q=True, ws=True, matrix=True)
+            )
             leader_anim_nulls.append(null)
         return leader_anim_nulls
 
-    def _create_follower_anim_nulls(self, ik_spline_joints, parent=None):
+    def _create_micro_anim_nulls(self, ik_spline_joints, parent=None):
         """
         Create a null for each joint in ik_spline_joints list, and apply parent
         and scale constraint between them.
@@ -151,8 +154,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_anim_nulls = []
         for i, joint in enumerate(ik_spline_joints):
             matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-            null = self._create_null(**{'name': f'follower_{i + 1}',
-                                        'parent': parent, 'matrix': matrix})
+            null = self._create_null(**{'name': f'micro_{i + 1}',
+                                        'pymonk_type': Ae.MICRO_ANIM_NULLS,
+                                        'parent': parent,
+                                        'matrix': matrix})
             pm.parentConstraint(joint, null)
 
             for axis in AXES:
@@ -171,24 +176,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
             leader_anim_nulls.append(null)
         return leader_anim_nulls
-
-    @staticmethod
-    def _parent_leader_anims(leader_anims, leader_anim_nulls):
-        """
-        Parent the second lead anim null as a child of the first one, and the
-        second last, as a child of the last one. Please only use it with
-        cubic curves and do not use this with quadratic curve.
-        Args:
-            leader_anims:
-            leader_anim_nulls:
-
-        Returns:
-
-        """
-        amount = len(leader_anim_nulls)
-        assert amount == 5, f'Expected 5 leader_anim_nulls, got: {amount}.'
-        pm.parent(leader_anim_nulls[1], leader_anims[0])
-        pm.parent(leader_anim_nulls[-2], leader_anims[-1])
 
     @staticmethod
     def _mass_constrain_items(leader_items, follower_items):
@@ -335,9 +322,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                            parent=anim_null)
 
         radius = leader_skin_joints[0].radius.get()
-        leader_anims = self._create_leader_anims_from_nulls(leader_anim_nulls,
-                                                            scale=(1,) * 3,
-                                                            radius=radius)
+        leader_anims = self._create_bend_anims_from_nulls(leader_anim_nulls,
+                                                          scale=(1,) * 3,
+                                                          radius=radius)
 
         self._mass_constrain_items(leader_anims, leader_skin_joints)
 
@@ -403,12 +390,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         sub_anim_grp = self._create_group(f'{label}_anim', parent=parent)
 
-        follower_anim_nulls = self._create_follower_anim_nulls(
-            ik_spline_joints, parent=sub_anim_grp)
+        micro_anim_nulls = self._create_micro_anim_nulls(ik_spline_joints,
+                                                         parent=sub_anim_grp)
         radius = ik_spline_joints[0].radius.get()
-        follower_anims = self._create_follower_anims_from_nulls(
-            follower_anim_nulls, scale=(1,) * 3, radius=radius)
-        self._create_follower_skin_joints_from_anims(follower_anims)
+        micro_anims = self._create_micro_anims_from_nulls(micro_anim_nulls,
+                                                          scale=(1,) * 3,
+                                                          radius=radius)
+        self._create_follower_skin_joints_from_anims(micro_anims)
 
     def _create_curve_between_joints(self, start_joint, end_joint, parent=None):
         """
@@ -708,7 +696,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._add_skin_proxy()
 
     def _tmp_check_display_attributes(self):
-        for attribute_name in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
+        for attribute_name in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
             if self.get_attribute(attribute_name):
                 raise RuntimeError(f'{self} should not have any '
                                    f'{attribute_name} attribute at this '
@@ -800,7 +788,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         kwargs = {'name': 'mid', 'matrix': pm.xform(blend_joint, q=True,
                                                     ws=True, matrix=True)}
         null = self._create_null(parent=self.anim_grp, **kwargs)
-        blend_anim = self._create_leader_anim(
+        blend_anim = self._create_bend_anim(
             parent=null, shape_direction=self.aim_vector,
             shape_preset=ShapePresets.OCTAGON,
             scale= [_ * radius for _ in scale], **kwargs)
@@ -821,7 +809,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         self._initialize_parameters()
         self.create_anim_grp()
-        for attribute_name in (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY):
+        for attribute_name in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
             self.add_attribute(attribute_name)
 
         self._initialize_attribute(Ae.STRETCH_AMOUNT)
@@ -885,8 +873,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self.name_args['core_name'] = f'{self.label}_bend{increment}'
             self._build_segment_bend_system(start_couple, end_couple)
 
-        self._create_or_update_limb_anim_set((Ae.LEADER_ANIMS,
-                                              Ae.FOLLOWER_ANIMS,
-                                              Ae.BEND_ANIMS))
+        self._create_or_update_limb_anim_set(
+            anim_type_attributes=(Ae.BEND_ANIMS, Ae.BEND_EXTREME_ANIMS,
+                                  Ae.MICRO_ANIMS))
 
         self._post_build()

@@ -202,7 +202,7 @@ class AttributesEnum:
     FK = DoubleAttr('fk', min_value=0, max_value=1, keyable=False)
     FK_JOINTS = MultiAttr('fk_joints')
     FK_ANIMS = MultiAttr('fk_anims')
-    BEND_ANIMS = MultiAttr('bend_anims')
+
     FK_ANIM_NULLS = MultiAttr('fk_anim_nulls')
     # FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
     FK_ANIM_GRP = BoolAttr('fk_anim_grp')
@@ -330,15 +330,24 @@ class AttributesEnum:
     IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV = BoolAttr(
         'iris_system_outer_loft_build_crv')
 
+    # Abstract Nurbs Attributes
+    LEADER_ANIM_NULLS = MultiAttr('leader_anim_nulls')  # deprecated
+    LEADER_ANIMS = MultiAttr('leader_anims')  # deprecated
+
+    BEND_ANIM_NULLS = MultiAttr('bend_anim_nulls')
+    BEND_EXTREME_ANIM_NULLS = MultiAttr('bend_extreme_anim_nulls')
+
+    BEND_ANIMS = MultiAttr('bend_anims')
+    BEND_EXTREME_ANIMS = MultiAttr('bend_extreme_anims')
+
+    BEND_ANIMS_DISPLAY = BoolAttr('bend_anims_display', dv=False)
+
+    MICRO_ANIMS = MultiAttr('micro_anims')
+    MICRO_ANIM_NULLS = MultiAttr('micro_anim_nulls')
+    MICRO_ANIMS_DISPLAY = BoolAttr('micro_anims_display', dv=False)
 
     # Ribbon Attributes
     RIBBON_GEOMETRY = BoolAttr('ribbon_geometry')
-    LEADER_ANIM_NULLS = MultiAttr('leader_anim_nulls')
-    LEADER_ANIMS = MultiAttr('leader_anims')
-    FOLLOWER_ANIMS = MultiAttr('follower_anims')
-
-    LEADERS_DISPLAY = BoolAttr('leaders_display', dv=False)
-    FOLLOWERS_DISPLAY = BoolAttr('followers_display', dv=False)
 
     # Anim Sets
     ALL_ANIM_SET = BoolAttr('all_anim_set')
@@ -399,7 +408,7 @@ class AttributesEnum:
                            GEOMETRIES_VISIBILITY_SWITCH)
 
     # Attributes that should be protected from deletion during delete_attr
-    DELETABLE_ATTRIBUTES = (FK, IK, LEADERS_DISPLAY, FOLLOWERS_DISPLAY,
+    DELETABLE_ATTRIBUTES = (FK, IK, BEND_ANIMS_DISPLAY, MICRO_ANIMS_DISPLAY,
                             SPREAD_FACTOR, CURL_LIMIT)
 
     # Attribute Lists
@@ -436,7 +445,12 @@ class AttributesEnum:
 
     # List of all attributes that are connected to any type of
     # animation controller.
-    ALL_ANIMS = (FK_ANIMS, IK_ANIMS, LEADER_ANIMS, FOLLOWER_ANIMS, BEND_ANIMS)
+    ALL_ANIMS = (FK_ANIMS,
+                 IK_ANIMS,
+                 # LEADER_ANIMS,
+                 BEND_ANIMS,
+                 BEND_EXTREME_ANIMS,
+                 MICRO_ANIMS)
 
     # List of all attributes that should be symmetrized when mirroring a limb.
     SYMMETRIC_ATTRIBUTES = (GRAPH_DIRECTION, SECONDARY_GRAPH_DIRECTION,

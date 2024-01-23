@@ -1,5 +1,7 @@
-from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import \
-    CenterLimbSettings
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.rigging.pymonk.limbs.settings.center_limb_settings import (
+    CenterLimbSettings)
 
 
 class Spine(CenterLimbSettings):
@@ -13,3 +15,15 @@ class Spine(CenterLimbSettings):
         self.sections = 5
         self.add_mid_anims = False
         self.auto_follow = True
+        self._conditional_rig_builders = [
+            (True, 'PreRigBuilder'),
+            (Ae.ADD_FK, 'FkRigBuilder'),
+            (Ae.IS_FK_CHAIN, 'FkChainRigBuilder'),
+            (Ae.ADD_IK, 'IkRigBuilder'),
+            (True, 'SpineSkinRigBuilder'),
+            (Ae.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (Ae.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
+            (Ae.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (Ae.ADD_RIBBON, 'RibbonRigBuilder'),
+            (True, 'PostRigBuilder'),
+        ]

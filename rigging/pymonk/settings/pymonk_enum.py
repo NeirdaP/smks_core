@@ -9,6 +9,7 @@ class PymonkEnum:
     CUSTOM = 'custom'
     PYCOEUR = 'pycoeur'
     HEAD = 'head'
+    PELVIS = 'pelvis'
     EYE = 'eye'
     FOOT = 'foot'
     TOES = 'toes'

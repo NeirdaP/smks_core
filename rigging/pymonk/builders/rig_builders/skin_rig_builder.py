@@ -17,10 +17,15 @@ class SkinRigBuilder(_BaseRigBuilder):
 
     @staticmethod
     def _constrain_transforms(leader, follower):
+        LOGGER.info(f'Creating parent constraint from leader: {leader}, '
+                    f'to follower: {follower}')
         pm.parentConstraint(leader, follower)
         pm.connectAttr(leader.sx, follower.sx)
         pm.connectAttr(leader.sy, follower.sy)
         pm.connectAttr(leader.sz, follower.sz)
+
+    def _get_fk_anims(self):
+        return self.fk_anims
 
     def _connect_fk_controllers(self):
         """
@@ -31,10 +36,14 @@ class SkinRigBuilder(_BaseRigBuilder):
             RuntimeError: if no target can be identified for a particular
             fk_controller.
         """
+        LOGGER.info(f'self: {self}')
         fk_joints = self.fk_joints
         joints = fk_joints if fk_joints else self.skin_joints
-
-        for i, (fk_controller, joint) in enumerate(zip(self.fk_anims, joints)):
+        anims = self._get_fk_anims()
+        LOGGER.info(f'anims: {anims}')
+        for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
+            LOGGER.info(f'fk_controller: {fk_controller}')
+            LOGGER.info(f'joint: {joint}')
             if i == 0:
                 first_joint = joint
                 parent_limb_hook = first_joint.getParent()

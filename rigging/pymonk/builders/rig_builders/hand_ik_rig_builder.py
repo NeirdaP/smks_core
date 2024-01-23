@@ -87,7 +87,7 @@ class HandIkRigBuilder(IkRigBuilder):
         :return:
         """
         pm.connectAttr(self.skin_joints[0].ry,
-                       self.parent.leader_anim_nulls[-1].ry)
+                       self.parent.bend_extreme_anim_nulls[-1].ry)
 
     def build(self):
         """

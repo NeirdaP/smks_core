@@ -42,8 +42,26 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return self.get_elements(Ae.LIMB_GEOMETRIES)
 
     @property
+    def bend_anim_nulls(self):
+        return self.get_elements(Ae.BEND_ANIM_NULLS)
+
+    @property
+    def bend_extreme_anim_nulls(self):
+        return self.get_elements(Ae.BEND_EXTREME_ANIM_NULLS)
+
+    @property
     def leader_anim_nulls(self):
-        return self.get_elements(Ae.LEADER_ANIM_NULLS)
+        # return self.get_elements(Ae.LEADER_ANIM_NULLS)
+        bend_anim_nulls = self.bend_anim_nulls
+        leader_anim_nulls = list(bend_anim_nulls)
+        bend_extreme_anim_nulls = self.bend_extreme_anim_nulls
+        extreme_amount = len(bend_extreme_anim_nulls)
+        assert extreme_amount == 2, (f'Expected 2 extreme bend anim nulls, '
+                                     f'got {extreme_amount}: '
+                                     f'{bend_extreme_anim_nulls}.')
+        leader_anim_nulls.insert(0, bend_extreme_anim_nulls[0])
+        leader_anim_nulls.append(bend_extreme_anim_nulls[-1])
+        return leader_anim_nulls
 
     @staticmethod
     def _add_target_to_blend_matrix_node(blend):

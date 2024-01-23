@@ -31,20 +31,54 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     Abstract Nurbs Rig Builder that holds useful methods to create Ribbons or
     IkSpline rigs.
     """
+    @staticmethod
+    def _is_extreme(i, length):
+        assert length > 2, f'Expected a length of at least 3, got: {length}'
+        return i == 0 or i == length - 1
+
+    @classmethod
+    def _get_bend_anim_name(cls, i, ref_items_length):
+        if ref_items_length == 3:
+            return ('start', 'mid', 'end')[i]
+        extreme = cls._is_extreme(i, ref_items_length)
+        if extreme and i: prefix = 'end'
+        elif extreme and i == 0: prefix = 'start'
+        else: prefix = 'mid'
+        suffix = f'{i + 1}' if ref_items_length > 3 else ''
+        return f'{prefix}{suffix}'
+
+    @classmethod
+    def _get_bend_null_pymonk_type(cls, i, ref_items_length):
+        return (Ae.BEND_EXTREME_ANIM_NULLS
+                if cls._is_extreme(i, ref_items_length)
+                else Ae.BEND_ANIM_NULLS)
+
+    @classmethod
+    def _get_bend_pymonk_type(cls, i, ref_items_length):
+        return (Ae.BEND_EXTREME_ANIMS
+                if cls._is_extreme(i, ref_items_length)
+                else Ae.BEND_ANIMS)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._DELETE_ATTRIBUTES.update({Ae.BEND_SYSTEM_GROUPS,
                                         Ae.LEADER_SKIN_JOINTS,
                                         Ae.FOLLOWER_SKIN_JOINTS,
-                                        Ae.LEADER_ANIM_NULLS,
-                                        Ae.LEADER_ANIMS,
-                                        Ae.FOLLOWER_ANIMS,
-                                        Ae.LEADERS_DISPLAY,
-                                        Ae.FOLLOWERS_DISPLAY})
+                                        Ae.LEADER_ANIM_NULLS,  # obsolete
+                                        Ae.LEADER_ANIMS,  # obsolete
+                                        Ae.BEND_ANIM_NULLS,
+                                        Ae.BEND_EXTREME_ANIM_NULLS,
+                                        Ae.BEND_ANIMS,
+                                        Ae.BEND_EXTREME_ANIMS,
+                                        Ae.MICRO_ANIMS,
+                                        Ae.MICRO_ANIM_NULLS,
+                                        Ae.BEND_ANIMS_DISPLAY,
+                                        Ae.MICRO_ANIMS_DISPLAY})
 
         self.base_name = self.label
         self._controls = None
+
+        self.line_width = PymonkEnum.FOLLOWER_CONTROLLER_WIDTH
 
         self._length_curve = None
         # self._length_attr = None
@@ -112,12 +146,12 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return self._length_curve
 
     @property
-    def leaders_display_attr(self):
-        return self.get_attribute(Ae.LEADERS_DISPLAY)
+    def bend_anims_display_attr(self):
+        return self.get_attribute(Ae.BEND_ANIMS_DISPLAY)
 
     @property
-    def followers_display_attr(self):
-        return self.get_attribute(Ae.FOLLOWERS_DISPLAY)
+    def micro_anims_display_attr(self):
+        return self.get_attribute(Ae.MICRO_ANIMS_DISPLAY)
 
     @property
     def bend_color(self):
@@ -315,29 +349,28 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
-    def _create_follower_anim(self, *args,
-                              shape_type=ShapePresets.OCTAGON,
-                              pymonk_type=Ae.FOLLOWER_ANIMS,
-                              **kwargs):
-        follower_anim = self._create_anim(
-            *args, line_width=PymonkEnum.FOLLOWER_CONTROLLER_WIDTH,
-            pymonk_type=pymonk_type, **kwargs)
-        set_color(follower_anim, self.bend_color)
-        pm.connectAttr(self.followers_display_attr, follower_anim.lodVisibility)
-        return follower_anim
+    def _create_micro_anim(self, *args,
+                           shape_type=ShapePresets.OCTAGON,
+                           pymonk_type=Ae.MICRO_ANIMS,
+                           **kwargs):
+        micro_anim = self._create_anim(*args, line_width=self.line_width,
+                                          pymonk_type=pymonk_type, **kwargs)
+        set_color(micro_anim, self.bend_color)
+        pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
+        return micro_anim
 
-    def _create_leader_anim(self, *args, pymonk_type=Ae.LEADER_ANIMS,
-                            shape_type=ShapePresets.OCTAGON,
-                            **kwargs):
-        leader_anim = self._create_anim(
-            *args, line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
-            shape_type=shape_type, pymonk_type=pymonk_type, **kwargs)
-        set_color(leader_anim, self.bend_color)
-        pm.connectAttr(self.leaders_display_attr, leader_anim.lodVisibility)
-        return leader_anim
+    def _create_bend_anim(self, *args, pymonk_type=Ae.BEND_ANIMS,
+                          shape_type=ShapePresets.OCTAGON,
+                          **kwargs):
+        bend_anim = self._create_anim(*args, line_width=self.line_width,
+                                        shape_type=shape_type,
+                                        pymonk_type=pymonk_type, **kwargs)
+        set_color(bend_anim, self.bend_color)
+        pm.connectAttr(self.bend_anims_display_attr, bend_anim.lodVisibility)
+        return bend_anim
 
-    def _create_leader_anims_from_nulls(self, nulls, scale, radius,
-                                        shape_type=ShapePresets.OCTAGON):
+    def _create_bend_anims_from_nulls(self, nulls, scale, radius,
+                                      shape_type=ShapePresets.OCTAGON):
         """
         Create anim controllers from given nulls
         :param nulls: list of nulls
@@ -352,22 +385,23 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         :return: list of created controllers
         :rtype: list
         """
+        length = len(nulls)
         anims = []
         for i, null in enumerate(nulls):
-            kwargs = {'name': f'leader_{i + 1}', 'parent': null,
-                      'shape_direction': self.aim_vector,
-                      'shape_preset': shape_type,
-                      'scale': [_ * radius for _ in scale],
-                      'matrix': pm.xform(null, q=True, ws=True, matrix=True)}
-            if i == len(nulls) // 2:
-                leader_anim = self._create_leader_anim(**kwargs)
-            else:
-                leader_anim = self._create_follower_anim(**kwargs)
+            leader_anim = self._create_bend_anim(
+                name=self._get_bend_anim_name(i, length),
+                parent=null,
+                shape_direction=self.aim_vector,
+                shape_preset=shape_type,
+                scale=[_ * radius for _ in scale],
+                matrix=pm.xform(null, q=True, ws=True, matrix=True),
+                pymonk_type=self._get_bend_pymonk_type(i, length)
+            )
             anims.append(leader_anim)
         return anims
 
-    def _create_follower_anims_from_nulls(self, nulls, scale, radius,
-                                          shape_type=ShapePresets.OCTAGON):
+    def _create_micro_anims_from_nulls(self, nulls, scale, radius,
+                                       shape_type=ShapePresets.OCTAGON):
         """
         Create anim controllers from given nulls
         :param nulls: list of nulls
@@ -384,8 +418,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         """
         anims = []
         for i, null in enumerate(nulls):
-            leader_anim = self._create_follower_anim(
-                **{'name': f'leader_{i + 1}',
+            leader_anim = self._create_micro_anim(
+                **{'name': f'micro_{i + 1}',
                    'parent': null,
                    'shape_direction': self.aim_vector,
                    'shape_preset': shape_type,
@@ -608,10 +642,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.parent(self.skin_proxy_curve, self.bend_system_grp)
         pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
 
-    def _create_leader_anim_null(self, *args, pymonk_type=Ae.LEADER_ANIM_NULLS,
-                                 **kwargs):
+    def _create_bend_anim_null(self, pymonk_type, *args, **kwargs):
         """
-        Create a null of pymonk_type LEADER_ANIM_NULLS
+        Create a null of given pymonk_type
         :param args:
         :type args:
         :param pymonk_type:
@@ -621,6 +654,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         :return: null transform node
         :rtype: pm.nt.Transform
         """
+        assert pymonk_type in (Ae.BEND_ANIM_NULLS, Ae.BEND_EXTREME_ANIM_NULLS)
         null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
         return null
 

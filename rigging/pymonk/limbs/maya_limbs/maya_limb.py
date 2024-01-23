@@ -131,6 +131,7 @@ class MayaLimb(_MayaLimbRigBuilderManager):
 
         Args:
             level: The level of detail.
+            recursive (bool): recursion state
 
         Returns:
             None.
@@ -139,15 +140,16 @@ class MayaLimb(_MayaLimbRigBuilderManager):
             ValueError: If the level is not between 1 and 3.
         """
         assert -1 < level < 3, f'Expected a level of 1, 2 or 3, got: {level}.'
-        all_lod_attributes = (Ae.LEADERS_DISPLAY, Ae.FOLLOWERS_DISPLAY)
+        all_lod_attributes = (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY)
         visible_attributes = ((None, ),
-                              (Ae.LEADERS_DISPLAY, ),
+                              (Ae.BEND_ANIMS_DISPLAY,),
                               all_lod_attributes)[level]
         for attribute_name in all_lod_attributes:
             try:
                 attribute = self.get_attribute(attribute_name)
-                attribute.set(attribute_name in visible_attributes)
-            except MissingPymelLimbAttributeError:
+                state = attribute_name in visible_attributes
+                attribute.set(state)
+            except MissingPymelLimbAttributeError as e:
                 pass
 
         if recursive:

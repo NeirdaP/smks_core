@@ -391,7 +391,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @property
     def follower_anims(self):
-        return self.get_elements(Ae.FOLLOWER_ANIMS)
+        return self.get_elements(Ae.MICRO_ANIMS)
 
     @property
     def bend_anims(self):
