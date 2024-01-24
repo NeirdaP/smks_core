@@ -222,6 +222,10 @@ class AttributesEnum:
                     min_value=0,
                     max_value=1,
                     keyable=True)
+    BEND_EXTREME = DoubleAttr('bend_extreme')
+    BEND = DoubleAttr('bend')
+    MICRO = DoubleAttr('micro')
+
     IK_JOINTS = MultiAttr('ik_joints')
     IK_SPLINE_JOINTS = MultiAttr('ik_spline_joints')
     IK_ANIMS = MultiAttr('ik_anims')

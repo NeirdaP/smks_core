@@ -1,3 +1,4 @@
+import pprint
 from collections import OrderedDict
 
 import pymel.core as pm
@@ -273,10 +274,10 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @property
     def options_table(self):
-        return OrderedDict([('fk', self.add_fk),
-                            ('ik', self.add_ik),
-                            ('ribbon', self.add_ribbon),
-                            ('ik_spline', self.add_ik_spline)])
+        return OrderedDict([(Ae.FK, self.add_fk),
+                            (Ae.IK, self.add_ik),
+                            (Ae.RIBBON, self.add_ribbon),
+                            (Ae.IK_SPLINE, self.add_ik_spline)])
 
     @property
     def options(self):
@@ -307,12 +308,15 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         for key, value in true_options.items():
             if key in (Ae.RIBBON, Ae.IK_SPLINE):
                 if value:
-                    sub_parts[Ae.LEADER] = self.leader_anims
-                    sub_parts[Ae.FOLLOWER] = self.follower_anims
+                    sub_parts[Ae.BEND] = self.bend_anims
+                    sub_parts[Ae.BEND_EXTREME] = self.bend_extreme_anims
+                    sub_parts[Ae.MICRO] = self.micro_anims
             elif key == Ae.FK and value:
                 sub_parts[key] = self.fk_anims
             elif key == Ae.IK and value:
                 sub_parts[key] = self.ik_anims
+        LOGGER.info('sub_parts:')
+        pprint.pprint(sub_parts)
         return sub_parts
 
     #  __          __   ___  __
@@ -366,18 +370,6 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return self.get_element(Ae.TIP_JOINT)
 
     @property
-    def anims(self):
-        anims = []
-        for anim_group in (self.fk_anims,
-                           self.ik_anims,
-                           self.leader_anims,
-                           self.follower_anims,
-                           self.bend_anims):
-            if anim_group:
-                anims += anim_group
-        return anims
-
-    @property
     def fk_anims(self):
         return self.get_elements(Ae.FK_ANIMS)
 
@@ -386,16 +378,43 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return self.get_elements(Ae.IK_ANIMS)
 
     @property
-    def leader_anims(self):
-        return self.get_elements(Ae.LEADER_ANIMS)
+    def bend_anims(self):
+        return self.get_elements(Ae.BEND_ANIMS)
 
     @property
-    def follower_anims(self):
+    def bend_extreme_anims(self):
+        return self.get_elements(Ae.BEND_EXTREME_ANIMS)
+
+    @property
+    def micro_anims(self):
         return self.get_elements(Ae.MICRO_ANIMS)
 
     @property
-    def bend_anims(self):
-        return self.get_elements(Ae.BEND_ANIMS)
+    def anims(self):
+        anims = []
+        for anim_group in (self.fk_anims,
+                           self.ik_anims,
+                           self.bend_anims,
+                           self.bend_extreme_anims,
+                           self.micro_anims):
+            if anim_group:
+                anims += anim_group
+        return anims
+
+    @property
+    def leader_anims(self):
+        # return self.get_elements(Ae.LEADER_ANIMS)
+        bend_extreme_anims = self.bend_extreme_anims
+        bend_anims = self.bend_anims
+        if not bend_extreme_anims and not bend_anims:
+            return []
+        leader_anims = list(bend_anims)
+        extreme_amount = len(bend_extreme_anims)
+        assert extreme_amount == 2, (f'Expected 2 extreme bend anims, got '
+                                     f'{extreme_amount}: {bend_extreme_anims}.')
+        leader_anims.insert(0, bend_extreme_anims[0])
+        leader_anims.append(bend_extreme_anims[-1])
+        return leader_anims
 
     @property
     def graph_direction_x(self):
@@ -439,23 +458,34 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         controllers, guides, or segments.
         :rtype: int
         """
+        LOGGER.info(f'Getting {self} axis_units from absolute_graph_direction:'
+                    f' {absolute_graph_direction}')
         assert absolute_graph_direction in (0, 1), (
             f'Expected either 0 or 1 as graph_direction, got: '
             f'{absolute_graph_direction}.')
         if absolute_graph_direction:
             if self.anims:
-                anims_amount = max(len(self.fk_anims), len(self.ik_anims),
-                                   len(self.leader_anims),
-                                   len(self.follower_anims))
+                LOGGER.info(f'self.fk_anims: {self.fk_anims}')
+                LOGGER.info(f'self.ik_anims: {self.ik_anims}')
+                LOGGER.info(f'self.bend_anims: {self.bend_anims}')
+                LOGGER.info(f'self.bend_extreme_anims: '
+                            f'{self.bend_extreme_anims}')
+                LOGGER.info(f'self.micro_anims: {self.micro_anims}')
+                anims_amount = max(len(self.fk_anims),
+                                   len(self.ik_anims),
+                                   len(self.bend_anims),
+                                   len(self.bend_extreme_anims),
+                                   len(self.micro_anims))
                 return anims_amount
 
             # if self.guides:
             #     guides_amount = len(self.guides)
             #     return guides_amount
-
+            LOGGER.info(f'returning self.segments: {self.segments}')
             return self.segments
         else:
             options_sum = max(len(self.sub_parts), 1)
+            LOGGER.info(f'returning options_sum: {options_sum}')
             return options_sum
 
     def get_x_units(self):

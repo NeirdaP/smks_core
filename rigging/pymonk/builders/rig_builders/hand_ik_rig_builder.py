@@ -29,33 +29,6 @@ class HandIkRigBuilder(IkRigBuilder):
     def default_leader_index(self):
         return 1
 
-    def _create_ik_handle(self):
-        """
-        Create an ikHandle on self.ik_joints
-        """
-        joints = list(self.skin_joints)
-        try:
-            if self.tip_joint:
-                joints.append(self.tip_joint)
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.warning(str(e))
-        joints_amount = len(joints)
-        if joints_amount == 1:
-            raise JointChainTooShortError(f'Expecting at least 2 joints to '
-                                          f'create an Ik SC Solver, got '
-                                          f'{joints_amount}.')
-        # create the IK
-        name = self._get_name('ikHandle')
-        solver = 'ikSCsolver'
-
-        LOGGER.info(f'pm.ikHandle(sj={self.skin_joints[0]}, '
-                    f'ee={self.skin_joints[-1]}, solver={solver}, '
-                    f'n=\'{name}\')')
-        self.ik_handle, effector = pm.ikHandle(sj=joints[0], ee=joints[-1],
-                                               solver=solver, n=name)
-        pm.hide(self.ik_handle)
-        self.pymel_limb.connect_multi_element(self.ik_handle, SYSTEM_NODES)
-
     def _create_ik_base_anim(self):
         """
         Create an ik_anim and a child ik_offset_anim controller that allow the

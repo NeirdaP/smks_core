@@ -393,7 +393,9 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         if disable_mid_joint:
             # Disable mid joint to let mid leader anim be averaged
             joints[len(joints) // 2] = None
-        attach_ribbon(joints, self.leader_anim_nulls, self.leader_anims)
+        attach_ribbon(joints, self.bend_extreme_anim_nulls,
+                      self.bend_extreme_anims)
+        attach_ribbon(joints, self.bend_anim_nulls, self.bend_anims)
 
     def _tmp_check_display_attributes(self):
         for attribute_name in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
