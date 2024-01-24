@@ -43,8 +43,6 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.constraint_nulls = []
         self.radii = []
 
-
-
         self.periodic = False
 
         self.u_joints = 1
@@ -303,7 +301,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                      f'{controller_matrix}')
 
                 set_color(controller, self.ik_color)
-                if label == BEND:
+                if label == MICRO:
                     pm.parentConstraint(follicles[i], null, mo=True)
                     constraint_null = self.constraint_nulls[i]
                     pm.parentConstraint(controller, constraint_null)
@@ -373,6 +371,18 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._create_follower_skin_joints(width)
         self._create_leader_skin_joints(width)
 
+    def _attach_mid_anim(self):
+        bend_extreme_anims = self.bend_extreme_anims
+        bend_anims_nulls = self.bend_anim_nulls
+        assert len(bend_anims_nulls) == 1, (f'Expected only 1 bend_anim_null, '
+                                            f'got: {bend_anims_nulls}')
+        start_anim = bend_extreme_anims[0]
+        end_anim = bend_extreme_anims[-1]
+        mid_anim_null = bend_anims_nulls[0]
+        LOGGER.info(f'Constraining start_anim: {start_anim}, end_anim:'
+                    f' {end_anim} > mid_anim_null {mid_anim_null}...')
+        pm.parentConstraint(start_anim, end_anim, mid_anim_null, mo=False)
+
     def _attach_ribbon(self, disable_mid_joint=False):
         """
         Attach a ribbon to leader anim controllers.
@@ -393,9 +403,11 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         if disable_mid_joint:
             # Disable mid joint to let mid leader anim be averaged
             joints[len(joints) // 2] = None
-        attach_ribbon(joints, self.bend_extreme_anim_nulls,
-                      self.bend_extreme_anims)
-        attach_ribbon(joints, self.bend_anim_nulls, self.bend_anims)
+        assert len(joints) == 3, (f'Expected 3 joints, got {len(joints)}: '
+                                  f'{joints}')
+        extreme_joints = (joints[0], joints[-1])
+        attach_ribbon(extreme_joints, self.bend_extreme_anim_nulls)
+        self._attach_mid_anim()
 
     def _tmp_check_display_attributes(self):
         for attribute_name in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
