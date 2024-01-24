@@ -675,21 +675,25 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         guide_joints = self.guide_joints
         for guide_joint in guide_joints:
             name = guide_joint.nodeName()
-            shape_dicts = shape_data_dict.pop(name)
-            if shape_dicts:
-                found_shape_data += 1
-                ref_shape_item = build_curve(curve_script={name: shape_dicts},
-                                             direction=(0, 0, 0), name=name,
-                                             suffix='import#')
-                for shape in ref_shape_item.getShapes():
-                    LOGGER.info(f'- shape (before add_shape_to_item): {shape}')
-                    LOGGER.info(f'shape.lineWidth.get(): {shape.lineWidth.get()}')
-                add_shape_to_item(guide_joint, ref_shape_item,
-                                  replace_shape=True, scale=(1, 1, 1),
-                                  smart_resize=False)
+            if name in shape_data_dict:
+                shape_dicts = shape_data_dict.pop(name)
+                if shape_dicts:
+                    found_shape_data += 1
+                    ref_shape_item = build_curve(
+                        curve_script={name: shape_dicts}, direction=(0, 0, 0),
+                        name=name, suffix='import#')
+                    for shape in ref_shape_item.getShapes():
+                        LOGGER.info(f'- shape (before add_shape_to_item): '
+                                    f'{shape}')
+                        LOGGER.info(f'shape.lineWidth.get(): '
+                                    f'{shape.lineWidth.get()}')
+                    add_shape_to_item(guide_joint, ref_shape_item,
+                                      replace_shape=True, scale=(1, 1, 1),
+                                      smart_resize=False)
 
-                LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'...")
-                pm.delete(ref_shape_item)
+                    LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'"
+                                 f"...")
+                    pm.delete(ref_shape_item)
             else:
                 LOGGER.debug(f'Unable to find item: {guide_joint}')
         LOGGER.debug(f'Found {found_shape_data}/{len(guide_joints)} shape '
