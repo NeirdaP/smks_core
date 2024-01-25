@@ -95,6 +95,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
     @property
     def limb_settings(self):
+        if not self._limb_settings:
+            self._init_limb_settings()
         # if not self._limb_settings:
         #     raise LimbModelError(f'Please specify settings for {self}.')
         # return self._limb_settings

@@ -413,7 +413,8 @@ class AttributesEnum:
 
     # Attributes that should be protected from deletion during delete_attr
     DELETABLE_ATTRIBUTES = (FK, IK, BEND_ANIMS_DISPLAY, MICRO_ANIMS_DISPLAY,
-                            SPREAD_FACTOR, CURL_LIMIT)
+                            SPREAD_FACTOR, CURL_LIMIT, STRETCH_AMOUNT,
+                            MASS_COMP_AMOUNT)
 
     # Attribute Lists
     SYSTEM_SETTINGS = (INCREMENT,

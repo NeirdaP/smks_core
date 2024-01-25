@@ -1,6 +1,7 @@
-from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import \
-    SideLimbSettings
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 
 
 class Leg(SideLimbSettings):

@@ -56,17 +56,17 @@ def duplicate_attribute(source_attribute, destination_item, prefix='',
     source_attr_value = source_attribute.get()
     if source_attr_value is None and source_attribute.type() == 'string':
         source_attr_value = ''
-    LOGGER.debug(f'source_attr_value: {source_attr_value}')
-    LOGGER.debug(f'kwargs: {kwargs}')
+    LOGGER.info(f'source_attr_value: {source_attr_value}')
+    LOGGER.info(f'kwargs: {kwargs}')
     if kwargs_override:
-        LOGGER.debug(f'kwargs_override: {kwargs_override}')
+        LOGGER.info(f'kwargs_override: {kwargs_override}')
         kwargs.update(kwargs_override)
         for hasLimit, limit in (('hasMinValue', 'minValue'),
                                 ('hasMaxValue', 'maxValue')):
             if hasLimit in kwargs_override.keys():
                 if kwargs_override.get(hasLimit) is False:
                     kwargs.pop(limit, None)
-        LOGGER.debug(f'kwargs: {kwargs}')
+        LOGGER.info(f'kwargs: {kwargs}')
 
     # Create identical duplicated_attribute from kwargs and set it's value
     duplicated_attribute = add_kwarg_attribute(destination_item, **kwargs)
@@ -78,5 +78,15 @@ def duplicate_attribute(source_attribute, destination_item, prefix='',
     # set duplicated_Attribute's lock state according to source_attributes's
     if source_attribute.get(lock=True):
         duplicated_attribute.set(lock=True)
+
+    attr_a = source_attribute
+    attr_b = duplicated_attribute
+    dv_a = pm.addAttr(attr_a, q=True, dv=True)
+    dv_b = pm.addAttr(attr_b, q=True, dv=True)
+    if dv_a and dv_b:
+        LOGGER.info(f'Checking attr_a: {attr_a}')
+        LOGGER.info(f'Checking attr_b: {attr_b}')
+        assert dv_a == dv_b, (f'Expected same dv for attr_a {attr_a} and '
+                              f'attr_b {attr_b}, got: {dv_a}, {dv_b}.')
 
     return duplicated_attribute

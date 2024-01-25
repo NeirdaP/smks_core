@@ -66,7 +66,7 @@ class _AbstractLimbSettings(object):
         self.graph_direction = [1, 0]
         self.secondary_graph_direction = [0, 1]
 
-        self.stretch_amount = 0
+        self.stretch_amount = 1
         self.mass_comp_amount = 0
 
         self.geometries_visibility_switch = False

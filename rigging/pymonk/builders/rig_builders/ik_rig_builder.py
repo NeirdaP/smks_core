@@ -38,6 +38,17 @@ class IkRigBuilder(_BaseRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
+
+    @staticmethod
+    def _check_attrs_dv(attr_a, attr_b):
+        dv_a = pm.addAttr(attr_a, q=True, dv=True)
+        dv_b = pm.addAttr(attr_b, q=True, dv=True)
+        LOGGER.info(f'Checking attr_a: {attr_a}')
+        LOGGER.info(f'Checking attr_b: {attr_b}')
+        assert dv_a == dv_b, (f'Expected same dv for attr_a {attr_a} and '
+                              f'attr_b {attr_b}, got: {dv_a}, {dv_b}.')
+
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._DELETE_ATTRIBUTES.add(Ae.IK_HANDLES)
@@ -765,6 +776,7 @@ class IkRigBuilder(_BaseRigBuilder):
         pm.connectAttr(pin_anim_attr, self.pin_amount_attr)
 
     def _connect_mass_comp_attribute(self):
+        self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
         mass_comp_anim_attr = self._add_model_attribute(self.switch_anim,
                                                         Ae.MASS_COMP_AMOUNT)
         pm.connectAttr(mass_comp_anim_attr, self.mass_comp_amount_attr)
