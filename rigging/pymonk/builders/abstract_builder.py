@@ -624,20 +624,21 @@ class AbstractBuilder(MayaLimbModelManager):
         self.connect_multi_element(anim_set, pymonk_type)
         return anim_set
 
-    def _create_protected_group(self, name, parent=None):
+    def _create_protected_group(self, name, parent=None, lock=False):
         group_name = self.naming_convention.get_name(core_name=name,
                                                      item_type='group',
                                                      extra_part=None)
-        protected_grp = pm.createNode('transform', n=group_name,
-                                                 parent=parent)
+        protected_grp = pm.createNode(NodeTypes.TRANSFORM, n=group_name,
+                                      parent=parent)
         self.root.connect_multi_element(protected_grp, Ae.PROTECTED_ELEMENTS)
-        pm.lockNode(protected_grp, lock=True)
+        if lock:
+            pm.lockNode(protected_grp, lock=lock)
         return protected_grp
 
     def _init_global_rig_root_grp(self, core_name='rig_root'):
         rig_root_grp_name = self.naming_convention.get_name(core_name=core_name,
-                                                     item_type='group',
-                                                     extra_part=None)
+                                                            item_type='group',
+                                                            extra_part=None)
         if not pm.objExists(rig_root_grp_name):
             self.global_rig_root_grp = self._create_protected_group(core_name,
                                                                     parent=None)
