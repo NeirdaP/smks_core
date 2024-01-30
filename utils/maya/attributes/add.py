@@ -4,9 +4,38 @@ from pymel import core as pm
 from smks_core.utils.maya.axes import AXES
 from smks_core.logging import Indent, LOGGER, SPACE
 from smks_core.utils.maya.attributes.attribute_types \
-    import MULTI_ATTRIBUTE_TYPES, MULTI_TO_SIMPLE_TYPES
+    import (MULTI_ATTRIBUTE_TYPES, MULTI_TO_SIMPLE_TYPES, MayaAttributeTypes, )
 from smks_core.exceptions import AttributeNameError
 
+
+def get_attr_nice_name(ln):
+    return ' '.join([_.capitalize() for _ in ln.split('_')])
+
+def get_fixed_dv(default_value, min_value, max_value):
+    """
+    Return the closest value from default value that stays within the min,
+    max range.
+    Args:
+        default_value:
+        min_value:
+        max_value:
+
+    Returns:
+
+    """
+    LOGGER.info('getting fixed_dv from:')
+    LOGGER.info(f'    default_value: {default_value}')
+    LOGGER.info(f'    min_value: {min_value}')
+    LOGGER.info(f'    max_value: {max_value}')
+
+
+    fixed_dv = default_value
+    if min_value:
+        fixed_dv = max(fixed_dv, min_value)
+    if max_value:
+        fixed_dv = min(fixed_dv, max_value)
+    LOGGER.info(f'fixed_dv: {fixed_dv}')
+    return fixed_dv
 
 def add_attr(
         item, attr_type, ln, nn=None, en=None, min_value=None, max_value=None,
@@ -109,7 +138,9 @@ def add_attr(
     else:
         # string attributes
         if dv is not None:
-            smart_dvs.append(_format_dv(attr_type, dv))
+            formatted_dv = _format_dv(attr_type, dv)
+            fixed_dv = get_fixed_dv(formatted_dv, min_value, max_value)
+            smart_dvs.append(fixed_dv)
 
     # Define new attributes arguments list ------------------------------------
     attrs_args = []
@@ -121,12 +152,20 @@ def add_attr(
         if smart_nns:
             args['nn'] = smart_nns[n]
 
-        if smart_type in ('bool',
-                          'short', 'short2', 'short3',
-                          'long', 'long2', 'long3',
-                          'float', 'float2', 'float3',
-                          'double', 'double2', 'double3',
-                          'enum'):
+        if smart_type in (MayaAttributeTypes.BOOL,
+                          MayaAttributeTypes.SHORT,
+                          MayaAttributeTypes.SHORT2,
+                          MayaAttributeTypes.SHORT3,
+                          MayaAttributeTypes.LONG,
+                          MayaAttributeTypes.LONG2,
+                          MayaAttributeTypes.LONG3,
+                          MayaAttributeTypes.FLOAT,
+                          MayaAttributeTypes.FLOAT2,
+                          MayaAttributeTypes.FLOAT3,
+                          MayaAttributeTypes.DOUBLE,
+                          MayaAttributeTypes.DOUBLE2,
+                          MayaAttributeTypes.DOUBLE3,
+                          MayaAttributeTypes.ENUM):
             args['at'] = smart_type
             if smart_parent:
                 args['p'] = smart_parent
@@ -136,7 +175,7 @@ def add_attr(
             if max_value is not None:
                 args['max'] = max_value
             if dv is not None:
-                args['dv'] = dv
+                args['dv'] = get_fixed_dv(dv, min_value, max_value)
 
             if smart_type in MULTI_ATTRIBUTE_TYPES:
                 smart_parent = smart_ln
@@ -144,25 +183,26 @@ def add_attr(
                 if len(smart_dvs):
                     # Need to ignore first smart_type which is multi
                     args['dv'] = smart_dvs[n - 1]
-                if smart_type == 'enum':
+                if smart_type == MayaAttributeTypes.ENUM:
                     args['en'] = en
                     args['minValue'] = 0
                     args['maxValue'] = len(en.split(':'))
                     args['hasMinValue'] = False
                     args['hasMaxValue'] = False
-        elif smart_type in ('string', ):
+        elif smart_type in (MayaAttributeTypes.STRING, ):
             args['dt'] = smart_type
-        elif smart_type in ('multi', ):
+        elif smart_type in (MayaAttributeTypes.MULTI, ):
             args['multi'] = True
             # args['dt'] = dt
         elif smart_type == 'separator':
-            args['at'] = 'enum'
+            args['at'] = MayaAttributeTypes.ENUM
             args['en'] = ' '
-            args['nn'] = '[{}]{}'.format(
-                ' '.join([_.capitalize() for _ in ln.split('_')]), ' ' * 10)
+            nice_name = get_attr_nice_name(ln)
+            space = ' ' * 10
+            args['nn'] = f'[{nice_name}]{space}'
             lock = True
-        elif smart_type in ('compound', ):
-            args['at'] = 'bool'
+        elif smart_type in (MayaAttributeTypes.COMPOUND, ):
+            args['at'] = MayaAttributeTypes.BOOL
         else:
             raise TypeError(f"Unrecognized smart_type '{smart_type}'.")
         attrs_args.append(args)
@@ -173,12 +213,12 @@ def add_attr(
     # Check attributes and set default value and lock state -------------------
     new_attrs = []
     for attr_name in attr_names:
-        new_attr = pm.Attribute(attr_name)
+        new_attr = pm.PyNode(attr_name)
         new_attrs.append(new_attr)
 
     for new_attr in new_attrs:
-        if not pm.objExists(new_attr):
-            raise RuntimeError(f'Could not create attribute {new_attr}')
+        assert pm.objExists(new_attr), (f'Expected an existing new_attr named '
+                                        f'{attr_name}, got: {new_attr}.')
 
     # Default Value -------------------------------------------------
     if smart_dvs:
@@ -210,13 +250,13 @@ def _format_dv(attr_type, dv):
     """
     LOGGER.debug(f'Formatting dv "{dv}" of type "{type(dv)}"...')
     mapped_types = {
-        'bool': bool,
-        'short': int,
-        'long': int,
-        'enum': int,
-        'double': float,
-        'string': str,
-        'stringArray': [str],
+        MayaAttributeTypes.BOOL: bool,
+        MayaAttributeTypes.SHORT: int,
+        MayaAttributeTypes.LONG: int,
+        MayaAttributeTypes.ENUM: int,
+        MayaAttributeTypes.DOUBLE: float,
+        MayaAttributeTypes.STRING: str,
+        MayaAttributeTypes.STRING_ARRAY: [str],
         # 'double3': Vector,
         # 'matrix': Matrix,
     }
@@ -224,7 +264,7 @@ def _format_dv(attr_type, dv):
         raise RuntimeError(f"attr_type '{attr_type}' is not in mapped_types"
                            f" {list(mapped_types.keys())}")
     python_type = mapped_types.get(attr_type)
-    return python_type if python_type is None else python_type(dv)
+    return None if python_type is None else python_type(dv)
 
 
 def _get_attr_names(item, attrs_args):

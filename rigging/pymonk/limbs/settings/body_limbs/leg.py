@@ -30,6 +30,6 @@ class Leg(SideLimbSettings):
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             # (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
-            (AttributesEnum.ADD_RIBBON, 'IkSplineRigBuilder'),
+            (AttributesEnum.ADD_RIBBON, 'LegIkSplineRigBuilder'),
             (True, 'PostRigBuilder'),
         ]

@@ -36,28 +36,30 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         assert length > 2, f'Expected a length of at least 3, got: {length}'
         return i == 0 or i == length - 1
 
-    @classmethod
-    def _get_bend_anim_name(cls, i, ref_items_length):
-        if ref_items_length == 3:
-            return ('start', 'mid', 'end')[i]
-        extreme = cls._is_extreme(i, ref_items_length)
-        if extreme and i: prefix = 'end'
-        elif extreme and i == 0: prefix = 'start'
-        else: prefix = 'mid'
-        suffix = f'{i + 1}' if ref_items_length > 3 else ''
-        return f'{prefix}{suffix}'
+    def _get_labels_from_cvs_amount(self, cvs_amount):
+        cv_labels = list(self.segment_labels)
+        if cvs_amount == 3:
+            cv_labels.insert(-1, 'mid')
+            return cv_labels
+        elif cvs_amount == 4:
+            # use self.segment_labels[1] twice (e.g. 'elbow', 'knee', 'mid')
+            start, end = cv_labels
+            cv_labels.insert(1, f'{start}_tangent')
+            cv_labels.insert(-1, f'{end}_tangent')
+            return cv_labels
+        raise RuntimeError(f'Unexpected cvs_amount: {cvs_amount}.')
+        # extreme = self._is_extreme(i, ref_items_length)
+        # if extreme and i: prefix = 'end'
+        # elif extreme and i == 0: prefix = 'start'
+        # else: prefix = 'mid'
+        # suffix = f'{i + 1}' if ref_items_length > 3 else ''
+        # return f'{prefix}{suffix}'
 
     @classmethod
     def _get_bend_null_pymonk_type(cls, i, ref_items_length):
         return (Ae.BEND_EXTREME_ANIM_NULLS
                 if cls._is_extreme(i, ref_items_length)
                 else Ae.BEND_ANIM_NULLS)
-
-    @classmethod
-    def _get_bend_pymonk_type(cls, i, ref_items_length):
-        return (Ae.BEND_EXTREME_ANIMS
-                if cls._is_extreme(i, ref_items_length)
-                else Ae.BEND_ANIMS)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -99,6 +101,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         # self.use_history = True
         self.name_args['core_name'] = f'{self.label}_nurbs'
+        self.limb_labels = ('start', 'mid', 'end')
+        self.segment_labels = self.limb_labels
 
         self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
         self.optional_mass_comp_node = None
@@ -350,7 +354,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return stretch_ratio_md.outputX
 
     def _create_micro_anim(self, *args,
-                           shape_type=ShapePresets.OCTAGON,
+                           shape_preset=ShapePresets.OCTAGON,
                            pymonk_type=Ae.MICRO_ANIMS,
                            **kwargs):
         micro_anim = self._create_anim(*args, line_width=self.line_width,
@@ -359,18 +363,40 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
         return micro_anim
 
-    def _create_bend_anim(self, *args, pymonk_type=Ae.BEND_ANIMS,
-                          shape_type=ShapePresets.OCTAGON,
+    def _create_bend_anim(self, *args, pymonk_type=Ae.BEND_EXTREME_ANIMS,
+                          shape_preset=ShapePresets.OCTAGON,
                           **kwargs):
         bend_anim = self._create_anim(*args, line_width=self.line_width,
-                                        shape_type=shape_type,
-                                        pymonk_type=pymonk_type, **kwargs)
+                                      shape_preset=shape_preset,
+                                      pymonk_type=pymonk_type, **kwargs)
         set_color(bend_anim, self.bend_color)
-        pm.connectAttr(self.bend_anims_display_attr, bend_anim.lodVisibility)
+        pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 
+    def _get_tangent_value_attr(self, length, bend_attr, end):
+        """
+        Get the translation value attribute to connect in the tangent nulls
+        to increase/decrease stretch.
+        Args:
+            length (float): total length of the bend segment (shoulder to elbow)
+            bend_attr (pm.nt.Attribute): Double attribute that should drive the
+            amount from 0 to 1
+            end (bool): determines the direction (1, -1) 0 for start, 1 for end.
+
+        Returns (pm.nt.Attribute): double attribute that drives the
+        leader_anim_null's translation to stretch/shrink the ik spline tangents.
+
+        """
+        factor = (1, -1)[end]
+        label = self.segment_labels[end]
+        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+                                extra_part=f'{label}_tangent')
+        mdl.input1.set(length * factor)
+        pm.connectAttr(bend_attr, mdl.input2)
+        return mdl.output
+
     def _create_bend_anims_from_nulls(self, nulls, scale, radius,
-                                      shape_type=ShapePresets.OCTAGON):
+                                      shape_preset=ShapePresets.OCTAGON):
         """
         Create anim controllers from given nulls
         :param nulls: list of nulls
@@ -379,29 +405,29 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         :type scale: [float, float, float], (float, float, float)
         :param radius:
         :type radius: float
-        :param shape_type: shape preset type (default is CIRCLE from
+        :param shape_preset: shape preset type (default is CIRCLE from
         ShapePresets).
-        :type shape_type: str
+        :type shape_preset: str
         :return: list of created controllers
         :rtype: list
         """
-        length = len(nulls)
+        labels = self._get_labels_from_cvs_amount(len(nulls))
         anims = []
         for i, null in enumerate(nulls):
             leader_anim = self._create_bend_anim(
-                name=self._get_bend_anim_name(i, length),
+                name=labels[i],
                 parent=null,
                 shape_direction=self.aim_vector,
-                shape_preset=shape_type,
+                shape_preset=shape_preset,
                 scale=[_ * radius for _ in scale],
                 matrix=pm.xform(null, q=True, ws=True, matrix=True),
-                pymonk_type=self._get_bend_pymonk_type(i, length)
+                pymonk_type=Ae.BEND_EXTREME_ANIMS
             )
             anims.append(leader_anim)
         return anims
 
     def _create_micro_anims_from_nulls(self, nulls, scale, radius,
-                                       shape_type=ShapePresets.OCTAGON):
+                                       shape_preset=ShapePresets.OCTAGON):
         """
         Create anim controllers from given nulls
         :param nulls: list of nulls
@@ -410,9 +436,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         :type scale: [float, float, float], (float, float, float)
         :param radius:
         :type radius: float
-        :param shape_type: shape preset type (default is CIRCLE from
+        :param shape_preset: shape preset type (default is CIRCLE from
         ShapePresets).
-        :type shape_type: str
+        :type shape_preset: str
         :return: list of created controllers
         :rtype: list
         """
@@ -422,7 +448,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 **{'name': f'micro_{i + 1}',
                    'parent': null,
                    'shape_direction': self.aim_vector,
-                   'shape_preset': shape_type,
+                   'shape_preset': shape_preset,
                    'scale': [_ * radius for _ in scale],
                    'matrix': pm.xform(null, q=True, ws=True, matrix=True)})
             anims.append(leader_anim)

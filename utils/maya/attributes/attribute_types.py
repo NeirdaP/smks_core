@@ -20,6 +20,7 @@ class MayaAttributeTypes:
     COMPOUND = 'compound'
     MULTI = 'multi'
     STRING = 'string'
+    STRING_ARRAY = 'stringArray'
     ENUM = 'enum'
 
 class CustomAttributTypes:
