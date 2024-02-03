@@ -1,3 +1,5 @@
+from .arm_ik_parent_switch_rig_builder import (ArmIkParentSwitchRigBuilder
+                                               as _ArmIkParentSwitchRigBuilder)
 from .arm_ik_spline_rig_builder import (ArmIkSplineRigBuilder
                                         as _ArmIkSplineRigBuilder)
 from .chest_rig_builder import ChestRigBuilder as _ChestRigBuilder
@@ -22,10 +24,13 @@ from .hand_ik_parent_switch_rig_builder import (
     HandIkParentSwitchRigBuilder as _HandIkParentSwitchRigBuilder)
 from .hand_ik_rig_builder import HandIkRigBuilder as _HandIkRigBuilder
 from .herge_eye_rig_builder import HergeEyeRigBuilder as _HergeEyeRigBuilder
+from .hip_foot_aim_ik_rig_builder import HipFootAimIkRigBuilder
 from .ik_parent_switch_rig_builder import (IkParentSwitchRigBuilder
                                            as _IkParentSwitchRigBuilder)
 from .ik_rig_builder import IkRigBuilder as _IkRigBuilder
 from .ik_spline_rig_builder import IkSplineRigBuilder as _IkSplineRigBuilder
+from .leg_ik_parent_switch_rig_builder import (LegIkParentSwitchRigBuilder
+                                               as _LegIkParentSwitchRigBuilder)
 from .leg_ik_rig_builder import LegIkRigBuilder as _LegIkRigBuilder
 from .leg_ik_spline_rig_builder import (LegIkSplineRigBuilder
                                         as _LegIkSplineRigBuilder)
@@ -36,6 +41,7 @@ from .pre_rig_builder import PreRigBuilder as _PreRigBuilder
 from .ribbon_rig_builder import RibbonRigBuilder as _RibbonRigBuilder
 from .rig_builder import RigBuilder as _RigBuilder
 from .root_rig_builder import RootRigBuilder as _RootRigBuilder
+from .single_ik_rig_builder import SingleIkRigBuilder as _SingleIkRigBuilder
 from .skin_proxy_builder import SkinProxyBuilder as _SkinProxyBuilder
 from .skin_rig_builder import SkinRigBuilder as _SkinRigBuilder
 from .sole_rig_builder import SoleRigBuilder as _SoleRigBuilder
@@ -63,11 +69,15 @@ RIG_BUILDERS = (_EyeRigBuilder,
                 _FingerFkRigBuilder,
                 _HergeEyeRigBuilder,
                 _IkParentSwitchRigBuilder,
+                _ArmIkParentSwitchRigBuilder,
+                _LegIkParentSwitchRigBuilder,
                 _IkRigBuilder,
+                _SingleIkRigBuilder,
                 _IkSplineRigBuilder,
                 _ArmIkSplineRigBuilder,
                 _LegIkSplineRigBuilder,
                 _LegIkRigBuilder,
+                HipFootAimIkRigBuilder,
                 _PostRigBuilder,
                 _PreRigBuilder,
                 _RibbonRigBuilder,

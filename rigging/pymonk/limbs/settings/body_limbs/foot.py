@@ -28,3 +28,6 @@ class Foot(SideLimbSettings):
             # (AttributesEnum.RIBBON, 'RibbonRigBuilder')
             (True, 'PostRigBuilder'),
         ]
+        self._conditional_post_rig_builders = [
+            (True, 'HipFootAimIkRigBuilder'),
+        ]

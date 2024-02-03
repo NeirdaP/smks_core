@@ -24,8 +24,11 @@ class Arm(SideLimbSettings):
             (AttributesEnum.ADD_IK, 'IkRigBuilder'),
             (True, 'SkinRigBuilder'),
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            # (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             # (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
             (AttributesEnum.ADD_RIBBON, 'ArmIkSplineRigBuilder'),
             (True, 'PostRigBuilder'),
+        ]
+        self._conditional_post_rig_builders = [
+            (AttributesEnum.IK_PARENT_SWITCH, 'ArmIkParentSwitchRigBuilder'),
         ]

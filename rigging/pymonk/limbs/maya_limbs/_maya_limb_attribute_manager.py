@@ -40,11 +40,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         assert attr_type, f'Expected an attr_type, got: {attr_type}.'
         attr_name = str(model_attribute)
         kwargs = model_attribute.get_kwargs()
-        LOGGER.info(f'Adding attr of type: {attr_type} to item: {item}...')
-        LOGGER.info(f'attr_name: {attr_name}')
-        LOGGER.info(f'kwargs: {kwargs}')
         new_attr = add_attr(item, attr_type, attr_name, **kwargs)
-        LOGGER.info(f'new_attr: {new_attr}')
         return new_attr
 
     @unlock_model
@@ -57,25 +53,15 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         :rtype: pm.Attribute
         """
         # self._init_limb_settings()
-        LOGGER.info(f'Initializing attr: {model_attribute}...')
         limb_settings = self.limb_settings
-        LOGGER.info(f'limb_settings: {limb_settings} (type: '
-                    f'{type(limb_settings)})')
-        LOGGER.info(f'model_attribute.dv: {model_attribute.dv}')
         try:
-            LOGGER.info(f'Getting dv from limb_settings: {limb_settings}...')
             dv = getattr(limb_settings, model_attribute)
             if dv is not None:
                 model_attribute.dv = dv
-            LOGGER.info(f'dv: {dv}')
         except AttributeError as e:
             LOGGER.warning(str(e))
-        LOGGER.info(f'model_attribute.dv: {model_attribute.dv}')
         new_attr = self._add_model_attribute(self.model, model_attribute)
-        print('test')
-        LOGGER.info(f'new_attr: {new_attr}')
         new_attr_dv = pm.addAttr(new_attr, q=True, dv=True)
-        LOGGER.info(f'new_attr_dv: {new_attr_dv}')
         return new_attr
 
     def add_attribute(self, attribute_model):

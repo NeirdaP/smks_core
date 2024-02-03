@@ -188,17 +188,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         if not self.bend_system_grp:
             raise RuntimeError('No bend_system_grp were created.')
 
-    def _create_bend_anim_grp(self):
-        """
-        Create a self.bend_anim_grp that will be the parent of the roundness
-        anim controller.
-        """
-        self.bend_anim_grp = self._create_group(
-            'bend_anim', parent=self.anim_grp,
-            pymonk_type=Ae.BEND_SYSTEM_GROUPS)
-        if not self.bend_anim_grp:
-            raise RuntimeError('No bend_anim_grp were created.')
-
     def _add_attr(self, *args, **kwargs):
         """
         Add a new attribute to self.system_grp
@@ -387,11 +376,19 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         leader_anim_null's translation to stretch/shrink the ik spline tangents.
 
         """
-        factor = (1, -1)[end]
+        sign = (1, -1)[end]
+        abs_aim_vector_name = self.abs_aim_vector_name
+        LOGGER.info(f'abs_aim_vector_name: {abs_aim_vector_name}')
+        LOGGER.info(f'AXES: {AXES}')
+        aim_axis_index = AXES.index(abs_aim_vector_name)
+        LOGGER.info(f'aim_axis_index: {aim_axis_index}')
+        aim_sign = self.aim_vector[aim_axis_index]
+        LOGGER.info(f'aim_sign: {aim_sign}')
+        final_sign = sign * aim_sign
         label = self.segment_labels[end]
         mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
                                 extra_part=f'{label}_tangent')
-        mdl.input1.set(length * factor)
+        mdl.input1.set(length * final_sign)
         pm.connectAttr(bend_attr, mdl.input2)
         return mdl.output
 

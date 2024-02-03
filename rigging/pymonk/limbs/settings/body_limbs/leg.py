@@ -28,8 +28,11 @@ class Leg(SideLimbSettings):
             (AttributesEnum.ADD_IK, 'LegIkRigBuilder'),
             (True, 'SkinRigBuilder'),
             (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            # (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             # (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
             (AttributesEnum.ADD_RIBBON, 'LegIkSplineRigBuilder'),
             (True, 'PostRigBuilder'),
+        ]
+        self._conditional_post_rig_builders = [
+            (AttributesEnum.IK_PARENT_SWITCH, 'LegIkParentSwitchRigBuilder'),
         ]

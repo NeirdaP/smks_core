@@ -29,13 +29,48 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
 
 
 class _BaseRigBuilder(_AbstractRigBuilder):
+
+    @staticmethod
+    def _add_target_to_blend_matrix_node(blend):
+        """
+        Add a new target entry to the blendMatrix node to allow connection.
+        Achieves the same result as clicking on the 'Add New Item' button from
+        the Maya Attribute Editor.
+        :param blend: pm.nt.BlendMatrix
+        :return: new added index
+        """
+        # Get the existing array indices to figure out what the next index is:
+        existing_indices = blend.target.get(mi=True)
+        if existing_indices:
+            next_idx = max(existing_indices) + 1
+        else:
+            next_idx = 0
+
+        # Read an attribute on the element to cause it to be created.
+        blend.target[next_idx].targetMatrix.get()
+        return next_idx
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._DELETE_ATTRIBUTES.update({Ae.BLEND_SKIN_JOINTS, Ae.IK_JOINTS,
                                         Ae.IK_ANIMS})
         self._fk_attr = None
+        self._switch_anim = None
 
-    switch_anim = item_limb_property(Ae.SWITCH_ANIM, None)
+    global_scale_null = item_root_limb_property(Ae.GLOBAL_SCALE_NULL, None)
+    skin_global_scale_null = item_limb_property(Ae.SKIN_GLOBAL_SCALE_NULL, None)
+    tip_joint = item_limb_property(Ae.TIP_JOINT, None)
+    fk_anim_grp = item_limb_property(Ae.FK_ANIM_GRP, None)
+
+    @property
+    def switch_anim(self):
+        if self._switch_anim is None:
+            self._switch_anim = self.get_switch_anim_recursive()
+        _switch_anim = self._switch_anim
+        LOGGER.info(f'_switch_anim (self): {_switch_anim}')
+        if _switch_anim:
+            return _switch_anim
+        return self.get_element(Ae.SWITCH_ANIM)
 
     @property
     def limb_geometries(self):
@@ -62,31 +97,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         leader_anim_nulls.insert(0, bend_extreme_anim_nulls[0])
         leader_anim_nulls.append(bend_extreme_anim_nulls[-1])
         return leader_anim_nulls
-
-    @staticmethod
-    def _add_target_to_blend_matrix_node(blend):
-        """
-        Add a new target entry to the blendMatrix node to allow connection.
-        Achieves the same result as clicking on the 'Add New Item' button from
-        the Maya Attribute Editor.
-        :param blend: pm.nt.BlendMatrix
-        :return: new added index
-        """
-        # Get the existing array indices to figure out what the next index is:
-        existing_indices = blend.target.get(mi=True)
-        if existing_indices:
-            next_idx = max(existing_indices) + 1
-        else:
-            next_idx = 0
-
-        # Read an attribute on the element to cause it to be created.
-        blend.target[next_idx].targetMatrix.get()
-        return next_idx
-
-    global_scale_null = item_root_limb_property(Ae.GLOBAL_SCALE_NULL, None)
-    skin_global_scale_null = item_limb_property(Ae.SKIN_GLOBAL_SCALE_NULL, None)
-    tip_joint = item_limb_property(Ae.TIP_JOINT, None)
-    fk_anim_grp = item_limb_property(Ae.FK_ANIM_GRP, None)
 
     @property
     def ik_color(self):
@@ -124,6 +134,25 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     @property
     def mass_comp_amount_attr(self):
         return self.get_attribute(Ae.MASS_COMP_AMOUNT)
+
+    def get_switch_anim_recursive(self, return_limb=False):
+        """
+        Return item connected into given pymel_limbs's switch_anim, or
+        recursively returns parent limbs' switch_anim.
+
+        :param return_limb: set to True if you want to return the first
+        pymel_limbs with a switch_anim instead of the switch_anim itself.
+        :type return_limb: bool
+        :return: switch anim controller
+        :rtype: pm.nt.Transform
+        """
+        switch_anim = self.get_element(Ae.SWITCH_ANIM)
+        if self.is_root:
+            assert not switch_anim
+            return None
+        if switch_anim:
+            return self if return_limb else switch_anim
+        return self.parent.get_switch_anim_recursive(return_limb=return_limb)
 
     def _create_groups(self):
         """
@@ -661,19 +690,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                                        core_name=input1_name)
         pm.connectAttr(output_position_attr, output_xform.t)
         return lerp_attr
-
-    def _drive_orientation(self, ref_transform, transform):
-        """
-        Apply the world orientation from ref_transform to transform (similar
-        to orientConstraint)
-        Args:
-            ref_transform:
-            transform:
-
-        Returns:
-
-        """
-        pm.orientConstraint(ref_transform, transform)
 
 
     @abstractmethod

@@ -3,6 +3,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.exceptions import AttributeNameError
+from smks_core.rigging import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
 from smks_core.utils.maya.attributes.add import add_separator
@@ -47,7 +48,6 @@ class IkRigBuilder(_BaseRigBuilder):
         LOGGER.info(f'Checking attr_b: {attr_b}')
         assert dv_a == dv_b, (f'Expected same dv for attr_a {attr_a} and '
                               f'attr_b {attr_b}, got: {dv_a}, {dv_b}.')
-
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -250,24 +250,38 @@ class IkRigBuilder(_BaseRigBuilder):
         Create a controller that allows to switch between ik and fk at the
         base of the limb.
         """
-        base_skin_joint = self.skin_joints[0]
+        switch_anim = self.switch_anim
+        assert not switch_anim, f'Expected no switch_anim, got: {switch_anim}'
+
+        skin_joints = self.skin_joints
+        base_skin_joint = skin_joints[0]
 
         base_skin_joint_radius = base_skin_joint.radius.get()
         scale = [base_skin_joint_radius, ] * 3
-        matrix = pm.xform(base_skin_joint, q=True, ws=True, matrix=True)
 
+        parent = self.parent.best_fk_anim_parent
+        matrix = pm.xform(skin_joints[-1], q=True, ws=True, m=True)
         switch_anim_null = self._create_null('switch',
-                                             parent=self.parent_controllers[-1],
+                                             parent=parent,
                                              matrix=matrix)
-        self.switch_anim = self._create_ik_anim(
+        self._switch_anim = self._create_ik_anim(
             'switch', shape_preset=ShapePresets.KINEMATICS,
+            shape_direction=DEFAULT_WORLD_UP_AXIS,
             parent=switch_anim_null, matrix=matrix, scale=scale)
         switch_anim = self.switch_anim
+        self.connect_single_element(
+            switch_anim, Ae.SWITCH_ANIM,
+            element_plug_attribute_name=Ae.LIMB_PART_LABEL)
+
+        self._offset_item_along_axis(switch_anim_null, self.up_vector,
+                                     self.length)
+        pm.xform(switch_anim_null, ws=True, ro=(0, 0, 0))
 
         self._lock_xform_attributes(switch_anim)
         ik_anim_attr = self._add_model_attribute(switch_anim, IK)
         self._connect_switch_anim_shapes_visibility(switch_anim, ik_anim_attr)
         self._connect_switch_attributes(ik_anim_attr)
+        return switch_anim
 
     def _connect_switch_attribute_to_root_switch_anim(self):
         """
@@ -770,6 +784,24 @@ class IkRigBuilder(_BaseRigBuilder):
         pm.connectAttr(length_attr2, adl.input2)
         return adl.output
 
+    def _get_default_length_attr(self, length):
+        """
+        Create an addDoubleLinear node to add given length_attr1 and
+        length_attr2.
+        :param length: limb's length value
+        :type length: float
+        :return: sum attribute of length_attr1 + length_attr2
+        :rtype: pm.Attribute
+        """
+        assert length and type(length) is float, ('Expected a strictly '
+                                                  'positive float length, '
+                                                  f'got: {length}.')
+        adl = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+                                extra_part='total_length')
+        adl.input1.set(length)
+        adl.input2.set(1.0)
+        return adl.output
+
     def _connect_ik_pv_attributes(self):
         pin_anim_attr = self._add_model_attribute(self.ik_pv_anim,
                                                   Ae.PIN_AMOUNT)
@@ -810,23 +842,36 @@ class IkRigBuilder(_BaseRigBuilder):
         # get length1 and length2 global scale multDoubleLinear (default
         # length * global
         # scale)
-        default_length_attr1 = self._get_default_scalable_length_attr(
-            *ik_joints[:2], 1)
-        default_length_attr2 = self._get_default_scalable_length_attr(
-            *ik_joints[1:], 2)
+        if len(ik_joints) == 3:
+            default_length_attr1 = self._get_default_scalable_length_attr(
+                ik_joints[0], ik_joints[1], i=1)
+            default_length_attr2 = self._get_default_scalable_length_attr(
+                ik_joints[1], ik_joints[2], i=2)
+            # get total_rest_length addDoubleLinear node to add both lengths
+            total_length_attr = self._get_total_length_attr(
+                default_length_attr1,
+                default_length_attr2)
 
-        # get total_rest_length addDoubleLinear node to add both lengths
-        total_length_attr = self._get_total_length_attr(default_length_attr1,
-                                                        default_length_attr2)
+            # get pin lengths (lengths to match for full pin)
+            pin1_length_attr = self._get_length_attr(ik_root_position_transform,
+                                                     ik_pv_anim, 1)
+            pin2_length_attr = self._get_length_attr(ik_pv_anim, ik_handle_null,
+                                                     2)
+
+            pin1_ratio_attr = self._get_stretch_ratio_attr(pin1_length_attr,
+                                                           default_length_attr1,
+                                                           1)
+            pin2_ratio_attr = self._get_stretch_ratio_attr(pin2_length_attr,
+                                                           default_length_attr2,
+                                                           2)
+        else:
+            total_length_attr = self._get_default_length_attr(self.length)
+            pin1_ratio_attr = None
+            pin2_ratio_attr = None
 
         # get stretch length (length to match for full stretch)
         stretch_length_attr = self._get_length_attr(ik_root_position_transform,
                                                     ik_handle_null, -1)
-
-        # get pin lengths (lengths to match for full pin)
-        pin1_length_attr = self._get_length_attr(ik_root_position_transform,
-                                                 ik_pv_anim, 1)
-        pin2_length_attr = self._get_length_attr(ik_pv_anim, ik_handle_null, 2)
 
         stretch_ratio_attr = self._get_stretch_ratio_attr(
             stretch_length_attr, total_length_attr, -1)
@@ -834,31 +879,27 @@ class IkRigBuilder(_BaseRigBuilder):
         # get a conditional stretch_ratio that never goes below 1 (flex mode).
         flex_stretch_attr = self._get_flex_stretch_attr(stretch_ratio_attr)
 
-        pin1_ratio_attr = self._get_stretch_ratio_attr(
-            pin1_length_attr, default_length_attr1, 1)
-        pin2_ratio_attr = self._get_stretch_ratio_attr(
-            pin2_length_attr, default_length_attr2, 2)
-
         blended_flex_stretch_attr = self._get_blended_flex_stretch_attr(
             flex_stretch_attr)
 
-        blended_pin1_attr, blended_pin2_attr = self._get_blended_pin_attrs(
-            (pin1_ratio_attr, pin2_ratio_attr), blended_flex_stretch_attr)
+        if pin1_ratio_attr and pin2_ratio_attr:
+            blended_pin1_attr, blended_pin2_attr = self._get_blended_pin_attrs(
+                (pin1_ratio_attr, pin2_ratio_attr),
+                blended_flex_stretch_attr)
+            length1_offset_attr = self._get_length_offset_add_attr(
+                self.length1_offset_attr, 1)
+            length2_offset_attr = self._get_length_offset_add_attr(
+                self.length2_offset_attr, 2)
+            length1_offset_mult_attr = self._get_length_offset_mult_attr(
+                blended_pin1_attr, length1_offset_attr, 1)
+            length2_offset_mult_attr = self._get_length_offset_mult_attr(
+                blended_pin2_attr, length2_offset_attr, 2)
 
-        length1_offset_attr = self._get_length_offset_add_attr(
-            self.length1_offset_attr, 1)
-        length2_offset_attr = self._get_length_offset_add_attr(
-            self.length2_offset_attr, 2)
+            self._connect_ik_joint_scale(length1_offset_mult_attr, ik_joints[0])
+            self._connect_ik_joint_scale(length2_offset_mult_attr, ik_joints[1])
 
-        length1_offset_mult_attr = self._get_length_offset_mult_attr(
-            blended_pin1_attr, length1_offset_attr, 1)
-        length2_offset_mult_attr = self._get_length_offset_mult_attr(
-            blended_pin2_attr, length2_offset_attr, 2)
-
-        self._connect_ik_joint_scale(length1_offset_mult_attr, ik_joints[0])
-        self._connect_ik_joint_scale(length2_offset_mult_attr, ik_joints[1])
-
-        self._connect_ik_pv_attributes()
+        if self.ik_pv_anim:
+            self._connect_ik_pv_attributes()
         self._connect_mass_comp_attribute()
 
     def _connect_stretch_attributes(self):
@@ -902,23 +943,6 @@ class IkRigBuilder(_BaseRigBuilder):
                     attr = pm.PyNode(f'{ik_anim}.{attr_name}')
                     LOGGER.debug(f'{e} Connecting existing attribute {attr}.')
                 follower.connect_attr(attr, attr_name)
-
-    def get_switch_anim_recursive(self, return_limb=False):
-        """
-        Return item connected into given pymel_limbs's switch_anim attribute, or
-        recursively returns parent limbs' switch_anim.
-
-        :param return_limb: set to True if you want to return the first
-        pymel_limbs with a switch_anim instead of the switch_anim itself.
-        :type return_limb: bool
-        :return: switch anim controller
-        :rtype: pm.nt.Transform
-        """
-        LOGGER.info(f'Trying to get switch_anim from {self}...')
-        switch_anim = self.switch_anim
-        if switch_anim:
-            return self if return_limb else switch_anim
-        return self.parent.get_switch_anim_recursive(return_limb=return_limb)
 
     def get_leader_ik_attr_recursive(self, return_limb=False):
         """
@@ -1003,14 +1027,15 @@ class IkRigBuilder(_BaseRigBuilder):
         self._init_global_rig_groups()
         self._create_groups()
         self._create_tip_joint()
-
-        self._create_kinematics_joints(ik=False)
-        self._create_kinematics_joints(ik=True)
+        for ik in (False, True):
+            self._create_kinematics_joints(ik=ik)
 
         self._rig_fk_attr()
         ik_switch_mode = 1
+
         if ik_switch_mode == 1:
-            self._create_switch_anim()
+            if not self.switch_anim:
+                self._create_switch_anim()
         elif ik_switch_mode == 2:
             # Poor code design? (breaks modularity) -> try to have all visibility
             # controls on each PymelLimb?
@@ -1030,7 +1055,7 @@ class IkRigBuilder(_BaseRigBuilder):
 
         self._blend_joint_chains()
         self._rig_visibility()
-
+        self._connect_ik_state()
         self._add_stretch_and_squash()
 
         self._create_or_update_limb_anim_set(

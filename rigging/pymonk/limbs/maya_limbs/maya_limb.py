@@ -139,12 +139,14 @@ class MayaLimb(_MayaLimbRigBuilderManager):
         Raises:
             ValueError: If the level is not between 1 and 3.
         """
-        assert -1 < level < 3, f'Expected a level of 1, 2 or 3, got: {level}.'
-        all_lod_attributes = (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY)
-        visible_attributes = ((None, ),
-                              (Ae.BEND_ANIMS_DISPLAY,),
-                              all_lod_attributes)[level]
-        for attribute_name in all_lod_attributes:
+        assert -1 < level < 3, f'Expected a level of 0, 1 or 2, got: {level}.'
+        level_0_attributes = (None, )
+        level_1_attributes = (Ae.BEND_ANIMS_DISPLAY,)
+        level_2_attributes = (Ae.BEND_ANIMS_DISPLAY,
+                              Ae.MICRO_ANIMS_DISPLAY)
+        visible_attributes = (level_0_attributes, level_1_attributes,
+                              level_2_attributes)[level]
+        for attribute_name in level_2_attributes:
             try:
                 attribute = self.get_attribute(attribute_name)
                 state = attribute_name in visible_attributes

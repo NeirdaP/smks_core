@@ -24,7 +24,10 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
     def default_ik_parent_leader_index(self):
         return 1
 
-    def _recursive_get_space_switch_leaders(self, limb):
+    def _recursive_get_space_switch_leaders(self, limb, exceptions=('hip',
+                                                                    'clavicle',
+                                                                    'arm',
+                                                                    'leg')):
         """
         returns all the elements we need for a constraint switch (parent
         controllers + World) through a recursive method.
@@ -46,9 +49,10 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
             LOGGER.info(f'limb.fk_anims: {limb.fk_anims}')
             LOGGER.info(f'limb.fk_anims[-1]: {limb.fk_anims[-1]}')
             leaders_list = list()
-            leaders_list.append(limb.fk_anims[-1])
+            if limb.type not in exceptions:
+                leaders_list.append(limb.fk_anims[-1])
             leaders_list.extend(self._recursive_get_space_switch_leaders(
-                limb.parent))
+                limb.parent, exceptions=exceptions))
         return leaders_list
 
     def _create_fk_orient_space_switch(self):
@@ -56,7 +60,8 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         constrained_null = switch_holder.getParent()
         LOGGER.debug(f'switch_holder: {switch_holder}')
         LOGGER.debug(f'constrained_null: {constrained_null}')
-        leader_items = self._recursive_get_space_switch_leaders(self.parent)
+        leader_items = self._recursive_get_space_switch_leaders(self.parent,
+                                                                exceptions=())
         LOGGER.debug(f'leader_items: {leader_items}')
         add_constraint_switch(constraint_types=('orient', ),
                               leader_items=leader_items,

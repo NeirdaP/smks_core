@@ -315,8 +315,6 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
                 sub_parts[key] = self.fk_anims
             elif key == Ae.IK and value:
                 sub_parts[key] = self.ik_anims
-        LOGGER.info('sub_parts:')
-        pprint.pprint(sub_parts)
         return sub_parts
 
     #  __          __   ___  __
@@ -458,19 +456,11 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         controllers, guides, or segments.
         :rtype: int
         """
-        LOGGER.info(f'Getting {self} axis_units from absolute_graph_direction:'
-                    f' {absolute_graph_direction}')
         assert absolute_graph_direction in (0, 1), (
             f'Expected either 0 or 1 as graph_direction, got: '
             f'{absolute_graph_direction}.')
         if absolute_graph_direction:
             if self.anims:
-                LOGGER.info(f'self.fk_anims: {self.fk_anims}')
-                LOGGER.info(f'self.ik_anims: {self.ik_anims}')
-                LOGGER.info(f'self.bend_anims: {self.bend_anims}')
-                LOGGER.info(f'self.bend_extreme_anims: '
-                            f'{self.bend_extreme_anims}')
-                LOGGER.info(f'self.micro_anims: {self.micro_anims}')
                 anims_amount = max(len(self.fk_anims),
                                    len(self.ik_anims),
                                    len(self.bend_anims),
@@ -481,11 +471,9 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
             # if self.guides:
             #     guides_amount = len(self.guides)
             #     return guides_amount
-            LOGGER.info(f'returning self.segments: {self.segments}')
             return self.segments
         else:
             options_sum = max(len(self.sub_parts), 1)
-            LOGGER.info(f'returning options_sum: {options_sum}')
             return options_sum
 
     def get_x_units(self):

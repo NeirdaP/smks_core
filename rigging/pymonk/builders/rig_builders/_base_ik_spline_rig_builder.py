@@ -257,18 +257,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return self._create_locator(name=f'{ref_transform}_up',
                                     parent=parent, matrix=matrix)
 
-    def _get_arc_weight_attr(self):
-        """
-        Return the resulting attribute of the following multiplication:
-        output_attr = self.roundness_attr * self.reversed_tension_attr
-        Returns pm.Attribute: arc weight attribute.
-        """
-        arc_mdl = self._create_node(item_type=NodeTypes.MULT_DOUBLE_LINEAR,
-                                    extra_part='arc_weight')
-        pm.connectAttr(self.roundness_attr, arc_mdl.input1)
-        pm.connectAttr(self.reversed_tension_attr, arc_mdl.input2)
-        return arc_mdl.output
-
     def _get_tangent_sys_attr(self, end):
         """
 
@@ -320,67 +308,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         pm.parent(self.start_tangent_null, self.start_null)
         pm.parent(self.end_tangent_null, self.end_null)
 
-    def constraint_mid_leader_anim_null(self, start_joint, end_joint,
-                                        leader_anim_nulls, leader_anims,
-                                        parent=None):
-        """
-        Creates and configures a mid-positioned leader animation null
-        constrained between the given start and end joints and along a
-        perpendicular axis for roundness arc.
-
-        Args:
-            start_joint (nt.Transform): The starting leader joint.
-            end_joint (nt.Transform): The ending leader joint.
-            leader_anim_nulls (list of nt.Transform): List of leader animation
-                                                      nulls.
-            parent (nt.Transform or None): The optional parent node for the
-                                           created transforms (lerp locators).
-
-        Returns:
-            None
-
-        Raises:
-            N/A
-        """
-        mid_leader_anim_null = leader_anim_nulls[len(leader_anim_nulls) // 2]
-        mid_leader_anim = leader_anims[len(leader_anims) // 2]
-        mid_leader_anim_parent = mid_leader_anim.getParent()
-        assert mid_leader_anim_parent == mid_leader_anim_null, (
-            f'Expected a mid_leader_anim the is child of '
-            f'mid_leader_anim_null, got: {mid_leader_anim_parent}')
-
-        blend_value = 0.5
-        # lerp_attr = add_attr(self.switch_anim,
-        #                      attr_type=MayaAttributeTypes.DOUBLE, ln=core_name,
-        #                      min_value=min([0, blend_value]),
-        #                      max_value=max([1, blend_value]), dv=blend_value)
-        model_attribute = DoubleAttr('slide', keyable=True,
-                                     min_value=min([0, blend_value]),
-                                     max_value=max([1, blend_value]),
-                                     dv=blend_value)
-        lerp_attr = self._add_model_attribute(mid_leader_anim, model_attribute)
-
-        core_name = self.name_args.get('core_name')
-        core_name = f'{core_name}_mid'
-        
-        mid_loc = self._create_locator(name=f'{core_name}_lerp', parent=parent)
-        self._blend_positions(start_joint, end_joint, mid_loc,
-                              lerp_attr=lerp_attr)
-        self._drive_orientation(start_joint, mid_loc)
-
-        mid_up_loc = self._create_up_locator(mid_loc, parent=mid_loc)
-        length = get_distance_between_items(start_joint, end_joint)
-        self._offset_item_along_axis(mid_up_loc, self.up_vector, length,
-                                     offset_blend_attr=self.tension_attr)
-
-        arc_weight_attr = self._get_arc_weight_attr()
-
-        arc_loc = self._create_locator(name=f'{core_name}_arc_lerp',
-                                       parent=parent)
-        self._blend_positions(mid_loc, mid_up_loc, arc_loc,
-                              lerp_attr=arc_weight_attr)
-        pm.pointConstraint(arc_loc, mid_leader_anim_null)
-
     def _get_half_roundness_attr(self):
         # half_roundness_mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
         #                                        extra_part='half_roundness')
@@ -397,8 +324,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
 
     def _create_bend_anims_system_from_bend_joints(self, leader_skin_joints,
-                                                   start_couple,
-                                                   end_couple):
+                                                   start_couple, end_couple):
         assert pm.objExists(self.anim_grp), f'Expected anim_grp, got: ' \
                                             f'{self.anim_grp}.'
 
@@ -425,7 +351,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_anim_nulls = self._create_leader_anim_nulls(leader_skin_joints,
                                                            parent=anim_null)
         self._parent_leader_anim_nulls()
-
 
         leader_anims = self._create_bend_anims_from_nulls(leader_anim_nulls,
                                                           scale=(1,) * 3,
@@ -860,27 +785,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         pm.connectAttr(total_length_add.output, tension_md.input2X)
         return tension_md.outputX
 
-    def _create_roundness_anim(self, blend_joint, scale=(1, 1, 1)):
-        """
-        Create a roundness anim controller with a roundness attribute to
-        activate the roundness feature on the elbow or knee.
-        :param blend_joint: blend_joint used as a xform matrix reference
-        :return: roundness_anim (pm.nt.Transform)
-        """
-        kwargs = {'matrix': pm.xform(blend_joint, q=True, ws=True, matrix=True)}
-        roundness_null = self._create_null('roundness',
-                                           parent=self.bend_anim_grp, **kwargs)
-        roundness_anim = self._create_anim('roundness',
-                                           parent=roundness_null,
-                                           shape_preset=ShapePresets.SPHERE,
-                                           scale=scale,
-                                           pymonk_type=Ae.BEND_ANIMS, **kwargs)
-        set_color(roundness_anim, self.ik_color)
-        pm.parentConstraint(blend_joint, roundness_null, mo=False)
-        self._add_model_attribute(roundness_anim, Ae.ROUNDNESS)
-
-        return roundness_anim
-
     def _create_blend_anim(self, blend_joint):
         """
         Create a blend null and anim controller child that both stands at the
@@ -914,6 +818,25 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         pm.parentConstraint(blend_joint, null)
         return blend_anim
 
+    def _create_blend_skin(self, blend_joint):
+        """
+        Create a blend skin joint as a child of self.blend_anim
+        Args:
+            blend_joint:
+
+        Returns:
+
+        """
+        blend_anim = self.blend_anim
+        assert blend_anim, (f'Expected a blend_anim controller, '
+                            f'got: {blend_anim}.')
+        kwargs = {'radius': blend_joint.radius.get(),
+                  'parent': self.skin_joints[0],
+                  'matrix': pm.xform(blend_anim, q=True, ws=True, matrix=True)}
+        blend_skin = self._create_skin_joint(self.limb_labels[1], **kwargs)
+        pm.parentConstraint(blend_anim, blend_skin)
+        pm.scaleConstraint(blend_anim, blend_skin)
+        return blend_skin
 
     def build(self):
         """
@@ -944,15 +867,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         fk_size = max(get_dimensions(tuple(fk_anims[1:2])))
         scale = ((fk_size * 0.5 * .8), ) * 3
 
-        self._create_bend_anim_grp()
-
-        add_roundness_anim_sphere = False
-        if add_roundness_anim_sphere:
-            # Deprecated
-            self.roundness_anim = self._create_roundness_anim(
-                blend_skin_joints[1], scale=scale)
-        else:
-            self._add_roundness_attr()
+        self._add_roundness_attr()
 
         amount = len(extended_skin_joints)
         assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
@@ -985,6 +900,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         LOGGER.info(f'mid_blend_joint: {mid_blend_joint}')
         self.blend_anim = self._create_blend_anim(mid_blend_joint)
+        self._create_blend_skin(mid_blend_joint)
 
         for i, ((start_couple), (end_couple)) in enumerate(settings):
             increment = i + 1 if len(settings) > 1 else ''
