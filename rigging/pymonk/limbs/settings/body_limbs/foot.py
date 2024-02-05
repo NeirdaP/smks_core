@@ -29,5 +29,5 @@ class Foot(SideLimbSettings):
             (True, 'PostRigBuilder'),
         ]
         self._conditional_post_rig_builders = [
-            (True, 'HipFootAimIkRigBuilder'),
+            (True, 'FootHipAimIkPostRigBuilder'),
         ]

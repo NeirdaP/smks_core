@@ -124,8 +124,7 @@ def _place_and_constrain_split_guides(self):
                                         extra_part=f'{split_number}_offset')
         pm.parent(offset_null, constrained_null)
 
-        constraint = pm.pointConstraint(
-            base_guide, tip_guide, constrained_null)
+        const = pm.pointConstraint(base_guide, tip_guide, constrained_null)
         pm.connectAttr(bend_attribute, offset_null.tz)
         pm.connectAttr(break_attribute, offset_null.ty)
         pm.parentConstraint(offset_null, split)
@@ -141,7 +140,7 @@ def _place_and_constrain_split_guides(self):
         extra_part = f'{split_number}split_number'
         slide_reverse = self._create_node('reverse', extra_part=extra_part)
 
-        constraint_weights = get_weight_alias_list(constraint)
+        constraint_weights = get_weight_alias_list(const)
         weights_amount = len(constraint_weights)
         assert weights_amount == 2, f'Expected a 2 weights constraint, got ' \
                                     f'{weights_amount}.'

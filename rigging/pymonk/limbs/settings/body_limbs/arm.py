@@ -30,5 +30,5 @@ class Arm(SideLimbSettings):
             (True, 'PostRigBuilder'),
         ]
         self._conditional_post_rig_builders = [
-            (AttributesEnum.IK_PARENT_SWITCH, 'ArmIkParentSwitchRigBuilder'),
+            (AttributesEnum.IK_PARENT_SWITCH, 'ArmIkParentSwitchPostRigBuilder'),
         ]

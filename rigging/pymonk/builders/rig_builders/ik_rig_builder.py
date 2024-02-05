@@ -2,8 +2,13 @@ from maya import mel
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+
 from smks_core.exceptions import AttributeNameError
+
 from smks_core.rigging import DEFAULT_WORLD_UP_AXIS
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
+    DoubleAttr
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
 from smks_core.utils.maya.attributes.add import add_separator
@@ -39,13 +44,18 @@ class IkRigBuilder(_BaseRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
+    @staticmethod
+    def _get_limb_ik_joints(limb):
+        limb_ik_joints = limb.ik_joints
+        assert limb_ik_joints, (f'Expected ik_joint, got: {limb_ik_joints}, '
+                               f'please make sure to activate the add_ik mode '
+                               f'on the {limb} first.')
+        return limb_ik_joints
 
     @staticmethod
     def _check_attrs_dv(attr_a, attr_b):
         dv_a = pm.addAttr(attr_a, q=True, dv=True)
         dv_b = pm.addAttr(attr_b, q=True, dv=True)
-        LOGGER.info(f'Checking attr_a: {attr_a}')
-        LOGGER.info(f'Checking attr_b: {attr_b}')
         assert dv_a == dv_b, (f'Expected same dv for attr_a {attr_a} and '
                               f'attr_b {attr_b}, got: {dv_a}, {dv_b}.')
 
@@ -150,18 +160,15 @@ class IkRigBuilder(_BaseRigBuilder):
         for i, joint in enumerate(self.extended_skin_joints):
             matrix = pm.xform(joint, q=True, ws=True, matrix=True)
             radius = joint.radius.get()
-            LOGGER.debug(f'Getting radius {radius} from joint {joint}...')
             kwargs = {'name': str(i + 1), 'parent': parent, 'matrix': matrix,
                       'radius': radius}
             if ik:
                 joint = self._create_ik_joint(**kwargs)
             else:
                 parent = kwargs.get('parent')
-                LOGGER.debug(f'parent: {parent} {type(parent)}')
                 joint = self._create_fk_joint(**kwargs)
             pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
             parent = joint
-            LOGGER.debug(f'{i} joint: {joint} (radius: {joint.radius.get()})')
             joints.append(joint)
 
     def _create_pole_vectors(self):
@@ -190,21 +197,15 @@ class IkRigBuilder(_BaseRigBuilder):
         scale_factor = (mid_jnt.radius.get(), ) * 3
 
         mid_loc = self._create_locator('fk_middle', parent=self.system_grp)
-        LOGGER.info(f'self.fk_pv 1: {self.fk_pv} (type: {type(self.fk_pv)}).')
         fk_pv = self._create_pole_vector('fk', parent=mid_loc)
-        LOGGER.info(f'fk_pv 2: {fk_pv} (type: {type(fk_pv)}).')
         self.fk_pv = fk_pv
-        LOGGER.info(f'self.fk_pv 3: {self.fk_pv} (type: {type(self.fk_pv)}).')
-
 
         pm.xform(mid_loc, ws=True,
                  matrix=pm.xform(base_jnt, q=True, ws=True, matrix=True))
 
         pt_const = pm.pointConstraint(base_jnt, tip_jnt, mid_loc)
         weight_aliases = pm.pointConstraint(pt_const, q=True, wal=True)
-        LOGGER.debug('weight_aliases:')
         for alias, weight in zip(weight_aliases, [abs(length2), abs(length1)]):
-            LOGGER.debug(f'- {alias}: {weight}')
             alias.set(weight)
 
         pm.aimConstraint(mid_jnt, mid_loc, w=1,
@@ -245,6 +246,19 @@ class IkRigBuilder(_BaseRigBuilder):
             pm.connectAttr(source=ik_anim_attr if i > 2 else fk_anim_attr,
                            destination=shape.v)
 
+    def _get_switch_transform_ref_limb(self):
+        children = self.children
+        if children:
+            if self.type in (PymonkEnum.CLAVICLE, PymonkEnum.HIP):
+                for child in children:
+                    if child.type in (PymonkEnum.ARM, PymonkEnum.LEG):
+                        return child
+        return self.skin_joints[-1]
+
+    def _place_switch_anim_null(self, switch_anim_null, length):
+        self._offset_item_along_axis(switch_anim_null, self.up_vector, length)
+        pm.xform(switch_anim_null, ws=True, ro=(0, 0, 0))
+
     def _create_switch_anim(self):
         """
         Create a controller that allows to switch between ik and fk at the
@@ -256,11 +270,22 @@ class IkRigBuilder(_BaseRigBuilder):
         skin_joints = self.skin_joints
         base_skin_joint = skin_joints[0]
 
-        base_skin_joint_radius = base_skin_joint.radius.get()
-        scale = [base_skin_joint_radius, ] * 3
+        # base_skin_joint_radius = base_skin_joint.radius.get()
+        # scale = [base_skin_joint_radius, ] * 3
 
         parent = self.parent.best_fk_anim_parent
-        matrix = pm.xform(skin_joints[-1], q=True, ws=True, m=True)
+
+        switch_transform_ref_limb = self._get_switch_transform_ref_limb()
+        guide_joints = switch_transform_ref_limb.guide_joints
+        switch_offset_length = switch_transform_ref_limb.length
+        assert guide_joints, (f'Expected switch_transform_ref_limb '
+                              f'{switch_transform_ref_limb} of type '
+                              f'{switch_transform_ref_limb.type} with '
+                              f'guide_joints, got: {guide_joints}.')
+        switch_transform_ref = guide_joints[-1]
+        scale = [switch_transform_ref.radius.get(), ] * 3
+
+        matrix = pm.xform(switch_transform_ref, q=True, ws=True, m=True)
         switch_anim_null = self._create_null('switch',
                                              parent=parent,
                                              matrix=matrix)
@@ -273,9 +298,7 @@ class IkRigBuilder(_BaseRigBuilder):
             switch_anim, Ae.SWITCH_ANIM,
             element_plug_attribute_name=Ae.LIMB_PART_LABEL)
 
-        self._offset_item_along_axis(switch_anim_null, self.up_vector,
-                                     self.length)
-        pm.xform(switch_anim_null, ws=True, ro=(0, 0, 0))
+        self._place_switch_anim_null(switch_anim_null, switch_offset_length)
 
         self._lock_xform_attributes(switch_anim)
         ik_anim_attr = self._add_model_attribute(switch_anim, IK)
@@ -367,8 +390,6 @@ class IkRigBuilder(_BaseRigBuilder):
 
         name = self._get_name('ikHandle')
         solver = self._get_solver_type()
-        LOGGER.debug(f'pm.ikHandle(sj={self.ik_joints[0]}, '
-                     f'ee={self.ik_joints[-1]}, solver={solver}, n=\'{name}\')')
         ik_handle, effector = pm.ikHandle(sj=start_joint, ee=end_joint,
                                           solver=solver, n=name)
         pm.hide(ik_handle)
@@ -385,8 +406,6 @@ class IkRigBuilder(_BaseRigBuilder):
         fk_pv_position = pm.xform(self.fk_pv, q=True, ws=True, t=True)
         matrix = get_matrix_from_position(fk_pv_position)
         radius = self.ik_joints[1].radius.get()
-        LOGGER.debug(f'Getting radius {radius} from self.ik_joints[1] '
-                     f'{self.ik_joints[1]}.')
         pv_null = self._create_null(name='pv', matrix=matrix,
                                     parent=self.ik_anim_grp)
         self.ik_pv_anim = self._create_ik_anim(
@@ -532,10 +551,6 @@ class IkRigBuilder(_BaseRigBuilder):
         between start_transform and end_transform.
         :rtype: pm.Attribute
         """
-        ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}Getting length attribute from...')
-        LOGGER.debug(f'{ind.nt(1)}start_transform: {start_transform}')
-        LOGGER.debug(f'{ind.nt(1)}end_transform: {end_transform}')
         distance_node = self._create_node('distanceBetween',
                                           extra_part=self._get_extra_part(
                                               'length', i))
@@ -577,10 +592,6 @@ class IkRigBuilder(_BaseRigBuilder):
         :return: new stretch_ratio attribute
         :rtype: pm.Attribute
         """
-        ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}Getting stretch ratio attribute from...')
-        LOGGER.debug(f'{ind.nt(1)}length_attr: {length_attr}')
-        LOGGER.debug(f'{ind.nt(1)}default_length_attr: {default_length_attr}')
         stretch_extra_part = self._get_extra_part('stretch_ratio', i)
         md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
                                extra_part=stretch_extra_part)
@@ -714,18 +725,11 @@ class IkRigBuilder(_BaseRigBuilder):
         :rtype:
         """
         ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}Connecting stretch ratio attribute...')
-        LOGGER.debug(f'{ind.nt(1)}joint: {joint}')
-        LOGGER.debug(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
-        LOGGER.debug(f'{ind.nt(1)}mass_compensation_attr: '
-                     f'{mass_conservation_attr}')
         axis_name = get_axis_from_vector([abs(_) for _ in self.aim_vector])
-        stretch_attr = pm.PyNode(f'{joint}.s{axis_name}')
         stretch_attr = pm.PyNode(f'{joint}.s{axis_name}')
         pm.connectAttr(stretch_ratio_attr, stretch_attr)
         axes_left = list(AXES)
         axes_left.pop(axes_left.index(axis_name))
-        LOGGER.debug(f'axes_left: {axes_left}')
         for mass_conservation_axis in axes_left:
             conservation_attr = pm.PyNode(f'{joint}.s{mass_conservation_axis}')
             pm.connectAttr(mass_conservation_attr, conservation_attr)
@@ -743,9 +747,6 @@ class IkRigBuilder(_BaseRigBuilder):
         proportionally to given stretch attr's value.
         :rtype: pm.Attribute
         """
-        ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}Getting mass conservation attribute...')
-        LOGGER.debug(f'{ind.nt(1)}stretch_ratio_attr: {stretch_ratio_attr}')
         # get sqrt
         sqrt_extra_part = self._get_extra_part('sqrt', i)
         sqrt_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
@@ -763,8 +764,6 @@ class IkRigBuilder(_BaseRigBuilder):
         pm.connectAttr(sqrt_md.outputX, inv_md.input2X)
 
         mass_conservation_attr = inv_md.outputX
-        LOGGER.debug(f'{ind.nt(1)}mass_conservation_attr: '
-                     f'{mass_conservation_attr}')
         return mass_conservation_attr
 
     def _get_total_length_attr(self, length_attr1, length_attr2):
@@ -918,13 +917,10 @@ class IkRigBuilder(_BaseRigBuilder):
             ik_anims.append(ik_pv_anim)
         if switch_anim:
             ik_anims.append(switch_anim)
-        LOGGER.debug('Connecting followers...')
         for i, follower in enumerate(self.followers):
-            LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
             for ik_anim in ik_anims:
                 add_attr(ik_anim, 'separator', follower.type)
             for attr_name in Ae.STRETCH_ATTRIBUTES:
-                LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
                 pymel_limb_attr = follower.get_attribute(attr_name)
                 # if attr_name == Ae.PIN_AMOUNT and ik_pv_anim:
                 #     ik_anim = ik_pv_anim
@@ -941,7 +937,6 @@ class IkRigBuilder(_BaseRigBuilder):
                     attr = duplicate_attribute(pymel_limb_attr, ik_anim)
                 except AttributeNameError as e:
                     attr = pm.PyNode(f'{ik_anim}.{attr_name}')
-                    LOGGER.debug(f'{e} Connecting existing attribute {attr}.')
                 follower.connect_attr(attr, attr_name)
 
     def get_leader_ik_attr_recursive(self, return_limb=False):
@@ -956,7 +951,6 @@ class IkRigBuilder(_BaseRigBuilder):
         :return: leader_ik_attr or leader_ik PymelLimb
         :rtype: pm.nt.Transform, PymelLimb
         """
-        LOGGER.info(f'Trying to get leader_ik_attr from {self}...')
         parent = self.parent
         if not parent.add_ik and self.add_ik:
             return self if return_limb else self.add_ik_attr
@@ -972,7 +966,6 @@ class IkRigBuilder(_BaseRigBuilder):
         :param destination_attr: full attribute or only attribute name (str)
         :return: None
         """
-        LOGGER.info(f'Locking attribute {destination_attr}...')
         try:
             destination_attr = pm.PyNode(destination_attr)
         except pm.MayaNodeError:
@@ -985,14 +978,11 @@ class IkRigBuilder(_BaseRigBuilder):
         connects ik state from it.
         """
         model = self.model
-        LOGGER.info(f'Connecting ik_state of: {self}...')
         leader_ik_limb = self.get_leader_ik_attr_recursive(return_limb=True)
-        LOGGER.info(f'ik_leader_ik_limb: {leader_ik_limb}')
         if leader_ik_limb == model:
             raise RuntimeError('ik_leader_limb should always be different from '
                                f'model: {model}.')
         try:
-            LOGGER.info('Connecting ik attributes 2...')
             self.connect_attr(leader_ik_limb.ik_attr, Ae.IK,
                               lock_destination=lock_destination)
         except RuntimeError as e:
@@ -1001,7 +991,6 @@ class IkRigBuilder(_BaseRigBuilder):
                 self._lock_attribute(Ae.IK)
 
         try:
-            LOGGER.info('Connecting fk attributes...')
             self.connect_attr(leader_ik_limb.fk_attr, Ae.FK)
         except RuntimeError as e:
             LOGGER.warning(str(e))
@@ -1015,13 +1004,18 @@ class IkRigBuilder(_BaseRigBuilder):
         self._connect_attr(offset_visibility_attr, self.ik_offset_anim.v)
         return self.ik_offset_anim
 
+    def _get_constraint_weight_attr(self, foot_ik_anim, ln):
+        attr_model = DoubleAttr(f'{ln}_auto_orient', min_value=0,
+                                max_value=1, dv=0, keyable=True)
+        blend_attr = self._add_model_attribute(foot_ik_anim, attr_model)
+        return blend_attr
+
     def build(self):
         """
         create the whole rig of this limb
         :return:
         :rtype:
         """
-        ind = Indent(0)
         self._pre_build()
         self._init_attributes()
         self._init_global_rig_groups()

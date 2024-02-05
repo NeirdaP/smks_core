@@ -1,9 +1,24 @@
-from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE
+
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 
-CONSTRAINT_TYPES = ('parent', 'orient', 'point', 'aim', 'scale')
+
+class ConstraintTypes:
+    PARENT = 'parent'
+    ORIENT = 'orient'
+    POINT = 'point'
+    AIM = 'aim'
+    SCALE = 'scale'
+
+
+CONSTRAINT_TYPES = (ConstraintTypes.PARENT,
+                    ConstraintTypes.ORIENT,
+                    ConstraintTypes.POINT,
+                    ConstraintTypes.AIM,
+                    ConstraintTypes.SCALE)
 
 
 def get_constraint_leaders(constraint):
@@ -93,64 +108,68 @@ def get_maya_constraint(constraint_type):
     return pm.__dict__.get(constraint_type, None)
 
 
+def check_constraint_leaders(leaders):
+    """
+    Check if the provided leaders are of the expected type.
+
+    Parameters:
+    - leaders (iterable): Iterable containing leader objects to be checked.
+
+    Raises:
+    - TypeError: If any leader is not of the expected type.
+
+    Example:
+    ```
+    # Assuming leaders_list is a list of leader objects
+    check_constraint_leaders(leaders_list)
+    ```
+    """
+    for leader in leaders:
+        if not isinstance(leader, PM_TRANSFORM_TYPES):
+            raise TypeError(f'Expected leader of type {PM_TRANSFORM_TYPES}, '
+                            f'got {type(leader)}')
+
+
 def create_constraint(
-        leaders, follower, constraint_type, maintainOffset=False):
+        leaders, follower, constraint_type, maintain_offset=False):
     """
     Create a constraint of the given constraint_type.
 
     from given leader item onto given follower item.
     """
-    for leader in leaders:
-        if not isinstance(leader, PM_TRANSFORM_TYPES):
-            raise TypeError('Expected leader of type {}, got {}'.format(
-                PM_TRANSFORM_TYPES, type(leader)))
-    maya_constraint_func = get_maya_constraint(
-        '{}Constraint'.format(constraint_type))
-    LOGGER.debug('maya_constraint_func: {}'.format(maya_constraint_func))
-    LOGGER.debug('leaders:')
-    for leader in leaders:
-        LOGGER.debug('{}- {} ({})'.format(SPACE, leader, leader.type()))
+    check_constraint_leaders(leaders)
+    maya_constraint_func = get_maya_constraint(f'{constraint_type}Constraint')
 
-    LOGGER.debug('follower: {} ({})'.format(follower, follower.type()))
     locked_attrs = []
     # Un-Lock attrs
     for channel in 'trs':
         for axis in 'xyz':
-            attr = pm.Attribute(follower + '.' + channel + axis)
-            LOGGER.debug('{}- {}'.format(SPACE * 2, attr))
+            attr = pm.PyNode(f'{follower}.{channel}{axis}')
             if attr.get(lock=True):
-                LOGGER.debug(
-                    '{} is locked and will be temporarily unlocked'.format(
-                        SPACE * 3))
                 locked_attrs.append(attr)
                 attr.set(lock=False)
 
-    new_constraint_nodes = maya_constraint_func(
-        leaders, follower, mo=maintainOffset)
-    LOGGER.debug('new_constraint_nodes: {}'.format(new_constraint_nodes))
+    new_constraint_nodes = maya_constraint_func(leaders, follower,
+                                                mo=maintain_offset)
 
     # Re-Lock attrs
     for attr in locked_attrs:
-        LOGGER.debug('{}Re-locking {}...'.format(SPACE, attr))
         attr.set(lock=True)
     return new_constraint_nodes
 
 
 def get_weight_alias_list(constraint):
     """Return alias list from a constraint node."""
-    valid_types = ('parent', 'point', 'orient', 'scale')
-    if 'Constraint' not in constraint.type():
-        raise TypeError(
-            "Given object is not a constraint and is of type '{}'".format(
-                constraint.type()))
+    constraint_type = constraint.type()
+    if not constraint_type.endswith('Constraint'):
+        raise TypeError(f'Given object is not a constraint and is of type '
+                        f'{constraint_type}.')
 
-    if constraint.type()[:-10] not in valid_types:
-        raise TypeError(
-            "given object is not of a valid constraint_type ({}). Valid types"
-            " are {}".format(constraint.type(), valid_types))
+    if constraint.type()[:-10] not in CONSTRAINT_TYPES:
+        raise TypeError(f'Expected a constraint of type {CONSTRAINT_TYPES}, '
+                        f'got: {constraint_type}.')
 
-    maya_constraint_func = get_maya_constraint(constraint.type())
-    LOGGER.debug('maya_constraint_func: {}'.format(maya_constraint_func))
+    maya_constraint_func = get_maya_constraint(constraint_type)
     return maya_constraint_func(constraint, query=True, weightAliasList=True)
 
 

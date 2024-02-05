@@ -354,7 +354,7 @@ def _create_constraint(constraint_type, leader_items, constrained_item, control_
                             dv=default_leader_index)
 
     new_constraint = create_constraint(leader_items, constrained_item, constraint_type,
-                                       maintainOffset=False)
+                                       maintain_offset=False)
     weights_aliases = get_weight_alias_list(new_constraint)
 
     for i, weight_alias in enumerate(weights_aliases):

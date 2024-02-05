@@ -190,6 +190,41 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         self.connect_multi_element(joint, pymonk_type)
         return joint
 
+    def get_ancestor_of_type(self, limb_type, recursive=False):
+        """
+        Retrieve the first parent of the current limb with a specific type.
+
+        Parameters:
+        - limb_type (str): The type of limb to search for in the parent hierarchy.
+        - recursive (bool, optional): If True, recursively search through ancestors.
+                                       Defaults to False.
+
+        Returns:
+        - Limb or None: The first parent with the specified limb type, or None
+                        if not found.
+
+        Note:
+        If the current limb is the root, the method returns None since the root
+        has no parent.
+
+        Example:
+        ```
+        # Assuming limb is an instance of Limb class
+        parent_arm = limb.get_parent_of_type("arm")
+        ```
+
+        """
+        if self.is_root:
+            return None
+
+        parent = self.parent
+        if parent.type == limb_type:
+            return parent
+
+        if recursive:
+            return parent.get_ancestor_of_type(limb_type, recursive=recursive)
+        return None
+
     def _create_ik_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=Ae.IK_JOINTS):
         """

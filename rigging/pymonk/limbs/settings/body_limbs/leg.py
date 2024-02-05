@@ -34,5 +34,5 @@ class Leg(SideLimbSettings):
             (True, 'PostRigBuilder'),
         ]
         self._conditional_post_rig_builders = [
-            (AttributesEnum.IK_PARENT_SWITCH, 'LegIkParentSwitchRigBuilder'),
+            (AttributesEnum.IK_PARENT_SWITCH, 'LegIkParentSwitchPostRigBuilder'),
         ]

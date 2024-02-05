@@ -1,10 +1,12 @@
+import pprint
+
 from smks_core.logging import LOGGER, SPACE, Indent
 import math
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
 
-from smks_core.utils.python.list_tools import as_list
+from smks_core.utils.python.list_tools import as_list, is_empty_list_of_lists
 from . import scene
 from ...exceptions import ParallelError
 from .pymel_tools import get_pm_types
@@ -473,3 +475,55 @@ def add_world_matrix_and_translation(item, item_to_move, axis,
     translation = [a * translation_value for a in axis]
     pm.move(*translation, item_to_move, relative=True, objectSpace=True)
 
+
+def set_limits(item, channel, settings):
+    """
+    Set transform limits
+    Args:
+        item: item to set the limits of.
+        channel: t for translations, r for rotations, s for scales.
+        settings: tuple or list of settings tuple
+
+    Example:
+        ((), (0, 0), (0, 0)) will limit both y and z axes but leave x unlimited
+        ((None, 10), (), ()) will only set a maximum limit on x
+
+    Raises:
+        ValueError if none of the sub tuples or lists contain any value
+    """
+    LOGGER.info(f'Setting limit to item: {item} on channel: {channel} ...')
+    assert type(settings) in (tuple, list)
+    assert channel in 'trs'
+
+    if is_empty_list_of_lists(settings):
+        raise ValueError(f'Unable to define limit kwargs from empty settings '
+                         f'such as: {settings}.')
+
+    kwargs = {}
+    axes = 'xyz'
+    for i, axis_settings in enumerate(settings):
+        LOGGER.info(f'    i, axis_settings: {i}, {axis_settings}')
+        axis = axes[i]
+        LOGGER.info(f'    axis: {axis}')
+        if axis_settings:
+            LOGGER.info(f'        axis_settings: {axis_settings}')
+            assert len(axis_settings) == 2
+
+            er = []
+            r = []
+            for m, limit in enumerate(axis_settings):
+                LOGGER.info(f'            m, limit: {m}, {limit}')
+                not_none = limit is not None
+                er.append(not_none)
+                r.append(limit if not_none else 0)
+
+            kwargs[f'er{axis}'] = er
+            kwargs[f'r{axis}'] = r
+            LOGGER.info(f'kwargs: {kwargs}')
+
+    LOGGER.info(f'limit kwargs:')
+    pprint.pprint(kwargs)
+    if not kwargs:
+        raise ValueError(f'Unable to define limit kwargs from settings:'
+                         f' {settings}')
+    pm.transformLimits(item, **kwargs)

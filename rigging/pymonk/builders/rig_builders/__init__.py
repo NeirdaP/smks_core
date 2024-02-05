@@ -1,5 +1,5 @@
-from .arm_ik_parent_switch_rig_builder import (ArmIkParentSwitchRigBuilder
-                                               as _ArmIkParentSwitchRigBuilder)
+from .arm_ik_parent_switch_rig_builder import (
+    ArmIkParentSwitchPostRigBuilder as _ArmIkParentSwitchPostRigBuilder)
 from .arm_ik_spline_rig_builder import (ArmIkSplineRigBuilder
                                         as _ArmIkSplineRigBuilder)
 from .chest_rig_builder import ChestRigBuilder as _ChestRigBuilder
@@ -24,13 +24,16 @@ from .hand_ik_parent_switch_rig_builder import (
     HandIkParentSwitchRigBuilder as _HandIkParentSwitchRigBuilder)
 from .hand_ik_rig_builder import HandIkRigBuilder as _HandIkRigBuilder
 from .herge_eye_rig_builder import HergeEyeRigBuilder as _HergeEyeRigBuilder
-from .hip_foot_aim_ik_rig_builder import HipFootAimIkRigBuilder
+from .foot_hip_aim_ik_rig_builder import (FootHipAimIkPostRigBuilder
+                                          as _FootHipAimIkPostRigBuilder)
+from .hand_clavicle_aim_ik_rig_builder import (
+    HandClavicleAimIkPostRigBuilder as _HandClavicleAimIkPostRigBuilder)
 from .ik_parent_switch_rig_builder import (IkParentSwitchRigBuilder
                                            as _IkParentSwitchRigBuilder)
 from .ik_rig_builder import IkRigBuilder as _IkRigBuilder
 from .ik_spline_rig_builder import IkSplineRigBuilder as _IkSplineRigBuilder
-from .leg_ik_parent_switch_rig_builder import (LegIkParentSwitchRigBuilder
-                                               as _LegIkParentSwitchRigBuilder)
+from .leg_ik_parent_switch_rig_builder import (
+    LegIkParentSwitchPostRigBuilder as _LegIkParentSwitchPostRigBuilder)
 from .leg_ik_rig_builder import LegIkRigBuilder as _LegIkRigBuilder
 from .leg_ik_spline_rig_builder import (LegIkSplineRigBuilder
                                         as _LegIkSplineRigBuilder)
@@ -52,7 +55,8 @@ from .teeth_rig_builder import TeethRigBuilder as _TeethRigBuilder
 from .toes_rig_builder import ToesRigBuilder as _ToesRigBuilder
 
 
-RIG_BUILDERS = (_EyeRigBuilder,
+RIG_BUILDERS = (_PreRigBuilder,
+                _EyeRigBuilder,
                 _FingerIkRigBuilder,
                 _FkOrientSwitchRigBuilder,
                 _FkParentSwitchRigBuilder,
@@ -69,17 +73,12 @@ RIG_BUILDERS = (_EyeRigBuilder,
                 _FingerFkRigBuilder,
                 _HergeEyeRigBuilder,
                 _IkParentSwitchRigBuilder,
-                _ArmIkParentSwitchRigBuilder,
-                _LegIkParentSwitchRigBuilder,
                 _IkRigBuilder,
                 _SingleIkRigBuilder,
                 _IkSplineRigBuilder,
                 _ArmIkSplineRigBuilder,
                 _LegIkSplineRigBuilder,
                 _LegIkRigBuilder,
-                HipFootAimIkRigBuilder,
-                _PostRigBuilder,
-                _PreRigBuilder,
                 _RibbonRigBuilder,
                 _RigBuilder,
                 _RootRigBuilder,
@@ -89,4 +88,10 @@ RIG_BUILDERS = (_EyeRigBuilder,
                 _SpaceSwitchRigBuilder,
                 _TeethRigBuilder,
                 _ToesRigBuilder,
-                _GeometriesVisibilitySwitchRigBuilder)
+                _GeometriesVisibilitySwitchRigBuilder,
+                _PostRigBuilder,
+                _ArmIkParentSwitchPostRigBuilder,
+                _LegIkParentSwitchPostRigBuilder,
+                _HandClavicleAimIkPostRigBuilder,
+                _FootHipAimIkPostRigBuilder,
+                )

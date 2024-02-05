@@ -265,7 +265,7 @@ def patch_eye(
                 [super_master],
                 follower,
                 constraint_type,
-                maintainOffset=True)
+                maintain_offset=True)
 
 
 @decorators.undoable

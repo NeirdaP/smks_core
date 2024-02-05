@@ -227,3 +227,15 @@ def string_as_list(string_input):
     except Exception as e:
         LOGGER.error(e)
         raise
+
+
+def is_empty_list_of_lists(lst):
+    """
+    Function to check if a list of lists is empty
+    Args:
+        lst:
+
+    Returns:
+
+    """
+    return all(not sub_lst for sub_lst in lst)
