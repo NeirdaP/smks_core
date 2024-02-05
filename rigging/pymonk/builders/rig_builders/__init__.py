@@ -1,4 +1,4 @@
-from .arm_ik_parent_switch_rig_builder import (
+from .arm_ik_parent_switch_post_rig_builder import (
     ArmIkParentSwitchPostRigBuilder as _ArmIkParentSwitchPostRigBuilder)
 from .arm_ik_spline_rig_builder import (ArmIkSplineRigBuilder
                                         as _ArmIkSplineRigBuilder)
@@ -24,15 +24,15 @@ from .hand_ik_parent_switch_rig_builder import (
     HandIkParentSwitchRigBuilder as _HandIkParentSwitchRigBuilder)
 from .hand_ik_rig_builder import HandIkRigBuilder as _HandIkRigBuilder
 from .herge_eye_rig_builder import HergeEyeRigBuilder as _HergeEyeRigBuilder
-from .foot_hip_aim_ik_rig_builder import (FootHipAimIkPostRigBuilder
+from .foot_hip_aim_ik_post_rig_builder import (FootHipAimIkPostRigBuilder
                                           as _FootHipAimIkPostRigBuilder)
-from .hand_clavicle_aim_ik_rig_builder import (
+from .hand_clavicle_aim_ik_post_rig_builder import (
     HandClavicleAimIkPostRigBuilder as _HandClavicleAimIkPostRigBuilder)
 from .ik_parent_switch_rig_builder import (IkParentSwitchRigBuilder
                                            as _IkParentSwitchRigBuilder)
 from .ik_rig_builder import IkRigBuilder as _IkRigBuilder
 from .ik_spline_rig_builder import IkSplineRigBuilder as _IkSplineRigBuilder
-from .leg_ik_parent_switch_rig_builder import (
+from .leg_ik_parent_switch_post_rig_builder import (
     LegIkParentSwitchPostRigBuilder as _LegIkParentSwitchPostRigBuilder)
 from .leg_ik_rig_builder import LegIkRigBuilder as _LegIkRigBuilder
 from .leg_ik_spline_rig_builder import (LegIkSplineRigBuilder

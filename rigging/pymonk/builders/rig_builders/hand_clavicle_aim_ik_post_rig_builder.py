@@ -1,5 +1,5 @@
-from smks_core.rigging.pymonk.builders.rig_builders.auto_aim_ik_chain_post_rig_builder import \
-    AutoAimIkChainPostRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.\
+    auto_aim_ik_chain_post_rig_builder import AutoAimIkChainPostRigBuilder
 
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
@@ -21,6 +21,10 @@ class HandClavicleAimIkPostRigBuilder(AutoAimIkChainPostRigBuilder):
         auto aim limb.
         """
         return PymonkEnum.CLAVICLE
+
+    @property
+    def aim_ancestor_target_type(self):
+        return PymonkEnum.ARM
 
     def build(self):
         super().build()

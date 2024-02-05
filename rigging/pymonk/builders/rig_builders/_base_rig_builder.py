@@ -225,6 +225,30 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             return parent.get_ancestor_of_type(limb_type, recursive=recursive)
         return None
 
+    def get_child_of_type(self, limb_type):
+        children = self.children
+        if not children:
+            LOGGER.info('No children, returning None')
+            return None
+        elif len(children) == 1:
+            only_child = children[0]
+            LOGGER.info(f'returning only_child: {only_child}')
+            return only_child
+        else:
+            for child in children:
+                LOGGER.info(f'child: {child}')
+                child_type = child.type
+                LOGGER.info(f'child_type: {child_type}')
+                if child_type == limb_type:
+                    LOGGER.info(f'child_type {child_type} == limb_type '
+                                f'{limb_type}.')
+                    LOGGER.info(f'returning child: {child}')
+                    return child
+            LOGGER.info('No matching child among children, returning None.')
+            return None
+
+
+
     def _create_ik_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=Ae.IK_JOINTS):
         """

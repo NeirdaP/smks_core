@@ -46,11 +46,21 @@ class IkRigBuilder(_BaseRigBuilder):
     """
     @staticmethod
     def _get_limb_ik_joints(limb):
+        assert limb, f'Expected a limb, got: {limb}.'
         limb_ik_joints = limb.ik_joints
         assert limb_ik_joints, (f'Expected ik_joint, got: {limb_ik_joints}, '
                                f'please make sure to activate the add_ik mode '
                                f'on the {limb} first.')
         return limb_ik_joints
+
+    @staticmethod
+    def _get_limb_skin_joints(limb):
+        assert limb, f'Expected a limb, got: {limb}.'
+        limb_skin_joints = limb.skin_joints
+        assert limb_skin_joints, (f'Expected ik_joint, got: {limb_skin_joints}, '
+                                f'please make sure to activate the add_ik mode '
+                                f'on the {limb} first.')
+        return limb_skin_joints
 
     @staticmethod
     def _check_attrs_dv(attr_a, attr_b):

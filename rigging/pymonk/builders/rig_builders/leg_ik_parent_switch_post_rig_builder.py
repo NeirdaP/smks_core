@@ -1,5 +1,5 @@
-from smks_core.rigging.pymonk.builders.rig_builders.ik_parent_switch_rig_builder import \
-    IkParentSwitchRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.\
+    ik_parent_switch_rig_builder import IkParentSwitchRigBuilder
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
@@ -22,7 +22,7 @@ class LegIkParentSwitchPostRigBuilder(IkParentSwitchRigBuilder):
     def default_ik_parent_leader_index(self):
         """
         Make sure that the last leder item (FOOT) is used as the default value.
-        Returns (int): index of the leader index to be set as defaut value
+        Returns (int): index of the leader index to be set as default value
         for the parent leader switch enum attribute.
         """
         return len(self.leader_items) - 1
