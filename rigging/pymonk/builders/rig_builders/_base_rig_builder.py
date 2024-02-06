@@ -9,13 +9,14 @@ from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.python.math_tools import (compare_list_values,
                                                similar_float_lists)
 
-from smks_core.utils.maya.display import set_color, set_color_index
+from smks_core.utils.maya.display import (set_color, set_color_index,
+                                          get_color_targets, )
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.xforms import IDENTITY
 
 from smks_core.rigging.create import base_joint, fk_joint, ik_joint
 from smks_core.rigging.curve_tools import copy_curve_shape
-from smks_core.rigging.display import set_auto_color
+from smks_core.rigging.display import set_auto_color, MAYA_RGB_COLORS, AnimTypes
 
 from smks_core.rigging.pymonk.builders.rig_builders._abstract_rig_builder \
     import _AbstractRigBuilder
@@ -49,6 +50,26 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         # Read an attribute on the element to cause it to be created.
         blend.target[next_idx].targetMatrix.get()
         return next_idx
+
+    @staticmethod
+    def _disconnect_inverse_scale(joint):
+        inv_s_attr = joint.inverseScale
+        LOGGER.info(f'disconnecting whatever is connected to: {inv_s_attr}')
+        inc_connections = pm.listConnections(inv_s_attr, p=True, s=True,
+                                             d=False)
+        if inc_connections:
+            assert len(inc_connections) == 1, ('Expected a single input '
+                                               f'connection from {inv_s_attr} '
+                                               f'got: {inc_connections}.')
+            LOGGER.info(f'    disconnecting {inc_connections[0]} from'
+                        f' {inv_s_attr}...')
+            pm.disconnectAttr(inc_connections[0], inv_s_attr)
+
+    @classmethod
+    def _disconnect_inverse_scales(cls, joints):
+        LOGGER.info(f'disconnecting inverseScale from: {joints}')
+        for joint in joints:
+            cls._disconnect_inverse_scale(joint)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -100,7 +121,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @property
     def ik_color(self):
-        return PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
+        # return PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
+        return MAYA_RGB_COLORS[AnimTypes.IK][self.side]
+
+    @property
+    def switch_color(self):
+        return MAYA_RGB_COLORS[AnimTypes.SWITCH][self.side]
 
     @property
     def base_skin_joint(self):
@@ -328,7 +354,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def _create_ik_anim(self, *args, **kwargs):
         kwargs['pymonk_type'] = Ae.IK_ANIMS
         ik_anim = self._create_anim(*args, **kwargs)
-        set_color(ik_anim, self.ik_color)
+        # set_color(ik_anim, self.ik_color)
+        self._set_anim_color(ik_anim, self.ik_color)
 
         return ik_anim
 
@@ -749,6 +776,41 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                                        core_name=input1_name)
         pm.connectAttr(output_position_attr, output_xform.t)
         return lerp_attr
+
+    @classmethod
+    def _check_color_format(cls, color):
+        color_type = type(color)
+        assert type(color) in (tuple, list), (f'Expected a color of type '
+                                              f'tuple, list, got: {color_type}')
+        assert len(color) == 3, ('Expected an rgb color with 3 components, '
+                                 f'got: {color}.')
+
+    @classmethod
+    def _set_anim_color(cls, item, color):
+        cls._check_color_format(color)
+
+        color_targets = get_color_targets(item)
+        for target in color_targets:
+            target.overrideEnabled.set(1)
+            target.overrideRGBColors.set(True)
+            target.overrideColorRGB.set(color)
+
+    def _get_mult_double3_attr(self, attr_1, attr_2, extra_part=''):
+        """
+        Create a multiplyDivide node to get the result of a multiplication
+        between given attributes attr_1 and attr_2 and return the output attr.
+        Args:
+            attr_1 (pm.nt.Attribute):
+            attr_2 (pm.nt.Attribute):
+            extra_part (str):
+
+        Returns:
+            (pm.nt.Attribute): multiplication result attribute
+        """
+        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part)
+        pm.connectAttr(attr_1, md.input1)
+        pm.connectAttr(attr_2, md.input2)
+        return md.output
 
 
     @abstractmethod

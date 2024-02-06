@@ -300,7 +300,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                      f'controller {controller}, got:\n'
                                      f'{controller_matrix}')
 
-                set_color(controller, self.ik_color)
+                # set_color(controller, self.ik_color)
+                self._set_anim_color(controller, self.ik_color)
                 if label == MICRO:
                     pm.parentConstraint(follicles[i], null, mo=True)
                     constraint_null = self.constraint_nulls[i]

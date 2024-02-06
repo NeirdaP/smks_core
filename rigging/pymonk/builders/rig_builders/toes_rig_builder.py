@@ -1,6 +1,7 @@
-from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder \
-    import IkRigBuilder
-from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.rigging.pymonk.builders.rig_builders.ik_rig_builder import (
+    IkRigBuilder)
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 
 SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
 
@@ -46,6 +47,7 @@ class ToesRigBuilder(IkRigBuilder):
         create the whole rig of this limbs
         """
         self._pre_build()
+
         self._init_attributes()
         self._create_groups()
         self._create_tip_joint()
@@ -57,6 +59,11 @@ class ToesRigBuilder(IkRigBuilder):
         self._parent_followers_ik_handles()
         self._rig_visibility()
         self._connect_ik_state()
+
+        self._disconnect_inverse_scales(self.fk_joints)
+        self._disconnect_inverse_scales(self.ik_joints)
+        self._disconnect_inverse_scales(self.extended_skin_joints)
+
         # self._create_children_controllers_anchor()
         self._create_or_update_limb_anim_set(
             anim_type_attributes=(AttributesEnum.IK_ANIMS,))

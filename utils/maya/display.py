@@ -1,9 +1,11 @@
 """Display Moldule."""
-from smks_core.logging import LOGGER, SPACE, Indent
 import operator
+
 import maya.cmds as mc
 import pymel.core as pm
+
 from . import decorators
+from smks_core.logging import LOGGER, SPACE, Indent
 
 
 class MayaColorNames:
@@ -199,10 +201,8 @@ def get_color(item):
                 return shape.overrideColor.get()
 
 
-def get_color_targets(item, indent=0):
-    ind = Indent(indent)
-    if not pm.objExists(item):
-        raise RuntimeError(f"Item '{item}' does not exist.'")
+def get_color_targets(item):
+    assert pm.objExists(item), f'Expected an existing item, got: {item}'
     if isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
         return list(item.getShapes())
     else:

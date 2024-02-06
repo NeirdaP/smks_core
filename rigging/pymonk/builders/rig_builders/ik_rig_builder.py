@@ -304,6 +304,7 @@ class IkRigBuilder(_BaseRigBuilder):
             shape_direction=DEFAULT_WORLD_UP_AXIS,
             parent=switch_anim_null, matrix=matrix, scale=scale)
         switch_anim = self.switch_anim
+        self._set_anim_color(switch_anim, self.switch_color)
         self.connect_single_element(
             switch_anim, Ae.SWITCH_ANIM,
             element_plug_attribute_name=Ae.LIMB_PART_LABEL)
@@ -493,6 +494,7 @@ class IkRigBuilder(_BaseRigBuilder):
             parent=self.fly_controller,
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
+        pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
 
     @unlock_model
     def _connect_follower_ik_attr(self, follower):
@@ -1014,11 +1016,21 @@ class IkRigBuilder(_BaseRigBuilder):
         self._connect_attr(offset_visibility_attr, self.ik_offset_anim.v)
         return self.ik_offset_anim
 
-    def _get_constraint_weight_attr(self, foot_ik_anim, ln):
+    def _get_constraint_weight_attr(self, attr_holder, ln):
         attr_model = DoubleAttr(f'{ln}_auto_orient', min_value=0,
                                 max_value=1, dv=0, keyable=True)
-        blend_attr = self._add_model_attribute(foot_ik_anim, attr_model)
+        blend_attr = self._add_model_attribute(attr_holder, attr_model)
         return blend_attr
+
+    def _constrain_parent_last_bend_extreme_anim_null(self):
+        """
+        Constrain last bend extreme anim null with first hand skin joint.
+        """
+        # pm.connectAttr(self.skin_joints[0].ry,
+        #                self.parent.bend_extreme_anim_nulls[-1].ry)
+        pm.parentConstraint(self.skin_joints[0],
+                            self.parent.bend_extreme_anim_nulls[-1], mo=True)
+
 
     def build(self):
         """

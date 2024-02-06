@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.attributes import add_attr
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
@@ -95,7 +96,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     @property
     def roundness_attr(self):
-        return pm.PyNode(f'{self.switch_anim}.{Ae.ROUNDNESS}')
+        return pm.PyNode(f'{self.blend_anim}.{Ae.ROUNDNESS}')
 
     @property
     def tension_attr(self):
@@ -214,8 +215,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return leader_anim_nulls
 
     @staticmethod
-    def _mass_constrain_items(leader_items, follower_items):
-        for leader_item, follower_item in zip(leader_items, follower_items):
+    def _mass_constrain_items(leader_nulls, leader_items_dict, follower_items):
+        for null, follower_item in zip(leader_nulls, follower_items):
+            anim = leader_items_dict.get(null)
+            leader_item = anim if anim else null
             pm.parentConstraint(leader_item, follower_item)
             pm.scaleConstraint(leader_item, follower_item)
 
@@ -322,6 +325,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         half_roundness_rv.outputMax.set(0.99)
         return half_roundness_rv.outValue
 
+    def _constraint_first_leader_anim_null(self, first_leader_anim_null):
+        pm.parentConstraint(self.parent.skin_joints[-1],
+                            first_leader_anim_null, mo=True)
+
 
     def _create_bend_anims_system_from_bend_joints(self, leader_skin_joints,
                                                    start_couple, end_couple):
@@ -356,7 +363,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                           scale=(1,) * 3,
                                                           radius=radius)
 
-        self._mass_constrain_items(leader_anims, leader_skin_joints)
+        self._mass_constrain_items(leader_anim_nulls, leader_anims,
+                                   leader_skin_joints)
 
         # self.constraint_mid_leader_anim_null(start_joint, end_joint,
         #                                      leader_anim_nulls, leader_anims,
@@ -729,13 +737,23 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                    f'{attribute_name} attribute at this '
                                    f'point.')
 
+    def _get_roundness_attr_holder(self):
+        return self.blend_anim
+        switch_anim = self.switch_anim
+        if switch_anim:
+            return switch_anim
+        raise NotImplementedError('Please implement first for limb with no '
+                                  f'switch_anim such as {self}.')
+
+
     def _add_roundness_attr(self):
         """
         Add roundness attribute on switch_anim to activate the roundness
         feature on the elbow or knee.
         :return: self.switch_anim.roundness attribute (pm.nt.Attribute)
         """
-        return self._add_model_attribute(self.switch_anim, Ae.ROUNDNESS)
+        roundness_attr_holder = self._get_roundness_attr_holder()
+        return self._add_model_attribute(roundness_attr_holder, Ae.ROUNDNESS)
 
     def _add_tension_attr(self):
         return self._add_model_attribute(self.system_grp, Ae.TENSION)
@@ -798,8 +816,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         """
         assert blend_joint, f'Expected a blend_joint, got: {blend_joint}.'
-        scale = (1, 1, 1)
-        radius = self.extended_skin_joints[0].radius.get()
+
+        # radius = self.extended_skin_joints[0].radius.get()
+        radius = blend_joint.radius.get()
+        scale = (radius,) * 3
         # mid_blend_loc = self._create_blend_locator(*blend_locs)
 
         kwargs = {'name': self.limb_labels[1],
@@ -808,12 +828,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_anim = self._create_anim(
             parent=null, shape_direction=self.aim_vector,
             shape_preset=ShapePresets.OCTAGON,
-            scale= [_ * radius for _ in scale],
+            scale= scale,
             pymonk_type=Ae.BEND_ANIMS,
-            line_width=self.line_width,
+            line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
             **kwargs)
-        set_color(blend_anim, self.bend_color)
-        pm.connectAttr(self.bend_anims_display_attr, blend_anim.lodVisibility)
+        # set_color(blend_anim, self.bend_color)
+        self._set_anim_color(blend_anim, self.blend_color)
+        # pm.connectAttr(self.bend_anims_display_attr, blend_anim.lodVisibility)
 
         pm.parentConstraint(blend_joint, null)
         return blend_anim
@@ -867,8 +888,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         fk_size = max(get_dimensions(tuple(fk_anims[1:2])))
         scale = ((fk_size * 0.5 * .8), ) * 3
 
-        self._add_roundness_attr()
-
         amount = len(extended_skin_joints)
         assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
                              f'({extended_skin_joints})')
@@ -902,11 +921,15 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.blend_anim = self._create_blend_anim(mid_blend_joint)
         self._create_blend_skin(mid_blend_joint)
 
+        self._add_roundness_attr()
+
         for i, ((start_couple), (end_couple)) in enumerate(settings):
             increment = i + 1 if len(settings) > 1 else ''
             self.name_args['core_name'] = f'{self.label}_bend{increment}'
             self.segment_labels = self.limb_labels[i], self.limb_labels[i+1]
             self._build_segment_bend_system(start_couple, end_couple)
+
+        self._constraint_first_leader_anim_null(self.bend_extreme_anim_nulls[0])
 
         self._create_or_update_limb_anim_set(
             anim_type_attributes=(Ae.BEND_ANIMS, Ae.BEND_EXTREME_ANIMS,

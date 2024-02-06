@@ -96,7 +96,8 @@ class HandFingersRigBuilder(FkRigBuilder):
                                          parent_controller=parent_controller,
                                          pymonk_type=Ae.BEND_ANIMS,
                                          **kwargs)
-        set_color(fingers_anim, self.ik_color)
+        # set_color(fingers_anim, self.ik_color)
+        self._set_anim_color(fingers_anim, self.ik_color)
 
         self._add_spread_attr(fingers_anim, fingers_null)
         self._add_cup_attr(fingers_anim, fingers_null)

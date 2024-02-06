@@ -3,6 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.attributes import add_attr
@@ -159,7 +160,15 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def bend_color(self):
-        return self.ik_color
+        return MAYA_RGB_COLORS[AnimTypes.BEND][self.side]
+
+    @property
+    def blend_color(self):
+        return MAYA_RGB_COLORS[AnimTypes.BLEND][self.side]
+
+    @property
+    def micro_color(self):
+        return MAYA_RGB_COLORS[AnimTypes.MICRO][self.side]
 
     # @property
     # def length_attr(self):
@@ -348,7 +357,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                            **kwargs):
         micro_anim = self._create_anim(*args, line_width=self.line_width,
                                           pymonk_type=pymonk_type, **kwargs)
-        set_color(micro_anim, self.bend_color)
+        # set_color(micro_anim, self.bend_color)
+        self._set_anim_color(micro_anim, self.micro_color)
         pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
         return micro_anim
 
@@ -358,7 +368,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         bend_anim = self._create_anim(*args, line_width=self.line_width,
                                       shape_preset=shape_preset,
                                       pymonk_type=pymonk_type, **kwargs)
-        set_color(bend_anim, self.bend_color)
+        # set_color(bend_anim, self.bend_color)
+        self._set_anim_color(bend_anim, self.bend_color)
         pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 
@@ -409,19 +420,20 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         :rtype: list
         """
         labels = self._get_labels_from_cvs_amount(len(nulls))
-        anims = []
+        leader_anims = {}
         for i, null in enumerate(nulls):
-            leader_anim = self._create_bend_anim(
-                name=labels[i],
-                parent=null,
-                shape_direction=self.aim_vector,
-                shape_preset=shape_preset,
-                scale=[_ * radius for _ in scale],
-                matrix=pm.xform(null, q=True, ws=True, matrix=True),
-                pymonk_type=Ae.BEND_EXTREME_ANIMS
-            )
-            anims.append(leader_anim)
-        return anims
+            if i and i < len(nulls) - 1:
+                leader_anim = self._create_bend_anim(
+                    name=labels[i],
+                    parent=null,
+                    shape_direction=self.aim_vector,
+                    shape_preset=shape_preset,
+                    scale=[_ * radius for _ in scale],
+                    matrix=pm.xform(null, q=True, ws=True, matrix=True),
+                    pymonk_type=Ae.BEND_EXTREME_ANIMS
+                )
+                leader_anims[null] = leader_anim
+        return leader_anims
 
     def _create_micro_anims_from_nulls(self, nulls, scale, radius,
                                        shape_preset=ShapePresets.OCTAGON):

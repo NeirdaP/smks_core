@@ -281,6 +281,11 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         :return:
         """
         super().build()
+        self._disconnect_inverse_scales(self.skin_joints)
+        if self.ik_joints:
+            raise NotImplementedError('Please disconnect inverse scales on '
+                                      'both fk and ik scales.')
+
         fingers_anim = self.get_fingers_anim(recursive=True)
         if fingers_anim:
             LOGGER.info(f'Connecting finger anims: {fingers_anim}...')
