@@ -2,12 +2,9 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
 from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.bounding_boxes import get_dimensions
-from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import (update_matrix_position, IDENTITY,
                                          get_distance_between_items, )
@@ -35,6 +32,31 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     """
     Base Ik Spline Rig builder that creates and Ik Spline Chain from skin_joints.
     """
+    @staticmethod
+    def _check_joints_amount(extended_skin_joints):
+        amount = len(extended_skin_joints)
+        assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
+                             f'({extended_skin_joints})')
+
+    @staticmethod
+    def _get_controls_from_degree(degree):
+        """
+        Return the amount of Control Vertices for each segment of the limb
+        a segment if for instance: shoulder to elbow, elbow to wrist, hip to
+        knee, knee to ankle.
+        Args:
+            degree (int): curve's degree (either 1, 2 or 3)
+
+        Returns (int):
+            amount of Control Vertices for each segment of the limb
+        """
+        if degree == 2:
+            return 3
+        elif degree == 3:
+            return 4
+        else:
+            raise RuntimeError(f'Expected degree in (2, 3), got: {degree}')
+        return len(joints) * 2 - 1  # start, mid, end
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -110,28 +132,14 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     def optional_mass_comp_attr(self):
         return self.optional_mass_comp_node.outputR
 
-
-    def _initialize_parameters(self):
-        mid_joint = self.skin_joints[-1]
-        controllers = self.extended_skin_joints
-        for i, jnt in enumerate(self.extended_skin_joints):
+    def _get_radii_from_joints(self, skin_joints):
+        radii = []
+        for i, jnt in enumerate(skin_joints):
             radius = jnt.radius.get()
-            self.radii.append((radius, jnt))
+            radii.append((radius, jnt))
             if i != len(self.extended_skin_joints) - 1:
-                self.radii.append((radius, None))
-        LOGGER.info(f'controllers: {controllers}')
-
-        self.controls = len(controllers) * 2 - 1  # start, mid, end
-        if self.degree == 2:
-            self.controls = 3
-        elif self.degree == 3:
-            self.controls = 4
-        else:
-            raise RuntimeError(f'Expected degree in (2, 3), got: {self.degree}')
-
-        LOGGER.info(f'self.controls: {self.controls}')
-        for i, joint in enumerate(self.skin_joints):
-            LOGGER.debug(f'    - [{i}] {joint}')
+                radii.append((radius, None))
+        return radii
 
     def _create_leader_anim_nulls(self, leader_skin_joints, parent=None):
         """
@@ -260,7 +268,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return self._create_locator(name=f'{ref_transform}_up',
                                     parent=parent, matrix=matrix)
 
-    def _get_tangent_sys_attr(self, end):
+    def _get_tangent_sys_attr(self, end, blend_value=0):
         """
 
         Args:
@@ -270,7 +278,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         """
         core_name = self.name_args.get('core_name')
-        blend_value = 0
+
 
         label = self.segment_labels[end]
         model_attribute = DoubleAttr(f'{core_name}_{label}_tangent',
@@ -370,22 +378,28 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         #                                      leader_anim_nulls, leader_anims,
         #                                      parent=self.bend_system_grp)
 
-        leader_anim_null = self._get_null_to_parent_to_blend_anim(
-            start_blend_joint, end_blend_joint)
-        pm.parent(leader_anim_null, self.blend_anim)
+        if self.blend_anim:
+            leader_anim_null = self._get_null_to_parent_to_blend_anim(
+                start_blend_joint, end_blend_joint)
+            pm.parent(leader_anim_null, self.blend_anim)
 
         bend_sys_attrs = self._connect_leader_anim_nulls(length)
-        if start_blend_joint:
-            limb_mid_bend_sys_attr = bend_sys_attrs[0]
-        elif end_blend_joint:
-            limb_mid_bend_sys_attr = bend_sys_attrs[1]
-        else:
-            raise RuntimeError('Unable to determine the '
-                               f'limb_mid_bend_sys_attr from '
-                               f'start_blend_joint {start_blend_joint} and '
-                               f'end_blend_joint {end_blend_joint}.')
-        half_roundness_attr = self._get_half_roundness_attr()
-        pm.connectAttr(half_roundness_attr, limb_mid_bend_sys_attr)
+
+        try:
+            assert self.roundness_attr
+            if start_blend_joint:
+                limb_mid_bend_sys_attr = bend_sys_attrs[0]
+            elif end_blend_joint:
+                limb_mid_bend_sys_attr = bend_sys_attrs[1]
+            else:
+                raise RuntimeError('Unable to determine the '
+                                   f'limb_mid_bend_sys_attr from '
+                                   f'start_blend_joint {start_blend_joint} and '
+                                   f'end_blend_joint {end_blend_joint}.')
+            half_roundness_attr = self._get_half_roundness_attr()
+            pm.connectAttr(half_roundness_attr, limb_mid_bend_sys_attr)
+        except Exception as e:
+            LOGGER.warning(str(e))
 
     def _constraint_leader_anim_null_twist_axis(self, leader_joint,
                                                 constrained_null):
@@ -424,7 +438,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                           radius=radius)
         self._create_follower_skin_joints_from_anims(micro_anims)
 
-    def _create_curve_between_joints(self, start_joint, end_joint, parent=None):
+    def _create_curve_between_joints(self, start_joint, end_joint,
+                                     parent=None, spans=1):
         """
         Create a straight curve between two given transform centers.
         :param start_joint:
@@ -448,8 +463,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         # spans = self._get_degree_to_cvs_amount(3) - 1
         # TODO - FIX spans value with a method if more than 3 controls needed.
 
-        spans = 1
-        LOGGER.info(f'    spans: {spans}')
         rebuild_node.degree.set(self.degree)
         rebuild_node.spans.set(spans)
         rebuild_node.rebuildType.set(0)  # rebuildType = uniform
@@ -675,6 +688,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.skin_proxy_builder.name_args = self.name_args
         self.skin_proxy_builder.build()
 
+    def _build_segment_bend_systems(self, settings):
+        for i, ((start_couple), (end_couple)) in enumerate(settings):
+            increment = i + 1 if len(settings) > 1 else ''
+            self.name_args['core_name'] = f'{self.label}_bend{increment}'
+            self.segment_labels = self.limb_labels[i], self.limb_labels[i+1]
+            self._build_segment_bend_system(start_couple, end_couple)
+
     def _build_segment_bend_system(self, start_couple, end_couple):
         """
         Create follower skin joints along an ik spline and then leader
@@ -689,7 +709,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_curve = self._create_curve_between_joints(start_joint, end_joint,
                                                          parent=None)
 
-        bend_radius = start_joint.radius.get() * .9
+        bend_radius = start_joint.radius.get() * .8
         micro_radius = end_joint.radius.get() * .6
 
         # micro
@@ -737,23 +757,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                    f'{attribute_name} attribute at this '
                                    f'point.')
 
-    def _get_roundness_attr_holder(self):
-        return self.blend_anim
-        switch_anim = self.switch_anim
-        if switch_anim:
-            return switch_anim
-        raise NotImplementedError('Please implement first for limb with no '
-                                  f'switch_anim such as {self}.')
-
-
-    def _add_roundness_attr(self):
+    def _add_roundness_attr(self, blend_anim):
         """
         Add roundness attribute on switch_anim to activate the roundness
         feature on the elbow or knee.
         :return: self.switch_anim.roundness attribute (pm.nt.Attribute)
         """
-        roundness_attr_holder = self._get_roundness_attr_holder()
-        return self._add_model_attribute(roundness_attr_holder, Ae.ROUNDNESS)
+        return self._add_model_attribute(blend_anim, Ae.ROUNDNESS)
 
     def _add_tension_attr(self):
         return self._add_model_attribute(self.system_grp, Ae.TENSION)
@@ -859,47 +869,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         pm.scaleConstraint(blend_anim, blend_skin)
         return blend_skin
 
-    def build(self):
-        """
-        Create an n subdivisions Nurbs curve with ik spline joints on it.
-        """
-        self._pre_build()
-        try:
-            self._create_tip_joint()
-        except ExistingTipJointError as e:
-            LOGGER.warning(str(e))
-
-        self._initialize_parameters()
-        self.create_anim_grp()
-        for attribute_name in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
-            self.add_attribute(attribute_name)
-
-        self._initialize_attribute(Ae.STRETCH_AMOUNT)
-        self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
-
+    @staticmethod
+    def _get_settings_from_joints(extended_skin_joints, blend_skin_joints):
         last_joint = None
         last_blend_joint = None
         settings = []
-        extended_skin_joints = self.extended_skin_joints
-        fk_anims = self.fk_anims
-        blend_skin_joints = self.blend_skin_joints
-        blend_skin_attrs = self.blend_skin_joint_attrs
-
-        fk_size = max(get_dimensions(tuple(fk_anims[1:2])))
-        scale = ((fk_size * 0.5 * .8), ) * 3
-
-        amount = len(extended_skin_joints)
-        assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
-                             f'({extended_skin_joints})')
-
-        # tension attr
-        self._add_tension_attr()
-        self._add_reversed_tension_attr()
-        tension_attr = self._get_tension_attr(extended_skin_joints)
-        pm.connectAttr(tension_attr, self.tension_attr)
-        reversed_tension_attr = self._get_reversed_attr(self.tension_attr)
-        pm.connectAttr(reversed_tension_attr, self.reversed_tension_attr)
-
         mid_blend_joint = None
         for i, joint in enumerate(extended_skin_joints):
             blend_joint = None
@@ -916,23 +890,55 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                  (joint, blend_joint)])
             last_joint = joint
             last_blend_joint = blend_joint
+        return settings, mid_blend_joint
 
+    def build(self):
+        """
+        Create an n subdivisions Nurbs curve with ik spline joints on it.
+        """
+        self._pre_build()
+
+        try:
+            self._create_tip_joint()
+        except ExistingTipJointError as e:
+            LOGGER.warning(str(e))
+        extended_skin_joints = self.extended_skin_joints
+        self._check_joints_amount(extended_skin_joints)
+
+        self.radii = self._get_radii_from_joints(extended_skin_joints)
+        self.controls = self._get_controls_from_degree(self.degree)
+        self.anim_grp = self.create_anim_grp()
+
+        for attribute_name in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
+            self.add_attribute(attribute_name)
+
+        self._initialize_attribute(Ae.STRETCH_AMOUNT)
+        self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
+
+        blend_skin_joints = self.blend_skin_joints
+        settings, mid_blend_joint = self._get_settings_from_joints(
+            extended_skin_joints, blend_skin_joints)
         LOGGER.info(f'mid_blend_joint: {mid_blend_joint}')
-        self.blend_anim = self._create_blend_anim(mid_blend_joint)
-        self._create_blend_skin(mid_blend_joint)
 
-        self._add_roundness_attr()
+        if len(settings) > 2:
+            # tension attr
+            self._add_tension_attr()
+            self._add_reversed_tension_attr()
+            tension_attr = self._get_tension_attr(extended_skin_joints)
+            pm.connectAttr(tension_attr, self.tension_attr)
+            reversed_tension_attr = self._get_reversed_attr(self.tension_attr)
+            pm.connectAttr(reversed_tension_attr, self.reversed_tension_attr)
 
-        for i, ((start_couple), (end_couple)) in enumerate(settings):
-            increment = i + 1 if len(settings) > 1 else ''
-            self.name_args['core_name'] = f'{self.label}_bend{increment}'
-            self.segment_labels = self.limb_labels[i], self.limb_labels[i+1]
-            self._build_segment_bend_system(start_couple, end_couple)
+            blend_anim = self._create_blend_anim(mid_blend_joint)
+            self._create_blend_skin(mid_blend_joint)
+            roundness_anim = self._add_roundness_attr(blend_anim)
+
+        self._build_segment_bend_systems(settings)
 
         self._constraint_first_leader_anim_null(self.bend_extreme_anim_nulls[0])
 
-        self._create_or_update_limb_anim_set(
-            anim_type_attributes=(Ae.BEND_ANIMS, Ae.BEND_EXTREME_ANIMS,
-                                  Ae.MICRO_ANIMS))
+        self._create_or_update_limb_anim_set((Ae.BEND_ANIMS,
+                                              Ae.BEND_EXTREME_ANIMS,
+                                              Ae.MICRO_ANIMS))
 
         self._post_build()

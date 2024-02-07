@@ -239,7 +239,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         """
         Create Ribbon Controllers for bend, bend_extremes and micro joints.
         """
-        self.create_anim_grp()
+        self.anim_grp = self.create_anim_grp()
         if not self.anim_grp:
             raise RuntimeError('No anim_grp could be created')
 

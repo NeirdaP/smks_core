@@ -1022,16 +1022,6 @@ class IkRigBuilder(_BaseRigBuilder):
         blend_attr = self._add_model_attribute(attr_holder, attr_model)
         return blend_attr
 
-    def _constrain_parent_last_bend_extreme_anim_null(self):
-        """
-        Constrain last bend extreme anim null with first hand skin joint.
-        """
-        # pm.connectAttr(self.skin_joints[0].ry,
-        #                self.parent.bend_extreme_anim_nulls[-1].ry)
-        pm.parentConstraint(self.skin_joints[0],
-                            self.parent.bend_extreme_anim_nulls[-1], mo=True)
-
-
     def build(self):
         """
         create the whole rig of this limb

@@ -48,6 +48,12 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             cv_labels.insert(1, f'{start}_tangent')
             cv_labels.insert(-1, f'{end}_tangent')
             return cv_labels
+        elif cvs_amount == 5:
+            cv_labels = list(self.limb_labels)
+            start, mid, end = cv_labels
+            cv_labels.insert(1, f'{start}_tangent')
+            cv_labels.insert(-1, f'{end}_tangent')
+            return cv_labels
         raise RuntimeError(f'Unexpected cvs_amount: {cvs_amount}.')
         # extreme = self._is_extreme(i, ref_items_length)
         # if extreme and i: prefix = 'end'
@@ -124,7 +130,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return self._skin_proxy_builder
 
     @property
-    @abstractmethod
     def leader_skin_joints(self):
         return self.get_elements(Ae.LEADER_SKIN_JOINTS)
 
@@ -176,7 +181,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def create_anim_grp(self):
         parent = self._get_best_bend_anim_grp_parent()
-        self.anim_grp = self._create_group('anim', parent=parent)
+        return self._create_group('anim', parent=parent)
 
     def _create_system_grp(self):
         self.system_grp = self._create_group('system',

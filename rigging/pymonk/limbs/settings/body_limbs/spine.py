@@ -24,6 +24,7 @@ class Spine(CenterLimbSettings):
             (Ae.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (Ae.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
             (Ae.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
-            (Ae.ADD_RIBBON, 'RibbonRigBuilder'),
+            # (Ae.ADD_RIBBON, 'RibbonRigBuilder'),
+            (Ae.ADD_RIBBON, 'SpineIkSplineRigBuilder'),
             (True, 'PostRigBuilder'),
         ]

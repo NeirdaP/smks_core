@@ -63,5 +63,6 @@ class ChestRigBuilder(FkRigBuilder):
         self._create_anims()
         if self.followers:
             self._connect_followers_stretch_attributes()
+            self._constrain_parent_last_bend_extreme_anim_null()
         self._create_or_update_limb_anim_set()
         self._post_build()

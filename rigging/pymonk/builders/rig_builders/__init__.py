@@ -31,7 +31,8 @@ from .hand_clavicle_aim_ik_post_rig_builder import (
 from .ik_parent_switch_rig_builder import (IkParentSwitchRigBuilder
                                            as _IkParentSwitchRigBuilder)
 from .ik_rig_builder import IkRigBuilder as _IkRigBuilder
-from .ik_spline_rig_builder import IkSplineRigBuilder as _IkSplineRigBuilder
+from .ik_spline_rig_builder import (SpineIkSplineRigBuilder
+                                    as _SpineIkSplineRigBuilder)
 from .leg_ik_parent_switch_post_rig_builder import (
     LegIkParentSwitchPostRigBuilder as _LegIkParentSwitchPostRigBuilder)
 from .leg_ik_rig_builder import LegIkRigBuilder as _LegIkRigBuilder
@@ -75,7 +76,7 @@ RIG_BUILDERS = (_PreRigBuilder,
                 _IkParentSwitchRigBuilder,
                 _IkRigBuilder,
                 _SingleIkRigBuilder,
-                _IkSplineRigBuilder,
+                _SpineIkSplineRigBuilder,
                 _ArmIkSplineRigBuilder,
                 _LegIkSplineRigBuilder,
                 _LegIkRigBuilder,
