@@ -442,12 +442,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                      parent=None, spans=1):
         """
         Create a straight curve between two given transform centers.
-        :param start_joint:
-        :type start_joint: pm.nt.Joint
-        :param end_joint:
-        :type end_joint: pm.nt.Joint
-        :return: curve transform
-        :rtype: pm.nt.Transform
+        Args:
+            start_joint (pm.nt.Joint):
+            end_joint: (pm.nt.Joint)
+            spans: set to 2 to get 5 CVs. Defaults 1 (4 CVs on a single Span)
+        Returns:
+            curve transform (pm.nt.Transform)
         """
         LOGGER.info('Creating curve between:')
         LOGGER.info(f'    start_joint: {start_joint}')
