@@ -32,28 +32,74 @@ class Indent(object):
         return self.space * (self.base_indent + i)
 
 
-def get_smks_core_logger(logger_name='smks_core'):
+# def get_smks_core_logger(logger_name='smks_core'):
+#     logger = logging.getLogger(logger_name)
+#
+#     while len(logger.handlers):
+#         logger.removeHandler(logger.handlers[0])
+#
+#     if not len(logger.handlers):
+#         # handler = logging.StreamHandler(sys.stdout)
+#         handler = logging.StreamHandler()
+#         # FORMAT = '[{}] [%(levelname)s] -> %(message)s'.format(logger_name)
+#         FORMAT = (
+#             '%(filename)s line %(lineno)s %(funcName)s() - %(levelname)s:'
+#             ' %(message)s')
+#         formatter = logging.Formatter(FORMAT)
+#         # logging.basicConfig(format=FORMAT)
+#         handler.setFormatter(formatter)
+#         logger.addHandler(handler)
+#         logger.propagate = 0
+#     else:
+#         print('Logger already has a handler.')
+#
+#     logger.setLevel(logging.INFO)
+#     return logger
+
+
+import logging
+
+
+def get_smks_core_logger(logger_name='smks_core', log_file='smks_core.log'):
     logger = logging.getLogger(logger_name)
 
     while len(logger.handlers):
         logger.removeHandler(logger.handlers[0])
 
     if not len(logger.handlers):
-        # handler = logging.StreamHandler(sys.stdout)
-        handler = logging.StreamHandler()
-        # FORMAT = '[{}] [%(levelname)s] -> %(message)s'.format(logger_name)
-        FORMAT = (
-            '%(filename)s line %(lineno)s %(funcName)s() - %(levelname)s:'
-            ' %(message)s')
-        formatter = logging.Formatter(FORMAT)
-        # logging.basicConfig(format=FORMAT)
-        handler.setFormatter(formatter)
-        logger.addHandler(handler)
+        # Console handler
+        console_handler = logging.StreamHandler()
+        console_format = '%(filename)s line %(lineno)s %(funcName)s() - %(levelname)s: %(message)s'
+        console_formatter = logging.Formatter(console_format)
+        console_handler.setFormatter(console_formatter)
+        logger.addHandler(console_handler)
+
+        # File handler
+        file_handler = logging.FileHandler(log_file)
+        file_format = '%(asctime)s - %(filename)s line %(lineno)s %(funcName)s() - %(levelname)s: %(message)s'
+        file_formatter = logging.Formatter(file_format)
+        file_handler.setFormatter(file_formatter)
+        logger.addHandler(file_handler)
+
         logger.propagate = 0
     else:
         print('Logger already has a handler.')
 
     logger.setLevel(logging.INFO)
+
+    # Add a method to flush the file handler
+    def flush_log_file():
+        print(f'Flushing log file {log_file}...')
+        for handler in logger.handlers:
+            if isinstance(handler, logging.FileHandler):
+                handler.flush()
+                handler.close()
+                logger.removeHandler(handler)
+                logger.addHandler(logging.FileHandler(log_file))
+
+    # Attach the flush_log_file method to the logger
+    logger.flush_log_file = flush_log_file
+
     return logger
 
 

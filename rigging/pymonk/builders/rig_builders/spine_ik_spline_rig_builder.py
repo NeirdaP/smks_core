@@ -9,6 +9,12 @@ from smks_core.rigging.pymonk.builders.rig_builders._base_ik_spline_rig_builder\
 class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
 
     @staticmethod
+    def _check_joints_amount(extended_skin_joints):
+        amount = len(extended_skin_joints)
+        assert amount == 4, (f'Expected 4 extended_skin_joints, got: {amount} '
+                             f'({extended_skin_joints})')
+
+    @staticmethod
     def _get_controls_from_degree(degree):
         """
         Return the amount of Control Vertices for each segment of the limb
@@ -30,11 +36,11 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
     @staticmethod
     def _get_settings_from_joints(extended_skin_joints, blend_skin_joints):
         amount = len(extended_skin_joints)
-        assert amount == 3, (f'Expected 3 extended_skin_joints, got {amount}: '
+        assert amount == 4, (f'Expected 4 extended_skin_joints, got {amount}: '
                              f'{extended_skin_joints}.')
         # ignore mid extended skin joint for now
         settings = [[(extended_skin_joints[0], None),
-                     (extended_skin_joints[2], None)]]
+                     (extended_skin_joints[-1], None)]]
         return settings, None
 
     # def _create_curve_between_joints(self, start_joint, end_joint, parent=None,
@@ -53,23 +59,25 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
     #     return super()._create_curve_between_joints(start_joint, end_joint,
     #                                                 parent=None, spans=spans)
 
-    def _get_tangent_sys_attr(self, end, blend_value=0.25):
+    def _connect_leader_anim_nulls(self, length, start_blend_joint=None,
+                                   end_blend_joint=None):
         """
-
+        Parent constrain the start and end tangent nulls with the fk_anims 1
+        and 2.
         Args:
-            end (bool): 0 for start, 1 for end.
+            length:
+            start_blend_joint:
+            end_blend_joint:
 
         Returns:
 
         """
-        return super()._get_tangent_sys_attr(end, blend_value=blend_value)
+        pm.parentConstraint(self.fk_anims[1], self.start_tangent_null,
+                            mo=True)
+        pm.parentConstraint(self.fk_anims[2], self.end_tangent_null,
+                            mo=True)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.limb_labels = ('belt', 'belly', 'chest')
-
-    def build(self):
-        super().build()
+    def _connect_extreme_anim_nulls(self):
         anims = self.bend_extreme_anims
         nulls = self.bend_extreme_anim_nulls
         for i, (anim, null) in enumerate(zip(anims, nulls)):
@@ -86,3 +94,10 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
             pm.connectAttr(self.fk_anims[1].r, connected_null.r)
             pm.connectAttr(self.fk_anims[1].s, connected_null.s)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.limb_labels = ('belt', 'belly', 'chest')
+
+    def build(self):
+        super().build()
+        # self._connect_extreme_anim_nulls()

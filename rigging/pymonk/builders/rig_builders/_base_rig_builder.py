@@ -795,6 +795,49 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             target.overrideRGBColors.set(True)
             target.overrideColorRGB.set(color)
 
+    def _get_mult_double_attr(self, attr_1, attr_2, extra_part=''):
+        """
+        Create a multDoubleLinear node to get the result of a multiplication
+        between given attributes attr_1 and attr_2 and return the output attr.
+        Args:
+            attr_1 (pm.nt.Attribute):
+            attr_2 (pm.nt.Attribute):
+            extra_part (str):
+
+        Returns:
+            (pm.nt.Attribute): multiplication result attribute
+        """
+        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+                                extra_part=extra_part)
+        pm.connectAttr(attr_1, mdl.input1)
+        pm.connectAttr(attr_2, mdl.input2)
+        return mdl.output
+
+    def _get_blended_double_attr(self, attr_1=None, attr_2=None,
+                                 blender=None, extra_part=''):
+        """
+        Create a multDoubleLinear node to get the result of a multiplication
+        between given attributes attr_1 and attr_2 and return the output attr.
+        Args:
+            attr_1 (pm.nt.Attribute):
+            attr_2 (pm.nt.Attribute):
+            extra_part (str):
+
+        Returns:
+            (pm.nt.Attribute): multiplication result attribute
+        """
+        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
+                                         extra_part=extra_part)
+        for src, dest in ((attr_1, blend_colors.color1R),
+                          (attr_2, blend_colors.color2R),
+                          (blender, blend_colors.blender)):
+            if src:
+                if isinstance(src, pm.Attribute):
+                    pm.connectAttr(src, dest)
+                else:
+                    dest.set(src)
+        return blend_colors.outputR
+
     def _get_mult_double3_attr(self, attr_1, attr_2, extra_part=''):
         """
         Create a multiplyDivide node to get the result of a multiplication
