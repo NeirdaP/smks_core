@@ -76,6 +76,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.bend_system_grp = None
         self.bend_anim_grp = None
         self.blend_skin = None
+        self.segment_length = None
 
         self.periodic = False
         self.degree = 3
@@ -171,12 +172,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.end_null = leader_anim_nulls[-1]
         return leader_anim_nulls
 
-    def _connect_leader_anim_nulls(self, length, start_blend_joint=None,
+    def _connect_leader_anim_nulls(self, start_blend_joint=None,
                                    end_blend_joint=None):
         """
         Connects half roundness attribute into the translations of bend_sys_attr
         Args:
-            length:
             start_blend_joint:
             end_blend_joint:
 
@@ -189,9 +189,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         bend_sys_attrs = []
         for end, (null, factor) in enumerate(settings):
             bend_sys_attr = self._get_tangent_sys_attr(end)
-            tangent_value_attr = self._get_tangent_value_attr(length,
-                                                              bend_sys_attr,
-                                                              end)
+            tangent_value_attr = self._get_tangent_value_attr(
+                self.segment_length, bend_sys_attr, end)
             pm.connectAttr(tangent_value_attr, pm.PyNode(f'{null}.t{axis}'))
 
             if self.blend_anim:
@@ -201,22 +200,29 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                     pm.connectAttr(half_roundness_attr, bend_sys_attr)
             bend_sys_attrs.append(bend_sys_attr)
 
-    def _connect_mass_comp_to_scale(self, item):
+    def _connect_mass_comp_to_scale(self, item, scale_leader_item=None):
         name = f'{item}_mass_comp_weight'
         model_attribute = DoubleAttr(name, min_value=0, max_value=1, dv=1,
                                      keyable=True)
         mass_comp_weight_attr = self._add_model_attribute(self.bend_system_grp,
                                                           model_attribute)
-        weighted_optional_mass_comp_attr = self._get_mult_double_attr(
-            self.optional_mass_comp_attr, mass_comp_weight_attr,
-            extra_part=name)
         weighted_optional_mass_comp_attr = self._get_blended_double_attr(
             attr_1=self.optional_mass_comp_attr, attr_2=1,
             blender=mass_comp_weight_attr, extra_part=name)
+
+        dest_attr = f'{item}.s'
+        if scale_leader_item:
+            mult_mass_comp_md = self._get_mult_double3_attr(
+                weighted_optional_mass_comp_attr, scale_leader_item,
+                extra_part='scale_mult', node=True)
+            mult_mass_comp_attr = mult_mass_comp_md.output
+            pm.connectAttr(mult_mass_comp_attr, dest_attr)
+            dest_attr = f'{mult_mass_comp_md}.i1'
+
         for axis in AXES:
             if axis != self.abs_aim_vector_name:
                 pm.connectAttr(weighted_optional_mass_comp_attr,
-                               pm.PyNode(f'{item}.s{axis}'))
+                               f'{dest_attr}{axis}')
 
     def _create_micro_anim_nulls(self, ik_spline_joints, parent=None):
         """
@@ -376,7 +382,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         start_joint, start_blend_joint = start_couple
         end_joint, end_blend_joint = end_couple
 
-        length = get_distance_between_items(start_joint, end_joint)
         radius = leader_skin_joints[0].radius.get()
 
         label = 'leader'
@@ -408,13 +413,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         #                                      leader_anim_nulls, leader_anims,
         #                                      parent=self.bend_system_grp)
 
+        args = (start_blend_joint, end_blend_joint)
         if blend_anim:
-            leader_anim_null = self._get_null_to_parent_to_blend_anim(
-                start_blend_joint, end_blend_joint)
+            leader_anim_null = self._get_null_to_parent_to_blend_anim(*args)
             pm.parent(leader_anim_null, blend_anim)
-
-        self._connect_leader_anim_nulls(length, start_blend_joint,
-                                        end_blend_joint)
+        self._connect_leader_anim_nulls(start_blend_joint=args[0],
+                                        end_blend_joint=args[1])
 
     def _constraint_leader_anim_null_twist_axis(self, leader_joint,
                                                 constrained_null):
@@ -510,7 +514,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         """
         Override the previously set otherType value from the MayaLimbModel with
         the current core_name (arm becomes arm_bend1 or arm_bend2). This is
-        especially usefull for skin weights mirroring around the knees and
+        especially useful for skin weights mirroring around the knees and
         elbows.
         Args:
             joint (pm.Joint): joint transform (should have the otherType
@@ -723,6 +727,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         start_joint, start_blend_joint = start_couple
         end_joint, end_blend_joint = end_couple
 
+        self.segment_length = get_distance_between_items(start_joint, end_joint)
+
         leader_curve = self._create_curve_between_joints(start_joint, end_joint,
                                                          parent=None)
 
@@ -869,7 +875,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         pm.parentConstraint(blend_joint, null)
         return blend_anim
 
-    def _create_blend_skin(self, blend_joint, blend_anim):
+    def _create_blend_skin(self, blend_joint):
         """
         Create a blend skin joint as a child of self.blend_anim
         Args:
@@ -878,6 +884,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         Returns:
 
         """
+        blend_anim = self.blend_anim
         assert blend_anim, (f'Expected a blend_anim controller, '
                             f'got: {blend_anim}.')
         kwargs = {'radius': blend_joint.radius.get(),
@@ -951,8 +958,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
             self.blend_anim = self._create_blend_anim(mid_blend_joint)
             LOGGER.info(f'self.blend_anim: {self.blend_anim}')
-            self.blend_skin = self._create_blend_skin(mid_blend_joint,
-                                                self.blend_anim)
+            self.blend_skin = self._create_blend_skin(mid_blend_joint)
             self._add_roundness_attr(self.blend_anim)
 
         self._build_segment_bend_systems(settings, blend_anim=self.blend_anim)

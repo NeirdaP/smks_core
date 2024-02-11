@@ -59,13 +59,16 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
     #     return super()._create_curve_between_joints(start_joint, end_joint,
     #                                                 parent=None, spans=spans)
 
-    def _connect_leader_anim_nulls(self, length, start_blend_joint=None,
+    # @property
+    # def current_length_attr(self):
+    #     return pm.PyNode(f'{self.bend_system_grp}.{Ae.CURRENT_LENGTH}')
+
+    def _connect_leader_anim_nulls(self, start_blend_joint=None,
                                    end_blend_joint=None):
         """
         Parent constrain the start and end tangent nulls with the fk_anims 1
         and 2.
         Args:
-            length:
             start_blend_joint:
             end_blend_joint:
 
@@ -76,6 +79,18 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
                             mo=True)
         pm.parentConstraint(self.fk_anims[2], self.end_tangent_null,
                             mo=True)
+
+        start_null = self.fk_anims[1].getParent()
+        end_null = self.fk_anims[2].getParent()
+
+        settings = ((start_null, 1), (end_null, 1))
+        axis = self.abs_aim_vector_name
+
+        for end, (null, factor) in enumerate(settings):
+            bend_sys_attr = self._get_tangent_sys_attr(end, blend_value=0.333)
+            tangent_value_attr = self._get_tangent_value_attr(
+                self.current_length_attr, bend_sys_attr, end, signs=(1, 1))
+            # pm.connectAttr(tangent_value_attr, pm.PyNode(f'{null}.t{axis}'))
 
     def _connect_extreme_anim_nulls(self):
         anims = self.bend_extreme_anims
@@ -98,6 +113,12 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
         super().__init__(*args, **kwargs)
         self.limb_labels = ('belt', 'belly', 'chest')
 
+    @property
+    def default_stretch_blender(self):
+        # should the stretch ratio be active (1.0) or not (0.0) by default
+        return self.stretch_amount_attr
+
     def build(self):
         super().build()
+        # self._create_children_anims_anchor()
         # self._connect_extreme_anim_nulls()

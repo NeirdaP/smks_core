@@ -13,7 +13,8 @@ def clean_namespace(ns):
 
 
 def get_root_from_namespace(ns, root=PymonkEnum.ROOT):
-    root_limbs = MayaLimbModelManager.get_limb_models_of_type(root, side=None)
+    root_limbs = MayaLimbModelManager.get_limb_models_of_type(
+        root, side=None, ignore_referenced=False)
     return [_ for _ in root_limbs if _.namespace() == clean_namespace(ns)]
 
 

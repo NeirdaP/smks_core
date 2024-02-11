@@ -82,6 +82,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     skin_global_scale_null = item_limb_property(Ae.SKIN_GLOBAL_SCALE_NULL, None)
     tip_joint = item_limb_property(Ae.TIP_JOINT, None)
     fk_anim_grp = item_limb_property(Ae.FK_ANIM_GRP, None)
+    children_anims_anchor = item_limb_property(Ae.CHILDREN_ANIMS_ANCHOR, None)
 
     @property
     def switch_anim(self):
@@ -160,6 +161,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     @property
     def mass_comp_amount_attr(self):
         return self.get_attribute(Ae.MASS_COMP_AMOUNT)
+
+    @property
+    def stretch_amount_attr(self):
+        return self.get_attribute(Ae.STRETCH_AMOUNT)
 
     def get_switch_anim_recursive(self, return_limb=False):
         """
@@ -487,7 +492,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         Create anim controllers for every guide_joint the limbs has
         """
+        LOGGER.info(f'Getting first_controller_parent...')
         first_controller_parent = self._get_first_anim_parent()
+        LOGGER.info(f'first_controller_parent: {first_controller_parent}')
         parent = None
         if not self.fk_anim_grp:
             parent = first_controller_parent
@@ -497,6 +504,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             name = str(i + 1)
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
+
+
             null = self._create_null(name, parent=parent, **kwargs)
             self.connect_multi_element(
                 null, Ae.FK_ANIM_NULLS,
@@ -506,6 +515,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             anim = self._create_anim(name, parent=null,
                                      parent_controller=parent_controller,
                                      **kwargs)
+            LOGGER.info(f'################################################')
+            LOGGER.info(f'Created anim: {anim} with parent: {parent}.')
+            LOGGER.info(f'################################################')
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
@@ -838,7 +850,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                     dest.set(src)
         return blend_colors.outputR
 
-    def _get_mult_double3_attr(self, attr_1, attr_2, extra_part=''):
+    def _get_mult_double3_attr(self, attr_1, attr_2, extra_part='', node=False):
         """
         Create a multiplyDivide node to get the result of a multiplication
         between given attributes attr_1 and attr_2 and return the output attr.
@@ -853,6 +865,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part)
         pm.connectAttr(attr_1, md.input1)
         pm.connectAttr(attr_2, md.input2)
+        if node:
+            return md
         return md.output
 
     def _constrain_parent_last_bend_extreme_anim_null(self):
@@ -863,6 +877,26 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         #                self.parent.bend_extreme_anim_nulls[-1].ry)
         pm.parentConstraint(self.skin_joints[0],
                             self.parent.bend_extreme_anim_nulls[-1], mo=True)
+
+    def _create_children_anims_anchor(self):
+        """
+        Create a null that follows the last skin joint, so that controllers
+        can parent to it and follow the limbs, whether it's in Ik or Fk mode.
+        Better to use on limbs without ik-fk switch, but with ik-fk parent.
+        """
+        tip_joint = self.skin_joints[-1]
+        try:
+            if self.tip_joint:
+                tip_joint = self.tip_joint
+        except MissingPymelLimbAttributeError as e:
+            LOGGER.warn(str(e))
+        matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
+        self.children_anims_anchor = self._create_null(
+            Ae.CHILDREN_ANIMS_ANCHOR,
+            parent=self.fly_controller,
+            matrix=matrix)
+        pm.parentConstraint(tip_joint, self.children_anims_anchor)
+        pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
 
 
     @abstractmethod

@@ -54,6 +54,7 @@ class AttributesEnum:
 # |__/ \__/ \__/ |__) |___ |___    /~~\  |   |  |  \
 #
     LENGTH = DoubleAttr('length')
+    CURRENT_LENGTH = DoubleAttr('current_length', keyable=True, min_value=0)
     RADIUS = DoubleAttr('radius')
     SPREAD = DoubleAttr('spread', keyable=True, min_value=0, max_value=10)
     SPREAD_MIN = DoubleAttr('spread_min', keyable=True, dv=0)

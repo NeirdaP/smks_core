@@ -85,10 +85,6 @@ class IkRigBuilder(_BaseRigBuilder):
         return self.get_elements(Ae.IK_HANDLES)
 
     @property
-    def stretch_amount_attr(self):
-        return self.get_attribute(Ae.STRETCH_AMOUNT)
-
-    @property
     def pin_amount_attr(self):
         return self.get_attribute(Ae.PIN_AMOUNT)
 
@@ -107,7 +103,6 @@ class IkRigBuilder(_BaseRigBuilder):
     ik_anim_grp = item_limb_property(Ae.IK_ANIM_GRP, None)
     ik_handle_null = item_limb_property(Ae.IK_HANDLE_NULL, None)
     fk_pv = item_limb_property(Ae.FK_PV, None)
-    children_anims_anchor = item_limb_property(Ae.CHILDREN_ANIMS_ANCHOR, None)
     root_null = item_limb_property(Ae.IK_ROOT_NULL, None)
     offset_null = item_limb_property(Ae.IK_OFFSET_NULL, None)
 
@@ -475,26 +470,6 @@ class IkRigBuilder(_BaseRigBuilder):
         for fk_anim in self.fk_anims:
             self.connect_attr(Ae.FK, fk_anim.getShape().visibility,
                               lock_source=True)
-
-    def _create_children_anims_anchor(self):
-        """
-        Create a null that follows the last skin joint, so that controllers
-        can parent to it and follow the limbs, whether it's in Ik or Fk mode.
-        Better to use on limbs without ik-fk switch, but with ik-fk parent.
-        """
-        tip_joint = self.skin_joints[-1]
-        try:
-            if self.tip_joint:
-                tip_joint = self.tip_joint
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.warn(str(e))
-        matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
-        self.children_anims_anchor = self._create_null(
-            Ae.CHILDREN_ANIMS_ANCHOR,
-            parent=self.fly_controller,
-            matrix=matrix)
-        pm.parentConstraint(tip_joint, self.children_anims_anchor)
-        pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
 
     @unlock_model
     def _connect_follower_ik_attr(self, follower):

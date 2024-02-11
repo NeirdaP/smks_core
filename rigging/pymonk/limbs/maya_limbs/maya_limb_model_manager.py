@@ -22,15 +22,14 @@ from smks_core.rigging.pymonk.pymonk_exceptions import (NotDeletedError,
                                                         FollowerError,
                                                         FollowerCycleError,
                                                         NoGuidesError,
-                                                        MissingPymelLimbAttributeError,
-                                                        BaseGuideError, )
+                                                        BaseGuideError)
 
 from smks_core.rigging.pymonk.limbs.maya_limbs._maya_limb_progress_manager \
     import _MayaLimbProgressManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_decorators  import unlock_model
+    pymel_limb_decorators import unlock_model
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.settings.limb_settings import LimbSettings
 
@@ -46,6 +45,15 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
 
     @staticmethod
+    def is_referenced(maya_node):
+        try:
+            pm.referenceQuery(maya_node, referenceNode=True)
+            return True
+        except RuntimeError as e:
+            LOGGER.warning(str(e))
+            return False
+
+    @staticmethod
     def sort_limbs(limbs) -> list:
         """
         Return a sorted list of given limb_models based on their ascending
@@ -58,12 +66,15 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return sorted(limbs, key=lambda x: x.global_index)
 
     @classmethod
-    def get_limb_models(cls) -> list:
+    def get_limb_models(cls, ignore_referenced=False) -> list:
         """
         List all existing instances of _LIMB_MODEL_TYPE in the scene.
         :return: list
         """
-        return list_virtual_instances(cls._LIMB_MODEL_TYPE)
+        limb_models = list_virtual_instances(cls._LIMB_MODEL_TYPE)
+        if ignore_referenced:
+            return [_ for _ in limb_models if not cls.is_referenced(_)]
+        return limb_models
 
     def __init__(self, model=None, limb_settings=None, limb_type=None,
                  parent=None, position=None,
@@ -119,23 +130,22 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
     @classmethod
     def get_limb_models_of_type(cls, limb_type, side=None, increment=None,
-                                cached_limb_models=()):
+                                cached_limb_models=(), ignore_referenced=False):
         """
         Return a list of PymelLimb instances with the given limb_type
-        :param limb_type: limb_type
-        :type limb_type: str, unicode
-        :param side: limbs side name
-        :type side: str, unicode
-        :param increment: limbs increment (when more than one of the same type)
-        :type increment: int, None
-        :param cached_limb_models: limbs increment (when more than one of the
-        same type)
-        :type cached_limb_models: int, None
-        :return: list of PymelLimb instances
-        :rtype: list
+        Args:
+            limb_type (str, unicode): limb_type
+            side (str, unicode): limbs side name
+            increment (int, None): limbs increment (when more than one of the
+                                   same type)
+            cached_limb_models (int, None): limbs increment (when more than one
+                                            of the same type)
+            ignore_referenced (bool):
+
+        Returns (list): PymelLimb instances
         """
         if not cached_limb_models:
-            limb_models = cls.get_limb_models()
+            limb_models = cls.get_limb_models(ignore_referenced)
         else:
             limb_models = cached_limb_models
 
@@ -192,7 +202,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return get_virtual_instance_from_name(limb_model_name,
                                               cls._LIMB_MODEL_TYPE)
 
-    def _make_sure_root_is_unique(self, is_root):
+    def _make_sure_root_is_unique(self, is_root, ignore_referenced=False):
         """
         Check of required limb_models is of type root and if no other root
         exists.
@@ -201,13 +211,14 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         :raises:
             ExistingRootError: if a root PymelLimb already exist in the scene.
         """
-        existing_root_models = self.get_limb_models_of_type(PymonkEnum.ROOT)
+        existing_root_models = self.get_limb_models_of_type(
+            PymonkEnum.ROOT, ignore_referenced=ignore_referenced)
         if is_root and existing_root_models:
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')
 
     def _get_limb_model(self, core_name, limb_settings=None,
-                        force_create=False):
+                        force_create=False, ignore_referenced=False):
         """
         Return a PymelLimb from a given name, whether it exists or not. If it
         exists, return an instance of the LimbLoc PymelNode, and if not, create
@@ -237,8 +248,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             limb_type=limb_type, side=side)
 
         is_root = limb_type == PymonkEnum.ROOT
-        if self.get_limb_models():
-            self._make_sure_root_is_unique(is_root)
+        if self.get_limb_models(ignore_referenced=ignore_referenced):
+            self._make_sure_root_is_unique(is_root,
+                                           ignore_referenced=ignore_referenced)
 
         if force_create:
             limb_model = None

@@ -100,9 +100,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.periodic = False
         self.width = 1.0
 
-        # should the stretch ratio be active (1.0) or not (0.0) by default
-        self.default_stretch_blend_value = 1.0
-
         # self.u_joints = 1
         # self.v_joints = int(self.sections)
 
@@ -174,6 +171,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     @property
     def micro_color(self):
         return MAYA_RGB_COLORS[AnimTypes.MICRO][self.side]
+
+    @property
+    def default_stretch_blender(self):
+        # should the stretch ratio be active (1.0) or not (0.0) by default
+        return 1.0
 
     # @property
     # def length_attr(self):
@@ -378,7 +380,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 
-    def _get_tangent_value_attr(self, length, bend_attr, end):
+    def _get_tangent_value_attr(self, length, bend_attr, end, signs=(1, -1)):
         """
         Get the translation value attribute to connect in the tangent nulls
         to increase/decrease stretch.
@@ -392,7 +394,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         leader_anim_null's translation to stretch/shrink the ik spline tangents.
 
         """
-        sign = (1, -1)[end]
+        sign = signs[end]
         abs_aim_vector_name = self.abs_aim_vector_name
         LOGGER.info(f'abs_aim_vector_name: {abs_aim_vector_name}')
         LOGGER.info(f'AXES: {AXES}')
@@ -404,7 +406,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         label = self.segment_labels[end]
         mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
                                 extra_part=f'{label}_tangent')
-        mdl.input1.set(length * final_sign)
+        if isinstance(length, pm.Attribute):
+            pm.connectAttr(length, mdl.input1)
+        else:
+            mdl.input1.set(length * final_sign)
         pm.connectAttr(bend_attr, mdl.input2)
         return mdl.output
 
@@ -491,8 +496,13 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         assert rest_length_attr.get() > 0, 'Rest Length should not be equal ' \
                                            'to 0 to avoid divisions y 0.'
         # rest_length_attr.set(current_length)
-        current_length_attr = self._add_attr('double', 'current_length',
-                                             dv=current_length)
+        attr_model = Ae.CURRENT_LENGTH
+        attr_model.dv = current_length
+        # current_length_attr = self._add_attr('double', 'current_length',
+        #                                      dv=current_length)
+        current_length_attr = self._add_model_attribute(self.bend_system_grp,
+                                                        attr_model)
+
         # self._add_attr('separator', ln='stretch_info', nn='[STRETCH INFO]')
         # stretch_ratio_attr = self._add_attr('double', 'stretch_ratio', dv=1.0)
         # mass_comp_attr = self._add_attr('double', 'mass_compensation', dv=1.0)
@@ -506,7 +516,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.current_length_attr = current_length_attr
         self.rest_length_attr = rest_length_attr
 
-    def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr):
+    def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,
+                                         blender=0.0):
         """
         :param stretch_ratio_system_attr: attribute that always holds the value
         of stretch ratio of the system.
@@ -523,7 +534,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         # pm.connectAttr(self.limb_stretch_amount_attr, blend_colors.blender)
         # Force stretch to 1 since bend doesn't work that well without it.
-        blend_colors.blender.set(self.default_stretch_blend_value)
+        if type(blender) is pm.Attribute:
+            pm.connectAttr(blender, blend_colors.blender)
+        else:
+            blend_colors.blender.set(blender)
 
         return blend_colors.outputR
 
@@ -628,7 +642,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(mass_comp_output, system_mass_comp_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
-            system_stretch_ratio_attr)
+            system_stretch_ratio_attr, blender=self.default_stretch_blender)
         optional_mass_comp_attr = self._get_optional_mass_comp_attr(
             system_mass_comp_attr)
 

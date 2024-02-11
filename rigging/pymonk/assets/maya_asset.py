@@ -258,7 +258,8 @@ class MayaAsset(_MayaAssetAnimationManager):
         for builder in self.rig_builders:
             builder.set_animation_mode()
 
-    def build_all_rig(self, actorize_msh_grp=False, auto_skin=True):
+    def build_all_rig(self, actorize_msh_grp=False, auto_skin=True,
+                      auto_animate=True):
         self.root.add_handlers(self.handlers)
         self.root.build_rig(recursive=True)
         self.root.build_post_rig(recursive=True)
@@ -272,6 +273,15 @@ class MayaAsset(_MayaAssetAnimationManager):
                 mass_skin_restore(set_members)
             except Exception as e:
                 LOGGER.warning(str(e))
+        if auto_animate:
+            from maya import mel
+            import pymel.core as pm
+            file_path = "M:/KABARET_PROJECTS/JOBS/USERS/simonk/generic/calisthenics/calisthenics01.dkAnim"
+            explicit_node_path = False
+            all_asset_controllers = self.recursive_child_anims
+            pm.select(all_asset_controllers, r=True)
+            mel.eval(f'dk_animRead_progress "{file_path}" "'
+                     f'{explicit_node_path}";')
 
     def delete_all_rig(self):
         self.root.add_handlers(self.handlers)
