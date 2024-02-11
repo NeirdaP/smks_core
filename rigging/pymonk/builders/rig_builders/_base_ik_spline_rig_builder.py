@@ -183,6 +183,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         Returns:
 
         """
+        assert ((start_blend_joint and not end_blend_joint)
+                or (not start_blend_joint and end_blend_joint)), (
+            f'Expected either a start blend joint or an end blend joint, got: '
+            f'{start_blend_joint}, {end_blend_joint}.')
         settings = ((self.start_tangent_null, 1), (self.end_tangent_null, -1))
         axis = self.abs_aim_vector_name
 
@@ -191,12 +195,21 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             bend_sys_attr = self._get_tangent_sys_attr(end)
             tangent_value_attr = self._get_tangent_value_attr(
                 self.segment_length, bend_sys_attr, end)
+            LOGGER.info(f'Connecting tangent_value_attr {tangent_value_attr} '
+                        f'> {null}.t{axis}')
             pm.connectAttr(tangent_value_attr, pm.PyNode(f'{null}.t{axis}'))
 
             if self.blend_anim:
                 assert self.roundness_attr
+                LOGGER.info(f'end: {end}')
+                LOGGER.info(f'start_blend_joint: {start_blend_joint}')
+                LOGGER.info(f'end_blend_joint: {end_blend_joint}')
                 if (not end and start_blend_joint) or (end and end_blend_joint):
                     half_roundness_attr = self._get_half_roundness_attr()
+                    LOGGER.info('Connecting half_roundness_attr > '
+                                'bend_sys_attr')
+                    LOGGER.info(f'half_roundness_attr: {half_roundness_attr}')
+                    LOGGER.info(f'bend_sys_attr: {bend_sys_attr}')
                     pm.connectAttr(half_roundness_attr, bend_sys_attr)
             bend_sys_attrs.append(bend_sys_attr)
 

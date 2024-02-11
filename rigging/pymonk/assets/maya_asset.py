@@ -280,6 +280,7 @@ class MayaAsset(_MayaAssetAnimationManager):
             explicit_node_path = False
             all_asset_controllers = self.recursive_child_anims
             pm.select(all_asset_controllers, r=True)
+            mel.eval('dkAnimErwin')
             mel.eval(f'dk_animRead_progress "{file_path}" "'
                      f'{explicit_node_path}";')
 
