@@ -82,7 +82,7 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         return blend_leader_attr
 
 
-    def _add_aim_constraint(self, ancestor, aim_child, foot_ik_anim):
+    def _add_aim_constraint(self, ancestor, aim_child, foot_ik_anim, blend_attr):
         """
         Add an aim constraint to align an ancestor limb's IK joint with a foot
         IK anim controller.
@@ -111,30 +111,30 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor_ik_joints = self._get_limb_ik_joints(ancestor)
         ancestor_ik_joint = ancestor_ik_joints[0]
         ancestor_parent_joint = ancestor_ik_joint.getParent()
-        LOGGER.info(f'ancestor_ik_joint: {ancestor_ik_joint}')
-
-        child_skin_joints = self._get_limb_skin_joints(aim_child)
-        aim_child_joint = child_skin_joints[0]
-        LOGGER.info(f'aim_child_joint: {aim_child_joint}')
-        zero_matrix = pm.xform(aim_child_joint, q=True, ws=True, matrix=True)
 
         matrix = pm.xform(ancestor_ik_joint, q=True, ws=True, matrix=True)
-        zero_loc = self._create_locator(f'{ancestor.type}_aim_zero',
-                                      parent=ancestor_parent_joint,
-                                      matrix=zero_matrix)
-        up_loc = self._create_locator(f'{ancestor.type}_aim_up',
-                                      parent=ancestor_parent_joint,
-                                      matrix=matrix)
+
+        kwargs = {'parent': ancestor_parent_joint, 'matrix': matrix}
+        _type = ancestor.type
+        aim_jnt = self._create_base_joint(f'{_type}_aim', **kwargs)
+        offset_jnt = self._create_base_joint(f'{_type}_aim_offset', **kwargs)
+        zero_jnt = self._create_base_joint(f'{_type}_aim_zero', **kwargs)
+        up_loc = self._create_locator(f'{_type}_aim_up', **kwargs)
         self._offset_item_along_axis(up_loc, self.up_vector, ancestor.length)
-        aim_const = pm.aimConstraint(foot_ik_anim, zero_loc, ancestor_ik_joint,
-                                     # o=(0, 0, 0),
-                                     mo=True,
-                                     w=0,
-                                     aimVector=self.aim_vector,
-                                     upVector=self.up_vector,
-                                     worldUpType='object', worldUpObject=up_loc)
-        leader_weight = self._blend_constraint_weights(aim_const)
-        return leader_weight
+
+        pm.aimConstraint(foot_ik_anim, aim_jnt,
+                         o=(0, 0, 0),
+                         w=1,
+                         aimVector=self.aim_vector,
+                         upVector=self.up_vector,
+                         worldUpType='object', worldUpObject=up_loc)
+
+
+        blended_rot = self._get_blended_double3_attr(offset_jnt, zero_jnt, 'r',
+                                                     blend_attr)
+        pm.connectAttr(blended_rot, ancestor_ik_joint.r)
+
+        pm.orientConstraint(aim_jnt, offset_jnt, mo=True)
 
     def build(self):
         ik_anim = self.ik_anims[0]
@@ -150,6 +150,6 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         aim_target = self.get_ancestor_of_type(self.aim_ancestor_target_type)
 
         blend_attr = self._get_constraint_weight_attr(ik_anim, ancestor_type)
-        aim_const_weight = self._add_aim_constraint(ancestor, aim_target,
-                                                    ik_offset_anim)
-        pm.connectAttr(blend_attr, aim_const_weight)
+        self._add_aim_constraint(ancestor, aim_target, ik_offset_anim,
+                                 blend_attr)
+        # pm.connectAttr(blend_attr, aim_const_weight)

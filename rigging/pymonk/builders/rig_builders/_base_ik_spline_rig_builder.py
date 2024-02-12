@@ -4,7 +4,6 @@ from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.bounding_boxes import get_dimensions
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import (update_matrix_position, IDENTITY,
                                          get_distance_between_items, )
@@ -23,7 +22,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
-
+from smks_core.utils.python.math_tools import float_range
 
 SYSTEM_NODES = Ae.SYSTEM_NODES
 
@@ -416,7 +415,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._parent_leader_anim_nulls()
 
         leader_anims = self._create_bend_anims_from_nulls(leader_anim_nulls,
-                                                          scale=(1,) * 3,
                                                           radii=radii)
 
         self._mass_constrain_items(leader_anim_nulls, leader_anims,
@@ -679,11 +677,22 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             pm.connectAttr(end_twist_item.worldMatrix[0],
                            ik_handle.dWorldUpMatrixEnd)
 
-    def _create_leader_skin_joints(self, leader_matrices, radius, parent=None):
+    def _create_leader_skin_joints(self, leader_matrices, radii, parent=None):
+        """
+
+        Args:
+            leader_matrices (list, tuple): list of matrices
+            radii (list, tuple): list of radii
+            parent: optional parent.
+
+        Returns (list): list of new leader joints
+
+        """
+        assert len(leader_matrices) == len(radii)
         if not parent:
             parent = self.bend_system_grp
         leader_joints = []
-        for i, matrix in enumerate(leader_matrices):
+        for i, (matrix, radius) in enumerate(zip(leader_matrices, radii)):
             joint = self._create_leader_joint(f'leader_{i + 1}', parent=parent,
                                               radius=radius, matrix=matrix)
             leader_joints.append(joint)
@@ -745,7 +754,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_curve = self._create_curve_between_joints(start_joint, end_joint,
                                                          parent=None)
 
-        bend_radius = start_joint.radius.get() * .8
+        # bend_radius = start_joint.radius.get() * .8
         micro_radius = end_joint.radius.get() * .6
 
         # micro
@@ -760,8 +769,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_matrices = self._get_cv_matrices_from_curve_cvs(
             leader_curve, ref_joint=start_joint)
 
+        radii = float_range(start=start_joint.radius.get(),
+                            end=end_joint.radius.get(),
+                            num_values=len(leader_matrices))
+
         leader_joints = self._create_leader_skin_joints(leader_matrices,
-                                                        bend_radius,
+                                                        radii,
                                                         parent=start_joint)
 
         name = self._get_name(NodeTypes.SKIN_CLUSTER, 'bend_crv')

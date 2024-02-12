@@ -825,8 +825,27 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.connectAttr(attr_2, mdl.input2)
         return mdl.output
 
-    def _get_blended_double_attr(self, attr_1=None, attr_2=None,
-                                 blender=None, extra_part=''):
+    def _get_mult_double3_attr(self, attr_1, attr_2, extra_part='', node=False):
+        """
+        Create a multiplyDivide node to get the result of a multiplication
+        between given attributes attr_1 and attr_2 and return the output attr.
+        Args:
+            attr_1 (pm.nt.Attribute):
+            attr_2 (pm.nt.Attribute):
+            extra_part (str):
+
+        Returns:
+            (pm.nt.Attribute): multiplication result attribute
+        """
+        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part)
+        pm.connectAttr(attr_1, md.input1)
+        pm.connectAttr(attr_2, md.input2)
+        if node:
+            return md
+        return md.output
+
+    def _get_blended_double_attr(self, attr_1=None, attr_2=None, blender=None,
+                                 extra_part=''):
         """
         Create a multDoubleLinear node to get the result of a multiplication
         between given attributes attr_1 and attr_2 and return the output attr.
@@ -850,24 +869,28 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                     dest.set(src)
         return blend_colors.outputR
 
-    def _get_mult_double3_attr(self, attr_1, attr_2, extra_part='', node=False):
+    def _get_blended_double3_attr(self, item_a, item_b, attr, blender=0,
+                                  extra_part=''):
         """
-        Create a multiplyDivide node to get the result of a multiplication
-        between given attributes attr_1 and attr_2 and return the output attr.
+
         Args:
-            attr_1 (pm.nt.Attribute):
-            attr_2 (pm.nt.Attribute):
+            item_a (pm.nt.Transform, pm.nt.Joint):
+            item_b (pm.nt.Transform, pm.nt.Joint):
+            attr (str):
+            blender (float, int, pm.Attribute):
             extra_part (str):
 
-        Returns:
-            (pm.nt.Attribute): multiplication result attribute
+        Returns (pm.Attribute): blended value double3 attributes
+
         """
-        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part)
-        pm.connectAttr(attr_1, md.input1)
-        pm.connectAttr(attr_2, md.input2)
-        if node:
-            return md
-        return md.output
+        blend = self._create_node(NodeTypes.BLEND_COLORS, extra_part=extra_part)
+        pm.connectAttr(f'{item_a}.{attr}', blend.color1)
+        pm.connectAttr(f'{item_b}.{attr}', blend.color2)
+        if isinstance(blender, pm.Attribute):
+            pm.connectAttr(blender, blend.blender)
+        else:
+            blend.blender.set(blender)
+        return blend.output
 
     def _constrain_parent_last_bend_extreme_anim_null(self):
         """

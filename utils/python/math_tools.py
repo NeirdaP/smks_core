@@ -251,3 +251,15 @@ def get_difference_vector(initial_point, terminal_point):
     :rtype: (float, float, float)
     """
     return [end - start for end, start in zip(terminal_point, initial_point)]
+
+def float_range(start, end, num_values):
+    # Ensure num_steps is at least 2 to have a start and end value
+    num_values = max(num_values, 2)
+
+    # Calculate the step size for interpolation
+    step_size = (end - start) / (num_values - 1)
+
+    # Generate interpolated floating-point values within the specified range
+    interpolated_values = [start + i * step_size for i in range(num_values)]
+
+    return interpolated_values

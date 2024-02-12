@@ -95,6 +95,10 @@ def joint(core_name=DefaultNames.JOINT,
                                   shape_direction=shape_direction,
                                   shape_preset=shape_preset,
                                   transform_type=transform_type)
+    pm.makeIdentity(new_joint, t=False, r=True, s=False, apply=True)
+    value = new_joint.r.get()
+    assert tuple(value) == (0, 0, 0), (f'Expected {new_joint}.r of: 0, 0, 0, '
+                                f'got: {value}.')
     new_joint.radius.set(radius)
     set_joint_side(new_joint, side)
     return new_joint

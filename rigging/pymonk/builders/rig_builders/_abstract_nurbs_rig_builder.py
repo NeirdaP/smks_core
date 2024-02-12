@@ -413,14 +413,13 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(bend_attr, mdl.input2)
         return mdl.output
 
-    def _create_bend_anims_from_nulls(self, nulls, scale, radii,
+    def _create_bend_anims_from_nulls(self, nulls, radii, scale_factor=1,
                                       shape_preset=ShapePresets.OCTAGON):
         """
         Create anim controllers from given nulls
         Args:
             nulls (tuple, list): list of nulls
-            scale ([float, float, float], (float, float, float)): 3-dimensional
-            scale value for the controller's shape.
+            scale float: scale value for the controller's shape.
             radii ((float, float, ...), [float, float, ...]):
             shape_preset (str): shape preset type (default is CIRCLE from
         ShapePresets).
@@ -428,17 +427,24 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         Returns (list): list of created controllers
 
         """
+        assert isinstance(radii, (tuple, list))
         assert len(nulls) == len(radii)
+        assert isinstance(scale_factor, (int, float))
+        assert isinstance(shape_preset, str)
         labels = self._get_labels_from_cvs_amount(len(nulls))
         leader_anims = {}
         for i, (null, radius) in enumerate(zip(nulls, radii)):
+            _scale = (radius * scale_factor,) * 3
+            LOGGER.info(f'    - [{i}] null: {null}')
+            LOGGER.info(f'    - [{i}] radius: {radius}')
+            LOGGER.info(f'    - [{i}] using scale: {_scale}')
             if i and i < len(nulls) - 1:
                 leader_anim = self._create_bend_anim(
                     name=labels[i],
                     parent=null,
                     shape_direction=self.aim_vector,
                     shape_preset=shape_preset,
-                    scale=[_ * radius for _ in scale],
+                    scale=_scale,
                     matrix=pm.xform(null, q=True, ws=True, matrix=True),
                     pymonk_type=Ae.BEND_EXTREME_ANIMS
                 )

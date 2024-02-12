@@ -438,12 +438,11 @@ class IkRigBuilder(_BaseRigBuilder):
         drive a third item's transforms.
         """
         for attr in 'trs':
-            blend = self._create_node(NodeTypes.BLEND_COLORS,
-                                      extra_part=f'{i}_{attr}_ik_fk')
-            pm.connectAttr(f'{ik_jnt}.{attr}', blend.color1)
-            pm.connectAttr(f'{fk_jnt}.{attr}', blend.color2)
-            pm.connectAttr(blend.output, f'{skin_jnt}.{attr}', force=True)
-            pm.connectAttr(self.ik_attr, blend.blender)
+            blended_attr = self._get_blended_double3_attr(
+                ik_jnt, fk_jnt, attr, blender=self.ik_attr,
+                extra_part=f'{i}_{attr}_ik_fk')
+            pm.connectAttr(blended_attr, f'{skin_jnt}.{attr}', force=True)
+
 
     def _blend_joint_chains(self):
         """
