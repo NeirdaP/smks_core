@@ -395,7 +395,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         start_joint, start_blend_joint = start_couple
         end_joint, end_blend_joint = end_couple
 
-        radius = leader_skin_joints[0].radius.get()
+        radii = [_.radius.get() for _ in leader_skin_joints]
 
         label = 'leader'
         parent = self._get_best_bend_anim_grp_parent()
@@ -417,7 +417,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         leader_anims = self._create_bend_anims_from_nulls(leader_anim_nulls,
                                                           scale=(1,) * 3,
-                                                          radius=radius)
+                                                          radii=radii)
 
         self._mass_constrain_items(leader_anim_nulls, leader_anims,
                                    leader_skin_joints)

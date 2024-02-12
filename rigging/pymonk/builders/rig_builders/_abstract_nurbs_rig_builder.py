@@ -413,25 +413,25 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(bend_attr, mdl.input2)
         return mdl.output
 
-    def _create_bend_anims_from_nulls(self, nulls, scale, radius,
+    def _create_bend_anims_from_nulls(self, nulls, scale, radii,
                                       shape_preset=ShapePresets.OCTAGON):
         """
         Create anim controllers from given nulls
-        :param nulls: list of nulls
-        :type nulls: tuple, list
-        :param scale: 3-dimensional scale value for the controller's shape.
-        :type scale: [float, float, float], (float, float, float)
-        :param radius:
-        :type radius: float
-        :param shape_preset: shape preset type (default is CIRCLE from
+        Args:
+            nulls (tuple, list): list of nulls
+            scale ([float, float, float], (float, float, float)): 3-dimensional
+            scale value for the controller's shape.
+            radii ((float, float, ...), [float, float, ...]):
+            shape_preset (str): shape preset type (default is CIRCLE from
         ShapePresets).
-        :type shape_preset: str
-        :return: list of created controllers
-        :rtype: list
+
+        Returns (list): list of created controllers
+
         """
+        assert len(nulls) == len(radii)
         labels = self._get_labels_from_cvs_amount(len(nulls))
         leader_anims = {}
-        for i, null in enumerate(nulls):
+        for i, (null, radius) in enumerate(zip(nulls, radii)):
             if i and i < len(nulls) - 1:
                 leader_anim = self._create_bend_anim(
                     name=labels[i],
