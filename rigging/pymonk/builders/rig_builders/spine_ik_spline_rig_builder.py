@@ -82,7 +82,7 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
         for end, null in enumerate(settings):
             bend_sys_attr = self._get_tangent_sys_attr(end, blend_value=0.333)
             tangent_value_attr = self._get_tangent_value_attr(
-                self.current_length_attr, bend_sys_attr, end)
+                self.straight_length_attr, bend_sys_attr, end)
             LOGGER.info(f'Connecting tangent_value_attr: {tangent_value_attr}')
             LOGGER.info(f'into > {null}.t{axis}')
             pm.connectAttr(tangent_value_attr, pm.PyNode(f'{null}.t{axis}'))

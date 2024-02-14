@@ -76,6 +76,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.bend_anim_grp = None
         self.blend_skin = None
         self.segment_length = None
+        self.straight_length_attr = None
 
         self.periodic = False
         self.degree = 3
@@ -393,6 +394,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         start_joint, start_blend_joint = start_couple
         end_joint, end_blend_joint = end_couple
+        distance_attr = self._get_distance_between_items_attr(start_joint,
+                                                              end_joint,
+                                                              extra_part='length')
+        model_attribute = DoubleAttr(f'straight_length', keyable=True)
+        self.straight_length_attr = self._add_model_attribute(
+            self.bend_system_grp, model_attribute)
+        pm.connectAttr(distance_attr, self.straight_length_attr)
 
         radii = [_.radius.get() for _ in leader_skin_joints]
 

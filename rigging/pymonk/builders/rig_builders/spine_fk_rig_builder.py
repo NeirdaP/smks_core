@@ -39,6 +39,7 @@ class SpineFkRigBuilder(FkRigBuilder):
             self.connect_multi_element(
                 null, Ae.FK_ANIM_NULLS,
                 element_plug_attribute_name=Ae.LIMB_PART_LABEL)
+
             anim = self._create_anim(name, parent=null,
                                      parent_controller=parent_controller,
                                      **kwargs)
@@ -47,8 +48,9 @@ class SpineFkRigBuilder(FkRigBuilder):
             LOGGER.info(f'################################################')
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
-            if i > 1:
+            if i:
                 # for spine specifically, parent the second spine anim to cog.
                 parent = anim
                 parent_controller = anim
+
         LOGGER.info(f'anims: {anims}')
