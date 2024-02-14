@@ -20,9 +20,7 @@ class SpineFkRigBuilder(FkRigBuilder):
         """
         Create anim controllers for every guide_joint the limbs has
         """
-        LOGGER.info(f'Getting first_controller_parent...')
         first_controller_parent = self._get_first_anim_parent()
-        LOGGER.info(f'first_controller_parent: {first_controller_parent}')
         parent = None
         if not self.fk_anim_grp:
             parent = first_controller_parent
@@ -43,14 +41,9 @@ class SpineFkRigBuilder(FkRigBuilder):
             anim = self._create_anim(name, parent=null,
                                      parent_controller=parent_controller,
                                      **kwargs)
-            LOGGER.info(f'################################################')
-            LOGGER.info(f'Created anim: {anim} with parent: {parent}.')
-            LOGGER.info(f'################################################')
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
             if i:
                 # for spine specifically, parent the second spine anim to cog.
                 parent = anim
                 parent_controller = anim
-
-        LOGGER.info(f'anims: {anims}')

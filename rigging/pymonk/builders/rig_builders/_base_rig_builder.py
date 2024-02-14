@@ -224,9 +224,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Retrieve the first parent of the current limb with a specific type.
 
         Parameters:
-        - limb_type (str): The type of limb to search for in the parent hierarchy.
-        - recursive (bool, optional): If True, recursively search through ancestors.
-                                       Defaults to False.
+        - limb_type (str): The type of limb to search for in the parent
+                           hierarchy.
+        - recursive (bool, optional): If True, recursively search through
+                                      ancestors. Defaults to False.
 
         Returns:
         - Limb or None: The first parent with the specified limb type, or None
@@ -426,9 +427,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         LOGGER.info(f'added index: {added_index}')
         pm.connectAttr(item_b.worldMatrix, bm.target[added_index].targetMatrix)
 
-        # decompose blended matrix to drive item_c's xform attributes
-        # self._connect_matrix_to_xforms(bm.outputMatrix, item_c,
-        #                                extra_part=f'blend_{i}_result')
         pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
 
         blend_leader_attr = self._add_model_attribute(item_c, Ae.ORIENT_BLEND)
@@ -443,8 +441,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         :return:
         """
         skin_joints = self.skin_joints
-        # assert len(skin_joints) > 1, (f'Expected at least 2 skin_joints for '
-        #                               f'{self}, got: {skin_joints}.')
         parent = self._get_best_skin_joint_parent()
         for i, joint in enumerate(skin_joints):
             LOGGER.info(f'[i: {i}] - Creating blended_orient_{i} for {self}')
@@ -478,9 +474,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         Create anim controllers for every guide_joint the limbs has
         """
-        LOGGER.info(f'Getting first_controller_parent...')
         first_controller_parent = self._get_first_anim_parent()
-        LOGGER.info(f'first_controller_parent: {first_controller_parent}')
         parent = None
         if not self.fk_anim_grp:
             parent = first_controller_parent
@@ -491,7 +485,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
 
-
             null = self._create_null(name, parent=parent, **kwargs)
             self.connect_multi_element(
                 null, Ae.FK_ANIM_NULLS,
@@ -501,14 +494,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             anim = self._create_anim(name, parent=null,
                                      parent_controller=parent_controller,
                                      **kwargs)
-            LOGGER.info(f'################################################')
-            LOGGER.info(f'Created anim: {anim} with parent: {parent}.')
-            LOGGER.info(f'################################################')
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
             parent = anim
-        LOGGER.info(f'anims: {anims}')
 
     def _parent_children_skin_joints(self):
         """
@@ -564,8 +553,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     @staticmethod
     def _check_orientation(joint):
         orient = pm.xform(joint, q=True, ws=True, ro=True)
-        LOGGER.info(f'Comparing orientation of joint: {joint} ({orient}), '
-                    f'with (0, 0, 0)...')
         if not all(compare_list_values(orient, (0, 0, 0))):
             message = f'Expected an orient of (0, 0 ,0), got {orient}.'
             LOGGER.warning(message)
@@ -573,8 +560,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @staticmethod
     def _compare_matrices(matrix1, matrix2):
-        LOGGER.debug(f'matrix1: {matrix1}')
-        LOGGER.debug(f'matrix2: {matrix2}')
         if not all(compare_list_values(matrix1, matrix2)):
             for i1, i2 in zip(matrix1, matrix2):
                 LOGGER.debug(f'{i1} {i2}')
@@ -731,15 +716,14 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             vector_b (str): The second input vector attribute.
 
         Returns:
-            str: The name of the output 3D vector attribute representing the offset
-                vector.
+            str: The name of the output 3D vector attribute representing the
+            offset vector.
 
         Example:
             get_offset_vector('transformA.worldPosition',
                               'transformB.worldPosition', 'offsetAB')
-            # Returns the name of the output 3D vector attribute representing the
-                offset
-            # between the world positions of transformA and transformB.
+            Returns the name of the output 3D vector attribute representing
+            the offset between the world positions of transformA and transformB.
         """
         sum_pma = self._create_node(item_type=NodeTypes.PLUS_MINUS_AVERAGE,
                                     extra_part=f'{core_name}_origin_offset')
