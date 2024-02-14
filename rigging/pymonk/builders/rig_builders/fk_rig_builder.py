@@ -20,8 +20,7 @@ class FkRigBuilder(_BaseRigBuilder):
         self._init_attributes()
         self._create_groups()
         self._create_skin_joints()
-        if len(self.skin_joints) > 1:
-            self._create_blend_skin_joints()
+        self._create_blend_skin_joints()
         self._create_anims()
         self._create_or_update_limb_anim_set()
         self._post_build()

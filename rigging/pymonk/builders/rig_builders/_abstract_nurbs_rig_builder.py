@@ -395,6 +395,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         """
         sign = signs[end]
+        name = ('start', 'end')[end]
         abs_aim_vector_name = self.abs_aim_vector_name
         LOGGER.info(f'abs_aim_vector_name: {abs_aim_vector_name}')
         LOGGER.info(f'AXES: {AXES}')
@@ -409,8 +410,14 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         if isinstance(length, pm.Attribute):
             pm.connectAttr(length, mdl.input1)
         else:
-            mdl.input1.set(length * final_sign)
-        pm.connectAttr(bend_attr, mdl.input2)
+            mdl.input1.set(length)
+
+        if isinstance(bend_attr, pm.Attribute):
+            signed_attr = self._get_mult_double_attr(
+                bend_attr, final_sign, extra_part=f'{name}_tangent_offset_sign')
+            pm.connectAttr(signed_attr, mdl.input2)
+        else:
+            mdl.input1.set(bend_attr * final_sign)
         return mdl.output
 
     def _create_bend_anims_from_nulls(self, nulls, radii, scale_factor=1,

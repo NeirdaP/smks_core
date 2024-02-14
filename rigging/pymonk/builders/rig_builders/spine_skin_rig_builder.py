@@ -1,4 +1,7 @@
+import pymel.core as pm
+
 from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.builders.rig_builders.skin_rig_builder import (
     SkinRigBuilder)
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
@@ -27,3 +30,8 @@ class SpineSkinRigBuilder(SkinRigBuilder):
         fk_anims[0] = pelvis_limb.fk_anims[0]
         LOGGER.info(f'fk_anims[0]: {fk_anims[0]}')
         return fk_anims
+
+    def build(self):
+        super().build()
+        pelvis = self._get_pelvis_limb()
+        pm.parent(self.fk_anims[0], pelvis.fk_anims[0])

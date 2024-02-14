@@ -17,7 +17,7 @@ class Spine(CenterLimbSettings):
         self.auto_follow = True
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (Ae.ADD_FK, 'FkRigBuilder'),
+            (Ae.ADD_FK, 'SpineFkRigBuilder'),
             (Ae.IS_FK_CHAIN, 'FkChainRigBuilder'),
             (Ae.ADD_IK, 'IkRigBuilder'),
             (True, 'SpineSkinRigBuilder'),

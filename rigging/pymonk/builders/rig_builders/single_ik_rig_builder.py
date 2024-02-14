@@ -33,12 +33,9 @@ class SingleIkRigBuilder(IkRigBuilder):
         :return:
         :rtype:
         """
-        ind = Indent(0)
         self._pre_build()
         self._init_attributes()
-        # self._init_global_rig_groups()
         self._create_groups()
-        # self._create_tip_joint()
         for ik in (False, True):
             self._create_kinematics_joints(ik=ik)
 
@@ -56,13 +53,11 @@ class SingleIkRigBuilder(IkRigBuilder):
                                          f'fk = {self.fk_attr}.')
 
         self._create_ik_base_anim()
-        # self._create_ik_handle()
+        self._duplicate_guide_jnt_shape(self.guide_joints[0], self.ik_base_anim)
 
         self._blend_joint_chains()
         self._create_children_anims_anchor()
         self._rig_visibility()
-
-        # self._add_stretch_and_squash()
 
         self._create_or_update_limb_anim_set(
             anim_type_attributes=(Ae.IK_ANIMS,))

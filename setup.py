@@ -4,7 +4,7 @@ setup(
     name='smks_core',
     version='1.0.0',
     packages=find_packages(exclude=['tests*', '_examples']),
-    install_requires=[],
+    install_requires=['pymel',],
     entry_points={
         'console_scripts': [
             # Add any command-line scripts here

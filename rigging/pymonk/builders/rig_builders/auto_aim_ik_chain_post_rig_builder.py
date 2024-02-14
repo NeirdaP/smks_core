@@ -81,8 +81,22 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         pm.connectAttr(reversed_leader_attr, blend_follower_attr)
         return blend_leader_attr
 
+    @staticmethod
+    def _is_null(item):
+        """
 
-    def _add_aim_constraint(self, ancestor, aim_child, foot_ik_anim, blend_attr):
+        Args:
+            item:
+
+        Returns:
+
+        """
+        assert isinstance(item, pm.nt.Transform)
+        item_shapes = item.getShapes()
+        assert not item_shapes, (f'Expected a shapeless null, got: {item}, '
+                                 f'with shapes: {item_shapes}.')
+
+    def _add_aim_constraint(self, ancestor, foot_ik_anim, blend_attr):
         """
         Add an aim constraint to align an ancestor limb's IK joint with a foot
         IK anim controller.
@@ -111,8 +125,16 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor_ik_joints = self._get_limb_ik_joints(ancestor)
         ancestor_ik_joint = ancestor_ik_joints[0]
         ancestor_parent_joint = ancestor_ik_joint.getParent()
+        ancestor_ik_base_anim = ancestor.ik_base_anim
+        ancestor_ik_base_anim_null = ancestor_ik_base_anim.getParent()
+        self._is_null(ancestor_ik_base_anim_null)
+        name = ancestor.label
 
         matrix = pm.xform(ancestor_ik_joint, q=True, ws=True, matrix=True)
+        connected_null = self._create_null(f'{name}_ik_connected',
+                                           parent=ancestor_ik_base_anim_null,
+                                           matrix=matrix)
+        pm.parent(ancestor_ik_base_anim, connected_null)
 
         kwargs = {'parent': ancestor_parent_joint, 'matrix': matrix}
         _type = ancestor.type
@@ -132,9 +154,10 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
 
         blended_rot = self._get_blended_double3_attr(offset_jnt, zero_jnt, 'r',
                                                      blend_attr)
-        pm.connectAttr(blended_rot, ancestor_ik_joint.r)
+        pm.connectAttr(blended_rot, connected_null.r)
 
         pm.orientConstraint(aim_jnt, offset_jnt, mo=True)
+        pm.orientConstraint(ancestor_ik_base_anim, ancestor_ik_joint)
 
     def build(self):
         ik_anim = self.ik_anims[0]
@@ -147,9 +170,6 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor = self.get_ancestor_of_type(ancestor_type, recursive=True)
         LOGGER.info(f'ancestor: {ancestor}')
 
-        aim_target = self.get_ancestor_of_type(self.aim_ancestor_target_type)
-
         blend_attr = self._get_constraint_weight_attr(ik_anim, ancestor_type)
-        self._add_aim_constraint(ancestor, aim_target, ik_offset_anim,
-                                 blend_attr)
+        self._add_aim_constraint(ancestor, ik_offset_anim, blend_attr)
         # pm.connectAttr(blend_attr, aim_const_weight)

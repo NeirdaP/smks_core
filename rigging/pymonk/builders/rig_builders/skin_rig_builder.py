@@ -39,7 +39,8 @@ class SkinRigBuilder(_BaseRigBuilder):
         LOGGER.info(f'self: {self}')
         fk_joints = self.fk_joints
         joints = fk_joints if fk_joints else self.skin_joints
-        anims = self._get_fk_anims()
+        # anims = self._get_fk_anims()
+        anims = self.fk_anims
         LOGGER.info(f'anims: {anims}')
         for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
             LOGGER.info(f'fk_controller: {fk_controller}')

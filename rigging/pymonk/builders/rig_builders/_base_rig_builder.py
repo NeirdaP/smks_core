@@ -9,8 +9,7 @@ from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.python.math_tools import (compare_list_values,
                                                similar_float_lists)
 
-from smks_core.utils.maya.display import (set_color, set_color_index,
-                                          get_color_targets, )
+from smks_core.utils.maya.display import (set_color_index, get_color_targets)
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.xforms import IDENTITY
 
@@ -24,7 +23,6 @@ from smks_core.rigging.pymonk.pymonk_exceptions import (
     ExistingTipJointError, MissingPymelLimbAttributeError)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_root_limb_property, item_limb_property
-from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
@@ -200,7 +198,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def _create_fk_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=Ae.FK_JOINTS):
         """
-        Create a joint named after self.label and self.side
+        Create a joint named after label and side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -283,7 +281,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def _create_ik_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                          pymonk_type=Ae.IK_JOINTS):
         """
-        Create a joint named after self.label and self.side
+        Create a joint named after label and side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -312,7 +310,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def _create_base_joint(self, name, parent=None, matrix=IDENTITY, radius=1.0,
                            pymonk_type=Ae.SYSTEM_NODES):
         """
-        Create a joint named after self.label and self.side
+        Create a joint named after label and side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -396,57 +394,45 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     def _blend_orients(self, item_a, item_b, item_c, i):
         """
-        Get a mixed orientation of item_a and item_b, at item_b's position.
-        Can be used to blend elbows bend orientation.
-        Example usage: use it on arm_2_skin to get a blended orient of
-        arm_2_skin and arm_1_skin' orient.
-        :param item_a: pm.nt.Transform
-        :param item_b: pm.nt.Transform
-        :param item_b: int
-        :return:
+        Get a mixed orientation of item_a and item_b, at item_b's position
+        to drive item_c's xform attributes (translations, rotations, scales).
+        Example usage: - use it on arm_2_skin to get a blended orient of
+        arm_2_skin and arm_1_skin's orient. Can be used to blend elbows bend
+        orientation.
+        Args:
+            item_a (pm.nt.Transform):
+            item_b (pm.nt.Transform):
+            item_c (pm.nt.Transform):
+            i (int):
+
+        Returns (pm.Attribute): blend leader attribute
+
         """
+        dm_a = self._get_decompose_matrix_node(item_a)
+        dm_b = self._get_decompose_matrix_node(item_b)
+
         name_a = item_a.nodeName()
         name_b = item_b.nodeName()
         mixed_name = f'{name_a}_{name_b}'
-        # get rotate and scale from item_a
-        # dm_a = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
-        #                          extra_part=f'{name_a}{i}')
-        # pm.connectAttr(item_a.worldMatrix, dm_a.inputMatrix)
-        dm_a = self._get_decompose_matrix_node(item_a)
 
-        # get translate from item_b
-        # dm_b = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
-        #                          extra_part=f'{name_b}{i}')
-        # pm.connectAttr(item_b.worldMatrix, dm_b.inputMatrix)
-        dm_b = self._get_decompose_matrix_node(item_b)
-
-        # use translate from item b and rotate scale from item a
-        cm = self._create_node(NodeTypes.COMPOSE_MATRIX,
-                               extra_part=f'mixed_{i}_{mixed_name}')
-        pm.connectAttr(dm_b.outputTranslate, cm.inputTranslate)
-        pm.connectAttr(dm_a.outputRotate, cm.inputRotate)
-        pm.connectAttr(dm_a.outputScale, cm.inputScale)
+        mixed_matrix = self._get_mixed_matrix(dm_a, dm_b,
+                                              extra_part=f'{i}_{mixed_name}')
 
         # blend matrices
         bm = self._create_node(NodeTypes.BLEND_MATRIX,
                                extra_part=f'blend_{i}_{mixed_name}_orient')
-        pm.connectAttr(cm.outputMatrix, bm.inputMatrix)
+        pm.connectAttr(mixed_matrix, bm.inputMatrix)
         added_index = self._add_target_to_blend_matrix_node(bm)
         LOGGER.info(f'added index: {added_index}')
         pm.connectAttr(item_b.worldMatrix, bm.target[added_index].targetMatrix)
 
-        # decompose blended matrix to drive item_c
-        dm_c = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
-                                 extra_part=f'blend_{i}_result')
-        pm.connectAttr(bm.outputMatrix, dm_c.inputMatrix)
-        pm.connectAttr(dm_c.outputTranslate, item_c.translate)
-        pm.connectAttr(dm_c.outputRotate, item_c.rotate)
-        pm.connectAttr(dm_c.outputScale, item_c.scale)
+        # decompose blended matrix to drive item_c's xform attributes
+        # self._connect_matrix_to_xforms(bm.outputMatrix, item_c,
+        #                                extra_part=f'blend_{i}_result')
+        pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
 
         blend_leader_attr = self._add_model_attribute(item_c, Ae.ORIENT_BLEND)
         pm.connectAttr(blend_leader_attr, bm.envelope)
-
-        # return blend attribute
         return blend_leader_attr
 
     def _create_blend_skin_joints(self):
@@ -457,8 +443,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         :return:
         """
         skin_joints = self.skin_joints
-        assert len(skin_joints) > 1, (f'Expected at least 2 skin_joints for '
-                                      f'{self}, got: {skin_joints}.')
+        # assert len(skin_joints) > 1, (f'Expected at least 2 skin_joints for '
+        #                               f'{self}, got: {skin_joints}.')
         parent = self._get_best_skin_joint_parent()
         for i, joint in enumerate(skin_joints):
             LOGGER.info(f'[i: {i}] - Creating blended_orient_{i} for {self}')
@@ -647,6 +633,33 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                            world_position_dm.inputMatrix)
             return world_position_dm
 
+    def _get_mixed_matrix(self, dm_a, dm_b, extra_part=''):
+        # use translate from item b and rotate scale from item a
+        cm = self._create_node(NodeTypes.COMPOSE_MATRIX,
+                               extra_part=f'mixed_{extra_part}')
+        pm.connectAttr(dm_b.outputTranslate, cm.inputTranslate)
+        pm.connectAttr(dm_a.outputRotate, cm.inputRotate)
+        pm.connectAttr(dm_a.outputScale, cm.inputScale)
+        return cm.outputMatrix
+
+    def _connect_matrix_to_xforms(self, input_matrix, transform, extra_part=''):
+        """
+
+        Args:
+            input_matrix:
+            transform:
+            extra_part:
+
+        Returns:
+
+        """
+        dm_c = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
+                                 extra_part=extra_part)
+        pm.connectAttr(input_matrix, dm_c.inputMatrix)
+        pm.connectAttr(dm_c.outputTranslate, transform.translate)
+        pm.connectAttr(dm_c.outputRotate, transform.rotate)
+        pm.connectAttr(dm_c.outputScale, transform.scale)
+
     def _get_delta_vector(self, ws_pos_a_attr, ws_pos_b_attr):
         """
         Computes the delta vector between two world space positions.
@@ -821,8 +834,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
                                 extra_part=extra_part)
-        pm.connectAttr(attr_1, mdl.input1)
-        pm.connectAttr(attr_2, mdl.input2)
+        for input_obj, mdl_input in ((attr_1, mdl.input1),
+                                     (attr_2, mdl.input2)):
+            if isinstance(input_obj, pm.Attribute):
+                pm.connectAttr(input_obj, mdl_input)
+            else:
+                mdl_input.set(input_obj)
         return mdl.output
 
     def _get_mult_double3_attr(self, attr_1, attr_2, extra_part='', node=False):
