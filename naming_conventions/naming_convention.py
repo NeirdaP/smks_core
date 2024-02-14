@@ -116,6 +116,7 @@ class NamingConvention(object):
                 NodeTypes.DECOMPOSE_MATRIX: 'dm',
                 NodeTypes.BLEND_MATRIX: 'bm',
                 RiggingNodeTypes.BASE_JOINT: 'jnt',
+                RiggingNodeTypes.SYS_CONTROLLER: 'ctrl',
                 RiggingNodeTypes.BCS_NODE: 'bcs_node',
                 RiggingNodeTypes.BLENDSHAPE_NODE: 'bsNode',
                 RiggingNodeTypes.FK_JOINT: 'fk',
@@ -329,9 +330,8 @@ class NamingConvention(object):
 
     def get_item_type_particle(self, item_type):
         try:
-            return self.get_dict_value(
-                'item_type', item_type, self.types,
-                self.get_printable_valid_types())
+            return self.get_dict_value('item_type', item_type, self.types,
+                                       self.get_printable_valid_types())
         except KeyError:
             raise ItemTypeError(f'Item type: {item_type} is not valid.')
 

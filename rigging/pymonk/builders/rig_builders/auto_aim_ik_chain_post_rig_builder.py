@@ -81,21 +81,6 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         pm.connectAttr(reversed_leader_attr, blend_follower_attr)
         return blend_leader_attr
 
-    @staticmethod
-    def _is_null(item):
-        """
-
-        Args:
-            item:
-
-        Returns:
-
-        """
-        assert isinstance(item, pm.nt.Transform)
-        item_shapes = item.getShapes()
-        assert not item_shapes, (f'Expected a shapeless null, got: {item}, '
-                                 f'with shapes: {item_shapes}.')
-
     def _add_aim_constraint(self, ancestor, foot_ik_anim, blend_attr):
         """
         Add an aim constraint to align an ancestor limb's IK joint with a foot
@@ -170,6 +155,6 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor = self.get_ancestor_of_type(ancestor_type, recursive=True)
         LOGGER.info(f'ancestor: {ancestor}')
 
-        blend_attr = self._get_constraint_weight_attr(ik_anim, ancestor_type)
+        blend_attr = self._get_auto_orient_weight_attr(ik_anim, ancestor_type)
         self._add_aim_constraint(ancestor, ik_offset_anim, blend_attr)
         # pm.connectAttr(blend_attr, aim_const_weight)

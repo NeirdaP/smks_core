@@ -446,7 +446,7 @@ class AbstractBuilder(MayaLimbModelManager):
                      transform_type=DEFAULT_TRANSFORM_TYPE,
                      pymonk_type=Ae.FK_ANIMS, **kwargs):
         """
-        Create a locator named after self.label and self.side
+        Create a locator named after label and side
         :param name: extra string to be added to the name after side and
         limb_name
         :type name: str
@@ -489,6 +489,60 @@ class AbstractBuilder(MayaLimbModelManager):
                 self.connect_multi_element(controller_tag, Ae.SYSTEM_NODES)
         controller.rotateOrder.set(k=False, cb=True, lock=False)
         controller.visibility.set(lock=True)
+        return controller
+
+    def _create_sys_controller(self, name, shape_direction=DEFAULT_AIM_AXIS,
+                               shape_preset=DEFAULT_FK_CONTROLLER,
+                               scale=DEFAULT_SCALE,
+                               line_width=PymonkEnum.CONTROLLER_WIDTH,
+                               parent=None, matrix=IDENTITY,
+                               transform_type=DEFAULT_TRANSFORM_TYPE,
+                               pymonk_type=Ae.FK_ANIMS, **kwargs):
+        """
+        Create a locator named after label and side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param shape_direction:
+        :type shape_direction: tuple, list
+        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :type shape_preset: str
+        :param line_width: thickness of the nurbs lines
+        :type line_width: float
+        :param parent: optional transform parent (optional)
+        :type parent: pm.nt.Transform
+        :param matrix: optional transform matrix
+        :type matrix: tuple, list
+        :param pymonk_type: optional pymonk item type. Default is fk_anims
+        :type pymonk_type: str
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        self.naming_args.update(kwargs)
+        controller = create.sys_controller(extra_part=name,
+                                           shape_direction=shape_direction,
+                                           shape_preset=shape_preset,
+                                           scale=scale,
+                                           parent=parent, matrix=matrix,
+                                           line_width=line_width,
+                                           transform_type=transform_type,
+                                           **self.naming_args)
+        assert isinstance(pymonk_type, ModelAttribute), (
+            f'Expected a pymonk_type of type ModelAttribute, '
+            f'got: {pymonk_type} of type: {type(pymonk_type)}.')
+        self.connect_multi_element(controller, pymonk_type)
+        pm.select(clear=True)
+
+        # controller tags
+        # pm.controller(controller)
+        # if parent_controller:
+        #     pm.controller(controller, parent_controller, parent=True)
+        #     controller_tags = set(pm.listConnections(controller,
+        #                                              type='controller'))
+        #     for controller_tag in controller_tags:
+        #         self.connect_multi_element(controller_tag, Ae.SYSTEM_NODES)
+        controller.rotateOrder.set(k=False, cb=True, lock=False)
+        # controller.visibility.set(lock=True)
         return controller
 
     def _create_preset_curve(self, name, shape_direction=DEFAULT_AIM_AXIS,

@@ -15,6 +15,9 @@ class Spine(CenterLimbSettings):
         self.sections = 5
         self.add_mid_anims = False
         self.auto_follow = True
+
+        self.mass_comp_amount = 1
+
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
             (Ae.ADD_FK, 'SpineFkRigBuilder'),

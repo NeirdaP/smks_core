@@ -990,9 +990,9 @@ class IkRigBuilder(_BaseRigBuilder):
         self._connect_attr(offset_visibility_attr, self.ik_offset_anim.v)
         return self.ik_offset_anim
 
-    def _get_constraint_weight_attr(self, attr_holder, ln):
+    def _get_auto_orient_weight_attr(self, attr_holder, ln, dv=0.5):
         attr_model = DoubleAttr(f'{ln}_auto_orient', min_value=0,
-                                max_value=1, dv=0, keyable=True)
+                                max_value=1, dv=dv, keyable=True)
         blend_attr = self._add_model_attribute(attr_holder, attr_model)
         return blend_attr
 

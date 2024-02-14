@@ -63,6 +63,21 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                         f' {inv_s_attr}...')
             pm.disconnectAttr(inc_connections[0], inv_s_attr)
 
+    @staticmethod
+    def _is_null(item):
+        """
+
+        Args:
+            item:
+
+        Returns:
+
+        """
+        assert isinstance(item, pm.nt.Transform)
+        item_shapes = item.getShapes()
+        assert not item_shapes, (f'Expected a shapeless null, got: {item}, '
+                                 f'with shapes: {item_shapes}.')
+
     @classmethod
     def _disconnect_inverse_scales(cls, joints):
         LOGGER.info(f'disconnecting inverseScale from: {joints}')

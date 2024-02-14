@@ -1,9 +1,14 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
+from smks_core.utils.maya.xforms import IDENTITY
+
+from smks_core.rigging import (DEFAULT_AIM_AXIS, DEFAULT_FK_CONTROLLER)
+from smks_core.rigging import create
 
 from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
+from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attribute import (
+    ModelAttribute)
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
@@ -15,6 +20,38 @@ class SpineFkRigBuilder(FkRigBuilder):
     """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+    def _create_spine_0_ctrl(
+            self, name, shape_direction=DEFAULT_AIM_AXIS,
+            shape_preset=DEFAULT_FK_CONTROLLER, parent=None, matrix=IDENTITY,
+            pymonk_type=Ae.FK_ANIMS, **kwargs):
+        """
+        Create a sys controller named after label and side
+        :param name: extra string to be added to the name after side and
+        limb_name
+        :type name: str
+        :param shape_direction:
+        :type shape_direction: tuple, list
+        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :type shape_preset: str
+        :param line_width: thickness of the nurbs lines
+        :type line_width: float
+        :param parent: optional transform parent (optional)
+        :type parent: pm.nt.Transform
+        :param matrix: optional transform matrix
+        :type matrix: tuple, list
+        :param pymonk_type: optional pymonk item type. Default is fk_anims
+        :type pymonk_type: str
+        :return: transform node
+        :rtype: pm.nt.Transform
+        """
+        controller = self._create_sys_controller(
+            name, shape_direction=shape_direction, shape_preset=shape_preset,
+            parent=parent, matrix=matrix, pymonk_type=pymonk_type, **kwargs)
+
+        controller.visibility.set(False, lock=True)
+        self._lock_item_xforms(controller)
+        return controller
 
     def _create_anims(self):
         """
@@ -38,12 +75,15 @@ class SpineFkRigBuilder(FkRigBuilder):
                 null, Ae.FK_ANIM_NULLS,
                 element_plug_attribute_name=Ae.LIMB_PART_LABEL)
 
-            anim = self._create_anim(name, parent=null,
-                                     parent_controller=parent_controller,
-                                     **kwargs)
-            anims.append(anim)
-            self._duplicate_guide_jnt_shape(guide_jnt, anim)
             if i:
+                anim = self._create_anim(name, parent=null,
+                                         parent_controller=parent_controller,
+                                         **kwargs)
+                anims.append(anim)
+                self._duplicate_guide_jnt_shape(guide_jnt, anim)
+
                 # for spine specifically, parent the second spine anim to cog.
                 parent = anim
                 parent_controller = anim
+            else:
+                self._create_spine_0_ctrl(name, parent=null, **kwargs)

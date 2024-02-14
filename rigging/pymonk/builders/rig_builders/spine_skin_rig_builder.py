@@ -34,4 +34,7 @@ class SpineSkinRigBuilder(SkinRigBuilder):
     def build(self):
         super().build()
         pelvis = self._get_pelvis_limb()
-        pm.parent(self.fk_anims[0], pelvis.fk_anims[0])
+        spine_0_anim = self.fk_anims[0]
+        spine_0_anim_null = spine_0_anim.getParent()
+        self._is_null(spine_0_anim_null)
+        pm.parent(spine_0_anim_null, pelvis.fk_anims[0])

@@ -8,6 +8,7 @@ class RiggingNodeTypes:
     POLE_VECTOR = 'pole_vector'
     SKIN_JOINT = 'skin_joint'
     BASE_JOINT = 'base_joint'
+    SYS_CONTROLLER = 'sys_controller'
     FK_JOINT = 'fk_joint'
     IK_JOINT = 'ik_joint'
     SYSTEM_MSH = 'system_msh'
