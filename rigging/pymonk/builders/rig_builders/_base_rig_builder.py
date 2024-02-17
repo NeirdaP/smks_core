@@ -78,6 +78,22 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         assert not item_shapes, (f'Expected a shapeless null, got: {item}, '
                                  f'with shapes: {item_shapes}.')
 
+    @staticmethod
+    def _get_extra_part(name_suffix, i):
+        """
+
+        Args:
+            name_suffix:
+            i (int):
+
+        Returns:
+
+        """
+        if i == -1:
+            return f'total_{name_suffix}'
+        else:
+            return f'{name_suffix}{i}'
+
     @classmethod
     def _disconnect_inverse_scales(cls, joints):
         LOGGER.info(f'disconnecting inverseScale from: {joints}')
@@ -937,6 +953,130 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
 
+    def _get_length_attr(self, start_transform, end_transform, extra_part=''):
+        """
+        Create a distance between node from start_transform to end_transform
+        and return the new distance attribute.
+        Args:
+            start_transform (pm.nt.Transform): transform to start getting
+                                               distance from.
+            end_transform (pm.nt.Transform): transform to end getting distance
+                                            from.
+            extra_part (str): increment suffix
+
+        Returns (pm.Attribute): distance attribute that dynamically expresses
+                                the distance between start_transform and
+                                end_transform.
+        """
+        distance_node = self._create_node(NodeTypes.DISTANCE_BETWEEN,
+                                          extra_part=extra_part)
+        pm.connectAttr(start_transform.worldMatrix[0], distance_node.inMatrix1)
+        pm.connectAttr(end_transform.worldMatrix[0], distance_node.inMatrix2)
+        return distance_node.distance
+
+    def _get_stretch_ratio_attr(self, length_attr, default_length_attr,
+                                extra_part=''):
+        """
+        Creates nodes to divide given length_attr's value, by given
+        total_length value and return the resulting value attribute.
+        :param length_attr: length attribute (e.g.: shoulder to elbow,
+        elbow to wrist, hip to knee, etc...)
+        :type length_attr: pm.Attribute
+        :param default_length_attr: default length when not squashed or
+        stretched.
+        :type default_length_attr: pm.Attribute
+        :return: new stretch_ratio attribute
+        :rtype: pm.Attribute
+        """
+
+        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part)
+        md.operation.set(2)  # set to divide mode
+        pm.connectAttr(length_attr, md.input1X)
+        pm.connectAttr(default_length_attr, md.input2X)
+        return md.outputX
+
+    def _get_mass_conservation_attr(self, stretch_ratio_attr):
+        """
+        Return an attribute that allows mass conservation when used in combination
+        with input stretch_ratio_attr
+        output = 1/input^0.5
+        Args:
+            stretch_ratio_attr:
+
+        Returns:
+
+        """
+        inv_sqrt_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+                                        extra_part='inv_sqrt')
+        inv_sqrt_md.operation.set(3)
+        inv_sqrt_md.input2X.set(-0.5)
+        pm.connectAttr(stretch_ratio_attr, inv_sqrt_md.input1X)
+        return inv_sqrt_md.outputX
+
+    def _get_global_scaled_length_attr(self, default_length_attr,
+                                       global_scale_attr):
+        """
+
+        Args:
+            default_length_attr (pm.Attribute):
+            global_scale_attr (pm.Attribute):
+
+        Returns (pm.Attribute): multiplied attribute
+
+        """
+        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+                                extra_part='global_scaled_length')
+        pm.connectAttr(default_length_attr, mdl.input1)
+        pm.connectAttr(global_scale_attr, mdl.input2)
+        return mdl.output
+
+    def _get_optional_mass_comp_attr(self, mass_comp_system_attr):
+        """
+        :param mass_comp_system_attr: attribute that always holds the value
+        of mass compensation of the system.
+        :return: resulting attribute that is equal to:
+        - Default Value (1.0) if mass_comp_anim == 0.
+        - mass_comp_system if mass_comp_anim == 1.
+        """
+        default_value = 1.0
+        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
+                                         extra_part='mass_comp')
+        pm.connectAttr(mass_comp_system_attr, blend_colors.color1R)
+        # pm.connectAttr(, bend_colors.color2R)
+        blend_colors.color2R.set(default_value)
+        pm.connectAttr(self.mass_comp_amount_attr, blend_colors.blender)
+        self.optional_mass_comp_node = blend_colors
+        LOGGER.info(f'self.optional_mass_comp_node: '
+                    f'{self.optional_mass_comp_node}')
+
+        element = self.get_element(Ae.OPTIONAL_MASS_COMP_NODE)
+        LOGGER.info(f'element: {element}')
+        return blend_colors.outputR
+
+    def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,
+                                         blender=0.0):
+        """
+        :param stretch_ratio_system_attr: attribute that always holds the value
+        of stretch ratio of the system.
+        :return: resulting attribute that is equal to:
+        - Default Value (1.0) if stretch_ratio_anim == 0.
+        - stretch_ratio_system if stretch_ratio_anim == 1.
+        """
+        default_stretch_value = 1.0
+        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
+                              extra_part='stretch_ratio')
+        pm.connectAttr(stretch_ratio_system_attr, blend_colors.color1R)
+        # pm.connectAttr(, bend_colors.color2R)
+        blend_colors.color2R.set(default_stretch_value)
+
+        # pm.connectAttr(self.limb_stretch_amount_attr, blend_colors.blender)
+        # Force stretch to 1 since bend doesn't work that well without it.
+        if type(blender) is pm.Attribute:
+            pm.connectAttr(blender, blend_colors.blender)
+        else:
+            blend_colors.blender.set(blender)
+
+        return blend_colors.outputR
 
     @abstractmethod
     def build(self):

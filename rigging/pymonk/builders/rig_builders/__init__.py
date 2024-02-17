@@ -12,6 +12,7 @@ from .fk_orient_switch_rig_builder import (FkOrientSwitchRigBuilder
 from .fk_parent_switch_rig_builder import (FkParentSwitchRigBuilder
                                            as _FkParentSwitchRigBuilder)
 from .fk_rig_builder import FkRigBuilder as _FkRigBuilder
+from .fk_stretch_rig_builder import FkStretchRigBuilder as _FkStretchRigBuilder
 from .foot_ik_parent_space_switch_rig_builder import (
     FootIkParentSpaceSwitchRigBuilder as _FootIkParentSpaceSwitchRigBuilder)
 from .foot_ik_rig_builder import FootIkRigBuilder as _FootIkRigBuilder
@@ -65,6 +66,7 @@ RIG_BUILDERS = (_PreRigBuilder,
                 _FkRigBuilder,
                 _SpineFkRigBuilder,
                 _SpineSkinRigBuilder,
+                _FkStretchRigBuilder,
                 _ChestRigBuilder,
                 _FkChainRigBuilder,
                 _FootIkParentSpaceSwitchRigBuilder,

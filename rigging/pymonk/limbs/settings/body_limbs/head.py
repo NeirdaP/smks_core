@@ -11,6 +11,7 @@ class Head(CenterLimbSettings):
         self.fk_orient_switch = True
         self.auto_follow = False
         self._conditional_guide_builders = [(True, 'HeadGuideBuilder'),]
+        self._conditional_post_rig_builders = [(True, 'FkStretchRigBuilder'), ]
 
     @property
     def color(self):

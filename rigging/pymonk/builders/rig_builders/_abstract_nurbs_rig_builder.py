@@ -7,8 +7,7 @@ from smks_core.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.attributes import add_attr
-from smks_core.utils.maya.axes import AXES, get_axis_from_vector
-from smks_core.utils.maya.display import set_color
+from smks_core.utils.maya.axes import AXES
 from smks_core.utils.maya.skinning.get import get_skin_cluster
 
 from smks_core.rigging.blendshape_tools import add_input_blendshape
@@ -231,7 +230,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 p=[(0, 0, self.width * .5),
                    (0, 0, -self.width * .5)],
                 k=[0, 1],
-                name='_'.join([self.base_name, str(i), 'build', 'crv']))
+                name=f'{self.base_name}_{i}_build_crv')
             position = [a * offset for a in self.aim_vector]
             pm.xform(curve, ws=True, t=position)
             self.curves.append(curve)
@@ -529,54 +528,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.current_length_attr = current_length_attr
         self.rest_length_attr = rest_length_attr
 
-    def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,
-                                         blender=0.0):
-        """
-        :param stretch_ratio_system_attr: attribute that always holds the value
-        of stretch ratio of the system.
-        :return: resulting attribute that is equal to:
-        - Default Value (1.0) if stretch_ratio_anim == 0.
-        - stretch_ratio_system if stretch_ratio_anim == 1.
-        """
-        default_stretch_value = 1.0
-        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
-                              extra_part='stretch_ratio')
-        pm.connectAttr(stretch_ratio_system_attr, blend_colors.color1R)
-        # pm.connectAttr(, bend_colors.color2R)
-        blend_colors.color2R.set(default_stretch_value)
-
-        # pm.connectAttr(self.limb_stretch_amount_attr, blend_colors.blender)
-        # Force stretch to 1 since bend doesn't work that well without it.
-        if type(blender) is pm.Attribute:
-            pm.connectAttr(blender, blend_colors.blender)
-        else:
-            blend_colors.blender.set(blender)
-
-        return blend_colors.outputR
-
-    def _get_optional_mass_comp_attr(self, mass_comp_system_attr):
-        """
-        :param mass_comp_system_attr: attribute that always holds the value
-        of mass compensation of the system.
-        :return: resulting attribute that is equal to:
-        - Default Value (1.0) if mass_comp_anim == 0.
-        - mass_comp_system if mass_comp_anim == 1.
-        """
-        default_value = 1.0
-        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
-                                         extra_part='mass_comp')
-        pm.connectAttr(mass_comp_system_attr, blend_colors.color1R)
-        # pm.connectAttr(, bend_colors.color2R)
-        blend_colors.color2R.set(default_value)
-        pm.connectAttr(self.mass_comp_amount_attr, blend_colors.blender)
-        self.optional_mass_comp_node = blend_colors
-        LOGGER.info(f'self.optional_mass_comp_node: '
-                    f'{self.optional_mass_comp_node}')
-
-        element = self.get_element(Ae.OPTIONAL_MASS_COMP_NODE)
-        LOGGER.info(f'element: {element}')
-        return blend_colors.outputR
-
     def _get_mass_comp_destination_attr(self, joint, axis):
         """
         Retrieves the destination attribute for mass compensation on the
@@ -602,31 +553,23 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 destination = mult.input2
         return destination
 
-    def _get_global_scaled_length_attr(self):
-        global_scaled_length_mdl = self._create_node(
-            NodeTypes.MULT_DOUBLE_LINEAR, extra_part='global_scaled_length')
-
-        pm.connectAttr(self.rest_length_attr, global_scaled_length_mdl.input1)
-        pm.connectAttr(self.global_scale_attr, global_scaled_length_mdl.input2)
-        return global_scaled_length_mdl.output
-
-    def _get_stretch_ratio_attr(self, global_scaled_length_attr):
-        """
-        Divide current length by global_scaled length attr and result the
-        result as a stretch_ratio attr.
-        Args:
-            global_scaled_length_attr (pm.Attribute): full length attribute.
-
-        Returns:
-
-        """
-        # divide to get stretch ratio
-        stretch_ratio_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
-                                             extra_part='stretch_ratio')
-        stretch_ratio_md.operation.set(2)
-        pm.connectAttr(self.current_length_attr, stretch_ratio_md.input1X)
-        pm.connectAttr(global_scaled_length_attr, stretch_ratio_md.input2X)
-        return stretch_ratio_md.outputX
+    # def _get_stretch_ratio_attr(self, global_scaled_length_attr):
+    #     """
+    #     Divide current length by global_scaled length attr and result the
+    #     result as a stretch_ratio attr.
+    #     Args:
+    #         global_scaled_length_attr (pm.Attribute): full length attribute.
+    #
+    #     Returns:
+    #
+    #     """
+    #     # divide to get stretch ratio
+    #     stretch_ratio_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+    #                                          extra_part='stretch_ratio')
+    #     stretch_ratio_md.operation.set(2)
+    #     pm.connectAttr(self.current_length_attr, stretch_ratio_md.input1X)
+    #     pm.connectAttr(global_scaled_length_attr, stretch_ratio_md.input2X)
+    #     return stretch_ratio_md.outputX
 
     def _add_mass_compensation(self, follower_skin_joints):
         """
@@ -644,9 +587,12 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         system_mass_comp_attr = self._add_attr('double', 'mass_compensation',
                                                dv=1.0)
 
-        global_scaled_length_attr = self._get_global_scaled_length_attr()
+        global_scaled_length_attr = self._get_mult_double_attr(
+            self.rest_length_attr, self.global_scale_attr,
+            extra_part='global_scaled_length')
+
         stretch_ratio_attr = self._get_stretch_ratio_attr(
-            global_scaled_length_attr)
+            self.current_length_attr, global_scaled_length_attr)
         pm.connectAttr(stretch_ratio_attr, system_stretch_ratio_attr)
 
         mass_comp_output = add_mass_conservation(system_stretch_ratio_attr,

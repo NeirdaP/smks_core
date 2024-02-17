@@ -516,35 +516,8 @@ class IkRigBuilder(_BaseRigBuilder):
                 pm.parent(ik_handles, self.ik_anims[-1])
             self._connect_follower_ik_attr(follower)
 
-    @staticmethod
-    def _get_extra_part(name_suffix, i):
-        if i == -1:
-            return f'total_{name_suffix}'
-        else:
-            return f'{name_suffix}{i}'
-
-    def _get_length_attr(self, start_transform, end_transform, i):
-        """
-        Create a distance between node from start_transform to end_transform
-        and return the new distance attribute.
-        :param start_transform: transform to start getting distance from.
-        :type start_transform: pm.nt.Transform
-        :param end_transform: transform to end getting distance from.
-        :type end_transform: pm.nt.Transform
-        :param i: increment suffix
-        :type i: int
-        :return: distance attribute that dynamically expresses the distance
-        between start_transform and end_transform.
-        :rtype: pm.Attribute
-        """
-        distance_node = self._create_node('distanceBetween',
-                                          extra_part=self._get_extra_part(
-                                              'length', i))
-        pm.connectAttr(start_transform.worldMatrix[0], distance_node.inMatrix1)
-        pm.connectAttr(end_transform.worldMatrix[0], distance_node.inMatrix2)
-        return distance_node.distance
-
-    def _get_default_scalable_length_attr(self, start_item, end_item, i):
+    def _get_default_scalable_length_attr(self, start_item, end_item,
+                                          extra_part=''):
         """
         Multiply given length attr by a global scale attribute and return the
         output attribute
@@ -557,34 +530,13 @@ class IkRigBuilder(_BaseRigBuilder):
         :return: scalable default length attribute
         :rtype: pm.Attribute
         """
-        length_extra_part = self._get_extra_part('length', i)
-        mult = self._create_node('multDoubleLinear',
-                                 extra_part=f'global_scale_{length_extra_part}')
+
+        mult = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+                                 extra_part=extra_part)
         length_value = get_distance_between_items(start_item, end_item)
         mult.input1.set(length_value)
         pm.connectAttr(self.global_scale_attr, mult.input2)
         return mult.output
-
-    def _get_stretch_ratio_attr(self, length_attr, default_length_attr, i):
-        """
-        Creates nodes to divide given length_attr's value, by given
-        total_length value and return the resulting value attribute.
-        :param length_attr: length attribute (e.g.: shoulder to elbow,
-        elbow to wrist, hip to knee, etc...)
-        :type length_attr: pm.Attribute
-        :param default_length_attr: default length when not squashed or
-        stretched.
-        :type default_length_attr: pm.Attribute
-        :return: new stretch_ratio attribute
-        :rtype: pm.Attribute
-        """
-        stretch_extra_part = self._get_extra_part('stretch_ratio', i)
-        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
-                               extra_part=stretch_extra_part)
-        md.operation.set(2)  # set to divide mode
-        pm.connectAttr(length_attr, md.input1X)
-        pm.connectAttr(default_length_attr, md.input2X)
-        return md.outputX
 
     def _get_flex_stretch_attr(self, stretch_ratio_attr):
         """
@@ -628,7 +580,7 @@ class IkRigBuilder(_BaseRigBuilder):
         - blended_flex_stretch_attr for pin_amount_attr = 0
         :param pin_ratio_attrs: pin_ratio attributes for first and second
         joints.
-        :type pin_ratio_attrs: (pm.Attribute, pm.Attribute)
+        :type pin_ratio_attrs: [pm.Attribute, pm.Attribute]
         :param blended_flex_stretch_attr: blended_flex_stretch attribute.
         :type blended_flex_stretch_attr: pm.Attribute
         :return: blended pin attributes
@@ -642,7 +594,7 @@ class IkRigBuilder(_BaseRigBuilder):
         pm.connectAttr(blended_flex_stretch_attr, blend.color2G)
         return blend.outputR, blend.outputG
 
-    def _get_length_offset_add_attr(self, length_offset_attr, i):
+    def _get_length_offset_add_attr(self, length_offset_attr, extra_part=''):
         """
         Get an add attribute
         :param i: segment index. Can either be 1 or 2.
@@ -652,16 +604,14 @@ class IkRigBuilder(_BaseRigBuilder):
         :raises:
             IndexError: if if is not in (1, 2)
         """
-        if i not in (1, 2):
-            raise IndexError(f'Expected either 1 or 2, got {i}.')
         add = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
-                                extra_part=f'length{i}_offset')
+                                extra_part=f'length{extra_part}_offset')
         pm.connectAttr(length_offset_attr, add.input1)
         add.input2.set(1.0)
         return add.output
 
     def _get_length_offset_mult_attr(self, blended_pin_attr, length_offset_attr,
-                                     i):
+                                     extra_part=''):
         """
         Return a multiplied attribute of blended_pin_attr with
         length_offset_attr.
@@ -669,13 +619,13 @@ class IkRigBuilder(_BaseRigBuilder):
         :type blended_pin_attr: pm.Attribute
         :param length_offset_attr: length offset attribute.
         :type length_offset_attr: pm.Attribute
-        :param i: segment index.
-        :type i: int
+        :param extra_part: segment index.
+        :type extra_part: str
         :return: blended_pin_attr * length_offset_attr.
         :rtype: pm.Attribute
         """
         mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
-                                extra_part=f'length{i}_offset')
+                                extra_part=f'length{extra_part}_offset')
         pm.connectAttr(blended_pin_attr, mdl.input1)
         pm.connectAttr(length_offset_attr, mdl.input2)
         return mdl.output
@@ -828,38 +778,50 @@ class IkRigBuilder(_BaseRigBuilder):
         # length * global
         # scale)
         if len(ik_joints) == 3:
-            default_length_attr1 = self._get_default_scalable_length_attr(
-                ik_joints[0], ik_joints[1], i=1)
-            default_length_attr2 = self._get_default_scalable_length_attr(
-                ik_joints[1], ik_joints[2], i=2)
+
+            settings = ((ik_joints[0], ik_joints[1],
+                         ik_root_position_transform, ik_pv_anim),
+                        (ik_joints[1], ik_joints[2],
+                         ik_pv_anim, ik_handle_null))
+
+            default_length_attrs = []
+            pin_ratio_attrs = []
+            for i, (len_start, len_end, pin_start, pin_end) in enumerate(
+                    settings):
+
+                extra_part = self._get_extra_part('global_scale', i)
+                default_length_attr = self._get_default_scalable_length_attr(
+                    len_start, len_end, extra_part=extra_part)
+
+                # get pin lengths (lengths to match for full pin)
+                extra_part = self._get_extra_part('length', i)
+                pin_length_attr = self._get_length_attr(
+                    ik_root_position_transform, ik_pv_anim,
+                    extra_part=extra_part)
+
+                extra_part = self._get_extra_part('stretch_ratio', i)
+                pin_ratio_attr = self._get_stretch_ratio_attr(
+                    pin_length_attr, default_length_attr, extra_part=extra_part)
+                default_length_attrs.append(default_length_attr)
+                pin_ratio_attrs.append(pin_ratio_attr)
+
             # get total_rest_length addDoubleLinear node to add both lengths
             total_length_attr = self._get_total_length_attr(
-                default_length_attr1,
-                default_length_attr2)
+                *default_length_attrs)
 
-            # get pin lengths (lengths to match for full pin)
-            pin1_length_attr = self._get_length_attr(ik_root_position_transform,
-                                                     ik_pv_anim, 1)
-            pin2_length_attr = self._get_length_attr(ik_pv_anim, ik_handle_null,
-                                                     2)
-
-            pin1_ratio_attr = self._get_stretch_ratio_attr(pin1_length_attr,
-                                                           default_length_attr1,
-                                                           1)
-            pin2_ratio_attr = self._get_stretch_ratio_attr(pin2_length_attr,
-                                                           default_length_attr2,
-                                                           2)
         else:
             total_length_attr = self._get_default_length_attr(self.length)
-            pin1_ratio_attr = None
-            pin2_ratio_attr = None
+            pin_ratio_attrs = [None, None]
 
         # get stretch length (length to match for full stretch)
+        extra_part = self._get_extra_part('length', -1)
         stretch_length_attr = self._get_length_attr(ik_root_position_transform,
-                                                    ik_handle_null, -1)
+                                                    ik_handle_null,
+                                                    extra_part=extra_part)
 
+        extra_part = self._get_extra_part('stretch_ratio', -1)
         stretch_ratio_attr = self._get_stretch_ratio_attr(
-            stretch_length_attr, total_length_attr, -1)
+            stretch_length_attr, total_length_attr, extra_part=extra_part)
 
         # get a conditional stretch_ratio that never goes below 1 (flex mode).
         flex_stretch_attr = self._get_flex_stretch_attr(stretch_ratio_attr)
@@ -867,21 +829,20 @@ class IkRigBuilder(_BaseRigBuilder):
         blended_flex_stretch_attr = self._get_blended_flex_stretch_attr(
             flex_stretch_attr)
 
-        if pin1_ratio_attr and pin2_ratio_attr:
-            blended_pin1_attr, blended_pin2_attr = self._get_blended_pin_attrs(
-                (pin1_ratio_attr, pin2_ratio_attr),
-                blended_flex_stretch_attr)
-            length1_offset_attr = self._get_length_offset_add_attr(
-                self.length1_offset_attr, 1)
-            length2_offset_attr = self._get_length_offset_add_attr(
-                self.length2_offset_attr, 2)
-            length1_offset_mult_attr = self._get_length_offset_mult_attr(
-                blended_pin1_attr, length1_offset_attr, 1)
-            length2_offset_mult_attr = self._get_length_offset_mult_attr(
-                blended_pin2_attr, length2_offset_attr, 2)
-
-            self._connect_ik_joint_scale(length1_offset_mult_attr, ik_joints[0])
-            self._connect_ik_joint_scale(length2_offset_mult_attr, ik_joints[1])
+        if all(pin_ratio_attrs):
+            blended_pin_attrs = self._get_blended_pin_attrs(
+                pin_ratio_attrs, blended_flex_stretch_attr)
+            length_offset_attrs = (self.length1_offset_attr,
+                                   self.length2_offset_attr)
+            for i, (pin_attr, len_off_attr) in enumerate(
+                    zip(blended_pin_attrs, length_offset_attrs)):
+                j = str(i + 1)
+                length_offset_attr = self._get_length_offset_add_attr(
+                    len_off_attr, extra_part=j)
+                length_offset_mult_attr = self._get_length_offset_mult_attr(
+                    pin_attr, length_offset_attr, extra_part=j)
+                self._connect_ik_joint_scale(length_offset_mult_attr,
+                                             ik_joints[i])
 
         if self.ik_pv_anim:
             self._connect_ik_pv_attributes()
@@ -990,7 +951,7 @@ class IkRigBuilder(_BaseRigBuilder):
         self._connect_attr(offset_visibility_attr, self.ik_offset_anim.v)
         return self.ik_offset_anim
 
-    def _get_auto_orient_weight_attr(self, attr_holder, ln, dv=0.5):
+    def _get_auto_orient_weight_attr(self, attr_holder, ln, dv=0.3):
         attr_model = DoubleAttr(f'{ln}_auto_orient', min_value=0,
                                 max_value=1, dv=dv, keyable=True)
         blend_attr = self._add_model_attribute(attr_holder, attr_model)
