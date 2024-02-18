@@ -68,10 +68,10 @@ class FkStretchRigBuilder(FkRigBuilder):
     def _get_system_current_length_attr(self, dv=1):
         return self._add_double_sys_attr('current_length', dv=dv)
 
-    def _get_system_stretch_ratio_attr(self, system_default_length_attr,
-                                       current_length_attr):
+    def _get_system_stretch_ratio_attr(self, current_length_attr,
+                                       default_length_attr):
         stretch_ratio_attr = self._get_stretch_ratio_attr(
-            system_default_length_attr, current_length_attr)
+            current_length_attr, default_length_attr)
         sys_attr = self._add_double_sys_attr('stretch_ratio', dv=1)
         pm.connectAttr(stretch_ratio_attr, sys_attr)
         return sys_attr
@@ -100,11 +100,12 @@ class FkStretchRigBuilder(FkRigBuilder):
         current_length_attr = self._get_current_length_attr()
         dv = current_length_attr.get()  # default length value
         system_default_length_attr = self._get_system_default_length_attr(dv)
+        pm.connectAttr(current_length_attr, system_default_length_attr)
 
         system_current_length_attr = self._get_system_current_length_attr(dv)
 
         system_stretch_ratio_attr = self._get_system_stretch_ratio_attr(
-            system_default_length_attr, current_length_attr)
+            system_default_length_attr, system_current_length_attr)
 
         system_volume_preservation_attr = (
             self._get_system_volume_preservation_attr(system_stretch_ratio_attr))
