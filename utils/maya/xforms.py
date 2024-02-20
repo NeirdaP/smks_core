@@ -481,7 +481,7 @@ def set_limits(item, channel, settings):
     Set transform limits
     Args:
         item: item to set the limits of.
-        channel: t for translations, r for rotations, s for scales.
+        channel (str): t for translations, r for rotations, s for scales.
         settings: tuple or list of settings tuple
 
     Example:
@@ -494,6 +494,7 @@ def set_limits(item, channel, settings):
     LOGGER.info(f'Setting limit to item: {item} on channel: {channel} ...')
     assert type(settings) in (tuple, list)
     assert channel in 'trs'
+    assert len(channel) == 1
 
     if is_empty_list_of_lists(settings):
         raise ValueError(f'Unable to define limit kwargs from empty settings '
@@ -509,16 +510,15 @@ def set_limits(item, channel, settings):
             LOGGER.info(f'        axis_settings: {axis_settings}')
             assert len(axis_settings) == 2
 
-            er = []
-            r = []
+            enables = []
+            limits = []
             for m, limit in enumerate(axis_settings):
                 LOGGER.info(f'            m, limit: {m}, {limit}')
                 not_none = limit is not None
-                er.append(not_none)
-                r.append(limit if not_none else 0)
-
-            kwargs[f'er{axis}'] = er
-            kwargs[f'r{axis}'] = r
+                enables.append(not_none)
+                limits.append(limit if not_none else 0)
+            kwargs[f'e{channel}{axis}'] = enables
+            kwargs[f'{channel}{axis}'] = limits
             LOGGER.info(f'kwargs: {kwargs}')
 
     LOGGER.info(f'limit kwargs:')

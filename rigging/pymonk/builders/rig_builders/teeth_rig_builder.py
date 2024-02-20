@@ -90,4 +90,5 @@ class TeethRigBuilder(FkRigBuilder):
         self._create_anims()
         self._create_bend_system()
         self._create_or_update_limb_anim_set()
+        self._disconnect_inverse_scales(self.skin_joints)
         self._post_build()

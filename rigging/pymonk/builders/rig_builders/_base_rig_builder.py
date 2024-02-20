@@ -870,8 +870,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             (pm.nt.Attribute): multiplication result attribute
         """
         md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part)
-        pm.connectAttr(attr_1, md.input1)
-        pm.connectAttr(attr_2, md.input2)
+        for input_obj, md_input in ((attr_1, md.input1),
+                                     (attr_2, md.input2)):
+            if isinstance(input_obj, pm.Attribute):
+                pm.connectAttr(input_obj, md_input)
+            else:
+                md_input.set(input_obj)
         if node:
             return md
         return md.output

@@ -5,10 +5,16 @@ import ast
 import maya.cmds as mc
 import pymel.core as pm
 
+import xml.etree.ElementTree as ET
 
 from smks_core.logging import LOGGER, SPACE, BALISE, Indent
+
 from smks_core.exceptions import HistoryError, MayaVersionError
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+
+from smks_core.pipe import kabaret_tools as kbt
+from smks_core.pipe import path_tools
+from smks_core.pipe import SKIN_DATA_EXT
 
 from smks_core.utils.maya.attributes.add import add_attr
 from smks_core.utils.python import json_tools
@@ -21,10 +27,6 @@ from smks_core.utils.maya.skinning.get import get_skin_data
 from smks_core.utils.maya.skinning.get import get_skin_cluster
 from smks_core.utils.maya.skinning.skin_weights import normalize_weights
 from smks_core.utils.maya.skinning.skin_weights import set_skin_data_from_dict
-
-from smks_core.pipe import kabaret_tools as kbt
-from smks_core.pipe import path_tools
-from smks_core.pipe import SKIN_DATA_EXT
 
 
 SKIN_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('skin')
@@ -320,15 +322,36 @@ def restore_skin_old(geometry, skin_backup, new_influences=[]):
     # return True
 
 
-def get_skin_data_dict(file_path):
+def get_skin_influences_from_xml(xml_file_path):
+    """
+
+    Args:
+        xml_file_path (str):
+
+    Returns (list): list of influences stored in the xml file.
+
+    """
+    tree = ET.parse(xml_file_path)
+    root = tree.getroot()
+    print(root)
+    skin_influences = []
+    for child in root:
+        print(child.tag, child.attrib)
+        source = child.attrib.get('source')
+        if source:
+            skin_influences.append(source)
+    return skin_influences
+
+
+def get_skin_data_dict_from_json(json_file_path):
     """
     Get a dict from json file at given file_path
     """
     ind = Indent(0)
     LOGGER.debug(f'{ind.nt()}Getting skin_data_dict from file_path:'
-                 f' {file_path}')
+                 f' {json_file_path}')
 
-    basename = os.path.basename(file_path)
+    basename = os.path.basename(json_file_path)
     LOGGER.debug(f'{ind.nt(1)}basename: {basename}')
 
     file_name, file_extension = os.path.splitext(basename)
@@ -337,7 +360,28 @@ def get_skin_data_dict(file_path):
 
     check_file_format_compatibility(file_extension)
 
-    return json_tools.get_dict_from_file(file_path)
+    return json_tools.get_dict_from_file(json_file_path)
+
+
+def get_skin_influences_from_json(json_file_path):
+    skin_data_dict = get_skin_data_dict_from_json(json_file_path)
+    return get_skin_data_dict_info(skin_data_dict, 'source')
+
+
+def get_skin_influences_from_file(file_path):
+    # Split the file path into root and extension
+    root, extension_with_dot = os.path.splitext(file_path)
+    extension = extension_with_dot[1:]
+    LOGGER.info(f'extension: {extension}')
+    functions = {'xml': get_skin_influences_from_xml,
+                 'json': get_skin_influences_from_json}
+    function = functions.get(extension)
+    LOGGER.info(f'function: {function}')
+    skin_influences = function(file_path)
+    LOGGER.info(f'skin_influences: {skin_influences}')
+    assert isinstance(skin_influences, list), (f'Expected a list, got: '
+                                              f'{skin_influences}.')
+    return skin_influences
 
 
 def check_file_format_compatibility(file_format):
@@ -405,9 +449,9 @@ def restore_skin(item, file_path, ignore_missing=False):
     LOGGER.debug(f'{ind.nt(1)}file_name: {file_name}')
     LOGGER.debug(f'{ind.nt(1)}file_extension: {file_extension}')
 
-    skin_data_dict = get_skin_data_dict(file_path)
-    LOGGER.debug(f'{ind.nt(1)}skin_data_dict: {skin_data_dict}')
-    skin_influences = get_influences_from_skin_data_dict(skin_data_dict)
+    skin_influences = get_skin_influences_from_file(file_path)
+    # LOGGER.debug(f'{ind.nt(1)}skin_data_dict: {skin_data_dict}')
+    # skin_influences = get_influences_from_skin_data_dict(skin_data_dict)
     LOGGER.debug(f'{ind.nt(1)}skin_influences {len(skin_influences)}: '
                  f'{skin_influences}')
     if not skin_cluster:
@@ -482,39 +526,37 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     if not skin_cluster:
         raise HistoryError('Given item has no skinCluster input.')
 
-    LOGGER.debug('Importing skin_cluster: {}'.format(skin_cluster))
+    LOGGER.debug(f'Importing skin_cluster: {skin_cluster}')
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
     # LOGGER.debug('file_name: {}'.format(file_name))
     # file_path = '.'.join([file_path, ext])
-    LOGGER.debug('file_path: {}'.format(file_path))
+    LOGGER.debug(f'file_path: {file_path}')
 
     dirname = os.path.dirname(file_path)
-    LOGGER.debug('dirname: {}'.format(dirname))
+    LOGGER.debug(f'dirname: {dirname}')
     dirname = files.get_maya_path(dirname)
-    LOGGER.debug('dirname (fixed): {}'.format(dirname))
+    LOGGER.debug(f'dirname (fixed): {dirname}')
 
     basename = os.path.basename(file_path)
-    LOGGER.debug('basename: {}'.format(basename))
+    LOGGER.debug(f'basename: {basename}')
 
     if remap:
         LOGGER.debug('Remaping through new {} file creation'.format(
             SKIN_DATA_EXT))
         if SKIN_DATA_EXT != ext:
-            raise RuntimeError(
-                'Expected a file extention of type \'{}\', got \'{}\''.format(
-                    ext, SKIN_DATA_EXT))
+            raise RuntimeError(f'Expected a file extention of type \'{ext}\', '
+                               f'got \'{SKIN_DATA_EXT}\'')
 
-        basename = basename.replace(
-            '.{}'.format(SKIN_DATA_EXT), '_remaped.{}'.format(SKIN_DATA_EXT))
-        LOGGER.debug('basename (remaped): {}'.format(basename))
+        basename = basename.replace(f'.{SKIN_DATA_EXT}',
+                                    f'_remaped.{SKIN_DATA_EXT}')
 
-        skin_data_dict = get_skin_data_dict(file_path)
+        # skin_data_dict = get_skin_data_dict(file_path)
+        skin_data_dict = get_skin_data_dict_from_json(file_path)
 
-        mc.progressWindow(
-            title='Remaping Skin Data...', progress=0,
-            status='Reading Skin Data\'s degree {}'.format(0),
-            maxValue=len(skin_data_dict),
-            isInterruptable=False)
+        mc.progressWindow(title='Remaping Skin Data...', progress=0,
+                          status=f'Reading Skin Data\'s degree {0}',
+                          maxValue=len(skin_data_dict),
+                          isInterruptable=False)
 
         remap_skin_data(skin_data_dict, 'source', suffix='_glm')
 
@@ -523,23 +565,23 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
         # add a 'remaped' suffix to the file name to save it to a different
         # location
         remaped_file_path = os.path.join(dirname, basename)
-        LOGGER.debug('remaped_file_path: {}'.format(remaped_file_path))
+        LOGGER.debug(f'remaped_file_path: {remaped_file_path}')
 
-        json_tools.write_file(
-            skin_data_dict, remaped_file_path, progress_callback=False)
+        json_tools.write_file(skin_data_dict, remaped_file_path,
+                              progress_callback=False)
 
-    LOGGER.debug(
-        "pm.deformerWeights('{}', im=True, deformer={}, format='{}', "
-        "remap='{}', path='{}')".format(
-            basename, skin_cluster, ext, remap, dirname))
+    method = 'index'
+    LOGGER.info(f"pm.deformerWeights('{basename}', im=True, "
+                 f"deformer={skin_cluster}, format='{ext}', method='{method}', "
+                 f"remap='{remap}', path='{dirname}')")
 
-    result = pm.deformerWeights(
-        basename,
-        im=True,
-        deformer=skin_cluster,
-        # format=ext,
-        # remap=remap,
-        path=dirname)
+    result = pm.deformerWeights(basename,
+                                im=True,
+                                deformer=skin_cluster,
+                                format=ext.upper(),
+                                method=method,
+                                remap=remap,
+                                path=dirname)
 
     normalize_weights(item, skin_cluster)
     return result
@@ -549,14 +591,14 @@ def export_skin(item, file_path, ext=SKIN_DATA_EXT):
     if not item:
         raise RuntimeError('Cannot export skin from \'{}\'.'.format(item))
     deformers = get_skin_cluster(item)
-    LOGGER.debug('Exporting deformers: {}'.format(deformers))
+    LOGGER.debug(f'Exporting deformers: {deformers}')
     # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
     # LOGGER.debug('file_name: {}'.format(file_name))
     # file_path = '.'.join([file_path, ext])
-    LOGGER.debug('file_path: {}'.format(file_path))
+    LOGGER.debug(f'file_path: {file_path}')
 
     dirname = os.path.dirname(file_path)
-    LOGGER.debug('dirname: {}'.format(dirname))
+    LOGGER.debug(f'dirname: {dirname}')
 
     # dirname = dirname.replace('\\', '/')
     # LOGGER.debug('dirname (fixed): {}'.format(dirname))

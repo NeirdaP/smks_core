@@ -1,8 +1,11 @@
 import pymel.core as pm
 
+from smks_core.utils.maya.axes import AXES
+from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.utils.maya.xforms import set_limits
+
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.utils.maya.axes import AXES
 from smks_core.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
@@ -28,22 +31,35 @@ class FkStretchRigBuilder(FkRigBuilder):
         return self._get_length_attr(self.extended_skin_joints[0],
                                      self.extended_skin_joints[-1])
 
-    def _get_current_length_attr(self):
-        return self._get_length_attr(self.extended_skin_joints[0],
-                                     self.extended_skin_joints[-1])
+    def _get_current_length_attr(self, attr_1, attr_2, extra_part=''):
+        add = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+                                extra_part=extra_part)
+        for obj, input_attr in ((attr_1, add.input1), (attr_2, add.input2)):
+            if isinstance(obj, pm.Attribute):
+                pm.connectAttr(obj, input_attr)
+            else:
+                add.input1.set(obj)
+        return add.output
 
     def _create_stretch_anim(self, joint):
         kwargs = {'matrix': pm.xform(joint, q=True, ws=True, matrix=True)}
         radius = joint.radius.get() * .2
         parent = self.fk_anims[-1]
         stretch_null = self._create_null('stretch', parent=parent, **kwargs)
+        stretch_cancel_null = self._create_null('stretch_cancel',
+                                                parent=stretch_null, **kwargs)
         stretch_anim = self._create_anim('stretch',
                                          shape_direction=self.aim_vector,
                                          shape_preset='Arrow',
                                          scale=(radius, ) * 3,
-                                         parent=stretch_null, **kwargs)
+                                         parent=stretch_cancel_null, **kwargs)
+        neg_translate_attr = self._get_mult_double3_attr(stretch_anim.t,
+                                                         (-1, -1, -1),
+                                                         extra_part='cancel')
+        pm.connectAttr(neg_translate_attr, stretch_cancel_null.t)
         self._set_anim_color(stretch_anim, self.switch_color)
         pm.parentConstraint(stretch_anim, joint)
+
         return stretch_anim
 
     def _connect_stretch_and_squash_attrs(self, optional_stretch_ratio_attr,
@@ -87,40 +103,68 @@ class FkStretchRigBuilder(FkRigBuilder):
         super()._create_tip_joint()
         pm.parent(self.tip_joint, self.global_skin_grp)
 
+    def _get_main_translate_attr(self, transform):
+        for axis in AXES:
+            if axis == self.abs_aim_vector_name:
+                return pm.PyNode(f'{transform}.t{axis}')
+
     def build(self):
         self._pre_build()
         self._create_tip_joint()
-        self.system_grp = self._create_group('system')
+        self.system_grp = self._create_group('system',
+                                             parent=self.global_system_grp)
 
         self._initialize_attribute(Ae.STRETCH_AMOUNT)
         self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
 
         stretch_anim = self._create_stretch_anim(self.tip_joint)
 
-        current_length_attr = self._get_current_length_attr()
-        dv = current_length_attr.get()  # default length value
+        length_attr = self._get_length_attr(self.extended_skin_joints[0],
+                                     self.extended_skin_joints[-1])
+        dv = length_attr.get()  # default length value
+
+        main_translate_attr = self._get_main_translate_attr(stretch_anim)
+
+        current_length_attr = self._get_current_length_attr(dv,
+                                                            main_translate_attr)
         system_default_length_attr = self._get_system_default_length_attr(dv)
-        pm.connectAttr(current_length_attr, system_default_length_attr)
+        global_scaled_length_attr = self._get_mult_double_attr(
+            dv, self.global_scale_attr)
+        pm.connectAttr(global_scaled_length_attr, system_default_length_attr)
 
         system_current_length_attr = self._get_system_current_length_attr(dv)
 
+        pm.connectAttr(current_length_attr, system_current_length_attr)
+
         system_stretch_ratio_attr = self._get_system_stretch_ratio_attr(
-            system_default_length_attr, system_current_length_attr)
+            system_current_length_attr, system_default_length_attr)
 
         system_volume_preservation_attr = (
             self._get_system_volume_preservation_attr(system_stretch_ratio_attr))
-
-        global_scaled_length_attr = self._get_mult_double_attr(
-            system_default_length_attr, self.global_scale_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
             system_stretch_ratio_attr, blender=self.default_stretch_blender)
         optional_volume_preservation_attr = self._get_optional_mass_comp_attr(
             system_volume_preservation_attr)
 
-        for i, joint in enumerate(self.skin_joints):
+        for i, null in enumerate(self.fk_anim_nulls):
             self._connect_stretch_and_squash_attrs(
                 optional_stretch_ratio_attr, optional_volume_preservation_attr,
-                joint)
+                null)
 
+        settings = []
+        to_lock = []
+        for axis in AXES:
+            for channel in 'rs':
+                to_lock.append(pm.PyNode(f'{stretch_anim}.{channel}{axis}'))
+            values = (0, 0)
+            if axis == self.abs_aim_vector_name:
+                values = (dv * -0.8, dv * .8)
+            else:
+                to_lock.append(pm.PyNode(f'{stretch_anim}.t{axis}'))
+            settings.append(values)
+        set_limits(stretch_anim, 't', settings)
+        for attr_to_lock in to_lock:
+            attr_to_lock.set(lock=True)
+        self._create_or_update_limb_anim_set((Ae.FK_ANIMS, ))
         self._post_build()

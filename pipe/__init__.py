@@ -58,7 +58,7 @@ MINUS_NS = project_settings.get('minus').get('NS')
 
 # Golaem attributes
 GLM_SUFFIX = 'glm'
-SKIN_DATA_EXT = 'json'
+SKIN_DATA_EXT = 'xml'
 GUIDES_DATA_EXT = 'json'
 SHAPES_DATA_EXT = 'json'
 ASSET_STRUCTURE_DATA_EXT = 'json'

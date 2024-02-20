@@ -8,3 +8,4 @@ class HergeEyeRigBuilder(FkRigBuilder):
 
     def build(self):
         super().build()
+        self._disconnect_inverse_scales(self.skin_joints)
