@@ -1,81 +1,97 @@
 """Rig Wheel Module."""
-import smks_core.utils.maya.attributes.add
-from smks_core.logging import LOGGER
-# import maya.cmds
 import pymel.core as pm
-from smks_core.utils.maya import attributes
-from smks_core.utils.maya import decorators
+
+from smks_core.logging import LOGGER
+
 from smks_core.naming_conventions import DEFAULT_WHEEL_BLEND_ATTR_NAME
 
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya.attributes.add import add_attr
+from smks_core.utils.maya.node_types import NodeTypes
 
-def _rig_wheel(
-        radius_value, translate_input, rotation_attr, blend_controller,
-        rotation_sign=1, blend_attr_name=DEFAULT_WHEEL_BLEND_ATTR_NAME):
-    """Rig Wheel."""
+
+def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
+               rotation_sign=1, blend_attr_name=DEFAULT_WHEEL_BLEND_ATTR_NAME):
+    """
+
+    Args:
+        radius_value (float): radius value to calculate an accurate perimeter.
+        translate_input (pm.Attribute):
+        rotation_attr (pm.Attribute): rotation attribute that should receive
+        the auto roll connection.
+        blend_controller (pm.nt.Transform, pm.nt.Joint): controller
+        rotation_sign (int): either 1 for positive or -1 for negative rotation.
+        blend_attr_name (str):
+
+    Returns:
+
+    """
     # 2Pi * radius
     # Calculate the wheel Perimeter with a multDoubleLinear
+    assert radius_value > 0, (f"Expected a positive radius_value, got: "
+                              f"{radius_value}.")
+    assert isinstance(translate_input, pm.Attribute), (
+        f'Expected attribute, got: {translate_input}')
+    assert isinstance(rotation_attr, pm.Attribute), (
+        f'Expected attribute, got: {rotation_attr}')
+    assert isinstance(blend_controller, (pm.nt.Transform, pm.nt.Joint)), (
+        f'Expected attribute, got: {blend_controller}')
+    assert rotation_sign in (-1, 1), f'Expected attribute, got: {rotation_sign}'
+    assert isinstance(blend_attr_name, str), (f'Expected a str blend_attr_name,'
+                                              f' got: {blend_attr_name}.')
+
     nice_name = str(rotation_attr).replace('.', '_')
-    perimeter_mult = pm.createNode(
-        'multDoubleLinear', name='{}_perimeter_mult'.format(nice_name))
+    perimeter_mult = pm.createNode(NodeTypes.MULT_DOUBLE_LINEAR,
+                                   name=f'{nice_name}_perimeter_mult')
 
     # Calculate the amount of turns to apply with a multiplyDivide node
-    turns_md = pm.createNode(
-        'multiplyDivide', name='{}_turns_md'.format(nice_name))
+    turns_md = pm.createNode(NodeTypes.MULTIPLY_DIVIDE,
+                             name=f'{nice_name}_turns_md')
 
     # Add a blending mult node
-    rotation_mult = pm.createNode(
-        'multDoubleLinear', name='{}_rotation_mult'.format(nice_name))
+    rotation_mult = pm.createNode(NodeTypes.MULT_DOUBLE_LINEAR,
+                                  name=f'{nice_name}_rotation_mult')
 
     # Add a blending mult node
-    blend_mult = pm.createNode(
-        'multDoubleLinear', name='{}_blend_mult'.format(nice_name))
+    blend_mult = pm.createNode(NodeTypes.MULT_DOUBLE_LINEAR,
+                               name=f'{nice_name}_blend_mult')
 
-    LOGGER.debug('blend_controller: {}'.format(blend_controller))
+    LOGGER.debug(f'blend_controller: {blend_controller}')
 
-    blend_attr = '{}.{}'.format(blend_controller, blend_attr_name)
+    blend_attr = f'{blend_controller}.{blend_attr_name}'
 
     if not pm.objExists(blend_attr):
-        LOGGER.debug('Adding blend_attr {} to blend_controller...'.format(
-            blend_attr))
-        blend_attr = smks_core.utils.maya.attributes.add.add_attr(
-            blend_controller, 'double', blend_attr_name, min_value=0,
-            max_value=1, dv=1)
+        LOGGER.debug(f'Adding blend_attr {blend_attr} to blend_controller...')
+        blend_attr = add_attr(blend_controller, 'double',
+                              blend_attr_name, min_value=0, max_value=1, dv=1)
     else:
-        raise RuntimeError('blend_attr {} already exists.'.format(blend_attr))
-    LOGGER.debug('blend_attr: {}'.format(blend_attr))
+        raise RuntimeError(f'blend_attr {blend_attr} already exists.')
+    LOGGER.debug(f'blend_attr: {blend_attr}')
 
     # Set Values
-    # pm.setAttr(blend_attr, 1)
     blend_attr.set(1)
 
     # Set Radius into input1
-    # pm.setAttr('{}.input1'.format(perimeter_mult), radius_value)
     perimeter_mult.input1.set(radius_value)
 
-    LOGGER.debug('rotation_sign: {}'.format(rotation_sign))
+    LOGGER.debug(f'rotation_sign: {rotation_sign}')
     rotation_ratio = 360 * rotation_sign
-    LOGGER.debug('rotation_ratio: {}'.format(rotation_ratio))
+    LOGGER.debug(f'rotation_ratio: {rotation_ratio}')
 
-    # pm.setAttr('{}.input2'.format(rotation_mult), rotation_ratio)
     rotation_mult.input2.set(rotation_ratio)
 
     # set 2*Pi into input 2
-    # pm.setAttr(
-    #     '{}.input2'.format(perimeter_mult), 6.283185307179586476925286766559)
     perimeter_mult.input2.set(6.283185307179586476925286766559)
 
     # Set operation to divide
-    # pm.setAttr('{}.operation'.format(turns_md), 2)
     turns_md.operation.set(2)
 
-    connections = [
-        (translate_input, turns_md.input1X),
-        (perimeter_mult.output, turns_md.input2X),
-        (blend_attr, blend_mult.input1),
-        (turns_md.outputX, rotation_mult.input1),
-        (rotation_mult.output, blend_mult.input2),
-        (blend_mult.output, rotation_attr),
-    ]
+    connections = [(translate_input, turns_md.input1X),
+                   (perimeter_mult.output, turns_md.input2X),
+                   (blend_attr, blend_mult.input1),
+                   (turns_md.outputX, rotation_mult.input1),
+                   (rotation_mult.output, blend_mult.input2),
+                   (blend_mult.output, rotation_attr)]
     for source, destination in connections:
         pm.connectAttr(source, destination)
 

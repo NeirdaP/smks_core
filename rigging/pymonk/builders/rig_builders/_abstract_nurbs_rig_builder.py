@@ -24,6 +24,7 @@ from smks_core.rigging.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
+from smks_core.utils.python.math_tools import SIGNS
 
 
 class _AbstractNurbsRigBuilder(_BaseRigBuilder):
@@ -379,7 +380,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 
-    def _get_tangent_value_attr(self, length, bend_attr, end, signs=(1, -1)):
+    def _get_tangent_value_attr(self, length, bend_attr, end, signs=SIGNS):
         """
         Get the translation value attribute to connect in the tangent nulls
         to increase/decrease stretch.
