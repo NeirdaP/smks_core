@@ -517,6 +517,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                          matrix=True)}
 
             null = self._create_null(name, parent=parent, **kwargs)
+            LOGGER.info(f'Created null: {null} with parent: {parent}')
             self.connect_multi_element(
                 null, Ae.FK_ANIM_NULLS,
                 element_plug_attribute_name=Ae.LIMB_PART_LABEL)
@@ -525,6 +526,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             anim = self._create_anim(name, parent=null,
                                      parent_controller=parent_controller,
                                      **kwargs)
+            LOGGER.info(f'Created anim: {anim} with parent: {parent_controller}')
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 

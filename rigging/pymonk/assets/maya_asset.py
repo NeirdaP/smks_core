@@ -277,7 +277,7 @@ class MayaAsset(_MayaAssetAnimationManager):
             from maya import mel
             import pymel.core as pm
             file_path = ("M:/KABARET_PROJECTS/JOBS/USERS/simonk/generic"
-                         "/calisthenics/calisthenics04.dkAnim")
+                         "/calisthenics/calisthenics05.dkAnim")
             explicit_node_path = False
             all_asset_controllers = self.recursive_child_anims
             pm.select(all_asset_controllers, r=True)

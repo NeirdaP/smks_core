@@ -919,17 +919,23 @@ class AbstractBuilder(MayaLimbModelManager):
         :return: best suitable parent for base controller
         :rtype: pm.nt.Transform
         """
+        LOGGER.info(f'Getting first anim parent for: {self}.')
         if self.is_root:
+            LOGGER.info(f'Returning self.global_anim_grp: {self.global_anim_grp}.')
             return self.global_anim_grp
 
         parent = self.parent
         if not parent.anims:
             # self.init_anim_grp()
+            LOGGER.info(
+                f'Returning self.global_anim_grp: {self.global_anim_grp}.')
             return self.global_anim_grp
         else:
             best_fk_parent = parent.best_fk_anim_parent
             if best_fk_parent:
-                return parent.best_fk_anim_parent
+                LOGGER.info(f'Returning best_fk_parent: {best_fk_parent}.')
+                return best_fk_parent
+        LOGGER.info(f'Returning self.fly_controller: {self.fly_controller}.')
         return self.fly_controller
 
     def _get_negated_attr(self, attr_to_negate):

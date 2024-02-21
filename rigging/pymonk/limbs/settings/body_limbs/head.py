@@ -25,7 +25,7 @@ class Head(CenterLimbSettings):
             (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
-        self._conditional_post_rig_builders = [(True, 'FkStretchRigBuilder'), ]
+        self._conditional_post_rig_builders = [(True, 'FkStretchRigBuilder'),]
 
     @property
     def color(self):

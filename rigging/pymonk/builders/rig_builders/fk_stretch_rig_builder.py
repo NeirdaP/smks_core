@@ -41,7 +41,7 @@ class FkStretchRigBuilder(FkRigBuilder):
                 add.input1.set(obj)
         return add.output
 
-    def _create_stretch_anim(self, joint):
+    def _create_stretch_anim(self, joint, length_value):
         kwargs = {'matrix': pm.xform(joint, q=True, ws=True, matrix=True)}
         radius = joint.radius.get() * .2
         parent = self.fk_anims[-1]
@@ -54,25 +54,50 @@ class FkStretchRigBuilder(FkRigBuilder):
                                          scale=(radius, ) * 3,
                                          parent=stretch_cancel_null, **kwargs)
         neg_translate_attr = self._get_mult_double3_attr(stretch_anim.t,
-                                                         (-1, -1, -1),
+                                                         (0, 0, 0),
+                                                         # (-1, -1, -1),
                                                          extra_part='cancel')
         pm.connectAttr(neg_translate_attr, stretch_cancel_null.t)
         self._set_anim_color(stretch_anim, self.switch_color)
         pm.parentConstraint(stretch_anim, joint)
 
+        settings = []
+        to_lock = []
+        for axis in AXES:
+            for channel in 'rs':
+                to_lock.append(pm.PyNode(f'{stretch_anim}.{channel}{axis}'))
+            values = (0, 0)
+            if axis == self.abs_aim_vector_name:
+                values = (length_value * -0.8, length_value * .8)
+            else:
+                to_lock.append(pm.PyNode(f'{stretch_anim}.t{axis}'))
+            settings.append(values)
+        set_limits(stretch_anim, 't', settings)
+        for attr_to_lock in to_lock:
+            attr_to_lock.set(lock=True)
+
+        model_attr = Ae.MASS_COMP_AMOUNT
+        model_attr.dv = 1
+        anim_mass_comp_attr = self._add_model_attribute(stretch_anim,
+                                                        model_attr)
+        pm.connectAttr(anim_mass_comp_attr, self.mass_comp_amount_attr)
+
         return stretch_anim
 
     def _connect_stretch_and_squash_attrs(self, optional_stretch_ratio_attr,
-                                          optional_mass_comp_attr, item):
+                                          optional_mass_comp_attr, anim, joint):
+        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part='scale')
         for axis in AXES:
             # source = self._get_mass_comp_source_attr(
             #     axis, optional_stretch_ratio_attr, optional_mass_comp_attr)
             source = optional_mass_comp_attr
             if axis == self.abs_aim_vector_name:
                 source = optional_stretch_ratio_attr
-            destination = f'{item}.s{axis}'
             # destination = self._get_mass_comp_destination_attr(item, axis)
-            pm.connectAttr(source, destination, force=True)
+            destination = f'{md}.i2{axis}'
+            pm.connectAttr(source, destination)
+        pm.connectAttr(anim.s, md.input1)
+        pm.connectAttr(md.output, joint.s, force=True)
 
     def _add_double_sys_attr(self, *args, **kwargs):
         model_attr = DoubleAttr(*args, **kwargs)
@@ -108,6 +133,26 @@ class FkStretchRigBuilder(FkRigBuilder):
             if axis == self.abs_aim_vector_name:
                 return pm.PyNode(f'{transform}.t{axis}')
 
+    def _create_children_anims_anchor(self):
+        """
+        Create a null that follows the last skin joint, so that controllers
+        can parent to it and follow the limbs, whether it's in Ik or Fk mode.
+        Better to use on limbs without ik-fk switch, but with ik-fk parent.
+        """
+        tip_joint = self.skin_joints[-1]
+        # try:
+        #     if self.tip_joint:
+        #         tip_joint = self.tip_joint
+        # except MissingPymelLimbAttributeError as e:
+        #     LOGGER.warn(str(e))
+        matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
+        self.children_anims_anchor = self._create_null(
+            Ae.CHILDREN_ANIMS_ANCHOR,
+            parent=self.fly_controller,
+            matrix=matrix)
+        pm.parentConstraint(tip_joint, self.children_anims_anchor)
+        pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
+
     def build(self):
         self._pre_build()
         self._create_tip_joint()
@@ -117,12 +162,11 @@ class FkStretchRigBuilder(FkRigBuilder):
         self._initialize_attribute(Ae.STRETCH_AMOUNT)
         self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
 
-        stretch_anim = self._create_stretch_anim(self.tip_joint)
-
         length_attr = self._get_length_attr(self.extended_skin_joints[0],
                                      self.extended_skin_joints[-1])
         dv = length_attr.get()  # default length value
 
+        stretch_anim = self._create_stretch_anim(self.tip_joint, dv)
         main_translate_attr = self._get_main_translate_attr(stretch_anim)
 
         current_length_attr = self._get_current_length_attr(dv,
@@ -147,24 +191,9 @@ class FkStretchRigBuilder(FkRigBuilder):
         optional_volume_preservation_attr = self._get_optional_mass_comp_attr(
             system_volume_preservation_attr)
 
-        for i, null in enumerate(self.fk_anim_nulls):
-            self._connect_stretch_and_squash_attrs(
-                optional_stretch_ratio_attr, optional_volume_preservation_attr,
-                null)
+        self._connect_stretch_and_squash_attrs(
+            optional_stretch_ratio_attr, optional_volume_preservation_attr,
+            self.fk_anims[0], self.skin_joints[0])
 
-        settings = []
-        to_lock = []
-        for axis in AXES:
-            for channel in 'rs':
-                to_lock.append(pm.PyNode(f'{stretch_anim}.{channel}{axis}'))
-            values = (0, 0)
-            if axis == self.abs_aim_vector_name:
-                values = (dv * -0.8, dv * .8)
-            else:
-                to_lock.append(pm.PyNode(f'{stretch_anim}.t{axis}'))
-            settings.append(values)
-        set_limits(stretch_anim, 't', settings)
-        for attr_to_lock in to_lock:
-            attr_to_lock.set(lock=True)
         self._create_or_update_limb_anim_set((Ae.FK_ANIMS, ))
         self._post_build()

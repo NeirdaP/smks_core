@@ -2,8 +2,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.rigging.pymonk.builders.rig_builders.skin_rig_builder import \
-    SkinRigBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.skin_rig_builder import (
+    SkinRigBuilder)
 
 
 class HeadSkinRigBuilder(SkinRigBuilder):
@@ -21,7 +21,12 @@ class HeadSkinRigBuilder(SkinRigBuilder):
         LOGGER.info(f'Creating parent constraint from leader: {leader}, '
                     f'to follower: {follower}')
         pm.parentConstraint(leader, follower)
-        pm.scaleConstraint(leader,follower)
+
+        # pm.scaleConstraint(leader,follower)
         # pm.connectAttr(leader.sx, follower.sx)
         # pm.connectAttr(leader.sy, follower.sy)
         # pm.connectAttr(leader.sz, follower.sz)
+
+    def build(self):
+        super().build()
+        self._create_children_anims_anchor()
