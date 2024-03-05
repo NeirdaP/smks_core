@@ -429,11 +429,6 @@ class AbstractBuilder(MayaLimbModelManager):
         curve_name = self.naming_convention.get_name(
             self.name_args.get('core_name'), RigElements.NURBS_CURVE,
             side=self.name_args.get('side'), extra_part=name)
-        LOGGER.info('Creating curve:')
-        LOGGER.info(f'    curve_name: {curve_name}')
-        LOGGER.info(f'    degree: {degree}')
-        LOGGER.info(f'    periodic: {periodic}')
-        LOGGER.info(f'    curve_kwargs: {curve_kwargs}')
         nurbs_curve = pm.curve(n=curve_name, d=degree, periodic=periodic,
                                **curve_kwargs)
         self.connect_multi_element(nurbs_curve, pymonk_type)
@@ -919,23 +914,16 @@ class AbstractBuilder(MayaLimbModelManager):
         :return: best suitable parent for base controller
         :rtype: pm.nt.Transform
         """
-        LOGGER.info(f'Getting first anim parent for: {self}.')
         if self.is_root:
-            LOGGER.info(f'Returning self.global_anim_grp: {self.global_anim_grp}.')
             return self.global_anim_grp
 
         parent = self.parent
         if not parent.anims:
-            # self.init_anim_grp()
-            LOGGER.info(
-                f'Returning self.global_anim_grp: {self.global_anim_grp}.')
             return self.global_anim_grp
         else:
             best_fk_parent = parent.best_fk_anim_parent
             if best_fk_parent:
-                LOGGER.info(f'Returning best_fk_parent: {best_fk_parent}.')
                 return best_fk_parent
-        LOGGER.info(f'Returning self.fly_controller: {self.fly_controller}.')
         return self.fly_controller
 
     def _get_negated_attr(self, attr_to_negate):
@@ -972,7 +960,7 @@ class AbstractBuilder(MayaLimbModelManager):
         :param attr: attribute name
         :type attr: str
         """
-        attribute = pm.Attribute(f'{self.model}.{attr}')
+        attribute = pm.PyNode(f'{self.model}.{attr}')
         system_grp = self.root.get_element(Ae.SYSTEM_GRP)
         if pm.objExists(attribute):
             connected_elements = self.get_elements(attr)
@@ -1061,7 +1049,7 @@ class AbstractBuilder(MayaLimbModelManager):
         assert root_model_parent == self.global_limbs_grp, (
             f'{sign}Expected {self.global_limbs_grp} to be {self.root.model}\'s '
             f'parent, got: {root_model_parent}.')
-        LOGGER.info(f'self.root_model.parent: {root_model_parent}.')
+        # LOGGER.info(f'self.root_model.parent: {root_model_parent}.')
 
     def _offset_item_along_axis(self, item, local_axis, offset_value,
                                 offset_blend_attr=None):

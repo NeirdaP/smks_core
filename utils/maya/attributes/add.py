@@ -11,6 +11,7 @@ from smks_core.exceptions import AttributeNameError
 def get_attr_nice_name(ln):
     return ' '.join([_.capitalize() for _ in ln.split('_')])
 
+
 def get_fixed_dv(default_value, min_value, max_value):
     """
     Return the closest value from default value that stays within the min,
@@ -23,19 +24,13 @@ def get_fixed_dv(default_value, min_value, max_value):
     Returns:
 
     """
-    LOGGER.info('getting fixed_dv from:')
-    LOGGER.info(f'    default_value: {default_value}')
-    LOGGER.info(f'    min_value: {min_value}')
-    LOGGER.info(f'    max_value: {max_value}')
-
-
     fixed_dv = default_value
     if min_value:
         fixed_dv = max(fixed_dv, min_value)
     if max_value:
         fixed_dv = min(fixed_dv, max_value)
-    LOGGER.info(f'fixed_dv: {fixed_dv}')
     return fixed_dv
+
 
 def add_attr(
         item, attr_type, ln, nn=None, en=None, min_value=None, max_value=None,
@@ -234,7 +229,6 @@ def add_attr(
     if not new_attrs:
         raise RuntimeError('No attribute was created.')
     new_attr = new_attrs[0]
-    LOGGER.info(f'new_attr: {new_attr}')
     return new_attr
 
 

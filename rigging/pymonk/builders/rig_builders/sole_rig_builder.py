@@ -2,9 +2,10 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.rigging.pymonk.pymonk_exceptions import (
-    SolePlacementError, LimbTypeError, MissingPymelLimbAttributeError,
-    NoFootError, BuilderError, )
+from smks_core.rigging.pymonk.pymonk_exceptions import (SolePlacementError,
+                                                        LimbTypeError,
+                                                        NoFootError,
+                                                        BuilderError, )
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_properties import item_limb_property
 from smks_core.rigging.shapes_lib import ShapePresets
@@ -119,7 +120,6 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of ik_handles for given PymelLimb of it's parents, is any
         :rtype: list
         """
-        LOGGER.debug(f'Getting ik handles from {self}...')
         ik_handles = self.ik_handles
         if not ik_handles:
             return []
@@ -136,12 +136,9 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of ik_handles for given PymelLimb of it's parents, is any
         :rtype: list
         """
-        LOGGER.info(f'Getting ik handles from {self}...')
         ik_handle_nulls = []
         ik_handle_null = self.ik_handle_null
         if not ik_handle_null:
-            LOGGER.info(f'    no {self} has no ik_handle_null, returning: '
-                        f'{ik_handle_nulls}.')
             return ik_handle_nulls
         ik_handle_nulls.append(ik_handle_null)
 
@@ -149,9 +146,6 @@ class SoleRigBuilder(IkRigBuilder):
         if parent:
             parent_ik_handle_nulls = parent.recursive_get_parent_ik_handle_nulls()
             ik_handle_nulls.extend(parent_ik_handle_nulls)
-            LOGGER.info(f'    extending list with parent_ik_handle_nulls:'
-                        f' {parent_ik_handle_nulls}...')
-        LOGGER.info(f'Returning: {ik_handle_nulls}.')
         return ik_handle_nulls
 
     def recursive_get_label_connected_item(self, label_attribute):
@@ -180,7 +174,6 @@ class SoleRigBuilder(IkRigBuilder):
         if self.is_root:
             raise NoFootError('Reached Root without finding any foot.')
         if self.is_foot:
-            LOGGER.info(f'{ind.nt(1)}{self} is a Foot!')
             return self
         return self.parent.recursive_get_foot_parent_limb()
 
@@ -197,10 +190,7 @@ class SoleRigBuilder(IkRigBuilder):
         """
         ind = Indent(0)
         foot_parent_limb = self.foot_parent_limb
-        LOGGER.info(f'{ind.nt(2)}getting ik base anim from {foot_parent_limb}'
-                    f'...')
         ik_base_anim = foot_parent_limb.get_element(Ae.IK_BASE_ANIM)
-        LOGGER.info(f'{ind.nt(2)}ik_base_anim: {ik_base_anim}')
         return ik_base_anim
 
     def _get_foot_ik_offset_anim(self):
@@ -210,12 +200,8 @@ class SoleRigBuilder(IkRigBuilder):
         :return: ik_offset_anim connected to the first foot parent limbs.
         :rtype: pm.nt.Transform
         """
-        ind = Indent(0)
         foot_parent_limb = self.foot_parent_limb
-        LOGGER.info(f'{ind.nt(2)}getting ik base anim from {foot_parent_limb}'
-                    f'...')
         ik_offset_anim = foot_parent_limb.get_element(Ae.IK_OFFSET_ANIM)
-        LOGGER.info(f'{ind.nt(2)}ik_offset_anim: {ik_offset_anim}')
         return ik_offset_anim
 
     def _recursive_get_foot_reverse_ik_anim(self):
@@ -264,8 +250,6 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of last ik controllers
         :rtype: list
         """
-        LOGGER.debug(f'Getting last ik anims from {self}...')
-
         ik_anims = self.ik_anims
         if not ik_anims:
             return ik_anims
@@ -286,7 +270,6 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of last ik root nulls
         :rtype: list
         """
-        LOGGER.debug(f'Getting ik root nulls from {self}...')
         ik_root_null = self.ik_root_null
         if not ik_root_null:
             return ik_root_null
@@ -308,8 +291,6 @@ class SoleRigBuilder(IkRigBuilder):
         :return: list of last ik root nulls
         :rtype: list
         """
-        LOGGER.debug(f'Getting ik root nulls from {self}...')
-
         ik_offset_null = self.ik_offset_null
         if not ik_offset_null:
             return ik_offset_null
@@ -325,14 +306,11 @@ class SoleRigBuilder(IkRigBuilder):
 
     @classmethod
     def _get_sole_labels_from_guides(cls, guide_transforms):
-        ind = Indent(0)
         positions = [pm.xform(guide, q=True, ws=True, t=True) for guide in
                      guide_transforms]
-        LOGGER.info(f'positions: {positions}')
         abs_x_positions = []
         z_positions = []
         for i, position in enumerate(positions):
-            LOGGER.info(f'{i}: {position}')
             x, y, z = position
             abs_x_positions.append(abs(x))
             z_positions.append(z)
@@ -340,39 +318,14 @@ class SoleRigBuilder(IkRigBuilder):
         names = {}
         for guide_transform, position in zip(guide_transforms, positions):
             x, y, z = position
-            LOGGER.info(f'{ind.nt(1)}guide_transform: {guide_transform}')
-            LOGGER.info(f'{ind.nt(2)}x: {x}')
-            LOGGER.info(f'{ind.nt(2)}y: {y}')
-            LOGGER.info(f'{ind.nt(2)}z: {z}')
-
-            LOGGER.info(f'{ind.nt(3)}Checking if x ({x}) == min('
-                        f'abs_x_positions) ({min(abs_x_positions)})')
             if abs(x) == min(abs_x_positions):
-                LOGGER.info(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.IN
-
-            LOGGER.info(f'{ind.nt(3)}Checking if x ({x}) == max('
-                        f'abs_x_positions)'
-                        f' ({max(abs_x_positions)})')
             if abs(x) == max(abs_x_positions):
-                LOGGER.info(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.OUT
-
-            LOGGER.info(f'{ind.nt(3)}Checking if z ({z}) == min(z_positions)'
-                        f' ({min(z_positions)})')
             if z == min(z_positions):
-                LOGGER.info(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.HEEL
-
-            LOGGER.info(f'{ind.nt(3)}Checking if z ({z}) == max(z_positions)'
-                        f' ({max(z_positions)})')
             if z == max(z_positions):
-                LOGGER.info(f'{ind.nt(4)}Yes!')
                 names[guide_transform] = cls.SubPartsNames.TIP
-
-        LOGGER.info(f'{ind.nt()}names dict:')
-        for key, value in names.items():
-            LOGGER.info(f'{ind.nt(1)}- {key}: {value}')
 
         if not len(names) == len(guide_transforms):
             raise SolePlacementError(f'Unable to clearly identify tip, heel, '
@@ -388,19 +341,14 @@ class SoleRigBuilder(IkRigBuilder):
         parent_model = self.parent.model
         parent = self.parent
         all_parent_ik_root_nulls = parent.recursive_get_parent_last_ik_root_null()
-        LOGGER.info(f'all_parent_ik_root_nulls: {all_parent_ik_root_nulls}')
 
         all_parent_ik_offset_nulls = parent.recursive_get_parent_last_ik_offset_null()
-        LOGGER.info(f'all_parent_ik_offset_nulls: {all_parent_ik_offset_nulls}')
 
         all_parent_ik_anims = parent.recursive_get_parent_last_ik_anims()
-        LOGGER.info(f'all_parent_ik_controllers: {all_parent_ik_anims}')
 
         all_parent_ik_handle_nulls = parent.recursive_get_parent_ik_handle_nulls()
-        LOGGER.info(f'all_parent_ik_handle_nulls: {all_parent_ik_handle_nulls}')
 
         parent = self.offset_locators[-1]
-        LOGGER.info(f'parent: {parent}')
 
         toes_parent_limb = self.recursive_get_first_parent_limb_of_type(
             PymonkEnum.TOES)
@@ -409,16 +357,11 @@ class SoleRigBuilder(IkRigBuilder):
         for ik_root_null, ik_offset_null, ik_anim \
                 in zip(all_parent_ik_root_nulls, all_parent_ik_offset_nulls,
                        all_parent_ik_anims):
-            LOGGER.info(f'ik_root_null: {ik_root_null}')
-            LOGGER.info(f'ik_offset_null: {ik_offset_null}')
-            LOGGER.info(f'ik_anim: {ik_anim}')
 
             ik_offset_null_matrix = pm.xform(ik_offset_null, q=True, ws=True,
                                              matrix=True)
             parent_matrix = pm.xform(parent, q=True, ws=True, matrix=True)
 
-            LOGGER.info(f'parenting ik_root_null {ik_root_null} to parent '
-                        f'{parent}...')
             pm.parent(ik_root_null, parent, absolute=True)
 
             after_null_matrix = pm.xform(ik_offset_null, q=True, ws=True,

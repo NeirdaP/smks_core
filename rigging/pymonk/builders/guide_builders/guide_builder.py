@@ -68,6 +68,6 @@ class GuideBuilder(_BaseGuideBuilder):
         LOGGER.info(f'{self} self.split_guides: {self.split_guides}')
         for i, split_guide in enumerate(self.split_guides):
             pm.geometryConstraint(poly_plane, split_guide)
-        LOGGER.info('Runing restore guides position')
+        LOGGER.info('Running restore guides position')
         self._restore_guides_position()
         # self._check_distance_between_guides()

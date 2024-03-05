@@ -31,13 +31,7 @@ def get_attr_kwargs(attr, prefix=''):
             value = pm.attributeQuery(attr.attrName(), n=attr.node(),
                                       **query_args)
         except TypeError as e:
-            LOGGER.warning(str(e))
-            LOGGER.warning(f"Unable to query initial value for {_}, through "
-                         "attributeQuery, using addAttr(q=True) instead")
-            # value = ' '
             query_args['query'] = True
-            LOGGER.warning(f'pm.addAttr(\'{str(attr)}\', **{query_args})')
-            # Use maya.cmds instead of pymel because of error raising in pm
             try:
                 value = pm.addAttr(str(attr), **query_args)
             except TypeError as e2:
@@ -55,11 +49,9 @@ def get_attr_kwargs(attr, prefix=''):
             value = f'{prefix}_{value}'
         elif _ in ('at', 'attributeType'):
             if value in FORBIDDEN_ATTRIBUTE_TYPES:
-                LOGGER.info(f'Ignoring forbidden attributeType {value}.')
                 value = None
         elif _ in ('dt', 'dataType'):
             if value in FORBIDDEN_DATA_TYPES:
-                LOGGER.info(f'Ignoring forbidden attributeType {value}.')
                 value = None
         if value is not None:
             kwargs[_] = value
@@ -82,8 +74,6 @@ def add_kwarg_attribute(dest_item, **kwargs):
     if pm.objExists(new_full_attr_name):
         raise AttributeNameError(f'An attribute named: \'{new_full_attr_name}\''
                                  f' already exists.')
-    LOGGER.info(f'pm.addAttr(\'{dest_item}\', **{kwargs})')
     pm.addAttr(dest_item, **kwargs)
     new_attr = pm.Attribute(new_full_attr_name)
-    LOGGER.debug(f'Returning new_attr \'{new_attr}\' ({type(new_attr)}))')
     return new_attr

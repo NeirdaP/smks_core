@@ -147,6 +147,30 @@ class MayaAsset(_MayaAssetAnimationManager):
     def msh_grp(self):
         return self.get_element(Ae.MSH_GRP)
 
+    @property
+    def patch_file(self):
+        try:
+            return self.get_attribute_value(Ae.PATCH_FILE_PATH)
+        except MissingPymelLimbAttributeError:
+            return None
+
+    @patch_file.setter
+    def patch_file(self, path):
+        LOGGER.info(f'Adding patch_file: {path}')
+        assert path
+        assert isinstance(path, str)
+        assert path.endswith('.py')
+        maya_path = path.replace('\\', '/')
+
+        patch_attr_model = Ae.PATCH_FILE_PATH
+        try:
+            attr = self.get_attribute(patch_attr_model)
+        except MissingPymelLimbAttributeError:
+            attr = self.add_limb_attribute(patch_attr_model)
+            attr = self.get_attribute(patch_attr_model)
+        attr.set(maya_path)
+        LOGGER.info(f'attr.get(): {attr.get()}')
+
     def add_mirror_limb(self, original_limb, mirror_side, original_parent,
                         mirror_vector=(-1, 1, 1)):
         """
@@ -258,8 +282,17 @@ class MayaAsset(_MayaAssetAnimationManager):
         for builder in self.rig_builders:
             builder.set_animation_mode()
 
-    def build_all_rig(self, actorize_msh_grp=False, auto_skin=True,
-                      auto_animate=True):
+    @staticmethod
+    def run_script_from_filepath(script_filepath):
+        LOGGER.info(f'Running patch_file from: {script_filepath}.')
+        try:
+            with open(script_filepath, 'r') as script_file:
+                script_content = script_file.read()
+                exec(script_content)
+        except Exception as e:
+            print(f"Error executing script '{script_filepath}': {e}")
+
+    def build_all_rig(self, actorize_msh_grp=False, auto_skin=True):
         self.root.add_handlers(self.handlers)
         self.root.build_rig(recursive=True)
         self.root.build_post_rig(recursive=True)
@@ -273,17 +306,11 @@ class MayaAsset(_MayaAssetAnimationManager):
                 mass_skin_restore(set_members)
             except Exception as e:
                 LOGGER.warning(str(e))
-        if auto_animate:
-            from maya import mel
-            import pymel.core as pm
-            file_path = ("M:/KABARET_PROJECTS/JOBS/USERS/simonk/generic"
-                         "/calisthenics/calisthenics05.dkAnim")
-            explicit_node_path = False
-            all_asset_controllers = self.recursive_child_anims
-            pm.select(all_asset_controllers, r=True)
-            mel.eval('dkAnimErwin')
-            mel.eval(f'dk_animRead_progress "{file_path}" "'
-                     f'{explicit_node_path}";')
+
+        patch_file = self.patch_file
+        if patch_file:
+            LOGGER.info(f'A patch_file has been found: {patch_file}.')
+            self.run_script_from_filepath(patch_file)
 
     def delete_all_rig(self):
         self.root.add_handlers(self.handlers)

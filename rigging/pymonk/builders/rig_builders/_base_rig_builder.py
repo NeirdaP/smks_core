@@ -118,7 +118,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         if self._switch_anim is None:
             self._switch_anim = self.get_switch_anim_recursive()
         _switch_anim = self._switch_anim
-        LOGGER.info(f'_switch_anim (self): {_switch_anim}')
         if _switch_anim:
             return _switch_anim
         return self.get_element(Ae.SWITCH_ANIM)
@@ -455,7 +454,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                extra_part=f'blend_{i}_{mixed_name}_orient')
         pm.connectAttr(mixed_matrix, bm.inputMatrix)
         added_index = self._add_target_to_blend_matrix_node(bm)
-        LOGGER.info(f'added index: {added_index}')
         pm.connectAttr(item_b.worldMatrix, bm.target[added_index].targetMatrix)
 
         pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
@@ -474,7 +472,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         skin_joints = self.skin_joints
         parent = self._get_best_skin_joint_parent()
         for i, joint in enumerate(skin_joints):
-            LOGGER.info(f'[i: {i}] - Creating blended_orient_{i} for {self}')
             blend_radius = joint.radius.get() * .95
             blend_joint = self._create_joint(f'{str(i + 1)}_blend',
                                              parent=self.global_skin_grp,
@@ -484,7 +481,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             parent = joint
 
     def _duplicate_guide_jnt_shape(self, guide_jnt, controller):
-        LOGGER.debug(f'Duplicating shapes from {guide_jnt} to {controller}...')
         source_shapes = guide_jnt.getShapes(type=MayaShapes.NURBS_CURVE)
         destination_shapes = controller.getShapes(type=MayaShapes.NURBS_CURVE)
         for i, source_shape in enumerate(source_shapes):
@@ -494,10 +490,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             else:
                 destination_shape = destination_shapes[i]
             copy_curve_shape(source_shape, destination_shape)
-
-            LOGGER.debug(f'Applying source_color_index {source_color_index}, '
-                         f'from source_shape {source_shape} to '
-                         f'destination_shape {destination_shape}.')
             set_color_index(destination_shape, source_color_index)
             new_index = destination_shape.overrideColor.get()
 
@@ -515,9 +507,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             name = str(i + 1)
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
-
             null = self._create_null(name, parent=parent, **kwargs)
-            LOGGER.info(f'Created null: {null} with parent: {parent}')
             self.connect_multi_element(
                 null, Ae.FK_ANIM_NULLS,
                 element_plug_attribute_name=Ae.LIMB_PART_LABEL)
@@ -526,7 +516,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             anim = self._create_anim(name, parent=null,
                                      parent_controller=parent_controller,
                                      **kwargs)
-            LOGGER.info(f'Created anim: {anim} with parent: {parent_controller}')
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 

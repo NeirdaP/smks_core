@@ -59,7 +59,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             if dv is not None:
                 model_attribute.dv = dv
         except AttributeError as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
         new_attr = self._add_model_attribute(self.model, model_attribute)
         new_attr_dv = pm.addAttr(new_attr, q=True, dv=True)
         return new_attr

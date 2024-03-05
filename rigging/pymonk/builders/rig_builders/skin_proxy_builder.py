@@ -150,12 +150,10 @@ class SkinProxyBuilder(_AbstractRigBuilder):
                 elif sign == 1:
                     _name = f'{_name}_post'
                 curve_item = self._create_proxy_curve_item(item, i)
-                LOGGER.info(f'curve_item: {curve_item}')
                 count += 1
                 if sign:
                     self.move_item(curve_item, inter=option, sign=sign)
                 curve_items.append(curve_item)
-        LOGGER.debug(f'curve_items: {curve_items}')
         return curve_items
 
     def _create_skin_cluster(self):
@@ -178,20 +176,10 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         start = 0
         end = 0
         for i, joint in enumerate(self.items):
-            LOGGER.info(f'{ind.nt(1)}joint [{i}]: {joint}')
-            LOGGER.info(f'{ind.nt(1)}self.pre_inter [{i}]: {self.pre_inter}')
-            LOGGER.info(f'{ind.nt(1)}self.post_inter [{i}]: {self.post_inter}')
-
             if end:
                 start = end + 1
             end = start + 4
-            LOGGER.info(f'{ind.nt(2)}start: {start}')
-            LOGGER.info(f'{ind.nt(2)}end: {end}')
             loop = vertices[start:end + 1]
-            LOGGER.info(f'{ind.nt(2)}loop: {loop}')
-            LOGGER.info(f'{ind.nt(2)}Setting skinPercent for loop: {loop} on '
-                        f'joint: '
-                        f'{joint}')
             pm.skinPercent(skin_cluster, loop, transformValue=[(joint, 1), ])
 
     def _apply_skin_deformation(self):

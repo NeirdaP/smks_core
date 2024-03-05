@@ -38,41 +38,23 @@ class SkinRigBuilder(_BaseRigBuilder):
             RuntimeError: if no target can be identified for a particular
             fk_controller.
         """
-        LOGGER.info(f'self: {self}')
         fk_joints = self.fk_joints
         joints = fk_joints if fk_joints else self.skin_joints
-        # anims = self._get_fk_anims()
         anims = self.fk_anims
-        LOGGER.info(f'anims: {anims}')
         for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
-            LOGGER.info(f'fk_controller: {fk_controller}')
-            LOGGER.info(f'joint: {joint}')
             if i == 0:
                 first_joint = joint
                 parent_limb_hook = first_joint.getParent()
-                LOGGER.info(f'parent_limb_hook: {parent_limb_hook}')
-                parent = self.parent
                 parent_tip_joint = self.parent.tip_joint
-                LOGGER.info(f'parent: {parent}')
-                LOGGER.info(f'parent.model: {parent.model}')
-                LOGGER.info(f'parent_tip_joint: {parent_tip_joint}')
-                if parent_limb_hook is None:
-                    LOGGER.info('parent_limb_hook is None')
+
                 if parent_limb_hook:
                     if parent_limb_hook == parent_tip_joint:
-                        LOGGER.info(f'parent_limb_hook and '
-                                    f'self.parent_pymel_limb.tip_jnt are the '
-                                    f'same!')
-                        LOGGER.info(f'constraining parent_limb_hook '
-                                    f'{parent_limb_hook} by fk_controller: '
-                                    f'{fk_controller}...')
                         assert fk_controller, (f'Expected fk_controller, '
                                                f'got: {fk_controller}')
                         assert parent_limb_hook, (f'Expected parent_limb_hook, '
                                                   f'got: {parent_limb_hook}')
                         self._constrain_transforms(fk_controller,
                                                    parent_limb_hook)
-            # pm.scaleConstraint(fk_controller, joint)
             assert fk_controller, (f'Expected fk_controller, got:'
                                    f' {fk_controller}')
             assert joint, f'Expected joint, got: {joint}'

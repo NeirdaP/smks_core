@@ -716,7 +716,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         # create nurbs curve with 1 point for each guide
         self._create_curve_from_guides(guides=guides)
 
-    def _create_plane(self, side=None, extra_part=''):
+    def _create_plane(self, side=None, extra_part='guide'):
         base_guide = self.base_guide
         tip_guide = self.tip_guide
         up_guide = self.up_guide
@@ -730,7 +730,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         core_name = self.label
         # force xform output into a tuple to be able to run set in the entire
-        # list afterwards
+        # list afterward
 
         plane_points = [(0, 0, 0), ] * vertices
         plane_name = self.naming_convention.get_name(

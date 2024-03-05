@@ -28,7 +28,6 @@ class FkChainRigBuilder(FkRigBuilder):
         return self.get_elements(Ae.FK_CHAIN_CONNECTED_NULLS)
 
     def _create_fk_anim_connected_nulls(self):
-        LOGGER.info('fk_anim_nulls:')
         fk_anim_nulls = self.fk_anim_nulls
         fk_anims = self.fk_anims
 
@@ -39,8 +38,6 @@ class FkChainRigBuilder(FkRigBuilder):
             f'{fk_anim_nulls_amount}, {fk_anims_amount}.')
         for i, (fk_anim_null, fk_anim) in enumerate(
                 zip(fk_anim_nulls, fk_anims)):
-            LOGGER.info(f'    - fk_anim_null: {fk_anim_null}')
-            LOGGER.info(f'    - fk_anim: {fk_anim}')
             fk_anim_parent = fk_anim.getParent()
             assert fk_anim.getParent() == fk_anim_null, (
                 f'Expected that fk_anim {fk_anim}\'s parent be fk_anim null: '

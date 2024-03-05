@@ -55,7 +55,7 @@ class LimbSettingsManager(object):
         try:
             return limb_class()
         except TypeError as e:
-            LOGGER.warning(str(e))
+            LOGGER.debug(str(e))
             return Custom(limb_type)
 
     @classmethod

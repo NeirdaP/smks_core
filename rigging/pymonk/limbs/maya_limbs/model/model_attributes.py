@@ -104,6 +104,7 @@ class AttributesEnum:
     ASSET_NAME = StringAttr('asset_name')
 
     BACKGROUND_PATH = StringAttr('background_path')
+    PATCH_FILE_PATH = StringAttr('patch_file_path')
     BACKGROUND_POS = Short2Attr('background_pos')
     BACKGROUND_SCALE = DoubleAttr('background_scale',
                                   min_value=0.1)
