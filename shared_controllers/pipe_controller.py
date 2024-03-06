@@ -1,6 +1,9 @@
 from smks_core.logging import LOGGER
 
-from smks_core.pipe import kabaret_tools as kbt
+from smks_core.pipe.kabaret_tools import (get_current_task,
+                                          get_asset_from_task, get_asset_name,
+                                          get_project_from_task,
+                                          get_project_name, )
 from smks_core.pipe.path_tools import (prepare_directory,
                                        get_task_asset_structure_file_path, )
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -15,21 +18,37 @@ class PipeController(object):
     def __init__(self):
         super().__init__()
 
-    @staticmethod
-    def get_kabaret_asset_name():
+    @property
+    def current_task(self):
+        """
+        Returns (Kabaret Task):
+        """
+        return get_current_task()
+
+    @property
+    def project(self):
+        return get_project_from_task(self.current_task)
+
+    @property
+    def project_name(self):
+        return get_project_name(self.project)
+
+    @property
+    def asset(self):
+        """
+        Returns (Kabaret Asset): Kabaret asset from current task
+        """
+        return get_asset_from_task(self.current_task)
+
+    @property
+    def asset_name(self):
         """
         Get asset name from current Maya Kabaret Scene
         """
         try:
-            current_task = kbt.get_current_task()
-            LOGGER.debug('current_task: {}'.format(current_task))
-            asset_instance = kbt.get_asset_from_task(current_task)
-            LOGGER.debug('asset_instance: {}'.format(asset_instance))
-            asset_name = kbt.get_asset_name(asset_instance)
-            LOGGER.debug('asset_name: {}'.format(asset_name))
-            return asset_name
+            return get_asset_name(self.asset)
         except AttributeError as e:
-            LOGGER.warning('Unable to get asset name because: {}'.format(e))
+            LOGGER.warning(f'Unable to get asset name because: {e}')
             LOGGER.warning('Returning empty string.')
             return ''
 

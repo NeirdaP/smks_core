@@ -111,11 +111,6 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
 
     to mismatching_list1 from mismatching_list2 after search and replace
     """
-    LOGGER.debug('mismatching_list1: {}'.format(mismatching_list1))
-    LOGGER.debug('mismatching_list2: {}'.format(mismatching_list2))
-    LOGGER.debug('search: {}'.format(search))
-    LOGGER.debug('replace: {}'.format(replace))
-
     if not mismatching_list1:
         raise NameError("mismatching_list1 is empty")
 
@@ -123,49 +118,35 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
         raise NameError("mismatching_list2 is empty")
 
     if mismatching_list1 and mismatching_list2:
-        LOGGER.debug('mismatching_list1', mismatching_list1)
-        LOGGER.debug('mismatching_list2', mismatching_list2)
-
         alt_items1 = []
         alt_items2 = []
         for item in mismatching_list1:
-            LOGGER.debug("item: '{}'...".format(item))
             if item in mismatching_list2:
-                raise NameError(
-                    "item {} from mismatching_list1 already matches "
-                    "an item from mismatching_list2."
-                    .format(item)
-                )
+                raise NameError(f"item {item} from mismatching_list1 already "
+                                f"matches an item from mismatching_list2.")
             else:
                 found = 0
                 for src, rplc in zip(search, replace):
                     if found == 0:
                         alt_item = item.replace(src, rplc)
-                        LOGGER.debug(
-                            "Checking if alt_item '{}' exists..."
-                            .format(alt_item))
                         if alt_item in mismatching_list2:
                             found = 1
-                            LOGGER.debug("Found: '{}' ".format(alt_item))
                             alt_items1.append(item)
                             alt_items2.append(alt_item)
                         else:
                             LOGGER.debug('No')
-
-        LOGGER.debug('alt_items1', alt_items1)
-        LOGGER.debug('alt_items2', alt_items2)
-
-        LOGGER.debug(
-            'After mismatching list, only following attribute couples can be '
-            'identified:')
-        for alt_item1, alt_item2 in zip(alt_items1, alt_items2):
-            LOGGER.debug('    {}  <->  {}'.format(alt_item1, alt_item2))
         return alt_items1, alt_items2
 
 
 def extract_digits(input_str):
-    """Return a list constaining every positive digit from the given string."""
+    """Return a list containing every positive digit from the given string."""
     return [_ for _ in input_str if _.isdigit()]
+
+
+def as_list(obj):
+    if type(obj) in (tuple, list):
+        return list(obj)
+    return [obj]
 
 
 # def print_list(input_list, label, indent=0):
@@ -176,38 +157,24 @@ def extract_digits(input_str):
 #     for _ in input_list:
 #         LOGGER.info('{}- {}'.format(SPACE * (1 + indent), _))
 
+def plural(input_list):
+    """
+    :return: 's' only if input_list has a two or more length
+    :rtype: str
+    """
+    assert type(input_list) in (list, tuple), (f'Expected an input_list of '
+                                               f'type: {list}, {tuple}, got: '
+                                               f'{type(input_list)}.')
+    return 's' * (len(input_list) > 1)
+
 
 def print_list(input_list, list_name, indent=0):
     """
     print a list using LOGGER.info and indents for clarity
     """
     LOGGER.info(
-        '{0}- {1} {2}{3}: {4}'.format(
-            SPACE * indent,
-            len(input_list),
-            list_name,
-            's' * (len(input_list) > 1),
-            input_list
-        )
-    )
-
-
-def as_list(obj):
-    if type(obj) in (tuple, list):
-        return list(obj)
-    return [obj]
-
-
-def plural(input_list):
-    """
-        :return: 's' only if input_list has a two or more length
-        :rtype: str
-        """
-    if type(input_list) not in (list, tuple):
-        raise TypeError(
-            'input_list should either be of type {} or {}, got {}'.format(
-                list, tuple, type(input_list)))
-    return 's' * (len(input_list) > 1)
+        f'{SPACE * indent}- {len(input_list)} {list_name}{plural(input_list)}: '
+        f'{input_list}')
 
 
 def string_as_list(string_input):

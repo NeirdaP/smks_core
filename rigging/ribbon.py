@@ -171,20 +171,31 @@ class Ribbon(object):
         for u in range(self.u_joints):  # Pour chaque point en U
             u_step = 1.0 / self.u_joints
             for v in range(self.v_joints):  # Pour chaque point en V
+                base_name = f'follicle_{u}_{v}'
                 v_step = 1.0 / self.v_joints
-                follicle_transform = pm.createNode('transform', n=f'follicle_{u}_{v}')
-                follicle_shape = pm.createNode('follicle', p=follicle_transform, n=f'follicle_{u}_{v}Shape')
+                follicle_transform = pm.createNode('transform', n=base_name)
+                follicle_shape = pm.createNode('follicle',
+                                               p=follicle_transform,
+                                               n=f'{base_name}Shape')
 
                 # Attach follicule to NURBS surface
-                pm.connectAttr(nurbs_surface + '.local', follicle_shape + '.inputSurface')
-                pm.connectAttr(nurbs_surface.getShape() + '.worldMatrix[0]', follicle_shape + '.inputWorldMatrix')
+                # pm.connectAttr(nurbs_surface + '.local', follicle_shape + '.inputSurface')
+                nurbs_surface.local.connect(follicle_shape.inputSurface)
+                # pm.connectAttr(nurbs_surface.getShape() + '.worldMatrix[0]', follicle_shape + '.inputWorldMatrix')
+                nurbs_surface.getShape().worldMatrix[0].connect(
+                    follicle_shape.inputWorldMatrix)
 
-                pm.connectAttr(follicle_shape + '.outRotate', follicle_transform + '.rotate')
-                pm.connectAttr(follicle_shape + '.outTranslate', follicle_transform + '.translate')
+                # pm.connectAttr(follicle_shape + '.outRotate', follicle_transform + '.rotate')
+                follicle_shape.outRotate.connect(follicle_transform.rotate)
+                # pm.connectAttr(follicle_shape + '.outTranslate', follicle_transform + '.translate')
+                follicle_shape.outTranslate.connect(
+                    follicle_transform.translate)
 
                 # Définissez les paramètres du follicule en fonction des coordonnées UV de la surface NURBS
-                pm.setAttr(follicle_shape + '.parameterU', u_step * .5  + u * u_step)
-                pm.setAttr(follicle_shape + '.parameterV', v_step * .5 + v * v_step)
+                # pm.setAttr(follicle_shape + '.parameterU', u_step * .5  + u * u_step)
+                follicle_shape.parameterU.set(u_step * .5  + u * u_step)
+                # pm.setAttr(follicle_shape + '.parameterV', v_step * .5 + v * v_step)
+                follicle_shape.parameterV.set(v_step * .5 + v * v_step)
                 self.follicles.append(follicle_transform)
 
     def _get_half_stretch_ratio_attr(self, curve_from_surf_node,
@@ -228,27 +239,20 @@ class Ribbon(object):
 
     def add_mass_compensation(self):
         """Add Mass Compensation."""
-        # loft_shape = pm.listRelatives(self.geometry, shapes=True)[0]
         curve_from_surf_node = pm.createNode('curveFromSurfaceIso',
                                              name=f'{self.base_name}_crvFromSurf')
         curve_info_node = pm.createNode('curveInfo',
                                         name=f'{self.base_name}_curveInfo')
 
-        # pm.connectAttr(
-        #     '{}.worldSpace[0]'.format(loft_shape),
-        #     '{}.inputSurface'.format(curve_from_surf_node))
-        pm.connectAttr(self.geometry.getShape().worldSpace[0],
-                       curve_from_surf_node.inputSurface)
-        # pm.setAttr(
-        #     '{}.isoparmDirection'.format(curve_from_surf_node), 0)
+        # pm.connectAttr(self.geometry.getShape().worldSpace[0],
+        #                curve_from_surf_node.inputSurface)
+        self.geometry.getShape().worldSpace[0].connect(
+            curve_from_surf_node.inputSurface)
         curve_from_surf_node.isoparmDirection.set(1)
-        # pm.setAttr('{}.isoparmValue'.format(curve_from_surf_node), .5)
         curve_from_surf_node.isoparmValue.set(1)
-        # pm.connectAttr(
-        #     '{}.outputCurve'.format(curve_from_surf_node),
-        #     '{}.inputCurve'.format(curve_info_node))
-        pm.connectAttr(curve_from_surf_node.outputCurve,
-                       curve_info_node.inputCurve)
+        # pm.connectAttr(curve_from_surf_node.outputCurve,
+        #                curve_info_node.inputCurve)
+        curve_from_surf_node.outputCurve.connect(curve_info_node.inputCurve)
         rest_length = curve_info_node.arcLength.get()
 
         add_attr(self.system_grp, attr_type='separator', ln='length_info',
@@ -264,22 +268,27 @@ class Ribbon(object):
         mass_comp_attr = add_attr(self.system_grp, 'double',
                                   'mass_compensation', dv=1.0)
 
-        pm.connectAttr(curve_info_node.arcLength, current_length_attr)
+        # pm.connectAttr(curve_info_node.arcLength, current_length_attr)
+        curve_info_node.arcLength.connect(current_length_attr)
 
         # divide to get stretch ratio
         stretch_ratio_md = pm.createNode('multiplyDivide',
                                          n=f'{self.base_name}_stretch_ratio_md')
         # pm.setAttr('{}.operation'.format(stretch_ratio_md), 2)
         stretch_ratio_md.operation.set(2)
-        pm.connectAttr(current_length_attr, stretch_ratio_md.input1X)
-        pm.connectAttr(rest_length_attr, stretch_ratio_md.input2X)
-        pm.connectAttr(stretch_ratio_md.outputX, stretch_ratio_attr)
+        # pm.connectAttr(current_length_attr, stretch_ratio_md.input1X)
+        current_length_attr.connect(stretch_ratio_md.input1X)
+        # pm.connectAttr(rest_length_attr, stretch_ratio_md.input2X)
+        rest_length_attr.connect(stretch_ratio_md.input2X)
+        # pm.connectAttr(stretch_ratio_md.outputX, stretch_ratio_attr)
+        stretch_ratio_md.outputX.connect(stretch_ratio_attr)
 
         # stretch_ratio_attr = mass_conservation.get_stretch_ratio_attr(self.base_name)
 
         mass_comp_output = mass_conservation.add_mass_conservation(
             stretch_ratio_attr, core_name=self.base_name, side=self.side)
-        pm.connectAttr(mass_comp_output, mass_comp_attr)
+        # pm.connectAttr(mass_comp_output, mass_comp_attr)
+        mass_comp_output.connect(mass_comp_attr)
 
         for joint in self.follower_joints:
             for axis in 'xyz':
@@ -290,16 +299,16 @@ class Ribbon(object):
                 destination = f'{joint}.s{axis}'
                 connections = pm.listConnections(destination, p=True)
                 if connections:
-                    LOGGER.debug(f'Found {len(connections)} already existing '
-                                 f'connection on destination attr {destination}')
                     for connection in connections:
-                        LOGGER.debug('{}- {}'.format(SPACE, connection))
                         mult = pm.createNode('multDoubleLinear',
                                              name='_'.join([self.base_name, 'mass', 'comp', 'mult']))
-                        pm.connectAttr(connection, f'{mult}.input1')
-                        pm.connectAttr(f'{mult}.output', destination, force=True)
+                        # pm.connectAttr(connection, f'{mult}.input1')
+                        connection.connect(mult.input1)
+                        # pm.connectAttr(f'{mult}.output', destination, force=True)
+                        mult.output.connect(destination, force=True)
                         destination = f'{mult}.input2'
-                pm.connectAttr(source, destination)
+                # pm.connectAttr(source, destination)
+                source.connect(destination)
 
         for i in range(2):
             half_stretch_ratio_attr = self._get_half_stretch_ratio_attr(

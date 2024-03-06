@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.logging import LOGGER, SPACE
 from smks_core.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.utils.maya.node_types import NodeTypes
@@ -442,9 +442,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         leader_anims = {}
         for i, (null, radius) in enumerate(zip(nulls, radii)):
             _scale = (radius * scale_factor,) * 3
-            LOGGER.info(f'    - [{i}] null: {null}')
-            LOGGER.info(f'    - [{i}] radius: {radius}')
-            LOGGER.info(f'    - [{i}] using scale: {_scale}')
             if i and i < len(nulls) - 1:
                 leader_anim = self._create_bend_anim(
                     name=labels[i],
@@ -487,21 +484,16 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return anims
 
     def _get_length_attr(self, length_curve):
-        ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}Adding mass compensation on {self} '
-                     f'ribbon...')
         # length_curve = self.length_curve
         assert length_curve is not None, f'Expected a length_curve, got: ' \
                                          f'{length_curve} of type: ' \
                                          f'{type(length_curve)}'
 
         curve_info_node = self._create_node(NodeTypes.CURVE_INFO)
-        LOGGER.info(f'{ind.nt(1)}curve_info_node: {curve_info_node}')
 
         pm.connectAttr(length_curve, curve_info_node.inputCurve)
 
         current_length = curve_info_node.arcLength.get()
-        LOGGER.info(f'{ind.nt(1)}current_length: {current_length}')
 
         self._add_attr('separator', ln='length_info', nn='[LENGTH INFO]')
         rest_length_attr = self._add_attr('double', 'rest_length',

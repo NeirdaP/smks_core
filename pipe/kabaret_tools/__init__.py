@@ -95,6 +95,10 @@ def get_project_from_task(task):
     return task.root().project()
 
 
+def get_project_name(project):
+    return project.name()
+
+
 def get_project_path(project):
     return project.path()
 

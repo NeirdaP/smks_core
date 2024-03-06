@@ -30,7 +30,6 @@ from smks_core.utils.maya.skinning.skin_weights import set_skin_data_from_dict
 
 
 SKIN_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('skin')
-LOGGER.debug('SKIN_ATTR_NAME: {}'.format(SKIN_ATTR_NAME))
 
 
 class SurfaceAssociationsEnum:
@@ -391,21 +390,13 @@ def check_file_format_compatibility(file_format):
     :param file_format: file extension (string, unicode)
     :rtype: bool
     """
-    ind = Indent(0)
-    LOGGER.debug(f'{ind.nt()}Checking {file_format} file format compatibility '
-                 f'with current maya version...')
-    LOGGER.debug(f'{ind.nt(1)}file_format: {file_format}')
-
     maya_version = scene.maya_version()
-    LOGGER.debug(f'{ind.nt(1)}maya_version: {maya_version}')
     if file_format.lower() != 'xml' and maya_version < 2020:
         raise MayaVersionError(f'{file_format} file format for '
                                           f'deformerWeights function is only '
                                           f'supported in Maya version 2020 and '
                                           f'above.\nYour current version of '
                                           f'Maya is: {maya_version}')
-    LOGGER.debug(f'{ind.nt(1)}file_format: {file_format} is compatible with '
-                 f'maya_version: {maya_version}.')
     return True
 
 
@@ -421,8 +412,8 @@ def get_skin_data_dict_info(skin_data_dict, info):
         for shape_dict in shapes_list:
             infos.append(shape_dict.get(info))
         return infos
-    elif info in (
-            'deformer', 'source', 'shape', 'layer', 'defaultValue', 'points'):
+    elif info in ('deformer', 'source', 'shape', 'layer', 'defaultValue',
+                  'points'):
         weights_list = deformer_weight_dict.get('weights')
         infos = []
         for weights_dict in weights_list:
@@ -437,28 +428,18 @@ def get_influences_from_skin_data_dict(skin_data_dict):
 
 def restore_skin(item, file_path, ignore_missing=False):
     """
-    Function that imports skin data from a json file onti given item
+    Function that imports skin data from a json file onto given item
     """
     ind = Indent(0)
     skin_cluster = get_skin_cluster(item)
 
     basename = os.path.basename(file_path)
-    LOGGER.debug(f'{ind.nt(1)}basename: {basename}')
-
-    file_name, file_extension = os.path.splitext(basename)
-    LOGGER.debug(f'{ind.nt(1)}file_name: {file_name}')
-    LOGGER.debug(f'{ind.nt(1)}file_extension: {file_extension}')
 
     skin_influences = get_skin_influences_from_file(file_path)
-    # LOGGER.debug(f'{ind.nt(1)}skin_data_dict: {skin_data_dict}')
-    # skin_influences = get_influences_from_skin_data_dict(skin_data_dict)
-    LOGGER.debug(f'{ind.nt(1)}skin_influences {len(skin_influences)}: '
-                 f'{skin_influences}')
+
     if not skin_cluster:
         skin_cluster = create_skin_cluster(item, skin_influences,
                                            ignore_missing=ignore_missing)
-
-    LOGGER.debug(f'skin_cluster: {skin_cluster}')
 
     result = import_skin(item, file_path)
 
@@ -476,24 +457,14 @@ def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):
         edit=True,
         status='Reading Skin Data\'s degree {}'.format(degree),
         maxValue=max_value + len(adict))
-    LOGGER.debug(f'{ind.nt()}max_value: {max_value}')
 
     for key in list(adict.keys()):
-        LOGGER.debug('')
-        LOGGER.debug(f'{ind.nt()}- key: {key}')
         value = adict.get(key)
-        LOGGER.debug(f'{ind.nt(1)}value: (type: {type(value)}) '
-                     f'{isinstance(value, dict)}')
         if key == k:
-            LOGGER.debug(f'{ind.nt(2)}found a {key} key!')
             # replaced_value = value.replace(*remap)
             replaced_value = f'{value}{suffix}'
-            LOGGER.debug(f'{ind.nt(3)}replacing value {value} by '
-                         f'{replaced_value}')
             adict[key] = replaced_value
         elif isinstance(value, dict):
-            LOGGER.debug(f'{ind.nt(2)}value is a dict, recursively calling '
-                         f'function...')
             remap_skin_data(
                 value, k, suffix=suffix, degree=degree + 1,
                 max_value=max_value + len(value))
@@ -526,23 +497,12 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
     if not skin_cluster:
         raise HistoryError('Given item has no skinCluster input.')
 
-    LOGGER.debug(f'Importing skin_cluster: {skin_cluster}')
-    # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
-    # LOGGER.debug('file_name: {}'.format(file_name))
-    # file_path = '.'.join([file_path, ext])
-    LOGGER.debug(f'file_path: {file_path}')
-
     dirname = os.path.dirname(file_path)
-    LOGGER.debug(f'dirname: {dirname}')
     dirname = files.get_maya_path(dirname)
-    LOGGER.debug(f'dirname (fixed): {dirname}')
 
     basename = os.path.basename(file_path)
-    LOGGER.debug(f'basename: {basename}')
 
     if remap:
-        LOGGER.debug('Remaping through new {} file creation'.format(
-            SKIN_DATA_EXT))
         if SKIN_DATA_EXT != ext:
             raise RuntimeError(f'Expected a file extention of type \'{ext}\', '
                                f'got \'{SKIN_DATA_EXT}\'')
@@ -565,16 +525,11 @@ def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
         # add a 'remaped' suffix to the file name to save it to a different
         # location
         remaped_file_path = os.path.join(dirname, basename)
-        LOGGER.debug(f'remaped_file_path: {remaped_file_path}')
 
         json_tools.write_file(skin_data_dict, remaped_file_path,
                               progress_callback=False)
 
     method = 'index'
-    LOGGER.info(f"pm.deformerWeights('{basename}', im=True, "
-                 f"deformer={skin_cluster}, format='{ext}', method='{method}', "
-                 f"remap='{remap}', path='{dirname}')")
-
     result = pm.deformerWeights(basename,
                                 im=True,
                                 deformer=skin_cluster,
@@ -591,59 +546,29 @@ def export_skin(item, file_path, ext=SKIN_DATA_EXT):
     if not item:
         raise RuntimeError('Cannot export skin from \'{}\'.'.format(item))
     deformers = get_skin_cluster(item)
-    LOGGER.debug(f'Exporting deformers: {deformers}')
-    # file_name = '{}.xml'.format(item.shortName(stripNamespace=True))
-    # LOGGER.debug('file_name: {}'.format(file_name))
-    # file_path = '.'.join([file_path, ext])
-    LOGGER.debug(f'file_path: {file_path}')
 
     dirname = os.path.dirname(file_path)
-    LOGGER.debug(f'dirname: {dirname}')
-
-    # dirname = dirname.replace('\\', '/')
-    # LOGGER.debug('dirname (fixed): {}'.format(dirname))
 
     check_file_format_compatibility(ext)
     path_tools.prepare_directory(dirname)
 
     basename = os.path.basename(file_path)
-    LOGGER.debug('basename: {}'.format(basename))
 
-    LOGGER.debug(
-        'pm.deformerWeights(\'{}\', export=True, deformer={}, format={}, '
-        'path=\'{}\')'.format(basename, deformers, ext, dirname))
-    export_path = pm.deformerWeights(
-        basename,
-        export=True,
-        deformer=deformers,
-        # format=ext,
-        path=dirname)
-    LOGGER.debug('Exported deformer weights to: {}'.format(
-        files.get_windows_path(export_path)))
+    export_path = pm.deformerWeights(basename, export=True, deformer=deformers,
+                                     # format=ext,
+                                     path=dirname)
     return export_path
 
 
 def get_missing_influences(skin_data):
     """Get a list of every missing influence from a skin data."""
     influences = skin_data.get('influences')
-    base_amount = len(influences)
     missing_influences = []
     for influence in influences:
         if not mc.objExists(influence):
-            LOGGER.warning(
-                "{}- influence: '{}' does not exist in the current scene and "
-                "will be ignored.".format(SPACE, influence))
+            LOGGER.warning(f"{SPACE}- influence: '{influence}' does not exist "
+                           f"in the current scene and will be ignored.")
             missing_influences.append(influence)
-
-    # LOGGER.debug(base_amount)
-    # LOGGER.debug(len(influences))
-    LOGGER.debug(
-        'influences ({}/{}): {}'.format(
-            len(influences), base_amount, influences))
-    for influence in influences:
-        LOGGER.debug('{}- {}'.format(SPACE, influence))
-    # LOGGER.debug('weights: {}'.format(weights))
-
     return missing_influences
 
 
@@ -653,27 +578,24 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
 
     updated_influences = []
     for i, influence in enumerate(influences):
-        LOGGER.debug('{}- [{}] {}'.format(SPACE, i, influence))
+        LOGGER.debug(f'{SPACE}- [{i}] {influence}')
         updated_influences.append(influence)
         if not mc.objExists(influence):
-            LOGGER.warning("{}influence '{}' does not exist!".format(
-                SPACE * 2, influence))
+            LOGGER.warning(f"{SPACE * 2}influence '{influence}' does not "
+                           f"exist!")
             if influence in new_influences:
                 new_influence = new_influences.get(influence)
-                LOGGER.debug(
-                    "{}Found one matching new influence: '{}'".format(
-                        SPACE * 3, new_influence))
                 if mc.objExists(new_influence):
                     updated_influences[i] = new_influence
                 else:
-                    raise RuntimeError(
-                        "new_influence '{}' meant to replace '{}' does not "
-                        "exist either!".format(new_influence, influence))
+                    raise RuntimeError(f"new_influence '{new_influence}' "
+                                       f"meant to replace '{influence}' does "
+                                       f"not exist either!")
 
-    if len(updated_influences) != len(influences):
-        raise IndexError(
-            'updated_influences ({}) and influences ({}) do not have the same '
-            'length!'.format(len(updated_influences), len(influences)))
+    updated_length = len(updated_influences)
+    inf_length = len(influences)
+    assert updated_length == inf_length, (f'Expected the same length, got: '
+                                          f'{updated_length}, {inf_length}')
 
     updated_skin_dict = {}
     for key, value in skin_data.items():
@@ -681,9 +603,6 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
             updated_skin_dict[key] = updated_influences
         else:
             updated_skin_dict[key] = value
-
-    # LOGGER.debug('updated_skin_dict')
-    # pprint.pprint(updated_skin_dict)
 
 
 # def get_mirror_influences(src_item, dest_item, replace=('l', 'r')):
@@ -711,8 +630,6 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     :return:
     :rtype:
     """
-    LOGGER.debug('Transferring skin {} -> {}'.format(
-        source_geometry, dest_geometry))
     current_task = kbt.get_current_task()
 
     # skin_export_path = kbt.get_item_skin_export_path_from_task(

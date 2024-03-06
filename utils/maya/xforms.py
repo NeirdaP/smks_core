@@ -1,20 +1,22 @@
-import pprint
-
-from smks_core.logging import LOGGER, SPACE, Indent
 import math
+
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
 
+from smks_core.logging import LOGGER, Indent
+from smks_core.exceptions import ParallelError
+
 from smks_core.utils.python.list_tools import as_list, is_empty_list_of_lists
-from . import scene
-from ...exceptions import ParallelError
-from .pymel_tools import get_pm_types
-from ..python.math_tools import get_normalized_vector, similar_float_lists
-from ..python.math_tools import get_difference_vector
-from ..python.math_tools import get_dot_product
-from ..python.math_tools import get_coordinates_average
-from ..python.math_tools import get_max_distance
+from smks_core.utils.python.math_tools import (get_normalized_vector,
+                                               similar_float_lists)
+from smks_core.utils.python.math_tools import get_difference_vector
+from smks_core.utils.python.math_tools import get_dot_product
+from smks_core.utils.python.math_tools import get_coordinates_average
+from smks_core.utils.python.math_tools import get_max_distance
+
+from smks_core.utils.maya import scene
+from smks_core.utils.maya.pymel_tools import get_pm_types
 
 
 class MayaXforms():
@@ -491,7 +493,6 @@ def set_limits(item, channel, settings):
     Raises:
         ValueError if none of the sub tuples or lists contain any value
     """
-    LOGGER.info(f'Setting limit to item: {item} on channel: {channel} ...')
     assert type(settings) in (tuple, list)
     assert channel in 'trs'
     assert len(channel) == 1
@@ -503,26 +504,18 @@ def set_limits(item, channel, settings):
     kwargs = {}
     axes = 'xyz'
     for i, axis_settings in enumerate(settings):
-        LOGGER.info(f'    i, axis_settings: {i}, {axis_settings}')
         axis = axes[i]
-        LOGGER.info(f'    axis: {axis}')
         if axis_settings:
-            LOGGER.info(f'        axis_settings: {axis_settings}')
             assert len(axis_settings) == 2
 
             enables = []
             limits = []
             for m, limit in enumerate(axis_settings):
-                LOGGER.info(f'            m, limit: {m}, {limit}')
                 not_none = limit is not None
                 enables.append(not_none)
                 limits.append(limit if not_none else 0)
             kwargs[f'e{channel}{axis}'] = enables
             kwargs[f'{channel}{axis}'] = limits
-            LOGGER.info(f'kwargs: {kwargs}')
-
-    LOGGER.info(f'limit kwargs:')
-    pprint.pprint(kwargs)
     if not kwargs:
         raise ValueError(f'Unable to define limit kwargs from settings:'
                          f' {settings}')

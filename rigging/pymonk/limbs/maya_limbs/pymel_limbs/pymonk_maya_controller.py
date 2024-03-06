@@ -164,12 +164,3 @@ class PymonkMayaController(MayaUIController):
         """
         color_index = item.getShape().overrideColor.get()
         return get_rgb_code_from_index(color_index)
-
-    @staticmethod
-    def get_file_path():
-        file_filter = "All Files (*.*)"
-        user_choice = pm.fileDialog2(startingDirectory='c:\\',
-                                     fileFilter=file_filter, fileMode=1)
-        if user_choice:
-            user_file_path = user_choice[0]
-            return os.path.normpath(user_file_path)

@@ -51,17 +51,26 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @staticmethod
     def _disconnect_inverse_scale(joint):
-        inv_s_attr = joint.inverseScale
-        LOGGER.info(f'disconnecting whatever is connected to: {inv_s_attr}')
-        inc_connections = pm.listConnections(inv_s_attr, p=True, s=True,
-                                             d=False)
-        if inc_connections:
-            assert len(inc_connections) == 1, ('Expected a single input '
-                                               f'connection from {inv_s_attr} '
-                                               f'got: {inc_connections}.')
-            LOGGER.info(f'    disconnecting {inc_connections[0]} from'
-                        f' {inv_s_attr}...')
-            pm.disconnectAttr(inc_connections[0], inv_s_attr)
+        """
+        Disconnecting whatever is connected to
+        Args:
+            joint (pm.nt.Joint): joint node
+
+        Returns:
+            None
+        """
+        joint.inverseScale.disconnect()
+        # inv_s_attr = joint.inverseScale
+        # LOGGER.info(f'disconnecting whatever is connected to: {inv_s_attr}')
+        # inc_connections = pm.listConnections(inv_s_attr, p=True, s=True,
+        #                                      d=False)
+        # if inc_connections:
+        #     assert len(inc_connections) == 1, ('Expected a single input '
+        #                                        f'connection from {inv_s_attr} '
+        #                                        f'got: {inc_connections}.')
+        #     LOGGER.info(f'    disconnecting {inc_connections[0]} from'
+        #                 f' {inv_s_attr}...')
+        #     pm.disconnectAttr(inc_connections[0], inv_s_attr)
 
     @staticmethod
     def _is_null(item):
@@ -1041,11 +1050,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         blend_colors.color2R.set(default_value)
         pm.connectAttr(self.mass_comp_amount_attr, blend_colors.blender)
         self.optional_mass_comp_node = blend_colors
-        LOGGER.info(f'self.optional_mass_comp_node: '
-                    f'{self.optional_mass_comp_node}')
-
         element = self.get_element(Ae.OPTIONAL_MASS_COMP_NODE)
-        LOGGER.info(f'element: {element}')
         return blend_colors.outputR
 
     def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,
