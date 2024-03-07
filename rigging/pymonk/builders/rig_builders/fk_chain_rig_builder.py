@@ -45,7 +45,7 @@ class FkChainRigBuilder(FkRigBuilder):
             kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True, matrix=True),
                       'parent': fk_anim_null}
             fk_chain_connected_null = self._create_null(
-                f'{i}_fk_chain_connected', **kwargs)
+                f'{i + 1}_fk_chain_connected', **kwargs)
             self.connect_multi_element(
                 fk_chain_connected_null, Ae.FK_CHAIN_CONNECTED_NULLS,
                 element_plug_attribute_name=Ae.LIMB_PART_LABEL)

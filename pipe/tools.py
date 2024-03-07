@@ -52,11 +52,9 @@ def asset_smart_split(item=None):
     name_parts = item.split(':')
     name_parts_amount = len(name_parts)
 
-    name_info = {
-        'core_name': name_parts[-1],
-        'asset_name': None,
-        'asset_id': None
-    }
+    name_info = {'core_name': name_parts[-1],
+                 'asset_name': None,
+                 'asset_id': None}
 
     LOGGER.debug('Looking for namespace_pattern...')
     # Pattern 1 ( RKB ) or 2 ( TFOU ) ...
@@ -217,7 +215,7 @@ def add_type_to_static_bksn(asset, item_type='mesh'):
 
 
 def tidy_asset(root_node):
-    """Tidy Asset root node accoding to the pipe."""
+    """Tidy Asset root node according to the pipe."""
     namespace = naming.get_namespaces_from_item(root_node)
     LOGGER.debug('namespace: {}'.format(namespace))
 

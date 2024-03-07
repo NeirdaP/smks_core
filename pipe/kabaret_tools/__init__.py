@@ -254,6 +254,22 @@ def get_asset_type_name(asset):
     raise RuntimeError("What the fork is this object {} ??".format(asset))
 
 
+def get_asset_tags(asset):
+    """
+
+    Args:
+        asset (Asset): asset instance
+
+    Returns (list): list of tags
+
+    """
+    tags_str = asset.tags.get()
+    LOGGER.info(f'tags_str: {tags_str}')
+    tags = tags_str.split(',')
+    LOGGER.info(f'tags: {tags}')
+    return tags
+
+
 # __     __               _   _                _   _   _
 # \ \   / / __ __ _ _   _| | | |___  ___ _ __ / \ | |_| |_ _ __
 #  \ \ / / '__/ _` | | | | | | / __|/ _ \ '__/ _ \| __| __| '__|
@@ -262,6 +278,8 @@ def get_asset_type_name(asset):
 #                   |___/
 def compute_vray_attr_value(asset):
     """
+    DEPRECATED
+    Todo - Remove
     :return: asset's vrayUserAttribute value
     :rtype: str
     """
@@ -274,6 +292,8 @@ def compute_vray_attr_value(asset):
 
 def update_vray_attr(item, asset):
     """
+    DEPRECATED
+    Todo - Remove
     Update given item's vrayUserAttribute value
     :return: item's Vray Attribute.
     :rtype: None
@@ -289,6 +309,8 @@ def update_vray_attr(item, asset):
 
 def update_item_vray_attr_from_asset(item, asset):
     """
+    DEPRECATE
+    Todo - Remove
     Update or Add Vray user attribute on every member of the <ASSET>_BKSN with
     value:
     'ASSETNAME={asset_name}', 'TYPENAME={asset_type}', '{asset_name}=sel'
@@ -307,6 +329,8 @@ def update_item_vray_attr_from_asset(item, asset):
 # |____/|_|\_\____/|_| \_|
 def get_bksn_name(asset):
     """
+    DEPRECATED
+    Todo - Remove
     :return: BKSN Name from given asset
     :rtype: str
     """
@@ -323,6 +347,8 @@ def get_bake_output_name(asset):
 
 def get_static_bksn_name(asset):
     """
+    DEPRECATED
+    Todo - Remove
     :return: STATIC BKSN Name from given asset
     :rtype: str
     """

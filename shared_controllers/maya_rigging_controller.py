@@ -1,23 +1,25 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+from smks_core.rigging.skinning import copy_skin
+
+from smks_core.utils.python.list_tools import plural
+
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.maya.skinning.get import get_skin_cluster
+
 from smks_core.animation.helpers import mirror_items_attrs
 from smks_core.exceptions import NoSkinClusterError
-from smks_core.logging import LOGGER
 from smks_core.pipe.skinning import mass_skin_export
 
 from smks_core.rigging import squash
 from smks_core.rigging.connections import (select_in_msh, select_out_msh,
                                            connect_meshes, )
-
 from smks_core.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.rigging.reset_attributes import (reset_item_attrs,
                                                 reset_items_attrs, )
-
-from smks_core.shared_controllers.maya_scene_controller import \
-    MayaSceneController
-from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.maya.skinning.get import get_skin_cluster
-from smks_core.utils.python.list_tools import plural
+from smks_core.shared_controllers.maya_scene_controller import (
+    MayaSceneController)
 
 
 class MayaRiggingController(MayaSceneController):
@@ -33,6 +35,10 @@ class MayaRiggingController(MayaSceneController):
         if get_skin_cluster(item) is None:
             raise NoSkinClusterError(f'Item \'{item}\' is not '
                                                 f'deformed by any skinCluster.')
+
+    @staticmethod
+    def get_skin_proxy_items():
+        return pm.ls('*skin_proxy_geo', type='transform')
 
     @classmethod
     def mass_skin_export(cls, selected_skinned_items):
