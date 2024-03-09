@@ -135,7 +135,8 @@ class NamingConvention(object):
                 RiggingNodeTypes.RIVET: 'rvt',
                 RiggingNodeTypes.SELECTION_SET: 'set',
                 RiggingNodeTypes.SKIN_JOINT: 'skin',
-                RiggingNodeTypes.SYSTEM_MSH: 'geo'}
+                RiggingNodeTypes.SYSTEM_MSH: 'geo',
+                RiggingNodeTypes.SKIN_PROXY: 'skin_proxy_geo'}
 
     @property
     @abstractmethod

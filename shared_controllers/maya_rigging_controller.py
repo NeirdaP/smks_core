@@ -1,7 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.rigging.skinning import copy_skin
+
+from smks_core.naming_conventions import (DEFAULT_SKIN_PROXY_SUFFIX, )
 
 from smks_core.utils.python.list_tools import plural
 
@@ -33,8 +34,8 @@ class MayaRiggingController(MayaSceneController):
     @staticmethod
     def is_skinned(item):
         if get_skin_cluster(item) is None:
-            raise NoSkinClusterError(f'Item \'{item}\' is not '
-                                                f'deformed by any skinCluster.')
+            raise NoSkinClusterError(f'Item \'{item}\' is not deformed by any '
+                                     f'skinCluster.')
 
     @classmethod
     def mass_skin_export(cls, selected_skinned_items):
@@ -45,7 +46,7 @@ class MayaRiggingController(MayaSceneController):
     @classmethod
     def sort_skinned_and_non_skinned_items(cls, items):
         """
-        Filter given items list to return only those who's shapes are directly
+        Filter given items list to return only those whose shapes are directly
         deformed by a skinCluster node.
         :param items: input items list.
         :type items: list
@@ -80,7 +81,7 @@ class MayaRiggingController(MayaSceneController):
 
     @property
     def skin_proxy_suffix(self):
-        return 'skin_proxy_geo'
+        return DEFAULT_SKIN_PROXY_SUFFIX
 
     @property
     def deformable_item(self):

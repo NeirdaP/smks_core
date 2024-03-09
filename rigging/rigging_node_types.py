@@ -12,6 +12,7 @@ class RiggingNodeTypes:
     FK_JOINT = 'fk_joint'
     IK_JOINT = 'ik_joint'
     SYSTEM_MSH = 'system_msh'
+    SKIN_PROXY = 'skin_proxy'
     RIVET = 'rivet'
     BLENDSHAPE_NODE = 'blendShape_node'
     SELECTION_SET = 'selection_set'
