@@ -1,13 +1,22 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.utils.maya.animation import get_selected_time_range
 
 from smks_core.utils.maya.display import display_hud_message
 from smks_core.utils.maya.dialogs import file_dialog
 
 from smks_core.exceptions import SelectionError
 
-from smks_core.utils.maya.selection import get_selected_curves
+from smks_core.utils.maya.selection import (get_selected_curves,
+                                            get_selected_deformers,
+                                            get_selected_sets,
+                                            get_selected_meshes,
+                                            get_selected_non_linears,
+                                            get_selected_non_linear_handles,
+                                            get_selected_attributes,
+                                            get_selected_edges,
+                                            get_selected_components, )
 from smks_core.utils.maya.selection import track_select_order
 from smks_core.utils.maya.selection import get_selected_deformables
 from smks_core.utils.maya.selection import get_selected_items
@@ -139,3 +148,21 @@ class MayaSceneController(object):
         LOGGER.info(message_text)
         print(message_text)
         display_hud_message(message_text)
+
+    @staticmethod
+    def get_item_of_type(item_type):
+        LOGGER.info(f'Getting items of type: {item_type}')
+        callback_dict = {
+            'deformer': get_selected_deformers,
+            'transform': get_selected_transforms,
+            'objectSet': get_selected_sets,
+            'mesh': get_selected_meshes,
+            'nonLinear': get_selected_non_linears,
+            'non_linear_handles': get_selected_non_linear_handles,
+            'deformable': get_selected_deformables,
+            'attribute': get_selected_attributes,
+            'edge': get_selected_edges,
+            'frame': get_selected_time_range,
+            'component': get_selected_components}
+        callback = callback_dict.get(item_type, get_selected_items)
+        return callback()

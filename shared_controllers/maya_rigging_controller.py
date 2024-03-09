@@ -36,10 +36,6 @@ class MayaRiggingController(MayaSceneController):
             raise NoSkinClusterError(f'Item \'{item}\' is not '
                                                 f'deformed by any skinCluster.')
 
-    @staticmethod
-    def get_skin_proxy_items():
-        return pm.ls('*skin_proxy_geo', type='transform')
-
     @classmethod
     def mass_skin_export(cls, selected_skinned_items):
         mass_skin_export(selected_skinned_items)
@@ -83,6 +79,10 @@ class MayaRiggingController(MayaSceneController):
         super().__init__()
 
     @property
+    def skin_proxy_suffix(self):
+        return 'skin_proxy_geo'
+
+    @property
     def deformable_item(self):
         selected_deformables = self.selected_deformables
         return selected_deformables[0] if selected_deformables else ''
@@ -94,6 +94,9 @@ class MayaRiggingController(MayaSceneController):
     @property
     def skinned_item(self):
         return self.get_only_skinned_items([self.deformable_item, ])[0]
+
+    def get_skin_proxy_items(self):
+        return pm.ls(f'*{self.skin_proxy_suffix}', type='transform')
 
     def create_nulls(self):
         """Create nulls above selected transforms."""
