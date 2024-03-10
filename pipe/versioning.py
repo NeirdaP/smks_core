@@ -1,6 +1,5 @@
 import os
-import glob
-from smks_core.logging import Indent
+from glob import glob
 
 
 def get_three_digits_number(input_number):
@@ -13,7 +12,7 @@ def get_versions(directory_path, ext):
     """
     return all .ext files in given directory
     """
-    versioned_files = glob.glob(f'{directory_path}/*.{ext}')
+    versioned_files = glob(f'{directory_path}/*.{ext}')
 
     versions = []
     for file in versioned_files:
@@ -24,7 +23,6 @@ def get_versions(directory_path, ext):
 
 
 def get_latest_version(directory_path, ext):
-    ind = Indent(0)
     versions = get_versions(directory_path, ext)
     return versions[-1] if versions else None
 

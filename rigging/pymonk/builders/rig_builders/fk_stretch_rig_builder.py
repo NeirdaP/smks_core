@@ -169,16 +169,16 @@ class FkStretchRigBuilder(FkRigBuilder):
         stretch_anim = self._create_stretch_anim(self.tip_joint, dv)
         main_translate_attr = self._get_main_translate_attr(stretch_anim)
 
-        current_length_attr = self._get_current_length_attr(dv,
-                                                            main_translate_attr)
         system_default_length_attr = self._get_system_default_length_attr(dv)
+        current_length_attr = self._get_current_length_attr(
+            system_default_length_attr, main_translate_attr)
         global_scaled_length_attr = self._get_mult_double_attr(
             dv, self.global_scale_attr)
-        pm.connectAttr(global_scaled_length_attr, system_default_length_attr)
+        global_scaled_length_attr.connect(system_default_length_attr)
 
         system_current_length_attr = self._get_system_current_length_attr(dv)
 
-        pm.connectAttr(current_length_attr, system_current_length_attr)
+        current_length_attr.connect(system_current_length_attr)
 
         system_stretch_ratio_attr = self._get_system_stretch_ratio_attr(
             system_current_length_attr, system_default_length_attr)
