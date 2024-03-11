@@ -46,3 +46,4 @@ class NodeTypes:
     COMPOSE_MATRIX = 'composeMatrix'
     DECOMPOSE_MATRIX = 'decomposeMatrix'
     BLEND_MATRIX = 'blendMatrix'
+    OBJECT_SET = 'objectSet'

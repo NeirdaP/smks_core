@@ -48,3 +48,22 @@ def increment_path(file_path):
     incremented_tail = f'{get_incremented_version(version)}{ext}'
     # return incremented path
     return os.path.join(head, incremented_tail)
+
+def get_incremented_file_path(directory, data_type, ext):
+    """
+
+    Args:
+        directory (str): directory path.
+        data_type (str): prefix of the file base_name ('asset_structure',
+        'guides_matrix', 'anim_shapes', etc...)
+        ext (str): extension without dot ('json').
+
+    Returns:
+
+    """
+    versions = get_versions(directory, ext)
+    version = get_three_digits_number(len(versions) + 1)
+    base_name = f'{data_type}_{version}.{ext}'
+    incremented_file_path = os.path.join(directory, base_name)
+    return incremented_file_path
+

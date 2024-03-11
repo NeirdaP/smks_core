@@ -3,6 +3,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.naming_conventions import (DEFAULT_SKIN_PROXY_SUFFIX, )
+from smks_core.rigging.rigging_node_types import RiggingNodeTypes
+from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.list_tools import plural
 
@@ -161,6 +163,14 @@ class MayaRiggingController(MayaSceneController):
         pm.xform(anim_controller, ws=True, matrix=matrix)
         # pm.setKeyframe()
 
+    @property
+    def all_skin_set(self):
+        name = 'all_skin_set'
+        try:
+            return pm.PyNode(name)
+        except pm.MayaNodeError as e:
+            return pm.createNode(NodeTypes.OBJECT_SET, n=name)
+
     def select_in_mesh(self):
         select_in_msh(self.selected_transforms)
 
@@ -176,6 +186,10 @@ class MayaRiggingController(MayaSceneController):
         source_msh, dest_msh = self.selected_transforms
         connect_meshes(source_msh, dest_msh)
 
+    def add_geometries_to_all_skin_set(self, geometries):
+        for geometry in geometries:
+            self.all_skin_set.add(geometry)
+
     def mass_skin_export_from_selected(self):
         """
         Export skin weights from all the selected deformable items into a
@@ -183,3 +197,4 @@ class MayaRiggingController(MayaSceneController):
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
         self.mass_skin_export(self.selected_skinned_items)
+        self.add_geometries_to_all_skin_set(self.selected_skinned_items)

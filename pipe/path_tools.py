@@ -110,7 +110,8 @@ def get_task_root_path(task=None):
 def get_task_path(task=None):
     """
     Return Kabaret task path or, if an exception is raised, the user directory.
-    :param task: optional kabaret task
+    :param task: optional Kabaret task instance. If None, current task will be
+    used by default.
     :type task: Task
     :return: path
     :rtype: str
@@ -143,6 +144,7 @@ def get_task_guides_file_path(task=None):
                                     GUIDES_DATA_FOLDER_NAME)
     return get_asset_guides_export_path_from_root(guides_data_path,
                                                   ext=GUIDES_DATA_EXT)
+
 
 def get_task_shapes_file_path(task=None):
     """

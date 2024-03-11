@@ -126,9 +126,9 @@ class MayaSceneController(object):
         select_items(items)
 
     @staticmethod
-    def get_json_file_path(load=False, starting_directory=''):
+    def get_user_file_path(load=False, starting_directory=''):
         """
-        Open a maya file dialog to get a json file path from user.
+        Open a maya file dialog to get a file path from user.
         :param load: True for load/open mode, False for write/save mode.
         :type load: bool
         :param starting_directory: optional starting directory when opening
@@ -144,10 +144,15 @@ class MayaSceneController(object):
         self.ordered = True
 
     @staticmethod
-    def display_hud_message(message_text):
-        LOGGER.info(message_text)
-        print(message_text)
-        display_hud_message(message_text)
+    def display_hud_message(message):
+        """
+        Display given message in the Maya viewport
+        :param message:
+        :type message:
+        """
+        LOGGER.info(message)
+        print(message)
+        display_hud_message(message)
 
     @staticmethod
     def get_item_of_type(item_type):

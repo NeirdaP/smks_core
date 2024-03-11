@@ -1,4 +1,3 @@
-import os
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
@@ -6,8 +5,7 @@ from smks_core.utils.maya.node_types import NodeTypes
 from supa.lib.py_tools.shared_controllers.MayaUIController import (
     MayaUIController)
 
-from smks_core.utils.maya.display import (display_hud_message,
-                                          get_rgb_code_from_index)
+from smks_core.utils.maya.display import get_rgb_code_from_index
 
 from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import (
@@ -45,18 +43,6 @@ class PymonkMayaController(MayaUIController):
         """
         return any([isinstance(shape, pm.nt.NurbsCurve) for shape in
                     transform.getShapes()])
-
-
-    @staticmethod
-    def display_hud_message(message):
-        """
-        Display given message in the Maya viewport
-        :param message:
-        :type message:
-        """
-        LOGGER.info(message)
-        print(message)
-        display_hud_message(message)
 
     @staticmethod
     def is_guide(item):

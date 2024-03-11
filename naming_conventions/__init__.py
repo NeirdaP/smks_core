@@ -4,6 +4,7 @@ from .rabbids import Rabbids
 from .karlab import Karlab
 from ..rigging.rigging_node_types import RiggingNodeTypes
 
+
 SUPAMONKS_NAMING_CONVENTION = Supamonks()
 RABBIDS_NAMING_CONVENTION = Rabbids()
 KARLAB_NAMING_CONVENTION = Karlab()
@@ -16,11 +17,6 @@ DEFAULT_SKIN_PROXY_SUFFIX = DEFAULT_NAMING_CONVENTION.types.get(
     RiggingNodeTypes.SKIN_PROXY)
 
 
-class NamingConventionTypeError(Exception):
-    def __init__(self, message):
-        super(NamingConventionTypeError, self).__init__(message)
-
-
 def get_sides():
     return DEFAULT_NAMING_CONVENTION.valid_sides
 
@@ -30,22 +26,24 @@ def get_conventions():
     :return: naming convention instances
     :rtype: tuple
     """
-    return (
-        SUPAMONKS_NAMING_CONVENTION,
-        RABBIDS_NAMING_CONVENTION,
-        KARLAB_NAMING_CONVENTION,
-    )
+    return (SUPAMONKS_NAMING_CONVENTION,
+            RABBIDS_NAMING_CONVENTION,
+            KARLAB_NAMING_CONVENTION)
     # return NAMING_CONVENTION_MANAGER.get_conventions()
 
 
 def get_convention(convention_name):
     """
-    :return: naming_convention instance
-    :rtype:
+
+    Args:
+        convention_name (str): Name of a declared naming convention class
+
+    Returns (NamingConvention):
+
     """
-    if not isinstance(convention_name, str):
-        raise TypeError('Expected convention_name of type str, '
-                        'got {}'.format(type(convention_name)))
+    assert isinstance(convention_name, str), ('Expected convention_name of '
+                                              'type str, got '
+                                              f'{type(convention_name)}.')
     naming_conventions = {'Default': SUPAMONKS_NAMING_CONVENTION,
                           'Supamonks': SUPAMONKS_NAMING_CONVENTION,
                           'Rabbids': RABBIDS_NAMING_CONVENTION,

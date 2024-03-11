@@ -253,12 +253,14 @@ class IkRigBuilder(_BaseRigBuilder):
 
     def _get_switch_transform_ref_limb(self):
         children = self.children
-        if children:
-            if self.type in (PymonkEnum.CLAVICLE, PymonkEnum.HIP):
-                for child in children:
-                    if child.type in (PymonkEnum.ARM, PymonkEnum.LEG):
-                        return child
-        return self.skin_joints[-1]
+        if not children:
+            return self
+
+        if self.type in (PymonkEnum.CLAVICLE, PymonkEnum.HIP):
+            for child in children:
+                if child.type in (PymonkEnum.ARM, PymonkEnum.LEG):
+                    return child
+        return self
 
     def _place_switch_anim_null(self, switch_anim_null, length):
         self._offset_item_along_axis(switch_anim_null, self.up_vector, length)
