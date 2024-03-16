@@ -232,12 +232,13 @@ def get_world_position_attr(transform,
     return world_position_dm.outputTranslate
 
 
-def get_delta_vector(ws_pos_a_attr, ws_pos_b_attr, core_name,
+def get_delta_vector(ws_pos_a_attr, ws_pos_b_attr, core_name, extra_part='',
                      naming_convention=DEFAULT_NAMING_CONVENTION):
 
     node_type = NodeTypes.PLUS_MINUS_AVERAGE
     node_name = naming_convention.get_name(f'{core_name}_delta',
-                                           item_type=node_type)
+                                           item_type=node_type,
+                                           extra_part=extra_part)
     delta_pma = pm.createNode(node_type, n=node_name)
     delta_pma.operation.set(2)
 
@@ -329,7 +330,8 @@ def blend_positions(transform_a, transform_b, output_transform=None,
 
     This function blends the world positions of two transforms (`transform_a`
     and `transform_b`)
-    and creates an output transform that represents the blended position.
+    and drivers the position of an output transform that represents the
+    blended position. If not output_transform is provided, a new one is created.
 
     Args:
         transform_a (PyNode): The first transform node.
@@ -355,16 +357,17 @@ def blend_positions(transform_a, transform_b, output_transform=None,
     # get world pos b
     ws_pos_b_attr = get_world_position_attr(transform_b,
                                             naming_convention=naming_convention)
-    core_name = f'{transform_a}_{transform_b}'
+    core_name = f'{transform_a}'
+    full_name = f'{transform_a}_{transform_b}'
 
     if output_transform is None:
-        output_transform = pm.spaceLocator(n=f'{core_name}_blend_loc')
+        output_transform = pm.spaceLocator(n=f'{full_name}_blend_loc')
     vector_blend_attr = add_attr(output_transform,
                                  attr_type=MayaAttributeTypes.DOUBLE,
-                                 ln='blend_positio')
+                                 ln='blend_position')
 
     delta_vector_attr = get_delta_vector(ws_pos_a_attr, ws_pos_b_attr,
-                                         core_name,
+                                         core_name, extra_part=str(transform_b),
                                          naming_convention=naming_convention)
     mid_blended_vector_attr = blend_vector(delta_vector_attr,
                                            core_name='mid',
