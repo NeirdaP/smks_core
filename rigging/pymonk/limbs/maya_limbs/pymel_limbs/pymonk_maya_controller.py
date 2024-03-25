@@ -1,9 +1,9 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.shared_controllers.maya_rigging_controller import (
+    MayaRiggingController)
 from smks_core.utils.maya.node_types import NodeTypes
-from supa.lib.py_tools.shared_controllers.MayaUIController import (
-    MayaUIController)
 
 from smks_core.utils.maya.display import get_rgb_code_from_index
 
@@ -14,7 +14,7 @@ from smks_core.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum)
 
 
-class PymonkMayaController(MayaUIController):
+class PymonkMayaController(MayaRiggingController):
     def __init__(self):
         super().__init__()
 
