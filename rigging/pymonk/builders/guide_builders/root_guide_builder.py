@@ -60,13 +60,6 @@ class RootGuideBuilder(GuideBuilder):
                                  f'{destination_attribute}')
                     pm.connectAttr(guide_joint.radius, destination_attribute)
 
-    # def _create_groups(self):
-    #     self.guides_root_grp = self._create_global_group('guides_root')
-    #     self.guides_grp = self._create_global_group('guides')
-    #     self.guide_joints_grp = self._create_global_group('guide_joints')
-    #     self.guide_locks_grp = self._create_global_group('guide_locks')
-    #     self._create_guide_helpers_grp()
-
     def _create_guide_node(self, i, parent, radius=1.0):
         return super()._create_guide_node(i, self.guides_grp, radius=radius)
 
@@ -143,7 +136,6 @@ class RootGuideBuilder(GuideBuilder):
         """
         LOGGER.info(f'Building {self}...')
 
-        LOGGER.info(f'Parenting root_model {self.root.model}...')
         self._init_global_rig_root_grp()
         self._init_limbs_grp()
         # pm.parent(self.model, self.limbs_grp)

@@ -11,3 +11,13 @@ def get_kitsu_asset(project_name, asset_name):
     asset = gazu.asset.get_asset_by_name(project, asset_name)
     print(asset)
     return asset
+
+
+def get_asset_casting(asset):
+    if not isinstance(asset, dict):
+        asset = gazu.asset.get_asset(asset)
+    casting = []
+    for casted in gazu.casting.get_asset_casting(asset):
+        for i in range(casted.get("nb_occurences", 1)):
+            casting.append((casted["asset_name"], casted["asset_id"]))
+    return casting

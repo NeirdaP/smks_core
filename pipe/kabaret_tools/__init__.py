@@ -92,10 +92,14 @@ def get_current_task():
 
 
 def get_project_from_task(task):
+    if not task:
+        return None
     return task.root().project()
 
 
 def get_project_name(project):
+    if not project:
+        return None
     return project.name()
 
 
@@ -435,3 +439,40 @@ def get_item_skin_export_path_from_task(item, task, ext=SKIN_DATA_EXT):
         basename = '.'.join([latest_version, ext])
         item_skin_export_path = os.path.join(dirname, basename)
         return item_skin_export_path
+
+
+def get_asset_casting(asset_name):
+    """
+
+    Args:
+        asset_name (str): name of the asset you need casting from
+
+    Returns (tuple):
+        casting
+    """
+    from smks_studio.flow.common.dcc_scripts.maya.process.startup import _SESSION
+    context = _SESSION.kabaret_context
+    LOGGER.info(f'asset_name: {asset_name}')
+    try:
+        prod_tracker = context.root().project().production_tracker_client()
+        LOGGER.info(f'prod_tracker: {prod_tracker}')
+        # all_assets = prod_tracker.get_assets()
+        # if not asset_name in all_assets:
+        #     raise NameError(f'asset: {asset_name} does not exist in Kitsu '
+        #                     f'project.')
+        asset_id = prod_tracker.find_asset_id(asset_name)
+        full_casting = prod_tracker.get_asset_casting(asset_id)
+        LOGGER.info(f'full_casting: {full_casting}')
+        return tuple([name for name, id in full_casting])
+    except Exception as e:
+        LOGGER.error(str(e))
+        raise ValueError(f'Unable to get casting from asset_name: {asset_name}.'
+                         )
+
+
+def get_assets():
+    from smks_studio.flow.common.dcc_scripts.maya.process.startup import (
+        _SESSION)
+    context = _SESSION.kabaret_context
+    prod_tracker = context.root().project().production_tracker_client()
+    return prod_tracker.get_assets()

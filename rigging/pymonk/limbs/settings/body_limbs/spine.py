@@ -9,7 +9,7 @@ class Spine(CenterLimbSettings):
         super().__init__()
         self.graph_offset = [0, -2]
         self.graph_direction = (0, 1)
-        self.segments = 2
+        self.segments = 3
         self.length = 20
         self.add_ribbon = True
         self.sections = 5

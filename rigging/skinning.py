@@ -433,8 +433,6 @@ def restore_skin(item, file_path, ignore_missing=False):
     ind = Indent(0)
     skin_cluster = get_skin_cluster(item)
 
-    basename = os.path.basename(file_path)
-
     skin_influences = get_skin_influences_from_file(file_path)
 
     if not skin_cluster:

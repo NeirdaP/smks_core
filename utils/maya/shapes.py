@@ -467,3 +467,26 @@ def is_mesh(item, indent=0):
                 return True
     else:
         return False
+
+
+def get_pymel_deformable(input_arg):
+    """
+    Get a pymel instance from input_arg (is not already one) and check if its
+    shapes are of any deformable type. If so, return the pymel instance.
+    Args:
+        input_arg (str, pm.Transform, pm.Joint): str name or pymel
+        instance of a transform node with at least one deformable shape.
+
+    Returns (pm.Transform, pm.Joint):
+        transform or joint node (depending on input_arg) with at least one
+        deformable shape child.
+
+    Raises:
+        TypeError: if given input_arg has no deformable shape child.
+    """
+    item = get_pymel_item(input_arg)
+    for shape in item.getShapes():
+        if isinstance(shape, PM_DEFORMABLE_TYPES):
+            return item
+    raise TypeError(f'Expected a deformable item of type {PM_DEFORMABLE_TYPES},'
+                    f' got: {item} of type: {type(item)}.')
