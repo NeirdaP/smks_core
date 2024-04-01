@@ -75,11 +75,11 @@ def get_smks_core_logger(logger_name='smks_core', log_file='smks_core.log'):
         logger.addHandler(console_handler)
 
         # File handler
-        file_handler = logging.FileHandler(log_file)
-        file_format = '%(asctime)s - %(filename)s line %(lineno)s %(funcName)s() - %(levelname)s: %(message)s'
-        file_formatter = logging.Formatter(file_format)
-        file_handler.setFormatter(file_formatter)
-        logger.addHandler(file_handler)
+        # file_handler = logging.FileHandler(log_file)
+        # file_format = '%(asctime)s - %(filename)s line %(lineno)s %(funcName)s() - %(levelname)s: %(message)s'
+        # file_formatter = logging.Formatter(file_format)
+        # file_handler.setFormatter(file_formatter)
+        # logger.addHandler(file_handler)
 
         logger.propagate = 0
     else:
@@ -88,17 +88,17 @@ def get_smks_core_logger(logger_name='smks_core', log_file='smks_core.log'):
     logger.setLevel(logging.INFO)
 
     # Add a method to flush the file handler
-    def flush_log_file():
-        print(f'Flushing log file {log_file}...')
-        for handler in logger.handlers:
-            if isinstance(handler, logging.FileHandler):
-                handler.flush()
-                handler.close()
-                logger.removeHandler(handler)
-                logger.addHandler(logging.FileHandler(log_file))
-
-    # Attach the flush_log_file method to the logger
-    logger.flush_log_file = flush_log_file
+    # def flush_log_file():
+    #     print(f'Flushing log file {log_file}...')
+    #     for handler in logger.handlers:
+    #         if isinstance(handler, logging.FileHandler):
+    #             handler.flush()
+    #             handler.close()
+    #             logger.removeHandler(handler)
+    #             logger.addHandler(logging.FileHandler(log_file))
+    #
+    # # Attach the flush_log_file method to the logger
+    # logger.flush_log_file = flush_log_file
 
     return logger
 
