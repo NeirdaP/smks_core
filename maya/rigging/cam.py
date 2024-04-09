@@ -4,9 +4,9 @@ from smks_core.pipe import tools
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.actor import add_to_bake_output_set
 
-from smks_core.utils.maya.attributes import add_attr, lock_attributes, \
+from smks_core.maya.attributes import add_attr, lock_attributes, \
     XFORM_ATTRIBUTES
-from smks_core.utils.maya.attributes.connections import break_connections
+from smks_core.maya.attributes.connections import break_connections
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.xforms import TRANSFORM_TYPES
 from smks_core.utils.maya.display import set_color

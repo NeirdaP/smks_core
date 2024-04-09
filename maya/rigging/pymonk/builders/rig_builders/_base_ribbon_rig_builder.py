@@ -8,8 +8,8 @@ from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.maya.rigging.deformers.skinning import copy_skin, prune_skin_weights
 
-from smks_core.utils.python.math_tools import (similar_float_lists,
-                                               compare_list_values)
+from smks_core.python.math_tools import (similar_float_lists,
+                                         compare_list_values)
 
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.rigging.xforms import position_to_matrix

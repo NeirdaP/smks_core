@@ -3,17 +3,18 @@ import pymel.core as pm
 
 from smks_core.exceptions import AttributeNameError
 
-from smks_core.utils.maya.attributes.add import add_attr
-from smks_core.utils.maya import attributes
-from smks_core.utils.maya.attributes import connections, get_item_attrs
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya import attributes
+from smks_core.maya.attributes import get_item_attrs
+from smks_core.maya.attributes.connections import check_connectable_attribute
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
 
 from smks_core.maya.rigging import naming
 from smks_core.maya.rigging import connections as rig_connections
-from smks_core.utils.python.list_tools import (get_alt_items,
-                                               get_mismatching_items,
-                                               get_matching_items, )
+from smks_core.python.list_tools import (get_alt_items,
+                                         get_mismatching_items,
+                                         get_matching_items, )
 
 DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
@@ -139,8 +140,7 @@ def check_connectable_meshs(source_msh, dest_msh):
     Raise an Error if dest_msh has more than one shape
     """
     source_shape = shapes.get_shape(source_msh)
-    return connections.check_connectable_attribute(attributes.get_inMesh_attr(
-        source_shape))
+    return check_connectable_attribute(attributes.get_inMesh_attr(source_shape))
 
 
 def shadow_connect_attr(source_attr, dest_attr, force=False):

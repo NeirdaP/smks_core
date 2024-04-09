@@ -4,9 +4,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.rigging.connections import get_incoming_connections
 from smks_core.utils.maya.animation import ANIM_CURVE_TYPES
 
-from smks_core.utils.maya.attributes import get_item_attrs
+from smks_core.maya.attributes import get_item_attrs
 from smks_core.utils.maya.bounding_boxes import get_dimensions
-from smks_core.utils.maya.attributes.add import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.utils.maya.decorators import undoable
 
 TARGET_ATTR = 'ws_target'

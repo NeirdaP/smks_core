@@ -3,7 +3,7 @@ from pymel.internal.factories import virtualClasses
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.utils.maya.attributes.add import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.utils.maya.joints import get_joint_type_index
 from smks_core.utils.maya.sides import SupaSides
 

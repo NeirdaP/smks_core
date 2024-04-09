@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 import maya.cmds
-from smks_core.utils.python import math_tools
+from smks_core.python import math_tools
 from smks_core.utils.maya import name, joints, display
 from smks_core.utils.maya import xforms, average_lib as lib
 from smks_core.maya.rigging import attribute_switches

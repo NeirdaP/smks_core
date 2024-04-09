@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes, decorators, lib, skin, xforms
+from smks_core.utils.maya import decorators, lib, skin, xforms
+from smks_core.maya import attributes
 
 
 def get_influence_dict(skinned_geo):

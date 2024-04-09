@@ -9,7 +9,7 @@ import pymel.core as pm
 # import traceback
 from six import string_types
 import random
-from smks_core.utils.python import list_tools
+from smks_core.python import list_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import pymel_tools
 

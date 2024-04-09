@@ -1,15 +1,14 @@
 import pymel.core as pm
-import smks_core.utils.maya.attributes.add
-from smks_core.utils.maya import attributes
+import smks_core.maya.attributes.add
 
 
 def create_node(name, inputs, outputs):
     new_node = pm.createNode('Task', n=name)
 
-    smks_core.utils.maya.attributes.add.add_attr(
+    smks_core.maya.attributes.add.add_attr(
         new_node, 'compound', 'inputs',
         children=['in_{}'.format(_) for _ in inputs])
-    smks_core.utils.maya.attributes.add.add_attr(
+    smks_core.maya.attributes.add.add_attr(
         new_node, 'compound', 'outputs',
         children=['out_{}'.format(_) for _ in outputs])
     return new_node

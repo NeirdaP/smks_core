@@ -16,7 +16,7 @@ from smks_core.pipe import SKIN_DATA_EXT
 
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
-from smks_core.utils.maya.attributes.add import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.utils.maya.skinning.create import create_skin_cluster
 from smks_core.utils.maya.skinning.get import (get_skin_data,
                                                get_skin_cluster,

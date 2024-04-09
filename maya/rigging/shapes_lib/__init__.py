@@ -2,7 +2,7 @@ import os
 import copy
 from six import string_types
 from smks_core.logging import LOGGER
-from smks_core.utils.python import json_tools
+from smks_core.python import json_tools
 
 
 current_file_path = os.path.abspath(__file__)

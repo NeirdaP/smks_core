@@ -6,7 +6,6 @@ from ..pymel_tools import get_pymel_item
 import time
 from ..shapes import DEFORMABLE_TYPES, PM_DEFORMABLE_TYPES
 from ..pymel_tools import get_pm_types
-from ...python.decorators import measure_elapsed_time
 
 TRANSFORM_TYPES = list(TRANSFORM_TYPES) + list(PM_TRANSFORM_TYPES)
 SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)

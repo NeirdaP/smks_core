@@ -3,7 +3,7 @@ import ast
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.utils.python.json_tools import get_ast_valid_string
+from smks_core.python.json_tools import get_ast_valid_string
 
 
 def string_as_dict(string_input):

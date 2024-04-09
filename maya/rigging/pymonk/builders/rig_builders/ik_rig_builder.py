@@ -10,9 +10,9 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes
     DoubleAttr
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
-from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
-from smks_core.utils.maya.attributes.add import add_separator
-from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
+from smks_core.maya.attributes import XFORM_ATTRIBUTES, add_attr
+from smks_core.maya.attributes.add import add_separator
+from smks_core.maya.attributes.duplicate import duplicate_attribute
 from smks_core.utils.maya.axes import AXES, get_axis_from_vector
 from smks_core.utils.maya.node_types import NodeTypes
 from smks_core.utils.maya.xforms import get_distance_between_items

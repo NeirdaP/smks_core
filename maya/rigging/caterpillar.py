@@ -1,6 +1,6 @@
 import maya.cmds
 import smks_core.maya.rigging.blendshape_tools
-import smks_core.utils.maya.attributes.add
+import smks_core.maya.attributes.add
 from smks_core.logging import SPACE
 
 
@@ -63,13 +63,13 @@ def bind_rotations(perimeter_items=[], global_curve, turn_to_angle_mult):
 
     for item in perimeter_items:
         # Perimeter
-        perimeter_attr = smks_core.utils.maya.attributes.add.add_attr(item, 'double', 'perimeter')
+        perimeter_attr = smks_core.maya.attributes.add.add_attr(item, 'double', 'perimeter')
         curve_info = maya.cmds.arclen(item, ch=True)
         maya.cmds.connectAttr(
             '{}.arcLength'.format(curve_info), perimeter_attr)
 
         # Turns
-        turn_ratio_attr = smks_core.utils.maya.attributes.add.add_attr(item, 'double', 'turn_ratio')
+        turn_ratio_attr = smks_core.maya.attributes.add.add_attr(item, 'double', 'turn_ratio')
         turns_md = maya.cmds.createNode(
             'multiplyDivide', name='{}_distance_md'.format(item))
         maya.cmds.setAttr('{}.operation'.format(turns_md), 2)

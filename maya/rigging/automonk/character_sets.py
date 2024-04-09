@@ -122,6 +122,15 @@ def create_character_sets(type_suffix, indent=0):
 
 
 def additionnal_set(pattern='*_anim', parent_set='all_anim_set'):
+    """
+    Create additionnal_anim_set
+    Args:
+        pattern:
+        parent_set:
+
+    Returns:
+
+    """
     if not pm.objExists(parent_set):
         raise RuntimeError('Given parent set {} does not exist'.format(
             parent_set))
@@ -152,4 +161,13 @@ def additionnal_set(pattern='*_anim', parent_set='all_anim_set'):
 
 def facial_additionnal_set(
         pattern='facial:*_anim', parent_set='facial:facial_all_anim_set'):
+    """
+    Create facial:additionnal_anim_set
+    Args:
+        pattern:
+        parent_set:
+
+    Returns:
+
+    """
     additionnal_set(pattern=pattern, parent_set=parent_set)

@@ -1,6 +1,6 @@
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attribute import (
     ModelAttribute)
-from smks_core.utils.maya.attributes.attribute_types import (
+from smks_core.maya.attributes.attribute_types import (
     MayaAttributeTypes, CustomAttributTypes)
 
 

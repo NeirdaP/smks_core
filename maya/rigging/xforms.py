@@ -9,12 +9,12 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya.attributes import XFORM_ATTRIBUTES, add_attr
+from smks_core.maya.attributes import XFORM_ATTRIBUTES, add_attr
 from smks_core.utils.maya.xforms import TRANSFORM_TYPES, get_pivots_center
 
 from . import DEFAULT_AIM_AXIS
 from . import DEFAULT_UP_AXIS
-from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
+from smks_core.maya.attributes.attribute_types import MayaAttributeTypes
 from smks_core.utils.maya.node_types import NodeTypes
 
 

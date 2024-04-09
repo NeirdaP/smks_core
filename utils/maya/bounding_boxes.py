@@ -2,7 +2,7 @@ import sys
 
 import pymel.core as pm
 
-from smks_core.utils.python import math_tools
+from smks_core.python import math_tools
 
 from smks_core.utils.maya.shapes import get_shapes
 

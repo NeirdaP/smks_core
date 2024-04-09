@@ -1,5 +1,5 @@
 """Rigging Lib."""
-from smks_core.utils.maya.attributes import MULTI_ATTRIBUTE_TYPES
+from smks_core.maya.attributes import MULTI_ATTRIBUTE_TYPES
 from smks_core.utils.maya.axes import ALL_AXES_VEC
 from smks_core.utils.maya.display import MayaColorNames
 from smks_core.utils.maya.pymel_tools import PYMEL_TYPE_DICT

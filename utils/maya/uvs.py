@@ -3,8 +3,8 @@ import pymel.core as pm
 
 from smks_core.exceptions import NoComponentsShapeError, NoShapeError, \
     TooManyShapesError
-from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.utils.python import list_tools
+from smks_core.logging import LOGGER, Indent
+from smks_core.python import list_tools
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
 from . import shapes as maya_shapes
 from .shapes import MayaShapes

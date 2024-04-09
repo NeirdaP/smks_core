@@ -1,4 +1,4 @@
-from smks_core.utils.python.json_tools import get_json_content
+from smks_core.python.json_tools import get_json_content
 
 
 class DeformerWeightsData:

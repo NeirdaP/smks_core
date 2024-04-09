@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.utils.maya.attributes import add_attr
+from smks_core.maya.attributes import add_attr
 
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs._maya_limb_attribute_manager \
     import _MayaLimbAttributeManager

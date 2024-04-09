@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions import DEFAULT_WHEEL_BLEND_ATTR_NAME
 
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya.attributes.add import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.utils.maya.node_types import NodeTypes
 
 

@@ -13,7 +13,7 @@ from smks_core.maya.rigging.pymonk.pymonk_exceptions import (
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
-from smks_core.utils.python.decorators import measure_elapsed_time
+from smks_core.python.decorators import measure_elapsed_time
 
 
 class MayaAsset(_MayaAssetAnimationManager):

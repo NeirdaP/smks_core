@@ -3,7 +3,7 @@ from pymel import core as pm
 
 from smks_core.utils.maya.axes import AXES
 from smks_core.logging import Indent, LOGGER, SPACE
-from smks_core.utils.maya.attributes.attribute_types \
+from smks_core.maya.attributes.attribute_types \
     import (MULTI_ATTRIBUTE_TYPES, MULTI_TO_SIMPLE_TYPES, MayaAttributeTypes, )
 from smks_core.exceptions import AttributeNameError
 

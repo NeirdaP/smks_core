@@ -21,7 +21,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
     AttributesEnum as Ae)
 from smks_core.maya.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
-from smks_core.utils.python.math_tools import float_range
+from smks_core.python.math_tools import float_range
 
 SYSTEM_NODES = Ae.SYSTEM_NODES
 

@@ -1,4 +1,4 @@
-from smks_core.utils.python import dict_tools
+from smks_core.python import dict_tools
 from smks_core.logging import LOGGER
 
 

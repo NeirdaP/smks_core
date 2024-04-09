@@ -1,4 +1,4 @@
-import smks_core.utils.maya.attributes.add
+import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import decorators, xforms
@@ -58,10 +58,10 @@ def add_control_attr(controller, leaders, default_leader_index, prefix=''):
 
     basename = '_'.join([_f for _f in [prefix, 'matrix'] if _f])
 
-    smks_core.utils.maya.attributes.add.add_attr(
+    smks_core.maya.attributes.add.add_attr(
         controller, attr_type='separator', ln='{}_switch'.format(basename))
 
-    control_attr = smks_core.utils.maya.attributes.add.add_attr(
+    control_attr = smks_core.maya.attributes.add.add_attr(
         controller,
         attr_type='enum',
         ln='{}_leader'.format(basename),

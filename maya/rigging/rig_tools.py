@@ -8,7 +8,7 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya.rotate_orders \
     import set_rotate_orders as _set_rotate_orders
-from smks_core.utils.maya.attributes import JOINT_DISPLAY_NONE
+from smks_core.maya.attributes import JOINT_DISPLAY_NONE
 from smks_core.utils.maya.joints import set_draw_style
 from smks_core.utils.maya.xforms import DEFAULT_SCALE, TRANSFORM_TYPES
 from smks_core.utils.maya import naming

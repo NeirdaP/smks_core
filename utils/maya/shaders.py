@@ -5,7 +5,7 @@ import maya.cmds as mc
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.utils.python import list_tools
+from smks_core.python import list_tools
 from smks_core.utils.maya.pymel_tools import get_pm_types
 
 from . import scene

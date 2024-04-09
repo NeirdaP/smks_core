@@ -7,9 +7,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
 from smks_core.utils.maya.node_types import NodeTypes
 
-from smks_core.utils.python.math_tools import is_close
+from smks_core.python.math_tools import is_close
 
-from smks_core.utils.maya.attributes import add_attr
+from smks_core.maya.attributes import add_attr
 from smks_core.utils.maya.display import get_rgb_code_from_name
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.shaders import assign_lambert

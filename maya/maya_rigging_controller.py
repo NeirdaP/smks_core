@@ -6,7 +6,7 @@ from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.naming_conventions import (DEFAULT_SKIN_PROXY_SUFFIX, )
 from smks_core.utils.maya.node_types import NodeTypes
 
-from smks_core.utils.python.list_tools import plural
+from smks_core.python.list_tools import plural
 
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.skinning.get import get_skin_cluster
@@ -20,7 +20,7 @@ from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
 from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.maya.rigging.reset_attributes import (reset_item_attrs,
                                                      reset_items_attrs, )
-from smks_core.shared_controllers.maya_scene_controller import (
+from smks_core.maya.maya_scene_controller import (
     MayaSceneController)
 
 

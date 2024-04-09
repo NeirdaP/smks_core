@@ -3,7 +3,7 @@ import maya.cmds as mc
 import pymel.core as pm
 
 from smks_core.utils.maya.pymel_tools import get_pm_types
-from smks_core.utils.python import list_tools
+from smks_core.python import list_tools
 
 
 DEFORMER_TYPES = ('nonLinear', )

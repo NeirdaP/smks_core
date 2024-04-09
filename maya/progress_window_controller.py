@@ -9,7 +9,7 @@ from smks_core.logging import LOGGER
 class ProgressWindowController(object):
 
     def __init__(self):
-        super(ProgressWindowController, self).__init__()
+        super().__init__()
         self.version = self._get_version()
         if __name__ == '__main__':
             LOGGER.info('{} version: {}'.format(self.file_name, self.version))

@@ -1,7 +1,7 @@
 # Kabaret Tools
 import os
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import attributes as maya_attributes
+from ...maya import attributes as maya_attributes
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.pipe import SKIN_DATA_EXT
 from smks_core.pipe import versioning

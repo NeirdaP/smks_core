@@ -9,17 +9,17 @@ from smks_core.maya.rigging.shapes_lib import ShapePresets
 
 from smks_core.utils.maya import shaders
 from smks_core.utils.maya import xforms
-from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
+from smks_core.maya.attributes.duplicate import duplicate_attribute
 from smks_core.utils.maya.display import set_color
 from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.attributes import report_attributes
+from smks_core.maya.attributes import report_attributes
 from smks_core.utils.maya.shapes import MayaShapes
 from smks_core.utils.maya.xforms import get_lines_intersection_point
 
 from smks_core.maya.rigging import axes
 from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 from smks_core.maya.rigging.elements import RigElements
-from smks_core.utils.python.math_tools import get_distance_between_positions
+from smks_core.python.math_tools import get_distance_between_positions
 from smks_core.maya.rigging.pymonk.builders.abstract_eye_builder import (
     AbstractEyeBuilder)
 

@@ -1,5 +1,5 @@
 import pymel.core as pm
-import smks_core.utils.maya.attributes.add
+import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, Indent
 from smks_core.utils.maya import display
 from smks_core.utils.maya import pymel_tools
@@ -224,7 +224,7 @@ def set_snap_target(holder, snap_target, snap_target_attr=SNAP_TARGET_ATTR):
     """Set string attribute value to hold snap_target item name"""
     py_holder = pymel_tools.get_pymel_item(holder)
 
-    snap_target_attr = smks_core.utils.maya.attributes.add.add_attr(
+    snap_target_attr = smks_core.maya.attributes.add.add_attr(
         py_holder, 'string', ln=snap_target_attr, dv=snap_target)
     LOGGER.debug('snap_target_attr: {}'.format(snap_target_attr))
 

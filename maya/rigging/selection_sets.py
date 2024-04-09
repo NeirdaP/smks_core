@@ -1,7 +1,7 @@
 import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import naming, get_type_objects
-from smks_core.utils.python import list_tools
+from smks_core.python import list_tools
 
 
 GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'

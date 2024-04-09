@@ -1,11 +1,11 @@
 from smks_core.logging import LOGGER, Indent
 from six import string_types
 from smks_core.utils.maya.pymel_tools import get_pymel_attribute
-from smks_core.utils.maya.attributes.duplicate import duplicate_attribute
-from smks_core.utils.maya.attributes.connect import connect_attributes
+from smks_core.maya.attributes.duplicate import duplicate_attribute
+from smks_core.maya.attributes.connect import connect_attributes
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
-from smks_core.utils.maya.attributes.connections import get_input_connections
-from smks_core.utils.maya.attributes.connections import get_output_connections
+from smks_core.maya.attributes.connections import get_input_connections
+from smks_core.maya.attributes.connections import get_output_connections
 from .. import create
 
 

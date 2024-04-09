@@ -4,7 +4,7 @@ import maya.cmds as mc
 import maya.mel as mel
 from smks_core import exceptions
 from smks_core.utils.maya import xforms
-from smks_core.utils.python import math_tools
+from smks_core.python import math_tools
 from smks_core.maya.rigging import ribbon_tools
 from smks_core.maya.rigging import UP_DICT
 

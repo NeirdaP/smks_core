@@ -1,6 +1,6 @@
 import math
 from smks_core.logging import LOGGER, SPACE
-from ...exceptions import ListSizeError
+from smks_core.exceptions import ListSizeError
 
 PI = math.pi
 SIGNS = (1, -1)

@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER
 import pymel_core as pm
 # from smks_core.utils.maya import naming as maya_name
-from smks_core.utils.maya import attributes
+from smks_core.maya import attributes
 from smks_core.utils.maya import pymel_tools
 from smks_core.maya.rigging import naming
 

@@ -1,7 +1,7 @@
 """Rig Ik Chain Module."""
 import maya.cmds as mc
 import pymel.core as pm
-import smks_core.utils.maya.attributes.add
+import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging import create_placed_item
 from smks_core.maya.rigging import attributes as rig_attributes
@@ -146,7 +146,7 @@ def create_smart_ik_system(
         if switch_duplicate:
             LOGGER.debug(
                 'switch_duplicate is {}...'.format(switch_duplicate))
-            switch_attr = smks_core.utils.maya.attributes.add.add_attr(
+            switch_attr = smks_core.maya.attributes.add.add_attr(
                 smart_ik_system_grp, 'double', 'straight', min_value=0,
                 max_value=1.0)
             for smart, straight, skin in \

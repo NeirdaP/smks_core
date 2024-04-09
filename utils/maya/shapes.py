@@ -5,7 +5,7 @@ import pymel.core as pm
 from maya import mel
 
 from smks_core.exceptions import NoShapeError
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
@@ -13,8 +13,7 @@ from smks_core.utils.maya import naming
 from smks_core.utils.maya.pymel_tools import get_pm_types
 from smks_core.utils.maya.pymel_tools import get_pymel_item
 from .xforms import TRANSFORM_TYPES
-from smks_core.utils.python.class_tools import get_class_public_attrs, \
-    get_class_public_attrs_value
+from ...python.class_tools import get_class_public_attrs_value
 
 DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
 COMPONENT_NAMES = {

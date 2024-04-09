@@ -6,8 +6,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
 from smks_core.utils.maya.node_types import NodeTypes
 
-from smks_core.utils.python.math_tools import (compare_list_values,
-                                               similar_float_lists)
+from smks_core.python.math_tools import (compare_list_values,
+                                         similar_float_lists)
 
 from smks_core.utils.maya.display import (set_color_index, get_color_targets)
 from smks_core.utils.maya.shapes import MayaShapes

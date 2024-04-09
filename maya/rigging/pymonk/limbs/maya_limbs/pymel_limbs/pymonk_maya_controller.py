@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.shared_controllers.maya_rigging_controller import (
+from smks_core.maya.maya_rigging_controller import (
     MayaRiggingController)
 from smks_core.utils.maya.node_types import NodeTypes
 

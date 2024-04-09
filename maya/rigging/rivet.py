@@ -1,7 +1,7 @@
 """Rivet Module."""
 # import maya.mel
 import pymel.core as pm
-import smks_core.utils.maya.attributes.add
+import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 # from smks_core.utils.python import math_tools
 from smks_core.utils.maya import decorators
@@ -221,7 +221,7 @@ def create_rivet(
     LOGGER.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
 
     for key, value in settings_dict.items():
-        new_attr = smks_core.utils.maya.attributes.add.add_attr(
+        new_attr = smks_core.maya.attributes.add.add_attr(
             rivet_item, 'double', key,
             min_value=0,
             max_value=1,
