@@ -1,6 +1,6 @@
 import maya.cmds as mc
 
-from smks_core.rigging import rivet
+from smks_core.maya.rigging import rivet
 
 
 def get_closest_face(ref_item, geometry):

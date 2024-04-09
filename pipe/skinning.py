@@ -1,6 +1,7 @@
+import smks_core.maya.rigging.deformers
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.rigging import skinning
+from ..maya.rigging.deformers import skinning
 
 from .path_tools import get_default_file_path
 from .versioning import increment_path
@@ -33,9 +34,9 @@ def mass_skin_action(items, action, incremental_export=True, **kwargs):
     if not items:
         raise RuntimeError('Please provide items.')
 
-    callbacks = {SkinActions.IMPORT: skinning.import_skin,
+    callbacks = {SkinActions.IMPORT: smks_core.rigging.deformers.import_skin_weights_from_file,
                  SkinActions.EXPORT: skinning.export_skin,
-                 SkinActions.RESTORE: skinning.restore_skin}
+                 SkinActions.RESTORE: smks_core.rigging.deformers.import_skin_weights_from_file}
     if action not in SkinActions.VALID_ACTIONS:
         raise RuntimeError(f'Expected a valid action from: '
                            f'{SkinActions.VALID_ACTIONS}, got: {action}.')

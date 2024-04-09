@@ -1,9 +1,9 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.animation.helpers import mirror_items_attrs
 
-from smks_core.naming_conventions import (DEFAULT_SKIN_PROXY_SUFFIX, )
-from smks_core.rigging.rigging_node_types import RiggingNodeTypes
+from smks_core.maya.naming_conventions import (DEFAULT_SKIN_PROXY_SUFFIX, )
 from smks_core.utils.maya.node_types import NodeTypes
 
 from smks_core.utils.python.list_tools import plural
@@ -11,16 +11,15 @@ from smks_core.utils.python.list_tools import plural
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.skinning.get import get_skin_cluster
 
-from smks_core.animation.helpers import mirror_items_attrs
 from smks_core.exceptions import NoSkinClusterError
 from smks_core.pipe.skinning import mass_skin_export
 
-from smks_core.rigging import squash
-from smks_core.rigging.connections import (select_in_msh, select_out_msh,
-                                           connect_meshes, )
-from smks_core.rigging.rig_tools import add_nulls, add_cancel_nulls
-from smks_core.rigging.reset_attributes import (reset_item_attrs,
-                                                reset_items_attrs, )
+from smks_core.maya.rigging import squash
+from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
+                                                connect_meshes, )
+from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
+from smks_core.maya.rigging.reset_attributes import (reset_item_attrs,
+                                                     reset_items_attrs, )
 from smks_core.shared_controllers.maya_scene_controller import (
     MayaSceneController)
 

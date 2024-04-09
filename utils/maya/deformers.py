@@ -26,11 +26,17 @@ def get_deformer_from_handle(handle):
     return deformers[0]
 
 
-def get_related_deformer(item='', deformer_type=''):
+def get_connected_deformers(item='', deformer_type='') -> list:
     """
-    Return every deformer affecting given item.
+    Use the listConnections command to find all the deformers affecting given
+    geometry.
+    Args:
+        item (str):
+        deformer_type (str): optional. Specify a deformer type to filter.
+        Default is ''.
 
-    (or every deformer of the specified type).
+    Returns:
+
     """
     intermediate_type = 'objectSet'
 
@@ -59,6 +65,27 @@ def get_related_deformer(item='', deformer_type=''):
                     if sub_connection not in searched_items:
                         searched_items.append(sub_connection)
     return searched_items
+
+
+def get_history_deformers(item) -> list:
+    """
+    Use the listHistory command to find all the deformers affecting given
+    geometry.
+    Args:
+        item:
+
+    Returns:
+
+    """
+    history = pm.listHistory(item)
+    deformers = []
+    for connection in history:
+        connection_type = connection.type()
+        if connection_type in ('skinCluster', ):
+            deformers.append(connection)
+        else:
+            print(f'{connection} ({connection_type}) is not a valid deformer.')
+    return deformers
 
 
 def add_wrap(deformed_geo, name='new_wrap#'):

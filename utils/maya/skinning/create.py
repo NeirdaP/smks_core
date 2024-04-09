@@ -77,6 +77,92 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
     return skin_cluster
 
 
+def get_in_mesh_connection(item):
+    """
+    Store existing connection into the given item's inMesh attribute
+    Args:
+        item:
+
+    Returns:
+
+    """
+    previous_in_mesh_connections = item.inMesh.listConnections(p=True)
+    amount = len(previous_in_mesh_connections)
+    assert amount == 1, (f'Expected a single input connection to {item.inMesh},'
+                         f' got: {amount}.')
+    stored_connection = previous_in_mesh_connections[0]
+    return stored_connection
+
+
+def disconnect_input_connections(item):
+    """
+    # disconnect it to allow the creation of a new skinCluster without Maya
+    # issuing an error
+    Returns:
+
+    """
+    pm.refresh()
+    item.getShape().inMesh.disconnect()
+
+
+def get_orig_shape_from_skin_cluster(extra_skin_cluster):
+    """
+
+    Args:
+        extra_skin_cluster:
+
+    Returns (pm.nt.Mesh, pm.nt.NurbsCurve): Deformable shape
+
+    """
+    orig_geo_connections = extra_skin_cluster.originalGeometry.listConnections(
+        p=True, type='shape')
+    LOGGER.info(f'orig_geo_connections: {orig_geo_connections}')
+
+    amount = len(orig_geo_connections)
+    assert amount == 1, (f'Expected a single input connection to '
+                         f'{extra_skin_cluster.originalGeometry}, got: '
+                         f'{amount}.')
+    orig_attr = orig_geo_connections[0]
+    orig_shape = orig_attr.node()
+    LOGGER.info(f'orig_shape: {orig_shape}')
+    return orig_shape
+
+
+def connect_stored_connection_to_new_skin_cluster(stored_connection,
+                                                  extra_skin_cluster):
+    """
+    reconnect this existing connection to the new shapeOrig's inMesh
+    attribute to allow multiple skinCluster deformations on a single Mesh.
+    Args:
+        stored_connection:
+        extra_skin_cluster:
+
+    Returns:
+
+    """
+    stored_connection.connect(extra_skin_cluster.originalGeometry[0],
+                              force=True)
+    stored_connection.connect(extra_skin_cluster.input[0].inputGeometry,
+                              force=True)
+
+
+def delete_ghost_shape(orig_shape):
+    """
+    Delete given shape
+    Args:
+        orig_shape:
+
+    Returns:
+
+    Raises:
+        AssertError: if given shape still has connections
+
+    """
+    assert not orig_shape.listConnections(), ('Expected a shape without '
+                                              f'connections, got: {orig_shape}')
+    pm.delete(orig_shape)
+
+
 def create_extra_skin_cluster(*args, **kwargs):
     """
     - Store existing connection into the given item's inMesh attribute
@@ -92,40 +178,19 @@ def create_extra_skin_cluster(*args, **kwargs):
     Returns:
 
     """
-    # get item from args[0]
-    item = get_pymel_deformable(args[0])
+    item_name = args[0]
+    assert item_name, f'Expected an item_name, got: {item_name}.'
+    item = get_pymel_deformable(item_name)
 
-    # Store existing connection into the given item's inMesh attribute
-    previous_in_mesh_connections = item.inMesh.listConnections(p=True)
-    amount = len(previous_in_mesh_connections)
-    assert amount == 1, (f'Expected a single input connection to {item.inMesh},'
-                         f' got: {amount}.')
-    stored_connection = previous_in_mesh_connections[0]
-
-    # disconnect it to allow the creation of a new skinCluster without Maya
-    # issuing an error
-
-    pm.refresh()
-    item.getShape().inMesh.disconnect()
-
-    # reconnect this existing connection to the new shapeOrig's inMesh
-    # attribute to allow multiple skinCluster deformations on a single Mesh.
-    LOGGER.info(f'args: {args}')
-    LOGGER.info(f'kwargs: {kwargs}')
+    stored_connection = get_in_mesh_connection(item)
+    disconnect_input_connections(item)
 
     kwargs['extra_part'] = '_extra'
     extra_skin_cluster = create_skin_cluster(*args, **kwargs)
-    LOGGER.info(f'extra_skin_cluster: {extra_skin_cluster}')
-    orig_geo_connections = extra_skin_cluster.originalGeometry.listConnections(
-        p=True, type='shape')
-    LOGGER.info(f'orig_geo_connections: {orig_geo_connections}')
 
-    amount = len(orig_geo_connections)
-    assert amount == 1, (f'Expected a single input connection to '
-                         f'{extra_skin_cluster.originalGeometry}, got: '
-                         f'{amount}.')
-    orig_attr = orig_geo_connections[0]
-    orig_shape = orig_attr.node()
-    LOGGER.info(f'orig_shape: {orig_shape}')
+    orig_shape = get_orig_shape_from_skin_cluster(extra_skin_cluster)
+    connect_stored_connection_to_new_skin_cluster(stored_connection,
+                                                  extra_skin_cluster)
+    delete_ghost_shape(orig_shape)
 
-    stored_connection.connect(orig_shape.inMesh)
+    return extra_skin_cluster

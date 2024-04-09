@@ -1,9 +1,10 @@
 # Import necessary modules
-from ._fixtures import maya_scene, asset, root_limb_model, root_limb
+from ._fixtures import asset, root_limb_model, root_limb
+from .._maya_fixtures import maya_scene
 
 
 def test_asset(maya_scene, asset):
-    from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+    from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
     # asset = _get_test_asset()
     assert isinstance(asset, MayaAsset), (
         f'Expected an asset of type MayaAsset, got: {asset} of type: '
@@ -11,7 +12,7 @@ def test_asset(maya_scene, asset):
 
 
 def test_asset_model(maya_scene, asset):
-    from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
+    from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
         MayaLimbModel
     # asset = _get_test_asset()
     model = asset.model
@@ -27,7 +28,7 @@ def test_root_limb_model_name(maya_scene, root_limb_model):
 
 
 def test_root_limb_model_type(maya_scene, root_limb):
-    from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model \
+    from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model \
         import MayaLimbModel
     model = root_limb.model
     assert isinstance(model, MayaLimbModel), f'Expected a root_limb with a ' \
@@ -37,7 +38,7 @@ def test_root_limb_model_type(maya_scene, root_limb):
 
 
 def test_asset_root_property(maya_scene, asset):
-    from ...rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+    from smks_core.maya.rigging.pymonk.limbs import MayaLimb
     root = asset.root
     assert isinstance(root, MayaLimb), (
         f'Expected that asset.root returns a root of type MayaLimb {MayaLimb}, '
@@ -45,7 +46,7 @@ def test_asset_root_property(maya_scene, asset):
 
 
 def test_naming_convention_property(maya_scene, asset):
-    from smks_core.naming_conventions import NamingConvention
+    from smks_core.maya.naming_conventions import NamingConvention
     naming_convention = asset.naming_convention
     assert isinstance(naming_convention, NamingConvention), (
         f'Expected that asset\'s naming_convention property returns an '

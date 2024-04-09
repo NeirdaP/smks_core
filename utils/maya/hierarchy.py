@@ -100,7 +100,7 @@ class MayaItem(object):
         if not file_path:
             raise RuntimeError('No path to write json file')
 
-        json_tools.write_file(self.xform_dict, file_path)
+        json_tools.write_json_file(self.xform_dict, file_path)
 
     def apply_xform(self, xform_dict=None):
         mc.undoInfo(openChunk=True)
@@ -134,7 +134,7 @@ class MayaItem(object):
             os.makedirs(path)
 
         file_path = os.path.join(path, 'face_config.json')
-        self.xform_dict = json_tools.get_dict_from_file(file_path)
+        self.xform_dict = json_tools.get_json_content(file_path)
 
     def print_xform_dict(self):
         self.update_xform_dict()

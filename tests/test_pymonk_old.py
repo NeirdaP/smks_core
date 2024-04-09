@@ -1,8 +1,8 @@
-from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
+from smks_core.maya.rigging.pymonk.limbs.settings import LimbSettingsManager
 
 
 def test_limb_loc_types():
-    from smks_core.rigging.pymonk.assets.asset_controller import AssetController
+    from smks_core.maya.rigging.pymonk.assets.asset_controller import AssetController
     test_controller = AssetController()
     for side in ('left', 'right', 'center'):
         for test_limb_type in ('eye', ):

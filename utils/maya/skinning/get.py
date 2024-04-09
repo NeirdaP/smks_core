@@ -6,6 +6,7 @@ from ..pymel_tools import get_pymel_item
 import time
 from ..shapes import DEFORMABLE_TYPES, PM_DEFORMABLE_TYPES
 from ..pymel_tools import get_pm_types
+from ...python.decorators import measure_elapsed_time
 
 TRANSFORM_TYPES = list(TRANSFORM_TYPES) + list(PM_TRANSFORM_TYPES)
 SKIN_SOURCE_TYPES = list(DEFORMABLE_TYPES)
@@ -14,13 +15,26 @@ PM_SKIN_SOURCE_TYPES = get_pm_types(SKIN_SOURCE_TYPES)
 SKIN_SOURCE_TYPES = list(SKIN_SOURCE_TYPES) + list(PM_SKIN_SOURCE_TYPES)
 
 
-def get_skin_influences(item):
+def get_skin_influences(skin_cluster):
     """
-    :param item: Maya item
+    :param skin_cluster: skinCluster node
     :return: influences that deform given item through a skinCluster node
     :rtype: list
     """
-    return pm.skinCluster(item, q=True, inf=True)
+    return pm.skinCluster(skin_cluster, q=True, inf=True)
+
+
+def get_serialized_skin_influences(skin_cluster):
+    """
+    Return a serialized (string names only), list of influences from given
+    skinCluster for json export purposes.
+    Args:
+        skin_cluster str, pm.nt.SkinCluster: skinCluster node.
+
+    Returns (list): list of influences names.
+
+    """
+    return [_.name() for _ in get_skin_influences(skin_cluster)]
 
 
 def get_shapes(item):
@@ -177,7 +191,7 @@ def get_shapes(item):
 #     return skin_cluster
 
 
-def get_skin_cluster(item):
+def get_skin_clusters(item):
     """
     Return the skinCluster deforming given item's shape.
     :param item: item transform to get skinCluster node from.
@@ -205,6 +219,19 @@ def get_skin_cluster(item):
                 if shape in pm.skinCluster(connection_skin_cluster, query=True,
                                            geometry=True):
                     skin_clusters.append(connection_skin_cluster)
+    LOGGER.info(f'returning skin_clusters: {skin_clusters}')
+    return skin_clusters
+
+
+def get_skin_cluster(item):
+    """
+    Return the skinCluster deforming given item's shape.
+    :param item: item transform to get skinCluster node from.
+    :type item: pm.nt.Transform
+    :return: skinCluster deforming given item.
+    :rtype: pm.nt.SkinCluster, None
+    """
+    skin_clusters = get_skin_clusters(item)
 
     amount = len(skin_clusters)
     if skin_clusters:
@@ -326,3 +353,19 @@ def get_skin_weights_from_skin_dict(skin_dict):
 
 def get_max_influences_weights_from_skin_dict(skin_dict):
     return skin_dict.get('max_influences', 5)
+
+
+def get_skin_cluster_weights(geo_transform, skin_cluster):
+    vertices = pm.ls(f'{geo_transform}.vtx[*]', fl=True)
+    assert vertices, (f'Expected a mesh with vertices, got: {geo_transform} '
+                      f'with {len(vertices)} vertices.')
+    skin_cluster_weights = []
+    for v, vertex in enumerate(vertices):
+        influences = pm.skinPercent(skin_cluster, vertex, transform=None,
+                                   query=True)
+        for influence in influences:
+            value = pm.skinPercent(skin_cluster, vertex, transform=influence,
+                                  query=True)
+            transform_value = influence, value
+            skin_cluster_weights.append((v, transform_value))
+    return skin_cluster_weights

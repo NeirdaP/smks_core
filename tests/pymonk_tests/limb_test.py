@@ -1,12 +1,11 @@
 # Import necessary modules
-from ._fixtures import maya_scene, asset
+from ._fixtures import asset
 
 
 def test_limb_model_type(maya_scene, asset):
-    from smks_core.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model \
+    from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model \
         import MayaLimbModel
-    limb_settings = asset.get_limb_settings('cog')
-    cog_limb = asset.add_child_limb(limb_settings, asset)
+    cog_limb = asset.add_child_limb(asset, limb_type='cog')
     model = cog_limb.model
     assert isinstance(model, MayaLimbModel), f'Expected a root_limb with a ' \
                                              f'model of type MayaLimbModel, ' \

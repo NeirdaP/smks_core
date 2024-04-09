@@ -1,8 +1,8 @@
 from six import string_types
 
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.naming_conventions import get_convention
-from smks_core.naming_conventions import get_convention_index
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.maya.naming_conventions import get_convention
+from smks_core.maya.naming_conventions import get_convention_index
 
 from smks_core.utils.python.properties import model_property
 

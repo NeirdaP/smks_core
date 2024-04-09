@@ -108,7 +108,7 @@ def create_connection_test_node(
 
 
 def test_proxy_attribute():
-    from smks_core.rigging.attributes.proxy import add_proxy_attribute
+    from smks_core.maya.rigging.attributes.proxy import add_proxy_attribute
     from smks_core.utils.maya.attributes.connections import \
         get_input_connections
     from smks_core.utils.maya.attributes.connections import \

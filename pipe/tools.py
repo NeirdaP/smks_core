@@ -5,7 +5,7 @@ import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import scene
 from smks_core.utils.maya import naming
-from smks_core.rigging import selection_sets
+from smks_core.maya.rigging import selection_sets
 from . import kabaret_tools as kbt
 
 

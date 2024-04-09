@@ -69,7 +69,7 @@ def get_ordered_dict_from_file(json_file_path):
     return ordered_dict
 
 
-def get_dict_from_file(json_file_path, keywords_as_str=True):
+def get_json_content(json_file_path, keywords_as_str=True):
     """Function that returns a dict from a given json_file_path."""
     if not os.path.isfile(json_file_path):
         raise NameError(f"json_file_path '{json_file_path}' does not exist.")
@@ -81,7 +81,7 @@ def get_dict_from_file(json_file_path, keywords_as_str=True):
 
 
 def get_key_value_fom_file(json_file_path, key, warning=True):
-    json_dictionnary = get_dict_from_file(json_file_path)
+    json_dictionnary = get_json_content(json_file_path)
     LOGGER.setLevel(LOGGER.INFO)
 
     if key not in json_dictionnary and warning:
@@ -91,7 +91,7 @@ def get_key_value_fom_file(json_file_path, key, warning=True):
     return value
 
 
-def write_file(data_dict, json_file_path, progress_callback=None):
+def write_json_file(data_dict, json_file_path, progress_callback=None):
     """
     :param data_dict: Python dictionary to write as a json file (dict)
     :param json_file_path: path to write the json file at
@@ -100,11 +100,11 @@ def write_file(data_dict, json_file_path, progress_callback=None):
     """
     LOGGER.debug('')
 
-    if not isinstance(data_dict, dict):
-        LOGGER.error('data_dict:')
-        pprint.pprint(data_dict)
-        raise TypeError('Expected a data_dict of type dict, got: {}'.format(
-            type(data_dict)))
+    # if not isinstance(data_dict, dict):
+    #     LOGGER.error('data_dict:')
+    #     pprint.pprint(data_dict)
+    #     raise TypeError('Expected a data_dict of type dict, got: {}'.format(
+    #         type(data_dict)))
 
     if progress_callback:
         sub_chunk = 1000

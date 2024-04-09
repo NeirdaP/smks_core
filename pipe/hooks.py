@@ -82,12 +82,12 @@ def remove_unkown_plugins(logger):
 
 
 def update_automonk_pickers():
-    from smks_core.rigging.automonk import pickers
+    from smks_core.maya.rigging.automonk import pickers
     pickers.update_pickers()
 
 
 def reset_attributes(logger):
-    from smks_core.rigging import reset_attributes
+    from smks_core.maya.rigging import reset_attributes
     from smks_core.logging import SPACE
     for side in 'lr':
         for limb, value in (['arm', 0], ['leg', 1]):
@@ -119,6 +119,6 @@ def lock_eyelids(
 
 
 def patch_eyes(default_value=0.01):
-    from smks_core.rigging.automonk import patch
+    from smks_core.maya.rigging.automonk import patch
     for side in 'lr':
         patch.eyeball_fade_limit(side, default_value)
