@@ -2,7 +2,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
     AttributesEnum)
 from smks_core.maya.rigging.pymonk.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class Head(CenterLimbSettings):

@@ -8,7 +8,7 @@ from smks_core.exceptions import AttributeNameError
 from smks_core.maya.rigging import DEFAULT_WORLD_UP_AXIS
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
     DoubleAttr
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.attributes import XFORM_ATTRIBUTES, add_attr
 from smks_core.maya.attributes.add import add_separator

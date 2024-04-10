@@ -10,7 +10,7 @@ from smks_core.maya.naming_conventions.naming_convention import SupaSides
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attribute import (
     ModelAttribute)
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (
     FollowerError, BaseGuideError, UpGuideError, TipGuideError,
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError,

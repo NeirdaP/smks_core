@@ -20,7 +20,7 @@ from smks_core.maya.rigging.pymonk.pymonk_exceptions import (MirrorPymelLimbErro
                                                              TipGuideError,
                                                              UpGuideError)
 
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.xforms import (check_item_matrix,

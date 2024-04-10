@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.axes import AXES
 from smks_core.maya.node_types import NodeTypes

@@ -6,7 +6,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decor
 
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import NotDeletedError
 
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs._maya_limb_mod_builder_manager \
     import _MayaLimbModBuilderManager
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (

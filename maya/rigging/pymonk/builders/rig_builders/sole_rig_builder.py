@@ -12,7 +12,7 @@ from smks_core.maya.attributes import add_attr
 from smks_core.maya.bounding_boxes import get_items_bounding_box
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.rigging.pymonk.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)

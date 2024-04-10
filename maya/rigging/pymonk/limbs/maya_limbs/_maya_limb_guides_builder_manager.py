@@ -21,7 +21,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decor
     unlock_model
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):

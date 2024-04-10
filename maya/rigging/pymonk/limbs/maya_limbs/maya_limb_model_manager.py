@@ -35,7 +35,7 @@ from smks_core.maya.rigging.pymonk.limbs.settings.limb_settings import LimbSetti
 
 from smks_core.maya.rigging.pymonk.settings.graph_settings import (
     get_units_from_pixels)
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.xforms import get_world_matrix, set_world_matrix
 from smks_core.python.decorators import measure_elapsed_time
 

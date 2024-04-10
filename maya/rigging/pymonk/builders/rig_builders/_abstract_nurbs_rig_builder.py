@@ -14,7 +14,7 @@ from smks_core.maya.rigging.mass_conservation import add_mass_conservation
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)

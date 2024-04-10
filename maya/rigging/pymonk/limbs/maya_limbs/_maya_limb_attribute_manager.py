@@ -7,7 +7,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attribute import
     ModelAttribute)
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
     MultiAttr
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs._maya_limb_hierarchy_manager \
     import _MayaLimbHierarchyManager

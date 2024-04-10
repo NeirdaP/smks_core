@@ -1,7 +1,7 @@
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 def clean_namespace(ns):

@@ -7,7 +7,7 @@ from smks_core.maya.rigging.pymonk.limbs.settings.limb_settings \
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_controller import PymelLimbController
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import MultipleRootsError, ExistingRootError
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class AssetProperties(PymelLimbController):

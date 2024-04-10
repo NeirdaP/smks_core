@@ -1,5 +1,5 @@
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class Asset(MayaLimb):

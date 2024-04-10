@@ -31,7 +31,7 @@ from smks_core.maya.rigging.pymonk.pymonk_exceptions import (
     MultipleChildrenLimbsError, NoAllSkinSetError, ExistingGlobalGroupError,
     NodeOperationError, MissingPymelLimbAttributeError,
     PymelLimbMultiAttributeError, )
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class NodeOperations:

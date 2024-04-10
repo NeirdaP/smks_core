@@ -15,7 +15,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError,
     BaseGuideError)
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 
@@ -314,6 +314,18 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
                 sub_parts[key] = self.ik_anims
         return sub_parts
 
+    @property
+    def guide_sub_parts(self) -> tuple:
+        """
+        Return the actual sub parts that emanates from the true_options.
+        For instance when Ribbon is True, then both leader and follower
+        controllers are to be created which represents two separated types of
+        sub parts.
+        :return: dict of sub parts, based on true_options.
+        :rtype: OrderedDict
+        """
+        return 'guides', 'guide_jnts'
+
     #  __          __   ___  __
     # / _` |  | | |  \ |__  /__`
     # \__> \__/ | |__/ |___ .__/
@@ -473,11 +485,42 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
             options_sum = max(len(self.sub_parts), 1)
             return options_sum
 
+    def get_guide_axis_units(self, absolute_graph_direction):
+        """
+        :param absolute_graph_direction: 1 for graph direction, 0 if not.
+        :type absolute_graph_direction: int
+        :return: amount of units based on limb settings such as amount of anim
+        controllers, guides, or segments.
+        :rtype: int
+        """
+        assert absolute_graph_direction in (0, 1), (
+            f'Expected either 0 or 1 as graph_direction, got: '
+            f'{absolute_graph_direction}.')
+        if absolute_graph_direction:
+            if self.guides:
+                guides_amount = max(len(self.guides),
+                                   len(self.guide_joints))
+                return guides_amount
+
+            # if self.guides:
+            #     guides_amount = len(self.guides)
+            #     return guides_amount
+            return self.segments
+        else:
+            options_sum = max(len(self.guide_sub_parts), 1)
+            return options_sum
+
     def get_x_units(self):
         return self.get_axis_units(abs(self.graph_direction_x))
 
     def get_y_units(self):
         return self.get_axis_units(abs(self.graph_direction_y))
+
+    def get_x_guide_units(self):
+        return self.get_guide_axis_units(abs(self.graph_direction_x))
+
+    def get_y_guide_units(self):
+        return self.get_guide_axis_units(abs(self.graph_direction_y))
 
     #
     #  /\  |\ | |  |\/|

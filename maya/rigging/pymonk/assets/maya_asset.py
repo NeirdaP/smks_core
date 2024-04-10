@@ -7,7 +7,7 @@ from smks_core.maya.xforms import get_mirror_position
 from smks_core.maya.naming_conventions.naming_convention import \
     get_mirror_side_name
 
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (
     MissingPymelLimbAttributeError, NoMirrorLimbError, )

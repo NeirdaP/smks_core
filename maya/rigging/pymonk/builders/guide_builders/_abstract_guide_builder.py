@@ -6,6 +6,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
 from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.rigging.pymonk.enums.guides_enum import GuideTypes
 
 from smks_core.python.math_tools import is_close
 
@@ -33,12 +34,6 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_prope
 
 
 class _AbstractGuideBuilder(AbstractBuilder):
-
-    class GuideTypes:
-        BASE = 'base'
-        SPLIT = 'split'
-        TIP = 'tip'
-        UP = 'up'
 
     class GuideSides:
         CENTER = 'center'
@@ -462,17 +457,17 @@ class _AbstractGuideBuilder(AbstractBuilder):
                      f'{self.base_guide}...')
         if guide == self.base_guide:
             LOGGER.debug(f'{guide} == {self.base_guide}, '
-                         f'returning self.GuideTypes.BASE '
-                         f'{self.GuideTypes.BASE}')
-            return self.GuideTypes.BASE
+                         f'returning GuideTypes.BASE '
+                         f'{GuideTypes.BASE}')
+            return GuideTypes.BASE
         try:
             LOGGER.debug(f'Checking if guide {guide} is self.tip_guide '
                          f'{self.tip_guide}...')
             if guide == self.tip_guide:
                 LOGGER.debug(f'{guide} == {self.tip_guide}, '
-                             f'returning self.GuideTypes.TIP '
-                             f'{self.GuideTypes.TIP}')
-                return self.GuideTypes.TIP
+                             f'returning GuideTypes.TIP '
+                             f'{GuideTypes.TIP}')
+                return GuideTypes.TIP
         except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
         try:
@@ -480,14 +475,14 @@ class _AbstractGuideBuilder(AbstractBuilder):
                          f'{self.up_guide}...')
             if guide == self.up_guide:
                 LOGGER.debug(f'{guide} == {self.up_guide}, '
-                             f'returning self.GuideTypes.UP '
-                             f'{self.GuideTypes.UP}')
-                return self.GuideTypes.UP
+                             f'returning GuideTypes.UP '
+                             f'{GuideTypes.UP}')
+                return GuideTypes.UP
         except MissingPymelLimbAttributeError as e:
             LOGGER.debug(str(e))
 
         LOGGER.debug(f'Assuming guide {guide} is a split_guide.')
-        return self.GuideTypes.SPLIT
+        return GuideTypes.SPLIT
 
     @abstractmethod
     def _create_guide_joints(self):
@@ -502,10 +497,10 @@ class _AbstractGuideBuilder(AbstractBuilder):
         :return: color name
         :rtype: str
         """
-        guide_colors = {self.GuideTypes.BASE: self.GuideColors.BASE,
-                        self.GuideTypes.TIP: self.GuideColors.TIP,
-                        self.GuideTypes.UP: self.GuideColors.UP,
-                        self.GuideTypes.SPLIT: self.GuideColors.SPLIT}
+        guide_colors = {GuideTypes.BASE: self.GuideColors.BASE,
+                        GuideTypes.TIP: self.GuideColors.TIP,
+                        GuideTypes.UP: self.GuideColors.UP,
+                        GuideTypes.SPLIT: self.GuideColors.SPLIT}
         return guide_colors.get(guide_type)
 
     def _get_guide_color_from_side(self, guide_side):
@@ -530,10 +525,10 @@ class _AbstractGuideBuilder(AbstractBuilder):
         :return: guide shader
         :rtype: pm.Shader
         """
-        guide_shaders = {self.GuideTypes.BASE: self.base_guides_shader,
-                         self.GuideTypes.TIP: self.tip_guides_shader,
-                         self.GuideTypes.UP: self.up_guides_shader,
-                         self.GuideTypes.SPLIT: self.split_guides_shader,
+        guide_shaders = {GuideTypes.BASE: self.base_guides_shader,
+                         GuideTypes.TIP: self.tip_guides_shader,
+                         GuideTypes.UP: self.up_guides_shader,
+                         GuideTypes.SPLIT: self.split_guides_shader,
                          self.GuideSides.CENTER: self.base_guides_shader,
                          self.GuideSides.RIGHT: self.up_guides_shader,
                          self.GuideSides.LEFT: self.split_guides_shader}

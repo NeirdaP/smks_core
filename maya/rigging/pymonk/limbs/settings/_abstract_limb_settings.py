@@ -5,7 +5,7 @@ from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.maya.rigging.pymonk.limbs.settings.limb_exceptions import (
     ColorError, LimbTypeError)
 
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class _AbstractLimbSettings(object):

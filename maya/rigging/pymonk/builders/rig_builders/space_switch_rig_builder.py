@@ -7,7 +7,7 @@ from smks_core.maya.constraint import ConstraintTypes
 
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
 
-from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.maya.rigging.pymonk.builders.rig_builders.ik_rig_builder import (
