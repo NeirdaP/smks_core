@@ -9,14 +9,14 @@ from smks_core.maya.rigging.pymonk.pymonk_exceptions import (SolePlacementError,
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.attributes import add_attr
-from smks_core.utils.maya.bounding_boxes import get_items_bounding_box
+from smks_core.maya.bounding_boxes import get_items_bounding_box
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.maya.rigging.pymonk.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.maya.node_types import NodeTypes
 
 
 class SoleRigBuilder(IkRigBuilder):

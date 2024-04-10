@@ -5,7 +5,7 @@ from collections import OrderedDict
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
-from smks_core.utils.maya.xforms import get_mirror_position, set_world_matrix
+from smks_core.maya.xforms import get_mirror_position, set_world_matrix
 
 from smks_core.maya.rigging.pymonk.assets.asset_properties import AssetProperties
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum

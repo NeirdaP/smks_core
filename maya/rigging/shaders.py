@@ -1,4 +1,4 @@
-from smks_core.utils.maya import references
+from smks_core.maya import references
 
 
 def remove_reference_shader_edits(

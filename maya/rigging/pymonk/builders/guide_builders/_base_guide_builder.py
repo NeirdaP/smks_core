@@ -3,9 +3,9 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
-from smks_core.utils.maya.axes import show_local_axes
+from smks_core.maya.axes import show_local_axes
 
-from smks_core.utils.maya.display import set_color
+from smks_core.maya.display import set_color
 
 from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.rigging import create
@@ -22,10 +22,10 @@ from smks_core.maya.rigging.pymonk.pymonk_exceptions import (MirrorPymelLimbErro
 
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.maya.rigging.shapes_lib import ShapePresets
-from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.xforms import (check_item_matrix,
-                                         get_local_normalized_vector,
-                                         get_distance_between_items, )
+from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.xforms import (check_item_matrix,
+                                   get_local_normalized_vector,
+                                   get_distance_between_items, )
 
 
 class _BaseGuideBuilder(_AbstractGuideBuilder):

@@ -2,11 +2,10 @@
 import pymel.core as pm
 import smks_core.maya.attributes.add
 
-from smks_core.maya import naming_conventions
+from smks_core.maya import (naming_conventions, blendshapes, deformers,
+                            decorators, naming as maya_name, )
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.utils.maya import blendshapes, decorators, deformers
-from smks_core.utils.maya import naming as maya_name
 from smks_core.maya.rigging import add_grouped_blendshapes, naming
 from smks_core.maya.rigging import deformers as rig_deformers, safe_duplicate
 

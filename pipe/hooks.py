@@ -28,7 +28,7 @@ def log_end(logger):
 
 
 def remove_all_anim_curves(logger):
-    from smks_core.utils.maya import animation
+    from smks_core.maya import animation
     logger.info('Removing All Anim Curves...')
     animation.remove_all_anim_curves()
 

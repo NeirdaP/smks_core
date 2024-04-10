@@ -1,5 +1,5 @@
-from smks_core.utils.maya.display import MayaColorNames
-from smks_core.utils.maya.sides import SupaSides
+from smks_core.maya.display import MayaColorNames
+from smks_core.maya.naming_conventions.naming_convention import SupaSides
 
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 

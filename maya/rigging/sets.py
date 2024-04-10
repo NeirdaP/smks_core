@@ -1,7 +1,6 @@
 import maya.cmds as mc
 import traceback
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import display
+from smks_core.maya import display, decorators
 
 
 @decorators.undoable

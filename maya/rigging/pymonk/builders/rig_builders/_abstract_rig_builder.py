@@ -10,7 +10,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (
     MissingPymelLimbAttributeError, NoLimbAnimSetError)
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_root_limb_property, item_limb_property
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.maya.node_types import NodeTypes
 
 
 class _AbstractRigBuilder(AbstractBuilder):

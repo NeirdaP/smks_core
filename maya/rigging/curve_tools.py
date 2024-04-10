@@ -8,9 +8,9 @@ import maya.cmds as mc
 import pymel.core as pm
 
 from smks_core.maya.rigging.script_curve import get_curve_scripts
-from smks_core.utils.maya import decorators, shapes as maya_shapes
+from smks_core.maya import decorators, shapes as maya_shapes
 from smks_core.maya.attributes import add_attr
-from smks_core.utils.maya.axes import AXES
+from smks_core.maya.axes import AXES
 from smks_core.python import json_tools
 from smks_core.maya.rigging import shapes_lib
 from smks_core.maya.rigging import script_curve

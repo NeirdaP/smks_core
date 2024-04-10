@@ -2,16 +2,12 @@
 from six import string_types
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
-from smks_core.utils.maya import axes
-from smks_core.utils.maya import create_items
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import display
-from smks_core.utils.maya.rotate_orders \
+from smks_core.maya import axes, display, decorators, create_items, naming
+from smks_core.maya.rotate_orders \
     import set_rotate_orders as _set_rotate_orders
 from smks_core.maya.attributes import JOINT_DISPLAY_NONE
-from smks_core.utils.maya.joints import set_draw_style
-from smks_core.utils.maya.xforms import DEFAULT_SCALE, TRANSFORM_TYPES
-from smks_core.utils.maya import naming
+from smks_core.maya.joints import set_draw_style
+from smks_core.maya.xforms import DEFAULT_SCALE, TRANSFORM_TYPES
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging import attributes as rig_attributes
 from smks_core.maya.rigging import create

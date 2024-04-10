@@ -5,7 +5,7 @@ import datetime
 # import pprint
 # import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import axes, joints, lib, xforms
+from smks_core.maya import axes, xforms, joints, lib
 from smks_core.maya.rigging import constraint_switches, rig_tools
 from supa.lib.py_tools.projects.HPS import hps_tools, hps_rigging
 from supa.lib.py_tools.projects.HPS import hps_display, hps_lib

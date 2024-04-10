@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 import maya.cmds as mc
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya.decorators import undoable
 
 
 def disconnect_attr(source_attr, dest_attr):

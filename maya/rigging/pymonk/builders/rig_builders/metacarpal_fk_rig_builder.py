@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.maya.node_types import NodeTypes
 
 from smks_core.maya.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)

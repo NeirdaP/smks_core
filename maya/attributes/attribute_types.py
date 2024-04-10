@@ -1,4 +1,4 @@
-from smks_core.utils.maya.axes import AXES
+from smks_core.maya.axes import AXES
 
 DISPLAY_TYPES = ('Normal', 'Template', 'Reference')
 

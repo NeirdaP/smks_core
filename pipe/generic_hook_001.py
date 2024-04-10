@@ -9,7 +9,7 @@ file_path = os.path.join(
 exec(compile(open(file_path).read(), file_path, 'exec'))
 
 try:
-    from smks_core.utils.maya import animation
+    from smks_core.maya import animation
     from smks_core.maya.rigging import selection_sets
     from smks_core.pipe import tools
 

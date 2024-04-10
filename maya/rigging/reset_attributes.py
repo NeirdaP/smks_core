@@ -9,11 +9,11 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.exceptions import MissingResetAttributeError
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya.decorators import undoable
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes import XFORM_ATTRIBUTES, get_item_attrs
-from smks_core.utils.maya.animation import ANIM_CURVE_TYPES
-from smks_core.utils.maya.pymel_tools import get_pymel_item
+from smks_core.maya.animation import ANIM_CURVE_TYPES
+from smks_core.maya.pymel_tools import get_pymel_item
 
 from smks_core.maya.rigging import naming
 from smks_core.maya.rigging import NON_RESETABLE_ATTRIBUTE_TYPES

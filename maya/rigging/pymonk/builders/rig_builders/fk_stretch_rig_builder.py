@@ -1,8 +1,8 @@
 import pymel.core as pm
 
-from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.xforms import set_limits
+from smks_core.maya.axes import AXES
+from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.xforms import set_limits
 
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)

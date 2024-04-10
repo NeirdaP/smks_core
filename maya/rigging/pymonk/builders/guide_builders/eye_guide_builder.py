@@ -11,7 +11,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
     AttributesEnum as Ae)
 
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import MissingGuideParentError
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.maya.node_types import NodeTypes
 
 
 class EyeGuideBuilder(_BaseGuideBuilder):

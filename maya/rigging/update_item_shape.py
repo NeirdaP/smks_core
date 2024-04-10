@@ -1,14 +1,11 @@
 """Update Item Shape."""
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import display
-from smks_core.utils.maya import naming
-from smks_core.utils.maya import selection
-from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.shapes import (get_shape_atomic_components,
-                                         scale_shapes, get_shapes, )
-from smks_core.utils.maya.xforms import get_pivots_size
+from smks_core.maya import display, selection, decorators, naming
+from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.shapes import (get_shape_atomic_components,
+                                   scale_shapes, get_shapes, )
+from smks_core.maya.xforms import get_pivots_size
 from smks_core.maya.rigging import DEFAULT_SIZE
 
 

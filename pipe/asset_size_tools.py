@@ -1,6 +1,5 @@
 from maya import cmds
-from smks_core.utils.maya import files
-from smks_core.utils.maya import references
+from ..maya import files, references
 from smks_core.logging import LOGGER
 from . import LENGTH_PUPPET_FILE_PATH
 from . import LENGTH_PUPPET_NAMESPACE

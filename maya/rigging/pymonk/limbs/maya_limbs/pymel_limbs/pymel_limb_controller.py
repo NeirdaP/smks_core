@@ -1,10 +1,10 @@
 import pymel.core as pm
 
-from smks_core.utils.maya import pymel_tools
+from smks_core.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import MayaLimbModel
-from smks_core.utils.maya.xforms import get_local_normalized_vector, \
+from smks_core.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.python.math_tools import is_close
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import NoGuidesError

@@ -1,8 +1,8 @@
 import pymel.core as pm
 
-from smks_core.utils.maya import convert_geometries
+from smks_core.maya import convert_geometries
 from smks_core.maya.attributes import add_attr
-from smks_core.utils.maya.shapes import MayaShapes
+from smks_core.maya.shapes import MayaShapes
 
 from smks_core.maya.rigging.pymonk.builders.eye._eye_parts_builder import (
     _EyePartsBuilder)

@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import decorators
+from .. import decorators
 from . import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from . import create

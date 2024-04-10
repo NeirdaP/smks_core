@@ -3,10 +3,10 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.utils.maya import constraint, decorators, display
-from smks_core.utils.maya.xforms import get_chain_length
-from smks_core.utils.maya.xforms import TRANSFORM_TYPES
-from smks_core.utils.maya.shaders import assign_lambert
+from .. import display, constraint, decorators
+from smks_core.maya.xforms import get_chain_length
+from smks_core.maya.xforms import TRANSFORM_TYPES
+from smks_core.maya.shaders import assign_lambert
 from . import create
 from .create.shape import create_shape
 

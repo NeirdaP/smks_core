@@ -3,8 +3,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.maya.xforms import IDENTITY
+from smks_core.maya.decorators import undoable
+from smks_core.maya.xforms import IDENTITY
 
 from smks_core.maya.rigging import create
 from smks_core.maya.rigging import DEFAULT_SCALE, DEFAULT_AIM_AXIS

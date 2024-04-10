@@ -3,7 +3,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging import create
-from smks_core.utils.maya import decorators
+from smks_core.maya import decorators
+
 # from smks_core.rigging.facial.parts import HeadRoot
 # from smks_core.rigging.facial.parts import Brow, BrowIn, BrowMid, BrowOut
 # from smks_core.rigging.facial.parts import LidHigh, LidLow

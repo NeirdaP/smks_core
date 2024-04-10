@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import naming
+from smks_core.maya import naming
 
 
 def get_best_item_candidate(

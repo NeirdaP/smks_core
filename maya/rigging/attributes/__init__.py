@@ -4,11 +4,9 @@ import pymel.core as pm
 from smks_core.exceptions import AttributeNameError
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya import attributes
+from smks_core.maya import attributes, decorators, shapes
 from smks_core.maya.attributes import get_item_attrs
 from smks_core.maya.attributes.connections import check_connectable_attribute
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import shapes
 
 from smks_core.maya.rigging import naming
 from smks_core.maya.rigging import connections as rig_connections

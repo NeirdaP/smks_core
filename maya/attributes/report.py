@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.utils.maya.pymel_tools import get_pymel_attribute
+from smks_core.maya.pymel_tools import get_pymel_attribute
 from .duplicate import duplicate_attribute
 from .connect import connect_attributes
 

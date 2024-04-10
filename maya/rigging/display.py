@@ -5,10 +5,11 @@ from collections import OrderedDict
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.utils.maya import decorators, display
+from smks_core.maya import display, decorators
 
-from smks_core.maya.rigging import COLORS, DEFAULT_COLOR, COLOR_SPECIALS, SupaSides
-from smks_core.utils.maya.sides import SIDES
+from smks_core.maya.rigging import COLORS, DEFAULT_COLOR, COLOR_SPECIALS
+from smks_core.maya.naming_conventions.naming_convention import SupaSides
+from smks_core.maya.sides import SIDES
 from smks_core.maya.rigging import naming as rigging_name
 
 

@@ -5,10 +5,9 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.attributes import add_attr
-from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.skinning.get import get_skin_cluster
+from smks_core.maya.axes import AXES
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
@@ -23,6 +22,7 @@ from smks_core.maya.rigging.pymonk.builders.rig_builders._base_rig_builder impor
     _BaseRigBuilder)
 from smks_core.maya.rigging.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
+from smks_core.maya.skinning.get import get_skin_cluster
 from smks_core.python.math_tools import SIGNS
 
 

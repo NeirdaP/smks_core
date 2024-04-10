@@ -2,7 +2,7 @@
 from maya import cmds as mc
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from smks_core.utils.maya import naming
+from smks_core.maya import naming
 from smks_core.maya.rigging import selection_sets
 from smks_core.maya.rigging.automonk.lib import EXCEPTIONS
 from smks_core.maya.rigging.automonk.lib import ALL_ANIM_SET_NAME

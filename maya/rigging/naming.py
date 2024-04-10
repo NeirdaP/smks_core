@@ -2,8 +2,7 @@
 import maya.cmds as mc
 import maya.mel as mel
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.utils.maya import naming
-from smks_core.utils.maya import pymel_tools
+from smks_core.maya import pymel_tools, naming
 # from . import SIDE_INDEX
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 

@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.utils.maya import uvs
+from smks_core.maya import uvs
 
 from smks_core.maya.rigging import safe_duplicate
 from smks_core.maya.rigging.pymonk.builders.eye.core_builder import CoreEyeBuilder

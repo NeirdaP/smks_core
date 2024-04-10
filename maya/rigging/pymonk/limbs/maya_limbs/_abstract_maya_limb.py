@@ -1,7 +1,7 @@
 from smks_core.maya.rigging.pymonk.limbs.limb import Limb
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.maya_limb_model import \
     MayaLimbModel
-from smks_core.utils.maya.pymel_tools import get_virtual_instance_from_name
+from smks_core.maya.pymel_tools import get_virtual_instance_from_name
 
 
 class _AbstractMayaLimb(Limb):

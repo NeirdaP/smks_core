@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import xforms
+from smks_core.maya import xforms
 
 
 def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):

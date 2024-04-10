@@ -4,8 +4,7 @@ import pymel.core as pm
 import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 # from smks_core.utils.python import math_tools
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import xforms, shapes as maya_shapes
+from smks_core.maya import xforms, decorators, shapes as maya_shapes
 from smks_core.maya.rigging.create import abstract
 from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_AIM_AXIS
 

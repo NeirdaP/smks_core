@@ -3,9 +3,9 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.utils.maya import axes
+from smks_core.maya import axes
 from smks_core.maya.attributes.add import add_attr
-from smks_core.utils.maya.decorators import undoable
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging import create
 from smks_core.maya.rigging import mass_conservation

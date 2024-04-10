@@ -2,7 +2,7 @@ import pytest
 import maya.standalone
 maya.standalone.initialize()
 
-from smks_core.utils.maya.xforms import get_local_normalized_vector
+from smks_core.maya.xforms import get_local_normalized_vector
 
 
 @pytest.fixture(scope='session')

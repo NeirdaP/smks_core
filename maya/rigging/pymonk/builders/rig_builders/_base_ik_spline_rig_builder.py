@@ -3,10 +3,10 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
-from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.xforms import (update_matrix_position, IDENTITY,
-                                         get_distance_between_items, )
+from smks_core.maya.axes import AXES
+from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.xforms import (update_matrix_position, IDENTITY,
+                                   get_distance_between_items, )
 
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
     import DoubleAttr

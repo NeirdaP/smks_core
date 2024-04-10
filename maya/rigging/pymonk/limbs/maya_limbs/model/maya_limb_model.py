@@ -4,8 +4,8 @@ from pymel.internal.factories import virtualClasses
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.utils.maya.joints import get_joint_type_index
-from smks_core.utils.maya.sides import SupaSides
+from smks_core.maya.joints import get_joint_type_index
+from smks_core.maya.naming_conventions.naming_convention import SupaSides
 
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attribute import (

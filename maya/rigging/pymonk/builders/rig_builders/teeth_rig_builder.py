@@ -8,8 +8,8 @@ from smks_core.maya.rigging.pymonk.builders.rig_builders.fk_rig_builder import (
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
-from smks_core.utils.maya.bounding_boxes import (get_dimensions_from_transforms,
-                                                 get_dimensions, )
+from smks_core.maya.bounding_boxes import (get_dimensions_from_transforms,
+                                           get_dimensions, )
 
 
 class TeethRigBuilder(FkRigBuilder):

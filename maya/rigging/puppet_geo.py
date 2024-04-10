@@ -1,12 +1,12 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import decorators, lib, skin, xforms
-from smks_core.maya import attributes
+from smks_core.maya import attributes, xforms, decorators, lib
+from smks_core.maya.skinning.get import get_skin_cluster
 
 
 def get_influence_dict(skinned_geo):
-    skin_clusters = skin.get_skin_cluster(skinned_geo)
+    skin_clusters = get_skin_cluster(skinned_geo)
     if not skin_clusters:
         raise RuntimeError(
             'Given geometry {} has nos skinCluster attached.'.format(

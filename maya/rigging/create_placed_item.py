@@ -1,9 +1,9 @@
 import pymel.core as pm
 
-from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.maya.joints import mirror_joint
-from smks_core.utils.maya.shapes import get_atomic_components
-from smks_core.utils.maya.xforms import TRANSFORM_TYPES, get_pivots_center, \
+from smks_core.maya.decorators import undoable
+from smks_core.maya.joints import mirror_joint
+from smks_core.maya.shapes import get_atomic_components
+from smks_core.maya.xforms import TRANSFORM_TYPES, get_pivots_center, \
     get_pivots_size
 
 from smks_core.maya.rigging.create import abstract

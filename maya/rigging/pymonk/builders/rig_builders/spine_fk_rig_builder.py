@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.utils.maya.xforms import IDENTITY
+from smks_core.maya.xforms import IDENTITY
 
 from smks_core.maya.rigging import (DEFAULT_AIM_AXIS, DEFAULT_FK_CONTROLLER)
 

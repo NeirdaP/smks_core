@@ -4,8 +4,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.python.list_tools import string_as_list
 
-from smks_core.utils.maya.xforms import (get_local_normalized_vector,
-                                         get_distance_between_items)
+from smks_core.maya.xforms import (get_local_normalized_vector,
+                                   get_distance_between_items)
 
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
 

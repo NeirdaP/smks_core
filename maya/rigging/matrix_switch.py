@@ -1,7 +1,7 @@
 import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.utils.maya import decorators, xforms
+from smks_core.maya import xforms, decorators
 
 
 def get_nice_names_from_exceptions(leader_items, exceptions):

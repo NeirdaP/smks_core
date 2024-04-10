@@ -1,8 +1,6 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import pymel_tools
-from smks_core.utils.maya import shapes
+from smks_core.maya import decorators, pymel_tools, shapes
 from smks_core.maya.rigging import deformers
 from smks_core.maya.attributes import XFORM_ATTS_EXTENDED
 

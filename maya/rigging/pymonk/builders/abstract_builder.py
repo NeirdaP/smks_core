@@ -3,12 +3,12 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.attributes import lock_attributes
-from smks_core.utils.maya.axes import get_axis_from_vector
+from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
-from smks_core.utils.maya.display import set_color
-from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.shapes import MayaShapes
-from smks_core.utils.maya.xforms import IDENTITY, matrix_constraint
+from smks_core.maya.display import set_color
+from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.shapes import MayaShapes
+from smks_core.maya.xforms import IDENTITY, matrix_constraint
 
 from smks_core.maya.rigging import DEFAULT_SCALE, DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.rigging import create

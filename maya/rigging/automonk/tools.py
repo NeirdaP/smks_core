@@ -1,9 +1,7 @@
 import pymel.core as pm
 import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, Indent
-from smks_core.utils.maya import display
-from smks_core.utils.maya import pymel_tools
-from smks_core.utils.maya import sets
+from smks_core.maya import display, pymel_tools, sets
 from smks_core.maya.rigging import display as rig_display
 from smks_core.maya.rigging import orient
 from smks_core.maya.rigging import reset_attributes

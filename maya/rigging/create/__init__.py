@@ -1,9 +1,9 @@
 import pymel.core as pm
 from smks_core.logging import Indent
 
-from smks_core.utils.maya.axes import AXES
+from smks_core.maya.axes import AXES
 from smks_core.maya.attributes import add_attr
-from smks_core.utils.maya.xforms import IDENTITY, MayaXforms
+from smks_core.maya.xforms import IDENTITY, MayaXforms
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging.elements import RigElements
@@ -16,7 +16,7 @@ from smks_core.maya.rigging import DEFAULT_GUIDE_RADIUS
 from . import abstract
 from . import shape
 from ..joints import set_joint_side
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.maya.node_types import NodeTypes
 
 
 #  ____  _             _

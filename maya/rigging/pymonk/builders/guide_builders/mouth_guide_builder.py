@@ -7,7 +7,7 @@ from smks_core.maya.rigging.pymonk.pymonk_exceptions import (MirrorPymelLimbErro
                                                              GuidesMismatchError)
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 
-from smks_core.utils.maya.axes import show_local_axes
+from smks_core.maya.axes import show_local_axes
 
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum)

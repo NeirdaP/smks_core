@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.maya.node_types import NodeTypes
 
 
 def draw_bounding_box(bounding_box, name='bounding_box#', degree=1,

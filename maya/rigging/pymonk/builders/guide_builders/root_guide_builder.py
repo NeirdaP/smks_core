@@ -10,7 +10,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import \
     item_limb_property
 
-from smks_core.utils.maya.display import set_color
+from smks_core.maya.display import set_color
 
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 

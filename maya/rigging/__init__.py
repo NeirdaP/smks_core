@@ -1,10 +1,10 @@
 """Rigging Lib."""
 from smks_core.maya.attributes import MULTI_ATTRIBUTE_TYPES
-from smks_core.utils.maya.axes import ALL_AXES_VEC
-from smks_core.utils.maya.display import MayaColorNames
-from smks_core.utils.maya.pymel_tools import PYMEL_TYPE_DICT
-from smks_core.utils.maya.sides import SupaSides
-from smks_core.utils.maya.xforms import TRANSFORM_TYPES
+from smks_core.maya.axes import ALL_AXES_VEC
+from smks_core.maya.display import MayaColorNames
+from smks_core.maya.pymel_tools import PYMEL_TYPE_DICT
+from smks_core.maya.naming_conventions.naming_convention import SupaSides
+from smks_core.maya.xforms import TRANSFORM_TYPES
 
 
 #  __  __                     _____

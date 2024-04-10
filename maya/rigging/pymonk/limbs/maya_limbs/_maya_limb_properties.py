@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions import get_convention
 
-from smks_core.utils.maya.sides import SupaSides
+from smks_core.maya.naming_conventions.naming_convention import SupaSides
 
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs._maya_limb_connection_manager \
     import _MayaLimbConnectionManager

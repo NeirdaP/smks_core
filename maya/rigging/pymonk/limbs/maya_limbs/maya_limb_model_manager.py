@@ -8,11 +8,12 @@ from smks_core.maya.naming_conventions import (get_convention,
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_scripts
 from smks_core.maya.rigging.update_item_shape import add_shape_to_item
-from smks_core.utils.maya.joints import get_joint_radius
+from smks_core.maya.joints import get_joint_radius
 
-from smks_core.utils.maya.sides import get_mirror_side_name, get_ordered_sides
-from smks_core.utils.maya.pymel_tools import (list_virtual_instances,
-                                              get_virtual_instance_from_name, )
+from smks_core.maya.naming_conventions.naming_convention import \
+    (get_mirror_side_name, get_ordered_sides, )
+from smks_core.maya.pymel_tools import (list_virtual_instances,
+                                        get_virtual_instance_from_name, )
 
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
 
@@ -35,7 +36,7 @@ from smks_core.maya.rigging.pymonk.limbs.settings.limb_settings import LimbSetti
 from smks_core.maya.rigging.pymonk.settings.graph_settings import (
     get_units_from_pixels)
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.utils.maya.xforms import get_world_matrix, set_world_matrix
+from smks_core.maya.xforms import get_world_matrix, set_world_matrix
 from smks_core.python.decorators import measure_elapsed_time
 
 

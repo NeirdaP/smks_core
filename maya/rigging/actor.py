@@ -8,9 +8,7 @@ from smks_core.exceptions import InputError
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import display
-from smks_core.utils.maya import pymel_tools
+from smks_core.maya import display, decorators, pymel_tools
 
 from smks_core.maya.rigging import attributes
 from smks_core.maya.rigging import create

@@ -1,6 +1,6 @@
 import maya.cmds
 
-from smks_core.utils.maya.xforms import IDENTITY, get_pivots_center, \
+from smks_core.maya.xforms import IDENTITY, get_pivots_center, \
     get_item_position
 
 from smks_core.maya.rigging.create.abstract import dag_node

@@ -6,9 +6,9 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
     AttributesEnum as Ae)
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (ShapePresetError,
                                                              ShapeTypeError)
-from smks_core.utils.maya import decorators
+from smks_core.maya import decorators
 from smks_core.maya.rigging.shapes_lib import ShapePresets
-from smks_core.utils.maya.shapes import MayaShapes
+from smks_core.maya.shapes import MayaShapes
 
 
 class SkinProxyBuilder(_AbstractRigBuilder):

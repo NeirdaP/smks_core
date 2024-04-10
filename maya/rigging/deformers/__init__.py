@@ -5,30 +5,30 @@ import pymel.core as pm
 from maya import cmds as mc
 from pymel import core as pm
 
+from smks_core.maya.skinning.create import (create_skin_cluster,
+                                            create_extra_skin_cluster, )
+from smks_core.maya.skinning.get import (get_serialized_skin_influences,
+                                         get_skin_cluster_weights, )
 from smks_core.pipe import SKIN_DATA_EXT, kabaret_tools as kbt, path_tools
 from smks_core.maya.rigging.deformers.weights_data import (DeformerWeightsData,
                                                            get_deformers_weights_data_from_file,
                                                            DeformerData, )
 from smks_core.maya.rigging.deformers.skinning import remap_skin_data
-from smks_core.utils.maya.files import get_maya_path
-from smks_core.utils.maya.pymel_tools import get_pymel_item
+from smks_core.maya.files import get_maya_path
+from smks_core.maya.pymel_tools import get_pymel_item
 
 from smks_core.python.json_tools import write_json_file
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes import report_attributes
-from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.maya.deformers import (PM_DEFORMER_TYPES,
-                                            get_history_deformers)
-from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.skinning.create import (create_skin_cluster,
-                                                  create_extra_skin_cluster, )
-from smks_core.utils.maya.skinning.get import (get_skin_cluster_weights,
-                                               get_serialized_skin_influences,
-                                               )
-from smks_core.utils.maya.skinning.skin_weights import normalize_weights
-from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.maya.decorators import undoable
+from smks_core.maya.deformers import (PM_DEFORMER_TYPES,
+                                      get_history_deformers)
+from smks_core.maya.node_types import NodeTypes
+
+from smks_core.maya.skinning.skin_weights import normalize_weights
+from smks_core.maya.xforms import PM_TRANSFORM_TYPES
 
 
 def get_handle_shape_attributes(handle_shape, indent=0):

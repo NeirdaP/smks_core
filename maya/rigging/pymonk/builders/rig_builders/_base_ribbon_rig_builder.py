@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.maya.rigging.pymonk.builders.rig_builders._abstract_nurbs_rig_builder \
     import _AbstractNurbsRigBuilder
 from smks_core.maya.rigging.ribbon_tools import attach_ribbon
-from smks_core.utils.maya.node_types import NodeTypes
+from smks_core.maya.node_types import NodeTypes
 
 from smks_core.maya.rigging.deformers.skinning import copy_skin, prune_skin_weights
 

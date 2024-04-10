@@ -6,10 +6,8 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 
-from smks_core.maya import attributes
-from smks_core.utils.maya.axes import AXES
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import naming as maya_name
+from smks_core.maya import attributes, decorators, naming as maya_name
+from smks_core.maya.axes import AXES
 from smks_core.maya.attributes.add import add_attr, add_separator, connections
 
 from smks_core.maya.rigging import (display, rig_tools, maya_abstract, naming,

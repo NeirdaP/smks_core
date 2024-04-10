@@ -1,10 +1,10 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging import create_multi
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya.shapes import delete_items_shapes
+from smks_core.maya import decorators
+from smks_core.maya.shapes import delete_items_shapes
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.utils.maya.xforms import DEFAULT_SCALE
+from smks_core.maya.xforms import DEFAULT_SCALE
 from smks_core.maya.rigging import DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS
 
 

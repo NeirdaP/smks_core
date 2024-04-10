@@ -13,9 +13,9 @@ from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.maya.attributes import XFORM_ATTRIBUTES, add_attr
 from smks_core.maya.attributes.add import add_separator
 from smks_core.maya.attributes.duplicate import duplicate_attribute
-from smks_core.utils.maya.axes import AXES, get_axis_from_vector
-from smks_core.utils.maya.node_types import NodeTypes
-from smks_core.utils.maya.xforms import get_distance_between_items
+from smks_core.maya.axes import AXES, get_axis_from_vector
+from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.xforms import get_distance_between_items
 
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.rigging.shapes_lib import ShapePresets

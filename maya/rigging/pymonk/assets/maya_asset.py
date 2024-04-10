@@ -3,8 +3,9 @@ from smks_core.pipe.skinning import mass_skin_restore
 from smks_core.maya.rigging.pymonk.assets._maya_asset_animation_manager import (
     _MayaAssetAnimationManager)
 
-from smks_core.utils.maya.xforms import get_mirror_position
-from smks_core.utils.maya.sides import get_mirror_side_name
+from smks_core.maya.xforms import get_mirror_position
+from smks_core.maya.naming_conventions.naming_convention import \
+    get_mirror_side_name
 
 from smks_core.maya.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 

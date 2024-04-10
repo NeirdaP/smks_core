@@ -1,9 +1,7 @@
 """Rig Ffd Module."""
 from smks_core.logging import LOGGER, SPACE, Indent
 import pymel.core as pm
-from smks_core.utils.maya import axes
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import shapes as maya_shapes
+from smks_core.maya import axes, decorators, shapes as maya_shapes
 from smks_core.maya.rigging import create_placed_item
 from smks_core.maya.rigging import display
 from smks_core.maya.rigging.rig_tools import add_null, rig_items

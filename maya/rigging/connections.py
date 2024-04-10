@@ -1,9 +1,7 @@
 from smks_core.logging import LOGGER, SPACE, slog
 import pymel.core as pm
-from smks_core.maya import attributes
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import shapes
-from smks_core.utils.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.maya import attributes, decorators, shapes
+from smks_core.maya.xforms import PM_TRANSFORM_TYPES
 
 
 def connect_attribute(source_attr, dest_attr, force=False):

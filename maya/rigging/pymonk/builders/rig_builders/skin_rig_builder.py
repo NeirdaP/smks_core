@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.utils.maya.skinning.create import create_skin_cluster
+from smks_core.maya.skinning.create import create_skin_cluster
 
 
 class SkinRigBuilder(_BaseRigBuilder):

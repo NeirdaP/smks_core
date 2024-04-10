@@ -10,8 +10,7 @@ import pymel.core as pm
 from six import string_types
 import random
 from smks_core.python import list_tools
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import pymel_tools
+from .. import decorators, pymel_tools
 
 CHANNELS = tuple('rgb')
 JOINT_DISPLAY_NONE = 2

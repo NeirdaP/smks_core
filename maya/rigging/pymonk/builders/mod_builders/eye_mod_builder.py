@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.maya.rigging.pymonk.builders.abstract_eye_builder import (
     AbstractEyeBuilder)
 
-from smks_core.utils.maya.uvs import layout_uvs
+from smks_core.maya.uvs import layout_uvs
 
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)

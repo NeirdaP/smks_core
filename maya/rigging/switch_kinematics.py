@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.utils.maya import pymel_tools
+from smks_core.maya import pymel_tools
 from smks_core.python import math_tools
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 

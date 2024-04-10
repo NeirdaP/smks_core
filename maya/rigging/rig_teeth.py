@@ -1,7 +1,6 @@
 from smks_core.logging import LOGGER
 from . import smart_bend
-from smks_core.utils.maya import bounding_boxes
-
+from .. import bounding_boxes
 
 
 def run(meshes, ref_transform=None, base_name='c_teeth'):

@@ -2,9 +2,7 @@ import maya.cmds as mc
 from six import string_types
 import pymel.core as pm
 import smks_core.maya.attributes.add
-from smks_core.utils.maya import constraint
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import pymel_tools
+from smks_core.maya import constraint, decorators, pymel_tools
 from smks_core.python.list_tools import print_list
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.automonk import tools

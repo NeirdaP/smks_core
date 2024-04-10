@@ -3,10 +3,10 @@ import pymel.core as pm
 
 from smks_core.exceptions import TransformError
 
-from smks_core.utils.maya.pymel_tools import get_pymel_item
-from smks_core.utils.maya.shapes import SHAPE_TYPES
-from smks_core.utils.maya.xforms import IDENTITY
-from smks_core.utils.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
+from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.shapes import SHAPE_TYPES
+from smks_core.maya.xforms import IDENTITY
+from smks_core.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
 
 from smks_core.maya.rigging import DEFAULT_AIM_AXIS
 from smks_core.maya.rigging import DEFAULT_SCALE

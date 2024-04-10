@@ -1,6 +1,6 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from smks_core.utils.maya import rotate_orders
+from smks_core.maya import rotate_orders
 
 ROTATE_ORDERS_TABLE = {
     'l_eye_ffd_offset_null': 4,

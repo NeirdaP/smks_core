@@ -10,17 +10,16 @@ import xml.etree.ElementTree as ET
 from smks_core.logging import LOGGER, SPACE, BALISE, Indent
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.skinning.create import create_skin_cluster
+from smks_core.maya.skinning.get import (get_skin_cluster, get_skin_data,
+                                         get_skin_clusters, )
 
 from smks_core.pipe import path_tools
 from smks_core.pipe import SKIN_DATA_EXT
 
-from smks_core.utils.maya import decorators
-from smks_core.utils.maya import shapes
+from smks_core.maya import decorators, shapes
 from smks_core.maya.attributes.add import add_attr
-from smks_core.utils.maya.skinning.create import create_skin_cluster
-from smks_core.utils.maya.skinning.get import (get_skin_data,
-                                               get_skin_cluster,
-                                               get_skin_clusters)
+
 
 SKIN_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('skin')
 

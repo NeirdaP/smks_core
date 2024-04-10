@@ -8,7 +8,7 @@ from smks_core.logging import LOGGER, BALISE, Indent
 
 from smks_core.maya.rigging import naming
 
-from smks_core.utils.maya.pymel_tools import (
+from smks_core.maya.pymel_tools import (
     list_virtual_instances, register_virtual_class,
     create_new_unique_virtual_instance, )
 

@@ -1,7 +1,7 @@
 import pymel.core as pm
 
-from smks_core.utils.maya.display import set_color
-from smks_core.utils.maya.shapes import SHAPE_TYPES, scale_shapes
+from smks_core.maya.display import set_color
+from smks_core.maya.shapes import SHAPE_TYPES, scale_shapes
 
 from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
 from smks_core.maya.rigging import DEFAULT_AIM_AXIS

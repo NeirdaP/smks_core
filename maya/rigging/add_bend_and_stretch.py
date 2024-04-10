@@ -1,7 +1,7 @@
 import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.utils.maya import decorators, joints
+from smks_core.maya import joints, decorators
 from smks_core.maya.rigging import rig_tools
 from smks_core.maya.rigging import create
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation

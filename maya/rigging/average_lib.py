@@ -1,8 +1,7 @@
 import smks_core.maya.attributes.add
 from smks_core.logging import LOGGER
 import maya.cmds
-from smks_core.maya import attributes
-from smks_core.utils.maya import display
+from smks_core.maya import attributes, display
 from smks_core.maya.rigging import attribute_switches
 
 # reload(attributes)
