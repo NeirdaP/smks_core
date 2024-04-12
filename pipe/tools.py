@@ -3,6 +3,7 @@ import os
 import getpass
 import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
+from .kabaret_tools import get_project_users_path
 from ..maya import naming, scene
 from smks_core.maya.rigging import selection_sets
 from . import kabaret_tools as kbt
@@ -26,8 +27,7 @@ def get_current_user():
 def get_project_user_path(project, user=None):
     if user is None:
         user = get_current_user()
-    return os.path.join(
-        kbt.get_project_users_path(project), user)
+    return os.path.join(get_project_users_path(project), user)
 
 
 def asset_smart_split(item=None):

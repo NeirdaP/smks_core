@@ -83,8 +83,8 @@ def find_closest_parent_of_type(child, object_types):
 
 
 def get_current_task():
-    from smks_studio.flow.common.dcc_scripts.maya.process.startup import \
-        _SESSION
+    from smks_studio.flow.common.dcc_scripts.maya.process.startup import (
+        _SESSION)
     from smks_studio.flow.common.task import Task
     task = find_closest_parent_of_type(_SESSION.kabaret_context, Task)
     return task
@@ -110,7 +110,7 @@ def get_project_users_path(project):
     return os.path.join(get_project_path(project), 'AWAY', 'Users')
 
 
-def get_maya_task_name(task, degree=0):
+def get_maya_task_name(task):
     """
     Return a string of given Kabaret task's name.
     """

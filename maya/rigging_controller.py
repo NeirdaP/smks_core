@@ -1,27 +1,26 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
-from smks_core.maya.animation.helpers import mirror_items_attrs
+from smks_core.exceptions import NoSkinClusterError
 
+from smks_core.logging import LOGGER
+
+from smks_core.maya.animation.helpers import mirror_items_attrs
+from smks_core.maya.decorators import undoable
 from smks_core.maya.naming_conventions import (DEFAULT_SKIN_PROXY_SUFFIX, )
 from smks_core.maya.node_types import NodeTypes
-from smks_core.maya.skinning.get import get_skin_cluster
 
-from smks_core.python.list_tools import plural
-
-from smks_core.maya.decorators import undoable
-
-from smks_core.exceptions import NoSkinClusterError
-from smks_core.pipe.skinning import mass_skin_export
-
-from smks_core.maya.rigging import squash
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
                                                 connect_meshes, )
-from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.maya.rigging.reset_attributes import (reset_item_attrs,
                                                      reset_items_attrs, )
-from smks_core.maya.scene_controller import (
-    MayaSceneController)
+from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
+from smks_core.maya.rigging.squash import create_squash
+
+from smks_core.maya.scene_controller import MayaSceneController
+from smks_core.pipe.skinning import mass_skin_export, mass_skin_import
+from smks_core.maya.skinning.get import get_skin_clusters
+
+from smks_core.python.list_tools import plural
 
 
 class MayaRiggingController(MayaSceneController):
@@ -34,7 +33,7 @@ class MayaRiggingController(MayaSceneController):
     # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
     @staticmethod
     def is_skinned(item):
-        if get_skin_cluster(item) is None:
+        if get_skin_clusters(item) is None:
             raise NoSkinClusterError(f'Item \'{item}\' is not deformed by any '
                                      f'skinCluster.')
 
@@ -43,6 +42,12 @@ class MayaRiggingController(MayaSceneController):
         mass_skin_export(selected_skinned_items)
         cls.select_items(selected_skinned_items)
         LOGGER.info('Successfully exported skin.')
+
+    @classmethod
+    def mass_skin_import(cls, selected_skinned_items):
+        mass_skin_import(selected_skinned_items)
+        cls.select_items(selected_skinned_items)
+        LOGGER.info('Successfully imported skin.')
 
     @classmethod
     def sort_skinned_and_non_skinned_items(cls, items):
@@ -123,7 +128,7 @@ class MayaRiggingController(MayaSceneController):
     def add_squash(self):
         """Add Squash controller above selected item."""
         for transform in self.selected_transforms:
-            squash.create_squash(transform)
+            create_squash(transform)
 
     @staticmethod
     @undoable
@@ -197,3 +202,12 @@ class MayaRiggingController(MayaSceneController):
         """
         self.mass_skin_export(self.selected_skinned_items)
         self.add_geometries_to_all_skin_set(self.selected_skinned_items)
+
+    def mass_skin_import_from_selected(self):
+        """
+        Import skin weights from all the selected deformable items into a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        self.mass_skin_import(self.selected_skinned_items)
+        # self.add_geometries_to_all_skin_set(self.selected_skinned_items)

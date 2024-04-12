@@ -9,13 +9,15 @@ from smks_core.maya.skinning.create import (create_skin_cluster,
                                             create_extra_skin_cluster, )
 from smks_core.maya.skinning.get import (get_serialized_skin_influences,
                                          get_skin_cluster_weights, )
-from smks_core.pipe import SKIN_DATA_EXT, kabaret_tools as kbt, path_tools
+from smks_core.pipe import SKIN_DATA_EXT
+from smks_core.pipe.kabaret_tools import get_current_task
 from smks_core.maya.rigging.deformers.weights_data import (DeformerWeightsData,
                                                            get_deformers_weights_data_from_file,
                                                            DeformerData, )
 from smks_core.maya.rigging.deformers.skinning import remap_skin_data
 from smks_core.maya.files import get_maya_path
 from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.pipe.path_tools import get_task_skin_file_path, prepare_directory
 
 from smks_core.python.json_tools import write_json_file
 from smks_core.logging import LOGGER, Indent
@@ -289,6 +291,8 @@ def export_skin(item, file_path):
 
     """
     weights_data = get_deformers_weights(item)
+    head, tail = os.path.split(file_path)
+    prepare_directory(head)
     write_json_file(weights_data, file_path)
 
 
@@ -487,14 +491,9 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     :return:
     :rtype:
     """
-    current_task = kbt.get_current_task()
-
-    # skin_export_path = kbt.get_item_skin_export_path_from_task(
-    #     source_geometry, current_task)
-    # asset_skin_export_path = kbt.get_asset_skin_export_path_from_task(
-    #     current_task)
-    skin_export_path = path_tools.get_task_skin_file_path(
-        source_geometry, task=current_task)
+    current_task = get_current_task()
+    skin_export_path = get_task_skin_file_path(source_geometry,
+                                               task=current_task)
 
     export_skin(source_geometry, skin_export_path)
     import_skin_weights_from_file(dest_geometry, skin_export_path, remap=remap)
