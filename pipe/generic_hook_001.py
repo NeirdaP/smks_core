@@ -1,7 +1,11 @@
-import maya.cmds
-import traceback
-from smks_core.logging import LOGGER
 import os
+import traceback
+
+import maya.cmds
+
+from smks_core.logging import LOGGER
+from smks_core.maya.animation import remove_anim_curves
+from smks_core.maya.rigging.selection_sets import create_pattern_set
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
@@ -9,9 +13,6 @@ file_path = os.path.join(
 exec(compile(open(file_path).read(), file_path, 'exec'))
 
 try:
-    from smks_core.maya import animation
-    from smks_core.maya.rigging import selection_sets
-    from smks_core.pipe import tools
 
     logger = LOGGER.getLogger('HOOK')
     logger.info("VERSION: generic_hook_001.py")
@@ -31,16 +32,16 @@ try:
                 logger.info(
                     "{} mesh_groups have been found. Adding them to bksn..."
                     .format(amount))
-            tools.add_to_BKSN(mesh_groups)
+            add_to_BKSN(mesh_groups)
 
     # update_anim_set
-    asset_name = tools.get_scene_info('asset')
-    selection_sets.create_pattern_set(
+    asset_name = get_scene_info('asset')
+    create_pattern_set(
         '*_anim', set_name='control_set'.format(asset_name),
         remove_name_pattern=None, fill_existing=True, delete_old=False)
 
     # Animation Curves
-    animation.remove_anim_curves(anim_set_name='control_set')
+    remove_anim_curves(anim_set_name='control_set')
 
     # Test --------------------------------------------------------------------
     test = 0

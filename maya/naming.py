@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya import scene
+from smks_core.maya.scene import mPrint
 
 
 def get_base_name(item):
@@ -81,7 +81,7 @@ def get_name_parts_from_item(item=None, part=None):
     """
     if not item:
         message = ('No item given to get name parts from.')
-        scene.mPrint(message)
+        mPrint(message)
         raise NameError(message)
 
     item_short_name = get_item_short_name(item)
@@ -106,7 +106,7 @@ def get_namespaces_from_item(item=None):
     """
     if not item:
         message = ('No item given to get namespace from.')
-        scene.mPrint(message)
+        mPrint(message)
         raise NameError(message)
 
     namespaces = get_name_parts_from_item(item=item, part='namespace')
@@ -122,7 +122,7 @@ def get_core_name_from_item(item=None):
     """Return the short name without any namespace."""
     if not item:
         message = ('No item given to get core name from.')
-        scene.mPrint(message)
+        mPrint(message)
         raise NameError(message)
 
     core_name = get_name_parts_from_item(item=item, part='core')
@@ -141,14 +141,14 @@ def get_pattern_from_name_parts(namespaces=[], core_name=''):
 
 def get_replaced_items(items=[], search='', replace=''):
     if not items:
-        scene.mPrint("items argument can not be empty!")
+        mPrint("items argument can not be empty!")
 
     for item in items:
         if not mc.objExists(item):
-            scene.mPrint(f"Item: '{item}' doesn't exist!")
+            mPrint(f"Item: '{item}' doesn't exist!")
 
     if search == '' and replace == '':
-        scene.mPrint("Both search and replace are empty! "
+        mPrint("Both search and replace are empty! "
                      "select_replaced_items() aborted.")
 
     replaced_items = []
@@ -332,3 +332,29 @@ def list_namespaces():
     pm.namespace(setNamespace=':')
     namespaces = pm.namespaceInfo(listOnlyNamespaces=True, recurse=True)
     return namespaces
+
+
+def sort_homonyms():
+    typed_homonyms = get_scene_homonyms(by_type=True)
+    types_amount = len(typed_homonyms)
+    sets = []
+    homonyms = 0
+    for item_type, items in typed_homonyms.items():
+        homonyms += len(items)
+        set_name = '{}_homonyms_set'.format(item_type)
+        if mc.objExists(set_name):
+            mc.sets(clear=set_name)
+            mc.sets(items, addElement=set_name)
+        else:
+            mc.sets(items, n=set_name)
+        sets.append(set_name)
+    if sets:
+        message = (
+            '{} items of {} different types have been found in the scene and '
+            'sorted into the following sets:\n- {}\nPlease start by renaming '
+            'the transform homonyms first.'.format(
+                homonyms, types_amount, '\n- '.join(sets)))
+    else:
+        mc.delete(mc.ls('*homonyms_set'))
+        message = ('Well Done!\nNo homonyms in the scene :)')
+    return message

@@ -33,6 +33,11 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
     """
     ind = Indent(indent)
     item = get_pymel_item(item)
+    shapes = pm.listRelatives(item, s=True)
+    no_intermediate_shapes = pm.listRelatives(item, s=True, ni=True)
+    assert no_intermediate_shapes, (f'Expected no intermediate shapes for '
+                                    f'{item}, got: {no_intermediate_shapes}')
+
     LOGGER.info(f"{ind.nt()}Creating skinCluster...")
     LOGGER.info(f'{ind.nt(1)}source_influences: {joints}')
     LOGGER.info(f'{ind.nt(1)}destination_geo: {item}')

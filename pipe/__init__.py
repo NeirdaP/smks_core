@@ -3,39 +3,8 @@
 # """
 """Pipe Lib Module."""
 
-import os
-import tempfile
-
-# Paths
-# USER_DIRECTORY = os.path.expanduser("~")
-# C:/system/profiles/simonk/Documents
-
-USER_DIRECTORY = tempfile.gettempdir()
-# C:\system\profiles\simonk\AppData\Local\Temp
-OBJ_EXPORT_PATH = os.path.join(USER_DIRECTORY, 'obj_export')
-
-# Length Puppet
-LENGTH_PUPPET_NAMESPACE = 'length_puppet'
-LENGTH_PUPPET_REF_NODE = f'{LENGTH_PUPPET_NAMESPACE}RN'
-LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.ma'
-LENGTH_PUPPET_FILE_PATH = os.path.join('L:',
-                                       os.path.sep,
-                                       'RIGBANK',
-                                       LENGTH_PUPPET_NAMESPACE,
-                                       LENGTH_PUPPET_FILE_NAME)
-
-
 CLEAN_SUFFIX = 'clean_backup'
 CLEAN_BACKUP_GRP = '_'.join([CLEAN_SUFFIX, 'grp'])
-
-# Rigging
-SKIN_DATA_FOLDER_NAME = 'skin'
-GUIDES_DATA_FOLDER_NAME = 'guides'
-SHAPES_DATA_FOLDER_NAME = 'shapes'
-ASSET_STRUCTURE_DATA_FOLDER_NAME = 'asset_structure'
-
-# DEFALT_VERSION = 'valid'
-# DEFAULT_SCENE_TYPE = 'skin'
 
 # Lighting settings
 MSH_GRP = 'msh_grp'
@@ -56,13 +25,6 @@ ASSET_TYPES = ('CHARS', 'PROPS', 'CAMS', 'SETS')
 FACIAL_NS = 'facial'
 MINUS_NS = project_settings.get('minus').get('NS')
 
-# Golaem attributes
-GLM_SUFFIX = 'glm'
-SKIN_DATA_EXT = 'xml'
-GUIDES_DATA_EXT = 'json'
-SHAPES_DATA_EXT = 'json'
-ASSET_STRUCTURE_DATA_EXT = 'json'
-
 
 def find_attr_in_parents(start_object, attribute_name):
     """
@@ -82,15 +44,12 @@ def find_attr_in_parents(start_object, attribute_name):
 
 
 class NoResultSetError(Exception):
-    def __init__(self, message):
-        super(NoResultSetError, self).__init__(message)
+    pass
 
 
 class EmptyResultSetError(Exception):
-    def __init__(self, message):
-        super(EmptyResultSetError, self).__init__(message)
+    pass
 
 
 class SceneTypeError(Exception):
-    def __init__(self, message):
-        super(SceneTypeError, self).__init__(message)
+    pass

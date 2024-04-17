@@ -1,11 +1,11 @@
 import pymel.core as pm
 
-from smks_core.pipe import tools
+from smks_core.maya.rigging.rig_tools import add_null
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.actor import add_to_bake_output_set
 
-from smks_core.maya.attributes import add_attr, lock_attributes, \
-    XFORM_ATTRIBUTES
+from smks_core.maya.attributes import (add_attr, lock_attributes,
+                                       XFORM_ATTRIBUTES)
 from smks_core.maya.attributes.connections import break_connections
 from smks_core.maya.decorators import undoable
 from smks_core.maya.xforms import TRANSFORM_TYPES
@@ -209,23 +209,22 @@ class CamRigger(object):
         LOGGER.debug('offset_anim: {}'.format(self.offset_anim))
         # Aim Null
         LOGGER.debug('Adding null to aim_anim...')
-        self.aim_null = rig_tools.add_null(self.aim_anim)
+        self.aim_null = add_null(self.aim_anim)
         LOGGER.debug('Parenting aim_null to offset_anim...')
         # self.aim_null = pm.parent(self.aim_null, self.offset_anim)[0]
         # pm.setAttr('.'.join([self.aim_null, 'tz']), -5)
 
         # Up Null
         LOGGER.debug('Adding null to up_anim...')
-        self.up_null = rig_tools.add_null(self.up_anim)
+        self.up_null = add_null(self.up_anim)
         # LOGGER.debug('Parenting up_null to offset_anim...')
         # self.up_null = pm.parent(self.up_null, self.offset_anim)[0]
         # pm.setAttr('.'.join([self.up_null, 'ty']), 5)
         pm.xform(self.up_null, ws=True, t=self.up_point)
         # self.up_point
 
-        self.aim_display_null = rig_tools.add_null(
-            self.aim_null, extra_part='display')
-        LOGGER.info('self.aim_display_null: {}'.format(self.aim_display_null))
+        self.aim_display_null = add_null(self.aim_null, extra_part='display')
+        LOGGER.info(f'self.aim_display_null: {self.aim_display_null}')
         # self.up_null = pm.parent(self.up_null, self.aim_display_null)[0]
 
         # Display
@@ -317,9 +316,9 @@ class CamRigger(object):
                 self.cam_shape + '.' + attr, f=True)
 
         for attr in ('focalLength', 'fStop'):
-            cam_attr = pm.Attribute(self.cam_shape + '.' + attr)
-            new_attr = add_attr(
-                self.offset_anim, 'double', attr, dv=cam_attr.get())
+            cam_attr = pm.PyNode(f'{self.cam_shape}.{attr}')
+            new_attr = add_attr(self.offset_anim, 'double', attr,
+                                dv=cam_attr.get())
             pm.connectAttr(new_attr, cam_attr)
 
         # self.center_loc, self.distance_tool = pm.parent(
@@ -369,9 +368,6 @@ class CamRigger(object):
                 xform_attrs.remove(exception_attr)
             lock_attributes(
                 ['{}.{}'.format(item, a) for a in xform_attrs])
-
-    def add_bksn(self):
-        tools.add_to_BKSN(self.asset, name_pattern=self.cam.name())
 
     def rig_cam(self, cam_constraint=False):
         if not self.cam:

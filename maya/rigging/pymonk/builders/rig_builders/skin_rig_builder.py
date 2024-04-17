@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.deformers import check_skinnable_geometries
 
 from smks_core.maya.rigging.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
@@ -61,12 +62,16 @@ class SkinRigBuilder(_BaseRigBuilder):
 
             self._constrain_transforms(fk_controller, joint)
 
+    def _check_limb_geometries(self):
+        check_skinnable_geometries(self.limb_geometries)
+
     def auto_skin(self):
         for geometry in self.limb_geometries:
             skin_cluster = create_skin_cluster(geometry, self.skin_joints)
 
     def build(self):
         self._pre_build()
+        self._check_limb_geometries()
         try:
             first_fk_controller = self.fk_anims[0]
             scale_null = self.skin_global_scale_null

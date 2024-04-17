@@ -1,5 +1,7 @@
 import os
 from maya import mel
+
+import smks_core.maya.paths
 from smks_core.pipe import path_tools
 from smks_core.logging import LOGGER
 
@@ -10,7 +12,7 @@ def get_am_src():
     am_src_path = os.path.join(
         supa_file_path, 'lib', 'mel_tools', 'am', 'amSrc.mel')
 
-    maya_am_src_path = path_tools.get_maya_path(am_src_path)
+    maya_am_src_path = smks_core.maya.paths.get_maya_path(am_src_path)
     return maya_am_src_path
 
 

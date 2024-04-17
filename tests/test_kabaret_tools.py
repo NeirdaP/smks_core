@@ -1,5 +1,11 @@
+import smks_core.pipe.directories
+import smks_core.pipe.kabaret.burrow
+import smks_core.pipe.kabaret.burrow.assets
+import smks_core.pipe.kabaret.burrow.directories
+import smks_core.pipe.kabaret.burrow.projects
+import smks_core.pipe.kabaret.burrow.tasks
 from smks_core.logging import LOGGER, Indent
-from smks_core.pipe import kabaret_tools as kbt
+from smks_core.pipe import kabaret as kbt
 
 
 def run(indent=0):
@@ -10,30 +16,29 @@ def run(indent=0):
     fails = []
 
     tests = [
-        (kbt.get_current_task, None),
-        (kbt.get_project_from_task, kbt.get_current_task()),
-        (kbt.get_project_path, kbt.get_project_from_task(
-            kbt.get_current_task())),
-        (kbt.get_maya_task_name, kbt.get_current_task()),
-        (kbt.get_maya_task_path, kbt.get_current_task()),
-        (kbt.get_path_basename_from_task, kbt.get_current_task()),
-        (kbt.get_asset_from_task, kbt.get_current_task()),
-        (kbt.get_asset, None),
-        (kbt.get_project_from_asset, kbt.get_asset()),
-        (kbt.get_project_name_from_asset, kbt.get_asset()),
-        (kbt.get_asset_name, kbt.get_asset()),
-        (kbt.get_asset_type, kbt.get_asset()),
-        (kbt.get_asset_type_name, kbt.get_asset()),
-        (kbt.compute_vray_attr_value, kbt.get_asset()),
-        (kbt.get_bksn_name, kbt.get_asset()),
-        (kbt.get_static_bksn_name, kbt.get_asset()),
-        (kbt.get_asset_path, kbt.get_asset()),
-        (kbt.get_mod_path_from_asset, kbt.get_asset()),
-        (kbt.get_facial_path_from_asset, kbt.get_asset()),
-        (kbt.get_asset_sources_path_from_asset, kbt.get_asset()),
-        (kbt.get_asset_sources_path_from_task, kbt.get_current_task()),
-        (kbt.get_asset_skin_export_path_from_task, kbt.get_current_task()),
-
+        (smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task, None),
+        (smks_core.pipe.kabaret_tools.burrow.projects.get_project_from_task, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
+        (
+            smks_core.pipe.kabaret.burrow.directories.get_project_path, smks_core.pipe.kabaret_tools.burrow.projects.get_project_from_task(
+            smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task())),
+        (smks_core.pipe.kabaret_tools.burrow.tasks.get_task_name, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
+        (smks_core.pipe.kabaret_tools.burrow.tasks.get_maya_task_path, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
+        (kbt.get_path_basename_from_task, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
+        (smks_core.pipe.kabaret.burrow.tasks.get_asset_from_task, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
+        (smks_core.pipe.kabaret.burrow.get_asset, None),
+        (kbt.get_project_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
+        (kbt.get_project_name_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
+        (smks_core.pipe.kabaret.burrow.assets.get_asset_name, smks_core.pipe.kabaret.burrow.get_asset()),
+        (smks_core.pipe.kabaret.burrow.assets.get_asset_type, smks_core.pipe.kabaret.burrow.get_asset()),
+        (kbt.get_asset_type_name, smks_core.pipe.kabaret.burrow.get_asset()),
+        (kbt.get_bksn_name, smks_core.pipe.kabaret.burrow.get_asset()),
+        (smks_core.pipe.kabaret.burrow.directories.get_asset_path, smks_core.pipe.kabaret.burrow.get_asset()),
+        (smks_core.pipe.kabaret.burrow.directories.get_mod_path_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
+        (kbt.get_facial_path_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
+        (
+            smks_core.pipe.kabaret.burrow.directories.get_asset_sources_directory_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
+        (
+            smks_core.pipe.kabaret.burrow.directories.get_asset_sources_directory_from_task, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
     ]
     for runned, (test, arg) in enumerate(tests):
         try:

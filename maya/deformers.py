@@ -1,4 +1,6 @@
 """Deformers Module."""
+import pprint
+
 import maya.cmds as mc
 import pymel.core as pm
 
@@ -101,9 +103,44 @@ def add_wrap(deformed_geo, name='new_wrap#'):
         (('cloth_wrap_geo', 'smoothness'), 'smoothness[0]'),
         (('cloth_wrap_geoShape', 'worldMesh[0]'), 'driverPoints[0]'),
     )
-    for source_tuple, dest_attr in settings:
-        mc.connectAttr('.'.join(source_tuple), '.'.join([wrap, dest_attr]))
+    for (node, src_attr), dest_attr in settings:
+        mc.connectAttr(f'{node}.{src_attr}', f'{wrap}.{dest_attr}')
     return wrap
+
+
+def check_skinnable_geometries(transforms):
+    for transform in transforms:
+        shapes = pm.listRelatives(transform, s=True)
+        no_intermediate_shapes = pm.listRelatives(transform, s=True, ni=True)
+        assert no_intermediate_shapes, (f'Expected noIntermediate shapes for '
+                                        f'transform {transform}, got: '
+                                        f'{no_intermediate_shapes}.')
+
+
+def fix_skinnable_geometries(transforms):
+    successes = []
+    fails = []
+    fail_messages = {}
+    for transform in transforms:
+        messages = []
+        shapes = pm.listRelatives(transform, s=True)
+        no_intermediate_shapes = pm.listRelatives(transform, s=True, ni=True)
+        if not no_intermediate_shapes and len(shapes) == 1:
+            shapes[0].intermediateObject.set(False)
+            successes.append(transform)
+            continue
+        if len(shapes) != 1:
+            messages.append(f'Expected 1 intermediate shape for transform '
+                            f'{transform}, got: {shapes}')
+        if not no_intermediate_shapes:
+            messages.append(f'Expected noIntermediate shapes for '
+                            f'transform {transform}, got: '
+                            f'{no_intermediate_shapes}')
+
+        fails.append(transform)
+        fail_messages[transform] = messages
+
+    pprint.pprint(fail_messages)
 
 
 def force_eval():

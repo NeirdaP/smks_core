@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.references import import_references
+from smks_core.pipe.kabaret import get_bksn_name
 
 
 def rename_destination_items(items, source_asset, destination_asset):
@@ -33,9 +35,8 @@ def offshoot_asset():
         # New Asset
         destination_asset = ''
 
-        LOGGER.debug(
-            "Offshooting Destination Asset '{}' from Source Asset '{}'".format(
-                source_asset, destination_asset))
+        LOGGER.debug(f"Offshooting Destination Asset '{source_asset}' from "
+                     f"Source Asset '{destination_asset}'")
 
         # Get items to rename (Optionnal)
         items_to_rename = []

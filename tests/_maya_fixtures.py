@@ -1,5 +1,8 @@
 import pytest
 
+import maya.standalone
+
+maya.standalone.initialize()
 
 @pytest.fixture(scope='function')
 def maya_scene():

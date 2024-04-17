@@ -2,7 +2,8 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.rigging.deformers import (import_skin_weights_from_file,
                                               export_skin)
-from smks_core.pipe.path_tools import get_default_file_path
+from smks_core.pipe.directories import (get_default_file_path,
+                                        get_asset_data_directory, )
 from smks_core.pipe.versioning import increment_path
 
 
@@ -43,10 +44,17 @@ def mass_skin_action(items, action, incremental_export=True, **kwargs):
     successes = []
     non_treated_items = []
     for item in items:
-        file_path = get_default_file_path(scene_type, item=item)
+        asset_data_directory = get_asset_data_directory()
+        file_path = get_default_file_path(asset_data_directory, scene_type,
+                                          item=item)
         if action == SkinActions.EXPORT and incremental_export:
             file_path = increment_path(file_path)
-        result = callbacks.get(action)(item, file_path, **kwargs)
+        try:
+            result = callbacks.get(action)(item, file_path, **kwargs)
+        except (NameError, FileNotFoundError) as e:
+            LOGGER.error(str(e))
+            result = False
+
         if result:
             successes.append(item)
         else:

@@ -15,9 +15,9 @@ from smks_core.maya.rigging import create
 from smks_core.maya.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
 from smks_core.maya.rigging import rig_tools
 # try:
-#     from smks_core.pipe import kabaret_tools as kbt
+#     from smks_core.pipe import kabaret as kbt
 # except Exception:
-#     LOGGER.warning('kabaret_tools could not be imported.')
+#     LOGGER.warning('kabaret could not be imported.')
 
 
 DEFAULT_SHAPE = 'Square'
@@ -75,7 +75,7 @@ def get_settings(add_fly, naming_convention):
 
 
 def add_to_bake_output_set(items, asset):
-    from smks_core.pipe.kabaret_tools import get_bake_output_name
+    from smks_core.pipe.kabaret.burrow.assets import get_bake_output_name
     set_name = get_bake_output_name(asset)
     if pm.objExists(set_name):
         pm.sets(set_name, edit=True, addElement=items)
@@ -161,10 +161,10 @@ def actorize(items,
 
     asset_name = None
     if add_bake_output_set:
-        from smks_core.pipe.kabaret_tools import get_asset_name
+        from smks_core.pipe.kabaret import get_asset_name
         if asset is None:
             try:
-                from smks_core.pipe.kabaret_tools import get_asset
+                from smks_core.pipe.kabaret.burrow import get_asset
                 asset = get_asset()
                 asset_name = get_asset_name(asset)
                 if not asset_name and raise_error:

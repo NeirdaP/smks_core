@@ -115,3 +115,8 @@ def check_convention(input_naming_convention):
                         f'Please use a naming convention that inherits from '
                         f'class:\n{NamingConvention}.')
     return True
+
+
+GLM_SUFFIX = 'glm'
+LENGTH_PUPPET_NAMESPACE = 'length_puppet'
+LENGTH_PUPPET_REF_NODE = f'{LENGTH_PUPPET_NAMESPACE}RN'

@@ -1,9 +1,5 @@
 import pytest
 
-import maya.standalone
-
-maya.standalone.initialize()
-
 @pytest.fixture(scope='function')
 def asset():
     from smks_core.maya.rigging.pymonk.assets.maya_asset import MayaAsset

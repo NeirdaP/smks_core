@@ -5,19 +5,22 @@ import pymel.core as pm
 from maya import cmds as mc
 from pymel import core as pm
 
+from smks_core.exceptions import HistoryError
 from smks_core.maya.skinning.create import (create_skin_cluster,
                                             create_extra_skin_cluster, )
 from smks_core.maya.skinning.get import (get_serialized_skin_influences,
-                                         get_skin_cluster_weights, )
-from smks_core.pipe import SKIN_DATA_EXT
-from smks_core.pipe.kabaret_tools import get_current_task
+                                         get_skin_cluster_weights,
+                                         get_skin_cluster, )
 from smks_core.maya.rigging.deformers.weights_data import (DeformerWeightsData,
-                                                           get_deformers_weights_data_from_file,
+                                                           get_deformers_weights_data_from_json_file,
                                                            DeformerData, )
-from smks_core.maya.rigging.deformers.skinning import remap_skin_data
+from smks_core.maya.rigging.deformers.skinning import (remap_skin_data,
+                                                       get_skin_influences_from_xml, )
 from smks_core.maya.files import get_maya_path
 from smks_core.maya.pymel_tools import get_pymel_item
-from smks_core.pipe.path_tools import get_task_skin_file_path, prepare_directory
+from smks_core.pipe.kabaret.burrow.tasks import get_current_task
+from smks_core.pipe.path_tools import prepare_directory
+from smks_core.pipe.directories import get_task_skin_file_path, SKIN_DATA_EXT
 
 from smks_core.python.json_tools import write_json_file
 from smks_core.logging import LOGGER, Indent
@@ -362,6 +365,41 @@ def set_skin_cluster_weights_old(basename, skin_cluster, ext, method, remap,
                                 remap=remap, path=dirname)
 
 
+def import_skin(item, file_path, ext=SKIN_DATA_EXT, remap=None):
+    """
+    Import skin weight on selected item
+    :param item: maya deformable item
+    :type item: pm.nt.Transform
+    :param file_path:
+    :type file_path: Path
+    :param ext: file extension
+    :type ext: str
+    :param remap:
+    :type remap:
+    :return:
+    :rtype:
+    """
+    skin_cluster = get_skin_cluster(item)
+    if not skin_cluster:
+        raise HistoryError('Given item has no skinCluster input.')
+
+    dirname = os.path.dirname(file_path)
+    dirname = get_maya_path(dirname)
+
+    basename = os.path.basename(file_path)
+
+    method = 'index'
+    result = pm.deformerWeights(basename,
+                                im=True,
+                                deformer=skin_cluster,
+                                format=ext.upper(),
+                                method=method,
+                                remap=remap,
+                                path=dirname)
+    normalize_weights(item, skin_cluster)
+    return result
+
+
 def set_skin_cluster_weights(item, skin_cluster_weights_data, skin_cluster):
     """
 
@@ -442,6 +480,42 @@ def get_initialized_skin_cluster(skin_cluster_data, item=None, **kwargs):
                                        f'_influences: {_influences}.')
     return skin_cluster
 
+def _import_skin_weights_from_json_file(item, file_path, ext=SKIN_DATA_EXT,
+                                        remap=None):
+    deformers_data = get_deformers_weights_data_from_json_file(file_path)
+    if not deformers_data:
+        return False
+    for raw_skin_cluster_data in deformers_data:
+        LOGGER.info(f'raw_skin_cluster_data: {raw_skin_cluster_data}')
+        skin_cluster_data = DeformerData(raw_skin_cluster_data)
+        LOGGER.info(f'skin_cluster_data.name: {skin_cluster_data.name}')
+        skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item)
+        LOGGER.info(f'skin_cluster: {skin_cluster}')
+
+        # influences = skin_cluster_data.influences
+        if remap:
+            remap_influences_into_new_file(raw_skin_cluster_data, file_path,
+                                           ext=ext)
+        weights = skin_cluster_data.weights
+        pm.refresh()
+        set_skin_cluster_weights(item, weights, skin_cluster)
+    return True
+
+def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
+    """
+    Function that imports skin data from an xml file onto given item.
+    WARNING: Only supports a single skinCluster. For several skin clusters,
+    please use the _import_skin_weights_from_json_file function.
+    """
+    skin_cluster = get_skin_cluster(item)
+    skin_influences = get_skin_influences_from_xml(file_path)
+    if not skin_cluster:
+        skin_cluster = create_skin_cluster(item, skin_influences,
+                                           ignore_missing=ignore_missing)
+    result = import_skin(item, file_path)
+    normalize_weights(item, skin_cluster)
+    return result
+
 
 def import_skin_weights_from_file(item, file_path, ext=SKIN_DATA_EXT,
                                   remap=None):
@@ -462,22 +536,21 @@ def import_skin_weights_from_file(item, file_path, ext=SKIN_DATA_EXT,
     # if not skin_clusters:
     #     raise HistoryError('Given item has no skinCluster input.')
 
-    deformers_data = get_deformers_weights_data_from_file(file_path)
-    for raw_skin_cluster_data in deformers_data:
-        LOGGER.info(f'raw_skin_cluster_data: {raw_skin_cluster_data}')
-        skin_cluster_data = DeformerData(raw_skin_cluster_data)
-        LOGGER.info(f'skin_cluster_data.name: {skin_cluster_data.name}')
-        skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item)
-        LOGGER.info(f'skin_cluster: {skin_cluster}')
+    file_name, file_extension = os.path.splitext(file_path)
+    _ext = file_extension.lower()
+    assert _ext.startswith('.'), ('Expected an extension starting with ., '
+                                  f'got: {_ext}')
 
-        # influences = skin_cluster_data.influences
-        if remap:
-            remap_influences_into_new_file(raw_skin_cluster_data, file_path,
-                                           ext=ext)
-        weights = skin_cluster_data.weights
-        pm.refresh()
-        set_skin_cluster_weights(item, weights, skin_cluster)
-
+    _ext = _ext[1:]
+    assert _ext in ('xml', 'json'), f'Expected xml or json, got: {_ext}'
+    if _ext == 'json':
+        return _import_skin_weights_from_json_file(item, file_path, ext=ext,
+                                                   remap=remap)
+    elif _ext == 'xml':
+        return _import_skin_weights_from_xml_file(item, file_path,
+                                                  ignore_missing=False)
+    else:
+        raise RuntimeError(f'Unexpected file extension: {_ext}.')
 
 def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     """

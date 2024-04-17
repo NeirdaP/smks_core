@@ -1,4 +1,7 @@
+from smks_core.maya.rigging.deformers.skinning import \
+    get_skin_influences_from_xml
 from smks_core.python.json_tools import get_json_content
+from smks_core.logging import LOGGER
 
 
 class DeformerWeightsData:
@@ -38,16 +41,15 @@ class DeformerData(object):
         return self._influences
 
 
-def get_deformers_weights_data_from_file(file_path) -> list:
+def get_deformers_weights_data_from_json_file(file_path: str) -> list:
     """
     Turn the raw json file content list into a list of DeformerData instances
     (allowing to check conformity on the fly and access more easily to its
     content).
     Args:
-        file_path (str):
+        file_path (str): json file path
 
     Returns (list):
 
     """
-    # return [map(DeformerData, get_json_content(file_path))]
     return get_json_content(file_path)

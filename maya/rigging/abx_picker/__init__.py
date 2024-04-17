@@ -3,8 +3,8 @@ from maya import cmds
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging import switch_kinematics as sk
 from smks_core.maya.rigging.reset_attributes import reset_items_attrs
+from smks_core.pipe import FACIAL_NS
 
-FACIAL_NS = 'facial:'
 ABX_SUFFIX = '_PIKR'
 ABX_NODE_TYPE = 'geometryVarGroup'
 

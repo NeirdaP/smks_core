@@ -14,12 +14,11 @@ from supa.lib.py_tools import test_module
 from supa.lib.py_tools import delete_object_from_pattern
 from supa.lib.py_tools import lock_connected_anim_attr
 from smks_core.maya import animation, shapes as supa_shapes
-from smks_core.pipe import tools
 
 
 current_user = getpass.getuser()
-current_project = tools.get_scene_info('project')
-current_asset = tools.get_scene_info('asset')
+current_project = get_scene_info('project')
+current_asset = get_scene_info('asset')
 
 debug = 1
 # supa.lib.py_tools_path = os.path.join(

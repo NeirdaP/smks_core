@@ -1,34 +1,16 @@
 import os
 from smks_core.logging import LOGGER
-from smks_core.pipe import (GUIDES_DATA_FOLDER_NAME,
-                            GUIDES_DATA_EXT, ASSET_STRUCTURE_DATA_EXT,
-                            ASSET_STRUCTURE_DATA_FOLDER_NAME,
-                            SHAPES_DATA_FOLDER_NAME, SHAPES_DATA_EXT, )
-from smks_core.pipe.kabaret_tools import (get_current_task, get_maya_task_path,
-                                          get_asset_from_task,
-                                          get_facial_path_from_asset,
-                                          get_asset_sources_path_from_task,
-                                          get_project_from_task,
-                                          get_maya_task_name,
-                                          get_path_basename_from_task)
-from smks_core.pipe.tools import get_project_user_path , get_current_user
-from smks_core.pipe.versioning import DEFAULT_VERSION, get_latest_version
-from smks_core.pipe import SKIN_DATA_FOLDER_NAME, SKIN_DATA_EXT
+from smks_core.maya.paths import MAYA_PATH_SEPARATOR
 
 
-class SceneTypes:
+class DataTypes:
     SKIN = 'skin'
     MODEL = 'model'
     SHAPES = 'shapes'
     FACIAL = 'facial'
+    GUIDES = 'guides'
+    ASSET_STRUCTURE = 'asset_structure'
 
-
-MODEL_DATA_FOLDER_NAME = SceneTypes.MODEL
-MAYA_PATH_SEPARATOR = '/'
-
-
-def get_default_user_path():
-    return os.path.normpath(os.path.expanduser("~"))
 
 def split_path(file_path):
     """
@@ -54,260 +36,10 @@ def check_file_exists(file_path):
     return os.path.isfile(file_path)
 
 
-def get_facial_file_path(task):
-    """
-    Return facial file path from given task
-    :return: string of facial file path
-    :rtype: String
-    """
-    asset = get_asset_from_task(task)
-    return get_facial_path_from_asset(asset)
-
-
-def get_item_skin_export_path_from_root(root_path, item, ext=SKIN_DATA_EXT):
-    """
-    Args:
-        root_path (str): root path ('C:/Users/user_name/Documents')
-        item (str): file name (item_name)
-        ext (str): file extension ('jpg', 'json', 'xml')
-
-    Returns (str):
-        Computed path such as: 'root_path\item.ext'
-    """
-    dir_name = os.path.join(root_path, item)
-
-    latest_version = get_latest_version(dir_name, ext)
-    if latest_version is None:
-        latest_version = DEFAULT_VERSION
-
-    basename = '.'.join([latest_version, ext])
-
-    item_skin_export_path = os.path.join(dir_name, basename)
-    return item_skin_export_path
-
-
-def get_asset_guides_export_path_from_root(root_path, ext=GUIDES_DATA_EXT):
-    """
-    :return: guides data export file path located in asset/sources
-    :rtype: str
-    """
-    latest_version = get_latest_version(root_path, ext)
-    if latest_version is None:
-        latest_version = DEFAULT_VERSION
-
-    basename = '.'.join([latest_version, ext])
-
-    item_skin_export_path = os.path.join(root_path)
-    return item_skin_export_path
-
-
-def get_asset_shapes_export_path_from_root(root_path, ext=SHAPES_DATA_EXT):
-    """
-    :return: shapes data export file path located in asset/sources
-    :rtype: str
-    """
-    # dirname = os.path.join(root_path, asset_name)
-    # LOGGER.info('dirname: {}'.format(dirname))
-
-    latest_version = get_latest_version(root_path, ext)
-    if latest_version is None:
-        latest_version = DEFAULT_VERSION
-
-    basename = '.'.join([latest_version, ext])
-
-    item_shape_export_path = os.path.join(root_path)
-    return item_shape_export_path
-
-
-def get_task_root_path(task=None):
-    LOGGER.info(task)
-    task = get_current_task() if task is None else task
-    LOGGER.info(task)
-    try:
-        return get_asset_sources_path_from_task(task)
-    except AttributeError:
-        return get_project_user_path(get_project_from_task(task))
-
-
-def get_task_path(task=None):
-    """
-    Return Kabaret task path or, if an exception is raised, the user directory.
-    :param task: optional Kabaret task instance. If None, current task will be
-    used by default.
-    :type task: Task
-    :return: path
-    :rtype: str
-    """
-    try:
-        task = get_current_task() if task is None else task
-        root_path = get_task_root_path(task)
-        task_name = get_maya_task_name(task)
-        return os.path.join(root_path, task_name)
-    except Exception as e:
-        LOGGER.warning(str(e))
-        return get_default_user_path()
-
-
-def get_task_file_path(item_name, task, sub_folder):
-    root_path = os.path.join(get_task_path(task), sub_folder)
-    return get_item_skin_export_path_from_root(root_path, item_name)
-
-
-def get_task_skin_file_path(item_name, task=None):
-    """Get Skin File Path."""
-    # skin_root_path = os.path.join(get_task_path(task), SKIN_DATA_FOLDER_NAME)
-    # return get_item_skin_export_path_from_root(skin_root_path, item_name)
-    return get_task_file_path(item_name, task, SKIN_DATA_FOLDER_NAME)
-
-
-def get_task_model_file_path(item_name, task=None):
-    """Get Skin File Path."""
-    # skin_root_path = os.path.join(get_task_path(task), MODEL_DATA_FOLDER_NAME)
-    # return get_item_skin_export_path_from_root(skin_root_path, item_name)
-    return get_task_file_path(item_name, task, MODEL_DATA_FOLDER_NAME)
-
-
-def get_task_guides_file_path(task=None):
-    """Get Guides Matrix File Path."""
-    guides_data_path = os.path.join(get_task_path(task),
-                                    GUIDES_DATA_FOLDER_NAME)
-    return get_asset_guides_export_path_from_root(guides_data_path,
-                                                  ext=GUIDES_DATA_EXT)
-
-
-def get_task_shapes_file_path(task=None):
-    """
-
-    Args:
-        task:
-
-    Returns:
-
-    """
-    shapes_data_path = os.path.join(get_task_path(task),
-                                    SHAPES_DATA_FOLDER_NAME)
-    return get_asset_shapes_export_path_from_root(shapes_data_path,
-                                                  ext=GUIDES_DATA_EXT)
-
-
-def get_task_asset_structure_file_path(task=None,
-                                       folder=ASSET_STRUCTURE_DATA_FOLDER_NAME,
-                                       ext=ASSET_STRUCTURE_DATA_EXT) -> str:
-    """
-    :param task: optional Kabaret task instance. If None, current task will
-    be used by default.
-    :param folder: asset structure data folder name (str).
-    :param ext: asset structure data file extension (str).
-    :return: default directory where Asset Structure data should be exported
-    based on the current Kabaret asset instance.
-    """
-    default_directory = os.path.join(get_task_path(task), folder)
-    return get_asset_guides_export_path_from_root(default_directory, ext=ext)
-
-
-def get_shapes_file_path(scene_type):
-    """Get shapes file path."""
-    asset = get_scene_info('asset')
-    return os.path.join(get_user_file_path(), asset, 'shapes_data',
-                        f'{scene_type}_shapes_data_export.json')
-
-
-def get_maya_path(file_path):
-    normalized_file_path = os.path.normpath(file_path)
-    maya_file_path = normalized_file_path.replace('\\', MAYA_PATH_SEPARATOR)
-    return maya_file_path
-
-
-def get_root_path(current_task):
-    if not current_task:
-        return get_default_user_path()
-    try:
-        root_path = get_maya_task_path(current_task)
-        LOGGER.info(f'root_path: {root_path}')
-    except AttributeError:
-        project = get_project_from_task(current_task)
-        user = get_current_user()
-        LOGGER.info(f'user: {user}')
-        # Use project_user_path ass root_path
-        root_path = get_project_user_path(project, user=user)
-        LOGGER.info(f'root_path: {root_path}')
-    return root_path
-
-
-def get_item_task_file_path(scene_type, item, current_task):
-    try:
-        node_name = item.nodeName(stripNamespace=True)
-    except AttributeError:
-        node_name = item.split(':')[-1].split('.')[0]
-
-    if scene_type == SceneTypes.SKIN:
-        return get_task_skin_file_path(node_name, task=current_task)
-    elif scene_type == SceneTypes.MODEL:
-        return get_task_model_file_path(node_name, task=current_task)
-
-
-def get_default_file_path(scene_type, version='VALID', item=None,
-                          versioned=False):
-    """Get Default File Path."""
-    current_task = get_current_task()
-    LOGGER.info(f'current_task: {current_task}')
-    root_path = get_root_path(current_task)
-    LOGGER.info(f'root_path: {root_path}')
-
-    if item:
-        return get_item_task_file_path(scene_type, item, current_task)
-
-    # get current_scene_type --------------------------------------------------
-    current_scene_type = get_maya_task_name(current_task)
-    LOGGER.info(f'current_scene_type: {current_scene_type}')
-    if current_scene_type == scene_type:
-        LOGGER.info(f'current_scene_type == scene_type, returning root_path:'
-                    f' {root_path}')
-        return root_path
-
-    elif scene_type == SceneTypes.SHAPES:
-        LOGGER.info(f'current_scene_type == {SceneTypes.SHAPES}, returning '
-                    f'shapes_file_path...')
-        return get_shapes_file_path(current_scene_type)
-
-    file_path = root_path.replace(current_scene_type, scene_type)
-    if scene_type == SceneTypes.FACIAL:
-        file_path = get_facial_file_path(current_task)
-    LOGGER.info(f'file_path: {file_path}')
-
-    current_file_name = get_path_basename_from_task(current_task)
-    file_name = current_file_name.replace(current_scene_type, scene_type)
-    valid_prefix = f'{version}=' if version else ''
-    if valid_prefix not in file_name:
-        file_name = f'{valid_prefix}{file_name}'
-    LOGGER.info(f'file_name: {file_name}')
-
-    dir_path = get_maya_path(file_path)
-    LOGGER.info(f'dir_path: {dir_path}')
-
-    # Compute full_path -------------------------------------------------------
-    if versioned:
-        assert item is not None, f'Expected item, got: {item}.'
-        full_path = MAYA_PATH_SEPARATOR.join([dir_path, node_name, file_name])
-    else:
-        full_path = MAYA_PATH_SEPARATOR.join([dir_path, file_name])
-    # -------------------------------------------------------------------------
-    LOGGER.info(f'full_path: {full_path}')
-
-    norm_path = os.path.normpath(full_path)
-    LOGGER.info(f'norm_path: {norm_path}')
-
-    return get_maya_path(norm_path)
-
-
 # def get_timestamp():
 #     """return current time as a timestamp yyyymmddhhmmss."""
 #     timestamp = 'yyyymmddhhmmss'
 #     return timestamp
-
-
-def get_default_versioned_file_path(scene_type, version='VALID', item=None):
-    return get_default_file_path(scene_type, version, item, versioned=True)
 
 
 def prepare_directory(dirname):
@@ -325,8 +57,10 @@ def get_project_from_scene():
     return project
 
 
-def get_current_project():
-    """Return the current project from file name."""
+def get_current_project_from_scene_name():
+    """
+    OBSOLETE - Return the current project from file name.
+    """
     current_project = get_project_from_scene()
     if current_project:
         LOGGER.debug("current_project: '{}'".format(current_project))
@@ -337,7 +71,9 @@ def get_current_project():
 
 def get_asset_file_path(asset_name, drive='P:', project='current',
                         asset_type='same', version='VALID'):
-    """Return a file path from a given asset name."""
+    """
+    OBSOLETE - Return a typical Kabaret file path from a given asset name.
+    """
     if project == 'current':
         project = get_project_from_scene()
 

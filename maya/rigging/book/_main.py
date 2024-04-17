@@ -2,6 +2,7 @@ import os
 
 import pymel.core as pm
 
+import smks_core.maya.paths
 from smks_core.maya import files
 from smks_core.logging import LOGGER
 from smks_core.pipe import path_tools
@@ -54,7 +55,7 @@ def run(
                 'Assets', 'Props', default_asset, 'Textures',
                 '{}_img'.format(asset),
                 'FLOPPY 0{}_QUICK_VF_page-{}.jpg'.format(k, digit))
-            maya_path = path_tools.get_maya_path(path)
+            maya_path = smks_core.maya.paths.get_maya_path(path)
             LOGGER.info('Setting attribute: {} to maya_path {}'.format(
                 file_attr, maya_path))
             file_attr.set(maya_path)
@@ -123,7 +124,7 @@ def adapt_maps(asset='marsuBook01', file_nodes=[], props_folder=None,
         map_folder = os.path.join(props_folder, asset, 'sources')
         path = os.path.join(
             map_folder, 'FLOPPY 03_QUICK_VF_page-{}.jpg'.format(digit))
-        maya_path = path_tools.get_maya_path(path)
+        maya_path = smks_core.maya.paths.get_maya_path(path)
         LOGGER.info('Setting attribute: {} to maya_path {}'.format(file_attr,
                                                                    maya_path))
         file_attr.set(maya_path)

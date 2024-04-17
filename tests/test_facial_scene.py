@@ -3,17 +3,17 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import RESULTS_SET_NAME
 from smks_core.pipe import NoResultSetError, EmptyResultSetError
 from smks_core.pipe import SceneTypeError
-from smks_core.pipe import kabaret_tools as kbt
+from smks_core.pipe.kabaret.burrow.tasks import get_current_task
 from smks_core.tests import AbstractTest
 
 
 def test_scene_name(valid_facial_scene_types=('facial', )):
     LOGGER.info('Testing scene name...')
     # Check scene name
-    current_task = kbt.get_current_task()
+    current_task = get_current_task()
     LOGGER.info('current_task: {}'.format(current_task))
 
-    maya_task_name = kbt.get_maya_task_name(current_task)
+    maya_task_name = current_task.name()
     LOGGER.info('maya_task_name: {}'.format(maya_task_name))
 
     if maya_task_name not in valid_facial_scene_types:

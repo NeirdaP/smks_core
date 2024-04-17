@@ -5,11 +5,11 @@ import pprint
 import maya.cmds as mc
 import pymel.core as pm
 
+import smks_core.python
 from smks_core.logging import SPACE
-from smks_core.pipe import tools
 
-from smks_core.maya import pymel_tools
-from smks_core.python import json_tools
+from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.python.json_tools import write_json_file
 
 
 def get_indent(input_int):
@@ -75,10 +75,10 @@ class MayaItem(object):
 
     def get_export_path(self, path=None):
         if not path:
-            root = tools.get_scene_info('root')
-            project = tools.get_scene_info('project')
-            asset = tools.get_scene_info('asset')
-            current_user = tools.get_current_user()
+            root = get_scene_info('root')
+            project = get_scene_info('project')
+            asset = get_scene_info('asset')
+            current_user = smks_core.python.get_current_user()
 
             export_path = os.path.join(root, project, 'AWAY', 'Users',
                                        current_user, asset, 'face_config')
@@ -100,7 +100,7 @@ class MayaItem(object):
         if not file_path:
             raise RuntimeError('No path to write json file')
 
-        json_tools.write_json_file(self.xform_dict, file_path)
+        write_json_file(self.xform_dict, file_path)
 
     def apply_xform(self, xform_dict=None):
         mc.undoInfo(openChunk=True)
@@ -118,10 +118,10 @@ class MayaItem(object):
 
     def import_xform(self, path=None):
         if not path:
-            root = tools.get_scene_info('root')
-            project = tools.get_scene_info('project')
-            asset = tools.get_scene_info('asset')
-            current_user = tools.get_current_user()
+            root = get_scene_info('root')
+            project = get_scene_info('project')
+            asset = get_scene_info('asset')
+            current_user = smks_core.python.get_current_user()
 
             path = os.path.join(root, project, 'AWAY', 'Users', current_user,
                                 asset, 'face_config')
@@ -204,7 +204,7 @@ def get_all_parents(item, all_parents=[]):
     :return: a list of all parents
     :rtype' list
     """
-    item = pymel_tools.get_pymel_item(item)
+    item = get_pymel_item(item)
     indent = len(all_parents)
 
     parent = item.getParent()
@@ -224,4 +224,3 @@ def get_transforms_recursive(items, maya_type='transform'):
     items_recursive += pm.listRelatives(items_recursive, ad=True,
                                         type=maya_type)
     return items_recursive
-

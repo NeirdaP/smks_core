@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.pipe.kabaret_tools.burrow_tools import \
+from smks_core.pipe.kabaret.burrow.tasks.rig import \
     add_selected_to_gpu_controller_set
 
 from smks_core.maya.rigging.attributes import add_scale_attributes
